@@ -108,3 +108,13 @@ Ce qui est conforme :
 ### P3
 
 - **Bulle vidéo :** « Les clics dans ce cadre ne sont pas repérés. » n'a pas d'icône, alors que la bulle HTML a `info`. Il faut ajouter `info` en tête, pour que les deux bulles d'information de la barre se ressemblent. La carte des captures garde son modèle : tuile d'icône et « Compris », comme au lot 8.
+
+## 7925cd28 et relecture de la page « vérifications à la main avant 0.4.0 » (327eb17b), 20/12
+
+- **7925cd28 :** OK. Le test cadres passe ses 6 contrôles, et la bulle vidéo a l'icône `info`.
+- **Page pour le propriétaire :** elle est claire, en français simple, et vérifiable ligne par ligne. Les libellés cités ont été comparés à `lib/frStrings.ts`. Il reste 5 retouches avant envoi :
+  1. **2.1 :** le bouton s'appelle « Démarrer », pas « Démarrer la capture ».
+  2. **Avant de commencer :** remplacer « Un compte TutoClick de test » par « Votre compte TutoClick, dans un espace réservé aux essais (créez un espace « Essais » si besoin) ». On ne crée pas de compte de test en production.
+  3. **5.5 :** préciser « avec un identifiant d’essai, jamais le mot de passe d’un client ».
+  4. **6.6 :** dire comment faire. « Ouvrez une page qui affiche un nom et une adresse fictifs (par exemple jean.dupont@example.com), puis filmez-la. »
+  5. **7.1 :** ajouter la seconde ligne de la carte, « Cliquez à côté du cadre pour garder l’écran. », pour que le propriétaire reconnaisse la carte entière.
