@@ -1267,6 +1267,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-composants.e2e.cjs | tee /tmp/e2e-ext-html-composants.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-html-composants.log
+      - name: 'Page quittée pendant la capture (vrais sites) : le lien est suivi, la barre revient, la capture reprend'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/capture-page-quittee.e2e.cjs | tee /tmp/e2e-ext-capture-page-quittee.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-capture-page-quittee.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: always()
         env:
