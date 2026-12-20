@@ -71,3 +71,11 @@ C'est un chantier à part (nettoyage commun). C'est noté, et on ne promet rien 
 ## 4. Passage à la main avant la 0.4.0
 
 Je reprends la liste du §6 du rapport. Le popup réel, l'autorisation de Chrome, L7 et une vraie vidéo seront vérifiés par une personne sur un poste réel. Je ferai la recette visuelle des captures qu'elle fournira, sur données fictives.
+
+## Complément dfebea99 — état des formulaires dans la copie (D6) : OK
+
+Ce correctif était la limite L1. Tests rejoués :
+- `html-etat-formulaire` 4 ok : case cochée par script, radio « Large », liste sur « Sombre », même état sur la copie. Nom, mot de passe et note sont vides.
+- `html-composants` : OK.
+
+Le texte tapé ne sort jamais, et l'état choisi, qui n'est pas une donnée personnelle, est gardé. C'est la règle voulue. Il reste à revérifier sur Wikipédia (« Standard », « Clair ») au prochain passage du banc.
