@@ -86,6 +86,10 @@ export async function releaseTabs(s: RecordingStatus) {
       .catch(() => undefined);
   await setState({ debugged: [], restoreWindow: null });
 }
+/** Attente avant la capture de la page entière : un appui de souris dure de 60 à 200 ms. */
+const FULL_AFTER_MS = 250;
+/** Au-delà, la page entière est abandonnée (l'étape garde l'image de la fenêtre). */
+const FULL_MAX_MS = 3000;
 /** Capture du viewport (et de la page entière si le protocole est attaché). */
 export async function shoot(
   tabId: number,
@@ -99,18 +103,32 @@ export async function shoot(
   let full: string | null = null;
   if (msg.page && msg.page.height > msg.viewport.height + 1) {
     try {
-      const r = (await dbg().sendCommand({ tabId }, 'Page.captureScreenshot', {
-        format: 'png',
-        captureBeyondViewport: true,
-        // Image en pixels CSS : la page entière reste sous la limite des canevas
-        clip: {
-          x: 0,
-          y: 0,
-          width: msg.page.width,
-          height: fullHeight(msg.page),
-          scale: 1 / Math.max(1, msg.dpr),
-        },
-      })) as { data: string };
+      // L'image de la fenêtre est prise pendant l'appui ; celle de la page entière attend le relâchement.
+      // Prise pendant l'appui, elle faisait perdre le clic à la page une fois sur quatre (le lien n'était
+      // pas suivi), et si la page changeait entre-temps Chrome ne répondait jamais (lot 14).
+      await new Promise((r) => setTimeout(r, FULL_AFTER_MS));
+      const tab = await browser.tabs.get(tabId);
+      // Page déjà partie (ou en train de partir) : pas de page entière, l'étape garde l'image de la fenêtre
+      if (tab.status !== 'complete' || (tab.url ?? msg.url) !== msg.url) return { view, full: null };
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const late = new Promise<never>((_, no) => {
+        timer = setTimeout(() => no(new Error('late')), FULL_MAX_MS);
+      });
+      const r = (await Promise.race([
+        late,
+        dbg().sendCommand({ tabId }, 'Page.captureScreenshot', {
+          format: 'png',
+          captureBeyondViewport: true,
+          // Image en pixels CSS : la page entière reste sous la limite des canevas
+          clip: {
+            x: 0,
+            y: 0,
+            width: msg.page.width,
+            height: fullHeight(msg.page),
+            scale: 1 / Math.max(1, msg.dpr),
+          },
+        }),
+      ]).finally(() => clearTimeout(timer))) as { data: string };
       full = `data:image/png;base64,${r.data}`;
     } catch {
       full = null;

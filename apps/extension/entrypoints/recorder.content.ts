@@ -1,3 +1,4 @@
+import { CAPTURE_MAX_MS } from '@/lib/captureQueue';
 import { shadowControlsCss } from '@flowdsiml/ui/shadow';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
@@ -162,23 +163,29 @@ export default defineContentScript({
     // Étape manquée : un clic annoncé à l'appui dont la capture n'est jamais arrivée (la page est partie avant).
     // Vérifié 1,2 s après l'arrivée sur la page : une capture encore en cours a le temps de finir.
     const MISSED_CHECK_MS = 1200;
-    window.setTimeout(() => {
-      void browser.runtime
+    /** Dit que la dernière étape n'a pas été capturée (jamais en silence), une seule fois. */
+    const tellMissed = () => {
+      say(`${s.missedTitle}. ${s.missedSub}`);
+      card.info({
+        title: s.missedTitle,
+        sub: s.missedSub,
+        button: s.noticeOk,
+        onButton: () => undefined,
+        // Recette UX : un raté reste affiché jusqu'à « Compris » ou la prochaine étape capturée
+        ms: 0,
+        alert: true,
+      });
+      return browser.runtime.sendMessage({ type: 'fd:click-missed-seen' });
+    };
+    const missedNow = () =>
+      browser.runtime
         .sendMessage({ type: 'fd:status' })
-        .then((st: unknown) => {
-          const missed = (st as { missed?: { id: string; at: number } | null } | null)?.missed;
+        .then((st: unknown) => (st as { missed?: { id: string; at: number } | null } | null)?.missed ?? null);
+    window.setTimeout(() => {
+      void missedNow()
+        .then((missed) => {
           if (!missed || Date.now() - missed.at < MISSED_CHECK_MS) return;
-          say(`${s.missedTitle}. ${s.missedSub}`);
-          card.info({
-            title: s.missedTitle,
-            sub: s.missedSub,
-            button: s.noticeOk,
-            onButton: () => undefined,
-            // Recette UX : un raté reste affiché jusqu'à « Compris » ou la prochaine étape capturée
-            ms: 0,
-            alert: true,
-          });
-          return browser.runtime.sendMessage({ type: 'fd:click-missed-seen' });
+          return tellMissed();
         })
         .catch(() => undefined);
     }, MISSED_CHECK_MS);
@@ -545,11 +552,17 @@ export default defineContentScript({
       host.style.visibility = 'hidden';
       // Deux images d'affichage : la barre masquée est bien peinte avant la capture
       const painted = new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+      // Le service abandonne une capture sans réponse (page qui change pendant la prise d'image) ; la barre
+      // ne reste de toute façon jamais masquée au-delà de ce délai
+      const late = new Promise<null>((r) => window.setTimeout(() => r(null), CAPTURE_MAX_MS + 4000));
       void painted
-        .then(() => browser.runtime.sendMessage(payload))
+        .then(() => Promise.race([browser.runtime.sendMessage(payload), late]))
         .then((r: unknown) => {
           const got = r as { n?: number; id?: string; thumb?: string; drafting?: boolean } | null;
-          if (!got?.n) return;
+          if (!got?.n) {
+            // Capture échouée ou abandonnée sur cette page : le dire tout de suite, pas à la page suivante
+            return missedNow().then((missed) => (missed?.id === intent ? tellMissed() : undefined));
+          }
           // Hors de l'image : l'anneau et la carte arrivent une fois la capture prise
           ring(ev.clientX, ev.clientY);
           card.show({
