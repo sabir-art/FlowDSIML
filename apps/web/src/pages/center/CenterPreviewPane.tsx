@@ -13,6 +13,7 @@ export function CenterPreviewPane({
   logoUrl,
   brand,
   wsName,
+  catalogDemos = [],
 }: {
   draft: CenterDraft;
   visible: VisibleCourse[];
@@ -22,8 +23,17 @@ export function CenterPreviewPane({
   logoUrl: string | null;
   brand: string;
   wsName: string | undefined;
+  /** r119 : démos montrables dans le Catalogue, dans l'ordre du serveur. */
+  catalogDemos?: Array<{ id: string; title: string }>;
 }) {
   const { t } = useTranslation();
+  // Recette r119 : en type Catalogue, titre de la page, accroche et 3 premières démos affichées
+  const catalog = draft.kind === 'demo';
+  const shown = catalog
+    ? Array.isArray(draft.demos)
+      ? draft.demos.flatMap((id) => catalogDemos.filter((d) => d.id === id))
+      : catalogDemos
+    : [];
   return (
     <aside className="pvw" aria-hidden="true">
       <div className="cap">
@@ -47,9 +57,32 @@ export function CenterPreviewPane({
           <b>{wsName}</b>
         </div>
         <div className="m-in">
-          <div className="m-h">{draft.title || wsName}</div>
-          {draft.intro && <div className="m-p">{draft.intro}</div>}
-          {canPublish ? (
+          <div className="m-h">{(catalog && draft.heroTitle) || draft.title || wsName}</div>
+          {catalog
+            ? draft.heroSubtitle && <div className="m-p">{draft.heroSubtitle}</div>
+            : draft.intro && <div className="m-p">{draft.intro}</div>}
+          {catalog ? (
+            shown.length > 0 ? (
+              <>
+                <div className="m-s" />
+                <div className="m-g">
+                  {shown.slice(0, 3).map((x) => (
+                    <div
+                      className="m-c"
+                      key={x.id}
+                      /* §18.6 : vignette illustrative (traits de texte simulés) */ data-gap-exempt=""
+                    >
+                      <div className="cv" />
+                      <div className="tt">{x.title}</div>
+                      <div className="ln" />
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="m-empty">{t('center.emptyPreview')}</div>
+            )
+          ) : canPublish ? (
             <>
               <div className="m-s" />
               <div className="m-g">

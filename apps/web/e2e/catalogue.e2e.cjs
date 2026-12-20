@@ -138,6 +138,19 @@ const RESERVE = {
       `passage au Catalogue : réglages de l’ancienne page repris (${JSON.stringify(d)})`,
     );
 
+    // Recette r119 (P3) : l'aperçu montre le titre de la page, l'accroche et les premières démos affichées
+    ok(
+      (await page.locator('.pvw .m-h').innerText()) === RESERVE.title &&
+        (await page.locator('.pvw .m-p').innerText()) === RESERVE.tagline &&
+        (await page.locator('.pvw .m-c .tt').allInnerTexts()).join(' | ') === 'Facturer un client | Démo CRM',
+      'aperçu du Catalogue : titre de la page, accroche, démos affichées dans l’ordre',
+    );
+    // A8 : sans audit, un Catalogue affiche « non conforme » ; l'aide de la carte le dit
+    ok(
+      (await page.locator('#c-a11y-h').innerText()).includes('non conforme'),
+      'pied de page : l’aide annonce « non conforme » pour un Catalogue (comme le lecteur)',
+    );
+
     // ===== 4. Démos affichées =====
     const card = page.locator('#catalog-demos');
     await card.waitFor();

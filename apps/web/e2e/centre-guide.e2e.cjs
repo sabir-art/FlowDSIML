@@ -292,7 +292,7 @@ function measure() {
     const text = norm(await p.locator('.cfg-guide').innerText());
     ok(
       text.includes(
-        'Votre centre de formation est la page publique où vos apprenants trouvent vos formations et suivent leur progression.',
+        'Votre centre de formation est la page où vos apprenants trouvent vos formations et suivent leur progression.',
       ) &&
         text.includes('Créez une formation') &&
         text.includes('Rendez-la visible ici') &&
