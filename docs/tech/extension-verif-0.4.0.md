@@ -12,7 +12,8 @@ numéro et ce que vous avez vu (une capture d'écran aide beaucoup) et envoyez-l
 - Un ordinateur avec Google Chrome, un micro et, si possible, une webcam.
 - L'extension TutoClick installée dans sa version à vérifier, et épinglée (icône visible à droite de la
   barre d'adresse).
-- Un compte TutoClick de test. N'utilisez pas de données réelles de clients pendant ces essais.
+- Votre compte TutoClick, dans un espace réservé aux essais (créez un espace « Essais » si besoin).
+  N'utilisez pas de données réelles de clients pendant ces essais.
 - Trois sites ouverts dans des onglets : une page de Wikipédia, un site d'actualité (avec publicités et
   bandeau de cookies), et une application où l'on se connecte (par exemple votre propre outil de test).
 
@@ -63,7 +64,7 @@ Le point 2.3 est le plus important : aucun test automatique ne peut le prouver.
 | 5.2 | Sur le site d'actualité, acceptez d'abord les cookies, puis démarrez en « Sandbox ». Cliquez sur un article. Terminez. | L'écran « Vérifier avant l'envoi » annonce 2 pages. Le nombre de « données personnelles » reste raisonnable ; les valeurs des données chargées par la page sont dites sur une ligne à part. |
 | 5.3 | Envoyez, puis ouvrez la démo dans l'éditeur et dans l'aperçu. | Les pages ressemblent au site : mise en page, images, menus. Rien ne se charge depuis Internet (coupez le réseau pour le vérifier si vous voulez). |
 | 5.4 | Sur une page qui a des cases cochées ou une liste déroulante, faites une copie HTML. | Dans la copie, les cases et la liste sont dans le même état que sur le site. Aucun texte que vous avez tapé dans un champ n'y figure. |
-| 5.5 | Dans votre application de test, connectez-vous **pendant** une capture HTML. | Le mot de passe n'apparaît nulle part : ni dans l'écran de vérification, ni dans la démo. |
+| 5.5 | Dans votre application de test, connectez-vous **pendant** une capture HTML, avec un identifiant d'essai, jamais le mot de passe d'un client. | Le mot de passe n'apparaît nulle part : ni dans l'écran de vérification, ni dans la démo. |
 
 ## 6. Vidéo
 
@@ -74,7 +75,7 @@ Le point 2.3 est le plus important : aucun test automatique ne peut le prouver.
 | 6.3 | Sur l'écran « Vérifier la vidéo », lisez la vidéo. | L'image est **celle de l'onglet** (pas un écran noir), à la bonne taille, sans la barre TutoClick. On entend votre voix. La pause n'y est pas. |
 | 6.4 | Recommencez avec la webcam et « Son de l'onglet » sur une page qui joue du son. | La pastille de la webcam est dans la vidéo ; le son de la page s'entend avec votre voix. |
 | 6.5 | Refusez le micro dans la fenêtre de Chrome. | Un message clair propose de continuer sans micro ou de l'autoriser. Rien ne reste bloqué. |
-| 6.6 | Si une donnée personnelle est à l'écran pendant la vidéo (un nom, une adresse). | Elle est listée dans « Zones masquées » et floutée dans la vidéo. |
+| 6.6 | Ouvrez une page qui affiche un nom et une adresse fictifs (par exemple jean.dupont@exemple.example), puis filmez-la. | Le nom et l'adresse sont listés dans « Zones masquées » et floutés dans la vidéo. |
 
 Le point 6.3 est important : les tests automatiques utilisent une fausse image, jamais la vraie vidéo
 d'un onglet.
@@ -83,7 +84,7 @@ d'un onglet.
 
 | N° | À faire | Résultat attendu |
 |---|---|---|
-| 7.1 | Pendant une capture d'écran, cliquez dans une vidéo ou une carte intégrée d'un autre site (YouTube, Google Maps). | Une carte dit « Les clics dans ce cadre ne sont pas capturés ». Elle n'apparaît qu'une fois par cadre. |
+| 7.1 | Pendant une capture d'écran, cliquez dans une vidéo ou une carte intégrée d'un autre site (YouTube, Google Maps). | Une carte dit « Les clics dans ce cadre ne sont pas capturés », puis « Cliquez à côté du cadre pour garder l'écran. ». Elle n'apparaît qu'une fois par cadre. |
 | 7.2 | Activez « Suivre les nouveaux onglets », démarrez, cliquez sur un lien qui ouvre un nouvel onglet, cliquez dedans. | La barre apparaît dans le nouvel onglet avec « Onglet 2 », et le clic y est capturé. |
 | 7.3 | Réduisez la fenêtre de Chrome à environ un tiers de l'écran pendant une capture. | La barre reste entière et lisible ; les libellés se raccourcissent, rien n'est coupé. |
 | 7.4 | Passez Chrome en thème sombre, ouvrez le popup et démarrez une capture. | Popup, barre et cartes sont lisibles en sombre. |
