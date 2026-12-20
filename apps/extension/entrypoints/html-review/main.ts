@@ -1046,8 +1046,11 @@ async function main() {
     document.title = heading;
     $('top-title').textContent = heading;
     $('h1').textContent = heading;
+    // Recette UX : pour un ajout, la ligne de destination reste seule (plus de libellé « Type ») et porte
+    // l'icône du type de la démo d'arrivée
+    $('vk').hidden = true;
     $('kline').replaceChildren(
-      icon(Box),
+      icon(toSandbox ? Box : Code),
       add
         ? (add.after ? strings.addDestAfter : strings.addDestStart)
             .replace('{{demo}}', add.title)

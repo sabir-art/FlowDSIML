@@ -166,3 +166,10 @@
   height: 52px;
   gap: 10px;
 }
+
+/* Attente du démarrage (« Démarrage… ») : « Retour » et « Changer » visiblement désactivés */
+.mv-head .ib:disabled,
+.dest[inert] .link-button {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

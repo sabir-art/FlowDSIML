@@ -72,14 +72,19 @@ const DEMO = { id: '55555555-5555-4555-8555-555555555555', title: 'Créer une fa
       line: (await review.locator('#kline').innerText()).replace(/\s+/g, ' ').trim(),
       send: (await review.locator('#send').innerText()).replace(/\s+/g, ' ').trim(),
       all: (await review.locator('body').innerText()).replace(/\s+/g, ' '),
+      // Recette UX : plus de libellé « Type » au-dessus de la ligne ; icône « code » d'une démo HTML guidée
+      type: await review.locator('#vk').isVisible(),
+      icon: await review.locator('#kline svg').innerHTML(),
     };
     if (SHOTS) await review.screenshot({ path: `${SHOTS}/ajout-popup-verification-html.png` });
     ok(
       seen.h1 === 'Vérifier les étapes' &&
         seen.line === 'Destination : ajout à « Créer une facture », à la fin' &&
         seen.send === 'Ajouter 1 étape' &&
+        !seen.type &&
+        seen.icon.includes('m16 18 6-6-6-6') &&
         !/Sandbox/.test(seen.h1 + seen.line + seen.send),
-      `ajout à une démo HTML guidée · vérification : « Vérifier les étapes », destination, « Ajouter 1 étape », sans le mot « Sandbox » (${JSON.stringify({ h1: seen.h1, line: seen.line, send: seen.send })})`,
+      `ajout à une démo HTML guidée · vérification : « Vérifier les étapes », destination, « Ajouter 1 étape », sans le mot « Sandbox », sans libellé « Type », icône « code » (${JSON.stringify({ h1: seen.h1, line: seen.line, send: seen.send, type: seen.type })})`,
     );
     await ctx.close();
   }

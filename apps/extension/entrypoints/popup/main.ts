@@ -1416,7 +1416,20 @@ function setStartWait(on: boolean) {
   if (on) $('setup').setAttribute('aria-busy', 'true');
   else $('setup').removeAttribute('aria-busy');
   $('mv-rows').inert = on;
+  $('dest-row').inert = on;
   ($('mv-back') as HTMLButtonElement).disabled = on;
+  // Désactivés À L'ŒIL aussi (recette UX) : un réglage qui a l'air actif mais ne répond pas fait croire à
+  // une panne. Seuls ceux que l'attente a désactivés sont rétablis ensuite.
+  const controls = '#mv-back, #dest-row button, #mv-rows :is(button, [role="switch"], [role="radio"], input)';
+  for (const c of $('setup').querySelectorAll<HTMLElement>(controls)) {
+    if (on && c.getAttribute('aria-disabled') !== 'true') {
+      c.setAttribute('aria-disabled', 'true');
+      c.dataset.wait = '1';
+    } else if (!on && c.dataset.wait) {
+      c.removeAttribute('aria-disabled');
+      delete c.dataset.wait;
+    }
+  }
   if (on) {
     show('foot-mode', false);
     show('foot-perm', true);

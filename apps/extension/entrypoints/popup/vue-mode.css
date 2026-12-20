@@ -73,3 +73,9 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* Attente du démarrage (« Démarrage… ») : réglages visiblement désactivés, pas seulement muets */
+.mv-rows[inert] :is(button, [role='switch'], [role='radio'], input) {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
