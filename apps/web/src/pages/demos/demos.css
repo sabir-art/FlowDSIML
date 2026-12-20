@@ -9,6 +9,7 @@
    - dossiers.css : colonne Dossiers et son tiroir
    - page.css : mise en page de la page, barre de liste, recherche de l'en-tête, états vides, dépôt d'images
    - liste.css : cartes de démo, vue liste, étiquettes
+   - selection.css : sélection multiple (cases, carte cochée, barre d'actions)
 */
 @import './indicateurs.css';
 @import './nouvelle-demo.css';
@@ -18,3 +19,4 @@
 @import './dossiers.css';
 @import './page.css';
 @import './liste.css';
+@import './selection.css';

@@ -1,0 +1,304 @@
+/**
+ * r107 (spec mes-demos-selection-vignettes) : sélection multiple et actions groupées de Mes démos (faux Supabase).
+ * Cases (survol, carte cochée), Maj + clic, Échap, Ctrl + A, barre d'actions, Archiver (fenêtre, Annuler),
+ * Supprimer (résultat partiel, refusées gardées), Déplacer, Étiquettes à trois états, en-tête de la liste à trois
+ * états, Archiver depuis le menu d'une carte (r113), barre à 390 px. THEME=dark, WIDTH=390, SHOTS_DIR.
+ */
+const { chromium } = require('playwright');
+const { install } = require('./fake-supabase.cjs');
+const { pick } = require('./_select.cjs');
+const APP = process.env.APP_URL || 'http://localhost:5173';
+const SHOTS = process.env.SHOTS_DIR;
+const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';
+const WIDTH = Number(process.env.WIDTH || 1440);
+const narrow = WIDTH < 640;
+/** Espaces fines et insécables du français ramenées à une espace simple. */
+const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ');
+
+(async () => {
+  const b = await chromium.launch();
+  const page = await b.newPage({ viewport: { width: WIDTH, height: 900 }, colorScheme: THEME });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('dialog', (d) => errors.push(`dialog natif inattendu : ${d.message()}`) && d.dismiss());
+  await page.addInitScript((th) => localStorage.setItem('fd.theme', th), THEME);
+  const state = await install(page);
+  const ok = (c, l) => {
+    console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
+    if (!c) process.exitCode = 1;
+  };
+  const shot = async (n) => {
+    if (!SHOTS) return;
+    // Après les animations (ouverture des fenêtres, apparition des cases)
+    await page.evaluate(() =>
+      Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))),
+    );
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: `${SHOTS}/sel-${n}-${THEME}-${WIDTH}.png` });
+  };
+  const bar = page.locator('[role=toolbar][aria-label="Actions sur la sélection"]');
+  const boxes = page.locator('.demo-card .sel-pick input');
+  const toastText = async () => (await page.locator('.toasts .toast-text').allTextContents()).join(' | ');
+  const waitToast = (re) =>
+    page.waitForFunction(
+      (src) =>
+        [...document.querySelectorAll('.toasts .toast-text')].some((x) =>
+          new RegExp(src).test(x.textContent.replace(/[\u202f\u00a0]/g, ' ')),
+        ),
+      re.source,
+      { timeout: 5000 },
+    );
+  // Deux démos du faux serveur : « Démo CRM » (brouillon) et « Onboarding » (publiée)
+  const ws = state.tables.workspaces[0].id;
+  const pub = state.tables.demos.find((d) => d.status === 'published');
+  const draftId = state.tables.demos.find((d) => d.status === 'draft').id;
+  state.tables.folders.push({
+    id: 'f-form',
+    workspace_id: ws,
+    name: 'Formation',
+    created_at: pub.created_at,
+  });
+
+  await page.goto(`${APP}/#/`);
+  await page.waitForSelector('.demo-card');
+  const n = await page.locator('.demo-card').count();
+  ok(n === 2, `deux cartes (${n})`);
+
+  // ===== §1 : case des cartes =====
+  ok((await boxes.count()) === 2, 'une case par carte (éditeur)');
+  ok(
+    norm(await boxes.first().getAttribute('aria-label')) ===
+      `Sélectionner « ${await page.locator('.demo-link').first().textContent()} »`,
+    'nom accessible « Sélectionner « titre » »',
+  );
+  const opacity = (i) =>
+    page
+      .locator('.sel-pick')
+      .nth(i)
+      .evaluate((e) => getComputedStyle(e).opacity);
+  if (!narrow) {
+    await page.mouse.move(5, 5);
+    await page.waitForTimeout(200);
+    ok((await opacity(0)) === '0', 'case cachée hors survol');
+    await page.locator('.demo-card').first().hover();
+    await page.waitForTimeout(250);
+    ok((await opacity(0)) === '1', 'case visible au survol');
+    const size = await page
+      .locator('.sel-pick')
+      .first()
+      .evaluate((e) => [e.offsetWidth, e.querySelector('input').offsetWidth]);
+    ok(size[0] === 32 && size[1] === 24, `pastille 32 px, case 24 px (${size})`);
+  }
+  const url = page.url();
+  await boxes.first().click();
+  ok(page.url() === url, 'la case ne fait pas ouvrir la démo');
+  await bar.waitFor();
+  ok(/1 démo sélectionnée/.test(norm(await bar.textContent())), 'barre : « 1 démo sélectionnée »');
+  if (!narrow)
+    ok(/Tout sélectionner \(2\)/.test(norm(await bar.textContent())), 'lien « Tout sélectionner (2) »');
+  ok((await page.locator('.demo-card.sel-shown').count()) === 2, 'cases visibles sur toutes les cartes');
+  ok((await page.locator('.demo-card').first().locator('.sel-ring').count()) === 1, 'carte cochée : contour');
+  ok((await page.locator('.demo-card').first().locator('.sel-veil').count()) === 1, 'carte cochée : voile');
+  const g = await bar.evaluate((e) => {
+    const r = e.getBoundingClientRect();
+    const cs = getComputedStyle(e);
+    return {
+      h: r.height,
+      bottom: innerHeight - r.bottom,
+      w: r.width,
+      radius: cs.borderTopLeftRadius,
+      cx: r.left + r.width / 2,
+    };
+  });
+  ok(
+    g.h >= 56 && g.bottom === 16 && g.radius === '16px',
+    `barre 56 px, rayon 16, 16 px du bas (${JSON.stringify(g)})`,
+  );
+  const mid = await page.evaluate(() => {
+    const r = document.getElementById('main').getBoundingClientRect();
+    return r.left + r.width / 2;
+  });
+  ok(Math.abs(g.cx - mid) < 2, 'barre centrée sur la zone de contenu');
+  if (narrow) {
+    ok(Math.round(g.w) === WIDTH - 32, `390 : largeur moins 16 px de chaque côté (${g.w})`);
+    const hs = await bar.locator('button').evaluateAll((l) => l.map((x) => x.offsetHeight));
+    ok(
+      hs.every((h) => h >= 44),
+      `390 : boutons de 44 px (${hs})`,
+    );
+    ok((await bar.getByRole('button', { name: 'Supprimer' }).count()) === 1, '390 : Supprimer visible');
+    ok((await bar.getByRole('button', { name: 'Autres actions' }).count()) === 1, '390 : menu « ⋯ »');
+  } else {
+    for (const name of ['Dupliquer', 'Déplacer vers…', 'Étiquettes', 'Archiver', 'Supprimer'])
+      ok((await bar.getByRole('button', { name }).count()) === 1, `bouton « ${name} »`);
+    ok((await bar.locator('.sel-sep').count()) === 1, 'séparateur avant Supprimer');
+  }
+  ok(
+    (await bar.getByRole('button', { name: 'Vider la sélection' }).count()) === 1,
+    'fermeture « Vider la sélection »',
+  );
+  await shot('une');
+
+  // ===== §2 : Maj + clic, Échap, Ctrl + A =====
+  await boxes.nth(1).click({ modifiers: ['Shift'] });
+  ok(/2 démos sélectionnées/.test(norm(await bar.textContent())), 'Maj + clic : plage cochée');
+  ok(!/Tout sélectionner/.test(norm(await bar.textContent())), 'tout le filtre pris : plus de lien');
+  if (!narrow)
+    ok(
+      (await bar.getByRole('button', { name: 'Copier les liens' }).count()) === 1,
+      'une publiée : « Copier les liens »',
+    );
+  await shot('deux');
+  await boxes.nth(1).focus();
+  await page.keyboard.press('Escape');
+  await bar.waitFor({ state: 'detached' });
+  ok(
+    await page.evaluate(() => document.activeElement?.getAttribute('data-pick') !== null),
+    'Échap : sélection vidée, focus sur la dernière case',
+  );
+  await page.keyboard.press(process.platform === 'darwin' ? 'Meta+a' : 'Control+a');
+  await bar.waitFor();
+  ok(/2 démos sélectionnées/.test(norm(await bar.textContent())), 'Ctrl + A : tout le filtre en cours');
+  // Ctrl + A dans la recherche : texte sélectionné, pas les démos
+  await page.keyboard.press('Escape');
+  await page
+    .locator('input[type=search]')
+    .first()
+    .focus()
+    .catch(() => undefined);
+
+  // ===== §4 et §5 : Archiver (une publiée : fenêtre), Annuler =====
+  await boxes.first().click();
+  await boxes.nth(1).click();
+  const act = async (name) => {
+    if (narrow && name !== 'Supprimer') {
+      await bar.getByRole('button', { name: 'Autres actions' }).click();
+      await page.getByRole('menuitem', { name }).click();
+    } else await bar.getByRole('button', { name }).click();
+  };
+  await act('Archiver');
+  const dlg = page.locator('dialog[open]').last();
+  await dlg.waitFor();
+  ok(/Archiver 2 démos \?/.test(norm(await dlg.textContent())), 'fenêtre « Archiver 2 démos ? »');
+  ok(
+    /1 est publiée : son lien cessera de fonctionner/.test(norm(await dlg.textContent())),
+    'corps : 1 publiée',
+  );
+  ok(
+    (await page.evaluate(() => document.activeElement?.textContent?.trim())) === 'Annuler',
+    'focus sur « Annuler »',
+  );
+  await shot('archiver');
+  await dlg.getByRole('button', { name: 'Archiver 2 démos' }).click();
+  await waitToast(/2 démos archivées/);
+  ok(
+    state.lastBulk?.p_action === 'archive' && state.lastBulk.p_ids.length === 2,
+    'RPC demos_bulk archive (2)',
+  );
+  await page.waitForFunction(() => document.querySelectorAll('.demo-card').length === 0);
+  ok((await bar.count()) === 0, 'sélection vidée après réussite');
+  await shot('archive-toast');
+  await page.locator('.toasts').getByRole('button', { name: 'Annuler' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.demo-card').length === 2);
+  ok(
+    state.tables.demos.find((d) => d.id === pub.id).status === 'published',
+    'Annuler : publication d’avant rendue',
+  );
+
+  // ===== Supprimer : résultat partiel =====
+  state.bulkRefuse = [pub.id];
+  await page.waitForTimeout(300);
+  await boxes.first().click();
+  await boxes.nth(1).click();
+  await act('Supprimer');
+  await dlg.waitFor();
+  const body = norm(await dlg.textContent());
+  ok(/Supprimer 2 démos \?/.test(body), 'fenêtre « Supprimer 2 démos ? »');
+  ok(/Onboarding/.test(body) && /Démo CRM/.test(body), 'titres listés');
+  ok(/leurs liens et leurs codes d’intégration cesseront de fonctionner/.test(body), 'corps de la spec');
+  await shot('supprimer');
+  await dlg.getByRole('button', { name: 'Supprimer 2 démos' }).click();
+  await waitToast(/1 démo supprimée\. 1 refusée : droits insuffisants\./);
+  ok((await page.locator('.toasts .toast--warning').count()) >= 1, 'toast en attention');
+  ok(/1 démo sélectionnée/.test(norm(await bar.textContent())), 'la refusée reste sélectionnée, seule');
+  await shot('partiel');
+  await page.locator('.toasts').getByRole('button', { name: 'Annuler' }).last().click();
+  await page.waitForFunction(() => document.querySelectorAll('.demo-card').length === 2);
+  ok(!state.tables.demos.find((d) => d.id === draftId).deleted_at, 'Annuler : démo supprimée rendue');
+  state.bulkRefuse = [];
+
+  // ===== Déplacer vers… =====
+  await bar.getByRole('button', { name: 'Vider la sélection' }).click();
+  await boxes.first().click();
+  await boxes.nth(1).click();
+  await act('Déplacer vers…');
+  await dlg.waitFor();
+  ok(/Déplacer 2 démos vers…/.test(norm(await dlg.textContent())), 'fenêtre « Déplacer 2 démos vers… »');
+  await pick(dlg.getByRole('combobox').first(), { value: 'f-form' });
+  await dlg.getByRole('button', { name: 'Déplacer' }).click();
+  await waitToast(/2 démos déplacées vers « Formation »/);
+  ok(state.tables.demos.filter((d) => d.folder_id === 'f-form').length === 2, 'démos dans « Formation »');
+
+  // ===== §6 : Étiquettes à trois états =====
+  const tagA = { id: 'tg-a', workspace_id: ws, name: 'Ventes', color: 'blue', created_at: pub.created_at };
+  state.tables.tags = [...(state.tables.tags || []), tagA];
+  state.tables.demo_tags = [
+    ...(state.tables.demo_tags || []),
+    { demo_id: pub.id, tag_id: 'tg-a', workspace_id: ws },
+  ];
+  await page.reload();
+  await page.waitForSelector('.demo-card');
+  await boxes.first().click();
+  await boxes.nth(1).click();
+  await act('Étiquettes');
+  await dlg.waitFor();
+  const tri = dlg.locator('.sel-tags input').first();
+  ok(await tri.evaluate((e) => e.indeterminate), 'étiquette sur une démo sur deux : tiret');
+  await shot('etiquettes');
+  await tri.click();
+  ok(await tri.isChecked(), 'partiel → coché');
+  await dlg.getByRole('button', { name: 'Appliquer' }).click();
+  await waitToast(/Étiquettes mises à jour sur 1 démo/);
+  ok(
+    state.tables.demo_tags.filter((l) => l.tag_id === 'tg-a').length === 2,
+    'étiquette ajoutée à la démo qui ne l’avait pas',
+  );
+  ok(/2 démos sélectionnées/.test(norm(await bar.textContent())), 'après Étiquettes, la sélection reste');
+  await bar.getByRole('button', { name: 'Vider la sélection' }).click();
+
+  // ===== Vue liste : colonne de 48 px, en-tête à trois états =====
+  if (!narrow) {
+    await page.getByRole('radio', { name: 'Liste' }).click();
+    await page.waitForSelector('.demo-table');
+    const head = page.locator('.demo-table thead .sel-col input');
+    ok(
+      (await page.locator('.demo-table thead th.sel-col').evaluate((e) => e.offsetWidth)) === 48,
+      'colonne de 48 px',
+    );
+    await page.locator('.demo-table tbody .sel-col input').first().click();
+    ok(await head.evaluate((e) => e.indeterminate), 'en-tête partiel (tiret)');
+    await head.click();
+    ok(/2 démos sélectionnées/.test(norm(await bar.textContent())), 'en-tête : tout sélectionner');
+    await shot('liste');
+    await head.click();
+    await bar.waitFor({ state: 'detached' });
+    ok(true, 'en-tête : tout désélectionner');
+    await page.getByRole('radio', { name: 'Grille' }).click();
+    await page.waitForSelector('.demo-card');
+  }
+
+  // ===== §7 (r113) : Archiver depuis le menu d'une carte, sans fenêtre pour un brouillon =====
+  const card = page.locator('.demo-card', { hasText: 'Démo CRM' });
+  await card.getByRole('button', { name: /Actions/ }).click();
+  await page.getByRole('menuitem', { name: 'Archiver' }).click();
+  await waitToast(/1 démo archivée/);
+  ok(
+    state.tables.demos.find((d) => d.id === draftId).status === 'archived',
+    'brouillon archivé depuis son menu',
+  );
+  ok((await bar.count()) === 0, 'la sélection n’est pas touchée');
+
+  ok(errors.length === 0, `aucune erreur de page (${errors.join(' ; ')})`);
+  console.log(await toastText());
+  await b.close();
+})();

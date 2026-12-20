@@ -745,6 +745,13 @@ jobs:
           cd apps/web
           for th in light dark; do for w in 1440 390; do THEME=$th WIDTH=$w node e2e/console-compatible.e2e.cjs || echo "NOT OK - arrêt du script ($th $w)"; done; done | tee /tmp/e2e-compatible.log
           ! grep -q '^NOT OK' /tmp/e2e-compatible.log
+      - name: 'Mes démos : sélection multiple et actions groupées (r107), clair et sombre, 1440 et 390 px'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do for w in 1440 390; do THEME=$th WIDTH=$w node e2e/demos-selection.e2e.cjs || echo "NOT OK - arrêt du script ($th $w)"; done; done | tee /tmp/e2e-selection.log
+          ! grep -q '^NOT OK' /tmp/e2e-selection.log
       - name: 'Apprenants : relances et variables (learners)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/learners.e2e.cjs

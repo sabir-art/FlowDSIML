@@ -31,7 +31,8 @@
     "prise-en-main.css": ["onb", "gs", "onboarding", "next"],
     "indicateurs.css": ["kpi"],
     "acces-dossier.css": ["fa"],
-    "dossiers.css": ["fcol"]
+    "dossiers.css": ["fcol"],
+    "selection.css": ["sel"]
   },
   "packages/ui/src/base.css": {
     "base-socle.css": ["mk", "fd-btn", "*"],
