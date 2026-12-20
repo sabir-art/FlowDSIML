@@ -89,7 +89,7 @@ export function DemoCenterCard({
             <input
               id="c-hero-sub"
               className="fd-input"
-              maxLength={240}
+              maxLength={160}
               placeholder={t('center.demo.heroSubtitleDefault')}
               value={draft.heroSubtitle ?? ''}
               onChange={(e) => update({ heroSubtitle: e.target.value })}
