@@ -308,3 +308,55 @@ Deno.test('safeFetch épinglé : réponse plus longue que la limite refusée, pa
   await served;
   assertEquals(e.code, 'TOO_LARGE');
 });
+
+Deno.test("safeFetch : IPv6 qui embarquent une IPv4 (6to4, Teredo) jugées comme l'IPv4 incluse", () => {
+  // 6to4 : 2002:7f00:0001:: = 127.0.0.1 ; 2002:c0a8:0101:: = 192.168.1.1 ; 2002:5db8:d822:: = 93.184.216.34
+  assertEquals(isPrivateIp('2002:7f00:1::'), true);
+  assertEquals(isPrivateIp('2002:c0a8:101::1'), true);
+  assertEquals(isPrivateIp('2002:a9fe:a9fe::'), true); // 169.254.169.254
+  assertEquals(isPrivateIp('2002:5db8:d822::1'), false);
+  // Teredo : IPv4 client = 32 derniers bits XOR 0xffffffff
+  assertEquals(isPrivateIp('2001:0:4136:e378:8000:63bf:80ff:fffe'), true); // 127.0.0.1
+  assertEquals(isPrivateIp('2001:0:4136:e378:8000:63bf:3f57:fefd'), true); // 192.168.1.2
+  assertEquals(isPrivateIp('2001:0:4136:e378:8000:63bf:a247:27dd'), false); // 93.184.216.34
+  assertEquals(
+    code(() => checkUrl('https://[2002:7f00:1::]/v1')),
+    'PRIVATE_ADDRESS',
+  );
+});
+
+Deno.test('safeFetch : 303, ou 301/302 après un POST, passe en GET sans corps', async () => {
+  const resolve = resolverOf({ 'api.example.com': ['93.184.216.34'] });
+  for (const [status, method, want] of [
+    [303, 'POST', 'GET'],
+    [303, 'PUT', 'GET'],
+    [302, 'POST', 'GET'],
+    [301, 'POST', 'GET'],
+    [307, 'POST', 'POST'],
+  ] as const) {
+    const seen: Array<{ method?: string; body?: unknown; type: string | null }> = [];
+    await safeFetch(
+      'https://api.example.com/a',
+      { method, body: '{"secret":1}', headers: { 'content-type': 'application/json' } },
+      {
+        resolve,
+        send: (_u, init) => {
+          seen.push({
+            method: init.method,
+            body: init.body,
+            type: new Headers(init.headers).get('content-type'),
+          });
+          return Promise.resolve(
+            seen.length === 1
+              ? reply(status, '', { location: 'https://api.example.com/b' })
+              : reply(200, 'ok'),
+          );
+        },
+      },
+    );
+    assertEquals(seen[1]!.method, want, `${status} ${method}`);
+    if (want === 'GET')
+      assertEquals([seen[1]!.body, seen[1]!.type], [undefined, null], `${status} ${method}`);
+    else assertEquals(seen[1]!.body, '{"secret":1}');
+  }
+});

@@ -90,6 +90,13 @@ function privateV6(g: number[]): boolean {
   const mapped = g.slice(0, 5).every((x) => x === 0) && (g[5] === 0xffff || g[5] === 0);
   const nat64 = g[0] === 0x64 && g[1] === 0xff9b;
   if (mapped || nat64) return privateV4([g[6]! >> 8, g[6]! & 255, g[7]! >> 8, g[7]! & 255]);
+  // 6to4 (2002::/16) : l'IPv4 est dans les groupes 2 et 3
+  if (g[0] === 0x2002) return privateV4([g[1]! >> 8, g[1]! & 255, g[2]! >> 8, g[2]! & 255]);
+  // Teredo (2001:0000::/32) : l'IPv4 du client est dans les 32 derniers bits, inversés (XOR 0xffffffff)
+  if (g[0] === 0x2001 && g[1] === 0) {
+    const [h, l] = [g[6]! ^ 0xffff, g[7]! ^ 0xffff];
+    return privateV4([h >> 8, h & 255, l >> 8, l & 255]);
+  }
   const top = g[0]!;
   return (
     (top & 0xfe00) === 0xfc00 || // adresses locales uniques fc00::/7
@@ -220,6 +227,14 @@ export async function safeFetch(
         // Une redirection est revérifiée comme l'adresse de départ ; les en-têtes (clé) ne suivent pas ailleurs
         const next = checkUrl(new URL(res.headers.get('location')!, url).href);
         if (next.host !== url.host) init = { ...init, headers: {} };
+        // 303, ou 301/302 après un POST : la suite passe en GET sans corps (le corps n'est pas renvoyé ailleurs)
+        const method = (init.method ?? 'GET').toUpperCase();
+        if (res.status === 303 || ((res.status === 301 || res.status === 302) && method === 'POST')) {
+          const headers = new Headers(init.headers);
+          headers.delete('content-type');
+          headers.delete('content-length');
+          init = { ...init, method: 'GET', body: undefined, headers };
+        }
         url = next;
         continue;
       }
