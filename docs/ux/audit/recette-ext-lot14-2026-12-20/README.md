@@ -113,7 +113,7 @@ Ce qui est conforme :
 
 - **7925cd28 :** OK. Le test cadres passe ses 6 contrôles, et la bulle vidéo a l'icône `info`.
 - **Page pour le propriétaire :** elle est claire, en français simple, et vérifiable ligne par ligne. Les libellés cités ont été comparés à `lib/frStrings.ts`. Il reste 5 retouches avant envoi :
-  1. **2.1 :** le bouton s'appelle « Démarrer », pas « Démarrer la capture ».
+  1. ~~**2.1 :** le bouton s'appelle « Démarrer »~~ : **retiré**, c'était mon erreur. La vue du mode affiche bien « Démarrer la capture » (`frStrings.start`). « Démarrer » (`startShort`) est un autre libellé.
   2. **Avant de commencer :** remplacer « Un compte TutoClick de test » par « Votre compte TutoClick, dans un espace réservé aux essais (créez un espace « Essais » si besoin) ». On ne crée pas de compte de test en production.
   3. **5.5 :** préciser « avec un identifiant d’essai, jamais le mot de passe d’un client ».
   4. **6.6 :** dire comment faire. « Ouvrez une page qui affiche un nom et une adresse fictifs (par exemple jean.dupont@example.com), puis filmez-la. »
