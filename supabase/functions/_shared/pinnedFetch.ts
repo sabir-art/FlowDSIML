@@ -1,8 +1,12 @@
 // L37 (dette L23, rebinding DNS) : POST HTTPS envoyé à l'adresse IP déjà contrôlée, sans nouvelle
 // résolution. La connexion TCP part vers cette IP, puis TLS est négocié et vérifié pour le nom d'hôte de
 // l'URL (SNI et certificat) : un serveur DNS hostile ne peut plus répondre une autre adresse entre le
-// contrôle et l'envoi. HTTP/1.1, « Connection: close », réponse lue jusqu'à MAX_RESPONSE octets de corps.
-import { MAX_RESPONSE, type Fetcher } from './lib.ts';
+// contrôle et l'envoi. HTTP/1.1, « Connection: close », réponse lue jusqu'à maxBody octets de corps.
+// Partagé (_shared) : utilisé par webhooks-dispatch, et par safeFetch pour les appels sortants vers des adresses
+// choisies par l'utilisateur.
+
+/** Envoi épinglé : `ip` est l'adresse déjà contrôlée, l'URL ne sert qu'au nom d'hôte (TLS) et au chemin. */
+export type PinnedFetcher = (url: string, init: RequestInit, ip: string) => Promise<Response>;
 
 /** Ouvre la connexion vers l'IP contrôlée ; `host` sert à TLS (SNI et vérification du certificat). */
 export type Dial = (ip: string, port: number, host: string) => Promise<Deno.Conn>;
@@ -56,7 +60,7 @@ export function dechunk(raw: Uint8Array, max: number): Uint8Array {
 }
 
 /** Fetcher qui n'utilise que l'IP fournie (troisième argument) ; `dial` est injecté pour les tests. */
-export function pinnedFetch(dial: Dial = tlsDial): Fetcher {
+export function pinnedFetch(maxBody: number, dial: Dial = tlsDial): PinnedFetcher {
   return async (rawUrl, init, ip) => {
     const url = new URL(rawUrl);
     const port = Number(url.port || 443);
@@ -128,11 +132,9 @@ export function pinnedFetch(dial: Dial = tlsDial): Fetcher {
           const head = dec.decode(raw.subarray(0, headEnd)).toLowerCase();
           chunked = /\r\ntransfer-encoding:[^\r\n]*chunked/.test(head);
           const cl = /\r\ncontent-length:\s*(\d+)/.exec(head);
-          // Corps lu au plus jusqu'à MAX_RESPONSE (plus l'enveloppe des morceaux en « chunked »)
+          // Corps lu au plus jusqu'à maxBody (plus l'enveloppe des morceaux en « chunked »)
           limit =
-            headEnd +
-            4 +
-            (chunked ? MAX_RESPONSE * 2 + 512 : Math.min(MAX_RESPONSE, cl ? Number(cl[1]) : MAX_RESPONSE));
+            headEnd + 4 + (chunked ? maxBody * 2 + 512 : Math.min(maxBody, cl ? Number(cl[1]) : maxBody));
         }
         if (raw.length >= limit) break;
         if (chunked && indexOf(raw, LAST_CHUNK, headEnd + 2) >= 0) break;
@@ -150,7 +152,7 @@ export function pinnedFetch(dial: Dial = tlsDial): Fetcher {
       out.delete('content-length');
       out.delete('transfer-encoding');
       const rest = raw.subarray(headEnd + 4);
-      const data = (chunked ? dechunk(rest, MAX_RESPONSE) : rest).slice(0, MAX_RESPONSE);
+      const data = (chunked ? dechunk(rest, maxBody) : rest).slice(0, maxBody);
       return new Response(NULL_BODY.has(status) ? null : data, { status, headers: out });
     };
     try {

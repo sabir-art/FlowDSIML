@@ -116,7 +116,7 @@ export function checkUrl(raw: string): URL | null {
 }
 
 export type Resolver = (host: string) => Promise<string[]>;
-/** Envoi vers l'IP contrôlée (troisième argument), sans nouvelle résolution du nom (pinned.ts). */
+/** Envoi vers l'IP contrôlée (troisième argument), sans nouvelle résolution du nom (_shared/pinnedFetch.ts). */
 export type Fetcher = (url: string, init: RequestInit, ip: string) => Promise<Response>;
 
 export interface Delivery {
