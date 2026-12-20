@@ -54,12 +54,19 @@ export type CustomProbe =
 export async function consoleAi<T>(action: string, extra: Record<string, unknown> = {}) {
   const { data, error } = await invokeAi({ action, ...extra });
   if (!error) return { ok: true as const, result: (data as { result: T }).result };
-  let body: { error?: string; cause?: string; status?: number } = {};
+  let body: { error?: string; cause?: string; status?: number; model?: string } = {};
   const ctx = (error as { context?: Response }).context;
   try {
     if (ctx && typeof ctx.json === 'function') body = await ctx.json();
   } catch {
     /* corps illisible : erreur générique */
   }
-  return { ok: false as const, error: body.error ?? 'NETWORK', cause: body.cause, status: body.status };
+  return {
+    ok: false as const,
+    error: body.error ?? 'NETWORK',
+    cause: body.cause,
+    status: body.status,
+    // r103 : modèle saisi refusé par le fournisseur (MODEL_REFUSED)
+    model: body.model,
+  };
 }

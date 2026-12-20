@@ -3509,3 +3509,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   sous 480 px il passe au-dessus d'« Annuler » et « Ajouter ».
 - `ai/index.ts` dépasse 600 lignes (625) : un seul sujet (routeur de l'Edge Function) ; l'appel aux modèles
   compatibles est dans `ai/customRun.ts` pour ne pas l'allonger davantage.
+- r103, recette UX (20/12) : un fournisseur qui ne sert pas `/models` (404 ou réponse illisible) renvoie `NO_LIST` ;
+  la saisie à la main est acceptée (10 modèles au plus) et chaque modèle est vérifié à l'enregistrement par une
+  demande minimale (1 jeton) ; un nom refusé (400 ou 404) est nommé (`MODEL_REFUSED`, « nom de modèle inconnu »).
+  Le test d'un fournisseur enregistré sans liste vérifie la clé sur son premier modèle.

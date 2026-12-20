@@ -246,6 +246,60 @@ const norm = (s) => (s || '').replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim();
   );
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/r103-p3-${WIDTH}${sfx}.png`, fullPage: true });
 
+  // ===== Recette UX (20/12) : fournisseur sans liste /models, saisie à la main vérifiée par le serveur =====
+  await add.click();
+  const nl = p.getByRole('dialog', { name: 'Ajouter un fournisseur compatible' });
+  await nl.waitFor();
+  ok(
+    (await nl.getByLabel('Ajouter un modèle').getAttribute('placeholder')) === 'Nom du modèle',
+    'champ des modèles : exemple « Nom du modèle »',
+  );
+  await nl.getByLabel('Nom affiché').fill('Serveur local');
+  await nl.getByLabel('Adresse de l’API').fill('https://sans-liste.example.com/v1');
+  await nl.getByLabel('Clé d’API').fill(GOOD);
+  await nl.getByRole('button', { name: 'Charger la liste' }).click();
+  await nl.locator('.console-ai-cmp-probe').waitFor();
+  const info = nl.locator('.console-ai-cmp-probe');
+  ok(
+    norm(await info.innerText()) ===
+      'Ce fournisseur ne donne pas sa liste : saisissez le nom exact du modèle.' &&
+      !(await info.getAttribute('class')).includes('is-bad') &&
+      (await nl.locator('.console-ai-cmp-pick').count()) === 0,
+    'sans liste : aide « saisissez le nom exact du modèle », sans erreur',
+  );
+  const mi = nl.getByLabel('Ajouter un modèle');
+  await mi.fill('inconnu-7b');
+  await mi.press('Enter');
+  await nl.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await nl.getByRole('alert').waitFor();
+  ok(
+    norm(await nl.getByRole('alert').innerText()) ===
+      'Le fournisseur refuse le modèle « inconnu-7b » : nom de modèle inconnu',
+    `modèle saisi refusé, nommé (${norm(await nl.getByRole('alert').innerText())})`,
+  );
+  await nl.getByRole('button', { name: 'Retirer inconnu-7b' }).click();
+  await nl.getByLabel('Clé d’API').fill(GOOD);
+  await mi.fill('llama-local');
+  await mi.press('Enter');
+  await nl.getByRole('button', { name: 'Ajouter', exact: true }).click();
+  await nl.waitFor({ state: 'hidden' });
+  const local = p.locator('.console-ai-row').filter({ has: p.locator('b', { hasText: 'Serveur local' }) });
+  await local.waitFor();
+  ok(
+    norm(await local.locator('.console-ai-cmp-url').innerText()) ===
+      'https://sans-liste.example.com/v1 · 1 modèle',
+    'sans liste : fournisseur ajouté avec le modèle saisi',
+  );
+  await p.waitForTimeout(400);
+  ok(
+    (await optionsOf(p.locator('#ai-fn-write'))).includes('llama-local'),
+    'llama-local dans « Modèle par fonction »',
+  );
+  ok(
+    (await optionsOf(p.locator('#ai-rule-fast'), { disabled: true })).includes('llama-local'),
+    'llama-local dans les règles d’Auto, non choisissable',
+  );
+
   // La clé ne revient jamais au navigateur
   const page = await p.content();
   ok(

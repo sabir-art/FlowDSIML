@@ -4,7 +4,7 @@
 // base). Les appels sortants passent par l'adaptateur openaiCompat, donc par safeFetch.
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import { customAction, type CustomRow } from '../_shared/ai/custom.ts';
-import { probe } from '../_shared/ai/providers/openaiCompat.ts';
+import { ping, probe } from '../_shared/ai/providers/openaiCompat.ts';
 import type { ConsoleReply } from '../_shared/ai/console.ts';
 
 const RPC_CODES = ['NO_VAULT', 'NOT_FOUND', 'BAD_NAME', 'BAD_URL', 'BAD_KEY', 'BAD_MODELS'];
@@ -50,6 +50,7 @@ export async function customRoute(
       return error || typeof data !== 'string' || !data ? null : data;
     },
     probe: (url, key) => probe(url, key),
+    ping: (url, key, model) => ping(url, key, model),
     tested: async (id, r, uid) => {
       const { error } = await admin.rpc('ai_custom_tested', {
         p_id: id,

@@ -4452,17 +4452,26 @@ function aiConsole(state, body, route, json) {
     const listed = ['codestral', 'mistral-large', 'mistral-small'];
     const probe = /injoignable/.test(url)
       ? { ok: false, ms: 10000, cause: 'NETWORK' }
-      : /bonne/.test(key)
-        ? { ok: true, ms: 240, models: listed }
-        : { ok: false, ms: 180, cause: 'KEY_REFUSED' };
+      : /sans-liste/.test(url)
+        ? { ok: false, ms: 120, cause: 'NO_LIST' }
+        : /bonne/.test(key)
+          ? { ok: true, ms: 240, models: listed }
+          : { ok: false, ms: 180, cause: 'KEY_REFUSED' };
     if (body.action === 'console_custom_probe') return json(route, 200, { result: probe });
     if (body.action !== 'console_custom_save') return json(route, 400, { error: 'BAD_REQUEST' });
     const name = String(body.name ?? '').trim();
     if (!name || name.length > 40) return json(route, 400, { error: 'BAD_NAME' });
     const models = Array.isArray(body.models) ? [...new Set(body.models)] : [];
     if (!models.length) return json(route, 400, { error: 'BAD_MODELS' });
-    if (!probe.ok) return json(route, 422, { error: 'TEST_FAILED', cause: probe.cause });
-    if (!models.every((m) => listed.includes(m))) return json(route, 400, { error: 'BAD_MODELS' });
+    if (probe.cause === 'NO_LIST') {
+      // Recette UX (20/12) : sans liste, chaque modèle saisi est vérifié (faux ping : « inconnu… » refusé)
+      if (models.length > 10) return json(route, 400, { error: 'BAD_MODELS' });
+      if (!/bonne/.test(key))
+        return json(route, 422, { error: 'MODEL_REFUSED', model: models[0], cause: 'KEY_REFUSED' });
+      const bad = models.find((m) => m.startsWith('inconnu'));
+      if (bad) return json(route, 422, { error: 'MODEL_REFUSED', model: bad, cause: 'MODEL_UNKNOWN' });
+    } else if (!probe.ok) return json(route, 422, { error: 'TEST_FAILED', cause: probe.cause });
+    else if (!models.every((m) => listed.includes(m))) return json(route, 400, { error: 'BAD_MODELS' });
     const now = new Date().toISOString();
     const row = {
       id: known?.id ?? `00000000-0000-4000-8000-${String(list.length + 1).padStart(12, '0')}`,
