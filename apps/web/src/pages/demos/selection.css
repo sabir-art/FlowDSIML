@@ -112,6 +112,8 @@
   text-decoration: underline;
 }
 .sel-sep {
+  /* Jamais rétréci par la ligne unique de la barre (recette UX 5288ce8a) */
+  flex: none;
   width: 1px;
   height: 24px;
   margin: 0 var(--fd-space-0-5);
