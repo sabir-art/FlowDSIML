@@ -190,6 +190,21 @@ const cnt = (n) => new RegExp(narrow ? `^${n} sélectionnées?` : `^${n} démos?
   } else {
     await wideLayout(['Dupliquer', 'Déplacer vers…', 'Étiquettes', 'Archiver'], 'une');
     ok((await bar.locator('.sel-sep').count()) === 1, 'séparateur avant Supprimer');
+    // Liste très étroite : « Tout sélectionner (n) » replié en dernier, en tête du menu et séparé des actions
+    await page.evaluate(() => (document.querySelector('.demos-section').style.maxWidth = '470px'));
+    await page.waitForFunction(() => !document.querySelector('.sel-all'));
+    await bar.getByRole('button', { name: 'Autres actions' }).click();
+    const head = await page.evaluate(() => {
+      const list = document.querySelector('[role="menu"]');
+      return [...list.children].slice(0, 2).map((x) => x.getAttribute('role') + ':' + x.textContent.trim());
+    });
+    ok(
+      head[0] === 'menuitem:Tout sélectionner (2)' && head[1] === 'separator:',
+      `« Tout sélectionner » replié : en tête du menu, puis un filet (${JSON.stringify(head)})`,
+    );
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => (document.querySelector('.demos-section').style.maxWidth = ''));
+    await page.waitForSelector('.sel-all');
   }
   ok(
     (await bar.getByRole('button', { name: 'Vider la sélection' }).count()) === 1,
@@ -322,7 +337,8 @@ const cnt = (n) => new RegExp(narrow ? `^${n} sélectionnées?` : `^${n} démos?
   await bar.getByRole('button', { name: 'Vider la sélection' }).click();
 
   // ===== Vue liste : colonne de 48 px, en-tête à trois états =====
-  if (!narrow) {
+  // Sous 768 px, la liste n'a pas d'en-tête de colonnes (thead masqué)
+  if (WIDTH >= 768) {
     await page.getByRole('radio', { name: 'Liste' }).click();
     await page.waitForSelector('.demo-table');
     const head = page.locator('.demo-table thead .sel-col input');
