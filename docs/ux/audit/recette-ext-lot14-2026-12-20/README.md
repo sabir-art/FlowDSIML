@@ -79,3 +79,32 @@ Ce correctif était la limite L1. Tests rejoués :
 - `html-composants` : OK.
 
 Le texte tapé ne sort jamais, et l'état choisi, qui n'est pas une donnée personnelle, est gardé. C'est la règle voulue. Il reste à revérifier sur Wikipédia (« Standard », « Clair ») au prochain passage du banc.
+
+## Limites codées — f7b8998e, ab75f30c, a06f7a79, 5d4bc418 (20/12)
+
+Verdict : **OK**, avec 1 P3.
+
+Tests rejoués sur 5d4bc418 :
+- html-donnees-chargees 4 ok ;
+- cadres 6 ok ;
+- html-composants 6 ok ;
+- html-etat-formulaire 4 ok ;
+- popup 157 ok ;
+- a11y 56 ok ;
+- guided 19 ok ;
+- barre-etroite 274 ok.
+
+Ce qui est conforme :
+- **L4 :** le chiffre du haut ne compte que le visible. La ligne « Et 40 valeurs dans les données chargées par la page, remplacées par précaution. » est sur la carte. À 0 donnée visible, la carte reste, sans « Voir », avec « Pourquoi ? ». C'est juste : la ligne de précaution a besoin de sa carte.
+- **L3, L5, L8 :** la ligne d'aide est présente dans les vues HTML et Sandbox seulement.
+- **L2 :** les composants à arbre caché sont recopiés (MDN de 66–72 % à 97,4 %). C'est mieux que mon classement en « chantier à part ».
+- **L9 :** les clics dans un cadre du même site sont réellement capturés, sans annonce. Pour un cadre d'un autre site, une annonce s'affiche une fois par cadre.
+
+**Texte L9 en captures d'écran :** « Cliquez à côté du cadre pour garder l’écran. » est validé. Le bouton « Ajouter une capture » n'existe pas dans la barre, et mon texte était faux. Le nouveau dit ce qui marche aujourd'hui. On ne crée pas de nouveau contrôle pour un cas rare.
+
+![Annonces de cadre : captures, HTML, vidéo](l9-annonces-cadre.png)
+![L4 : 0 donnée visible, 40 valeurs chargées](l4-donnees-chargees.png)
+
+### P3
+
+- **Bulle vidéo :** « Les clics dans ce cadre ne sont pas repérés. » n'a pas d'icône, alors que la bulle HTML a `info`. Il faut ajouter `info` en tête, pour que les deux bulles d'information de la barre se ressemblent. La carte des captures garde son modèle : tuile d'icône et « Compris », comme au lot 8.
