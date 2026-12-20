@@ -3568,11 +3568,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   La spec demandait 24 px. Je n'ai pas touché au garde : la case garde sa taille de 18 px, et toute la pastille de
   32 px (un `label`) est cliquable, ce qui donne une cible plus grande que 24 px. La case de la vue liste passe
   aussi de 20 px à 18 px. À valider par l'UX.
-  Étiquettes, Archiver). Choix seul : le lien « Tout sélectionner (n) » passe dans « ⋯ » en tout dernier recours,
-  après Archiver.
-  (« 2 sélectionnées », planche), Supprimer, « ⋯ », fermeture.
-  jetons, rien si le mouvement est réduit). L'UX doit dire si les démos par captures, qui ne rebondissent pas
-  aujourd'hui, reçoivent le même rebond.
 
 ## 20/12 · Extension, lot 14 « vrais sites » (dev extension, validé par le chef et la lead UX)
 
