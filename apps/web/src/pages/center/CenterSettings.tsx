@@ -888,6 +888,7 @@ export function CenterSettings() {
           logoUrl={logoUrl}
           brand={brand}
           wsName={current?.name}
+          catalogDemos={catalogDemos}
         />
       </div>
       {managing && (
