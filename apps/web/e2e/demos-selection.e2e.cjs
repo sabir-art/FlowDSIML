@@ -40,6 +40,37 @@ const cnt = (n) => new RegExp(narrow ? `^${n} sélectionnées?` : `^${n} démos?
   };
   const bar = page.locator('[role=toolbar][aria-label="Actions sur la sélection"]');
   const boxes = page.locator('.demo-card .sel-pick input');
+  /**
+   * Recette UX ec3f7515 : une seule ligne de 56 px dans la largeur de la liste. Compteur, Supprimer et fermeture
+   * toujours visibles ; les actions qui ne tiennent pas sont dans « ⋯ » (« Autres actions »), dans l'ordre
+   * Copier les liens, Déplacer vers…, Dupliquer, Étiquettes, Archiver.
+   */
+  const OVER = ['Copier les liens', 'Déplacer vers…', 'Dupliquer', 'Étiquettes', 'Archiver'];
+  async function wideLayout(expected, tag) {
+    const h = await bar.evaluate((e) => e.getBoundingClientRect().height);
+    ok(h === 56, `${tag} : barre sur une ligne de 56 px (${h})`);
+    const visible = await bar
+      .locator(':scope > button')
+      .evaluateAll((l) => l.map((x) => x.getAttribute('aria-label') || x.textContent.trim()));
+    let folded = [];
+    const more = bar.getByRole('button', { name: 'Autres actions' });
+    if (await more.count()) {
+      await more.click();
+      folded = (await page.getByRole('menuitem').allTextContents()).map((x) => x.trim());
+      await page.keyboard.press('Escape');
+    }
+    const all = new Set([...visible, ...folded]);
+    const order = OVER.filter((x) => expected.includes(x));
+    ok(
+      expected.every((x) => all.has(x)) &&
+        JSON.stringify(folded) ===
+          JSON.stringify(
+            order.slice(0, folded.length).sort((a, b) => expected.indexOf(a) - expected.indexOf(b)),
+          ) &&
+        ['Supprimer', 'Vider la sélection'].every((x) => visible.includes(x)),
+      `${tag} : actions visibles ${JSON.stringify(visible)}, dans « ⋯ » ${JSON.stringify(folded)}`,
+    );
+  }
   const toastText = async () => (await page.locator('.toasts .toast-text').allTextContents()).join(' | ');
   const waitToast = (re) =>
     page.waitForFunction(
@@ -157,8 +188,7 @@ const cnt = (n) => new RegExp(narrow ? `^${n} sélectionnées?` : `^${n} démos?
     ok((await bar.getByRole('button', { name: 'Supprimer' }).count()) === 1, '390 : Supprimer visible');
     ok((await bar.getByRole('button', { name: 'Autres actions' }).count()) === 1, '390 : menu « ⋯ »');
   } else {
-    for (const name of ['Dupliquer', 'Déplacer vers…', 'Étiquettes', 'Archiver', 'Supprimer'])
-      ok((await bar.getByRole('button', { name }).count()) === 1, `bouton « ${name} »`);
+    await wideLayout(['Dupliquer', 'Déplacer vers…', 'Étiquettes', 'Archiver'], 'une');
     ok((await bar.locator('.sel-sep').count()) === 1, 'séparateur avant Supprimer');
   }
   ok(
@@ -172,10 +202,7 @@ const cnt = (n) => new RegExp(narrow ? `^${n} sélectionnées?` : `^${n} démos?
   ok(cnt(2).test(norm(await bar.textContent())), 'Maj + clic : plage cochée');
   ok(!/Tout sélectionner/.test(norm(await bar.textContent())), 'tout le filtre pris : plus de lien');
   if (!narrow)
-    ok(
-      (await bar.getByRole('button', { name: 'Copier les liens' }).count()) === 1,
-      'une publiée : « Copier les liens »',
-    );
+    await wideLayout(['Dupliquer', 'Déplacer vers…', 'Étiquettes', 'Archiver', 'Copier les liens'], 'deux');
   await shot('deux');
   await boxes.nth(1).focus();
   await page.keyboard.press('Escape');
@@ -199,7 +226,7 @@ const cnt = (n) => new RegExp(narrow ? `^${n} sélectionnées?` : `^${n} démos?
   await boxes.first().click();
   await boxes.nth(1).click();
   const act = async (name) => {
-    if (narrow && name !== 'Supprimer') {
+    if (name !== 'Supprimer' && (await bar.getByRole('button', { name, exact: true }).count()) === 0) {
       await bar.getByRole('button', { name: 'Autres actions' }).click();
       await page.getByRole('menuitem', { name }).click();
     } else await bar.getByRole('button', { name }).click();

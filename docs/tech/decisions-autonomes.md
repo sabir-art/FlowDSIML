@@ -3546,4 +3546,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - r107, recette UX 15dfec6b : la barre d'actions est centrée sur la liste et tient dans sa largeur. Elle ne recouvre
   donc jamais la colonne Dossiers. Quand la liste est trop étroite pour tout montrer (1440 px avec la colonne), elle
   passe sur deux lignes, comme sur la planche. À 390 px elle reste sur une ligne de 56 px : compteur court
-  (« 2 sélectionnées », planche), Supprimer, « ⋯ », fermeture.
+  (« 2 sélectionnées », planche), Supprimer, « ⋯ », fermeture. Remplacé par la décision UX ec3f7515 : toujours
+  une ligne ; les actions qui ne tiennent pas passent dans « ⋯ » (Copier les liens, Déplacer vers…, Dupliquer,
+  Étiquettes, Archiver). Choix seul : le lien « Tout sélectionner (n) » passe dans « ⋯ » en tout dernier recours,
+  après Archiver.

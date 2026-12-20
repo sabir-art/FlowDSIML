@@ -80,13 +80,13 @@
   display: flex;
   align-items: center;
   gap: var(--fd-space-1);
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   /* Largeur du contenu (un élément fixé à « left » ne mesurerait que la place à sa droite) */
   width: max-content;
-  /* Dans la largeur de la liste : sur deux lignes si elle ne tient pas */
+  /* Une ligne dans la largeur de la liste : ce qui ne tient pas passe dans « ⋯ » (SelectionBar) */
   max-width: min(calc(100vw - 32px), var(--sel-w, 100vw));
   min-height: 56px;
-  padding: var(--fd-space-1) var(--fd-space-2) var(--fd-space-1) var(--fd-space-4);
+  padding: 0 var(--fd-space-2) 0 var(--fd-space-4);
   border: 1px solid var(--fd-color-border);
   border-radius: var(--fd-radius-overlay);
   background: var(--fd-color-surface-raised);
@@ -126,7 +126,6 @@
 /* À 390 px : la largeur moins 16 px de chaque côté, boutons de 44 px */
 @media (max-width: 639px) {
   .sel-bar {
-    flex-wrap: nowrap;
     width: calc(100vw - 32px);
     padding: 0 var(--fd-space-1) 0 var(--fd-space-3);
   }
