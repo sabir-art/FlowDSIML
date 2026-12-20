@@ -586,18 +586,8 @@ export function Player({
       ? { page: step.id, advance: 'click' as const, hotspot: step.hotspots[0] }
       : null;
   const point = gBubble ?? htmlBubble;
-  /**
-   * Démo HTML guidée (spec html-guidee-copie-fixe) : clic hors de l'élément montré, la bulle de l'étape se rappelle
-   * par un léger rebond (classe relancée à chaque clic ; rien si le mouvement est réduit, voir la feuille).
-   */
-  const nudgeTip = useCallback(() => {
-    const tip = document.querySelector<HTMLElement>('.p-stage > .p-tip[role="dialog"]');
-    if (!tip) return;
-    tip.classList.remove('p-tip--nudge');
-    void tip.offsetWidth;
-    tip.classList.add('p-tip--nudge');
-    tip.addEventListener('animationend', () => tip.classList.remove('p-tip--nudge'), { once: true });
-  }, []);
+  /** Démo HTML guidée (spec html-guidee-copie-fixe) : clic hors de l'élément montré, la bulle se rappelle. */
+  const nudgeTip = useCallback(() => nudgeBubble(document), []);
   useEffect(() => {
     if (gBubble && !shownSteps.current.has(gs.k)) {
       shownSteps.current.add(gs.k);
@@ -2097,6 +2087,14 @@ function ImageStep({
           : undefined
       }
       onPointerLeave={freeOn ? () => setPtr(null) : undefined}
+      onClick={(e) => {
+        // Clic sur la capture hors de l'élément montré : la bulle se rappelle (aucun message)
+        if (!step.hotspots.length || playing) return;
+        const el = e.target as Element;
+        if (el.closest('.p-tip, .p-sheet, .p-beacon, button, a, input, [role="button"], [role="dialog"]'))
+          return;
+        nudgeBubble(e.currentTarget);
+      }}
     >
       <div
         class={`p-zoom${zoom?.transition === 'instant' ? ' is-instant' : ''}`}
@@ -2406,6 +2404,20 @@ function HtmlWindow({
       {children}
     </TabWindow>
   );
+}
+
+/**
+ * Spec html-guidee-copie-fixe (UX 3c5d5881) : un clic hors de l'élément montré ne fait rien, la bulle de l'étape se
+ * rappelle par un léger rebond. Même règle pour les démos par captures et les démos HTML guidées. Classe relancée à
+ * chaque clic ; rien si le mouvement est réduit (voir player-glossaire.css).
+ */
+function nudgeBubble(root: ParentNode) {
+  const tip = root.querySelector<HTMLElement>('.p-stage > .p-tip[role="dialog"]');
+  if (!tip) return;
+  tip.classList.remove('p-tip--nudge');
+  void tip.offsetWidth;
+  tip.classList.add('p-tip--nudge');
+  tip.addEventListener('animationend', () => tip.classList.remove('p-tip--nudge'), { once: true });
 }
 
 /** Bulle avec flèche pointant la pastille ; en mode compact, feuille ancrée en bas (hors image). */

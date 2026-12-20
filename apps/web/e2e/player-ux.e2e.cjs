@@ -64,6 +64,21 @@ const DEMO = manifest.demoId;
     'PL2b : l’image zoomée couvre tout le cadre',
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/22-player-zoom.png` });
+  // Spec html-guidee-copie-fixe (UX 3c5d5881) : clic sur la capture hors de l'élément montré, la bulle rebondit,
+  // l'étape ne change pas et aucun message n'apparaît
+  {
+    const before = await tip.textContent();
+    const beacon = await page.locator('.p-beacon').first().boundingBox();
+    // Coin de la capture le plus loin de la pastille
+    const x = beacon.x > stage.x + stage.width / 2 ? stage.x + 20 : stage.x + stage.width - 20;
+    const y = beacon.y > stage.y + stage.height / 2 ? stage.y + 20 : stage.y + stage.height - 20;
+    await page.mouse.click(x, y);
+    await page.waitForTimeout(60);
+    ok(
+      (await tip.getAttribute('class')).includes('p-tip--nudge') && (await tip.textContent()) === before,
+      'captures : clic hors de l’élément montré, la bulle rebondit, même étape',
+    );
+  }
   await page.close();
 
   // Mobile : pastille visible, titre sur 2 lignes, formulaire bloquant
