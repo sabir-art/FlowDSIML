@@ -73,11 +73,12 @@ function cleanAttribs(
     )
       continue;
     if (URL_ATTRS.has(name) && BAD_URL.test(v)) continue;
-    if (tag === 'input' && (name === 'value' || name === 'checked')) {
+    // Données tapées retirées (mots de passe possibles) ; l'état affiché (`checked` des cases et boutons radio,
+    // `selected` des listes) est gardé, comme dans packages/core/src/htmlSanitize.ts (décision du 20/12)
+    if (tag === 'input' && name === 'value') {
       const type = (attribs.type ?? 'text').toLowerCase();
-      if (name === 'checked' || !['button', 'submit', 'reset', 'image'].includes(type)) continue;
+      if (!['button', 'submit', 'reset', 'image'].includes(type)) continue;
     }
-    if (tag === 'option' && name === 'selected') continue;
     if (tag === 'form' && ['action', 'method', 'target'].includes(name)) continue;
     if (tag === 'a' && name === 'target') continue;
     // L49 §4.1 : lien signalé par Google Safe Browsing, bloqué (jamais autorisable), interne ou non

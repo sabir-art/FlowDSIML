@@ -3505,3 +3505,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   formation, ou aucune rendue visible). Elle ne passe à « Fait » qu'avec au moins une formation visible.
 - Découpage de `CenterSettings.tsx` (rangement, après r123) : quatre cartes (Adresse, Identité, Style, Accès), balisage
   déplacé tel quel ; preuve « zéro changement visuel » par `styles-instantane.cjs` entre la base et la branche.
+- Copie HTML fixe, décision du chef (20/12) : `checked` (cases, boutons radio) et `selected` (listes) sont gardés,
+  c'est l'état affiché ; `value` des champs de saisie et le texte des `<textarea>` restent retirés (données tapées,
+  mots de passe possibles). Les deux nettoyeurs (`packages/core/src/htmlSanitize.ts`, `html-ingest/lib.ts`) restent
+  identiques sur ce point. Pas d'e2e du lecteur : aucun existant ne fait passer une page par le nettoyeur (le faux
+  backend sert du HTML déjà nettoyé) ; couvert par le test unitaire de core et le test Deno de html-ingest.
