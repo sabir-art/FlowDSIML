@@ -134,6 +134,38 @@ async function barReady(
   );
 }
 
+/** Instants (ms après le début du chargement) où l'on vérifie que la barre est revenue. */
+const BAR_BACK_MS = [0, 300, 800, 1500, 2500, 4000];
+const barBackRuns = new Map<number, number>();
+/**
+ * Changement de page pendant une capture d'écran ou une vidéo : la barre est reposée dès que la nouvelle
+ * page est lisible, sans attendre la fin de son chargement. Sur un vrai site (publicités, images lentes),
+ * cette fin arrive plusieurs secondes après l'affichage : la page restait sans barre et les clics faits
+ * entre-temps étaient perdus sans rien dire. Le début du chargement est signalé avant que la nouvelle page
+ * ne remplace l'ancienne : on redemande donc à la barre si elle est là, plusieurs fois, et on la pose dès
+ * qu'elle ne répond plus (Chrome l'exécute alors quand la page est lisible). La fin du chargement reste
+ * le dernier filet. La copie HTML, elle, attend toujours la page complète.
+ */
+async function barBackEarly(tabId: number) {
+  const run = (barBackRuns.get(tabId) ?? 0) + 1;
+  barBackRuns.set(tabId, run);
+  let at = 0;
+  for (const ms of BAR_BACK_MS) {
+    if (ms > at) await new Promise((r) => setTimeout(r, ms - at));
+    at = ms;
+    // Un chargement plus récent du même onglet a pris le relais
+    if (barBackRuns.get(tabId) !== run) return;
+    const s = await getState();
+    if (!s.recording || s.mode === 'html') break;
+    const there = await browser.tabs.sendMessage(tabId, { type: 'fd:bar-ping' }).then(
+      (r) => r === true,
+      () => false,
+    );
+    if (!there) await inject(tabId, s.mode);
+  }
+  if (barBackRuns.get(tabId) === run) barBackRuns.delete(tabId);
+}
+
 /**
  * Démarrage sans barre : la capture ne reste jamais « en cours » sans rien dire. Tout est annulé, l'état
  * revient au choix du mode et le popup affiche « La capture n'a pas démarré… » (r109, constat 9).
@@ -988,11 +1020,17 @@ export default defineBackground(() => {
   });
   // Réinjection après navigation dans un onglet suivi.
   browser.tabs.onUpdated.addListener((tabId, info, tab) => {
-    if (info.status !== 'complete') return;
+    if (info.status !== 'complete' && info.status !== 'loading') return;
     void getState().then(async (s) => {
       if (!s.recording) return;
       const t = tracked(s, tabId) ?? (s.tabId === tabId ? { id: tabId, n: 1, title: '' } : null);
       if (!t) return;
+      // Page en cours de chargement : la barre revient dès que la page est lisible (lot 14)
+      // (un onglet suivi qui vient de s'ouvrir est d'abord préparé, à la fin de son premier chargement)
+      if (info.status === 'loading') {
+        if (t.n === 1 || s.debugged?.includes(tabId)) void barBackEarly(tabId);
+        return;
+      }
       if (t.n > 1) {
         await setState({
           tabs: (s.tabs ?? []).map((x) =>
