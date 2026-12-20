@@ -1,0 +1,106 @@
+# Extension : vérifications à la main avant la 0.4.0
+
+Cette page est pour le propriétaire. Elle liste ce que les tests automatiques **ne peuvent pas** vérifier,
+parce qu'ils tournent dans un navigateur sans écran : le vrai popup, les fenêtres de Chrome, la vraie
+vidéo d'un onglet, un vrai micro. Tout le reste est déjà testé automatiquement à chaque modification.
+
+Comptez 30 à 40 minutes. Cochez chaque ligne. Si une ligne ne donne pas le résultat attendu, notez son
+numéro et ce que vous avez vu (une capture d'écran aide beaucoup) et envoyez-le au chef d'orchestre.
+
+## Avant de commencer
+
+- Un ordinateur avec Google Chrome, un micro et, si possible, une webcam.
+- L'extension TutoClick installée dans sa version à vérifier, et épinglée (icône visible à droite de la
+  barre d'adresse).
+- Un compte TutoClick de test. N'utilisez pas de données réelles de clients pendant ces essais.
+- Trois sites ouverts dans des onglets : une page de Wikipédia, un site d'actualité (avec publicités et
+  bandeau de cookies), et une application où l'on se connecte (par exemple votre propre outil de test).
+
+## 1. Ouvrir le popup et se connecter
+
+| N° | À faire | Résultat attendu |
+|---|---|---|
+| 1.1 | Sur la page de Wikipédia, cliquez sur l'icône TutoClick. | Le popup s'ouvre. Il affiche la connexion, ou directement les 4 modes si vous êtes déjà connecté. |
+| 1.2 | Connectez-vous. | Les 4 modes s'affichent : Captures d'écran, HTML, Sandbox, Vidéo. Une ligne dit « Sur … · fr.wikipedia.org ». |
+| 1.3 | Ouvrez un nouvel onglet vide de Chrome, puis le popup. | Un bandeau dit « Cette page ne peut pas être capturée ». Les 4 modes sont grisés. |
+| 1.4 | Ouvrez un fichier PDF dans Chrome, puis le popup. | Même bandeau, modes grisés. La ligne du haut donne le nom du fichier, pas l'adresse entière. |
+
+## 2. L'autorisation de Chrome (premier démarrage sur un site)
+
+| N° | À faire | Résultat attendu |
+|---|---|---|
+| 2.1 | Sur Wikipédia, choisissez « Captures d'écran », puis « Démarrer la capture ». | Un encart « La capture n'a pas encore démarré » explique pourquoi Chrome demande une autorisation. |
+| 2.2 | Cliquez sur « Continuer », puis sur « Autoriser » dans la fenêtre de Chrome. | La capture démarre **toute seule**, sans recliquer sur « Démarrer ». La barre TutoClick apparaît en bas de la page. |
+| 2.3 | Terminez, puis recommencez sur un **autre** site et choisissez cette fois « Capturer seulement cette page ». | La capture démarre sur cette page. Si vous cliquez sur un lien vers une autre page, la capture ne suit pas, et le popup l'explique. |
+| 2.4 | Recommencez sur un troisième site et **refusez** dans la fenêtre de Chrome. | Un message « Chrome n'a pas donné l'autorisation » propose « Démarrer sur cette page ». Rien ne reste bloqué. |
+
+Le point 2.3 est le plus important : aucun test automatique ne peut le prouver.
+
+## 3. Captures d'écran
+
+| N° | À faire | Résultat attendu |
+|---|---|---|
+| 3.1 | Sur Wikipédia, démarrez. Cliquez sur un titre, un paragraphe, puis un lien vers un autre article. | À chaque clic, une petite carte « Étape n capturée » apparaît au-dessus de la barre. Sur la nouvelle page, la barre revient en moins de deux secondes. |
+| 3.2 | Cliquez sur « Pause », cliquez dans la page, puis reprenez. | En pause, le compteur d'étapes ne bouge pas. Après la reprise, il avance de nouveau. |
+| 3.3 | Dans la barre, choisissez « Élément », cliquez sur un bouton. Puis « Zone », tracez une zone, validez, cliquez dedans. | Aucune erreur. À la vérification, la vignette montre le cadre autour de l'élément, puis la zone tracée. |
+| 3.4 | Cliquez sur « Terminer ». | Si des données personnelles sont repérées, l'écran « Vérifier les données avant l'envoi » s'ouvre. Sinon, la barre affiche « Envoi des étapes… » et la démo s'ouvre dans TutoClick. |
+| 3.5 | Regardez chaque image dans l'éditeur. | Chaque image montre la page **au moment du clic**, nette, sans la barre TutoClick ni la carte. |
+| 3.6 | Sur le site d'actualité, démarrez et cliquez sur « Accepter » du bandeau de cookies. Terminez et regardez l'image de cette étape. | L'image devrait montrer la page **avec** le bandeau. Si elle montre la page sans le bandeau, notez-le : c'est le seul défaut connu non confirmé (il n'apparaît que sur des pages très lourdes). |
+| 3.7 | Sur le site d'actualité, cliquez sur un article, puis tout de suite sur son titre pendant que la page finit de charger. | Le clic est capturé. Si une étape est manquée, une carte orange le dit : « La dernière étape n'a pas été capturée ». Jamais de silence. |
+
+## 4. Ajouter à une démo et capture guidée
+
+| N° | À faire | Résultat attendu |
+|---|---|---|
+| 4.1 | Dans le popup, cliquez sur « Changer », choisissez « Ajouter à une démo » et une démo existante. Faites 2 captures, terminez. | La vérification dit « Destination : ajout à « … », à la fin » et le bouton « Flouter et ajouter 2 étapes ». Dans l'éditeur, les 2 étapes sont à la fin de la démo choisie. |
+| 4.2 | Choisissez une démo qui a des étapes « À capturer ». Démarrez. | La barre affiche « 1 / n · titre de l'étape ». Après la dernière, une carte verte dit « Toutes les étapes sont capturées ». |
+
+## 5. HTML et Sandbox
+
+| N° | À faire | Résultat attendu |
+|---|---|---|
+| 5.1 | Ouvrez la vue « HTML » ou « Sandbox » du popup. | Une ligne d'aide dit d'accepter les cookies et de fermer les fenêtres avant de démarrer. |
+| 5.2 | Sur le site d'actualité, acceptez d'abord les cookies, puis démarrez en « Sandbox ». Cliquez sur un article. Terminez. | L'écran « Vérifier avant l'envoi » annonce 2 pages. Le nombre de « données personnelles » reste raisonnable ; les valeurs des données chargées par la page sont dites sur une ligne à part. |
+| 5.3 | Envoyez, puis ouvrez la démo dans l'éditeur et dans l'aperçu. | Les pages ressemblent au site : mise en page, images, menus. Rien ne se charge depuis Internet (coupez le réseau pour le vérifier si vous voulez). |
+| 5.4 | Sur une page qui a des cases cochées ou une liste déroulante, faites une copie HTML. | Dans la copie, les cases et la liste sont dans le même état que sur le site. Aucun texte que vous avez tapé dans un champ n'y figure. |
+| 5.5 | Dans votre application de test, connectez-vous **pendant** une capture HTML. | Le mot de passe n'apparaît nulle part : ni dans l'écran de vérification, ni dans la démo. |
+
+## 6. Vidéo
+
+| N° | À faire | Résultat attendu |
+|---|---|---|
+| 6.1 | Choisissez « Vidéo », activez « Micro », démarrez. | Chrome demande le micro la première fois. Après « Autoriser », un compte à rebours de 3 secondes, puis l'enregistrement commence. |
+| 6.2 | Parlez, cliquez sur 3 éléments, mettez en pause 5 secondes, reprenez, terminez. | La barre affiche le chronomètre et « 3 clics repérés ». En pause, elle dit que rien n'est enregistré. |
+| 6.3 | Sur l'écran « Vérifier la vidéo », lisez la vidéo. | L'image est **celle de l'onglet** (pas un écran noir), à la bonne taille, sans la barre TutoClick. On entend votre voix. La pause n'y est pas. |
+| 6.4 | Recommencez avec la webcam et « Son de l'onglet » sur une page qui joue du son. | La pastille de la webcam est dans la vidéo ; le son de la page s'entend avec votre voix. |
+| 6.5 | Refusez le micro dans la fenêtre de Chrome. | Un message clair propose de continuer sans micro ou de l'autoriser. Rien ne reste bloqué. |
+| 6.6 | Si une donnée personnelle est à l'écran pendant la vidéo (un nom, une adresse). | Elle est listée dans « Zones masquées » et floutée dans la vidéo. |
+
+Le point 6.3 est important : les tests automatiques utilisent une fausse image, jamais la vraie vidéo
+d'un onglet.
+
+## 7. Cas particuliers
+
+| N° | À faire | Résultat attendu |
+|---|---|---|
+| 7.1 | Pendant une capture d'écran, cliquez dans une vidéo ou une carte intégrée d'un autre site (YouTube, Google Maps). | Une carte dit « Les clics dans ce cadre ne sont pas capturés ». Elle n'apparaît qu'une fois par cadre. |
+| 7.2 | Activez « Suivre les nouveaux onglets », démarrez, cliquez sur un lien qui ouvre un nouvel onglet, cliquez dedans. | La barre apparaît dans le nouvel onglet avec « Onglet 2 », et le clic y est capturé. |
+| 7.3 | Réduisez la fenêtre de Chrome à environ un tiers de l'écran pendant une capture. | La barre reste entière et lisible ; les libellés se raccourcissent, rien n'est coupé. |
+| 7.4 | Passez Chrome en thème sombre, ouvrez le popup et démarrez une capture. | Popup, barre et cartes sont lisibles en sombre. |
+| 7.5 | Pendant une capture, fermez l'onglet capturé. | La capture s'arrête proprement, sans message d'erreur technique. Si des étapes ont été prises, l'écran de vérification s'ouvre pour les envoyer. |
+| 7.6 | Coupez le réseau juste avant « Envoyer ». | Un message en français dit que l'envoi a échoué (jamais un texte technique en anglais). Vos captures ne sont pas perdues : l'écran de vérification reste ouvert et l'envoi repart quand le réseau est revenu. |
+
+## 8. Ce qu'il est inutile de revérifier à la main
+
+Ces points sont couverts par les tests automatiques, rejoués à chaque modification : la forme de la barre
+à toutes les largeurs, les textes d'erreur en français, l'accessibilité (contrastes, lecteurs d'écran), les
+permissions du manifeste, le floutage des données personnelles, l'envoi des étapes au bon endroit, et les
+neuf défauts corrigés au lot 14 (`docs/tech/extension-vrais-sites.md`).
+
+## 9. Limites connues, à ne pas signaler comme des défauts
+
+- Dans une démo HTML ou un Sandbox, un changement **dans** la page (fenêtre fermée, glisser-déposer) ne
+  crée pas de nouvelle page. Utilisez « Ajouter cette page » dans la barre pour garder un état précis.
+- Sur une application d'une seule page, la démo rejouée montre le site, pas ce que vous y avez créé
+  pendant la capture (par exemple une tâche ajoutée). Un correctif est prévu côté lecteur.
+- Un clic dans un cadre d'un autre site n'est pas capturé (la barre le dit, point 7.1).
