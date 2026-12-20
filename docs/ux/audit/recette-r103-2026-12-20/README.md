@@ -55,3 +55,10 @@ Ce qui est conforme :
 
 ![Modèle par fonction et liste de l'assistant](r103-p3-fonctions.png)
 ![En-tête du Centre à 390 px](centre-adresse-390.png)
+
+### Texte validé — vérification facturée (20/12)
+
+Il va dans l'aide du champ Modèles, seulement quand le fournisseur ne donne pas sa liste :
+> « Ce fournisseur ne donne pas sa liste : saisissez le nom exact du modèle. À l’ajout, chaque modèle est vérifié par une très courte demande (1 jeton), facturée sur cette clé. »
+
+On écrit « cette clé » et non « votre clé », parce que c'est la clé saisie juste au-dessus. Dans l'article d'aide HTML, mettre « Ajouter cette page » en gras plutôt qu'entre guillemets est validé, comme pour les autres noms de boutons.
