@@ -1,5 +1,5 @@
 import { freezeFormState } from './htmlFormState';
-import { hiddenByShadow, hideInCopy } from './htmlShadow';
+import { cloneFlat, shadowRoots } from './htmlShadow';
 import type { LiveRaw } from './liveCapture';
 import { frameImage, videoFrames } from './videoFrames';
 import { isVisible, openMenu, screenName } from './screenChange';
@@ -104,7 +104,12 @@ async function inlineCssUrls(css: string, base: string, fetchAsset: FetchAsset, 
   return css;
 }
 
-async function collectCss(fetchAsset: FetchAsset, budget: { left: number }): Promise<string> {
+async function collectCss(
+  fetchAsset: FetchAsset,
+  budget: { left: number },
+  /** Styles des arbres cachés des composants, déjà limités à leur composant. */
+  extra = '',
+): Promise<string> {
   const out: string[] = [];
   const read = async (sheet: CSSStyleSheet, base: string): Promise<string> => {
     let rules: CSSRuleList | null = null;
@@ -131,6 +136,7 @@ async function collectCss(fetchAsset: FetchAsset, budget: { left: number }): Pro
     if (sheet.disabled) continue;
     out.push(await read(sheet, location.href));
   }
+  if (extra) out.push(await inlineCssUrls(extra, location.href, fetchAsset, budget));
   return sanitizeCss(out.join('\n'));
 }
 
@@ -142,7 +148,9 @@ export async function captureHtml(
   // r081 : image fixe de chaque vidéo, avant le clonage (lue directement, ou découpée dans une capture)
   const videos = [...document.querySelectorAll('video')].filter((v) => !v.closest('[data-fd-ui]'));
   const frames = await videoFrames(videos, opts.shot);
-  const detections = scanNodes(document.body);
+  // Arbres cachés des composants : leur texte est copié aussi, donc lu aussi par la détection
+  const roots = shadowRoots(document);
+  const detections = [...scanNodes(document.body), ...roots.flatMap((r) => scanNodes(r))];
   // Canvas : image de l'état affiché (si lisible), avant le clonage
   const canvasData = new Map<HTMLCanvasElement, string>();
   for (const c of [...document.querySelectorAll('canvas')]) {
@@ -153,17 +161,22 @@ export async function captureHtml(
     }
   }
 
-  // Composants à shadow DOM : ce qu'ils n'affichent pas (menu replié) est relevé avant la copie
-  const unslotted = hiddenByShadow(document);
-
-  const clone = live.cloneNode(true) as HTMLElement;
-  const map = mapClone(live, clone);
+  // Composants à shadow DOM : la copie reprend ce qui est AFFICHÉ (arbres cachés mis à plat, menu replié
+  // gardé caché). Sans composant, copie ordinaire.
+  let clone: HTMLElement;
+  let map: Map<Node, Node>;
+  let shadowCss = '';
+  if (roots.length) {
+    const flat = cloneFlat(live);
+    clone = flat.clone as HTMLElement;
+    map = flat.map;
+    shadowCss = flat.css;
+  } else {
+    clone = live.cloneNode(true) as HTMLElement;
+    map = mapClone(live, clone);
+  }
   // Cases, boutons radio, listes : l'état affiché, pas seulement les attributs d'origine
   freezeFormState(map);
-  for (const el of unslotted) {
-    const copy = map.get(el) as Element | undefined;
-    if (copy) hideInCopy(copy);
-  }
 
   // Données repérées : texte remplacé dans la source et flou
   const blurredEls = new Set<Element>();
@@ -276,7 +289,11 @@ export async function captureHtml(
     budget.left -= src.length;
     el.replaceWith(frameImage(el, v, src));
   }
-  for (const img of [...document.querySelectorAll('img')]) {
+  // Images de la page, arbres cachés compris (toutes passent en data:, la copie ne lit rien sur le réseau)
+  const imgs = roots.length
+    ? [...map.keys()].filter((n): n is HTMLImageElement => n instanceof HTMLImageElement)
+    : [...document.querySelectorAll('img')];
+  for (const img of imgs) {
     const el = map.get(img) as HTMLImageElement | undefined;
     if (!el || el.hasAttribute('data-fd-canvas')) continue;
     el.removeAttribute('srcset');
@@ -298,7 +315,7 @@ export async function captureHtml(
     );
 
   // Feuilles de style → un seul <style>
-  const css = await collectCss(fetchAsset, budget);
+  const css = await collectCss(fetchAsset, budget, shadowCss);
   for (const s of [...clone.querySelectorAll('style, link')]) s.remove();
   const head =
     clone.querySelector('head') ?? clone.insertBefore(document.createElement('head'), clone.firstChild);
