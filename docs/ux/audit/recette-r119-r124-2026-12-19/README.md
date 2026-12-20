@@ -89,3 +89,33 @@ Le fichier mêle déjà des cartes extraites et 4 sections écrites en place. Il
 - `CenterAccessCard` (accès à la page, mot de passe).
 
 Il reste dans `CenterSettings` : l'état du brouillon, la publication, l'en-tête, l'aperçu et les dialogues de section. Le but est d'arriver vers 350 lignes, sans aucun changement visuel : l'instantané des styles doit rester identique.
+
+## Suite — reprises r119, r120, r121, r123, r126 et découpage (7fdaf979, 20/12)
+
+Verdict : **OK**. CI de 7fdaf979 : verte (13 succès, 1 ignoré).
+
+Tests rejoués :
+- catalogue : 26 ou 27 ok à chacune des 4 combinaisons ;
+- center 69, centre-guide 60, demo-center 30 ;
+- a11y 242, clavier-anneau 33 ;
+- members 60, l45-espacements 23, partager 106.
+
+| Demande | Verdict | Constat |
+| --- | --- | --- |
+| r119 P2, Logo à 390 px (9b276226) | OK | Vignette, texte, puis bouton pleine largeur. Le message de contraste est sous le champ. |
+| r119 P3 (febf371c) | OK | Les 7 textes sont remplacés, et `brand.pageHead` est supprimé. L'aperçu du Catalogue montre le titre, l'accroche et les premières démos. L'aide RGAA explique que « non évaluée » s'affiche « non conforme » au public, comme le veut le RGAA. |
+| r120 (cd0fd1b7) | OK | « Titre de la page », « Phrase d’accroche », groupe « Bouton de contact » avec « Texte du bouton » et « Lien ». Aide du Titre : « Nom affiché dans l’onglet du navigateur et dans l’en-tête. » |
+| r121 (96f62eaf) | OK | Les cartes Type de centre, Style prédéfini et Accès suivent T5 : contour de 2 px, fond surface, coche gardée. Pas d'autre carte à reprendre. |
+| r123 (96928154, 3c8d5366) | OK | « Vérification de l’adresse… » en texte atténué avec une roue (e2e center). |
+| r126 (c8b9bf9d) | OK | Si le centre est publié sans formation, l'étape 3 est en ton attention : « En ligne, mais vide : créez une formation. » |
+| Découpage (9cf30674) | OK | 4 cartes extraites. Aucun écart visuel à l'œil, l'instantané des styles reste identique. |
+
+![Catalogue à 390 px, sombre](suite-catalogue-390-sombre.png)
+![r126 à 390 px, sombre](suite-r126-390-sombre.png)
+
+### Décision — adresse coupée dans l'en-tête du Centre à 390 px
+
+Le dev l'a signalé : « …/c/mission-locale-exemple 1 modific… ». Sous 480 px :
+- L'adresse passe sur sa propre ligne, sans le domaine : « /c/mission-locale-exemple ». Elle reste un lien vers la page entière, et son `title` donne l'adresse complète.
+- « n modifications non publiées » passe sur la ligne suivante, en entier.
+- Une adresse encore trop longue est coupée avec « … » à la fin. Le bouton de copie de la carte Adresse reste le moyen de l'avoir en entier.
