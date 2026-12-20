@@ -26,10 +26,35 @@ export const FN_LABEL: Record<Fn, string> = {
   captions: 'Transcription',
 };
 
+// ===== r103 P3 : modèles des fournisseurs compatibles OpenAI =====
+
+/** Modèle d'un fournisseur compatible, choisissable pour une fonction de texte (« custom-<uuid> »). */
+export interface CustomModel {
+  /** « custom- » suivi de l'identifiant de ai_custom_models (forme acceptée par ai_function_models). */
+  id: string;
+  /** Nom du modèle chez le fournisseur : le seul montré côté client (règle produit). */
+  label: string;
+  /** Nom affiché du fournisseur (Console seulement). */
+  via: string;
+}
+export const CUSTOM_PREFIX = 'custom-';
+export const isCustom = (id: string | null | undefined) => !!id && id.startsWith(CUSTOM_PREFIX);
+/**
+ * Fonctions qui peuvent utiliser un modèle compatible : les fonctions de texte, sauf l'assistant (agent et
+ * règles d'Auto : plus tard, P3-agent). Décision du chef du 20/12.
+ */
+export const customOk = (def: FnDef) => def.capability === 'text' && def.fn !== 'assistant';
+
 /** Nom lisible d'un modèle de fonction (« Claude Sonnet (défaut) »). */
-export function fnModelName(def: FnDef, id: string | null): string {
+export function fnModelName(def: FnDef, id: string | null, customs: CustomModel[] = []): string {
   const m = id ?? def.defaultModel;
-  const label = m === 'auto' ? 'Auto' : (modelById(m)?.label ?? 'Ancien modèle (retiré)');
+  const custom = customs.find((c) => c.id === m);
+  const label =
+    m === 'auto'
+      ? 'Auto'
+      : custom
+        ? `${custom.label} (${custom.via})`
+        : (modelById(m)?.label ?? 'Ancien modèle (retiré)');
   return id === null ? `${label} (défaut)` : label;
 }
 
@@ -115,15 +140,19 @@ export function resolve(
   chosen: string | null | undefined,
   keys: ReadonlySet<Provider>,
   today?: string,
+  customs: CustomModel[] = [],
 ): Resolution {
   const pick = chosen || def.defaultModel;
   const explicit = !!chosen;
   const base = { fn: def.fn, chosen: pick, explicit };
+  // r103 P3 : modèle compatible encore enregistré (sa clé est gardée avec lui) ; supprimé → repli ci-dessous
+  if (isCustom(pick) && customOk(def) && customs.some((c) => c.id === pick))
+    return { ...base, status: 'active', model: pick, provider: null };
   if (pick === 'auto')
     return keys.has(def.provider)
       ? { ...base, status: 'active', model: 'auto', provider: def.provider }
       : { ...base, status: 'cut', model: null, provider: def.provider };
-  const entry = modelById(pick);
+  const entry = isCustom(pick) ? undefined : modelById(pick);
   const provider = entry?.provider ?? def.provider;
   if (!keys.has(provider)) return { ...base, status: 'cut', model: null, provider };
   if (entry && entry.capabilities.includes(def.capability) && !isRetired(entry, today))
@@ -154,10 +183,30 @@ export const cutFeatures = (rs: Resolution[]) =>
     ),
   ].sort();
 
-/** Modèles proposables pour une fonction : capacité, non retirés ; disponibles si leur fournisseur a une clé. */
-export function choicesFor(def: FnDef, keys: ReadonlySet<Provider>, today?: string) {
+/** Choix d'un modèle pour une fonction, tel que la Console le montre. */
+export interface Choice {
+  id: string;
+  label: string;
+  provider: Provider | 'custom';
+  speed: number;
+  cost: number;
+  available: boolean;
+  /** Fournisseur compatible (nom affiché). */
+  via?: string;
+}
+
+/**
+ * Modèles proposables pour une fonction : capacité, non retirés ; disponibles si leur fournisseur a une clé.
+ * r103 P3 : les modèles compatibles suivent, pour les fonctions de texte autres que l'assistant.
+ */
+export function choicesFor(
+  def: FnDef,
+  keys: ReadonlySet<Provider>,
+  today?: string,
+  customs: CustomModel[] = [],
+): Choice[] {
   const providers: Provider[] = ['anthropic', 'openai', 'elevenlabs'];
-  return providers.flatMap((p) =>
+  const catalog: Choice[] = providers.flatMap((p) =>
     modelsFor(p, def.capability, today).map((m) => ({
       id: m.id,
       label: m.label,
@@ -167,4 +216,17 @@ export function choicesFor(def: FnDef, keys: ReadonlySet<Provider>, today?: stri
       available: keys.has(m.provider),
     })),
   );
+  if (!customOk(def)) return catalog;
+  return [
+    ...catalog,
+    ...customs.map((c) => ({
+      id: c.id,
+      label: c.label,
+      provider: 'custom' as const,
+      speed: 0,
+      cost: 0,
+      available: true,
+      via: c.via,
+    })),
+  ];
 }

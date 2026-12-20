@@ -21,10 +21,12 @@ export interface FnState {
   choices: Array<{
     id: string;
     label: string;
-    provider: Provider;
+    /** r103 : « custom » pour un modèle de fournisseur compatible (nom du fournisseur dans `via`). */
+    provider: Provider | 'custom';
     speed: number;
     cost: number;
     available: boolean;
+    via?: string;
   }>;
 }
 export const PROVIDER_LABEL: Record<Provider, string> = {

@@ -6681,6 +6681,9 @@
         "keySaved": "Clé enregistrée",
         "replace": "Remplacer la clé",
         "replaceOf": "Remplacer la clé de {{name}}",
+        "via": "Fournisseur compatible : {{name}}",
+        "notYet": "Pas encore utilisable par l’assistant ni par Auto",
+        "notYetVia": "{{name}} · pas encore utilisable par l’assistant ni par Auto",
         "rowSub_one": "{{url}} · {{count}} modèle",
         "rowSub_other": "{{url}} · {{count}} modèles",
         "cause": {

@@ -4226,6 +4226,12 @@ function aiConsole(state, body, route, json) {
     { fn: 'captions', cap: 'stt', def: 'scribe_v1', provider: 'elevenlabs', features: ['captions'] },
   ];
   const chosenOf = (state.aiFnModels ??= {});
+  // r103 P3 : modèles des fournisseurs compatibles (« custom-… »), pour les fonctions de texte sauf l'assistant
+  const customs = () =>
+    (state.aiCustom ?? []).flatMap((p) =>
+      p.models.map((m) => ({ id: `custom-${m.id}`, label: m.upstream, via: p.name })),
+    );
+  const customOk = (d) => d.cap === 'text' && d.fn !== 'assistant';
   const functions = () => {
     const keyed = new Set(Object.keys(labels).filter((id) => keys[id] || env.includes(id)));
     const out = FNS.map((d) => {
@@ -4239,6 +4245,12 @@ function aiConsole(state, body, route, json) {
         cost: m.cost,
         available: keyed.has(m.provider),
       }));
+      if (customOk(d))
+        choices.push(
+          ...customs().map((c) => ({ ...c, provider: 'custom', speed: 0, cost: 0, available: true })),
+        );
+      if (pick.startsWith('custom-') && customOk(d) && customs().some((c) => c.id === pick))
+        return { ...base, choices, status: 'active', model: pick, provider: null };
       if (pick === 'auto')
         return {
           ...base,
@@ -4289,7 +4301,7 @@ function aiConsole(state, body, route, json) {
         provider: 'anthropic',
         available: keyed.has('anthropic'),
       }));
-    return { models, rules: { ...rules } };
+    return { models, rules: { ...rules }, customs: customs() };
   };
   if (body.action === 'console_assistant') return json(route, 200, { result: asstState() });
   const RULE = {
@@ -4367,7 +4379,8 @@ function aiConsole(state, body, route, json) {
     const d = FNS.find((x) => x.fn === body.fn);
     if (!d) return json(route, 400, { error: 'BAD_FUNCTION' });
     const model = body.model === null || body.model === d.def ? null : body.model;
-    if (model !== null && !CAT.some((m) => m.id === model && m.cap === d.cap))
+    const isCustomOk = customOk(d) && customs().some((c) => c.id === model);
+    if (model !== null && !isCustomOk && !CAT.some((m) => m.id === model && m.cap === d.cap))
       return json(route, 400, { error: 'BAD_MODEL' });
     const old = chosenOf[d.fn] ?? null;
     if (model === null) delete chosenOf[d.fn];
@@ -4382,7 +4395,13 @@ function aiConsole(state, body, route, json) {
     };
     const name = (id) => {
       const m = id ?? d.def;
-      const l = m === 'auto' ? 'Auto' : (CAT.find((c) => c.id === m)?.label ?? 'Ancien modèle (retiré)');
+      const c = customs().find((x) => x.id === m);
+      const l =
+        m === 'auto'
+          ? 'Auto'
+          : c
+            ? `${c.label} (${c.via})`
+            : (CAT.find((x) => x.id === m)?.label ?? 'Ancien modèle (retiré)');
       return id === null ? `${l} (défaut)` : l;
     };
     log('ai.model_changed', FN_LABEL[d.fn], name(old), name(model));
