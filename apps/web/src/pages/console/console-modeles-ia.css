@@ -226,3 +226,161 @@
   min-width: 148px;
   white-space: nowrap;
 }
+
+/* r103 : fournisseurs « compatibles OpenAI ». Ligne en pointillés de 52 px sous la liste, qui ouvre la fenêtre */
+.console-ai-cmp-add-row {
+  grid-column: 1 / -1;
+  padding-top: 8px;
+}
+.console-ai-cmp-add {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px dashed var(--fd-color-border-strong);
+  border-radius: var(--fd-radius-surface);
+  background: transparent;
+  color: var(--fd-color-text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.console-ai-cmp-add:hover {
+  background: var(--fd-color-surface-sunken);
+}
+.console-ai-cmp-add:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.console-ai-cmp-add svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.console-ai-cmp-add small {
+  margin-left: auto;
+  color: var(--fd-color-text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.console-ai-cmp-url {
+  overflow-wrap: anywhere;
+}
+.console-ai-cmp-form {
+  display: grid;
+  gap: 16px;
+}
+.console-ai-cmp-models {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.console-ai-cmp-models legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.console-ai-cmp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.console-ai-cmp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 4px 0 10px;
+  border-radius: var(--fd-radius-tag);
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text);
+  font-size: 13px;
+}
+.console-ai-cmp-chip button {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+.console-ai-cmp-chip svg {
+  width: 14px;
+  height: 14px;
+}
+.console-ai-cmp-chip-in {
+  flex: 1 1 140px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--fd-color-border-field);
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+  font: inherit;
+  font-size: 13px;
+}
+.console-ai-cmp-listed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.console-ai-cmp-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px dashed var(--fd-color-border-strong);
+  border-radius: var(--fd-radius-tag);
+  background: transparent;
+  color: var(--fd-color-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.console-ai-cmp-pick svg {
+  width: 14px;
+  height: 14px;
+}
+.console-ai-cmp-probe {
+  margin: 0;
+  font-size: 13px;
+}
+.console-ai-cmp-probe.is-ok {
+  color: var(--fd-color-success);
+}
+.console-ai-cmp-probe.is-bad {
+  color: var(--fd-color-danger);
+}
+/* Fenêtre de 440 px (spec r103), entre les tailles sm (400) et md (560) de la modale commune ; plein écran
+   sous 480 px, comme toutes les fenêtres */
+@media (min-width: 480px) {
+  .console-ai-cmp-dlg {
+    width: 440px;
+  }
+}
+/* « Tester la connexion » à gauche du pied, « Annuler » et « Ajouter » à droite */
+.console-ai-cmp-test {
+  margin-right: auto;
+}
+/* Sous 480 px, les trois boutons ne tiennent pas sur une ligne : « Tester la connexion » passe au-dessus */
+@media (max-width: 479px) {
+  .console-ai-cmp-dlg .fd-modal__foot {
+    flex-wrap: wrap;
+  }
+  .console-ai-cmp-test {
+    flex-basis: 100%;
+    margin-right: 0;
+  }
+}

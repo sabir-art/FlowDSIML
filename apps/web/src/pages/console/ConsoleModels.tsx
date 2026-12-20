@@ -13,11 +13,18 @@ import { History, KeyRound, Plug, TriangleAlert } from 'lucide-react';
 import { intlLocale } from '@flowdsiml/core';
 import { WriteButton } from './shared';
 import '../../assistant/ai.css';
-import { type ProviderState, type FnState, PROVIDER_LABEL, consoleAi } from './consoleAi';
+import {
+  type CustomProvider,
+  type ProviderState,
+  type FnState,
+  PROVIDER_LABEL,
+  consoleAi,
+} from './consoleAi';
 import { AssistantModels, type RuleWarn } from './ConsoleAssistantModels';
 import { RuleAlert } from './ConsoleRuleAlert';
 import { FunctionModels } from './ConsoleFunctionModels';
 import { ProviderRow, KeyDialog } from './ConsoleProviders';
+import { CustomDialog, CustomRows } from './ConsoleCustomProviders';
 import { SHOW_SOON } from '../../lib/bientot';
 
 export function Models() {
@@ -25,6 +32,9 @@ export function Models() {
   const [list, setList] = useState<ProviderState[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [keyFor, setKeyFor] = useState<ProviderState | null>(null);
+  // r103 : fournisseurs compatibles OpenAI (admins de la Console seulement : null sinon, rien n'est rendu)
+  const [custom, setCustom] = useState<CustomProvider[] | null>(null);
+  const [customFor, setCustomFor] = useState<CustomProvider | 'new' | null>(null);
   const [fns, setFns] = useState<FnState[] | null>(null);
   // r104 : règles d'Auto dont le modèle n'est pas proposé (signalées par la section de l'assistant)
   const [ruleWarn, setRuleWarn] = useState<RuleWarn | null>(null);
@@ -38,6 +48,7 @@ export function Models() {
     });
     // L41 étape 3 : modèle par fonction (l'état dépend des clés : rechargé avec elles)
     void consoleAi<FnState[]>('console_functions').then((r) => r.ok && setFns(r.result));
+    void consoleAi<CustomProvider[]>('console_custom_list').then((r) => setCustom(r.ok ? r.result : null));
   }, []);
   useEffect(load, [load]);
 
@@ -135,8 +146,12 @@ export function Models() {
           {list.map((p) => (
             <ProviderRow key={p.provider} p={p} quiet={none} onKey={() => setKeyFor(p)} onTested={load} />
           ))}
-          {/* r113 : « Autres fournisseurs » à venir, non rendu (le fournisseur compatible viendra avec r103) */}
-          {SHOW_SOON && (
+          {/* r103 : fournisseurs compatibles OpenAI, puis la ligne « Ajouter un fournisseur compatible » */}
+          {custom && (
+            <CustomRows list={custom} onAdd={() => setCustomFor('new')} onReplace={(p) => setCustomFor(p)} />
+          )}
+          {/* r113 : « Autres fournisseurs » à venir, non rendu ; remplacé par le fournisseur compatible (r103) */}
+          {SHOW_SOON && !custom && (
             <li className="console-ai-row is-soon">
               <span className="console-ai-tile" aria-hidden="true">
                 <Plug />
@@ -153,6 +168,16 @@ export function Models() {
       </section>
       {fns && <FunctionModels fns={fns} onChanged={setFns} />}
       {fns && <AssistantModels onWarn={setRuleWarn} version={version} />}
+      {customFor && (
+        <CustomDialog
+          replace={customFor === 'new' ? undefined : customFor}
+          onClose={() => setCustomFor(null)}
+          onSaved={() => {
+            setCustomFor(null);
+            load();
+          }}
+        />
+      )}
       {keyFor && (
         <KeyDialog
           p={keyFor}

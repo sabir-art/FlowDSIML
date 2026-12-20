@@ -4407,6 +4407,60 @@ function aiConsole(state, body, route, json) {
     return json(route, 200, { result });
   }
   if (role !== 'admin') return json(route, 403, { error: 'READ_ONLY' });
+  // r103 : fournisseurs compatibles OpenAI (comme _shared/ai/custom.ts, admins seulement, lecture comprise).
+  // Faux fournisseur : adresse https publique ; clé « bonne » acceptée ; « injoignable » dans le nom : NETWORK.
+  if (String(body.action).startsWith('console_custom_')) {
+    const list = (state.aiCustom ??= []);
+    const view = (r) => ({ ...r, key: undefined });
+    if (body.action === 'console_custom_list') return json(route, 200, { result: list.map(view) });
+    const known = body.id ? list.find((r) => r.id === body.id) : null;
+    if (body.id && !known) return json(route, 404, { error: 'NOT_FOUND' });
+    let url = known && body.url === undefined ? known.url : null;
+    if (!url) {
+      try {
+        const u = new URL(String(body.url ?? '').trim());
+        const internal = /^(localhost|127\.|10\.|192\.168\.|169\.254\.)|\.(local|internal)$|^[^.]+$/;
+        if (u.protocol === 'https:' && !u.search && !internal.test(u.hostname))
+          url = (u.origin + u.pathname).replace(/\/+$/, '');
+      } catch {
+        /* adresse illisible */
+      }
+    }
+    if (!url) return json(route, 400, { error: 'BAD_URL' });
+    const key = body.key || known?.key;
+    if (typeof key !== 'string' || key.length < 10 || /\s/.test(key))
+      return json(route, 400, { error: 'BAD_KEY' });
+    const listed = ['codestral', 'mistral-large', 'mistral-small'];
+    const probe = /injoignable/.test(url)
+      ? { ok: false, ms: 10000, cause: 'NETWORK' }
+      : /bonne/.test(key)
+        ? { ok: true, ms: 240, models: listed }
+        : { ok: false, ms: 180, cause: 'KEY_REFUSED' };
+    if (body.action === 'console_custom_probe') return json(route, 200, { result: probe });
+    if (body.action !== 'console_custom_save') return json(route, 400, { error: 'BAD_REQUEST' });
+    const name = String(body.name ?? '').trim();
+    if (!name || name.length > 40) return json(route, 400, { error: 'BAD_NAME' });
+    const models = Array.isArray(body.models) ? [...new Set(body.models)] : [];
+    if (!models.length) return json(route, 400, { error: 'BAD_MODELS' });
+    if (!probe.ok) return json(route, 422, { error: 'TEST_FAILED', cause: probe.cause });
+    if (!models.every((m) => listed.includes(m))) return json(route, 400, { error: 'BAD_MODELS' });
+    const now = new Date().toISOString();
+    const row = {
+      id: known?.id ?? `00000000-0000-4000-8000-${String(list.length + 1).padStart(12, '0')}`,
+      name,
+      url,
+      key,
+      keyLast4: key.slice(-4),
+      addedAt: known?.addedAt ?? now,
+      state: 'connected',
+      lastTest: { at: now, ok: true, cause: null, ms: probe.ms },
+      models: models.sort().map((m, i) => ({ id: `cm-${i}-${m}`, upstream: m })),
+    };
+    if (known) Object.assign(known, row);
+    else list.push(row);
+    log(known ? 'ai.custom_key_replaced' : 'ai.custom_added', name);
+    return json(route, 200, { result: { id: row.id, models: row.models } });
+  }
   const provider = body.provider;
   if (!labels[provider]) return json(route, 400, { error: 'BAD_PROVIDER' });
   const testOf = (k) =>
