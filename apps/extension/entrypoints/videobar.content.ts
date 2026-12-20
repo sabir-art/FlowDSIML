@@ -1,3 +1,4 @@
+import { watchFrames } from '@/lib/frames';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
 import { themeHost } from '@/lib/appearance';
@@ -310,6 +311,8 @@ export default defineContentScript({
       toast.hidden = false;
       setTimeout(() => (toast.hidden = true), ms);
     }
+    // Lot 14 : le focus entre dans un cadre, ses clics ne sont pas repérés (dit une fois par cadre)
+    watchFrames({ outside: () => flash(s.frameVideo, 6000) });
 
     async function tick() {
       const st = (await browser.runtime

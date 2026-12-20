@@ -1347,6 +1347,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-donnees-chargees.e2e.cjs | tee /tmp/e2e-ext-html-donnees-chargees.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-html-donnees-chargees.log
+      - name: 'Cadres (vrais sites) : clic capturé dans un cadre du même site, annonce une fois pour un cadre d’un autre site'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/cadres.e2e.cjs | tee /tmp/e2e-ext-cadres.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-cadres.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: always()
         env:

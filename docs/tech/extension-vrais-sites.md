@@ -49,7 +49,7 @@ mesurent 1 280 × 657 au lieu de 800 de haut : c'est la fenêtre du navigateur s
 
 | Page piège | Page | Élément | HTML guidée | Sandbox | Vidéo |
 |---|---|---|---|---|---|
-| Cadre (iframe) | Limite (L9) | Limite (L9) | OK | OK (L10) | Limite (L9) |
+| Cadre (iframe) | Corrigé (D9) | Corrigé (D9) | OK (L9) | OK (L9, L10) | OK (L9) |
 | Fenêtre modale | OK | OK | Limite (L5) | Limite (L5) | OK |
 | Survol puis lien | OK | OK | OK | OK | OK |
 | Glisser-déposer | OK | OK | Limite (L5) | Limite (L5) | OK |
@@ -76,6 +76,7 @@ passe de test tapé sur SauceDemo n'est dans aucun champ envoyé ni dans aucune 
 | D6 | Cases, boutons radio et listes : la copie HTML perdait l'état **coché ou choisi** (posé par un script ou par la personne). | Wikipédia : « Standard » et « Clair » décochés dans la copie | L'état vivant est recopié avant la copie (`lib/htmlFormState.ts`) ; le nettoyage commun le garde depuis le 20/12 (`packages/core`, fait par le dev principal). Le texte tapé reste retiré. | `e2e/html-etat-formulaire.e2e.cjs`, `lib/htmlFormState.test.ts` |
 | D7 | Ce qu'un composant dessine dans son arbre caché (« shadow DOM ») n'était pas copié : recherche, « Thème », « Français » absents, bouton sans style. | MDN : fidélité de la copie fixe **66 à 72 %** | L'arbre caché est recopié à plat, comme du DOM ordinaire, avec ses styles limités au composant ; le nettoyage commun est inchangé. `lib/htmlShadow.ts`. Mesuré après : **97,4 %**, toujours 0 appel réseau. | `e2e/html-composants.e2e.cjs`, `lib/htmlShadow.test.ts` |
 | D8 | La vérification HTML annonçait des centaines de « données personnelles » pour un catalogue chargé par la page. | TodoMVC : **423** annoncées | Le chiffre du haut ne compte que le visible ; le reste est dit à part (« Et n valeurs dans les données chargées par la page, remplacées par précaution. »). Le masquage ne change pas. `entrypoints/html-review/main.ts` | `e2e/html-donnees-chargees.e2e.cjs` |
+| D9 | Un clic dans un cadre (iframe) n'était ni capturé ni annoncé. | Page piège avec un éditeur de texte dans un cadre | Cadre du même site : le clic est capturé comme sur la page (captures d'écran). Autre site, HTML, vidéo : la barre l'annonce une fois par cadre. Aucune permission de plus, manifeste inchangé. `lib/frames.ts` | `e2e/cadres.e2e.cjs`, `lib/frames.test.ts` |
 
 D4 et D5 ne touchent que la construction **avec** le protocole de débogage (`WXT_DEBUGGER=1`, celle des
 tests et de l'option A). La version de la boutique (option B, sans débogage) prend l'image autrement et
@@ -89,8 +90,8 @@ n'a pas ces deux défauts ; D1, D2 et D3 la concernent.
 | L5 | En HTML, une étape = une page copiée. Un changement **dans** la page (fenêtre modale fermée, glisser-déposer, texte arrivé plus tard, dessin sur un canevas) ne crée pas de page. | Une seule page copiée. « Ajouter cette page » dans la barre copie l'état voulu. | Connu (L60). Le dire dans l'aide du mode HTML. |
 | L6 | Un outil sans texte ni nom accessible n'a pas de libellé. | Excalidraw : repères vidéo vides pour les outils, « Actions pour la forme sélectionnée » pour un clic sur le canevas. | Les sites sans nom accessible donneront toujours « Cliquez ici ». |
 | L7 | Sur une page lourde, l'image d'une étape peut montrer l'état **d'après** le clic. | 20 Minutes : l'image de l'étape « Accepter et fermer » montre la page sans le bandeau. | La prise d'image dure plus longtemps que l'appui. À vérifier à la main sur un poste réel avant une 0.4.0. |
-| L8 | Le bandeau de cookies fait partie de la première page copiée. | 20 Minutes : la copie HTML s'ouvre sur le bandeau. | Accepter les cookies **avant** de démarrer. À dire dans l'aide. |
-| L9 | Un clic **dans un cadre** (iframe) n'est ni capturé ni repéré, sans message. | Éditeur de texte dans un cadre : aucune étape. | La barre n'écoute que la page principale. L'étendre aux cadres du même site est faisable sans nouvelle permission : lot à part. |
+| L8 | Le bandeau de cookies fait partie de la première page copiée. | 20 Minutes : la copie HTML s'ouvre sur le bandeau. | Le popup le dit maintenant dans les vues HTML et Sandbox : « Acceptez les cookies et fermez les fenêtres avant de démarrer : la première page est copiée telle quelle. » |
+| L9 | Un clic dans un cadre (iframe) d'un **autre site** n'est pas capturé. | La barre le dit une fois par cadre : « Les clics dans ce cadre ne sont pas capturés » (corrigé D9 pour les cadres du même site). | Écouter un cadre d'un autre site demanderait de changer le manifeste : à décider par le propriétaire. En HTML et en vidéo, aucun cadre n'est écouté : la barre le dit aussi. |
 | L10 | L'enregistrement vivant rejoué diffère du site quand la page se construit par scripts ou par défilement. | Cadre : 68 % ; défilement infini : 51 % (la page rejouée repart du haut). La copie fixe est à 100 %. | Même cause que L3. |
 | L11 | Un nouvel onglet n'est suivi que si « Suivre les nouveaux onglets » est activé. | Le clic qui ouvre l'onglet est capturé ; ceux faits dans le nouvel onglet ne le sont pas. | Voulu. Le banc joue le réglage par défaut (désactivé). |
 

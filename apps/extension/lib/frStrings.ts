@@ -94,6 +94,11 @@ export const fr = {
   // Même message, sur la barre de la page suivante, quand la page est partie avant la capture
   missedTitle: 'La dernière étape n’a pas été capturée',
   missedSub: 'Refaites le clic.',
+  // Lot 14 (décision UX du 20/12) : le focus entre dans un cadre que la barre ne peut pas écouter
+  frameTitle: 'Les clics dans ce cadre ne sont pas capturés',
+  frameSubClicks: 'Cliquez à côté du cadre pour garder l’écran.',
+  frameSubHtml: 'Utilisez « Ajouter cette page » pour garder l’écran.',
+  frameVideo: 'Les clics dans ce cadre ne sont pas repérés.',
   retry: 'Réessayer',
   back: 'Retour',
   defaultFrame: 'Cadre par défaut',

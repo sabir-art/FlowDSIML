@@ -1,3 +1,4 @@
+import { watchFrames } from '@/lib/frames';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
 import { themeHost } from '@/lib/appearance';
@@ -23,7 +24,7 @@ import {
   wireCard,
 } from '@/lib/captureBar';
 import { LINKED_CSS, wireLinked } from '@/lib/linkedPanel';
-import { CircleCheck, LoaderCircle } from 'lucide';
+import { CircleCheck, Info, LoaderCircle } from 'lucide';
 
 /**
  * A8 (L20) : barre de la capture HTML. Chaque page est copiée (DOM assaini, données remplacées) au
@@ -201,6 +202,24 @@ export default defineContentScript({
       toast.hidden = false;
       if (ready) toastTimer = window.setTimeout(() => (toast.hidden = true), READY_MS);
     }
+    /** Lot 14 : le focus entre dans un cadre, ses clics ne deviennent pas des étapes (une fois par cadre). */
+    function frameNote() {
+      if (ui.paused) return;
+      clearTimeout(toastTimer);
+      toast.className = 'toast xt';
+      const ic = document.createElement('span');
+      ic.className = 'xtl';
+      ic.append(barIcon(Info));
+      const tx = document.createElement('span');
+      tx.append(
+        Object.assign(document.createElement('b'), { textContent: s.frameTitle }),
+        Object.assign(document.createElement('small'), { textContent: s.frameSubHtml }),
+      );
+      toast.replaceChildren(ic, tx);
+      toast.hidden = false;
+      toastTimer = window.setTimeout(() => (toast.hidden = true), 8000);
+    }
+    watchFrames({ outside: frameNote });
     function setBusy(on: boolean) {
       if (on) capBtn.setAttribute('aria-disabled', 'true');
       else capBtn.removeAttribute('aria-disabled');
