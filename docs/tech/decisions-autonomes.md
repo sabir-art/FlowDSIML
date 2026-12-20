@@ -3527,3 +3527,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   la saisie à la main est acceptée (10 modèles au plus) et chaque modèle est vérifié à l'enregistrement par une
   demande minimale (1 jeton) ; un nom refusé (400 ou 404) est nommé (`MODEL_REFUSED`, « nom de modèle inconnu »).
   Le test d'un fournisseur enregistré sans liste vérifie la clé sur son premier modèle.
+
+## 20/12 · Extension, lot 14 « vrais sites » (dev extension, validé par le chef et la lead UX)
+
+- Capture de la page entière (D5) : prise 250 ms après le début de l'appui, donc après le relâchement, pour ne pas
+  avaler le clic ; si la page est déjà partie, l'étape garde seulement l'image de la fenêtre.
+- `terminer.e2e` : le contrôle « l'onglet d'envoi s'est fermé » attend la fermeture (3 s au plus) au lieu de lire
+  à l'instant même. L'exigence est inchangée.
+- Données personnelles (L4) : le remplacement reste appliqué partout, y compris aux données que la page charge
+  sans les afficher (sinon elles partiraient dans l'enregistrement vivant publié). Seul le chiffre change : il ne
+  compte que le visible, et une ligne à part annonce les valeurs remplacées dans les données chargées.
+- Copie HTML fixe : l'état coché des cases, boutons radio et listes est recopié avant la copie ; le nettoyeur
+  commun garde `checked` et `selected` et retire toujours `value` et le texte des `<textarea>` (décision du chef).
+- Rapport et limites restantes : `docs/tech/extension-vrais-sites.md`. Les vérifications qui demandent un vrai Chrome
+  sont à faire à la main avant la 0.4.0.
