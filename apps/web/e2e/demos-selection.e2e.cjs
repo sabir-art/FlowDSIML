@@ -14,6 +14,8 @@ const WIDTH = Number(process.env.WIDTH || 1440);
 const narrow = WIDTH < 640;
 /** Espaces fines et insécables du français ramenées à une espace simple. */
 const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ');
+/** Compteur de la barre : « 2 démos sélectionnées », « 2 sélectionnées » à 390 px (planche UX). */
+const cnt = (n) => new RegExp(narrow ? `^${n} sélectionnées?` : `^${n} démos? sélectionnées?`);
 
 (async () => {
   const b = await chromium.launch();
@@ -93,7 +95,7 @@ const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ');
   await boxes.first().click();
   ok(page.url() === url, 'la case ne fait pas ouvrir la démo');
   await bar.waitFor();
-  ok(/1 démo sélectionnée/.test(norm(await bar.textContent())), 'barre : « 1 démo sélectionnée »');
+  ok(cnt(1).test(norm(await bar.textContent())), 'barre : « 1 démo sélectionnée »');
   if (!narrow)
     ok(/Tout sélectionner \(2\)/.test(norm(await bar.textContent())), 'lien « Tout sélectionner (2) »');
   ok((await page.locator('.demo-card.sel-shown').count()) === 2, 'cases visibles sur toutes les cartes');
@@ -114,13 +116,39 @@ const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ');
     g.h >= 56 && g.bottom === 16 && g.radius === '16px',
     `barre 56 px, rayon 16, 16 px du bas (${JSON.stringify(g)})`,
   );
-  const mid = await page.evaluate(() => {
-    const r = document.getElementById('main').getBoundingClientRect();
-    return r.left + r.width / 2;
+  // Recette UX 15dfec6b : centrée sur la liste, à droite de la colonne Dossiers, qu'elle ne recouvre jamais
+  const lay = await page.evaluate(() => {
+    const list = document.querySelector('.demos-section').getBoundingClientRect();
+    const bar = document.querySelector('.sel-bar').getBoundingClientRect();
+    const col = document.querySelector('.fcol-slot');
+    const c = col && col.offsetWidth ? col.getBoundingClientRect() : null;
+    return {
+      mid: list.left + list.width / 2,
+      left: bar.left,
+      right: bar.right,
+      listL: list.left,
+      listR: list.right,
+      colR: c ? c.right : null,
+    };
   });
-  ok(Math.abs(g.cx - mid) < 2, 'barre centrée sur la zone de contenu');
+  ok(Math.abs(g.cx - lay.mid) < 2, `barre centrée sur la liste (${JSON.stringify(lay)})`);
+  ok(
+    lay.left >= lay.listL - 1 && lay.right <= lay.listR + 1 && (lay.colR === null || lay.left >= lay.colR),
+    `barre dans la largeur de la liste, sans recouvrir la colonne Dossiers (${JSON.stringify(lay)})`,
+  );
   if (narrow) {
     ok(Math.round(g.w) === WIDTH - 32, `390 : largeur moins 16 px de chaque côté (${g.w})`);
+    ok(g.h === 56, `390 : une seule ligne de 56 px (${g.h})`);
+    ok(
+      JSON.stringify(
+        await bar
+          .locator(':scope > *')
+          .evaluateAll((l) =>
+            l.map((x) => x.getAttribute('aria-label') || x.textContent.trim().split(/\s+/).pop()),
+          ),
+      ).includes('Supprimer'),
+      '390 : compteur court, Supprimer, « ⋯ », fermeture',
+    );
     const hs = await bar.locator('button').evaluateAll((l) => l.map((x) => x.offsetHeight));
     ok(
       hs.every((h) => h >= 44),
@@ -141,7 +169,7 @@ const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ');
 
   // ===== §2 : Maj + clic, Échap, Ctrl + A =====
   await boxes.nth(1).click({ modifiers: ['Shift'] });
-  ok(/2 démos sélectionnées/.test(norm(await bar.textContent())), 'Maj + clic : plage cochée');
+  ok(cnt(2).test(norm(await bar.textContent())), 'Maj + clic : plage cochée');
   ok(!/Tout sélectionner/.test(norm(await bar.textContent())), 'tout le filtre pris : plus de lien');
   if (!narrow)
     ok(
@@ -158,7 +186,7 @@ const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ');
   );
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+a' : 'Control+a');
   await bar.waitFor();
-  ok(/2 démos sélectionnées/.test(norm(await bar.textContent())), 'Ctrl + A : tout le filtre en cours');
+  ok(cnt(2).test(norm(await bar.textContent())), 'Ctrl + A : tout le filtre en cours');
   // Ctrl + A dans la recherche : texte sélectionné, pas les démos
   await page.keyboard.press('Escape');
   await page
@@ -220,7 +248,7 @@ const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ');
   await dlg.getByRole('button', { name: 'Supprimer 2 démos' }).click();
   await waitToast(/1 démo supprimée\. 1 refusée : droits insuffisants\./);
   ok((await page.locator('.toasts .toast--warning').count()) >= 1, 'toast en attention');
-  ok(/1 démo sélectionnée/.test(norm(await bar.textContent())), 'la refusée reste sélectionnée, seule');
+  ok(cnt(1).test(norm(await bar.textContent())), 'la refusée reste sélectionnée, seule');
   await shot('partiel');
   await page.locator('.toasts').getByRole('button', { name: 'Annuler' }).last().click();
   await page.waitForFunction(() => document.querySelectorAll('.demo-card').length === 2);
@@ -263,7 +291,7 @@ const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ');
     state.tables.demo_tags.filter((l) => l.tag_id === 'tg-a').length === 2,
     'étiquette ajoutée à la démo qui ne l’avait pas',
   );
-  ok(/2 démos sélectionnées/.test(norm(await bar.textContent())), 'après Étiquettes, la sélection reste');
+  ok(cnt(2).test(norm(await bar.textContent())), 'après Étiquettes, la sélection reste');
   await bar.getByRole('button', { name: 'Vider la sélection' }).click();
 
   // ===== Vue liste : colonne de 48 px, en-tête à trois états =====
@@ -278,7 +306,7 @@ const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ');
     await page.locator('.demo-table tbody .sel-col input').first().click();
     ok(await head.evaluate((e) => e.indeterminate), 'en-tête partiel (tiret)');
     await head.click();
-    ok(/2 démos sélectionnées/.test(norm(await bar.textContent())), 'en-tête : tout sélectionner');
+    ok(cnt(2).test(norm(await bar.textContent())), 'en-tête : tout sélectionner');
     await shot('liste');
     await head.click();
     await bar.waitFor({ state: 'detached' });

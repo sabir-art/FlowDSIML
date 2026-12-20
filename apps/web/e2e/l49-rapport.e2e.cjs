@@ -162,7 +162,7 @@ const page = (h1) =>
   );
   ok(
     (await p.locator('main, body').first().innerText()).includes(
-      'Dans l’éditeur, l’aperçu et la démo publiée, elle montre la page telle qu’elle était à la capture.',
+      'la page telle qu’elle était à la capture, champs vidés et données personnelles remplacées.',
     ),
     'inspecteur : aide de la démo guidée (copie fixe partout)',
   );
