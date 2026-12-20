@@ -2,7 +2,7 @@
    de Mes démos. Case des cartes et de la liste, carte cochée, barre d'actions flottante. */
 
 /* ===== Case d'une carte ===== */
-/* Pastille de 32 px en haut à gauche de la vignette, case de 24 px. Visible au survol et au focus de la carte,
+/* Pastille de 32 px en haut à gauche de la vignette, case du système (18 px). Visible au survol et au focus de la carte,
    et sur toutes les cartes dès qu'une démo est sélectionnée (.sel-shown sur la carte). */
 .sel-pick {
   position: absolute;
@@ -19,9 +19,11 @@
   opacity: 0;
   transition: opacity var(--fd-motion-duration-fast, 120ms);
 }
+.sel-pick {
+  cursor: pointer;
+}
+/* Case à la taille du système (18 px, garde COMP-01) ; toute la pastille de 32 px est cliquable */
 .sel-pick input {
-  width: 24px;
-  height: 24px;
   margin: 0;
 }
 .sel-shown .sel-pick,
@@ -64,8 +66,6 @@
   text-align: center;
 }
 .sel-col input {
-  width: 20px;
-  height: 20px;
   margin: 0;
   vertical-align: middle;
 }

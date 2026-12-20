@@ -3564,6 +3564,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   une ligne ; les actions qui ne tiennent pas passent dans « ⋯ » (Copier les liens, Déplacer vers…, Dupliquer,
   Étiquettes, Archiver). Le lien « Tout sélectionner (n) » passe dans « ⋯ » en tout dernier recours, après
   Archiver (choix validé par l'UX) ; dans le menu, il est en tête, séparé des actions par un filet.
+- r107, cases de sélection : le garde COMP-01 (boutons-natifs) exige des cases de 18 × 18 px, la taille du système.
+  La spec demandait 24 px. Je n'ai pas touché au garde : la case garde sa taille de 18 px, et toute la pastille de
+  32 px (un `label`) est cliquable, ce qui donne une cible plus grande que 24 px. La case de la vue liste passe
+  aussi de 20 px à 18 px. À valider par l'UX.
   Étiquettes, Archiver). Choix seul : le lien « Tout sélectionner (n) » passe dans « ⋯ » en tout dernier recours,
   après Archiver.
   (« 2 sélectionnées », planche), Supprimer, « ⋯ », fermeture.

@@ -204,9 +204,10 @@ export function DemoGrid({ demos, ctx }: { demos: Demo[]; ctx: DemoItemCtx }) {
             }}
           >
             {ctx.pick && (
-              <span className="sel-pick">
+              // La pastille entière coche la case (cible de 32 px)
+              <label className="sel-pick">
                 <PickBox d={d} pick={ctx.pick} />
-              </span>
+              </label>
             )}
             {on && <span className="sel-ring" aria-hidden="true" />}
             {!ctx.sandbox && <TypeBadge type={ctx.typeOf(d)} cover tone />}
