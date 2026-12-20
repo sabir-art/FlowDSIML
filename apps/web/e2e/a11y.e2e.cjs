@@ -788,6 +788,7 @@ const APP_PAGES = [
     name: 'Médiathèque (fenêtre de sélection)',
     route: '/#/center',
     seed: (d) => {
+      seedCenterTables(d);
       d.tables.media_files = [
         {
           id: 'm-1',

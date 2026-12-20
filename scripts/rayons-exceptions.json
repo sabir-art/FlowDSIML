@@ -152,12 +152,6 @@
     },
     {
       "fichier": "apps/web/src/pages/center/center-apercu.css",
-      "selecteur": ".pvw .m-chips span",
-      "valeur": "7px",
-      "raison": "Aperçu en miniature : rayons à l’échelle du dessin réduit."
-    },
-    {
-      "fichier": "apps/web/src/pages/center/center-apercu.css",
       "selecteur": ".pvw .m-c .ln",
       "valeur": "3px",
       "raison": "Aperçu en miniature : rayons à l’échelle du dessin réduit."
