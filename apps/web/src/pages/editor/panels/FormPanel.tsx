@@ -11,6 +11,7 @@ import { useVarCatalog } from '../../../lib/varCatalog';
 import type { DemoEditor } from '../useDemoEditor';
 import { asFields, type FormField, type FormRow } from '../types';
 import { Select } from '@flowdsiml/ui';
+import { SHOW_SOON } from '../../../lib/bientot';
 
 const OPTIONAL: Array<Omit<FormField, 'label'> & { labelKey: string }> = [
   { key: 'full_name', type: 'text', required: false, labelKey: 'editor.fieldName' },
@@ -177,12 +178,14 @@ export function FormPanel({
                       label: t('editor.moveUp'),
                       icon: <ArrowUp />,
                       disabled: i === 0,
+                      hint: i === 0 ? t('menuWhy.first') : undefined,
                       onSelect: () => reorder(f.key, i - 1),
                     },
                     {
                       label: t('editor.moveDown'),
                       icon: <ArrowDown />,
                       disabled: i === optional.length - 1,
+                      hint: i === optional.length - 1 ? t('menuWhy.last') : undefined,
                       onSelect: () => reorder(f.key, i + 1),
                     },
                     'separator',
@@ -200,13 +203,16 @@ export function FormPanel({
             </div>
           );
         })}
-        <p className="help">
-          {t('editor.form.feedsVars')}{' '}
-          {['email', ...optional.map((f) => f.key)].map((k) => (
-            <span key={k} className="chip-var">{`{{${k}}}`}</span>
-          ))}{' '}
-          <span className="soon-text">{t('shell.soon')}</span>
-        </p>
+        {/* r113 : les variables alimentées par les réponses ne sont pas encore là, la phrase n'est pas rendue */}
+        {SHOW_SOON && (
+          <p className="help">
+            {t('editor.form.feedsVars')}{' '}
+            {['email', ...optional.map((f) => f.key)].map((k) => (
+              <span key={k} className="chip-var">{`{{${k}}}`}</span>
+            ))}{' '}
+            <span className="soon-text">{t('shell.soon')}</span>
+          </p>
+        )}
       </div>
 
       <div className="sec">
@@ -298,17 +304,20 @@ export function FormPanel({
 
       <div className="sec">
         <div className="sec-title">{t('editor.form.sendTo')}</div>
-        <div className="field">
-          <label htmlFor="f-webhook">
-            {t('editor.form.webhook')} <span className="soon-text">{t('shell.soon')}</span>
-          </label>
-          <input
-            id="f-webhook"
-            className="input input-sm t-mono"
-            placeholder="https://hooks.example.com/…"
-            disabled
-          />
-        </div>
+        {/* r113 : envoi vers un webhook pas encore disponible, champ non rendu (plus de « Bientôt ») */}
+        {SHOW_SOON && (
+          <div className="field">
+            <label htmlFor="f-webhook">
+              {t('editor.form.webhook')} <span className="soon-text">{t('shell.soon')}</span>
+            </label>
+            <input
+              id="f-webhook"
+              className="input input-sm t-mono"
+              placeholder="https://hooks.example.com/…"
+              disabled
+            />
+          </div>
+        )}
         <p className="help">{t('editor.form.leadsTab')}</p>
       </div>
     </>

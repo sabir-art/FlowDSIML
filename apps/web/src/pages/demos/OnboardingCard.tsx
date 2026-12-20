@@ -34,6 +34,7 @@ import { TourDialog } from '../../help/TourDialog';
 import { MODULE_TOUR, loadTours } from '../../help/tours';
 import { EXTENSION_URL } from '../../lib/env';
 import { modalOnTop } from '../../lib/modalOnTop';
+import { SHOW_SOON } from '../../lib/bientot';
 
 // ONB-02 §6 : la première démo d'abord, la personnalisation ensuite (l'ordre donne la « Prochaine étape »)
 const STEPS = ['capture', 'pii', 'publish', 'extension', 'brand', 'invite', 'distribute'] as const;
@@ -209,13 +210,14 @@ export function OnboardingButton({
       className={`fd-btn onb-btn${open ? ' is-open' : ''}${p.complete ? ' is-done' : ''}`}
       aria-expanded={open}
       aria-controls={open ? 'onb-panel' : undefined}
+      aria-label={t('onb.buttonAria', { count: p.n, total: p.total })}
       onClick={onToggle}
     >
       <Ring n={p.n} total={p.total} />
-      <span className="onb-btn__t">{t('onb.button')}</span>
-      {/* Le nom accessible reprend le texte visible (« Prise en main 3/7 »), suivi de sa lecture en clair */}
+      <span className="onb-btn__t">{t('onb.button')}</span>{' '}
+      {/* r116 : « 2/6 » reste visible à côté de l'anneau ; nom lu « Prise en main 2/6, 2 étapes sur 6 » (aria-label,
+          le texte visible reste dans le nom : WCAG 2.5.3) */}
       <span className="onb-btn__n">{`${p.n}/${p.total}`}</span>
-      <span className="sr-only">{t('onb.buttonHint', { count: p.n, total: p.total })}</span>
     </button>
   );
 }
@@ -332,7 +334,8 @@ export function OnboardingPanel({
   // Une étape « Bientôt » n'est jamais cochée ni proposée : elle vient en dernier, en gris
   const todo = p.visible.filter((s) => !soon(s) && !state.steps[s]);
   const next = todo[0] ?? null;
-  const later = [...todo.slice(1), ...p.visible.filter(soon)];
+  // r113 : une étape « Bientôt » n'est plus listée (le code reste)
+  const later = [...todo.slice(1), ...(SHOW_SOON ? p.visible.filter(soon) : [])];
   const NextIcon = next ? ICONS[next] : null;
   const nextAction = next ? action(next) : null;
 

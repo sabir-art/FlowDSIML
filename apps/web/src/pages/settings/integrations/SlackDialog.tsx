@@ -19,6 +19,7 @@ import {
 } from './api';
 import { useToast } from '../../../components/Toast';
 import { useConfirm } from '../../../components/ConfirmDialog';
+import { SHOW_SOON } from '../../../lib/bientot';
 
 /** Même contrôle que la base : https et hôte hooks.slack.com. */
 export const slackUrlOk = (u: string) =>
@@ -217,31 +218,34 @@ export function SlackDialog({
               {t('integrations.slack.scopeTitle')}
             </h3>
             <ul className="int-slack__ev" aria-labelledby={`${id}-s`}>
-              {events.map((e) => (
-                <li key={e.key} aria-disabled={e.soon || undefined}>
-                  <span className="int-slack__tile">{e.icon}</span>
-                  <span className="int-slack__tx">
-                    <b id={`${id}-${e.key}`}>{t(`integrations.slack.scope${e.key}`)}</b>
-                    <small>{t(`integrations.slack.scope${e.key}Help`)}</small>
-                  </span>
-                  <span className="int-slack__state">
-                    {e.soon ? (
-                      <span className="int-slack__soon">{t('shell.soon')}</span>
-                    ) : (
-                      <label className="fd-switch">
-                        <input
-                          type="checkbox"
-                          role="switch"
-                          checked={alerts}
-                          aria-labelledby={`${id}-${e.key}`}
-                          onChange={(ev) => setAlerts(ev.target.checked)}
-                        />
-                        <span className="fd-switch__track" aria-hidden="true" />
-                      </label>
-                    )}
-                  </span>
-                </li>
-              ))}
+              {/* r113 : un événement pas encore envoyé n'est pas listé (plus de « Bientôt ») */}
+              {events
+                .filter((e) => SHOW_SOON || !e.soon)
+                .map((e) => (
+                  <li key={e.key} aria-disabled={e.soon || undefined}>
+                    <span className="int-slack__tile">{e.icon}</span>
+                    <span className="int-slack__tx">
+                      <b id={`${id}-${e.key}`}>{t(`integrations.slack.scope${e.key}`)}</b>
+                      <small>{t(`integrations.slack.scope${e.key}Help`)}</small>
+                    </span>
+                    <span className="int-slack__state">
+                      {e.soon ? (
+                        <span className="int-slack__soon">{t('shell.soon')}</span>
+                      ) : (
+                        <label className="fd-switch">
+                          <input
+                            type="checkbox"
+                            role="switch"
+                            checked={alerts}
+                            aria-labelledby={`${id}-${e.key}`}
+                            onChange={(ev) => setAlerts(ev.target.checked)}
+                          />
+                          <span className="fd-switch__track" aria-hidden="true" />
+                        </label>
+                      )}
+                    </span>
+                  </li>
+                ))}
             </ul>
           </section>
           {info.connected ? (

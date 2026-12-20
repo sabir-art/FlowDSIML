@@ -49,7 +49,7 @@ function measure() {
       const o = s.getBoundingClientRect();
       return r.left >= o.left && r.right <= o.right && r.top >= o.top && r.bottom <= o.bottom;
     }),
-    states: steps.map((s) => s.className.match(/is-(done|now|later)/)[1]),
+    states: steps.map((s) => s.className.match(/is-(done|now|later|warn)/)[1]),
     labels: steps.map((s) => s.querySelector('.cfg-guide__state')?.textContent ?? ''),
     sr: steps.map((s) => s.querySelector('.sr-only')?.textContent ?? ''),
     above:
@@ -96,7 +96,11 @@ function measure() {
       new MutationObserver(scan).observe(document, { subtree: true, childList: true, attributes: true });
     });
     const s = seed();
-    seedCenterTables(s, { empty: mode === 'empty', published: mode === 'done' });
+    seedCenterTables(s, {
+      empty: mode === 'empty' || mode === 'pubEmpty',
+      published: mode === 'done' || mode === 'pubEmpty',
+      publishedEmpty: mode === 'pubEmpty',
+    });
     // La langue suit le profil de la personne
     if (lang === 'en') s.tables.profiles[0].locale = 'en';
     await install(p, s);
@@ -107,6 +111,58 @@ function measure() {
       if (!dangling.includes(id)) dangling.push(id);
     return { p, ctx, s };
   };
+
+  // ===== r112 à 390 px : la raison du bouton grisé passe sous le titre (barre sur deux lignes) =====
+  for (const theme of ['light', 'dark']) {
+    const { p, ctx } = await open('empty', { width: 390, theme });
+    const r = await p.evaluate(() => {
+      const under = document.querySelector('.cfg-pub-why--under');
+      const title = document.querySelector('.fd-page-header__title');
+      const vis = (e) => !!e && e.getClientRects().length > 0;
+      return {
+        text: under?.textContent,
+        shown: vis(under),
+        side: vis(document.querySelector('#cfg-pub-why')),
+        below: vis(under) && under.getBoundingClientRect().top >= title.getBoundingClientRect().bottom - 1,
+        scroll: document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1,
+      };
+    });
+    ok(
+      r.text === 'Créez une formation pour publier' && r.shown && !r.side && r.below && r.scroll,
+      `r112 390 ${theme} : la raison passe sous le titre, sans défilement horizontal (${JSON.stringify(r)})`,
+    );
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `r112-390-${theme}.png`) });
+    await ctx.close();
+  }
+
+  // ===== r126 : centre publié sans formation, l'étape 3 n'est pas « Fait » =====
+  for (const [width, theme] of [
+    [1440, 'light'],
+    [1440, 'dark'],
+    [390, 'light'],
+    [390, 'dark'],
+  ]) {
+    const { p, ctx } = await open('pubEmpty', { width, theme });
+    const m = await p.evaluate(measure);
+    const tone = await p.evaluate(() => {
+      const st = document.querySelectorAll('.cfg-guide__step')[2].querySelector('.cfg-guide__state');
+      const probe = document.createElement('i');
+      probe.style.color = 'var(--fd-color-warning)';
+      document.body.append(probe);
+      const want = getComputedStyle(probe).color;
+      probe.remove();
+      return getComputedStyle(st).color === want;
+    });
+    ok(
+      m.states.join() === 'now,later,warn' &&
+        norm(m.labels[2]) === 'En ligne, mais vide : créez une formation.' &&
+        tone &&
+        !m.labels.some((l) => norm(l) === 'Fait'),
+      `r126 ${width} ${theme} : étape 3 en attention, jamais « Fait » (${m.states.join(', ')} · ${norm(m.labels[2])})`,
+    );
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `r126-${width}-${theme}.png`) });
+    await ctx.close();
+  }
 
   // ===== Vide : étape 1 à faire, « Créer une formation » ouvre la fenêtre en création =====
   for (const width of [1024, 1280, 1440]) {
@@ -139,8 +195,31 @@ function measure() {
     ok((await p.locator('.warn14').count()) === 0, `${width} vide : pas d'avertissement en double`);
     ok(
       (await p.getByRole('button', { name: 'Publier le centre' }).getAttribute('aria-describedby')) ===
-        'cfg-why' && (await p.locator('#cfg-why.cfg-guide__step.is-now').count()) === 1,
-      `${width} vide : « Publier le centre » inactif décrit par l'étape à faire`,
+        'cfg-pub-why cfg-why' && (await p.locator('#cfg-why.cfg-guide__step.is-now').count()) === 1,
+      `${width} vide : « Publier le centre » inactif décrit par sa raison et par l'étape à faire`,
+    );
+    // r112 : le bouton grisé dit pourquoi, à gauche du bouton (barre large) ou sous le titre (barre étroite)
+    const why = await p.evaluate(() => {
+      const vis = (e) => !!e && e.getClientRects().length > 0;
+      const side = document.querySelector('#cfg-pub-why');
+      const under = document.querySelector('.cfg-pub-why--under');
+      const btn = [...document.querySelectorAll('.fd-page-header button')].find((b) =>
+        /Publier le centre/.test(b.textContent),
+      );
+      const shown = vis(side) ? side : vis(under) ? under : null;
+      return {
+        text: (shown || side)?.textContent,
+        where: vis(side) ? 'gauche' : vis(under) ? 'dessous' : 'aucun',
+        left:
+          vis(side) && btn ? side.getBoundingClientRect().right <= btn.getBoundingClientRect().left : null,
+        size: shown ? getComputedStyle(shown).fontSize : null,
+      };
+    });
+    ok(
+      why.text === 'Créez une formation pour publier' &&
+        why.size === '12px' &&
+        (width >= 1024 ? why.where === 'gauche' && why.left : why.where !== 'aucun'),
+      `r112 ${width} : « Publier le centre » grisé dit pourquoi (${JSON.stringify(why)})`,
     );
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `guide-vide-${width}.png`) });
     if (width === 1440) {
@@ -246,10 +325,13 @@ function measure() {
     const text = norm(await p.locator('.cfg-guide').innerText());
     ok(
       text.includes(
-        'Votre centre de formation est la page publique où vos apprenants trouvent vos formations et suivent leur progression.',
+        'Votre centre de formation est la page où vos apprenants trouvent vos formations et suivent leur progression.',
       ) &&
         text.includes('Créez une formation') &&
         text.includes('Rendez-la visible ici') &&
+        // r111 : la carte s'appelle « Sections » depuis le lot 2
+        text.includes('Dans Sections, cochez-la et choisissez l’ordre.') &&
+        !text.includes('Formations visibles') &&
         text.includes('Publiez le centre') &&
         text.includes('À faire maintenant') &&
         (await p.evaluate(() => document.documentElement.lang)) === 'fr',

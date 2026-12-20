@@ -1,38 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  CircleCheck,
-  CircleAlert,
-  Copy,
-  ExternalLink,
-  Globe,
-  Images,
-  Info,
-  LayoutTemplate,
-  Palette,
-  ShieldCheck,
-  TriangleAlert,
-} from 'lucide-react';
+import { useLocation } from 'react-router-dom';
+import { ExternalLink, TriangleAlert } from 'lucide-react';
 import type { Json } from '@flowdsiml/supabase-types';
-import { Alert, Button, ColorSwatch } from '@flowdsiml/ui';
+import { Alert, Button } from '@flowdsiml/ui';
 import {
+  catalogInfo,
   centerOf,
   demoAccessOf,
   demoTagsOf,
   demosOf,
   learnersProgress,
-  logoFromMedia,
   logoPublicUrl,
   pathModulesOf,
   pathsOf,
   publishCenter,
-  removeLogo,
   saveCenterDraft,
-  setCenterAccess,
-  setCenterPassword,
   slugAvailable,
   tagsOf,
-  uploadLogoFile,
 } from './api';
 import { check, useAction } from '../../lib/useAction';
 import { contrastRatio } from '../../lib/contrast';
@@ -53,32 +38,28 @@ import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { LoadError } from '../../components/Skeleton';
 import { CenterPreviewPane } from './CenterPreviewPane';
 import { CenterFooterCard } from './CenterFooterCard';
-import { initials } from '../../lib/initials';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useToast } from '../../components/Toast';
-import { PublicPageNotice } from './PublicPageNotice';
-import { MediaLibrary, type MediaFile } from '../../components/media/MediaLibrary';
+import { CatalogNotice } from './CatalogNotice';
+import { CatalogDemosCard } from './CatalogDemosCard';
+import { CenterAddressCard, type SlugState } from './CenterAddressCard';
+import { CenterIdentityCard, ratio } from './CenterIdentityCard';
+import { CenterStyleCard } from './CenterStyleCard';
+import { CenterAccessCard } from './CenterAccessCard';
+import { mediaPublicUrl } from '../../components/media/api';
 import { PathsDialog } from '../learners/PathsDialog';
 import { buildRows, learnerCounts, type ProgressData } from '../learners/progress';
 import {
-  CENTER_STYLES,
+  catalogFromReserve,
   centerUrl,
   defaultSlug,
   pendingChanges,
   publishable,
-  sanitizeSvg,
   type CenterDraft,
-  type CenterStyle,
   type PathSummary,
 } from './centerDraft';
 import './center.css';
 import { AppPage } from '../../components/AppPage';
-import { MediaThumb } from '../../components/MediaThumb';
-import { PasswordInput } from '@flowdsiml/ui/password-react';
-import { ShownError } from '../../lib/errors';
-
-const ICON = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const;
-const MAX_LOGO = 512 * 1024;
 
 type Row = {
   slug: string;
@@ -87,12 +68,11 @@ type Row = {
   published_at: string | null;
   access_mode: string;
   password_changed_at: string | null;
-  /** §6.1 : page publique des démos, affichée à la place du centre quand elle est activée. */
+  /** r119 : réglages de l'ancienne page publique, réserve en lecture seule (préremplit le Catalogue). */
   public_page?: Json;
-  public_page_enabled?: boolean;
+  /** r119 : encart « Compris » à montrer une fois (réglages gardés dans le type Catalogue). */
+  catalog_notice?: boolean;
 };
-
-const ratio = (n: number) => n.toFixed(1).replace('.', ',');
 
 /** L14-08 / L14-09 : réglages du centre de formation (propriétaires et admins). */
 export function CenterSettings() {
@@ -113,12 +93,11 @@ export function CenterSettings() {
     },
   );
   // ERR-01 §1.5 : « checkError » quand la vérification échoue ; jamais « prise » sans réponse qui le dise
-  const [slugState, setSlugState] = useState<'ok' | 'taken' | 'invalid' | 'checking' | 'checkError'>('ok');
+  const [slugState, setSlugState] = useState<SlugState>('ok');
   /** Publication possible : adresse libre, ou vérification impossible (le serveur revérifie à la publication). */
   const slugUsable = slugState === 'ok' || slugState === 'checkError';
   const [colorErr, setColorErr] = useState<string | undefined>();
   const [brandInput, setBrandInput] = useState('');
-  const [password, setPassword] = useState('');
   const [managing, setManaging] = useState(false);
   // Lot 2 (F4 §3) : démos publiées et étiquettes de l'espace (Collection, Automatique), fenêtres des sections
   const [pickDemos, setPickDemos] = useState<Array<{ id: string; title: string }>>([]);
@@ -128,6 +107,23 @@ export function CenterSettings() {
   /** Guide : « Créer une formation » ouvre la même fenêtre, sur le champ de la nouvelle formation. */
   const [creating, setCreating] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  /** r119 : démos montrables dans le Catalogue (publiées, accès ouvert, hors dossier restreint). */
+  const [catalogDemos, setCatalogDemos] = useState<Array<{ id: string; title: string }>>([]);
+  const location = useLocation();
+  // r119 : ancienne adresse Paramètres › Page publique : « Démos affichées » en vue si le Centre est un
+  // Catalogue, sinon le choix du type « Catalogue de démos » (le type ne change jamais tout seul)
+  const focusDone = useRef(false);
+  useEffect(() => {
+    const st = location.state as { focus?: string } | null;
+    if (!loaded || focusDone.current || st?.focus !== 'catalog-demos') return;
+    focusDone.current = true;
+    const el =
+      draft.kind === 'demo'
+        ? document.getElementById('catalog-demos')
+        : document.querySelector<HTMLElement>('input[name="center-kind"][value="demo"]');
+    el?.scrollIntoView({ block: 'center' });
+    el?.focus();
+  }, [loaded, draft.kind, location.state]);
   // ERR-01 §1.6 : centre non lu, aucun formulaire (jamais un brouillon par défaut à enregistrer) ;
   // formations non lues, LoadError dans leur carte et brouillon gardé tel quel
   const [centerFailed, setCenterFailed] = useState(false);
@@ -137,7 +133,7 @@ export function CenterSettings() {
 
   const load = useCallback(async () => {
     if (!ws) return;
-    const [tc, p, m, d, dt, tg, acc, prog] = await Promise.all([
+    const [tc, p, m, d, dt, tg, acc, prog, cat] = await Promise.all([
       centerOf(ws),
       pathsOf(ws),
       pathModulesOf(ws),
@@ -146,8 +142,12 @@ export function CenterSettings() {
       tagsOf(ws),
       demoAccessOf(ws),
       learnersProgress(ws),
+      catalogInfo(ws),
     ]);
     if (tc.error) return setCenterFailed(true);
+    setCatalogDemos(
+      ((cat.data as { demos?: Array<{ id: string; title: string }> } | null)?.demos ?? []).slice(),
+    );
     setCenterFailed(false);
     const noPaths = !!(p.error || m.error);
     setPathsFailed(noPaths);
@@ -271,7 +271,12 @@ export function CenterSettings() {
     [slug, ws, row, load],
   );
   const update = (patch: Partial<CenterDraft>) => {
-    const next = { ...draft, ...patch };
+    // r119 : passer au Catalogue reprend les réglages de l'ancienne page publique (réserve), sans rien écraser
+    const fromReserve =
+      patch.kind === 'demo' && draft.kind !== 'demo'
+        ? catalogFromReserve(row?.public_page, draft, t('center.demo.ctaDefault'))
+        : {};
+    const next = { ...draft, ...fromReserve, ...patch };
     setDraft(next);
     save(next);
   };
@@ -298,10 +303,18 @@ export function CenterSettings() {
   const guide = useGuideHidden(user?.id, ws);
   const showGuide = loaded && draft.kind !== 'demo' && !(guide.hidden && steps.every((x) => x === 'done'));
   const url = centerUrl(PLAYER_URL, row?.slug ?? slug);
+  // r112 : un bouton grisé dit toujours pourquoi (rien pendant l'envoi : le bouton le montre déjà)
+  const publishWhy = !loaded
+    ? null
+    : !canPublish
+      ? t(paths.length ? 'center.whyNoVisible' : 'center.whyNoCourse')
+      : !slugUsable
+        ? t('center.whySlug')
+        : row?.published && !pending
+          ? t('center.whyNoChange')
+          : null;
 
   // Couleur principale du centre (la couleur d'accent a été retirée : la clé stockée est ignorée)
-  const brandOk = /^#[0-9a-fA-F]{6}$/.test(brandInput);
-  const brandRatio = brandOk ? contrastRatio(brandInput, '#FFFFFF') : 0;
   function setBrandColor(value: string) {
     setBrandInput(value);
     if (!/^#[0-9a-fA-F]{6}$/.test(value)) return setColorErr(t('center.colorFormat'));
@@ -311,53 +324,10 @@ export function CenterSettings() {
     update({ brand: value.toUpperCase() });
   }
 
-  // Envoi du logo : le voile de la vignette ne suit que cet envoi, pas les autres actions de la page
-  const [logoBusy, setLogoBusy] = useState(false);
-  const [logoLibrary, setLogoLibrary] = useState(false);
-  async function uploadLogo(file: File) {
-    setLogoBusy(true);
-    try {
-      await sendLogo(file);
-    } finally {
-      setLogoBusy(false);
-    }
-  }
-  /** §3.1 : logo pris dans la médiathèque. Le serveur le copie ; le chemin rejoint le brouillon du centre. */
-  async function pickMediaLogo(file: MediaFile) {
-    await run(async () => {
-      const { data, error: e } = await logoFromMedia(file.id);
-      if (e || !data?.path) throw new ShownError(t('center.logoFromMediaError'));
-      const old = draft.logoPath;
-      update({ logoPath: data.path });
-      if (old && old !== data.path) await removeLogo(old);
-      toast(t('center.logoSaved'));
-    });
-  }
-  async function sendLogo(file: File) {
-    await run(async () => {
-      const ext =
-        file.type === 'image/png'
-          ? 'png'
-          : file.type === 'image/webp'
-            ? 'webp'
-            : file.type === 'image/svg+xml'
-              ? 'svg'
-              : null;
-      if (!ext) throw new ShownError(t('center.logoType'));
-      if (file.size > MAX_LOGO) throw new ShownError(t('center.logoSize'));
-      let body: Blob = file;
-      if (ext === 'svg') {
-        const clean = sanitizeSvg(await file.text());
-        if (!clean) throw new ShownError(t('center.logoSvg'));
-        body = new Blob([clean], { type: 'image/svg+xml' });
-      }
-      const path = `${ws}/center-logo-${Math.random().toString(36).slice(2, 10)}.${ext}`;
-      check(await uploadLogoFile(path, body, body.type || file.type));
-      const old = draft.logoPath;
-      update({ logoPath: path });
-      if (old && old !== path) await removeLogo(old);
-      toast(t('center.logoSaved'));
-    });
+  /** Enregistre le brouillon tout de suite, sans attendre l'enregistrement automatique. */
+  async function saveDraftNow() {
+    clearTimeout(saveTimer.current);
+    check(await saveCenterDraft(ws, slug, draft as unknown as Json));
   }
 
   if (!allowed)
@@ -381,7 +351,12 @@ export function CenterSettings() {
       </AppPage>
     );
 
-  const logoUrl = draft.logoPath ? logoPublicUrl(draft.logoPath) : null;
+  // r119 : sans logo du centre, celui repris de l'ancienne page publique (médiathèque)
+  const logoUrl = draft.logoPath
+    ? logoPublicUrl(draft.logoPath)
+    : draft.logoMedia
+      ? mediaPublicUrl(draft.logoMedia)
+      : null;
   const brand = colorErr ? (draft.brand ?? '#A3195B') : brandInput;
 
   return (
@@ -390,19 +365,26 @@ export function CenterSettings() {
       className="mk cfg14-page"
       title={t('center.title')}
       after={
-        row?.published ? (
-          <>
-            <span className="fd-pill">{t('center.statusPublished')}</span>
-            <a href={url} target="_blank" rel="noopener noreferrer">
-              {url.replace(/^https?:\/\//, '')}
-            </a>
-            {pending ? <span>{t('center.pending', { count: pending })}</span> : null}
-          </>
-        ) : (
-          <span className="fd-pill" data-tip={t('center.statusDraft')} tabIndex={0}>
-            {t('center.statusDraftShort')}
-          </span>
-        )
+        <>
+          {publishWhy && (
+            <span className="cfg-pub-why cfg-pub-why--under" aria-hidden="true">
+              {publishWhy}
+            </span>
+          )}
+          {row?.published ? (
+            <>
+              <span className="fd-pill">{t('center.statusPublished')}</span>
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                {url.replace(/^https?:\/\//, '')}
+              </a>
+              {pending ? <span>{t('center.pending', { count: pending })}</span> : null}
+            </>
+          ) : (
+            <span className="fd-pill" data-tip={t('center.statusDraft')} tabIndex={0}>
+              {t('center.statusDraftShort')}
+            </span>
+          )}
+        </>
       }
       actions={
         <>
@@ -415,14 +397,21 @@ export function CenterSettings() {
               {t('center.open')}
             </a>
           )}
+          {publishWhy && (
+            <span className="cfg-pub-why" id="cfg-pub-why">
+              {publishWhy}
+            </span>
+          )}
           <Button
             variant="primary"
             disabled={!canPublish || busy || !slugUsable || (!!row?.published && !pending)}
-            aria-describedby={!canPublish && loaded ? 'cfg-why' : undefined}
+            aria-describedby={
+              [publishWhy && 'cfg-pub-why', !canPublish && loaded && 'cfg-why'].filter(Boolean).join(' ') ||
+              undefined
+            }
             onClick={() =>
               void run(async () => {
-                clearTimeout(saveTimer.current);
-                check(await saveCenterDraft(ws, slug, draft as unknown as Json));
+                await saveDraftNow();
                 check(await publishCenter(ws));
                 await load();
                 toast(t('center.published'));
@@ -435,14 +424,8 @@ export function CenterSettings() {
       }
     >
       {error && <Alert kind="error">{error}</Alert>}
-      {row?.public_page_enabled && ws && (
-        <PublicPageNotice
-          ws={ws}
-          slug={row.slug}
-          page={row.public_page ?? {}}
-          address={url.replace(/^https?:\/\//, '')}
-          onRestored={() => void load()}
-        />
+      {row?.catalog_notice && ws && (
+        <CatalogNotice ws={ws} onDone={() => setRow({ ...row, catalog_notice: false })} />
       )}
 
       {showGuide && (
@@ -469,226 +452,31 @@ export function CenterSettings() {
 
           <DemoCenterCard draft={draft} update={update} />
 
-          <section className="fd-card" aria-labelledby="c-url">
-            <div className="fd-card__head">
-              <span className="fd-icon-chip">
-                <Globe {...ICON} />
-              </span>
-              <h2 className="fd-card__title" id="c-url">
-                {t('center.address')}
-              </h2>
-            </div>
-            <div className="fd-field">
-              <label className="fd-label" htmlFor="c-slug">
-                {t('center.addressLabel')}
-              </label>
-              <div className="url-row">
-                <div className="url-f" /* §18.6 : préfixe soudé au champ */ data-gap-exempt="">
-                  <span>{centerUrl(PLAYER_URL, '').replace(/^https?:\/\//, '')}</span>
-                  <input
-                    id="c-slug"
-                    type="text"
-                    value={slug}
-                    spellCheck={false}
-                    aria-describedby="c-slug-h"
-                    aria-invalid={slugState === 'taken' || slugState === 'invalid' || undefined}
-                    onChange={(e) => {
-                      const v = e.target.value
-                        .toLowerCase()
-                        .replace(/[^a-z0-9-]/g, '-')
-                        .slice(0, 48);
-                      setSlug(v);
-                      if (/^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$/.test(v)) save(draft, v);
-                    }}
-                  />
-                </div>
-                <Button
-                  icon={<Copy />}
-                  aria-label={t('center.copy')}
-                  onClick={() =>
-                    void navigator.clipboard
-                      ?.writeText(centerUrl(PLAYER_URL, slug))
-                      .then(() => toast(t('center.copied')))
-                  }
-                />
-              </div>
-              <span
-                className={
-                  slugState === 'ok' ? 'ok-line' : slugState === 'checkError' ? 'info-line' : 'err-line'
-                }
-                id="c-slug-h"
-                role="status"
-              >
-                {slugState === 'ok' ? (
-                  <CircleCheck aria-hidden="true" />
-                ) : slugState === 'checkError' ? (
-                  <Info aria-hidden="true" />
-                ) : slugState === 'checking' ? null : (
-                  <CircleAlert aria-hidden="true" />
-                )}
-                {slugState === 'checkError' ? t('center.slugCheckError') : t(`center.slug_${slugState}`)}
-              </span>
-            </div>
-            <label className="fd-switch">
-              <span>
-                {t('center.indexable')}
-                <span className="fd-help cfg-help">{t('center.indexableHelp')}</span>
-              </span>
-              <input
-                type="checkbox"
-                role="switch"
-                checked={!!draft.indexable}
-                onChange={(e) => update({ indexable: e.target.checked })}
-              />
-              <span className="fd-switch__track" aria-hidden="true" />
-            </label>
-          </section>
+          <CenterAddressCard
+            slug={slug}
+            slugState={slugState}
+            onSlug={(v) => {
+              setSlug(v);
+              if (/^[a-z0-9][a-z0-9-]{1,46}[a-z0-9]$/.test(v)) save(draft, v);
+            }}
+            draft={draft}
+            update={update}
+          />
 
-          <section className="fd-card" aria-labelledby="c-id">
-            <div className="fd-card__head">
-              <span className="fd-icon-chip">
-                <Palette {...ICON} />
-              </span>
-              <h2 className="fd-card__title" id="c-id">
-                {t('center.identity')}
-              </h2>
-            </div>
-            <div className="fd-field">
-              <label className="fd-label" htmlFor="c-title">
-                {t('center.pageTitle')}
-              </label>
-              <input
-                id="c-title"
-                className="fd-input"
-                maxLength={120}
-                value={draft.title ?? ''}
-                onChange={(e) => update({ title: e.target.value })}
-              />
-            </div>
-            <div className="fd-field">
-              <label className="fd-label" htmlFor="c-intro">
-                {t('center.intro')}
-              </label>
-              <textarea
-                id="c-intro"
-                className="fd-input"
-                rows={2}
-                maxLength={600}
-                value={draft.intro ?? ''}
-                onChange={(e) => update({ intro: e.target.value })}
-              />
-            </div>
-            <div className="fd-field">
-              <span className="fd-label" id="c-logo-l">
-                {t('center.logo')}
-              </span>
-              <div className="logo-f" role="group" aria-labelledby="c-logo-l">
-                {/* MEDIA-01 : vignette carrée, l'image est le bouton ; « Remplacer… » et « Retirer » dans ⋯ */}
-                <MediaThumb
-                  shape="square"
-                  image={logoUrl ? <img src={logoUrl} alt="" /> : null}
-                  fallback={
-                    <span
-                      className="fd-mt__ini"
-                      data-ini={initials(current?.name ?? '')}
-                      style={{ background: brand, color: '#ffffff' }}
-                    />
-                  }
-                  accept="image/png,image/svg+xml,image/webp"
-                  inputId="c-logo-file"
-                  describedBy="c-logo-h"
-                  labels={{
-                    change: t('center.logoChange'),
-                    add: t('center.logoChange'),
-                    options: t('center.logoOptions'),
-                  }}
-                  busy={logoBusy}
-                  onFile={(f) => void uploadLogo(f)}
-                  onRemove={draft.logoPath ? () => update({ logoPath: null }) : undefined}
-                />
-                <span className="tx" id="c-logo-h">
-                  <b>{draft.logoPath ? t('center.logoSet') : t('center.logoNone')}</b>
-                  {t('center.logoHelp')} {t('center.logoFromMediaHelp')}
-                </span>
-                {/* §3.1 : un logo déjà dans la médiathèque (copié à l'emplacement du logo du centre) */}
-                <Button icon={<Images />} disabled={logoBusy} onClick={() => setLogoLibrary(true)}>
-                  {t('media.choose')}
-                </Button>
-              </div>
-            </div>
-            <div className="two">
-              <div className="fd-field">
-                <label className="fd-label" htmlFor="c-brand">
-                  {t('center.brand')}
-                </label>
-                <div className="col-f">
-                  <ColorSwatch
-                    label={t('center.brandPicker')}
-                    labels={{
-                      palette: t('common.colorPalette'),
-                      shade: t('common.colorShade'),
-                      hue: t('common.colorHue'),
-                      hex: t('common.colorHex'),
-                    }}
-                    value={brandOk ? brandInput : '#000000'}
-                    onChange={(c) => setBrandColor(c)}
-                  />
-                  <input
-                    id="c-brand"
-                    type="text"
-                    value={brandInput}
-                    maxLength={7}
-                    spellCheck={false}
-                    aria-describedby="c-brand-h"
-                    aria-invalid={!!colorErr || undefined}
-                    onChange={(e) => setBrandColor(e.target.value.trim())}
-                  />
-                </div>
-                {colorErr ? (
-                  <span className="err-line" id="c-brand-h" role="alert">
-                    <CircleAlert aria-hidden="true" />
-                    {colorErr}
-                  </span>
-                ) : (
-                  <span className="ok-line" id="c-brand-h">
-                    <CircleCheck aria-hidden="true" />
-                    {t('center.brandOk', { ratio: ratio(brandRatio) })}
-                  </span>
-                )}
-              </div>
-            </div>
-            <p className="fd-help cfg-help">{t('center.colorsHelp')}</p>
-          </section>
+          <CenterIdentityCard
+            ws={ws}
+            wsName={current?.name}
+            draft={draft}
+            update={update}
+            run={run}
+            logoUrl={logoUrl}
+            brand={brand}
+            brandInput={brandInput}
+            colorErr={colorErr}
+            setBrandColor={setBrandColor}
+          />
 
-          <section className="fd-card" aria-labelledby="c-style">
-            <div className="fd-card__head">
-              <span className="fd-icon-chip">
-                <LayoutTemplate {...ICON} />
-              </span>
-              <h2 className="fd-card__title" id="c-style">
-                {t('center.style')}
-              </h2>
-            </div>
-            <div className="presets" role="radiogroup" aria-labelledby="c-style">
-              {CENTER_STYLES.map((s) => (
-                <label key={s}>
-                  <input
-                    type="radio"
-                    name="c-style"
-                    checked={(draft.style ?? 'workspace') === s}
-                    onChange={() => update({ style: s as CenterStyle })}
-                  />
-                  <span className={`pv pv--${s}`} aria-hidden="true">
-                    <i />
-                    <b />
-                    <u />
-                  </span>
-                  {t(`center.style_${s}`)}
-                </label>
-              ))}
-            </div>
-            <p className="fd-help cfg-help">{t('center.styleHelp')}</p>
-          </section>
+          <CenterStyleCard draft={draft} update={update} />
 
           {draft.kind !== 'demo' && (
             <VisibleCoursesCard
@@ -707,106 +495,18 @@ export function CenterSettings() {
             />
           )}
 
+          {draft.kind === 'demo' && <CatalogDemosCard draft={draft} demos={catalogDemos} update={update} />}
+
           <CenterFooterCard draft={draft} loaded={loaded} update={update} />
 
-          <section className="fd-card" aria-labelledby="c-acc">
-            <div className="fd-card__head">
-              <span className="fd-icon-chip">
-                <ShieldCheck {...ICON} />
-              </span>
-              <h2 className="fd-card__title" id="c-acc">
-                {t('center.access')}
-              </h2>
-            </div>
-            <div className="acc" role="radiogroup" aria-labelledby="c-acc">
-              <label>
-                <input
-                  type="radio"
-                  name="c-acc"
-                  checked={(row?.access_mode ?? 'link') === 'link'}
-                  disabled={!row}
-                  onChange={() =>
-                    void run(async () => {
-                      check(await setCenterAccess(ws, 'link'));
-                      await load();
-                      toast(t('center.accessSaved'));
-                    })
-                  }
-                />
-                <span>
-                  <b>{t('center.accessLink')}</b>
-                  <small>{t('center.accessLinkHint')}</small>
-                </span>
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="c-acc"
-                  checked={row?.access_mode === 'password'}
-                  disabled={!row || !row.password_changed_at}
-                  onChange={() =>
-                    void run(async () => {
-                      check(await setCenterAccess(ws, 'password'));
-                      await load();
-                      toast(t('center.accessSaved'));
-                    })
-                  }
-                />
-                <span>
-                  <b>{t('center.accessPassword')}</b>
-                  <small>
-                    {row?.password_changed_at
-                      ? t('center.accessPasswordSet')
-                      : t('center.accessPasswordHint')}
-                  </small>
-                </span>
-              </label>
-              {(['domain', 'invite'] as const).map((k) => (
-                <label key={k} aria-disabled="true">
-                  <input type="radio" name="c-acc" disabled />
-                  <span>
-                    <b>{t(`center.access_${k}`)}</b>
-                    <span className="soon">{t('center.soon')}</span>
-                    <small>{t('center.needsMail')}</small>
-                  </span>
-                </label>
-              ))}
-            </div>
-            <form
-              className="pw-row"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (password.length < 8) return;
-                void run(async () => {
-                  clearTimeout(saveTimer.current);
-                  check(await saveCenterDraft(ws, slug, draft as unknown as Json));
-                  check(await setCenterPassword(ws, password));
-                  setPassword('');
-                  await load();
-                  toast(t('center.passwordSaved'));
-                });
-              }}
-            >
-              {/* Libellé lié par id : l'œil, dans le champ, ne fait pas partie du nom du champ */}
-              <div className="fd-field">
-                <label className="fd-label" htmlFor="center-pw">
-                  {row?.password_changed_at ? t('center.passwordNew') : t('center.passwordLabel')}
-                </label>
-                <PasswordInput
-                  id="center-pw"
-                  autoComplete="new-password"
-                  minLength={8}
-                  maxLength={200}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-              <Button type="submit" disabled={password.length < 8 || !slugUsable}>
-                {t('center.passwordSave')}
-              </Button>
-            </form>
-            <p className="fd-help cfg-help">{t('center.accessHelp')}</p>
-          </section>
+          <CenterAccessCard
+            ws={ws}
+            row={row}
+            slugUsable={slugUsable}
+            run={run}
+            reload={load}
+            saveDraftNow={saveDraftNow}
+          />
         </div>
 
         <CenterPreviewPane
@@ -817,6 +517,7 @@ export function CenterSettings() {
           logoUrl={logoUrl}
           brand={brand}
           wsName={current?.name}
+          catalogDemos={catalogDemos}
         />
       </div>
       {managing && (
@@ -852,15 +553,6 @@ export function CenterSettings() {
         }}
         onClose={() => setSecDelete(null)}
       />
-      {logoLibrary && ws && (
-        <MediaLibrary
-          wsId={ws}
-          kind="logo"
-          destination={t('media.dest.centerLogo')}
-          onClose={() => setLogoLibrary(false)}
-          onPick={(f) => void pickMediaLogo(f)}
-        />
-      )}
     </AppPage>
   );
 }

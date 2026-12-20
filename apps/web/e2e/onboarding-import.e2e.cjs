@@ -138,9 +138,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       'ONB-02 §1 : extension pas encore disponible, l’étape s’ouvre sur l’import',
     );
     ok(
-      (await page.getByText('L’extension de capture arrive bientôt.', { exact: true }).count()) === 1 &&
+      (await page
+        .getByText('Votre administrateur vous donnera le lien d’installation.', { exact: true })
+        .count()) === 1 &&
         (await page.getByRole('button', { name: 'Continuer sans importer' }).count()) === 1,
-      'ONB-02 §1 : ligne « arrive bientôt » et « Continuer sans importer »',
+      'ONB-02 §1 (r110, r122) : ligne « Votre administrateur vous donnera le lien… » et « Continuer sans importer »',
     );
     ok(
       (await page.getByText('Chrome, Edge, Brave et Arc').count()) === 0,

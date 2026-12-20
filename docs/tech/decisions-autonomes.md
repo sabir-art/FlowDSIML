@@ -3450,3 +3450,63 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   l'image. Sous 420 px, les boutons du pied s'empilent, le bouton principal en premier.
 - Le script de planche `e2e/banc/verification-vivant.cjs` est retiré. Il vérifiait un écran retiré par D16 et r083
   et ne tournait pas en CI ; l'écran actuel est couvert par `e2e/html-verification.e2e.cjs`.
+
+## 19/12 · Constats r109 (r110 à r127)
+
+- r110 : la page Extension détecte l'extension de deux façons : réponse directe de l'extension, puis version
+  déclarée dans le profil, relue toutes les 2 s. La rubrique « Ce qu'elle fait » reprend les textes de
+  l'accueil (onboarding). La ligne d'attente de l'accueil devient « Votre administrateur vous donnera le lien
+  d'installation. ».
+- r113 et r127 : les entrées « Bientôt » sont cachées par un drapeau `SHOW_SOON` (`apps/web/src/lib/bientot.ts`,
+  faux), au lieu d'être supprimées. Le code reste prêt pour le jour où la fonction arrive. Une intégration
+  « Bientôt » disparaît de la liste ; un groupe ou un filtre devenu vide disparaît aussi. Les e2e vérifient
+  l'absence.
+- r114 : textes des raisons sous les entrées grisées des menus (bloc `menuWhy` de `fr.json`), rédigés seul en
+  suivant la microcopie. La raison est visible sous le libellé, cachée du nom accessible et reliée par
+  `aria-describedby`.
+- r117 : pas de défaut. Le bandeau de Démos (`workspace_kpis`) et la Vue d'ensemble (`workspace_analytics`)
+  comptent les mêmes événements sur tout l'espace, avec le même taux. L'écart venait du faux Supabase. Un test
+  pgTAP fige l'égalité ; le faux Supabase n'est pas changé (beaucoup d'e2e lisent ses chiffres actuels).
+- r119 (choix validés par le chef le 19/12) : la colonne `public_page` reste en lecture seule et sert de réserve.
+  Quand le Centre passe au type Catalogue, son brouillon est prérempli depuis cette réserve, avec l'encart
+  « Compris » une seule fois ; un centre de formation déjà publié n'est pas touché. « Démos affichées » est une
+  clé de brouillon `draft.demos` (`'all'` ou liste ordonnée de 100 au plus, validée comme `public_page.demos`),
+  sans traduction en sections.
+- e2e hors workflow : 13 fichiers parlant de « Bientôt » ne tournaient dans aucun workflow. Mis à jour pour r113
+  et branchés dans `ci.yml` (parts 1 à 7).
+- r116 (écart accepté par le chef le 19/12) : le nom lu de la pastille est « Prise en main 2/6, 2 étapes sur 6 »
+  et non « Prise en main, 2 étapes sur 6 ». Le texte visible « 2/6 » doit rester dans le nom (WCAG 2.5.3, règle
+  axe `label-content-name-mismatch`).
+- r119, écarts de modèle : le logo de la page publique vient de la médiathèque (bucket `media`), le Centre n'accepte
+  que `branding` et SQL ne copie pas de fichier : nouvelle clé `logoMedia`, utilisée seulement sans `logoPath`. Le
+  contact de la page peut être un e-mail : il devient le lien d'aide (mailto au pied, comme avant) ; un lien https
+  devient aussi le bouton « Nous contacter ». La mention « Créé avec TutoClick » devient la clé `madeWith`, réglée au
+  pied de page pour les deux types.
+- r119, migration : un Catalogue créé depuis la page publique passe en accès par lien (la page publique n'avait pas de
+  mot de passe). Une page dont le contenu serait refusé par la validation du Centre suit le cas « réserve » : rien
+  n'est perdu, l'encart s'affiche.
+- r119, ancienne adresse `#/settings/brand/page` : elle mène au Centre ; « Démos affichées » reçoit le focus si le
+  Centre est un Catalogue, sinon le choix « Catalogue de démos ». Le type ne change jamais tout seul (le brouillon
+  s'enregistre à chaque changement).
+- r119, sécurité : `center_demos` montrait aussi les démos d'un dossier restreint dans le Catalogue public. Corrigé
+  dans la même migration (même règle que `center_public_demo`).
+- r119, rangement : `CenterSettings.tsx` dépasse 600 lignes (931). La nouvelle section vit dans `CatalogDemosCard.tsx` ;
+  le découpage du reste est signalé, pas fait dans ce lot (pas de déplacement mêlé à une fonctionnalité).
+- r119, choix du chef (19/12) : correctif de sécurité de `center_demos` dans sa propre migration
+  (`20261219190000_centre_demos_dossiers_restreints.sql`) et son test pgTAP, intégrable seul ; contact e-mail : lien
+  d'aide en mailto, sans bouton ; `save_public_page` retiré par la migration r119 (aucun appel dans l'app ni les
+  fonctions Edge).
+- r121 : le modèle T5 (contour 2 px couleur du texte, fond surface) s'applique aux trois groupes de cartes de choix du
+  Centre (type, style, accès). Les cartes de choix de Partager (`shd-card`) et la vignette `l11-opt` n'ont pas de
+  remplissage rose : rien à changer, signalé à l'UX.
+- r120 : la « Phrase d'accroche » est limitée à 160 caractères dans le champ, comme l'ancienne page publique ; la base
+  garde sa limite de 240 (une valeur plus longue déjà enregistrée n'est pas coupée).
+- r126 : l'étape 3 du guide prend le ton attention dès que le centre est publié sans formation visible (aucune
+  formation, ou aucune rendue visible). Elle ne passe à « Fait » qu'avec au moins une formation visible.
+- Découpage de `CenterSettings.tsx` (rangement, après r123) : quatre cartes (Adresse, Identité, Style, Accès), balisage
+  déplacé tel quel ; preuve « zéro changement visuel » par `styles-instantane.cjs` entre la base et la branche.
+- Copie HTML fixe, décision du chef (20/12) : `checked` (cases, boutons radio) et `selected` (listes) sont gardés,
+  c'est l'état affiché ; `value` des champs de saisie et le texte des `<textarea>` restent retirés (données tapées,
+  mots de passe possibles). Les deux nettoyeurs (`packages/core/src/htmlSanitize.ts`, `html-ingest/lib.ts`) restent
+  identiques sur ce point. Pas d'e2e du lecteur : aucun existant ne fait passer une page par le nettoyeur (le faux
+  backend sert du HTML déjà nettoyé) ; couvert par le test unitaire de core et le test Deno de html-ingest.

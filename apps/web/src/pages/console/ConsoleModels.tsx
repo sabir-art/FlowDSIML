@@ -18,6 +18,7 @@ import { AssistantModels, type RuleWarn } from './ConsoleAssistantModels';
 import { RuleAlert } from './ConsoleRuleAlert';
 import { FunctionModels } from './ConsoleFunctionModels';
 import { ProviderRow, KeyDialog } from './ConsoleProviders';
+import { SHOW_SOON } from '../../lib/bientot';
 
 export function Models() {
   const { t, i18n } = useTranslation();
@@ -134,17 +135,20 @@ export function Models() {
           {list.map((p) => (
             <ProviderRow key={p.provider} p={p} quiet={none} onKey={() => setKeyFor(p)} onTested={load} />
           ))}
-          <li className="console-ai-row is-soon">
-            <span className="console-ai-tile" aria-hidden="true">
-              <Plug />
-            </span>
-            <div className="console-ai-name">
-              <b>{t('console.ai.others')}</b>
-              <small>{t('console.ai.othersHelp')}</small>
-            </div>
-            <span className="console-ai-state">{t('console.ai.soon')}</span>
-            <span />
-          </li>
+          {/* r113 : « Autres fournisseurs » à venir, non rendu (le fournisseur compatible viendra avec r103) */}
+          {SHOW_SOON && (
+            <li className="console-ai-row is-soon">
+              <span className="console-ai-tile" aria-hidden="true">
+                <Plug />
+              </span>
+              <div className="console-ai-name">
+                <b>{t('console.ai.others')}</b>
+                <small>{t('console.ai.othersHelp')}</small>
+              </div>
+              <span className="console-ai-state">{t('console.ai.soon')}</span>
+              <span />
+            </li>
+          )}
         </ul>
       </section>
       {fns && <FunctionModels fns={fns} onChanged={setFns} />}

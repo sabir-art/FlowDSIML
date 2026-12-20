@@ -192,6 +192,11 @@ const fixture = (center = {}) => ({
           on: input.checked,
           bg: cs.backgroundColor,
           primaryLine: cs.boxShadow.includes(rgb('var(--fd-color-primary)')),
+          // r121 (T5) : contour de 2 px couleur du texte sur la carte choisie
+          textLine:
+            /inset/.test(cs.boxShadow) &&
+            cs.boxShadow.includes(rgb('var(--fd-color-text)')) &&
+            /2px/.test(cs.boxShadow),
           check: cb
             ? { w: Math.round(cb.width), h: Math.round(cb.height), right: cb.left >= tb.right }
             : null,
@@ -202,7 +207,7 @@ const fixture = (center = {}) => ({
             input.getBoundingClientRect().width >= c.getBoundingClientRect().width - 1,
         };
       });
-      const want = rgb('color-mix(in srgb, var(--fd-prune-500) 8%, var(--fd-color-surface))');
+      const want = rgb('var(--fd-color-surface)');
       const primary = rgb('var(--fd-color-primary)');
       probe.remove();
       return { cards: out, want, primary };
@@ -211,7 +216,8 @@ const fixture = (center = {}) => ({
     m.cards.length === 2 &&
     m.cards.every((c, k) => c.on === (k === i) && c.radio && !c.primaryLine) &&
     m.cards[i].bg === m.want &&
-    m.cards[1 - i].bg !== m.want &&
+    m.cards[i].textLine &&
+    !m.cards[1 - i].textLine &&
     m.cards[i].check?.w === 16 &&
     m.cards[i].check?.h === 16 &&
     m.cards[i].check.right &&
@@ -221,7 +227,7 @@ const fixture = (center = {}) => ({
   let m0 = await choix();
   ok(
     choixOk(m0, 0),
-    `CHOIX-01 : « Centre de formation » choisi, fond teinté, coche de fin de 16 px, sans contour principal, titres alignés (${JSON.stringify(m0)})`,
+    `CHOIX-01 et r121 (T5) : « Centre de formation » choisi, contour de 2 px couleur du texte, fond surface, coche de fin de 16 px, sans contour principal, titres alignés (${JSON.stringify(m0)})`,
   );
   // Clavier : le bouton radio garde les flèches
   await kinds.getByRole('radio', { name: /Centre de formation/ }).focus();
@@ -262,9 +268,25 @@ const fixture = (center = {}) => ({
   ok(row().draft.kind === 'demo', 'type de centre enregistré');
   ok((await a.locator('#c-vis').count()) === 0, 'Catalogue de démos : formations masquées');
   ok(
-    (await a.getByLabel('Titre du héros', { exact: true }).getAttribute('placeholder')) ===
+    (await a.getByLabel('Titre de la page', { exact: true }).getAttribute('placeholder')) ===
       'Découvrez nos outils',
     'héros : valeur par défaut proposée',
+  );
+  // r120 : libellés sans jargon, groupe « Bouton de contact », aide du titre du centre.
+  ok(
+    (await a.getByLabel('Phrase d’accroche', { exact: true }).getAttribute('maxlength')) === '160' &&
+      (await a
+        .getByRole('group', { name: 'Bouton de contact', exact: true })
+        .getByLabel('Texte du bouton')
+        .count()) === 1 &&
+      (await a.getByText(/héros|Libellé/).count()) === 0,
+    'r120 : « Titre de la page », « Phrase d’accroche » (160), « Bouton de contact » › « Texte du bouton »',
+  );
+  ok(
+    (await a.locator('#c-title').getAttribute('aria-describedby')) === 'c-title-h' &&
+      (await a.locator('#c-title-h').innerText()) ===
+        'Nom affiché dans l’onglet du navigateur et dans l’en-tête.',
+    'r120 : aide du champ « Titre » du centre',
   );
   await a.getByLabel('Lien', { exact: true }).fill('http://acme.example');
   await a.getByLabel('Lien', { exact: true }).blur();
@@ -277,8 +299,9 @@ const fixture = (center = {}) => ({
     'bouton enregistré',
   );
   ok(
-    (await a.getByText('Formulaire de lead à la place du lien').count()) === 1,
-    'formulaire de lead : « Bientôt »',
+    (await a.getByText('Formulaire de lead à la place du lien').count()) === 0 &&
+      (await a.getByText('Bientôt').count()) === 0,
+    'formulaire de lead : caché (r113)',
   );
   if (SHOTS) await a.screenshot({ path: `${SHOTS}/l20-03-reglages${sfx}.png`, fullPage: true });
   ok(errors.length === 0, `aucune erreur (${errors.join(' | ')})`);

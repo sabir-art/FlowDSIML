@@ -1,6 +1,6 @@
 /**
  * E-mails P2 (spec emails-notifications-invitations, recettes 7 et 9, côté app) : option «\u202fRecevoir aussi
- * par e-mail\u202f», «\u202fBientôt\u202f» sans BREVO_API_KEY, désinscription sans connexion, lien «\u202fOuvrir les
+ * par e-mail\u202f», colonne cachée sans BREVO_API_KEY (r113), désinscription sans connexion, lien «\u202fOuvrir les
  * notifications\u202f». Aucun envoi réel (faux Supabase) ; le regroupement et l'envoi sont testés en base
  * (email_digest.test.sql) et dans la fonction (notify-email/lib_test.ts, faux serveur Brevo).
  */
@@ -41,17 +41,15 @@ async function prefsOf(page) {
     return page;
   };
 
-  // Recette 9 : sans la clé, l'option reste «\u202fBientôt\u202f», désactivée
+  // r113 : sans la clé, la colonne «\u202fPar e-mail\u202f» n'est pas rendue (plus de «\u202fBientôt\u202f»)
   {
     const page = await open(seed());
     const prefs = await prefsOf(page);
-    const sw = prefs.getByRole('switch', { name: 'Réponses, par e-mail', exact: true });
     ok(
-      (await sw.isDisabled()) && /Bientôt/.test(await prefs.locator('thead').innerText()),
-      'sans BREVO_API_KEY : «\u202fBientôt\u202f», désactivée',
+      (await prefs.getByRole('switch', { name: /par e-mail/ }).count()) === 0 &&
+        !/Bientôt|Par e-mail/.test(await prefs.innerText()),
+      'sans BREVO_API_KEY : colonne «\u202fPar e-mail\u202f» absente, aucun «\u202fBientôt\u202f»',
     );
-    // Règle X4 : «\u202fBientôt\u202f» en texte gris, sans point d'état
-    ok((await prefs.locator('.fd-status').count()) === 0, '«\u202fBientôt\u202f» sans point d’état');
     await page.close();
   }
 

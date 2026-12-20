@@ -1,8 +1,8 @@
--- Tests pgTAP : une démo ajoutée ou retirée de la page publique de l'espace (20261201250000_page_publique_demo.sql).
+-- Tests pgTAP : une démo ajoutée ou retirée des démos choisies du Catalogue (20261201250000, redéfini par r119).
 -- Données fictives.
 begin;
 set search_path = public, extensions;
-select plan(16);
+select plan(17);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000360a1', 'olga-ppd@acme.example'),
@@ -44,30 +44,46 @@ update public.demos set current_version_id = ('00000000-0000-0000-0000-000000036
 insert into public.demo_access (demo_id, workspace_id, mode, password_hash) values
   ('00000000-0000-0000-0000-0000000360d4', (select ws from ctx), 'password', extensions.crypt('secret-module', extensions.gen_salt('bf', 4)));
 
--- Page publique hors ligne : état lisible, changement refusé
+-- r119 : le menu d'une démo règle les démos choisies du Catalogue (draft.demos), plus la page publique.
+-- Sans Catalogue : état lisible, changement refusé
 select pg_temp.login('00000000-0000-0000-0000-0000000360a1');
-select is((select public.public_page_demo('00000000-0000-0000-0000-0000000360d1') ->> 'reason'), 'off',
-  'page hors ligne : la démo n''y est pas visible (off)');
-select throws_ok($$ select public.set_public_page_demo('00000000-0000-0000-0000-0000000360d1', false) $$, 'P0001', 'PAGE_OFF',
-  'page hors ligne : rien à changer');
-select lives_ok($$ select public.save_public_page((select ws from ctx), 'acme-ppd', '{}', true) $$, 'page publique mise en ligne, toutes les démos');
+select ok((select not (j ->> 'enabled')::boolean and not (j ->> 'chosen')::boolean
+           from (select public.public_page_demo('00000000-0000-0000-0000-0000000360d1') j) x),
+  'pas de Catalogue : l''entrée n''a rien à régler');
+select throws_ok($$ select public.set_public_page_demo('00000000-0000-0000-0000-0000000360d1', false) $$, 'P0001', 'NOT_CHOSEN',
+  'pas de Catalogue : rien à changer');
+-- Catalogue avec toutes les démos : l'entrée n'existe pas
+select public.save_center_draft((select ws from ctx), 'acme-ppd', '{"kind":"demo","demos":"all"}'::jsonb);
+select ok((select (j ->> 'enabled')::boolean and not (j ->> 'chosen')::boolean
+           from (select public.public_page_demo('00000000-0000-0000-0000-0000000360d1') j) x),
+  'Catalogue « toutes les démos » : pas de choix par démo');
+select throws_ok($$ select public.set_public_page_demo('00000000-0000-0000-0000-0000000360d1', false) $$, 'P0001', 'NOT_CHOSEN',
+  'Catalogue « toutes les démos » : rien à changer');
+-- Démos choisies
+select public.save_center_draft((select ws from ctx), 'acme-ppd', jsonb_build_object('kind', 'demo',
+  'demos', jsonb_build_array('00000000-0000-0000-0000-0000000360d1', '00000000-0000-0000-0000-0000000360d3')));
 select is((select public.public_page_demo('00000000-0000-0000-0000-0000000360d1') - 'listed'),
-  '{"enabled": true, "shown": true, "canEdit": true, "reason": null}'::jsonb, 'démo publiée ouverte : affichée, modifiable par l''administratrice');
+  '{"enabled": true, "chosen": true, "shown": true, "canEdit": true, "reason": null}'::jsonb,
+  'démo choisie : affichée, modifiable par l''administratrice');
+select is((select public.public_page_demo('00000000-0000-0000-0000-0000000360d2') ->> 'shown'), 'false', 'démo non choisie : pas affichée');
 select is((select public.public_page_demo('00000000-0000-0000-0000-0000000360d4') ->> 'reason'), 'restricted', 'démo protégée : accès restreint');
 select is((select public.public_page_demo('00000000-0000-0000-0000-0000000360d5') ->> 'reason'), 'unpublished', 'brouillon : à publier d''abord');
 select throws_ok($$ select public.set_public_page_demo('00000000-0000-0000-0000-0000000360d4', true) $$, 'P0001', 'DEMO_NOT_PUBLIC',
   'démo protégée : ne peut pas être ajoutée');
-
--- Retirer une démo de « toutes les démos » : la liste devient choisie, avec les autres
-select is((select public.set_public_page_demo('00000000-0000-0000-0000-0000000360d2', false) ->> 'shown'), 'false', 'démo retirée de la page');
-select is((select jsonb_array_length(public_page -> 'demos') from public.training_centers where workspace_id = (select ws from ctx)), 2,
-  'la liste devient « démos choisies » : les deux autres démos ouvertes');
-select ok((select not (public_page -> 'demos') ? '00000000-0000-0000-0000-0000000360d2'
-             and (public_page -> 'demos') ? '00000000-0000-0000-0000-0000000360d1' from public.training_centers where workspace_id = (select ws from ctx)),
-  'la démo retirée n''y est plus, les autres y restent');
-select is((select public.set_public_page_demo('00000000-0000-0000-0000-0000000360d2', true) ->> 'shown'), 'true', 'démo remise sur la page');
-select is((select public_page -> 'demos' ->> 2 from public.training_centers where workspace_id = (select ws from ctx)),
+select is((select public.set_public_page_demo('00000000-0000-0000-0000-0000000360d2', true) ->> 'shown'), 'true', 'démo ajoutée au Catalogue');
+select is((select draft -> 'demos' ->> 2 from public.training_centers where workspace_id = (select ws from ctx)),
   '00000000-0000-0000-0000-0000000360d2', 'elle est ajoutée en fin de liste');
+-- Catalogue en ligne : le retrait s'applique aussi à la version publiée
+select public.publish_center((select ws from ctx));
+select public.set_public_page_demo('00000000-0000-0000-0000-0000000360d3', false);
+select ok((select not (draft -> 'demos') ? '00000000-0000-0000-0000-0000000360d3'
+             and not (published -> 'demos') ? '00000000-0000-0000-0000-0000000360d3'
+             and (published -> 'demos') ? '00000000-0000-0000-0000-0000000360d1'
+           from public.training_centers where workspace_id = (select ws from ctx)),
+  'Catalogue publié : la démo retirée quitte le brouillon et la page en ligne');
+select throws_ok($$ select public.save_center_draft((select ws from ctx), 'acme-ppd',
+  jsonb_build_object('kind', 'demo', 'demos', jsonb_build_array('00000000-0000-0000-0000-0000000360d9'))) $$,
+  'P0001', 'PATH_WORKSPACE', 'démo d''un autre espace refusée dans les démos choisies');
 
 -- Rôles : l'éditrice lit l'état mais ne change rien ; un autre espace ne voit rien
 select pg_temp.login('00000000-0000-0000-0000-0000000360a2');

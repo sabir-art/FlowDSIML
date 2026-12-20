@@ -1,5 +1,5 @@
 /**
- * ONB-01 (COMP-01 §17, variante B) : la prise en main hors du flux. Bouton « Prise en main 3/7 » avec son
+ * ONB-01 (COMP-01 §17, variante B) : la prise en main hors du flux. Bouton « Prise en main 3/7 » (lu « Prise en main 3/7, 3 étapes sur 7 », r116) avec son
  * anneau dans le PageHeader (aria-expanded), panneau à droite qui partage l'espace (étape suivante en
  * carte, « À faire ensuite », « Terminées » replié), choix gardé, rôles, tiroir modal sous 1 024 px.
  * Et « Apprendre TutoClick » dans l'aide (progression, visite terminée).
@@ -41,7 +41,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
 
   // ===== ONB-01 : bouton d'entrée, panneau fermé par défaut =====
   await page.goto(`${BASE}/#/`);
-  const toggle = page.getByRole('button', { name: /^Prise en main \d\/\d/ });
+  const toggle = page.getByRole('button', { name: /^Prise en main \d+\/\d+, \d+ étapes? sur\s\d+$/ });
   await toggle.waitFor();
   // Le total dépend de l'environnement : 7 étapes quand l'extension a sa fiche (site en ligne), 6 quand
   // elle est en « Bientôt » (elle sort alors du total). Les étapes faites suivent : 3 sur 7, ou 2 sur 6.
@@ -105,20 +105,18 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   ok((await next.locator('.fd-btn--primary', { hasText: 'Voir comment' }).count()) === 1, 'bouton principal');
   ok((await card.locator('.fd-btn--primary').count()) === 1, 'une seule action principale dans le panneau');
   ok(
-    new RegExp(`À faire ensuite\\s*${published ? 3 : 4}`).test(
-      sp(await card.locator('.onb-h3').innerText()),
-    ) && (await card.locator('.onb-rows:not(.onb-rows--done) li').count()) === (published ? 3 : 4),
-    `« À faire ensuite ${published ? 3 : 4} » en lignes compactes`,
+    // r113 : l'étape « Bientôt » (extension non publiée) n'est plus listée
+    /À faire ensuite\s*3/.test(sp(await card.locator('.onb-h3').innerText())) &&
+      (await card.locator('.onb-rows:not(.onb-rows--done) li').count()) === 3,
+    '« À faire ensuite 3 » en lignes compactes',
   );
-  const lastRow = card.locator('.onb-rows:not(.onb-rows--done) li').last();
   if (published)
     ok((await card.locator('.onb-soon').count()) === 0, 'extension publiée : aucune étape « Bientôt »');
   else
     ok(
-      /Installer l’extension/.test(await lastRow.innerText()) &&
-        (await lastRow.locator('.onb-soon', { hasText: 'Bientôt' }).count()) === 1 &&
-        (await lastRow.locator('button').count()) === 0,
-      'l’étape « Bientôt » vient en dernier, en gris, sans action',
+      !/Installer l’extension/.test(await card.innerText()) &&
+        (await card.locator('.onb-soon').count()) === 0,
+      'r113 : extension non publiée, l’étape « Installer l’extension » absente, aucun « Bientôt »',
     );
   const doneBtn = card.getByRole('button', { name: /^Terminées/ });
   ok(
@@ -178,11 +176,11 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     'parcours : 1 sur 5 (modules disponibles)',
   );
   ok(
-    (await ac.locator('li').nth(0).locator('.soon-text', { hasText: 'Bientôt' }).count()) === 1,
-    'sans démo : badge « Bientôt »',
+    (await ac.locator('.soon-text').count()) === 0 && (await ac.locator('li').count()) === 5,
+    'r113 : module sans démo absent, aucun « Bientôt », 5 modules listés',
   );
-  ok(/Revoir/.test(await ac.locator('li').nth(1).innerText()), 'module fait : « Revoir »');
-  ok(/Commencer/.test(await ac.locator('li').nth(2).innerText()), 'prochain : « Commencer »');
+  ok(/Revoir/.test(await ac.locator('li').nth(0).innerText()), 'module fait : « Revoir »');
+  ok(/Commencer/.test(await ac.locator('li').nth(1).innerText()), 'prochain : « Commencer »');
   ok(/\d+ étapes/.test(await ac.locator('li').nth(3).innerText()), 'les autres : « n étapes »');
   ok(!/min/.test(await ac.innerText()), 'pas de durée affichée');
   if (SHOTS) {
@@ -224,7 +222,8 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   await card.waitFor();
   ok(/1 étape sur\s3/.test(sp(await card.innerText())), 'éditeur : progression sur 3 (étapes 3 à 5)');
   ok(
-    (await page.getByRole('button', { name: /^Prise en main 1\/3/ }).count()) === 1,
+    (await page.getByRole('button', { name: /^Prise en main 1\/3, 1 étape sur\s3$/ }).count()) === 1 &&
+      (await page.locator('#onb-toggle .onb-btn__n').textContent()) === '1/3',
     'éditeur : bouton « Prise en main 1/3 »',
   );
   state.tables.members[0].role = 'viewer';
@@ -293,12 +292,12 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
           `Prise en main terminée Les ${total} étapes sont faites. Votre espace est prêt : bonne création ! Masquer la prise en main Vous la retrouverez dans le Centre d’aide.`,
       'tout est fait : pastille en « n/n », carte « Prise en main terminée »',
     );
-    // Il ne reste que l'extension en « Bientôt » : la section ne se présente plus comme une tâche
+    // r113 : l'extension non publiée n'est plus listée ; aucune section ne reste
     if (!published)
       ok(
-        /^Bientôt disponible\s*1$/.test(sp(await card.locator('.onb-h3').innerText()).replace(/\s+/g, ' ')) &&
-          !/À faire ensuite/.test(await card.innerText()),
-        'tout est fait : la section restante s’intitule « Bientôt disponible 1 »',
+        (await card.locator('.onb-h3').count()) === 0 &&
+          !/Bientôt|À faire ensuite/.test(await card.innerText()),
+        'tout est fait : plus de section « Bientôt disponible » ni « À faire ensuite »',
       );
     ok(
       (await fin.evaluate((el) => {
@@ -413,15 +412,17 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
         corner: document.elementFromPoint(r.left - 1, r.top - 1)?.closest('#onb-toggle') === el,
       };
     });
+    // r116 : l'anneau garde « 3/6 » visible à côté ; le bouton s'élargit, sa hauteur reste de 40 px
     ok(
-      Math.round(rb.width) === 40 &&
-        Math.round(rb.height) === 40 &&
-        hit.abs &&
-        hit.w === 44 &&
-        hit.h === 44 &&
-        hit.corner &&
-        /^Prise en main\s*\d\/\d/.test(await ring.textContent()),
-      `390 px : anneau de 40 px visibles, cible de 44 × 44 px (zone invisible), nom accessible gardé (dessin ${Math.round(rb.width)} × ${Math.round(rb.height)}, cible ${JSON.stringify(hit)})`,
+      Math.round(rb.width) >= 44 && Math.round(rb.height) === 40 && hit.abs && hit.h === 44 && hit.corner,
+      `390 px : bouton de 40 px de haut, cible d’au moins 44 × 44 px (dessin ${Math.round(rb.width)} × ${Math.round(rb.height)}, cible ${JSON.stringify(hit)})`,
+    );
+    const count = ring.locator('.onb-btn__n');
+    ok(
+      (await count.isVisible()) &&
+        /^\d\/\d$/.test((await count.textContent()).trim()) &&
+        (await m.getByRole('button', { name: /^Prise en main \d\/\d, \d étapes? sur\s\d$/ }).count()) === 1,
+      `r116 : « ${(await count.textContent()).trim()} » visible à côté de l’anneau, nom lu « Prise en main n/N, n étapes sur N » (WCAG 2.5.3)`,
     );
     await ring.click();
     const dlg = m.getByRole('dialog', { name: 'Prise en main' });

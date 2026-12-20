@@ -1,9 +1,9 @@
 /**
  * Recette L48-F (spec docs/ux/specs/l48f-integrations.md §5). Données fictives (acme.example).
- *  - « Toutes » : 4 groupes, Webhooks, Clés d'API et Slack disponibles, les autres « Bientôt » sans focus
+ *  - « Toutes » : Webhooks, Clés d'API et Slack ; les intégrations « Bientôt » sont cachées (r113)
  *    ni clic ; Slack (ALERT-01) : webhook entrant, test, état « Connecté », retrait ;
  *  - « Connectées » vide puis avec 2 webhooks actifs ; « Connecter » ouvre « Ajouter un webhook » ;
- *  - demande à la DSI (mailto avec sujet) ou « Renseigner le lien du support » ; page Webhooks et détail ;
+ *  - demande à la DSI (mailto avec sujet) ; rien sans lien du support ; page Webhooks et détail ;
  *  - 390 px : select « Catégorie », pas de défilement horizontal ; segmenté aux flèches ; axe.
  * Usage : node e2e/l48f-integrations.e2e.cjs
  */
@@ -61,21 +61,23 @@ const hook = (id, state, ws) => ({
   };
   const p = await open(s);
   await p.locator('.int-list').first().waitFor();
+  // r113 : les intégrations « Bientôt » sont cachées ; un groupe vide disparaît
+  const groups = await p.locator('.int-group__t').allTextContents();
   ok(
-    JSON.stringify(await p.locator('.int-group__t').allTextContents()) ===
-      JSON.stringify(['Automatisation', 'Communication', 'Mesure d’audience', 'Relation usagers']) ||
-      (await p.locator('.int-group__t').count()) === 4,
-    '« Toutes » : 4 groupes',
+    !groups.includes('Mesure d’audience') &&
+      !groups.includes('Relation usagers') &&
+      (await p.locator('.int-group').evaluateAll((l) => l.every((g) => g.querySelector('.int-list > li')))),
+    `« Toutes » : seulement les groupes qui ont une intégration (${groups.join(', ')})`,
   );
   const rows = p.locator('.int-list > li');
   const soon = p.locator('.int-list > li .int-soon');
   ok(
-    (await rows.count()) === 11 && (await soon.count()) === 8,
-    `11 lignes dont 8 « Bientôt » : Webhooks, Clés d’API et Slack sont disponibles (${await rows.count()}, ${await soon.count()})`,
+    (await rows.count()) === 3 && (await soon.count()) === 0,
+    `3 lignes, aucune « Bientôt » : Webhooks, Clés d’API et Slack (${await rows.count()}, ${await soon.count()})`,
   );
   ok(
-    (await p.locator('.int-list > li[aria-disabled="true"]').count()) === 7,
-    `lignes « Bientôt » aria-disabled, hors e-mailing (${await p.locator('.int-list > li[aria-disabled="true"]').count()})`,
+    (await p.locator('.int-list > li[aria-disabled="true"]').count()) === 0,
+    `r113 : aucune ligne désactivée (${await p.locator('.int-list > li[aria-disabled="true"]').count()})`,
   );
   ok(
     (await p
@@ -92,8 +94,12 @@ const hook = (id, state, ws) => ({
   ok(true, '« Connecter » ouvre « Ajouter un webhook »');
   await p.keyboard.press('Escape');
   // Demande à la DSI
-  const href = await p.getByRole('link', { name: 'Contactez le support' }).getAttribute('href');
-  ok(href === 'mailto:dsi@acme.example?subject=Demande%20de%20connexion', `demande à la DSI : ${href}`);
+  const href = await p.getByRole('link', { name: 'Écrivez-nous' }).getAttribute('href');
+  ok(
+    href === 'mailto:dsi@acme.example?subject=Demande%20de%20connexion' &&
+      /Besoin d’une autre connexion\s\?\s*Écrivez-nous\./.test(await p.locator('.int-need').innerText()),
+    `demande à la DSI : « Besoin d’une autre connexion ? Écrivez-nous. » (${href})`,
+  );
   // Connectées, vide
   await p.getByRole('radio', { name: 'Connectées' }).click();
   await p.waitForURL(/categorie=connectees/);
@@ -152,12 +158,12 @@ const hook = (id, state, ws) => ({
     })),
   );
   ok(
-    (await evRows.count()) === 3 &&
+    (await evRows.count()) >= 1 &&
       rowGeo.every((g) => g.h >= 56 && g.state === 64 && g.tile === 32) &&
       (await sd.getByRole('switch', { name: 'Alertes analytics' }).isChecked()) &&
-      (await sd.locator('.int-slack__soon').allInnerTexts()).join('|') === 'Bientôt|Bientôt' &&
+      (await sd.locator('.int-slack__soon').count()) === 0 &&
       (await sd.locator('.int-slack__ev').evaluate((e) => getComputedStyle(e).borderRadius)) === '12px',
-    `événements : liste encadrée (rayon 12), lignes de 56 px, tuile 32, colonne d’état 64 ; interrupteur des alertes, « Bientôt » pour leads et commentaires (${JSON.stringify(rowGeo)})`,
+    `événements : liste encadrée (rayon 12), lignes de 56 px, tuile 32, colonne d’état 64 ; interrupteur des alertes, leads et commentaires « Bientôt » cachés (r113) (${JSON.stringify(rowGeo)})`,
   );
   const how = sd.getByRole('link', { name: 'Comment obtenir l’adresse ?' });
   ok(
@@ -302,14 +308,11 @@ const hook = (id, state, ws) => ({
       })),
     '« 1 suspendu après des échecs » en texte gris (recette BADGE-01)',
   );
-  await q.getByRole('link', { name: 'Renseigner le lien du support' }).click();
-  await q.waitForURL(/settings\/workspace/);
-  await q.waitForTimeout(300);
   ok(
-    await q.evaluate(() => document.activeElement?.id === 'ws-help'),
-    '« Renseigner le lien du support » : focus sur le champ',
+    (await q.locator('.int-need').count()) === 0 &&
+      (await q.getByRole('link', { name: 'Renseigner le lien du support' }).count()) === 0,
+    'recette r113 : sans lien du support, aucune ligne « Besoin d’une autre connexion »',
   );
-  await q.goto(`${APP}/#/settings/integrations`);
   await q.locator('.int-row--link', { hasText: 'Webhooks' }).click();
   await q.waitForURL(/settings\/integrations\/webhooks$/);
   await q.locator('.l23 tbody tr').first().waitFor();
@@ -337,7 +340,7 @@ const hook = (id, state, ws) => ({
   await m.locator('.int-list').first().waitFor();
   // Maquette lot1-parametres/integrations (390 px) : le filtre segmenté passe à la ligne, sans liste native
   ok(
-    (await m.getByRole('radio', { name: /^Mesure d.audience$/ }).isVisible()) &&
+    (await m.getByRole('radio', { name: /^Communication$/ }).isVisible()) &&
       (await m.locator('.int select').count()) === 0,
     '390 px : filtre segmenté sur plusieurs lignes, aucun select natif',
   );
@@ -345,14 +348,14 @@ const hook = (id, state, ws) => ({
     await m.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
     '390 px : pas de défilement horizontal',
   );
-  await m.getByRole('radio', { name: /^Mesure d.audience$/ }).click();
-  await m.waitForURL(/categorie=mesure/);
+  await m.getByRole('radio', { name: /^Automatisation$/ }).click();
+  await m.waitForURL(/categorie=automatisation/);
   // Attendre que la liste soit stable (l'ancienne liste disparaît après le changement de catégorie)
   const two = await m
     .waitForFunction(() => document.querySelectorAll('.int-list > li').length === 2, null, { timeout: 5000 })
     .then(() => true)
     .catch(() => false);
-  ok(two, '390 px : Mesure d’audience, 2 lignes');
+  ok(two, '390 px : Automatisation, 2 lignes (Webhooks, Clés d’API)');
   await axe(m, '390 px');
   await m.context().close();
 

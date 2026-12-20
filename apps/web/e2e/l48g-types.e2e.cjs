@@ -182,9 +182,9 @@ function data() {
     'Sandbox : ni images, ni IA, ni démo vide',
   );
   ok(
-    (await nd.locator('.nd-src.is-soon[aria-disabled="true"]', { hasText: 'Partir d’un modèle' }).count()) ===
-      1 && (await nd.locator('.nd-src.is-soon .fd-badge').count()) === 0,
-    'Sandbox : modèle « Bientôt »',
+    (await nd.locator('.nd-src', { hasText: 'Partir d’un modèle' }).count()) === 0 &&
+      (await nd.locator('.nd-src.is-soon').count()) === 0,
+    'Sandbox : « Partir d’un modèle » absent (r113)',
   );
   await p.waitForTimeout(200);
   ok(s.user.user_metadata.content_type === 'sandbox', 'type gardé dans le compte (extension)');
@@ -205,7 +205,8 @@ function data() {
   // §18.4 : la source « Capturer avec l'extension » suit la publication de l'extension
   // (VITE_EXTENSION_URL) ; le test lit cet état au lieu de le supposer
   const ext = nd.locator('.nd-src', { hasText: 'Capturer avec l’extension' });
-  const published = (await ext.evaluate((el) => el.tagName)) === 'BUTTON';
+  // r113 : non publiée, la source est cachée (plus de ligne « Bientôt »)
+  const published = (await ext.count()) === 1;
   ok(
     // Le modèle a un chevron ; la ligne de l'IA aussi, sauf désactivée (comme une ligne « Bientôt ») ;
     // « Partir d'une démo vide » aussi (dernière ligne, retours client du 24/11 §7) ;
@@ -226,11 +227,11 @@ function data() {
   // §18.4 : publiée, un bouton ; sinon, visible, désactivée, « Bientôt »
   ok(
     published
-      ? (await ext.isEnabled()) && !(await ext.innerText()).includes('Bientôt')
-      : (await ext.getAttribute('aria-disabled')) === 'true' && (await ext.innerText()).includes('Bientôt'),
+      ? (await ext.evaluate((el) => el.tagName)) === 'BUTTON' && !(await ext.innerText()).includes('Bientôt')
+      : (await nd.getByText('Bientôt').count()) === 0,
     published
       ? '§18.4 : extension publiée, « Capturer avec l’extension » active'
-      : '§18.4 : « Capturer avec l’extension » désactivée, « Bientôt »',
+      : '§18.4 : extension non publiée, source absente, aucun « Bientôt » (r113)',
   );
   await p.keyboard.press('Escape');
 

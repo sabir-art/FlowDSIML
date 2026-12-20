@@ -22,7 +22,6 @@ const PAGES = [
   ['/settings/security', 'Sécurité', ['Annuler', 'Enregistrer']],
   ['/settings/privacy', 'Confidentialité', []],
   ['/settings/brand', 'Thème et couleurs', ['Annuler', 'Enregistrer']],
-  ['/settings/brand/page', 'Page publique', ['Voir la page', 'Annuler', 'Enregistrer']],
   ['/settings/variables', 'Variables', ['Nouvelle variable']],
   ['/settings/glossary', 'Glossaire', null],
   ['/settings/tags', 'Étiquettes', ['Nouvelle étiquette']],
@@ -290,20 +289,6 @@ const PAGES = [
           );
           ok((await bar.count()) === 0, `pas de barre collée en bas à ${width} px`);
         }
-      }
-      // §3 : Page publique à 390, menu ⋯ de 40 px avec « Voir la page » et « Annuler »
-      if (width < 600) {
-        await page.goto(`${APP}/#/settings/brand/page`);
-        const more = page.locator('.stg-page__acts').getByRole('button', { name: 'Autres actions' });
-        await more.waitFor();
-        const box = await more.boundingBox();
-        await more.click();
-        const items = (await page.getByRole('menuitem').allInnerTexts()).map((x) => x.trim());
-        ok(
-          box.width === 40 && box.height === 40 && items.join('|') === 'Voir la page|Annuler',
-          `Page publique, ${width} px : menu ⋯ de 40 px (${box.width} × ${box.height}) avec ${items.join(', ')}`,
-        );
-        await page.keyboard.press('Escape');
       }
       await ctx.close();
     }

@@ -57,8 +57,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   );
   const count = await sec.locator('.vo-readtext .insp-count').evaluate((e) => ({
     align: getComputedStyle(e).textAlign,
+    // Recette r098 : le bloc déborde de 16 px pour porter son filet ; on mesure depuis le bord de son contenu
     right: Math.round(
-      e.closest('.vo-readtext').getBoundingClientRect().right - e.getBoundingClientRect().right,
+      e.closest('.vo-readtext').getBoundingClientRect().right -
+        parseFloat(getComputedStyle(e.closest('.vo-readtext')).paddingRight) -
+        e.getBoundingClientRect().right,
     ),
     text: e.textContent,
   }));

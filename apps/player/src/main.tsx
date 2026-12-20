@@ -30,6 +30,7 @@ import '@flowdsiml/ui/password.css';
 import './player.css';
 import { installTooltips } from '@flowdsiml/ui/tooltip';
 import { uiLang } from './docLang';
+import { ONE_LANGUAGE, browserLocale } from './uneLangue';
 
 type State =
   | { status: 'loading' }
@@ -104,14 +105,14 @@ function App() {
   const [state, setState] = useState<State>({ status: 'loading' });
   // L36 : chaque « Réessayer » (ou le retour du réseau) relance l'ouverture de la démo
   const [attempt, setAttempt] = useState(0);
-  const t = strings(navigator.language.startsWith('en') ? 'en' : 'fr');
+  const t = strings(browserLocale().startsWith('en') ? 'en' : 'fr');
 
   useEffect(() => {
     // L39 : retour d'un lien d'accès : jeton lu une fois, adresse réécrite aussitôt (#/d/<démo>)
     const back = takeAccessReturn(location, history);
     const route = parseRoute(location.hash);
     let cancelled = false;
-    const fail = (kind: SysKind, locale = navigator.language, info?: GateInfo) =>
+    const fail = (kind: SysKind, locale = browserLocale(), info?: GateInfo) =>
       !cancelled && setState({ status: 'error', kind, locale, info });
     // L36 : une adresse ou un lien qui n'a pas pu être vérifié (réseau) n'est pas pour autant inconnu
     const unreachable = (e: unknown) => (e instanceof NetworkError ? NETWORK : null);
@@ -245,7 +246,7 @@ function App() {
       if (gate.status === 'ok') return void start(gate, !!back?.token);
       if (gate.status === 'network') return fail('network');
       if (gate.status === 'expired' || gate.status === 'unavailable')
-        return fail('expired', navigator.language, gate);
+        return fail('expired', browserLocale(), gate);
       if (
         gate.status === 'password_required' ||
         gate.status === 'password_wrong' ||
@@ -318,16 +319,18 @@ function App() {
     );
   if (state.status === 'gate')
     return state.info.mode ? (
-      <EmailGate demoId={state.demoId} locale={navigator.language} info={state.info} />
+      <EmailGate demoId={state.demoId} locale={browserLocale()} info={state.info} />
     ) : (
-      <PasswordGate demoId={state.demoId} locale={navigator.language} info={state.info} onOpen={state.open} />
+      <PasswordGate demoId={state.demoId} locale={browserLocale()} info={state.info} onOpen={state.open} />
     );
   const m = state.manifest;
+  // D23 (r118) : interface en français, quelle que soit la langue demandée par le lien ou la démo
+  const startLang = ONE_LANGUAGE ? 'fr' : (state.uiLocale ?? (m.locale === 'en' ? 'en' : 'fr'));
   if (state.clickToStart)
     return (
       <StartScreen
-        t={strings(state.uiLocale ?? (m.locale === 'en' ? 'en' : 'fr'))}
-        lang={state.uiLocale ?? (m.locale === 'en' ? 'en' : 'fr')}
+        t={strings(startLang)}
+        lang={startLang}
         titleLang={m.locale}
         title={m.title}
         workspace={m.workspaceName}
@@ -388,7 +391,7 @@ addEventListener('hashchange', () => {
 // L44 : infobulles des boutons à icône (Langue, Plein écran, contrôles…)
 installTooltips();
 // LECT-01 §1 : langue de l'interface dès le chargement (chaque écran la précise ensuite)
-document.documentElement.lang = uiLang(navigator.language);
+document.documentElement.lang = uiLang(browserLocale());
 render(
   first.kind === 'center' ? (
     <CenterApp route={first} />

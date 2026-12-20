@@ -349,10 +349,12 @@ const ARROW =
   );
   // Ordre : « Descendre » l'image du dessus
   await added.getByRole('button', { name: 'Actions pour «\u202ffleche.svg\u202f»' }).click();
+  // r114 : sous une entrée grisée, sa raison (« Monter » : l'image est déjà au premier plan)
+  const imgItems = await page.getByRole('menu').getByRole('menuitem').allInnerTexts();
   ok(
-    (await page.getByRole('menu').getByRole('menuitem').allTextContents()).map((s) => s.trim()).join('|') ===
-      'Monter|Descendre|Dupliquer|Supprimer',
-    'menu ⋯ : Monter, Descendre, Dupliquer, Supprimer',
+    imgItems.map((s) => s.split('\n')[0].trim()).join('|') === 'Monter|Descendre|Dupliquer|Supprimer' &&
+      imgItems[0].split('\n')[1] === 'Déjà au premier plan',
+    `menu ⋯ : Monter (déjà au premier plan, r114), Descendre, Dupliquer, Supprimer (${imgItems.join(' | ')})`,
   );
   await page.getByRole('menuitem', { name: 'Descendre' }).click();
   ok(

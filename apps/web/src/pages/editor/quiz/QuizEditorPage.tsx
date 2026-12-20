@@ -28,6 +28,7 @@ import { useToast } from '../../../components/Toast';
 import '../editor.css';
 import './quiz.css';
 import { SkipLink } from '../../../components/SkipLink';
+import { SHOW_SOON } from '../../../lib/bientot';
 
 type QType = 'single' | 'multiple' | 'truefalse' | 'nps' | 'text';
 const TYPES: QType[] = ['single', 'multiple', 'truefalse'];
@@ -355,8 +356,8 @@ function QuestionForm({
               {t(`editor.quiz.${TYPE_KEY[k]}`)}
             </button>
           ))}
-          {/* A2-04 : étoiles de 1 à 5, pas encore disponibles (gardées avec « Bientôt ») */}
-          {(mode === 'survey' || isOpenType(type)) && (
+          {/* A2-04 : étoiles de 1 à 5, pas encore disponibles ; r113 : non rendues (plus de « Bientôt ») */}
+          {SHOW_SOON && (mode === 'survey' || isOpenType(type)) && (
             <button type="button" aria-pressed={false} disabled aria-disabled="true">
               {t('editor.quiz.typeStars')} <span className="soon-text">{t('shell.soon')}</span>
             </button>

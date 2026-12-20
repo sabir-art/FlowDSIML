@@ -45,9 +45,10 @@ import { initials, useMedia } from './Player';
 import './center.css';
 import { intlLocale } from '@flowdsiml/core';
 import { uiLang, useDocLang } from './docLang';
+import { browserLocale } from './uneLangue';
 
 /** LECT-01 §4 : interface en anglais (pluriel sur le total). */
-const EN = uiLang(navigator.language) === 'en';
+const EN = uiLang(browserLocale()) === 'en';
 
 type Route = { slug: string; pathId: string | null; params: URLSearchParams };
 type C = Record<string, string>;
@@ -62,7 +63,7 @@ const TAG_CLASS: Record<string, string> = {
 const tagCls = (color: string) => TAG_CLASS[color] ?? 'b';
 
 const frDate = (iso: string) =>
-  new Intl.DateTimeFormat(intlLocale(navigator.language), {
+  new Intl.DateTimeFormat(intlLocale(browserLocale()), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -98,8 +99,8 @@ function Tag({ name, color, q = '' }: { name: string; color: string; q?: string 
 
 /** L14 : centre de formation public (#/c/<slug>, #/c/<slug>/f/<formation>). */
 export function CenterApp({ route }: { route: Route }) {
-  const t = strings(uiLang(navigator.language));
-  useDocLang(uiLang(navigator.language));
+  const t = strings(uiLang(browserLocale()));
+  useDocLang(uiLang(browserLocale()));
   const c = t.center as unknown as C;
   const [token] = useState(() => centerLinkToken(route.slug, route.params.get('l')));
   const [state, setState] = useState<CenterGateInfo | null>(null);
@@ -162,7 +163,7 @@ export function CenterApp({ route }: { route: Route }) {
     return (
       <PasswordGate
         demoId=""
-        locale={navigator.language}
+        locale={browserLocale()}
         info={state}
         onOpen={(x) => setState(x as CenterGateInfo)}
         submitPassword={(pw) => openCenter(route.slug, token, pw)}
@@ -170,7 +171,7 @@ export function CenterApp({ route }: { route: Route }) {
     );
   if (state.status !== 'ok' || !state.center || !state.paths)
     // Adresse inconnue, page coupée ou liens publics interdits : même écran (« Cette page n'est pas disponible »)
-    return <SysScreen kind="pageOff" locale={navigator.language} />;
+    return <SysScreen kind="pageOff" locale={browserLocale()} />;
   return <Center t={t} data={state as CenterData} route={r} token={token} />;
 }
 

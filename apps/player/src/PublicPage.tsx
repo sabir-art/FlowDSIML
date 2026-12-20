@@ -6,6 +6,7 @@ import { brandingUrl, personalPage, publicPage, type PersonalPageInfo, type Publ
 import { fmt, strings } from './i18n';
 import './public-page.css';
 import { uiLang, useDocLang } from './docLang';
+import { browserLocale } from './uneLangue';
 
 const ICON = { size: 18, strokeWidth: 2, 'aria-hidden': true } as const;
 /**
@@ -44,8 +45,8 @@ const plain = (s: string) =>
  * dans tous les cas, noindex.
  */
 export function PublicPage({ id, code }: { id: string; code?: string }) {
-  const t = strings(uiLang(navigator.language));
-  useDocLang(uiLang(navigator.language));
+  const t = strings(uiLang(browserLocale()));
+  useDocLang(uiLang(browserLocale()));
   const p = t.page;
   const [info, setInfo] = useState<PublicPageInfo | null | undefined>(undefined);
   /** L25-14 / 15 : page personnalisée d'un lien (contenu du lien, ou lien inactif). */

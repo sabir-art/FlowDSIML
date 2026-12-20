@@ -538,16 +538,16 @@ function prepare(over = {}) {
   );
 
   // ===== L62 §6 (commit 3) : transcription → voix en un clic =====
-  const fromText = sec.getByRole('button', { name: 'Générer la voix depuis ce texte' });
+  const fromText = sec.getByRole('button', { name: 'Générer une voix à partir de la transcription' });
   await fromText.waitFor();
   const ftHelp = await fromText.evaluate(
     (b) => document.getElementById(b.getAttribute('aria-describedby'))?.textContent,
   );
   ok(
     ftHelp ===
-      'Avec Antoine (français). Votre enregistrement reste en place jusqu’à ce que vous choisissiez la nouvelle voix.' &&
+      'Avec Antoine. Votre enregistrement reste en place jusqu’à ce que vous choisissiez la nouvelle voix.' &&
       (await fromText.evaluate((b) => b.getBoundingClientRect().height)) === 32,
-    `Sous la transcription : « Générer la voix depuis ce texte » (32 px, actions du panneau en v1.1), aide « ${ftHelp} »`,
+    `Sous la transcription : « Générer une voix à partir de la transcription » (recette UX, 32 px, actions du panneau en v1.1), aide « ${ftHelp} »`,
   );
   // Ailleurs que dans « Générée » : un clic suffit
   await sec.getByRole('tab', { name: /^Micro/ }).click();

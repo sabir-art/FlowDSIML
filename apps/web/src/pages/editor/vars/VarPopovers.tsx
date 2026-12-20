@@ -10,6 +10,7 @@ import { Braces, ChevronDown, Plus, Settings, Trash2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { place } from '@flowdsiml/ui/tooltip';
 import { GROUP_ORDER, type CatalogItem } from '../../../lib/varCatalog';
+import { SHOW_SOON } from '../../../lib/bientot';
 
 const HELP_KEY = 'fd.vars.help.seen';
 export const helpSeen = () => {
@@ -220,7 +221,8 @@ export function VarCatalog({
                   <span className="var-cat__label">{c.label}</span>
                   {c.disabledReason ? (
                     <>
-                      <span className="var-cat__soon">{t('shell.soon')}</span>
+                      {/* r113 : la raison suffit, plus de « Bientôt » */}
+                      {SHOW_SOON && <span className="var-cat__soon">{t('shell.soon')}</span>}
                       <span className="var-cat__reason" id={`${id}-${i}-d`}>
                         {c.disabledReason}
                       </span>

@@ -13,6 +13,7 @@ import {
 } from './segmentModel';
 import { regionName } from './LiveTab';
 import { Select } from '@flowdsiml/ui';
+import { SHOW_SOON } from '../../../lib/bientot';
 
 type Demos = Array<{ id: string; title: string }>;
 const GROUPS = ['visit', 'device', 'path', 'actions'] as const;
@@ -71,8 +72,8 @@ function FieldSelect({
               {t(`analytics.adv.seg.f_${f}`)}
             </option>
           ))}
-          {/* L19-04 : critères à venir, visibles mais désactivés (jamais retirés) */}
-          {(SOON[g] ?? []).map((k) => (
+          {/* L19-04 : critères à venir ; r113 : plus listés (plus de « Bientôt »), le code reste */}
+          {(SHOW_SOON ? (SOON[g] ?? []) : []).map((k) => (
             <option key={k} value="" disabled>
               {t(`analytics.adv.seg.soon_${k}`)} · {t('shell.soon')}
             </option>

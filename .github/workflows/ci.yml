@@ -60,6 +60,13 @@ jobs:
           git diff --exit-code -- apps/web/src/styles/maquette.css apps/web/src/styles/maquette-peau.css
       - name: Pages légales statiques à jour (public/legal depuis legal.fr.json)
         run: node scripts/build-legal.mjs --check
+      # Contrôles de `pnpm lint` (racine) que la CI ne lançait pas : offline.gen.js est resté périmé du 17 au 19/12
+      - name: Copies générées à jour (exports et lecteur hors ligne, aide de l'assistant) ; étapes vivantes ; clients des fonctions Edge
+        run: |
+          node scripts/build-exports-server.mjs --check
+          node scripts/build-help-kb.mjs --check
+          node scripts/check-live-steps.mjs
+          node scripts/check-edge-clients.mjs
       - name: Scripts d'exploitation (tests)
         run: node --test scripts/*.test.mjs
       - run: pnpm turbo run lint typecheck test build
@@ -258,9 +265,9 @@ jobs:
       - name: Paramètres › Clés d'accès (création, clé affichée une fois, révocation, section « Utiliser l'API »)
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/cles-acces.e2e.cjs
-      - name: Paramètres › Page publique (catalogue public, démos choisies, refus, centre de formation, lecteur)
+      - name: 'Centre › Catalogue de démos, reprise de la page publique (r119 : adresse, encart, reprise, démos, lecteur)'
         if: ${{ !cancelled() && matrix.shard == 5 }}
-        run: cd apps/web && node e2e/page-publique.e2e.cjs
+        run: cd apps/web && node e2e/catalogue.e2e.cjs
       - name: Médiathèque /media (catégorie déduite à l'import, filtres, menu d'une carte, rôle lecteur)
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/media-page.e2e.cjs
@@ -543,6 +550,9 @@ jobs:
       - name: Lecteur, changement d'étape (MOTION-01) (capture en fondu croisé 200 ms, bulle en opacité et 4 px, mouvement réduit)
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/player-mouvement.e2e.cjs
+      - name: 'Pages publiques en français avec un navigateur en anglais (D23, r118)'
+        if: ${{ !cancelled() && matrix.shard == 8 }}
+        run: cd apps/web && node e2e/langue-publique.e2e.cjs
       - name: 'Aide intégrée (tiroir, recherche, articles de la page)'
         if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/aide.e2e.cjs
@@ -707,6 +717,45 @@ jobs:
       - name: Console propriétaire L41 (retours sur l'aide, accès, lecture seule, Nouveautés)
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/console.e2e.cjs
+      - name: Adresse de la démo (adresse-demo)
+        if: ${{ !cancelled() && matrix.shard == 4 }}
+        run: cd apps/web && node e2e/adresse-demo.e2e.cjs
+      - name: 'Analytics avancés : segments, sondages, alertes (analytics-avance)'
+        if: ${{ !cancelled() && matrix.shard == 5 }}
+        run: cd apps/web && node e2e/analytics-avance.e2e.cjs
+      - name: Paramètres › Assistance IA (assistance-ia)
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        run: cd apps/web && node e2e/assistance-ia.e2e.cjs
+      - name: Catalogue de démos du centre (demo-center)
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        run: cd apps/web && node e2e/demo-center.e2e.cjs
+      - name: 'Éditeur : réglages du lecteur et écran de fin (editor)'
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: cd apps/web && node e2e/editor.e2e.cjs
+      - name: Génération de démo par l'IA (generer)
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        run: cd apps/web && node e2e/generer.e2e.cjs
+      - name: 'Intégrations : webhooks, journal et test (integrations)'
+        if: ${{ !cancelled() && matrix.shard == 4 }}
+        run: cd apps/web && node e2e/integrations.e2e.cjs
+      - name: 'Apprenants : relances et variables (learners)'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/learners.e2e.cjs
+      - name: Médiathèque (media)
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        run: cd apps/web && node e2e/media.e2e.cjs
+      - name: Membres et rôles (members)
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        run: cd apps/web && node e2e/members.e2e.cjs
+      - name: Extraits réutilisables (snippets)
+        if: ${{ !cancelled() && matrix.shard == 5 }}
+        run: cd apps/web && node e2e/snippets.e2e.cjs
+      - name: 'Vague B : Paramètres, Intégrations, Sécurité (vague-b)'
+        if: ${{ !cancelled() && matrix.shard == 5 }}
+        run: cd apps/web && node e2e/vague-b.e2e.cjs
+      - name: Visiteurs récurrents (visiteurs-recurrents)
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: cd apps/web && node e2e/visiteurs-recurrents.e2e.cjs
       - name: Rapport
         if: ${{ !cancelled() && matrix.shard == 2 }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

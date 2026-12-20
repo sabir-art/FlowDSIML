@@ -1093,6 +1093,7 @@ export function EditorPage() {
                   label: t('present.button'),
                   icon: <Presentation />,
                   disabled: !editor.steps.length,
+                  hint: editor.steps.length ? undefined : t('menuWhy.noStep'),
                   onSelect: () => setPresenting(true),
                 },
                 ...(can('demo.edit')

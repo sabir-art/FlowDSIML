@@ -48,7 +48,8 @@ export function CenterFooterCard({
             ))}
           </Select>
           <span className="fd-help" id="c-a11y-h">
-            {t('center.a11yHelp')}
+            {/* A8 : sans audit, un Catalogue affiche « non conforme » (jamais « partiellement ») */}
+            {t(draft.kind === 'demo' ? 'center.a11yHelpDemo' : 'center.a11yHelp')}
           </span>
         </div>
         <UrlField
@@ -95,6 +96,15 @@ export function CenterFooterCard({
           invalid={t('center.urlInvalid')}
         />
       </div>
+      {/* r119 : mention « Créé avec TutoClick », pour les deux types de centre (affichée par défaut) */}
+      <label className="cat-made">
+        <input
+          type="checkbox"
+          checked={draft.madeWith !== false}
+          onChange={(e) => update({ madeWith: e.target.checked })}
+        />
+        <span>{t('catalog.madeWith')}</span>
+      </label>
     </section>
   );
 }

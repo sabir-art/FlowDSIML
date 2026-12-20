@@ -36,6 +36,7 @@ import { Status, Select } from '@flowdsiml/ui';
 import { useToast } from '../../../components/Toast';
 import { captureInExtension } from '../../../lib/extensionLink';
 import { EXTENSION_URL } from '../../../lib/env';
+import { SHOW_SOON } from '../../../lib/bientot';
 
 const ICON = { size: 16, 'aria-hidden': true } as const;
 
@@ -649,10 +650,13 @@ export function SandboxPlan({
             onAdd={addGuideStep}
           />
         )}
-        <button type="button" className="btn btn-secondary btn-sm" disabled>
-          <Plus {...ICON} />
-          {t('editor.sandbox.addPage')} <span className="soon-text">{t('editor.sandbox.soon')}</span>
-        </button>
+        {/* r113 : pas encore disponible, non rendu (plus de « Bientôt ») */}
+        {SHOW_SOON && (
+          <button type="button" className="btn btn-secondary btn-sm" disabled>
+            <Plus {...ICON} />
+            {t('editor.sandbox.addPage')} <span className="soon-text">{t('editor.sandbox.soon')}</span>
+          </button>
+        )}
         <fieldset className="sb-keys">
           <legend>{t('editor.sandbox.keyPages')}</legend>
           <p className="help">{t('editor.sandbox.keyHelp')}</p>

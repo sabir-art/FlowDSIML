@@ -426,11 +426,50 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
       'L14-08 : statut publié et modifications en attente',
     );
     await p.getByLabel('Adresse de la page').fill('deja-prise');
+    // r123 : pendant la vérification (300 ms), texte atténué avec une roue, ni rouge ni vert
+    await p
+      .waitForFunction(
+        () => document.querySelector('#c-slug-h')?.textContent?.startsWith('Vérification'),
+        null,
+        {
+          polling: 'raf',
+          timeout: 250,
+        },
+      )
+      .catch(() => {});
+    const checking = await p.locator('#c-slug-h').evaluate((el) => ({
+      text: el.textContent,
+      cls: el.className,
+      spin: !!el.querySelector('svg.spin'),
+      muted: (() => {
+        const probe = document.createElement('i');
+        probe.style.color = 'var(--fd-color-text-subtle)';
+        document.body.append(probe);
+        const want = getComputedStyle(probe).color;
+        probe.remove();
+        return getComputedStyle(el).color === want;
+      })(),
+    }));
+    ok(
+      checking.text === 'Vérification de l’adresse…' &&
+        checking.cls === 'info-line' &&
+        checking.spin &&
+        checking.muted,
+      `r123 : vérification atténuée avec une roue (${JSON.stringify(checking)})`,
+    );
     await p.waitForTimeout(600);
-    ok((await p.locator('#c-slug-h').textContent()).includes('déjà prise'), 'L14-08 : adresse déjà prise');
+    ok(
+      (await p.locator('#c-slug-h').textContent()).includes('déjà prise') &&
+        (await p.locator('#c-slug-h').getAttribute('class')) === 'err-line',
+      'L14-08 : adresse déjà prise (en rouge)',
+    );
     await p.getByLabel('Adresse de la page').fill('mission-locale-exemple');
     await p.waitForTimeout(600);
-    ok((await p.locator('#c-slug-h').textContent()).includes('disponible'), 'L14-08 : adresse disponible');
+    ok(
+      (await p.locator('#c-slug-h').textContent()).includes('disponible') &&
+        (await p.locator('#c-slug-h').getAttribute('class')) === 'ok-line',
+      'L14-08 : adresse disponible (en vert)',
+    );
     await p.locator('#c-brand').fill('#F2E94E');
     await p.waitForTimeout(700);
     ok(
@@ -456,9 +495,9 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
     await p.waitForTimeout(600);
     ok(tc().published.style === 'contrast', 'L14-08 : publication');
     ok(
-      (await p.getByRole('radio', { name: /Par domaine e-mail/ }).isDisabled()) &&
-        (await p.getByText('Bientôt').count()) >= 2,
-      'L14-08 : domaine et invitation « Bientôt »',
+      (await p.getByRole('radio', { name: /Par domaine e-mail|Sur invitation/ }).count()) === 0 &&
+        (await p.getByText('Bientôt').count()) === 0,
+      'r127 : domaine et invitation absents, plus aucun « Bientôt »',
     );
     await p.getByLabel('Mot de passe de la page').fill('court');
     ok(
@@ -479,7 +518,7 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
     await v.waitForSelector('.cfg14');
     const pub = v.getByRole('button', { name: 'Publier le centre' });
     ok(
-      (await pub.isDisabled()) && (await pub.getAttribute('aria-describedby')) === 'cfg-why',
+      (await pub.isDisabled()) && (await pub.getAttribute('aria-describedby')) === 'cfg-pub-why cfg-why',
       'L14-09 : publication désactivée, raison liée',
     );
     // Guide v2 (centre-formation-clarte §2.4) : à l'état vide, le guide remplace l'avertissement ; la raison

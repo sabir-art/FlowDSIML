@@ -12,8 +12,6 @@ type Args<F extends keyof Database['public']['Functions']> = Database['public'][
 // ----- Espace : couleurs et logo -----
 export const updateWorkspace = (wsId: string, patch: TablesUpdate<'workspaces'>) =>
   supabase.from('workspaces').update(patch).eq('id', wsId);
-export const workspaceLogoPath = (wsId: string) =>
-  supabase.from('workspaces').select('logo_path').eq('id', wsId).maybeSingle();
 export const logoFromMedia = (fileId: string) =>
   supabase.functions.invoke('media', { body: { action: 'logo', id: fileId, target: 'workspace' } });
 
@@ -34,13 +32,3 @@ export const deleteTheme = (id: string) => supabase.from('themes').delete().eq('
 export const setDefaultStyle = (args: Args<'set_default_style'>) => supabase.rpc('set_default_style', args);
 export const defaultStyleImpact = (wsId: string) => supabase.rpc('default_style_impact', { p_ws: wsId });
 export const membersOf = (wsId: string) => supabase.rpc('list_members', { p_workspace: wsId });
-
-// ----- Page publique -----
-export const centerPublicPage = (wsId: string) =>
-  supabase
-    .from('training_centers')
-    .select('slug, draft, public_page, public_page_enabled')
-    .eq('workspace_id', wsId)
-    .maybeSingle();
-export const publicPageInfo = (wsId: string) => supabase.rpc('public_page_info', { p_ws: wsId });
-export const savePublicPage = (args: Args<'save_public_page'>) => supabase.rpc('save_public_page', args);

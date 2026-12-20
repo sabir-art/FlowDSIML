@@ -449,8 +449,8 @@ const SHOTS = process.env.SHOTS_DIR;
 
   await page.getByRole('button', { name: 'Actions pour Nina Roux' }).click();
   ok(
-    await page.getByRole('menuitem', { name: /Transférer la propriété/ }).isDisabled(),
-    'transfert : Bientôt',
+    (await page.getByRole('menuitem', { name: /Transférer la propriété/ }).count()) === 0,
+    'transfert de propriété : absent (r113)',
   );
   await page.getByRole('menuitem', { name: 'Retirer de l’espace' }).click();
   await page.waitForSelector('dialog[open] .fd-modal__head');
@@ -463,13 +463,10 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.waitForTimeout(400);
   ok(!state.tables.members.some((m) => m.user_id === 'u-5'), 'membre retiré');
 
-  // §6.1 : la page publique a sa propre entrée (Marque > Page publique), active (voir page-publique.e2e)
-  await page.getByRole('link', { name: /^Page publique/ }).click();
-  await page.getByRole('heading', { name: 'Démos affichées', level: 2 }).waitFor();
+  // r119 : la page publique est devenue Centre › Catalogue (voir catalogue.e2e) : plus d'entrée ici
   ok(
-    (await page.getByRole('switch', { name: 'Page publique' }).count()) === 1 &&
-      !/Bientôt/.test(await page.locator('main').innerText()),
-    'PRM-07 : page publique active, sans « Bientôt »',
+    (await page.getByRole('link', { name: /^Page publique/ }).count()) === 0,
+    'PRM-07 : plus d’entrée « Page publique » dans les Paramètres (r119)',
   );
 
   // PRM-08 (variables) : couvert par variables.e2e (L46)

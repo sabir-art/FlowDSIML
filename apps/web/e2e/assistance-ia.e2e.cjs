@@ -108,11 +108,17 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     /Renouvellement le 1er décembre 2026/.test(await page.locator('.ai-quota').textContent()),
     'Quota : date de renouvellement',
   );
+  // r105 (D23) : la traduction n'est plus proposée, sa case n'est pas rendue
   ok(
-    (await page.locator('.ai-features input:not([disabled])').count()) === 10,
-    '10 fonctions cochables (dont voix et sous-titres)',
+    (await page.locator('.ai-features input:not([disabled])').count()) === 9 &&
+      (await page.locator('.ai-features').getByText(/Tradu/).count()) === 0,
+    '9 fonctions cochables (dont voix et sous-titres), plus de « Traduire » (D23)',
   );
-  ok((await page.locator('.ai-features .is-soon').count()) === 1, 'Images générées en Bientôt');
+  ok(
+    (await page.locator('.ai-features .is-soon').count()) === 0 &&
+      (await page.locator('.ai-features').getByText('Bientôt').count()) === 0,
+    '« Images générées » cachée (r113)',
+  );
   await page.getByLabel('Graphique').uncheck();
   await page.waitForTimeout(300);
   ok(state.ai.features.chart === false, 'Fonction décochée enregistrée');

@@ -62,6 +62,7 @@ import { copyStepToClipboard, readStepClipboard, useStepClipboard, type StepClip
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 import type { DemoEditor } from './useDemoEditor';
+import { SHOW_SOON } from '../../lib/bientot';
 
 export function StepList({
   editor,
@@ -248,6 +249,7 @@ export function StepList({
         icon: <ClipboardPaste />,
         end: kbd(`${mod} V`),
         disabled: !clip,
+        hint: clip ? undefined : t('menuWhy.noClip'),
         onSelect: () => void pasteAfter(i),
       },
       ...(end
@@ -298,6 +300,7 @@ export function StepList({
         icon: <ArrowUp />,
         end: kbd('Alt ↑'),
         disabled: i === 0,
+        hint: i === 0 ? t('menuWhy.first') : undefined,
         onSelect: () => moveBy(i, -1),
       },
       {
@@ -305,15 +308,21 @@ export function StepList({
         icon: <ArrowDown />,
         end: kbd('Alt ↓'),
         disabled: i === editor.steps.length - 1,
+        hint: i === editor.steps.length - 1 ? t('menuWhy.last') : undefined,
         onSelect: () => moveBy(i, 1),
       },
-      {
-        label: t('editor.stepMenu.hide'),
-        icon: <EyeOff />,
-        disabled: true,
-        end: <span className="soon-text">{t('shell.soon')}</span>,
-        onSelect: () => undefined,
-      },
+      // r113 : masquer une étape n'est pas encore possible, l'entrée n'est pas rendue
+      ...(SHOW_SOON
+        ? [
+            {
+              label: t('editor.stepMenu.hide'),
+              icon: <EyeOff />,
+              disabled: true,
+              end: <span className="soon-text">{t('shell.soon')}</span>,
+              onSelect: () => undefined,
+            },
+          ]
+        : []),
       ...(end
         ? []
         : ([
@@ -632,6 +641,7 @@ export function StepList({
                             label: t('editor.moveUp'),
                             icon: <ArrowUp />,
                             disabled: i === 0,
+                            hint: i === 0 ? t('menuWhy.first') : undefined,
                             onSelect: () =>
                               void placeForm(form.id, i - 1).then(() => onSelectForm?.(i - 1, form.id)),
                           },
@@ -639,6 +649,7 @@ export function StepList({
                             label: t('editor.moveDown'),
                             icon: <ArrowDown />,
                             disabled: i === editor.steps.length - 1,
+                            hint: i === editor.steps.length - 1 ? t('menuWhy.last') : undefined,
                             onSelect: () =>
                               void placeForm(form.id, i + 1).then(() => onSelectForm?.(i + 1, form.id)),
                           },

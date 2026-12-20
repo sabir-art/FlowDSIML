@@ -12,6 +12,7 @@ import { Fold } from './Fold';
 import { RadioCards } from './RadioCards';
 import { useCopied } from '../../components/useCopied';
 import { useEmbedSize } from './embedSize';
+import { SHOW_SOON } from '../../lib/bientot';
 
 export function EmbedPanel({
   url,
@@ -136,11 +137,13 @@ export function EmbedPanel({
               </div>
             )}
           </div>
-          {/* « Bientôt » : en gris, jamais caché */}
-          <p className="she-soon" aria-disabled="true">
-            <span title={t('share.clickToStartHint')}>{t('share.clickToStart')}</span>
-            <span className="fd-badge">{t('shell.soon')}</span>
-          </p>
+          {/* r113 : pas encore disponible, non rendu (plus de « Bientôt ») */}
+          {SHOW_SOON && (
+            <p className="she-soon" aria-disabled="true">
+              <span title={t('share.clickToStartHint')}>{t('share.clickToStart')}</span>
+              <span className="fd-badge">{t('shell.soon')}</span>
+            </p>
+          )}
         </div>
       )}
       <pre

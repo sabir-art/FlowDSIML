@@ -249,19 +249,7 @@ async function gap(p, a, b) {
     ok(near(m.e20, 20), `E20 : en-tête « Styles des démos » → première carte : ${m.e20} px (20)`);
     return [];
   });
-  // L48-A : la page publique a sa propre route (Paramètres > Marque > Page publique)
-  await appPage(b, page('Page publique'), 'light', async (p) => {
-    // Page publique §6.1 (catalogue de l'espace) : rangée « Adresse », la deuxième de la première section
-    await p.locator('label.stg-lab[for$="-slug"]').waitFor();
-    const e19 = await p.evaluate(() => {
-      const lab = document.querySelector('label.stg-lab[for$="-slug"]');
-      return Math.round(
-        lab.getBoundingClientRect().top - lab.closest('.stg-row').getBoundingClientRect().top,
-      );
-    });
-    ok(near(e19, 20), `E19 : filet → « Adresse » de la page publique : ${e19} px (20)`);
-    return [];
-  });
+  // E19 (rangée « Adresse » de la page publique) : écran retiré par r119 (devenu Centre › Catalogue)
 
   // ===== Modale Exporter (E21) =====
   await appPage(b, page('Démos · export PDF'), 'light', async (p) => {

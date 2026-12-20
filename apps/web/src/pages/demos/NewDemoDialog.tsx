@@ -28,6 +28,7 @@ import { Modal, Select } from '@flowdsiml/ui';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { VideoImportZone, type VideoImportHandle } from './VideoImportZone';
 import { FileDropzone } from '../../components/FileDropzone';
+import { SHOW_SOON } from '../../lib/bientot';
 
 /**
  * DSH-06, L48-G §3 : « Nouvelle démo » en deux étapes.
@@ -280,31 +281,34 @@ export function NewDemoDialog({
         ) : type === 'video' ? (
           <>
             <ul className="nd-sources" aria-label={t('ctype.step2')}>
-              <li>
-                {extSoon ? (
-                  <div className="nd-src is-soon" aria-disabled="true">
-                    <span className="nd-src__tile" aria-hidden="true">
-                      <Puzzle />
-                    </span>
-                    <span className="nd-src__txt">
-                      <b>{t('videoImport.extensionTitle')}</b>
-                      <span>{t('extension.soonBody')}</span>
-                    </span>
-                    <span className="nd-src__soon">{t('shell.soon')}</span>
-                  </div>
-                ) : (
-                  <button type="button" className="nd-src" onClick={() => void leave(onExtension)}>
-                    <span className="nd-src__tile" aria-hidden="true">
-                      <Puzzle />
-                    </span>
-                    <span className="nd-src__txt">
-                      <b>{t('videoImport.extensionTitle')}</b>
-                      <span>{t('videoImport.extensionBody')}</span>
-                    </span>
-                    <ChevronRight className="nd-src__go" aria-hidden="true" />
-                  </button>
-                )}
-              </li>
+              {/* r113 : extension pas encore publiée, la source n'est pas rendue (plus de « Bientôt ») */}
+              {(!extSoon || SHOW_SOON) && (
+                <li>
+                  {extSoon ? (
+                    <div className="nd-src is-soon" aria-disabled="true">
+                      <span className="nd-src__tile" aria-hidden="true">
+                        <Puzzle />
+                      </span>
+                      <span className="nd-src__txt">
+                        <b>{t('videoImport.extensionTitle')}</b>
+                        <span>{t('extension.soonBody')}</span>
+                      </span>
+                      <span className="nd-src__soon">{t('shell.soon')}</span>
+                    </div>
+                  ) : (
+                    <button type="button" className="nd-src" onClick={() => void leave(onExtension)}>
+                      <span className="nd-src__tile" aria-hidden="true">
+                        <Puzzle />
+                      </span>
+                      <span className="nd-src__txt">
+                        <b>{t('videoImport.extensionTitle')}</b>
+                        <span>{t('videoImport.extensionBody')}</span>
+                      </span>
+                      <ChevronRight className="nd-src__go" aria-hidden="true" />
+                    </button>
+                  )}
+                </li>
+              )}
             </ul>
             <p className="nd-or">
               <span>{t('videoImport.or')}</span>
@@ -333,34 +337,39 @@ export function NewDemoDialog({
         ) : (
           <>
             <ul className="nd-sources" aria-label={t('ctype.step2')}>
-              <li>
-                {extSoon ? (
-                  // §18.4 : extension pas encore publiée : source visible, désactivée, « Bientôt »
-                  <div className="nd-src is-soon" aria-disabled="true">
-                    <span className="nd-src__tile" aria-hidden="true">
-                      <Puzzle />
-                    </span>
-                    <span className="nd-src__txt">
-                      <b>{t('demos.newExtension')}</b>
-                      <span>{t('extension.soonBody')}</span>
-                    </span>
-                    <span className="nd-src__soon">{t('shell.soon')}</span>
-                  </div>
-                ) : (
-                  <button type="button" className="nd-src" onClick={onExtension}>
-                    <span className="nd-src__tile" aria-hidden="true">
-                      <Puzzle />
-                    </span>
-                    <span className="nd-src__txt">
-                      <b>{t('demos.newExtension')}</b>
-                      <span>
-                        {type === 'captures' ? t('demos.newExtensionBody') : t(`ctype.extensionBody.${type}`)}
+              {/* r113 : extension pas encore publiée, la source n'est pas rendue (plus de « Bientôt ») */}
+              {(!extSoon || SHOW_SOON) && (
+                <li>
+                  {extSoon ? (
+                    // §18.4 : extension pas encore publiée : source visible, désactivée, « Bientôt »
+                    <div className="nd-src is-soon" aria-disabled="true">
+                      <span className="nd-src__tile" aria-hidden="true">
+                        <Puzzle />
                       </span>
-                    </span>
-                    <ChevronRight className="nd-src__go" aria-hidden="true" />
-                  </button>
-                )}
-              </li>
+                      <span className="nd-src__txt">
+                        <b>{t('demos.newExtension')}</b>
+                        <span>{t('extension.soonBody')}</span>
+                      </span>
+                      <span className="nd-src__soon">{t('shell.soon')}</span>
+                    </div>
+                  ) : (
+                    <button type="button" className="nd-src" onClick={onExtension}>
+                      <span className="nd-src__tile" aria-hidden="true">
+                        <Puzzle />
+                      </span>
+                      <span className="nd-src__txt">
+                        <b>{t('demos.newExtension')}</b>
+                        <span>
+                          {type === 'captures'
+                            ? t('demos.newExtensionBody')
+                            : t(`ctype.extensionBody.${type}`)}
+                        </span>
+                      </span>
+                      <ChevronRight className="nd-src__go" aria-hidden="true" />
+                    </button>
+                  )}
+                </li>
+              )}
               {type === 'captures' && (
                 // MEDIA-01 §18.3 : zone large dans la carte de choix ; plusieurs images, compteur après dépôt
                 <li className="nd-zone">
@@ -390,32 +399,35 @@ export function NewDemoDialog({
                   />
                 </li>
               )}
-              <li>
-                {type === 'captures' ? (
-                  <button type="button" className="nd-src" onClick={() => onTemplate(folder || null)}>
-                    <span className="nd-src__tile" aria-hidden="true">
-                      <LayoutTemplate />
-                    </span>
-                    <span className="nd-src__txt">
-                      <b>{t('templates.title')}</b>
-                      <span>{t('templates.cardBody')}</span>
-                    </span>
-                    <ChevronRight className="nd-src__go" aria-hidden="true" />
-                  </button>
-                ) : (
-                  // Aucun modèle HTML ni Sandbox pour l'instant : visible, désactivé, « Bientôt » en texte
-                  <div className="nd-src is-soon" aria-disabled="true">
-                    <span className="nd-src__tile" aria-hidden="true">
-                      <LayoutTemplate />
-                    </span>
-                    <span className="nd-src__txt">
-                      <b>{t('templates.title')}</b>
-                      <span>{t(`ctype.noTemplate.${type}`)}</span>
-                    </span>
-                    <span className="nd-src__soon">{t('shell.soon')}</span>
-                  </div>
-                )}
-              </li>
+              {/* r113 : pas de modèle HTML ni Sandbox pour l'instant, la source n'est pas rendue (plus de « Bientôt ») */}
+              {(type === 'captures' || SHOW_SOON) && (
+                <li>
+                  {type === 'captures' ? (
+                    <button type="button" className="nd-src" onClick={() => onTemplate(folder || null)}>
+                      <span className="nd-src__tile" aria-hidden="true">
+                        <LayoutTemplate />
+                      </span>
+                      <span className="nd-src__txt">
+                        <b>{t('templates.title')}</b>
+                        <span>{t('templates.cardBody')}</span>
+                      </span>
+                      <ChevronRight className="nd-src__go" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    // Aucun modèle HTML ni Sandbox pour l'instant : visible, désactivé, « Bientôt » en texte
+                    <div className="nd-src is-soon" aria-disabled="true">
+                      <span className="nd-src__tile" aria-hidden="true">
+                        <LayoutTemplate />
+                      </span>
+                      <span className="nd-src__txt">
+                        <b>{t('templates.title')}</b>
+                        <span>{t(`ctype.noTemplate.${type}`)}</span>
+                      </span>
+                      <span className="nd-src__soon">{t('shell.soon')}</span>
+                    </div>
+                  )}
+                </li>
+              )}
               {type === 'captures' && (
                 <li className="nd-ai">
                   <button
