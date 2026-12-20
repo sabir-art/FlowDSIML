@@ -713,6 +713,11 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
       ai: await popup.locator('#mv-ai .ai-box').count(),
       rows: (await popup.locator('#mv-prefs .pr .pr-k b').allInnerTexts()).join(' | '),
       start: (await popup.locator('#mv-start').innerText()).replace(/\s+/g, ' ').trim(),
+      // Lot 14 : ligne d'aide des vues HTML et Sandbox (cookies et fenêtres avant de démarrer)
+      tip: (await popup.locator('#mv-tip').isVisible())
+        ? (await popup.locator('#mv-tip').innerText()).replace(/[\u202f\u00a0]/g, ' ').trim()
+        : '',
+      tipIcon: await popup.locator('#mv-tip svg').count(),
       focus: await popup.evaluate(() => document.activeElement?.id),
       list: await popup.locator('#modes').isVisible(),
       foot:
@@ -745,7 +750,12 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
           v.focus === 'mv-start' &&
           !v.list &&
           v.foot &&
-          v.page === 'Sur Page test · localhost:54400',
+          v.page === 'Sur Page test · localhost:54400' &&
+          v.tip ===
+            (k === 'sandbox'
+              ? 'Acceptez les cookies et fermez les fenêtres avant de démarrer : la première page est copiée telle quelle.'
+              : '') &&
+          v.tipIcon === 1,
         `${tag} · vue « ${t} » : ${rows}${ai ? ' (+ rédaction automatique)' : ''}, « ${start} », focus sur Démarrer (${JSON.stringify(v)})`,
       );
       if (k === 'sandbox') {

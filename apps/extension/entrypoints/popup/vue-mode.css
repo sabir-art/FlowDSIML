@@ -79,3 +79,11 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* Vues HTML et Sandbox : ligne d'aide atténuée, sous la phrase du mode */
+.mv-head .mv-line[data-tip] {
+  margin-top: 8px;
+}
+.mv-line[data-tip] .mv-ico {
+  color: var(--fd-color-text-muted);
+}
