@@ -160,6 +160,35 @@ function measure() {
         !m.labels.some((l) => norm(l) === 'Fait'),
       `r126 ${width} ${theme} : étape 3 en attention, jamais « Fait » (${m.states.join(', ')} · ${norm(m.labels[2])})`,
     );
+    // Recette UX (20/12) : sous 480 px, adresse sans le domaine sur sa ligne (entière en infobulle), coupée par
+    // « … » ; « n modifications non publiées » sur la ligne suivante, en entier
+    if (width < 480) {
+      const u = await p.evaluate(() => {
+        const a = document.querySelector('.fd-page-header .cfg-url');
+        const pend = document.querySelector('.fd-page-header .cfg-pending');
+        const r = a.getBoundingClientRect();
+        const prev = a.previousElementSibling?.getBoundingClientRect();
+        return {
+          text: a.innerText.trim(),
+          title: a.getAttribute('title'),
+          ownLine: !prev || r.top >= prev.bottom - 1,
+          inside: r.right <= document.documentElement.clientWidth,
+          ellipsis: getComputedStyle(a).textOverflow,
+          pendLine: !pend || pend.getBoundingClientRect().top >= r.bottom - 1,
+          pendWhole: !pend || pend.scrollWidth <= pend.clientWidth + 1,
+        };
+      });
+      ok(
+        u.text === '/c/mission-locale-exemple' &&
+          u.title === 'https://demos.tutoclick.example/#/c/mission-locale-exemple' &&
+          u.ownLine &&
+          u.inside &&
+          u.ellipsis === 'ellipsis' &&
+          u.pendLine &&
+          u.pendWhole,
+        `${width} ${theme} : adresse courte sur sa ligne, modifications dessous (${JSON.stringify(u)})`,
+      );
+    }
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `r126-${width}-${theme}.png`) });
     await ctx.close();
   }

@@ -75,6 +75,9 @@ type Row = {
 };
 
 /** L14-08 / L14-09 : réglages du centre de formation (propriétaires et admins). */
+/** Adresse publique sans le domaine : « /c/mission-locale-exemple ». */
+const shortUrl = (url: string) => '/' + url.replace(/^https?:\/\/[^/]+\/?#?\/?/, '');
+
 export function CenterSettings() {
   const { t } = useTranslation();
   const { current, can } = useWorkspace();
@@ -374,10 +377,15 @@ export function CenterSettings() {
           {row?.published ? (
             <>
               <span className="fd-pill">{t('center.statusPublished')}</span>
-              <a href={url} target="_blank" rel="noopener noreferrer">
-                {url.replace(/^https?:\/\//, '')}
+              {/* Recette UX (20/12) : sous 480 px, l'adresse sans le domaine sur sa ligne, l'adresse entière en
+                  infobulle ; le nombre de modifications sur la ligne suivante, en entier */}
+              <a className="cfg-url" href={url} title={url} target="_blank" rel="noopener noreferrer">
+                <span className="cfg-url__full">{url.replace(/^https?:\/\//, '')}</span>
+                <span className="cfg-url__short">{shortUrl(url)}</span>
               </a>
-              {pending ? <span>{t('center.pending', { count: pending })}</span> : null}
+              {pending ? (
+                <span className="cfg-pending">{t('center.pending', { count: pending })}</span>
+              ) : null}
             </>
           ) : (
             <span className="fd-pill" data-tip={t('center.statusDraft')} tabIndex={0}>

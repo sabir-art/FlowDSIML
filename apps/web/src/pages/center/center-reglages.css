@@ -540,3 +540,37 @@
   display: block;
   text-align: left;
 }
+
+/* Recette UX (20/12) : adresse publique dans la barre. Sous 480 px, sans le domaine, sur sa propre ligne et coupée
+   par « … » si elle reste trop longue ; « n modifications non publiées » sur la ligne suivante, en entier */
+.cfg-url__short {
+  display: none;
+}
+@media (max-width: 479px) {
+  /* Lignes empilées (raison, adresse, modifications) : 8 px entre elles, comme partout */
+  .fd-page-header--narrow .fd-page-header__info:has(.cfg-url) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--fd-space-2);
+    white-space: normal;
+  }
+  .fd-page-header--narrow .fd-page-header__info > .cfg-url {
+    display: block;
+    max-width: 100%;
+    margin-left: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .fd-page-header--narrow .cfg-url__full {
+    display: none;
+  }
+  .fd-page-header--narrow .cfg-url__short {
+    display: inline;
+  }
+  .fd-page-header--narrow .fd-page-header__info > .cfg-pending {
+    display: block;
+    margin-left: 0;
+  }
+}
