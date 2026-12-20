@@ -11,7 +11,7 @@ import { MAX_MS, WARN_MS, elapsed, timer } from '@/lib/video';
 import { barCount, lang, strings } from '@/lib/i18n';
 import { BAR_CSS, barIcon, barMarkup, errorIcon, wireBar } from '@/lib/captureBar';
 import { CAM_BUTTON, CAM_CSS, wireCam } from '@/lib/webcamMenu';
-import { Mic, MicOff, Volume2, VolumeX } from 'lucide';
+import { Info, Mic, MicOff, Volume2, VolumeX } from 'lucide';
 
 /**
  * F7 (L21-02) : barre d'enregistrement vidéo dans l'onglet (shadow DOM, toujours au-dessus,
@@ -227,6 +227,8 @@ export default defineContentScript({
         .toast,.alert{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;
           border-radius:10px;background:var(--fdb-bg);color:var(--fdb-fg);box-shadow:var(--fdb-shadow);
           font:500 13px system-ui,sans-serif}
+        /* Bulle d'information avec son icône en tête (recette UX du lot 14) */
+        .toast.info{display:flex;align-items:center;gap:8px}
         /* L64 §4 : les bulles (information, erreur) suivent l'apparence de la barre */
         /* Erreur : classe commune .fdb-err (BAR_CSS), avec son icône */
         .alert-allow{margin-left:8px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
@@ -306,13 +308,15 @@ export default defineContentScript({
       flush();
       void send({ type: 'fd:video-stop' });
     }
-    function flash(text: string, ms = 2500) {
-      toast.textContent = text;
+    function flash(text: string, ms = 2500, info = false) {
+      toast.classList.toggle('info', info);
+      toast.replaceChildren(...(info ? [barIcon(Info), text] : [text]));
       toast.hidden = false;
       setTimeout(() => (toast.hidden = true), ms);
     }
-    // Lot 14 : le focus entre dans un cadre, ses clics ne sont pas repérés (dit une fois par cadre)
-    watchFrames({ outside: () => flash(s.frameVideo, 6000) });
+    // Lot 14 : le focus entre dans un cadre, ses clics ne sont pas repérés (dit une fois par cadre),
+    // avec l'icône info en tête comme la bulle de la barre HTML
+    watchFrames({ outside: () => flash(s.frameVideo, 6000, true) });
 
     async function tick() {
       const st = (await browser.runtime

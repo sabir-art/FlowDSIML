@@ -184,9 +184,17 @@ const until = async (fn, ms) => {
           : /Les clics dans ce cadre ne sont pas repérés\./;
       const dit = await until(async () => attendu.test(await texts(page)), 4000);
       if (SHOTS) await page.screenshot({ path: `${SHOTS}/cadres-annonce-${mode}.png` });
+      // Recette UX : icône info en tête de la bulle, en HTML comme en vidéo
+      const icone = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-fd-ui]')].some((h) =>
+          [...(h.shadowRoot?.querySelectorAll('.toast:not([hidden])') ?? [])].some(
+            (t) => /dans ce cadre/.test(t.textContent) && !!t.firstElementChild?.matches('svg, :has(> svg)'),
+          ),
+        ),
+      );
       ok(
-        dit,
-        `${mode} · le focus entre dans un cadre : la barre le dit (« ${(await texts(page)).slice(0, 120)} »)`,
+        dit && icone,
+        `${mode} · le focus entre dans un cadre : la barre le dit, icône info en tête (« ${(await texts(page)).slice(0, 120)} »)`,
       );
     }
     await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:cancel' }));
