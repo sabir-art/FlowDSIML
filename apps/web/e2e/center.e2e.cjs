@@ -426,11 +426,40 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
       'L14-08 : statut publié et modifications en attente',
     );
     await p.getByLabel('Adresse de la page').fill('deja-prise');
+    // r123 : pendant la vérification (300 ms), texte atténué avec une roue, ni rouge ni vert
+    const checking = await p.locator('#c-slug-h').evaluate((el) => ({
+      text: el.textContent,
+      cls: el.className,
+      spin: !!el.querySelector('svg.spin'),
+      muted: (() => {
+        const probe = document.createElement('i');
+        probe.style.color = 'var(--fd-color-text-subtle)';
+        document.body.append(probe);
+        const want = getComputedStyle(probe).color;
+        probe.remove();
+        return getComputedStyle(el).color === want;
+      })(),
+    }));
+    ok(
+      checking.text === 'Vérification de l’adresse…' &&
+        checking.cls === 'info-line' &&
+        checking.spin &&
+        checking.muted,
+      `r123 : vérification atténuée avec une roue (${JSON.stringify(checking)})`,
+    );
     await p.waitForTimeout(600);
-    ok((await p.locator('#c-slug-h').textContent()).includes('déjà prise'), 'L14-08 : adresse déjà prise');
+    ok(
+      (await p.locator('#c-slug-h').textContent()).includes('déjà prise') &&
+        (await p.locator('#c-slug-h').getAttribute('class')) === 'err-line',
+      'L14-08 : adresse déjà prise (en rouge)',
+    );
     await p.getByLabel('Adresse de la page').fill('mission-locale-exemple');
     await p.waitForTimeout(600);
-    ok((await p.locator('#c-slug-h').textContent()).includes('disponible'), 'L14-08 : adresse disponible');
+    ok(
+      (await p.locator('#c-slug-h').textContent()).includes('disponible') &&
+        (await p.locator('#c-slug-h').getAttribute('class')) === 'ok-line',
+      'L14-08 : adresse disponible (en vert)',
+    );
     await p.locator('#c-brand').fill('#F2E94E');
     await p.waitForTimeout(700);
     ok(
