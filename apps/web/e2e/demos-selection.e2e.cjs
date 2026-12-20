@@ -120,7 +120,14 @@ const cnt = (n) => new RegExp(narrow ? `^${n} sélectionnées?` : `^${n} démos?
       .locator('.sel-pick')
       .first()
       .evaluate((e) => [e.offsetWidth, e.querySelector('input').offsetWidth]);
-    ok(size[0] === 32 && size[1] === 24, `pastille 32 px, case 24 px (${size})`);
+    // Case du système (18 px, garde COMP-01, au lieu des 24 px de la spec) ; la pastille de 32 px est la cible
+    ok(size[0] === 32 && size[1] === 18, `pastille 32 px, case 18 px (${size})`);
+    // Clic dans le coin de la pastille, hors de la case : la démo est cochée, puis décochée
+    const pb = await page.locator('.sel-pick').first().boundingBox();
+    await page.mouse.click(pb.x + 3, pb.y + 3);
+    ok(await boxes.first().isChecked(), 'clic sur la pastille hors de la case : démo cochée');
+    await page.mouse.click(pb.x + 3, pb.y + 3);
+    await bar.waitFor({ state: 'detached' });
   }
   const url = page.url();
   await boxes.first().click();
