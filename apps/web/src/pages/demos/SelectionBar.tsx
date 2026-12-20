@@ -6,7 +6,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Archive, ArchiveRestore, Copy, FolderInput, Link2, Tag, Trash2, X } from 'lucide-react';
+import { Archive, ArchiveRestore, CheckSquare, Copy, FolderInput, Link2, Tag, Trash2, X } from 'lucide-react';
 import { Menu, type MenuItem } from '../../components/Menu';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 
@@ -90,7 +90,20 @@ export function SelectionBar({
   const foldedKeys = new Set(narrow ? [] : foldable.slice(0, folded));
   const shown = items.filter((x) => !foldedKeys.has(x.key));
   const inMenu = narrow ? items : items.filter((x) => foldedKeys.has(x.key));
-  const menuItems: MenuItem[] = inMenu.map((x) => ({ label: x.label, icon: x.icon, onSelect: x.on }));
+  const menuItems: Array<MenuItem | 'separator'> = [
+    // « Tout sélectionner » replié : en tête, séparé des actions (action de sélection, recette UX)
+    ...(foldedKeys.has('all')
+      ? [
+          {
+            label: t('demos.sel.selectAll', { count: total }),
+            icon: <CheckSquare />,
+            onSelect: actions.selectAll,
+          },
+          'separator' as const,
+        ]
+      : []),
+    ...inMenu.map((x) => ({ label: x.label, icon: x.icon, onSelect: x.on })),
+  ];
   // Autres actions (archivées, publiées) ou autre nombre : mesure reprise depuis le début
   const itemsKey = `${items.map((x) => x.key).join()}|${showAll}|${count}`;
   useEffect(() => setFolded(0), [itemsKey]);
@@ -126,7 +139,7 @@ export function SelectionBar({
               {x.label}
             </button>
           ))}
-          {inMenu.length > 0 && <Menu label={t('demos.sel.more')} items={menuItems} />}
+          {menuItems.length > 0 && <Menu label={t('demos.sel.more')} items={menuItems} />}
           {canDelete && <span className="sel-sep" aria-hidden="true" />}
           {del}
         </>

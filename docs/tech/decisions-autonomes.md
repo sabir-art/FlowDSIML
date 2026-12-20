@@ -3548,5 +3548,5 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   passe sur deux lignes, comme sur la planche. À 390 px elle reste sur une ligne de 56 px : compteur court
   (« 2 sélectionnées », planche), Supprimer, « ⋯ », fermeture. Remplacé par la décision UX ec3f7515 : toujours
   une ligne ; les actions qui ne tiennent pas passent dans « ⋯ » (Copier les liens, Déplacer vers…, Dupliquer,
-  Étiquettes, Archiver). Choix seul : le lien « Tout sélectionner (n) » passe dans « ⋯ » en tout dernier recours,
-  après Archiver.
+  Étiquettes, Archiver). Le lien « Tout sélectionner (n) » passe dans « ⋯ » en tout dernier recours, après
+  Archiver (choix validé par l'UX) ; dans le menu, il est en tête, séparé des actions par un filet.
