@@ -1,0 +1,127 @@
+# Lot 14 : l'extension sur de vrais sites
+
+Demande du propriétaire : tester l'extension sur de vrais sites riches, pas seulement sur nos pages de
+test. Mesures des 19 et 20 décembre, avec l'extension 0.3.9 **construite et chargée** dans Chromium.
+
+- Script : `apps/extension/e2e/banc/vrais-sites.cjs` (hors CI : il dépend du réseau et de sites qui changent).
+- Chaque passage fait une vraie capture, ouvre l'écran de vérification et envoie au **faux Supabase**.
+  Aucune écriture en production, aucun vrai compte, rien de payant, aucune permission ajoutée.
+- Aucune image de site tiers n'est dans le dépôt (il est public). Les images ont été regardées une à une
+  dans la session ; elles sont décrites ici en texte.
+- Lancer : `node e2e/mock-supabase.cjs`, construire avec `WXT_E2E=1 WXT_DEBUGGER=1`, puis
+  `SHOTS_DIR=/un/dossier/hors/depot node e2e/banc/vrais-sites.cjs` (filtres `SITES=` et `MODES=`).
+
+## 1. Sites et gestes
+
+| Famille | Site | Gestes joués |
+|---|---|---|
+| Contenu | Wikipédia (article « Navigateur web ») | titre, paragraphe, lien vers un autre article, titre de la page d'arrivée |
+| Contenu | MDN (page « HTML » en français) | titre, paragraphe, lien vers une autre page, titre de la page d'arrivée |
+| Application d'une page | TodoMVC (React) | saisie d'une tâche, case cochée, filtre « Completed », filtre « All » |
+| Application d'une page | Excalidraw | outil rectangle, tracé sur le canevas (glisser), outil ellipse, clic sur le canevas |
+| Boutique de démonstration | SauceDemo | identifiants de test publiés par le site, « Login », « Add to cart », panier, « Checkout » |
+| Média avec bandeau de cookies | 20 Minutes | « Accepter et fermer », un titre de la une, titre de l'article |
+| Pièges | the-internet.herokuapp.com | cadre (iframe), fenêtre modale, survol, glisser-déposer, nouvel onglet, alertes du navigateur, contenu qui arrive 5 s plus tard, défilement infini |
+
+Modes joués : captures d'écran en cadre Page (avec pause puis reprise), Élément et Zone ; capture guidée ;
+« Ajouter à une démo » ; démo HTML guidée ; Sandbox ; vidéo sans micro et avec micro simulé. Pour les
+pages pièges : Page, Élément, HTML, Sandbox, vidéo. Chaque clic du banc dure 120 ms, comme un clic de
+souris.
+
+Ce que le banc ne peut pas faire (Chromium sans écran) : le vrai popup ouvert par l'icône, la fenêtre
+d'autorisation de Chrome, l'image réelle de l'onglet en vidéo (remplacée par un faux flux : la barre, les
+repères, la pause, l'écran de revue et le micro simulé sont réels, pas l'image). Les captures d'écran
+mesurent 1 280 × 657 au lieu de 800 de haut : c'est la fenêtre du navigateur sans écran, pas un défaut.
+
+## 2. Tableau site × mode
+
+**OK** : tous les gestes donnent le résultat attendu, images et relecture regardées.
+**Corrigé** : défaut trouvé ici, corrigé, avec un test local. **Limite** : comportement à connaître (§4).
+
+| Site | Page | Élément | Zone | Guidée | Ajout | HTML guidée | Sandbox | Vidéo | Vidéo + micro |
+|---|---|---|---|---|---|---|---|---|---|
+| Wikipédia | OK | OK | OK | OK | OK | OK (L1) | OK (L1) | OK | OK |
+| MDN | OK | Corrigé (D4) | OK | Corrigé (D4) | Corrigé (D4) | Corrigé (D2), L2 | Corrigé (D2), L2 | OK | OK |
+| TodoMVC | OK | OK | OK | OK | OK | OK (L3, L4) | OK (L3, L4) | OK | OK |
+| Excalidraw | OK | OK | OK | OK | OK | Limite (L5) | Limite (L5) | OK (L6) | OK (L6) |
+| SauceDemo | OK | OK | OK | OK | OK | OK | OK | Corrigé (D3) | Corrigé (D3) |
+| 20 Minutes | OK (L7) | OK (L7) | OK (L7) | OK | OK | Limite (L8) | Limite (L8) | OK | OK |
+
+| Page piège | Page | Élément | HTML guidée | Sandbox | Vidéo |
+|---|---|---|---|---|---|
+| Cadre (iframe) | Limite (L9) | Limite (L9) | OK | OK (L10) | Limite (L9) |
+| Fenêtre modale | OK | OK | Limite (L5) | Limite (L5) | OK |
+| Survol puis lien | OK | OK | OK | OK | OK |
+| Glisser-déposer | OK | OK | Limite (L5) | Limite (L5) | OK |
+| Nouvel onglet | Limite (L11) | Limite (L11) | Limite (L11) | Limite (L11) | Limite (L11) |
+| Alertes du navigateur | OK | OK | Limite (L5) | Limite (L5) | OK |
+| Contenu qui arrive 5 s plus tard | OK | OK | Limite (L5) | Limite (L5) | OK |
+| Défilement infini | OK | OK | OK | OK (L10) | OK |
+
+Partout : la barre est visible et entière, la pause ne capture rien, la reprise recapture, l'écran de
+vérification s'ouvre (ou l'envoi part seul quand aucune donnée personnelle n'est repérée), l'envoi
+arrive au faux serveur avec le bon nombre d'images et d'étapes, « Ajouter à une démo » dit « Flouter et
+ajouter n étapes ». Aucune image vide. La copie fixe rejouée ne fait **aucun** appel réseau. Le mot de
+passe de test tapé sur SauceDemo n'est dans aucun champ envoyé ni dans aucune étape.
+
+## 3. Défauts trouvés et corrigés
+
+| | Défaut | Où on le voit | Correctif | Test local |
+|---|---|---|---|---|
+| D1 | Après un changement de page, la barre n'était reposée qu'à la **fin complète** du chargement. Sur un site chargé de publicités, la page restait sans barre plusieurs secondes et les clics faits entre-temps étaient **perdus sans rien dire**. | Tous les sites lents (0,5 s mesurée sur un site d'actualité rapide ; 3,6 s sur la page lente du test) | La barre revient dès que la page est lisible (captures d'écran et vidéo). `entrypoints/background.ts` | `e2e/barre-page-lente.e2e.cjs` : avant, barre absente 3,6 s et clic perdu ; après, barre en 0,2 s et clic capturé |
+| D2 | Composants à « shadow DOM » : la copie HTML montrait **grand ouvert** un menu que le site gardait replié. | MDN (grand menu par-dessus l'article) | Ce qu'un composant n'affiche pas est relevé avant la copie et caché dans la copie. `lib/htmlShadow.ts` | `e2e/html-composants.e2e.cjs`, `lib/htmlShadow.test.ts` |
+| D3 | Un bouton écrit en `<input type="submit">` n'avait **pas de nom** : étape et repère vidéo sans titre. | SauceDemo (« Login ») | Le libellé du bouton est lu ; un champ de saisie reste sans nom. `lib/labelText.ts` | `lib/labelText.test.ts` |
+| D4 | Si la page changeait **pendant** que Chrome prenait l'image d'une étape, Chrome ne répondait jamais : toutes les captures suivantes attendaient derrière. Sur la page d'arrivée, la barre **disparaissait** au premier clic et plus rien n'était capturé. | MDN, dans 3 modes sur 5 | Une capture sans réponse est abandonnée après 8 s ; la barre ne reste jamais masquée ; l'étape manquée est annoncée tout de suite. `lib/captureQueue.ts`, `entrypoints/recorder.content.ts` | `e2e/capture-page-quittee.e2e.cjs` (rouge 3 fois sur 3 avant), `lib/captureQueue.test.ts` |
+| D5 | La capture de la page entière partait **pendant l'appui** de la souris : une fois sur quatre, le clic était avalé (le lien n'était pas suivi). | Page longue avec lien (reproduit en local, 2 fois sur 8) | Elle attend le relâchement (250 ms), n'est pas tentée si la page est déjà partie, et est abandonnée après 3 s : l'étape garde l'image de la fenêtre. `lib/trackedTabs.ts` | `e2e/capture-page-quittee.e2e.cjs` (12 passages verts sur 12 après) |
+
+D4 et D5 ne touchent que la construction **avec** le protocole de débogage (`WXT_DEBUGGER=1`, celle des
+tests et de l'option A). La version de la boutique (option B, sans débogage) prend l'image autrement et
+n'a pas ces deux défauts ; D1, D2 et D3 la concernent.
+
+## 4. Limites à connaître
+
+| | Limite | Ce que voit la personne | Suite possible |
+|---|---|---|---|
+| L1 | Cases, boutons radio et listes : la copie fixe perd l'état **coché ou choisi**. | Wikipédia : « Standard » et « Clair » décochés dans la copie. L'enregistrement vivant (ce que joue le lecteur) est juste. | Voulu par le nettoyage commun (`packages/core/src/htmlSanitize.ts` et la fonction `html-ingest`) : hors du périmètre de l'extension. Proposition remise au chef : garder `checked` et `selected`, continuer à retirer le texte tapé. |
+| L2 | Ce qu'un composant dessine dans son arbre caché n'est pas copié. | MDN : la recherche, « Thème » et « Français » manquent dans la copie fixe ; le bouton « View in English » perd son style. Fidélité mesurée : 66 à 72 % pour la copie fixe, 87 à 93 % pour l'enregistrement vivant. | Copier les arbres cachés demande d'ouvrir le nettoyage commun aux `<template shadowrootmode>` : chantier à part. |
+| L3 | Sur une application d'une page, l'enregistrement vivant **repart de zéro** : il rejoue les scripts, pas ce que la personne a fait. | TodoMVC : la tâche ajoutée et cochée est dans la copie fixe, pas dans l'enregistrement vivant rejoué (liste vide). | Par conception (D16). À dire dans l'aide : un Sandbox montre le site, pas l'état créé pendant la capture. |
+| L4 | Le compte « données personnelles remplacées » gonfle sur des données de catalogue. | TodoMVC : **423** annoncées, pour une liste de bibliothèques (clés `name` d'un fichier de données). Rien de visible n'est abîmé. | Affiner la détection dans les réponses (`lib/liveCapture.ts`) : à décider, la règle actuelle préfère masquer trop que pas assez. |
+| L5 | En HTML, une étape = une page copiée. Un changement **dans** la page (fenêtre modale fermée, glisser-déposer, texte arrivé plus tard, dessin sur un canevas) ne crée pas de page. | Une seule page copiée. « Ajouter cette page » dans la barre copie l'état voulu. | Connu (L60). Le dire dans l'aide du mode HTML. |
+| L6 | Un outil sans texte ni nom accessible n'a pas de libellé. | Excalidraw : repères vidéo vides pour les outils, « Actions pour la forme sélectionnée » pour un clic sur le canevas. | Les sites sans nom accessible donneront toujours « Cliquez ici ». |
+| L7 | Sur une page lourde, l'image d'une étape peut montrer l'état **d'après** le clic. | 20 Minutes : l'image de l'étape « Accepter et fermer » montre la page sans le bandeau. | La prise d'image dure plus longtemps que l'appui. À vérifier à la main sur un poste réel avant une 0.4.0. |
+| L8 | Le bandeau de cookies fait partie de la première page copiée. | 20 Minutes : la copie HTML s'ouvre sur le bandeau. | Accepter les cookies **avant** de démarrer. À dire dans l'aide. |
+| L9 | Un clic **dans un cadre** (iframe) n'est ni capturé ni repéré, sans message. | Éditeur de texte dans un cadre : aucune étape. | La barre n'écoute que la page principale. L'étendre aux cadres du même site est faisable sans nouvelle permission : lot à part. |
+| L10 | L'enregistrement vivant rejoué diffère du site quand la page se construit par scripts ou par défilement. | Cadre : 68 % ; défilement infini : 51 % (la page rejouée repart du haut). La copie fixe est à 100 %. | Même cause que L3. |
+| L11 | Un nouvel onglet n'est suivi que si « Suivre les nouveaux onglets » est activé. | Le clic qui ouvre l'onglet est capturé ; ceux faits dans le nouvel onglet ne le sont pas. | Voulu. Le banc joue le réglage par défaut (désactivé). |
+
+Deux pièges du banc lui-même, sans rapport avec l'extension : la bulle « mot de passe compromis » de
+Chrome avale les clics après la connexion à SauceDemo (le gestionnaire de mots de passe est coupé dans le
+profil du banc) ; un clic de script instantané (0 ms) part avant la prise d'image.
+
+## 5. Ce que montrent les images (regardées une à une)
+
+- **Wikipédia.** Captures Page : l'article entier, net, sans la barre. Élément : le cadre entoure le titre,
+  puis le paragraphe. Zone : la zone tracée ; un clic hors de la zone garde la page entière (voulu). La
+  copie fixe est identique au site à 99,9 %, aux boutons radio près (L1). La vérification annonce 2 pages,
+  9 scripts, 10 données remplacées (noms de personnes de l'article).
+- **MDN.** Captures nettes. Copie fixe après correctif : l'article est lisible, le menu est replié ; il
+  manque ce que les composants dessinent eux-mêmes (L2). L'enregistrement vivant est conforme, publicité
+  en moins.
+- **TodoMVC.** Les 4 étapes montrent la liste à chaque instant. Les trois pages HTML (liste, filtre
+  « Completed », filtre « All ») sont copiées seules au changement d'adresse ; l'étape de saisie garde
+  « Préparer la démo ».
+- **Excalidraw.** Le tracé (glisser) est capturé comme une étape ; le canevas est copié en image (98,5 %).
+- **SauceDemo.** Avec un appui de 60 à 200 ms, l'image de l'étape « Login » montre bien la page de
+  connexion. Les pages produits et panier sont copiées à 100 %, images comprises.
+- **20 Minutes.** Captures nettes malgré la publicité. La vérification HTML liste 20 scripts et un
+  « contenu d'un autre site » (le bandeau de consentement).
+- **Vidéo.** Sur chaque site : compte à rebours, barre « Vidéo », pause et reprise, un repère par clic au
+  bon libellé, écran « Vérifier la vidéo » ; avec le micro simulé, le bouton Micro est dans la barre et le
+  fichier porte le son (taille doublée).
+
+## 6. À vérifier à la main avant une 0.4.0
+
+1. Le vrai popup et « Capturer seulement cette page » (aucun test automatique ne peut le prouver).
+2. La fenêtre d'autorisation de Chrome (sites, micro).
+3. L7 sur un poste réel : image d'une étape sur une page très lourde.
+4. Une vraie vidéo d'onglet sur un des sites de ce rapport.
