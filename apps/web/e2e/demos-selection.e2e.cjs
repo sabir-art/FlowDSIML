@@ -196,7 +196,15 @@ const cnt = (n) => new RegExp(narrow ? `^${n} sélectionnées?` : `^${n} démos?
     ok((await bar.getByRole('button', { name: 'Autres actions' }).count()) === 1, '390 : menu « ⋯ »');
   } else {
     await wideLayout(['Dupliquer', 'Déplacer vers…', 'Étiquettes', 'Archiver'], 'une');
-    ok((await bar.locator('.sel-sep').count()) === 1, 'séparateur avant Supprimer');
+    {
+      const sep = await bar
+        .locator('.sel-sep')
+        .evaluateAll((l) => l.map((x) => [x.offsetWidth, x.offsetHeight]));
+      ok(
+        sep.length === 1 && sep[0][0] === 1 && sep[0][1] === 24,
+        `séparateur visible avant Supprimer, 1 × 24 px (${JSON.stringify(sep)})`,
+      );
+    }
     // Liste très étroite : « Tout sélectionner (n) » replié en dernier, en tête du menu et séparé des actions
     await page.evaluate(() => (document.querySelector('.demos-section').style.maxWidth = '470px'));
     await page.waitForFunction(() => !document.querySelector('.sel-all'));
