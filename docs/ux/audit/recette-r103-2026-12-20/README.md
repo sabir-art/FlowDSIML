@@ -36,3 +36,22 @@ Les données sont fictives : api.example.com, des clés « sk-fictive-… ». «
 ## À vérifier par un test
 
 Les modèles d'un fournisseur compatible doivent apparaître dans les choix de « Modèle par fonction » et dans les règles d'Auto. La capture ne le montre pas, et le test ne le contrôle pas. Il faut ajouter le contrôle à console-compatible.
+
+## Suites — 74a633f2, e1988134 et 9ed511fd (20/12)
+
+Verdict : **OK**. La CI de 9ed511fd était en cours au moment de la recette.
+
+Tests rejoués :
+- `console-compatible` : 32 ok en clair 1440 et en sombre 390.
+- `centre-guide` : 60 ok en clair et en sombre. Seul le contrôle de l'adresse complète (`title`) échoue, et c'est le banc : il attend le domaine de `VITE_PLAYER_URL`, que la CI fournit et pas mon poste. L'adresse courte, la ligne propre, les « … » et la ligne des modifications passent.
+
+Ce qui est conforme :
+- **Sans `/models` :** mon texte s'affiche en information. La saisie à la main est acceptée (10 au plus), et chaque modèle est vérifié par une demande d'un jeton. Un nom refusé donne « Le fournisseur refuse le modèle « x » : nom de modèle inconnu ».
+- **Champ des modèles :** le placeholder « Nom du modèle » est là.
+- **Modèle par fonction :** un modèle compatible est proposé pour la rédaction et la cohérence (« mistral-large · Actif »).
+- **Liste de l'assistant et règles d'Auto :** l'entrée est grisée, avec « Mistral · pas encore utilisable par l'assistant ni par Auto » (motif r114).
+- **Choix du dev :** en fin de liste, sans poignée ni étiquette. Validé, puisqu'on ne peut ni la classer ni la proposer.
+- **Adresse du Centre à 390 px :** « /c/mission-locale-exemple » sur sa propre ligne, puis « 1 modification non publiée » en entier.
+
+![Modèle par fonction et liste de l'assistant](r103-p3-fonctions.png)
+![En-tête du Centre à 390 px](centre-adresse-390.png)
