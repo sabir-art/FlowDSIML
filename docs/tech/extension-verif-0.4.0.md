@@ -7,11 +7,59 @@ vidéo d'un onglet, un vrai micro. Tout le reste est déjà testé automatiqueme
 Comptez 30 à 40 minutes. Cochez chaque ligne. Si une ligne ne donne pas le résultat attendu, notez son
 numéro et ce que vous avez vu (une capture d'écran aide beaucoup) et envoyez-le au chef d'orchestre.
 
+## Installer la version à vérifier
+
+La version 0.4.0 n'est pas encore sur le Chrome Web Store : vous l'installez à la main, à partir d'un
+fichier que le chef d'orchestre vous transmet. Comptez cinq minutes.
+
+1. Récupérez le fichier `flowdsimlextension-0.4.0-chrome.zip` transmis par le chef d'orchestre.
+2. Décompressez-le : double-cliquez dessus (Mac), ou clic droit puis « Extraire tout » (Windows). Vous
+   obtenez un dossier. Gardez-le à un endroit stable (Documents, par exemple) : Chrome en a besoin tant que
+   vous utilisez cette version.
+3. Dans Chrome, tapez `chrome://extensions` dans la barre d'adresse, puis Entrée.
+4. Si TutoClick Capture y figure déjà (version du Chrome Web Store), **désactivez-la** avec son
+   interrupteur, le temps des essais. Deux versions actives en même temps se gênent.
+5. En haut à droite, activez « Mode développeur ».
+6. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier de l'étape 2.
+7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.0**.
+8. Cliquez sur l'icône en forme de pièce de puzzle, à droite de la barre d'adresse, puis sur l'épingle à
+   côté de « TutoClick Capture » : l'icône reste visible.
+
+Après les essais : supprimez cette version depuis `chrome://extensions` et réactivez celle du Chrome Web
+Store. Vous pouvez alors désactiver « Mode développeur ».
+
+## Notes de version (pour la fiche du Chrome Web Store)
+
+Texte en français simple, à coller tel quel dans « Nouveautés » :
+
+> **Version 0.4.0**
+>
+> Plus fiable sur les vrais sites :
+>
+> - La barre de capture revient tout de suite quand vous changez de page, même sur un site lent. Vos
+>   clics ne se perdent plus pendant le chargement.
+> - Si une étape n'a pas pu être capturée, TutoClick vous le dit aussitôt. Rien ne se perd en silence.
+> - Les clics faits dans un cadre du même site sont capturés. Pour un cadre d'un autre site, la barre vous
+>   prévient.
+> - Les copies HTML et les Sandbox sont plus fidèles : menus, boutons et réglages des sites modernes y
+>   apparaissent comme sur le site, cases cochées et listes comprises.
+>
+> Plus clair :
+>
+> - Les messages d'erreur sont en français et disent quoi faire.
+> - La barre s'adapte aux fenêtres étroites sans rien couper.
+> - L'écran de vérification distingue ce qui est visible dans vos pages de ce qui est remplacé par
+>   précaution dans les données chargées par le site.
+> - Avant une copie HTML, TutoClick rappelle d'accepter les cookies et de fermer les fenêtres ouvertes.
+>
+> Vos données restent protégées : les données personnelles repérées sont remplacées ou floutées avant
+> tout envoi, et le texte tapé dans un champ n'est jamais copié. Cette version ne demande aucune
+> autorisation de plus.
+
 ## Avant de commencer
 
 - Un ordinateur avec Google Chrome, un micro et, si possible, une webcam.
-- L'extension TutoClick installée dans sa version à vérifier, et épinglée (icône visible à droite de la
-  barre d'adresse).
+- L'extension TutoClick en version 0.4.0, installée et épinglée comme expliqué ci-dessus.
 - Votre compte TutoClick, dans un espace réservé aux essais (créez un espace « Essais » si besoin).
   N'utilisez pas de données réelles de clients pendant ces essais.
 - Trois sites ouverts dans des onglets : une page de Wikipédia, un site d'actualité (avec publicités et

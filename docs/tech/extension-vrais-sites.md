@@ -1,7 +1,7 @@
 # Lot 14 : l'extension sur de vrais sites
 
 Demande du propriétaire : tester l'extension sur de vrais sites riches, pas seulement sur nos pages de
-test. Mesures des 19 et 20 décembre, avec l'extension 0.3.9 **construite et chargée** dans Chromium.
+test. Mesures des 19 et 20 décembre, avec l'extension (alors en version 0.3.9) **construite et chargée** dans Chromium.
 
 - Script : `apps/extension/e2e/banc/vrais-sites.cjs` (hors CI : il dépend du réseau et de sites qui changent).
 - Chaque passage fait une vraie capture, ouvre l'écran de vérification et envoie au **faux Supabase**.
