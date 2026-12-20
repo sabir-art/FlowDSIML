@@ -6666,7 +6666,7 @@
         "models": "Modèles",
         "modelsHelp": "Entrée ajoute le modèle saisi. Il en faut au moins un.",
         "modelPlaceholder": "Nom du modèle",
-        "noList": "Ce fournisseur ne donne pas sa liste : saisissez le nom exact du modèle.",
+        "noList": "Ce fournisseur ne donne pas sa liste : saisissez le nom exact du modèle. À l’ajout, chaque modèle est vérifié par une très courte demande (1 jeton), facturée sur cette clé.",
         "modelInput": "Ajouter un modèle",
         "removeModel": "Retirer {{name}}",
         "listed": "Modèles proposés par le fournisseur",

@@ -262,7 +262,7 @@ const norm = (s) => (s || '').replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim();
   const info = nl.locator('.console-ai-cmp-probe');
   ok(
     norm(await info.innerText()) ===
-      'Ce fournisseur ne donne pas sa liste : saisissez le nom exact du modèle.' &&
+      'Ce fournisseur ne donne pas sa liste : saisissez le nom exact du modèle. À l’ajout, chaque modèle est vérifié par une très courte demande (1 jeton), facturée sur cette clé.' &&
       !(await info.getAttribute('class')).includes('is-bad') &&
       (await nl.locator('.console-ai-cmp-pick').count()) === 0,
     'sans liste : aide « saisissez le nom exact du modèle », sans erreur',

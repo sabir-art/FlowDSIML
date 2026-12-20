@@ -3528,8 +3528,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   demande minimale (1 jeton) ; un nom refusé (400 ou 404) est nommé (`MODEL_REFUSED`, « nom de modèle inconnu »).
   Le test d'un fournisseur enregistré sans liste vérifie la clé sur son premier modèle.
   Accepté par le chef (20/12) : cette vérification d'un jeton se fait avec la clé de l'admin et à ses frais, seulement
-  sur son action (enregistrement, « Tester la connexion »), jamais automatiquement. Mention dans l'aide de la fenêtre
-  en attente de l'accord de l'UX.
+  sur son action (enregistrement, « Tester la connexion »), jamais automatiquement. Dit dans l'aide de la fenêtre,
+  quand le fournisseur ne donne pas sa liste (texte de l'UX, dea16786).
 
 ## 20/12 · Extension, lot 14 « vrais sites » (dev extension, validé par le chef et la lead UX)
 
