@@ -186,6 +186,26 @@ const RESERVE = {
       'ancienne adresse : « Démos affichées » en vue',
     );
     ok((await page.locator('.cat-notice').count()) === 0, 'sans réserve à signaler : pas d’encart');
+    // Recette r119 (P2) : à 390 px, le bloc Logo ne déborde pas ; bouton en pleine largeur sous le texte
+    if (MOBILE) {
+      const m = await page.locator('.logo-f').evaluate((f) => {
+        const r = f.getBoundingClientRect();
+        const btn = f.querySelector(':scope > .fd-btn').getBoundingClientRect();
+        const tx = f.querySelector('.tx').getBoundingClientRect();
+        const pad =
+          parseFloat(getComputedStyle(f).paddingLeft) + parseFloat(getComputedStyle(f).paddingRight);
+        return {
+          over:
+            Math.max(...[...f.querySelectorAll('*')].map((e) => e.getBoundingClientRect().right)) - r.right,
+          full: Math.round(btn.width) >= Math.round(r.width - pad - 2),
+          below: btn.top >= tx.bottom,
+        };
+      });
+      ok(
+        m.over <= 0 && m.full && m.below,
+        `390 px : bloc Logo sans débordement, bouton plein sous le texte (${JSON.stringify(m)})`,
+      );
+    }
     await ctx.close();
   }
 
