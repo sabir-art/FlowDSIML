@@ -48,12 +48,11 @@ import {
   Play,
 } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { Alert, Button, EmptyState, PageHeader, Select, StatusBadge } from '@flowdsiml/ui';
+import { Alert, Button, EmptyState, PageHeader, Select } from '@flowdsiml/ui';
 import { DemosPreview, FolderPreview, SandboxPreview } from '../../components/EmptyPreviews';
 import { TourDialog } from '../../help/TourDialog';
 import { NoMatch } from '../../components/empty/NoMatch';
 import { completionRate, contentType, countTrend, rateTrend, type ContentType } from '@flowdsiml/core';
-import { TypeBadge } from '../../components/TypeBadge';
 import { TrendBadge } from '../../components/kpi/KpiTabs';
 import {
   deleteFolder,
@@ -70,7 +69,7 @@ import {
 } from './api';
 import type { StepRow } from '../editor/types';
 import { check, useAction } from '../../lib/useAction';
-import { formatDateTime, formatNumber, formatRelativeShort } from '../../lib/format';
+import { formatNumber } from '../../lib/format';
 import { useAuth } from '../../auth/AuthProvider';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { LoadError, LoadStatus, SlowLine, useMainBusy, useSkeleton } from '../../components/Skeleton';
@@ -90,9 +89,10 @@ import {
 import { loadHome, type Stats } from './home';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { FilterMenu, ListToolbar } from '../../components/toolbar/ListToolbar';
-import { CardTags, TagFilter, TagsDialog, useWorkspaceTags } from '../../components/Tags';
+import { TagFilter, TagsDialog, useWorkspaceTags } from '../../components/Tags';
 import './demos.css';
 import { DEMO_DRAG, FolderColumn, type Scope } from './FolderColumn';
+import { DemoGrid, DemoTable, type DemoItemCtx } from './DemoList';
 import { ColumnGrip, useColumn, type ColumnBounds } from '../../components/ColumnGrip';
 import { useShiftFlip } from '../../lib/shiftFlip';
 
@@ -843,6 +843,25 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
           },
         }
       : {};
+  // Données et actions des cartes et des lignes (DemoList.tsx)
+  const itemCtx: DemoItemCtx = {
+    sandbox,
+    editable,
+    stats,
+    covers,
+    stepCounts,
+    deadCounts,
+    lockedIds,
+    folders,
+    tagStore,
+    typeOf,
+    statusOf,
+    toneOf,
+    hintOf,
+    menuFor,
+    demoDrag,
+    duplicate,
+  };
   const sortLabels: Record<Sort, string> = {
     updated: t('demos.sortUpdated'),
     created: t('demos.sortCreated'),
@@ -1296,179 +1315,9 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   }}
                 />
               ) : view === 'list' ? (
-                <div className="fd-card demo-table-wrap">
-                  <table className="demo-table">
-                    <caption className="sr-only">{t('demos.listCaption')}</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">{t('demos.colName')}</th>
-                        {!sandbox && (
-                          <th scope="col" className="dt-md">
-                            {t('ctype.col')}
-                          </th>
-                        )}
-                        <th scope="col" className="dt-md">
-                          {t('demos.colStatus')}
-                        </th>
-                        {/* Décision UX du 22/11 : Dossier et Complétion masquées sous 1 280 px */}
-                        <th scope="col" className="dt-xl">
-                          {t('demos.colFolder')}
-                        </th>
-                        <th scope="col">{t('tags.title')}</th>
-                        <th scope="col" className="r dt-md">
-                          {t('demos.colViews')}
-                        </th>
-                        <th scope="col" className="r dt-xl">
-                          {t('demos.colCompletion')}
-                        </th>
-                        <th scope="col">{t('demos.colUpdated')}</th>
-                        <th scope="col">
-                          <span className="sr-only">{t('demos.colActions')}</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {visible.map((d) => {
-                        const s = stats[d.id];
-                        const rate = s ? Math.round(completionRate(s.visitors, s.completions) * 100) : 0;
-                        return (
-                          <tr key={d.id} {...demoDrag(d)}>
-                            <td>
-                              <span className="dt-name">
-                                <span className="dt-thumb" aria-hidden="true">
-                                  {covers[d.id] ? <img src={covers[d.id]} alt="" loading="lazy" /> : null}
-                                </span>
-                                <Link to={`/demos/${d.id}/edit`}>{d.title}</Link>
-                              </span>
-                            </td>
-                            {!sandbox && (
-                              <td className="dt-md">
-                                <TypeBadge type={typeOf(d)} tone />
-                              </td>
-                            )}
-                            <td className="dt-md">
-                              <span className="dt-status">
-                                <StatusBadge tone={toneOf(d)} title={hintOf(d)} aria-description={hintOf(d)}>
-                                  {t(`status.${statusOf(d)}`)}
-                                </StatusBadge>
-                                {lockedIds.has(d.id) && (
-                                  <StatusBadge tone="attention" title={t('rules.accessToFixHelp')}>
-                                    {t('rules.accessToFix')}
-                                  </StatusBadge>
-                                )}
-                              </span>
-                            </td>
-                            <td className="fd-muted dt-xl">
-                              {folders.find((f) => f.id === d.folder_id)?.name ?? '—'}
-                            </td>
-                            <td>
-                              <CardTags demo={d} store={tagStore} editable={editable} list />
-                            </td>
-                            <td className="r num dt-md">{formatNumber(s?.views ?? 0)}</td>
-                            <td className="r nowrap dt-xl">
-                              <span className="dt-rate">
-                                <span className="dt-bar" aria-hidden="true">
-                                  <span style={{ width: `${rate}%` }} />
-                                </span>
-                                <span className="num">{`${rate}\u00a0%`}</span>
-                              </span>
-                            </td>
-                            <td className="fd-muted nowrap">
-                              <time dateTime={d.updated_at} title={formatDateTime(d.updated_at)}>
-                                {formatRelativeShort(d.updated_at)}
-                              </time>
-                            </td>
-                            <td className="r">
-                              <Menu wide label={t('demos.actions', { title: d.title })} items={menuFor(d)} />
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <DemoTable demos={visible} ctx={itemCtx} />
               ) : (
-                <ul className="demo-grid">
-                  {visible.map((d) => {
-                    const s = stats[d.id];
-                    return (
-                      <li
-                        key={d.id}
-                        {...demoDrag(d)}
-                        className="fd-card demo-card"
-                        onKeyDown={(e) => {
-                          // DSH-05 : ⌘D / Ctrl+D duplique la démo dont la carte a le focus
-                          if (editable && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd') {
-                            e.preventDefault();
-                            duplicate(d);
-                          }
-                        }}
-                      >
-                        {!sandbox && <TypeBadge type={typeOf(d)} cover tone />}
-                        <div
-                          className={`demo-cover${covers[d.id] ? ' fd-player-scope' : ''}`}
-                          aria-hidden="true"
-                        >
-                          {covers[d.id] ? (
-                            <img src={covers[d.id]} alt="" loading="lazy" />
-                          ) : (
-                            <span className="demo-cover-empty">
-                              <span className="fake fd-player-scope" />
-                              <span className="dot" style={dotPosition(d.id)} />
-                            </span>
-                          )}
-                        </div>
-                        <div className="demo-body">
-                          <div className="demo-head">
-                            <h3>
-                              {/* Lien étendu : toute la carte est cliquable */}
-                              <Link className="demo-link" to={`/demos/${d.id}/edit`}>
-                                {d.title}
-                              </Link>
-                            </h3>
-                            <Menu wide label={t('demos.actions', { title: d.title })} items={menuFor(d)} />
-                          </div>
-                          <div className="demo-meta">
-                            <StatusBadge tone={toneOf(d)} title={hintOf(d)} aria-description={hintOf(d)}>
-                              {t(`status.${statusOf(d)}`)}
-                            </StatusBadge>
-                            {lockedIds.has(d.id) && (
-                              <StatusBadge tone="attention" title={t('rules.accessToFixHelp')}>
-                                {t('rules.accessToFix')}
-                              </StatusBadge>
-                            )}
-                            <span>
-                              {/* L48-G §4 : un Sandbox dit toujours son nombre de pages */}
-                              {sandbox && <>{t('sandboxPage.pages', { count: stepCounts[d.id] ?? 0 })} · </>}
-                              {sandbox && (deadCounts[d.id] ?? 0) > 0 && (
-                                <>
-                                  <span className="sb-dead-count">
-                                    {t('sandboxPage.deadLinks', { count: deadCounts[d.id] })}
-                                  </span>{' '}
-                                  ·{' '}
-                                </>
-                              )}
-                              {d.status === 'published' ? (
-                                <>
-                                  {t('demos.views', { count: s?.views ?? 0, n: formatNumber(s?.views ?? 0) })}{' '}
-                                  ·{' '}
-                                  {t('demos.leads', { count: s?.leads ?? 0, n: formatNumber(s?.leads ?? 0) })}{' '}
-                                  ·{' '}
-                                </>
-                              ) : (
-                                !sandbox && <>{t('demos.steps', { count: stepCounts[d.id] ?? 0 })} · </>
-                              )}
-                              <time dateTime={d.updated_at} title={formatDateTime(d.updated_at)}>
-                                {formatRelativeShort(d.updated_at)}
-                              </time>
-                            </span>
-                          </div>
-                          <CardTags demo={d} store={tagStore} editable={editable} />
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <DemoGrid demos={visible} ctx={itemCtx} />
               )}
             </section>
 
@@ -1685,12 +1534,4 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
       </div>
     </div>
   );
-}
-
-/** Position stable du point chaud d'une vignette sans capture (comme les vignettes de la maquette). */
-function dotPosition(id: string) {
-  let h = 0;
-  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
-  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0;
-  return { left: `${22 + (h % 46)}%`, top: `${30 + ((h >>> 8) % 34)}%` };
 }
