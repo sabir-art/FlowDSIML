@@ -39,14 +39,16 @@ export function SelectionBar({
   const { t } = useTranslation();
   const narrow = !useMediaQuery('(min-width: 640px)');
   const bar = useRef<HTMLDivElement>(null);
-  // Centrée sur la zone de contenu (comme les toasts), pas sur la fenêtre : relu quand la zone change de largeur
+  // Centrée sur la liste des démos, à droite de la colonne Dossiers qu'elle ne recouvre jamais (recette UX 15dfec6b) ;
+  // sans la liste, sur la zone de contenu. Relu quand la zone change de largeur
   useLayoutEffect(() => {
     const el = bar.current;
-    const zone = document.getElementById('main');
+    const zone = document.querySelector<HTMLElement>('.demos-section') ?? document.getElementById('main');
     if (!el || !zone) return;
     const sync = () => {
       const r = zone.getBoundingClientRect();
       el.style.setProperty('--sel-x', `${Math.round(r.left + r.width / 2)}px`);
+      el.style.setProperty('--sel-w', `${Math.round(r.width)}px`);
     };
     sync();
     const ro = new ResizeObserver(sync);
@@ -64,11 +66,19 @@ export function SelectionBar({
       ? [{ key: 'links', icon: <Link2 />, label: t('demos.sel.copyLinks'), on: actions.copyLinks }]
       : []),
   ];
+  const del = canDelete && (
+    <button type="button" className="fd-btn fd-btn--ghost fd-btn--sm sel-del" onClick={actions.delete}>
+      <span className="fd-btn__icon" aria-hidden="true">
+        <Trash2 />
+      </span>
+      {t('demos.sel.delete')}
+    </button>
+  );
   const menuItems: MenuItem[] = items.map((x) => ({ label: x.label, icon: x.icon, onSelect: x.on }));
   return (
     <div ref={bar} className="sel-bar" role="toolbar" aria-label={t('demos.sel.toolbar')}>
       <span className="sel-count" aria-live="polite">
-        {t('demos.sel.count', { count })}
+        {t(narrow ? 'demos.sel.countShort' : 'demos.sel.count', { count })}
       </span>
       {count < total && !narrow && (
         <button type="button" className="sel-all" onClick={actions.selectAll}>
@@ -76,26 +86,23 @@ export function SelectionBar({
         </button>
       )}
       {narrow ? (
-        <Menu label={t('demos.sel.more')} items={menuItems} />
-      ) : (
-        items.map((x) => (
-          <button key={x.key} type="button" className="fd-btn fd-btn--ghost fd-btn--sm" onClick={x.on}>
-            <span className="fd-btn__icon" aria-hidden="true">
-              {x.icon}
-            </span>
-            {x.label}
-          </button>
-        ))
-      )}
-      {canDelete && (
+        // À 390 px (spec §3) : le compteur, Supprimer, « ⋯ » (les autres actions), la fermeture
         <>
-          <span className="sel-sep" aria-hidden="true" />
-          <button type="button" className="fd-btn fd-btn--ghost fd-btn--sm sel-del" onClick={actions.delete}>
-            <span className="fd-btn__icon" aria-hidden="true">
-              <Trash2 />
-            </span>
-            {t('demos.sel.delete')}
-          </button>
+          {del}
+          <Menu label={t('demos.sel.more')} items={menuItems} />
+        </>
+      ) : (
+        <>
+          {items.map((x) => (
+            <button key={x.key} type="button" className="fd-btn fd-btn--ghost fd-btn--sm" onClick={x.on}>
+              <span className="fd-btn__icon" aria-hidden="true">
+                {x.icon}
+              </span>
+              {x.label}
+            </button>
+          ))}
+          {canDelete && <span className="sel-sep" aria-hidden="true" />}
+          {del}
         </>
       )}
       <button

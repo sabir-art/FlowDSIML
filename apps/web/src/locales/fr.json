@@ -1773,7 +1773,7 @@
       "notFound": "Élément introuvable dans la nouvelle capture : modification mise de côté",
       "deleteMod": "Supprimer la modification de {{sel}}",
       "reminder": "Capture HTML : copie de la page servie depuis le domaine des contenus, champs vidés et données personnelles remplacées. Fixe dans l’éditeur ; dans l’aperçu et la démo publiée, elle garde ses scripts et réagit comme sur le site. Vos modifications ne touchent jamais le vrai site.",
-      "reminderGuided": "Capture HTML : copie de la page servie depuis le domaine des contenus, champs vidés et données personnelles remplacées. Dans l’éditeur, l’aperçu et la démo publiée, elle montre la page telle qu’elle était à la capture. Vos modifications ne touchent jamais le vrai site.",
+      "reminderGuided": "Capture HTML : la page telle qu’elle était à la capture, champs vidés et données personnelles remplacées. Vos modifications ne touchent jamais le vrai site.",
       "badgeAll": "Toutes les étapes",
       "undo_style": "Annuler le style de {{sel}}",
       "undo_chart": "Rétablir le graphique d’origine ({{sel}})",

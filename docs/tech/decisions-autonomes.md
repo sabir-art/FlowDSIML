@@ -3557,6 +3557,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   côté de la cible dans une démo guidée : plus de « Aucun lien à cet endroit », la bulle rebondit (4 px, durée lente des
   jetons, rien si le mouvement est réduit). Décision UX (spec corrigée 3c5d5881) : même rebond pour les démos par
   captures (clic sur la capture hors de l'élément montré, la bulle se rappelle, l'étape ne change pas).
+- r107, recette UX 15dfec6b : la barre d'actions est centrée sur la liste et tient dans sa largeur. Elle ne recouvre
+  donc jamais la colonne Dossiers. Quand la liste est trop étroite pour tout montrer (1440 px avec la colonne), elle
+  passe sur deux lignes, comme sur la planche. À 390 px elle reste sur une ligne de 56 px : compteur court
+  (« 2 sélectionnées », planche), Supprimer, « ⋯ », fermeture.
   jetons, rien si le mouvement est réduit). L'UX doit dire si les démos par captures, qui ne rebondissent pas
   aujourd'hui, reçoivent le même rebond.
 
