@@ -5195,6 +5195,7 @@ export type Database = {
       demo_visible: { Args: { p_demo: string }; Returns: boolean };
       demo_visible_to: { Args: { p_demo: string; p_user: string }; Returns: boolean };
       demo_workspace: { Args: { p_demo: string }; Returns: string };
+      demos_bulk: { Args: { p_action: string; p_folder?: string; p_ids: string[] }; Returns: Json };
       demos_crop_to_republish: {
         Args: { p_demo?: string; p_ws: string };
         Returns: {
@@ -5203,6 +5204,7 @@ export type Database = {
           title: string;
         }[];
       };
+      demos_status_restore: { Args: { p_items: Json }; Returns: Json };
       digest_claim: { Args: { p_limit?: number }; Returns: Json };
       digest_undo: { Args: { p_ids: string[]; p_previous: string; p_user: string }; Returns: undefined };
       dismiss_catalog_notice: { Args: { p_ws: string }; Returns: undefined };
