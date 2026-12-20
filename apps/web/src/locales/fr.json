@@ -4675,6 +4675,7 @@
       "done": "Fait",
       "now": "À faire maintenant",
       "later": "Plus tard",
+      "warnEmpty": "En ligne, mais vide : créez une formation.",
       "label": "Mise en route du centre de formation",
       "allDone": "<b>Les 3 étapes sont faites.</b> Votre centre est publié ; la progression des apprenants est dans Apprenants.",
       "reopen": "Rouvrir le guide du centre",

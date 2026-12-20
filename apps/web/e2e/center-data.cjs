@@ -126,7 +126,8 @@ module.exports = { centerFixture, PNG };
  * L14-08 : tables du faux Supabase pour les réglages (formations L13 + étiquettes + module protégé).
  * `published` : centre déjà publié (avec une modification en attente) ; sinon jamais publié.
  */
-function seedCenterTables(d, { published = true, empty = false } = {}) {
+/** publishedEmpty (r126) : centre publié, sans aucune formation. */
+function seedCenterTables(d, { published = true, empty = false, publishedEmpty = false } = {}) {
   const { seedPathTables, learnersFixture } = require('./learners-data.cjs');
   const ws = d.tables.workspaces[0].id;
   d.learners = learnersFixture().progress;
@@ -158,7 +159,7 @@ function seedCenterTables(d, { published = true, empty = false } = {}) {
     paths: (d.tables.paths || []).map((p) => ({ id: p.id, visible: true })),
   };
   d.tables.training_centers =
-    empty || !published
+    (empty && !publishedEmpty) || !published
       ? []
       : [
           {
