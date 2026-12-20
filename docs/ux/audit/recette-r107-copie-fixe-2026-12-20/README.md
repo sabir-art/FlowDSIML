@@ -81,3 +81,20 @@ Sur deux lignes, la barre est lourde : « Copier les liens » et « Supprimer »
 - **Ordre affiché :** compteur, actions visibles, « ⋯ » s'il sert, séparateur, « Supprimer », fermeture.
 - « ⋯ » porte `aria-label="Autres actions"`. Le menu reprend les libellés et les icônes des boutons.
 - C'est la même logique qu'à 390 px, où tout sauf « Supprimer » est déjà dans « ⋯ ».
+
+## Barre sur une ligne — 977fdc38, f91e00bc, bddc7beb (20/12) : OK
+
+`demos-selection` : 52 ok à 1440, 43 ok à 390, en clair et en sombre.
+
+Ce qui est conforme :
+- La barre fait une ligne de 56 px, dans la largeur de la liste. À 1440 px avec la colonne, « Déplacer vers… » et « Copier les liens » passent dans « ⋯ », comme prévu.
+- Le compteur, « Supprimer » et la fermeture restent toujours visibles.
+- « Tout sélectionner » est le dernier replié, et il se place en tête du menu, suivi d'un filet.
+
+**Case de 18 px :** l'écart est validé. COMP-01 (taille du système) prime. Toute la pastille de 32 px coche la démo, ce qui dépasse le minimum de 24 px de WCAG 2.5.8. Pas d'exception à demander.
+
+### P3
+
+- Le séparateur entre « ⋯ » et « Supprimer » ne se voit pas : il manque le filet de 1 px `--fd-color-border` prévu dans l'ordre affiché. On le voyait dans la version d'avant, entre « Copier les liens » et « Supprimer ».
+
+![Barre sur une ligne, 1440 clair et sombre](r107-barre-une-ligne.png)
