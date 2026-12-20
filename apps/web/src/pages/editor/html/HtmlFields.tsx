@@ -78,6 +78,8 @@ export function HtmlFields({
   const [text, setText] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const n = htmlSteps(editor).length;
+  /** Seul le Sandbox rejoue la page (D16) ; une démo HTML guidée montre la copie fixe (html-guidee-copie-fixe). */
+  const sandbox = editor.demo?.kind === 'sandbox';
 
   useEffect(() => {
     setText(typeof textOp?.value === 'string' ? textOp.value : (sel?.text.trim() ?? ''));
@@ -248,11 +250,12 @@ export function HtmlFields({
           })}
         </ul>
       </div>
-      <HtmlSecurity key={step.id} step={step} />
+      {/* Scripts rejoués : Sandbox seulement, une démo HTML guidée lit la copie fixe (html-guidee-copie-fixe) */}
+      <HtmlSecurity key={step.id} step={step} replay={sandbox} />
       <ExternalLinks editor={editor} step={step} readOnly={readOnly} />
       <div className="sec">
         <p className="help" style={{ margin: 0 }}>
-          {t('editor.html.reminder')}
+          {t(sandbox ? 'editor.html.reminder' : 'editor.html.reminderGuided')}
         </p>
       </div>
     </>

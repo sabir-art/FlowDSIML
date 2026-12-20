@@ -71,6 +71,7 @@ export function HtmlStep({
   onAddZone,
   chrome,
   livePages = [],
+  onMiss,
 }: {
   step: Step;
   t: Dict;
@@ -104,6 +105,11 @@ export function HtmlStep({
    * rejouées (celles de toute la démo) et à la navigation par adresse.
    */
   livePages?: Array<{ id: string; url: string }>;
+  /**
+   * Démo HTML guidée (spec html-guidee-copie-fixe) : clic hors de l'élément montré. Aucun message : le lecteur
+   * rappelle la bulle de l'étape.
+   */
+  onMiss?: () => void;
 }) {
   const h = step.html!;
   const ht = t.html;
@@ -135,8 +141,9 @@ export function HtmlStep({
   const fellBackRef = useRef(false);
   /** Copie fixe de l'étape, lue une seule fois (repli, ou page sans enregistrement vivant). */
   const fixedRef = useRef<Promise<string> | null>(null);
-  // D16 : toute page qui a son enregistrement est vivante, démo guidée comprise
-  const live = h.live ?? null;
+  // Seul le Sandbox lit l'enregistrement vivant (D16). Une démo HTML guidée montre la copie fixe de chaque étape,
+  // celle de la capture, même si l'enregistrement existe : déjà publiées comprises (spec html-guidee-copie-fixe)
+  const live = sandbox ? (h.live ?? null) : null;
   const liveKey = livePages.map((p) => `${p.id}:${p.url}`).join('|');
   const [toast, setToast] = useState<string | null>(null);
   /** EXT-02 §3 : nombre de zones cliquables de la page (null : pas encore compté), bascule, message. */
@@ -169,6 +176,9 @@ export function HtmlStep({
   const vh = h.viewport?.h ?? 800;
   /** Démo guidée : la page tient dans la scène des captures (taille donnée par la feuille de style). */
   const guided = !sandbox;
+  /** Dernier rappel de bulle reçu (l'écouteur des messages n'est pas recréé à chaque rendu). */
+  const onMissRef = useRef(onMiss);
+  onMissRef.current = onMiss;
 
   /** Copie fixe de l'étape (HTML), lue une seule fois par étape. */
   const fixedHtml = useCallback(
@@ -391,6 +401,9 @@ export function HtmlStep({
         setMiss(false);
         setToast(ht.outside);
         window.setTimeout(() => setToast(null), 3000);
+      } else if (m.t === 'unlinked' && guided) {
+        // Démo guidée : un clic à côté ne mène nulle part, sans message ; la bulle se rappelle
+        onMissRef.current?.();
       } else if (m.t === 'unlinked') {
         // EXT-02 §3.2 : « Aucun lien à cet endroit », 5 s ou jusqu'au clic suivant
         setToast(null);
@@ -405,7 +418,7 @@ export function HtmlStep({
     }
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ops, sandbox, h.links, onGo, ht, onHit, toggleZones, step.id, fallBack, fixedHtml, goLive]);
+  }, [ops, sandbox, guided, h.links, onGo, ht, onHit, toggleZones, step.id, fallBack, fixedHtml, goLive]);
 
   // EXT-02 §3.1 : cadres des zones, aux couleurs du thème du lecteur
   useEffect(() => {
