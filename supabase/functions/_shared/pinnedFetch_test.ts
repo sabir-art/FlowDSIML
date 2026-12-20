@@ -1,7 +1,9 @@
 // Tests du transport épinglé (L37) : serveur TCP local, le nom d'hôte de l'URL n'est jamais résolu.
 import { assert, assertEquals, assertRejects } from 'jsr:@std/assert@1';
-import { dechunk, pinnedFetch, type Dial } from './pinned.ts';
-import { MAX_RESPONSE } from './lib.ts';
+import { dechunk, pinnedFetch, type Dial } from './pinnedFetch.ts';
+
+/** Limite du corps lue par webhooks-dispatch (MAX_RESPONSE de son lib.ts). */
+const MAX_RESPONSE = 2048;
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -45,7 +47,11 @@ const init = (extra: RequestInit = {}): RequestInit => ({
 
 Deno.test('connexion à l’IP fournie, TLS pour le nom de l’URL, requête HTTP/1.1 complète', async () => {
   const s = server('HTTP/1.1 200 OK\r\ncontent-type: text/plain\r\ncontent-length: 2\r\n\r\nok');
-  const res = await pinnedFetch(s.dial)('https://hooks.acme.example:8443/tc?x=1', init(), '93.184.215.14');
+  const res = await pinnedFetch(MAX_RESPONSE, s.dial)(
+    'https://hooks.acme.example:8443/tc?x=1',
+    init(),
+    '93.184.215.14',
+  );
   await s.done;
   assertEquals(s.seen, [{ ip: '93.184.215.14', port: 8443, host: 'hooks.acme.example' }]);
   assertEquals(res.status, 200);
@@ -63,7 +69,7 @@ Deno.test('port 443 par défaut, réponse « chunked » décodée', async () => 
   const s = server(
     'HTTP/1.1 201 Created\r\ntransfer-encoding: chunked\r\n\r\n3\r\nabc\r\n2\r\nde\r\n0\r\n\r\n',
   );
-  const res = await pinnedFetch(s.dial)('https://hooks.acme.example/', init(), '93.184.215.14');
+  const res = await pinnedFetch(MAX_RESPONSE, s.dial)('https://hooks.acme.example/', init(), '93.184.215.14');
   await s.done;
   assertEquals(s.seen[0]!.port, 443);
   assertEquals(res.status, 201);
@@ -72,7 +78,7 @@ Deno.test('port 443 par défaut, réponse « chunked » décodée', async () => 
 
 Deno.test('redirection rendue telle quelle (non suivie), corps borné à 2 Ko', async () => {
   const s = server(`HTTP/1.1 302 Found\r\nlocation: http://10.0.0.1/\r\n\r\n${'x'.repeat(5000)}`);
-  const res = await pinnedFetch(s.dial)('https://hooks.acme.example/', init(), '93.184.215.14');
+  const res = await pinnedFetch(MAX_RESPONSE, s.dial)('https://hooks.acme.example/', init(), '93.184.215.14');
   await s.done;
   assertEquals(res.status, 302);
   assertEquals(res.headers.get('location'), 'http://10.0.0.1/');
@@ -81,7 +87,7 @@ Deno.test('redirection rendue telle quelle (non suivie), corps borné à 2 Ko', 
 
 Deno.test('204 sans corps', async () => {
   const s = server('HTTP/1.1 204 No Content\r\n\r\n');
-  const res = await pinnedFetch(s.dial)('https://hooks.acme.example/', init(), '93.184.215.14');
+  const res = await pinnedFetch(MAX_RESPONSE, s.dial)('https://hooks.acme.example/', init(), '93.184.215.14');
   await s.done;
   assertEquals(res.status, 204);
 });
@@ -89,7 +95,7 @@ Deno.test('204 sans corps', async () => {
 Deno.test('délai dépassé : la connexion est fermée et l’erreur TimeoutError remonte', async () => {
   const s = server(null);
   const err = await assertRejects(() =>
-    pinnedFetch(s.dial)(
+    pinnedFetch(MAX_RESPONSE, s.dial)(
       'https://hooks.acme.example/',
       init({ signal: AbortSignal.timeout(100) }),
       '93.184.215.14',
@@ -101,10 +107,12 @@ Deno.test('délai dépassé : la connexion est fermée et l’erreur TimeoutErro
 
 Deno.test('réponse invalide ou en-tête avec retour à la ligne : refus', async () => {
   const s = server('n’importe quoi\r\n\r\n');
-  await assertRejects(() => pinnedFetch(s.dial)('https://hooks.acme.example/', init(), '93.184.215.14'));
+  await assertRejects(() =>
+    pinnedFetch(MAX_RESPONSE, s.dial)('https://hooks.acme.example/', init(), '93.184.215.14'),
+  );
   await s.done;
   await assertRejects(() =>
-    pinnedFetch(() => Promise.reject(new Error('jamais appelé')))(
+    pinnedFetch(MAX_RESPONSE, () => Promise.reject(new Error('jamais appelé')))(
       'https://hooks.acme.example/',
       init({ headers: { 'tutoclick-event': 'a\r\nx-injecte: 1' } }),
       '93.184.215.14',
@@ -119,7 +127,7 @@ Deno.test('dechunk : morceaux bornés', () => {
 Deno.test('délai dépassé pendant la connexion (TCP ou TLS qui ne répond pas) : TimeoutError', async () => {
   const t0 = Date.now();
   const err = await assertRejects(() =>
-    pinnedFetch(() => new Promise<Deno.Conn>(() => {}))(
+    pinnedFetch(MAX_RESPONSE, () => new Promise<Deno.Conn>(() => {}))(
       'https://hooks.acme.example/',
       init({ signal: AbortSignal.timeout(100) }),
       '93.184.215.14',
@@ -143,7 +151,7 @@ Deno.test('connexion aboutie après l’abandon : fermée aussitôt, rien n’es
       closed = true;
     },
   } as unknown as Deno.Conn;
-  const p = pinnedFetch(() => new Promise<Deno.Conn>((r) => (resolveDial = r)))(
+  const p = pinnedFetch(MAX_RESPONSE, () => new Promise<Deno.Conn>((r) => (resolveDial = r)))(
     'https://hooks.acme.example/',
     init({ signal: AbortSignal.timeout(50) }),
     '93.184.215.14',
