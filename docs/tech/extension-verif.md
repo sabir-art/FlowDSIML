@@ -1,4 +1,4 @@
-# Extension : vérifications à la main avant la 0.4.2
+# Extension : vérifications à la main avant la 0.4.3
 
 Cette page est pour le propriétaire. Elle liste ce que les tests automatiques **ne peuvent pas** vérifier,
 parce qu'ils tournent dans un navigateur sans écran : le vrai popup, les fenêtres de Chrome, la vraie
@@ -9,11 +9,11 @@ numéro et ce que vous avez vu (une capture d'écran aide beaucoup) et envoyez-l
 
 ## Installer la version à vérifier
 
-La version 0.4.2 n'est pas encore sur le Chrome Web Store (les 0.4.0 et 0.4.1 n'ont pas été publiées :
-la 0.4.2 les remplace et contient tout ce qu'elles apportaient) : vous l'installez à la main, à partir d'un
+La version 0.4.3 n'est pas encore sur le Chrome Web Store (les 0.4.0, 0.4.1 et 0.4.2 n'ont pas été publiées :
+la 0.4.3 les remplace et contient tout ce qu'elles apportaient) : vous l'installez à la main, à partir d'un
 fichier que le chef d'orchestre vous transmet. Comptez cinq minutes.
 
-1. Récupérez le fichier `flowdsimlextension-0.4.2-chrome.zip` transmis par le chef d'orchestre.
+1. Récupérez le fichier `flowdsimlextension-0.4.3-chrome.zip` transmis par le chef d'orchestre.
 2. Décompressez-le : double-cliquez dessus (Mac), ou clic droit puis « Extraire tout » (Windows). Vous
    obtenez un dossier. Gardez-le à un endroit stable (Documents, par exemple) : Chrome en a besoin tant que
    vous utilisez cette version.
@@ -22,7 +22,7 @@ fichier que le chef d'orchestre vous transmet. Comptez cinq minutes.
    interrupteur, le temps des essais. Deux versions actives en même temps se gênent.
 5. En haut à droite, activez « Mode développeur ».
 6. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier de l'étape 2.
-7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.2**.
+7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.3**.
 8. Cliquez sur l'icône en forme de pièce de puzzle, à droite de la barre d'adresse, puis sur l'épingle à
    côté de « TutoClick Capture » : l'icône reste visible.
 
@@ -33,7 +33,7 @@ Store. Vous pouvez alors désactiver « Mode développeur ».
 
 Texte en français simple, à coller tel quel dans « Nouveautés » :
 
-> **Version 0.4.2**
+> **Version 0.4.3**
 >
 > Plus fiable sur les vrais sites :
 >
@@ -49,6 +49,8 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 >   maintenant dans la copie HTML.
 > - La copie HTML ne masque plus l'en-tête, les menus ou les boutons d'un site qui a une feuille de style
 >   pour l'impression, et elle est beaucoup plus rapide sur les sites riches en icônes.
+> - Les étapes portent de meilleurs noms dans les logiciels métier : un menu réduit à ses icônes donne
+>   le nom du menu, et une flèche ou un code technique ne sert plus de nom d'étape.
 >
 > Plus clair :
 >
@@ -73,7 +75,7 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 ## Avant de commencer
 
 - Un ordinateur avec Google Chrome, un micro et, si possible, une webcam.
-- L'extension TutoClick en version 0.4.2, installée et épinglée comme expliqué ci-dessus.
+- L'extension TutoClick en version 0.4.3, installée et épinglée comme expliqué ci-dessus.
 - Votre compte TutoClick, dans un espace réservé aux essais (créez un espace « Essais » si besoin).
   N'utilisez pas de données réelles de clients pendant ces essais.
 - Trois sites ouverts dans des onglets : une page de Wikipédia, un site d'actualité (avec publicités et
