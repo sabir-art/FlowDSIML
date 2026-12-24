@@ -18,6 +18,7 @@
  * Le mode inerte (htmlFrame.buildSrcdoc) reste celui du canevas d'édition (copie fixe, sans scripts).
  */
 import { FRAME_RUNTIME, thumbSrcdoc } from './htmlFrame';
+import { dataBlock } from './liveData';
 import { LIVE_CHUNKS, type LiveChunk } from './liveChunks';
 import { LIVE_FRAMES, type LiveFrameDoc } from './liveFrames';
 import { LIVE_IDB } from './liveIdb';
@@ -506,7 +507,7 @@ const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
 /**
  * Document srcdoc d'une page vivante : adresse de base et données de rejeu en tête, couche de compatibilité
  * avant tout, chaque script de la page à sa place, script du cadre en fin de corps. Aucune CSP : aucun script
- * n'est bloqué (D16). Seules les balises <script> sans marque (jamais attendues après la capture) sont retirées.
+ * n'est bloqué (D16). Les balises <script> sans marque sont retirées, sauf les blocs de données (liveData.ts).
  * Le lecteur l'affiche dans sa coque (buildLiveHost, liveShell.ts), jamais seul.
  * child : document d'un cadre de la page ; même couche, mais il ne parle pas au lecteur (ni messages, ni script du
  * cadre). fallback : il a une copie fixe, montrée s'il reste vide.
@@ -536,10 +537,10 @@ export async function buildLiveSrcdoc(page: LivePage, child?: { fallback: boolea
   let doc = page.html.replace(/<meta[^>]+http-equiv[^>]*>/gi, '').replace(/<base\b[^>]*>/gi, '');
   // Scripts différés (defer, async) : en fin de corps, dans leur ordre, comme le navigateur les exécute
   const later: string[] = [];
-  doc = doc.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (_m, attrs: string) => {
+  doc = doc.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (_m, attrs: string, text: string) => {
     const id = /\bdata-fd-script="([^"]+)"/.exec(attrs)?.[1];
     const s = id ? byId.get(id) : undefined;
-    if (!s) return '';
+    if (!s) return dataBlock(attrs, text);
     const body = wrapScript(
       s.module && /^https?:/.test(s.source ?? '') ? { ...s, code: absoluteImports(s.code, s.source!) } : s,
     );

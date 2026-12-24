@@ -114,6 +114,25 @@ const CHARGEUR = `
     await ctx.close();
   }
 
+  // ───────────────────────── Configuration écrite dans la page ─────────────────────────
+  recu.length = 0;
+  {
+    const { p, ctx } = await ouvre(
+      b,
+      SITE,
+      `${CHARGEUR.split('var mods')[0]}
+       var c = JSON.parse(document.querySelector('script[data-name=loader-params]').textContent);
+       var s = document.createElement('script'); s.src = c.basePath + c.aliasMap['intl-tel-input'] + '.js'; document.head.appendChild(s);`,
+      {
+        html: '<!doctype html><html lang="fr"><head><title>Accueil</title><script type="application/json" data-name="loader-params">{"basePath":"/js/","aliasMap":{"intl-tel-input":"tel"}}</script></head><body><h1>Accueil</h1><p>Écran capturé de la page</p><script data-fd-script="s1"></script></body></html>',
+        chunks: [js('tel', "dire('chargeur configuré')")],
+      },
+    );
+    ok(await texte(p, 'chargeur configuré'), 'un chargeur lit sa configuration dans un bloc JSON de la page');
+    ok(recu.length === 0, `aucune requête vers le site (${recu.join(', ')})`);
+    await ctx.close();
+  }
+
   await b.close();
   temoin.close();
 })().catch((e) => {
