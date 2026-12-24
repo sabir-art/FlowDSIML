@@ -135,7 +135,10 @@ const log = async () => (await fetch(`${MOCK}/__log`)).json();
   ok(after.w !== 1280 || after.h !== 720, `taille imposée retirée à la fin (${after.w} × ${after.h})`);
   await review.waitForURL(/22222222-2222-2222-2222-222222222222/, { timeout: 15000 }).catch(() => {});
   const sent = (await log()).slice(before);
-  const steps = sent.filter((l) => l.u.startsWith('/rest/v1/steps')).map((l) => JSON.parse(l.body));
+  // Insertions seulement : l'envoi lit d'abord les étapes déjà présentes (envoi rejouable)
+  const steps = sent
+    .filter((l) => l.m === 'POST' && l.u.startsWith('/rest/v1/steps'))
+    .map((l) => JSON.parse(l.body));
   ok(steps.length === 3, 'trois étapes envoyées');
   ok(steps[0]?.image_width === 1280 && steps[0]?.image_height === 720, 'capture à la taille demandée');
   ok(

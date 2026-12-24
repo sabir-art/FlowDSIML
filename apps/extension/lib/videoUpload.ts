@@ -95,7 +95,8 @@ export async function sendVideo(
   // Étape déjà dans la base (essai précédent) : l'envoi est fini. On lit avant d'insérer (limite du plan).
   const got = await supabase.from('steps').select('id').eq('id', stepId).limit(1);
   if (got.error) throw got.error;
-  if (got.data?.length) {
+  // (ligne reconnue à son identifiant, pas à sa seule présence dans la réponse)
+  if (got.data?.some((r) => r.id === stepId)) {
     await clearVideoPlan();
     onProgress(1);
     return demoId;

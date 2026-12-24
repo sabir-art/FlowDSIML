@@ -81,7 +81,8 @@ export async function sendCaptures(
   if (mine.length) {
     const got = await supabase.from('steps').select('id').eq('demo_id', demoId).in('id', mine);
     if (got.error) throw got.error;
-    for (const r of got.data ?? []) present.add(r.id);
+    // Reconnue à son identifiant : seules les étapes de cet envoi comptent
+    for (const r of got.data ?? []) if (mine.includes(r.id)) present.add(r.id);
   }
 
   for (const [position, c] of captures.entries()) {

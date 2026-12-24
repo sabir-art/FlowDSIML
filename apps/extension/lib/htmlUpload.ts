@@ -217,7 +217,8 @@ export async function sendHtml(
   {
     const got = await supabase.from('steps').select('id').eq('demo_id', demoId).in('id', stepIds);
     if (got.error) throw got.error;
-    for (const r of got.data ?? []) present.add(r.id);
+    // Reconnue à son identifiant : seules les étapes de cet envoi comptent
+    for (const r of got.data ?? []) if (stepIds.includes(r.id)) present.add(r.id);
   }
   /** Bulle de la page (démo guidée), à identifiant fixe : aucun essai ne peut en créer une seconde. */
   const putHotspot = async (i: number, p: SendPage) => {
