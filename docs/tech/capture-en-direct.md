@@ -1,7 +1,17 @@
-# Étapes qui arrivent une par une pendant la capture (r013) : conception, à valider avant de coder
+# Étapes qui arrivent une par une pendant la capture (r013) : conception
 
 Demande du propriétaire : voir la démo se remplir étape par étape pendant la capture, l'éditeur restant ouvert si la
-personne l'a ouvert. Rien de ce document n'est codé. Il s'appuie sur la lecture du code du 24/12/2026.
+personne l'a ouvert. Conception faite sur la lecture du code du 24/12/2026.
+
+## 0. Décisions (24/12/2026)
+
+- **Voie A** (chef, au nom du propriétaire) : l'app montre, rien ne part avant la vérification. Les étapes montrées ne
+  vont jamais dans le stockage du site, même temporairement.
+- **Écrans** : `docs/ux/specs/capture-en-direct.md` (UX). Sur téléphone, rien à montrer : il n'y a ni extension ni capture.
+- **Contrat** : relu par le dev extension. La section 4.2 est la version finale. La vignette est faite à la demande,
+  jamais pendant la capture ; HTML et Sandbox n'en ont pas (l'extension n'a que la copie de la page).
+- **Section 3** : les deux défauts sont confirmés. L'extension fixe les identifiants et reprend l'envoi ; `html-ingest`
+  accepte `stepId`.
 
 ## 1. En bref
 
@@ -31,7 +41,7 @@ personne l'a ouvert. Rien de ce document n'est codé. Il s'appuie sur la lecture
 
 ## 3. Deux défauts de l'envoi actuel, à corriger quelle que soit la voie
 
-Lus dans le code (`lib/upload.ts`, `lib/htmlUpload.ts`, `entrypoints/background.ts`), pas encore reproduits.
+Lus dans le code (`lib/upload.ts`, `lib/htmlUpload.ts`, `entrypoints/background.ts`), confirmés par le dev extension.
 
 1. **Coupure pendant l'envoi d'une nouvelle démo.** Les identifiants de la démo et des étapes sont tirés à chaque
    essai. Si le réseau coupe à l'étape 6 sur 10, une démo de 5 étapes reste dans l'espace, et « Envoyer » en crée une
@@ -50,10 +60,15 @@ Lus dans le code (`lib/upload.ts`, `lib/htmlUpload.ts`, `entrypoints/background.
   pas arrivé.
 - Au démarrage suivant, si une capture n'a pas été envoyée, le popup propose « Reprendre » ou « Supprimer » avant
   d'en commencer une autre.
-- Pages HTML : le fichier est nommé par le serveur (`html-ingest`). Pour rejouer sans fichier en double, la fonction doit
-  accepter l'identifiant de l'étape comme nom.
+- **Contenu changé entre deux essais** (un flou ajouté, par exemple) : tant que la ligne de l'étape n'existe pas, le
+  nouveau contenu remplace l'ancien. Garder l'image déjà partie enverrait la moins floutée des deux.
+- La limite d'étapes du plan est contrôlée avant la clé : une étape déjà présente, renvoyée sur un espace à sa limite,
+  rend « limite atteinte » et non « doublon ». L'extension lit donc les identifiants présents avant d'écrire.
+- Pages HTML : `html-ingest` accepte `stepId`, qui devient le nom du fichier. Il remplace la page tant que l'étape n'existe
+  pas, puis répond 409 `STEP_EXISTS`. Sans `stepId` (extensions déjà installées), rien ne change.
 
-Pas de migration : la base accepte déjà un identifiant donné par le client.
+La base accepte déjà un identifiant donné par le client. Une seule migration : le rôle de service peut remplacer le rapport
+d'analyse d'une page renvoyée (`20261224140000_html_envoi_rejouable.sql`).
 
 ## 4. Voie A : montrer sans envoyer (recommandée)
 
@@ -74,25 +89,39 @@ permission de plus. L'app interroge ; l'extension ne pousse rien.
 
 `{ type: 'fd:live', v: 1, demoId: string | null, have: string[] }`
 
-- `demoId` : la démo ouverte dans l'éditeur, ou `null` depuis Mes démos.
-- `have` : identifiants des étapes déjà reçues, 200 au plus. Seules les vignettes manquantes sont renvoyées.
+- `demoId` : la démo ouverte dans l'éditeur (`state: 'none'` si la capture en vise une autre), ou `null` depuis Mes démos
+  et la vue de la capture.
+- `have` : identifiants des étapes dont l'app a déjà la vignette, 200 au plus.
 
 Réponse :
 
 ```ts
 { ok: true,
-  state: 'none' | 'recording' | 'paused' | 'review' | 'sending' | 'sent',
+  state: 'none' | 'recording' | 'paused' | 'review' | 'sending' | 'stopped' | 'sent',
   demoId: string,            // définitif, fixé au démarrage
+  newDemo: boolean,          // faux : étapes ajoutées à une démo qui existe déjà
   workspaceId: string,
   mode: 'clicks' | 'mobile' | 'html' | 'sandbox',
   afterStepId: string | null,
   steps: Array<{ id: string; title: string; thumb?: string }>,  // ordre de la capture, liste complète
-  done: number }             // étapes envoyées, pendant 'sending'
+  done: number }             // étapes envoyées ('sending', 'stopped')
 | { ok: false, error: 'origin' | 'schema' | 'signed-out' }
 ```
 
+- `state: 'none'` ne porte aucun autre champ. `stopped` : envoi coupé, à reprendre. `sent` est rendu pendant 10 secondes,
+  puis tout est effacé. Une capture qui passe à `none` sans `sent` a été annulée.
 - **Liste complète des identifiants à chaque réponse.** Une étape annulée dans la barre disparaît donc d'elle-même, et une
   réponse perdue ne décale rien.
+- `thumb` : adresse `data:`, 320 px de large, pour les étapes absentes de `have` ; 20 par réponse et 1 Mo au plus, les
+  autres au message suivant. Absente en HTML et Sandbox : l'app montre le nom et une icône de page.
+
+`{ type: 'fd:live-image', v: 1, id: string }` rend `{ ok: true, image: string }` : l'étape choisie, pour le canevas (320 px
+n'y suffisent pas). Même flou que la vignette, 1 280 px de large et 1 Mo au plus.
+
+`{ type: 'fd:live-focus', v: 1 }` rend `{ ok: boolean }` : met devant l'onglet de la capture (`recording`, `paused`) ou
+celui de la vérification (`review`, `sending`, `stopped`). Sert à « Revenir à la capture », « Ouvrir la vérification » et
+« Réessayer ».
+
 - **Rythme :** toutes les 2 secondes, comme `fd:add-status`, et seulement si la page est visible. Un message réveille le
   service de l'extension ; l'état vient de son stockage, il survit à son arrêt.
 - `fd:add-status` reste pour les extensions plus anciennes : l'app garde alors l'affichage actuel.
@@ -205,7 +234,7 @@ reprise et les écrans sont les mêmes.
 - **App :** deux comptes différents, extension trop ancienne, page rechargée, étapes provisoires remplacées sans doublon,
   à 1440 et 390 px, en clair et en sombre.
 
-## 9. Questions ouvertes
+## 9. Questions posées (réponses en section 0)
 
 1. **Propriétaire :** voir la démo se remplir dans **son** navigateur suffit-il, ou les collègues doivent-ils la voir
    aussi ? C'est ce qui choisit la voie.
