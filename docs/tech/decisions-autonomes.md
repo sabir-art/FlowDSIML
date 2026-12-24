@@ -3853,6 +3853,31 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   n'est pas masqué. Raison : ce titre n'est montré qu'à la personne qui capture, dans son navigateur, et elle voit déjà
   cette page à l'écran ; rien ne part au serveur, et la vérification avant l'envoi reste la barrière. Tranché par le
   chef (24/12). Code : `apps/extension/lib/live.ts` (`liveTitle`).
+
+## 24 décembre 2026 : page vivante, défilement et comparaison avec la copie fixe
+
+- Les zones internes défilées à la capture sont reposées dans la page vivante avant qu'elle se montre, pendant 4 s au plus
+  (une application redessine souvent sa page), et plus jamais après un geste du visiteur dans cette page. Un défilement fait
+  dans la copie fixe, pendant l'essai, n'est pas repris.
+- Une zone est cherchée par identifiant, puis par ses classes si elles sont uniques, puis par sa place. Elle n'est
+  touchée que si elle est assez grande pour la position voulue.
+- Trouvé en chemin : la comparaison de la page vivante avec la copie fixe collait les mots de deux blocs voisins d'un HTML
+  compact. Des pages vivantes valables restaient figées, et l'éditeur annonçait à tort « Cette page demande une connexion ».
+
+## 24 décembre 2026 : carte d'un lien partagé
+
+- La carte est écrite au build dans la page du lecteur, la même pour tous les liens. L'image a besoin d'une adresse
+  complète : elle vient de `VITE_APP_ORIGIN`, déjà fournie au déploiement. Sans elle, la carte n'a pas d'image.
+- Marque blanche : la carte ne porte pas la marque (test `shareCard.test.ts`). L'icône d'onglet et le nom de domaine
+  restent ceux de l'outil : certaines messageries les affichent à côté de la carte. Les changer demande un domaine par
+  espace.
+
+## 24 décembre 2026 : pages vivantes sur Firefox et WebKit
+
+- Une tâche à part (« Pages vivantes »), pas une part de la tâche « Accessibilité et e2e » : la part la plus courte prend
+  déjà 19 minutes, et l'installation de deux navigateurs l'aurait fait passer au-dessus de 20.
+- WebKit de Playwright est le moteur de Safari, pas Safari lui-même : un essai sur un vrai Mac ou iPhone reste utile.
+
 ## 24 décembre 2026 : coque des pages vivantes, règle `object-src`
 
 - La coque porte une seconde règle, `object-src 'none'` : les navigateurs ne rangent pas tous les documents imbriqués

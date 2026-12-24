@@ -2,11 +2,10 @@
  * D16, lot A : une page vivante n'ouvre dans la démo que des documents qui portent la couche de compatibilité, ou un
  * lecteur vidéo ou une carte admis. Un serveur témoin joue le vrai site et note tout ce qu'il reçoit : aucune
  * ÉCRITURE ne doit lui parvenir, quelle que soit la façon dont la page ouvre un cadre ou change de document.
- * Serveur attendu : lecteur sur 5174 (e2e/README.md).
+ * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark, SHOTS_DIR=dossier.
  */
 const http = require('node:http');
-const { chromium } = require('playwright');
-const { ouvre, texte, cors } = require('./vivant-demo.cjs');
+const { moteur, ouvre, texte, cors } = require('./vivant-demo.cjs');
 
 const VIDEO = 'https://www.youtube.com/embed/exemple';
 
@@ -72,7 +71,7 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
   ];
 
   // ───────────────────────── Démo rejouée ─────────────────────────
-  const b = await chromium.launch();
+  const b = await moteur.launch();
   // Le témoin entend bien : le même document, ouvert hors de la démo, écrit
   {
     const p = await b.newPage();
@@ -111,7 +110,17 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
     );
     ok(await texte(p, 'reçu 42'), 'cadre écrit par la page : lecture enregistrée rejouée');
     ok(await texte(p, 'envoi 200'), 'cadre écrit par la page : écriture en succès fictif');
-    ok(await texte(p, 'Vidéo admise'), 'lecteur vidéo admis : affiché');
+    // Texte sans accent : WebKit lit la page simulée sans tenir compte de son encodage annoncé
+    const video = await texte(p, 'Lecteur admis');
+    ok(video, 'lecteur vidéo admis : affiché');
+    // Détails écrits seulement si la vidéo manque (un navigateur peut refuser autrement)
+    if (!video) {
+      const cadre = p.frames().find((f) => f.url().startsWith(VIDEO));
+      const vu = await cadre
+        ?.evaluate(() => [document.contentType, document.documentElement.outerHTML.slice(0, 300)])
+        .catch((e) => e.message);
+      console.log(`  demandes : ${p.demandes.join(' ')}\n  cadre : ${cadre?.url()} ${JSON.stringify(vu)}`);
+    }
     ok(
       await texte(p, `Cadre vide chargé ${SITE}/doc-autre`),
       'adresse non admise : « load » reçu, la page relit son adresse',
@@ -199,6 +208,17 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
     if (process.env.SHOTS_DIR) await p.screenshot({ path: `${process.env.SHOTS_DIR}/vivant-sortie.png` });
     await p.waitForTimeout(6500);
     ok((await avis.innerText()) === '', 'l’avis disparaît après 6 s');
+    // VC-01 : le compteur tient sur une ligne, à côté de « Zones cliquables » ou au-dessus
+    const lignes = await p.locator('.p-html-key').evaluate((e) => {
+      const r = document.createRange();
+      r.selectNodeContents(e);
+      return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+    });
+    ok(lignes === 1, `« Pages clés vues » sur une seule ligne (${lignes})`);
+    ok(
+      await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+      'aucun débordement en largeur',
+    );
     await ctx.close();
   }
 

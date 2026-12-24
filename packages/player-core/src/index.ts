@@ -169,6 +169,7 @@ export { mergeChunks, type LiveChunk } from './liveChunks';
 export * from './liveShell';
 export { FRAME_SOURCES, mergeFrames, type LiveFrameDoc } from './liveFrames';
 export * from './liveHealth';
+export { scrollZonesOf, type ScrollZone } from './liveScroll';
 export * from './animation';
 export * from './crop';
 export * from './webcam';

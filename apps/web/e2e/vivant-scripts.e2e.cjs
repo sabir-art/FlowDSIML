@@ -1,11 +1,10 @@
 /**
  * L23 : scripts classiques chargés à la demande (chargeur AMD, morceaux), servis depuis la capture à la lecture. Un
  * serveur témoin joue le vrai site : il ne reçoit que la demande du script absent de la capture.
- * Serveur attendu : lecteur sur 5174 (e2e/README.md).
+ * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark, SHOTS_DIR=dossier.
  */
 const http = require('node:http');
-const { chromium } = require('playwright');
-const { ouvre, texte, cors } = require('./vivant-demo.cjs');
+const { moteur, ouvre, texte, cors } = require('./vivant-demo.cjs');
 
 const N = 1200;
 const ok = (c, l) => {
@@ -46,7 +45,7 @@ const CHARGEUR = `
 (async () => {
   await new Promise((res) => temoin.listen(0, '127.0.0.1', res));
   const SITE = `http://127.0.0.1:${temoin.address().port}`;
-  const b = await chromium.launch();
+  const b = await moteur.launch();
 
   // ───────────────────────── Chargeur AMD, 1 200 fichiers ─────────────────────────
   const modules = Array.from({ length: N }, (_, i) => ({
@@ -112,6 +111,25 @@ const CHARGEUR = `
     ok(await texte(p, 'relevé sur la page suivante'), 'script relevé sur une autre page de la démo');
     ok(await texte(p, 'absent du site'), 'script absent de la capture : demandé au vrai site, comme avant');
     ok(recu.join() === 'GET /js/absent.js', `le site ne reçoit que cette demande (${recu.join(', ')})`);
+    await ctx.close();
+  }
+
+  // ───────────────────────── Configuration écrite dans la page ─────────────────────────
+  recu.length = 0;
+  {
+    const { p, ctx } = await ouvre(
+      b,
+      SITE,
+      `${CHARGEUR.split('var mods')[0]}
+       var c = JSON.parse(document.querySelector('script[data-name=loader-params]').textContent);
+       var s = document.createElement('script'); s.src = c.basePath + c.aliasMap['intl-tel-input'] + '.js'; document.head.appendChild(s);`,
+      {
+        html: '<!doctype html><html lang="fr"><head><title>Accueil</title><script type="application/json" data-name="loader-params">{"basePath":"/js/","aliasMap":{"intl-tel-input":"tel"}}</script></head><body><h1>Accueil</h1><p>Écran capturé de la page</p><script data-fd-script="s1"></script></body></html>',
+        chunks: [js('tel', "dire('chargeur configuré')")],
+      },
+    );
+    ok(await texte(p, 'chargeur configuré'), 'un chargeur lit sa configuration dans un bloc JSON de la page');
+    ok(recu.length === 0, `aucune requête vers le site (${recu.join(', ')})`);
     await ctx.close();
   }
 

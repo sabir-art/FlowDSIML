@@ -1,5 +1,6 @@
 import { assert, assertEquals } from 'jsr:@std/assert@1';
-import { LIVE_MAX, applyFlags, liveMeta, liveUrls, parseLive } from './live.ts';
+import { LIVE_MAX, applyFlags, dataBlock, liveMeta, liveUrls, parseLive } from './live.ts';
+import { dataBlock as lecteur } from '../../../packages/player-core/src/liveData.ts';
 
 const base = () => ({
   url: 'https://app.example.com/clients',
@@ -241,4 +242,43 @@ Deno.test('live : cadres refusés (autre site, forme, nombre, total) ; sans cadr
   assert('record' in el && el.record.frames![0]!.el === 'texte_ifr');
   const rejet = parseLive({ ...base(), frames: [{ id: 'f1', el: 'x', fixed: '<p>a</p>' }] }, () => null);
   assert('record' in rejet && !rejet.record.frames);
+});
+
+// ───────────────────────── Blocs de données ─────────────────────────
+
+Deno.test('live : bloc de données JSON gardé à sa place, tout script déguisé retiré', () => {
+  const v = base();
+  v.html = v.html.replace(
+    '<h1>',
+    '<script type="application/json" data-name="loader-params">{"aliasMap":{"intl-tel-input":"lib!intl-tel-input"}}</script>' +
+      '<script type="Application/JSON">{}</script><script type="application/json" src="/x.js">{}</script>' +
+      '<script type="application/json">fuite()</script><h1>',
+  );
+  const r = parseLive(v);
+  assert('record' in r);
+  assertEquals(
+    r.record.html.match(/<script(?! data-fd-script)[^]*?<\/script>/g),
+    [
+      '<script type="application/json" data-name="loader-params">{"aliasMap":{"intl-tel-input":"lib!intl-tel-input"}}</script>',
+    ],
+    'configuration intacte, rien d’autre',
+  );
+  assert(!/fuite/.test(r.record.html));
+  assert(/data-fd-script="s1"/.test(r.record.html), 'les marques des scripts restent');
+});
+
+Deno.test('live : même règle des blocs de données que le lecteur', () => {
+  const attrs = [
+    '',
+    ' type="application/json"',
+    ' type="application/ld+json" id="a" onload="x()"',
+    ' type="Application/JSON"',
+    ' type="application/json;charset=utf-8"',
+    ' type="module" type="application/json"',
+    ' type="application/json" src="a.js"',
+    ' type=application/json',
+  ];
+  for (const a of attrs)
+    for (const t of ['{"a":"</b>"}', 'x()', '', '12345678901234567890'])
+      assertEquals(dataBlock(a, t), lecteur(a, t), `${a} ${t}`);
 });

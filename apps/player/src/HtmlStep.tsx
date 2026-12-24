@@ -14,6 +14,7 @@ import {
   mergeFrames,
   mergeResponses,
   pageKey,
+  scrollZonesOf,
   parseFromFrame,
   type FrameOp,
   type LivePage,
@@ -361,7 +362,12 @@ export function HtmlStep({
       const pw = probe.current?.contentWindow;
       if (pw && e.source === pw && phaseRef.current === 'trial') {
         const m = parseFromFrame(e.data);
-        if (m?.t === 'ready') pw.postMessage(initMsg(), '*');
+        if (m?.t === 'ready')
+          // Zones internes remises en place pendant l'essai, avant que la page se montre
+          void fixedHtml()
+            .then(scrollZonesOf)
+            .catch(() => [])
+            .then((scroll) => pw.postMessage({ ...initMsg(), scroll }, '*'));
         else if (m?.t === 'zones') probeZones.current = m.n;
         else if (m?.t === 'gone') fallBack();
         else if (m?.t === 'health')

@@ -9,6 +9,8 @@
  * (posés en textContent), des id d'étape et des URL d'image (https ou data:image).
  */
 
+import { LIVE_SCROLL, type ScrollZone } from './liveScroll';
+
 /** Opération appliquée dans la page (valeurs déjà résolues par le parent : variables, URL). */
 export interface FrameOp {
   id: string;
@@ -54,6 +56,8 @@ export type ToFrame =
       /** Liens automatiques du Sandbox (même href capturé → même page). */
       autoLinks?: Array<{ sel: string; step: string }>;
       unlinked?: 'toast' | 'none' | 'highlight';
+      /** Page vivante : zones internes à reposer là où elles étaient à la capture (liveScroll.ts). */
+      scroll?: ScrollZone[];
     }
   | { fd: 1; t: 'ops'; ops: FrameOp[] }
   | { fd: 1; t: 'select'; sel: string | null }
@@ -924,6 +928,7 @@ export const FRAME_RUNTIME = `(function () {
         document.head.appendChild(hs);
       }
       apply();
+      if (live && Array.isArray(m.scroll)) (${LIVE_SCROLL})(m.scroll);
     } else if (m.t === 'zones' && mode === 'player') {
       if (typeof m.dark === 'boolean') zonesDark = m.dark;
       if (typeof m.show === 'boolean') zonesOn = m.show;

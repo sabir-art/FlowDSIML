@@ -2,6 +2,7 @@
 // envoyé par l'extension. Logique pure, sans réseau (testée par live.test.ts).
 //  * Le document garde ses scripts sous forme de marques <script data-fd-script="sN"></script> ; tout autre
 //    <script>, et toute balise <meta http-equiv> (rafraîchissement vers une autre adresse), est retiré.
+//    Exception : un bloc de données (type application/json ou ld+json exactement, sans src, contenu en JSON) reste.
 //  * Scripts acceptés seulement s'ils sont déclarés et marqués dans le document ; tailles et types bornés.
 //  * Réponses : GET seulement, adresse http(s), 1 Mo par réponse, 300 au plus et 10 Mo en tout.
 //  * Modules importés par les modules de la page (D16) : adresse http(s), comptés dans les bornes des scripts.
@@ -83,6 +84,35 @@ const httpUrl = (u: unknown): u is string =>
   typeof u === 'string' && u.length <= 2000 && /^https?:\/\/[^\s]+$/i.test(u);
 
 export type LiveError = 'BAD_REQUEST' | 'TOO_BIG';
+
+// ───────────────────────── Blocs de données ─────────────────────────
+
+// Même règle que packages/player-core/src/liveData.ts (comparée par live.test.ts). Les données personnelles y sont
+// remplacées avant l'envoi, comme dans le reste du document (extension, redactLive).
+const TYPES = new Set(['application/json', 'application/ld+json']);
+/** Attributs tels que le navigateur les écrit (nom="valeur"), et rien d'autre. */
+const ATTRS = /^(?:\s+[a-z][a-z0-9_:.-]*="[^"<>]*")*\s*$/i;
+const ATTR = /\s([a-z][a-z0-9_:.-]*)="([^"<>]*)"/gi;
+const KEPT = /^(?:type|id|class|name|data-[a-z0-9_.-]+)$/;
+
+/**
+ * Bloc de données réécrit, ou chaîne vide. Le type doit être exactement l'un des deux admis (ni autre casse, ni espace,
+ * ni paramètre, ni second attribut type), sans src, et le contenu se lire en JSON. Le texte est gardé tel quel (un grand
+ * nombre relu puis réécrit perdrait des chiffres), « < » mis à part : il ne peut plus fermer la balise.
+ */
+export function dataBlock(attrs: string, text: string): string {
+  if (!ATTRS.test(attrs)) return '';
+  const all = [...attrs.matchAll(ATTR)].map((m) => ({ name: m[1]!.toLowerCase(), value: m[2]! }));
+  const types = all.filter((a) => a.name === 'type');
+  if (types.length !== 1 || !TYPES.has(types[0]!.value) || all.some((a) => a.name === 'src')) return '';
+  try {
+    JSON.parse(text);
+  } catch {
+    return '';
+  }
+  const kept = all.filter((a) => KEPT.test(a.name)).map((a) => ` ${a.name}="${a.value}"`);
+  return `<script${kept.join('')}>${text.replace(/</g, '\\u003c')}</script>`;
+}
 
 // ───────────────────────── Cadres du même site ─────────────────────────
 
@@ -249,14 +279,20 @@ export function parseLive(
   if ('error' in frames) return frames;
 
   // Document : seules les marques de scripts déclarés restent ; meta http-equiv retirées
-  const html = markFrames(o.html, new Set(frames.map((f) => f.id)))
+  // Blocs de données mis de côté : le retrait des balises non fermées, plus bas, les prendrait pour du code
+  const blocks: string[] = [];
+  const token = `fd-${crypto.randomUUID()}-`;
+  const cleaned = markFrames(o.html, new Set(frames.map((f) => f.id)))
     .replace(/<meta\b[^>]*http-equiv[^>]*>/gi, '')
     .replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (_m, attrs: string, body: string) => {
       const id = /\bdata-fd-script="(s[0-9]{1,4})"/.exec(attrs)?.[1];
-      return id && ids.has(id) && !body.trim() ? `<script data-fd-script="${id}"></script>` : '';
+      if (id) return ids.has(id) && !body.trim() ? `<script data-fd-script="${id}"></script>` : '';
+      const block = dataBlock(attrs, body);
+      return block ? `${token}${blocks.push(block) - 1};` : '';
     })
     // Balise <script> non fermée : tout ce qui suit serait du code ; refus
     .replace(/<script\b(?![^>]*data-fd-script=)[^>]*>/gi, '');
+  const html = cleaned.replace(new RegExp(`${token}(\\d+);`, 'g'), (_m, n: string) => blocks[Number(n)]!);
   const marked = new Set([...html.matchAll(/data-fd-script="(s[0-9]{1,4})"/g)].map((m) => m[1]!));
   const record: LiveRecord = {
     url: o.url,

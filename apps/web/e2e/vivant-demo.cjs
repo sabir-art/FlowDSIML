@@ -1,8 +1,15 @@
 /**
  * Démo Sandbox publiée d'essai, rejouée en vivant dans le lecteur (vivant-cadres, vivant-scripts). Données fictives, aucune
  * fonction réelle appelée. `reste` complète l'enregistrement de la première page (réponses, scripts à la demande) ;
- * `suite` celui de la deuxième.
+ * `suite` celui de la deuxième, `fixe` remplace la copie fixe de la première.
  */
+const playwright = require('playwright');
+const { themedContext } = require('./_theme.cjs');
+
+/** Navigateur : chromium, ou BROWSER=firefox, BROWSER=webkit (tâche « Pages vivantes » de la CI). */
+const moteur = playwright[process.env.BROWSER ?? 'chromium'];
+/** Relance locale : WIDTH=390, THEME=dark. */
+const WIDTH = Number(process.env.WIDTH ?? 1280);
 const PLAYER = process.env.PLAYER_URL ?? 'http://localhost:5174';
 const cors = {
   'access-control-allow-origin': '*',
@@ -13,9 +20,17 @@ const DEMO = '0b5c1f0e-0000-4000-8000-0000000004c9';
 const S1 = '0b5c1f0e-0000-4000-8000-0000000004c1';
 const S2 = '0b5c1f0e-0000-4000-8000-0000000004c2';
 
-async function ouvre(b, SITE, code, reste = {}, suite = {}) {
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'fr-FR' });
+async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null) {
+  const ctx = await themedContext(b, { viewport: { width: WIDTH, height: 800 }, locale: 'fr-FR' });
   const p = await ctx.newPage();
+  /** Suivi des demandes vers le lecteur vidéo admis (diagnostic d'un navigateur). */
+  p.demandes = [];
+  p.on('request', (r) => r.url().includes('youtube') && p.demandes.push(`${r.method()} ${r.url()}`));
+  p.on('response', (r) => r.url().includes('youtube') && p.demandes.push(`reçu ${r.status()}`));
+  p.on(
+    'requestfailed',
+    (r) => r.url().includes('youtube') && p.demandes.push(`échec ${r.failure()?.errorText}`),
+  );
   const page = (titre, script, url) => ({
     url,
     html: `<!doctype html><html lang="fr"><head><title>${titre}</title></head><body><h1>${titre}</h1><p>Écran capturé de la page</p>${script ? '<script data-fd-script="s1"></script>' : ''}</body></html>`,
@@ -27,6 +42,7 @@ async function ouvre(b, SITE, code, reste = {}, suite = {}) {
     'a.json': JSON.stringify(page('Accueil', code, `${SITE}/accueil`)),
     'b.json': JSON.stringify(page('Suite', '', `${SITE}/suite`)),
     'a.html':
+      fixe ??
       '<!doctype html><html><body><h1>Accueil</h1><p>Écran capturé de la page</p><i id="fixe"></i></body></html>',
     'b.html': '<!doctype html><html><body><h1>Suite</h1><p>Écran capturé de la page</p></body></html>',
   };
@@ -77,7 +93,7 @@ async function ouvre(b, SITE, code, reste = {}, suite = {}) {
       : r.fulfill({ status: 404, headers: cors, body: '' });
   });
   await ctx.route('https://www.youtube.com/**', (r) =>
-    r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<p>Vidéo admise</p>' }),
+    r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<p>Lecteur admis</p>' }),
   );
   await p.goto(`${PLAYER}/#/d/${DEMO}`);
   await p.locator('.p-html-frame iframe').first().waitFor();
@@ -94,4 +110,4 @@ async function texte(p, t, ms = 5000) {
   return false;
 }
 
-module.exports = { ouvre, texte, cors };
+module.exports = { moteur, ouvre, texte, cors };

@@ -53,6 +53,18 @@ revient **pas** tout seul en vivant.
 n'y garde que 250 entrées par défaut : l'enregistreur doit appeler `performance.setResourceTimingBufferSize` au début
 du chargement, sinon EspoCRM reste incomplet.
 
+### 3.1 bis Blocs de données
+
+Un `<script>` de type `application/json` ou `application/ld+json` ne s'exécute pas ; un chargeur y lit souvent sa
+configuration (EspoCRM). Il reste dans `html`, à sa place, si son type est exactement l'un des deux, sans `src`, et si son
+contenu se lit en JSON. Même règle à la réception et à la lecture (`dataBlock`). L'extension y remplace les données
+personnelles valeur par valeur, comme le texte du document, **sans regarder le nom des clés** : une clé
+`intl-tel-input` n'est pas un numéro de téléphone.
+
+**Limite assumée** (décision du chef d'orchestre, 24/12) : rien des cookies ni du stockage n'est capturé, car on ne sait pas
+trier sûrement un jeton d'une préférence. Une application qui y lit sa session, comme EspoCRM, garde sa copie fixe, avec le
+message « Cette page demande une connexion » dans l'éditeur.
+
 ### 3.2 Cadres du même site (L20)
 
 **Enregistrement** : une liste `frames: [{ id, url?, el?, live?, fixed? }]`.
