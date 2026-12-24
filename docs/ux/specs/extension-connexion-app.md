@@ -39,7 +39,7 @@ Le titre reçoit le focus à l'affichage de chaque état (`tabindex=-1`). La zon
 | 3 | Connexion en cours | — | (titre de la question gardé) | — | « Autoriser » devient « Connexion… » (roue, `aria-busy`), « Annuler » disparaît |
 | 4 | Réussite | Réussite | L’extension est connectée | « Rouvrez-la avec l’icône TutoClick, à droite de la barre d’adresse. Vous pouvez fermer cet onglet. » Ligne discrète : « Se déconnecter de TutoClick, ici ou dans l’extension, déconnecte les deux. » | — |
 | 5 | Annulé | Information | Connexion annulée | « L’extension n’a pas été connectée. Vous pouvez fermer cet onglet. » | — |
-| 6 | Expirée ou déjà utilisée | Attention | Cette demande a expiré | « Elle n’est valable que 5 minutes, une seule fois. Recommencez depuis l’extension : « Se connecter avec TutoClick ». » | — |
+| 6 | Expirée ou déjà utilisée | Attention | Cette demande a expiré | « Elle n’est valable que 5 minutes, une seule fois, et seule la plus récente compte. Recommencez depuis l’extension : « Se connecter avec TutoClick ». » (couvre aussi une demande remplacée par une plus récente) | — |
 | 7 | Non valable | Erreur | Cette demande n’est pas valable | « Le lien est incomplet, ou ne vient pas de l’extension TutoClick. Recommencez depuis l’extension. » | — |
 | 8 | Extension absente | Information | Extension introuvable dans ce navigateur | « Ouvrez cette page dans le navigateur où l’extension est installée, ou installez-la. » | « Installer l’extension » si le lien existe, sinon rien |
 | 9 | Trop d'essais | Attention | Trop d’essais | « Par sécurité, 5 demandes par heure au plus. Réessayez dans une heure. » | — |
@@ -59,3 +59,11 @@ Le titre reçoit le focus à l'affichage de chaque état (`tabindex=-1`). La zon
 - Après une réussite, le popup est sur le choix du mode sans rouvrir la connexion.
 - Une déconnexion dans l'app déconnecte l'extension.
 - Aucune adresse e-mail réelle dans les tests : `@example` seulement.
+
+## Décisions du 24/12, à la construction
+
+- **« Autoriser » :** 136 px au moins, pour que « Connexion… » et sa roue tiennent sans bouger.
+- **Marges de la carte :** 24 px, sur la grille.
+- **« Réessayer » :** il revient sur la question, et la personne reconfirme.
+- **Focus :** il est posé sur le titre, sans anneau visible, car ce n'est pas un contrôle.
+- **Hors banc :** le retour après Google ou un lien par e-mail va sur la page de vérifications à la main.
