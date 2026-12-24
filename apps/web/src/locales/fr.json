@@ -7125,7 +7125,7 @@
       },
       "expired": {
         "title": "Cette demande a expiré",
-        "body": "Elle n’est valable que 5 minutes, une seule fois. Recommencez depuis l’extension : « Se connecter avec TutoClick »."
+        "body": "Elle n’est valable que 5 minutes, une seule fois, et seule la plus récente compte. Recommencez depuis l’extension : « Se connecter avec TutoClick »."
       },
       "invalid": {
         "title": "Cette demande n’est pas valable",

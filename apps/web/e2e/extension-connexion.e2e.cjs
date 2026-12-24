@@ -319,6 +319,34 @@ const sp = (s) => (s || '').replace(/[\u202f\u00a0]/g, ' ').trim();
     await page.context().close();
   }
 
+  // ===== Retour de Google ou d'un lien par e-mail : l'adresse de retour garde la demande =====
+  // Google et l'e-mail eux-mêmes se vérifient à la main ; ici, l'adresse demandée, puis l'arrivée sur cette adresse
+  {
+    const { page } = await open({
+      wait: false,
+      prepare: (s) => {
+        s.signedOut = true;
+      },
+    });
+    let asked = '';
+    await page.route('**/auth/v1/authorize**', (r) => {
+      asked = new URL(r.request().url()).searchParams.get('redirect_to') ?? '';
+      return r.fulfill({ status: 200, contentType: 'text/html', body: 'faux Google' });
+    });
+    await page.getByRole('button', { name: /Google/ }).click();
+    await page.getByText('faux Google').waitFor();
+    ok(
+      new URL(asked).searchParams.get('next') === HERE,
+      `non connecté, puis Google : l’adresse de retour garde la demande (${asked})`,
+    );
+    await page.context().close();
+    const back = await open({ wait: false });
+    await back.page.goto(asked.replace(/^https?:\/\/[^/]+/, APP));
+    await h1(back.page, ASK);
+    ok(back.page.url().endsWith(HERE), 'arrivée sur l’adresse de retour : la question, avec la même demande');
+    await back.page.context().close();
+  }
+
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();
 })().catch((e) => {
