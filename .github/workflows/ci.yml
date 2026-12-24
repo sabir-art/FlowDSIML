@@ -323,6 +323,9 @@ jobs:
       - name: 'Images ajoutées par-dessus la capture : panneau Image, canevas, incrustation à la publication (retours du 24/11 §1)'
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/image-calques.e2e.cjs && THEME=dark node e2e/image-calques.e2e.cjs
+      - name: "Connexion de l'extension par l'app : 12 états, code jamais gardé, changement de compte (1440 et 390 px, clair et sombre)"
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: cd apps/web && for w in 1440 390; do for th in light dark; do WIDTH=$w THEME=$th node e2e/extension-connexion.e2e.cjs || exit 1; done; done
       - name: 'Toasts : fermés par une navigation décidée par la personne, gardés sur la page'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/toasts-navigation.e2e.cjs

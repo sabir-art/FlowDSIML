@@ -3777,3 +3777,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   fonction échoue dans ce cas.
 - La CI rejoue les migrations sur une imitation d'Auth, qui ne verrait pas une mise à jour de Supabase : une étape lance
   donc les vraies images de Postgres et de GoTrue, à des versions fixées à la main.
+- Page `/extension/connexion` : l'app contrôle la demande auprès de l'extension à l'arrivée, puis de nouveau au clic sur
+  « Autoriser », avant de créer le code. « Réessayer » revient à la question et n'autorise jamais à la place de la
+  personne. Une demande remplacée par une plus récente s'affiche comme expirée. Sans réponse de l'extension : 5 s pour le
+  contrôle (« introuvable »), 20 s pour la connexion (« n'a pas abouti »).

@@ -7103,7 +7103,55 @@
     "noLink": "Votre administrateur vous donnera le lien d’installation.",
     "noLinkAdmin": "Le lien d’installation n’est pas encore disponible pour votre espace. Écrivez-nous pour le recevoir.",
     "askSupport": "Écrire au support",
-    "askSubject": "Lien d’installation de l’extension"
+    "askSubject": "Lien d’installation de l’extension",
+    "connect": {
+      "checking": "Vérification de la demande…",
+      "busy": "Connexion…",
+      "allow": "Autoriser",
+      "notYou": "Ce n’est pas vous ?",
+      "change": "Changer de compte",
+      "ask": {
+        "title": "Autoriser l’extension TutoClick à se connecter à votre compte ?",
+        "body": "L’extension pourra créer des démos dans vos espaces, en votre nom."
+      },
+      "done": {
+        "title": "L’extension est connectée",
+        "body": "Rouvrez-la avec l’icône TutoClick, à droite de la barre d’adresse. Vous pouvez fermer cet onglet.",
+        "linked": "Se déconnecter de TutoClick, ici ou dans l’extension, déconnecte les deux."
+      },
+      "cancelled": {
+        "title": "Connexion annulée",
+        "body": "L’extension n’a pas été connectée. Vous pouvez fermer cet onglet."
+      },
+      "expired": {
+        "title": "Cette demande a expiré",
+        "body": "Elle n’est valable que 5 minutes, une seule fois. Recommencez depuis l’extension : « Se connecter avec TutoClick »."
+      },
+      "invalid": {
+        "title": "Cette demande n’est pas valable",
+        "body": "Le lien est incomplet, ou ne vient pas de l’extension TutoClick. Recommencez depuis l’extension."
+      },
+      "absent": {
+        "title": "Extension introuvable dans ce navigateur",
+        "body": "Ouvrez cette page dans le navigateur où l’extension est installée, ou installez-la."
+      },
+      "limit": {
+        "title": "Trop d’essais",
+        "body": "Par sécurité, 5 demandes par heure au plus. Réessayez dans une heure."
+      },
+      "failed": {
+        "title": "La connexion n’a pas abouti",
+        "body": "Problème de réseau ou de serveur. Vos données ne sont pas touchées."
+      },
+      "pending": {
+        "title": "Un lien reçu par e-mail est en attente",
+        "body": "Pour votre sécurité, un seul lien peut être actif à la fois, et connecter l’extension annulerait celui de l’e-mail. Utilisez-le d’abord, ou réessayez dans une heure."
+      },
+      "visitor": {
+        "title": "Ce compte sert seulement à consulter des démos",
+        "body": "L’extension demande un compte membre d’un espace. Connectez-vous avec ce compte-là."
+      }
+    }
   },
   "folders": {
     "collapseColumn": "Replier les dossiers",
