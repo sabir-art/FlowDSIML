@@ -8,7 +8,7 @@ import type { FillTarget } from './messages';
 import { intoCrop } from './frame';
 import { fullHeight, fullPageBlurs } from './fullpage';
 import { prepareTargets } from '@/lib/targets';
-import { clearPlan, fileExists, isUuid, loadPlan, rowExists, savePlan, type SendPlan } from './sendPlan';
+import { clearPlan, isUuid, loadPlan, rowExists, savePlan, type SendPlan } from './sendPlan';
 
 /**
  * Envoi après vérification (spec f1-formation §1) : crée la démo, puis pour chaque capture floute
@@ -19,7 +19,9 @@ import { clearPlan, fileExists, isUuid, loadPlan, rowExists, savePlan, type Send
  *
  * L'envoi est REJOUABLE (lib/sendPlan.ts) : après une coupure, un second essai reprend là où le premier
  * s'est arrêté. La démo, le rang de départ et l'étape de chaque capture sont fixés au premier essai ;
- * une ligne ou une image déjà arrivée compte comme faite. Ni seconde démo, ni étape en double.
+ * une étape déjà dans la base est finie, on ne la renvoie pas. Ni seconde démo, ni étape en double.
+ * Tant que l'étape n'est pas dans la base, son image est REMPLACÉE à chaque essai : un flou ajouté entre
+ * deux essais doit être dans l'image envoyée, jamais l'ancienne, moins floutée.
  */
 export async function sendCaptures(
   captures: PendingCapture[],
@@ -72,6 +74,15 @@ export async function sendCaptures(
   const demoId = plan.demoId;
   const slotCount = captures.filter((c) => plan.slots[c.id]).length;
   const base = plan.base;
+  // Étapes déjà dans la base (essai précédent). On LIT avant d'insérer : sur un espace à sa limite d'étapes,
+  // renvoyer une étape déjà présente serait refusé pour la limite, pas reconnu comme un doublon.
+  const mine = captures.filter((c) => !plan.slots[c.id]).map((c) => stepIdOf(c.id));
+  const present = new Set<string>();
+  if (mine.length) {
+    const got = await supabase.from('steps').select('id').eq('demo_id', demoId).in('id', mine);
+    if (got.error) throw got.error;
+    for (const r of got.data ?? []) present.add(r.id);
+  }
 
   for (const [position, c] of captures.entries()) {
     // Déjà arrivée à un essai précédent : rien à refaire
@@ -80,20 +91,42 @@ export async function sendCaptures(
       onProgress(position + 1);
       continue;
     }
+    const slot = plan.slots[c.id];
+    // L'identifiant de l'étape est celui de la capture, fixé au clic : il ne change pas d'un essai à l'autre
+    const stepId = slot?.id ?? stepIdOf(c.id);
+    // La bulle a elle aussi un identifiant fixe : un essai suivant ne peut pas en créer une seconde
+    const hotspotId = (plan.hotspots[c.id] ??= crypto.randomUUID());
+    await savePlan(plan);
+    // Étape déjà dans la base : elle est finie (image comprise), il ne reste au plus que sa bulle
+    const stepExists = !slot && present.has(stepId);
+    if (stepExists) {
+      const whole0 = hotspotRect(c.click, c.element, c.viewport);
+      const hot0 = await supabase.from('hotspots').insert({
+        id: hotspotId,
+        step_id: stepId,
+        demo_id: demoId,
+        workspace_id: target.workspaceId,
+        ...(intoCrop(whole0, c.frame?.crop ?? null) ?? whole0),
+        title: c.ai?.title ?? defaultHotspotTitle(c.label, 'fr', undefined, undefined, c.kind),
+        ...(c.ai ? { body: c.ai.text } : {}),
+      });
+      if (hot0.error && !rowExists(hot0.error)) throw hot0.error;
+      created.push(stepId);
+      await arrived(plan, c.id);
+      onProgress(position + 1);
+      continue;
+    }
     const { blob, width, height } = await burnBlurs(
       c.image,
       c.zones.filter((z) => z.blur).map((z) => z.rect),
     );
-    const slot = plan.slots[c.id];
-    // L'identifiant de l'étape est celui de la capture, fixé au clic : il ne change pas d'un essai à l'autre
-    const stepId = slot?.id ?? stepIdOf(c.id);
     // Étape remplie : nom de fichier nouveau (pas d'écrasement d'une image d'exemple partagée), choisi une fois
     const path = slot ? slot.path : `${target.workspaceId}/${demoId}/${stepId}.webp`;
+    // Remplacée si un essai précédent l'avait déjà déposée : les flous sont ceux d'aujourd'hui
     const up = await supabase.storage
       .from('captures')
-      .upload(path, blob, { contentType: 'image/webp', upsert: false });
-    // Image déjà arrivée à un essai précédent : c'est fait
-    if (up.error && !fileExists(up.error)) throw up.error;
+      .upload(path, blob, { contentType: 'image/webp', upsert: true });
+    if (up.error) throw up.error;
     // L25-01 : page entière (animation de défilement), floutée par défaut sur tout le document
     let fullPage: Record<string, unknown> | null = null;
     if (c.full) {
@@ -101,8 +134,8 @@ export async function sendCaptures(
       const fpath = `${target.workspaceId}/${demoId}/${stepId}-page.webp`;
       const fu = await supabase.storage
         .from('captures')
-        .upload(fpath, f.blob, { contentType: 'image/webp', upsert: false });
-      if (fu.error && !fileExists(fu.error)) throw fu.error;
+        .upload(fpath, f.blob, { contentType: 'image/webp', upsert: true });
+      if (fu.error) throw fu.error;
       const scale = f.height / fullHeight(c.full.page);
       fullPage = {
         path: fpath,
@@ -197,20 +230,11 @@ export async function sendCaptures(
       ...(Object.keys(options).length ? { options: options as NonNullable<Json> } : {}),
       element_meta: elementMeta,
     });
-    // Étape déjà arrivée à un essai précédent (coupure avant sa bulle) : on ne la réinsère pas
-    const existed = rowExists(ins.error);
-    if (ins.error && !existed) throw ins.error;
+    // Second filet : étape insérée entre la lecture et maintenant (doublon reconnu par la base)
+    if (ins.error && !rowExists(ins.error)) throw ins.error;
     created.push(stepId);
-    if (existed) {
-      const has = await supabase.from('hotspots').select('id').eq('step_id', stepId).limit(1);
-      if (has.error) throw has.error;
-      if (has.data?.length) {
-        await arrived(plan, c.id);
-        onProgress(position + 1);
-        continue;
-      }
-    }
     const hot = await supabase.from('hotspots').insert({
+      id: hotspotId,
       step_id: stepId,
       demo_id: demoId,
       workspace_id: target.workspaceId,
@@ -218,7 +242,7 @@ export async function sendCaptures(
       title: c.ai?.title ?? defaultHotspotTitle(c.label, 'fr', undefined, undefined, c.kind),
       ...(c.ai ? { body: c.ai.text } : {}),
     });
-    if (hot.error) throw hot.error;
+    if (hot.error && !rowExists(hot.error)) throw hot.error;
     await arrived(plan, c.id);
     onProgress(position + 1);
   }
@@ -251,6 +275,7 @@ async function firstPlan(
     newDemo: false,
     base: 0,
     slots: {},
+    hotspots: Object.fromEntries(captures.map((c) => [c.id, crypto.randomUUID()])),
     done: [],
   };
   const lastPosition = async (demoId: string) => {

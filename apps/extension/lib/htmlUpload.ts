@@ -55,7 +55,8 @@ async function ingest(
   html: string,
   url: string,
   security: unknown,
-): Promise<{ path: string; blocked: string[] }> {
+  stepId: string,
+): Promise<{ path: string; blocked: string[] } | 'exists'> {
   const res = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}/functions/v1/html-ingest`, {
     method: 'POST',
     headers: {
@@ -65,13 +66,17 @@ async function ingest(
     },
     // L49 : l'adresse de la page (celle de html_meta.url) sert au réglage « Captures HTML » de l'espace ;
     // les compteurs de la page d'origine complètent ceux que le serveur recalcule (rapport, L49 §3)
-    body: JSON.stringify({ workspaceId, demoId, html, url, security }),
+    // `stepId` : le fichier porte le nom de l'étape, un second dépôt le remplace tant que l'étape n'existe pas.
+    // Un serveur plus ancien l'ignore et choisit le nom : on utilise toujours le chemin qu'il rend.
+    body: JSON.stringify({ workspaceId, demoId, html, url, security, stepId }),
   });
   const body = (await res.json().catch(() => ({}))) as {
     path?: string;
     error?: string;
     security?: { blocked?: unknown };
   };
+  // L'étape est déjà dans la base : la page est finie, rien n'a été touché
+  if (res.status === 409 && body.error === 'STEP_EXISTS') return 'exists';
   if (!res.ok || !body.path) throw new Error(body.error ?? `HTTP ${res.status}`);
   const blocked = Array.isArray(body.security?.blocked) ? body.security.blocked.map(String) : [];
   return { path: body.path, blocked };
@@ -134,6 +139,7 @@ export async function sendHtml(
       newDemo: !target.appendTo,
       first: 0,
       stepIds: Object.fromEntries(orders.map((o) => [o, crypto.randomUUID()])),
+      hotspots: Object.fromEntries(orders.map((o) => [o, crypto.randomUUID()])),
       files: {},
       done: [],
     };
@@ -205,6 +211,33 @@ export async function sendHtml(
       dropped.push({ label: l.label, host });
     }
   };
+  // Étapes déjà dans la base (essai précédent). On LIT avant d'insérer : sur un espace à sa limite d'étapes,
+  // renvoyer une étape déjà présente serait refusé pour la limite, pas reconnu comme un doublon.
+  const present = new Set<string>();
+  {
+    const got = await supabase.from('steps').select('id').eq('demo_id', demoId).in('id', stepIds);
+    if (got.error) throw got.error;
+    for (const r of got.data ?? []) present.add(r.id);
+  }
+  /** Bulle de la page (démo guidée), à identifiant fixe : aucun essai ne peut en créer une seconde. */
+  const putHotspot = async (i: number, p: SendPage) => {
+    if (!p.clickSel || target.kind !== 'guided') return;
+    const hot = await supabase.from('hotspots').insert({
+      id: (plan.hotspots[p.order] ??= crypto.randomUUID()),
+      step_id: stepIds[i]!,
+      demo_id: demoId,
+      workspace_id: target.workspaceId,
+      sel: p.clickSel.slice(0, 500),
+      ...(p.clickRect ?? { x: 0.5, y: 0.5, w: 0.02, h: 0.02 }),
+      title: defaultHotspotTitle(p.clickLabel ?? '', 'fr', p.clickTyped, p.clickTypedKind, p.clickKind),
+    });
+    if (hot.error && !rowExists(hot.error)) throw hot.error;
+  };
+  const finish = async (i: number, p: SendPage) => {
+    plan.done.push(p.order);
+    await saveHtmlPlan(plan);
+    onProgress(i + 1);
+  };
   for (const [i, p] of ordered.entries()) {
     // Page déjà arrivée à un essai précédent : rien à refaire (ses liens refusés restent dits à la fin)
     if (plan.done.includes(p.order)) {
@@ -212,19 +245,34 @@ export async function sendHtml(
       onProgress(i + 1);
       continue;
     }
+    // Étape déjà dans la base : la page est finie, il ne reste au plus que sa bulle
+    if (present.has(stepIds[i]!)) {
+      dropLinks(p, plan.files[p.order]?.blocked ?? []);
+      await putHotspot(i, p);
+      await finish(i, p);
+      continue;
+    }
     // Fichier déjà déposé à un essai précédent : on le reprend, la page n'est pas déposée deux fois
     // (sauf si son contenu a changé entre-temps : une donnée masquée depuis doit l'être dans le fichier)
     const sig = contentSig(p.html + JSON.stringify(p.liveSend ?? null));
     let file = plan.files[p.order];
     if (!file || file.sig !== sig) {
-      const { path, blocked } = await ingest(
+      const sent = await ingest(
         s.session.access_token,
         target.workspaceId,
         demoId,
         p.html,
         safePageUrl(p.url),
         p.security,
+        stepIds[i]!,
       );
+      // Le serveur dit que l'étape existe déjà (insérée entre la lecture et maintenant) : page finie
+      if (sent === 'exists') {
+        await putHotspot(i, p);
+        await finish(i, p);
+        continue;
+      }
+      const { path, blocked } = sent;
       // D16 : enregistrement vivant pour toute capture HTML, démo guidée comprise
       const live = p.liveSend
         ? await ingestLive(s.session.access_token, target.workspaceId, demoId, path, {
@@ -276,29 +324,10 @@ export async function sendHtml(
         ...(live ? { live: live.live } : {}),
       } as unknown as NonNullable<Json>,
     });
-    // Étape déjà arrivée à un essai précédent (coupure avant sa bulle) : on ne la réinsère pas
-    const existed = rowExists(ins.error);
-    if (ins.error && !existed) throw ins.error;
-    let hasHotspot = false;
-    if (existed && p.clickSel && target.kind === 'guided') {
-      const has = await supabase.from('hotspots').select('id').eq('step_id', stepIds[i]!).limit(1);
-      if (has.error) throw has.error;
-      hasHotspot = !!has.data?.length;
-    }
-    if (p.clickSel && target.kind === 'guided' && !hasHotspot) {
-      const hot = await supabase.from('hotspots').insert({
-        step_id: stepIds[i]!,
-        demo_id: demoId,
-        workspace_id: target.workspaceId,
-        sel: p.clickSel.slice(0, 500),
-        ...(p.clickRect ?? { x: 0.5, y: 0.5, w: 0.02, h: 0.02 }),
-        title: defaultHotspotTitle(p.clickLabel ?? '', 'fr', p.clickTyped, p.clickTypedKind, p.clickKind),
-      });
-      if (hot.error) throw hot.error;
-    }
-    plan.done.push(p.order);
-    await saveHtmlPlan(plan);
-    onProgress(i + 1);
+    // Second filet : étape insérée entre la lecture et maintenant (doublon reconnu par la base)
+    if (ins.error && !rowExists(ins.error)) throw ins.error;
+    await putHotspot(i, p);
+    await finish(i, p);
   }
   await clearHtmlPlan();
   return { demoId, dropped, stepIds };

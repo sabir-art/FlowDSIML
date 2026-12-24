@@ -91,7 +91,7 @@ const site = require('http').createServer((req, res) => {
   await review.waitForSelector('#send', { timeout: 30000 });
 
   // Base jouée par le test : unicité des identifiants, comme la vraie
-  const base = { demos: [], steps: [], hotspots: [], depots: 0 };
+  const base = { demos: [], steps: [], hotspots: [], depots: 0, noms: [], renvoyees: 0 };
   let coupure = 2; // la 2e insertion d'étape tombe pendant une coupure de réseau
   const json = (route, status, body) =>
     route.fulfill({
@@ -113,10 +113,24 @@ const site = require('http').createServer((req, res) => {
   });
   await ctx.route('**/rest/v1/steps**', (route) => {
     const req = route.request();
+    // Lecture des étapes déjà présentes parmi celles de l'envoi (« id=in.(…) »)
+    const parmi = /[?&]id=in\.\(([^)]*)\)/.exec(decodeURIComponent(req.url()))?.[1];
+    if (req.method() === 'GET' && parmi !== undefined && /select=id(&|$)/.test(req.url())) {
+      const ids = parmi.split(',').map((x) => x.replace(/"/g, ''));
+      return json(
+        route,
+        200,
+        base.steps.filter((x) => ids.includes(x.id)).map((x) => ({ id: x.id })),
+      );
+    }
     if (req.method() !== 'POST') return route.continue();
     if (--coupure === 0) return route.abort('internetdisconnected');
     const b = req.postDataJSON();
-    if (base.steps.some((x) => x.id === b.id)) return doublon(route);
+    // Comme la vraie base sur un espace à sa limite : étape déjà présente refusée pour la limite du plan
+    if (base.steps.some((x) => x.id === b.id)) {
+      base.renvoyees++;
+      return json(route, 400, { code: 'P0001', message: 'PLAN_LIMIT:steps_per_demo' });
+    }
     base.steps.push(b);
     return json(route, 201, null);
   });
@@ -137,7 +151,10 @@ const site = require('http').createServer((req, res) => {
   // Dépôts de pages (copie fixe) : comptés, puis servis par le faux serveur
   await ctx.route('**/functions/v1/html-ingest**', (route) => {
     const b = route.request().postDataJSON();
-    if (typeof b?.html === 'string') base.depots++;
+    if (typeof b?.html === 'string') {
+      base.depots++;
+      base.noms.push(b.stepId ?? null);
+    }
     return route.continue();
   });
 
@@ -184,6 +201,12 @@ const site = require('http').createServer((req, res) => {
     `deux étapes distinctes à leur rang, aucune en double (${base.steps.length} étapes, rangs ${rangs.join()})`,
   );
   ok(base.depots === 2, `chaque page déposée une seule fois (${base.depots} dépôts)`);
+  const ids = base.steps.map((x) => x.id).sort();
+  ok(
+    base.noms.every((n) => typeof n === 'string') && [...base.noms].sort().join() === ids.join(),
+    `chaque dépôt porte l’identifiant de son étape, pour que le serveur nomme le fichier (${base.noms.length} dépôts)`,
+  );
+  ok(base.renvoyees === 0, `aucune étape déjà présente n’est renvoyée (${base.renvoyees})`);
   ok(
     base.steps.every((x) => x.demo_id === base.demos[0]?.id),
     'toutes les étapes sont dans la même démo',

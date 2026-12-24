@@ -7,6 +7,8 @@
  *  2. Second « Envoyer » : une seule démo, trois étapes distinctes à leur rang, une bulle par étape, trois
  *     images ; rien en double.
  *  3. L'éditeur s'ouvre sur cette démo ; les captures sont retirées du navigateur.
+ * La base jouée refuse une étape déjà présente pour la limite du plan, comme la vraie sur un espace plein :
+ * l'envoi doit lire avant d'insérer. Un flou ajouté entre deux essais doit être dans l'image finale.
  * Deux cas : nouvelle démo coupée avant une étape ; ajout à une démo existante coupé entre une étape et sa
  * bulle (aucune démo créée, étapes à la suite du dernier rang, une seule bulle par étape).
  * Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
@@ -89,7 +91,7 @@ async function jouer(cas) {
   await review.waitForSelector('#state.is-done');
   await review.waitForSelector('#rail .rv-thumb');
   // Base jouée par le test : unicité des identifiants et des fichiers, comme la vraie
-  const base = { demos: [], steps: [], hotspots: [], fichiers: [] };
+  const base = { demos: [], steps: [], hotspots: [], fichiers: [], depots: {}, lectures: 0, renvoyees: 0 };
   let coupure = 2; // la 2e insertion (étape ou bulle, selon le cas) tombe pendant une coupure de réseau
   const json = (route, status, body) =>
     route.fulfill({
@@ -111,10 +113,26 @@ async function jouer(cas) {
   });
   await ctx.route('**/rest/v1/steps**', (route) => {
     const req = route.request();
+    // Lecture des étapes déjà présentes parmi celles de l'envoi (« id=in.(…) »)
+    const parmi = /[?&]id=in\.\(([^)]*)\)/.exec(decodeURIComponent(req.url()))?.[1];
+    if (req.method() === 'GET' && parmi !== undefined && /select=id(&|$)/.test(req.url())) {
+      const ids = parmi.split(',').map((x) => x.replace(/"/g, ''));
+      base.lectures++;
+      return json(
+        route,
+        200,
+        base.steps.filter((x) => ids.includes(x.id)).map((x) => ({ id: x.id })),
+      );
+    }
     if (req.method() !== 'POST') return route.continue();
     if (cas.coupe === 'steps' && --coupure === 0) return route.abort('internetdisconnected');
     const b = req.postDataJSON();
-    if (base.steps.some((x) => x.id === b.id)) return doublon(route);
+    // Comme la vraie base sur un espace à sa limite : une étape déjà présente est refusée pour la limite du
+    // plan, AVANT d'être reconnue comme un doublon. L'envoi doit donc lire avant d'insérer.
+    if (base.steps.some((x) => x.id === b.id)) {
+      base.renvoyees++;
+      return json(route, 400, { code: 'P0001', message: 'PLAN_LIMIT:steps_per_demo' });
+    }
     base.steps.push(b);
     return json(route, 201, null);
   });
@@ -138,13 +156,17 @@ async function jouer(cas) {
   await ctx.route('**/storage/v1/object/captures/**', (route) => {
     if (route.request().method() !== 'POST') return route.continue();
     const chemin = route.request().url().split('/storage/v1/object/captures/')[1];
-    if (base.fichiers.includes(chemin))
+    const remplace = route.request().headers()['x-upsert'] === 'true';
+    if (base.fichiers.includes(chemin) && !remplace)
       return json(route, 400, {
         statusCode: '409',
         error: 'Duplicate',
         message: 'The resource already exists',
       });
-    base.fichiers.push(chemin);
+    if (!base.fichiers.includes(chemin)) base.fichiers.push(chemin);
+    // Chaque dépôt est gardé (empreinte du contenu) : le dernier est celui qui reste dans le stockage
+    const corps = route.request().postDataBuffer() ?? Buffer.alloc(0);
+    (base.depots[chemin] ??= []).push(require('crypto').createHash('md5').update(corps).digest('hex'));
     return json(route, 200, { Key: `captures/${chemin}`, Id: 'x' });
   });
 
@@ -159,6 +181,12 @@ async function jouer(cas) {
     await review.waitForSelector('#rail .rv-thumb');
   }
   const N = cas.nom;
+  // Cas « flou ajouté entre deux essais » : la 2e capture part d'abord SANS flou (détection décochée)
+  const basculer = async () => {
+    await review.locator('#rail .rv-thumb').nth(1).click();
+    await review.locator('#zones [data-toggle]').first().click();
+  };
+  if (cas.flou) await basculer();
   const demoVisee = cas.ajout ?? null;
   // 1. Premier envoi : coupure à la deuxième insertion
   await review.click('#send');
@@ -182,6 +210,8 @@ async function jouer(cas) {
     `${N} · l’écran dit que les captures sont gardées (${apres1.texte})`,
   );
 
+  // Entre les deux essais, la personne coche le flou de la 2e capture (déjà déposée sans flou)
+  if (cas.flou) await basculer();
   // 2. Second « Envoyer », réseau revenu
   const parti = review.waitForURL(/#\/demos\/[^/]+\/edit/, { timeout: 30000 }).then(
     () => true,
@@ -206,6 +236,26 @@ async function jouer(cas) {
     `${N} · une bulle par étape (${parEtape.join()})`,
   );
   ok(base.fichiers.length === 3, `${N} · trois images, aucune en double (${base.fichiers.length})`);
+  ok(
+    base.lectures >= 2 && base.renvoyees === 0,
+    `${N} · l’envoi lit les étapes déjà présentes avant d’insérer : aucune n’est renvoyée (${base.renvoyees} renvoyée, ${base.lectures} lectures)`,
+  );
+  if (cas.flou) {
+    // 1re étape : finie au premier essai, image déposée une fois. 2e : image déposée sans flou, étape
+    // jamais insérée ; au second essai l'image floutée la remplace.
+    const de = (rang) => {
+      const id = base.steps.find((x) => x.position === rang)?.id;
+      return base.depots[base.fichiers.find((c) => c.includes(id))] ?? [];
+    };
+    ok(
+      de(0).length === 1,
+      `${N} · l’image d’une étape déjà arrivée n’est pas redéposée (${de(0).length} dépôt)`,
+    );
+    ok(
+      de(1).length === 2 && de(1)[0] !== de(1)[1],
+      `${N} · flou ajouté entre deux essais : l’image floutée remplace celle déposée avant la coupure (${de(1).length} dépôts, contenu ${de(1)[0] === de(1)[1] ? 'identique' : 'différent'})`,
+    );
+  }
   ok(
     base.steps.every((x) => x.demo_id === demo),
     `${N} · toutes les étapes sont dans la même démo`,
@@ -232,7 +282,7 @@ async function jouer(cas) {
 (async () => {
   await new Promise((r) => site.listen(0, r));
   SITE = `http://localhost:${site.address().port}`;
-  await jouer({ nom: 'nouvelle démo', coupe: 'steps' });
+  await jouer({ nom: 'nouvelle démo', coupe: 'steps', flou: true });
   await jouer({ nom: 'ajout à une démo', coupe: 'hotspots', ajout: '22222222-2222-4222-8222-222222222222' });
   site.close();
 })().catch((e) => {

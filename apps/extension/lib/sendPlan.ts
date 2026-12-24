@@ -19,6 +19,8 @@ export interface SendPlan {
   base: number;
   /** Capture guidée : étape « À capturer » remplie par chaque capture, et le nom de fichier choisi. */
   slots: Record<string, { id: string; options: Record<string, unknown>; path: string }>;
+  /** Identifiant de la bulle de chaque capture, fixé une fois : aucun essai ne peut en créer une seconde. */
+  hotspots: Record<string, string>;
   /** Captures dont l'étape et la bulle sont arrivées. */
   done: string[];
 }
@@ -30,6 +32,7 @@ const KEY = 'fd.sendPlan';
 export async function loadPlan(captureIds: string[]): Promise<SendPlan | null> {
   const plan = (await browser.storage.local.get(KEY))[KEY] as SendPlan | undefined;
   if (!plan || !Array.isArray(plan.captures)) return null;
+  plan.hotspots ??= {};
   // Plan d'une capture précédente (annulée, remplacée) : il ne vaut plus rien
   if (!plan.captures.some((id) => captureIds.includes(id))) {
     await clearPlan();
@@ -61,6 +64,8 @@ export interface HtmlSendPlan {
   first: number;
   /** Identifiant d'étape de chaque page, par rang d'origine. */
   stepIds: Record<number, string>;
+  /** Identifiant de la bulle de chaque page (démo guidée), par rang d'origine. */
+  hotspots: Record<number, string>;
   /** Pages déposées : chemin du fichier, liens refusés par le serveur, enregistrement vivant. */
   files: Record<
     number,
@@ -81,6 +86,7 @@ const HTML_KEY = 'fd.htmlSendPlan';
 export async function loadHtmlPlan(orders: number[]): Promise<HtmlSendPlan | null> {
   const plan = (await browser.storage.local.get(HTML_KEY))[HTML_KEY] as HtmlSendPlan | undefined;
   if (!plan || !Array.isArray(plan.pages)) return null;
+  plan.hotspots ??= {};
   // Un plan ne vaut que pour les mêmes pages : une page retirée ou ajoutée change les liens entre elles
   const same = plan.pages.length === orders.length && plan.pages.every((o, i) => o === orders[i]);
   if (!same) {
