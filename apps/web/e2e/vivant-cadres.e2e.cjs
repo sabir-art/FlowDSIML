@@ -110,7 +110,8 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
     );
     ok(await texte(p, 'reçu 42'), 'cadre écrit par la page : lecture enregistrée rejouée');
     ok(await texte(p, 'envoi 200'), 'cadre écrit par la page : écriture en succès fictif');
-    const video = await texte(p, 'Vidéo admise');
+    // Texte sans accent : WebKit lit la page simulée sans tenir compte de son encodage annoncé
+    const video = await texte(p, 'Lecteur admis');
     ok(video, 'lecteur vidéo admis : affiché');
     // Détails écrits seulement si la vidéo manque (un navigateur peut refuser autrement)
     if (!video) {

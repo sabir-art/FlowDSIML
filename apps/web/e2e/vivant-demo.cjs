@@ -93,7 +93,7 @@ async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null) {
       : r.fulfill({ status: 404, headers: cors, body: '' });
   });
   await ctx.route('https://www.youtube.com/**', (r) =>
-    r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<p>Vidéo admise</p>' }),
+    r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<p>Lecteur admis</p>' }),
   );
   await p.goto(`${PLAYER}/#/d/${DEMO}`);
   await p.locator('.p-html-frame iframe').first().waitFor();
