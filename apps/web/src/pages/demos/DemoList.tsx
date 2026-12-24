@@ -306,7 +306,7 @@ function HeadBox({ demos, pick }: { demos: Demo[]; pick: DemoPick }) {
  * r108 §1 : illustration du type de la démo quand elle n'a ni vignette ni capture (dessin partagé avec le Catalogue
  * public, packages/player-core/typeArt). Texte statique, aucune donnée de l'utilisateur.
  */
-function TypeArt({ type }: { type: ContentType }) {
+export function TypeArt({ type }: { type: ContentType }) {
   return (
     <span className="demo-art" dangerouslySetInnerHTML={{ __html: typeArtSvg(type, 'demo-art__svg') }} />
   );

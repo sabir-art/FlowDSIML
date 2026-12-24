@@ -3596,3 +3596,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Catalogue : le bandeau de la carte est bien plus large que 16:10. Le dessin y est montré entier, centré, sur le fond
   de l'illustration prolongé, au lieu d'être recadré (sinon la pastille `</>` était coupée). Le type vient de
   `center_demos` (nouvelle migration) ; une publication sans type (ancienne réponse) montre Captures.
+
+## 24/12 · r108 §2, vignette choisie (dev)
+
+- Fichier de la vignette : fait comme l'image publiée de l'étape (images ajoutées visibles, masques incrustés dans
+  les pixels, recadrage découpé), pour ne jamais publier en vignette une zone masquée. Nom
+  « <espace>/<démo>/cover-<étape>-<aléa>.webp » : l'étape d'origine se lit dans le nom (menus de l'éditeur).
+- Publication : un déclencheur sur `demo_versions` ajoute « cover » au manifeste seulement si le chemin est dans
+  l'espace de la démo (sinon il retire une « cover » apportée). L'application copie ensuite le fichier tel quel dans
+  `published`. publish_demo n'a pas été recopiée (400 lignes) pour une ligne de plus.
+- Le catalogue public (center_demos) montre la vignette choisie avant la première capture. Les modules du Centre de
+  formation (sections) gardent la première capture : hors de ce lot, à demander à l'UX.
+- Fenêtre « Changer la vignette… » : pas de maquette (la planche ne montre que les illustrations). Faite d'après la
+  spec avec la modale commune (640 px, `dialog.cov-dlg`), grille en `radiogroup` de boutons `radio`. À recetter.
+- Éditeur : le choix passe par `updateDemo` (enregistrement et Ctrl + Z de l'éditeur). « Utiliser l'image affichée
+  comme vignette » n'est proposée que sur l'étape vidéo affichée (l'image vient du canevas) ; la vidéo est publiée
+  sans masque de l'éditeur, l'image est donc prise telle quelle.
+- Démo dupliquée : garde le chemin de la vignette de l'original (même espace), comme avant pour `cover_path`.

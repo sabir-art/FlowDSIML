@@ -106,6 +106,16 @@ export const signedCaptureUrls = (paths: string[]) =>
 export const removeVideos = (paths: string[]) => supabase.storage.from('videos').remove(paths);
 export const removePublished = (paths: string[]) => supabase.storage.from('published').remove(paths);
 
+// ----- Vignette choisie (r108) -----
+/** Étapes d'une démo proposées comme vignette, dans l'ordre (image, masques et calques pour la copie). */
+export const coverSteps = (demoId: string) =>
+  supabase
+    .from('steps')
+    .select('id, position, title, kind, image_path, blurs, options')
+    .eq('demo_id', demoId)
+    .is('deleted_at', null)
+    .order('position');
+
 // ----- Prise en main et compte -----
 export const saveOnboardingPrefs = (row: TablesInsert<'onboarding_prefs'>) =>
   supabase.from('onboarding_prefs').upsert(row, { onConflict: 'user_id,workspace_id' });

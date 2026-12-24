@@ -25,14 +25,15 @@
   },
   "apps/web/src/pages/demos/demos.css": {
     "page.css": ["demos", "list", "search", "ph", "main", "*"],
-    "liste.css": ["demo", "dt", "tg", "ct", "card", "fake", "dot", "menu", "sb"],
+    "liste.css": ["demo", "dt", "tg", "ct", "card", "menu", "sb"],
     "nouvelle-demo.css": ["nd", "new"],
     "modeles.css": ["tpl"],
     "prise-en-main.css": ["onb", "gs", "onboarding", "next"],
     "indicateurs.css": ["kpi"],
     "acces-dossier.css": ["fa"],
     "dossiers.css": ["fcol"],
-    "selection.css": ["sel"]
+    "selection.css": ["sel"],
+    "vignette.css": ["cov"]
   },
   "packages/ui/src/base.css": {
     "base-socle.css": ["mk", "fd-btn", "*"],

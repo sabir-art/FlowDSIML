@@ -1,0 +1,75 @@
+/* r108 §2 : fenêtre « Changer la vignette… » (640 px) : vignette actuelle en grand, grille des choix à sélection
+   simple, contour de r095 (2 px focus) sur le choix. */
+dialog.cov-dlg {
+  width: 640px;
+}
+/* ===== Vignette actuelle ===== */
+.cov-now {
+  position: relative;
+  display: grid;
+  place-items: center;
+  /* 16:10 sur 240 px de haut au plus, toute la largeur à 390 px */
+  width: min(100%, 384px);
+  aspect-ratio: 16 / 10;
+  margin: 0 auto var(--fd-space-4);
+  overflow: hidden;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-color-surface-sunken);
+}
+.cov-now img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* ===== Grille des choix ===== */
+.cov-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: var(--fd-space-3);
+}
+.cov-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fd-color-text);
+  text-align: left;
+  cursor: pointer;
+}
+.cov-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-control);
+  background: var(--fd-color-surface-sunken);
+}
+.cov-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Choix : contour de r095, par-dessus la miniature */
+.cov-tile.is-on .cov-thumb {
+  outline: 2px solid var(--fd-color-focus);
+  outline-offset: -1px;
+}
+.cov-tile:hover .cov-thumb {
+  border-color: var(--fd-color-border-strong);
+}
+.cov-label {
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cov-dlg .fd-help {
+  margin: var(--fd-space-3) 0 0;
+}
