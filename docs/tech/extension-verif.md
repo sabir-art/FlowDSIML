@@ -1,4 +1,4 @@
-# Extension : vérifications à la main avant la 0.4.3
+# Extension : vérifications à la main avant la 0.4.4
 
 Cette page est pour le propriétaire. Elle liste ce que les tests automatiques **ne peuvent pas** vérifier,
 parce qu'ils tournent dans un navigateur sans écran : le vrai popup, les fenêtres de Chrome, la vraie
@@ -9,11 +9,11 @@ numéro et ce que vous avez vu (une capture d'écran aide beaucoup) et envoyez-l
 
 ## Installer la version à vérifier
 
-La version 0.4.3 n'est pas encore sur le Chrome Web Store (les 0.4.0, 0.4.1 et 0.4.2 n'ont pas été publiées :
-la 0.4.3 les remplace et contient tout ce qu'elles apportaient) : vous l'installez à la main, à partir d'un
-fichier que le chef d'orchestre vous transmet. Comptez cinq minutes.
+La version 0.4.4 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2 déjà
+transmis (la 0.4.3 n'a pas été transmise) et contient tout ce qu'ils apportaient : vous l'installez à la main, à partir d'un fichier que
+le chef d'orchestre vous transmet. Comptez cinq minutes.
 
-1. Récupérez le fichier `flowdsimlextension-0.4.3-chrome.zip` transmis par le chef d'orchestre.
+1. Récupérez le fichier `flowdsimlextension-0.4.4-chrome.zip` transmis par le chef d'orchestre.
 2. Décompressez-le : double-cliquez dessus (Mac), ou clic droit puis « Extraire tout » (Windows). Vous
    obtenez un dossier. Gardez-le à un endroit stable (Documents, par exemple) : Chrome en a besoin tant que
    vous utilisez cette version.
@@ -22,7 +22,7 @@ fichier que le chef d'orchestre vous transmet. Comptez cinq minutes.
    interrupteur, le temps des essais. Deux versions actives en même temps se gênent.
 5. En haut à droite, activez « Mode développeur ».
 6. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier de l'étape 2.
-7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.3**.
+7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.4**.
 8. Cliquez sur l'icône en forme de pièce de puzzle, à droite de la barre d'adresse, puis sur l'épingle à
    côté de « TutoClick Capture » : l'icône reste visible.
 
@@ -33,7 +33,7 @@ Store. Vous pouvez alors désactiver « Mode développeur ».
 
 Texte en français simple, à coller tel quel dans « Nouveautés » :
 
-> **Version 0.4.3**
+> **Version 0.4.4**
 >
 > Plus fiable sur les vrais sites :
 >
@@ -53,6 +53,8 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 >   double.
 > - Si vous fermez le navigateur avant d'avoir envoyé, TutoClick vous propose au retour de reprendre
 >   l'envoi ou de supprimer la capture. Rien n'est effacé sans vous le demander.
+> - Si la démo où vous ajoutez des étapes a été supprimée entre-temps, TutoClick vous le dit avant d'envoyer
+>   quoi que ce soit. Vos captures restent dans le navigateur.
 > - La copie HTML d'une page avec un très grand tableau ne reste plus bloquée de longues secondes.
 > - Dans une copie HTML, un agenda ou un tableau s'ouvre là où vous l'aviez fait défiler, et non plus
 >   tout en haut.
@@ -66,6 +68,7 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 > - Si votre adresse n'est pas encore confirmée, vous pouvez renvoyer l'e-mail de confirmation.
 > - Quand un envoi échoue faute de connexion, TutoClick vous dit que vos captures sont gardées.
 > - Les messages d'erreur sont en français et disent quoi faire.
+> - Juste après la connexion, le menu affiche le bon nombre de membres de chaque espace.
 > - La barre s'adapte aux fenêtres étroites sans rien couper.
 > - L'écran de vérification distingue ce qui est visible dans vos pages de ce qui est remplacé par
 >   précaution dans les données chargées par le site.
@@ -80,13 +83,27 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 >
 > Vos données restent protégées : les données personnelles repérées sont remplacées ou floutées avant
 > tout envoi, et le texte tapé dans un champ n'est jamais copié. Un mot de passe ou une adresse e-mail
-> qu'un site écrit dans l'adresse de la page n'est plus enregistré avec l'étape. Cette version ne demande aucune
-> autorisation de plus.
+> qu'un site écrit dans l'adresse de la page n'est plus enregistré avec l'étape.
+>
+> Sécurité renforcée dans cette version :
+>
+> - Sur un ordinateur partagé, une capture pas encore envoyée n'est visible que par le compte qui l'a faite.
+>   Un autre compte est seulement prévenu qu'elle existe, et doit confirmer avant de la supprimer.
+> - Votre session n'est plus accessible depuis les pages que vous visitez.
+> - Après « Se déconnecter », l'extension ne garde plus aucun repère de votre compte.
+>
+> Cette version ne demande aucune autorisation de plus.
+
+Ce qui est nouveau depuis la version de travail 0.4.3, pour mémoire : l'ajout à une démo supprimée, le nombre de membres
+juste après la connexion, et les trois points de sécurité (revue du 24 décembre,
+`docs/tech/extension-securite.md`). Deux nouveautés sont dans le code mais **éteintes** dans ce paquet, parce
+qu'elles attendent leur partie du lecteur : les scripts chargés à la demande et les cadres du même site dans les
+démos rejouées (`docs/tech/extension-vrais-sites.md`, L23 et L20).
 
 ## Avant de commencer
 
 - Un ordinateur avec Google Chrome, un micro et, si possible, une webcam.
-- L'extension TutoClick en version 0.4.3, installée et épinglée comme expliqué ci-dessus.
+- L'extension TutoClick en version 0.4.4, installée et épinglée comme expliqué ci-dessus.
 - Votre compte TutoClick, dans un espace réservé aux essais (créez un espace « Essais » si besoin).
   N'utilisez pas de données réelles de clients pendant ces essais.
 - Trois sites ouverts dans des onglets : une page de Wikipédia, un site d'actualité (avec publicités et
@@ -175,6 +192,10 @@ d'un onglet.
 | 7.9 | Dans votre application de test, envoyez un formulaire de recherche (l'adresse finit par `?q=…`), en capture d'écran. Dans l'éditeur, regardez l'adresse de l'étape. | L'adresse est celle de la page. Si elle contenait un mot de passe, un jeton ou une adresse e-mail, cette valeur est remplacée par `***`. |
 
 | 7.10 | Faites une copie HTML d'une page de votre application qui contient une carte (plan) ou un éditeur de texte riche. Ouvrez la démo dans l'éditeur. | La carte est complète (pas d'images « accès bloqué »). Le texte de l'éditeur est là, avec sa mise en forme. |
+
+| 7.12 | Faites une capture d'écran, fermez l'écran de vérification **sans envoyer**. Dans le popup, menu ⋯, « Se déconnecter ». Connectez-vous avec un **autre** compte d'essai. | Le popup dit « Une capture d'un autre compte attend sur ce navigateur », sans en montrer le titre ni le nombre d'étapes, et ne propose que « Supprimer ». Ne supprimez pas. Reconnectez-vous avec le premier compte : il retrouve sa capture, avec « Vérifier et envoyer ». |
+| 7.13 | Avec le second compte, sur la carte du point 7.12, cliquez sur « Supprimer ». | Une confirmation demande « Supprimer cette capture ? ». Après « Supprimer la capture », les 4 modes reviennent. |
+| 7.14 | Choisissez « Ajouter à une démo » et une démo d'essai. Faites une capture, et laissez l'écran de vérification ouvert. Dans TutoClick, supprimez cette démo. Revenez à l'écran de vérification et envoyez. | Un message dit « Cette démo n'existe plus, ou vous ne pouvez plus la modifier. Rien n'a été envoyé : vos captures restent dans ce navigateur. ». Rien n'est ajouté nulle part. |
 
 ### 7.11 « Se connecter avec TutoClick » avec Google, puis avec un lien reçu par e-mail
 
