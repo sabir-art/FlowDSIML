@@ -431,7 +431,7 @@ export const FRAME_RUNTIME = `(function () {
   function nodeOf(el) {
     var vis = el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' ? ''
       : (el.innerText || el.textContent || '');
-    vis = vis.replace(/\s+/g, ' ').trim();
+    vis = vis.replace(/\\s+/g, ' ').trim();
     var alt = el.getAttribute('aria-label') || el.getAttribute('alt') || el.getAttribute('placeholder') || '';
     return { tag: el.tagName.toLowerCase(), role: (el.getAttribute('role') || '').slice(0, 40),
       text: (vis || alt.trim()).slice(0, 80) };

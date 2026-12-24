@@ -205,6 +205,17 @@ const page = (h1) => `<!doctype html><html><head><meta charset="utf-8"><title>${
   // Clavier : Tab (élément suivant), Échap (parent)
   // Coin gauche du titre : la barre d'actions de l'élément précédent peut en recouvrir le centre
   await frame.locator('h1').click({ position: { x: 6, y: 6 } });
+  await p
+    .waitForFunction(() => /^Titre/.test(document.querySelector('.eltb-tag')?.textContent ?? ''), null, {
+      timeout: 5000,
+    })
+    .catch(() => {});
+  const h1Text = (await frame.locator('h1').innerText()).replace(/\s+/g, ' ').trim();
+  const h1Pill = (await p.locator('.eltb-tag').innerText()).replace(/\s+/g, ' ');
+  ok(
+    h1Pill === `Titre « ${h1Text.length > 24 ? `${h1Text.slice(0, 23).trimEnd()}…` : h1Text} »`,
+    `r109 B1 : titre nommé avec son texte, espaces gardés (${h1Pill})`,
+  );
   await frame.locator('body').press('Escape');
   await p.waitForTimeout(200);
   ok((await p.getByText('Élément · Zone principale').count()) === 1, 'Échap : élément parent');
