@@ -6467,6 +6467,18 @@
     "noDaily": "Pas encore de données jour par jour pour cet indicateur",
     "chartLabel_one": "{{metric}} sur {{count}} jour, comparé à la période précédente",
     "chartLabel_other": "{{metric}} sur {{count}} jours, comparé à la période précédente",
+    "dayValue": "{{date}} · {{value}}",
+    "chartKeys": "Flèches gauche et droite : valeur de chaque jour. Échap : masquer la valeur.",
+    "vsShort_one": "vs {{count}} j préc.",
+    "vsShort_other": "vs {{count}} j préc.",
+    "unit": {
+      "views_one": "{{value}} vue",
+      "views_other": "{{value}} vues",
+      "visitors_one": "{{value}} visiteur",
+      "visitors_other": "{{value}} visiteurs",
+      "leads_one": "{{value}} lead",
+      "leads_other": "{{value}} leads"
+    },
     "views": "Vues",
     "visitors": "Visiteurs",
     "visitorsUnique": "Visiteurs uniques",

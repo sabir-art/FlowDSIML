@@ -3684,3 +3684,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
     collant à 72 px ; deux blocs collants dans la même colonne se seraient chevauchés. Sous 1280 px, rien ne change ;
   - centre de démos : l'entrée « Sections » devient « Démos affichées », le titre de sa carte ;
   - section visible : la dernière carte dont le haut est passé à 96 px du haut ; en bas de page, la dernière.
+- r109 B4 (courbe Analytics) :
+  - repères à gauche pour toutes les courbes (le taux de complétion avait 100 % / 0 à droite) ; le filet du milieu
+    (50 %) est retiré, comme sur la planche : le pointillé du maximum et la ligne de base restent ;
+  - la bulle et le point sont en HTML par-dessus la courbe (un cercle SVG serait déformé par l'étirement) ; la
+    zone de la courbe est focalisable (flèches, Début, Fin, Échap), son nom est le titre du graphique ;
+  - Z1-09 : toute évolution « en écart » (base de moins de 10) s'affiche « +1 vs 30 j préc. », à toutes les
+    largeurs, pas seulement les Leads ; « +1 vs 6 sur les 30 j précédents » passe en info-bulle.
