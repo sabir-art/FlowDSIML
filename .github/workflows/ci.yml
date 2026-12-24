@@ -1414,6 +1414,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-feuille-icones.e2e.cjs | tee /tmp/e2e-ext-html-feuille-icones.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-html-feuille-icones.log
+      - name: 'Cadres du même site (lot 17) : leur contenu est recopié à plat dans la copie HTML, styles limités au cadre, mêmes protections'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-cadre-meme-site.e2e.cjs | tee /tmp/e2e-ext-html-cadre-meme-site.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-html-cadre-meme-site.log
       - name: 'Barre réduite (lot 15, P6) : pastille en bas à droite, la capture continue, état gardé d’une page à l’autre'
         if: always()
         env:
