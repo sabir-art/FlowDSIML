@@ -463,6 +463,11 @@ verify_jwt = true
 enabled = true
 verify_jwt = true
 
+# « Se connecter avec TutoClick » : code de connexion à usage unique pour l'extension, JWT vérifié.
+[functions.extension-connect]
+enabled = true
+verify_jwt = true
+
 # A8 : seule porte d'écriture du bucket html (second assainissement des captures), JWT vérifié.
 [functions.html-ingest]
 enabled = true
