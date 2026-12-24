@@ -37,6 +37,14 @@ export interface LiveSend {
   modules?: Array<{ url: string; code: string }>;
   /** L23 : scripts classiques chargés à la demande. */
   chunks?: Array<{ url: string; code: string }>;
+  /** L20 : cadres du même site (enregistrement vivant du cadre, copie fixe en repli). */
+  frames?: Array<{
+    id: string;
+    url?: string;
+    el?: string;
+    live?: Pick<LiveSend, 'html' | 'scripts' | 'modules' | 'chunks' | 'responses'>;
+    fixed?: string;
+  }>;
   responses: Array<{ method: 'GET'; url: string; status: number; type: string; body: string }>;
 }
 /** Page à envoyer, avec les liens externes que la personne garde (EXT-02 §2.3). */

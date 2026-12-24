@@ -518,3 +518,27 @@ compté dans `missing`.
 - Test : `e2e/html-scripts-demande.e2e.cjs` (6 contrôles, rouge avant). La mesure sur EspoCRM reste à faire avec
   le dev, une fois le lecteur en ligne.
 
+### L20 : cadres du même site (côté extension)
+
+Contrat du dev : `docs/tech/vivant-scripts-et-cadres.md` §3.2 et §5. L'enregistrement vivant gagne
+`frames: [{ id, url?, el?, live?, fixed? }]`, 10 au plus, un seul niveau (`lib/liveFrames.ts`).
+
+| Cadre | Ce qui part |
+|---|---|
+| Écrit dans la page, adresse de la même origine | Reste à sa place sous `<iframe data-fd-frame="f1">` (attributs id, name, title, class, style, width, height seulement). `url`, `live` (collectLive appliqué au cadre) et `fixed` en repli. |
+| Créé par un script, avec une adresse de la même origine | `url`, `live`, `fixed`, sans marque dans la page. |
+| Créé vide puis rempli par un script (éditeur de texte) | `el` (attribut `id` de l'élément) et `fixed` seule, sans script. Sans attribut `id`, il n'est pas gardé. |
+| Autre site (protocole, hôte ou port différent) | Rien. |
+
+- `fixed` : document complet tiré du bloc que la copie fixe de la page fait déjà du cadre (lot 17), donc avec le
+  même nettoyage et le même remplacement des données personnelles. Une donnée que l'auteur choisit de « Garder » y est
+  rétablie comme dans la page.
+- `live` : même remplacement des données personnelles que la page (document, scripts écrits, réponses).
+- Les octets des cadres comptent dans les totaux de la page (15 Mo de scripts, 10 Mo de réponses, 30 Mo en tout) :
+  un cadre qui ferait dépasser garde sa copie fixe seule.
+- Un cadre rempli par `document.write` prend l'adresse de la page : il est reconnu à l'absence d'adresse écrite
+  dans son attribut `src`, pas à l'adresse de son document.
+- **Réglage éteint dans le paquet** (`WXT_LIVE_FRAMES=1` au build pour l'allumer). Éteint, aucun champ `frames`
+  et aucun cadre dans le document, comme avant.
+- Test : `e2e/html-cadres.e2e.cjs` (9 contrôles, rouge avant), `lib/liveFrames.test.ts`.
+

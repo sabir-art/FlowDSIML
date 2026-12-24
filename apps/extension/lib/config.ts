@@ -24,3 +24,9 @@ export const DEBUGGER: boolean = import.meta.env.WXT_DEBUGGER === '1';
  * l'activer). Dans une construction de test, un essai l'allume pour lui seul (`fd.e2e.liveChunks`).
  */
 export const LIVE_CHUNKS: boolean = import.meta.env.WXT_LIVE_CHUNKS === '1';
+/**
+ * L20 : cadres du même site gardés dans l'enregistrement vivant (`frames`). Même règle que LIVE_CHUNKS : éteint
+ * dans le paquet tant que le lecteur et la réception ne sont pas en ligne (WXT_LIVE_FRAMES=1 au build) ; un
+ * essai l'allume pour lui seul (`fd.e2e.liveFrames`).
+ */
+export const LIVE_FRAMES: boolean = import.meta.env.WXT_LIVE_FRAMES === '1';

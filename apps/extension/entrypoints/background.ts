@@ -43,7 +43,7 @@ import type {
 import { htmlStore } from '@/lib/htmlStore';
 import { elapsed } from '@/lib/video';
 import { videoStore } from '@/lib/videoStore';
-import { APP_URL, DEBUGGER, LIVE_CHUNKS } from '@/lib/config';
+import { APP_URL, DEBUGGER, LIVE_CHUNKS, LIVE_FRAMES } from '@/lib/config';
 import { liveRecorder } from '@/lib/liveRecorder';
 import { asFrameMode } from '@/lib/frame';
 import { strings } from '@/lib/i18n';
@@ -98,6 +98,7 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): 
       // sous un nom d'évènement tiré au hasard (la page ne peut pas le deviner pour s'y faire passer)
       const eventName = `fd-live-${crypto.randomUUID()}`;
       const chunks = await liveChunksOn();
+      const frames = await liveFramesOn();
       await browser.scripting.executeScript({
         target: { tabId },
         func: (n: string) => {
@@ -116,12 +117,15 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): 
         args: [String(named?.result ?? eventName), chunks],
       });
       // La barre saura qu'elle doit relever les scripts à la demande (elle n'a pas accès aux réglages)
-      if (chunks)
+      if (chunks || frames)
         await browser.scripting.executeScript({
           target: { tabId },
-          func: () => {
-            (window as unknown as { __fdLiveChunks?: boolean }).__fdLiveChunks = true;
+          func: (c: boolean, f: boolean) => {
+            const w = window as unknown as { __fdLiveChunks?: boolean; __fdLiveFrames?: boolean };
+            if (c) w.__fdLiveChunks = true;
+            if (f) w.__fdLiveFrames = true;
           },
+          args: [chunks, frames],
         });
     }
     await browser.scripting.executeScript({
@@ -542,6 +546,13 @@ async function onVideoBar(m: VideoBarRequest): Promise<unknown> {
     return setState({ steps: s.steps + 1 });
   }
   return null;
+}
+
+/** L20 : garde-t-on les cadres du même site ? Même règle que les scripts à la demande. */
+async function liveFramesOn(): Promise<boolean> {
+  if (LIVE_FRAMES) return true;
+  if (import.meta.env.WXT_E2E !== '1') return false;
+  return (await browser.storage.session.get('fd.e2e.liveFrames'))['fd.e2e.liveFrames'] === true;
 }
 
 /** L23 : agrandit, dans la page qui se charge, la liste des ressources que garde le navigateur. */

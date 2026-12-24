@@ -37,13 +37,18 @@ export function isJsonp(url: string): boolean {
  * la page, et le JavaScript lu par fetch ou XHR (noté par l'enregistreur, ou d'après l'adresse pour les lectures
  * faites avant lui). Le tri (document source, modules, JSONP) se fait dans `collectChunks`.
  */
-export function laterScripts(readByFetch: readonly string[] = []): string[] {
+export function laterScripts(
+  readByFetch: readonly string[] = [],
+  /** L20 : document et mesures d'un cadre du même site ; par défaut ceux de la page. */
+  doc: Document = document,
+  perf: Performance = performance,
+): string[] {
   const out = new Set<string>();
   const add = (u: string) => {
     if (/^https?:/i.test(u)) out.add(u);
   };
   try {
-    for (const e of performance.getEntriesByType('resource') as PerformanceResourceTiming[]) {
+    for (const e of perf.getEntriesByType('resource') as PerformanceResourceTiming[]) {
       if (e.initiatorType === 'script') add(e.name);
       else if (
         (e.initiatorType === 'fetch' || e.initiatorType === 'xmlhttprequest') &&
@@ -54,7 +59,7 @@ export function laterScripts(readByFetch: readonly string[] = []): string[] {
   } catch {
     /* performance indisponible : les balises suffisent */
   }
-  for (const el of document.querySelectorAll<HTMLScriptElement>('script[src]'))
+  for (const el of doc.querySelectorAll<HTMLScriptElement>('script[src]'))
     if (!/^module$/i.test(el.type.trim())) add(el.src);
   for (const u of readByFetch) add(u);
   return [...out];
