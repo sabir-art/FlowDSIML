@@ -139,7 +139,7 @@
 /* R2-01 : petit écran, le filtre de source défile au lieu d'écraser ses libellés (même fondu que les onglets) */
 @media (max-width: 767px) {
   .mk .dv-source {
-    overflow-x: auto;
+    overflow: auto hidden;
     scrollbar-width: none;
   }
   .mk .dv-source::-webkit-scrollbar {
