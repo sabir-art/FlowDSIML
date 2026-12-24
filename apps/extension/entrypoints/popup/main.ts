@@ -2,6 +2,8 @@ import '@flowdsiml/ui/tokens.css';
 import '@flowdsiml/ui/password.css';
 import '@/lib/fonts.css';
 import './style.css';
+import { lang } from '@/lib/i18n';
+import { enhancePassword } from '@flowdsiml/ui/password';
 import { $, initBase } from './base';
 import { initMenu } from './menuPlus';
 import { initModes } from './modes';
@@ -37,6 +39,10 @@ import { initRecording } from './enCours';
  *  - connexion.ts, nonEnvoye.ts, vueMode.ts, ui.ts : composants
  */
 initBase();
+// Connexion : champ de mot de passe commun (composants.md §20), œil après frappe. Gardé ici, à sa place dans
+// l'ordre de mise en place : le garde de packages/ui (password.guard.test.ts) lit cette ligne dans ce fichier.
+$<HTMLInputElement>('password').classList.remove('inp');
+enhancePassword($<HTMLInputElement>('password'), { lang });
 initMenu();
 initModes();
 initCaptureSettings();

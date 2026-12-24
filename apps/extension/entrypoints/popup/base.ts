@@ -3,7 +3,6 @@ import { APP_NAME } from '@flowdsiml/core';
 import { APP_URL } from '@/lib/config';
 import type { PopupRequest } from '@/lib/messages';
 import { lang, strings } from '@/lib/i18n';
-import { enhancePassword } from '@flowdsiml/ui/password';
 import {
   ArrowLeft,
   Building2,
@@ -94,7 +93,7 @@ export function send<T>(req: PopupRequest): Promise<T> {
   return browser.runtime.sendMessage(req) as Promise<T>;
 }
 
-// ===== Mise en place : langue, textes, icônes, champ du mot de passe =====
+// ===== Mise en place : langue, textes, icônes =====
 /**
  * Popup de l'extension, variante B (EXT-02 §1.2) : titre, type de capture en liste décrite, espace,
  * options repliables résumées en une ligne, « Démarrer » dans le pied. Contrôles maison (COMP-01).
@@ -109,7 +108,4 @@ export function initBase() {
     svg.setAttribute('width', '20');
     svg.setAttribute('height', '20');
   }
-  // Connexion : champ de mot de passe commun (composants.md §20), œil après frappe
-  $<HTMLInputElement>('password').classList.remove('inp');
-  enhancePassword($<HTMLInputElement>('password'), { lang });
 }
