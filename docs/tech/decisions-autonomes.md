@@ -3649,3 +3649,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   d'état vide. Appliqué aux « Enregistrer » de Général et de Profil ; Sécurité suivait déjà la règle « inactif sans
   changement ». La copie (CopyField) suivait déjà la règle (coche en place 2 s, « Copié », une annonce). Les autres
   boutons d'action de l'app passeront à BusyButton au fil des lots, sans refonte d'un coup.
+- r108 (réponse UX 5ec43699, modules du Centre) : un module protégé par mot de passe n'envoie jamais d'image,
+  même choisie ; il montre l'illustration de son type, qui ne dévoile rien du contenu. Un module expiré garde son
+  cadre éteint, sans illustration. Les deux fonctions d'aide (`demo_card_cover`, `demo_card_type`) vont dans le
+  schéma `private`, hors de l'API.

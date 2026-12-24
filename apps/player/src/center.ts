@@ -14,6 +14,8 @@ export interface CenterModule {
   hasQuiz: boolean;
   access: ModuleAccess;
   cover: string | null;
+  /** r108 : type de contenu, pour l'illustration de repli ; absent d'une réponse plus ancienne : captures. */
+  type?: 'captures' | 'html' | 'video' | 'sandbox';
   status?: ModuleStatus | null;
   seen?: number | null;
   total?: number | null;

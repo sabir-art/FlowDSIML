@@ -87,6 +87,59 @@ const catalogue = {
   })),
 };
 
+/** r108 : Centre de formation. Parcours (1er module vidéo sans image, 2e avec vignette) et Collection (module HTML
+ *  sans image, module expiré) : la même image partout, sinon l'illustration du type. */
+const COVER =
+  'data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="10"><rect width="16" height="10" fill="#95C11F"/></svg>',
+  );
+const modu = (n, title, o) => ({
+  demoId: D(n),
+  title,
+  required: true,
+  steps: 3,
+  hasQuiz: false,
+  access: 'open',
+  cover: null,
+  status: null,
+  seen: null,
+  total: null,
+  tags: [],
+  ...o,
+});
+const formation = {
+  ...catalogue,
+  center: { ...catalogue.center, kind: 'training', title: 'Centre Acme' },
+  demos: null,
+  paths: [
+    {
+      id: D('f'),
+      title: 'Prise en main',
+      description: '',
+      ordered: false,
+      isNew: false,
+      tags: [],
+      modules: [
+        modu('a', 'Visite filmée', { type: 'video' }),
+        modu('b', 'Vignette choisie', { cover: COVER, type: 'captures' }),
+      ],
+    },
+  ],
+  sections: [
+    { id: D('s'), type: 'path', pathId: D('f') },
+    {
+      id: D('t'),
+      type: 'collection',
+      title: 'Sélection',
+      modules: [
+        modu('c', 'Fiche HTML', { type: 'html' }),
+        modu('d', 'Ancien module', { type: 'html', access: 'expired', expiredAt: '2026-11-01T00:00:00Z' }),
+      ],
+    },
+  ],
+};
+
 (async () => {
   const b = await chromium.launch();
   const errors = [];
@@ -209,6 +262,42 @@ const catalogue = {
   );
   ok((await pub.locator('.fc-shot').count()) === 0, 'catalogue : plus de vignette grise vide pour les démos');
   await shot(pub, 'catalogue');
+
+  // ===== Centre de formation (r108, réponse UX 5ec43699) =====
+  await pub.unroute('**/functions/v1/open-center');
+  await pub.route('**/functions/v1/open-center', (r) =>
+    r.request().method() === 'OPTIONS'
+      ? r.fulfill({ status: 204, headers: cors })
+      : r.fulfill({ contentType: 'application/json', headers: cors, body: JSON.stringify(formation) }),
+  );
+  await pub.goto(`${PLAYER}/#/c/formation-acme`);
+  await pub.waitForSelector('.fc--path');
+  const pathArt = await pub.locator('.fc--path .cov .fc-art svg[data-art]').getAttribute('data-art');
+  ok(pathArt === 'video', `formation : 1er module sans image → illustration de son type (${pathArt})`);
+  const fiche = pub.locator('a.fc', { hasText: 'Fiche HTML' });
+  const ficheArt = await fiche.locator('.cov .fc-art svg[data-art]').getAttribute('data-art');
+  ok(ficheArt === 'html', `module de Collection sans image → illustration HTML (${ficheArt})`);
+  const fa = await art(fiche);
+  ok(fa && fa.fills && fa.colors, `module : illustration qui remplit la vignette (${JSON.stringify(fa)})`);
+  ok(
+    (await pub.locator('div.fc', { hasText: 'Ancien module' }).locator('.cov .fc-shot').count()) === 1,
+    'module expiré : cadre éteint, sans illustration',
+  );
+  await shot(pub, 'formation');
+  await pub.locator('.fc--path').click();
+  await pub.waitForSelector('.fp-list li');
+  if (WIDTH > 900) {
+    const row = (t) => pub.locator('.fp-list li', { hasText: t }).locator('.mini');
+    ok(
+      (await row('Visite filmée').locator('.fc-art svg[data-art="video"]').count()) === 1,
+      'page de la formation : module sans image → illustration de son type',
+    );
+    ok(
+      (await row('Vignette choisie').locator(`img[src="${COVER}"]`).count()) === 1,
+      'page de la formation : vignette choisie',
+    );
+  }
+  await shot(pub, 'formation-page');
 
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();
