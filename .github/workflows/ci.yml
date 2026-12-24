@@ -1520,6 +1520,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-zone-defilee.e2e.cjs | tee /tmp/e2e-ext-html-zone-defilee.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-html-zone-defilee.log
+      - name: 'Page suivante chargée très vite : elle est copiée même si le clic finit d’être enregistré après son arrivée'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-clic-page-rapide.e2e.cjs | tee /tmp/e2e-ext-html-clic-page-rapide.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-html-clic-page-rapide.log
       - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
         if: always()
         env:

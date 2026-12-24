@@ -508,10 +508,29 @@ async function onVideoBar(m: VideoBarRequest): Promise<unknown> {
 
 /** Fin de capture : ouvre l'écran de vérification (rien n'a encore été envoyé). */
 // ===== A8 : capture HTML =====
+/**
+ * e2e seulement (build WXT_E2E=1) : retarde l'enregistrement d'un clic de la capture HTML, pour jouer le cas
+ * d'un service lent face à une page suivante qui se charge vite (e2e/html-clic-page-rapide.e2e.cjs).
+ */
+async function e2eClickDelay(): Promise<void> {
+  if (import.meta.env.WXT_E2E !== '1') return;
+  const ms = (await browser.storage.session.get('fd.e2e.clickDelay'))['fd.e2e.clickDelay'];
+  if (typeof ms === 'number' && ms > 0) await new Promise((r) => setTimeout(r, Math.min(ms, 5000)));
+}
+
+/**
+ * Clic de la capture HTML en cours d'enregistrement. La page qui suit attend qu'il soit fini avant de
+ * demander si elle doit être copiée : sinon, chargée très vite, elle s'entendait répondre non et n'était pas
+ * copiée, sans rien dire (test instable de html.e2e, CI 51573585640).
+ */
+let htmlClickWork: Promise<unknown> = Promise.resolve();
+
 async function onHtmlBar(
   m: HtmlBarRequest,
   sender?: { tab?: { id?: number; url?: string }; frameId?: number; url?: string },
 ): Promise<unknown> {
+  // Page chargée ou page copiée : après le clic en cours d'enregistrement, et sur l'état qu'il laisse
+  if (m.type === 'fd:html-ready' || m.type === 'fd:html-page') await htmlClickWork;
   const s = await getState();
   if (!s.recording || s.mode !== 'html') return null;
   // Ressources : seulement pour l'onglet en cours de capture, depuis son cadre principal
@@ -557,21 +576,28 @@ async function onHtmlBar(
   }
   if (m.type === 'fd:html-click') {
     if (s.paused) return null;
-    const last = await htmlStore.last();
-    // Le dernier clic avant la page suivante est le lien proposé. Une entrée de menu apparue après la
-    // copie n'existe pas dans la page copiée : le lien reste sur l'élément qui a ouvert le menu.
-    if (last && !(m.transient && last.clickSel))
-      await htmlStore.put({
-        ...last,
-        clickSel: m.sel,
-        clickLabel: m.label,
-        clickKind: m.kind,
-        clickTyped: m.typed,
-        clickTypedKind: m.typedKind,
-        clickRect: m.rect,
-      });
-    // Une navigation suit peut-être : la page suivante sera capturée à son chargement
-    return setState({ htmlAwait: true });
+    const work = (async () => {
+      await e2eClickDelay();
+      const last = await htmlStore.last();
+      // Le dernier clic avant la page suivante est le lien proposé. Une entrée de menu apparue après la
+      // copie n'existe pas dans la page copiée : le lien reste sur l'élément qui a ouvert le menu.
+      if (last && !(m.transient && last.clickSel))
+        await htmlStore.put({
+          ...last,
+          clickSel: m.sel,
+          clickLabel: m.label,
+          clickKind: m.kind,
+          clickTyped: m.typed,
+          clickTypedKind: m.typedKind,
+          clickRect: m.rect,
+        });
+      // Une navigation suit peut-être : la page suivante sera capturée à son chargement
+      return setState({ htmlAwait: true });
+    })();
+    // Une erreur d'enregistrement ne doit pas bloquer les pages suivantes
+    const before = htmlClickWork;
+    htmlClickWork = work.catch(() => undefined).then(() => before);
+    return work;
   }
   if (m.type === 'fd:html-stop') return stop();
   if (m.type === 'fd:html-shot') {
