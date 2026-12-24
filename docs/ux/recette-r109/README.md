@@ -17,7 +17,7 @@ C'est la demande du propriétaire, relayée par le chef : tester l'outil comme u
 | N° | Zone | Fichier | État |
 | --- | --- | --- | --- |
 | 1 | Accès (connexion, inscription), Mes démos, nouvelle démo, Sandbox, Médiathèque, Analytics, Extension, accueil | [01-acces-et-demos.md](01-acces-et-demos.md) | Fait le 24/12 |
-| 2 | Éditeur | à venir | |
+| 2 | Éditeur (captures, HTML, vidéo) | [02-editeur.md](02-editeur.md) | Fait le 24/12 |
 | 3 | Publication, partage, lecteur public | à venir | |
 | 4 | Centre de formation, Apprenants | à venir | |
 | 5 | Paramètres, Équipe, Console | à venir | |
