@@ -177,11 +177,21 @@ const ok = (c, l) => {
   await p.goto(`${PLAYER}/#/d/${DEMO}`);
   const iframe = p.locator('.p-html-frame iframe:not([data-fd-probe])');
   await iframe.waitFor();
-  const f = p.frameLocator('.p-html-frame iframe:not([data-fd-probe])');
+  // Lot A (24/12) : la page vivante est dans une coque (liveShell.ts), donc un cadre plus bas
+  const coque = p.frameLocator('.p-html-frame iframe:not([data-fd-probe])');
+  const f = coque.frameLocator('iframe');
   await f.getByRole('heading', { name: 'Accueil' }).waitFor({ timeout: 8000 });
-  const srcdoc = (await iframe.getAttribute('srcdoc')) ?? '';
+  const srcdoc = (await coque.locator('iframe').getAttribute('srcdoc')) ?? '';
+  const regle = /Content-Security-Policy" content="([^"]*)"/.exec(
+    (await iframe.getAttribute('srcdoc')) ?? '',
+  )?.[1];
+  ok(
+    /^frame-src [^;]+$/.test(regle ?? ''),
+    'coque : une seule règle, sur les cadres (aucune sur les scripts, D16)',
+  );
   ok(
     (await iframe.getAttribute('sandbox')) === 'allow-scripts' &&
+      (await coque.locator('iframe').getAttribute('sandbox')) === 'allow-scripts' &&
       !/Content-Security-Policy/i.test(srcdoc) &&
       srcdoc.includes(`<base href="${SITE}/app">`),
     'page vivante : iframe allow-scripts, sans CSP, adresse de base d’origine (D16)',

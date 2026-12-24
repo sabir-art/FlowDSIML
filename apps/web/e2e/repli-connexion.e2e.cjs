@@ -138,7 +138,13 @@ function prepare(state, code) {
     await p.getByRole('radio', { name: 'Aperçu' }).click();
     const player = p.frameLocator('iframe.preview-frame');
     // Cadre visible (la page vivante à l'essai, invisible, porte data-fd-probe)
-    const page = player.frameLocator('.p-html-frame iframe:not([data-fd-probe])');
+    const cadre = player.frameLocator('.p-html-frame iframe:not([data-fd-probe])');
+    // Lot A (24/12) : la page vivante est dans une coque, un cadre plus bas ; la copie fixe est directement là
+    const texteVu = async (timeout) => {
+      const vivante = (await cadre.locator('body > iframe[srcdoc]').count()) > 0;
+      const corps = vivante ? cadre.frameLocator('iframe').locator('body') : cadre.locator('body');
+      return corps.innerText({ timeout }).catch(() => '');
+    };
     await player.locator('.p-html-frame iframe').first().waitFor({ timeout: 15000 });
     // Recette UX r076 (P2) : copie fixe d'abord ; la page vivante ne se montre que si elle a rendu l'écran.
     // Relevés à 0,3 s, 1,2 s et 2,2 s : jamais la page de connexion ni une page blanche
@@ -146,14 +152,7 @@ function prepare(state, code) {
     const heights = [];
     for (const at of [300, 900, 1000]) {
       await p.waitForTimeout(at);
-      const t = (
-        await page
-          .locator('body')
-          .innerText({ timeout: 2000 })
-          .catch(() => '')
-      )
-        .replace(/\s+/g, ' ')
-        .trim();
+      const t = (await texteVu(2000)).replace(/\s+/g, ' ').trim();
       seen.push(t.slice(0, 24));
       heights.push(
         await player
@@ -184,10 +183,7 @@ function prepare(state, code) {
       `${k} : r076 P3, la scène garde sa hauteur à la bascule (${heights.join(', ')})`,
     );
     const fixed = (await player.locator('.p-html-frame[data-fd-fixed]').count()) === 1;
-    const text = await page
-      .locator('body')
-      .innerText({ timeout: 5000 })
-      .catch(() => '');
+    const text = await texteVu(5000);
     const flat = text.replace(/\s+/g, ' ').trim();
     if (k === 'C' || k === 'E')
       ok(

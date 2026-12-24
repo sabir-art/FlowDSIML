@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   FRAME_SANDBOX,
-  buildLiveSrcdoc,
+  buildLiveHost,
   htmlText,
   liveVerdict,
   mergeResponses,
@@ -36,7 +36,7 @@ async function probe(liveUrl: string, fixedUrl: string, others: readonly string[
   const all = (await Promise.allSettled(others.map(json)))
     .filter((x): x is PromiseFulfilledResult<LivePage> => x.status === 'fulfilled')
     .map((x) => x.value);
-  const doc = await buildLiveSrcdoc({ ...own, responses: mergeResponses(own, all) });
+  const doc = await buildLiveHost({ ...own, responses: mergeResponses(own, all) });
   const fixed = fetch(fixedUrl).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))));
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', FRAME_SANDBOX);
@@ -58,6 +58,7 @@ async function probe(liveUrl: string, fixedUrl: string, others: readonly string[
       function onMsg(e: MessageEvent) {
         if (e.source !== frame.contentWindow) return;
         const m = parseFromFrame(e.data);
+        if (m?.t === 'gone') return finish(true);
         if (m?.t !== 'health') return;
         const v = liveVerdict(m, fixedText);
         if (v !== 'wait') finish(v === 'fixed');

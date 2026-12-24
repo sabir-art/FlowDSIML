@@ -111,6 +111,8 @@ export type FromFrame =
    * 300 ms ; last : la dernière mesure (2,5 s).
    */
   | { fd: 1; t: 'health'; away: boolean; text: string; last: boolean }
+  /** Page vivante arrêtée en quittant son document (coque, liveShell.ts) : la copie fixe la remplace. */
+  | { fd: 1; t: 'gone' }
   /**
    * Clic hors d'une zone cliquable. ext : lien externe désactivé (« Ce lien mène hors de la démo. ») ;
    * empty : clic dans le vide (ni lien ni bouton de la page d'origine).
@@ -221,6 +223,8 @@ export function parseFromFrame(data: unknown): FromFrame | null {
         : m.empty === true
           ? { fd: 1, t: 'unlinked', empty: true }
           : { fd: 1, t: 'unlinked' };
+    case 'gone':
+      return { fd: 1, t: 'gone' };
     case 'zones-key':
       return { fd: 1, t: 'zones-key' };
     case 'zones':

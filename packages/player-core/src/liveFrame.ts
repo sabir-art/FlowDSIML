@@ -18,6 +18,7 @@
  * Le mode inerte (htmlFrame.buildSrcdoc) reste celui du canevas d'édition (copie fixe, sans scripts).
  */
 import { FRAME_RUNTIME } from './htmlFrame';
+import { LIVE_FRAMES } from './liveFrames';
 import { LIVE_IDB } from './liveIdb';
 import { LIVE_HEALTH_DELAY, LIVE_HEALTH_EVERY } from './liveHealth';
 
@@ -77,6 +78,9 @@ export interface LiveStats {
 export const LIVE_SHIM = `(function () {
   'use strict';
   var W = window, P = W.parent, D;
+  if (W.__fdLive) return;
+  // Texte de la couche : elle se place aussi en tête des cadres que la page écrit (liveFrames.ts)
+  var SELF = document.currentScript ? document.currentScript.textContent : '';
   try { D = JSON.parse(document.getElementById('fd-replay').textContent); } catch (e) { D = { url: 'https://page.invalid/', responses: [] }; }
   W.__fdLive = true;
   var realFetch = W.fetch.bind(W);
@@ -88,7 +92,8 @@ export const LIVE_SHIM = `(function () {
     document.write('<script type="importmap">' + JSON.stringify({ imports: map }) + '<\\/script>');
   }
   var stats = { replayed: 0, unreplayed: 0, writes: 0 }, statsTimer = 0;
-  function post(m) { m.fd = 1; P.postMessage(m, '*'); }
+  // Cadre enfant (D.child) : le lecteur n'attend de messages que de la page
+  function post(m) { if (D.child) return; m.fd = 1; P.postMessage(m, '*'); }
   function report() { clearTimeout(statsTimer); statsTimer = setTimeout(function () { post({ t: 'live', replayed: stats.replayed, unreplayed: stats.unreplayed, writes: stats.writes }); }, 50); }
   var here = new URL(D.url);
   function abs(u) { try { return new URL(String(u), here.href); } catch (e) { return null; } }
@@ -188,6 +193,8 @@ export const LIVE_SHIM = `(function () {
   Inert.prototype.send = function () { stats.writes++; report(); };
   Inert.prototype.close = function () { this.readyState = 3; var ev = new Event('close'); if (typeof this.onclose === 'function') this.onclose(ev); this.dispatchEvent(ev); };
   W.WebSocket = Inert;
+  // Autres canaux d'envoi du navigateur : retirés, une page qui les teste prend son repli
+  try { delete W.WebTransport; delete W.fetchLater; } catch (e) {}
   function beacon() { stats.writes++; report(); return true; }
   try { Object.defineProperty(Navigator.prototype, 'sendBeacon', { configurable: true, value: beacon }); } catch (e) {}
   // Worker : son réseau est hors de la couche (une écriture y passerait) ; inerte, il ne répond jamais
@@ -214,6 +221,11 @@ export const LIVE_SHIM = `(function () {
     Object.defineProperty(HTMLIFrameElement.prototype, 'contentWindow', { configurable: true, get: function () { return arm(ifWin.get.call(this)); } });
     Object.defineProperty(HTMLIFrameElement.prototype, 'contentDocument', { configurable: true, get: function () { var d = ifDoc.get.call(this); if (d) arm(d.defaultView); return d; } });
   } catch (e) {}
+  // Cadres que la page ouvre : la couche en tête de ceux qu'elle écrit, vide si l'adresse n'est pas admise
+  (${LIVE_FRAMES})(abs, function () {
+    var data = JSON.stringify({ url: here.href, responses: D.responses || [], child: true }).replace(/</g, '\\u003c');
+    return '<script type="application/json" id="fd-replay">' + data + '<\\/script><script>' + SELF + '<\\/script>';
+  });
 
   // ----- Stockage en mémoire, propre à la visite -----
   function Mem() { this._d = {}; }
@@ -257,7 +269,7 @@ export const LIVE_SHIM = `(function () {
     post({ t: 'health', away: away, text: txt.slice(0, 20000), last: last });
     if (!last) setTimeout(health, ${LIVE_HEALTH_EVERY});
   }
-  setTimeout(health, ${LIVE_HEALTH_EVERY});
+  if (!D.child) setTimeout(health, ${LIVE_HEALTH_EVERY});
 
   // ----- Navigation virtuelle -----
   function go(u, method) {
@@ -479,6 +491,7 @@ const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
  * Document srcdoc d'une page vivante : adresse de base et données de rejeu en tête, couche de compatibilité
  * avant tout, chaque script de la page à sa place, script du cadre en fin de corps. Aucune CSP : aucun script
  * n'est bloqué (D16). Seules les balises <script> sans marque (jamais attendues après la capture) sont retirées.
+ * Le lecteur l'affiche dans sa coque (buildLiveHost, liveShell.ts), jamais seul.
  */
 export async function buildLiveSrcdoc(page: LivePage): Promise<string> {
   const byId = new Map(page.scripts.map((s) => [s.id, s]));

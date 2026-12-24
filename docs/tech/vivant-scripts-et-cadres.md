@@ -1,6 +1,6 @@
 # Enregistrement vivant : scripts à la demande (L23) et cadres du même site (L20)
 
-Conception du 24/12/2026. **Rien n'est codé** : elle attend l'accord du chef d'orchestre.
+Conception du 24/12/2026, acceptée le même jour. Lot A (coque) codé ; lots B, C et D à venir.
 Constats de départ : `extension-vrais-sites.md` (sections 18 à 20). Règle à tenir : D16 (page rejouée dans une iframe
 à origine opaque, `sandbox="allow-scripts"` seul, écritures neutralisées).
 
@@ -108,12 +108,12 @@ Le lecteur et la réception passent en ligne avant l'extension : une extension p
 les champs inconnus sont ignorés. A passe en premier, les autres s'appuient dessus. Après A et B, on mesure EspoCRM avant
 de lancer C.
 
-## 7. Décisions à prendre
+## 7. Décisions prises (chef d'orchestre, 24/12)
 
-1. **Coque `frame-src`** : recommandée. Contrepartie : un cadre d'un autre site créé par un script, hors vidéos et cartes
+1. **Coque `frame-src`** : acceptée. Contrepartie : un cadre d'un autre site créé par un script, hors vidéos et cartes
    admises, sera vide au lieu de charger le vrai site.
-2. **Cadres rejoués avec leurs scripts** (`live`), copie fixe en repli : recommandé, l'isolation est la même que pour
+2. **Cadres rejoués avec leurs scripts** (`live`), copie fixe en repli : accepté, l'isolation est la même que pour
    la page.
-3. **2 000 scripts à la demande, total de 15 Mo inchangé** : recommandé, à revoir après la mesure d'EspoCRM.
+3. **2 000 scripts à la demande, total de 15 Mo inchangé** : accepté, à revoir après la mesure d'EspoCRM.
 
 Hors sujet ici : la position de défilement en vivant (L21) et les données tirées au hasard (L24).
