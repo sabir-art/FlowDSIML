@@ -1,4 +1,4 @@
-# Lot 14 : l'extension sur de vrais sites
+# L'extension sur de vrais sites (lots 14 et 15)
 
 Demande du propriétaire : tester l'extension sur de vrais sites riches, pas seulement sur nos pages de
 test. Mesures des 19 et 20 décembre, avec l'extension (alors en version 0.3.9) **construite et chargée** dans Chromium.
@@ -126,3 +126,98 @@ profil du banc) ; un clic de script instantané (0 ms) part avant la prise d'ima
 2. La fenêtre d'autorisation de Chrome (sites, micro).
 3. L7 sur un poste réel : image d'une étape sur une page très lourde.
 4. Une vraie vidéo d'onglet sur un des sites de ce rapport.
+
+---
+
+# Lot 15 : onze autres sites, et l'arrivée dans l'app
+
+Suite du lot 14, demandée par le propriétaire (« surtout améliorer le UI/UX »). Mesures du 24 décembre,
+extension **construite et chargée** dans Chromium, version 0.4.0 puis 0.4.1 après corrections.
+
+- Sites : `apps/extension/e2e/banc/vrais-sites-lot15.cjs` (ajoutés à la liste du banc du lot 14).
+- Nouveau : après l'envoi, ce que l'extension a écrit est **rouvert dans la vraie app** (éditeur et aperçu),
+  servie en local sur son faux Supabase : `apps/extension/e2e/banc/vrais-sites-app.cjs`. On vérifie que
+  chaque étape s'affiche, que l'aperçu se lit et qu'aucune erreur n'apparaît. `APP=0` saute cette partie.
+- Mêmes règles : faux Supabase, aucun vrai compte (les identifiants utilisés sont ceux que les sites de
+  démonstration publient), rien de payant, aucune permission ajoutée, aucune image de site tiers dans le dépôt.
+
+## 7. Sites et gestes du lot 15
+
+| Famille | Site | Gestes joués |
+|---|---|---|
+| Administration de démonstration | react-admin (« Posters Galore », Material UI) | identifiants de démonstration, « Sign in », menus « Posters » puis « Customers » |
+| Administration de démonstration | AdminLTE 3 | repli du menu (icône seule), carte du tableau de bord, menu « Widgets », retour |
+| Documentation avec onglets | Bootstrap (« Navs and tabs ») | titre, onglets « Profile » et « Contact », lien vers une autre page, titre d'arrivée |
+| Documentation avec onglets | Vite (VitePress) | titre, onglets de commande « Yarn » et « pnpm », page « Features » |
+| Glisser-déposer | SortableJS | clic sur un élément, glisser un élément de la liste, clic sur l'élément déplacé |
+| Glisser-déposer dans un cadre | jQuery UI « Sortable » (cadre du même site) | clic puis glisser dans le cadre |
+| Page longue à chargement progressif | quotes.toscrape.com/scroll | citation, défilement jusqu'au chargement suivant, citation chargée, auteur |
+| Catalogue paginé | books.toscrape.com | un livre, sa fiche, « Home », « next » |
+| Formulaire | page d'essai de Selenium (envoi par l'adresse) | texte et mot de passe d'essai, liste déroulante, case, bouton radio, « Submit », message |
+| Formulaire à étapes dans un cadre | W3Schools (éditeur d'essai, cadre du même site) | étape 1 : saisie puis « Next » ; étape 2 |
+| Site lent | the-internet (« Slow Resources ») | titre pendant le chargement, paragraphe |
+
+Modes joués sur chaque site : captures en cadre Page et Élément, démo HTML guidée, Sandbox, vidéo.
+
+## 8. Tableau site × mode du lot 15
+
+| Site | Page | Élément | HTML guidée | Sandbox | Vidéo | Ouverture dans l'app |
+|---|---|---|---|---|---|---|
+| react-admin | OK | OK | Corrigé (D10, D14) | Corrigé (D10, D14) | Corrigé (D12) | OK |
+| AdminLTE | OK | OK | OK | OK | OK (P5) | OK |
+| Bootstrap | OK | OK | Limite (L5, P2) | Limite (L5, P2) | OK | OK |
+| Vite | OK | OK | Corrigé (D13) | Corrigé (D13) | OK | OK |
+| SortableJS | OK | OK | Limite (L5) | Limite (L5) | OK | OK |
+| jQuery UI (cadre) | OK | OK | Limite (L12) | Limite (L12) | Corrigé (P9) | OK |
+| Page longue | OK | OK | OK | OK | OK | OK |
+| Catalogue | OK | OK | OK (P3) | OK (P3) | OK | OK |
+| Formulaire Selenium | OK | OK | Corrigé (D11) | Corrigé (D11) | Corrigé (D12) | OK |
+| Formulaire W3Schools (cadre) | OK | OK | Limite (L12) | Limite (L12) | Corrigé (P9) | OK |
+| Site lent | OK | OK | OK | OK | OK | OK |
+
+Partout : 55 passages, aucune image vide, la barre est entière, l'envoi arrive avec le bon nombre d'images
+et d'étapes, l'éditeur de l'app affiche chaque étape et l'aperçu se lit, sans erreur dans la console de l'app.
+
+## 9. Défauts trouvés et corrigés au lot 15 (version 0.4.1)
+
+| | Défaut | Où on le voit | Correctif | Test local |
+|---|---|---|---|---|
+| D10 | Application d'une page : après « Sign in », l'écran bouge d'abord (bouton qui tourne), puis l'adresse change quand le serveur répond. L'état d'attente était copié comme une étape, et la page d'arrivée **n'était jamais copiée** : la démo montrait deux fois la connexion, jamais le tableau de bord. | react-admin, HTML et Sandbox | L'adresse reste surveillée après un changement d'écran ; la copie de l'état d'attente est retirée et la page d'arrivée copiée à sa place. `entrypoints/htmlbar.content.ts` | `e2e/html-etat-transitoire.e2e.cjs` (rouge avant : « Connexion → Connexion en cours » ; vert après : « Connexion → Tableau de bord ») |
+| D11 | **Fuite.** Un formulaire envoyé par l'adresse (méthode GET) écrit dans l'adresse de la page d'arrivée tout ce qu'on a tapé, mot de passe compris. Cette adresse partait telle quelle avec l'étape (`page_url`), la fiche de la page et l'enregistrement vivant. | Page d'essai de Selenium : `…?my-password=…` dans 2 étapes | Les valeurs d'un paramètre au nom sensible (mot de passe, jeton, clé, session…) et celles où une donnée personnelle est reconnue sont remplacées par `***` avant tout envoi, dans les 3 modes. Le reste de l'adresse ne change pas. `lib/safeUrl.ts` | `e2e/adresse-sensible.e2e.cjs` (rouge sans le correctif : mot de passe et e-mail dans l'envoi), `lib/safeUrl.test.ts` |
+| D12 | Un champ dont le libellé est écrit à côté (Material UI, `<label>` autour du champ) n'avait **pas de nom** en captures d'écran et en vidéo : bulle « Cliquez ici », repère vidéo vide. | react-admin (« Username »), Selenium (4 repères vides sur 6) | Le champ prend son libellé, comme en capture HTML ; jamais ce qu'on y a tapé. `lib/typedField.ts` | `lib/typedField.test.ts` |
+| D13 | Le nom d'une étape finissait par un caractère invisible (l'ancre « # » des titres d'une documentation). | Vite : « Getting Started » suivi d'un espace de largeur nulle | Les caractères invisibles sont retirés des titres d'écran. `lib/screenChange.ts` | `lib/screenChange.test.ts` |
+| D14 | Changer d'écran **pendant** qu'une copie HTML se termine (ranger les images d'un tableau de bord prend plusieurs secondes) : la copie gardait le contenu de l'écran d'avant avec le titre et l'adresse du suivant, et la page suivante n'était **jamais copiée**. | react-admin : le tableau de bord rangé sous le nom et l'adresse de « Posters », la liste « Posters » absente | Titre, nom d'écran et adresse sont lus au moment de la copie, pas à la fin ; une page où l'on arrive pendant une copie est copiée dès que celle-ci est finie. `lib/htmlCapture.ts`, `entrypoints/htmlbar.content.ts` | `e2e/html-copie-lente.e2e.cjs` (rouge avant : « Accueil → Stock » avec l'adresse de « Clients » ; vert après, 3 passages) |
+
+## 10. Améliorations UI/UX du lot 15 (tranchées par la lead UX)
+
+Constats envoyés à la lead UX avant de coder ; ses décisions sont dans
+`docs/ux/specs/extension-lot15-ameliorations.md`.
+
+| | Constat sur les vrais sites | Ce qui change dans la 0.4.1 | Test |
+|---|---|---|---|
+| P1 | Le bouton disait « Flouter et envoyer » même quand rien n'allait être flouté. | « Envoyer n captures » (ou « Ajouter n étapes ») quand aucune zone ne sera floutée ; le bouton suit chaque zone cochée, décochée ou tracée. | `e2e/verif-bouton.e2e.cjs` |
+| P2 | En HTML, 5 clics sur des onglets donnaient 1 page, sans explication. | La barre dit « Chaque nouvel écran devient une étape ». Au premier clic qui change la page sans créer d'étape : « Même écran : rien de nouveau à copier. », une fois par capture. | `e2e/html-meme-ecran.e2e.cjs` |
+| P3 | Noms d'étapes longs : « Posters Galore Administration · après « SIGN IN » ». | Titre sans le nom du site commun, 40 caractères au plus ; en double : le libellé du clic (« Sign in ») ; sinon « Titre (2) ». | `lib/stepNames.test.ts` |
+| P4 | « Cliquez ici » pour un bouton à icône seule. | « Cliquez sur ce bouton », « sur ce lien », « dans ce champ », « sur cette icône » ; le texte alternatif de l'image contenue sert de nom. | `lib/geometry.test.ts`, `lib/labelText.test.ts` |
+| P5 | Repère vidéo sans titre. | « Clic n », numéroté dans l'ordre des repères. | `lib/video.test.ts` |
+| P6 | La barre et sa carte couvrent le bas de la page (pied de formulaire, pagination). | Bouton « Réduire la barre » : pastille de 44 px en bas à droite (point d'enregistrement et compteur). La capture continue, l'état est gardé d'une page à l'autre et oublié à la capture suivante. | `e2e/barre-reduite.e2e.cjs` |
+| P7 | Pastille « 0 » sans libellé sur les vignettes. | Pas de pastille à 0 ; à partir de 1 : « n zones floutées ». | `e2e/verif-bouton.e2e.cjs` |
+| P9 | En vidéo, aucun repère quand toute l'action se passe dans un cadre du même site. | Les clics d'un cadre du même site deviennent des repères, comme en captures. Autre site : l'annonce ne change pas. | `e2e/cadres.e2e.cjs` |
+
+P8 (libellés doublés « GitHub GitHub » dans « Liens externes » de l'éditeur) est hors de l'extension :
+transmis au chef d'orchestre pour le dev principal.
+
+Conséquence de P6 à connaître : la barre a un bouton de plus (44 px). À quatre largeurs de fenêtre
+intermédiaires, elle se replie un cran plus tôt : en pause, la phrase d'état est masquée et « En pause »
+reste affiché (`e2e/barre-etroite.e2e.cjs` : 270 contrôles au lieu de 274, tous verts).
+
+## 11. Limites vues au lot 15
+
+| | Limite | Ce que voit la personne | Suite possible |
+|---|---|---|---|
+| L5 | (rappel) Une étape HTML = un écran copié. Onglets sans changement d'écran, glisser-déposer : pas de nouvelle page. | Bootstrap, SortableJS : 1 page. La barre l'explique maintenant (P2). | « Ajouter cette page » copie l'état voulu. |
+| L12 | Le contenu d'un **cadre** n'est pas dans la copie HTML : le nettoyage commun retire tout cadre qui n'est pas une vidéo ou une carte connue. | jQuery UI, W3Schools : la zone du cadre est vide dans la copie (fidélité 88 à 95 %). Les captures d'écran et la vidéo le montrent bien. | Recopier à plat un cadre du même site, comme les composants (D7), demanderait un chantier dans `packages/core` : à décider. |
+| L13 | Un Sandbox d'une seule page n'a aucune zone cliquable. | L'aperçu de l'app affiche son avertissement « Aucune zone cliquable ». | Normal : il faut au moins deux pages, ou ajouter une zone dans l'éditeur. |
+| L14 | Revenir sur une page déjà copiée crée une nouvelle copie. | Catalogue : « All products » trois fois (au départ, après « Home », après « next »), nommées par leur clic depuis P3. | Voulu : chaque passage peut montrer un état différent. |
+| L10 | (rappel) L'enregistrement vivant rejoué par le banc diffère du site quand la page se construit par scripts. | Vite : 86,9 % (la page rejouée hors de son adresse affiche « 404 » ; l'aperçu de la vraie app, lui, affiche la page). | Même piste que L3, côté lecteur. |
+

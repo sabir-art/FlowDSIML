@@ -1,4 +1,4 @@
-# Extension : vérifications à la main avant la 0.4.0
+# Extension : vérifications à la main avant la 0.4.1
 
 Cette page est pour le propriétaire. Elle liste ce que les tests automatiques **ne peuvent pas** vérifier,
 parce qu'ils tournent dans un navigateur sans écran : le vrai popup, les fenêtres de Chrome, la vraie
@@ -9,10 +9,11 @@ numéro et ce que vous avez vu (une capture d'écran aide beaucoup) et envoyez-l
 
 ## Installer la version à vérifier
 
-La version 0.4.0 n'est pas encore sur le Chrome Web Store : vous l'installez à la main, à partir d'un
+La version 0.4.1 n'est pas encore sur le Chrome Web Store (la 0.4.0 n'a pas été publiée : la 0.4.1 la
+remplace et contient tout ce qu'elle apportait) : vous l'installez à la main, à partir d'un
 fichier que le chef d'orchestre vous transmet. Comptez cinq minutes.
 
-1. Récupérez le fichier `flowdsimlextension-0.4.0-chrome.zip` transmis par le chef d'orchestre.
+1. Récupérez le fichier `flowdsimlextension-0.4.1-chrome.zip` transmis par le chef d'orchestre.
 2. Décompressez-le : double-cliquez dessus (Mac), ou clic droit puis « Extraire tout » (Windows). Vous
    obtenez un dossier. Gardez-le à un endroit stable (Documents, par exemple) : Chrome en a besoin tant que
    vous utilisez cette version.
@@ -21,7 +22,7 @@ fichier que le chef d'orchestre vous transmet. Comptez cinq minutes.
    interrupteur, le temps des essais. Deux versions actives en même temps se gênent.
 5. En haut à droite, activez « Mode développeur ».
 6. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier de l'étape 2.
-7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.0**.
+7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.1**.
 8. Cliquez sur l'icône en forme de pièce de puzzle, à droite de la barre d'adresse, puis sur l'épingle à
    côté de « TutoClick Capture » : l'icône reste visible.
 
@@ -32,7 +33,7 @@ Store. Vous pouvez alors désactiver « Mode développeur ».
 
 Texte en français simple, à coller tel quel dans « Nouveautés » :
 
-> **Version 0.4.0**
+> **Version 0.4.1**
 >
 > Plus fiable sur les vrais sites :
 >
@@ -51,15 +52,23 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 > - L'écran de vérification distingue ce qui est visible dans vos pages de ce qui est remplacé par
 >   précaution dans les données chargées par le site.
 > - Avant une copie HTML, TutoClick rappelle d'accepter les cookies et de fermer les fenêtres ouvertes.
+> - La barre de capture se réduit en une petite pastille, d'un clic, quand elle gêne en bas de la page.
+>   La capture continue.
+> - En copie HTML, la barre explique qu'une étape est un nouvel écran, et vous prévient quand un clic
+>   n'a rien ajouté.
+> - Les étapes et les repères vidéo ont toujours un nom lisible (« Sign in », « Cliquez sur ce bouton »,
+>   « Clic 3 »).
+> - Le bouton d'envoi dit « Envoyer » quand rien n'est à flouter, « Flouter et envoyer » sinon.
 >
 > Vos données restent protégées : les données personnelles repérées sont remplacées ou floutées avant
-> tout envoi, et le texte tapé dans un champ n'est jamais copié. Cette version ne demande aucune
+> tout envoi, et le texte tapé dans un champ n'est jamais copié. Un mot de passe ou une adresse e-mail
+> qu'un site écrit dans l'adresse de la page n'est plus enregistré avec l'étape. Cette version ne demande aucune
 > autorisation de plus.
 
 ## Avant de commencer
 
 - Un ordinateur avec Google Chrome, un micro et, si possible, une webcam.
-- L'extension TutoClick en version 0.4.0, installée et épinglée comme expliqué ci-dessus.
+- L'extension TutoClick en version 0.4.1, installée et épinglée comme expliqué ci-dessus.
 - Votre compte TutoClick, dans un espace réservé aux essais (créez un espace « Essais » si besoin).
   N'utilisez pas de données réelles de clients pendant ces essais.
 - Trois sites ouverts dans des onglets : une page de Wikipédia, un site d'actualité (avec publicités et
@@ -139,12 +148,16 @@ d'un onglet.
 | 7.5 | Pendant une capture, fermez l'onglet capturé. | La capture s'arrête proprement, sans message d'erreur technique. Si des étapes ont été prises, l'écran de vérification s'ouvre pour les envoyer. |
 | 7.6 | Coupez le réseau juste avant « Envoyer ». | Un message en français dit que l'envoi a échoué (jamais un texte technique en anglais). Vos captures ne sont pas perdues : l'écran de vérification reste ouvert et l'envoi repart quand le réseau est revenu. |
 
+| 7.7 | Pendant une capture, cliquez sur le chevron à droite de « Terminer » (« Réduire la barre »). Cliquez dans la page, changez de page, puis cliquez sur la pastille. | La barre devient une pastille ronde en bas à droite, avec un point rouge et le nombre d'étapes. Le nombre monte à chaque clic. Elle reste réduite sur la page suivante. Un clic sur la pastille rouvre la barre entière. |
+| 7.8 | En copie HTML, sur une page de documentation à onglets, cliquez sur deux onglets. | Au premier clic, une bulle dit « Même écran : rien de nouveau à copier. » et propose « Ajouter cette page ». Elle ne revient pas au second clic. |
+| 7.9 | Dans votre application de test, envoyez un formulaire de recherche (l'adresse finit par `?q=…`), en capture d'écran. Dans l'éditeur, regardez l'adresse de l'étape. | L'adresse est celle de la page. Si elle contenait un mot de passe, un jeton ou une adresse e-mail, cette valeur est remplacée par `***`. |
+
 ## 8. Ce qu'il est inutile de revérifier à la main
 
 Ces points sont couverts par les tests automatiques, rejoués à chaque modification : la forme de la barre
 à toutes les largeurs, les textes d'erreur en français, l'accessibilité (contrastes, lecteurs d'écran), les
 permissions du manifeste, le floutage des données personnelles, l'envoi des étapes au bon endroit, et les
-neuf défauts corrigés au lot 14 (`docs/tech/extension-vrais-sites.md`).
+défauts corrigés aux lots 14 et 15 (`docs/tech/extension-vrais-sites.md`).
 
 ## 9. Limites connues, à ne pas signaler comme des défauts
 
@@ -153,3 +166,5 @@ neuf défauts corrigés au lot 14 (`docs/tech/extension-vrais-sites.md`).
 - Sur une application d'une seule page, la démo rejouée montre le site, pas ce que vous y avez créé
   pendant la capture (par exemple une tâche ajoutée). Un correctif est prévu côté lecteur.
 - Un clic dans un cadre d'un autre site n'est pas capturé (la barre le dit, point 7.1).
+- Dans une copie HTML, le contenu d'un cadre (une page dans la page) n'est pas copié : sa place reste
+  vide. Les captures d'écran et la vidéo le montrent bien.
