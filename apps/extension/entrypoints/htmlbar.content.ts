@@ -253,6 +253,7 @@ export default defineContentScript({
     const live = liveEvent ? listenLive(liveEvent) : null;
     const liveChunks = (window as unknown as { __fdLiveChunks?: boolean }).__fdLiveChunks === true;
     const liveFrames = (window as unknown as { __fdLiveFrames?: boolean }).__fdLiveFrames === true;
+    const liveEmbeds = (window as unknown as { __fdLiveEmbeds?: boolean }).__fdLiveEmbeds === true;
 
     /** Ligne de la carte « Étape n capturée » : ce qui a mené à cette page (r079 : écran changé, saisie). */
     function cardLabel(st: { label?: string; typed?: string; typedKind?: TypedKind }, screen: boolean) {
@@ -337,6 +338,8 @@ export default defineContentScript({
           const picked = liveFrames ? pickFrames(copied, location.href) : [];
           const raw = await collectLive({
             marks: picked.flatMap((f) => (f.url && f.src ? [{ id: f.id, src: f.src }] : [])),
+            // 0.4.5 : vidéos et cartes admises écrites dans la page (seulement si le service l'a demandé)
+            embeds: liveEmbeds,
             // Route d'une application à page unique : source du document chargé (D16)
             source: await pageSource(documentUrl()),
             pageUrl: location.href,

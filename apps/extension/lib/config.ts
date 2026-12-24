@@ -30,3 +30,9 @@ export const LIVE_CHUNKS: boolean = import.meta.env.WXT_LIVE_CHUNKS === '1';
  * essai l'allume pour lui seul (`fd.e2e.liveFrames`).
  */
 export const LIVE_FRAMES: boolean = import.meta.env.WXT_LIVE_FRAMES === '1';
+/**
+ * 0.4.5 : cadres écrits dans la page vers une vidéo ou une carte admise, gardés dans l'enregistrement vivant.
+ * Même règle que LIVE_CHUNKS et LIVE_FRAMES : éteint dans le paquet tant que le chef ne l'allume pas
+ * (WXT_LIVE_EMBEDS=1 au build) ; un essai l'allume pour lui seul (`fd.e2e.liveEmbeds`).
+ */
+export const LIVE_EMBEDS: boolean = import.meta.env.WXT_LIVE_EMBEDS === '1';

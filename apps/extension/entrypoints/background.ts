@@ -43,7 +43,7 @@ import type {
 import { htmlStore } from '@/lib/htmlStore';
 import { elapsed } from '@/lib/video';
 import { videoStore } from '@/lib/videoStore';
-import { APP_URL, DEBUGGER, LIVE_CHUNKS, LIVE_FRAMES } from '@/lib/config';
+import { APP_URL, DEBUGGER, LIVE_CHUNKS, LIVE_EMBEDS, LIVE_FRAMES } from '@/lib/config';
 import { liveRecorder } from '@/lib/liveRecorder';
 import { asFrameMode } from '@/lib/frame';
 import { strings } from '@/lib/i18n';
@@ -99,6 +99,7 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): 
       const eventName = `fd-live-${crypto.randomUUID()}`;
       const chunks = await liveChunksOn();
       const frames = await liveFramesOn();
+      const embeds = await liveEmbedsOn();
       await browser.scripting.executeScript({
         target: { tabId },
         func: (n: string) => {
@@ -117,15 +118,20 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): 
         args: [String(named?.result ?? eventName), chunks],
       });
       // La barre saura qu'elle doit relever les scripts à la demande (elle n'a pas accès aux réglages)
-      if (chunks || frames)
+      if (chunks || frames || embeds)
         await browser.scripting.executeScript({
           target: { tabId },
-          func: (c: boolean, f: boolean) => {
-            const w = window as unknown as { __fdLiveChunks?: boolean; __fdLiveFrames?: boolean };
+          func: (c: boolean, f: boolean, e: boolean) => {
+            const w = window as unknown as {
+              __fdLiveChunks?: boolean;
+              __fdLiveFrames?: boolean;
+              __fdLiveEmbeds?: boolean;
+            };
             if (c) w.__fdLiveChunks = true;
             if (f) w.__fdLiveFrames = true;
+            if (e) w.__fdLiveEmbeds = true;
           },
-          args: [chunks, frames],
+          args: [chunks, frames, embeds],
         });
     }
     await browser.scripting.executeScript({
@@ -546,6 +552,13 @@ async function onVideoBar(m: VideoBarRequest): Promise<unknown> {
     return setState({ steps: s.steps + 1 });
   }
   return null;
+}
+
+/** 0.4.5 : garde-t-on les cadres écrits vers une vidéo ou une carte admise ? Même règle. */
+async function liveEmbedsOn(): Promise<boolean> {
+  if (LIVE_EMBEDS) return true;
+  if (import.meta.env.WXT_E2E !== '1') return false;
+  return (await browser.storage.session.get('fd.e2e.liveEmbeds'))['fd.e2e.liveEmbeds'] === true;
 }
 
 /** L20 : garde-t-on les cadres du même site ? Même règle que les scripts à la demande. */
