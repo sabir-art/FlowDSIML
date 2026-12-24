@@ -26,6 +26,7 @@ Le dev copie la maquette ou la spec (règle D13). Je fais la recette de chaque l
 | C | C1 · Inscription : règles du mot de passe visibles dès le focus | 1 | Moyen | Z1-04, Z1-05 |
 | C | C2 · Extension : texte selon le rôle | 1 | Moyen | Z1-03 |
 | C | C3 · Finitions : rythme des espacements des Paramètres, contrastes du sombre | 5 | Léger | — |
+| B | B5 · En-tête de page compact à 390 px (titre et actions sur une ligne, recherche en icône) | toutes | Moyen | — |
 
 Le lot A est spécifié ci-dessous, avec sa planche. Les lots B et C viendront après la recette du lot A.
 
@@ -72,7 +73,7 @@ Sous 768 px, les 4 tuiles deviennent une **bande de 64 px** :
 La bande entière est un lien vers Analytics, avec `aria-label="Statistiques des 30 derniers jours : 267 vues, 174 visiteurs, 64 % de complétion, 7 leads. Ouvrir Analytics"`. Au-dessus de 768 px, rien ne change.
 
 **Recette :**
-- à 390 px, la première carte de démo commence avant 300 px du haut ;
+- à 390 px, la bande est **au-dessus** des cartes, et la première carte commence avant **360 px** du haut. Avec l'en-tête réel sur deux lignes, on mesure 349 px. Le titre de la première carte est visible sans défiler. Le critère de 300 px venait d'un en-tête d'une seule ligne, qui n'existe pas ; il est corrigé le 24/12 ;
 - la bande mesure 64 px ;
 - un toucher ouvre Analytics.
 

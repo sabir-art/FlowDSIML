@@ -44,6 +44,6 @@ Version : `claude/dev-mvp` fd3be2bb, sur le banc avec le faux Supabase.
 
 ## Choix UX faits seul
 
-- **Z1-02 :** sur téléphone, les chiffres passent après les démos. Les tuiles complètes restent à 1440 px.
+- **Z1-02 :** sur téléphone, les chiffres se réduisent à une bande de 64 px, **au-dessus** des démos (spec A2, décision du 24/12). Les tuiles complètes restent à 1440 px.
 - **Z1-03 :** le texte de l'Extension dépend du rôle. Le chef doit vérifier si la production a un lien d'installation.
 - **Z1-04 :** la règle du mot de passe est gardée (choix de sécurité) ; seul son affichage change.
