@@ -1,6 +1,6 @@
 import type { SitePage } from './linkedPages';
 import type { Series } from './linkedSeries';
-import type { PxRect, RelRect, TypedKind, Viewport } from './geometry';
+import type { ClickKind, PxRect, RelRect, TypedKind, Viewport } from './geometry';
 import type { Detection } from './scan';
 import type { HtmlCapture } from './htmlCapture';
 import type { PageBox } from './fullpage';
@@ -16,6 +16,8 @@ export interface ClickPayload {
   click: { x: number; y: number };
   element: PxRect | null;
   label: string;
+  /** Lot 15 (P4) : genre de l'élément cliqué, pour la bulle d'un clic sans nom. */
+  kind?: ClickKind;
   selector: string;
   tag: string;
   viewport: Viewport;
@@ -156,6 +158,8 @@ export type HtmlBarRequest =
       type: 'fd:html-click';
       sel: string;
       label: string;
+      /** Lot 15 (P4) : genre de l'élément cliqué, pour la bulle d'un clic sans nom. */
+      kind?: ClickKind;
       transient?: boolean;
       /** r080 : texte tapé dans le champ (étape de saisie) ; '' : valeur à ne pas montrer. Absent : un clic. */
       typed?: string;

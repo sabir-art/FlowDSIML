@@ -161,6 +161,16 @@ export async function captureHtml(
     }
   }
 
+  // Lot 15 (D14) : l'adresse, le titre et le nom de l'écran sont lus au moment du clonage. La suite (images
+  // et styles à ranger dans la copie) peut durer plusieurs secondes : si la personne change d'écran
+  // entre-temps, la copie gardait le contenu de l'écran d'avant avec le titre et l'adresse du suivant.
+  const at = {
+    title: document.title.slice(0, 200),
+    heading: screenName(document).slice(0, 200),
+    menu: menuOf(),
+    url: location.href.slice(0, 2000),
+    viewport: { w: innerWidth, h: innerHeight },
+  };
   // Composants à shadow DOM : la copie reprend ce qui est AFFICHÉ (arbres cachés mis à plat, menu replié
   // gardé caché). Sans composant, copie ordinaire.
   let clone: HTMLElement;
@@ -347,11 +357,7 @@ export async function captureHtml(
     html,
     bytes,
     tooBig: bytes > HTML_MAX_BYTES,
-    title: document.title.slice(0, 200),
-    heading: screenName(document).slice(0, 200),
-    menu: menuOf(),
-    url: location.href.slice(0, 2000),
-    viewport: { w: innerWidth, h: innerHeight },
+    ...at,
     links,
     blurred: blurredEls.size,
     canvases,

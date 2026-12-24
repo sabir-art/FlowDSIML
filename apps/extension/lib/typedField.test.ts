@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { fieldName, textField, typedInfo, typedValue } from './typedField';
+import { clickedLabel, fieldName, textField, typedInfo, typedValue } from './typedField';
 
 const field = (html: string) => {
   document.body.innerHTML = html;
@@ -62,5 +62,17 @@ describe('r080 : saisie dans un champ', () => {
     const r = field('<input data-t type="search" aria-label="Rechercher">') as HTMLInputElement;
     r.value = 'song';
     expect(typedInfo(r)).toEqual({ typed: 'song' });
+  });
+});
+
+describe('clickedLabel : nom d’un élément cliqué (captures et vidéo)', () => {
+  it('champ de texte au libellé séparé : le libellé, jamais la saisie (lot 15, champ Material UI)', () => {
+    document.body.innerHTML =
+      '<label for="u">Username</label><div><input id="u" type="text" value="demo"></div>';
+    expect(clickedLabel(document.getElementById('u')!)).toBe('Username');
+  });
+  it('bouton : son texte, comme avant', () => {
+    document.body.innerHTML = '<button id="b">Sign in</button>';
+    expect(clickedLabel(document.getElementById('b')!)).toBe('Sign in');
   });
 });

@@ -1,3 +1,4 @@
+import { safePageUrl } from './safeUrl';
 import type { Json } from '@flowdsiml/supabase-types';
 import { displayAddress, type HtmlOp } from '@flowdsiml/core';
 import { supabase } from './supabase';
@@ -176,12 +177,15 @@ export async function sendHtml(
       target.workspaceId,
       demoId,
       p.html,
-      p.url,
+      safePageUrl(p.url),
       p.security,
     );
     // D16 : enregistrement vivant pour toute capture HTML, démo guidée comprise
     const live = p.liveSend
-      ? await ingestLive(s.session.access_token, target.workspaceId, demoId, path, p.liveSend)
+      ? await ingestLive(s.session.access_token, target.workspaceId, demoId, path, {
+          ...p.liveSend,
+          url: safePageUrl(p.liveSend.url),
+        })
       : null;
     const ops: HtmlOp[] = [];
     const next = stepIds[i + 1];
@@ -211,7 +215,7 @@ export async function sendHtml(
       position: first + i,
       kind: 'html',
       title: names[i]!.slice(0, 200),
-      page_url: p.url.slice(0, 2000),
+      page_url: safePageUrl(p.url).slice(0, 2000),
       // Lot B (recette UX §3.4) : adresse du cadre préremplie (domaine et chemin), modifiable dans l'éditeur
       options: { address: displayAddress(p.url) } as NonNullable<Json>,
       html_path: path,
@@ -219,7 +223,7 @@ export async function sendHtml(
       html_ops: ops as unknown as NonNullable<Json>,
       html_meta: {
         title: p.title,
-        url: p.url,
+        url: safePageUrl(p.url),
         bytes: p.bytes,
         viewport: p.viewport,
         links: p.links.slice(0, 300),
@@ -236,7 +240,7 @@ export async function sendHtml(
         workspace_id: target.workspaceId,
         sel: p.clickSel.slice(0, 500),
         ...(p.clickRect ?? { x: 0.5, y: 0.5, w: 0.02, h: 0.02 }),
-        title: defaultHotspotTitle(p.clickLabel ?? '', 'fr', p.clickTyped, p.clickTypedKind),
+        title: defaultHotspotTitle(p.clickLabel ?? '', 'fr', p.clickTyped, p.clickTypedKind, p.clickKind),
       });
       if (hot.error) throw hot.error;
     }

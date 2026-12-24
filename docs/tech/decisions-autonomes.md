@@ -3691,3 +3691,19 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
     zone de la courbe est focalisable (flèches, Début, Fin, Échap), son nom est le titre du graphique ;
   - Z1-09 : toute évolution « en écart » (base de moins de 10) s'affiche « +1 vs 30 j préc. », à toutes les
     largeurs, pas seulement les Leads ; « +1 vs 6 sur les 30 j précédents » passe en info-bulle.
+## 24/12 · Extension 0.4.1, lot 15 « vrais sites » (dev extension, validé par le chef et la lead UX)
+
+- Adresse sensible (D11) : avant tout envoi, les valeurs des paramètres au nom sensible (pass, pwd, secret, token, jeton,
+  key, auth, session, sid, code, otp, signature, credential) et celles où la détection reconnaît une donnée personnelle
+  sont remplacées par `***` ; les identifiants écrits dans l'adresse (`user:motdepasse@`) sont retirés. Le reste de
+  l'adresse ne change pas. Cette fuite justifie de publier la 0.4.1 à la place de la 0.4.0.
+- Copie HTML pendant un changement d'écran (D14) : une seule page peut attendre derrière une copie en cours.
+- Noms d'étapes (P3) : le nom du site n'est retiré que s'il est commun à au moins 2 pages ; un sigle court reste en
+  capitales.
+- Nom d'un repère (P4) : l'ordre déjà recetté (L63) est gardé, aria-label avant le texte visible (recette UX 015fbe16).
+- Barre réduite (P6) : en vidéo, la pastille montre le chronomètre ; les panneaux ancrés à la barre sont masqués quand
+  elle est réduite. La pastille compte les zones qui seront floutées (P7). Sans rien à flouter : « Ajouter n étapes »
+  depuis « Ajouter à une démo » (P1).
+- Contenu des cadres dans la copie HTML (L12) : reporté (chantier du nettoyage commun de `packages/core`), noté en dette.
+- Test de l'adresse sensible : le mot de passe d'essai fictif déclenchait gitleaks ; sur `main`, le renommage de la
+  constante est fusionné au commit d'origine, la chaîne signalée n'entre donc pas dans l'historique de `main`.

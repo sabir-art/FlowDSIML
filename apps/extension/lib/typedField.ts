@@ -1,5 +1,6 @@
 import { autocompleteType, labelType, matchText } from '@flowdsiml/core';
 import { elementLabel, typedShown, type TypedKind } from './geometry';
+import { altText, labelText } from './labelText';
 
 /**
  * r080 (retours du propriétaire du 16/12) : un texte tapé dans un champ donne une étape de saisie
@@ -14,20 +15,37 @@ export function textField(el: Element): HTMLElement | null {
   const f = el.closest(
     'input,textarea,[contenteditable=""],[contenteditable="true"],[role="textbox"],[role="searchbox"],[role="combobox"]',
   );
-  if (!(f instanceof HTMLElement)) return null;
-  if (f instanceof HTMLInputElement && !TEXT_INPUT.test((f.getAttribute('type') ?? '').toLowerCase()))
-    return null;
-  return f;
+  // Par le nom de la balise, pas par `instanceof` : un champ d'un cadre vient d'une autre fenêtre
+  if (!f) return null;
+  if (f.tagName === 'INPUT' && !TEXT_INPUT.test((f.getAttribute('type') ?? '').toLowerCase())) return null;
+  return f as HTMLElement;
 }
 
 /** Nom du champ (libellé accessible, texte indicatif), jamais son contenu. */
 export function fieldName(f: HTMLElement): string {
   // Libellé lié au champ (label for, ou label qui l'entoure)
-  const labels = f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement ? f.labels : null;
+  const labels = 'labels' in f ? (f as HTMLInputElement).labels : null;
   return elementLabel({
     ariaLabel: f.getAttribute('aria-label') ?? labels?.[0]?.textContent ?? null,
     placeholder: f.getAttribute('placeholder') ?? f.getAttribute('aria-placeholder'),
     title: f.getAttribute('title'),
+  });
+}
+
+/**
+ * Lot 15 : nom d'un élément cliqué pour les captures d'écran et la vidéo. Un champ de texte prend son
+ * libellé (« Username »), comme dans la capture HTML ; sans cela un champ au libellé séparé (Material UI)
+ * donnait un repère vide et une bulle « Cliquez ici ».
+ */
+export function clickedLabel(el: Element): string {
+  const field = textField(el);
+  if (field) return fieldName(field);
+  return elementLabel({
+    text: labelText(el),
+    ariaLabel: el.getAttribute('aria-label'),
+    placeholder: el.getAttribute('placeholder'),
+    title: el.getAttribute('title'),
+    alt: altText(el),
   });
 }
 
