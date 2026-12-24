@@ -112,6 +112,14 @@ Ce panneau s’affiche à l’ouverture du popup, à la place de « Démarrer »
   - « Reprendre l’envoi » seulement quand l’envoi a été coupé en cours.
   - Si l’extension ne sait pas distinguer les deux cas, on affiche « Vérifier et envoyer ».
 - **Capture demandée par un autre chemin** (depuis l’éditeur) : « Une capture n’a pas été envoyée. Ouvrez l’extension pour la vérifier et l’envoyer, ou la supprimer. »
+- **Capture d’un autre compte sur ce navigateur** (décision du 24/12) :
+  - même carte, sans encadré de détails et sans bouton principal ; on ne montre rien de la capture ;
+  - titre : « Une capture d’un autre compte attend sur ce navigateur » ;
+  - aide : « Elle n’appartient pas au compte connecté. Supprimez-la pour démarrer une nouvelle capture. » L’ancienne phrase (« En démarrer une nouvelle la supprimera. Supprimez-la d’abord… ») se contredisait, car le démarrage est bloqué ;
+  - seul bouton : « Supprimer ». Confirmation : « Supprimer cette capture ? », « Elle n’a pas été envoyée : elle sera perdue pour l’autre compte. », « Supprimer la capture » et « Annuler » (focus) ;
+  - depuis l’app : « Une capture d’un autre compte attend sur ce navigateur. Ouvrez l’extension pour la supprimer avant d’en démarrer une. »
+- **Démo disparue avant l’envoi** (écrans de vérification) : « Cette démo n’existe plus, ou vous ne pouvez plus la modifier. Rien n’a été envoyé : vos captures restent dans ce navigateur. »
+- **Apostrophe typographique ’** dans tous ces textes.
 - **Précisions du 24/12, sur les choix du dev extension (53d8bce5) :**
   - **Nouvelle démo :** on affiche le titre donné par la personne, et « Nouvelle démo » seulement s’il n’y en a pas.
   - **Singuliers validés :** « La première étape est déjà dans la démo. » ; « L’étape n’a pas été envoyée : elle sera perdue. » avec le bouton « Supprimer l’étape » ; « L’étape non envoyée sera perdue. Celle déjà dans la démo reste. »
