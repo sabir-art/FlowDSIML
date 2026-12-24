@@ -431,6 +431,13 @@ function fakeExtension() {
       (await page.getByRole('link', { name: 'Retour à Mes démos' }).count()) >= 1,
       'sans capture : état vide et retour à Mes démos',
     );
+    // Envoi fini juste avant l'ouverture de la page : l'extension le dit encore, la page ne bouge pas
+    await set(page, liveOf(ws, 2, { state: 'sent', done: 2 }));
+    await page.waitForTimeout(500);
+    ok(
+      (await page.evaluate(() => location.hash)) === '#/capture' && !(await page.locator('.lc-step').count()),
+      'envoi déjà fini à l’ouverture : état vide, pas de renvoi vers l’éditeur',
+    );
     await set(page, liveOf(ws, 3));
     const rows = page.locator('.lcv-list .lc-step');
     await rows.nth(2).waitFor();

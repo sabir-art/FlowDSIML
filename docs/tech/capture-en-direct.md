@@ -242,3 +242,18 @@ reprise et les écrans sont les mêmes.
    celle de « Reprendre » dans le popup.
 3. **Dev extension :** préparer la vignette floutée pendant la capture ralentit-il les clics rapides ? Le titre peut-il
    passer par la détection existante ?
+
+## 10. Essai de bout en bout (24/12/2026)
+
+Extension `9d111e75`, app de `claude/dev-mvp`, et les vraies images de Postgres (17.12.0.000, toutes nos migrations), Auth
+(2.198.0), Storage (1.96.0) et PostgREST (12.2.12), avec `html-ingest` sous Deno. Tout est local, données fictives. Les
+versions de la production ne sont pas connues d'ici.
+
+- **Nouvelle démo :** les étapes arrivent une à une dans l'app, sans aucun envoi. Coupure entre l'image et son étape, puis
+  flou ajouté : à la reprise, l'image floutée remplace l'autre dans le stockage. Une démo, deux étapes, deux images.
+- **Ajout à la limite du plan (30 étapes) :** coupure entre l'étape et sa bulle, puis reprise : ni refus, ni doublon.
+- **Copie HTML :** réponse du dépôt perdue, puis réponse de l'étape perdue : une démo, deux pages, aucun fichier orphelin.
+- **Trouvé et corrigé dans l'app :** la vue de la capture, ouverte dans les 10 s après un envoi fini, renvoyait vers l'éditeur.
+- **Trouvé dans l'extension, à corriger :** pendant un ajout, toute erreur d'envoi, coupure de réseau comprise, affiche « Cette
+  démo n'existe plus… annulez l'ajout » (`review/main.ts`, `strings.addGone`).
+- **Non essayé :** la vidéo, la capture guidée, le navigateur fermé en plein envoi, la version de la boutique.

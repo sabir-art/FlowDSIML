@@ -114,8 +114,6 @@ export function useLiveCapture(demoId: string | null, wsId: string | undefined, 
   const [old, setOld] = useState(false);
   const seen = useRef<{ live: Live; at: number } | null>(null);
   const have = useRef<Record<string, string>>({});
-  /** Démo dont l'envoi est déjà annoncé (l'extension rend « sent » pendant 10 s). */
-  const told = useRef<string | null>(null);
   const clearEnd = useCallback(() => setEnd(null), []);
 
   useEffect(() => {
@@ -144,12 +142,9 @@ export function useLiveCapture(demoId: string | null, wsId: string | undefined, 
       const now = r !== 'none' && r.live.workspaceId === wsId ? r : null;
       const before = seen.current;
       if (now?.live.state === 'sent') {
-        if (told.current !== now.live.demoId) {
-          told.current = now.live.demoId;
-          finish('sent', now.live);
-        }
+        // Envoi fini avant l'ouverture de cette page (l'extension le dit encore 10 s) : rien à annoncer ici
+        if (before?.live.demoId === now.live.demoId) finish('sent', now.live);
       } else if (now) {
-        told.current = null;
         if (before && before.live.demoId !== now.live.demoId) have.current = {};
         const kept = { ...have.current, ...now.thumbs };
         for (const id of Object.keys(kept)) if (!now.live.steps.some((s) => s.id === id)) delete kept[id];
