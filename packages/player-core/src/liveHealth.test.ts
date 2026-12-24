@@ -51,3 +51,23 @@ describe('liveVerdict (recette UX r076, P2)', () => {
     expect(liveVerdict({ away: true, text: '', last: true }, 'Accueil')).toBe('fixed');
   });
 });
+
+describe('lecture de la copie fixe', () => {
+  it('HTML compact : un mot par bloc, comme la page vivante (sinon elle restait figée à tort)', () => {
+    const cellules = [
+      'Jean',
+      'Paul',
+      'Lyon',
+      'Nantes',
+      'Actif',
+      'Devis',
+      'Facture',
+      'Client',
+      'Projet',
+      'Agence',
+    ];
+    const fixe = `<table><tr>${cellules.map((c) => `<td>${c}</td>`).join('')}</tr></table>`;
+    expect(words(htmlText(fixe)).size).toBe(10);
+    expect(liveFailed({ away: false, text: cellules.join(' ') }, htmlText(fixe))).toBe(false);
+  });
+});

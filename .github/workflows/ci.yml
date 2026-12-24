@@ -975,6 +975,11 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/vivant-cadres-captures.e2e.cjs | tee /tmp/e2e-vivant-captures.log
           ! grep -q '^NOT OK' /tmp/e2e-vivant-captures.log
+      - name: 'Page vivante : zones internes ouvertes là où elles étaient à la capture (L21)'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/vivant-defilement.e2e.cjs | tee /tmp/e2e-vivant-defilement.log
+          ! grep -q '^NOT OK' /tmp/e2e-vivant-defilement.log
       - name: Police du lecteur servie par le lecteur (aucune requête vers Google Fonts, police chargée)
         run: |
           set -o pipefail

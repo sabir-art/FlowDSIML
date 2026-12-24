@@ -1,7 +1,7 @@
 /**
  * Démo Sandbox publiée d'essai, rejouée en vivant dans le lecteur (vivant-cadres, vivant-scripts). Données fictives, aucune
  * fonction réelle appelée. `reste` complète l'enregistrement de la première page (réponses, scripts à la demande) ;
- * `suite` celui de la deuxième.
+ * `suite` celui de la deuxième, `fixe` remplace la copie fixe de la première.
  */
 const { themedContext } = require('./_theme.cjs');
 
@@ -17,7 +17,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-0000000004c9';
 const S1 = '0b5c1f0e-0000-4000-8000-0000000004c1';
 const S2 = '0b5c1f0e-0000-4000-8000-0000000004c2';
 
-async function ouvre(b, SITE, code, reste = {}, suite = {}) {
+async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null) {
   const ctx = await themedContext(b, { viewport: { width: WIDTH, height: 800 }, locale: 'fr-FR' });
   const p = await ctx.newPage();
   const page = (titre, script, url) => ({
@@ -31,6 +31,7 @@ async function ouvre(b, SITE, code, reste = {}, suite = {}) {
     'a.json': JSON.stringify(page('Accueil', code, `${SITE}/accueil`)),
     'b.json': JSON.stringify(page('Suite', '', `${SITE}/suite`)),
     'a.html':
+      fixe ??
       '<!doctype html><html><body><h1>Accueil</h1><p>Écran capturé de la page</p><i id="fixe"></i></body></html>',
     'b.html': '<!doctype html><html><body><h1>Suite</h1><p>Écran capturé de la page</p></body></html>',
   };
