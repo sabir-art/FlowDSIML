@@ -46,3 +46,21 @@ Tests rejoués (build e2e, faux Supabase) :
 
 - **Espaces insécables :** dans la phrase commune « Cliquez sur « … » », mettre U+00A0 après « « » et avant « » », pour que le guillemet ne passe jamais seul à la ligne. Même règle pour toutes les phrases à guillemets de l'extension.
 - **Bandeau de la vérification :** il dit « 2 données personnelles possibles détectées… Elles seront floutées à l’envoi », même quand on a tout décoché. Il doit suivre l'état : « 2 détections · 1 sera floutée », et « aucune ne sera floutée » quand tout est décoché. C'est la même source que le bouton P1.
+
+## Retouches P3 (7e3bdcd5, 490241c8) et lot 16 (e7567adb), 24/12 : OK
+
+Tests rejoués :
+- verif-bouton 9 ok ;
+- guided 19 ok ;
+- barre-etroite 270 ok ;
+- a11y 56 ok ;
+- typographieGuillemets 5 ok (garde automatique contre les espaces ordinaires dans les guillemets).
+
+Ce qui est conforme :
+- **Espaces insécables :** elles sont dans toutes les phrases à guillemets. Elles arrivent aussi dans le titre du point chaud écrit dans la démo (éditeur et lecteur), ce qui est voulu : la règle typographique vaut partout.
+- **Bandeau de la vérification :**
+  - « 2 détections · 2 seront floutées », puis « · 1 sera floutée », puis « · aucune ne sera floutée » ;
+  - phrase « Vérifiez qu’il s’agit bien de données fictives. » quand plus rien ne sera flouté : **validée** ;
+  - il n'est relu par le lecteur d'écran qu'au changement d'état ;
+  - il compte les détections, et le bouton compte aussi les zones tracées : c'est juste, chacun dit ce qu'il nomme.
+- **Lot 16 :** sans changement d'interface (cartes copiées en HTML, plus de « # » en tête des noms, lien externe non doublé à la source). Rien à redire.
