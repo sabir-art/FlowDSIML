@@ -97,11 +97,17 @@ async function axe(page, where, only) {
     await popup.click('#settings-btn');
     await popup.waitForSelector('#settings:not([hidden])');
     await axe(popup, `${t} · popup, Réglages`);
+    await popup.click('#settings-btn');
+    // Recette UX 0.4.3 (EXT-043-06) : « Cadre par défaut » se règle dans la vue Captures d'écran
+    await popup.click('#modes [data-mode="clicks"]');
+    await popup.waitForSelector('#mv-prefs #frame');
+    await axe(popup, `${t} · popup, vue Captures d’écran`);
     await popup.click('#frame');
     await popup.waitForTimeout(200);
-    await axe(popup, `${t} · popup, Réglages, liste « Cadre par défaut » ouverte`);
+    await axe(popup, `${t} · popup, vue Captures d’écran, liste « Cadre par défaut » ouverte`);
     await popup.keyboard.press('Escape');
-    await popup.click('#settings-btn');
+    await popup.click('#mv-back');
+    await popup.waitForSelector('#modes .mode');
     await popup.click('#more');
     await popup.waitForSelector('#more-menu:not([hidden])');
     await axe(popup, `${t} · popup, menu ⋯`);

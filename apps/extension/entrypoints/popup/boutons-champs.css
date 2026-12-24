@@ -98,6 +98,10 @@
   color: var(--fd-color-primary);
   text-decoration: underline;
 }
+.link-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 .dest .link-button {
   flex: none;
   font-weight: 600;

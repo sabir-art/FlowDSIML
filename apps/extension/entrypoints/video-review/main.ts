@@ -6,6 +6,7 @@ import { Check, CircleQuestionMark, Info, Pause, Play, Plus, Trash2, TriangleAle
 import { h, icon } from '@/lib/dom';
 import { APP_URL } from '@/lib/config';
 import { strings } from '@/lib/i18n';
+import { sendFailure } from '@/lib/errorText';
 import { rs } from '@/lib/reviewStrings';
 import { checkRecording, proposePauses } from '@/lib/video';
 import { burnVideo, coverRect } from '@/lib/videoBurn';
@@ -687,7 +688,11 @@ async function main() {
       renderList();
       renderMasks();
       alertMsg(
-        (e as Error).message === 'TOO_BIG' ? old.vrTooBig : stage === 'prep' ? s.prepError : old.vrError,
+        (e as Error).message === 'TOO_BIG'
+          ? old.vrTooBig
+          : stage === 'prep'
+            ? s.prepError
+            : sendFailure(e, old.vrError),
       );
     }
   });

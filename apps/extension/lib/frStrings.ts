@@ -113,6 +113,30 @@ export const fr = {
   email: 'E-mail',
   password: 'Mot de passe',
   signIn: 'Se connecter',
+  // Recette UX 0.4.3 (EXT-043-01) : issues pour qui n'a pas ou plus de mot de passe
+  forgotPassword: 'Mot de passe oublié ?',
+  googleHint:
+    'Inscrit avec Google ? Définissez un mot de passe dans TutoClick › Profil, puis connectez-vous ici.',
+  openProfile: 'Ouvrir mon profil',
+  // EXT-043-01, second temps : la personne déjà connectée à l'app autorise l'extension d'un clic
+  connectWithApp: 'Se connecter avec TutoClick',
+  connectOr: 'ou avec votre e-mail',
+  connectWaitTitle: 'Autorisez la connexion',
+  connectWaitText: 'dans l’onglet TutoClick qui vient de s’ouvrir.',
+  connectCancel: 'Annuler',
+  connectExpired: 'La demande a expiré. Recommencez.',
+  // Décision du chef (24/12) : se déconnecter de l'app déconnecte aussi l'extension, et l'inverse
+  signedOutElsewhere: 'Vous avez été déconnecté.',
+  // EXT-043-02 : e-mail de confirmation perdu
+  resendConfirm: 'Renvoyer l’e-mail de confirmation',
+  resentTo: 'E-mail renvoyé à {{email}}.',
+  // EXT-043-03, 04, 06
+  aiPill: 'IA',
+  verifiedHelp: 'Les captures sont analysées dans votre navigateur avant tout envoi.',
+  frameWhere: 'Le cadre se règle dans la vue Captures d’écran.',
+  // EXT-043-05 : envoi échoué faute de réseau (les captures restent dans le navigateur)
+  sendOffline:
+    'Pas de connexion à Internet. Vos captures sont gardées : réessayez quand la connexion revient.',
   noAccount: 'Pas de compte ?',
   signUp: 'Créer un compte',
   workspace: 'Espace',

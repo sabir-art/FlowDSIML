@@ -1,3 +1,4 @@
+import { isAuthSessionMissingError } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 
 /**
@@ -16,6 +17,20 @@ export async function currentUser(): Promise<{ id: string; email?: string } | nu
   return data.user ? { id: data.user.id, email: data.user.email } : null;
 }
 
+/**
+ * La session rangée ici vaut-elle encore sur le serveur ? Se déconnecter de l'app ferme aussi la session de
+ * l'extension : le serveur la refuse alors (401 ou 403), et on la retire d'ici. Une panne de réseau ne
+ * déconnecte personne.
+ */
+export async function sessionAlive(): Promise<boolean> {
+  const { error } = await supabase.auth.getUser();
+  // « Session introuvable » arrive sous son propre type d'erreur ; un jeton refusé, en 401 ou 403
+  const gone = !!error && (isAuthSessionMissingError(error) || error.status === 401 || error.status === 403);
+  if (!gone) return true;
+  await supabase.auth.signOut({ scope: 'local' });
+  return false;
+}
+
 export async function hasSession(): Promise<boolean> {
   const { data } = await supabase.auth.getSession();
   return !!data.session;
@@ -27,7 +42,14 @@ export async function signIn(email: string, password: string): Promise<string | 
   return error ? error.message : null;
 }
 
+/** EXT-043-02 : renvoie l'e-mail de confirmation d'inscription ; le message d'erreur du serveur, ou null. */
+export async function resendConfirmation(email: string): Promise<string | null> {
+  const { error } = await supabase.auth.resend({ type: 'signup', email });
+  return error ? error.message : null;
+}
+
 export async function signOut(): Promise<void> {
+  // Déconnexion de toutes les sessions de la personne (décision du chef, 24/12) : l'app est déconnectée aussi
   await supabase.auth.signOut();
 }
 
