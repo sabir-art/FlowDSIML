@@ -5,7 +5,9 @@
  *     bouton, position du clic dans la fenêtre et non dans le cadre).
  *  2. Captures d'écran, cadre d'un AUTRE site : rien n'est capturé, et la barre le dit quand le focus entre
  *     dans le cadre (« Les clics dans ce cadre ne sont pas capturés »), une seule fois par cadre.
- *  3. HTML : même annonce, avec « Ajouter cette page ». Vidéo : « Les clics dans ce cadre ne sont pas repérés. »
+ *  3. HTML : même annonce, avec « Ajouter cette page ».
+ *  4. Vidéo (lot 15, P9) : cadre du même site, le clic devient un repère nommé, sans annonce ; cadre d'un
+ *     autre site : « Les clics dans ce cadre ne sont pas repérés. »
  * Le test sert lui-même un site (port 54426) et un autre site pour le cadre étranger (port 54427).
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
@@ -177,7 +179,20 @@ const until = async (fn, ms) => {
         'captures · la même annonce ne revient pas pour le même cadre (une fois par cadre)',
       );
     } else {
-      await page.frameLocator('#meme').locator('#dedans').click({ delay: 120 });
+      // Lot 15 (P9) : en vidéo, un clic dans le cadre du même site devient un repère nommé, sans annonce
+      const n0 = (await status()).steps;
+      if (mode === 'video') {
+        await page.frameLocator('#meme').locator('#dedans').click({ delay: 120 });
+        const pris = await until(async () => (await status()).steps > n0, 4000);
+        await page.waitForTimeout(1200);
+        ok(
+          pris && !/dans ce cadre/.test(await texts(page)),
+          `video · cadre du même site : le clic devient un repère, aucune annonce (${(await status()).steps - n0} repère)`,
+        );
+      }
+      // L'annonce : en HTML pour tout cadre, en vidéo pour le cadre d'un autre site
+      const cadre = mode === 'video' ? ['#autre', '#ailleurs'] : ['#meme', '#dedans'];
+      await page.frameLocator(cadre[0]).locator(cadre[1]).click({ delay: 120 });
       const attendu =
         mode === 'html'
           ? /Les clics dans ce cadre ne sont pas capturés.*Utilisez « Ajouter cette page » pour garder l’écran\./
@@ -194,8 +209,38 @@ const until = async (fn, ms) => {
       );
       ok(
         dit && icone,
-        `${mode} · le focus entre dans un cadre : la barre le dit, icône info en tête (« ${(await texts(page)).slice(0, 120)} »)`,
+        `${mode} · le focus entre dans un cadre${mode === 'video' ? ' d’un autre site' : ''} : la barre le dit, icône info en tête (« ${(await texts(page)).slice(0, 120)} »)`,
       );
+      if (mode === 'video') {
+        ok((await status()).steps === n0 + 1, 'video · cadre d’un autre site : son clic n’est pas repéré');
+        // Le nom du repère, lu dans l'enregistrement gardé par le navigateur
+        const revueP = ctx.waitForEvent('page', (p) => p.url().includes('/video-review.html'), {
+          timeout: 20000,
+        });
+        await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
+        const revue = await revueP;
+        await revue.waitForLoadState('domcontentloaded');
+        let reperes = [];
+        await until(async () => {
+          reperes = await revue.evaluate(
+            () =>
+              new Promise((res) => {
+                const q = indexedDB.open('fd-video', 1);
+                q.onsuccess = () => {
+                  const g = q.result.transaction('video').objectStore('video').get('current');
+                  g.onsuccess = () => res((g.result?.marks ?? []).map((m) => m.label));
+                  g.onerror = () => res([]);
+                };
+                q.onerror = () => res([]);
+              }),
+          );
+          return reperes.length > 0;
+        }, 10000);
+        ok(
+          reperes.includes('Valider dans le cadre'),
+          `video · le repère porte le nom du bouton du cadre (${JSON.stringify(reperes)})`,
+        );
+      }
     }
     await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:cancel' }));
     await ctx.close();
