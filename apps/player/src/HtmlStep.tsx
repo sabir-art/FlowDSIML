@@ -153,6 +153,8 @@ export function HtmlStep({
   const [zonesOn, setZonesOn] = useState(readZones);
   const [miss, setMiss] = useState(false);
   const missTimer = useRef(0);
+  /** Étapes dont la page a quitté son document : le visiteur n'est prévenu qu'une fois. */
+  const leftSteps = useRef(new Set<string>());
   /** EXT-02 §3.3 : « Continuer sans zone » referme l'encart pour cette étape. */
   const [noZoneClosed, setNoZoneClosed] = useState(false);
   const toggleZones = useCallback((on?: boolean) => {
@@ -385,10 +387,20 @@ export function HtmlStep({
         // La page vivante a quitté son document : sa copie fixe la remplace (erreur affichée si elle est illisible)
         if (phaseRef.current !== 'live') return;
         fallBack();
-        fixedHtml().catch(() => {
-          setDoc(null);
-          setFailed(true);
-        });
+        fixedHtml().then(
+          () => {
+            // Spec vivant-cadres §2 : une seule fois par étape, 6 s
+            if (leftSteps.current.has(step.id)) return;
+            leftSteps.current.add(step.id);
+            setMiss(false);
+            setToast(ht.left);
+            window.setTimeout(() => setToast((x) => (x === ht.left ? null : x)), 6000);
+          },
+          () => {
+            setDoc(null);
+            setFailed(true);
+          },
+        );
       } else if (m.t === 'target') setSpot({ rect: m.rect, found: m.found });
       else if (m.t === 'hit') onHit?.();
       else if (m.t === 'go') onGo(m.step);

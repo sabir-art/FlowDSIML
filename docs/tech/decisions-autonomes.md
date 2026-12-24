@@ -3837,3 +3837,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - « Même site » veut dire même origine (protocole, hôte et port) : c'est ce que l'extension peut lire.
 - Un cadre rempli par un script est rendu visible même si l'éditeur qui l'a créé reste masqué. Avec TinyMCE, la barre
   d'outils manque : à montrer à l'UX quand l'extension relèvera ces cadres.
+
+## 24 décembre 2026 : encart et avis de la page vivante (spec vivant-cadres)
+
+- La ligne de l'éditeur compte les cadres dont l'encart se voit (120 × 60 et plus), pas les pixels de mesure : sinon le
+  nombre annoncé ne correspondrait pas à ce que l'auteur voit.
+- L'avis « Ce lien mène hors de la démo… » ne s'affiche pas si la page se quitte seule pendant l'essai caché : le visiteur
+  n'a cliqué sur rien et n'a vu que la copie fixe.
+- Les notes de version n'avaient pas de fichier : `docs/notes-de-version.md` est créé.

@@ -231,8 +231,8 @@ export const LIVE_SHIM = `(function () {
     Object.defineProperty(HTMLIFrameElement.prototype, 'contentWindow', { configurable: true, get: function () { return arm(ifWin.get.call(this)); } });
     Object.defineProperty(HTMLIFrameElement.prototype, 'contentDocument', { configurable: true, get: function () { var d = ifDoc.get.call(this); if (d) arm(d.defaultView); return d; } });
   } catch (e) {}
-  // Cadres que la page ouvre : la couche en tête de ceux qu'elle écrit, vide si l'adresse n'est pas admise
-  (${LIVE_FRAMES})(abs, function () {
+  // Cadres que la page ouvre : la couche en tête de ceux qu'elle écrit, un encart si l'adresse n'est pas admise
+  var notes = (${LIVE_FRAMES})(abs, function () {
     var data = JSON.stringify({ url: here.href, responses: D.responses || [], child: true }).replace(/</g, '\\u003c');
     return '<script type="application/json" id="fd-replay">' + data + '<\\/script><script>' + SELF + '<\\/script>';
   }, D.frames, key);
@@ -276,7 +276,7 @@ export const LIVE_SHIM = `(function () {
       for (var n = tw.nextNode(); n && txt.length < 20000; n = tw.nextNode())
         if (!(n.parentNode && skip[n.parentNode.nodeName])) txt += ' ' + n.nodeValue;
     } catch (e) {}
-    post({ t: 'health', away: away, text: txt.slice(0, 20000), last: last });
+    post({ t: 'health', away: away, text: txt.slice(0, 20000), last: last, notes: notes() });
     if (!last) setTimeout(health, ${LIVE_HEALTH_EVERY});
   }
   // Cadre capturé qui a une copie fixe : vide après le même délai, la page mère la montre (liveFrames.ts)

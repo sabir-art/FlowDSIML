@@ -64,8 +64,8 @@ import { EditorTitleState } from './EditorTitleState';
 import { EditorTabs } from './EditorTabs';
 import { Canvas, type Tool } from './Canvas';
 import { PreviewSwitch, useVarText } from './vars/varPreview';
-import { LiveFixedBand } from './html/LiveFixedBand';
-import { useLiveFixed } from './html/liveCheck';
+import { LiveFixedBand, LiveNotesBand } from './html/LiveFixedBand';
+import { useLiveCheck } from './html/liveCheck';
 import { SandboxPlan } from './html/SandboxPlan';
 import { ChecklistPreview } from './ChecklistPreview';
 import { BrowserBar } from './capture/BrowserBar';
@@ -434,7 +434,7 @@ export function EditorPage() {
   const step = editor.steps[Math.min(index, editor.steps.length - 1)];
   // r076 : la page vivante de l'étape montre-t-elle l'écran capturé ? (bande « Cette page demande une connexion »).
   // Sandbox seulement : une démo HTML guidée montre toujours la copie fixe (spec html-guidee-copie-fixe)
-  const liveFixed = useLiveFixed(editor, sandbox ? step : undefined);
+  const liveCheck = useLiveCheck(editor, sandbox ? step : undefined);
   // EXT-02 §6.3 : projecteur libre de la démo (aperçu dans le canevas quand l'outil est ouvert)
   const freeSpot = freeSpotlightOf(asSettings(editor.demo?.settings));
   // MEDIA-01 : remplacer la capture d'une étape (menu, bouton du panneau, dépôt sur la carte ou le canevas)
@@ -1483,7 +1483,8 @@ export function EditorPage() {
                       }
                     />
                     {/* r076 : page qui demande une connexion, le lecteur montrera sa copie fixe */}
-                    {liveFixed && <LiveFixedBand />}
+                    {liveCheck.fixed && <LiveFixedBand />}
+                    {!liveCheck.fixed && liveCheck.notes > 0 && <LiveNotesBand count={liveCheck.notes} />}
                     <div className="frame fd-player-scope">
                       {step.kind !== 'html' && <ChecklistPreview editor={editor} index={safeIndex} />}
                       {/* L18 : police de la médiathèque appliquée au canevas, comme dans le lecteur */}

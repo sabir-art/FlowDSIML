@@ -62,20 +62,32 @@ export const FRAME_SOURCES: readonly string[] = [
   ...GOOGLE.flatMap((d) => [`https://www.google.${d}/maps/embed`, `https://google.${d}/maps/embed`]),
 ];
 
+/**
+ * Encart d'un cadre non admis, copié tel quel de docs/ux/specs/vivant-cadres.md §1 : sans script, sans lien, sans
+ * l'adresse du site. Rien sous 120 × 60, l'icône seule sous 240 px de large.
+ */
+export const FRAME_NOTE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Contenu externe non affiché dans la démo</title>
+<style>html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center;gap:8px;background:#eceef1;color:#4b5563;font:13px/1.4 system-ui,sans-serif;text-align:center;padding:8px;box-sizing:border-box}
+svg{flex:none;width:20px;height:20px}@media (max-width:239px){span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (max-width:119px),(max-height:59px){body{display:none}html{background:transparent}}</style></head>
+<body><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 3h1"/><path d="M9 21h1"/><path d="M14 3h1"/><path d="M14 21h1"/><path d="M3 9v1"/><path d="M21 9v1"/><path d="M3 14v1"/><path d="M21 14v1"/></svg><span>Contenu externe non affiché dans la démo</span></body></html>`;
+
 // ───────────────────────── Garde des cadres ─────────────────────────
 
 /**
  * Fonction (texte ES5, écrite dans LIVE_SHIM) appelée avec la fonction qui rend absolue une adresse, celle qui
  * fabrique la tête d'un document enfant, les cadres capturés ({ id, url, el, live, fixed } : documents prêts à écrire)
  * et la fonction qui normalise une adresse. Les accès directs (src, srcdoc, setAttribute) sont traités sur le moment ; un
+ * Rend une fonction qui compte les encarts visibles. Un
  * cadre écrit en HTML, cloné ou modifié autrement l'est par l'observateur, avant que le navigateur ne l'ouvre.
  */
 export const LIVE_FRAMES = `function (abs, headOf, kept, key) {
-  if (typeof HTMLIFrameElement === 'undefined') return;
+  if (typeof HTMLIFrameElement === 'undefined') return function () { return 0; };
+  var NOTE = ${JSON.stringify(FRAME_NOTE)}, noted = [];
   var OK = ${JSON.stringify(FRAME_SOURCES)};
   var IP = HTMLIFrameElement.prototype, set0 = Element.prototype.setAttribute, get0 = Element.prototype.getAttribute;
   var srcD = Object.getOwnPropertyDescriptor(IP, 'src'), docD = Object.getOwnPropertyDescriptor(IP, 'srcdoc');
-  if (!srcD || !docD) return;
+  if (!srcD || !docD) return function () { return 0; };
   // Cadres capturés : par marque, par adresse (exacte, sinon même chemin s'il est seul) et par identifiant d'élément
   var byMark = {}, byUrl = {}, byPath = {}, byEl = {}, shown = [];
   (kept || []).forEach(function (f) {
@@ -122,7 +134,8 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key) {
     if (!v.trim() || /^about:blank/i.test(href)) { drop(el); set0.call(el, 'src', v); return; }
     if (/^javascript:/i.test(href)) { drop(el); set0.call(el, 'src', 'about:blank'); return; }
     if (OK.some(function (p) { return href.indexOf(p) === 0; })) { drop(el); set0.call(el, 'src', href); return; }
-    put(el, '<!doctype html>');
+    if (noted.indexOf(el) < 0) noted.push(el);
+    put(el, NOTE);
   }
   /** Retire le contenu que la garde avait posé. */
   function drop(el) { if (done.has(el)) { done.delete(el); el.removeAttribute('srcdoc'); } }
@@ -171,4 +184,8 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key) {
   // Racine d'un composant (shadow DOM) : invisible de l'observateur du document, suivie à sa création
   var shadow = Element.prototype.attachShadow;
   if (shadow) Element.prototype.attachShadow = function () { var r = shadow.apply(this, arguments); watch(r); return r; };
+  /** Nombre d'encarts qui se voient (mêmes seuils que l'encart). */
+  return function () {
+    return noted.filter(function (el) { return el.isConnected && done.get(el) === NOTE && el.clientWidth >= 120 && el.clientHeight >= 60; }).length;
+  };
 }`;

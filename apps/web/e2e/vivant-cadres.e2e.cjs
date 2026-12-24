@@ -112,7 +112,7 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
     ok(await texte(p, 'Vidéo admise'), 'lecteur vidéo admis : affiché');
     ok(
       await texte(p, `Cadre vide chargé ${SITE}/doc-autre`),
-      'adresse non admise : cadre vide, « load » reçu, la page relit son adresse',
+      'adresse non admise : « load » reçu, la page relit son adresse',
     );
     ok(recu.length === 0, `aucune requête vers le site (${recu.map((x) => `${x.m} ${x.u}`).join(', ')})`);
     const bacs = await p
@@ -122,6 +122,47 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
       bacs.length > 0 && bacs.every((x) => x === 'allow-scripts'),
       'isolation inchangée : allow-scripts seul',
     );
+    await ctx.close();
+  }
+
+  // ───────────────────────── Ce que voit le visiteur (spec vivant-cadres) ─────────────────────────
+  {
+    const { p, ctx } = await ouvre(
+      b,
+      SITE,
+      `[[400, 200], [200, 120], [1, 1]].forEach(function (d, i) { var f = document.createElement('iframe'); f.id = 'e' + i; f.width = d[0]; f.height = d[1]; f.src = '${doc}'; document.body.appendChild(f); });`,
+    );
+    await p.waitForFunction(() => document.querySelectorAll('.p-html-frame iframe').length === 1, null, {
+      timeout: 6000,
+    });
+    const vu = [];
+    for (const f of p.frames()) {
+      if (!(await f.locator('#e0').count())) continue;
+      for (const n of [0, 1, 2]) {
+        const c = await (await f.$(`#e${n}`)).contentFrame();
+        vu.push(
+          await c.evaluate(() => {
+            const t = document.querySelector('span').getBoundingClientRect();
+            return {
+              corps: getComputedStyle(document.body).display !== 'none',
+              texte: t.width > 40,
+              titre: document.title,
+              langue: document.documentElement.lang,
+              liens: document.querySelectorAll('a, button, script').length,
+            };
+          }),
+        );
+      }
+    }
+    const TITRE = 'Contenu externe non affiché dans la démo';
+    ok(vu[0]?.corps && vu[0].texte, 'cadre non admis de 400 × 200 : encart avec son texte');
+    ok(vu[1]?.corps && !vu[1].texte, 'cadre de 200 × 120 : icône seule');
+    ok(vu[2] && !vu[2].corps, 'cadre de 1 × 1 : rien');
+    ok(
+      vu.length === 3 && vu.every((x) => x.titre === TITRE && x.langue === 'fr' && x.liens === 0),
+      'encart : titre et langue pour les lecteurs d’écran, ni lien ni script',
+    );
+    if (process.env.SHOTS_DIR) await p.screenshot({ path: `${process.env.SHOTS_DIR}/vivant-encart.png` });
     await ctx.close();
   }
 
@@ -146,6 +187,16 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
       .then(() => true)
       .catch(() => false);
     ok(fixe && recu.length === 0, 'page qui quitte son document : la copie fixe la remplace');
+    const avis = p.locator('.p-html-toast');
+    const texteAvis = (await avis.innerText()).replace(/[\u00a0\u202f]/g, ' ');
+    ok(
+      texteAvis === 'Ce lien mène hors de la démo. La page reste affichée telle qu’à la capture.' &&
+        (await avis.getAttribute('role')) === 'status',
+      `le visiteur est prévenu (« ${texteAvis} »)`,
+    );
+    if (process.env.SHOTS_DIR) await p.screenshot({ path: `${process.env.SHOTS_DIR}/vivant-sortie.png` });
+    await p.waitForTimeout(6500);
+    ok((await avis.innerText()) === '', 'l’avis disparaît après 6 s');
     await ctx.close();
   }
 

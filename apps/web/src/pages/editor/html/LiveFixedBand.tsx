@@ -1,7 +1,7 @@
 import { useCallback, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { CircleAlert } from 'lucide-react';
+import { CircleAlert, Info } from 'lucide-react';
 import { getPortal, usePopover } from '@flowdsiml/ui';
 
 /**
@@ -49,6 +49,20 @@ export function LiveFixedBand() {
           </div>,
           getPortal(btn.current),
         )}
+    </div>
+  );
+}
+
+/**
+ * Spec vivant-cadres §1 : la page vivante a des cadres remplacés par l'encart « Contenu externe non affiché ». Ligne
+ * neutre (la démo fonctionne), sans l'adresse du site.
+ */
+export function LiveNotesBand({ count }: { count: number }) {
+  const { t } = useTranslation();
+  return (
+    <div className="html-fixed-band is-neutral" role="status">
+      <Info className="html-fixed-band__icon" aria-hidden="true" />
+      <p className="html-fixed-band__text">{t('editor.html.externalNotes', { count })}</p>
     </div>
   );
 }
