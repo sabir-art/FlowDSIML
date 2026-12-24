@@ -1510,6 +1510,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-zone-defilee.e2e.cjs | tee /tmp/e2e-ext-html-zone-defilee.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-html-zone-defilee.log
+      - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/popup-recette-043.e2e.cjs | tee /tmp/e2e-ext-popup-recette-043.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-popup-recette-043.log
       - name: 'Barre réduite (lot 15, P6) : pastille en bas à droite, la capture continue, état gardé d’une page à l’autre'
         if: always()
         env:

@@ -10,23 +10,30 @@ import { strings } from './i18n';
 /** Moment de l'échec : connexion, chargement des espaces, démarrage, capture en cours, envoi. */
 export type ErrorMoment = 'login' | 'load' | 'start' | 'capture' | 'send';
 
-export type ErrorText = { title?: string; text: string; retry?: boolean };
+/** `resend` : le bandeau propose de renvoyer l'e-mail de confirmation (recette UX 0.4.3, EXT-043-02). */
+export type ErrorText = { title?: string; text: string; retry?: boolean; resend?: boolean };
 
 /** Messages écrits par l'extension elle-même, déjà en français : affichés tels quels. */
 const OWN = new Set<string>(['Format mobile : pas encore disponible dans cette version.']);
 
-const RULES: Array<{ re: RegExp; to: () => ErrorText }> = [
+const NETWORK = /failed to fetch|networkerror|network request failed|load failed|err_internet|err_network/i;
+
+const RULES: Array<{ re: RegExp; to: (moment: ErrorMoment) => ErrorText }> = [
   // Adresse connue d'avance comme impossible à capturer : la capture n'a pas été tentée
   {
     re: new RegExp(`^${PAGE_NOT_CAPTURABLE}$`),
     to: () => ({ title: strings.errPageTitle, text: strings.errPageText, retry: true }),
   },
   { re: /invalid login credentials/i, to: () => ({ text: strings.badCredentials }) },
-  { re: /email not confirmed/i, to: () => ({ text: strings.errEmailUnconfirmed }) },
+  { re: /email not confirmed/i, to: () => ({ text: strings.errEmailUnconfirmed, resend: true }) },
   { re: /rate limit|too many requests|\b429\b/i, to: () => ({ text: strings.errTooMany }) },
   {
-    re: /failed to fetch|networkerror|network request failed|load failed|err_internet|err_network/i,
-    to: () => ({ title: strings.errNetworkTitle, text: strings.errNetworkText }),
+    re: NETWORK,
+    // À l'envoi, on dit aussi que rien n'est perdu (EXT-043-05)
+    to: (moment) =>
+      moment === 'send'
+        ? { text: strings.sendOffline }
+        : { title: strings.errNetworkTitle, text: strings.errNetworkText },
   },
   {
     re: /^non connecté$|jwt|not authenticated|invalid refresh token|session (?:not found|missing|expired)|\b401\b/i,
@@ -57,6 +64,16 @@ export function errorText(raw: string, moment: ErrorMoment): ErrorText {
   if (isOwn(msg)) return { text: msg };
   // Le texte technique n'est jamais affiché : il reste dans la console, pour le diagnostic
   console.debug('[TutoClick] erreur technique :', msg);
-  for (const r of RULES) if (r.re.test(msg)) return r.to();
+  for (const r of RULES) if (r.re.test(msg)) return r.to(moment);
   return { text: FALLBACK[moment]() };
+}
+
+/**
+ * EXT-043-05 : phrase d'un envoi échoué, pour les écrans qui n'affichent qu'une phrase (copie HTML, vidéo).
+ * Sans réseau : les captures sont gardées, on le dit. Sinon la phrase de l'écran (erreur du serveur).
+ */
+export function sendFailure(err: unknown, serverText: string): string {
+  const msg = err instanceof Error ? err.message : String(err ?? '');
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+  return offline || NETWORK.test(msg) ? strings.sendOffline : serverText;
 }

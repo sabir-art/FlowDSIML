@@ -58,7 +58,15 @@
           <span
             ><b id="error-title"></b><span id="error-text"></span>
             <button type="button" id="error-retry" class="link-button" data-i18n="retry" hidden></button>
-            <button type="button" id="error-unblock" class="link-button" data-i18n="unblock" hidden></button
+            <button type="button" id="error-unblock" class="link-button" data-i18n="unblock" hidden></button>
+            <!-- EXT-043-02 : adresse non confirmée, l'e-mail de confirmation peut être renvoyé -->
+            <button
+              type="button"
+              id="error-resend"
+              class="link-button"
+              data-i18n="resendConfirm"
+              hidden
+            ></button
           ></span>
         </div>
 
@@ -71,6 +79,14 @@
             <label class="fl" for="password" data-i18n="password"></label>
             <input class="inp" id="password" type="password" autocomplete="current-password" required />
           </div>
+          <!-- EXT-043-01 : issues pour qui n'a pas ou plus de mot de passe (compte créé avec Google) -->
+          <p class="small">
+            <a id="forgot-link" target="_blank" rel="noopener" data-i18n="forgotPassword"></a>
+          </p>
+          <p class="muted small">
+            <span data-i18n="googleHint"></span>
+            <a id="profile-link" target="_blank" rel="noopener" data-i18n="openProfile"></a>
+          </p>
           <p class="muted small">
             <span data-i18n="noAccount"></span>
             <a id="signup-link" target="_blank" rel="noopener" data-i18n="signUp"></a>
@@ -180,11 +196,14 @@
             <button type="button" id="settings-back" class="ib"><i data-lucide="arrow-left"></i></button>
             <h2 id="settings-t" data-i18n="prefsTitle" tabindex="-1"></h2>
           </div>
-          <!-- L64 §3 : rédaction automatique, en tête, dans un encadré teinté de marque -->
+          <!-- L64 §3 : rédaction automatique, en tête. EXT-043-03 : encadré neutre et pastille « IA » -->
           <div class="ai-box">
             <i data-lucide="sparkles"></i>
             <span class="pr-k"
-              ><b id="auto-draft-l" data-i18n="autoDraft"></b><small id="auto-draft-h"></small
+              ><span class="ai-t"
+                ><b id="auto-draft-l" data-i18n="autoDraft"></b
+                ><span class="pill" data-i18n="aiPill"></span></span
+              ><small id="auto-draft-h"></small
             ></span>
             <button id="auto-draft" aria-labelledby="auto-draft-l" aria-describedby="auto-draft-h"></button>
           </div>
@@ -242,6 +261,9 @@
               ></span>
               <button id="webcam" aria-labelledby="webcam-l" aria-describedby="webcam-h"></button>
             </div>
+          </div>
+          <!-- Ligne « Cadre par défaut » : rangée ici, montrée seulement dans la vue Captures d'écran -->
+          <div id="mode-only" hidden>
             <div class="pr pr--col">
               <span class="pr-k"
                 ><b id="frame-l" data-i18n="defaultFrame"></b
@@ -252,6 +274,8 @@
               ></span>
             </div>
           </div>
+          <!-- EXT-043-06 : le cadre ne se règle qu'à un endroit, la vue du mode -->
+          <p class="muted small" data-i18n="frameWhere"></p>
           <p class="muted small" data-i18n="autoDraftNote"></p>
           <p class="muted small" data-i18n="prefsSaved"></p>
         </section>
@@ -312,7 +336,10 @@
       <footer class="ppf" id="foot-setup" hidden>
         <!-- Version de l'extension, en texte discret (la ligne Version des Réglages est retirée) -->
         <span class="ver" id="version"></span>
-        <span class="ok"><i data-lucide="shield-check"></i><span data-i18n="verified"></span></span>
+        <!-- EXT-043-04 : ce qui est vérifié et où, en info-bulle et en nom accessible -->
+        <span class="ok" id="verified" role="note" tabindex="0"
+          ><i data-lucide="shield-check"></i><span data-i18n="verified"></span
+        ></span>
       </footer>
       <!-- Vue du mode : un seul bouton principal pleine largeur, avec l'indication « Entrée » -->
       <footer class="ppf mv-foot" id="foot-mode" hidden>

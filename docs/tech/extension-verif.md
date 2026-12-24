@@ -56,6 +56,10 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 >
 > Plus clair :
 >
+> - Sur l'écran de connexion : « Mot de passe oublié ? », et la marche à suivre si vous vous êtes inscrit
+>   avec Google.
+> - Si votre adresse n'est pas encore confirmée, vous pouvez renvoyer l'e-mail de confirmation.
+> - Quand un envoi échoue faute de connexion, TutoClick vous dit que vos captures sont gardées.
 > - Les messages d'erreur sont en français et disent quoi faire.
 > - La barre s'adapte aux fenêtres étroites sans rien couper.
 > - L'écran de vérification distingue ce qui est visible dans vos pages de ce qui est remplacé par

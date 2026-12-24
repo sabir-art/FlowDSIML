@@ -667,7 +667,11 @@ $('send').addEventListener('click', async () => {
     $('error').hidden = false;
     // §8.5 : démo supprimée ou droits retirés entre-temps : message clair, les captures restent ici
     // Sinon, l'erreur du serveur est dite en français (D5), jamais affichée telle quelle
-    const said = errorText((err as Error).message ?? String(err), 'send');
+    // EXT-043-05 : sans réseau, on dit que les captures sont gardées
+    const said =
+      navigator.onLine === false
+        ? { title: undefined, text: strings.sendOffline }
+        : errorText((err as Error).message ?? String(err), 'send');
     $('error-text').textContent = target.addTo
       ? strings.addGone
       : [said.title, said.text].filter(Boolean).join('. ');

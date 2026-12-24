@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { errorText } from './errorText';
+import { errorText, sendFailure } from './errorText';
 import { strings } from './i18n';
 
 /** Un texte affiché ne garde aucun mot technique anglais. */
@@ -51,5 +51,23 @@ describe('errorText (D5 : jamais un message technique tel quel)', () => {
       const e = errorText(raw, m);
       expect(french(`${e.title ?? ''} ${e.text}`)).toBe(true);
     }
+  });
+});
+
+describe('recette UX 0.4.3', () => {
+  it('adresse non confirmée : le bandeau propose de renvoyer l’e-mail (EXT-043-02)', () => {
+    expect(errorText('Email not confirmed', 'login')).toEqual({
+      text: strings.errEmailUnconfirmed,
+      resend: true,
+    });
+  });
+  it('envoi échoué faute de réseau : les captures sont gardées, on le dit (EXT-043-05)', () => {
+    expect(errorText('Failed to fetch', 'send')).toEqual({ text: strings.sendOffline });
+    expect(errorText('Failed to fetch', 'login').title).toBe(strings.errNetworkTitle);
+    expect(errorText('500 internal', 'send').text).toBe(strings.vrError);
+  });
+  it('sendFailure : réseau ou serveur, pour les écrans à une phrase', () => {
+    expect(sendFailure(new TypeError('Failed to fetch'), 'serveur')).toBe(strings.sendOffline);
+    expect(sendFailure(new Error('boom'), 'serveur')).toBe('serveur');
   });
 });

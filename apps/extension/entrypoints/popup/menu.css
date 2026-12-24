@@ -154,14 +154,21 @@
   align-items: center;
   gap: 12px;
   padding: 12px;
+  border: 1px solid var(--fd-color-border);
   border-radius: 12px;
-  background: var(--fd-color-primary-soft);
+  background: var(--fd-color-surface);
 }
 .ai-box > svg {
   flex: none;
   width: 20px;
   height: 20px;
-  color: var(--fd-color-primary);
+  color: var(--fd-color-text-muted);
+}
+/* EXT-043-03 : titre et pastille « IA » sur une ligne */
+.ai-box .ai-t {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 /* Recette UX lot E : démo à compléter, pastille « n étapes à capturer » */
 .dlist .todo {
