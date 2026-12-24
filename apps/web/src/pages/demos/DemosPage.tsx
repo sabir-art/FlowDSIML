@@ -99,6 +99,7 @@ import { useDemoSelection } from './useDemoSelection';
 import { useBulkDemoActions } from './useBulkDemoActions';
 import { SelectionBar } from './SelectionBar';
 import { BulkDialogs } from './BulkDialogs';
+import { useDemoCover } from './useDemoCover';
 import { ColumnGrip, useColumn, type ColumnBounds } from '../../components/ColumnGrip';
 import { useShiftFlip } from '../../lib/shiftFlip';
 
@@ -370,15 +371,20 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
         prev: null,
       });
     }
-    // Couvertures : URL signées après l'affichage de la liste
-    const first = Object.entries(h.covers);
+    // Couvertures : URL signées après l'affichage de la liste. r108 : la vignette choisie passe avant
+    // l'image de la première étape (sinon, l'illustration du type)
+    const chosen = h.demos
+      .filter((d) => d.cover_path?.startsWith(`${ws.id}/`))
+      .map((d): [string, string] => [d.id, d.cover_path!]);
+    const first = Object.entries({ ...h.covers, ...Object.fromEntries(chosen) });
     if (first.length) {
       const signed = await signedCaptureUrls(first.map(([, path]) => path));
       const byPath = new Map((signed.data ?? []).map((x) => [x.path, x.signedUrl]));
       setCovers(Object.fromEntries(first.map(([demoId, path]) => [demoId, byPath.get(path) ?? ''])));
-    }
+    } else setCovers({});
     // eslint-disable-next-line react-hooks/exhaustive-deps -- onb.provide est stable (useCallback)
   }, [ws.id]);
+  const cover = useDemoCover({ editable: can('demo.edit'), covers, typeOf, reload: load });
 
   useEffect(() => {
     setDemos(null);
@@ -851,6 +857,8 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
           },
           { label: t('tags.title'), icon: <Tag />, onSelect: () => setTagging(d) },
           { label: t('demos.moveTo'), icon: <FolderInput />, onSelect: () => setMoving(d) },
+          // r108 : vignette choisie
+          ...cover.itemsFor(d),
           // r113 (spec r107 §7) : Archiver une démo seule, même règle que le groupe ; « Désarchiver » si archivée
           d.status === 'archived'
             ? {
@@ -1394,6 +1402,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
               </div>
             )}
             <BulkDialogs bulk={bulk} folders={folders} hidden={hidden} tagStore={tagStore} />
+            {cover.dialog}
             {tagging && <TagsDialog demo={tagging} store={tagStore} onClose={() => setTagging(null)} />}
             <Suspense fallback={null}>
               {/* L30-05 : démo générée depuis un plan texte (langue de l'interface) */}

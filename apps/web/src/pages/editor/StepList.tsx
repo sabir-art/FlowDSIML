@@ -48,6 +48,7 @@ import { Menu, type MenuItem } from '../../components/Menu';
 import { asSettings, asStepOptions, type HotspotRow, type StepRow } from './types';
 import { StepsImportDialog } from './steps-import/StepsImportDialog';
 import { downloadCapture } from './captureDownload';
+import { useStepCover } from './stepCover';
 import { slugify } from '@flowdsiml/core';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -214,6 +215,8 @@ export function StepList({
       setAnnounce(t('editor.stepMove.moved', { n: to + 1, total: editor.steps.length }));
     });
   };
+  // r108 : « Utiliser comme vignette » / « Revenir à la vignette par défaut »
+  const coverItems = useStepCover(editor, readOnly);
   const stepMenu = (s: StepRow, i: number): Array<MenuItem | 'separator'> => {
     const end = isEnd(s, i);
     const kbd = (k: string) => <kbd className="menu-kbd">{k}</kbd>;
@@ -295,6 +298,7 @@ export function StepList({
             },
           ]
         : []),
+      ...coverItems(s, i === current),
       {
         label: t('editor.moveUp'),
         icon: <ArrowUp />,
