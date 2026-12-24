@@ -138,12 +138,25 @@ function prepare(state, code) {
     await p.getByRole('radio', { name: 'Aperçu' }).click();
     const player = p.frameLocator('iframe.preview-frame');
     // Cadre visible (la page vivante à l'essai, invisible, porte data-fd-probe)
-    const cadre = player.frameLocator('.p-html-frame iframe:not([data-fd-probe])');
-    // Lot A (24/12) : la page vivante est dans une coque, un cadre plus bas ; la copie fixe est directement là
+    // Lot A (24/12) : la page vivante est dans une coque, un cadre plus bas ; la copie fixe est directement là. Le
+    // cadre montré est choisi une fois, puis lu : entre les deux, la page vivante peut prendre la place de la copie
     const texteVu = async (timeout) => {
-      const vivante = (await cadre.locator('body > iframe[srcdoc]').count()) > 0;
-      const corps = vivante ? cadre.frameLocator('iframe').locator('body') : cadre.locator('body');
-      return corps.innerText({ timeout }).catch(() => '');
+      const fin = Date.now() + timeout;
+      while (Date.now() < fin) {
+        try {
+          const el = await player
+            .locator('.p-html-frame iframe:not([data-fd-probe])')
+            .elementHandle({ timeout: 500 });
+          const montre = await el.contentFrame();
+          const coque = await montre.$('body > iframe[srcdoc]');
+          const lu = coque ? await coque.contentFrame() : montre;
+          return await lu.evaluate(() => document.body.innerText);
+        } catch {
+          // Cadre remplacé pendant la lecture : on relit celui qui a pris sa place
+          await p.waitForTimeout(20);
+        }
+      }
+      return '';
     };
     await player.locator('.p-html-frame iframe').first().waitFor({ timeout: 15000 });
     // Recette UX r076 (P2) : copie fixe d'abord ; la page vivante ne se montre que si elle a rendu l'écran.
