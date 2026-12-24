@@ -42,3 +42,10 @@
 - **Constat :** quand « Se connecter avec TutoClick » est présent, le bouton du formulaire « Se connecter », en bas, reste aussi en primaire plein. On voit deux boutons roses aux libellés presque identiques, et on ne sait pas lequel choisir.
 - **Correction :** quand le bouton « Se connecter avec TutoClick » est affiché, le bouton du formulaire passe en **secondaire** (contour), avec le même libellé et la même place. La touche Entrée dans le formulaire envoie toujours le formulaire. Sans le bouton (repli), le bouton du formulaire reste primaire.
 - **Critère :** un seul bouton primaire plein dans la vue de connexion, quel que soit le cas.
+
+## EXT-044-01 corrigé (761043c2, claude/dev-extension)
+
+- `connexion-app` donne 35 ok, et `popup-recette-043` 20 ok.
+- Avec « Se connecter avec TutoClick », le « Se connecter » du formulaire est en secondaire (contour), avec le même libellé, la même icône et la même place. Sans le bouton de l’app, il reste primaire.
+- Il n’y a plus qu’un seul primaire plein dans la vue. Capture : `captures/ext-044-01-corrige.png`.
+- **Verdict : OK.** Le paquet 0.4.4 peut partir au propriétaire, une fois la CI de 761043c2 verte.
