@@ -230,6 +230,13 @@ async function capturer(cas, apres, opts = {}) {
   try {
     const review = await reviewP;
     await review.waitForSelector('section.grp, .empty, main', { timeout: 15000 });
+    // « main » existe dès l'ouverture de la page, AVANT le premier dessin : l'écran lit d'abord le compte
+    // sur le réseau (getUser). Sur une machine lente, on lisait alors un écran encore vide (CI de nuit du
+    // 23/12 : « ordre [] , bilan [] »). On attend donc que l'écran soit dessiné : son bilan et ses groupes.
+    // Sans dessin au bout de 15 s, la suite lit du vide et les contrôles échouent, comme il se doit.
+    await review
+      .waitForSelector('#sumbar > div, section.grp, .empty', { timeout: 15000 })
+      .catch(() => undefined);
     pages = await review.evaluate(
       () =>
         new Promise((res) => {

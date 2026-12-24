@@ -45,6 +45,12 @@ async function envoyer(cas) {
     // page », ni « Éléments ajoutés par un script » : le script de discussion tourne, son bouton réapparaît
     // de lui-même à la lecture ; le bilan (r083) compte les pages, les scripts et les données personnelles
     if (cas.id === 'tiers') {
+      // Le bilan et les groupes sont dessinés ensemble : on lit quand le bilan est là, pas avant
+      await review
+        .locator('#sumbar > div')
+        .first()
+        .waitFor({ timeout: 15000 })
+        .catch(() => undefined);
       tiers = {
         ordre: await review.$$eval('section.grp h2', (l) => l.map((x) => x.textContent.trim())),
         bilan: await review.$$eval('#sumbar > div', (ds) =>
