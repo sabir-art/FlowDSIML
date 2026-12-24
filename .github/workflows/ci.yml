@@ -562,6 +562,9 @@ jobs:
       - name: Éditeur de page HTML (sélection souris et clavier, actions, liens, annulation)
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/html-editor.e2e.cjs
+      - name: Copie HTML, zones internes défilées à la capture (L21, éditeur et lecteur)
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/html-defilement.e2e.cjs
       - name: Plan du Sandbox (liaisons, pages clés, clic non relié)
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/html-sandbox.e2e.cjs

@@ -110,6 +110,43 @@ describe('L49 : statut du rapport', () => {
   });
 });
 
+describe('L21 : position de défilement des zones internes (data-fd-scroll)', () => {
+  const clean = (value: string, tag = 'div') => {
+    const doc = document.implementation.createHTMLDocument('t');
+    const el = tag === 'body' ? doc.body : doc.body.appendChild(doc.createElement(tag));
+    el.setAttribute('data-fd-scroll', value);
+    const counts = sanitizeDom(doc.documentElement);
+    return { value: el.getAttribute('data-fd-scroll'), counts };
+  };
+  it('deux entiers positifs ou nuls : gardés', () => {
+    for (const v of ['480,0', '0,1200', '0,0', '9999999,9999999']) expect(clean(v).value).toBe(v);
+  });
+  it('toute autre valeur est retirée, sans compter comme un élément dangereux', () => {
+    for (const v of [
+      '',
+      '480',
+      '-1,0',
+      '0,-5',
+      '1.5,0',
+      '1e3,0',
+      ' 480,0',
+      '480, 0',
+      '480,0,0',
+      '480,0;x',
+      '480,0\n',
+      '12345678,0',
+      'javascript:alert(1)',
+    ]) {
+      const r = clean(v);
+      expect(r.value, v).toBeNull();
+      expect(activeRemoved(r.counts)).toBe(0);
+    }
+  });
+  it('jamais sur le corps de la page', () => {
+    expect(clean('480,0', 'body').value).toBeNull();
+  });
+});
+
 describe('L49 : domaine de rattachement (suffixes publics)', () => {
   it('gouv.fr : deux ministères sont deux sites ; sous-domaine du même site interne', () => {
     expect(siteOf('travail-emploi.gouv.fr')).toBe('travail-emploi.gouv.fr');

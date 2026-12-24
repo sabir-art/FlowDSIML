@@ -94,6 +94,12 @@ export const PAIRS = [
       { name: 'HTML_SECURITY_KEYS', as: 'SECURITY_KEYS', kind: 'words' },
     ],
   },
+  {
+    label: 'Défilement des zones internes',
+    original: 'packages/core/src/htmlSanitize.ts',
+    copy: 'supabase/functions/html-ingest/lib.ts',
+    rules: [{ name: 'SCROLL_POS', kind: 'regex' }],
+  },
 ];
 
 function main() {
