@@ -174,7 +174,8 @@ async function juger(b, cas, envoi) {
   await p.goto(`${APP}/#/demos/${DEMO}/edit`);
   const cadre = p.frameLocator('.html-stage iframe');
   await cadre.locator('body').waitFor();
-  const rail = p.locator('.rail-list .step');
+  // La liste de l'éditeur, pas le squelette gris qui s'efface en fondu par-dessus (posé hors de #main)
+  const rail = p.locator('#main .rail-list .step');
   await rail.first().waitFor();
   ok((await rail.count()) === steps.length, `${nom} : ${steps.length} étape(s) dans la liste de l'éditeur`);
 

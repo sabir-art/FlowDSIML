@@ -9,6 +9,28 @@ propre session. Interface et textes : `docs/ux/specs/extension-connexion-app.md`
 faites par le dev principal. Tant que la page n'est pas en ligne, le bouton du popup reste masqué
 (`WXT_APP_CONNECT=1` au build pour le montrer).
 
+### Proposition pour le paquet 0.4.4 : activer le bouton, à trois conditions
+
+La page de l'app (`apps/web/src/pages/extension/ConnectPage.tsx`) et la fonction `extension-connect` sont sur
+`main`. Côté extension, le parcours est couvert par `e2e/connexion-app.e2e.cjs` (34 contrôles) et par l'essai de
+bout en bout du dev (20 sur 20) ; la revue de sécurité du 24 décembre n'y a rien trouvé à corriger
+(`extension-securite.md`, section 2).
+
+**Proposition : construire la 0.4.4 avec `WXT_APP_CONNECT=1`**, si ces trois points sont vrais en production au
+moment de construire. Sinon, construire sans : le bouton reste masqué et rien d'autre ne change.
+
+1. La page `/#/extension/connexion` répond dans l'app en ligne (version de `main` déployée).
+2. La fonction `extension-connect` est déployée, et la durée des liens est de 3600 s (ou
+   `AUTH_LINK_TTL_SECONDS` est réglée), comme le demande `extension-verif.md`.
+3. Le propriétaire fait les deux essais du point 7.11 de `extension-verif.md` (Google, lien par e-mail) avec
+   ce paquet, avant toute publication sur le Chrome Web Store.
+
+Pourquoi l'activer : c'est la seule vraie solution pour une personne inscrite avec Google, qui n'a pas de mot de
+passe. Pourquoi ces conditions : un bouton qui ouvre une page absente ou une fonction non déployée laisserait la
+personne sans issue, alors que le message actuel (« définissez un mot de passe dans votre profil ») en donne une.
+Le bouton est le seul changement : la réception du code est déjà en place dans toutes les constructions et
+refuse tout sans demande ouverte par le popup.
+
 ## 1. Le besoin
 
 Le popup de l'extension ne connaît que l'e-mail et le mot de passe. Une personne inscrite avec Google n'a
