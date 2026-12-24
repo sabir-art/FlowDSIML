@@ -106,18 +106,29 @@ const JS_TYPE =
   /^(|text\/javascript|application\/javascript|text\/ecmascript|application\/ecmascript|module)$/i;
 const DATA_TYPE = /^application\/(ld\+)?json$/i;
 
-/** Remplace les url(...) d'un CSS par des data: (images et polices). */
+const CSS_URL = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g;
+/** Lectures menées de front (voir inlineCssUrls de la copie fixe, lot 16, D18). */
+const CSS_FETCH_POOL = 12;
+
+/** Remplace les url(...) d'un CSS par des data: (images et polices), lues par douze, en une passe. */
 async function inlineUrls(css: string, base: string, get: LiveFetch): Promise<string> {
   const urls = new Set<string>();
-  for (const m of css.matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g))
+  for (const m of css.matchAll(CSS_URL))
     if (m[2] && !m[2].startsWith('data:') && !m[2].startsWith('#')) urls.add(m[2]);
-  for (const u of urls) {
-    const full = absUrl(u, base);
-    const kind = /\.(woff2?|ttf|otf|eot)(\?|#|$)/i.test(full) ? 'font' : 'image';
-    const data = /^https?:/.test(full) ? await get(full, kind) : null;
-    css = css.split(u).join(data ?? '');
-  }
-  return css;
+  if (!urls.size) return css;
+  const got = new Map<string, string>();
+  const todo = [...urls];
+  const worker = async () => {
+    for (let u = todo.shift(); u !== undefined; u = todo.shift()) {
+      const full = absUrl(u, base);
+      const kind = /\.(woff2?|ttf|otf|eot)(\?|#|$)/i.test(full) ? 'font' : 'image';
+      got.set(u, (/^https?:/.test(full) ? await get(full, kind) : null) ?? '');
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(CSS_FETCH_POOL, todo.length) }, worker));
+  return css.replace(CSS_URL, (whole: string, _q: string, u: string) =>
+    got.has(u) ? whole.replace(u, () => got.get(u) ?? '') : whole,
+  );
 }
 
 /** Catégorie d'un script (même classement que l'écran de vérification). */
@@ -233,10 +244,16 @@ export async function collectLive(opts: {
   for (const link of [...doc.querySelectorAll('link')]) {
     const rel = (link.getAttribute('rel') ?? '').toLowerCase();
     const href = absUrl(link.getAttribute('href') ?? '', base);
-    if (/\bstylesheet\b/.test(rel) && /^https?:/.test(href)) {
+    // Lot 16 (D17) : une feuille de rechange (« alternate ») ou désactivée ne s'applique pas ; une feuille
+    // réservée à un média (impression) garde sa condition, sinon elle s'appliquerait à l'écran
+    const applied =
+      /\bstylesheet\b/.test(rel) && !/\balternate\b/.test(rel) && !link.hasAttribute('disabled');
+    if (applied && /^https?:/.test(href)) {
       const css = await opts.get(href, 'css');
       if (css) {
         const style = doc.createElement('style');
+        const media = link.getAttribute('media');
+        if (media) style.setAttribute('media', media);
         style.textContent = await inlineUrls(css, href, opts.get);
         link.replaceWith(style);
         continue;

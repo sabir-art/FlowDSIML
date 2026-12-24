@@ -86,23 +86,41 @@ const abs = (u: string, base: string) => {
   }
 };
 
-/** Remplace les url(...) d'un CSS par des data: (images et polices). */
+/** Lectures menées de front pour les images et polices d'une feuille de style. */
+const CSS_FETCH_POOL = 12;
+const CSS_URL = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g;
+
+/**
+ * Remplace les url(...) d'un CSS par des data: (images et polices).
+ * Lot 16 (D18) : les adresses sont lues par douze à la fois, puis remplacées en une passe. Lues une à une,
+ * les 746 icônes et polices référencées par la feuille d'un site de l'État (DSFR) prenaient plus d'une
+ * minute, pendant laquelle la barre restait sur « Capture de la page… ».
+ */
 async function inlineCssUrls(css: string, base: string, fetchAsset: FetchAsset, budget: { left: number }) {
   const urls = new Set<string>();
-  for (const m of css.matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g))
+  for (const m of css.matchAll(CSS_URL))
     if (m[2] && !m[2].startsWith('data:') && !m[2].startsWith('#')) urls.add(m[2]);
-  for (const u of urls) {
-    const full = abs(u, base);
-    if (!/^https?:/.test(full) || budget.left <= 0) {
-      css = css.split(u).join('');
-      continue;
+  if (!urls.size) return css;
+  const got = new Map<string, string>();
+  const todo = [...urls];
+  const worker = async () => {
+    for (let u = todo.shift(); u !== undefined; u = todo.shift()) {
+      const full = abs(u, base);
+      // Adresse illisible, ou place épuisée dans la copie : l'adresse est retirée
+      if (!/^https?:/.test(full) || budget.left <= 0) {
+        got.set(u, '');
+        continue;
+      }
+      const kind = /\.(woff2?|ttf|otf|eot)(\?|#|$)/i.test(full) ? 'font' : 'image';
+      const data = await fetchAsset(full, kind);
+      budget.left -= data?.length ?? 0;
+      got.set(u, data ?? '');
     }
-    const kind = /\.(woff2?|ttf|otf|eot)(\?|#|$)/i.test(full) ? 'font' : 'image';
-    const data = await fetchAsset(full, kind);
-    budget.left -= data?.length ?? 0;
-    css = css.split(u).join(data ?? '');
-  }
-  return css;
+  };
+  await Promise.all(Array.from({ length: Math.min(CSS_FETCH_POOL, todo.length) }, worker));
+  return css.replace(CSS_URL, (whole: string, _q: string, u: string) =>
+    got.has(u) ? whole.replace(u, () => got.get(u) ?? '') : whole,
+  );
 }
 
 async function collectCss(
@@ -126,16 +144,26 @@ async function collectCss(
     const parts: string[] = [];
     for (const r of [...rules]) {
       if (r instanceof CSSImportRule && r.styleSheet)
-        parts.push(await read(r.styleSheet, r.href ? abs(r.href, base) : base));
+        parts.push(await scoped(r.styleSheet, r.href ? abs(r.href, base) : base));
       else parts.push(r.cssText);
     }
     return inlineCssUrls(parts.join('\n'), sheet.href ?? base, fetchAsset, budget);
+  };
+  /**
+   * Lot 16 (D17) : une feuille réservée à un média (`media="print"` sur le lien, sur la balise style ou sur
+   * l'@import) garde sa condition dans la copie. Toutes les feuilles sont rangées dans une seule : sans
+   * cela, la feuille d'impression du site s'appliquait à l'écran (en-tête, boutons et panneaux masqués).
+   */
+  const scoped = async (sheet: CSSStyleSheet, base: string): Promise<string> => {
+    const css = await read(sheet, base);
+    const media = (sheet.media?.mediaText ?? '').trim();
+    return css && media && media.toLowerCase() !== 'all' ? `@media ${media} {\n${css}\n}` : css;
   };
   for (const sheet of [...document.styleSheets]) {
     const owner = sheet.ownerNode as Element | null;
     if (owner?.closest('[data-fd-ui]')) continue;
     if (sheet.disabled) continue;
-    out.push(await read(sheet, location.href));
+    out.push(await scoped(sheet, location.href));
   }
   if (extra) out.push(await inlineCssUrls(extra, location.href, fetchAsset, budget));
   return sanitizeCss(out.join('\n'));

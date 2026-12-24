@@ -1426,6 +1426,22 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-image-provenance.e2e.cjs | tee /tmp/e2e-ext-html-image-provenance.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-html-image-provenance.log
+      - name: 'Feuille d’impression (vrais sites) : ses règles ne s’appliquent pas à l’écran dans la copie HTML'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-feuille-impression.e2e.cjs | tee /tmp/e2e-ext-html-feuille-impression.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-html-feuille-impression.log
+      - name: 'Feuille aux centaines d’icônes (vrais sites) : la copie HTML les lit de front, la page est copiée en quelques secondes'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-feuille-icones.e2e.cjs | tee /tmp/e2e-ext-html-feuille-icones.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-html-feuille-icones.log
       - name: 'Barre réduite (lot 15, P6) : pastille en bas à droite, la capture continue, état gardé d’une page à l’autre'
         if: always()
         env:

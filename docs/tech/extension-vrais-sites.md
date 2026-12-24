@@ -258,15 +258,12 @@ Sites : `apps/extension/e2e/banc/vrais-sites-lot16.cjs`.
 | DataTables | OK | OK | OK | OK | OK | OK |
 | Tabulator | OK | OK | OK (L15) | OK (L15) | OK | OK |
 | Leaflet | OK | OK | Corrigé (D15) | Corrigé (D15) | OK | OK |
-| OpenStreetMap | OK | OK | Corrigé (D15), L16 | Corrigé (D15), L16 | OK | OK |
+| OpenStreetMap | OK | OK | Corrigé (D15, D17) | Corrigé (D15, D17) | OK | OK |
 | Chart.js | OK | OK | Corrigé (D16) | Corrigé (D16) | OK | OK |
 | ECharts (cadre) | OK | OK | Limite (L12) | Limite (L12) | OK | OK |
-| service-public | OK | à rejouer | à rejouer | à rejouer | OK | — |
+| service-public | OK | OK | Corrigé (D18) | Corrigé (D18) | OK | OK |
 | Insee | OK | OK | OK | OK | OK | OK |
 | Wikipédia (tableau) | OK | OK | OK | OK | OK | OK |
-
-service-public : le site a cessé de répondre au banc après deux passages (réponse vide du serveur) ; les
-passages Page et vidéo sont bons, les autres sont à rejouer.
 
 Ce qui marche bien, à retenir : un **graphique dessiné sur un canevas** est copié en image, identique au
 site (Chart.js : 100 %) ; les **tableaux** triés, filtrés et paginés donnent une page par état (DataTables :
@@ -277,8 +274,10 @@ site (Chart.js : 100 %) ; les **tableaux** triés, filtrés et paginés donnent 
 
 | | Défaut | Où on le voit | Correctif | Test local |
 |---|---|---|---|---|
-| D15 | **Cartes perdues dans la copie HTML.** Pour ranger une image dans la copie, l'extension la relisait depuis son service de fond : la demande ne disait pas de quelle page elle venait. Le serveur de tuiles d'OpenStreetMap répond alors par une image « accès bloqué » (avec un code de réussite) : chaque tuile de la carte était remplacée par cette image. | Leaflet : fidélité de la copie **7 %** ; OpenStreetMap : **21 %**. Toute carte à tuiles d'un logiciel métier est concernée. | Une image ou une police est d'abord relue depuis la page elle-même, comme le fait le site (même règle d'adresses, de types et de tailles) ; si le site ne l'autorise pas, le service de fond prend le relais comme avant. `entrypoints/htmlbar.content.ts`, `lib/assetFetch.ts`. Après : Leaflet **100 %**, OpenStreetMap **72 %** (reste : L16). | `e2e/html-image-provenance.e2e.cjs` (rouge avant : « ACCES-BLOQUE » dans la copie ; vert après) |
+| D15 | **Cartes perdues dans la copie HTML.** Pour ranger une image dans la copie, l'extension la relisait depuis son service de fond : la demande ne disait pas de quelle page elle venait. Le serveur de tuiles d'OpenStreetMap répond alors par une image « accès bloqué » (avec un code de réussite) : chaque tuile de la carte était remplacée par cette image. | Leaflet : fidélité de la copie **7 %** ; OpenStreetMap : **21 %**. Toute carte à tuiles d'un logiciel métier est concernée. | Une image ou une police est d'abord relue depuis la page elle-même, comme le fait le site (même règle d'adresses, de types et de tailles) ; si le site ne l'autorise pas, le service de fond prend le relais comme avant. `entrypoints/htmlbar.content.ts`, `lib/assetFetch.ts`. Après : Leaflet **100 %**, OpenStreetMap **72 %**, puis conforme au site avec D17. | `e2e/html-image-provenance.e2e.cjs` (rouge avant : « ACCES-BLOQUE » dans la copie ; vert après) |
 | D16 | Le nom d'une étape commençait par l'ancre du titre : « # Vertical Bar Chart ». | Chart.js (documentation VuePress) | Le lien d'ancre d'un titre (« # », « ¶ ») n'est plus lu dans le nom de l'écran. `lib/screenChange.ts` | `lib/screenChange.test.ts` |
+| D17 | **La feuille de style d'impression s'appliquait à l'écran dans la copie.** La copie range toutes les feuilles du site dans une seule ; une feuille réservée à l'impression (`media="print"`) y perdait sa condition. Ce que le site masque à l'impression (en-tête, menus, boutons, panneaux) disparaissait de la copie. | OpenStreetMap : en-tête, panneau de gauche et boutons de la carte absents (fidélité 72 %). Tout site qui a une feuille d'impression est concerné. | Chaque feuille garde sa condition de média dans la copie fixe (`@media print { … }`) et dans l'enregistrement vivant ; une feuille de rechange (« alternate ») n'est plus appliquée. `lib/htmlCapture.ts`, `lib/liveCapture.ts`. Vérifié sur le vrai site : en-tête, panneau et boutons à la même place que sur le site. | `e2e/html-feuille-impression.e2e.cjs` (rouge avant : menu, outils, volet et pied masqués), `lib/liveCapture.test.ts` |
+| D18 | **La copie ne finissait pas sur un site de l'État.** La feuille de style du design DSFR référence 726 icônes et 20 polices ; la copie les relisait une à une, et la barre restait plus d'une minute sur « Capture de la page… » (aucune page copiée pendant l'essai). | service-public.gouv.fr ; tout site au design DSFR, et plus généralement toute feuille riche en icônes | Les images et polices d'une feuille sont lues par douze à la fois et rangées en une passe ; chaque ressource n'est lue qu'une fois par copie (copie fixe et enregistrement vivant partagés). `lib/htmlCapture.ts`, `lib/liveCapture.ts` | `e2e/html-feuille-icones.e2e.cjs` (240 icônes de 100 ms : page non copiée en 45 s avant ; 4,8 s après) |
 | P8 | Libellés doublés « GitHub GitHub » dans « Liens externes » de l'éditeur (constat du lot 15) : le titre caché de l'icône svg était lu avec le texte du lien. | Vite, tout lien « icône + texte » | Le libellé d'un lien est son texte affiché, sans le titre de ses icônes ; un lien à icône seule prend son nom accessible, son `title`, puis le titre de l'icône. `lib/labelText.ts`, `lib/htmlCapture.ts` | `lib/labelText.test.ts` |
 
 ## 15. Limites vues au lot 16
@@ -287,6 +286,5 @@ site (Chart.js : 100 %) ; les **tableaux** triés, filtrés et paginés donnent 
 |---|---|---|---|
 | L12 | (rappel, confirmée) Le contenu d'un **cadre** n'est pas dans la copie HTML. | TinyMCE : l'éditeur est vide dans la copie (son texte vit dans un cadre). ECharts : la zone du graphique est vide. Avec jQuery UI et W3Schools au lot 15, cela fait **4 sites sur 23**, dont l'éditeur de texte le plus répandu des logiciels métier. | À remonter en priorité : recopier à plat un cadre du même site dans la copie fixe. Faisable côté extension, comme les composants (D7), sans toucher au nettoyage commun. |
 | L15 | La détection floute trop sur une page de démonstration de tableaux. | Tabulator : en plus des noms et dates de naissance fictifs du tableau (attendu), un titre et un paragraphe de la page sont floutés (168 remplacements). | La vérification avant l'envoi permet de les garder un à un. À examiner : pourquoi ce titre est pris pour un nom. |
-| L16 | Des panneaux posés par-dessus une carte manquent dans la copie. | OpenStreetMap : le panneau de bienvenue à gauche et la colonne de boutons à droite ne sont pas dans la copie ; la carte, elle, est complète. | À examiner (styles ou éléments non repris). |
 | L10 | (rappel) L'enregistrement vivant rejoué par le banc reste vide pour une application construite par ses scripts. | Lexical : 25 % ; Leaflet : 2 %. La copie fixe est à 100 %. | Même piste que L3, côté lecteur. |
 
