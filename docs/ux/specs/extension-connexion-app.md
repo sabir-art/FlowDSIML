@@ -12,6 +12,10 @@ La conception technique est dans `docs/tech/extension-connexion-app.md` (branche
   - Après 5 minutes, le popup revient au formulaire avec le bandeau « La demande a expiré. Recommencez. ».
 - **Réussite :** le popup passe au choix du mode, comme après une connexion par mot de passe.
 - La ligne d'aide « Inscrit avec Google ? … » (EXT-043-01) est **retirée** une fois ce bouton en place, car le bouton règle ce cas.
+- **Ton des bandeaux du popup (décision UX du 24/12).** Le rouge est réservé aux vraies erreurs : mauvais mot de passe, réseau, serveur.
+  - **Demande expirée :** bandeau **Attention** (ambre, icône `triangle-alert`), comme l'état 6 de la page. Le texte reste « La demande a expiré. Recommencez. ». Le focus va sur « Se connecter avec TutoClick ».
+  - **Session fermée ailleurs :** bandeau **Information** (neutre, icône `info`). Texte : « Votre session TutoClick a été fermée. Reconnectez-vous pour continuer. » (formule neutre, sans accord de genre). Le focus va sur le premier champ du formulaire.
+  - Les deux bandeaux ont `role="status"` (lus sans couper la parole), pas `role="alert"`. Aucun ne se ferme seul : chacun disparaît à la prochaine tentative de connexion.
 
 ## La page de l'app `/extension/connexion`
 
