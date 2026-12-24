@@ -20,18 +20,21 @@ export async function loadWorkspaces() {
   const { rows, error: err } = await memberships(user!.id);
   if (err) return error(err, 'load');
   $('logout-mail').textContent = user?.email ?? '';
-  spaces = [];
+  // Liste montée à part, posée d'un coup à la fin : deux chargements qui se chevauchent (à la connexion, le
+  // popup se redessine deux fois) ne comptent plus les membres dans la même liste (« 2 membres » pour un seul)
+  const next: Space[] = [];
   for (const m of rows) {
     const ws = m.workspace;
-    if (ws) spaces.push({ id: ws.id, name: ws.name, role: m.role, members: 0 });
+    if (ws) next.push({ id: ws.id, name: ws.name, role: m.role, members: 0 });
   }
   // Nombre de membres de chaque espace (« 6 membres · Éditeur »)
-  if (spaces.length) {
-    for (const id of await memberWorkspaces(spaces.map((w) => w.id))) {
-      const w = spaces.find((x) => x.id === id);
+  if (next.length) {
+    for (const id of await memberWorkspaces(next.map((w) => w.id))) {
+      const w = next.find((x) => x.id === id);
       if (w) w.members += 1;
     }
   }
+  spaces = next;
   const opts: Option[] = spaces
     .filter((w) => canCapture(w.role))
     .map((w) => ({ value: w.id, label: w.name }));
