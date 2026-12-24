@@ -1,0 +1,77 @@
+[
+  {
+    "nom": "vidéo YouTube, taille et classe gardées",
+    "html": "<iframe id=\"v\" width=\"560\" height=\"315\" src=\"https://www.youtube.com/embed/aB3_-xYz012\" class=\"a b\" style=\"border:0;width:100%\" title=\"t\" allow=\"autoplay\" name=\"n\" allowfullscreen></iframe>",
+    "attendu": "<iframe data-tc-video=\"\" class=\"a b\" style=\"border:0;width:100%\" width=\"560\" height=\"315\"></iframe>"
+  },
+  {
+    "nom": "vidéo Vimeo",
+    "html": "<iframe src=\"https://player.vimeo.com/video/76979871\" width=\"100%\"></iframe>",
+    "attendu": "<iframe data-tc-video=\"\" width=\"100%\"></iframe>"
+  },
+  {
+    "nom": "marque seule",
+    "html": "<iframe data-tc-video=\"\" class=\"a\"></iframe>",
+    "attendu": "<iframe data-tc-video=\"\" class=\"a\"></iframe>"
+  },
+  {
+    "nom": "marque avec contenu et droits",
+    "html": "<iframe data-tc-video=\"x\" srcdoc=\"&lt;script&gt;fuite()&lt;/script&gt;\" sandbox=\"allow-same-origin\" allow=\"camera\" onload=\"fuite()\" name=\"n\" id=\"i\" data-x=\"1\"><b>x</b></iframe>",
+    "attendu": "<iframe data-tc-video=\"\"></iframe>"
+  },
+  {
+    "nom": "marque avec une autre adresse",
+    "html": "<iframe data-tc-video=\"\" src=\"https://tiers.example/\"></iframe>",
+    "attendu": ""
+  },
+  {
+    "nom": "marque avec javascript:",
+    "html": "<iframe data-tc-video=\"\" src=\"javascript:fuite()\"></iframe>",
+    "attendu": ""
+  },
+  {
+    "nom": "marque avec une adresse vide",
+    "html": "<iframe data-tc-video=\"\" src=\"\"></iframe>",
+    "attendu": ""
+  },
+  {
+    "nom": "carte : retirée",
+    "html": "<iframe src=\"https://www.google.com/maps/embed?pb=1\"></iframe>",
+    "attendu": ""
+  },
+  {
+    "nom": "autre site : retiré",
+    "html": "<iframe src=\"https://tiers.example/\"></iframe>",
+    "attendu": ""
+  },
+  {
+    "nom": "nom voisin : retiré",
+    "html": "<iframe src=\"https://youtube.com.tiers.example/embed/aB3_-xYz012\"></iframe>",
+    "attendu": ""
+  },
+  {
+    "nom": "style avec une adresse",
+    "html": "<iframe src=\"https://www.youtube.com/embed/aB3_-xYz012\" style=\"width:10px;background:url(https://tiers.example/p.png)\" width=\"5\"></iframe>",
+    "attendu": "<iframe data-tc-video=\"\" width=\"5\"></iframe>"
+  },
+  {
+    "nom": "style avec une adresse échappée",
+    "html": "<iframe src=\"https://www.youtube.com/embed/aB3_-xYz012\" style=\"background:u\\72l(https://tiers.example/p)\"></iframe>",
+    "attendu": "<iframe data-tc-video=\"\"></iframe>"
+  },
+  {
+    "nom": "style avec expression",
+    "html": "<iframe src=\"https://www.youtube.com/embed/aB3_-xYz012\" style=\"width:expression(fuite())\"></iframe>",
+    "attendu": "<iframe data-tc-video=\"\"></iframe>"
+  },
+  {
+    "nom": "taille illisible",
+    "html": "<iframe src=\"https://www.youtube.com/embed/aB3_-xYz012\" width=\"calc(1px)\" height=\"9999999\"></iframe>",
+    "attendu": "<iframe data-tc-video=\"\"></iframe>"
+  },
+  {
+    "nom": "frame et object : retirés",
+    "html": "<object data=\"https://www.youtube.com/embed/aB3_-xYz012\" data-tc-video=\"\"></object><embed src=\"https://www.youtube.com/embed/aB3_-xYz012\" data-tc-video=\"\">",
+    "attendu": ""
+  }
+]

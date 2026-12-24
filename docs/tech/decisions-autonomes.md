@@ -3909,3 +3909,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   (spec html-guidee-copie-fixe), donc jamais d'encart vidéo.
 - Firefox et Playwright : un cadre écrit dans le HTML, bloqué puis remplacé par l'encart, s'affiche bien (vérifié sur image),
   mais l'outil de test n'y a plus accès et attend sans fin. Ces cas se testent par un clic à l'écran et au clavier.
+
+## 24 décembre 2026 : place d'une vidéo dans la copie fixe
+
+- **Exception « marque vidéo » au retrait des cadres** (accord du chef) : à la place d'une vidéo admise, les deux nettoyages
+  laissent `<iframe data-tc-video>`, vide, avec `class`, `style`, `width` et `height` seulement. Tout autre cadre est retiré.
+  Une marque reçue avec une adresse est retirée, avec un contenu ou un autre attribut, elle est vidée. Un style qui
+  contient une adresse, `expression` ou un échappement CSS est laissé en entier.
+- Le lecteur y pose l'encart gris de la page vivante (`VIDEO_OFF_NOTE`, une seule source). Le clic le traverse, pour qu'une
+  étape guidée posée sur la vidéo reste cliquable.
+- Dans un Sandbox, la copie fixe se voit un instant avant la page vivante : l'encart gris y précède « Lire la vidéo ».
+- Dans la page vivante, les vidéos et cartes écrites dans le HTML perdent la bordure en relief du navigateur : la réception
+  ne garde pas `frameborder`.

@@ -175,4 +175,5 @@ identifiants. L'adresse est réécrite sous sa forme canonique : l'identifiant p
 - Échap n'est pas reçu quand le clavier est dans le lecteur YouTube (autre site) : Tab ramène à « Fermer ».
 - Un refus immédiat du réseau (service bloqué par une entreprise) affiche la page d'erreur du navigateur, pas notre
   message : le navigateur annonce ce cadre comme chargé. Notre message couvre l'absence de réponse en 10 s.
-- La copie fixe d'une page n'affiche ni vidéo ni carte, comme avant.
+- La copie fixe d'une page n'affiche ni vidéo ni carte. Une vidéo y laisse l'encart « Vidéo non disponible dans la démo », pour les captures
+  faites avec la prochaine extension.

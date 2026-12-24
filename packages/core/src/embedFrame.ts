@@ -116,3 +116,29 @@ export function embedWith(rules: readonly EmbedRule[], src: string, base?: strin
 /** Cadre d'un autre site gardé dans une page capturée, ou null (il est retiré). */
 export const embedFrame = (src: string, base?: string): EmbedFrame | null =>
   embedWith(EMBED_RULES, src, base);
+
+// ───────────────────────── Copie fixe ─────────────────────────
+
+/** Marque laissée dans la copie fixe à la place d'une vidéo : un cadre vide, où le lecteur pose son encart. */
+export const VIDEO_MARK = 'data-tc-video';
+
+/**
+ * Attributs d'un cadre de la copie fixe : ceux de la marque si c'est une vidéo admise, ou une marque déjà posée, sinon
+ * null (le cadre est retiré). Ni adresse, ni contenu : class, width, height, et style passé au filtre de la copie (css),
+ * sans aucune adresse.
+ */
+export function videoMark(
+  attrs: Readonly<Record<string, string>>,
+  css: (style: string) => string,
+  base?: string,
+): Record<string, string> | null {
+  const src = attrs.src;
+  if (src === undefined ? !(VIDEO_MARK in attrs) : embedFrame(src, base)?.kind !== 'video') return null;
+  const out: Record<string, string> = { [VIDEO_MARK]: '' };
+  if (attrs.class) out.class = attrs.class;
+  // Une adresse, même écrite avec un échappement CSS, ferait partir une requête : tout le style est alors laissé
+  if (attrs.style && !/url|image-set|src\(|expression|@|\\/i.test(attrs.style)) out.style = css(attrs.style);
+  for (const k of ['width', 'height'])
+    if (/^\d{1,5}(\.\d+)?(px|%)?$/.test(attrs[k] ?? '')) out[k] = attrs[k]!;
+  return out;
+}

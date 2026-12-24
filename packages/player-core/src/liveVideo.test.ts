@@ -4,8 +4,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { FRAME_SOURCES } from './liveFrames';
-import { parseFromFrame } from './htmlFrame';
-import { MAX_VIDEOS, isVideoId, videoSrc } from './liveVideo';
+import { buildSrcdoc, parseFromFrame, thumbSrcdoc } from './htmlFrame';
+import { MAX_VIDEOS, VIDEO_OFF_NOTE, isVideoId, videoSrc, withVideoNotes } from './liveVideo';
 
 const ID = 'aB3_-xYz012';
 
@@ -74,5 +74,31 @@ describe('adresses admises dans la page elle-même', () => {
       'https://www.openstreetmap.org/export/embed.html',
       'https://www.google.com/maps/embed',
     ]);
+  });
+});
+
+describe('copie fixe : encart à la place d’une vidéo marquée', () => {
+  const MARQUE = '<iframe data-tc-video="" class="v" width="560" height="315"></iframe>';
+  const contenu = (h: string) =>
+    /srcdoc='([^']*)'/.exec(h)?.[1]?.replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+
+  it('le même encart que la page vivante, sans script, à la taille du cadre', async () => {
+    for (const doc of [withVideoNotes(MARQUE), await buildSrcdoc(`<p>a</p>${MARQUE}`), thumbSrcdoc(MARQUE)]) {
+      expect(contenu(doc)).toBe(VIDEO_OFF_NOTE);
+      expect(doc).toContain(
+        'class="v" width="560" height="315" title="Vidéo non disponible dans la démo" sandbox=""',
+      );
+    }
+    expect(VIDEO_OFF_NOTE).not.toMatch(/<script|<button|<a /);
+  });
+
+  it('tout autre cadre reste tel quel, sans encart', () => {
+    for (const x of [
+      '<iframe></iframe>',
+      '<iframe data-tc-video="" src="https://tiers.example/"></iframe>'.replace(' src', ' SRC'),
+      '<iframe class="a" data-tc-video=""></iframe>',
+      '<iframe data-tc-video="">x</iframe>',
+    ])
+      expect(withVideoNotes(x)).toBe(x);
   });
 });

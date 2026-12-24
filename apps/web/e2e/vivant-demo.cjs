@@ -20,7 +20,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-0000000004c9';
 const S1 = '0b5c1f0e-0000-4000-8000-0000000004c1';
 const S2 = '0b5c1f0e-0000-4000-8000-0000000004c2';
 
-async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null) {
+async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null, guidee = false) {
   const ctx = await themedContext(b, { viewport: { width: WIDTH, height: 800 }, locale: 'fr-FR' });
   const p = await ctx.newPage();
   /** Suivi des demandes vers la carte admise (diagnostic d'un navigateur). */
@@ -69,8 +69,8 @@ async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null) {
     publishedAt: '2026-12-24T10:00:00Z',
     theme: {},
     variables: [],
-    kind: 'sandbox',
-    sandbox: { start: S1, autoLink: true, unlinked: 'toast', guide: false, keyPages: [] },
+    kind: guidee ? 'guided' : 'sandbox',
+    sandbox: guidee ? null : { start: S1, autoLink: true, unlinked: 'toast', guide: false, keyPages: [] },
     steps: [step(S1, 'Accueil', 'a'), step(S2, 'Suite', 'b')],
   };
   await p.route('**/functions/v1/open-demo', (r) =>

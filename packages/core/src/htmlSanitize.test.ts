@@ -9,6 +9,7 @@ import {
   siteOf,
   sumHtmlSecurity,
 } from './htmlSanitize';
+import marques from './testing/marques-video.json';
 
 describe('sanitizeDom', () => {
   it('retire scripts, cadres, gestionnaires, URL dangereuses et saisies', () => {
@@ -159,4 +160,17 @@ describe('L49 : domaine de rattachement (suffixes publics)', () => {
     expect(isExternalLink('https://autre.co.uk/', 'https://acme.co.uk/')).toBe(true);
     expect(isExternalLink('https://docs.globex.example/', 'https://app.acme.example/')).toBe(true);
   });
+});
+
+describe('marque d’une vidéo dans la copie fixe (mêmes cas que html-ingest/lib.test.ts)', () => {
+  for (const { nom, html, attendu } of marques)
+    it(nom, () => {
+      const doc = document.implementation.createHTMLDocument('t');
+      doc.body.innerHTML = html;
+      const c = sanitizeDom(doc.documentElement, 'https://site.example/page');
+      expect(doc.body.innerHTML).toBe(attendu);
+      expect(c.frames, 'compté comme retiré').toBeGreaterThan(0);
+      sanitizeDom(doc.documentElement, 'https://site.example/page');
+      expect(doc.body.innerHTML, 'second passage').toBe(attendu);
+    });
 });

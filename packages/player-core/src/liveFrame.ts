@@ -17,6 +17,7 @@
  *  - adresses : <base> vers l'adresse d'origine, pour les ressources et les morceaux chargés à la demande.
  * Le mode inerte (htmlFrame.buildSrcdoc) reste celui du canevas d'édition (copie fixe, sans scripts).
  */
+import { EMBED_RULES } from '@flowdsiml/core';
 import { FRAME_RUNTIME, thumbSrcdoc } from './htmlFrame';
 import { dataBlock } from './liveData';
 import { LIVE_CHUNKS, type LiveChunk } from './liveChunks';
@@ -505,6 +506,9 @@ const jsonInScript = (v: unknown) =>
 
 const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+/** Vidéos et cartes écrites dans la page : la réception ne garde pas « frameborder », leur bordure en relief est retirée. */
+const EMBED_STYLE = `<style>:where(${EMBED_RULES.map((r) => `iframe[src^="${r.out}"]`).join()}){border:0}</style>`;
+
 /**
  * Document srcdoc d'une page vivante : adresse de base et données de rejeu en tête, couche de compatibilité
  * avant tout, chaque script de la page à sa place, script du cadre en fin de corps. Aucune CSP : aucun script
@@ -532,6 +536,7 @@ export async function buildLiveSrcdoc(page: LivePage, child?: { fallback: boolea
   const head =
     `<base href="${attr(page.url)}">` +
     '<meta name="referrer" content="no-referrer">' +
+    EMBED_STYLE +
     `<script type="application/json" id="fd-replay">${jsonInScript({ url: page.url, responses: page.responses, modules, chunks, frames, ...(child ? { child: true, fallback: child.fallback } : {}) })}</script>` +
     `<script>${LIVE_SHIM}</script>`;
   // Les <base> et meta http-equiv de la page sont retirés : la nôtre donne l'adresse d'origine

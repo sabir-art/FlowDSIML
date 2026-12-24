@@ -10,7 +10,7 @@
  */
 
 import { LIVE_SCROLL, type ScrollZone } from './liveScroll';
-import { MAX_VIDEOS, isVideoId } from './liveVideo';
+import { MARK_STYLE, MAX_VIDEOS, isVideoId, withVideoNotes } from './liveVideo';
 
 /** Opération appliquée dans la page (valeurs déjà résolues par le parent : variables, URL). */
 export interface FrameOp {
@@ -1016,14 +1016,18 @@ export async function buildSrcdoc(html: string): Promise<string> {
   const h = await runtimeHash();
   const head =
     `<meta http-equiv="Content-Security-Policy" content="${frameCsp(h)}">` +
-    '<meta name="referrer" content="no-referrer">';
+    '<meta name="referrer" content="no-referrer">' +
+    MARK_STYLE;
   let doc = html.replace(/<script\b[\s\S]*?<\/script\s*>/gi, '').replace(/<meta[^>]+http-equiv[^>]*>/gi, '');
   // Remplacements par fonction : le script contient « $& », qui serait interprété dans une chaîne
   doc = /<head[^>]*>/i.test(doc) ? doc.replace(/<head([^>]*)>/i, (m) => m + head) : head + doc;
   const script = `<script>${FRAME_RUNTIME}</script>`;
-  return /<\/body\s*>/i.test(doc)
-    ? doc.replace(/<\/body\s*>(?![\s\S]*<\/body)/i, (m) => script + m)
-    : doc + script;
+  // Encarts en dernier : leur document a sa propre tête et son propre corps
+  return withVideoNotes(
+    /<\/body\s*>/i.test(doc)
+      ? doc.replace(/<\/body\s*>(?![\s\S]*<\/body)/i, (m) => script + m)
+      : doc + script,
+  );
 }
 
 /**
@@ -1033,11 +1037,14 @@ export async function buildSrcdoc(html: string): Promise<string> {
 export function thumbSrcdoc(html: string): string {
   const head =
     `<meta http-equiv="Content-Security-Policy" content="${frameCsp("'none'")}">` +
-    '<meta name="referrer" content="no-referrer">';
+    '<meta name="referrer" content="no-referrer">' +
+    MARK_STYLE;
   const doc = html
     .replace(/<script\b[\s\S]*?<\/script\s*>/gi, '')
     .replace(/<meta[^>]+http-equiv[^>]*>/gi, '');
-  return /<head[^>]*>/i.test(doc) ? doc.replace(/<head([^>]*)>/i, (m) => m + head) : head + doc;
+  return withVideoNotes(
+    /<head[^>]*>/i.test(doc) ? doc.replace(/<head([^>]*)>/i, (m) => m + head) : head + doc,
+  );
 }
 
 /** Attributs de l'iframe (jamais allow-same-origin, ni popups, ni navigation, ni formulaires). */

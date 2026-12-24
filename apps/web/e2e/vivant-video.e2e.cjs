@@ -414,6 +414,52 @@ const simule = (r) =>
     await ctx.close();
   });
 
+  // ───────────────────────── Copie fixe d'une démo guidée (spec §8) ─────────────────────────
+  await cas('copie fixe', async () => {
+    const marque = (w, h) => `<iframe data-tc-video="" width="${w}" height="${h}"></iframe>`;
+    const fixe = `<!doctype html><html><head><title>Accueil</title></head><body><h1>Accueil</h1><p>Écran capturé de la page</p>${marque(400, 225)}${marque(200, 120)}${marque(1, 1)}</body></html>`;
+    const { p, ctx } = await ouvre(b, SITE, '', {}, {}, fixe, true);
+    const demandes = [];
+    p.on('request', (r) => /youtube|vimeo/.test(r.url()) && demandes.push(r.url()));
+    const page = p.frameLocator('.p-html-frame iframe');
+    await page.locator('iframe').nth(2).waitFor({ state: 'attached' });
+    const lus = [];
+    for (const n of [0, 1, 2]) {
+      const e = await page.locator('iframe').nth(n).elementHandle();
+      const c = await e.contentFrame();
+      await avant(c.waitForSelector('span', { state: 'attached' }), 6000, `encart ${n}`);
+      lus.push({
+        ...(await c.evaluate(() => ({
+          vu: getComputedStyle(document.body).display !== 'none',
+          texte: document.querySelector('span').getBoundingClientRect().width > 40,
+          titre: document.title,
+          actifs: document.querySelectorAll('a, button, script, [tabindex]').length,
+        }))),
+        ...(await e.evaluate((x) => ({
+          nom: x.title,
+          bord: getComputedStyle(x).borderTopWidth,
+          // Le clic va à la page, pas à l'encart
+          clic: getComputedStyle(x).pointerEvents,
+        }))),
+      });
+    }
+    const TITRE = 'Vidéo non disponible dans la démo';
+    ok(lus[0].vu && lus[0].texte, 'copie fixe, 400 × 225 : encart gris avec son texte');
+    ok(lus[1].vu && !lus[1].texte, 'copie fixe, 200 × 120 : icône seule');
+    ok(!lus[2].vu, 'copie fixe, 1 × 1 : rien');
+    ok(
+      lus.every((x) => x.titre === TITRE && x.nom === TITRE && x.actifs === 0),
+      'copie fixe : titre pour les lecteurs d’écran, rien de focalisable',
+    );
+    ok(
+      lus.every((x) => x.clic === 'none' && x.bord === '0px'),
+      'copie fixe : l’encart laisse passer le clic, sans bordure en relief',
+    );
+    ok(demandes.length === 0, 'copie fixe : aucune requête vers le service');
+    await photo(p, 'video-copie-fixe');
+    await ctx.close();
+  });
+
   // ───────────────────────── Vidéo qui ne charge pas ─────────────────────────
   await cas('vidéo qui ne charge pas', async () => {
     const { p, ctx, cadre } = await demarre(b, () => undefined);

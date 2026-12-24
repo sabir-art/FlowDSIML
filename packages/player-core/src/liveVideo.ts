@@ -4,7 +4,7 @@
  * De la page au lecteur ne passe qu'un identifiant, jamais une adresse : le lecteur reconstruit la sienne (videoSrc).
  * Essais avec les vrais services : docs/tech/vivant-scripts-et-cadres.md.
  */
-import { embedFrame } from '@flowdsiml/core';
+import { VIDEO_MARK, embedFrame } from '@flowdsiml/core';
 
 // ───────────────────────── Identifiant et adresse ─────────────────────────
 
@@ -44,3 +44,22 @@ export const VIDEO_OFF_NOTE = `<!doctype html><html lang="fr"><head><meta charse
 svg{flex:none;width:20px;height:20px}@media (max-width:239px){span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @media (max-width:119px),(max-height:59px){body{display:none}html{background:transparent}}</style></head>
 <body>${svg('<path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196"/><path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/><path d="m2 2 20 20"/>')}<span>Vidéo non disponible dans la démo</span></body></html>`;
+
+// ───────────────────────── Copie fixe ─────────────────────────
+
+const MARK = new RegExp(`<iframe ${VIDEO_MARK}(?:="")?((?: [a-z]+="[^"<>]*")*)></iframe>`, 'g');
+const NOTE_SRCDOC = VIDEO_OFF_NOTE.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
+
+/**
+ * Copie fixe (spec vivant-video §8) : le même encart sans bouton, à la place de chaque vidéo marquée au nettoyage. Le clic
+ * le traverse : il va à l'élément de la page, comme sur une image.
+ */
+export function withVideoNotes(html: string): string {
+  return html.replace(
+    MARK,
+    (_m, attrs: string) =>
+      `<iframe ${VIDEO_MARK}=""${attrs} title="Vidéo non disponible dans la démo" sandbox="" tabindex="-1" srcdoc='${NOTE_SRCDOC}'></iframe>`,
+  );
+}
+/** Sans la bordure en relief qu'un navigateur donne à un cadre, sauf si la page en dessine une. */
+export const MARK_STYLE = `<style>:where(iframe[${VIDEO_MARK}]){border:0}iframe[${VIDEO_MARK}]{pointer-events:none!important}</style>`;
