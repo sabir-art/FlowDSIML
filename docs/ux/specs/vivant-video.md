@@ -125,3 +125,11 @@ Les deux lignes sont neutres, avec l’icône Info, et ne donnent aucune adresse
 - **Précisions après e1f622e4 :**
   - **Page vivante sans « Zones cliquables » :** le bouton est seul à droite de « Pages clés vues ». C’est accepté.
   - **Démo HTML guidée :** sans objet. Elle montre toujours la copie fixe (`html-guidee-copie-fixe`), jamais la page vivante. Elle n’a donc jamais d’encart vidéo, ni de bouton. Le point ajouté par erreur le 24/12 (47d3ef0b) est retiré.
+
+## 8. Petit lot, accordé par le chef le 24/12 : vidéo dans la copie fixe (démo guidée)
+
+Il se fait après « Lire la vidéo ».
+- **Quoi :** dans la copie fixe, une vidéo intégrée qui n’est pas affichée est remplacée par l’encart gris du §3, « Vidéo non disponible dans la démo », avec l’icône `video-off`. Sans bouton, sans lien, sans élément focalisable.
+- **Condition du chef :** le **même composant** que celui de la page vivante, pas une copie. Une seule source pour le HTML de l’encart, utilisée par la garde des cadres et par la copie fixe.
+- **Tailles :** les mêmes que l’autre encart. Rien sous 120 × 60, et l’icône seule sous 240 px de large.
+- **Recette :** une démo guidée avec une vidéo YouTube intégrée montre l’encart à 1440 et 390 px, en clair et en sombre. Le titre de l’encart est lu par les lecteurs d’écran.
