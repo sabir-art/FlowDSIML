@@ -416,9 +416,26 @@ Snipe-IT n'est dans aucun envoi), et les démos s'ouvrent dans l'application ave
 | D26 | **Coupure de réseau pendant l'envoi** : un second « Envoyer » créait une seconde démo, ou ajoutait deux fois les étapes déjà parties (identifiants tirés à chaque essai). | L'envoi est rejouable : la démo, le rang de départ et l'identifiant de chaque étape sont fixés au premier essai et gardés (`lib/sendPlan.ts`). Une ligne ou une image déjà arrivée compte comme faite ; une page HTML déjà déposée n'est pas redéposée, sauf si son contenu a changé entre deux essais. Captures d'écran (`lib/upload.ts`) et copies HTML (`lib/htmlUpload.ts`). | `e2e/envoi-reprise.e2e.cjs` (nouvelle démo, et ajout à une démo coupé entre une étape et sa bulle), `e2e/envoi-html-reprise.e2e.cjs` ; rouges avant (2 démos, étapes et images en double) |
 | D27 | **Navigateur fermé avant l'envoi** : rien ne proposait de reprendre, et la capture suivante effaçait ce qui était gardé. | Le popup montre « Une capture n'a pas été envoyée », avec « Reprendre l'envoi » et « Supprimer » (confirmation). Une autre capture ne démarre pas tant que ce choix n'est pas fait : plus aucun effacement silencieux. La destination est rangée dès le démarrage : une capture jamais terminée est reprise aussi (`lib/unsent.ts`, `entrypoints/popup/nonEnvoye.ts`). | `e2e/envoi-navigateur-ferme.e2e.cjs` (le navigateur est vraiment fermé puis rouvert sur le même profil) |
 
-Reste à faire, noté : la vidéo tire encore ses identifiants à chaque essai (une seule étape, envoi par
-reprise TUS) ; côté serveur, `html-ingest` doit accepter l'identifiant de l'étape comme nom de fichier pour
-qu'une page redéposée après une coupure en plein dépôt ne laisse pas de fichier orphelin (dev principal).
+Durcissements après relecture du dev principal :
+
+- **Lire avant d'insérer.** Sur un espace à sa limite d'étapes, la base refuse une étape déjà présente pour
+  la limite du plan, avant de la reconnaître comme un doublon. L'envoi lit donc les étapes déjà là, et
+  n'insère que celles qui manquent ; le doublon reconnu par la base reste un second filet.
+- **Une image corrigée remplace l'ancienne.** Tant que l'étape n'est pas dans la base, son image est
+  redéposée à chaque essai : un flou ajouté entre deux essais est dans l'image envoyée. Pour une vidéo ou
+  une page HTML, un contenu qui a changé est redéposé (la vidéo sous un nouveau nom, l'ancienne retirée).
+- **La bulle a un identifiant fixe**, comme l'étape : aucun essai ne peut en créer une seconde.
+- **Copies HTML** : l'identifiant de l'étape est passé à `html-ingest` (`stepId`), qui nomme le fichier avec ;
+  sa réponse « étape déjà présente » vaut page finie. Un serveur plus ancien ignore ce champ : l'envoi
+  utilise toujours le chemin rendu.
+- **Vidéo** : même plan (démo et étape fixées, vidéo et webcam déposées une fois), `e2e/envoi-video-reprise.e2e.cjs`.
+
+La carte du popup suit `docs/ux/specs/capture-en-direct.md` §5 : « Vérifier et envoyer », ou « L'envoi s'est
+arrêté à n sur m » et « Reprendre l'envoi » quand il a été coupé en cours.
+
+Non vérifié sur une vraie base depuis l'extension : le remplacement d'une image demande le droit de modifier
+un fichier du stockage (règle `captures_update`, existante d'après le dev principal). À couvrir par l'essai
+de bout en bout sur les vraies images de Supabase.
 
 ### Laissé tel quel, et pourquoi
 

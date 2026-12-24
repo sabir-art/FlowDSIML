@@ -2,7 +2,7 @@ import { browser } from 'wxt/browser';
 import { pending } from './pending';
 import { htmlStore } from './htmlStore';
 import { videoStore } from './videoStore';
-import { clearHtmlPlan, clearPlan } from './sendPlan';
+import { clearHtmlPlan, clearPlan, clearVideoPlan } from './sendPlan';
 
 /**
  * Capture gardée dans le navigateur et pas encore envoyée (défaut 2 de docs/tech/capture-en-direct.md) :
@@ -134,4 +134,5 @@ export async function discardUnsent(): Promise<void> {
   await browser.storage.local.remove([REVIEW_KEY.clicks, REVIEW_KEY.html, DRAFT_KEY, 'fd.autoSend']);
   await clearPlan();
   await clearHtmlPlan();
+  await clearVideoPlan();
 }

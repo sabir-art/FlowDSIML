@@ -104,6 +104,47 @@ export async function clearHtmlPlan(): Promise<void> {
   await browser.storage.local.remove(HTML_KEY);
 }
 
+// ===== Vidéo =====
+
+/**
+ * Plan d'un envoi de vidéo : une démo, une étape. La vidéo déjà déposée n'est pas renvoyée, sauf si elle a
+ * changé entre deux essais (masque ajouté à la vérification) : elle part alors sous un nouveau nom.
+ */
+export interface VideoSendPlan {
+  demoId: string;
+  newDemo: boolean;
+  stepId: string;
+  /** Fichiers déposés : empreinte du contenu et chemin. */
+  video: { sig: string; path: string } | null;
+  webcam: { sig: string; path: string } | null;
+  /** Images des repères déposées, par identifiant de pause. */
+  frames: Record<string, { sig: string; path: string }>;
+}
+
+const VIDEO_KEY = 'fd.videoSendPlan';
+
+export async function loadVideoPlan(): Promise<VideoSendPlan | null> {
+  const plan = (await browser.storage.local.get(VIDEO_KEY))[VIDEO_KEY] as VideoSendPlan | undefined;
+  return plan && typeof plan.demoId === 'string' ? plan : null;
+}
+
+export async function saveVideoPlan(plan: VideoSendPlan): Promise<void> {
+  await browser.storage.local.set({ [VIDEO_KEY]: plan });
+}
+
+export async function clearVideoPlan(): Promise<void> {
+  await browser.storage.local.remove(VIDEO_KEY);
+}
+
+/** Empreinte d'un fichier : sa taille et un condensé de son début et de sa fin (suffit à voir un changement). */
+export async function blobSig(blob: Blob): Promise<string> {
+  const edge = 64 * 1024;
+  const parts = blob.size <= 2 * edge ? [blob] : [blob.slice(0, edge), blob.slice(blob.size - edge)];
+  const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return `${blob.size}:${Array.from(hash.slice(0, 8), (b) => b.toString(16).padStart(2, '0')).join('')}`;
+}
+
 /** Empreinte courte d'un contenu (longueur et somme) : sert seulement à savoir s'il a changé. */
 export function contentSig(text: string): string {
   let h = 5381;

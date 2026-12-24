@@ -1,3 +1,4 @@
+import { clearHtmlPlan, clearPlan, clearVideoPlan } from '@/lib/sendPlan';
 import { DRAFT_KEY, discardUnsent, findUnsent, resumeUnsent, type Draft } from '@/lib/unsent';
 import { isConnect } from '@/lib/appConnect';
 import { receiveConnect } from '@/lib/appConnectFlow';
@@ -246,6 +247,8 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
   // Une capture gardée et pas encore envoyée n'est jamais effacée sans prévenir : la personne choisit
   // d'abord, dans le popup, de reprendre son envoi ou de la supprimer (lib/unsent.ts)
   if (await findUnsent()) throw new Error(strings.unsentBlocks);
+  // Plus rien n'attend : un plan d'envoi resté d'une capture abandonnée ne doit pas servir à la suivante
+  await Promise.all([clearPlan(), clearHtmlPlan(), clearVideoPlan()]);
   await pending.clear();
   const mode = req.mode ?? 'clicks';
   // EXT-02 §5 : la capture part du cadre par défaut de la personne (Réglages de l'extension), sans zone

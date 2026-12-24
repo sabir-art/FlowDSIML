@@ -1550,6 +1550,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/envoi-navigateur-ferme.e2e.cjs | tee /tmp/e2e-ext-envoi-navigateur-ferme.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-envoi-navigateur-ferme.log
+      - name: 'Envoi interrompu puis repris (vidéo) : une seule démo, la vidéo déjà déposée n’est pas renvoyée'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/envoi-video-reprise.e2e.cjs | tee /tmp/e2e-ext-envoi-video-reprise.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-envoi-video-reprise.log
       - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
         if: always()
         env:
