@@ -5,10 +5,15 @@ const fr = {
   subtitle_other: '{{demo}} · {{count}} captures · rien n’a encore quitté votre navigateur',
   analyzing: 'Analyse des captures…',
   done: 'Analyse terminée',
-  summary_one: '{{count}} donnée personnelle possible détectée sur {{captures}}.',
-  summary_other: '{{count}} données personnelles possibles détectées sur {{captures}}.',
+  // Recette UX du lot 15 (24/12) : le bandeau suit l'état des détections, comme le bouton d'envoi.
+  // « 2 détections · 1 sera floutée », « 2 détections · aucune ne sera floutée »
+  summaryState: '{{detections}} · {{blurred}}',
+  willBlur_one: '{{count}} sera floutée',
+  willBlur_other: '{{count}} seront floutées',
+  willBlurNone: 'aucune ne sera floutée',
   summaryHelp:
-    'Elles seront floutées à l’envoi. Décochez une détection seulement si ce n’est pas une donnée réelle (exemple fictif, libellé).',
+    'Décochez une détection seulement si ce n’est pas une donnée réelle (exemple fictif, libellé).',
+  summaryHelpNone: 'Vérifiez qu’il s’agit bien de données fictives.',
   none: 'Aucune donnée personnelle détectée. Relisez quand même vos captures : la détection ne voit pas tout.',
   captureCount_one: '{{count}} détection',
   captureCount_other: '{{count}} détections',

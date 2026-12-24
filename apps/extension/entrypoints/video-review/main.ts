@@ -83,7 +83,7 @@ function nameOf(m: VideoMask, manualIndex: number): string {
   if (m.type === 'manual') return `${s.manual} ${manualIndex}`;
   if (m.type === 'zone') return s.zone;
   const type = rs.types[m.type];
-  return m.excerpt ? `${type} · « ${m.excerpt} »` : type;
+  return m.excerpt ? `${type} · «\u00a0${m.excerpt}\u00a0»` : type;
 }
 
 /** Texte du « Pourquoi masqué ? » : la raison du repérage, puis ce que la personne peut faire. */
