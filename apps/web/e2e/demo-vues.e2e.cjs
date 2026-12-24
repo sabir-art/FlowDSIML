@@ -152,9 +152,9 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   ok((await kept()) && (await noSidebar()), 'Visiteurs : même page, pas de barre latérale');
   ok(await focusOnH1(), 'Visiteurs : focus sur le h1 de la vue');
   ok(
-    (await page.getByRole('group', { name: 'Moyen de partage' }).getByRole('button').allTextContents()).join(
-      '|',
-    ) === 'Tous|Lien|Intégration|Liens personnalisés|Page de la démo',
+    (
+      await page.getByRole('radiogroup', { name: 'Moyen de partage' }).getByRole('radio').allTextContents()
+    ).join('|') === 'Tous|Lien|Intégration|Liens personnalisés|Page de la démo',
     'Visiteurs : filtre par moyen de partage (mêmes noms que la fenêtre Partager)',
   );
   ok(
@@ -173,6 +173,49 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       })),
     'fond du contenu : --fd-color-content-bg',
   );
+  // R2-01 : aucun libellé ne se recouvre ; les flèches font défiler jusqu'au choix, avec un fondu sur ce qui reste caché
+  {
+    const row = page.getByRole('radiogroup', { name: 'Moyen de partage' });
+    const look = () =>
+      row.evaluate((g) => {
+        const r = g.getBoundingClientRect();
+        const kids = [...g.querySelectorAll('button')].map((b) => {
+          const range = document.createRange();
+          range.selectNodeContents(b);
+          const [box, text] = [b.getBoundingClientRect(), range.getBoundingClientRect()];
+          return {
+            fits: text.left >= box.left && text.right <= box.right,
+            h: box.height,
+            seen: box.left >= r.left - 1 && box.right <= r.right + 1,
+            on: b.getAttribute('aria-checked') === 'true',
+            focus: document.activeElement === b,
+          };
+        });
+        return { kids, more: 'more' in g.dataset, back: 'moreStart' in g.dataset };
+      });
+    const a = await look();
+    ok(
+      a.kids.every((k) => k.fits && (WIDTH >= 768 || k.h >= 44)),
+      `Visiteurs : libellés du filtre sans recouvrement, cibles de 44 px sur téléphone (${JSON.stringify(a.kids.map((k) => k.h))})`,
+    );
+    ok(a.more === WIDTH < 768 && !a.back, 'Visiteurs : fondu à droite seulement s’il reste des choix');
+    await row.getByRole('radio', { name: 'Tous' }).focus();
+    await page.keyboard.press('ArrowLeft');
+    await page.waitForFunction(() => {
+      const b = document.activeElement;
+      const [x, r] = [b.getBoundingClientRect(), b.parentElement.getBoundingClientRect()];
+      return x.left >= r.left - 1 && x.right <= r.right + 1;
+    });
+    const z = await look();
+    const last = z.kids.at(-1);
+    ok(
+      last.on && last.focus && last.seen,
+      'Visiteurs : flèche gauche, dernier choix actif, focalisé et dans la vue',
+    );
+    await shot('demo-visiteurs-filtre');
+    await page.keyboard.press('ArrowRight');
+    ok((await look()).kids[0].on, 'Visiteurs : flèche droite, retour à « Tous »');
+  }
   ok(await noScroll(), 'Visiteurs : pas de défilement horizontal');
   await shot('demo-visiteurs');
   await axe('Visiteurs');
