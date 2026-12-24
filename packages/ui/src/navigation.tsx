@@ -239,12 +239,14 @@ export function PageHeader({
       (c) =>
         !c.matches('.fd-page-header__sep, .fd-page-header__tools, .fd-page-header__more, [data-ph-keep]'),
     );
-    const primary =
-      items.find((c) => c.matches('.fd-btn--primary') || !!c.querySelector('.fd-btn--primary')) ??
-      items.at(-1);
+    const firstPrimary = items.find(
+      (c) => c.matches('.fd-btn--primary') || !!c.querySelector('.fd-btn--primary'),
+    );
+    // B5 (recette UX du 24/12) : la barre compacte ne garde que le premier bouton primaire ; sans primaire, tout va
+    // dans « ⋯ ». Sur deux lignes, le dernier bouton tient lieu de primaire (règle du 07/12)
+    const primary = compact ? firstPrimary : (firstPrimary ?? items.at(-1));
     for (const c of items) c.toggleAttribute('data-ph-primary', c === primary);
-    // B5 : barre compacte, tout ce qui n'est ni le primaire ni la recherche passe dans « ⋯ »
-    if (compact && !fold && moreName && items.length > 1) setFold(true);
+    if (compact && !fold && moreName && items.some((c) => c !== primary)) setFold(true);
     // Largeur naturelle : somme des actions et des écarts (alignées à droite, le dépassement part vers la gauche,
     // que scrollWidth ne compte pas)
     const shown = items.filter((c) => c.getBoundingClientRect().width > 0);
