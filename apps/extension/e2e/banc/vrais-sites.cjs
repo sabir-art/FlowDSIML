@@ -20,6 +20,8 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 
+const { ouvrirDansApp } = require('./vrais-sites-app.cjs');
+
 const MOCK = 'http://localhost:54400';
 const WS = '11111111-1111-1111-1111-111111111111';
 const ext = path.resolve(__dirname, '../../.output/chrome-mv3');
@@ -321,6 +323,8 @@ const SITES = [
       clic('titre, après retour en haut', 'h3'),
     ],
   },
+  // ── Lot 15 : administration, onglets, glisser-déposer, pages longues, formulaires, site lent ──
+  ...require('./vrais-sites-lot15.cjs')({ clic, pause }),
 ];
 
 // ───────────────────────── 2. Navigateur et extension ─────────────────────────
@@ -577,6 +581,8 @@ async function captures(site, variante, shots) {
       images: log.filter((l) => l.u.startsWith('/storage/v1/object/captures/')).length,
       etapes: log.filter((l) => /^(POST|PATCH)$/.test(l.m) && l.u.startsWith('/rest/v1/steps')).length,
     };
+    // Arrivée dans l'app : l'écran rend la main à l'éditeur de la démo
+    r.arrivee = review.isClosed() ? 'onglet fermé' : review.url().replace(/^.*#/, '#').slice(0, 80);
     r.erreurEnvoi = (
       await review
         .locator('#error:not([hidden])')
@@ -674,10 +680,28 @@ async function html(site, kind, shots) {
       const steps = log.filter((l) => l.m === 'POST' && l.u.startsWith('/rest/v1/steps')).length;
       return pages > 0 && steps >= pages;
     }, 90000);
+    // Les dernières écritures (bulles, liens) suivent les étapes : on attend que le journal ne bouge plus
+    let taille = -1;
+    await until(async () => {
+      const n = (await journal()).length;
+      const calme = n === taille;
+      taille = n;
+      await pause(1200);
+      return calme;
+    }, 20000);
     const log = (await journal()).slice(debut);
     r.copies = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest') && l.html).map((l) => l.html);
     r.vivantes = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest') && l.live).map((l) => l.live);
     r.etapes = log.filter((l) => l.m === 'POST' && l.u.startsWith('/rest/v1/steps')).length;
+    // Ce que l'extension a écrit (démo, étapes, bulles) : rouvert ensuite dans la vraie app
+    const ecrit = (u) =>
+      log.filter((l) => l.m === 'POST' && l.u.startsWith(u) && l.body).map((l) => JSON.parse(l.body));
+    r.envoi = r.envoi && true;
+    r.ecrit = {
+      demo: ecrit('/rest/v1/demos')[0] ?? null,
+      steps: ecrit('/rest/v1/steps'),
+      hotspots: ecrit('/rest/v1/hotspots'),
+    };
     r.erreurEnvoi = (
       await review
         .locator('#error:not([hidden])')
@@ -691,6 +715,13 @@ async function html(site, kind, shots) {
       const etapes = log.filter((l) => l.u.startsWith('/rest/v1/steps')).map((l) => l.body ?? '');
       r.fuite =
         new RegExp(`value=\\\\?["']${site.secret}`).test(pages) || etapes.join(' ').includes(site.secret);
+      // Où le secret a été trouvé (60 caractères avant), pour le rapport
+      r.fuiteOu = etapes
+        .join(' ')
+        .split(site.secret)
+        .slice(0, -1)
+        .map((avant) => avant.slice(-60))
+        .slice(0, 4);
     }
   } catch (e) {
     r.erreur = String(e.message).split('\n')[0].slice(0, 200);
@@ -916,6 +947,11 @@ async function principal() {
         } catch (e) {
           r.relecture = { erreur: String(e.message).split('\n')[0].slice(0, 200) };
         }
+        if (process.env.APP !== '0' && r.ecrit)
+          r.app = await ouvrirDansApp(b, { ...r.ecrit, pages: r.copies }, shots).catch((e) => ({
+            erreur: String(e.message).split('\n')[0].slice(0, 200),
+          }));
+        delete r.ecrit;
         r.copies = r.copies.map((h) => h.length);
         r.vivantes = r.vivantes.length;
       }
