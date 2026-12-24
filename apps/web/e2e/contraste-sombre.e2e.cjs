@@ -1,7 +1,7 @@
 /**
  * r109 C3 : thème sombre, sur les pages de l'app auditées par a11y.e2e.cjs (axe y contrôle déjà les contrastes AA).
  *  - aucune bordure de champ plus sombre que --fd-color-border-field ;
- *  - aucun texte secondaire (gris) plus sombre que --fd-color-text-muted sur --fd-color-surface.
+ *  - tout texte gris (secondaire ou discret) à 4,5:1 au moins sur son fond réel, opacités comprises (3:1 en grand).
  * Hors contrôle : éléments désactivés ou décoratifs (aria-hidden), textes fictifs des champs, textes colorés.
  * Données fictives. Usage : node e2e/contraste-sombre.e2e.cjs [filtre…]
  */
@@ -79,9 +79,7 @@ function measure() {
       out.push({ kind: 'bordure', el: name(box), v: c.map(Math.round).join(',') });
   }
 
-  // ===== Textes secondaires sur surface =====
-  const minText = lum(token('--fd-color-text-muted'));
-  const surface = token('--fd-color-surface');
+  // ===== Textes gris : contraste avec leur fond réel =====
   let texts = 0;
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const seen = new Set();
@@ -92,16 +90,20 @@ function measure() {
     if (el.closest('svg, option, iframe') || !visible(el) || off(el)) continue;
     if (el.closest('.sr-only, .visually-hidden')) continue;
     const bg = behind(el);
-    if (!bg || bg.some((v, i) => Math.abs(v - surface[i]) > 1)) continue;
+    if (!bg) continue;
     texts += 1;
     let c = over(rgba(getComputedStyle(el).color), bg);
     for (let e = el; e; e = e.parentElement) c = over([...c, Number(getComputedStyle(e).opacity)], bg);
     if (Math.max(...c) - Math.min(...c) > 40) continue; // texte coloré (lien, alerte) : axe le contrôle
-    if (lum(c) < minText - EPS)
+    const [hi, lo] = [lum(c), lum(bg)].sort((x, y) => y - x);
+    const ratio = (hi + 0.05) / (lo + 0.05);
+    const px = parseFloat(getComputedStyle(el).fontSize);
+    const large = px >= 24 || (px >= 18.66 && Number(getComputedStyle(el).fontWeight) >= 700);
+    if (ratio < (large ? 3 : 4.5))
       out.push({
         kind: 'texte',
         el: name(el),
-        v: `${c.map(Math.round).join(',')} « ${el.textContent.trim().slice(0, 40)} »`,
+        v: `${ratio.toFixed(2)}:1 (${c.map(Math.round).join(',')} sur ${bg.map(Math.round).join(',')}) « ${el.textContent.trim().slice(0, 40)} »`,
       });
   }
   return { out, fields, texts };
