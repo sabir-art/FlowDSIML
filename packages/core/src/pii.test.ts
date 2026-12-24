@@ -31,6 +31,30 @@ describe('détection de données personnelles', () => {
     expect(types('Suivi par Minh LE')).toEqual([['name', 'Minh LE']]);
     expect(types('Jean-Marc DUPONT-MOREL')).toEqual([['name', 'Jean-Marc DUPONT-MOREL']]);
   });
+  it('lot C r109 : sigles techniques écartés de « Prénom NOM », les vrais noms restent repérés', () => {
+    for (const t of [
+      'Virtual DOM',
+      'Stripe SDK',
+      'Node CLI',
+      'Requête SQL',
+      'Fichier JSON',
+      'Appel HTTP',
+      'Balises HTML',
+      'Feuille CSS',
+      'Lien URL',
+      'Équipe UX',
+      'Thème UI',
+      'Export CSV',
+      'Fichier PDF',
+      'Serveur REST',
+      'Jeton JWT',
+    ])
+      expect(types(`Voir ${t}`)).toEqual([]);
+    expect(types('Virtual DOM revu par Camille DURAND')).toEqual([['name', 'Camille DURAND']]);
+    expect(types('Contact : Lucie MARTIN')).toEqual([['name', 'Lucie MARTIN']]);
+    // Un nom de famille qui ressemble à un sigle connu reste écarté seulement s'il en est un exactement
+    expect(types('Paul DOMINGO')).toEqual([['name', 'Paul DOMINGO']]);
+  });
   it('nom : Prénom + NOM', () => {
     expect(types('Suivi par Camille DURAND')).toEqual([['name', 'Camille DURAND']]);
     expect(types('Tableau de bord')).toEqual([]);
