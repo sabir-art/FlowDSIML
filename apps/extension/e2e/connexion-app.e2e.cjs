@@ -109,6 +109,33 @@ const CODE = 'code-fictif-0123456789abcdef0123456789';
     ecran.google === 0 && ecran.oubli,
     'la ligne « Inscrit avec Google ? » est retirée, « Mot de passe oublié ? » reste',
   );
+  // EXT-044-01 : un seul bouton principal plein dans la vue de connexion. Avec « Se connecter avec TutoClick »,
+  // le « Se connecter » du formulaire passe en secondaire (contour) : même libellé, même place, Entrée l'envoie
+  const boutons = await popup.evaluate(() => {
+    const vus = [...document.querySelectorAll('button, a.btn')].filter(
+      (b) => b.getBoundingClientRect().height > 0 && b.classList.contains('btn-primary'),
+    );
+    const f = document.querySelector('button[form="login"]');
+    const cs = getComputedStyle(f);
+    return {
+      principaux: vus.map((b) => b.id || b.textContent.trim()),
+      formulaire: f.textContent.trim(),
+      classe: f.className,
+      type: f.type,
+      fondCommeTutoClick:
+        cs.backgroundColor === getComputedStyle(document.getElementById('connect-app')).backgroundColor,
+      contour: cs.borderTopStyle !== 'none' && parseFloat(cs.borderTopWidth) > 0,
+    };
+  });
+  ok(
+    boutons.principaux.length === 1 &&
+      boutons.principaux[0] === 'connect-app' &&
+      boutons.formulaire === 'Se connecter' &&
+      boutons.type === 'submit' &&
+      !boutons.fondCommeTutoClick &&
+      boutons.contour,
+    `un seul bouton principal plein ; « Se connecter » du formulaire en secondaire, avec un contour (${JSON.stringify(boutons)})`,
+  );
   const ouvrir = async () => {
     const ouvert = ctx.waitForEvent('page');
     await bouton.click();
