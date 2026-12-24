@@ -24,6 +24,17 @@
   flex-direction: column;
   gap: var(--fd-space-5);
 }
+/* r109 B3 : colonne de l'aperçu sur toute la hauteur, pour que le sommaire reste collant ; les cartes s'arrêtent
+   à 72 px du haut quand le sommaire y mène */
+.cfg14 > .cfg14-side {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-5);
+}
+.cfg14 .col > section {
+  scroll-margin-top: 72px;
+}
 .cfg14 .fd-card {
   display: flex;
   flex-direction: column;

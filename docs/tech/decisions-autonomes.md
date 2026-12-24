@@ -3678,3 +3678,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
     reste un paragraphe) ;
   - Z2-03 : l'aperçu de la bulle est retiré du panneau Étape seulement. Le panneau Hotspot le garde : avec l'outil
     Points, le canevas ne montre pas la bulle, l'aperçu n'y est donc pas en double.
+- r109 B3 (sommaire du centre) :
+  - entrées en boutons, et non en liens d'ancre : l'app route par le fragment de l'adresse (#/center) ;
+  - à partir de 1280 px, l'aperçu défile avec la page (il était collant à 24 px) et le sommaire, dessous, reste
+    collant à 72 px ; deux blocs collants dans la même colonne se seraient chevauchés. Sous 1280 px, rien ne change ;
+  - centre de démos : l'entrée « Sections » devient « Démos affichées », le titre de sa carte ;
+  - section visible : la dernière carte dont le haut est passé à 96 px du haut ; en bas de page, la dernière.

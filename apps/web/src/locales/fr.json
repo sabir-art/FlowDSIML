@@ -4665,6 +4665,7 @@
     "visibleEmpty": "Aucune formation à afficher",
     "visibleEmptyHelp": "Créez une formation pour la proposer dans le centre.",
     "access": "Accès à la page",
+    "toc": "Sur cette page",
     "accessLink": "Toute personne avec le lien",
     "accessLinkHint": "Sans identification",
     "accessPassword": "Avec un mot de passe",

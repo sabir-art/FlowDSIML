@@ -60,6 +60,8 @@ import {
 } from './centerDraft';
 import './center.css';
 import { AppPage } from '../../components/AppPage';
+import { useMediaQuery } from '../../lib/useMediaQuery';
+import { CenterToc } from './CenterToc';
 
 type Row = {
   slug: string;
@@ -79,6 +81,8 @@ type Row = {
 const shortUrl = (url: string) => '/' + url.replace(/^https?:\/\/[^/]+\/?#?\/?/, '');
 
 export function CenterSettings() {
+  // r109 B3 : sommaire des réglages à partir de 1280 px
+  const wide = useMediaQuery('(min-width: 1280px)');
   const { t } = useTranslation();
   const { current, can } = useWorkspace();
   const { user } = useAuth();
@@ -521,16 +525,20 @@ export function CenterSettings() {
           />
         </div>
 
-        <CenterPreviewPane
-          draft={draft}
-          visible={visible}
-          sections={sections}
-          canPublish={canPublish}
-          logoUrl={logoUrl}
-          brand={brand}
-          wsName={current?.name}
-          catalogDemos={catalogDemos}
-        />
+        {/* r109 B3 : colonne de l'aperçu, avec le sommaire collant dessous à partir de 1280 px */}
+        <div className="cfg14-side">
+          <CenterPreviewPane
+            draft={draft}
+            visible={visible}
+            sections={sections}
+            canPublish={canPublish}
+            logoUrl={logoUrl}
+            brand={brand}
+            wsName={current?.name}
+            catalogDemos={catalogDemos}
+          />
+          {wide && <CenterToc catalog={draft.kind === 'demo'} />}
+        </div>
       </div>
       {managing && (
         <PathsDialog
