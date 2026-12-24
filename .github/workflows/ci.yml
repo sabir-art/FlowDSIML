@@ -123,6 +123,9 @@ jobs:
           set -o pipefail
           sudo -u postgres env PGHOST=/var/run/postgresql PGUSER=postgres psql -v ON_ERROR_STOP=1 -d flowdsiml_test -XtA -F "$(printf '\t')" -f /tmp/fdrepo/supabase/tests/local/schema_names.sql > /tmp/schema.tsv
           node scripts/check-db-types.mjs /tmp/schema.tsv
+      # La table d'Auth lue par extension_connect_reserve n'est qu'imitée plus haut : ici, la vraie (images de Supabase)
+      - name: "Connexion de l'extension : un lien d'Auth en attente n'est jamais annulé (vrais Postgres et GoTrue)"
+        run: bash supabase/tests/local/liens_auth.sh
 
   a11y:
     name: Accessibilité et e2e de l'app (part ${{ matrix.shard }} sur 8)

@@ -3763,3 +3763,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   `insp-meta` dans l'inspecteur. 280 textes d'aide étaient sous `text-muted` ; les corriger classe par classe aurait
   touché plus de 30 feuilles. Le thème clair ne change pas. Contrôle permanent : `e2e/contraste-sombre.e2e.cjs`.
 - C3, champ verrouillé (e-mail du profil) : en sombre, son filet passe à `border-field` ; en clair, il garde `border`.
+
+## 24 décembre 2026 : « Se connecter avec TutoClick », partie serveur
+
+- Décisions du chef : code à usage unique (voie B), refus si un lien d'Auth est en attente (option A), déconnexion
+  globale inchangée, comptes visiteurs refusés.
+- `private.auth_link_pending` n'est pas exposée par l'API : la fonction Edge l'atteint par
+  `public.extension_connect_reserve` (rôle de service seulement), qui contrôle le lien puis prend la place, d'un bloc.
+- L'empreinte SHA-256 de nos codes est gardée une heure environ : sans elle, un code jamais utilisé passerait pour un
+  lien reçu et bloquerait la personne une heure.
+- Garde de plus : si le rôle qui lit la table d'Auth était soumis à sa RLS, il lirait « aucun lien » en silence ; la
+  fonction échoue dans ce cas.
+- La CI rejoue les migrations sur une imitation d'Auth, qui ne verrait pas une mise à jour de Supabase : une étape lance
+  donc les vraies images de Postgres et de GoTrue, à des versions fixées à la main.

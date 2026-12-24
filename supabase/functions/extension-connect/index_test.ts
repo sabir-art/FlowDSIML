@@ -1,7 +1,7 @@
 // « Se connecter avec TutoClick » : le vrai index.ts, sans réseau ni base (_shared/serve_harness.ts). Ce qui compte :
 // la personne vient du jeton seulement, une adresse dans le corps est refusée, 5 codes par heure, rien dans les
 // journaux, et seul le code sort. Valeurs fictives.
-import { assert, assertEquals } from 'jsr:@std/assert@1';
+import { assert, assertEquals, assertMatch } from 'jsr:@std/assert@1';
 import { edgeTest, loadFunction, post, type Call } from '../_shared/serve_harness.ts';
 
 const UID = '00000000-0000-4000-8000-0000000ec001';
@@ -14,6 +14,7 @@ const AUTH = { authorization: `Bearer ${JWT}` };
 let user: Record<string, unknown> | null;
 let place: () => Response;
 let link: () => Response;
+let issued: () => Response;
 const ok = (b: unknown, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { 'content-type': 'application/json' } });
 const linkBody = (id = UID) => ({
@@ -27,7 +28,8 @@ const linkBody = (id = UID) => ({
 });
 function reset() {
   user = { id: UID, email: EMAIL, app_metadata: {}, user_metadata: {}, aud: 'authenticated', created_at: '' };
-  place = () => ok(true);
+  place = () => ok('ok');
+  issued = () => ok(true);
   link = () => ok(linkBody());
   calls.length = 0;
 }
@@ -37,6 +39,7 @@ const { handler, calls } = await loadFunction(
   (c: Call) => {
     if (c.url.endsWith('/auth/v1/user')) return user ? ok(user) : ok({ msg: 'invalid JWT' }, 403);
     if (c.url.includes('/rpc/extension_connect_reserve')) return place();
+    if (c.url.includes('/rpc/extension_connect_issued')) return issued();
     if (c.url.includes('/admin/generate_link')) return link();
     return ok({ msg: 'appel inattendu' }, 500);
   },
@@ -69,8 +72,12 @@ edgeTest('Personne connectée : un code, et rien d’autre, pour l’adresse du 
     const sent = JSON.parse(linkCalls()[0].body);
     assertEquals([sent.type, sent.email], ['magiclink', EMAIL]);
     assertEquals(logs, []);
-    // Aucun envoi d'e-mail : seuls ces trois appels sont faits
-    assertEquals(calls.length, 3);
+    // Seule l'empreinte du code est gardée en base
+    const kept = calls.find((c) => c.url.includes('/rpc/extension_connect_issued'))!;
+    assertEquals(kept.body.includes(CODE), false);
+    assertMatch(JSON.parse(kept.body).p_digest, /^[0-9a-f]{64}$/);
+    // Aucun envoi d'e-mail : seuls ces quatre appels sont faits
+    assertEquals(calls.length, 4);
   }
 });
 
@@ -107,7 +114,9 @@ edgeTest('Compte visiteur ou sans adresse : 403, aucune place prise', async () =
   for (const patch of [{ app_metadata: { kind: 'visitor' } }, { email: '' }]) {
     reset();
     user = { ...user, ...patch };
-    assertEquals((await run('')).r.status, 403);
+    const { r, text } = await run('');
+    assertEquals(r.status, 403);
+    assertEquals(JSON.parse(text), { error: 'VISITOR' });
     assertEquals(calls.length, 1);
   }
 });
@@ -116,7 +125,7 @@ edgeTest(
   'Plafond de 5 par heure : 429, aucun code ; la réservation porte sur la personne du jeton',
   async () => {
     reset();
-    place = () => ok(false);
+    place = () => ok('limit');
     const { r, text } = await run('');
     assertEquals(r.status, 429);
     assertEquals(JSON.parse(text), { error: 'RATE_LIMIT' });
@@ -126,11 +135,37 @@ edgeTest(
   },
 );
 
-edgeTest('Base muette : 500, aucun code (jamais de code sans plafond)', async () => {
+edgeTest('Lien d’Auth en attente : 409, aucun code créé (le lien reçu n’est pas annulé)', async () => {
   reset();
-  place = () => ok({ message: 'panne' }, 500);
-  assertEquals((await run('')).r.status, 500);
+  place = () => ok('pending');
+  const { r, text } = await run('');
+  assertEquals(r.status, 409);
+  assertEquals(JSON.parse(text), { error: 'LINK_PENDING' });
   assertEquals(linkCalls().length, 0);
+});
+
+edgeTest('Base muette, table d’Auth illisible ou réponse inconnue : 500, aucun code', async () => {
+  for (const bad of [
+    () => ok({ message: `colonne absente pour ${EMAIL}`, code: '42703' }, 400),
+    () => ok(null),
+    () => ok(true),
+    () => ok('autre'),
+  ]) {
+    reset();
+    place = bad;
+    const { r, logs } = await run('');
+    assertEquals(r.status, 500);
+    assertEquals(linkCalls().length, 0);
+    assertEquals(logs.join().includes(EMAIL), false);
+  }
+});
+
+edgeTest('Empreinte non gardée : 500, le code n’est pas rendu', async () => {
+  reset();
+  issued = () => ok(false);
+  const { r, text } = await run('');
+  assertEquals(r.status, 500);
+  assertEquals(text.includes(CODE), false);
 });
 
 edgeTest(

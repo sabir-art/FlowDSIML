@@ -3,13 +3,14 @@
  * « Se connecter avec TutoClick » (docs/tech/extension-connexion-app.md) : effet réel, sur un vrai GoTrue LOCAL, d'un
  * code créé par extension-connect sur les liens d'Auth en attente de la même personne, et inversement. Vérifie aussi
  * l'usage unique et l'indépendance des deux sessions. Adresses fictives, faux serveur d'e-mail dans ce script.
- * Refuse toute adresse qui n'est pas locale.
- * Mise en route : un GoTrue local (image ghcr.io/supabase/gotrue), sur une base jetable, avec GOTRUE_SMTP_HOST=127.0.0.1,
- * GOTRUE_SMTP_PORT=2525 et le même secret JWT que AUTH_JWT_SECRET. Lancé à la main, hors CI. Mesuré le 24/12 (2.198.0).
- * Usage : AUTH_URL=http://127.0.0.1:9998 AUTH_JWT_SECRET=… node supabase/tests/local/liens_auth.mjs
+ * Contrôle surtout la vraie fonction extension_connect_reserve sur la vraie table d'Auth : un lien en attente fait
+ * refuser le code, donc n'est jamais annulé.
+ * Refuse toute adresse qui n'est pas locale. Lancé par liens_auth.sh, qui prépare la base et GoTrue ; PSQL est la
+ * commande psql de cette base (mots séparés par des espaces).
  */
-import { createHmac } from 'node:crypto';
+import { createHash, createHmac } from 'node:crypto';
 import { createServer } from 'node:net';
+import { execFileSync } from 'node:child_process';
 
 const URL_ = process.env.AUTH_URL ?? 'http://127.0.0.1:9998';
 if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(URL_)) throw new Error('banc local seulement');
@@ -81,6 +82,14 @@ async function person() {
   const s = await call('/token?grant_type=password', { email, password: PASS });
   return { email, id: u.body.id, session: s.body };
 }
+const [psql, ...psqlArgs] = process.env.PSQL.split(' ');
+/** Appel au rôle de service, comme la fonction Edge. */
+const sql = (q) =>
+  execFileSync(psql, [...psqlArgs, '-qtAX', '-v', 'ON_ERROR_STOP=1', '-c', `set role service_role; ${q}`], {
+    encoding: 'utf8',
+  }).trim();
+const reserve = (p) => sql(`select public.extension_connect_reserve('${p.id}')`);
+const digest = (s) => createHash('sha256').update(s).digest('hex');
 const link = async (type, email) => {
   const r = await call('/admin/generate_link', { type, email }, SERVICE);
   return { token: r.body.hashed_token, type: r.body.verification_type };
@@ -111,6 +120,22 @@ const alive = async (s) => (await call('/user', null, s.access_token, 'GET')).st
   );
 }
 
+// ===== Notre fonction, dans l'ordre d'extension-connect =====
+{
+  const p = await person();
+  ok(reserve(p) === 'ok', 'aucun lien en attente : la place est prise');
+  const c = await code(p.email);
+  ok(
+    sql(`select public.extension_connect_issued('${p.id}', '${digest(c.token)}')`) === 't',
+    'empreinte du code gardée',
+  );
+  ok(reserve(p) === 'ok', 'notre code jamais utilisé n’est pas pris pour un lien reçu');
+  const c2 = await code(p.email);
+  sql(`select public.extension_connect_issued('${p.id}', '${digest(c2.token)}')`);
+  ok(await works(c2), 'le second code marche');
+  ok(reserve(p) === 'ok', 'code utilisé : une nouvelle demande est possible');
+}
+
 // ===== Liens en attente =====
 const KINDS = {
   'lien de connexion ou d’accès à une démo (signInWithOtp)': (p) =>
@@ -124,6 +149,10 @@ const found = [];
 for (const [name, make] of Object.entries(KINDS)) {
   const fresh = await person();
   ok(await works(await make(fresh)), `témoin : sans code, ce lien marche (${name})`);
+  const r = await person();
+  const lr = await make(r);
+  ok(reserve(r) === 'pending', `en attente : le code est refusé (${name})`);
+  ok(await works(lr), `et le lien marche encore (${name})`);
   const a = await person();
   const la = await make(a);
   await code(a.email);
@@ -138,7 +167,7 @@ for (const [name, make] of Object.entries(KINDS)) {
   const mine = await works(cc);
   found.push({ name, created, used, mine });
   console.log(
-    `constat - ${name} : après création du code ${created ? 'VALABLE' : 'ANNULÉ'} ; après usage du code ` +
+    `constat sans ce refus - ${name} : après création du code ${created ? 'VALABLE' : 'ANNULÉ'} ; après usage du code ` +
       `${used ? 'VALABLE' : 'ANNULÉ'} ; code encore valable si ce lien est demandé ensuite : ${mine ? 'oui' : 'non'}`,
   );
 }

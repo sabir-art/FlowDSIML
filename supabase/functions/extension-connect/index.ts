@@ -22,7 +22,13 @@ const deps: Deps = {
   },
   async reserve(userId) {
     const { data, error } = await admin.rpc('extension_connect_reserve', { p_user: userId });
-    return error || typeof data !== 'boolean' ? null : data;
+    // Une lecture impossible (table d'Auth changée par une version) doit se voir : code d'erreur SQL seul
+    if (error) console.error(`extension-connect : réservation impossible (${error.code || 'réseau'})`);
+    return !error && (data === 'ok' || data === 'limit' || data === 'pending') ? data : null;
+  },
+  async issued(userId, digest) {
+    const { data, error } = await admin.rpc('extension_connect_issued', { p_user: userId, p_digest: digest });
+    return !error && data === true;
   },
   async createCode(email) {
     // generateLink ne fait que créer le lien : aucun e-mail ne part. Seul son code haché sort d'ici.
