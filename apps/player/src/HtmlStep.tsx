@@ -228,6 +228,8 @@ export function HtmlStep({
     setLiveDoc(null);
     setVideos([]);
     setFellBack(true);
+    // Encarts vidéo de passage : gris, puisque la copie fixe reste
+    frame.current?.contentWindow?.postMessage({ fd: 1, t: 'stay' } satisfies ToFrame, '*');
   }, []);
   /** r076 : la page vivante a rendu l'écran : elle prend la place de la copie fixe, sans recharger. */
   const goLive = useCallback(() => {
@@ -259,7 +261,6 @@ export function HtmlStep({
     phaseRef.current = 'fixed';
     setPhase('fixed');
     probeZones.current = null;
-    const inert = () => fixedHtml().then(buildSrcdoc);
     // Page vivante : rejouée avec ses scripts et les réponses de toute la démo ; sinon copie fixe
     const vivante = async () => {
       const list = (
@@ -286,9 +287,10 @@ export function HtmlStep({
     setIsLive(false);
     // r076 (P2) : copie fixe d'abord ; la page vivante à l'essai dessous. Sans copie fixe lisible, la page vivante
     // s'affiche directement (comme avant).
-    const fixedDoc = inert().catch(() => null);
+    const fixed = fixedHtml().catch(() => null);
     const liveD = live ? vivante().catch(() => null) : Promise.resolve(null);
-    void Promise.all([fixedDoc, liveD]).then(([f, l]) => {
+    void Promise.all([fixed, liveD]).then(async ([html, l]) => {
+      const f = html === null ? null : await buildSrcdoc(html, !!l);
       if (!alive) return;
       if (f && l) {
         setDoc(f);
@@ -418,6 +420,7 @@ export function HtmlStep({
       if (m.t === 'ready') {
         // Origine opaque : seule la cible « * » est possible ; aucun secret n'est transmis
         win.postMessage(initMsg(), '*');
+        if (fellBackRef.current) win.postMessage({ fd: 1, t: 'stay' } satisfies ToFrame, '*');
         setReady(true);
       } else if (m.t === 'gone') {
         // La page vivante a quitté son document : sa copie fixe la remplace (erreur affichée si elle est illisible)

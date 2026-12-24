@@ -5,7 +5,15 @@
 import { describe, expect, it } from 'vitest';
 import { FRAME_SOURCES } from './liveFrames';
 import { buildSrcdoc, parseFromFrame, thumbSrcdoc } from './htmlFrame';
-import { MAX_VIDEOS, VIDEO_OFF_NOTE, isVideoId, videoSrc, withVideoNotes } from './liveVideo';
+import {
+  MAX_VIDEOS,
+  STAY_NOTES,
+  VIDEO_OFF_NOTE,
+  VIDEO_WAIT_NOTE,
+  isVideoId,
+  videoSrc,
+  withVideoNotes,
+} from './liveVideo';
 
 const ID = 'aB3_-xYz012';
 
@@ -90,6 +98,16 @@ describe('copie fixe : encart à la place d’une vidéo marquée', () => {
       );
     }
     expect(VIDEO_OFF_NOTE).not.toMatch(/<script|<button|<a /);
+  });
+
+  it('en attendant la page vivante : encart sombre, son icône seule, le gris gardé à côté', async () => {
+    const doc = await buildSrcdoc(MARQUE, true);
+    expect(contenu(doc)).toBe(VIDEO_WAIT_NOTE);
+    expect(VIDEO_WAIT_NOTE).toContain('<title>Vidéo</title>');
+    expect(VIDEO_WAIT_NOTE).toMatch(/<body><svg[^>]*>.*<\/svg><\/body><\/html>$/);
+    expect(VIDEO_WAIT_NOTE).not.toMatch(/<script|<button|non disponible|Lire/);
+    expect(doc).toContain("data-tc-stay='<!doctype html>");
+    expect(STAY_NOTES).toContain('data-tc-stay');
   });
 
   it('tout autre cadre reste tel quel, sans encart', () => {

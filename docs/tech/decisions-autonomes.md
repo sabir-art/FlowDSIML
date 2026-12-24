@@ -3918,6 +3918,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   contient une adresse, `expression` ou un échappement CSS est laissé en entier.
 - Le lecteur y pose l'encart gris de la page vivante (`VIDEO_OFF_NOTE`, une seule source). Le clic le traverse, pour qu'une
   étape guidée posée sur la vidéo reste cliquable.
-- Dans un Sandbox, la copie fixe se voit un instant avant la page vivante : l'encart gris y précède « Lire la vidéo ».
+- Dans un Sandbox, la copie fixe se voit un instant avant la page vivante : l'encart y est sombre, avec son icône seule, et ne
+  devient gris que si la copie fixe reste (VV-01, avis UX).
 - Dans la page vivante, les vidéos et cartes écrites dans le HTML perdent la bordure en relief du navigateur : la réception
   ne garde pas `frameborder`.

@@ -10,7 +10,7 @@
  */
 
 import { LIVE_SCROLL, type ScrollZone } from './liveScroll';
-import { MARK_STYLE, MAX_VIDEOS, isVideoId, withVideoNotes } from './liveVideo';
+import { MARK_STYLE, MAX_VIDEOS, STAY_NOTES, isVideoId, withVideoNotes } from './liveVideo';
 
 /** Opération appliquée dans la page (valeurs déjà résolues par le parent : variables, URL). */
 export interface FrameOp {
@@ -81,7 +81,9 @@ export type ToFrame =
    */
   | { fd: 1; t: 'zones'; show?: boolean; flash?: true; dark?: boolean }
   /** Page vivante : vidéo refermée, le focus revient sur le bouton de l'encart (liveVideo.ts). */
-  | { fd: 1; t: 'video-focus' };
+  | { fd: 1; t: 'video-focus' }
+  /** Copie fixe d'un Sandbox qui reste à l'écran : ses vidéos ne seront pas lisibles (liveVideo.ts, VV-01). */
+  | { fd: 1; t: 'stay' };
 
 /** r109 B1 : niveau du fil décrit pour un humain (balise, rôle ARIA, texte visible ou nom accessible). */
 export interface TrailNode {
@@ -944,6 +946,8 @@ export const FRAME_RUNTIME = `(function () {
       }
       apply();
       if (live && Array.isArray(m.scroll)) (${LIVE_SCROLL})(m.scroll);
+    } else if (m.t === 'stay') {
+      (${STAY_NOTES})();
     } else if (m.t === 'zones' && mode === 'player') {
       if (typeof m.dark === 'boolean') zonesDark = m.dark;
       if (typeof m.show === 'boolean') zonesOn = m.show;
@@ -1012,7 +1016,7 @@ export function frameCsp(scriptHash: string): string {
  * Document srcdoc : CSP et referrer en tête, notre script en fin de corps. Les balises <script>
  * éventuelles de la page (déjà retirées en amont) sont neutralisées une fois de plus.
  */
-export async function buildSrcdoc(html: string): Promise<string> {
+export async function buildSrcdoc(html: string, waiting = false): Promise<string> {
   const h = await runtimeHash();
   const head =
     `<meta http-equiv="Content-Security-Policy" content="${frameCsp(h)}">` +
@@ -1027,6 +1031,7 @@ export async function buildSrcdoc(html: string): Promise<string> {
     /<\/body\s*>/i.test(doc)
       ? doc.replace(/<\/body\s*>(?![\s\S]*<\/body)/i, (m) => script + m)
       : doc + script,
+    waiting,
   );
 }
 

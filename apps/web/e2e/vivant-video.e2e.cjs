@@ -460,6 +460,31 @@ const simule = (r) =>
     await ctx.close();
   });
 
+  // ───────────────────────── Copie fixe d'un Sandbox : de passage, ou qui reste (VV-01) ─────────────────────────
+  await cas('copie fixe d’un Sandbox', async () => {
+    const fixe = `<!doctype html><html><body><h1>Accueil</h1><p>Écran capturé de la page</p><p id="fixe">Clients Factures Rapports Réglages Contacts Devis Commandes Produits Équipe Tâches Agenda Messages Statistiques Alex</p><iframe data-tc-video="" width="400" height="225"></iframe></body></html>`;
+    // Page vivante qui n'affiche jamais l'écran : d'abord l'attente, puis le repli
+    const { p, ctx } = await ouvre(b, SITE, 'document.body.innerHTML = "";', {}, {}, fixe);
+    const encart = p.frameLocator('.p-html-frame iframe:not([data-fd-probe])').locator('iframe');
+    await encart.waitFor();
+    const lit = () => encart.evaluate((x) => [x.title, x.getAttribute('srcdoc')]);
+    const [t1, d1] = await lit();
+    ok(
+      t1 === 'Vidéo' && /#1f2937/.test(d1) && !/<button|non disponible/.test(d1),
+      `pendant l’attente : encart sombre, icône seule (« ${t1} »)`,
+    );
+    await photo(p, 'video-attente');
+    await p.locator('[data-fd-fixed]').waitFor({ timeout: 8000 });
+    await p.waitForTimeout(400);
+    const [t2, d2] = await lit();
+    ok(
+      t2 === 'Vidéo non disponible dans la démo' && /#eceef1/.test(d2),
+      `la copie fixe reste : encart gris (« ${t2} »)`,
+    );
+    await photo(p, 'video-repli');
+    await ctx.close();
+  });
+
   // ───────────────────────── Vidéo qui ne charge pas ─────────────────────────
   await cas('vidéo qui ne charge pas', async () => {
     const { p, ctx, cadre } = await demarre(b, () => undefined);
