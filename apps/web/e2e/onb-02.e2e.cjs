@@ -338,14 +338,13 @@ const ok = (c, l) => {
       await page.goto(`${APP}/?r=${Date.now()}#/`);
       const toggle = page.getByRole('button', { name: new RegExp(`^${T.onb}`) });
       await toggle.waitFor();
-      // État vide de Démos inchangé (EMPTY-01) : « Voir un exemple » seulement
+      // État vide de Démos (r109 A1) : « Nouvelle démo » puis « Voir un exemple »
       const empty = page.locator('.fd-es').first();
       await empty.waitFor();
+      const labels = await empty.getByRole('button').allInnerTexts();
       ok(
-        (await empty.getByRole('button', { name: T.example }).count()) === 1 &&
-          (await empty.getByRole('button', { name: T.newDemo }).count()) === 0 &&
-          (await empty.getByRole('button').count()) === 1,
-        `${tag} état vide de Démos : « ${T.example} » seulement`,
+        labels.length === 2 && labels[0].trim() === T.newDemo && labels[1].trim() === T.example,
+        `${tag} état vide de Démos : « ${T.newDemo} » puis « ${T.example} » (${labels.join(' | ')})`,
       );
       // Le panneau peut déjà être ouvert (espace sans démo) : on ne l'ouvre que s'il est fermé
       if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();

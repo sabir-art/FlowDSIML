@@ -254,7 +254,13 @@ const SHOTS = process.env.SHOTS_DIR;
   if (f0.scrolls) {
     await row.evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
     await pm.waitForFunction(() => !document.querySelector('.an-tabrow').hasAttribute('data-more'));
-    ok((await fade()).mask === 'none', '390 px : en bout de défilement, plus de fondu');
+    // r109 A4 : plus de fondu à droite ; à gauche, un fondu tant que l'on a défilé
+    const f1 = await fade();
+    ok(
+      /rgb\(0, 0, 0\)\)$/.test(f1.mask.trim()) &&
+        /^linear-gradient\(to right, (transparent|rgba\(0, 0, 0, 0\))/.test(f1.mask),
+      `390 px : en bout de défilement, plus de fondu à droite, fondu à gauche (${f1.mask})`,
+    );
   }
   ok(
     !(await pm.locator('.an-demos__t thead th', { hasText: 'Visiteurs' }).isVisible()),

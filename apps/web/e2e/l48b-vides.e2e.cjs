@@ -71,7 +71,8 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   ok(true, '«\u202fVoir un exemple\u202f» ouvre la démo d’exemple dans le lecteur');
   await p.keyboard.press('Escape');
   await tour.waitFor({ state: 'detached' }).catch(() => {});
-  await p.getByRole('button', { name: 'Nouvelle démo' }).click();
+  // Bouton de l'en-tête (l'état vide a le sien depuis r109 A1)
+  await p.getByRole('button', { name: 'Nouvelle démo' }).and(p.locator(':not(.fd-es *)')).click();
   await p.locator('dialog[open]').first().waitFor();
   ok(true, '«\u202fNouvelle démo\u202f» de l’en-tête ouvre la création');
   await p.keyboard.press('Escape');

@@ -421,7 +421,8 @@ async function keyboard(p) {
       const p = await ctx.newPage();
       await install(p, seed());
       await p.goto(`${APP}/#/settings/members`);
-      await p.getByRole('button', { name: 'Inviter', exact: true }).click();
+      // Bouton de l'en-tête (l'état vide de la liste a le sien depuis r109 A1)
+      await p.getByRole('button', { name: 'Inviter', exact: true }).and(p.locator(':not(.fd-es *)')).click();
       await p.addStyleTag({ content: '*{transition:none!important}' });
       const T = await probeTokens(p);
       const sec = p.locator('dialog.fd-modal[open] .fd-modal__foot .fd-btn:not(.fd-btn--primary)').first();

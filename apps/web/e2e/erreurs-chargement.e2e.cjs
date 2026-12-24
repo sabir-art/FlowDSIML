@@ -353,7 +353,10 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
     const text = await main.innerText();
     const states = await Promise.all(
       (l.create ?? []).map((n) =>
-        p.getByRole('button', { name: n, exact: true }).getAttribute('aria-disabled'),
+        p
+          .getByRole('button', { name: n, exact: true })
+          .and(p.locator(':not(.fd-es *)'))
+          .getAttribute('aria-disabled'),
       ),
     );
     const actives = await Promise.all(
@@ -378,7 +381,10 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
     );
     const after = await Promise.all(
       (l.create ?? []).map((n) =>
-        p.getByRole('button', { name: n, exact: true }).getAttribute('aria-disabled'),
+        p
+          .getByRole('button', { name: n, exact: true })
+          .and(p.locator(':not(.fd-es *)'))
+          .getAttribute('aria-disabled'),
       ),
     );
     const focusOk = await focusInZone(p, l.zone);
