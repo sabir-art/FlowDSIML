@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { Rect, SandboxSettings, Step } from '@flowdsiml/manifest';
 import {
   FRAME_SANDBOX,
-  buildLiveSrcdoc,
+  buildLiveHost,
   htmlText,
   liveVerdict,
   buildSrcdoc,
@@ -193,7 +193,9 @@ export function HtmlStep({
     if (fellBackRef.current) return;
     fellBackRef.current = true;
     phaseRef.current = 'fixed';
+    isLiveRef.current = false;
     setPhase('fixed');
+    setIsLive(false);
     setLiveDoc(null);
     setFellBack(true);
   }, []);
@@ -239,7 +241,7 @@ export function HtmlStep({
       if (!live || !own) throw new Error('LIVE_MISSING');
       navMap.current = new Map(list.map((x) => [pageKey(x.page.url), x.id]));
       // D16 : tous les scripts de la page s'exécutent (la liste « gardés » n'est plus lue)
-      return buildLiveSrcdoc({
+      return buildLiveHost({
         ...own.page,
         responses: mergeResponses(
           own.page,
@@ -357,6 +359,7 @@ export function HtmlStep({
         const m = parseFromFrame(e.data);
         if (m?.t === 'ready') pw.postMessage(initMsg(), '*');
         else if (m?.t === 'zones') probeZones.current = m.n;
+        else if (m?.t === 'gone') fallBack();
         else if (m?.t === 'health')
           void fixedHtml()
             .then((html) => {
@@ -376,6 +379,14 @@ export function HtmlStep({
         // Origine opaque : seule la cible « * » est possible ; aucun secret n'est transmis
         win.postMessage(initMsg(), '*');
         setReady(true);
+      } else if (m.t === 'gone') {
+        // La page vivante a quitté son document : sa copie fixe la remplace (erreur affichée si elle est illisible)
+        if (phaseRef.current !== 'live') return;
+        fallBack();
+        fixedHtml().catch(() => {
+          setDoc(null);
+          setFailed(true);
+        });
       } else if (m.t === 'target') setSpot({ rect: m.rect, found: m.found });
       else if (m.t === 'hit') onHit?.();
       else if (m.t === 'go') onGo(m.step);

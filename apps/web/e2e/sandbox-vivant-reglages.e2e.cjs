@@ -115,7 +115,11 @@ function prepare(state) {
 
   // ===== Aperçu : page rejouée avec son script =====
   await p.getByRole('radio', { name: 'Aperçu' }).click();
-  const f = p.frameLocator('iframe.preview-frame').frameLocator('.p-html-frame iframe:not([data-fd-probe])');
+  // Lot A (24/12) : la page vivante est dans une coque, un cadre plus bas
+  const f = p
+    .frameLocator('iframe.preview-frame')
+    .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
+    .frameLocator('iframe');
   // r076 (P2) : la copie fixe s'affiche d'abord ; on attend que la page vivante ait pris sa place
   await p
     .frameLocator('iframe.preview-frame')

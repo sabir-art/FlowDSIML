@@ -3808,3 +3808,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   est rechargée dans cette largeur, ils reviennent avec la fenêtre large.
 - Capture lancée depuis le popup vers une démo existante : l'éditeur de cette démo ne la montre pas (il ne suit que les
   ajouts qu'il a lancés) ; sa carte dans Mes démos porte la pastille.
+
+## 24 décembre 2026 : page vivante dans une coque (D16, lot A)
+
+- La page vivante est affichée dans une coque qui n'admet, comme cadres d'une autre adresse, que les lecteurs vidéo et
+  les cartes de la copie fixe. Les cadres que la page écrit elle-même reçoivent la couche de compatibilité.
+- Aucun script n'est bloqué : la règle porte sur les cadres seulement, et l'isolation (`allow-scripts` seul) ne change pas.
+- Un cadre vers une adresse non admise reste vide ; la page reçoit quand même « load ». Avant, le vrai site s'y ouvrait.
+- Google Maps : la règle ne sait pas écrire « google.* », donc une liste de 15 pays est admise.
+- Une page vivante qui quitte son document est remplacée par sa copie fixe. Le navigateur ne dit pas vers quelle page
+  elle allait : le lecteur ne peut pas ouvrir la page capturée correspondante.
+- Trois e2e cherchent maintenant la page vivante un cadre plus bas (`player-sandbox-vivant`, `repli-connexion`,
+  `sandbox-vivant-reglages`) ; « aucune CSP » devient « une seule règle, sur les cadres ».
+- L'e2e avec serveur témoin (`vivant-cadres`) est rangé dans « E2E publication », la tâche la plus courte de la CI.
