@@ -1,4 +1,4 @@
-# Extension : vérifications à la main avant la 0.4.1
+# Extension : vérifications à la main avant la 0.4.2
 
 Cette page est pour le propriétaire. Elle liste ce que les tests automatiques **ne peuvent pas** vérifier,
 parce qu'ils tournent dans un navigateur sans écran : le vrai popup, les fenêtres de Chrome, la vraie
@@ -9,11 +9,11 @@ numéro et ce que vous avez vu (une capture d'écran aide beaucoup) et envoyez-l
 
 ## Installer la version à vérifier
 
-La version 0.4.1 n'est pas encore sur le Chrome Web Store (la 0.4.0 n'a pas été publiée : la 0.4.1 la
-remplace et contient tout ce qu'elle apportait) : vous l'installez à la main, à partir d'un
+La version 0.4.2 n'est pas encore sur le Chrome Web Store (les 0.4.0 et 0.4.1 n'ont pas été publiées :
+la 0.4.2 les remplace et contient tout ce qu'elles apportaient) : vous l'installez à la main, à partir d'un
 fichier que le chef d'orchestre vous transmet. Comptez cinq minutes.
 
-1. Récupérez le fichier `flowdsimlextension-0.4.1-chrome.zip` transmis par le chef d'orchestre.
+1. Récupérez le fichier `flowdsimlextension-0.4.2-chrome.zip` transmis par le chef d'orchestre.
 2. Décompressez-le : double-cliquez dessus (Mac), ou clic droit puis « Extraire tout » (Windows). Vous
    obtenez un dossier. Gardez-le à un endroit stable (Documents, par exemple) : Chrome en a besoin tant que
    vous utilisez cette version.
@@ -22,7 +22,7 @@ fichier que le chef d'orchestre vous transmet. Comptez cinq minutes.
    interrupteur, le temps des essais. Deux versions actives en même temps se gênent.
 5. En haut à droite, activez « Mode développeur ».
 6. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier de l'étape 2.
-7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.1**.
+7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.2**.
 8. Cliquez sur l'icône en forme de pièce de puzzle, à droite de la barre d'adresse, puis sur l'épingle à
    côté de « TutoClick Capture » : l'icône reste visible.
 
@@ -33,7 +33,7 @@ Store. Vous pouvez alors désactiver « Mode développeur ».
 
 Texte en français simple, à coller tel quel dans « Nouveautés » :
 
-> **Version 0.4.1**
+> **Version 0.4.2**
 >
 > Plus fiable sur les vrais sites :
 >
@@ -44,6 +44,11 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 >   prévient.
 > - Les copies HTML et les Sandbox sont plus fidèles : menus, boutons et réglages des sites modernes y
 >   apparaissent comme sur le site, cases cochées et listes comprises.
+> - Les cartes (plans à tuiles) sont copiées comme sur le site.
+> - Ce qu'un site affiche dans un cadre de son propre site (éditeur de texte, graphique, formulaire) est
+>   maintenant dans la copie HTML.
+> - La copie HTML ne masque plus l'en-tête, les menus ou les boutons d'un site qui a une feuille de style
+>   pour l'impression, et elle est beaucoup plus rapide sur les sites riches en icônes.
 >
 > Plus clair :
 >
@@ -68,7 +73,7 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 ## Avant de commencer
 
 - Un ordinateur avec Google Chrome, un micro et, si possible, une webcam.
-- L'extension TutoClick en version 0.4.1, installée et épinglée comme expliqué ci-dessus.
+- L'extension TutoClick en version 0.4.2, installée et épinglée comme expliqué ci-dessus.
 - Votre compte TutoClick, dans un espace réservé aux essais (créez un espace « Essais » si besoin).
   N'utilisez pas de données réelles de clients pendant ces essais.
 - Trois sites ouverts dans des onglets : une page de Wikipédia, un site d'actualité (avec publicités et
@@ -152,12 +157,14 @@ d'un onglet.
 | 7.8 | En copie HTML, sur une page de documentation à onglets, cliquez sur deux onglets. | Au premier clic, une bulle dit « Même écran : rien de nouveau à copier. » et propose « Ajouter cette page ». Elle ne revient pas au second clic. |
 | 7.9 | Dans votre application de test, envoyez un formulaire de recherche (l'adresse finit par `?q=…`), en capture d'écran. Dans l'éditeur, regardez l'adresse de l'étape. | L'adresse est celle de la page. Si elle contenait un mot de passe, un jeton ou une adresse e-mail, cette valeur est remplacée par `***`. |
 
+| 7.10 | Faites une copie HTML d'une page de votre application qui contient une carte (plan) ou un éditeur de texte riche. Ouvrez la démo dans l'éditeur. | La carte est complète (pas d'images « accès bloqué »). Le texte de l'éditeur est là, avec sa mise en forme. |
+
 ## 8. Ce qu'il est inutile de revérifier à la main
 
 Ces points sont couverts par les tests automatiques, rejoués à chaque modification : la forme de la barre
 à toutes les largeurs, les textes d'erreur en français, l'accessibilité (contrastes, lecteurs d'écran), les
 permissions du manifeste, le floutage des données personnelles, l'envoi des étapes au bon endroit, et les
-défauts corrigés aux lots 14 et 15 (`docs/tech/extension-vrais-sites.md`).
+défauts corrigés aux lots 14 à 17 (`docs/tech/extension-vrais-sites.md`).
 
 ## 9. Limites connues, à ne pas signaler comme des défauts
 
@@ -166,5 +173,6 @@ défauts corrigés aux lots 14 et 15 (`docs/tech/extension-vrais-sites.md`).
 - Sur une application d'une seule page, la démo rejouée montre le site, pas ce que vous y avez créé
   pendant la capture (par exemple une tâche ajoutée). Un correctif est prévu côté lecteur.
 - Un clic dans un cadre d'un autre site n'est pas capturé (la barre le dit, point 7.1).
-- Dans une copie HTML, le contenu d'un cadre (une page dans la page) n'est pas copié : sa place reste
-  vide. Les captures d'écran et la vidéo le montrent bien.
+- Dans une copie HTML, le contenu d'un cadre (une page dans la page) venant d'un **autre** site n'est pas
+  copié : sa place reste vide. Les captures d'écran et la vidéo le montrent bien. Un cadre du même site,
+  lui, est copié.

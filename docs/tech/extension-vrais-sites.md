@@ -1,4 +1,4 @@
-# L'extension sur de vrais sites (lots 14, 15 et 16)
+# L'extension sur de vrais sites (lots 14 à 17)
 
 Demande du propriétaire : tester l'extension sur de vrais sites riches, pas seulement sur nos pages de
 test. Mesures des 19 et 20 décembre, avec l'extension (alors en version 0.3.9) **construite et chargée** dans Chromium.
@@ -294,4 +294,51 @@ site (Chart.js : 100 %) ; les **tableaux** triés, filtrés et paginés donnent 
 | L12 | (rappel, confirmée) Le contenu d'un **cadre** n'est pas dans la copie HTML. | TinyMCE : l'éditeur est vide dans la copie (son texte vit dans un cadre). ECharts : la zone du graphique est vide. Avec jQuery UI et W3Schools au lot 15, cela fait **4 sites sur 23**, dont l'éditeur de texte le plus répandu des logiciels métier. | À remonter en priorité : recopier à plat un cadre du même site dans la copie fixe. Faisable côté extension, comme les composants (D7), sans toucher au nettoyage commun. |
 | L15 | La détection floute trop sur une page de démonstration de tableaux. | Tabulator : en plus des noms et dates de naissance fictifs du tableau (attendu), un titre et un paragraphe de la page sont floutés (168 remplacements). | La vérification avant l'envoi permet de les garder un à un. À examiner : pourquoi ce titre est pris pour un nom. |
 | L10 | (rappel) L'enregistrement vivant rejoué par le banc reste vide pour une application construite par ses scripts. | Lexical : 25 % ; Leaflet : 2 %. La copie fixe est à 100 %. | Même piste que L3, côté lecteur. |
+
+---
+
+# Lot 17 : les cadres du même site dans la copie HTML (version 0.4.2)
+
+Décision du chef d'orchestre du 24 décembre, sur la limite L12 : le contenu d'un cadre (iframe) manquait
+dans la copie HTML sur 4 sites sur 23, dont l'éditeur de texte le plus répandu des logiciels métier.
+
+## 16. Ce qui change
+
+Un cadre dont le document est lisible depuis la page (même site ; aucune permission de plus, manifeste
+inchangé) est recopié **à plat** dans la copie fixe, sur le modèle des composants (D7) :
+
+- le cadre devient un bloc de sa taille (bordure comprise), qui contient le corps de son document ;
+- ses styles sont recopiés, limités à ce bloc ; ils priment sur ceux de la page, et ceux de la page ne
+  débordent pas dans le bloc (ils y sont annulés, comme dans un document neuf) ;
+- une règle conditionnée à la largeur est tranchée pour la largeur du **cadre**, pas celle de la page ;
+- son contenu passe par les mêmes protections que le reste : détection et remplacement des données
+  personnelles, images rangées dans la copie, cases cochées gardées, scripts retirés, puis le nettoyage
+  commun, inchangé ;
+- un cadre écrit par un script (sans adresse) est recopié aussi ;
+- un cadre d'un **autre** site n'est pas lisible : rien ne change pour lui (limite L9).
+
+Code : `lib/htmlFrames.ts` (un sujet, trois sections), branché dans `lib/htmlCapture.ts`.
+Tests : `e2e/html-cadre-meme-site.e2e.cjs` (12 contrôles ; rouge avant sur le contenu, les styles, la largeur, l'image, la case et le cadre écrit par script), `lib/htmlFrames.test.ts`.
+
+## 17. Mesures sur les quatre sites cibles (démo HTML guidée)
+
+| Site | Avant | Après | Ce que montre la copie |
+|---|---|---|---|
+| TinyMCE (éditeur dans un cadre) | éditeur vide, 94,7 % | **96,1 %** | le texte de l'éditeur, avec titres, gras, couleurs et liens, comme sur le site |
+| jQuery UI « Sortable » | liste absente, 94,6 % | **99,5 %** | les sept éléments de la liste, à leur place |
+| W3Schools (formulaire à étapes) | formulaire absent, 88,2 % | **91,2 %** | le formulaire « Register », ses champs et son bouton ; l'écart restant vient de la publicité vidéo d'un autre site, absente de la copie |
+| ECharts (graphique dans un cadre) | graphique absent, 99,2 % | 98,7 % | le graphique, copié en image ; il est posé quelques pixels plus bas que sur le site |
+
+Les chiffres comparent l'image de la copie à celle du site, pixel par pixel : un contenu absent sur fond
+blanc coûtait peu de points, d'où des écarts modestes pour un gain visible très net.
+
+## 18. Limites du lot 17
+
+| | Limite | Ce que voit la personne | Suite possible |
+|---|---|---|---|
+| L17 | Un cadre **dans** un cadre n'est pas recopié. | Sa place reste vide dans le bloc du cadre parent. | Recopier en profondeur, si un vrai site le demande. |
+| L18 | Le bloc s'ouvre en haut du document du cadre. | Un cadre que la personne avait fait défiler est montré depuis le haut ; on peut le faire défiler dans la copie. | Reprendre la position de défilement. |
+| L19 | Les unités liées à la fenêtre (`vh`, `vw`) valent pour la page, pas pour le cadre. | Un élément dimensionné en `100vh` dans le cadre peut être plus grand que dans le site. | Réécrire ces unités en pixels au moment de la copie. |
+| L20 | Seule la copie fixe est concernée. | L'enregistrement vivant d'un Sandbox garde son comportement d'avant pour les cadres. | À voir avec le lecteur. |
+| L9 | (rappel) Un cadre d'un autre site n'est pas copié. | Vidéo ou publicité d'un autre site : place vide. | Demanderait de changer le manifeste. |
 
