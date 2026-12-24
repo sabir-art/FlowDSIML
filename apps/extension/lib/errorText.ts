@@ -73,7 +73,9 @@ export function errorText(raw: string, moment: ErrorMoment): ErrorText {
  * Sans réseau : les captures sont gardées, on le dit. Sinon la phrase de l'écran (erreur du serveur).
  */
 export function sendFailure(err: unknown, serverText: string): string {
-  const msg = err instanceof Error ? err.message : String(err ?? '');
+  // L'erreur d'un appel à la base est un objet simple (pas une Error) : son message est lu de la même façon
+  const said = (err as { message?: unknown } | null)?.message;
+  const msg = typeof said === 'string' ? said : String(err ?? '');
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   return offline || NETWORK.test(msg) ? strings.sendOffline : serverText;
 }

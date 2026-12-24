@@ -69,5 +69,9 @@ describe('recette UX 0.4.3', () => {
   it('sendFailure : réseau ou serveur, pour les écrans à une phrase', () => {
     expect(sendFailure(new TypeError('Failed to fetch'), 'serveur')).toBe(strings.sendOffline);
     expect(sendFailure(new Error('boom'), 'serveur')).toBe('serveur');
+    // Erreur rendue par un appel à la base : un objet simple, pas une Error
+    expect(sendFailure({ message: 'TypeError: Failed to fetch', code: '' }, 'serveur')).toBe(
+      strings.sendOffline,
+    );
   });
 });

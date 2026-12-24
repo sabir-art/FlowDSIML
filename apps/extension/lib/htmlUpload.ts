@@ -7,6 +7,7 @@ import type { PendingHtmlPage } from './htmlStore';
 import { defaultHotspotTitle } from './geometry';
 import { distinctNames } from './stepNames';
 import { normUrl } from './linkedPages';
+import { clearHtmlPlan, contentSig, loadHtmlPlan, rowExists, saveHtmlPlan } from './sendPlan';
 
 /**
  * A8 : envoi des pages HTML. Chaque page passe par la fonction html-ingest, qui l'assainit une
@@ -122,31 +123,48 @@ export async function sendHtml(
   const user = s.session?.user;
   if (!user || !s.session) throw new Error('Non connecté');
   const ordered = [...pages].sort((a, b) => a.order - b.order).filter((p) => !p.tooBig);
-  const stepIds = ordered.map(() => crypto.randomUUID());
+  // Envoi rejouable (lib/sendPlan.ts) : démo, étapes et rang fixés au premier essai, pages déjà arrivées sautées
+  const orders = ordered.map((p) => p.order);
+  let plan = await loadHtmlPlan(orders);
+  const resumed = !!plan;
+  if (!plan)
+    plan = {
+      pages: orders,
+      demoId: target.appendTo ?? crypto.randomUUID(),
+      newDemo: !target.appendTo,
+      first: 0,
+      stepIds: Object.fromEntries(orders.map((o) => [o, crypto.randomUUID()])),
+      files: {},
+      done: [],
+    };
+  const stepIds = ordered.map((p) => plan.stepIds[p.order]!);
   // L60 : le nom de l'écran copié (son titre, son onglet), pas le libellé du clic qui le quitte ; jamais
   // deux étapes du même nom (lot B)
   const names = distinctNames(
     ordered.map((p, i) => ({ name: p.heading || p.title || `Page ${i + 1}`, clickLabel: p.clickLabel })),
   );
   const dropped: DroppedLink[] = [];
-  let demoId: string;
-  let first = 0;
-  if (target.appendTo) {
+  let first = plan.first;
+  if (target.appendTo && !resumed) {
     // EXT-CONNECT : pages ajoutées à la fin d'un Sandbox existant ; la base (RLS) vérifie le droit de le
     // modifier. Les liens restés sans page se relient d'eux-mêmes par l'adresse (réglage autoLink).
-    demoId = target.appendTo;
     const last = await supabase
       .from('steps')
       .select('position')
-      .eq('demo_id', demoId)
+      .eq('demo_id', plan.demoId)
       .order('position', { ascending: false })
       .limit(1);
     if (last.error) throw last.error;
     first = (last.data?.[0]?.position ?? -1) + 1;
-  } else {
+    plan.first = first;
+  }
+  await saveHtmlPlan(plan);
+  if (plan.newDemo) {
     const demo = await supabase
       .from('demos')
       .insert({
+        // Identifiant fixé au premier essai : un second essai retrouve la même démo
+        id: plan.demoId,
         workspace_id: target.workspaceId,
         folder_id: target.folderId ?? null,
         title: target.title.slice(0, 160),
@@ -168,25 +186,58 @@ export async function sendHtml(
       })
       .select('id')
       .single();
-    if (demo.error) throw demo.error;
-    demoId = demo.data.id;
+    if (demo.error && !rowExists(demo.error)) throw demo.error;
+    // La base fait foi sur l'identifiant de la démo créée
+    if (demo.data?.id) plan.demoId = demo.data.id;
+    plan.newDemo = false;
+    await saveHtmlPlan(plan);
   }
+  const demoId = plan.demoId;
+  const dropLinks = (p: SendPage, blocked: string[]) => {
+    for (const l of p.keepLinks ?? []) {
+      if (!blocked.includes(l.href)) continue;
+      let host = '';
+      try {
+        host = new URL(l.href).host;
+      } catch {
+        /* adresse illisible */
+      }
+      dropped.push({ label: l.label, host });
+    }
+  };
   for (const [i, p] of ordered.entries()) {
-    const { path, blocked } = await ingest(
-      s.session.access_token,
-      target.workspaceId,
-      demoId,
-      p.html,
-      safePageUrl(p.url),
-      p.security,
-    );
-    // D16 : enregistrement vivant pour toute capture HTML, démo guidée comprise
-    const live = p.liveSend
-      ? await ingestLive(s.session.access_token, target.workspaceId, demoId, path, {
-          ...p.liveSend,
-          url: safePageUrl(p.liveSend.url),
-        })
-      : null;
+    // Page déjà arrivée à un essai précédent : rien à refaire (ses liens refusés restent dits à la fin)
+    if (plan.done.includes(p.order)) {
+      dropLinks(p, plan.files[p.order]?.blocked ?? []);
+      onProgress(i + 1);
+      continue;
+    }
+    // Fichier déjà déposé à un essai précédent : on le reprend, la page n'est pas déposée deux fois
+    // (sauf si son contenu a changé entre-temps : une donnée masquée depuis doit l'être dans le fichier)
+    const sig = contentSig(p.html + JSON.stringify(p.liveSend ?? null));
+    let file = plan.files[p.order];
+    if (!file || file.sig !== sig) {
+      const { path, blocked } = await ingest(
+        s.session.access_token,
+        target.workspaceId,
+        demoId,
+        p.html,
+        safePageUrl(p.url),
+        p.security,
+      );
+      // D16 : enregistrement vivant pour toute capture HTML, démo guidée comprise
+      const live = p.liveSend
+        ? await ingestLive(s.session.access_token, target.workspaceId, demoId, path, {
+            ...p.liveSend,
+            url: safePageUrl(p.liveSend.url),
+          })
+        : null;
+      file = { sig, path, blocked, live };
+      plan.files[p.order] = file;
+      await saveHtmlPlan(plan);
+    }
+    const { path, blocked } = file;
+    const live = file.live as { livePath: string; live: Json } | null;
     const ops: HtmlOp[] = [];
     const next = stepIds[i + 1];
     // Page vivante : ses vrais liens mènent aux pages capturées (par leur adresse), le clic capturé ne devient
@@ -197,17 +248,10 @@ export async function sendHtml(
       ops.push({ id: `l${i + 1}`, sel: p.clickSel, op: 'link', value: next, scope: 'step' });
     // Liens externes gardés : réactivés par une opération « extlink » (le lecteur affiche d'abord
     // « Vous quittez la démo »). Une adresse que le serveur a signalée reste désactivée.
-    for (const [k, l] of (p.keepLinks ?? []).entries()) {
-      if (blocked.includes(l.href)) {
-        let host = '';
-        try {
-          host = new URL(l.href).host;
-        } catch {
-          /* adresse illisible */
-        }
-        dropped.push({ label: l.label, host });
-      } else ops.push({ id: `x${i + 1}-${k + 1}`, sel: l.sel, op: 'extlink', value: l.href, scope: 'step' });
-    }
+    dropLinks(p, blocked);
+    for (const [k, l] of (p.keepLinks ?? []).entries())
+      if (!blocked.includes(l.href))
+        ops.push({ id: `x${i + 1}-${k + 1}`, sel: l.sel, op: 'extlink', value: l.href, scope: 'step' });
     const ins = await supabase.from('steps').insert({
       id: stepIds[i],
       demo_id: demoId,
@@ -232,8 +276,16 @@ export async function sendHtml(
         ...(live ? { live: live.live } : {}),
       } as unknown as NonNullable<Json>,
     });
-    if (ins.error) throw ins.error;
-    if (p.clickSel && target.kind === 'guided') {
+    // Étape déjà arrivée à un essai précédent (coupure avant sa bulle) : on ne la réinsère pas
+    const existed = rowExists(ins.error);
+    if (ins.error && !existed) throw ins.error;
+    let hasHotspot = false;
+    if (existed && p.clickSel && target.kind === 'guided') {
+      const has = await supabase.from('hotspots').select('id').eq('step_id', stepIds[i]!).limit(1);
+      if (has.error) throw has.error;
+      hasHotspot = !!has.data?.length;
+    }
+    if (p.clickSel && target.kind === 'guided' && !hasHotspot) {
       const hot = await supabase.from('hotspots').insert({
         step_id: stepIds[i]!,
         demo_id: demoId,
@@ -244,7 +296,10 @@ export async function sendHtml(
       });
       if (hot.error) throw hot.error;
     }
+    plan.done.push(p.order);
+    await saveHtmlPlan(plan);
     onProgress(i + 1);
   }
+  await clearHtmlPlan();
   return { demoId, dropped, stepIds };
 }

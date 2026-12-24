@@ -8,6 +8,7 @@ import type { FillTarget } from './messages';
 import { intoCrop } from './frame';
 import { fullHeight, fullPageBlurs } from './fullpage';
 import { prepareTargets } from '@/lib/targets';
+import { clearPlan, fileExists, isUuid, loadPlan, rowExists, savePlan, type SendPlan } from './sendPlan';
 
 /**
  * Envoi après vérification (spec f1-formation §1) : crée la démo, puis pour chaque capture floute
@@ -15,6 +16,10 @@ import { prepareTargets } from '@/lib/targets';
  * boîte des détections sont envoyés (element_meta.pii), jamais le texte ni l'extrait.
  * L26-04 : capture guidée (target.fill) : pas de nouvelle démo ; les captures remplissent dans l'ordre
  * les étapes « À capturer » (titre et texte de bulle gardés), les suivantes s'ajoutent à la fin.
+ *
+ * L'envoi est REJOUABLE (lib/sendPlan.ts) : après une coupure, un second essai reprend là où le premier
+ * s'est arrêté. La démo, le rang de départ et l'étape de chaque capture sont fixés au premier essai ;
+ * une ligne ou une image déjà arrivée compte comme faite. Ni seconde démo, ni étape en double.
  */
 export async function sendCaptures(
   captures: PendingCapture[],
@@ -35,47 +40,15 @@ export async function sendCaptures(
 ): Promise<string> {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error('Non connecté');
-  let demoId: string;
-  // L26-04 : étapes à remplir (encore « À capturer ») et position des captures en plus
-  let slots: Array<{ id: string; options: Record<string, unknown> }> = [];
-  let base = 0;
-  if (target.fill) {
-    demoId = target.fill.demoId;
-    const ids = target.fill.steps.map((s) => s.id);
-    const open = await supabase
-      .from('steps')
-      .select('id, options')
-      .in('id', ids)
-      .eq('to_capture', true)
-      .is('image_path', null);
-    if (open.error) throw open.error;
-    const byId = new Map((open.data ?? []).map((r) => [r.id, r]));
-    slots = ids.flatMap((id) => {
-      const r = byId.get(id);
-      return r ? [{ id, options: (r.options ?? {}) as Record<string, unknown> }] : [];
-    });
-    const last = await supabase
-      .from('steps')
-      .select('position')
-      .eq('demo_id', demoId)
-      .order('position', { ascending: false })
-      .limit(1);
-    if (last.error) throw last.error;
-    base = (last.data?.[0]?.position ?? -1) + 1;
-  } else if (target.appendTo) {
-    demoId = target.appendTo;
-    const last = await supabase
-      .from('steps')
-      .select('position')
-      .eq('demo_id', demoId)
-      .order('position', { ascending: false })
-      .limit(1);
-    if (last.error) throw last.error;
-    base = (last.data?.[0]?.position ?? -1) + 1;
-  } else {
+  let plan = await loadPlan(captures.map((c) => c.id));
+  if (!plan) plan = await firstPlan(captures, target);
+  await savePlan(plan);
+  if (plan.newDemo) {
     const demo = await supabase
       .from('demos')
       .insert({
+        // Identifiant fixé au premier essai : un second essai retrouve la même démo
+        id: plan.demoId,
         workspace_id: target.workspaceId,
         title: target.title.slice(0, 160),
         created_by: auth.user.id,
@@ -86,25 +59,41 @@ export async function sendCaptures(
       })
       .select('id')
       .single();
-    if (demo.error) throw demo.error;
-    demoId = demo.data.id;
+    if (demo.error && !rowExists(demo.error)) throw demo.error;
+    // La base fait foi sur l'identifiant de la démo créée
+    if (demo.data?.id && demo.data.id !== plan.demoId) {
+      plan.demoId = demo.data.id;
+      await savePlan(plan);
+    }
+    // Créée : les essais suivants ne la recréent pas
+    plan.newDemo = false;
+    await savePlan(plan);
   }
+  const demoId = plan.demoId;
+  const slotCount = captures.filter((c) => plan.slots[c.id]).length;
+  const base = plan.base;
 
   for (const [position, c] of captures.entries()) {
+    // Déjà arrivée à un essai précédent : rien à refaire
+    if (plan.done.includes(c.id)) {
+      if (!plan.slots[c.id]) created.push(stepIdOf(c.id));
+      onProgress(position + 1);
+      continue;
+    }
     const { blob, width, height } = await burnBlurs(
       c.image,
       c.zones.filter((z) => z.blur).map((z) => z.rect),
     );
-    const slot = slots[position];
-    const stepId = slot?.id ?? crypto.randomUUID();
-    // Étape remplie : nom de fichier nouveau (pas d'écrasement d'une image d'exemple partagée)
-    const path = slot
-      ? `${target.workspaceId}/${demoId}/${stepId}-${crypto.randomUUID().slice(0, 8)}.webp`
-      : `${target.workspaceId}/${demoId}/${stepId}.webp`;
+    const slot = plan.slots[c.id];
+    // L'identifiant de l'étape est celui de la capture, fixé au clic : il ne change pas d'un essai à l'autre
+    const stepId = slot?.id ?? stepIdOf(c.id);
+    // Étape remplie : nom de fichier nouveau (pas d'écrasement d'une image d'exemple partagée), choisi une fois
+    const path = slot ? slot.path : `${target.workspaceId}/${demoId}/${stepId}.webp`;
     const up = await supabase.storage
       .from('captures')
       .upload(path, blob, { contentType: 'image/webp', upsert: false });
-    if (up.error) throw up.error;
+    // Image déjà arrivée à un essai précédent : c'est fait
+    if (up.error && !fileExists(up.error)) throw up.error;
     // L25-01 : page entière (animation de défilement), floutée par défaut sur tout le document
     let fullPage: Record<string, unknown> | null = null;
     if (c.full) {
@@ -113,7 +102,7 @@ export async function sendCaptures(
       const fu = await supabase.storage
         .from('captures')
         .upload(fpath, f.blob, { contentType: 'image/webp', upsert: false });
-      if (fu.error) throw fu.error;
+      if (fu.error && !fileExists(fu.error)) throw fu.error;
       const scale = f.height / fullHeight(c.full.page);
       fullPage = {
         path: fpath,
@@ -187,6 +176,7 @@ export async function sendCaptures(
             title: defaultHotspotTitle(c.label, 'fr', undefined, undefined, c.kind),
           });
       if (hot.error) throw hot.error;
+      await arrived(plan, c.id);
       onProgress(position + 1);
       continue;
     }
@@ -194,7 +184,7 @@ export async function sendCaptures(
       id: stepId,
       demo_id: demoId,
       workspace_id: target.workspaceId,
-      position: base + position - slots.length,
+      position: base + position - slotCount,
       kind: 'image',
       image_path: path,
       image_width: width,
@@ -207,8 +197,19 @@ export async function sendCaptures(
       ...(Object.keys(options).length ? { options: options as NonNullable<Json> } : {}),
       element_meta: elementMeta,
     });
-    if (ins.error) throw ins.error;
+    // Étape déjà arrivée à un essai précédent (coupure avant sa bulle) : on ne la réinsère pas
+    const existed = rowExists(ins.error);
+    if (ins.error && !existed) throw ins.error;
     created.push(stepId);
+    if (existed) {
+      const has = await supabase.from('hotspots').select('id').eq('step_id', stepId).limit(1);
+      if (has.error) throw has.error;
+      if (has.data?.length) {
+        await arrived(plan, c.id);
+        onProgress(position + 1);
+        continue;
+      }
+    }
     const hot = await supabase.from('hotspots').insert({
       step_id: stepId,
       demo_id: demoId,
@@ -218,7 +219,81 @@ export async function sendCaptures(
       ...(c.ai ? { body: c.ai.text } : {}),
     });
     if (hot.error) throw hot.error;
+    await arrived(plan, c.id);
     onProgress(position + 1);
   }
+  await clearPlan();
   return demoId;
+}
+
+/** Identifiant d'étape d'une capture : le sien s'il a la forme d'un UUID (c'est le cas depuis toujours). */
+function stepIdOf(captureId: string): string {
+  return isUuid(captureId) ? captureId : crypto.randomUUID();
+}
+
+/** Capture arrivée (étape et bulle) : notée dans le plan, un essai suivant passe à la suivante. */
+async function arrived(plan: SendPlan, captureId: string): Promise<void> {
+  if (!plan.done.includes(captureId)) plan.done.push(captureId);
+  await savePlan(plan);
+}
+
+/**
+ * Premier essai : ce qui ne doit plus changer ensuite. Démo (existante ou à créer), rang de départ, et en
+ * capture guidée (L26-04) l'étape « À capturer » que remplit chaque capture, dans l'ordre.
+ */
+async function firstPlan(
+  captures: PendingCapture[],
+  target: { workspaceId: string; fill?: FillTarget | null; appendTo?: string | null },
+): Promise<SendPlan> {
+  const plan: SendPlan = {
+    captures: captures.map((c) => c.id),
+    demoId: '',
+    newDemo: false,
+    base: 0,
+    slots: {},
+    done: [],
+  };
+  const lastPosition = async (demoId: string) => {
+    const last = await supabase
+      .from('steps')
+      .select('position')
+      .eq('demo_id', demoId)
+      .order('position', { ascending: false })
+      .limit(1);
+    if (last.error) throw last.error;
+    return (last.data?.[0]?.position ?? -1) + 1;
+  };
+  if (target.fill) {
+    plan.demoId = target.fill.demoId;
+    const ids = target.fill.steps.map((s) => s.id);
+    const open = await supabase
+      .from('steps')
+      .select('id, options')
+      .in('id', ids)
+      .eq('to_capture', true)
+      .is('image_path', null);
+    if (open.error) throw open.error;
+    const byId = new Map((open.data ?? []).map((r) => [r.id, r]));
+    // Étapes encore « À capturer », dans l'ordre : la i-ème capture remplit la i-ème
+    const slots = ids.flatMap((id) => {
+      const r = byId.get(id);
+      return r ? [{ id, options: (r.options ?? {}) as Record<string, unknown> }] : [];
+    });
+    captures.forEach((c, i) => {
+      const slot = slots[i];
+      if (slot)
+        plan.slots[c.id] = {
+          ...slot,
+          path: `${target.workspaceId}/${plan.demoId}/${slot.id}-${crypto.randomUUID().slice(0, 8)}.webp`,
+        };
+    });
+    plan.base = await lastPosition(plan.demoId);
+  } else if (target.appendTo) {
+    plan.demoId = target.appendTo;
+    plan.base = await lastPosition(plan.demoId);
+  } else {
+    plan.demoId = crypto.randomUUID();
+    plan.newDemo = true;
+  }
+  return plan;
 }
