@@ -104,13 +104,30 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
         ],
       },
     );
+    // Détails écrits seulement si la vidéo manque (un navigateur peut refuser autrement)
+    const demandes = [];
+    const dits = [];
+    p.on('request', (r) => r.url().includes('youtube') && demandes.push(`${r.method()} ${r.url()}`));
+    p.on(
+      'requestfailed',
+      (r) => r.url().includes('youtube') && demandes.push(`échec ${r.failure()?.errorText}`),
+    );
+    p.on('console', (m) => dits.push(m.text().slice(0, 300)));
     ok(
       await texte(p, 'Contenu CSS1Compat'),
       'cadre écrit par la page : ses scripts tournent, doctype respecté',
     );
     ok(await texte(p, 'reçu 42'), 'cadre écrit par la page : lecture enregistrée rejouée');
     ok(await texte(p, 'envoi 200'), 'cadre écrit par la page : écriture en succès fictif');
-    ok(await texte(p, 'Vidéo admise'), 'lecteur vidéo admis : affiché');
+    const video = await texte(p, 'Vidéo admise');
+    ok(video, 'lecteur vidéo admis : affiché');
+    if (!video)
+      console.log(
+        `  demandes : ${demandes.join(' ')}\n  cadres : ${p
+          .frames()
+          .map((f) => f.url().slice(0, 80))
+          .join(' ')}\n  console : ${dits.join(' | ')}`,
+      );
     ok(
       await texte(p, `Cadre vide chargé ${SITE}/doc-autre`),
       'adresse non admise : « load » reçu, la page relit son adresse',

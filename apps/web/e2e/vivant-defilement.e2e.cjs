@@ -47,22 +47,27 @@ const DESSIN = `
       document.querySelector('.liste').scrollTop,
       document.querySelector('.tab')?.scrollLeft,
     ]);
+  /** À un pixel près : selon le navigateur et l'échelle, une position se lit 539,68 pour 540. */
+  const pres = (lu, voulu) => Math.abs(lu - voulu) <= 1;
   const f = await vivante();
   ok(!!f, 'la page vivante a pris la place de la copie fixe');
   const debut = await lit(f);
-  ok(debut[0] === 540, `agenda à 9 h dès que la page vivante se montre (${debut[0]})`);
-  ok(debut[1] === 300, `liste sans identifiant, retrouvée par sa classe (${debut[1]})`);
+  ok(pres(debut[0], 540), `agenda à 9 h dès que la page vivante se montre (${debut[0]})`);
+  ok(pres(debut[1], 300), `liste sans identifiant, retrouvée par sa classe (${debut[1]})`);
   await p.waitForTimeout(900);
   const suite = await lit(f);
-  ok(suite[0] === 540 && suite[1] === 300, `encore en place après un nouveau dessin (${suite.join(', ')})`);
-  ok(suite[2] === 400, `tableau défilé en largeur, retrouvé par sa place (${suite[2]})`);
+  ok(
+    pres(suite[0], 540) && pres(suite[1], 300),
+    `encore en place après un nouveau dessin (${suite.join(', ')})`,
+  );
+  ok(pres(suite[2], 400), `tableau défilé en largeur, retrouvé par sa place (${suite[2]})`);
 
   // Geste du visiteur : la position n'est plus jamais reposée
   await f.locator('#agenda').hover();
   await p.mouse.wheel(0, -200);
   await p.waitForTimeout(700);
   const apres = await lit(f);
-  ok(apres[0] > 0 && apres[0] < 540, `le visiteur défile : sa position est gardée (${apres[0]})`);
+  ok(apres[0] > 0 && apres[0] < 530, `le visiteur défile : sa position est gardée (${apres[0]})`);
   await ctx.close();
   await b.close();
 })().catch((e) => {
