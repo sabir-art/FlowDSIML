@@ -1,6 +1,17 @@
 import { SHADOW_VARS_DARK, SHADOW_VARS_LIGHT, shadowControlsCss } from '@flowdsiml/ui/shadow';
 import { browser } from 'wxt/browser';
-import { Check, Code, MousePointerClick, Pause, Sparkles, Undo2, createElement, type IconNode } from 'lucide';
+import {
+  Check,
+  CircleAlert,
+  CircleCheck,
+  Code,
+  MousePointerClick,
+  Pause,
+  Sparkles,
+  Undo2,
+  createElement,
+  type IconNode,
+} from 'lucide';
 import { strings as s } from './i18n';
 
 /**
@@ -17,16 +28,16 @@ export const BAR_VARS = `
   :host{--fdb-bg:#16181d;--fdb-fg:#fff;--fdb-muted:#b8bcc6;--fdb-line:rgba(255,255,255,.18);
     --fdb-pill:rgba(255,255,255,.14);--fdb-ctl:rgba(255,255,255,.08);--fdb-ctl-hover:rgba(255,255,255,.16);
     --fdb-seg-on-bg:#fff;--fdb-seg-on-fg:#16181d;--fdb-fin-bg:#fff;--fdb-fin-fg:#16181d;--fdb-fin-hover:#e7e5e4;
-    --fdb-thumb:#2b2f38;--fdb-ring:rgba(255,255,255,.9);--fdb-shadow:0 12px 32px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2);${SHADOW_VARS_DARK}}
+    --fdb-thumb:#2b2f38;--fdb-warn:#f8bb61;--fdb-ok:#aed054;--fdb-err-bg:#7a1f12;--fdb-err-fg:#fff;--fdb-err-line:transparent;--fdb-err-ico:#fff;--fdb-ring:rgba(255,255,255,.9);--fdb-shadow:0 12px 32px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2);${SHADOW_VARS_DARK}}
   /* L64 §4 : barre claire (fond blanc, contour de 1 px à 8 %, segment actif sombre, Terminer de marque) */
   :host([data-theme=light]){--fdb-bg:#fff;--fdb-fg:#1d2433;--fdb-muted:#5b6475;--fdb-line:rgba(16,24,40,.12);
     --fdb-pill:rgba(16,24,40,.06);--fdb-ctl:rgba(16,24,40,.05);--fdb-ctl-hover:rgba(16,24,40,.1);
     --fdb-seg-on-bg:#1d2433;--fdb-seg-on-fg:#fff;--fdb-fin-bg:#a3195b;--fdb-fin-fg:#fff;--fdb-fin-hover:#85164b;
-    --fdb-thumb:#eef0f4;--fdb-ring:#fff;--fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);${SHADOW_VARS_LIGHT}}
+    --fdb-thumb:#eef0f4;--fdb-warn:#855104;--fdb-ok:#557014;--fdb-err-bg:#fff;--fdb-err-fg:#1d2433;--fdb-err-line:#c42b1c;--fdb-err-ico:#c42b1c;--fdb-ring:#fff;--fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);${SHADOW_VARS_LIGHT}}
   @media (prefers-color-scheme: light){:host([data-theme=system]){--fdb-bg:#fff;--fdb-fg:#1d2433;--fdb-muted:#5b6475;--fdb-line:rgba(16,24,40,.12);
     --fdb-pill:rgba(16,24,40,.06);--fdb-ctl:rgba(16,24,40,.05);--fdb-ctl-hover:rgba(16,24,40,.1);
     --fdb-seg-on-bg:#1d2433;--fdb-seg-on-fg:#fff;--fdb-fin-bg:#a3195b;--fdb-fin-fg:#fff;--fdb-fin-hover:#85164b;
-    --fdb-thumb:#eef0f4;--fdb-ring:#fff;--fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);${SHADOW_VARS_LIGHT}}}
+    --fdb-thumb:#eef0f4;--fdb-warn:#855104;--fdb-ok:#557014;--fdb-err-bg:#fff;--fdb-err-fg:#1d2433;--fdb-err-line:#c42b1c;--fdb-err-ico:#c42b1c;--fdb-ring:#fff;--fdb-shadow:0 0 0 1px rgba(16,24,40,.08),0 12px 32px rgba(16,24,40,.16),0 2px 6px rgba(16,24,40,.08);${SHADOW_VARS_LIGHT}}}
 `;
 
 export const BAR_CSS = `
@@ -43,8 +54,25 @@ export const BAR_CSS = `
   .bar .pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;
     background:var(--fdb-pill);font-variant-numeric:tabular-nums}
   .bar .note{color:var(--fdb-muted)}
-  /* Une seule puce à la fois, coupée au-delà de 200 px (recette l60-lot-d) */
-  .bar .chip{max-width:200px;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+  /* Repli mesuré par script (fitBar) : la barre se replie quand son contenu dépasse la place, quelle que soit
+     la police du poste. fit-1 : libellés secondaires masqués, phrase de pause courte. fit-2 : le nom du mode
+     n'est plus affiché (il reste dans le nom accessible de la barre) et la phrase de pause est masquée.
+     Une phrase d'état n'est jamais coupée par « … ». */
+  .bar .pz .pz-s{display:none}
+  .bar.fit-1 .pz .pz-l{display:none}
+  .bar.fit-1 .pz .pz-s{display:inline}
+  .bar.fit-2 .pz{display:none}
+  /* fit-3, dernier recours (fenêtre minimale et police très large) : le compteur s'efface, les actions restent */
+  .bar.fit-3 .pill{display:none}
+  /* En pause, « En pause » reste affiché : c'est lui qui dit l'état quand la phrase est masquée */
+  .bar.fit-2:not(.is-paused) .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  /* Une seule puce à la fois. Elle s'étend jusqu'à 280 px quand la barre a de la place et se coupe par « … »
+     au-delà ; 200 px lui sont gardés avant que la barre se replie (recettes l60-lot-d et lot 10) */
+  .bar .chip{max-width:280px;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+  /* Bulle d'erreur : elle suit l'apparence (clair : fond blanc, contour et icône danger ; sombre : fond rouge) */
+  :is(.toast,.alert).fdb-err{display:flex;align-items:center;gap:8px;background:var(--fdb-err-bg);color:var(--fdb-err-fg);
+    box-shadow:0 0 0 1px var(--fdb-err-line),0 12px 32px rgba(16,24,40,.16)}
+  :is(.toast,.alert).fdb-err > svg{flex:none;color:var(--fdb-err-ico)}
   .bar .sep{width:1px;height:24px;background:var(--fdb-line)}
   .bar button{box-sizing:border-box;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
     padding:0 12px;border:0;border-radius:999px;background:var(--fdb-ctl);color:var(--fdb-fg);font:inherit;cursor:pointer}
@@ -67,13 +95,21 @@ export const BAR_CSS = `
 `;
 
 /** Barre : `middle` est la partie propre au mode (segmenté, « Ajouter cette page », micro…). */
-export function barMarkup(o: { label: string; name: string; middle: string }): string {
+export function barMarkup(o: {
+  label: string;
+  name: string;
+  middle: string;
+  /** Phrase de pause propre au mode (entière et courte) ; par défaut, celle des clics. */
+  paused?: { long: string; short: string };
+}): string {
+  const paused = o.paused ?? { long: s.barPausedNote, short: s.barPausedShort };
   return `
     <div class="bar" role="toolbar" aria-label="${o.label}">
       <span class="st"><span class="dot" aria-hidden="true"></span><span class="nm">${o.name}</span
         ><span class="pill"></span></span>
       <span class="mid">${o.middle}</span>
-      <span class="note pz" hidden>${s.barPausedNote}</span>
+      <span class="note pz" hidden><span class="pz-l">${paused.long}</span
+        ><span class="pz-s">${paused.short}</span></span>
       <span class="sep" aria-hidden="true"></span>
       <button type="button" class="ico pause" title="${s.shortcutPause}"></button>
       <button type="button" class="fin" title="${s.shortcutStop}"></button>
@@ -83,6 +119,70 @@ export function barMarkup(o: { label: string; name: string; middle: string }): s
       <span class="pb" role="progressbar" aria-valuemin="0"><i></i></span>
       <small>${s.sendingHelp}</small>
     </div>`;
+}
+
+/** Place laissée à la barre : 720 px au plus (L60), 16 px de marge de chaque côté de la fenêtre. */
+const BAR_MAX = 720;
+const BAR_MARGIN = 32;
+/** Largeur gardée à une puce avant de replier la barre (elle se coupe par « … », 280 px au plus). */
+const CHIP_MIN = 200;
+
+/**
+ * Repli de la barre selon la place réelle, pas selon des seuils en pixels : la largeur naturelle du contenu
+ * dépend de la police du poste. À chaque changement (fenêtre, compteur, pause, puce), on repart de la barre
+ * complète et on monte d'un cran tant que le contenu dépasse : fit-1, fit-2, puis fit-3 (voir BAR_CSS).
+ */
+export function fitBar(bar: HTMLElement): void {
+  const LEVELS = ['fit-1', 'fit-2', 'fit-3'];
+  const natural = () => {
+    // Sans plafond, la barre prend la largeur de son contenu (son hôte est en width:max-content)
+    bar.style.maxWidth = 'none';
+    let w = bar.getBoundingClientRect().width;
+    // Une puce (étape à capturer, onglet suivi, cible) sait rétrécir avec « … » : seule sa part
+    // incompressible compte, sinon la barre se replierait pour une puce qui tient
+    for (const chip of bar.querySelectorAll<HTMLElement>('.chip:not([hidden])')) {
+      const cw = chip.getBoundingClientRect().width;
+      w -= Math.max(0, cw - CHIP_MIN);
+    }
+    bar.style.maxWidth = '';
+    return w;
+  };
+  const fit = () => {
+    const room = Math.min(BAR_MAX, window.innerWidth - BAR_MARGIN);
+    bar.classList.remove(...LEVELS);
+    for (const level of LEVELS) {
+      if (natural() <= room + 0.5) break;
+      bar.classList.add(level);
+    }
+  };
+  let queued = false;
+  const later = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      fit();
+    });
+  };
+  window.addEventListener('resize', later);
+  // Contenu de la barre : compteur, pause, puce, boutons affichés ou masqués (la classe de repli, posée sur
+  // la barre elle-même, n'est pas observée : pas de boucle)
+  new MutationObserver(later).observe(bar, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['hidden'],
+  });
+  fit();
+}
+
+/** Icône circle-alert d'une bulle d'erreur (toujours présente : l'erreur ne repose pas sur la couleur seule). */
+export function errorIcon(size = 16): SVGElement {
+  const svg = barIcon(CircleAlert, size);
+  // Classe de l'icône Lucide, pour la reconnaître (tests, styles)
+  svg.classList.add('lucide-circle-alert');
+  return svg;
 }
 
 export function barIcon(node: IconNode, size = 16): SVGElement {
@@ -97,7 +197,8 @@ export type Bar = {
   bar: HTMLElement;
   setCount(text: string): void;
   setPaused(paused: boolean): void;
-  setName(name: string): void;
+  /** Nom du mode affiché ; `label` remplace aussi le nom accessible de la barre (« Sandbox en cours »). */
+  setName(name: string, label?: string): void;
   /** L60 §3 : Terminer, la barre devient le panneau d'envoi (« Envoi des étapes… 5 / 8 »). */
   sending(done: number, total: number): void;
   readonly paused: boolean;
@@ -180,13 +281,19 @@ export function wireBar(
     o.mover.style.top = `${Math.max(0, drag.top + e.clientY - drag.y)}px`;
   });
   bar.addEventListener('pointerup', () => (drag = null));
+  fitBar(bar);
+  // Le service vérifie au démarrage que la barre est bien là : sans réponse en 5 s, la capture est annulée
+  browser.runtime.onMessage.addListener((msg: unknown) =>
+    (msg as { type?: string } | null)?.type === 'fd:bar-ping' ? Promise.resolve(true) : undefined,
+  );
   return {
     bar,
     setCount: (t) => (pill.textContent = t),
     setPaused,
-    setName: (n) => {
+    setName: (n, label) => {
       name = n;
       if (!paused) nm.textContent = n;
+      if (label) bar.setAttribute('aria-label', label);
     },
     get paused() {
       return paused;
@@ -229,6 +336,10 @@ export const CARD_CSS = `
   .card{box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;
     background:var(--fdb-bg);color:var(--fdb-fg);font:500 13px/1.3 system-ui,sans-serif;
     max-width:min(440px,calc(100vw - 32px));box-shadow:var(--fdb-shadow);white-space:nowrap}
+  /* Carte d'alerte (étape non capturée) : icône en couleur d'avertissement, valeurs du jeton warning */
+  .card .th.warn{color:var(--fdb-warn)}
+  /* Carte de réussite (toutes les étapes capturées) : circle-check, valeurs du jeton success */
+  .card .th.ok{color:var(--fdb-ok)}
   .card .th{width:72px;height:45px;flex:none;display:grid;place-items:center;border-radius:6px;object-fit:cover;
     background:var(--fdb-thumb);color:var(--fdb-muted)}
   .card .tx{min-width:0;display:grid;gap:2px}
@@ -238,6 +349,16 @@ export const CARD_CSS = `
     margin-left:auto;border:0;border-radius:999px;background:var(--fdb-ctl);color:var(--fdb-fg);font:inherit;
     cursor:pointer}
   .card button:hover{background:var(--fdb-ctl-hover)}
+  /* Carte à deux boutons : le principal reprend « Terminer », le second suit sans marge automatique */
+  .card button.pri{background:var(--fdb-fin-bg);color:var(--fdb-fin-fg)}
+  .card button.pri:hover{background:var(--fdb-fin-hover)}
+  .card button.second{margin-left:0}
+  /* Carte d'information : sa phrase n'est jamais coupée, elle passe à la ligne ; les boutons gardent leur largeur */
+  .card[data-kind=info]{max-width:min(520px,calc(100vw - 32px))}
+  .card[data-kind=info] .tx{white-space:normal}
+  .card[data-kind=info] small{overflow:visible}
+  .card button{flex:none;white-space:nowrap}
+  .card button[hidden]{display:none}
   ${shadowControlsCss('.card')}
   /* L64 §3 : « Texte proposé : « … » », précédé de Sparkles ; « Rédaction… » bat en attendant */
   .card .ai{display:flex;align-items:flex-start;gap:6px;min-width:0;font-size:12px;color:var(--fdb-fg)}
@@ -283,15 +404,18 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
   };
   let timer = 0;
   let hold = false;
+  /** Carte d'alerte : elle reste jusqu'à son bouton ou jusqu'à la prochaine étape (un raté ne disparaît pas seul). */
+  let sticky = false;
   const hide = () => {
     clearTimeout(timer);
     card.hidden = true;
     cur = null;
+    sticky = false;
   };
   const arm = () => {
     clearTimeout(timer);
     // « Rédaction… » : la carte attend le texte proposé (ou l'échec, 5 s au plus) avant ses 2 s
-    if (!hold && !ai.classList.contains('wait')) timer = window.setTimeout(hide, 2000);
+    if (!hold && !sticky && !ai.classList.contains('wait')) timer = window.setTimeout(hide, 2000);
   };
   // Survol ou focus : la carte reste le temps de viser « Annuler »
   card.addEventListener('pointerenter', () => ((hold = true), clearTimeout(timer)));
@@ -300,6 +424,13 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
   card.addEventListener('focusout', () => ((hold = false), arm()));
   /** r079 : carte d'information (« Ce clic n'a rien changé ») : son bouton fait `action` au lieu d'« Annuler ». */
   let action: (() => void) | null = null;
+  // Second bouton des cartes d'information (« Continuer ») : il ferme la carte, rien d'autre
+  const second = document.createElement('button');
+  second.type = 'button';
+  second.className = 'second';
+  second.hidden = true;
+  undo.after(second);
+  second.addEventListener('click', () => hide());
   const undoLabel = () => undo.replaceChildren(barIcon(Undo2), s.cardUndo);
   undo.addEventListener('click', () => {
     if (action) {
@@ -316,6 +447,9 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
     show(c: StepCard) {
       cur = c;
       action = null;
+      sticky = false;
+      undo.classList.remove('pri');
+      second.hidden = true;
       card.dataset.kind = 'step';
       undoLabel();
       // Miniature de la capture ; une page HTML n'a pas d'image : icône Code
@@ -340,23 +474,46 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       arm();
     },
     /** r079 : information sans étape (icône de clic, titre, ligne, bouton), affichée `ms` millisecondes. */
-    info(i: { title: string; sub: string; button: string; onButton: () => void; ms: number }) {
+    info(i: {
+      title: string;
+      sub: string;
+      button: string;
+      onButton: () => void;
+      /** Durée d'affichage ; 0 avec `alert` : la carte reste jusqu'au bouton ou à la prochaine étape. */
+      ms: number;
+      /** Un raté, pas une information : icône circle-alert en couleur d'avertissement. */
+      alert?: boolean;
+      /** Une réussite : icône circle-check en couleur de succès (l'icône de clic reste pour le neutre). */
+      done?: boolean;
+      /** Sans délai : la carte reste jusqu'à un bouton ou à la prochaine étape. */
+      sticky?: boolean;
+      /** Le bouton de la carte est l'action principale (couleur de « Terminer »). */
+      primary?: boolean;
+      /** Second bouton, secondaire : il ferme la carte (« Continuer »). */
+      secondary?: string;
+    }) {
       cur = null;
       action = i.onButton;
       card.dataset.kind = 'info';
+      sticky = (!!i.alert && !i.ms) || !!i.sticky;
       const th = document.createElement('span');
-      th.className = 'th';
+      th.className = i.alert ? 'th warn' : i.done ? 'th ok' : 'th';
       th.setAttribute('aria-hidden', 'true');
-      th.append(barIcon(MousePointerClick, 20));
+      const mark = i.alert ? errorIcon(20) : barIcon(i.done ? CircleCheck : MousePointerClick, 20);
+      if (i.done) mark.classList.add('lucide-circle-check');
+      th.append(mark);
       card.querySelector('.th')!.replaceWith(th);
       title.textContent = i.title;
       sub.textContent = i.sub;
       sub.hidden = false;
       paintDraft(null);
       undo.replaceChildren(i.button);
+      undo.classList.toggle('pri', !!i.primary);
+      second.hidden = !i.secondary;
+      second.textContent = i.secondary ?? '';
       card.hidden = false;
       clearTimeout(timer);
-      if (!hold) timer = window.setTimeout(hide, i.ms);
+      if (!hold && !sticky) timer = window.setTimeout(hide, i.ms);
     },
     /** L64 §3 : texte proposé pour l'étape n (null : échec, la ligne disparaît sans message). */
     draft(n: number, text: string | null) {

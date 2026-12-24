@@ -1084,7 +1084,8 @@ jobs:
   extension-e2e:
     name: E2E extension (manifeste figé, capture HTML, vérification, masquage vidéo, canal de l'app)
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # 45 min : 12 e2e ajoutés le 19/12 (barres étroites, erreurs, axe, vidéo, HTML, guidée, onglets, autorisations…)
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
@@ -1137,11 +1138,29 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension
-          node e2e/banc/serveur.cjs > /tmp/banc.log 2>&1 &
-          for i in $(seq 1 30); do
-            curl -sf http://localhost:54410/menu >/dev/null && break
-            sleep 1
+          # Serveur des sites fictifs du banc : s'il ne répond pas en 30 s, on le relance une fois ; s'il ne
+          # répond toujours pas, l'étape échoue TOUT DE SUITE en affichant son journal (au lieu de laisser
+          # chaque test échouer sur « connexion refusée » sans dire pourquoi)
+          pret=0
+          for essai in 1 2; do
+            node e2e/banc/serveur.cjs >> /tmp/banc.log 2>&1 &
+            banc=$!
+            for i in $(seq 1 30); do
+              if curl -sf http://localhost:54410/menu >/dev/null; then pret=1; break; fi
+              # Processus déjà mort : inutile d'attendre la fin des 30 s
+              kill -0 "$banc" 2>/dev/null || break
+              sleep 1
+            done
+            [ "$pret" = 1 ] && break
+            echo "::warning::Serveur du banc (port 54410) sans réponse à l'essai $essai"
+            kill "$banc" 2>/dev/null || true
+            sleep 2
           done
+          if [ "$pret" != 1 ]; then
+            echo "::error::Le serveur du banc (port 54410) n'a pas démarré. Journal /tmp/banc.log :"
+            cat /tmp/banc.log || true
+            exit 1
+          fi
           node e2e/banc/etat-html.cjs > /tmp/banc-etat.json
           # Même détection en mode captures d'écran : données fictives repérées, aucun bouton flouté à tort
           node e2e/banc/etat-captures.cjs | tee /tmp/banc-captures.log
@@ -1265,6 +1284,102 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-video.e2e.cjs | tee /tmp/e2e-ext-video.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-video.log
+      - name: 'Barres de capture en fenêtre étroite (captures, HTML, Sandbox, vidéo ; 1 280 à 500 px, repos et pause : rien ne dépasse ni ne se chevauche)'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/barre-etroite.e2e.cjs | tee /tmp/e2e-ext-barre-etroite.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-barre-etroite.log
+      - name: 'Erreurs techniques dites en français (popup : connexion refusée, réseau coupé, refus de Chrome ; vérification : envoi refusé ; D5)'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/erreurs-francais.e2e.cjs | tee /tmp/e2e-ext-erreurs.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-erreurs.log
+      - name: 'Accessibilité de l’extension : axe sans violation sérieuse (popup, barres des 4 modes, vérification des captures ; clair et sombre)'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/a11y.e2e.cjs | tee /tmp/e2e-ext-a11y.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-a11y.log
+      - name: 'Captures d’écran : un clic sur un lien n’est jamais perdu en silence (appui normal capturé, appui instantané capturé ou signalé)'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/clic-navigation.e2e.cjs | tee /tmp/e2e-ext-clic-navigation.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-clic-navigation.log
+      - name: 'Démarrage sans barre : adresse interdite non tentée, barre refusée ou sans réponse en 5 s, jamais de capture « en cours » sans rien dire'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/demarrage-sans-barre.e2e.cjs | tee /tmp/e2e-ext-sans-barre.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-sans-barre.log
+      - name: '« Ajouter à une démo » depuis le popup : la vérification rappelle la démo visée (« Destination : ajout à … », « Flouter et ajouter n étapes »)'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/ajout-popup.e2e.cjs | tee /tmp/e2e-ext-ajout-popup.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-ajout-popup.log
+      - name: 'Page lente (vrais sites) : la barre revient dès que la page est lisible, le clic fait pendant le chargement est capturé'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/barre-page-lente.e2e.cjs | tee /tmp/e2e-ext-barre-page-lente.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-barre-page-lente.log
+      - name: 'Composants à shadow DOM (vrais sites) : un menu replié sur le site reste caché sur la copie HTML'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-composants.e2e.cjs | tee /tmp/e2e-ext-html-composants.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-html-composants.log
+      - name: 'Page quittée pendant la capture (vrais sites) : le lien est suivi, la barre revient, la capture reprend'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/capture-page-quittee.e2e.cjs | tee /tmp/e2e-ext-capture-page-quittee.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-capture-page-quittee.log
+      - name: 'État des cases, boutons radio et listes (vrais sites) : gardé dans la copie HTML, jamais le texte tapé'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-etat-formulaire.e2e.cjs | tee /tmp/e2e-ext-html-etat-formulaire.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-html-etat-formulaire.log
+      - name: 'Données chargées par la page (vrais sites) : le chiffre du haut ne compte que le visible, le reste est dit à part, tout reste masqué'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-donnees-chargees.e2e.cjs | tee /tmp/e2e-ext-html-donnees-chargees.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-html-donnees-chargees.log
+      - name: 'Cadres (vrais sites) : clic capturé dans un cadre du même site, annonce une fois pour un cadre d’un autre site'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/cadres.e2e.cjs | tee /tmp/e2e-ext-cadres.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-cadres.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: always()
         env:
@@ -1295,3 +1410,82 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/capture.e2e.cjs | tee /tmp/e2e-ext-capture.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-capture.log
+      # Les e2e suivants ouvrent l'éditeur sur le faux serveur ET utilisent l'outil de débogage (format mobile,
+      # taille de l'onglet) : construction des tests avec WXT_DEBUGGER et WXT_APP_URL (voir e2e/build-app-url.cjs)
+      - name: Extension reconstruite pour les tests (outil de débogage, éditeur sur le faux serveur)
+        if: always()
+        env:
+          WXT_E2E: '1'
+          WXT_DEBUGGER: '1'
+          WXT_SUPABASE_URL: http://localhost:54400
+          WXT_SUPABASE_ANON_KEY: anon
+          WXT_APP_URL: http://localhost:54400
+        run: cd apps/extension && pnpm build
+      - name: 'Vidéo de bout en bout (format mobile, enregistrement, vérification, trop lourde, envoi, ouverture de l’éditeur)'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/video.e2e.cjs | tee /tmp/e2e-ext-video-bout.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-video-bout.log
+      - name: 'Capture HTML de bout en bout (bulle jusqu’à « Prête », clic sans effet, saisie, vérification, envoi)'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html.e2e.cjs | tee /tmp/e2e-ext-html.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-html.log
+      - name: 'Capture guidée d’une démo à compléter (L26-04 : étapes « À capturer », barre, popup)'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/guided.e2e.cjs | tee /tmp/e2e-ext-guided.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-guided.log
+      - name: 'Capture sur plusieurs onglets, taille de l’onglet et page entière (L25-01)'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/tabs.e2e.cjs | tee /tmp/e2e-ext-tabs.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-tabs.log
+      - name: '« Terminer » : la barre devient le panneau d’envoi (L60 §3)'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/terminer.e2e.cjs | tee /tmp/e2e-ext-terminer.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-terminer.log
+      - name: 'Rédaction automatique (L64 §3 : interrupteur, texte proposé, aucune image envoyée)'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/redaction.e2e.cjs | tee /tmp/e2e-ext-redaction.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-redaction.log
+      - name: 'Listes et menu ⋯ du popup ancrés à leur champ, à 4 px, même après défilement (EXT-LIST-01)'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/listes-ancrage.e2e.cjs | tee /tmp/e2e-ext-listes.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-listes.log
+      - name: 'Autorisations à la demande, construction de la boutique (r078 : un seul encart, accord, refus, « Capturer seulement cette page »)'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+          WXT_SUPABASE_URL: http://localhost:54400
+          # Valeur factice : le faux Supabase n'en vérifie aucune
+          WXT_SUPABASE_ANON_KEY: anon
+        run: |
+          set -o pipefail
+          cd apps/extension && pnpm build
+          node e2e/permissions.e2e.cjs | tee /tmp/e2e-ext-permissions.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-permissions.log

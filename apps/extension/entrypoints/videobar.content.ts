@@ -1,3 +1,4 @@
+import { watchFrames } from '@/lib/frames';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
 import { themeHost } from '@/lib/appearance';
@@ -8,9 +9,9 @@ import { scanNodes } from '@/lib/scan';
 import type { RecordingStatus, VideoBarRequest } from '@/lib/messages';
 import { MAX_MS, WARN_MS, elapsed, timer } from '@/lib/video';
 import { barCount, lang, strings } from '@/lib/i18n';
-import { BAR_CSS, barIcon, barMarkup, wireBar } from '@/lib/captureBar';
+import { BAR_CSS, barIcon, barMarkup, errorIcon, wireBar } from '@/lib/captureBar';
 import { CAM_BUTTON, CAM_CSS, wireCam } from '@/lib/webcamMenu';
-import { Mic, MicOff, Volume2, VolumeX } from 'lucide';
+import { Info, Mic, MicOff, Volume2, VolumeX } from 'lucide';
 
 /**
  * F7 (L21-02) : barre d'enregistrement vidéo dans l'onglet (shadow DOM, toujours au-dessus,
@@ -212,7 +213,9 @@ export default defineContentScript({
     // ===== Barre =====
     const host = document.createElement('div');
     host.setAttribute('data-fd-ui', '');
-    host.style.cssText = 'position:fixed;z-index:2147483647;left:50%;bottom:20px;transform:translateX(-50%)';
+    // width:max-content : sans elle, « left:50% » limite la barre à la moitié de la fenêtre (contrôles superposés)
+    host.style.cssText =
+      'position:fixed;z-index:2147483647;left:50%;bottom:20px;transform:translateX(-50%);width:max-content';
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `
       <style>
@@ -222,16 +225,21 @@ export default defineContentScript({
         @keyframes p{50%{opacity:.35}} @media (prefers-reduced-motion:reduce){.bar .dot{animation:none}}
         .bar :is(.mic,.tab-audio)[aria-pressed=false]{color:#f5a524}
         .toast,.alert{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;
-          border-radius:10px;background:#16181d;color:#fff;font:500 13px system-ui,sans-serif}
-        .alert{background:#7a1f12}
-        .alert-allow{margin-left:8px;padding:0;border:0;background:none;color:#fff;font:inherit;text-decoration:underline;cursor:pointer}
-        .alert-allow:focus-visible{outline:2px solid #fff;outline-offset:2px}
+          border-radius:10px;background:var(--fdb-bg);color:var(--fdb-fg);box-shadow:var(--fdb-shadow);
+          font:500 13px system-ui,sans-serif}
+        /* Bulle d'information avec son icône en tête (recette UX du lot 14) */
+        .toast.info{display:flex;align-items:center;gap:8px}
+        /* L64 §4 : les bulles (information, erreur) suivent l'apparence de la barre */
+        /* Erreur : classe commune .fdb-err (BAR_CSS), avec son icône */
+        .alert-allow{margin-left:8px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+        .alert-allow:focus-visible{outline:2px solid currentColor;outline-offset:2px}
         [hidden]{display:none!important}
       </style>
       <div class="toast" role="status" hidden></div>
-      <div class="alert" role="alert" hidden><span class="alert-t"></span><button type="button" class="alert-allow" hidden></button></div>
+      <div class="alert fdb-err" role="alert" hidden><span class="alert-t"></span><button type="button" class="alert-allow" hidden></button></div>
       ${barMarkup({
-        label: s.recBar,
+        label: s.barLabelVideo,
+        paused: { long: s.barPausedVideo, short: s.barPausedVideoShort },
         name: s.barVideo,
         middle: `<span class="note clk"></span>
           <button type="button" class="mic" aria-pressed="true" hidden></button>
@@ -277,6 +285,7 @@ export default defineContentScript({
     tabBtn.onclick = () => void send({ type: 'fd:video-tab-audio' }).then(tick);
     const toast = $<HTMLDivElement>('.toast');
     const alertEl = $<HTMLDivElement>('.alert');
+    alertEl.prepend(errorIcon());
     // VIDEO-ZOOM-01 §1b : vignette et menu Webcam (position, taille), après « Son de l'onglet »
     // Recette UX : le message rouge (P0) se cache tant que le menu Webcam est ouvert, et revient à sa fermeture
     let camMenuOpen = false;
@@ -299,11 +308,15 @@ export default defineContentScript({
       flush();
       void send({ type: 'fd:video-stop' });
     }
-    function flash(text: string, ms = 2500) {
-      toast.textContent = text;
+    function flash(text: string, ms = 2500, info = false) {
+      toast.classList.toggle('info', info);
+      toast.replaceChildren(...(info ? [barIcon(Info), text] : [text]));
       toast.hidden = false;
       setTimeout(() => (toast.hidden = true), ms);
     }
+    // Lot 14 : le focus entre dans un cadre, ses clics ne sont pas repérés (dit une fois par cadre),
+    // avec l'icône info en tête comme la bulle de la barre HTML
+    watchFrames({ outside: () => flash(s.frameVideo, 6000, true) });
 
     async function tick() {
       const st = (await browser.runtime

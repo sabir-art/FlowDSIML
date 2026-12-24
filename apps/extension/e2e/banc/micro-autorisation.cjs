@@ -233,7 +233,16 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
       for (const h of document.querySelectorAll('[data-fd-ui]')) {
         const a = h.shadowRoot?.querySelector('.alert');
         if (a && !a.hidden)
-          return { text: a.textContent, link: a.querySelector('.alert-allow')?.textContent };
+          return {
+            text: a.textContent,
+            link: a.querySelector('.alert-allow')?.textContent,
+            // Recette UX du lot 9 : la bulle d'erreur suit l'apparence et garde toujours son icône
+            icon: !!a.querySelector(':scope > svg.lucide-circle-alert'),
+            dark: matchMedia('(prefers-color-scheme: dark)').matches,
+            bg: getComputedStyle(a).backgroundColor,
+            fg: getComputedStyle(a).color,
+            line: getComputedStyle(a).boxShadow,
+          };
       }
       return null;
     });
@@ -246,6 +255,24 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
   ok(
     lost && sLost.recording === true && b6?.link === 'Débloquer',
     `accès perdu en cours de route : « ${sp(b6?.text)} », l’enregistrement continue (${sLost.recording})`,
+  );
+  ok(
+    b6?.icon &&
+      (b6.dark
+        ? b6.bg === 'rgb(122, 31, 18)' && b6.fg === 'rgb(255, 255, 255)'
+        : b6.bg === 'rgb(255, 255, 255)' &&
+          b6.fg === 'rgb(29, 36, 51)' &&
+          /rgb\(196, 43, 28\)/.test(b6.line)),
+    `bulle d’erreur : icône circle-alert, et selon l’apparence fond blanc à contour rouge (clair) ou fond rouge (sombre) (${JSON.stringify({ icon: b6?.icon, dark: b6?.dark, bg: b6?.bg, fg: b6?.fg })})`,
+  );
+  // Même bulle en apparence sombre : fond rouge, texte blanc, l'icône reste
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.waitForTimeout(200);
+  const b6d = await barre();
+  await page.emulateMedia({ colorScheme: null });
+  ok(
+    b6d?.icon && b6d.dark && b6d.bg === 'rgb(122, 31, 18)' && b6d.fg === 'rgb(255, 255, 255)',
+    `bulle d’erreur en sombre : fond rouge, texte blanc, icône (${JSON.stringify({ icon: b6d?.icon, dark: b6d?.dark, bg: b6d?.bg, fg: b6d?.fg })})`,
   );
   if (lost) {
     const p6 = pageOpened();

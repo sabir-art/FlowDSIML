@@ -116,6 +116,17 @@ const WS = '11111111-1111-1111-1111-111111111111';
         add: r.querySelector('.cap').getAttribute('aria-disabled'),
         dot: getComputedStyle(r.querySelector('.dot')).backgroundColor,
         card: !r.querySelector('.card').hidden,
+        // L64 §4 : la bulle suit l'apparence de la barre (même fond, même couleur de texte, une ombre)
+        look: [
+          getComputedStyle(t).backgroundColor,
+          getComputedStyle(t).color,
+          getComputedStyle(t).boxShadow !== 'none',
+        ].join(' | '),
+        barLook: [
+          getComputedStyle(r.querySelector('.bar')).backgroundColor,
+          getComputedStyle(r.querySelector('.bar')).color,
+          true,
+        ].join(' | '),
       };
     });
   await page
@@ -138,6 +149,10 @@ const WS = '11111111-1111-1111-1111-111111111111';
       ready.add === null &&
       !ready.card,
     `r077 : première page finie, bulle « Prête » avec une coche (${JSON.stringify(ready)})`,
+  );
+  ok(
+    ready.look === ready.barLook,
+    `L64 §4 : la bulle « Prête » a le fond, la couleur de texte et l’ombre de la barre (${ready.look} ; barre ${ready.barLook})`,
   );
   const bar = await page.evaluate(() => {
     const host = [...document.querySelectorAll('[data-fd-ui]')].find((e) => e.shadowRoot);

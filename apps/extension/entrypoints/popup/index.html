@@ -94,6 +94,11 @@
               <span id="mv-icon" class="mv-ico" aria-hidden="true"></span
               ><span class="mv-tx"><span id="mv-desc"></span><small id="mv-page"></small></span>
             </p>
+            <!-- Lot 14 (décision UX du 20/12) : bandeau de cookies ou fenêtre ouverte, copiés avec la première page -->
+            <p id="mv-tip" class="mv-line" data-tip hidden>
+              <span class="mv-ico" aria-hidden="true"><i data-lucide="info"></i></span
+              ><span class="mv-tx"><span data-i18n="htmlTip"></span></span>
+            </p>
           </div>
           <!-- Liste de boutons : nom « {mode}, {phrase} », flèches haut et bas -->
           <ul id="modes" class="modes" aria-labelledby="modes-t"></ul>
@@ -101,8 +106,9 @@
           <section id="notice" class="notice" aria-labelledby="notice-t" hidden>
             <h2 id="notice-t" data-i18n="noticeTitle"></h2>
             <p id="notice-text" data-i18n="htmlNotice"></p>
-            <button type="button" id="notice-ok" class="ck" role="checkbox" aria-checked="false">
-              <span class="box" aria-hidden="true"></span><span data-i18n="noticeOk"></span>
+            <!-- Recette UX : une case ne lance pas d'action ; bouton principal, au premier usage seulement -->
+            <button type="button" id="notice-ok" class="btn btn-primary notice-go">
+              <i data-lucide="play"></i><span data-i18n="noticeStart"></span>
             </button>
           </section>
           <div class="dest" id="dest-row">

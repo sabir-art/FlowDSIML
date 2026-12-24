@@ -1,3 +1,5 @@
+import { frameOffset, watchFrames } from '@/lib/frames';
+import { CAPTURE_MAX_MS } from '@/lib/captureQueue';
 import { shadowControlsCss } from '@flowdsiml/ui/shadow';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
@@ -56,7 +58,8 @@ export default defineContentScript({
         :host{all:initial}
         *{box-sizing:border-box}
         [hidden]{display:none!important}
-        .dock{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);pointer-events:auto;display:flex;
+        /* width:max-content : sans elle, « left:50% » limite la barre à la moitié de la fenêtre */
+        .dock{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;pointer-events:auto;display:flex;
           flex-direction:column;align-items:center;gap:8px;font:500 13px system-ui,sans-serif}
         ${BAR_CSS}
         ${CARD_CSS}
@@ -90,7 +93,9 @@ export default defineContentScript({
         .hd{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #141311;border-radius:2px}
         .size{position:absolute;right:0;bottom:-30px;padding:2px 8px;border-radius:4px;background:#141311;color:#fff;
           font:600 12px system-ui,sans-serif;white-space:nowrap}
-        @media (max-width:600px){.seg span,.chips{display:none}}
+        /* Barre repliée (fit-1, posée par fitBar quand le contenu dépasse) : Page, Élément, Zone en icônes seules.
+           La puce (« Étape à capturer : … », onglet suivi) reste : c'est elle qui guide la personne. */
+        .bar.fit-1 .seg span{display:none}
       </style>
       <div class="sr" role="status"></div>
       <div class="kept el" hidden><span>${s.keptElement}</span></div>
@@ -112,7 +117,7 @@ export default defineContentScript({
         </div>
         ${cardMarkup()}
         ${barMarkup({
-          label: s.recording,
+          label: s.barLabelClicks,
           name: s.barClicks,
           middle: `<span class="note chip chips" hidden></span>
             <div class="seg" role="radiogroup" aria-label="${s.frameGroup}"></div>
@@ -156,6 +161,35 @@ export default defineContentScript({
           })
           .catch(() => undefined),
     });
+    // Étape manquée : un clic annoncé à l'appui dont la capture n'est jamais arrivée (la page est partie avant).
+    // Vérifié 1,2 s après l'arrivée sur la page : une capture encore en cours a le temps de finir.
+    const MISSED_CHECK_MS = 1200;
+    /** Dit que la dernière étape n'a pas été capturée (jamais en silence), une seule fois. */
+    const tellMissed = () => {
+      say(`${s.missedTitle}. ${s.missedSub}`);
+      card.info({
+        title: s.missedTitle,
+        sub: s.missedSub,
+        button: s.noticeOk,
+        onButton: () => undefined,
+        // Recette UX : un raté reste affiché jusqu'à « Compris » ou la prochaine étape capturée
+        ms: 0,
+        alert: true,
+      });
+      return browser.runtime.sendMessage({ type: 'fd:click-missed-seen' });
+    };
+    const missedNow = () =>
+      browser.runtime
+        .sendMessage({ type: 'fd:status' })
+        .then((st: unknown) => (st as { missed?: { id: string; at: number } | null } | null)?.missed ?? null);
+    window.setTimeout(() => {
+      void missedNow()
+        .then((missed) => {
+          if (!missed || Date.now() - missed.at < MISSED_CHECK_MS) return;
+          return tellMissed();
+        })
+        .catch(() => undefined);
+    }, MISSED_CHECK_MS);
     const seg = $<HTMLDivElement>('.seg');
     const redraw = $<HTMLButtonElement>('.redraw');
     const keptEl = $<HTMLDivElement>('.kept.el');
@@ -405,19 +439,40 @@ export default defineContentScript({
             title: string;
             steps?: number;
             guide?: { title: string; n: number; total: number } | null;
+            guideDone?: boolean;
             target?: string | null;
           } | null;
           ui.setCount(barCount('steps', info?.steps ?? 0));
           const said: string[] = [];
           const tab = info && info.n >= 2 ? tabChip(info.n, info.title || document.title) : null;
           if (tab) said.push(tab.announce);
-          const guide = info?.guide ? guideChip(info.guide) : '';
-          if (guide) said.push(guide);
+          const guide = info?.guide ? guideChip(info.guide) : null;
+          if (guide) said.push(guide.full);
           // Une seule puce à la fois (recette l60-lot-d) : cible d'un ajout, sinon étape à capturer, sinon onglet
-          const one = info?.target || guide || tab?.label || '';
+          const one = info?.target || guide?.label || tab?.label || '';
+          // Étape à capturer : « 1 / 2 · Se connecter » à l'écran, « Étape à capturer : … » en nom et infobulle
+          const full = !info?.target && guide ? guide.full : one;
           chips.textContent = one;
-          chips.title = one;
+          chips.title = full;
+          if (full && full !== one) chips.setAttribute('aria-label', full);
+          else chips.removeAttribute('aria-label');
           chips.hidden = !one;
+          // Capture guidée terminée : dit une fois, avec « Terminer » et « Continuer »
+          if (info?.guideDone) {
+            said.push(`${s.guideDoneTitle}. ${s.guideDoneSub}`);
+            card.info({
+              title: s.guideDoneTitle,
+              sub: s.guideDoneSub,
+              button: s.finish,
+              onButton: () => void browser.runtime.sendMessage({ type: 'fd:stop' }).catch(() => undefined),
+              ms: 0,
+              sticky: true,
+              done: true,
+              primary: true,
+              secondary: s.guideContinue,
+            });
+            void browser.runtime.sendMessage({ type: 'fd:guide-done-seen' }).catch(() => undefined);
+          }
           if (said.length) live.textContent = said.join('. ');
         })
         .catch(() => undefined);
@@ -448,19 +503,31 @@ export default defineContentScript({
     document.addEventListener('pointermove', onPointerMove, true);
 
     let last = 0;
-    function onPointerDown(ev: PointerEvent) {
+    /** `inFrame` : l'appui vient d'un cadre du même site (positions à décaler de la place du cadre). */
+    function onPointerDown(ev: PointerEvent, inFrame?: HTMLIFrameElement) {
       // En pause, les clics ne sont pas capturés (L60 §2)
       if (!ev.isTrusted || ev.button !== 0 || tracing || ui.paused || ui.isSending) return;
       const now = Date.now();
       if (now - last < 400) return; // anti double-clic
-      const target = ev.target instanceof Element ? ev.target : null;
+      // Un élément d'un cadre vient d'une autre fenêtre : `instanceof Element` y est faux
+      const target = (ev.target as Node | null)?.nodeType === 1 ? (ev.target as Element) : null;
       if (target?.closest('[data-fd-ui]')) return;
       last = now;
       const el = pick(target);
+      const off = inFrame ? frameOffset(inFrame) : { left: 0, top: 0 };
+      const at = { x: ev.clientX + off.left, y: ev.clientY + off.top };
+      const box = (e: Element) => {
+        const r = rect(e);
+        return { ...r, left: r.left + off.left, top: r.top + off.top };
+      };
+      // Annoncé tout de suite : si la page part avant la capture, l'étape ne se perd pas en silence
+      const intent = crypto.randomUUID();
+      void browser.runtime.sendMessage({ type: 'fd:click-intent', id: intent }).catch(() => undefined);
       const payload: ClickPayload = {
         type: 'fd:click',
-        click: { x: ev.clientX, y: ev.clientY },
-        element: el ? rect(el) : null,
+        intent,
+        click: at,
+        element: el ? box(el) : null,
         label: el
           ? elementLabel({
               text: labelText(el),
@@ -494,13 +561,19 @@ export default defineContentScript({
       host.style.visibility = 'hidden';
       // Deux images d'affichage : la barre masquée est bien peinte avant la capture
       const painted = new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+      // Le service abandonne une capture sans réponse (page qui change pendant la prise d'image) ; la barre
+      // ne reste de toute façon jamais masquée au-delà de ce délai
+      const late = new Promise<null>((r) => window.setTimeout(() => r(null), CAPTURE_MAX_MS + 4000));
       void painted
-        .then(() => browser.runtime.sendMessage(payload))
+        .then(() => Promise.race([browser.runtime.sendMessage(payload), late]))
         .then((r: unknown) => {
           const got = r as { n?: number; id?: string; thumb?: string; drafting?: boolean } | null;
-          if (!got?.n) return;
+          if (!got?.n) {
+            // Capture échouée ou abandonnée sur cette page : le dire tout de suite, pas à la page suivante
+            return missedNow().then((missed) => (missed?.id === intent ? tellMissed() : undefined));
+          }
           // Hors de l'image : l'anneau et la carte arrivent une fois la capture prise
-          ring(ev.clientX, ev.clientY);
+          ring(at.x, at.y);
           card.show({
             n: got.n,
             id: got.id,
@@ -518,7 +591,23 @@ export default defineContentScript({
         });
     }
 
-    document.addEventListener('pointerdown', onPointerDown, true);
+    const onDown = (ev: PointerEvent) => onPointerDown(ev);
+    document.addEventListener('pointerdown', onDown, true);
+    // Cadres : ceux du même site sont capturés comme la page ; pour les autres, on le dit une fois
+    const stopFrames = watchFrames({
+      inside: onPointerDown,
+      outside: () => {
+        if (ui.paused || ui.isSending) return;
+        say(`${s.frameTitle}. ${s.frameSubClicks}`);
+        card.info({
+          title: s.frameTitle,
+          sub: s.frameSubClicks,
+          button: s.noticeOk,
+          onButton: () => undefined,
+          ms: 8000,
+        });
+      },
+    });
     browser.runtime.onMessage.addListener((msg: unknown) => {
       if ((msg as { type?: string })?.type === 'fd:paused')
         ui.setPaused(!!(msg as { paused?: boolean }).paused);
@@ -532,7 +621,8 @@ export default defineContentScript({
         ui.sending(p.done ?? 0, p.total ?? 0);
       }
       if ((msg as { type?: string })?.type === 'fd:recorder-stop') {
-        document.removeEventListener('pointerdown', onPointerDown, true);
+        document.removeEventListener('pointerdown', onDown, true);
+        stopFrames();
         document.removeEventListener('pointermove', onPointerMove, true);
         browser.storage.onChanged.removeListener(onStorage);
         host.remove();

@@ -10,7 +10,7 @@
  *  - destination en une ligne (« Dans Acme · Nouvelle démo ») et « Changer » ;
  *  - Réglages : taille de l'onglet (Actuelle, 1440, Mobile), nouveaux onglets, micro, flouter, mémorisés ;
  *  - page impossible à capturer : les 4 lignes restent, désactivées ;
- *  - avertissement HTML une seule fois, dans le popup, avec « Compris » ;
+ *  - avertissement HTML une seule fois, dans le popup, avec le bouton « J’ai compris, démarrer la capture » ;
  *  - aucun contrôle natif (COMP-01).
  * Usage : voir capture.e2e.cjs. Passe sur les deux builds (avec ou sans l'outil de débogage).
  */
@@ -713,6 +713,11 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
       ai: await popup.locator('#mv-ai .ai-box').count(),
       rows: (await popup.locator('#mv-prefs .pr .pr-k b').allInnerTexts()).join(' | '),
       start: (await popup.locator('#mv-start').innerText()).replace(/\s+/g, ' ').trim(),
+      // Lot 14 : ligne d'aide des vues HTML et Sandbox (cookies et fenêtres avant de démarrer)
+      tip: (await popup.locator('#mv-tip').isVisible())
+        ? (await popup.locator('#mv-tip').innerText()).replace(/[\u202f\u00a0]/g, ' ').trim()
+        : '',
+      tipIcon: await popup.locator('#mv-tip svg').count(),
       focus: await popup.evaluate(() => document.activeElement?.id),
       list: await popup.locator('#modes').isVisible(),
       foot:
@@ -745,7 +750,12 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
           v.focus === 'mv-start' &&
           !v.list &&
           v.foot &&
-          v.page === 'Sur Page test · localhost:54400',
+          v.page === 'Sur Page test · localhost:54400' &&
+          v.tip ===
+            (k === 'sandbox'
+              ? 'Acceptez les cookies et fermez les fenêtres avant de démarrer : la première page est copiée telle quelle.'
+              : '') &&
+          v.tipIcon === 1,
         `${tag} · vue « ${t} » : ${rows}${ai ? ' (+ rédaction automatique)' : ''}, « ${start} », focus sur Démarrer (${JSON.stringify(v)})`,
       );
       if (k === 'sandbox') {
@@ -856,7 +866,7 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     );
     await cancel();
 
-    // HTML : avertissement une seule fois, dans le popup, avec « Compris »
+    // HTML : avertissement une seule fois, dans le popup, avec « J’ai compris, démarrer la capture »
     await reopen();
     await popup.locator('#modes [data-mode=html]').click();
     {
@@ -875,9 +885,16 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
         'Capturez uniquement des logiciels que vous êtes autorisé à reproduire.',
       ) &&
         (await popup.evaluate(() => document.activeElement?.id)) === 'notice-ok' &&
-        (await popup.locator('#notice-ok').getAttribute('role')) === 'checkbox' &&
+        // Recette UX du lot 7 : une case ne lance pas d'action. Un seul bouton principal, celui de l'avertissement
+        (await popup.locator('#notice-ok').getAttribute('role')) === null &&
+        (await popup
+          .locator('#notice-ok')
+          .evaluate((b) => b.tagName === 'BUTTON' && b.classList.contains('btn-primary'))) &&
+        (await popup.locator('#notice-ok').innerText()).trim() === 'J’ai compris, démarrer la capture' &&
+        (await popup.locator('#notice [role=checkbox]').count()) === 0 &&
+        (await popup.locator('#foot-mode').isHidden()) &&
         !(await status()).recording,
-      `${tag} · premier choix de HTML : avertissement dans le popup, case « Compris », rien ne démarre`,
+      `${tag} · premier choix de HTML : avertissement dans le popup, bouton « J’ai compris, démarrer la capture » seul bouton principal, rien ne démarre`,
     );
     await shot(popup, 'avertissement-html');
     await popup.click('#notice-ok');
@@ -886,7 +903,7 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
         const s = await status();
         return s.recording && s.mode === 'html';
       }),
-      `${tag} · « Compris » : la capture HTML démarre`,
+      `${tag} · « J’ai compris, démarrer la capture » : la capture HTML démarre`,
     );
     ok(
       !(await page.evaluate(() =>

@@ -147,7 +147,10 @@ export function wireLinked(
 
   const btn = el('button', { type: 'button', class: 'lk-btn', 'aria-expanded': 'false' });
   const bdg = el('span', { class: 'bdg' });
-  btn.append(icon(Files), s.lkButton, bdg);
+  // Libellé dans un span : la barre le masque à l'œil en fenêtre étroite, le nom accessible reste
+  btn.title = s.lkButton;
+  // L'espace sépare le libellé du compteur dans le nom accessible (« Autres pages 3 »)
+  btn.append(icon(Files), el('span', { class: 'lb' }, s.lkButton), ' ', bdg);
   // Série en cours : jauge, « Page i sur n · titre », Arrêter (annoncé une fois par page)
   const run = el('span', { class: 'lk-run' });
   const gauge = el('span', { class: 'g', role: 'progressbar', 'aria-valuemin': '0' }, el('i'));
@@ -222,7 +225,8 @@ export function wireLinked(
     const n = sr?.status === 'done' && sr.queue.length && !acknowledged ? 0 : badgeOf(sr, checked().length);
     bdg.textContent = String(n);
     bdg.hidden = !n || running;
-    btn.setAttribute('aria-label', n && !running ? `${s.lkButton} (${n})` : s.lkButton);
+    // Pas d'aria-label : le nom vient du contenu (« Autres pages », puis le compteur s'il est affiché), donc
+    // il contient toujours le texte visible (axe label-content-name-mismatch)
   }
 
   // ----- Panneau -----

@@ -4,6 +4,7 @@ import { browser } from 'wxt/browser';
 import {
   Cake,
   Check,
+  CircleAlert,
   Crop,
   Images,
   Info,
@@ -34,6 +35,7 @@ import { sendCaptures } from '@/lib/upload';
 import type { FillTarget } from '@/lib/messages';
 import { rs, tr } from '@/lib/reviewStrings';
 import { strings } from '@/lib/i18n';
+import { errorText } from '@/lib/errorText';
 import { defaultHotspotTitle } from '@/lib/geometry';
 import { frameFor, type FrameMode } from '@/lib/frame';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
@@ -99,12 +101,17 @@ let target: {
   /** L64 §2 : dossier de la nouvelle démo, ou démo existante (étapes ajoutées à la fin). */
   folderId?: string | null;
   appendTo?: string | null;
+  /** Titre de la démo visée par « Ajouter à une démo » (popup). */
+  appendTitle?: string | null;
 } | null = null;
 /** Libellé du bouton principal : « Flouter et envoyer n captures », ou « Ajouter n étapes » (§8.4). */
 const sendLabel = (n: number) =>
   target?.addTo
     ? (n === 1 ? strings.addSend_one : strings.addSend_other).replace('{{count}}', String(n))
-    : tr('send', { count: n });
+    : target?.appendTo
+      ? // « Ajouter à une démo » depuis le popup : « Flouter et ajouter n étapes »
+        (n === 1 ? strings.appendSend_one : strings.appendSend_other).replace('{{count}}', String(n))
+      : tr('send', { count: n });
 const urls = new Map<string, string>();
 
 const detected = (c: PendingCapture) => c.zones.filter((z) => !z.manual);
@@ -125,7 +132,7 @@ async function boot() {
   $('confirm-yes').textContent = tr('cancelYes');
   $('state-text').textContent = tr('analyzing');
   createIcons({
-    icons: { Lock, Check, Send, Scan: ScanSearch, EyeOff, Images },
+    icons: { Lock, Check, CircleAlert, Send, Scan: ScanSearch, EyeOff, Images },
     attrs: { width: 16, height: 16, 'aria-hidden': 'true' },
   });
 
@@ -144,7 +151,9 @@ async function boot() {
         .replace('{{demo}}', target.addTo.title)
         .replace('{{n}}', String(target.addTo.after?.n ?? ''))
         .replace('{{title}}', target.addTo.after?.title ?? '')
-    : tr('subtitle', { demo: target?.title ?? '', count: captures.length });
+    : target?.appendTo && target.appendTitle
+      ? strings.appendDest.replace('{{demo}}', target.appendTitle)
+      : tr('subtitle', { demo: target?.title ?? '', count: captures.length });
   if (!captures.length || !target) {
     $('summary').hidden = false;
     $('summary').textContent = tr('empty');
@@ -336,6 +345,10 @@ function renderFrames() {
           'span',
           { class: 'rv-cap__text' },
           h('b', {}, c.label ? defaultHotspotTitle(c.label, 'fr') : thumbTitle(c)),
+          // Capture guidée : prise après la dernière étape à remplir, elle s'ajoute à la fin
+          ...(target?.fill && c.order >= target.fill.steps.length
+            ? [h('span', { class: 'rv-cap__new' }, strings.newStep)]
+            : []),
           h(
             'span',
             { class: `rv-cap__nature${nature.info ? ' is-info' : ''}` },
@@ -623,7 +636,11 @@ $('send').addEventListener('click', async () => {
     await showSelf();
     $('error').hidden = false;
     // §8.5 : démo supprimée ou droits retirés entre-temps : message clair, les captures restent ici
-    $('error').textContent = target.addTo ? strings.addGone : ((err as Error).message ?? String(err));
+    // Sinon, l'erreur du serveur est dite en français (D5), jamais affichée telle quelle
+    const said = errorText((err as Error).message ?? String(err), 'send');
+    $('error-text').textContent = target.addTo
+      ? strings.addGone
+      : [said.title, said.text].filter(Boolean).join('. ');
     send.disabled = false;
     $('cancel').removeAttribute('disabled');
     $('send-text').textContent = sendLabel(ordered.length);

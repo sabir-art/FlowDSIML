@@ -3437,6 +3437,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Le lecteur public a un bouton de langue (« Langue : français », e2e player-refonte), alors que l'inventaire r105
   dit « rien à faire ». Je n'y ai pas touché ; c'est signalé au chef.
 
+## 19/12 · Extension, lots 1 à 6 et r128 (dev extension, validé par le chef et la lead UX)
+
+- Barres de capture : les seuils de repli ont 10 % de marge pour une police plus large (runner CI). HTML et Sandbox :
+  phrase d'aide et libellé « Autres pages » masqués sous 800 px, nom « Sandbox » sous 680 px ; captures : Page,
+  Élément et Zone en icônes sous 740 px, nom « Captures » sous 580 px. Aucun bouton n'est masqué.
+- Phrase de pause : en entier à partir de 700 px, « Clics non capturés » de 620 à 699 px, masquée en dessous pour que
+  « Terminer » reste dans la barre. « En pause » et le point orange disent l'état.
+- Erreurs techniques (popup, envoi des captures) : reconnues et dites en français, ou remplacées par une phrase
+  selon le moment de l'échec. Le texte brut ne part que dans la console de débogage.
+- Vérification des captures à 390 px : une colonne, l'état sous le titre, les captures en ligne au-dessus de
+  l'image. Sous 420 px, les boutons du pied s'empilent, le bouton principal en premier.
+- Le script de planche `e2e/banc/verification-vivant.cjs` est retiré. Il vérifiait un écran retiré par D16 et r083
+  et ne tournait pas en CI ; l'écran actuel est couvert par `e2e/html-verification.e2e.cjs`.
+
 ## 19/12 · Constats r109 (r110 à r127)
 
 - r110 : la page Extension détecte l'extension de deux façons : réponse directe de l'extension, puis version
@@ -3554,3 +3568,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   La spec demandait 24 px. Je n'ai pas touché au garde : la case garde sa taille de 18 px, et toute la pastille de
   32 px (un `label`) est cliquable, ce qui donne une cible plus grande que 24 px. La case de la vue liste passe
   aussi de 20 px à 18 px. À valider par l'UX.
+
+## 20/12 · Extension, lot 14 « vrais sites » (dev extension, validé par le chef et la lead UX)
+
+- Capture de la page entière (D5) : prise 250 ms après le début de l'appui, donc après le relâchement, pour ne pas
+  avaler le clic ; si la page est déjà partie, l'étape garde seulement l'image de la fenêtre.
+- `terminer.e2e` : le contrôle « l'onglet d'envoi s'est fermé » attend la fermeture (3 s au plus) au lieu de lire
+  à l'instant même. L'exigence est inchangée.
+- Données personnelles (L4) : le remplacement reste appliqué partout, y compris aux données que la page charge
+  sans les afficher (sinon elles partiraient dans l'enregistrement vivant publié). Seul le chiffre change : il ne
+  compte que le visible, et une ligne à part annonce les valeurs remplacées dans les données chargées.
+- Copie HTML fixe : l'état coché des cases, boutons radio et listes est recopié avant la copie ; le nettoyeur
+  commun garde `checked` et `selected` et retire toujours `value` et le texte des `<textarea>` (décision du chef).
+- Rapport et limites restantes : `docs/tech/extension-vrais-sites.md`. Les vérifications qui demandent un vrai Chrome
+  sont à faire à la main avant la 0.4.0.

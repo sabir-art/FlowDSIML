@@ -107,7 +107,13 @@ export async function handleClick(
       }),
       zone: msg.frame?.zone ?? null,
     });
-    await setState({ steps: order + 1, lastError: null });
+    // Le clic annoncé à l'appui est bien capturé : il n'est plus « manqué »
+    const announced = (await getState()).missed;
+    await setState({
+      steps: order + 1,
+      lastError: null,
+      ...(announced && announced.id === msg.intent ? { missed: null } : {}),
+    });
     // L64 §3 : rédaction automatique, après la capture (la carte de la page affiche « Rédaction… »)
     if (state.autoDraft) void draftStep(id, order + 1, tab.id, msg, state.workspaceId);
     return { n: order + 1, id, thumb, drafting: !!state.autoDraft };

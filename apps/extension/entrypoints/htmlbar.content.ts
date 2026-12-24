@@ -1,3 +1,4 @@
+import { watchFrames } from '@/lib/frames';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
 import { themeHost } from '@/lib/appearance';
@@ -18,11 +19,12 @@ import {
   cardMarkup,
   ring,
   togglePause,
+  errorIcon,
   wireBar,
   wireCard,
 } from '@/lib/captureBar';
 import { LINKED_CSS, wireLinked } from '@/lib/linkedPanel';
-import { CircleCheck, LoaderCircle } from 'lucide';
+import { CircleCheck, Info, LoaderCircle } from 'lucide';
 
 /**
  * A8 (L20) : barre de la capture HTML. Chaque page est copiée (DOM assaini, données remplacées) au
@@ -70,7 +72,9 @@ export default defineContentScript({
 
     const host = document.createElement('div');
     host.setAttribute('data-fd-ui', '');
-    host.style.cssText = 'position:fixed;z-index:2147483647;left:50%;bottom:20px;transform:translateX(-50%)';
+    // width:max-content : sans elle, « left:50% » limite la barre à la moitié de la fenêtre (contrôles superposés)
+    host.style.cssText =
+      'position:fixed;z-index:2147483647;left:50%;bottom:20px;transform:translateX(-50%);width:max-content';
     const root = host.attachShadow({ mode: 'open' });
     root.innerHTML = `
       <style>
@@ -80,8 +84,10 @@ export default defineContentScript({
         .card{position:absolute;bottom:56px;left:50%;transform:translateX(-50%)}
         .cap:disabled{opacity:.6;cursor:progress}
         .toast{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px 14px;
-          border-radius:10px;background:#16181d;color:#fff;font:500 13px system-ui,sans-serif}
-        .toast.err{background:#7a1f12}
+          border-radius:10px;background:var(--fdb-bg);color:var(--fdb-fg);box-shadow:var(--fdb-shadow);
+          font:500 13px system-ui,sans-serif}
+        /* L64 §4 : la bulle (« Prête », information, erreur) suit l'apparence de la barre */
+        /* Erreur : classe commune .fdb-err (BAR_CSS), avec son icône */
         /* r077 : bulle à deux lignes (titre, consigne), avec un indicateur de chargement ou une coche */
         .toast.xt{display:flex;align-items:center;gap:10px;text-align:left;white-space:nowrap;padding:10px 14px;
           max-width:min(420px,calc(100vw - 32px))}
@@ -96,6 +102,11 @@ export default defineContentScript({
         .xok2{background:#e3f2e1;color:#2f7d32}
         .cap[aria-disabled=true]{opacity:.5;cursor:progress}
         .bar.is-busy .dot{background:#c77700}
+        /* Barre repliée (fit-1, posée par fitBar quand le contenu dépasse) : la phrase d'aide disparaît et
+           « Autres pages » garde son icône et son compteur. Sous 600 px, la règle de LINKED_CSS réduit la barre
+           au point, « Autres pages », Pause et Terminer. */
+        .bar.fit-1 .mnote{display:none}
+        .bar.fit-1 .lk-btn .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
         [hidden]{display:none!important}
       </style>
       <div class="toast" role="status" hidden></div>
@@ -124,7 +135,7 @@ export default defineContentScript({
     let linked: ReturnType<typeof wireLinked> | null = null;
     void browser.storage.local.get('fd.htmlKind').then((r) => {
       if (r['fd.htmlKind'] !== 'sandbox') return;
-      ui.setName(s.barSandbox);
+      ui.setName(s.barSandbox, s.barLabelSandbox);
       const slot = $<HTMLSpanElement>('.mnote');
       slot.className = 'lk-slot';
       linked = wireLinked(root, {
@@ -162,8 +173,8 @@ export default defineContentScript({
     let toastTimer = 0;
     function flash(text: string, err = false) {
       clearTimeout(toastTimer);
-      toast.className = err ? 'toast err' : 'toast';
-      toast.textContent = text;
+      toast.className = err ? 'toast err fdb-err' : 'toast';
+      toast.replaceChildren(...(err ? [errorIcon(), text] : [text]));
       toast.hidden = false;
       toastTimer = window.setTimeout(() => (toast.hidden = true), 3000);
     }
@@ -191,6 +202,24 @@ export default defineContentScript({
       toast.hidden = false;
       if (ready) toastTimer = window.setTimeout(() => (toast.hidden = true), READY_MS);
     }
+    /** Lot 14 : le focus entre dans un cadre, ses clics ne deviennent pas des étapes (une fois par cadre). */
+    function frameNote() {
+      if (ui.paused) return;
+      clearTimeout(toastTimer);
+      toast.className = 'toast xt';
+      const ic = document.createElement('span');
+      ic.className = 'xtl';
+      ic.append(barIcon(Info));
+      const tx = document.createElement('span');
+      tx.append(
+        Object.assign(document.createElement('b'), { textContent: s.frameTitle }),
+        Object.assign(document.createElement('small'), { textContent: s.frameSubHtml }),
+      );
+      toast.replaceChildren(ic, tx);
+      toast.hidden = false;
+      toastTimer = window.setTimeout(() => (toast.hidden = true), 8000);
+    }
+    watchFrames({ outside: frameNote });
     function setBusy(on: boolean) {
       if (on) capBtn.setAttribute('aria-disabled', 'true');
       else capBtn.removeAttribute('aria-disabled');

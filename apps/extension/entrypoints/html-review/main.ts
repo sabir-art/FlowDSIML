@@ -306,6 +306,9 @@ function responsesReplaced(p: PendingHtmlPage): number {
   ).piiReplaced;
 }
 
+/** Valeurs remplacées dans les données chargées par les pages gardées (0 hors enregistrement vivant). */
+const dataReplaced = () => (liveOn() ? livePages().reduce((n, p) => n + responsesReplaced(p), 0) : 0);
+
 /** Réponses du site : une ligne par page qui en a lu, sans action. */
 function responseRows(): Row[] {
   return livePages()
@@ -534,15 +537,31 @@ function renderGroup(v: GroupView) {
       focusKey(`gwhy:${g}`);
     });
   }
+  const inData = g === 'pii' ? dataReplaced() : 0;
   const kids: HTMLElement[] = [
     h(
       'div',
       { class: 'gh2 gr' },
       h('span', { class: 'gi', 'aria-hidden': 'true' }, icon(GROUP_ICON[g], 20)),
-      h('div', { class: 'tx' }, h('h2', { id: `gt-${g}` }, title), h('span', { class: 'mu' }, stateOf(g))),
+      h(
+        'div',
+        { class: 'tx' },
+        h('h2', { id: `gt-${g}` }, title),
+        h('span', { class: 'mu' }, stateOf(g)),
+        ...(inData
+          ? [
+              h(
+                'span',
+                { class: 'mu', id: 'pii-data' },
+                fmt(inData === 1 ? s.live.dataLoaded_one : s.live.dataLoaded_other, { n: nb(inData) }),
+              ),
+            ]
+          : []),
+      ),
       h('span', { class: 'cnt' }, nb(count)),
       why,
-      toggle,
+      // Rien à déplier quand la carte ne porte que la ligne des données chargées
+      count ? toggle : h('span', {}),
     ),
   ];
   if (g !== 'pages' && v.whyOpen)
@@ -622,7 +641,10 @@ function renderSummary() {
  * copiées, scripts gardés et rejoués, données personnelles remplacées dans les copies et les réponses). Pas de note.
  */
 function renderLiveSummary() {
-  const replaced = countOf('pii') - keptIn('pii') + livePages().reduce((n, p) => n + responsesReplaced(p), 0);
+  // Décision UX du 20/12 : le chiffre ne compte que ce qui est visible dans les pages copiées. Les valeurs
+  // remplacées dans les données chargées par la page (souvent des noms de catalogue) sont dites à part,
+  // dans la carte « Données personnelles remplacées » ; le masquage, lui, ne change pas
+  const replaced = countOf('pii') - keptIn('pii');
   const L = s.live;
   const tile = (n: number, one: string, other: string, dOne: string, dOther: string) =>
     h(
@@ -752,7 +774,8 @@ function renderAll() {
     : ['pages', ...REVIEW_GROUPS];
   const kids: HTMLElement[] = [];
   for (const g of order) {
-    if (!sizeOf(g)) continue;
+    // La carte des données personnelles reste là pour dire les valeurs remplacées dans les données chargées
+    if (!sizeOf(g) && !(g === 'pii' && dataReplaced() > 0)) continue;
     let v = views.get(g);
     if (!v) {
       v = {
@@ -977,6 +1000,8 @@ async function main() {
         workspaceId: string;
         title: string;
         appendTo?: string;
+        appendTitle?: string | null;
+        toSandbox?: boolean;
         folderId?: string | null;
         addTo?: { demoId: string; title: string; after: { n: number; title: string } | null } | null;
       }
@@ -1022,39 +1047,58 @@ async function main() {
     $('name-field').hidden = true;
     $('vhead').classList.add('is-append');
     let name = '';
+    // Type de la démo visée : un Sandbox reçoit des pages, une démo HTML guidée des étapes
+    let toSandbox = !!target.toSandbox || kind === 'sandbox';
     try {
-      const { data } = await supabase.from('demos').select('title').eq('id', target.appendTo).maybeSingle();
-      name = data?.title ?? '';
+      const { data } = await supabase
+        .from('demos')
+        .select('title, kind')
+        .eq('id', target.appendTo)
+        .maybeSingle();
+      name = data?.title ?? target.appendTitle ?? '';
+      if (typeof data?.kind === 'string') toSandbox = data.kind === 'sandbox';
     } catch {
-      /* nom illisible : libellé sans nom */
+      /* nom illisible : celui choisi dans le popup, sinon libellé sans nom */
+      name = target.appendTitle ?? '';
     }
     // EXT-02 §8.4 : ajout à une démo ouverte dans l'éditeur : destination et « Ajouter n étapes »
     const add = target.addTo;
+    // Décision UX du 19/12 : « Vérifier les étapes » ou « Vérifier les pages » ; le mot « Sandbox » ne
+    // s'affiche que si la démo visée en est un
+    const heading = toSandbox ? s.titlePages : s.titleSteps;
+    document.title = heading;
+    $('top-title').textContent = heading;
+    $('h1').textContent = heading;
+    // Recette UX : pour un ajout, la ligne de destination reste seule (plus de libellé « Type ») et porte
+    // l'icône du type de la démo d'arrivée
+    $('vk').hidden = true;
     $('kline').replaceChildren(
-      icon(Box),
+      icon(toSandbox ? Box : Code),
       add
         ? (add.after ? strings.addDestAfter : strings.addDestStart)
             .replace('{{demo}}', add.title)
             .replace('{{n}}', String(add.after?.n ?? ''))
             .replace('{{title}}', add.after?.title ?? '')
-        : name
-          ? fmt(s.append, { name })
-          : s.appendUnnamed,
+        : toSandbox
+          ? name
+            ? fmt(s.append, { name })
+            : s.appendUnnamed
+          : name
+            ? fmt(s.appendSteps, { name })
+            : s.appendStepsUnnamed,
     );
     $('kline').hidden = false;
-    if (add) {
-      const label = () => {
-        if (send.getAttribute('aria-busy') === 'true') return;
-        const n = toSend().length;
-        send.textContent = (n === 1 ? strings.addSend_one : strings.addSend_other).replace(
-          '{{count}}',
-          String(n),
-        );
-      };
-      label();
-      // Une page retirée ou gardée change le nombre d'étapes ajoutées
-      document.addEventListener('click', () => requestAnimationFrame(label));
-    }
+    // Plus de « Envoyer » pour un ajout : « Ajouter n étapes », ou « Ajouter n pages » pour un Sandbox
+    const label = () => {
+      if (send.getAttribute('aria-busy') === 'true') return;
+      const n = toSend().length;
+      const one = toSandbox && !add ? s.addPages_one : strings.addSend_one;
+      const other = toSandbox && !add ? s.addPages_other : strings.addSend_other;
+      send.textContent = (n === 1 ? one : other).replace('{{count}}', String(n));
+    };
+    label();
+    // Une page retirée ou gardée change le nombre d'étapes ou de pages ajoutées
+    document.addEventListener('click', () => requestAnimationFrame(label));
   } else renderKind();
 
   renderAll();

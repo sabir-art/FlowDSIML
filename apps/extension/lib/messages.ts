@@ -11,6 +11,8 @@ import type { RawTarget } from './targets';
 /** Clic capturé par le content script et envoyé au service worker. */
 export interface ClickPayload {
   type: 'fd:click';
+  /** Identifiant du clic, annoncé au service dès l'appui (voir `missed`) : la capture qui suit le reprend. */
+  intent?: string;
   click: { x: number; y: number };
   element: PxRect | null;
   label: string;
@@ -78,6 +80,8 @@ export type PopupRequest =
       rateScale?: number;
       /** Banc seulement : image du faux flux accéléré (bruit incompressible, ou contenu animé réaliste à 30 i/s). */
       fakeContent?: 'noise' | 'motion';
+      /** e2e seulement (build WXT_E2E=1) : barre refusée par Chrome, ou posée mais qui ne répond jamais. */
+      fakeBar?: 'refused' | 'silent';
     }
   | { type: 'fd:stop' }
   | {
@@ -176,6 +180,13 @@ export interface RecordingStatus {
   tabId: number | null;
   steps: number;
   lastError: string | null;
+  /**
+   * Clic annoncé dès l'appui et dont la capture n'est pas (encore) arrivée. Si la page change avant la
+   * capture, il reste : la barre de la page suivante dit que l'étape n'a pas été capturée (jamais en silence).
+   */
+  missed?: { id: string; at: number } | null;
+  /** Capture guidée : la carte « Toutes les étapes sont capturées » a été montrée (une seule fois). */
+  guideDoneSeen?: boolean;
   /** EXT-02 §8 : capture lancée depuis l'éditeur, à ajouter à cette démo après l'étape choisie. */
   addTo?: { demoId: string; title: string; after: { n: number; title: string } | null } | null;
   /** F7 : type de capture en cours (absent : captures à chaque clic). */

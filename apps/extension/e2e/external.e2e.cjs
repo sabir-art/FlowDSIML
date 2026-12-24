@@ -117,10 +117,15 @@ const WS = '11111111-1111-4111-8111-111111111111';
   const review = await reviewP;
   await review.waitForSelector('#send:not([disabled])');
   ok(
-    /^Pages (ajoutées au|added to the) Sandbox/.test(await review.textContent('#kline')) &&
+    /^Destination\s: pages ajoutées au Sandbox/.test(await review.textContent('#kline')) &&
+      (await review.textContent('#h1')) === 'Vérifier les pages' &&
+      /^Ajouter \d+ pages?$/.test((await review.textContent('#send')).trim()) &&
       !(await review.isVisible('#kind')) &&
+      // Recette UX : ligne seule (plus de libellé « Type »), icône « box » du Sandbox
+      !(await review.isVisible('#vk')) &&
+      (await review.innerHTML('#kline svg')).includes('M21 8a2 2 0 0 0-1-1.73') &&
       !(await review.isVisible('#vt')),
-    'revue : « Pages ajoutées au Sandbox », sans titre ni choix du type',
+    `revue d’un ajout à un Sandbox : « Vérifier les pages », « Destination : pages ajoutées au Sandbox… », « Ajouter n pages », sans titre ni choix du type (${await review.textContent('#kline')} ; ${await review.textContent('#send')})`,
   );
   await review.click('#send');
   await review.waitForURL((u) => u.href.includes(`/demos/${DEMO}/edit`), { timeout: 15000 }).catch(() => {});

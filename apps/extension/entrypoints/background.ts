@@ -29,6 +29,8 @@ import { APP_URL, DEBUGGER } from '@/lib/config';
 import { liveRecorder } from '@/lib/liveRecorder';
 import { asFrameMode } from '@/lib/frame';
 import { strings } from '@/lib/i18n';
+import { PAGE_NOT_CAPTURABLE, canCapture } from '@/lib/capturable';
+import { waitForAnswer } from '@/lib/barAnswer';
 import { PENDING_MEDIA_KEY, accessPlan, missing, type MediaStates } from '@/lib/mediaAccess';
 import { PENDING_START_KEY, PENDING_START_TTL } from '@/lib/permissions';
 import { fetchAsset } from '@/lib/assetFetch';
@@ -59,7 +61,8 @@ import {
  * pixels puis envoie. Un arrêt du worker ne perd pas les captures déjà prises.
  */
 
-async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks') {
+/** Pose la barre dans l'onglet. Faux si Chrome refuse (page interne, accès non donné) : rien n'est affiché. */
+async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): Promise<boolean> {
   try {
     if (mode === 'video') {
       // EXT-02 §4.2 : le choix « Masquer en direct » est posé avant la barre (même monde isolé)
@@ -105,9 +108,72 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks') {
             : '/content-scripts/recorder.js',
       ],
     });
+    return true;
   } catch {
     /* pages internes (chrome://, Web Store) : capture impossible */
+    return false;
   }
+}
+
+/**
+ * Barre posée ET qui répond. Faux si Chrome refuse de la poser, ou si elle ne répond pas en 5 s (script bloqué,
+ * page figée). `fake` : e2e seulement, pour simuler ces deux pannes sur une page ordinaire.
+ */
+async function barReady(
+  tabId: number,
+  mode: RecordingStatus['mode'],
+  fake?: 'refused' | 'silent',
+): Promise<boolean> {
+  const simulated = import.meta.env.WXT_E2E === '1' ? fake : undefined;
+  if (simulated === 'refused') return false;
+  if (!(await inject(tabId, mode))) return false;
+  return waitForAnswer(() =>
+    simulated === 'silent'
+      ? Promise.resolve(undefined)
+      : browser.tabs.sendMessage(tabId, { type: 'fd:bar-ping' }),
+  );
+}
+
+/** Instants (ms après le début du chargement) où l'on vérifie que la barre est revenue. */
+const BAR_BACK_MS = [0, 300, 800, 1500, 2500, 4000];
+const barBackRuns = new Map<number, number>();
+/**
+ * Changement de page pendant une capture d'écran ou une vidéo : la barre est reposée dès que la nouvelle
+ * page est lisible, sans attendre la fin de son chargement. Sur un vrai site (publicités, images lentes),
+ * cette fin arrive plusieurs secondes après l'affichage : la page restait sans barre et les clics faits
+ * entre-temps étaient perdus sans rien dire. Le début du chargement est signalé avant que la nouvelle page
+ * ne remplace l'ancienne : on redemande donc à la barre si elle est là, plusieurs fois, et on la pose dès
+ * qu'elle ne répond plus (Chrome l'exécute alors quand la page est lisible). La fin du chargement reste
+ * le dernier filet. La copie HTML, elle, attend toujours la page complète.
+ */
+async function barBackEarly(tabId: number) {
+  const run = (barBackRuns.get(tabId) ?? 0) + 1;
+  barBackRuns.set(tabId, run);
+  let at = 0;
+  for (const ms of BAR_BACK_MS) {
+    if (ms > at) await new Promise((r) => setTimeout(r, ms - at));
+    at = ms;
+    // Un chargement plus récent du même onglet a pris le relais
+    if (barBackRuns.get(tabId) !== run) return;
+    const s = await getState();
+    if (!s.recording || s.mode === 'html') break;
+    const there = await browser.tabs.sendMessage(tabId, { type: 'fd:bar-ping' }).then(
+      (r) => r === true,
+      () => false,
+    );
+    if (!there) await inject(tabId, s.mode);
+  }
+  if (barBackRuns.get(tabId) === run) barBackRuns.delete(tabId);
+}
+
+/**
+ * Démarrage sans barre : la capture ne reste jamais « en cours » sans rien dire. Tout est annulé, l'état
+ * revient au choix du mode et le popup affiche « La capture n'a pas démarré… » (r109, constat 9).
+ */
+async function abortStart(): Promise<never> {
+  await cancel();
+  await setState({ lastError: strings.errStart });
+  throw new Error(strings.errStart);
 }
 
 /** L60, banc : faux flux d'onglet des e2e (voir offscreen/main.ts). */
@@ -179,6 +245,8 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
   const saved = (await browser.storage.local.get('fd.frame'))['fd.frame'];
   await browser.storage.local.set({ 'fd.frameState': { mode: asFrameMode(saved), zone: null } });
   const first = await browser.tabs.get(req.tabId);
+  // Adresse connue d'avance comme impossible à capturer : la capture n'est pas tentée (décision UX)
+  if (!canCapture(first.url)) throw new Error(PAGE_NOT_CAPTURABLE);
   await setState({
     debugged: [],
     restoreWindow: null,
@@ -250,6 +318,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
       tabId: req.tabId,
       steps: 0,
       lastError: null,
+      missed: null,
       // L60 §2 : compte à rebours de 3 s dans la page, enregistrement en pause d'ici là (temps exclu)
       startedAt: Date.now(),
       pausedAt: Date.now(),
@@ -266,7 +335,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
       viewport: null,
     });
     await browser.runtime.sendMessage({ type: 'fd:rec-pause' }).catch(() => undefined);
-    await inject(req.tabId, 'video');
+    if (!(await barReady(req.tabId, 'video', req.fakeBar))) return abortStart();
     return state;
   }
   if (mode === 'html') {
@@ -295,6 +364,8 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
     tabId: req.tabId,
     steps: 0,
     lastError: null,
+    missed: null,
+    guideDoneSeen: false,
     // L26-04 : capture guidée (captures à chaque clic seulement)
     fill: mode === 'clicks' ? (req.fill ?? null) : null,
     // L64 §2 : destination (dossier d'une nouvelle démo, ou démo existante : étapes à la fin)
@@ -306,7 +377,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
     htmlAwait: mode === 'html',
     series: null,
   });
-  await inject(req.tabId, mode);
+  if (!(await barReady(req.tabId, mode, req.fakeBar))) return abortStart();
   return state;
 }
 
@@ -728,6 +799,11 @@ async function stop(): Promise<RecordingStatus> {
           workspaceId: state.workspaceId,
           title: state.title || 'Nouvelle démo',
           appendTo,
+          // Démo choisie dans le popup (« Ajouter à une démo ») : son titre est rappelé à la vérification
+          appendTitle:
+            appendTo && appendTo === state.appendDemo?.id ? (state.appendDemo?.title ?? null) : null,
+          // Rattachement posé par l'app : il vise toujours un Sandbox (EXT-CONNECT)
+          toSandbox: !state.addTo && !state.appendDemo && !!appendTo,
           folderId: state.folderId ?? null,
           // EXT-02 §8 : ajout à la démo ouverte dans l'éditeur (étapes HTML)
           addTo: state.addTo ?? null,
@@ -768,6 +844,8 @@ async function stop(): Promise<RecordingStatus> {
         // L64 §2 : dossier de la nouvelle démo, ou démo existante (étapes à la fin)
         folderId: state.folderId ?? null,
         appendTo: state.addTo ? null : (state.appendDemo?.id ?? null),
+        // Titre de la démo visée, rappelé à la vérification (« Destination : ajout à « … », à la fin »)
+        appendTitle: state.addTo ? null : (state.appendDemo?.title ?? null),
         // EXT-02 §8 : ajout à la démo ouverte dans l'éditeur
         addTo: state.addTo ?? null,
       },
@@ -836,6 +914,23 @@ export default defineBackground(() => {
     if (m.type.startsWith('fd:video-')) return onVideoBar(m as VideoBarRequest);
     if (m.type.startsWith('fd:html-') || m.type.startsWith('fd:linked-') || m.type === 'fd:fetch-asset')
       return onHtmlBar(m as HtmlBarRequest, sender);
+    // Clic annoncé dès l'appui : si la page part avant la capture, l'étape manquée sera signalée
+    if (m.type === 'fd:click-intent') {
+      const id = (m as { id?: unknown }).id;
+      return getState().then((s) =>
+        s.recording &&
+        !s.paused &&
+        typeof id === 'string' &&
+        (s.mode ?? 'clicks') !== 'video' &&
+        s.mode !== 'html'
+          ? setState({ missed: { id: id.slice(0, 64), at: Date.now() } })
+          : s,
+      );
+    }
+    // La barre a dit que l'étape n'a pas été capturée : le signalement est effacé
+    if (m.type === 'fd:click-missed-seen') return setState({ missed: null });
+    // La carte « Toutes les étapes sont capturées » a été montrée
+    if (m.type === 'fd:guide-done-seen') return setState({ guideDoneSeen: true });
     if (m.type === 'fd:click') {
       // On répond après la capture : le badge REC reste masqué jusque-là (il n'apparaît pas à l'image)
       if (sender.tab?.windowId !== undefined)
@@ -874,11 +969,15 @@ export default defineBackground(() => {
         const next = s.fill?.steps[s.steps];
         const guide =
           s.fill && next ? { title: next.title, n: s.steps + 1, total: s.fill.steps.length } : null;
+        // Toutes les étapes à capturer sont prises : la barre le dit une fois
+        const guideDone =
+          !!s.fill && s.fill.steps.length > 0 && s.steps >= s.fill.steps.length && !s.guideDoneSeen;
         // EXT-02 §8 : pastille de cible « Démo CRM · après l'étape 3 »
         const target = targetChip(s);
         // EXT-02 §5 : la barre affiche « Capture · n »
-        if (t) return { n: t.n, title: sender.tab?.title ?? t.title, guide, steps: s.steps, target };
-        return { n: 1, title: '', guide, steps: s.steps, target };
+        if (t)
+          return { n: t.n, title: sender.tab?.title ?? t.title, guide, guideDone, steps: s.steps, target };
+        return { n: 1, title: '', guide, guideDone, steps: s.steps, target };
       });
     const p = m as PopupRequest;
     if (p.type === 'fd:status') return getState();
@@ -921,11 +1020,17 @@ export default defineBackground(() => {
   });
   // Réinjection après navigation dans un onglet suivi.
   browser.tabs.onUpdated.addListener((tabId, info, tab) => {
-    if (info.status !== 'complete') return;
+    if (info.status !== 'complete' && info.status !== 'loading') return;
     void getState().then(async (s) => {
       if (!s.recording) return;
       const t = tracked(s, tabId) ?? (s.tabId === tabId ? { id: tabId, n: 1, title: '' } : null);
       if (!t) return;
+      // Page en cours de chargement : la barre revient dès que la page est lisible (lot 14)
+      // (un onglet suivi qui vient de s'ouvrir est d'abord préparé, à la fin de son premier chargement)
+      if (info.status === 'loading') {
+        if (t.n === 1 || s.debugged?.includes(tabId)) void barBackEarly(tabId);
+        return;
+      }
       if (t.n > 1) {
         await setState({
           tabs: (s.tabs ?? []).map((x) =>

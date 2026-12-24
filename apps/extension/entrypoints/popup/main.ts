@@ -42,6 +42,7 @@ import {
   EyeOff,
   Folder,
   Globe,
+  Info,
   Layers,
   ListPlus,
   LoaderCircle,
@@ -77,6 +78,9 @@ import {
 } from '@/lib/permissions';
 import { createSelect, createSwitch, icon, type Option } from './ui';
 import { createModeView } from './vueMode';
+import { errorText, type ErrorMoment } from '@/lib/errorText';
+import { canCapture as canCapturePage } from '@/lib/capturable';
+import { pageTitle } from '@/lib/pageLine';
 import { APPEARANCE_KEY, asAppearance, followAppearance, paintPage, type Appearance } from '@/lib/appearance';
 
 /**
@@ -102,6 +106,7 @@ const ICONS = {
   EyeOff,
   Folder,
   Globe,
+  Info,
   Layers,
   ListPlus,
   LoaderCircle,
@@ -241,6 +246,9 @@ function renderModes() {
       tx.className = 'tx';
       tx.append(
         Object.assign(document.createElement('b'), { textContent: strings[m.name] }),
+        // Espace entre le nom et la phrase : le texte visible est alors contenu dans le nom accessible
+        // « {mode}, {phrase} » (règle axe label-content-name-mismatch, commande vocale)
+        ' ',
         Object.assign(document.createElement('small'), { textContent: desc }),
       );
       const end =
@@ -311,6 +319,8 @@ function openMode(k: TypeKey) {
     icon: icon(m.icon, 20),
     page: pageText,
   });
+  // Vues HTML et Sandbox : rappel avant de démarrer (la première page est copiée telle quelle)
+  show('mv-tip', k === 'html' || k === 'sandbox');
   setModeState(true);
   syncModeStart();
   // Entrée ouvre la vue, un second Entrée démarre
@@ -368,7 +378,8 @@ void browser.tabs.query({ active: true, currentWindow: true }).then(([tab]) => {
     /* page sans adresse */
   }
   if (!host) return;
-  const title = (tab?.title ?? '').trim();
+  // Page sans titre (PDF) : le nom du fichier, pas l'adresse entière, qui redirait le site
+  const title = pageTitle(tab?.title, tab?.url);
   pageText = title
     ? strings.onPage.replace('{{title}}', title).replace('{{host}}', host)
     : strings.onPage.replace('{{title}} · ', '').replace('{{host}}', host);
@@ -551,7 +562,9 @@ function problem(p: Problem | null) {
 }
 /** P0 : micro ou webcam bloqué par Chrome : « Débloquer » rouvre la page qui explique comment faire. */
 const BLOCKED = new Set([strings.micBlocked, strings.camBlocked, strings.bothBlocked]);
-const error = (msg: string | null) => problem(msg ? { text: msg, unblock: BLOCKED.has(msg) } : null);
+/** Erreur technique (Chrome, serveur) : dite en français selon le moment de l'échec, jamais telle quelle (D5). */
+const error = (msg: string | null, moment: ErrorMoment = 'start') =>
+  problem(msg ? { ...errorText(msg, moment), unblock: BLOCKED.has(msg) } : null);
 /** Page système, hors ligne : la capture ne peut pas démarrer d'ici. */
 async function checkPage(): Promise<boolean> {
   if (!navigator.onLine) {
@@ -559,14 +572,19 @@ async function checkPage(): Promise<boolean> {
     return false;
   }
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-  if (!tab?.id || !tab.url || !/^https?:/.test(tab.url)) {
+  // Pages internes, boutique de Chrome, PDF : on ne tente pas la capture (lib/capturable.ts)
+  if (!tab?.id || !canCapturePage(tab.url)) {
     problem({ title: strings.errPageTitle, text: strings.errPageText, retry: true, blocking: true });
     return false;
   }
   if (blocked) problem(null);
   return true;
 }
-$('error-retry').addEventListener('click', () => void checkPage());
+$('error-retry').addEventListener('click', () => {
+  // Bandeau qui ne bloque pas (démarrage refusé par Chrome) : il s'efface, puis la page est revérifiée
+  if (!blocked) problem(null);
+  void checkPage();
+});
 $('error-unblock').addEventListener('click', () => void send({ type: 'fd:media-unblock' }));
 
 function send<T>(req: PopupRequest): Promise<T> {
@@ -590,7 +608,7 @@ async function loadWorkspaces() {
   const user = await currentUser();
   reportExtension(browser.runtime.getManifest().version);
   const { rows, error: err } = await memberships(user!.id);
-  if (err) return error(err);
+  if (err) return error(err, 'load');
   $('logout-mail').textContent = user?.email ?? '';
   spaces = [];
   for (const m of rows) {
@@ -970,7 +988,7 @@ function view(v: View) {
 
 async function render() {
   const status = await send<RecordingStatus>({ type: 'fd:status' });
-  error(status.lastError);
+  error(status.lastError, status.recording ? 'capture' : 'start');
   if (status.recording) {
     view('recording');
     $('count').textContent = stepsCaptured(status.steps);
@@ -1108,10 +1126,11 @@ $('login').addEventListener('submit', async (e) => {
   const invalid = [...form.querySelectorAll<HTMLInputElement>('input')].find((i) => !i.checkValidity());
   if (invalid) {
     invalid.focus();
-    return error(invalid.type === 'email' ? strings.email + ' ?' : strings.password + ' ?');
+    // Texte de l'extension, affiché tel quel (pas une erreur technique à traduire)
+    return problem({ text: invalid.type === 'email' ? strings.email + ' ?' : strings.password + ' ?' });
   }
   const err = await signIn($<HTMLInputElement>('email').value, $<HTMLInputElement>('password').value);
-  if (err) return error(err === 'Invalid login credentials' ? strings.badCredentials : err);
+  if (err) return error(err, 'login');
   await render();
 });
 
@@ -1297,7 +1316,8 @@ async function startMode(k: TypeKey) {
   if ((k === 'html' || k === 'sandbox') && !(await browser.storage.local.get(NOTICE_KEY))[NOTICE_KEY]) {
     pendingNotice = k;
     show('notice', true);
-    $('notice-ok').setAttribute('aria-checked', 'false');
+    // Un seul bouton principal à l'écran : celui de l'avertissement remplace « Démarrer » le temps du rappel
+    show('foot-mode', false);
     $('notice-ok').focus();
     return;
   }
@@ -1323,7 +1343,6 @@ async function startMode(k: TypeKey) {
 const NOTICE_KEY = 'fd.htmlNoticeOk';
 let pendingNotice: TypeKey | null = null;
 $('notice-ok').addEventListener('click', () => {
-  $('notice-ok').setAttribute('aria-checked', 'true');
   if (!pendingNotice) return;
   const k = pendingNotice;
   pendingNotice = null;
@@ -1381,18 +1400,64 @@ async function startRequest(
       (m === 'clicks' || m === 'html') && hasDebugger
         ? tabSize(sizeKey() as TabSizeKey, { w: 0, h: 0 })
         : null,
+    // e2e seulement (build WXT_E2E=1) : barre simulée muette ou refusée, pour voir l'attente du démarrage
+    ...(import.meta.env.WXT_E2E === '1' && e2eFakeBar() ? { fakeBar: e2eFakeBar() } : {}),
   };
 }
+function e2eFakeBar(): 'refused' | 'silent' | undefined {
+  const v = sessionStorage.getItem('fd.e2e.fakeBar');
+  return v === 'refused' || v === 'silent' ? v : undefined;
+}
 /** Démarre la capture depuis le popup. */
+/** Délai avant de montrer l'attente : en dessous, la capture démarre sans que rien ne clignote. */
+const START_WAIT_MS = 500;
+/**
+ * Attente du démarrage (la barre peut mettre jusqu'à 5 s à répondre, popup resté ouvert) : le bouton
+ * « Démarrer » laisse la place au bouton occupé « Démarrage… » de l'encart d'autorisation, et les réglages
+ * du mode ne répondent plus. Popup rouvert après coup : il montre directement l'état final.
+ */
+function setStartWait(on: boolean) {
+  if (on) $('setup').setAttribute('aria-busy', 'true');
+  else $('setup').removeAttribute('aria-busy');
+  $('mv-rows').inert = on;
+  $('dest-row').inert = on;
+  ($('mv-back') as HTMLButtonElement).disabled = on;
+  // Désactivés À L'ŒIL aussi (recette UX) : un réglage qui a l'air actif mais ne répond pas fait croire à
+  // une panne. Seuls ceux que l'attente a désactivés sont rétablis ensuite.
+  const controls = '#mv-back, #dest-row button, #mv-rows :is(button, [role="switch"], [role="radio"], input)';
+  for (const c of $('setup').querySelectorAll<HTMLElement>(controls)) {
+    if (on && c.getAttribute('aria-disabled') !== 'true') {
+      c.setAttribute('aria-disabled', 'true');
+      c.dataset.wait = '1';
+    } else if (!on && c.dataset.wait) {
+      c.removeAttribute('aria-disabled');
+      delete c.dataset.wait;
+    }
+  }
+  if (on) {
+    show('foot-mode', false);
+    show('foot-perm', true);
+  } else if ($('perm').hidden) {
+    show('foot-perm', false);
+    syncFeet();
+  }
+}
 async function startCapture(hasDebugger: boolean) {
   error(null);
+  let wait: ReturnType<typeof setTimeout> | undefined;
   try {
     const req = await startRequest(hasDebugger);
     if (!req) return;
+    wait = setTimeout(() => setStartWait(true), START_WAIT_MS);
     await send(req);
+    clearTimeout(wait);
+    setStartWait(false);
     await render();
   } catch (err) {
     error((err as Error).message);
+  } finally {
+    clearTimeout(wait);
+    setStartWait(false);
   }
 }
 

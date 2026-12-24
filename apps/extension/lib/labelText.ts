@@ -9,7 +9,11 @@ import { looksTechnical } from '@flowdsiml/core';
 export const INTERACTIVE = 'a,button,input,select,textarea,label,[role],[onclick],[tabindex]';
 
 export function labelText(el: Element): string {
-  if (el instanceof HTMLInputElement) return '';
+  if (el instanceof HTMLInputElement) {
+    // Un bouton écrit en <input> porte son libellé dans `value` (« Login », « Envoyer ») : c'est le texte
+    // du bouton, pas une saisie. Tout autre champ reste sans nom ici : jamais ce qu'on y a tapé.
+    return ['submit', 'button', 'reset'].includes(el.type) ? el.value : '';
+  }
   if (el.matches(INTERACTIVE) || !el.firstElementChild) {
     const text = (el as HTMLElement).innerText ?? el.textContent ?? '';
     const first = text.split(/[\r\n]+/).find((l) => l.trim()) ?? '';

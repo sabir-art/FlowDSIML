@@ -80,6 +80,25 @@ export const fr = {
   errPageText: 'Ouvrez la page à capturer.',
   errOfflineTitle: 'Vous êtes hors ligne',
   errOfflineText: 'Vérifiez votre connexion.',
+  // Erreurs techniques (Chrome, serveur) dites en mots simples : lib/errorText.ts
+  errNetworkTitle: 'Connexion impossible',
+  errNetworkText: 'Vérifiez votre connexion à Internet, puis réessayez.',
+  errSession: 'Votre session a expiré. Reconnectez-vous.',
+  errTooMany: 'Trop d’essais. Patientez une minute, puis réessayez.',
+  errEmailUnconfirmed:
+    'Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien de l’e-mail de confirmation, puis reconnectez-vous.',
+  errLogin: 'La connexion a échoué. Réessayez dans un instant.',
+  errLoad: 'Vos espaces n’ont pas pu être chargés. Fermez l’extension, puis rouvrez-la.',
+  errStart: 'La capture n’a pas démarré. Rechargez la page à capturer, puis réessayez.',
+  errCapture: 'La dernière étape n’a pas été capturée. Refaites le clic.',
+  // Même message, sur la barre de la page suivante, quand la page est partie avant la capture
+  missedTitle: 'La dernière étape n’a pas été capturée',
+  missedSub: 'Refaites le clic.',
+  // Lot 14 (décision UX du 20/12) : le focus entre dans un cadre que la barre ne peut pas écouter
+  frameTitle: 'Les clics dans ce cadre ne sont pas capturés',
+  frameSubClicks: 'Cliquez à côté du cadre pour garder l’écran.',
+  frameSubHtml: 'Utilisez « Ajouter cette page » pour garder l’écran.',
+  frameVideo: 'Les clics dans ce cadre ne sont pas repérés.',
   retry: 'Réessayer',
   back: 'Retour',
   defaultFrame: 'Cadre par défaut',
@@ -306,7 +325,20 @@ export const fr = {
   toCapture_one: '{{n}} étape à capturer',
   toCapture_other: '{{n}} étapes à capturer',
   videoNewOnly: 'Vidéo\u202f: nouvelle démo seulement',
-  guideChip: 'Étape à capturer\u202f: {{title}} ({{n}} / {{total}})',
+  // Puce de la barre : le compteur d'abord, c'est le titre qui se coupe (recette UX du lot 10)
+  guideChip: '{{n}} / {{total}} · {{title}}',
+  // Nom accessible, infobulle et annonce de la puce
+  guideChipFull: 'Étape à capturer\u202f: {{title}} ({{n}} / {{total}})',
+  // Après la dernière étape à capturer : carte affichée une fois
+  guideDoneTitle: 'Toutes les étapes sont capturées',
+  guideDoneSub: 'Les clics suivants ajouteront des étapes à la fin.',
+  guideContinue: 'Continuer',
+  // Vérification : capture prise après la dernière étape à remplir
+  newStep: 'Nouvelle étape',
+  // « Ajouter à une démo » depuis le popup : destination et bouton de la vérification des captures
+  appendDest: 'Destination : ajout à « {{demo}} », à la fin',
+  appendSend_one: 'Flouter et ajouter {{count}} étape',
+  appendSend_other: 'Flouter et ajouter {{count}} étapes',
   // A8 : capture HTML
   typeHtml: 'Capture HTML',
   typeHtmlHelp: 'Page reproduite et modifiable',
@@ -381,6 +413,15 @@ export const fr = {
   barPages_other: '{{n}} pages',
   barPaused: 'En pause',
   barPausedNote: 'Vos clics ne sont pas capturés',
+  // Fenêtre de moins de 650 px : version courte, écrite en entier (jamais de phrase d'état coupée)
+  barPausedShort: 'Clics non capturés',
+  // Vidéo : ce que la pause change (recette UX), même repli que les autres modes
+  barPausedVideo: 'L’écran et le son ne sont pas enregistrés',
+  barPausedVideoShort: 'Rien n’est enregistré',
+  // Nom accessible de la barre : le mode y reste quand son nom est masqué à l'écran (barre repliée)
+  barLabelClicks: 'Capture d’écrans en cours',
+  barLabelSandbox: 'Sandbox en cours',
+  barLabelVideo: 'Vidéo en cours',
   barHtmlNote: 'Chaque clic devient une étape',
   barSandboxNote: 'Chaque page visitée est ajoutée',
   barAddPage: 'Ajouter cette page',
@@ -445,6 +486,8 @@ export const fr = {
   destChangeLabel: 'Changer la destination',
   destTitle: 'Destination',
   modesHelp: 'Choisissez un mode pour voir ses réglages. Entrée ouvre votre dernier choix.',
+  htmlTip:
+    'Acceptez les cookies et fermez les fenêtres avant de démarrer : la première page est copiée telle quelle.',
   modesHelpFirst: 'Choisissez un mode pour voir ses réglages.',
   prefsTitle: 'Réglages de capture',
   prefsSaved: 'Réglages mémorisés pour les prochaines captures.',
@@ -481,6 +524,7 @@ export const fr = {
   offSpace: 'Désactivé par l’espace',
   offDomain: 'Non autorisé sur {{domain}}',
   noticeOk: 'Compris',
+  noticeStart: 'J’ai compris, démarrer la capture',
   noticeTitle: 'Avant votre première capture HTML',
   htmlNotice:
     'Capturez uniquement des logiciels que vous êtes autorisé à reproduire. Certaines structures interdisent la copie HTML de leurs écrans\u202f: utilisez alors des captures d’écran.',

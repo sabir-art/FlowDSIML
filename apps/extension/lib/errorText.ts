@@ -1,0 +1,62 @@
+/**
+ * Message d'erreur montré à la personne (popup, vérification avant l'envoi) : toujours en français et en mots
+ * simples (D5, microcopy §erreurs : ce qui s'est passé, puis quoi faire). Un message technique de Chrome ou
+ * du serveur (souvent en anglais) n'est jamais affiché tel quel : il est reconnu, ou remplacé par une phrase
+ * selon le moment de l'échec.
+ */
+import { PAGE_NOT_CAPTURABLE } from './capturable';
+import { strings } from './i18n';
+
+/** Moment de l'échec : connexion, chargement des espaces, démarrage, capture en cours, envoi. */
+export type ErrorMoment = 'login' | 'load' | 'start' | 'capture' | 'send';
+
+export type ErrorText = { title?: string; text: string; retry?: boolean };
+
+/** Messages écrits par l'extension elle-même, déjà en français : affichés tels quels. */
+const OWN = new Set<string>(['Format mobile : pas encore disponible dans cette version.']);
+
+const RULES: Array<{ re: RegExp; to: () => ErrorText }> = [
+  // Adresse connue d'avance comme impossible à capturer : la capture n'a pas été tentée
+  {
+    re: new RegExp(`^${PAGE_NOT_CAPTURABLE}$`),
+    to: () => ({ title: strings.errPageTitle, text: strings.errPageText, retry: true }),
+  },
+  { re: /invalid login credentials/i, to: () => ({ text: strings.badCredentials }) },
+  { re: /email not confirmed/i, to: () => ({ text: strings.errEmailUnconfirmed }) },
+  { re: /rate limit|too many requests|\b429\b/i, to: () => ({ text: strings.errTooMany }) },
+  {
+    re: /failed to fetch|networkerror|network request failed|load failed|err_internet|err_network/i,
+    to: () => ({ title: strings.errNetworkTitle, text: strings.errNetworkText }),
+  },
+  {
+    re: /^non connecté$|jwt|not authenticated|invalid refresh token|session (?:not found|missing|expired)|\b401\b/i,
+    to: () => ({ text: strings.errSession }),
+  },
+  {
+    // Page système, boutique de Chrome, onglet fermé : Chrome refuse la capture
+    re: /activetab|chrome pages cannot|cannot access|cannot be scripted|extensions gallery|no tab with id|chrome:\/\//i,
+    to: () => ({ title: strings.errPageTitle, text: strings.errPageText, retry: true }),
+  },
+];
+
+const FALLBACK: Record<ErrorMoment, () => string> = {
+  login: () => strings.errLogin,
+  load: () => strings.errLoad,
+  start: () => strings.errStart,
+  capture: () => strings.errCapture,
+  send: () => strings.vrError,
+};
+
+/** Vrai si le message est un texte de l'extension (table des textes, ou message français du service). */
+function isOwn(raw: string): boolean {
+  return OWN.has(raw) || (Object.values(strings) as string[]).includes(raw);
+}
+
+export function errorText(raw: string, moment: ErrorMoment): ErrorText {
+  const msg = raw.trim();
+  if (isOwn(msg)) return { text: msg };
+  // Le texte technique n'est jamais affiché : il reste dans la console, pour le diagnostic
+  console.debug('[TutoClick] erreur technique :', msg);
+  for (const r of RULES) if (r.re.test(msg)) return r.to();
+  return { text: FALLBACK[moment]() };
+}
