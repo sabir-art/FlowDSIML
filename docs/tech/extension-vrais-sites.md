@@ -542,3 +542,33 @@ Contrat du dev : `docs/tech/vivant-scripts-et-cadres.md` §3.2 et §5. L'enregis
   et aucun cadre dans le document, comme avant.
 - Test : `e2e/html-cadres.e2e.cjs` (9 contrôles, rouge avant), `lib/liveFrames.test.ts`.
 
+### Mesure EspoCRM en vivant, avec les scripts à la demande (24 décembre)
+
+Démo publique d'EspoCRM, capture Sandbox de cinq écrans (accueil, sociétés, fiche, opportunités, agenda), réglage
+`chunks` allumé (`VIVANT_PLUS=chunks` sur `e2e/banc/vrais-sites.cjs`), puis relecture avec le lecteur de `main`
+(`buildLiveHost`, commit 83e5ceab), sans rien envoyer.
+
+| Mesure | Résultat |
+|---|---|
+| Ressources chargées par la vraie page | 48, dont 17 fichiers de script : très loin des 250 entrées du navigateur |
+| Scripts du document | 7, soit 3,12 Mo |
+| Scripts à la demande gardés (`chunks`) | 10 à 13 selon l'écran, soit 2,2 à 2,75 Mo |
+| Total de scripts par écran | 5,3 à 5,9 Mo, pour un plafond de 15 Mo |
+| Rechargement de la page après le début de la capture | Aucun écart (11 scripts à la demande avec ou sans) |
+
+**Un menu répond-il ? Non, et les scripts à la demande n'y sont pour rien.** Deux causes, hors de l'extension :
+
+1. **Le lecteur et la réception retirent tout `<script>` sans marque, y compris les blocs de données**
+   (`<script type="application/json">`), que l'extension laisse en place parce qu'ils ne s'exécutent pas. EspoCRM y
+   range la configuration de son chargeur (`data-name="loader-params"`). Sans elle, la page rejouée réclame 30
+   fichiers qui n'existent pas (`client/lib/transpiled/src/…`) et ne démarre pas. Essai, sur une copie de travail hors
+   dépôt : en laissant passer ces blocs de données dans `buildLiveSrcdoc`, les demandes tombent de 30 à 3 et
+   l'application démarre.
+2. **Elle démarre alors sur son écran de connexion**, puis affiche « Not found » : elle lit sa session dans le
+   stockage du navigateur (cookie ou localStorage), que l'enregistrement ne porte pas (voulu : ce sont des jetons).
+   Elle demande l'écran de connexion et un gabarit, jamais chargés pendant la capture.
+
+Suite proposée au dev et au chef : (1) garder les blocs de données JSON à la lecture et à la réception, avec le même
+remplacement des données personnelles que le document ; (2) décider si l'on porte un état de stockage choisi, sans
+jeton, ou si ces applications restent en copie fixe.
+
