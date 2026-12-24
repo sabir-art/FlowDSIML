@@ -108,19 +108,14 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
         (await page.getByRole('searchbox').count()) === 0,
       'médiathèque vide : seulement la zone d’import, ni recherche ni filtres',
     );
-    // r115 : l'état vide montre les types acceptés (Image, Logo, Police), pas de vidéo ni de PDF
-    const tiles = await page
-      .locator('.fd-es-tile')
-      .evaluateAll((l) => l.map((x) => `${x.querySelector('svg')?.getAttribute('class')}|${x.textContent}`));
+    // r109 Z1-10 : la carte d'import seule, avec la phrase des types acceptés sous les formats ; plus d'illustration
     ok(
-      tiles.length === 3 &&
-        /lucide-image\b.*\|Image$/.test(tiles[0]) &&
-        /lucide-shapes.*\|Logo$/.test(tiles[1]) &&
-        /lucide-type.*\|Police$/.test(tiles[2]) &&
+      (await page.locator('.fd-es').count()) === 0 &&
         (await page
+          .locator('.fd-dz')
           .getByText('Images, logos et polices importés ici servent dans toutes les démos de l’espace.')
           .count()) === 1,
-      `r115 : état vide « Image, Logo, Police » et texte des types acceptés (${tiles.join(' ; ')})`,
+      'Z1-10 : médiathèque vide, la carte d’import seule, avec la phrase des types acceptés',
     );
     await shot(page, 'media-vide');
 

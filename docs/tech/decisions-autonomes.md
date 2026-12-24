@@ -3613,3 +3613,18 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   comme vignette » n'est proposée que sur l'étape vidéo affichée (l'image vient du canevas) ; la vidéo est publiée
   sans masque de l'éditeur, l'image est donc prise telle quelle.
 - Démo dupliquée : garde le chemin de la vignette de l'original (même espace), comme avant pour `cover_path`.
+
+## 24/12 · r109 lot A, A1 états vides (dev)
+
+- `EmptyState` (packages/ui, autorisé par le chef pour ce lot) : la prop `preview` (aperçus avec de faux noms,
+  fausses clés, fausses dates) est remplacée par `illustration={2|3}`, des lignes grises sans texte. Les 20 aperçus de
+  `components/EmptyPreviews.tsx` et leurs textes `emptyPreview.*` sont retirés : la règle « aucun texte lisible »
+  vaut pour tous les états vides (Z5-01), pas seulement les 10 pages de la spec.
+- La règle EMPTY-01 « l'action de l'en-tête n'est jamais répétée dans l'état vide » est remplacée par A1 : les
+  tests qui la vérifiaient (etats-vides, l48b-vides, cles-acces, center) attendent maintenant l'action principale.
+- Actions empilées à 390 px : la boîte des actions prend la largeur de son contenu ; si tout ne tient pas, elle
+  prend toute la largeur et chaque bouton s'étire sur sa ligne (pas de calcul en script).
+- Médiathèque vide (Z1-10) : la carte d'import seule, avec la phrase sous les formats (`note` de FileDropzone) ;
+  un lecteur, qui n'a pas la carte, voit un état vide simple (icône et titre).
+- « Créer une formation » (Apprenants, Centre › Sections) ouvre la fenêtre des formations sur le champ de la
+  nouvelle, comme le guide du Centre ; seulement pour qui peut gérer les formations.

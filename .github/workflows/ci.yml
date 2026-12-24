@@ -766,6 +766,13 @@ jobs:
           cd apps/web
           for th in light dark; do for w in 1440 390; do THEME=$th WIDTH=$w node e2e/vignette-choisie.e2e.cjs || echo "NOT OK - arrêt du script ($th $w)"; done; done | tee /tmp/e2e-vignette-choisie.log
           ! grep -q '^NOT OK' /tmp/e2e-vignette-choisie.log
+      - name: 'États vides : action principale = fenêtre de l’en-tête (r109 A1), clair et sombre, 1440 et 390 px'
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do for w in 1440 390; do THEME=$th WIDTH=$w node e2e/etat-vide-actions.e2e.cjs || echo "NOT OK - arrêt du script ($th $w)"; done; done | tee /tmp/e2e-etat-vide.log
+          ! grep -q '^NOT OK' /tmp/e2e-etat-vide.log
       - name: 'Apprenants : relances et variables (learners)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/learners.e2e.cjs

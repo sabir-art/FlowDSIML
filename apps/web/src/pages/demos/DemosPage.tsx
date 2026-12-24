@@ -51,7 +51,6 @@ import {
 } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { Alert, Button, EmptyState, PageHeader, Select } from '@flowdsiml/ui';
-import { DemosPreview, FolderPreview, SandboxPreview } from '../../components/EmptyPreviews';
 import { TourDialog } from '../../help/TourDialog';
 import { NoMatch } from '../../components/empty/NoMatch';
 import { completionRate, contentType, countTrend, rateTrend, type ContentType } from '@flowdsiml/core';
@@ -743,8 +742,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   <span className="ph-wide">{t('demos.installExtension')}</span>
                 </Link>
               )}
-            {/* EMPTY-01 : l'action de création est toujours dans l'en-tête, même liste vide (jamais répétée
-                dans l'état vide) */}
+            {/* L'action de création reste dans l'en-tête, même liste vide ; r109 A1 la reprend dans l'état vide */}
             {editable && (
               <Button
                 variant="primary"
@@ -1324,23 +1322,37 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
               )}
 
               {demos.length === 0 && sandbox ? (
-                // EMPTY-01 : l'action « Nouveau Sandbox » est dans l'en-tête, jamais répétée ici
+                // r109 A1 : l'action principale reprend celle de l'en-tête (même fenêtre)
                 <EmptyState
-                  preview={<SandboxPreview />}
+                  illustration={2}
                   title={t('sandboxPage.emptyTitle')}
                   body={t('sandboxPage.emptyBody')}
+                  action={
+                    editable && (
+                      <Button variant="primary" icon={<Plus />} onClick={openNew}>
+                        {t('sandboxPage.new')}
+                      </Button>
+                    )
+                  }
                 />
               ) : demos.length === 0 ? (
-                // EMPTY-01 : aperçu du résultat ; « Nouvelle démo » reste dans l'en-tête ; « Voir un exemple »
-                // ouvre la démo d'exemple fictive (Acme CRM) dans le lecteur, sans statistiques
+                // r109 A1 : « Nouvelle démo » (même fenêtre que l'en-tête), puis « Voir un exemple », qui ouvre
+                // la démo d'exemple fictive (Acme CRM) dans le lecteur, sans statistiques
                 <EmptyState
-                  preview={<DemosPreview />}
+                  illustration={2}
                   title={editable ? t('demos.empty.title') : t('demos.empty.titleViewer')}
                   body={editable ? t('demos.empty.body') : t('demos.empty.bodyViewer')}
                   action={
-                    <Button variant="default" icon={<Play />} onClick={() => setExample(true)}>
-                      {t('demos.empty.example')}
-                    </Button>
+                    <>
+                      {editable && (
+                        <Button variant="primary" icon={<Plus />} onClick={openNew}>
+                          {t('demos.new')}
+                        </Button>
+                      )}
+                      <Button variant="default" icon={<Play />} onClick={() => setExample(true)}>
+                        {t('demos.empty.example')}
+                      </Button>
+                    </>
                   }
                 />
               ) : visible.length === 0 && inView.length === 0 && scope === 'archived' ? (
@@ -1352,7 +1364,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
               ) : visible.length === 0 && inView.length === 0 && folder !== 'all' ? (
                 // EMPTY-01 : « Nouvelle démo » de l'en-tête crée déjà dans le dossier ouvert
                 <EmptyState
-                  preview={<FolderPreview />}
+                  illustration={2}
                   title={t('demos.empty.folderTitle')}
                   body={t('demos.empty.folderBody', { folder: scopeName ?? '' })}
                 />

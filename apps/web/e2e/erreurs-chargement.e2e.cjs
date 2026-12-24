@@ -419,7 +419,8 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
       zone: 'main',
       route: '/media',
       read: 'media',
-      empty: 'La médiathèque est vide',
+      // r109 Z1-10 : la médiathèque vide n'a plus que la carte d'import, au titre propre au premier fichier
+      empty: 'Importer votre premier fichier',
       active: 'Importer…',
     },
     {

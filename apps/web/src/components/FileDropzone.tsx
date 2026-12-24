@@ -32,6 +32,7 @@ export function FileDropzone({
   onRemove,
   removeLabel,
   title,
+  note,
   pickLabel,
   className,
 }: {
@@ -41,6 +42,8 @@ export function FileDropzone({
   multiple?: boolean;
   /** Ligne d'aide de l'état vide : formats et taille. */
   hint: string;
+  /** Phrase de plus sous les formats, à vide seulement (r109 Z1-10 : à quoi servent les fichiers). */
+  note?: string;
   /** Icône de la tuile à vide (par défaut une image ; FileUp pour un CSV, un son, des sous-titres). */
   icon?: ReactNode;
   /** Fichier en place : son nom, ses détails (type, poids, date) et son aperçu. */
@@ -168,6 +171,7 @@ export function FileDropzone({
             </b>
             {busy && bar}
             <span>{hint}</span>
+            {note && !busy && <span>{note}</span>}
           </>
         )}
       </div>

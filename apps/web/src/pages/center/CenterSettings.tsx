@@ -494,6 +494,10 @@ export function CenterSettings() {
               counts={counts}
               onChange={setSections}
               onManage={() => setManaging(true)}
+              onCreate={() => {
+                setCreating(true);
+                setManaging(true);
+              }}
               onAdd={(type) => setSecDialog({ mode: 'new', type })}
               onEdit={(section) => setSecDialog({ mode: 'edit', section })}
               onRename={(section) => setSecDialog({ mode: 'rename', section })}

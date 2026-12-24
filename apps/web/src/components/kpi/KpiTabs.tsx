@@ -12,7 +12,6 @@ import { formatDate, formatNumber, unit } from '../../lib/format';
 import { Sk } from '../Skeleton';
 import './kpi.css';
 import { EmptyState } from '@flowdsiml/ui';
-import { AnalyticsPreview } from '../EmptyPreviews';
 
 /** L47-01 : 4 indicateurs (les visiteurs récurrents ont leur bloc ; les clics vont sous « Étape par étape »). */
 export type KpiKey = 'views' | 'visitors' | 'completion' | 'leads';
@@ -364,7 +363,7 @@ export function MetricTable({
       {sorted.length === 0 ? (
         <EmptyState
           level={3}
-          preview={<AnalyticsPreview />}
+          illustration={2}
           title={t('empty.analyticsTitle')}
           body={t('empty.analyticsBody')}
         />

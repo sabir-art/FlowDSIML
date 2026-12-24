@@ -56,16 +56,16 @@ const MOBILE = WIDTH < 768;
     ok(
       (await page
         .getByText(
-          'Une clé permet à un outil de l’espace (CRM, intranet) de lire vos démos, leurs statistiques ou leurs leads.',
+          'Une clé permet à un outil de l’espace de lire vos démos, leurs statistiques ou leurs leads.',
         )
         .count()) === 1,
       'liste vide : « Aucune clé pour l’instant » et sa phrase',
     );
-    // §3 (retours du 24/11, 2e série) : une seule « Créer une clé », dans l'en-tête de la page
+    // r109 A1 (remplace §3 du 24/11) : « Créer une clé » dans l'en-tête et en action principale de l'état vide
     ok(
-      (await page.getByRole('button', { name: 'Créer une clé' }).count()) === 1 &&
-        (await page.locator('.stg-empty').getByRole('button').count()) === 0,
-      'liste vide : une seule « Créer une clé », dans l’en-tête (aucun bouton dans l’état vide)',
+      (await page.getByRole('button', { name: 'Créer une clé' }).count()) === 2 &&
+        (await page.locator('.fd-es').getByRole('button', { name: 'Créer une clé' }).count()) === 1,
+      'liste vide : « Créer une clé » dans l’en-tête et dans l’état vide (r109 A1)',
     );
     // « Utiliser l'API » est visible aussi sans clé
     const api = page.locator('section.ak-api');

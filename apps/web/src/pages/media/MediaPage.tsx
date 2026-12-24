@@ -19,7 +19,6 @@ import {
 } from 'lucide-react';
 import { Button, EmptyState, Modal } from '@flowdsiml/ui';
 import { LoadError } from '../../components/Skeleton';
-import { MediaPreview } from '../../components/EmptyPreviews';
 import { foldText } from '@flowdsiml/core';
 import { AppPage } from '../../components/AppPage';
 import { FileDropzone } from '../../components/FileDropzone';
@@ -149,6 +148,7 @@ export function MediaPage() {
           multiple
           title={t(empty ? 'media.importFirst' : 'media.dropHere')}
           hint={t('media.pageHint')}
+          note={empty ? t('media.emptyBody') : undefined}
           pickLabel={t('dropzone.import')}
           busy={m.busy}
           busyLabel={t('media.uploading')}
@@ -175,14 +175,8 @@ export function MediaPage() {
           onRetry={() => void m.load()}
         />
       )}
-      {/* EMPTY-01 : la zone d'import (en haut) est l'action ; l'état vide montre ce que la médiathèque contiendra */}
-      {empty && (
-        <EmptyState
-          preview={<MediaPreview />}
-          title={t('media.emptyTitle')}
-          body={editable ? t('media.emptyBody') : t('media.noneYet')}
-        />
-      )}
+      {/* r109 Z1-10 : à vide, la carte d'import seule (avec la phrase) ; un lecteur, sans carte, lit l'état vide */}
+      {empty && !editable && <EmptyState icon={<ImageIcon />} title={t('media.emptyTitle')} />}
       {/* Médiathèque vide : seulement la zone d'import (ni recherche ni filtres sur une liste vide) */}
       {!empty && files !== null && (
         <>

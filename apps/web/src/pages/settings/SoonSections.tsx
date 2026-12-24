@@ -24,7 +24,6 @@ import { Menu } from '../../components/Menu';
 import '../editor/vars/vars.css';
 import { Alert, Button, EmptyState, Modal } from '@flowdsiml/ui';
 import { LoadError } from '../../components/Skeleton';
-import { VariablesPreview } from '../../components/EmptyPreviews';
 
 type Row = Tables<'variables'>;
 
@@ -122,11 +121,7 @@ export function VariablesSettings() {
           />
         ) : vars && vars.length === 0 ? (
           // EMPTY-01 : « Nouvelle variable » n'est que dans l'en-tête de la page
-          <EmptyState
-            preview={<VariablesPreview />}
-            title={t('vars.emptyTitle')}
-            body={t('vars.emptyBody')}
-          />
+          <EmptyState illustration={3} title={t('vars.emptyTitle')} body={t('vars.emptyBody')} />
         ) : (
           <table className="stg-table st-vars-table">
             <caption className="sr-only">{t('settings.variables')}</caption>

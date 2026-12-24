@@ -33,7 +33,6 @@ import {
 } from './glossaryCsv';
 import './glossary.css';
 import { Button, Modal, EmptyState } from '@flowdsiml/ui';
-import { GlossaryPreview } from '../../components/EmptyPreviews';
 import { FileUp } from 'lucide-react';
 import { FileDropzone, isCsvFile } from '../../components/FileDropzone';
 import { ShownError } from '../../lib/errors';
@@ -167,11 +166,7 @@ export function GlossarySettings() {
           <LoadError title={t('loading.pageError')} body={t('loading.errorBody')} onRetry={retry} />
         ) : terms && terms.length === 0 ? (
           // EMPTY-01 : « Ajouter un terme » n'est que dans l'en-tête de la page
-          <EmptyState
-            preview={<GlossaryPreview />}
-            title={t('glossary.emptyTitle')}
-            body={t('glossary.emptyBody')}
-          />
+          <EmptyState illustration={3} title={t('glossary.emptyTitle')} body={t('glossary.emptyBody')} />
         ) : (
           <>
             <p className="sr-only" role="status">

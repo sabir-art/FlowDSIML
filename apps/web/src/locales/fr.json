@@ -3799,7 +3799,7 @@
     "empty": {
       "title": "Créez votre première démo",
       "titleViewer": "Aucune démo pour l’instant",
-      "body": "Ouvrez votre logiciel métier et lancez une capture : chaque clic devient une étape, avec sa bulle d’explication.",
+      "body": "Capturez votre logiciel avec l’extension, ou importez des écrans.",
       "bodyViewer": "Les démos de l’espace apparaîtront ici.",
       "archivedTitle": "Aucune démo archivée",
       "archivedBody": "Archivez une démo depuis son menu « … » pour la retirer des listes sans la supprimer.",
@@ -4364,8 +4364,8 @@
       "done": "Le lien personnalisé de {{name}} est désactivé."
     },
     "empty": {
-      "noPath": "Aucune formation pour l'instant",
-      "noPathHint": "Une formation regroupe des démos à suivre dans l'ordre. Créez-en une pour suivre la progression des apprenants identifiés.",
+      "noPath": "Aucune formation pour l’instant",
+      "noPathHint": "Une formation regroupe des démos à suivre dans l’ordre. Créez-en une pour suivre la progression.",
       "none": "Aucun apprenant identifié",
       "noneHint": "Un apprenant apparaît dès qu'il remplit le formulaire d'une démo ou ouvre son lien personnalisé.",
       "askAdmin": "Seuls les propriétaires et admins de l’espace peuvent créer des formations."
@@ -4643,7 +4643,7 @@
     "protected_other": "{{count}} protégés par mot de passe",
     "visibleHelp": "Une section masquée n’apparaît pas sur la page, mais une formation masquée reste accessible à ceux qui ont son lien personnel. Les démos en brouillon ne sont jamais montrées.",
     "visibleEmpty": "Aucune formation à afficher",
-    "visibleEmptyHelp": "Une formation regroupe des démos publiées en modules. Créez-en une pour la proposer dans le centre.",
+    "visibleEmptyHelp": "Créez une formation pour la proposer dans le centre.",
     "access": "Accès à la page",
     "accessLink": "Toute personne avec le lien",
     "accessLinkHint": "Sans identification",
@@ -7162,7 +7162,7 @@
     "new": "Nouveau Sandbox",
     "all": "Tous les Sandbox",
     "emptyTitle": "Aucun Sandbox",
-    "emptyBody": "Capturez quelques pages en HTML avec l'extension : leurs liens sont reliés automatiquement.",
+    "emptyBody": "Capturez quelques pages en HTML avec l’extension : leurs liens sont reliés automatiquement.",
     "pages_one": "{{count}} page",
     "pages_other": "{{count}} pages",
     "mine": "Mes Sandbox",
@@ -7385,7 +7385,7 @@
     "revoke": "Révoquer",
     "note": "Une clé révoquée cesse de fonctionner tout de suite. Seuls les propriétaires et administrateurs voient cette page.",
     "emptyTitle": "Aucune clé pour l’instant",
-    "emptyBody": "Une clé permet à un outil de l’espace (CRM, intranet) de lire vos démos, leurs statistiques ou leurs leads.",
+    "emptyBody": "Une clé permet à un outil de l’espace de lire vos démos, leurs statistiques ou leurs leads.",
     "createTitle": "Créer une clé d’accès",
     "createConfirm": "Créer la clé",
     "name": "Nom",
@@ -7508,42 +7508,6 @@
       "link": "Liens personnalisés",
       "page": "Page de la démo"
     }
-  },
-  "emptyPreview": {
-    "gloss1a": "Fiche client",
-    "gloss1b": "Compte",
-    "gloss2a": "Opportunité",
-    "gloss2b": "Affaire",
-    "gloss3a": "Devis",
-    "gloss3b": "Proposition commerciale",
-    "tagSales": "Ventes",
-    "tagTraining": "Formation",
-    "demo1": "Onboarding CRM",
-    "demo2": "Relance des devis",
-    "key1": "CRM de l’équipe",
-    "key1Meta": "tc_••••••••3f2a · créée le 12 nov.",
-    "key2": "Intranet",
-    "key2Meta": "tc_••••••••91c0 · créée le 4 nov.",
-    "hook1": "Nouveau lead",
-    "hook2": "Démo terminée",
-    "active": "Actif",
-    "var1": "prenom",
-    "var2": "logiciel",
-    "conn1": "Alertes analytics",
-    "connected": "Connecté",
-    "steps_one": "{{count}} étape",
-    "steps_other": "{{count}} étapes",
-    "mediaImage": "Image",
-    "mediaLogo": "Logo",
-    "mediaFont": "Police",
-    "lead1": "Onboarding CRM · 28 nov.",
-    "lead2": "Relance des devis · 27 nov.",
-    "visits": "visites",
-    "alert": "Taux de complétion sous 50 %",
-    "alertMeta": "Onboarding CRM · chaque lundi",
-    "course": "Prise en main d’Acme CRM",
-    "modules_one": "{{count}} module",
-    "modules_other": "{{count}} modules"
   },
   "orb": {
     "look": {
@@ -8841,7 +8805,7 @@
     "count": "{{shown}} sur {{total}}",
     "empty": {
       "title": "Aucun téléchargement pour l’instant",
-      "body": "Chaque export d’une démo en PDF, HTML, SCORM ou MP4 s’affichera ici, avec le membre, le format et l’heure."
+      "body": "Chaque export en PDF, HTML, SCORM ou MP4 s’affichera ici."
     },
     "none": {
       "title": "Aucun téléchargement ne correspond à ces filtres",
