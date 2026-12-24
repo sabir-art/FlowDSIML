@@ -6513,14 +6513,7 @@
       "visitors": "Visiteurs",
       "completion": "Complétion",
       "leads": "Leads",
-      "views_one": "{{n}} vue",
-      "views_other": "{{n}} vues",
-      "visitors_one": "{{n}} visiteur",
-      "visitors_other": "{{n}} visiteurs",
-      "completionOf": "{{value}} de complétion",
-      "leads_one": "{{n}} lead",
-      "leads_other": "{{n}} leads",
-      "label": "Statistiques des 30 derniers jours : {{list}}. Ouvrir Analytics"
+      "more": "sur les 30 derniers jours. Ouvrir Analytics"
     }
   },
   "console": {

@@ -6,6 +6,7 @@
  * accessible avec les 4 valeurs. Au-dessus de 768 px, rien ne change (les 4 tuiles). Faux Supabase. THEME=dark, SHOTS_DIR.
  */
 const { chromium } = require('playwright');
+const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
@@ -43,7 +44,10 @@ const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ').trim();
       w: Math.round(c.getBoundingClientRect().width),
       v: getComputedStyle(c.querySelector('.kpi-band__v')),
       l: getComputedStyle(c.querySelector('.kpi-band__l')),
-      text: c.textContent,
+      text: [...c.children]
+        .filter((x) => !x.matches('.sr-only'))
+        .map((x) => x.textContent)
+        .join(' '),
     }));
     return {
       h: Math.round(r.height),
@@ -70,9 +74,14 @@ const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ').trim();
       JSON.stringify(['Vues', 'Visiteurs', 'Complétion', 'Leads']),
     `libellés courts (${m.text.map(norm)})`,
   );
-  const label = norm(await band.getAttribute('aria-label'));
+  const label = norm(await band.textContent());
+  const { violations } = await new AxeBuilder({ page }).analyze();
   ok(
-    /^Statistiques des 30 derniers jours : \d[\d ]* vues?, \d[\d ]* visiteurs?, \d+ % de complétion, \d[\d ]* leads?\. Ouvrir Analytics$/.test(
+    !violations.some((v) => v.id === 'label-content-name-mismatch'),
+    'axe : le nom accessible contient le texte affiché',
+  );
+  ok(
+    /^\d[\d ]* Vues ?, \d[\d ]* Visiteurs ?, \d+ % Complétion ?, \d[\d ]* Leads ?, sur les 30 derniers jours\. Ouvrir Analytics$/.test(
       label,
     ),
     `nom accessible avec les 4 valeurs (${label})`,
