@@ -51,3 +51,5 @@ Captures :
 - **CI :** celle de 69e22a90 était rouge sur la partie 4, contrôle MOTION-01 (une durée écrite en dur). La correction est dans 7adbb3cd. La CI de 7adbb3cd tournait encore pendant cette recette.
 - **Capture :** `captures/copie-fixe-et-attente.png`.
 - **Verdict :** OK pour « Lire la vidéo », le §8 et VV-01, à valider définitivement quand la CI de 7adbb3cd sera verte.
+
+**Validation finale :** la CI de 7adbb3cd est entièrement verte, vérifiée par l’UX (15 contrôles réussis, 1 ignoré). « Lire la vidéo », le §8 et VV-01 sont validés sans réserve.
