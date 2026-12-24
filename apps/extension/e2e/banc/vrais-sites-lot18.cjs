@@ -35,12 +35,14 @@ module.exports = ({ clic, pause }) => [
         nom: 'connexion avec le compte de démonstration proposé par la page',
         nav: true,
         faire: async (p) => {
-          // La page publie « Login : demo / demo » ; le mot de passe prérempli par la démo n'est pas le bon
+          // Le compte de démonstration est lu dans la page, jamais écrit ici : l'identifiant y est déjà
+          // saisi, et le mot de passe publié par la démo est le même mot
           const mdp = p.locator('input[name="password"]');
           await mdp.waitFor({ timeout: 30000 });
+          const identifiant = await p.locator('input[name="username"]').inputValue();
           await mdp.click({ delay: 120 });
           await p.keyboard.press('Control+A');
-          await p.keyboard.type('demo');
+          await p.keyboard.type(identifiant);
           await pause(300);
           await p.locator('input[type="submit"]').first().click({ delay: 120 });
           await p.locator('a.tmenu, a.tmenulabel, .tmenudiv').first().waitFor({ timeout: 45000 });
@@ -68,14 +70,18 @@ module.exports = ({ clic, pause }) => [
     neutre: null,
     gestes: [
       {
-        nom: 'identifiants publiés par la démo (admin / password) puis « Login »',
+        nom: 'identifiants publiés sur la page d’accueil de la démo, puis « Login »',
         saisie: true,
         nav: true,
         faire: async (p) => {
+          // Lus dans la page (« Use any of the following credentials… : nom / mot de passe »), jamais écrits ici
+          const texte = await p.locator('body').innerText();
+          const [, nom, passe] = /credentials[^\n]*\n+\s*(\S+)\s*\/\s*(\S+)/i.exec(texte) ?? [];
+          if (!nom) throw new Error('identifiants de démonstration introuvables sur la page');
           await p.locator('input[name="username"]').click({ delay: 120 });
-          await p.keyboard.type('admin');
+          await p.keyboard.type(nom);
           await p.locator('input[name="password"]').click({ delay: 120 });
-          await p.keyboard.type('password');
+          await p.keyboard.type(passe);
           await pause(400);
           await p.locator('button[type="submit"]').first().click({ delay: 120 });
           await p.locator('.main-sidebar, #sidebar, .sidebar-menu').first().waitFor({ timeout: 45000 });
