@@ -160,7 +160,7 @@ async function juger(b, cas, envoi) {
   const bulle = guidee ? hotspots.find((h) => h.step_id === steps[0].id) : null;
   if (guidee)
     ok(
-      !!bulle && !!bulle.sel && /^Cliquez sur « .+ »$/.test(bulle.title),
+      !!bulle && !!bulle.sel && /^Cliquez sur «\u00a0.+\u00a0»$/.test(bulle.title),
       `${nom} : le clic capturé devient une bulle sur l'élément cliqué (${bulle ? `« ${bulle.title} », ${bulle.sel}` : 'aucune'})`,
     );
 
