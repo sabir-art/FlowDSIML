@@ -108,7 +108,7 @@ Ces règles portent sur les documents imbriqués, pas sur les scripts. La coque 
 - `chunks` : adresse http(s), 3 Mo par script, **2 000 au plus** (au lieu de 200 pour l'ensemble). Le total de 15 Mo de
   scripts et celui de 30 Mo par enregistrement ne bougent pas : c'est le poids qui compte pour le visiteur.
 - `frames` : 10 au plus, un seul niveau, mêmes contrôles que la page, comptés dans les mêmes totaux.
-- Tout `<iframe>` sans marque déclarée est retiré. Un cadre marqué ne garde que `id`, `name`, `title`, `class`,
+- Tout `<iframe>` sans marque déclarée est retiré, sauf une vidéo ou une carte admise (§8). Un cadre marqué ne garde que `id`, `name`, `title`, `class`,
   `style`, `width` et `height` ; jamais `src`, `srcdoc`, `sandbox` ni `allow`.
 - Safe Browsing vérifie le dossier des `chunks` (un par dossier : 2 000 adresses dépasseraient son délai de 5 s) et les
   adresses des `frames`. Un dossier signalé retire tous ses scripts.
@@ -152,6 +152,11 @@ Un service n'est affiché dans la page que si l'essai réel, avec `allow-scripts
 | Vimeo | image floue, sans lecteur | encart « Vidéo non disponible dans la démo » |
 | Loom | reste blanc | encart « Vidéo non disponible dans la démo » |
 
+**Quels cadres sont gardés** : une seule liste et une seule règle, `packages/core/src/embedFrame.ts`, pour l'extension, la
+réception (copie comparée mot à mot par `check-parite-regles`) et le lecteur. `https` seulement, hôte exact, sans port ni
+identifiants. L'adresse est réécrite sous sa forme canonique : l'identifiant pour une vidéo, `bbox`, `layer`, `marker` ou
+`pb` pour une carte. La balise ne garde que `src`, `id`, `title`, `class`, `style`, `width` et `height`.
+
 **Couche de lecture** (spec `docs/ux/specs/vivant-video.md`, code `liveVideo.ts` et `VideoLayer.tsx`) :
 
 - De la page au lecteur ne passe qu'un identifiant de 11 signes. Le lecteur écrit lui-même l'adresse, toujours
@@ -165,8 +170,8 @@ Un service n'est affiché dans la page que si l'essai réel, avec `allow-scripts
 
 **Limites connues :**
 
-- Un `<iframe>` écrit dans le HTML de la page est retiré à la capture et à la réception (§5) : seuls les cadres créés par
-  un script montrent la carte ou l'encart.
+- L'extension retire encore les cadres écrits dans le HTML de la page : en attendant sa prochaine version, seuls les cadres
+  créés par un script montrent la carte ou l'encart. Les captures déjà faites sont à refaire.
 - Échap n'est pas reçu quand le clavier est dans le lecteur YouTube (autre site) : Tab ramène à « Fermer ».
 - Un refus immédiat du réseau (service bloqué par une entreprise) affiche la page d'erreur du navigateur, pas notre
   message : le navigateur annonce ce cadre comme chargé. Notre message couvre l'absence de réponse en 10 s.

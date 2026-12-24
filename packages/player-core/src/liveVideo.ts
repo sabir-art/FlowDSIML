@@ -4,30 +4,18 @@
  * De la page au lecteur ne passe qu'un identifiant, jamais une adresse : le lecteur reconstruit la sienne (videoSrc).
  * Essais avec les vrais services : docs/tech/vivant-scripts-et-cadres.md.
  */
+import { embedFrame } from '@flowdsiml/core';
 
 // ───────────────────────── Identifiant et adresse ─────────────────────────
 
-/** Vidéo YouTube : 11 signes. « videoseries » et « live_stream » en ont 11 aussi, mais désignent une liste ou un direct. */
-const YOUTUBE_ID = '(?!videoseries$|live_stream$)[A-Za-z0-9_-]{11}';
-const YOUTUBE_RE = new RegExp(`^${YOUTUBE_ID}$`);
-
-export const isVideoId = (v: unknown): v is string => typeof v === 'string' && YOUTUBE_RE.test(v);
+/** Identifiant YouTube, relu par la règle commune. */
+export const isVideoId = (v: unknown): v is string =>
+  typeof v === 'string' && v !== '' && embedFrame(`https://www.youtube-nocookie.com/embed/${v}`)?.id === v;
 
 /** Seule adresse du cadre vidéo du lecteur, lancée tout de suite (la personne vient de cliquer) ; null : refusée. */
 export function videoSrc(id: unknown): string | null {
   return isVideoId(id) ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1` : null;
 }
-
-/**
- * Fonction (texte ES5, écrite dans la garde des cadres) : adresse complète d'un cadre → identifiant de la vidéo, ''
- * pour un lecteur vidéo non lisible dans la démo, null si ce n'est pas un lecteur vidéo.
- */
-export const VIDEO_OF = `function (href) {
-  var m = /^https?:\\/\\/(?:www\\.)?(youtube(?:-nocookie)?\\.com|youtu\\.be|player\\.vimeo\\.com|loom\\.com)(\\/[^?#]*)?(?:[?#]|$)/i.exec(href);
-  if (!m) return null;
-  var y = /^youtube/i.test(m[1]) && /^\\/embed\\/(${YOUTUBE_ID})\\/?$/.exec(m[2] || '');
-  return y ? y[1] : '';
-}`;
 
 // ───────────────────────── Encarts ─────────────────────────
 

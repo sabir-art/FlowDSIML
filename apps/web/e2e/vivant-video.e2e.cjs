@@ -4,7 +4,7 @@
  * page capturée et sa coque gardent « allow-scripts » seul ; ce cadre n'existe qu'après le clic du visiteur.
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark, SHOTS_DIR=dossier.
  */
-const { moteur, ouvre } = require('./vivant-demo.cjs');
+const { moteur, ouvre, texte } = require('./vivant-demo.cjs');
 
 const ID = 'aB3_-xYz012';
 const ADRESSE = `https://www.youtube-nocookie.com/embed/${ID}?autoplay=1`;
@@ -32,8 +32,8 @@ const PAGE = `
   document.getElementById('faux').onclick = function () { ['videoseries', '../../watch', 'https://tiers.example/', 'javascript:alert(1)', 'blob:x', 'data:text/html,x', ''].forEach(envoie); };`;
 
 /** Ouvre la démo et attend que la page vivante ait pris sa place. */
-async function demarre(b, repond, code = PAGE) {
-  const { p, ctx } = await ouvre(b, SITE, code);
+async function demarre(b, repond, code = PAGE, reste = {}) {
+  const { p, ctx } = await ouvre(b, SITE, code, reste);
   p.video = [];
   await ctx.route(/^https:\/\/([\w-]+\.)*(youtube|youtube-nocookie|tiers)\.(com|example)\//, (r) => {
     p.video.push(r.request().url());
@@ -265,6 +265,33 @@ const simule = (r) =>
     await p.mouse.click(5, 5);
     ok((await fermee()) && (await rendu(v3)), 'fond voilé : couche fermée, focus rendu');
     ok((await page.evaluate(() => window.recus.length)) === 0, 'la page capturée ne reçoit aucun message');
+    await ctx.close();
+  }
+
+  // ───────────────────────── Cadres écrits dans la page (gardés à la capture, embedFrame.ts) ─────────────────────────
+  {
+    const CARTE = 'https://www.openstreetmap.org/export/embed.html?bbox=1';
+    const html = `<!doctype html><html lang="fr"><head><title>Accueil</title></head><body><h1>Accueil</h1><p>Écran capturé de la page</p>
+      <iframe id="v0" width="400" height="225" src="https://www.youtube-nocookie.com/embed/${ID}"></iframe>
+      <iframe id="carte" width="400" height="225" src="${CARTE}"></iframe>
+      <iframe id="off" width="400" height="225" src="https://player.vimeo.com/video/76979871"></iframe>
+      <script data-fd-script="s1"></script></body></html>`;
+    const { p, ctx, cadre } = await demarre(b, simule, 'window.pret = 1;', { html });
+    ok(
+      p.video.length === 0 && /Lire la vidéo/.test(await (await cadre('#v0')).locator('body').innerText()),
+      `vidéo écrite dans la page : encart, aucune requête vers le service (${p.video.join(', ')})`,
+    );
+    ok(await texte(p, 'Carte admise'), 'carte écrite dans la page : affichée');
+    ok(
+      /Vidéo non disponible/.test(await (await cadre('#off')).locator('body').innerText()),
+      'Vimeo : « Vidéo non disponible dans la démo »',
+    );
+    await (await cadre('#v0')).locator('button').click();
+    await p.locator('.p-vlayer-screen iframe').waitFor();
+    ok(
+      (await p.locator('.p-vlayer-screen iframe').getAttribute('src')) === ADRESSE,
+      'vidéo écrite dans la page : lue par-dessus',
+    );
     await ctx.close();
   }
 

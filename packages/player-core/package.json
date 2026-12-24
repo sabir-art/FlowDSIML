@@ -17,6 +17,7 @@
     "test:coverage": "vitest run --coverage.enabled --coverage.provider=v8 --coverage.include=src/** --coverage.reporter=text-summary --coverage.reporter=json-summary"
   },
   "dependencies": {
+    "@flowdsiml/core": "workspace:*",
     "@flowdsiml/manifest": "workspace:*"
   },
   "devDependencies": {

@@ -1,7 +1,8 @@
 /**
  * Lecture vivante : cadres enfants de la page rejouée, adresses admises et garde (D16, lot A ; voir liveShell.ts).
  */
-import { VIDEO_NOTE, VIDEO_OF, VIDEO_OFF_NOTE } from './liveVideo';
+import { EMBED_RULES, embedWith } from '@flowdsiml/core';
+import { VIDEO_NOTE, VIDEO_OFF_NOTE } from './liveVideo';
 
 // ───────────────────────── Cadres capturés ─────────────────────────
 
@@ -43,19 +44,11 @@ export function mergeFrames<Page, T extends { frames?: LiveFrameDoc<Page>[] }>(
 
 // ───────────────────────── Adresses admises ─────────────────────────
 
-/** Pays de Google Maps admis : une règle « frame-src » ne sait pas écrire « google.* ». */
-const GOOGLE = ['com', 'fr', 'be', 'ch', 'ca', 'lu', 'de', 'es', 'it', 'nl', 'pt', 'ma', 'tn', 'dz', 'co.uk'];
-
 /**
- * Cartes affichées dans une page vivante, toutes admises aussi dans la copie fixe (allowedFrame de packages/core, le
- * test vérifie l'accord). Une vidéo n'y est jamais : elle prend un encart (liveVideo.ts). Forme commune à la règle
- * « frame-src » et à la garde : début d'adresse.
+ * Cartes affichées dans une page vivante : adresses canoniques de la règle commune (packages/core, embedFrame.ts). Une
+ * vidéo n'y est jamais : elle prend un encart (liveVideo.ts). La règle « frame-src » de la coque n'admet qu'elles.
  */
-export const FRAME_SOURCES: readonly string[] = [
-  'https://www.openstreetmap.org/export/embed.html',
-  'https://openstreetmap.org/export/embed.html',
-  ...GOOGLE.flatMap((d) => [`https://www.google.${d}/maps/embed`, `https://google.${d}/maps/embed`]),
-];
+export const FRAME_SOURCES: readonly string[] = EMBED_RULES.filter((r) => r.kind === 'map').map((r) => r.out);
 
 /**
  * Encart d'un cadre non admis, copié tel quel de docs/ux/specs/vivant-cadres.md §1 : sans script, sans lien, sans
@@ -83,8 +76,7 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key, up) {
   function none() { return { notes: 0, videos: 0 }; }
   if (typeof HTMLIFrameElement === 'undefined') return none;
   var NOTE = ${JSON.stringify(FRAME_NOTE)}, VIDEO = ${inScript(VIDEO_NOTE)}, OFF = ${JSON.stringify(VIDEO_OFF_NOTE)};
-  var videoOf = ${VIDEO_OF}, ids = new WeakMap(), written = [], asker = null;
-  var OK = ${JSON.stringify(FRAME_SOURCES)};
+  var embed = ${embedWith.toString()}, RULES = ${JSON.stringify(EMBED_RULES)}, ids = new WeakMap(), written = [], asker = null;
   var IP = HTMLIFrameElement.prototype, set0 = Element.prototype.setAttribute, get0 = Element.prototype.getAttribute;
   var srcD = Object.getOwnPropertyDescriptor(IP, 'src'), docD = Object.getOwnPropertyDescriptor(IP, 'srcdoc');
   if (!srcD || !docD) return none;
@@ -146,10 +138,11 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key, up) {
     if (v.trim() && f) { show(el, f); return; }
     if (!v.trim() || /^about:blank/i.test(href)) { drop(el); set0.call(el, 'src', v); return; }
     if (/^javascript:/i.test(href)) { drop(el); set0.call(el, 'src', 'about:blank'); return; }
-    if (OK.some(function (p) { return href.indexOf(p) === 0; })) { drop(el); set0.call(el, 'src', href); return; }
-    var v1 = videoOf(href);
-    if (v1) ids.set(el, v1);
-    put(el, v1 ? VIDEO : v1 === '' ? OFF : NOTE);
+    // Carte : sous son adresse canonique, la seule que la coque admet
+    var f1 = embed(RULES, href);
+    if (f1 && f1.kind === 'map') { drop(el); a.map = f1.src; set0.call(el, 'src', f1.src); return; }
+    if (f1 && f1.service === 'youtube' && f1.id) { ids.set(el, f1.id); put(el, VIDEO); return; }
+    put(el, f1 ? OFF : NOTE);
   }
   /** Retire le contenu que la garde avait posé. */
   function drop(el) { if (done.has(el)) { done.delete(el); el.removeAttribute('srcdoc'); } }
@@ -160,7 +153,7 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key, up) {
     var f = byMark[get0.call(el, 'data-fd-frame')];
     if (f && a.src === undefined && s === null) { if (f.url) a.src = f.url; show(el, f); return; }
     if ((s === null || s === '' || s === 'about:blank') && el.id && byEl[el.id]) { show(el, byEl[el.id]); return; }
-    if (s !== null && !(a.src !== undefined && (s === a.src || s === 'about:blank' || OK.some(function (p) { return s.indexOf(p) === 0; })))) setSrc(el, s);
+    if (s !== null && !(a.src !== undefined && (s === a.src || s === 'about:blank' || s === a.map))) setSrc(el, s);
   }
   Object.defineProperty(IP, 'src', {
     configurable: true, enumerable: true,

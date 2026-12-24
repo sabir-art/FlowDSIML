@@ -10,8 +10,11 @@
 //    de scripts.
 //  * Cadres du même site (frames, L20) : 10 au plus, un seul niveau, mêmes contrôles et mêmes totaux que la page ; copie
 //    fixe passée par le nettoyage commun. Dans le document, un <iframe> ne reste que marqué, sans adresse ni contenu.
+//    Exception : vidéo ou carte admise (embedFrame.ts), sous son adresse canonique, sans aucun autre droit.
 //  * Une adresse signalée par Safe Browsing bloque le script (keep = false) ou retire la réponse.
 // Ce contrôle borne ce qui est stocké ; il ne bloque aucun script (D16 : aucune CSP à la lecture).
+
+import { embedFrame } from './embedFrame.ts';
 
 export const LIVE_MAX = {
   html: 10 * 1024 * 1024,
@@ -122,12 +125,39 @@ export type CleanFixed = (html: string, url: string) => string | null;
 const FRAME_ID = /^f[0-9]{1,2}$/;
 const FRAME_ATTRS = /\s(id|name|title|class|style|width|height)="([^"]*)"/gi;
 
-/** Balises <iframe> du document : seules celles d'un cadre déclaré restent, réduites à leur place et leur taille. */
-function markFrames(html: string, ids: ReadonlySet<string>): string {
+/** Attributs gardés d'une vidéo ou d'une carte : jamais srcdoc, sandbox, allow, name ni on*. */
+const TAG = /^(?:\s+[a-z][a-z0-9_:.-]*(?:="[^"]*")?)*\s*$/i;
+const TAG_ATTR = /\s([a-z][a-z0-9_:.-]*)(?:="([^"]*)")?/gi;
+const EMBED_ATTRS = new Set(['id', 'title', 'class', 'style', 'width', 'height']);
+
+/** Vidéo ou carte d'un autre site : balise réécrite avec l'adresse canonique, ou chaîne vide. */
+export function embedTag(attrs: string, pageUrl: string): string {
+  if (!TAG.test(attrs)) return '';
+  const all = [...attrs.matchAll(TAG_ATTR)].map((m) => ({ name: m[1]!.toLowerCase(), value: m[2] ?? '' }));
+  const src = all.filter((a) => a.name === 'src');
+  const f = src.length === 1 ? embedFrame(src[0]!.value.replace(/&amp;/g, '&'), pageUrl) : null;
+  if (!f) return '';
+  const kept = all
+    .filter((a) => EMBED_ATTRS.has(a.name))
+    .map((a) => ` ${a.name}="${a.value.replace(/</g, '&lt;')}"`);
+  return `<iframe src="${f.src.replace(/&/g, '&amp;')}"${kept.join('')}></iframe>`;
+}
+
+/**
+ * Balises <iframe> du document : celles d'un cadre déclaré restent, réduites à leur place et leur taille, et les vidéos
+ * et cartes admises (keep les met de côté : le retrait des balises non fermées, à la fin, les prendrait).
+ */
+function markFrames(
+  html: string,
+  ids: ReadonlySet<string>,
+  url: string,
+  keep: (tag: string) => string,
+): string {
   return html
     .replace(/<iframe\b((?:[^>"]|"[^"]*")*)>[\s\S]*?<\/iframe\s*>/gi, (_m, attrs: string) => {
       const id = /\sdata-fd-frame="(f[0-9]{1,2})"/.exec(attrs)?.[1];
-      if (!id || !ids.has(id)) return '';
+      if (!id) return keep(embedTag(attrs, url));
+      if (!ids.has(id)) return '';
       const kept = [...attrs.matchAll(FRAME_ATTRS)].map((a) => ` ${a[1]!.toLowerCase()}="${a[2]}"`);
       return `<iframe data-fd-frame="${id}"${kept.join('')}></iframe>`;
     })
@@ -282,13 +312,13 @@ export function parseLive(
   // Blocs de données mis de côté : le retrait des balises non fermées, plus bas, les prendrait pour du code
   const blocks: string[] = [];
   const token = `fd-${crypto.randomUUID()}-`;
-  const cleaned = markFrames(o.html, new Set(frames.map((f) => f.id)))
+  const aside = (tag: string) => (tag ? `${token}${blocks.push(tag) - 1};` : '');
+  const cleaned = markFrames(o.html, new Set(frames.map((f) => f.id)), o.url, aside)
     .replace(/<meta\b[^>]*http-equiv[^>]*>/gi, '')
     .replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (_m, attrs: string, body: string) => {
       const id = /\bdata-fd-script="(s[0-9]{1,4})"/.exec(attrs)?.[1];
       if (id) return ids.has(id) && !body.trim() ? `<script data-fd-script="${id}"></script>` : '';
-      const block = dataBlock(attrs, body);
-      return block ? `${token}${blocks.push(block) - 1};` : '';
+      return aside(dataBlock(attrs, body));
     })
     // Balise <script> non fermée : tout ce qui suit serait du code ; refus
     .replace(/<script\b(?![^>]*data-fd-script=)[^>]*>/gi, '');

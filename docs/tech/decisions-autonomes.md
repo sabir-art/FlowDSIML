@@ -3895,3 +3895,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - En sombre, la barre de la couche prend les couleurs du cadre du lecteur, pas la carte blanche : l'anneau de focus s'y voit.
 - Tests modifiés parce que la spec change : dans `vivant-cadres`, l'exemple de cadre admis est une carte ; dans
   `repli-connexion` (cas F), contenus et vidéos sont comptés sur deux lignes.
+- **Exception « vidéos et cartes » à la règle « jamais `src` »** (accord du chef, 24/12) : la réception garde un `<iframe>` d'un
+  autre site s'il vient d'une vidéo ou d'une carte de `embedFrame.ts`, sous son adresse canonique. La règle reste entière
+  pour tout autre cadre.
+- Une carte Google Maps passe toujours par `www.google.com`, quel que soit le pays d'origine : la coque n'admet plus que deux
+  adresses. Les cartes avec une clé d'API (`/maps/embed/v1/`) ne sont pas gardées.
+- Une vidéo au `http` simple n'est plus reconnue comme vidéo : elle prend l'encart « Contenu externe ».

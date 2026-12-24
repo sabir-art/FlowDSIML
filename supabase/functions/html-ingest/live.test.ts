@@ -219,6 +219,56 @@ Deno.test('live : cadre du même site, mêmes contrôles que la page, copie fixe
   assertEquals(applyFlags(r.record, new Set(['https://app.example.com/cadre'])).frames, []);
 });
 
+Deno.test(
+  'live : vidéo et carte admises gardées, adresse canonique, sans autre droit ; formes piégées retirées',
+  () => {
+    const rendu = (html: string) => {
+      const v = base();
+      v.html = v.html.replace('<h1>', `${html}<h1>`);
+      const r = parseLive(v);
+      assert('record' in r);
+      return r.record.html.match(/<iframe[^]*?(?=<h1>)/)?.[0] ?? '';
+    };
+    const ID = 'aB3_-xYz012';
+    const YT = 'https://www.youtube-nocookie.com/embed/';
+    assertEquals(
+      rendu(
+        `<iframe width="560" src="https://www.youtube.com/embed/${ID}?start=3&amp;autoplay=1" srcdoc="<b>x</b>" ` +
+          `sandbox="" allow="camera" name="top" onload="fuite()" allowfullscreen title="A > B" data-x="1">repli</iframe>`,
+      ),
+      `<iframe src="${YT}${ID}" width="560" title="A > B"></iframe>`,
+    );
+    assertEquals(
+      rendu(
+        '<iframe src="https://www.google.fr/maps/embed?pb=!1m2&amp;key=secret" id="m" class="c" style="border:0" height="9"></iframe>',
+      ),
+      '<iframe src="https://www.google.com/maps/embed?pb=!1m2" id="m" class="c" style="border:0" height="9"></iframe>',
+    );
+    assertEquals(
+      rendu('<iframe src="https://www.youtube.com/embed/videoseries?list=PL1"></iframe>'),
+      `<iframe src="${YT}"></iframe>`,
+      'vidéo illisible : rien de son adresse',
+    );
+    for (const x of [
+      `src="http://www.youtube.com/embed/${ID}"`,
+      `src="https://moi@www.youtube.com/embed/${ID}"`,
+      `src="https://www.youtube.com:8443/embed/${ID}"`,
+      `src="https://sous.youtube.com/embed/${ID}"`,
+      `src="https://ailleurs.example/" src="https://www.youtube.com/embed/${ID}"`,
+      `src="https://ailleurs.example/" title="x src=https://www.youtube.com/embed/${ID}"`,
+      `src='https://www.youtube.com/embed/${ID}'`,
+      `/src="https://www.youtube.com/embed/${ID}"`,
+      `data-src="https://www.youtube.com/embed/${ID}"`,
+      `srcdoc="<iframe src=https://www.youtube.com/embed/${ID}>"`,
+      'src="javascript:fuite()"',
+      'src="https://app.example.com/interne"',
+    ])
+      assertEquals(rendu(`<iframe ${x}></iframe>`), '', x);
+    // Balise non fermée : retirée, même vers une adresse admise
+    assert(!/<iframe/.test(rendu(`<iframe src="https://www.youtube.com/embed/${ID}">`)));
+  },
+);
+
 Deno.test('live : cadres refusés (autre site, forme, nombre, total) ; sans cadre, la clé est absente', () => {
   const avec = (...frames: unknown[]) => parseLive({ ...base(), frames }, propre);
   assertEquals(avec({ ...cadre(), url: 'https://ailleurs.example/x' }), { error: 'BAD_REQUEST' });
