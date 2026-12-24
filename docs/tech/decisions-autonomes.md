@@ -3640,3 +3640,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   le fond de la barre et ne capte aucun clic. L'onglet actif est ramené dans la rangée seulement (défilement
   horizontal), sans faire défiler la page. Les onglets d'indicateurs (`KpiTabs`) gardent leur référence de focus :
   non touchés.
+- r109 A6 : le dernier type était déjà gardé par personne dans le profil (`content_type`, lu aussi par
+  l'extension pour son préremplissage) : je garde ce stockage plutôt que le navigateur demandé par la spec, pour que
+  le choix suive la personne sur ses appareils et dans l'extension. Double clic et Entrée enregistrent le type comme
+  « Continuer ».

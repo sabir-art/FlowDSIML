@@ -787,6 +787,13 @@ jobs:
           cd apps/web
           for th in light dark; do THEME=$th node e2e/onglets-fondu.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-onglets.log
           ! grep -q '^NOT OK' /tmp/e2e-onglets.log
+      - name: 'Nouvelle démo en un clic de moins (r109 A6), clair et sombre'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do THEME=$th node e2e/nouvelle-demo-rapide.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-nd-rapide.log
+          ! grep -q '^NOT OK' /tmp/e2e-nd-rapide.log
       - name: 'Apprenants : relances et variables (learners)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/learners.e2e.cjs
