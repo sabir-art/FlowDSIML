@@ -79,11 +79,33 @@ const HIDDEN: Record<Exclude<TypedKind, 'search'>, string> = {
   other: 'Saisissez du texte',
 };
 
+/** Lot 15 (P4) : genre de l'élément cliqué, pour la phrase d'une bulle quand il n'a pas de nom. */
+export type ClickKind = 'button' | 'link' | 'field' | 'icon';
+
+/** Phrase d'un clic sur un élément sans nom : elle dit au moins ce qu'il est (spec lot 15, P4). */
+const NAMELESS: Record<'fr' | 'en', Record<ClickKind | 'other', string>> = {
+  fr: {
+    button: 'Cliquez sur ce bouton',
+    link: 'Cliquez sur ce lien',
+    field: 'Cliquez dans ce champ',
+    icon: 'Cliquez sur cette icône',
+    other: 'Cliquez ici',
+  },
+  en: {
+    button: 'Click this button',
+    link: 'Click this link',
+    field: 'Click in this field',
+    icon: 'Click this icon',
+    other: 'Click here',
+  },
+};
+
 export function defaultHotspotTitle(
   label: string,
   locale: 'fr' | 'en' = 'fr',
   typed?: string,
   kind?: TypedKind,
+  element?: ClickKind,
 ): string {
   // r080 : texte tapé dans un champ, une étape de saisie et non un clic ; titres sans point final
   if (typed !== undefined) {
@@ -92,7 +114,7 @@ export function defaultHotspotTitle(
       return `Saisissez « ${typed} »${where || (kind === 'search' ? ' dans la recherche' : ' dans ce champ')}`;
     return `${HIDDEN[kind && kind !== 'search' ? kind : 'other']}${where}`;
   }
-  if (!label) return locale === 'en' ? 'Click here' : 'Cliquez ici';
+  if (!label) return NAMELESS[locale][element ?? 'other'];
   return locale === 'en' ? `Click “${label}”` : `Cliquez sur « ${label} »`;
 }
 

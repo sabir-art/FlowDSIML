@@ -41,6 +41,13 @@ describe('geometry', () => {
     expect(elementLabel({ ariaLabel: 'Fermer', text: 'x' })).toBe('Fermer');
     expect(defaultHotspotTitle('Créer')).toBe('Cliquez sur « Créer »');
     expect(defaultHotspotTitle('', 'en')).toBe('Click here');
+    // Lot 15 (P4) : sans nom, la phrase dit au moins ce qu'est l'élément
+    expect(defaultHotspotTitle('')).toBe('Cliquez ici');
+    expect(defaultHotspotTitle('', 'fr', undefined, undefined, 'button')).toBe('Cliquez sur ce bouton');
+    expect(defaultHotspotTitle('', 'fr', undefined, undefined, 'link')).toBe('Cliquez sur ce lien');
+    expect(defaultHotspotTitle('', 'fr', undefined, undefined, 'field')).toBe('Cliquez dans ce champ');
+    expect(defaultHotspotTitle('', 'fr', undefined, undefined, 'icon')).toBe('Cliquez sur cette icône');
+    expect(defaultHotspotTitle('Créer', 'fr', undefined, undefined, 'button')).toBe('Cliquez sur « Créer »');
   });
 });
 

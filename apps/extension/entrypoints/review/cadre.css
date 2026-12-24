@@ -167,10 +167,6 @@ dialog::backdrop {
   background: var(--fd-color-danger-soft);
   color: var(--fd-color-danger);
 }
-.rv-pill--ok {
-  background: var(--fd-color-success-soft, #e3f5e9);
-  color: var(--fd-color-success, #1e7a3d);
-}
 .rv-zone {
   position: absolute;
   padding: 0;

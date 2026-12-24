@@ -87,6 +87,14 @@ export function proposePauses(marks: Mark[], durationMs: number): Mark[] {
   return out.slice(0, 50);
 }
 
+/**
+ * Lot 15 (P5) : titre d'un repère envoyé. Sans nom (icône seule, champ sans libellé), il s'appelle
+ * « Clic n », numéroté dans l'ordre des repères : jamais de ligne vide dans l'éditeur.
+ */
+export function pauseTitle(label: string, n: number): string {
+  return (label.trim() || `Clic ${n}`).slice(0, 200);
+}
+
 /** Envoi possible (taille et durée) ; sinon la raison. */
 export function checkRecording(bytes: number, durationMs: number): 'ok' | 'tooBig' | 'tooLong' | 'empty' {
   if (bytes <= 0 || durationMs <= 0) return 'empty';

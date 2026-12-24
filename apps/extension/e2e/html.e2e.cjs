@@ -168,9 +168,9 @@ const WS = '11111111-1111-1111-1111-111111111111';
     bar.label === 'Capture HTML en cours' &&
       bar.n === '1 page' &&
       bar.name === 'HTML' &&
-      bar.note === 'Chaque clic devient une étape' &&
+      bar.note === 'Chaque nouvel écran devient une étape' &&
       bar.add === 'Ajouter cette page',
-    `barre HTML (L60 §2) : « HTML », pastille « ${bar.n} », « Chaque clic devient une étape », « Ajouter cette page »`,
+    `barre HTML (L60 §2) : « HTML », pastille « ${bar.n} », « Chaque nouvel écran devient une étape », « Ajouter cette page »`,
   );
   // Même géométrie que les autres modes : 48 px, contrôles de 36 px sur le même centre
   const geo = await page.evaluate(() => {

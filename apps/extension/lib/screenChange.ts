@@ -18,11 +18,22 @@ export const isVisible = (el: Element): boolean =>
     ? el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true })
     : (el as HTMLElement).offsetParent !== null;
 
+/**
+ * Texte d'un titre sur une ligne, sans les caractères invisibles : l'ancre « # » d'un titre de
+ * documentation (VitePress) y laisse un espace de largeur nulle, qui finissait dans le nom de l'étape.
+ */
+export function tidy(text: string | null | undefined): string {
+  return (text ?? '')
+    .replace(/[\u200b-\u200d\u2060\ufeff]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /** Titre principal affiché (hors fenêtres et menus), ou titre du document. */
 export function mainHeading(doc: Document): string {
   for (const h of doc.querySelectorAll('h1,[role="heading"][aria-level="1"]')) {
     if (h.closest(`[data-fd-ui],${PASSING}`) || !isVisible(h)) continue;
-    return (h.textContent ?? '').replace(/\s+/g, ' ').trim();
+    return tidy(h.textContent);
   }
   return doc.title;
 }
@@ -38,7 +49,7 @@ export function openMenu(doc: Document): { el: Element; label: string } | null {
       m.getAttribute('aria-expanded') === 'true' ||
       m.matches(':hover') ||
       !!m.parentElement?.matches(':hover');
-    const label = (m.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const label = tidy(m.textContent);
     if (open && label && label.length <= 40) return { el: m, label };
   }
   return null;
@@ -56,7 +67,7 @@ export function screenName(doc: Document): string {
   if (menu) return `${head} · menu ${menu.label}`;
   for (const t of doc.querySelectorAll('[role="tab"][aria-selected="true"]')) {
     if (t.closest(`[data-fd-ui],${PASSING}`) || !isVisible(t)) continue;
-    const tab = (t.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const tab = tidy(t.textContent);
     if (tab && tab.length <= 40 && tab !== head) return `${head} · ${tab}`;
   }
   return head;

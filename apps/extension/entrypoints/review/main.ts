@@ -104,14 +104,24 @@ let target: {
   /** Titre de la démo visée par « Ajouter à une démo » (popup). */
   appendTitle?: string | null;
 } | null = null;
-/** Libellé du bouton principal : « Flouter et envoyer n captures », ou « Ajouter n étapes » (§8.4). */
+/** Lot 15 (P1) : au moins une zone sera floutée, détectée ou tracée à la main. */
+const willBlur = () => captures.some((c) => c.zones.some((z) => z.blur));
+const count = (one: string, other: string, n: number) =>
+  (n === 1 ? one : other).replace('{{count}}', String(n));
+/**
+ * Libellé du bouton principal : il dit ce qui va se passer (lot 15, P1). Sans zone à flouter : « Envoyer
+ * n captures », ou « Ajouter n étapes » ; avec : « Flouter et envoyer n captures », « Flouter et ajouter
+ * n étapes ». Ajout depuis l'éditeur (§8.4) : toujours « Ajouter n étapes ».
+ */
 const sendLabel = (n: number) =>
   target?.addTo
-    ? (n === 1 ? strings.addSend_one : strings.addSend_other).replace('{{count}}', String(n))
+    ? count(strings.addSend_one, strings.addSend_other, n)
     : target?.appendTo
-      ? // « Ajouter à une démo » depuis le popup : « Flouter et ajouter n étapes »
-        (n === 1 ? strings.appendSend_one : strings.appendSend_other).replace('{{count}}', String(n))
-      : tr('send', { count: n });
+      ? // « Ajouter à une démo » depuis le popup
+        willBlur()
+        ? count(strings.appendSend_one, strings.appendSend_other, n)
+        : count(strings.addSend_one, strings.addSend_other, n)
+      : tr(willBlur() ? 'send' : 'sendPlain', { count: n });
 const urls = new Map<string, string>();
 
 const detected = (c: PendingCapture) => c.zones.filter((z) => !z.manual);
@@ -215,8 +225,9 @@ function render() {
 function renderRail() {
   $('rail').replaceChildren(
     ...captures.map((c, i) => {
-      const n = detected(c).length;
-      const count = n ? tr('captureCount', { count: n }) : tr('captureNone');
+      // Lot 15 (P7) : la pastille compte les zones qui seront floutées ; à zéro, elle n'est pas affichée
+      const n = c.zones.filter((z) => z.blur).length;
+      const blurred = tr('blurredCount', { count: n });
       return h(
         'li',
         {},
@@ -234,11 +245,13 @@ function renderRail() {
             'span',
             { class: 'rv-thumb__label' },
             h('span', { class: 'rv-thumb__title' }, thumbTitle(c)),
-            h(
-              'span',
-              { class: `rv-pill ${n ? 'rv-pill--danger' : 'rv-pill--ok'}`, 'aria-label': count },
-              n ? String(n) : '0',
-            ),
+            n
+              ? h(
+                  'span',
+                  { class: 'rv-pill rv-pill--danger', title: blurred, 'aria-label': blurred },
+                  String(n),
+                )
+              : null,
           ),
         ),
       );

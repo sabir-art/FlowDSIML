@@ -1,3 +1,4 @@
+import { safePageUrl } from './safeUrl';
 import type { Json } from '@flowdsiml/supabase-types';
 import { supabase } from './supabase';
 import { burnBlurs } from './burn';
@@ -160,7 +161,7 @@ export async function sendCaptures(
           image_path: path,
           image_width: width,
           image_height: height,
-          page_url: c.url.slice(0, 2000),
+          page_url: safePageUrl(c.url).slice(0, 2000),
           page_title: c.title.slice(0, 300),
           blurs: [] as unknown as NonNullable<Json>,
           options: { ...slot.options, ...options } as NonNullable<Json>,
@@ -183,7 +184,7 @@ export async function sendCaptures(
             demo_id: demoId,
             workspace_id: target.workspaceId,
             ...rect,
-            title: defaultHotspotTitle(c.label),
+            title: defaultHotspotTitle(c.label, 'fr', undefined, undefined, c.kind),
           });
       if (hot.error) throw hot.error;
       onProgress(position + 1);
@@ -199,7 +200,7 @@ export async function sendCaptures(
       image_width: width,
       image_height: height,
       title: (c.ai?.title ?? c.title).slice(0, 200),
-      page_url: c.url.slice(0, 2000),
+      page_url: safePageUrl(c.url).slice(0, 2000),
       page_title: c.title.slice(0, 300),
       // Flous incrustés dans l'image : pas de calque à rejouer dans le player
       blurs: [] as unknown as NonNullable<Json>,
@@ -213,7 +214,7 @@ export async function sendCaptures(
       demo_id: demoId,
       workspace_id: target.workspaceId,
       ...rect,
-      title: c.ai?.title ?? defaultHotspotTitle(c.label),
+      title: c.ai?.title ?? defaultHotspotTitle(c.label, 'fr', undefined, undefined, c.kind),
       ...(c.ai ? { body: c.ai.text } : {}),
     });
     if (hot.error) throw hot.error;

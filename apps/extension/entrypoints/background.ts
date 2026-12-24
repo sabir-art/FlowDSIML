@@ -1,3 +1,4 @@
+import { resetCaptureFlags } from '@/lib/captureFlags';
 import { siteSummary } from '@/lib/linkedPages';
 import { tabCaptureSize } from '@/lib/captureSize';
 import {
@@ -309,6 +310,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
       },
     })) as { micDenied?: boolean; camDenied?: boolean; error?: string };
     if (r?.error) throw new Error(r.error);
+    await resetCaptureFlags();
     const state = await setState({
       recording: true,
       mode,
@@ -354,6 +356,8 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
       ? wanted
       : null;
   if (adding) await saveTarget({ ...adding, state: 'recording', captureTabId: req.tabId });
+  // Lot 15 : barre réduite et bulle « Même écran » repartent de zéro à chaque capture
+  await resetCaptureFlags();
   const state = await setState({
     addTo: adding ? { demoId: adding.demoId, title: adding.title, after: adding.after } : null,
     recording: true,
@@ -559,6 +563,7 @@ async function onHtmlBar(
         ...last,
         clickSel: m.sel,
         clickLabel: m.label,
+        clickKind: m.kind,
         clickTyped: m.typed,
         clickTypedKind: m.typedKind,
         clickRect: m.rect,

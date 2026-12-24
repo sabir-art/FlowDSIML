@@ -1,17 +1,68 @@
 /**
- * Lot B (recette UX §3.1) : deux étapes ne portent jamais le même nom. Une page qui reprend le nom d'une
- * page déjà envoyée est nommée d'après le clic qui l'a amenée (« Tableau de bord · après « Ajouter une
- * vente » ») ; si rien ne la distingue, elle prend un numéro (« Catalogue (2) »). Le nom reste modifiable
- * dans l'éditeur.
+ * Noms des étapes d'une capture HTML (spec UX lot 15, P3 ; remplace le format « · après « … » » du lot B).
+ * Trois règles, dans l'ordre :
+ *  1. Titre nettoyé : sans le nom du site écrit après « - », « | », « · » ou « — » quand il est le même
+ *     sur toutes les pages, puis coupé à 40 caractères avec « … ».
+ *  2. Titre déjà pris par une étape précédente : le libellé du clic qui a mené à la page, s'il fait
+ *     30 caractères au plus (« SIGN IN » s'écrit « Sign in »).
+ *  3. Dernier recours : « Titre (2) ».
+ * Deux étapes ne portent jamais le même nom. Le nom reste modifiable dans l'éditeur.
  */
+
+// ───────────────────────── 1. Titre nettoyé ─────────────────────────
+
+export const NAME_MAX = 40;
+export const CLICK_MAX = 30;
+
+/** Ce qui suit le dernier séparateur d'un titre (« Clients - Mon CRM » → « Mon CRM »), sinon ''. */
+function siteSuffix(name: string): string {
+  const m = /^(.+\S)\s+[-|·—]\s+(\S[^-|·—]*)$/.exec(name);
+  return m ? m[2]!.trim() : '';
+}
+
+/** Nom du site commun à toutes les pages (deux pages au moins), sinon ''. */
+function sharedSite(names: string[]): string {
+  if (names.length < 2) return '';
+  const first = siteSuffix(names[0]!);
+  return first && names.every((n) => siteSuffix(n) === first) ? first : '';
+}
+
+const cut = (text: string, max: number) =>
+  text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+
+/** Titres sans le nom du site qu'ils partagent, coupés à 40 caractères. */
+export function cleanTitles(names: string[]): string[] {
+  const site = sharedSite(names);
+  return names.map((n) => {
+    const bare = site ? n.replace(/\s+[-|·—]\s+[^-|·—]*$/, '').trim() : n.trim();
+    return cut(bare || n.trim(), NAME_MAX);
+  });
+}
+
+// ───────────────────────── 2. Libellé du clic ─────────────────────────
+
+/** Libellé tout en capitales → casse de phrase. Un sigle court (« OK », « FAQ ») reste tel quel. */
+export function sentenceCase(label: string): string {
+  const letters = label.replace(/[^\p{L}]/gu, '');
+  const shout = letters.length > 0 && label === label.toUpperCase() && label !== label.toLowerCase();
+  if (!shout || (letters.length <= 4 && !/\s/.test(label))) return label;
+  const low = label.toLowerCase();
+  return low.replace(/\p{L}/u, (c) => c.toUpperCase());
+}
+
+// ───────────────────────── 3. Noms distincts ─────────────────────────
+
 export function distinctNames(pages: Array<{ name: string; clickLabel?: string }>): string[] {
+  const titles = cleanTitles(pages.map((p) => p.name));
   const out: string[] = [];
   const taken = new Set<string>();
-  pages.forEach((p, i) => {
-    let name = p.name;
-    const before = i > 0 ? pages[i - 1]!.clickLabel?.trim() : '';
-    if (taken.has(name) && before) name = `${p.name} · après « ${before} »`;
-    for (let n = 2; taken.has(name); n++) name = `${p.name} (${n})`;
+  titles.forEach((title, i) => {
+    let name = title;
+    if (taken.has(name)) {
+      const before = sentenceCase((i > 0 ? pages[i - 1]!.clickLabel : '')?.replace(/\s+/g, ' ').trim() ?? '');
+      if (before && before.length <= CLICK_MAX && !taken.has(before)) name = before;
+    }
+    for (let n = 2; taken.has(name); n++) name = `${title} (${n})`;
     taken.add(name);
     out.push(name);
   });
