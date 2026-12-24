@@ -102,3 +102,23 @@ Les deux lignes sont neutres, avec l’icône Info, et ne donnent aucune adresse
 - Contrastes ≥ 4,5:1, focus visible sur le fond sombre de l’encart.
 - La ligne de l’éditeur compte séparément les contenus externes et les vidéos.
 - Chaque service a son résultat d’essai réel noté.
+
+## 7. Décisions du 24/12, après le codage (retour du dev)
+
+- **Résultats de l’essai réel :**
+  - OpenStreetMap et Google Maps sont affichés dans la page ;
+  - YouTube prend l’encart avec « Lire la vidéo » ;
+  - Vimeo et Loom prennent l’encart gris « Vidéo non disponible dans la démo », car ils ne jouent pas dans la page isolée. Le chef les laisse de côté.
+- **Validés :**
+  - **Échap :** quand le clavier est dans le lecteur YouTube, Échap ne nous parvient pas. Tab ramène à « Fermer », où Échap marche. C’est accepté.
+  - **Barre du haut :** 52 px, pour que l’anneau de focus ne soit pas coupé. Pas d’infobulle sur « Fermer », qui a son nom accessible.
+  - **Thème sombre :** la barre prend les couleurs sombres du cadre du lecteur.
+  - **Droits du cadre :** `autoplay; fullscreen` seulement.
+  - **Réseau refusé tout de suite :** la page d’erreur du navigateur s’affiche dans le panneau. C’est accepté, car la barre avec « Fermer » reste visible.
+- **À ajouter, P2 — petite échelle (390 px) :** la page capturée est réduite, et le bouton de l’encart avec elle. À 390 px, ses 44 px font moins de 15 px à l’écran, trop petit au doigt.
+  - **Règle :** quand le bouton de l’encart fait moins de 32 px à l’écran, le lecteur ajoute son propre bouton, à taille d’écran. Il se place dans la rangée sous la scène, à côté de « Zones cliquables ».
+  - **Une vidéo dans l’étape :** bouton « Lire la vidéo », avec l’icône `play` et 44 px de haut. Il ouvre la même couche.
+  - **Plusieurs vidéos :** bouton « Vidéos · 2 ». Il ouvre un petit menu « Vidéo 1 », « Vidéo 2 », dans l’ordre de la page, et chaque choix ouvre la couche.
+  - **Focus :** à la fermeture de la couche, il revient sur ce bouton.
+  - Le clic sur l’encart réduit marche toujours.
+- **Vidéo écrite dans le HTML de la page :** l’extension la retire encore, et sa correction suit. Pour la recette, en attendant, on utilise une page qui ajoute la vidéo par un script.
