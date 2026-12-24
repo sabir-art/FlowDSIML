@@ -1,6 +1,6 @@
 import { autocompleteType, labelType, matchText } from '@flowdsiml/core';
 import { elementLabel, typedShown, type TypedKind } from './geometry';
-import { altText, hiddenName, labelText, meaningless } from './labelText';
+import { INTERACTIVE, altText, hiddenName, labelText, meaningless, nearbyName } from './labelText';
 
 /**
  * r080 (retours du propriétaire du 16/12) : un texte tapé dans un champ donne une étape de saisie
@@ -42,7 +42,7 @@ export function clickedLabel(el: Element): string {
   if (field) return fieldName(field);
   // Un symbole seul ou un identifiant technique ne nomme rien (lot 18) : candidat écarté
   const named = (v: string | null | undefined) => (meaningless(v) ? null : v);
-  return elementLabel({
+  const label = elementLabel({
     // Ligne par ligne : une cellule « ▼ / Laptop stand » se nomme par sa deuxième ligne, pas par la flèche
     text: labelText(el)
       .split(/[\r\n]+/)
@@ -54,6 +54,9 @@ export function clickedLabel(el: Element): string {
     title: named(el.getAttribute('title')) ?? named(hiddenName(el)),
     alt: named(altText(el)),
   });
+  // Heure ou nombre seul sur un élément qui n'est pas actif : le nom du bloc qui l'entoure, s'il en a un
+  if (label && !/\p{L}/u.test(label) && !el.matches(INTERACTIVE)) return nearbyName(el) ?? label;
+  return label;
 }
 
 /**

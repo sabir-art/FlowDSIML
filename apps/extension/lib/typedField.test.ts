@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
+import { INTERACTIVE } from './labelText';
 import { clickedLabel, fieldName, textField, typedInfo, typedValue } from './typedField';
 
 const field = (html: string) => {
@@ -86,6 +87,26 @@ describe('clickedLabel : nom d’un élément cliqué (captures et vidéo)', () 
   it('cellule « flèche puis texte » : la ligne qui nomme, pas la flèche (lot 18, vrai tableur)', () => {
     document.body.innerHTML = '<div id="d" tabindex="0">▼\nLaptop stand</div>';
     expect(clickedLabel(document.getElementById('d')!)).toBe('Laptop stand');
+  });
+  it('conteneur tabindex="-1" : pas un élément actif, son texte entier ne nomme pas le clic (lot 19)', () => {
+    document.body.innerHTML =
+      '<table id="t" tabindex="-1"><tr><td><div id="c"></div></td></tr><tr><td><button>Add</button>(more rows at bottom)</td></tr></table>';
+    const c = document.getElementById('c')!;
+    expect((c.closest(INTERACTIVE) ?? c).id).toBe('c');
+    expect(clickedLabel(c)).toBe('');
+  });
+  it('heure seule dans un rendez-vous : le nom du rendez-vous (lot 19, vrai agenda)', () => {
+    document.body.innerHTML =
+      '<div class="rdv"><div><strong id="h">01:00</strong>\n<span>Point client</span></div></div>';
+    expect(clickedLabel(document.getElementById('h')!)).toBe('Point client');
+  });
+  it('nombre seul : gardé dans un tableau, une liste ou sur un élément actif', () => {
+    document.body.innerHTML =
+      '<table><tr><td>Footrest</td><td><span id="n">42</span></td></tr></table><ul><li>Stock <span id="l">7</span></li></ul><p>Page <a id="p" href="#2">2</a></p><div><span id="seul">12</span></div>';
+    expect(clickedLabel(document.getElementById('n')!)).toBe('42');
+    expect(clickedLabel(document.getElementById('l')!)).toBe('7');
+    expect(clickedLabel(document.getElementById('p')!)).toBe('2');
+    expect(clickedLabel(document.getElementById('seul')!)).toBe('12');
   });
   it('bouton : son texte, comme avant', () => {
     document.body.innerHTML = '<button id="b">Sign in</button>';

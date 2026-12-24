@@ -369,8 +369,8 @@ sites n'est dans le dépôt. Banc : `e2e/banc/vrais-sites-lot18.cjs`.
 | EspoCRM (CRM) | oui | oui | 5 pages | 5 pages | oui | 98,6 % |
 | Dolibarr (gestion, en français) | oui | oui | 5 pages | 5 pages | oui | 100 % |
 | Snipe-IT (parc et tickets de matériel) | oui | oui | 2 pages | 2 pages | oui | 99,7 % |
-| TOAST UI Calendar (agenda) | oui | oui | 4 pages | 4 pages | oui | **74,7 %** (voir L21) |
-| Handsontable (tableur) | oui | oui | 1 page | 1 page | oui | 91,7 % (voir L21) |
+| TOAST UI Calendar (agenda) | oui | oui | 4 pages | 4 pages | oui | 74,7 % → **99,8 %** après L21 |
+| Handsontable (tableur) | oui | oui | 1 page | 1 page | oui | 91,7 % → **99,9 %** après L21 |
 | Luckysheet (tableur dessiné) | oui | oui | 1 page | 1 page | oui | 99,6 % |
 
 Tous les envois aboutissent, aucune saisie ne fuit (le mot de passe de démonstration de Dolibarr et de
@@ -387,8 +387,44 @@ Snipe-IT n'est dans aucun envoi), et les démos s'ouvrent dans l'application ave
 
 | | Limite | Ce que voit la personne | Suite possible |
 |---|---|---|---|
-| L21 | **Corrigée (0.4.3).** La copie HTML ne gardait pas le défilement d'une zone interne (grille d'un agenda, corps d'un tableau). | L'agenda copié montrait la grille depuis minuit, le tableur ses premières lignes. | L'extension note la position de chaque zone défilée (`data-fd-scroll="haut,gauche"`, `lib/htmlScroll.ts`, test `e2e/html-zone-defilee.e2e.cjs`) ; le lecteur la repose à l'ouverture (`packages/player-core`, fait par le dev principal). L'enregistrement vivant d'un Sandbox n'est pas concerné. |
-| L22 | Un tableur **dessiné sur un canevas** n'a pas de cellules dans la page. | Le clic sur une cellule n'a pas de nom (« Clic 2 ») ; la copie HTML montre le tableur en image, fidèle mais figé. | Aucune côté extension. |
+| L21 | **Corrigée (0.4.3).** La copie HTML ne gardait pas le défilement d'une zone interne (grille d'un agenda, corps d'un tableau). | L'agenda copié montrait la grille depuis minuit, le tableur ses premières lignes. | L'extension note la position de chaque zone défilée (`data-fd-scroll="haut,gauche"`, `lib/htmlScroll.ts`, test `e2e/html-zone-defilee.e2e.cjs`) ; le lecteur la repose à l'ouverture (`packages/player-core`, fait par le dev principal). Mesuré avec les deux moitiés réunies : agenda 74,7 % → 99,8 %, tableur 91,7 % → 99,9 %. L'enregistrement vivant d'un Sandbox n'est pas concerné. |
+| L22 | Un tableur **dessiné sur un canevas** n'a pas de cellules dans la page. | Le clic sur une cellule n'a pas de nom (« Clic 2 » ; avant le lot 19, il prenait un nom faux, voir D22) ; la copie HTML montre le tableur en image, fidèle mais figé. | Aucune côté extension. |
 | L23 | Un logiciel qui charge ses scripts **à la demande** (EspoCRM : plus de 1 000 fichiers demandés à la relecture) ne revit pas dans l'enregistrement vivant d'un Sandbox. | La copie fixe est fidèle (98,6 %) ; la version « vivante » affiche la page mais ses menus ne répondent pas. | Limite connue de l'enregistrement vivant (les demandes vers le site d'origine sont coupées). |
 | L24 | L'agenda de démonstration tire ses rendez-vous **au hasard** à chaque chargement. | Dans l'enregistrement vivant, les rendez-vous ne sont pas ceux de la capture (53,8 %). La copie fixe garde les bons. | Propre aux démos à données aléatoires. |
 | L25 | Noms d'étapes tirés de l'interface du logiciel : « prev », « 01:00 ». | Bulle « Cliquez sur « prev » » : c'est le nom que le logiciel donne à son bouton. | La personne renomme l'étape dans l'éditeur. |
+
+## 20. Lot 19 : les limites du lot 18 qui touchent un usage courant
+
+### Corrigé côté extension
+
+| | Défaut | Où on le voit | Correctif | Test local |
+|---|---|---|---|---|
+| D22 | Un clic dans une grande zone marquée `tabindex="-1"` (grille d'un tableur, fenêtre) prenait pour nom **tout le texte de la zone**. | Luckysheet : repère vidéo « Add(more rows at bottom) Back to the top » pour un clic sur une cellule. | `tabindex="-1"` seul ne fait plus un élément actif : le clic se nomme par ce qui est vraiment cliqué, sinon par la phrase de repli (« Clic 2 »). `lib/labelText.ts` (`INTERACTIVE`), même règle pour les captures, la vidéo et le cadre du mode Élément. | `lib/typedField.test.ts` |
+| D23 | Une **heure ou un nombre seul** nommait l'étape quand on cliquait dessus dans un bloc qui a un vrai nom. | Agenda : clic sur l'heure d'un rendez-vous, étape « 01:00 ». | Sans lettre et hors élément actif, on prend le nom du bloc court qui l'entoure (le titre du rendez-vous). Jamais dans un tableau ni une liste, où le voisin est une autre donnée ; un numéro de page ou un bouton « 2 » garde son nom. `lib/labelText.ts` (`nearbyName`) | idem |
+
+### Laissé tel quel, et pourquoi
+
+| | Limite | Décision |
+|---|---|---|
+| L22 | Tableur dessiné : pas de cellules dans la page. | Rien à lire côté extension ; le nom faux est corrigé (D22). |
+| L23 | Logiciel qui charge ses scripts à la demande (EspoCRM, plus de 1 000 fichiers) : l'enregistrement vivant ne revit pas. | Hors extension. Le lecteur ne sait rejouer que les modules importés (table des modules) ; un script classique ajouté par un chargeur n'a pas d'équivalent. Il faudrait que le lecteur serve ces scripts depuis la capture, et relever la limite du nombre de scripts. La copie fixe reste fidèle (98,6 %). |
+| L24 | Démo aux données tirées au hasard. | Propre à la démo ; une vraie application relit ses données enregistrées. |
+| L25 | Nom tiré de l'interface du site (« prev » est le texte alternatif de l'image du bouton). | C'est le nom que le site donne ; la personne renomme l'étape. |
+
+### L20 : enregistrement vivant d'un Sandbox et cadres du même site
+
+Ce que fait le code aujourd'hui (`lib/liveCapture.ts`) : l'enregistrement vivant part du document tel que le
+serveur l'a envoyé, et en retire tous les cadres. À la lecture, les scripts de la page sont rejoués.
+
+| Cas | Aujourd'hui | Ce qu'il faudrait |
+|---|---|---|
+| Cadre **créé vide par un script** qui y écrit son contenu (éditeur de texte) | En principe rien à faire : le script est rejoué et recrée son cadre. Non mesuré sur un vrai site à ce lot. | À mesurer avant de conclure. |
+| Cadre **écrit dans la page** avec une adresse du même site (démo jQuery UI) | Retiré : place vide. | L'extension pourrait y mettre la copie fixe du cadre (sans script), qu'elle sait déjà faire depuis le lot 17. Mais la réception (`html-ingest`) et le lecteur doivent accepter un cadre dans l'enregistrement vivant : décision de sécurité (D16), hors extension. |
+| Cadre **créé par un script avec une adresse** (ECharts) | Vide : la demande vers le site est coupée à la lecture. | Le lecteur devrait servir le document du cadre depuis la capture. Hors extension. |
+
+Les 55,9 % de l'agenda en vivant ne viennent pas des cadres : la démo tire ses rendez-vous au hasard (L24)
+et la position de défilement n'est pas reposée dans l'enregistrement vivant (la correction L21 ne vaut que
+pour la copie fixe ; la reposer en vivant est aussi du ressort du lecteur).
+
+Conclusion : aucun gain possible côté extension seule sans toucher à l'isolement du lecteur. Le seul pas
+utile (copie fixe du cadre écrit dans la page) attend une décision commune.
