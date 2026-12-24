@@ -21,10 +21,12 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const SHOTS = process.env.SHOTS_DIR;
-const APP = 'http://localhost:54400';
 
 (async () => {
   const ext = path.resolve(__dirname, '../.output/chrome-mv3');
+  // Adresse de l'app de CETTE construction (elle change d'une construction de test à l'autre) : celle du manifeste
+  const manifest = JSON.parse(fs.readFileSync(path.join(ext, 'manifest.json'), 'utf8'));
+  const APP = manifest.externally_connectable.matches[0].replace(/\/\*$/, '');
   const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-ext-')), {
     headless: true,
     locale: 'fr-FR',
@@ -36,7 +38,7 @@ const APP = 'http://localhost:54400';
   if (!sw) sw = await ctx.waitForEvent('serviceworker');
   const extId = sw.url().split('/')[2];
   const site = await ctx.newPage();
-  await site.goto(`${APP}/page`);
+  await site.goto('http://localhost:54400/page');
   const popup = await ctx.newPage();
   await popup.goto(`chrome-extension://${extId}/popup.html`);
   await popup.waitForSelector('#login:not([hidden])');
