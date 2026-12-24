@@ -1,0 +1,51 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Extension · Se connecter avec TutoClick</title>
+<style>
+.t-light{--bg:#eef2f6;--surface:#fff;--sunken:#f6f8fa;--border:#e2e8ef;--field:#8a94a2;--text:#080808;--muted:#4f5966;--subtle:#5f6b78;--primary:#a3195b;--psoft:#fbf0f5;--onp:#fff;--ok:#557014;--oksoft:#f1f6e6;--warn:#855104;--wsoft:#fdf3e3;--err:#c42b1c;--esoft:#fdecea}
+.t-dark{--bg:#0b0d10;--surface:#15191f;--sunken:#0f1216;--border:#272e37;--field:#5e6978;--text:#f3f5f8;--muted:#a9b3bf;--subtle:#8a95a3;--primary:#cf86a9;--psoft:#35101f;--onp:#080808;--ok:#aed054;--oksoft:#1d2410;--warn:#f8bb61;--wsoft:#2b2010;--err:#f97066;--esoft:#2c1412}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;background:#d9dee5;color:#111;padding:24px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 6px}p.note{margin:0 0 12px;color:#333;max-width:1150px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.scr{background:var(--bg);color:var(--text);border:1px solid #b8c0ca;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:28px 16px}
+.w1440{width:520px;min-height:430px}.w390{width:300px;min-height:430px}
+.logo{display:flex;gap:8px;align-items:center;font-weight:700;margin-bottom:18px}.lg{width:28px;height:28px;border-radius:8px;background:#a3195b}
+.card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px}
+.card h3{margin:0 0 8px;font-size:18px;line-height:1.3}.card p{margin:0 0 12px;color:var(--muted)}
+.acct{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--sunken);margin:12px 0}
+.av{width:32px;height:32px;border-radius:50%;background:var(--psoft);color:var(--primary);display:grid;place-items:center;font-weight:700}
+.acct b{display:block}.acct span{color:var(--subtle);font-size:13px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btn{height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--field);display:inline-flex;align-items:center;font-weight:600;background:var(--surface);color:var(--text)}
+.p{background:var(--primary);border-color:var(--primary);color:var(--onp)}
+.lnk{color:var(--primary);text-decoration:underline;font-size:13px}
+.ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;margin-bottom:10px;font-weight:700}
+.i-ok{background:var(--oksoft);color:var(--ok)}.i-w{background:var(--wsoft);color:var(--warn)}.i-e{background:var(--esoft);color:var(--err)}.i-n{background:var(--sunken);color:var(--muted)}
+.small{font-size:12px;color:var(--subtle);margin-top:12px}
+.lbl{font:600 12px system-ui;color:#333;margin:0 0 4px}
+.pop{width:300px;background:var(--surface);color:var(--text);border:1px solid #b8c0ca;border-radius:12px;padding:14px}
+.f{height:36px;border:1px solid var(--field);border-radius:10px;margin:4px 0 10px}
+.sep{display:flex;align-items:center;gap:8px;color:var(--subtle);font-size:12px;margin:10px 0}.sep:before,.sep:after{content:'';flex:1;height:1px;background:var(--border)}
+.spin{width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--primary);border-radius:50%;display:inline-block;margin-right:8px;vertical-align:-3px}
+</style></head><body>
+<h1>Extension · « Se connecter avec TutoClick » — maquette (D13)</h1>
+<p class="note">Page de l'app <code>/extension/connexion</code> : écran seul, comme la connexion (pas de barre latérale). Carte de 420 px max, centrée. Jetons réels ; données fictives (Camille Martin, camille@acme.example).</p>
+<h2>Popup de l'extension (avant / pendant)</h2><div class="row" id="pop"></div>
+<h2>États principaux de la page (1440 et 390, clair et sombre)</h2><div class="row" id="main"></div>
+<h2>États d'échec (gabarit commun : icône, titre, phrase, action)</h2><div class="row" id="err"></div>
+<script>
+const s=(w,inner)=>`<div class="scr ${w}"><div class="logo"><span class="lg"></span>TutoClick</div><div class="card">${inner}</div></div>`;
+const ask=`<h3>Autoriser l’extension TutoClick à se connecter à votre compte ?</h3><p>L’extension pourra créer des démos dans vos espaces, en votre nom.</p><div class="acct"><span class="av">CM</span><div><b>Camille Martin</b><span>camille@acme.example</span></div></div><div class="btns"><span class="btn p">Autoriser</span><span class="btn">Annuler</span></div><p class="small">Ce n’est pas vous ? <span class="lnk">Changer de compte</span></p>`;
+const busy=`<h3>Autoriser l’extension TutoClick à se connecter à votre compte ?</h3><div class="acct"><span class="av">CM</span><div><b>Camille Martin</b><span>camille@acme.example</span></div></div><div class="btns"><span class="btn p" style="opacity:.7"><span class="spin"></span>Connexion…</span></div>`;
+const ok=`<div class="ico i-ok">✓</div><h3>L’extension est connectée</h3><p>Rouvrez-la avec l’icône TutoClick, à droite de la barre d’adresse. Vous pouvez fermer cet onglet.</p><p class="small">Se déconnecter de TutoClick, ici ou dans l’extension, déconnecte les deux.</p>`;
+const st=(k,t,p,a)=>`<div class="ico ${k}">${k=='i-e'?'!':k=='i-w'?'!':'i'}</div><h3>${t}</h3><p>${p}</p>${a?`<div class="btns">${a}</div>`:''}`;
+const E=[['i-n','Connexion annulée','L’extension n’a pas été connectée. Vous pouvez fermer cet onglet.',''],
+['i-w','Cette demande a expiré','Elle n’est valable que 5 minutes, une seule fois. Recommencez depuis l’extension : « Se connecter avec TutoClick ».',''],
+['i-e','Cette demande n’est pas valable','Le lien est incomplet, ou ne vient pas de l’extension TutoClick. Recommencez depuis l’extension.',''],
+['i-n','Extension introuvable dans ce navigateur','Ouvrez cette page dans le navigateur où l’extension est installée, ou installez-la.','<span class="btn">Installer l’extension</span>'],
+['i-w','Trop d’essais','Par sécurité, 5 demandes par heure au plus. Réessayez dans une heure.',''],
+['i-e','La connexion n’a pas abouti','Problème de réseau ou de serveur. Vos données ne sont pas touchées.','<span class="btn p">Réessayer</span>'],
+['i-w','Un lien reçu par e-mail est en attente','Pour votre sécurité, un seul lien peut être actif à la fois, et connecter l’extension annulerait celui de l’e-mail. Utilisez-le d’abord, ou réessayez dans une heure.','<span class="btn">Réessayer</span>'],
+['i-n','Ce compte sert seulement à consulter des démos','L’extension demande un compte membre d’un espace. Connectez-vous avec ce compte-là.','<span class="btn">Changer de compte</span>']];
+const pop=t=>`<div class="t-${t}"><div class="row"><div class="pop"><div class="lbl" style="color:var(--muted)">Connexion</div><span class="btn p" style="width:100%;justify-content:center">Se connecter avec TutoClick</span><div class="sep">ou avec votre e-mail</div>E-mail<div class="f"></div>Mot de passe<div class="f"></div><span class="lnk">Mot de passe oublié ?</span></div><div class="pop"><div class="lbl" style="color:var(--muted)">En attente</div><p><span class="spin"></span><b>Autorisez la connexion</b></p><p style="color:var(--muted);margin:0 0 12px">dans l’onglet TutoClick qui vient de s’ouvrir.</p><span class="btn">Annuler</span></div></div></div>`;
+for(const t of ['light','dark']){pop_=document.getElementById('pop');pop_.insertAdjacentHTML('beforeend',pop(t));
+document.getElementById('main').insertAdjacentHTML('beforeend',`<div class="t-${t}"><div class="row">${s('w1440',ask)}${s('w390',busy)}${s('w390',ok)}</div></div>`);}
+document.getElementById('err').insertAdjacentHTML('beforeend',`<div class="t-light"><div class="row">${E.slice(0,4).map(e=>s('w390',st(...e))).join('')}</div></div><div class="t-dark"><div class="row">${E.slice(4).map(e=>s('w390',st(...e))).join('')}</div></div>`);
+</script></body></html>
