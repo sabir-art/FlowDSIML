@@ -1,3 +1,4 @@
+import { isAuthSessionMissingError } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 
 /**
@@ -14,6 +15,20 @@ export type FillStep = { id: string; title: string; demo_id: string; demos: { ti
 export async function currentUser(): Promise<{ id: string; email?: string } | null> {
   const { data } = await supabase.auth.getUser();
   return data.user ? { id: data.user.id, email: data.user.email } : null;
+}
+
+/**
+ * La session rangée ici vaut-elle encore sur le serveur ? Se déconnecter de l'app ferme aussi la session de
+ * l'extension : le serveur la refuse alors (401 ou 403), et on la retire d'ici. Une panne de réseau ne
+ * déconnecte personne.
+ */
+export async function sessionAlive(): Promise<boolean> {
+  const { error } = await supabase.auth.getUser();
+  // « Session introuvable » arrive sous son propre type d'erreur ; un jeton refusé, en 401 ou 403
+  const gone = !!error && (isAuthSessionMissingError(error) || error.status === 401 || error.status === 403);
+  if (!gone) return true;
+  await supabase.auth.signOut({ scope: 'local' });
+  return false;
 }
 
 export async function hasSession(): Promise<boolean> {
@@ -34,8 +49,8 @@ export async function resendConfirmation(email: string): Promise<string | null> 
 }
 
 export async function signOut(): Promise<void> {
-  // Cette session seulement : la déconnexion de l'extension ne touche pas celle de l'app
-  await supabase.auth.signOut({ scope: 'local' });
+  // Déconnexion de toutes les sessions de la personne (décision du chef, 24/12) : l'app est déconnectée aussi
+  await supabase.auth.signOut();
 }
 
 /**

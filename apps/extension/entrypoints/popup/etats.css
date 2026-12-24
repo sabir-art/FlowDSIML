@@ -23,6 +23,13 @@
 .err.err--ok > svg {
   color: var(--fd-color-success);
 }
+.err > .err-yes,
+.err.err--ok > .err-ko {
+  display: none;
+}
+.err.err--ok > .err-yes {
+  display: block;
+}
 .err b:empty {
   display: none;
 }

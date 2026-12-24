@@ -4,7 +4,7 @@
  * sa propre session. Ce fichier ne contient que les vérifications, pures : aucun accès au réseau ni au
  * stockage.
  *
- * Sections : 1. demande en attente · 2. vérification du message reçu.
+ * Sections : 1. demande en attente · 2. vérification des messages reçus.
  */
 
 // ===== 1. Demande en attente =====
@@ -20,25 +20,38 @@ export interface PendingConnect {
   at: number;
 }
 
-/** Nonce de 256 bits, en hexadécimal. */
+/** Nonce de 128 bits, en hexadécimal (32 caractères) : format convenu avec la page de l'app. */
 export function newNonce(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** Page de l'app qui demande l'accord. Le nonce seul ne donne accès à rien : il peut être dans l'adresse. */
-export function connectUrl(appUrl: string, nonce: string): string {
-  return `${appUrl.replace(/\/$/, '')}/#/extension/connexion?n=${nonce}`;
+/**
+ * Page de l'app qui demande l'accord. Le nonce seul ne donne accès à rien : il peut être dans l'adresse.
+ * `ext` est l'identifiant de cette extension : la page le compare à celui de sa construction et refuse s'il
+ * diffère (elle n'envoie jamais ailleurs qu'à l'identifiant de sa construction).
+ */
+export function connectUrl(appUrl: string, nonce: string, extensionId: string): string {
+  return `${appUrl.replace(/\/$/, '')}/#/extension/connexion?n=${nonce}&ext=${extensionId}`;
 }
 
-// ===== 2. Vérification du message reçu =====
+/** Demande encore valable à cet instant. */
+export function isFresh(pending: PendingConnect | undefined, now: number): pending is PendingConnect {
+  return !!pending && now - pending.at >= 0 && now - pending.at <= CONNECT_TTL;
+}
 
-export type ConnectRefusal = 'origin' | 'schema' | 'no-request' | 'expired' | 'nonce' | 'token';
+// ===== 2. Vérification des messages reçus =====
 
-const NONCE = /^[0-9a-f]{64}$/;
+/** Message de contrôle : la demande est-elle encore valable ? Ne consomme rien, ne connecte rien. */
+export const CHECK_TYPE = 'fd:connect-check';
+
+export type CheckRefusal = 'origin' | 'schema' | 'no-request' | 'expired' | 'nonce';
+/** `code` : forme du code refusée, ou échange refusé par le serveur. */
+export type ConnectRefusal = CheckRefusal | 'code';
+
+const NONCE = /^[0-9a-f]{32}$/;
 /** Code de connexion : jeton haché rendu par le serveur (lettres, chiffres, tirets), jamais une adresse. */
-const TOKEN = /^[A-Za-z0-9_-]{16,256}$/;
-const KEYS = ['nonce', 'tokenHash', 'type', 'v'];
+const CODE = /^[A-Za-z0-9_-]{20,200}$/;
 
 /** Comparaison à temps constant de deux chaînes de même alphabet. */
 function sameText(a: string, b: string): boolean {
@@ -48,15 +61,50 @@ function sameText(a: string, b: string): boolean {
   return diff === 0;
 }
 
-/** Vrai si le message est une demande de connexion (quelle que soit sa validité). */
+/** Vrai si le message appartient à ce parcours (contrôle ou connexion), quelle que soit sa validité. */
 export function isConnect(msg: unknown): boolean {
-  return !!msg && typeof msg === 'object' && (msg as { type?: unknown }).type === CONNECT_TYPE;
+  const type = !!msg && typeof msg === 'object' ? (msg as { type?: unknown }).type : undefined;
+  return type === CONNECT_TYPE || type === CHECK_TYPE;
+}
+
+/** Vérifications communes, dans l'ordre : origine exacte, forme stricte, demande en attente, délai, nonce. */
+function checkRequest(
+  msg: unknown,
+  type: string,
+  keys: string[],
+  senderOrigin: string | undefined,
+  appOrigin: string | null,
+  pending: PendingConnect | undefined,
+  now: number,
+): { ok: true; m: Record<string, unknown> } | { ok: false; error: CheckRefusal } {
+  if (!appOrigin || !senderOrigin || senderOrigin !== appOrigin) return { ok: false, error: 'origin' };
+  if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return { ok: false, error: 'schema' };
+  const m = msg as Record<string, unknown>;
+  const got = Object.keys(m).sort();
+  if (got.length !== keys.length || got.some((k, i) => k !== keys[i])) return { ok: false, error: 'schema' };
+  if (m.type !== type || m.v !== 1 || typeof m.nonce !== 'string') return { ok: false, error: 'schema' };
+  if (!pending || typeof pending.nonce !== 'string' || !NONCE.test(pending.nonce))
+    return { ok: false, error: 'no-request' };
+  if (!isFresh(pending, now)) return { ok: false, error: 'expired' };
+  if (!sameText(m.nonce, pending.nonce)) return { ok: false, error: 'nonce' };
+  return { ok: true, m };
+}
+
+/** `fd:connect-check` : `{ type, v, nonce }`, rien de plus. */
+export function checkProbe(
+  msg: unknown,
+  senderOrigin: string | undefined,
+  appOrigin: string | null,
+  pending: PendingConnect | undefined,
+  now: number,
+): { ok: true } | { ok: false; error: CheckRefusal } {
+  const r = checkRequest(msg, CHECK_TYPE, ['nonce', 'type', 'v'], senderOrigin, appOrigin, pending, now);
+  return r.ok ? { ok: true } : r;
 }
 
 /**
- * Vérifie, dans l'ordre : origine exacte de l'app, forme du message, demande en attente, délai, nonce, forme
- * du code. Un seul échec et c'est un refus. Sur un succès, l'appelant EFFACE la demande avant d'utiliser le
- * code : elle ne sert qu'une fois, même si la suite échoue.
+ * `fd:connect` : `{ type, v, nonce, code }`, rien de plus (ni e-mail, ni jeton de session). Sur un succès,
+ * l'appelant EFFACE la demande avant d'utiliser le code : elle ne sert qu'une fois, même si l'échange échoue.
  */
 export function checkConnect(
   msg: unknown,
@@ -64,19 +112,18 @@ export function checkConnect(
   appOrigin: string | null,
   pending: PendingConnect | undefined,
   now: number,
-): { ok: true; tokenHash: string } | { ok: false; error: ConnectRefusal } {
-  if (!appOrigin || !senderOrigin || senderOrigin !== appOrigin) return { ok: false, error: 'origin' };
-  if (!msg || typeof msg !== 'object' || Array.isArray(msg)) return { ok: false, error: 'schema' };
-  const m = msg as Record<string, unknown>;
-  const keys = Object.keys(m).sort();
-  if (keys.length !== KEYS.length || keys.some((k, i) => k !== KEYS[i]))
-    return { ok: false, error: 'schema' };
-  if (m.type !== CONNECT_TYPE || m.v !== 1) return { ok: false, error: 'schema' };
-  if (typeof m.nonce !== 'string' || typeof m.tokenHash !== 'string') return { ok: false, error: 'schema' };
-  if (!pending || typeof pending.nonce !== 'string' || !NONCE.test(pending.nonce))
-    return { ok: false, error: 'no-request' };
-  if (!(now - pending.at >= 0 && now - pending.at <= CONNECT_TTL)) return { ok: false, error: 'expired' };
-  if (!sameText(m.nonce, pending.nonce)) return { ok: false, error: 'nonce' };
-  if (!TOKEN.test(m.tokenHash)) return { ok: false, error: 'token' };
-  return { ok: true, tokenHash: m.tokenHash };
+): { ok: true; code: string } | { ok: false; error: ConnectRefusal } {
+  const r = checkRequest(
+    msg,
+    CONNECT_TYPE,
+    ['code', 'nonce', 'type', 'v'],
+    senderOrigin,
+    appOrigin,
+    pending,
+    now,
+  );
+  if (!r.ok) return r;
+  if (typeof r.m.code !== 'string') return { ok: false, error: 'schema' };
+  if (!CODE.test(r.m.code)) return { ok: false, error: 'code' };
+  return { ok: true, code: r.m.code };
 }

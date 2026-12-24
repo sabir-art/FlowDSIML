@@ -14,6 +14,7 @@ import {
   memberships,
   reportExtension,
   resendConfirmation,
+  sessionAlive,
   signIn,
   signOut,
   stepsToFill,
@@ -21,7 +22,7 @@ import {
   type FolderRow,
 } from '@/lib/popupData';
 import { APP_CONNECT, APP_URL, DEBUGGER } from '@/lib/config';
-import { startConnect } from '@/lib/appConnectFlow';
+import { createConnectView } from './connexion';
 import { APP_NAME, htmlCaptureVerdict, parseHtmlCapture } from '@flowdsiml/core';
 import type { CaptureMode, FillTarget, PopupRequest, RecordingStatus } from '@/lib/messages';
 import { lang, stepsCaptured, strings } from '@/lib/i18n';
@@ -1002,6 +1003,19 @@ function view(v: View) {
   show('ws-sec', v !== 'login' && spaces.length > 0);
 }
 
+/** Vrai tant que l'extension se sait connectée : sert à dire « Vous avez été déconnecté » une seule fois. */
+const SIGNED_IN_KEY = 'fd.signedIn';
+let aliveChecked = false;
+/** Écran de connexion ; si la session a disparu sans « Se déconnecter » ici, on le dit. */
+async function signedOut() {
+  view('login');
+  await connect.sync();
+  const was = (await browser.storage.local.get(SIGNED_IN_KEY))[SIGNED_IN_KEY] === true;
+  if (!was) return;
+  await browser.storage.local.remove(SIGNED_IN_KEY);
+  problem({ text: strings.signedOutElsewhere });
+}
+
 async function render() {
   const status = await send<RecordingStatus>({ type: 'fd:status' });
   error(status.lastError, status.recording ? 'capture' : 'start');
@@ -1039,7 +1053,14 @@ async function render() {
     }
     return;
   }
-  if (!(await hasSession())) return view('login');
+  if (!(await hasSession())) return signedOut();
+  // Une fois par ouverture : la session vaut-elle encore ? (déconnexion faite dans l'app)
+  if (!aliveChecked) {
+    aliveChecked = true;
+    if (!(await sessionAlive())) return signedOut();
+  }
+  connect.hide();
+  void browser.storage.local.set({ [SIGNED_IN_KEY]: true });
   if ($('settings').hidden && $('dest').hidden) view('setup');
   await loadWorkspaces();
   await Promise.all([loadFills(), syncHtmlRule(), loadDest(), syncAi()]);
@@ -1138,8 +1159,14 @@ $<HTMLAnchorElement>('signup-link').href = `${app}/#/signup`;
 $<HTMLAnchorElement>('forgot-link').href = `${app}/#/forgot-password`;
 $<HTMLAnchorElement>('profile-link').href = `${app}/#/settings/profile`;
 // Second temps d'EXT-043-01 : l'accord se donne dans l'app, l'extension reçoit sa propre session
-show('connect-app', APP_CONNECT);
-$('connect-app').addEventListener('click', () => void startConnect());
+// e2e seulement (build WXT_E2E=1) : « ?connect=0 » montre le popup tel qu'il est sans la page de l'app
+const connectOff =
+  import.meta.env.WXT_E2E === '1' && new URLSearchParams(location.search).get('connect') === '0';
+const connect = createConnectView({
+  enabled: APP_CONNECT && !connectOff,
+  notice: (text) => problem(text ? { text } : null),
+  onSession: () => void render(),
+});
 // EXT-043-04 : ce que veut dire « Données vérifiées »
 $('verified').title = strings.verifiedHelp;
 $('verified').setAttribute('aria-label', `${strings.verified}. ${strings.verifiedHelp}`);
@@ -1190,6 +1217,7 @@ $('logout').addEventListener('click', async () => {
     $('logout-no').focus();
     return;
   }
+  await browser.storage.local.remove(SIGNED_IN_KEY);
   await signOut();
   await render();
 });
@@ -1197,6 +1225,7 @@ $('logout-no').addEventListener('click', () => show('logout-ask', false));
 $('logout-yes').addEventListener('click', async () => {
   show('logout-ask', false);
   await send({ type: 'fd:cancel' });
+  await browser.storage.local.remove(SIGNED_IN_KEY);
   await signOut();
   await render();
 });

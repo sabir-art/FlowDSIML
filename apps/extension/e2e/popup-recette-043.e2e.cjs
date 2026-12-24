@@ -40,7 +40,8 @@ const SHOTS = process.env.SHOTS_DIR;
   const site = await ctx.newPage();
   await site.goto('http://localhost:54400/page');
   const popup = await ctx.newPage();
-  await popup.goto(`chrome-extension://${extId}/popup.html`);
+  // « ?connect=0 » : le popup tel qu'il est livré tant que la page de l'app n'existe pas (ligne Google affichée)
+  await popup.goto(`chrome-extension://${extId}/popup.html?connect=0`);
   await popup.waitForSelector('#login:not([hidden])');
 
   // 1. Connexion : issues sans mot de passe
@@ -56,6 +57,10 @@ const SHOTS = process.env.SHOTS_DIR;
   ok(
     oubli.vu && oubli.texte === 'Mot de passe oublié\u202f?' && oubli.href === `${APP}/#/forgot-password`,
     `« Mot de passe oublié ? » mène à la page de l’app (${JSON.stringify(oubli)})`,
+  );
+  ok(
+    await popup.locator('#connect-app').isHidden(),
+    'sans la page de l’app : pas de bouton « Se connecter avec TutoClick »',
   );
   ok(oubli.cible === '_blank' && /noopener/.test(oubli.rel), 'il s’ouvre dans un nouvel onglet');
   const profil = await lien('#profile-link');
@@ -107,12 +112,16 @@ const SHOTS = process.env.SHOTS_DIR;
     !(await popup.locator('#error').innerText()).includes('camille@'),
     'l’adresse n’est jamais affichée en entier',
   );
-  const bandeau = await popup
-    .locator('#error')
-    .evaluate((e) => ({ ok: e.classList.contains('err--ok'), role: e.getAttribute('role') }));
+  const bandeau = await popup.locator('#error').evaluate((e) => ({
+    ok: e.classList.contains('err--ok'),
+    coche:
+      getComputedStyle(e.querySelector('.err-yes')).display !== 'none' &&
+      getComputedStyle(e.querySelector('.err-ko')).display === 'none',
+    role: e.getAttribute('role'),
+  }));
   ok(
-    bandeau.ok && bandeau.role === 'status',
-    `bonne nouvelle : bandeau vert, role=status (${JSON.stringify(bandeau)})`,
+    bandeau.ok && bandeau.coche && bandeau.role === 'status',
+    `bonne nouvelle : bandeau vert, coche à la place du triangle, role=status (${JSON.stringify(bandeau)})`,
   );
   ok(await bouton.isDisabled(), 'le bouton est désactivé après l’envoi');
   await bouton.click({ force: true }).catch(() => undefined);

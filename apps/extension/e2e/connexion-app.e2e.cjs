@@ -1,13 +1,19 @@
 /**
- * « Se connecter avec TutoClick » (docs/tech/extension-connexion-app.md), côté extension, contre le faux
- * Supabase. La page de l'app est jouée par le test : une page de l'origine de l'app envoie le message.
- *  1. Le bouton du popup ouvre la page de l'app avec un nonce de 256 bits ; aucun jeton dans l'adresse.
- *  2. Refus : mauvaise origine (le canal n'existe pas), mauvais nonce, champ en trop, code mal formé.
- *  3. Message valide : l'extension échange le code contre SA session (verify), le popup est connecté.
- *  4. Refus du même message rejoué, et de tout message sans demande en attente.
- *  5. Refus d'une demande de plus de 5 minutes ; elle est retirée.
- *  6. La déconnexion de l'extension ne ferme que sa session (scope=local).
- * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
+ * « Se connecter avec TutoClick » (docs/tech/extension-connexion-app.md, spec docs/ux/specs/
+ * extension-connexion-app.md), côté extension, contre le faux Supabase. La page de l'app est jouée par le
+ * test : une page de l'origine de l'app envoie les messages convenus avec le dev principal.
+ *  1. Le bouton, en tête du formulaire, ouvre la page de l'app avec un nonce de 128 bits et l'identifiant de
+ *     l'extension ; aucun jeton dans l'adresse. Le popup passe en attente (« Autorisez la connexion »).
+ *  2. « Annuler » retire la demande et rend le formulaire.
+ *  3. `fd:connect-check` : oui si la demande est valable, sans la consommer.
+ *  4. Refus : mauvaise origine (le canal n'existe pas), mauvais nonce, champ en trop, code mal formé.
+ *  5. Message valide : l'extension échange le code contre SA session ; le popup en attente passe seul au
+ *     choix du mode.
+ *  6. Refus du même message rejoué, et de tout message sans demande en attente.
+ *  7. Demande de plus de 5 minutes : refusée et retirée ; le popup dit « La demande a expiré. Recommencez. »
+ *  8. Déconnexion : globale (décision du chef), et « Vous avez été déconnecté. » quand la session a été
+ *     fermée ailleurs.
+ * Usage : voir capture.e2e.cjs (build WXT_E2E=1, WXT_APP_URL sur le faux serveur).
  */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -55,54 +61,132 @@ const CODE = 'code-fictif-0123456789abcdef0123456789';
   const attente = () =>
     popup.evaluate(async () => (await chrome.storage.session.get('fd.connect'))['fd.connect']);
 
+  const C = (extra) => ({ type: 'fd:connect', v: 1, ...extra });
+  const K = (nonce) => ({ type: 'fd:connect-check', v: 1, nonce });
+  const bandeau = async () => (await popup.locator('#error-text').innerText()).trim();
+
   // Sans demande ouverte par le popup : tout est refusé
-  const sans = await send(app, { type: 'fd:connect', v: 1, nonce: 'a'.repeat(64), tokenHash: CODE });
+  const sans = await send(app, C({ nonce: 'a'.repeat(32), code: CODE }));
   ok(
     sans?.ok === false && sans.error === 'no-request',
     `sans demande en attente : refus (${JSON.stringify(sans)})`,
   );
-
-  // 1. Le bouton ouvre la page de l'app
-  const bouton = popup.locator('#connect-app');
+  const sansK = await send(app, K('a'.repeat(32)));
   ok(
-    (await bouton.isVisible()) && (await bouton.innerText()).trim() === 'Se connecter avec TutoClick',
-    'popup : bouton « Se connecter avec TutoClick »',
+    sansK?.ok === false && sansK.error === 'no-request',
+    `contrôle sans demande : refus (${JSON.stringify(sansK)})`,
   );
-  const ouvert = ctx.waitForEvent('page');
-  await bouton.click();
-  const onglet = await ouvert;
-  const adresse = onglet.url();
-  const nonce = /^http:\/\/localhost:54400\/#\/extension\/connexion\?n=([0-9a-f]{64})$/.exec(adresse)?.[1];
-  ok(!!nonce, `la page de l’app s’ouvre avec un nonce de 256 bits (${adresse.replace(/n=.*/, 'n=…')})`);
+
+  // 1. Le bouton ouvre la page de l'app, le popup attend
+  const bouton = popup.locator('#connect-app');
+  const ecran = await popup.evaluate(() => {
+    const b = document.getElementById('connect-app');
+    const sep = document.getElementById('connect-sep');
+    const mail = document.getElementById('email');
+    return {
+      texte: b.textContent.trim(),
+      principal: b.classList.contains('btn-primary'),
+      large:
+        Math.round(b.getBoundingClientRect().width) ===
+        Math.round(b.parentElement.getBoundingClientRect().width),
+      ordre:
+        b.getBoundingClientRect().bottom <= sep.getBoundingClientRect().top &&
+        sep.getBoundingClientRect().bottom <= mail.getBoundingClientRect().top,
+      sep: sep.textContent.trim(),
+      google: document.getElementById('google-hint').getBoundingClientRect().height,
+      oubli: document.getElementById('forgot-link').getBoundingClientRect().height > 0,
+    };
+  });
+  ok(
+    ecran.texte === 'Se connecter avec TutoClick' &&
+      ecran.principal &&
+      ecran.large &&
+      ecran.ordre &&
+      ecran.sep === 'ou avec votre e-mail',
+    `popup : bouton principal en tête, pleine largeur, puis « ou avec votre e-mail » et le formulaire (${JSON.stringify(ecran)})`,
+  );
+  ok(
+    ecran.google === 0 && ecran.oubli,
+    'la ligne « Inscrit avec Google ? » est retirée, « Mot de passe oublié ? » reste',
+  );
+  const ouvrir = async () => {
+    const ouvert = ctx.waitForEvent('page');
+    await bouton.click();
+    const onglet = await ouvert;
+    await popup.bringToFront();
+    return onglet.url();
+  };
+  let adresse = await ouvrir();
+  const lu = (a) =>
+    new RegExp(`^http://localhost:54400/#/extension/connexion\\?n=([0-9a-f]{32})&ext=${extId}$`).exec(a)?.[1];
+  ok(
+    !!lu(adresse),
+    `la page de l’app s’ouvre avec un nonce de 128 bits et l’identifiant de l’extension (${adresse.replace(/n=[0-9a-f]+/, 'n=…')})`,
+  );
   ok(!/token|code|access|refresh/i.test(adresse), 'aucun jeton dans l’adresse');
+  await popup.waitForSelector('#connect-wait:not([hidden])');
+  const att = await popup.evaluate(() => ({
+    texte: document.getElementById('connect-wait').innerText.replace(/\s+/g, ' ').trim(),
+    live: document.getElementById('connect-wait').getAttribute('aria-live'),
+    formulaire: document.getElementById('login').hidden && document.getElementById('foot-login').hidden,
+  }));
+  ok(
+    att.texte === 'Autorisez la connexion dans l’onglet TutoClick qui vient de s’ouvrir. Annuler' &&
+      att.live === 'polite' &&
+      att.formulaire,
+    `popup en attente : roue, « Autorisez la connexion », « Annuler », formulaire masqué (${JSON.stringify(att)})`,
+  );
+  if (process.env.SHOTS_DIR)
+    await popup.screenshot({ path: `${process.env.SHOTS_DIR}/connexion-attente.png` });
+
+  // 2. « Annuler »
+  const annule = lu(adresse);
+  await popup.click('#connect-cancel');
+  await popup.waitForSelector('#login:not([hidden])');
+  ok((await attente()) === undefined, '« Annuler » retire la demande et rend le formulaire');
+  const apresAnnul = await send(app, K(annule));
+  ok(apresAnnul?.error === 'no-request', `le nonce annulé ne vaut plus rien (${JSON.stringify(apresAnnul)})`);
+  if (process.env.SHOTS_DIR)
+    await popup.screenshot({ path: `${process.env.SHOTS_DIR}/connexion-formulaire.png` });
+
+  // Nouvelle demande
+  adresse = await ouvrir();
+  const nonce = lu(adresse);
+  await popup.waitForSelector('#connect-wait:not([hidden])');
   const p = await attente();
   ok(
     p?.nonce === nonce && Date.now() - p.at < 10000,
     'la demande est gardée dans le stockage de session de l’extension',
   );
 
-  // 2. Refus
-  const etranger = await send(ailleurs, { type: 'fd:connect', v: 1, nonce, tokenHash: CODE });
+  // 3. Contrôle sans effet
+  const controle = await send(app, K(nonce));
+  ok(
+    controle?.ok === true && (await attente())?.nonce === nonce,
+    `contrôle : demande valable, non consommée (${JSON.stringify(controle)})`,
+  );
+  const controleFaux = await send(app, K('b'.repeat(32)));
+  ok(
+    controleFaux?.error === 'nonce',
+    `contrôle avec un mauvais nonce : refus (${JSON.stringify(controleFaux)})`,
+  );
+
+  // 4. Refus
+  const etranger = await send(ailleurs, C({ nonce, code: CODE }));
   ok(
     etranger === 'no-channel',
     `mauvaise origine, même avec le bon nonce : le canal n’existe pas (${JSON.stringify(etranger)})`,
   );
-  const faux = await send(app, { type: 'fd:connect', v: 1, nonce: 'b'.repeat(64), tokenHash: CODE });
+  const faux = await send(app, C({ nonce: 'b'.repeat(32), code: CODE }));
   ok(faux?.ok === false && faux.error === 'nonce', `mauvais nonce : refus (${JSON.stringify(faux)})`);
-  const entrop = await send(app, {
-    type: 'fd:connect',
-    v: 1,
-    nonce,
-    tokenHash: CODE,
-    email: 'autre@acme.example',
-  });
+  const entrop = await send(app, C({ nonce, code: CODE, email: 'autre@acme.example' }));
   ok(
     entrop?.ok === false && entrop.error === 'schema',
     `champ en trop (un e-mail) : refus (${JSON.stringify(entrop)})`,
   );
-  const malforme = await send(app, { type: 'fd:connect', v: 1, nonce, tokenHash: 'https://x.example/?t=1' });
+  const malforme = await send(app, C({ nonce, code: 'https://x.example/?t=1' }));
   ok(
-    malforme?.ok === false && malforme.error === 'token',
+    malforme?.ok === false && malforme.error === 'code',
     `code mal formé : refus (${JSON.stringify(malforme)})`,
   );
   ok(
@@ -111,8 +195,8 @@ const CODE = 'code-fictif-0123456789abcdef0123456789';
   );
   ok((await attente())?.nonce === nonce, 'la demande est toujours en attente après ces refus');
 
-  // 3. Message valide
-  const bon = { type: 'fd:connect', v: 1, nonce, tokenHash: CODE };
+  // 5. Message valide : le popup en attente passe seul au choix du mode
+  const bon = C({ nonce, code: CODE });
   const accepte = await send(app, bon);
   ok(accepte?.ok === true, `message valide : accepté (${JSON.stringify(accepte)})`);
   const echanges = (await depuis()).filter((l) => l.u.startsWith('/auth/v1/verify'));
@@ -122,11 +206,16 @@ const CODE = 'code-fictif-0123456789abcdef0123456789';
     `l’extension échange le code contre sa propre session (${echanges.length} échange, type ${corps.type})`,
   );
   ok((await attente()) === undefined, 'la demande est effacée : usage unique');
-  await popup.reload();
-  await popup.waitForSelector('#setup:not([hidden])', { timeout: 15000 });
-  ok(true, 'le popup rouvert est connecté');
+  const passe = await popup
+    .waitForSelector('#setup:not([hidden])', { timeout: 15000 })
+    .then(() => true)
+    .catch(() => false);
+  ok(
+    passe && (await popup.locator('#connect-wait').isHidden()),
+    'le popup en attente passe seul au choix du mode',
+  );
 
-  // 4. Rejeu
+  // 6. Rejeu
   const rejoue = await send(app, bon);
   ok(
     rejoue?.ok === false && rejoue.error === 'no-request',
@@ -137,28 +226,80 @@ const CODE = 'code-fictif-0123456789abcdef0123456789';
     'le rejeu ne déclenche aucun échange',
   );
 
-  // 5. Demande expirée
-  const vieux = 'c'.repeat(64);
-  await popup.evaluate(
-    (n) => chrome.storage.session.set({ 'fd.connect': { nonce: n, at: Date.now() - 5 * 60000 - 1000 } }),
-    vieux,
-  );
-  const expire = await send(app, { type: 'fd:connect', v: 1, nonce: vieux, tokenHash: CODE });
-  ok(
-    expire?.ok === false && expire.error === 'expired',
-    `demande de plus de 5 minutes : refus (${JSON.stringify(expire)})`,
-  );
-  ok((await attente()) === undefined, 'la demande expirée est retirée');
-
-  // 6. Déconnexion de l'extension : sa session seulement
+  // 8a. Déconnexion depuis l'extension : globale, sans message « déconnecté ailleurs »
   await popup.click('#more');
   await popup.click('#logout');
   await popup.waitForSelector('#login:not([hidden])');
   const sorties = (await depuis()).filter((l) => l.u.startsWith('/auth/v1/logout'));
   ok(
-    sorties.length === 1 && /scope=local/.test(sorties[0].u),
-    `la déconnexion ne ferme que la session de l’extension (${sorties.map((l) => l.u).join(', ')})`,
+    sorties.length === 1 && !/scope=local/.test(sorties[0].u),
+    `« Se déconnecter » ferme toutes les sessions de la personne, app comprise (${sorties.map((l) => l.u).join(', ')})`,
   );
+  ok(await popup.locator('#error').isHidden(), 'déconnexion voulue : aucun bandeau');
+
+  // 7. Demande expirée
+  const vieux = 'c'.repeat(32);
+  await popup.evaluate(
+    (n) => chrome.storage.session.set({ 'fd.connect': { nonce: n, at: Date.now() - 5 * 60000 - 1000 } }),
+    vieux,
+  );
+  const expire = await send(app, C({ nonce: vieux, code: CODE }));
+  ok(
+    expire?.ok === false && expire.error === 'expired',
+    `demande de plus de 5 minutes : refus (${JSON.stringify(expire)})`,
+  );
+  ok((await attente()) === undefined, 'la demande expirée est retirée');
+  await popup.evaluate(
+    (n) => chrome.storage.session.set({ 'fd.connect': { nonce: n, at: Date.now() - 5 * 60000 - 1000 } }),
+    vieux,
+  );
+  await popup.reload();
+  await popup.waitForSelector('#error:not([hidden])');
+  ok(
+    (await bandeau()) === 'La demande a expiré. Recommencez.' && (await popup.locator('#login').isVisible()),
+    `popup rouvert après 5 minutes : formulaire et « La demande a expiré. Recommencez. » (${await bandeau()})`,
+  );
+
+  // 8b. Session fermée ailleurs (déconnexion dans l'app) : le popup le dit
+  await popup.fill('#email', 'camille@acme.example');
+  await popup.fill('#password', 'x');
+  await popup.click('button[form=login]');
+  await popup.waitForSelector('#setup:not([hidden])');
+  await popup.route('**/auth/v1/user**', (r) =>
+    r.fulfill({
+      status: 403,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        code: 403,
+        error_code: 'session_not_found',
+        msg: 'Session from session_id claim in JWT does not exist',
+      }),
+    }),
+  );
+  await popup.reload();
+  await popup.waitForSelector('#login:not([hidden])');
+  await popup.waitForSelector('#error:not([hidden])');
+  ok(
+    (await bandeau()) === 'Vous avez été déconnecté.',
+    `session fermée ailleurs : « Vous avez été déconnecté. » (${await bandeau()})`,
+  );
+  await popup.reload();
+  await popup.waitForSelector('#login:not([hidden])');
+  await popup.waitForTimeout(400);
+  ok(await popup.locator('#error').isHidden(), 'le message n’est dit qu’une fois');
+  // Réseau coupé au contrôle de la session : personne n'est déconnecté
+  await popup.unroute('**/auth/v1/user**');
+  await popup.fill('#email', 'camille@acme.example');
+  await popup.fill('#password', 'x');
+  await popup.click('button[form=login]');
+  await popup.waitForSelector('#setup:not([hidden])');
+  await popup.route('**/auth/v1/user**', (r) => r.abort('internetdisconnected'));
+  await popup.reload();
+  const reste = await popup
+    .waitForSelector('#setup:not([hidden])', { timeout: 15000 })
+    .then(() => true)
+    .catch(() => false);
+  ok(reste, 'réseau coupé pendant ce contrôle : la personne reste connectée');
   await ctx.close();
 })().catch((e) => {
   console.error(e);
