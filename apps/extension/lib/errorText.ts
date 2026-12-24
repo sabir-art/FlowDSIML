@@ -79,3 +79,21 @@ export function sendFailure(err: unknown, serverText: string): string {
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   return offline || NETWORK.test(msg) ? strings.sendOffline : serverText;
 }
+
+/**
+ * Ajout à une démo (EXT-02 §8.5) : la démo visée a-t-elle disparu, ou la personne n'a-t-elle plus le droit de
+ * la modifier ? Vrai seulement pour un refus de la base ou du stockage qui le dit (droits, démo absente). Une
+ * coupure de réseau ou une erreur passagère n'en est pas une : « Envoyer » reprendra, il ne faut pas pousser
+ * la personne à annuler son ajout.
+ */
+export function demoGone(err: unknown): boolean {
+  const e = (err ?? {}) as { code?: unknown; status?: unknown; statusCode?: unknown; message?: unknown };
+  const code = String(e.code ?? '');
+  const status = String(e.status ?? e.statusCode ?? '');
+  const message = typeof e.message === 'string' ? e.message : '';
+  if (NETWORK.test(message)) return false;
+  // 42501 : droits refusés (RLS) ; 23503 : la démo n'existe plus (clé étrangère)
+  if (code === '42501' || code === '23503') return true;
+  if (status === '403' || status === '404') return true;
+  return /row-level security|violates foreign key|permission denied/i.test(message);
+}

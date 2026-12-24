@@ -36,7 +36,7 @@ import { sendCaptures } from '@/lib/upload';
 import type { FillTarget } from '@/lib/messages';
 import { rs, tr } from '@/lib/reviewStrings';
 import { strings } from '@/lib/i18n';
-import { errorText } from '@/lib/errorText';
+import { demoGone, errorText } from '@/lib/errorText';
 import { defaultHotspotTitle } from '@/lib/geometry';
 import { frameFor, type FrameMode } from '@/lib/frame';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
@@ -677,9 +677,10 @@ $('send').addEventListener('click', async () => {
       navigator.onLine === false
         ? { title: undefined, text: strings.sendOffline }
         : errorText((err as Error).message ?? String(err), 'send');
-    $('error-text').textContent = target.addTo
-      ? strings.addGone
-      : [said.title, said.text].filter(Boolean).join('. ');
+    // Ajout à une démo : « cette démo n'existe plus » seulement si la base le dit (droits, démo absente).
+    // Une coupure de réseau n'en est pas une : « Envoyer » reprendra, on ne pousse pas à annuler l'ajout.
+    $('error-text').textContent =
+      target.addTo && demoGone(err) ? strings.addGone : [said.title, said.text].filter(Boolean).join('. ');
     send.disabled = false;
     $('cancel').removeAttribute('disabled');
     $('send-text').textContent = sendLabel(ordered.length);

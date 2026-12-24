@@ -430,6 +430,12 @@ Durcissements après relecture du dev principal :
   utilise toujours le chemin rendu.
 - **Vidéo** : même plan (démo et étape fixées, vidéo et webcam déposées une fois), `e2e/envoi-video-reprise.e2e.cjs`.
 
+Défaut trouvé par l'essai de bout en bout du dev principal (vraie app, vraie base) : pendant un **ajout
+lancé depuis l'éditeur**, toute erreur d'envoi affichait « Cette démo n'existe plus ou vous ne pouvez plus la
+modifier… annulez l'ajout ». Sur une simple coupure de réseau, la personne était poussée à annuler, donc à
+perdre ses captures, alors que « Envoyer » aurait repris. Ce message ne sort plus que si la base ou le stockage
+refuse vraiment (droits, démo absente) ; sinon, le message habituel (`demoGone`, `lib/errorText.ts`).
+
 La carte du popup suit `docs/ux/specs/capture-en-direct.md` §5 : « Vérifier et envoyer », ou « L'envoi s'est
 arrêté à n sur m » et « Reprendre l'envoi » quand il a été coupé en cours.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { errorText, sendFailure } from './errorText';
+import { demoGone, errorText, sendFailure } from './errorText';
 import { strings } from './i18n';
 
 /** Un texte affiché ne garde aucun mot technique anglais. */
@@ -73,5 +73,20 @@ describe('recette UX 0.4.3', () => {
     expect(sendFailure({ message: 'TypeError: Failed to fetch', code: '' }, 'serveur')).toBe(
       strings.sendOffline,
     );
+  });
+});
+
+describe('demoGone : la démo visée par un ajout a disparu, ou les droits sont retirés', () => {
+  it('refus de la base ou du stockage : oui', () => {
+    expect(demoGone({ code: '42501', message: 'new row violates row-level security policy' })).toBe(true);
+    expect(demoGone({ code: '23503', message: 'violates foreign key constraint' })).toBe(true);
+    expect(demoGone({ statusCode: '403', message: 'new row violates row-level security policy' })).toBe(true);
+  });
+  it('coupure de réseau, limite du plan, erreur passagère : non, « Envoyer » reprendra', () => {
+    expect(demoGone({ message: 'TypeError: Failed to fetch' })).toBe(false);
+    expect(demoGone(new TypeError('Failed to fetch'))).toBe(false);
+    expect(demoGone({ code: 'P0001', message: 'PLAN_LIMIT:steps_per_demo' })).toBe(false);
+    expect(demoGone({ status: 500, message: 'internal' })).toBe(false);
+    expect(demoGone(null)).toBe(false);
   });
 });

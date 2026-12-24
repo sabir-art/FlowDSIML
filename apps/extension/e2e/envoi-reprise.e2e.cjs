@@ -9,6 +9,8 @@
  *  3. L'éditeur s'ouvre sur cette démo ; les captures sont retirées du navigateur.
  * La base jouée refuse une étape déjà présente pour la limite du plan, comme la vraie sur un espace plein :
  * l'envoi doit lire avant d'insérer. Un flou ajouté entre deux essais doit être dans l'image finale.
+ * Troisième cas, ajout lancé depuis l'éditeur : une coupure de réseau ne dit pas « cette démo n'existe plus »
+ * (on n'invite pas à annuler l'ajout) ; un refus de la base le dit.
  * Deux cas : nouvelle démo coupée avant une étape ; ajout à une démo existante coupé entre une étape et sa
  * bulle (aucune démo créée, étapes à la suite du dernier rang, une seule bulle par étape).
  * Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
@@ -126,6 +128,12 @@ async function jouer(cas) {
     }
     if (req.method() !== 'POST') return route.continue();
     if (cas.coupe === 'steps' && --coupure === 0) return route.abort('internetdisconnected');
+    // Démo supprimée entre-temps, ou droits retirés : la base refuse l'étape
+    if (base.refus)
+      return json(route, 403, {
+        code: '42501',
+        message: 'new row violates row-level security policy for table "steps"',
+      });
     const b = req.postDataJSON();
     // Comme la vraie base sur un espace à sa limite : une étape déjà présente est refusée pour la limite du
     // plan, AVANT d'être reconnue comme un doublon. L'envoi doit donc lire avant d'insérer.
@@ -172,10 +180,17 @@ async function jouer(cas) {
 
   if (cas.ajout) {
     // Destination : une démo existante (les étapes s'ajoutent à la fin ; le faux serveur dit « dernier rang : 7 »)
-    await review.evaluate(async (demo) => {
-      const t = (await chrome.storage.local.get('fd.review'))['fd.review'];
-      await chrome.storage.local.set({ 'fd.review': { ...t, appendTo: demo, appendTitle: 'Démo CRM' } });
-    }, cas.ajout);
+    await review.evaluate(
+      async (a) => {
+        const t = (await chrome.storage.local.get('fd.review'))['fd.review'];
+        await chrome.storage.local.set({
+          'fd.review': a.editeur
+            ? { ...t, addTo: { demoId: a.demo, title: 'Démo CRM', after: null } }
+            : { ...t, appendTo: a.demo, appendTitle: 'Démo CRM' },
+        });
+      },
+      { demo: cas.ajout, editeur: !!cas.editeur },
+    );
     await review.reload();
     await review.waitForSelector('#state.is-done');
     await review.waitForSelector('#rail .rv-thumb');
@@ -210,6 +225,29 @@ async function jouer(cas) {
     `${N} · l’écran dit que les captures sont gardées (${apres1.texte})`,
   );
 
+  if (cas.editeur) {
+    // Ajout lancé depuis l'éditeur. Une coupure de réseau ne dit PAS « cette démo n'existe plus » (la personne
+    // annulerait son ajout et perdrait ses captures, alors que « Envoyer » reprend) ; un vrai refus le dit.
+    ok(
+      !/n’existe plus/.test(apres1.texte),
+      `${N} · coupure de réseau : pas de « Cette démo n’existe plus », on n’invite pas à annuler l’ajout`,
+    );
+    base.refus = true;
+    await review.click('#send');
+    await review
+      .waitForFunction(() => /n’existe plus/.test(document.getElementById('error-text').textContent), null, {
+        timeout: 20000,
+      })
+      .catch(() => undefined);
+    const refus = (await review.locator('#error-text').innerText()).trim();
+    ok(
+      /^Cette démo n’existe plus ou vous ne pouvez plus la modifier\. Les captures restent ici/.test(refus) &&
+        (await review.locator('#rail .rv-thumb').count()) === 3,
+      `${N} · démo refusée par la base : le message le dit, les captures restent (${refus.slice(0, 60)}…)`,
+    );
+    await ctx.close();
+    return;
+  }
   // Entre les deux essais, la personne coche le flou de la 2e capture (déjà déposée sans flou)
   if (cas.flou) await basculer();
   // 2. Second « Envoyer », réseau revenu
@@ -284,6 +322,12 @@ async function jouer(cas) {
   SITE = `http://localhost:${site.address().port}`;
   await jouer({ nom: 'nouvelle démo', coupe: 'steps', flou: true });
   await jouer({ nom: 'ajout à une démo', coupe: 'hotspots', ajout: '22222222-2222-4222-8222-222222222222' });
+  await jouer({
+    nom: 'ajout depuis l’éditeur',
+    coupe: 'steps',
+    ajout: '22222222-2222-4222-8222-222222222222',
+    editeur: true,
+  });
   site.close();
 })().catch((e) => {
   console.error(e);
