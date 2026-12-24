@@ -138,7 +138,6 @@ const dict = {
     center: {
       // A8 : Demo Center
       demoSub: 'Démos',
-      demoA11yNone: 'Accessibilité\u00a0: non conforme',
       demoHero: 'Découvrez nos outils',
       demoIntro: 'Des démos interactives, sans inscription.',
       demoSearchLabel: 'Rechercher une démo',
@@ -248,7 +247,7 @@ const dict = {
       emptyText:
         'Les formations de {{ws}} apparaîtront ici dès leur publication. Revenez bientôt, ou contactez votre structure si vous attendiez une formation.',
       help: 'Besoin d’aide\u202f?',
-      a11y_non_evalue: 'Accessibilité\u00a0: non évaluée',
+      a11y_non_evalue: 'Accessibilité\u00a0: non conforme',
       a11y_partiel: 'Accessibilité\u00a0: partiellement conforme',
       a11y_total: 'Accessibilité\u00a0: totalement conforme',
       privacy: 'Données personnelles',
@@ -577,7 +576,6 @@ const dict = {
     },
     center: {
       demoSub: 'Demos',
-      demoA11yNone: 'Accessibility: non-compliant',
       demoHero: 'Discover our tools',
       demoIntro: 'Interactive demos, no sign-up.',
       demoSearchLabel: 'Search for a demo',
@@ -685,7 +683,7 @@ const dict = {
       emptyText:
         '{{ws}} courses will appear here once published. Come back soon, or contact your organisation if you were expecting a course.',
       help: 'Need help?',
-      a11y_non_evalue: 'Accessibility: not assessed',
+      a11y_non_evalue: 'Accessibility: non-compliant',
       a11y_partiel: 'Accessibility: partially compliant',
       a11y_total: 'Accessibility: fully compliant',
       privacy: 'Personal data',

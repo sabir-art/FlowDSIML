@@ -6,6 +6,7 @@ import { asAction, asStepOptions, type StepRow } from './types';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { canPublishWith, useShareRules } from '../../lib/shareRules';
+import { isOnline } from '../../lib/demoState';
 import { Button } from '@flowdsiml/ui';
 import { publishDemo } from '../../lib/publish';
 import {
@@ -343,7 +344,7 @@ export function PublishButton({
           >
             {progress
               ? `${t('publish.publishing')} ${progress}`
-              : demo.status === 'published'
+              : isOnline(demo)
                 ? (republishLabel ?? t('publish.republish'))
                 : t('publish.publish')}
           </Button>

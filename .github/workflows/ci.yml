@@ -175,6 +175,9 @@ jobs:
       - name: Chevrons des listes déroulantes et menus à 12 px au moins du bord, sur toutes les pages
         if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/chevrons.e2e.cjs
+      - name: 'Thème sombre : bordures des champs et textes secondaires sur toutes les pages (r109 C3)'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/contraste-sombre.e2e.cjs
       - name: Aucun bouton à l'apparence native (toutes les pages)
         if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/boutons-natifs.e2e.cjs

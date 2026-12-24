@@ -22,6 +22,7 @@ import {
   CircleAlert,
 } from 'lucide-react';
 import { useMediaQuery } from '../../lib/useMediaQuery';
+import { isOnline } from '../../lib/demoState';
 import {
   EditorRail,
   SHORTCUT_ORDER,
@@ -1028,7 +1029,9 @@ export function EditorPage() {
             <span className="ed-vsep" aria-hidden="true" />
             <EditorTitleState
               title={editor.demo.title}
-              status={editor.demo.status}
+              status={
+                editor.demo.status === 'published' && !isOnline(editor.demo) ? 'draft' : editor.demo.status
+              }
               unpublished={unpublished}
               author={author}
               saveState={editor.saveState}

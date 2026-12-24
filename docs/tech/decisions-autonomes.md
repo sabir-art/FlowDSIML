@@ -3750,3 +3750,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   détection de données personnelles et le nettoyage commun, inchangé. Validé par le chef (24/12), version 0.4.2.
 - Lot 16 : une feuille de style d'impression garde sa condition dans la copie (D17) ; les fichiers d'une feuille de
   style sont lus douze à la fois (D18, sites DSFR).
+
+## 24 décembre 2026 : recette r109, lot C (mot de passe, page Extension, finitions)
+
+- C1 : la même liste de règles sert à l'inscription, au nouveau mot de passe et au profil (même composant).
+- C3, statut RGAA : le centre des apprenants affichait « non évaluée » au public. L'aide unique demandée aurait été
+  fausse : le lecteur affiche donc « Accessibilité : non conforme » pour les deux types de centre.
+- C3, état d'une démo : « en ligne » veut dire publiée et avec une version en ligne (`lib/demoState.ts`), pour
+  l'en-tête de l'éditeur, le bouton Publier et la fenêtre Diffuser. Si la version ne peut pas être lue, Diffuser affiche
+  l'échec et « Réessayer », au lieu de « jamais publiée ».
+- C3, thème sombre : le jeton `text-subtle` prend la valeur de `text-muted` (#A9B3BF au lieu de #8A95A3), comme
+  `insp-meta` dans l'inspecteur. 280 textes d'aide étaient sous `text-muted` ; les corriger classe par classe aurait
+  touché plus de 30 feuilles. Le thème clair ne change pas. Contrôle permanent : `e2e/contraste-sombre.e2e.cjs`.
+- C3, champ verrouillé (e-mail du profil) : en sombre, son filet passe à `border-field` ; en clair, il garde `border`.

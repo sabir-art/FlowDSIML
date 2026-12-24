@@ -49,7 +49,7 @@ const TXT = {
     sBrand: 'Personnaliser l’espace',
     sExt: 'Installer l’extension',
     create: 'Créer une démo',
-    createHelp: 'Importez vos écrans ou partez d’un modèle.',
+    createHelp: 'Capturez votre logiciel avec l’extension, ou importez des écrans.',
     capture: 'Capturer',
     soon: 'Bientôt',
     example: 'Voir un exemple',

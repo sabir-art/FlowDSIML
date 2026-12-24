@@ -400,10 +400,8 @@ export function OnboardingPanel({
             <NextIcon />
           </span>
           <b>{t(`onb.s.${next}`)}</b>
-          {/* ONB-02 (recette UX) : sans extension disponible, l'aide de la première démo suit « Créer une démo » */}
-          <span className="onb-next__h">
-            {t(next === 'capture' && !EXTENSION_URL ? 'onb.h.captureNoExt' : `onb.h.${next}`)}
-          </span>
+          {/* r109 C3 : la première démo a la même phrase que l'état vide de Mes démos, avec ou sans extension */}
+          <span className="onb-next__h">{t(`onb.h.${next}`)}</span>
           <button
             type="button"
             className="fd-btn fd-btn--primary"

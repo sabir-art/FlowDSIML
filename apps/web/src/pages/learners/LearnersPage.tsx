@@ -448,7 +448,14 @@ export function LearnersPage() {
                   {t('learners.paths.manage')}
                 </Button>
               )}
-              <Button icon={<Download />} onClick={onExport} disabled={!d.learners.length}>
+              {/* r109 C3 : grisé sans apprenant, mais atteignable : sa raison est en info-bulle */}
+              <Button
+                icon={<Download />}
+                onClick={() => d.learners.length > 0 && onExport?.()}
+                aria-disabled={!d.learners.length || undefined}
+                data-tip={d.learners.length ? undefined : t('learners.exportNone')}
+                aria-description={d.learners.length ? undefined : t('learners.exportNone')}
+              >
                 {t('learners.exportCsv')}
               </Button>
               {firstModules.length > 0 && (

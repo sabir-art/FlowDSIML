@@ -48,8 +48,8 @@ export function CenterFooterCard({
             ))}
           </Select>
           <span className="fd-help" id="c-a11y-h">
-            {/* A8 : sans audit, un Catalogue affiche « non conforme » (jamais « partiellement ») */}
-            {t(draft.kind === 'demo' ? 'center.a11yHelpDemo' : 'center.a11yHelp')}
+            {/* A8, r109 C3 : sans audit, les deux types de centre affichent « non conforme » (jamais « partiellement ») */}
+            {t('center.a11yHelp')}
           </span>
         </div>
         <UrlField
