@@ -97,6 +97,19 @@ Ce panneau s’affiche à l’ouverture du popup, à la place de « Démarrer »
   - phrase : « Les 7 étapes n’ont pas été envoyées : elles seront perdues. » Si l’envoi était coupé : « Les 3 étapes non envoyées seront perdues. Les 4 déjà dans la démo restent. » ;
   - boutons : « Supprimer les 7 étapes » (danger plein) et « Annuler ». Le focus va sur « Annuler ».
 - **Focus à l’ouverture :** sur le bouton primaire. Le titre est lu grâce à `aria-labelledby` sur le panneau.
+- **Présentation (décision du 24/12, après le retour du dev extension) :**
+  - carte d’information sur `--surface-sunken` avec un filet `--border`, en tête de l’accueil, `role="status"` ;
+  - icône Lucide `cloud-off` dans une pastille `--psoft`, la même que le badge « Non envoyée » de l’app. Pas d’ambre : rien n’est en erreur, et rien n’est perdu tant que la personne ne supprime pas.
+- **Les modes sont masqués, pas grisés,** tant que la carte est là. Des modes grisés inviteraient à cliquer sans effet ; la phrase « Choisissez avant d’en commencer une autre. » dit pourquoi ils manquent.
+- **Variantes de l’encadré :**
+  - « 1 étape · Catalogue » au singulier ;
+  - « Vidéo · Catalogue » pour une vidéo ;
+  - « 3 étapes · Nouvelle démo » quand la capture vise une nouvelle démo.
+- **Les deux boutons primaires sont distincts :**
+  - « Vérifier et envoyer » quand la capture est finie mais que l’envoi n’a pas commencé. Il rouvre la vérification.
+  - « Reprendre l’envoi » seulement quand l’envoi a été coupé en cours.
+  - Si l’extension ne sait pas distinguer les deux cas, on affiche « Vérifier et envoyer ».
+- **Capture demandée par un autre chemin** (depuis l’éditeur) : « Une capture n’a pas été envoyée. Ouvrez l’extension pour la vérifier et l’envoyer, ou la supprimer. »
 
 ## 6. Téléphone et fenêtres étroites
 
