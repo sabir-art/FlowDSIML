@@ -12,6 +12,7 @@ import { captureHtml, documentUrl, pageSource } from '@/lib/htmlCapture';
 import { fetchAsset } from '@/lib/assetFetch';
 import type { AssetKind } from '@/lib/assetPolicy';
 import { collectLive, earlierReads, listenLive } from '@/lib/liveCapture';
+import { laterScripts } from '@/lib/liveChunks';
 import { isScreenChange, isVisible, mainHeading } from '@/lib/screenChange';
 import type { HtmlBarRequest } from '@/lib/messages';
 import { barCount, lang, strings } from '@/lib/i18n';
@@ -249,6 +250,7 @@ export default defineContentScript({
     // Réponses relevées par l'enregistreur de la page (nom d'évènement posé par le service)
     const liveEvent = (window as unknown as { __fdLiveEvent?: string }).__fdLiveEvent;
     const live = liveEvent ? listenLive(liveEvent) : null;
+    const liveChunks = (window as unknown as { __fdLiveChunks?: boolean }).__fdLiveChunks === true;
 
     /** Ligne de la carte « Étape n capturée » : ce qui a mené à cette page (r079 : écran changé, saisie). */
     function cardLabel(st: { label?: string; typed?: string; typedKind?: TypedKind }, screen: boolean) {
@@ -333,6 +335,8 @@ export default defineContentScript({
             pageUrl: location.href,
             recorded: live.take(),
             earlier: earlierReads(),
+            // L23 : scripts chargés à la demande, seulement si le service l'a demandé (réglage du build)
+            later: liveChunks ? laterScripts(live.takeScripts()) : undefined,
             get: asset,
           }).catch(() => null);
           if (raw && raw.html.length <= LIVE_HTML_MAX) c.live = raw;

@@ -1582,6 +1582,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/securite-stockage-ferme.e2e.cjs | tee /tmp/e2e-ext-securite-stockage-ferme.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-securite-stockage-ferme.log
+      - name: 'L23 : scripts chargés à la demande gardés dans l’enregistrement vivant (300 scripts, XHR, pas de JSONP), rien si le réglage est éteint'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-scripts-demande.e2e.cjs | tee /tmp/e2e-ext-html-scripts-demande.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-html-scripts-demande.log
       - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
         if: always()
         env:

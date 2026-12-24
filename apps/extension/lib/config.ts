@@ -18,3 +18,9 @@ export const APP_URL: string = import.meta.env.WXT_APP_URL || 'http://localhost:
 export const APP_CONNECT: boolean =
   import.meta.env.WXT_APP_CONNECT === '1' || import.meta.env.WXT_E2E === '1';
 export const DEBUGGER: boolean = import.meta.env.WXT_DEBUGGER === '1';
+/**
+ * L23 : scripts chargés à la demande gardés dans l'enregistrement vivant (`chunks`). Désactivé dans le paquet
+ * tant que le lecteur et la réception qui les servent ne sont pas en ligne (WXT_LIVE_CHUNKS=1 au build pour
+ * l'activer). Dans une construction de test, un essai l'allume pour lui seul (`fd.e2e.liveChunks`).
+ */
+export const LIVE_CHUNKS: boolean = import.meta.env.WXT_LIVE_CHUNKS === '1';

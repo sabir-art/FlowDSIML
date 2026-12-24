@@ -968,6 +968,8 @@ function toSend(): SendPage[] {
               scripts: r.scripts.map((sc) => ({ ...sc, keep: true })),
               // D16 : modules importés, servis depuis la capture à la lecture
               modules: r.modules,
+              // L23 : scripts chargés à la demande (absent tant que le réglage est éteint)
+              ...(r.chunks ? { chunks: r.chunks } : {}),
               responses: r.responses,
             };
           })()

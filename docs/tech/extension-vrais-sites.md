@@ -502,3 +502,19 @@ ne part. Les codes d'erreur restent un second filet (`demoGone` reconnaît aussi
 `DEMO_NOT_FOUND`). Captures d'écran et copie HTML ; la vidéo crée toujours une nouvelle démo, elle n'est pas
 concernée. Test : `e2e/ajout-demo-disparue.e2e.cjs` (9 contrôles, rouge avant).
 
+### L23 : scripts chargés à la demande (côté extension)
+
+Contrat du dev : `docs/tech/vivant-scripts-et-cadres.md` §3.1 et §5. L'enregistrement vivant gagne
+`chunks: [{ url, code }]` : les scripts classiques absents du document source (ajoutés par un chargeur, ou lus par
+fetch ou XHR puis évalués). Ni les scripts du document, ni les modules ES, ni le JSONP (des données, pas du code).
+Bornes tenues avant l'envoi : 2 000 scripts, 3 Mo chacun, 15 Mo en tout avec `scripts` et `modules` ; le reste est
+compté dans `missing`.
+
+- Relevé : `lib/liveChunks.ts` (liste du navigateur, balises encore dans la page, JavaScript lu par fetch ou XHR).
+- La liste du navigateur ne garde que 250 entrées par défaut : elle est agrandie dès le début du chargement de
+  chaque page d'une capture HTML (mesuré : 248 scripts sur 300 sans cela, 300 avec).
+- **Réglage éteint dans le paquet** tant que le lecteur et la réception ne sont pas en ligne (`WXT_LIVE_CHUNKS=1`
+  au build pour l'allumer). Éteint, l'enregistrement est exactement celui d'avant, sans champ `chunks`.
+- Test : `e2e/html-scripts-demande.e2e.cjs` (6 contrôles, rouge avant). La mesure sur EspoCRM reste à faire avec
+  le dev, une fois le lecteur en ligne.
+

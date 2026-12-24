@@ -10,6 +10,8 @@
  */
 import { classifyRemoved, labelType, matchText, neutralText, plausibleValue } from '@flowdsiml/core';
 
+import { collectChunks, type LiveChunk } from './liveChunks';
+
 export type LiveKind = 'image' | 'font' | 'css' | 'js' | 'data';
 export type LiveFetch = (url: string, kind: LiveKind) => Promise<string | null>;
 
@@ -42,6 +44,8 @@ export interface LiveRaw {
   scripts: LiveScript[];
   /** Modules importés par les modules de la page (statiquement ou à la demande). Absent avant D16. */
   modules?: LiveModule[];
+  /** L23 : scripts classiques chargés à la demande (lib/liveChunks.ts). Absent tant que le réglage est éteint. */
+  chunks?: LiveChunk[];
   responses: LiveResponse[];
   /** Scripts de la page que l'extension n'a pas pu lire (adresse refusée, trop lourds). */
   missing: number;
@@ -69,13 +73,23 @@ export const LIVE_LIMITS = {
 };
 
 /** Réponses relevées par l'enregistreur de la page (évènement au nom tiré au hasard). */
-export function listenLive(eventName: string): { take: () => LiveResponse[] } {
+export function listenLive(eventName: string): {
+  take: () => LiveResponse[];
+  /** L23 : adresses du JavaScript lu par fetch ou XHR (jamais gardé comme une réponse). */
+  takeScripts: () => string[];
+} {
   const byUrl = new Map<string, LiveResponse>();
+  const jsRead = new Set<string>();
   let total = 0;
   document.addEventListener(eventName, (e) => {
     try {
       const d = JSON.parse(String((e as CustomEvent).detail)) as Partial<LiveResponse>;
       if (typeof d.url !== 'string' || typeof d.body !== 'string') return;
+      // L23 : du JavaScript lu par fetch ou XHR est un script à la demande, pas une réponse
+      if (/(java|ecma)script/i.test(String(d.type ?? ''))) {
+        if (jsRead.size < 4000) jsRead.add(d.url);
+        return;
+      }
       if (d.body.length > LIVE_LIMITS.response) return;
       const prev = byUrl.get(d.url);
       if (!prev && byUrl.size >= LIVE_LIMITS.responses) return;
@@ -92,7 +106,7 @@ export function listenLive(eventName: string): { take: () => LiveResponse[] } {
       /* détail illisible : ignoré */
     }
   });
-  return { take: () => [...byUrl.values()] };
+  return { take: () => [...byUrl.values()], takeScripts: () => [...jsRead] };
 }
 
 const absUrl = (u: string, base: string) => {
@@ -161,6 +175,8 @@ export async function collectLive(opts: {
   get: LiveFetch;
   /** Adresses lues par la page avant l'enregistreur (performance), relues par le service de fond. */
   earlier?: string[];
+  /** L23 : adresses des scripts chargés par la page (laterScripts). Absent : `chunks` n'est pas produit. */
+  later?: readonly string[];
 }): Promise<LiveRaw | null> {
   if (!opts.source) return null;
   const doc = new DOMParser().parseFromString(opts.source, 'text/html');
@@ -240,6 +256,22 @@ export async function collectLive(opts: {
     }
   }
 
+  // L23 : scripts classiques chargés à la demande (absents du document source), lus et gardés
+  let chunks: LiveChunk[] | undefined;
+  if (opts.later) {
+    const known = new Set([...scripts.map((x) => x.source), ...modules.map((m) => m.url)]);
+    const got = await collectChunks({
+      candidates: opts.later,
+      known,
+      get: opts.get,
+      total,
+      totalMax: LIVE_LIMITS.scriptsTotal,
+    });
+    chunks = got.chunks;
+    missing += got.missing;
+    total += chunks.reduce((n, c) => n + c.code.length, 0);
+  }
+
   // Feuilles de style intégrées ; les autres liens (préchargement, icônes) retirés
   for (const link of [...doc.querySelectorAll('link')]) {
     const rel = (link.getAttribute('rel') ?? '').toLowerCase();
@@ -300,6 +332,7 @@ export async function collectLive(opts: {
     html: `<!doctype html>\n${doc.documentElement.outerHTML}`,
     scripts,
     modules,
+    ...(chunks ? { chunks } : {}),
     responses,
     missing,
   };

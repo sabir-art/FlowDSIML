@@ -11,6 +11,7 @@ import {
   type Draft,
 } from '@/lib/unsent';
 import { fromExtensionPage } from '@/lib/sender';
+import { TIMING_BUFFER } from '@/lib/liveChunks';
 import { prefChanges, servePref } from '@/lib/pagePrefs';
 import { isConnect } from '@/lib/appConnect';
 import { receiveConnect } from '@/lib/appConnectFlow';
@@ -42,7 +43,7 @@ import type {
 import { htmlStore } from '@/lib/htmlStore';
 import { elapsed } from '@/lib/video';
 import { videoStore } from '@/lib/videoStore';
-import { APP_URL, DEBUGGER } from '@/lib/config';
+import { APP_URL, DEBUGGER, LIVE_CHUNKS } from '@/lib/config';
 import { liveRecorder } from '@/lib/liveRecorder';
 import { asFrameMode } from '@/lib/frame';
 import { strings } from '@/lib/i18n';
@@ -96,6 +97,7 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): 
       // D16 : toute capture HTML est vivante (guidée comprise). L'enregistreur des réponses GET va dans le monde de la page, la barre l'écoute
       // sous un nom d'évènement tiré au hasard (la page ne peut pas le deviner pour s'y faire passer)
       const eventName = `fd-live-${crypto.randomUUID()}`;
+      const chunks = await liveChunksOn();
       await browser.scripting.executeScript({
         target: { tabId },
         func: (n: string) => {
@@ -111,8 +113,16 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): 
         target: { tabId },
         world: 'MAIN',
         func: liveRecorder,
-        args: [String(named?.result ?? eventName)],
+        args: [String(named?.result ?? eventName), chunks],
       });
+      // La barre saura qu'elle doit relever les scripts à la demande (elle n'a pas accès aux réglages)
+      if (chunks)
+        await browser.scripting.executeScript({
+          target: { tabId },
+          func: () => {
+            (window as unknown as { __fdLiveChunks?: boolean }).__fdLiveChunks = true;
+          },
+        });
     }
     await browser.scripting.executeScript({
       target: { tabId },
@@ -532,6 +542,31 @@ async function onVideoBar(m: VideoBarRequest): Promise<unknown> {
     return setState({ steps: s.steps + 1 });
   }
   return null;
+}
+
+/** L23 : agrandit, dans la page qui se charge, la liste des ressources que garde le navigateur. */
+function growTiming(tabId: number): Promise<unknown> {
+  return browser.scripting
+    .executeScript({
+      target: { tabId },
+      injectImmediately: true,
+      func: (n: number) => {
+        try {
+          performance.setResourceTimingBufferSize(n);
+        } catch {
+          /* jamais d'erreur visible de la page */
+        }
+      },
+      args: [TIMING_BUFFER],
+    })
+    .catch(() => undefined);
+}
+
+/** L23 : relève-t-on les scripts chargés à la demande ? Réglage du build ; un essai l'allume pour lui seul. */
+async function liveChunksOn(): Promise<boolean> {
+  if (LIVE_CHUNKS) return true;
+  if (import.meta.env.WXT_E2E !== '1') return false;
+  return (await browser.storage.session.get('fd.e2e.liveChunks'))['fd.e2e.liveChunks'] === true;
 }
 
 /** Fin de capture : ouvre l'écran de vérification (rien n'a encore été envoyé). */
@@ -1155,6 +1190,9 @@ export default defineBackground(() => {
       // (un onglet suivi qui vient de s'ouvrir est d'abord préparé, à la fin de son premier chargement)
       if (info.status === 'loading') {
         if (t.n === 1 || s.debugged?.includes(tabId)) void barBackEarly(tabId);
+        // L23 : la copie HTML n'arrive qu'à la fin du chargement ; la liste des scripts chargés, elle, doit
+        // être agrandie dès le début (250 entrées par défaut), sinon ceux d'une grosse application manquent
+        if (s.mode === 'html' && (await liveChunksOn())) void growTiming(tabId);
         return;
       }
       if (t.n > 1) {
