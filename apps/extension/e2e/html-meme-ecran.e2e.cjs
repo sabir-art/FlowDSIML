@@ -6,7 +6,7 @@
  *     rien de nouveau à copier. », « Utilisez « Ajouter cette page » pour garder cet état. »), 6 s.
  *  3. Aux clics suivants, la bulle ne revient pas : une seule fois par capture. Le compteur reste à « 1 page ».
  *  4. À la capture suivante, elle peut revenir.
- * Le test sert lui-même son site (port 54431). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
+ * Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -18,7 +18,8 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SITE = 'http://localhost:54431';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
 const SHOTS = process.env.SHOTS_DIR;
 /** Site fictif : des « onglets » sans rôle, qui changent une ligne de la page. */
 const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Installation</title></head>
@@ -44,7 +45,8 @@ const until = async (fn, ms) => {
 };
 
 (async () => {
-  await new Promise((r) => site.listen(54431, r));
+  await new Promise((r) => site.listen(0, r));
+  SITE = `http://localhost:${site.address().port}`;
   await fetch('http://localhost:54400/__html-capture', {
     method: 'POST',
     body: JSON.stringify({ mode: 'allowed', domains: [] }),

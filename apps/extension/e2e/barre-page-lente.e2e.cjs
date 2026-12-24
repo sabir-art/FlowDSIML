@@ -7,7 +7,7 @@
  *     un clic sur un bouton est capturé pendant ce temps ; aucune fausse alerte « étape non capturée ».
  *  2. Vidéo : même retour de la barre, et le clic est repéré.
  *  3. La barre n'est jamais posée deux fois (une seule barre à la fin du chargement).
- * Le test sert lui-même sa page lente (port 54421) : elle attend 6 s une image avant de finir son chargement.
+ * Le test sert lui-même sa page lente (port libre choisi au lancement) : elle attend 6 s une image avant de finir son chargement.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -20,7 +20,8 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const LENT = 'http://localhost:54421';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let LENT = '';
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
@@ -55,7 +56,8 @@ const until = async (fn, ms) => {
 
 (async () => {
   const ext = path.resolve(__dirname, '../.output/chrome-mv3');
-  await new Promise((r) => site.listen(54421, r));
+  await new Promise((r) => site.listen(0, r));
+  LENT = `http://localhost:${site.address().port}`;
   for (const mode of ['clicks', 'video']) {
     const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-ext-')), {
       headless: true,

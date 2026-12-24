@@ -6,7 +6,7 @@
  *  1. Après le lien, un clic sur la page d'arrivée : la barre revient toujours (jamais masquée pour de bon).
  *  2. La capture reprend : un clic suivant est capturé.
  *  3. Rien ne se perd en silence : chaque clic est soit capturé, soit annoncé « n'a pas été capturée ».
- * Le test sert lui-même deux pages longues (port 54423). Usage : voir capture.e2e.cjs (build WXT_E2E=1
+ * Le test sert lui-même deux pages longues (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1
  * WXT_DEBUGGER=1 : la capture de la page entière est ce qui reste sans réponse).
  */
 const { chromium } = require('playwright');
@@ -19,7 +19,8 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SITE = 'http://localhost:54423';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
 const blocs = Array.from(
   { length: 400 },
   (_, i) =>
@@ -48,7 +49,8 @@ const until = async (fn, ms) => {
 };
 
 (async () => {
-  await new Promise((r) => site.listen(54423, r));
+  await new Promise((r) => site.listen(0, r));
+  SITE = `http://localhost:${site.address().port}`;
   const ext = path.resolve(__dirname, '../.output/chrome-mv3');
   const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-ext-')), {
     headless: true,

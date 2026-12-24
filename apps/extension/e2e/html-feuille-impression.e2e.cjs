@@ -7,7 +7,7 @@
  *     reste affiché dans la copie.
  *  2. Les règles d'écran s'appliquent toujours.
  *  3. La feuille d'impression n'est pas perdue : elle garde sa condition « print ».
- * Le test sert lui-même son site (port 54436). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
+ * Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -19,7 +19,8 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SITE = 'http://localhost:54436';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
 const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Carte des agences</title>
 <link rel="stylesheet" href="/ecran.css">
 <link rel="stylesheet" media="print" href="/impression.css">
@@ -40,7 +41,8 @@ const site = require('http').createServer((req, res) => {
 });
 
 (async () => {
-  await new Promise((r) => site.listen(54436, r));
+  await new Promise((r) => site.listen(0, r));
+  SITE = `http://localhost:${site.address().port}`;
   await fetch('http://localhost:54400/__html-capture', {
     method: 'POST',
     body: JSON.stringify({ mode: 'allowed', domains: [] }),

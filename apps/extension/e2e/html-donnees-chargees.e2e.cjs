@@ -9,7 +9,7 @@
  *     personnelles remplacées » : « Et n valeurs dans les données chargées par la page, remplacées par
  *     précaution. »
  *  3. Ces valeurs restent bien remplacées dans ce qui est envoyé.
- * Le test sert lui-même son site (port 54425). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
+ * Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -21,7 +21,8 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SITE = 'http://localhost:54425';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
 const SHOTS = process.env.SHOTS_DIR;
 /** Site fictif : une liste de tâches qui charge un catalogue de 40 fiches (noms inventés, non affichés). */
 const PRENOMS = ['Camille', 'Sacha', 'Louison', 'Maël', 'Noa', 'Charlie', 'Alix', 'Eden'];
@@ -47,7 +48,8 @@ const site = require('http').createServer((req, res) => {
 const journal = async () => (await fetch('http://localhost:54400/__log')).json();
 
 (async () => {
-  await new Promise((r) => site.listen(54425, r));
+  await new Promise((r) => site.listen(0, r));
+  SITE = `http://localhost:${site.address().port}`;
   await fetch('http://localhost:54400/__html-capture', {
     method: 'POST',
     body: JSON.stringify({ mode: 'allowed', domains: [] }),

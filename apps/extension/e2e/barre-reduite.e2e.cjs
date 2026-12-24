@@ -10,7 +10,7 @@
  *  5. À 360 px de large, la pastille tient dans le coin.
  *  6. L'état réduit est oublié à la capture suivante.
  *  7. En capture HTML, même bouton : la carte d'information se range au-dessus de la pastille.
- * Le test sert lui-même son site (port 54430). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
+ * Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -22,7 +22,8 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SITE = 'http://localhost:54430';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
 const SHOTS = process.env.SHOTS_DIR;
 const site = require('http').createServer((req, res) => {
   const b = req.url.startsWith('/suite');
@@ -47,7 +48,8 @@ const until = async (fn, ms) => {
 };
 
 (async () => {
-  await new Promise((r) => site.listen(54430, r));
+  await new Promise((r) => site.listen(0, r));
+  SITE = `http://localhost:${site.address().port}`;
   const ext = path.resolve(__dirname, '../.output/chrome-mv3');
   const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-ext-')), {
     headless: true,
