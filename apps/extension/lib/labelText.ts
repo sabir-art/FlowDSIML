@@ -7,7 +7,10 @@ import type { ClickKind } from './geometry';
  * premier titre, sinon rien (« Cliquez ici »). innerText rend une ligne par bloc affiché : elementLabel
  * n'en garde que la première, jamais des textes collés.
  */
-export const INTERACTIVE = 'a,button,input,select,textarea,label,[role],[onclick],[tabindex]';
+// `tabindex="-1"` seul ne fait pas un élément actif : c'est la marque d'un conteneur qu'un script peut
+// viser (grille d'un tableur, fenêtre), et son texte entier devenait le nom du clic (lot 19, tableur dessiné).
+export const INTERACTIVE =
+  'a,button,input,select,textarea,label,[role],[onclick],[tabindex]:not([tabindex="-1"])';
 
 export function labelText(el: Element): string {
   // Par le nom de la balise, pas par `instanceof` : un élément d'un cadre vient d'une autre fenêtre
@@ -101,6 +104,28 @@ export function hiddenName(el: Element): string | null {
     shownText(el);
   const name = (raw ?? '').replace(/\s+/g, ' ').trim();
   return name && name.length <= 60 ? name : null;
+}
+
+/**
+ * Lot 19 (vrai agenda) : un texte sans aucune lettre (« 01:00 », « 12 ») sur un élément qui n'est pas actif
+ * nomme mal le clic quand le bloc qui l'entoure porte un vrai nom (le rendez-vous « Point client » dont on a
+ * cliqué l'heure). On remonte de trois niveaux au plus, vers un bloc court ; jamais dans une ligne de
+ * tableau ou une liste, où le voisin est une autre donnée, pas le nom de celle-ci.
+ */
+const NOT_A_NAME_SCOPE = 'tr,td,th,table,tbody,ul,ol,li,body,[role="row"],[role="grid"],[role="gridcell"]';
+export function nearbyName(el: Element): string | null {
+  let up = el.parentElement;
+  for (let level = 0; up && level < 3; level++, up = up.parentElement) {
+    if (up.matches(NOT_A_NAME_SCOPE)) return null;
+    const text = (up as HTMLElement).innerText ?? up.textContent ?? '';
+    if (text.length > 80) return null;
+    const line = text
+      .split(/[\r\n]+/)
+      .map((l) => l.replace(/\s+/g, ' ').trim())
+      .find((l) => /\p{L}{2}/u.test(l));
+    if (line) return line;
+  }
+  return null;
 }
 
 /**
