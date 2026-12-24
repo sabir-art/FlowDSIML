@@ -58,3 +58,10 @@ Captures :
   - Réglages de la démo, sans variable : « Ajoutez une variable à un texte avec « + Variable », par exemple le nom de l’entreprise. Sa valeur vient du lien partagé, sinon de sa valeur par défaut. Les variables sont communes à tout l’espace. »
   - Partager, sans variable : « Cette démo n’utilise pas de variable. Ajoutez-en dans les textes de l’éditeur, avec « + Variable ». »
   - Saisie animée : c’est aujourd’hui un champ simple, sans « + Variable ». Il devient le même champ à variables que les autres (VarTextField, texte simple, une ligne, « + Variable » et pastilles). On garde la limite de 200 caractères et le contrôle des données. Aide : « Vous pouvez y mettre une variable avec « + Variable », comme le nom de l’entreprise. »
+
+### Bouton occupé : règle précisée après la livraison f714d6ef
+
+- **Le libellé ne change pas et la largeur non plus.** La roue prend la place de l’icône, ou se met devant le libellé s’il n’y a pas d’icône.
+- **Le texte en cours est annoncé, pas affiché.** « Enregistrement… », « Publication… » ou « Connexion… » passent par une région `role="status"` masquée à l’écran. Le bouton garde `aria-busy="true"`.
+- **Pourquoi :** une place réservée au repos rendait « Enregistrer » très large (166 px au lieu de 108). Un bouton qui grandit fait bouger ses voisins. Et dans la console, il fallait cacher « Tester la connexion ». Avec la règle précisée, rien ne bouge et rien n’est caché.
+- **Ce qui ne change pas :** la couleur pleine, les clics et la touche Entrée ignorés, et le contraste mesuré.

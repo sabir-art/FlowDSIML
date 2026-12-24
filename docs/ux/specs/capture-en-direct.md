@@ -16,6 +16,8 @@ Date : 24/12/2026.
 - **Bulle d’aide sur le badge :** « Gardée dans ce navigateur jusqu’à votre vérification. » **[A]**
 - **Pendant l’envoi :** quand une étape est envoyée, son badge devient « ✓ Envoyée » (icône `check`, `--ok`) pendant le temps de l’envoi. Il disparaît quand le vrai éditeur s’ouvre.
 
+- **Modes HTML et Sandbox (pas d’image avant l’envoi) :** on montre le nom de l’écran et l’icône Lucide `file-code`, centrée sur `--sunken`. Ce rendu vaut pour la liste, le canevas et la mosaïque de la carte. Le canevas ajoute : « Aperçu de la page après l’envoi. »
+
 ## 1. Mes démos : carte « Capture en cours »
 
 - **Place :** première carte de la grille, avant les démos, dans l’affichage en cartes comme en liste. Elle n’apparaît que si la réponse `fd:live` porte l’espace ouvert.
@@ -65,7 +67,7 @@ Le gabarit est celui du bandeau actuel : icône, titre en gras, une phrase, une 
 | --- | --- | --- | --- | --- |
 | Enregistrement | Primaire doux | Capture en cours · n étapes | Elles s’ajoutent ici au fil de vos clics. Vous pourrez les modifier après l’envoi. | Revenir à la capture · Annuler l’ajout |
 | Pause | Neutre, `pause` | Capture en pause · n étapes | Reprenez-la depuis la barre de l’extension. | Revenir à la capture |
-| Vérification | Neutre, `shield-check` | Vérification en cours · n étapes | Relisez les zones floutées dans l’onglet de vérification, puis envoyez. | Ouvrir la vérification (si l’extension sait mettre l’onglet devant ; sinon pas de bouton) |
+| Vérification | Neutre, `shield-check` | Vérification en cours · n étapes | Relisez les zones floutées dans l’onglet de vérification, puis envoyez. | Ouvrir la vérification (met l’onglet de vérification devant) |
 | Envoi | Primaire doux, `upload` | Envoi… 4 sur 7 | Gardez ce navigateur ouvert jusqu’à la fin. | — ; barre `role="progressbar"` avec `aria-valuenow` et `aria-valuemax` |
 | Envoi arrêté | Attention | L’envoi s’est arrêté à 4 sur 7 | Rien n’est perdu. Il reprendra là où il s’est arrêté, sans doublon. | Réessayer |
 | Annulée | Information | Capture annulée | Aucune étape n’a été envoyée. | — ; les étapes provisoires disparaissent |
