@@ -1,6 +1,7 @@
 /** Test e2e du thème de l'interface : clair par défaut, bascule Sombre / Système, persistance, contraste AA. */
 const { chromium } = require('playwright');
 const { install } = require('./fake-supabase.cjs');
+const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 
 /** Contraste WCAG entre deux couleurs CSS calculées « rgb(r, g, b) ». */
@@ -66,7 +67,7 @@ function contrast(a, b) {
   page.on('pageerror', (e) => errors.push(e.message));
   const state = await install(page);
   await page.goto(`${APP}/#/`);
-  await page.waitForSelector('.demo-card');
+  await demosPretes(page);
   const lightBg = await bg();
   for (const [l, c, k] of await pairs())
     ok(contrast(c, k) >= 4.5, `contraste AA en clair : ${l} (${contrast(c, k).toFixed(2)})`);

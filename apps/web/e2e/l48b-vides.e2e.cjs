@@ -9,6 +9,7 @@ const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { seedMaquette } = require('./maquette-data.cjs');
+const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 
 (async () => {
@@ -83,7 +84,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
 
   // ===== Recherche sans résultat avec 2 filtres =====
   const q = await open(seedMaquette());
-  await q.locator('.demo-card').first().waitFor();
+  await demosPretes(q);
   await q.getByRole('button', { name: /^Publiées/ }).click();
   await q.getByRole('button', { name: /^Créé par\s*: Tous/ }).click();
   await q.getByRole('menuitemradio', { name: /^Moi/ }).click();

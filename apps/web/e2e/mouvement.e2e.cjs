@@ -12,6 +12,7 @@
  */
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 
@@ -781,7 +782,7 @@ function act(target) {
     page.on('pageerror', (e) => errors.push(e.message));
     await install(page, seed());
     await page.goto(`${APP}/#/`);
-    await page.locator('.demo-card').first().waitFor();
+    await demosPretes(page);
     const tag = reduced ? 'mouvement réduit' : 'tiroirs';
     const read = () =>
       page.evaluate(() => {

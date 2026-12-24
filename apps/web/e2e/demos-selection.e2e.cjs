@@ -7,6 +7,7 @@
 const { chromium } = require('playwright');
 const { install } = require('./fake-supabase.cjs');
 const { pick } = require('./_select.cjs');
+const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';
@@ -93,7 +94,7 @@ const cnt = (n) => new RegExp(narrow ? `^${n} sélectionnées?` : `^${n} démos?
   });
 
   await page.goto(`${APP}/#/`);
-  await page.waitForSelector('.demo-card');
+  await demosPretes(page);
   const n = await page.locator('.demo-card').count();
   ok(n === 2, `deux cartes (${n})`);
 
@@ -332,7 +333,7 @@ const cnt = (n) => new RegExp(narrow ? `^${n} sélectionnées?` : `^${n} démos?
     { demo_id: pub.id, tag_id: 'tg-a', workspace_id: ws },
   ];
   await page.reload();
-  await page.waitForSelector('.demo-card');
+  await demosPretes(page);
   await boxes.first().click();
   await boxes.nth(1).click();
   await act('Étiquettes');
@@ -370,7 +371,7 @@ const cnt = (n) => new RegExp(narrow ? `^${n} sélectionnées?` : `^${n} démos?
     await bar.waitFor({ state: 'detached' });
     ok(true, 'en-tête : tout désélectionner');
     await page.getByRole('radio', { name: 'Grille' }).click();
-    await page.waitForSelector('.demo-card');
+    await demosPretes(page);
   }
 
   // ===== §7 (r113) : Archiver depuis le menu d'une carte, sans fenêtre pour un brouillon =====
