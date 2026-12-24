@@ -17,12 +17,14 @@ export function freezeFormState(map: Map<Node, Node>): number {
     changed++;
   };
   for (const [live, copy] of map) {
-    if (!(live instanceof Element) || !(copy instanceof Element)) continue;
-    const tag = live.tagName;
+    // Par le type du nœud, pas par `instanceof` : un nœud d'un cadre recopié vient d'une autre fenêtre
+    if (live.nodeType !== 1 || copy.nodeType !== 1) continue;
+    const tag = (live as Element).tagName;
     if (tag === 'INPUT') {
-      const type = (live.getAttribute('type') ?? '').toLowerCase();
-      if (type === 'checkbox' || type === 'radio') set(copy, 'checked', (live as HTMLInputElement).checked);
-    } else if (tag === 'OPTION') set(copy, 'selected', (live as HTMLOptionElement).selected);
+      const type = ((live as Element).getAttribute('type') ?? '').toLowerCase();
+      if (type === 'checkbox' || type === 'radio')
+        set(copy as Element, 'checked', (live as HTMLInputElement).checked);
+    } else if (tag === 'OPTION') set(copy as Element, 'selected', (live as HTMLOptionElement).selected);
   }
   return changed;
 }

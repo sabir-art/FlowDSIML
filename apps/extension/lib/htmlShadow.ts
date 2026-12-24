@@ -50,7 +50,7 @@ export function shadowRoots(
 }
 
 /** Coupe une liste de sélecteurs sur ses virgules de premier niveau (pas celles de `:is(a, b)`). */
-function splitSelectors(list: string): string[] {
+export function splitSelectors(list: string): string[] {
   const out: string[] = [];
   let depth = 0;
   let cur = '';
