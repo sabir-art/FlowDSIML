@@ -47,3 +47,28 @@ Le test `etat-vide-actions` est instable en sombre : 1 échec sur 3 passages. Su
 
 - **A2 :** recette à la livraison, avec la bande au-dessus des cartes et la première carte avant 360 px.
 - **Lot B :** il démarre après A2.
+
+## Suite du lot A (edfdf737..336127c5), 24/12 : OK
+
+Tests rejoués en clair et en sombre (390 px) :
+- kpi-bande 11 ok ;
+- vignettes-type 17 ok ;
+- etat-vide-actions 8 ok, et 3 passages sur 3 en sombre (le P3 de focus est réglé) ;
+- l48d-analytics 43 ok ;
+- l49-liens 22 ok.
+
+Ce qui est conforme :
+- **A2 :** la bande de 64 px est au-dessus des cartes, et la première carte arrive avant 360 px, titre visible.
+- **P8 :** « Liens externes » n'a plus de libellé doublé.
+- **Modules du Centre :** ils prennent la vignette choisie, ou l'illustration du type (capture « Prise en main »).
+- **Focus :** il arrive à chaque fois dans « Nom de la nouvelle formation ».
+
+![Bande à 390 px (clair, sombre), Centre avec la vignette, état vide](suite-390.png)
+
+### Les 3 points du chef, tranchés
+
+1. **Bouton en double** (en-tête et état vide, même nom, même action) : **voulu et acceptable**. Même fonction et même nom, c'est la règle WCAG 3.2.4 (identification cohérente). Un lecteur d'écran trouve l'action dans l'en-tête, la seule zone stable, et dans l'état vide, à l'endroit du message. Que les tests visent le bouton de l'en-tête est juste. Règle : les deux portent exactement le même nom accessible, et aucun `aria-label` différent.
+2. **Écart de 8 px entre les barres de l'illustration :** **validé**. 8 px est `--fd-space-2`, ce qui suit la garde §18.6. Les 6 px de ma spec n'étaient pas sur un jeton.
+3. **A4, fondu à gauche après défilement, attente L48-D mise à jour :** **validé**, c'est la spec.
+
+**Le lot A est entièrement OK.**
