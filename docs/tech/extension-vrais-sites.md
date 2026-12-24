@@ -369,8 +369,8 @@ sites n'est dans le dépôt. Banc : `e2e/banc/vrais-sites-lot18.cjs`.
 | EspoCRM (CRM) | oui | oui | 5 pages | 5 pages | oui | 98,6 % |
 | Dolibarr (gestion, en français) | oui | oui | 5 pages | 5 pages | oui | 100 % |
 | Snipe-IT (parc et tickets de matériel) | oui | oui | 2 pages | 2 pages | oui | 99,7 % |
-| TOAST UI Calendar (agenda) | oui | oui | 4 pages | 4 pages | oui | **74,7 %** (voir L21) |
-| Handsontable (tableur) | oui | oui | 1 page | 1 page | oui | 91,7 % (voir L21) |
+| TOAST UI Calendar (agenda) | oui | oui | 4 pages | 4 pages | oui | 74,7 % → **99,8 %** après L21 |
+| Handsontable (tableur) | oui | oui | 1 page | 1 page | oui | 91,7 % → **99,9 %** après L21 |
 | Luckysheet (tableur dessiné) | oui | oui | 1 page | 1 page | oui | 99,6 % |
 
 Tous les envois aboutissent, aucune saisie ne fuit (le mot de passe de démonstration de Dolibarr et de
@@ -387,7 +387,7 @@ Snipe-IT n'est dans aucun envoi), et les démos s'ouvrent dans l'application ave
 
 | | Limite | Ce que voit la personne | Suite possible |
 |---|---|---|---|
-| L21 | **Corrigée (0.4.3).** La copie HTML ne gardait pas le défilement d'une zone interne (grille d'un agenda, corps d'un tableau). | L'agenda copié montrait la grille depuis minuit, le tableur ses premières lignes. | L'extension note la position de chaque zone défilée (`data-fd-scroll="haut,gauche"`, `lib/htmlScroll.ts`, test `e2e/html-zone-defilee.e2e.cjs`) ; le lecteur la repose à l'ouverture (`packages/player-core`, fait par le dev principal). L'enregistrement vivant d'un Sandbox n'est pas concerné. |
+| L21 | **Corrigée (0.4.3).** La copie HTML ne gardait pas le défilement d'une zone interne (grille d'un agenda, corps d'un tableau). | L'agenda copié montrait la grille depuis minuit, le tableur ses premières lignes. | L'extension note la position de chaque zone défilée (`data-fd-scroll="haut,gauche"`, `lib/htmlScroll.ts`, test `e2e/html-zone-defilee.e2e.cjs`) ; le lecteur la repose à l'ouverture (`packages/player-core`, fait par le dev principal). Mesuré avec les deux moitiés réunies : agenda 74,7 % → 99,8 %, tableur 91,7 % → 99,9 %. L'enregistrement vivant d'un Sandbox n'est pas concerné. |
 | L22 | Un tableur **dessiné sur un canevas** n'a pas de cellules dans la page. | Le clic sur une cellule n'a pas de nom (« Clic 2 ») ; la copie HTML montre le tableur en image, fidèle mais figé. | Aucune côté extension. |
 | L23 | Un logiciel qui charge ses scripts **à la demande** (EspoCRM : plus de 1 000 fichiers demandés à la relecture) ne revit pas dans l'enregistrement vivant d'un Sandbox. | La copie fixe est fidèle (98,6 %) ; la version « vivante » affiche la page mais ses menus ne répondent pas. | Limite connue de l'enregistrement vivant (les demandes vers le site d'origine sont coupées). |
 | L24 | L'agenda de démonstration tire ses rendez-vous **au hasard** à chaque chargement. | Dans l'enregistrement vivant, les rendez-vous ne sont pas ceux de la capture (53,8 %). La copie fixe garde les bons. | Propre aux démos à données aléatoires. |
