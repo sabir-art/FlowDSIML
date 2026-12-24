@@ -183,9 +183,10 @@ const menuLook = (menu) =>
           prim.length <= 1 &&
             prim.every((a) => a.h === 44) &&
             m.actions.filter((a) => a.search).every((a) => a.w === 44 && a.h === 44) &&
-            // La ligne ne garde que la recherche et le primaire (une seule action quand la page n'a pas de primaire)
+            // La ligne ne garde que la recherche et le premier primaire ; sans primaire, aucune autre action (recette
+            // UX du 24/12 : on ne garde jamais le dernier bouton à sa place)
             !m.actions.some((a) => a.more) &&
-            (prim.length ? others.length === 0 : others.length <= 1),
+            others.length === 0,
           `${tag} : la ligne ne garde que titre, recherche (44 × 44 px) et action principale (44 px) (${JSON.stringify(m.actions)})`,
         );
         ok(
@@ -392,6 +393,35 @@ const menuLook = (menu) =>
         });
       await ctx.close();
     }
+  }
+  // Recette UX du 24/12 (P3) : Apprenants sans parcours à modules, donc sans bouton primaire. La ligne ne garde
+  // aucune action ; « Gérer les formations » et « Exporter CSV » passent dans « Actions de la page »
+  {
+    const ctx = await themedContext(b, { viewport: { width: 390, height: 800 }, locale: 'fr-FR' });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    const s = seed();
+    seedCenterTables(s);
+    for (const path of s.learners?.paths ?? []) path.modules = [];
+    await install(p, s);
+    await p.goto(`${APP}/#/learners`);
+    await p.locator('.fd-page-header').first().waitFor();
+    await p.waitForTimeout(800);
+    const m = await measure(p);
+    ok(
+      m.actions.length === 0 && m.topMore?.name === 'Actions de la page',
+      `390 px · Apprenants sans primaire : aucune action dans la ligne, tout dans « Actions de la page » (${JSON.stringify(m.actions)})`,
+    );
+    await p.getByRole('button', { name: 'Actions de la page' }).click();
+    const menu = p.locator('.fd-page-header__menu');
+    await menu.waitFor();
+    await p.waitForTimeout(250);
+    const look = await menuLook(menu);
+    ok(
+      look.listed.join('|') === 'Gérer les formations|Exporter CSV',
+      `390 px · Apprenants sans primaire : le menu garde l'ordre de l'en-tête (${look.listed.join(' | ')})`,
+    );
+    await ctx.close();
   }
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();
