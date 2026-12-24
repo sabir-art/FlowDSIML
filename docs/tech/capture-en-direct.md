@@ -122,6 +122,9 @@ n'y suffisent pas). Même flou que la vignette, 1 280 px de large et 1 Mo au plu
 celui de la vérification (`review`, `sending`, `stopped`). Sert à « Revenir à la capture », « Ouvrir la vérification » et
 « Réessayer ».
 
+- **Compte :** les trois messages portent aussi `user`, l'identifiant du compte ouvert dans l'app. Si ce n'est pas celui de
+  l'extension, elle répond `{ ok: false, error: 'account' }` et l'app ne montre rien. Une extension plus ancienne refuse
+  cette clé (`schema`) : l'app redemande alors sans elle.
 - **Rythme :** toutes les 2 secondes, comme `fd:add-status`, et seulement si la page est visible. Un message réveille le
   service de l'extension ; l'état vient de son stockage, il survit à son arrêt.
 - `fd:add-status` reste pour les extensions plus anciennes : l'app garde alors l'affichage actuel.

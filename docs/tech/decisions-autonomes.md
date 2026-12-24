@@ -3901,3 +3901,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Une carte Google Maps passe toujours par `www.google.com`, quel que soit le pays d'origine : la coque n'admet plus que deux
   adresses. Les cartes avec une clé d'API (`/maps/embed/v1/`) ne sont pas gardées.
 - Une vidéo au `http` simple n'est plus reconnue comme vidéo : elle prend l'encart « Contenu externe ».
+- Limite acceptée par le chef : un clic ailleurs dans la page capturée vaut aussi geste du visiteur. La page peut alors ouvrir
+  la couche, au pire sur une vidéo YouTube à identifiant validé. Un jeton par encart a été étudié et écarté : la page lit le
+  contenu de ses propres cadres, donc le jeton, et pourrait le renvoyer. Il compliquerait sans protéger.
