@@ -164,8 +164,9 @@ function measure() {
     // « … » ; « n modifications non publiées » sur la ligne suivante, en entier
     if (width < 480) {
       const u = await p.evaluate(() => {
-        const a = document.querySelector('.fd-page-header .cfg-url');
-        const pend = document.querySelector('.fd-page-header .cfg-pending');
+        // r109 B5 : sous 768 px, l'adresse et les modifications sont dans le sous-titre, sous la barre
+        const a = document.querySelector(':is(.fd-page-header, .fd-page-header__sub) .cfg-url');
+        const pend = document.querySelector(':is(.fd-page-header, .fd-page-header__sub) .cfg-pending');
         const r = a.getBoundingClientRect();
         const prev = a.previousElementSibling?.getBoundingClientRect();
         return {

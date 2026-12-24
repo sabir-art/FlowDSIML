@@ -27,6 +27,7 @@ import {
   ArrowUpDown,
   ArrowRight,
   BarChart3,
+  ArrowLeft,
   Check,
   Copy,
   FolderInput,
@@ -528,8 +529,15 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   };
   // NAV-03 : ⌘K (ou Ctrl K) place le focus dans la recherche du PageHeader
   const searchRef = useRef<HTMLInputElement>(null);
+  const searchBtn = useRef<HTMLButtonElement>(null);
   /** Sous 768 px, la recherche est un bouton d'icône qui ouvre le champ à la place du titre. */
   const [searchOpen, setSearchOpen] = useState(false);
+  /** r109 B5 : « ← » ou Échap (barre compacte) vide et referme le champ, le focus revient au bouton. */
+  const closeSearch = () => {
+    setQ('');
+    setSearchOpen(false);
+    requestAnimationFrame(() => searchBtn.current?.focus());
+  };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -653,7 +661,9 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
           <>
             {!scopeName && !noDemos && (
               <button
+                ref={searchBtn}
                 type="button"
+                data-ph-keep=""
                 className="fd-btn fd-btn--ghost fd-btn--icon ph-search-btn"
                 aria-label={searchLabel}
                 aria-expanded={searchOpen}
@@ -666,8 +676,21 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                 <Search aria-hidden="true" />
               </button>
             )}
+            {!scopeName && !noDemos && (searchOpen || !!q) && (
+              <button
+                type="button"
+                data-ph-keep=""
+                className="fd-btn fd-btn--ghost fd-btn--icon ph-search-back"
+                aria-label={t('common.closeSearch')}
+                // Le champ ne perd pas le focus avant le clic (sa perte le refermerait sous le pointeur)
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={closeSearch}
+              >
+                <ArrowLeft aria-hidden="true" />
+              </button>
+            )}
             {!scopeName && !noDemos && (
-              <label className={`ph-search${searchOpen || q ? ' is-open' : ''}`}>
+              <label data-ph-keep="" className={`ph-search${searchOpen || q ? ' is-open' : ''}`}>
                 <span className="sr-only">{searchLabel}</span>
                 <Search size={16} aria-hidden="true" />
                 <input
@@ -679,6 +702,13 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   aria-disabled={loading || undefined}
                   readOnly={loading}
                   onChange={(e) => setQ(e.target.value)}
+                  onKeyDown={(e) => {
+                    // Barre compacte seulement : au-delà, le champ reste affiché
+                    if (e.key === 'Escape' && matchMedia('(max-width: 767px)').matches) {
+                      e.preventDefault();
+                      closeSearch();
+                    }
+                  }}
                   onBlur={() => setSearchOpen(false)}
                 />
                 <kbd aria-hidden="true">{IS_MAC ? '⌘K' : 'Ctrl K'}</kbd>

@@ -336,8 +336,12 @@ const ok = (c, l) => {
       await page.unrouteAll({ behavior: 'ignoreErrors' });
       await install(page, st2);
       await page.goto(`${APP}/?r=${Date.now()}#/`);
-      const toggle = page.getByRole('button', { name: new RegExp(`^${T.onb}`) });
-      await toggle.waitFor();
+      // r109 B5 : sous 768 px, l'entrée est repliée dans « Actions de la page » (barre mobile), le bouton masqué
+      const folded = width < 768;
+      const toggle = folded
+        ? page.locator('#onb-toggle')
+        : page.getByRole('button', { name: new RegExp(`^${T.onb}`) });
+      await toggle.waitFor({ state: folded ? 'attached' : 'visible' });
       // État vide de Démos (r109 A1) : « Nouvelle démo » puis « Voir un exemple »
       const empty = page.locator('.fd-es').first();
       await empty.waitFor();
@@ -347,7 +351,15 @@ const ok = (c, l) => {
         `${tag} état vide de Démos : « ${T.newDemo} » puis « ${T.example} » (${labels.join(' | ')})`,
       );
       // Le panneau peut déjà être ouvert (espace sans démo) : on ne l'ouvre que s'il est fermé
-      if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click();
+      if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
+        if (folded) {
+          await page.locator('.topbar .fd-page-header__more').click();
+          await page
+            .locator('.fd-page-header__menu')
+            .getByRole('menuitem', { name: new RegExp(`^${T.onb}`) })
+            .click();
+        } else await toggle.click();
+      }
       // Panneau à droite dès 1 024 px, tiroir modal en dessous
       const card = page.getByRole(width < 1024 ? 'dialog' : 'complementary', { name: T.onb });
       await card.waitFor();

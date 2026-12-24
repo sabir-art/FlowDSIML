@@ -386,69 +386,77 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     await nctx.close();
   }
 
-  // ===== Sous 1 024 px : anneau seul de 44 px, tiroir modal par la droite =====
-  {
-    const mctx = await themedContext(b, { viewport: { width: 390, height: 844 } });
+  // ===== Sous 1 024 px : anneau seul de 44 px (800 px), ou replié dans « Actions de la page » (390 px, r109 B5) ;
+  // tiroir modal par la droite =====
+  for (const width of [800, 390]) {
+    const mctx = await themedContext(b, { viewport: { width, height: 844 } });
     const m = await mctx.newPage();
     m.on('pageerror', (e) => errors.push(e.message));
     const st = seed();
     st.onboarding = { ...st.onboarding, brand: true, extension: true, capture: true };
     await install(m, st);
     await m.goto(`${BASE}/#/`);
-    const ring = m.locator('#onb-toggle');
-    await ring.waitFor();
-    // Barre de page sur deux lignes (COMP-01 §12.1, retouche du 07/12) : dessin de 40 px comme les autres boutons
-    // de la ligne, cible de 44 × 44 px gardée par une zone de clic invisible (pseudo-élément)
-    const rb = await ring.boundingBox();
-    const hit = await ring.evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      const a = getComputedStyle(el, '::after');
-      const t = (v) => parseFloat(v) || 0;
-      return {
-        w: Math.round(r.width - t(a.left) - t(a.right)),
-        h: Math.round(r.height - t(a.top) - t(a.bottom)),
-        abs: a.position === 'absolute' && a.content !== 'none',
-        // Un point de la zone étendue, juste hors du dessin (coin à -1 px), répond au clic sur le bouton
-        corner: document.elementFromPoint(r.left - 1, r.top - 1)?.closest('#onb-toggle') === el,
-      };
-    });
-    // r116 : l'anneau garde « 3/6 » visible à côté ; le bouton s'élargit, sa hauteur reste de 40 px
-    ok(
-      Math.round(rb.width) >= 44 && Math.round(rb.height) === 40 && hit.abs && hit.h === 44 && hit.corner,
-      `390 px : bouton de 40 px de haut, cible d’au moins 44 × 44 px (dessin ${Math.round(rb.width)} × ${Math.round(rb.height)}, cible ${JSON.stringify(hit)})`,
-    );
-    const count = ring.locator('.onb-btn__n');
-    ok(
-      (await count.isVisible()) &&
-        /^\d\/\d$/.test((await count.textContent()).trim()) &&
-        (await m.getByRole('button', { name: /^Prise en main \d\/\d, \d étapes? sur\s\d$/ }).count()) === 1,
-      `r116 : « ${(await count.textContent()).trim()} » visible à côté de l’anneau, nom lu « Prise en main n/N, n étapes sur N » (WCAG 2.5.3)`,
-    );
-    await ring.click();
+    const name = /^Prise en main \d\/\d, \d étapes? sur\s\d$/;
+    let opener;
+    if (width === 800) {
+      const ring = m.locator('#onb-toggle');
+      await ring.waitFor();
+      const rb = await ring.boundingBox();
+      ok(
+        Math.round(rb.width) >= 44 && Math.round(rb.height) === 44,
+        `${width} px : anneau dans la barre, cible d’au moins 44 × 44 px (${Math.round(rb.width)} × ${Math.round(rb.height)})`,
+      );
+      const count = ring.locator('.onb-btn__n');
+      ok(
+        (await count.isVisible()) &&
+          /^\d\/\d$/.test((await count.textContent()).trim()) &&
+          (await m.getByRole('button', { name }).count()) === 1,
+        `r116 : « ${(await count.textContent()).trim()} » visible à côté de l’anneau, nom lu « Prise en main n/N, n étapes sur N » (WCAG 2.5.3)`,
+      );
+      await ring.click();
+      opener = ring;
+    } else {
+      // r109 B5 : sous 768 px, l'entrée est dans « Actions de la page » (barre mobile), avec son nom et « 3/6 »
+      const more = m.getByRole('button', { name: 'Actions de la page' });
+      await more.waitFor();
+      ok(
+        !(await m.locator('#onb-toggle').isVisible()),
+        `${width} px : anneau replié hors de la barre de page`,
+      );
+      await more.click();
+      const item = m.locator('.fd-page-header__menu').getByRole('menuitem', { name });
+      await item.waitFor();
+      ok(
+        /\d\/\d/.test(await item.innerText()) && /Prise en main/.test(await item.innerText()),
+        `${width} px : « Prise en main n/N » dans « Actions de la page », nom lu « Prise en main n/N, n étapes sur N »`,
+      );
+      await item.click();
+      opener = more;
+    }
     const dlg = m.getByRole('dialog', { name: 'Prise en main' });
     await dlg.waitFor();
     const db = await dlg.boundingBox();
     ok(
       (await dlg.getAttribute('aria-modal')) === 'true' &&
         Math.round(db.width) === 340 &&
-        Math.round(db.x + db.width) === 390,
-      `390 px : tiroir modal de 340 px par la droite (${Math.round(db.width)} px)`,
+        Math.round(db.x + db.width) === width,
+      `${width} px : tiroir modal de 340 px par la droite (${Math.round(db.width)} px)`,
     );
     ok(
       await dlg.evaluate((el) => el.contains(document.activeElement)),
-      '390 px : le focus entre dans le tiroir',
+      `${width} px : le focus entre dans le tiroir`,
     );
     // Focus piégé : Maj + Tab depuis le premier bouton va au dernier
     await m.keyboard.press('Shift+Tab');
     ok(
       await dlg.evaluate((el) => el.contains(document.activeElement)),
-      '390 px : focus piégé dans le tiroir',
+      `${width} px : focus piégé dans le tiroir`,
     );
     await m.keyboard.press('Escape');
     await dlg.waitFor({ state: 'detached' });
     ok(
-      await ring.evaluate((el) => el === document.activeElement),
-      '390 px : Échap ferme le tiroir et rend le focus au bouton',
+      await opener.evaluate((el) => el === document.activeElement),
+      `${width} px : Échap ferme le tiroir et rend le focus au bouton qui l’a ouvert`,
     );
     await mctx.close();
   }

@@ -3716,3 +3716,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   absolue (elle déborde de 7 px sous le filet de la barre de 56 px, sans prendre de place dans la ligne), et en
   info-bulle portée par une enveloppe : l'info-bulle commune (`packages/ui/src/tooltip.ts`) ignorait les boutons
   désactivés ; elle prend désormais l'enveloppe `data-tip` d'un bouton désactivé.
+- r109 B5 (en-tête compact sous 768 px) : le compact se décide sur la largeur d'écran (`matchMedia`), la règle du 07/12
+  (deux lignes sous 600 px de barre) reste au-delà de 768 px. « Actions de la page » est porté par un contexte de
+  `packages/ui` (`PageActionsSlot`) que la mise en page de l'app remplit (emplacement de la barre mobile, nom) ; sans
+  lui, « ⋯ » reste dans la ligne. La recherche est marquée `data-ph-keep` : jamais repliée, jamais reprise dans le
+  menu (sa copie aurait volé la référence du champ). Les copies du menu perdent leurs `id` (doublons avec les
+  originaux masqués). « ← » et Échap vident et referment la recherche (barre compacte seulement) : sinon un champ non
+  vide ne se refermerait jamais. Fermée, « Prise en main » rend le focus à « Actions de la page » quand son bouton
+  est replié.
