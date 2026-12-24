@@ -57,3 +57,31 @@ export function clickKind(el: Element): ClickKind | undefined {
 export function altText(el: Element): string | null {
   return el.getAttribute('alt') ?? el.querySelector('img[alt]')?.getAttribute('alt') ?? null;
 }
+
+/**
+ * Texte affiché d'un élément : celui de `textContent`, sans le `<title>` ni le `<desc>` des icônes svg qu'il
+ * contient (ils décrivent l'icône, ils ne s'affichent pas). Un lien « icône GitHub + GitHub » donnait le
+ * libellé doublé « GitHub GitHub » dans les liens externes de l'éditeur (constat du lot 15, P8).
+ */
+export function shownText(el: Element): string {
+  const walker = el.ownerDocument.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  let out = '';
+  for (let n = walker.nextNode(); n; n = walker.nextNode())
+    if (!n.parentElement?.closest('svg title, svg desc, style, script')) out += n.textContent ?? '';
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Libellé d'un lien : son texte affiché ; sans texte (icône seule), son nom accessible, son `title`, le
+ * titre de son icône svg, puis le texte alternatif de son image.
+ */
+export function linkLabel(el: Element): string {
+  const named = (t: string | null | undefined) => (t ?? '').replace(/\s+/g, ' ').trim();
+  return (
+    shownText(el) ||
+    named(el.getAttribute('aria-label')) ||
+    named(el.getAttribute('title')) ||
+    named(el.querySelector('svg title')?.textContent) ||
+    named(altText(el))
+  );
+}

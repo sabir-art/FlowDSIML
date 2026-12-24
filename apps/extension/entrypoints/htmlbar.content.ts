@@ -8,6 +8,8 @@ import { defaultHotspotTitle, hotspotRect, type TypedKind } from '@/lib/geometry
 import { clickKind } from '@/lib/labelText';
 import { clickedLabel, fieldName, textField, typedInfo } from '@/lib/typedField';
 import { captureHtml, documentUrl, pageSource } from '@/lib/htmlCapture';
+import { fetchAsset } from '@/lib/assetFetch';
+import type { AssetKind } from '@/lib/assetPolicy';
 import { collectLive, earlierReads, listenLive } from '@/lib/liveCapture';
 import { isScreenChange, isVisible, mainHeading } from '@/lib/screenChange';
 import type { HtmlBarRequest } from '@/lib/messages';
@@ -295,13 +297,28 @@ export default defineContentScript({
           Math.max(0, since + BUSY_MIN_MS - Date.now()),
         );
       try {
-        const c = await captureHtml(
-          async (url, kind) => send<string>({ type: 'fd:fetch-asset', url, kind }),
-          {
-            // r081 : capture de l'onglet, pour l'image des vidéos d'un autre site
-            shot: () => send<string | null>({ type: 'fd:html-shot' }),
-          },
-        );
+        // Lot 16 (D15) : une image ou une police est d'abord relue depuis la page elle-même, comme le site
+        // le fait : la demande porte sa provenance. Relue par le service de fond, sans provenance, une tuile
+        // de carte revenait remplacée par l'image « accès bloqué » du serveur de tuiles. En cas de refus (site
+        // qui n'autorise pas la lecture), le service de fond prend le relais. Chaque ressource n'est lue
+        // qu'une fois par copie : la copie fixe et l'enregistrement vivant partagent le résultat.
+        const read = new Map<string, Promise<string | null>>();
+        const asset = (url: string, kind: AssetKind): Promise<string | null> => {
+          const key = `${kind} ${url}`;
+          let got = read.get(key);
+          if (!got) {
+            got = (async () =>
+              (kind === 'image' || kind === 'font' ? await fetchAsset(url, kind, location.href) : null) ??
+              (await send<string>({ type: 'fd:fetch-asset', url, kind })) ??
+              null)();
+            read.set(key, got);
+          }
+          return got;
+        };
+        const c = await captureHtml(asset, {
+          // r081 : capture de l'onglet, pour l'image des vidéos d'un autre site
+          shot: () => send<string | null>({ type: 'fd:html-shot' }),
+        });
         if (c.tooBig) {
           end(() => flash(s.htmlTooBig, true));
           return undefined;
@@ -315,7 +332,7 @@ export default defineContentScript({
             pageUrl: location.href,
             recorded: live.take(),
             earlier: earlierReads(),
-            get: (url, kind) => send<string>({ type: 'fd:fetch-asset', url, kind }),
+            get: asset,
           }).catch(() => null);
           if (raw && raw.html.length <= LIVE_HTML_MAX) c.live = raw;
         }
