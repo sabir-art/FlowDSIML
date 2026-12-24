@@ -7,7 +7,7 @@
  *  3. Une zone tracée à la main : le bouton redevient « Flouter et envoyer 2 captures », pastille « 1 ».
  *  4. Le bandeau du haut suit le même état : « 2 détections · 1 sera floutée », « aucune ne sera floutée ».
  * (Sans aucune détection, une nouvelle démo part sans écran de vérification : L60 §3.)
- * Le test sert lui-même son site (port 54432). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
+ * Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -19,7 +19,8 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SITE = 'http://localhost:54432';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
 const SHOTS = process.env.SHOTS_DIR;
 const site = require('http').createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html' });
@@ -41,7 +42,8 @@ const until = async (fn, ms) => {
 };
 
 (async () => {
-  await new Promise((r) => site.listen(54432, r));
+  await new Promise((r) => site.listen(0, r));
+  SITE = `http://localhost:${site.address().port}`;
   const ext = path.resolve(__dirname, '../.output/chrome-mv3');
   const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-ext-')), {
     headless: true,

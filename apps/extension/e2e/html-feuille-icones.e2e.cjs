@@ -5,7 +5,7 @@
  *  1. La page est copiée vite : les 240 icônes de la feuille et les 120 images de la page (100 ms chacune)
  *     sont lues de front.
  *  2. L'icône affichée par la page est bien rangée dans la copie.
- * Le test sert lui-même son site (port 54437). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
+ * Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -17,7 +17,8 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SITE = 'http://localhost:54437';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
 const N = 240;
 /** Images affichées par la page elle-même (lot 17 : elles étaient lues une à une, elles aussi). */
 const IMAGES = 120;
@@ -59,7 +60,8 @@ const site = require('http').createServer((req, res) => {
 });
 
 (async () => {
-  await new Promise((r) => site.listen(54437, r));
+  await new Promise((r) => site.listen(0, r));
+  SITE = `http://localhost:${site.address().port}`;
   await fetch('http://localhost:54400/__html-capture', {
     method: 'POST',
     body: JSON.stringify({ mode: 'allowed', domains: [] }),

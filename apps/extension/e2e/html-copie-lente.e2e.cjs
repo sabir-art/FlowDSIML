@@ -5,7 +5,7 @@
  * suivante n'était jamais copiée.
  *  1. La copie en cours garde le titre et l'adresse de SON écran.
  *  2. La page où l'on arrive pendant la copie est copiée ensuite, une seule fois.
- * Le test sert lui-même son site (port 54433) : l'image de la page « Stock » met 2,5 s à être relue pour la copie.
+ * Le test sert lui-même son site (port libre choisi au lancement) : l'image de la page « Stock » met 2,5 s à être relue pour la copie.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -18,7 +18,8 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SITE = 'http://localhost:54433';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
 /** Site fictif : application d'une page (Accueil, Stock, Clients). L'image du stock est lente à relire. */
 const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Accueil</title>
 <style>body{font-family:sans-serif;margin:0;padding:24px}main{min-height:420px;padding:24px;border:1px solid #ccd}
@@ -55,7 +56,8 @@ const site = require('http').createServer((req, res) => {
 });
 
 (async () => {
-  await new Promise((r) => site.listen(54433, r));
+  await new Promise((r) => site.listen(0, r));
+  SITE = `http://localhost:${site.address().port}`;
   await fetch('http://localhost:54400/__html-capture', {
     method: 'POST',
     body: JSON.stringify({ mode: 'allowed', domains: [] }),

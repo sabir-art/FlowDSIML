@@ -8,7 +8,7 @@
  *  3. Ce que le composant dessine lui-même dans son arbre caché (la pastille « Carte ») est dans la copie,
  *     avec son style ; ce style ne déborde pas sur le reste de la page (décision du chef du 20/12 : arbre
  *     caché recopié à plat, nettoyage commun inchangé).
- * Le test sert lui-même sa page (port 54422). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
+ * Le test sert lui-même sa page (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -20,7 +20,8 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SITE = 'http://localhost:54422';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
 const SHOTS = process.env.SHOTS_DIR;
 /** Site fictif : un menu en composant web (liste repliée dans l'arbre caché), un composant sans emplacement. */
 const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Documentation</title>
@@ -66,7 +67,8 @@ const ATTENDU = { bouton: true, liste: false, orphelin: false, titre: true, text
 const pareil = (a) => JSON.stringify(a) === JSON.stringify(ATTENDU);
 
 (async () => {
-  await new Promise((r) => site.listen(54422, r));
+  await new Promise((r) => site.listen(0, r));
+  SITE = `http://localhost:${site.address().port}`;
   await fetch('http://localhost:54400/__html-capture', {
     method: 'POST',
     body: JSON.stringify({ mode: 'allowed', domains: [] }),
