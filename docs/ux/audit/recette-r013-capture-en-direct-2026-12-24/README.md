@@ -47,3 +47,12 @@ Les parties « Accessibilité et e2e » et « E2E extension » tournaient encore
 ## Limites du banc
 
 `capture-animations` s’arrête à la partie lecteur, car le lecteur ne tournait pas sur le port 5174 du banc. Ce n’est pas un défaut : la partie éditeur, qui concerne la saisie animée, donne 20 ok.
+
+## Tête bf39a9f7 : validée
+
+La CI 51610579614 est entièrement verte : 13 contrôles réussis, 1 ignoré (l’instantané des styles).
+- **Contenu :** les deux rayons corrigés avec les jetons ; l’annonce masquée du bouton occupé, posée hors de la rangée ; la barre d’envoi animée par transformation ; le nom accessible de `.kpi-band`.
+- **Banc :** `capture-direct` donne 47 ok à 1440 px, en clair et en sombre. La barre d’envoi a le même rendu.
+- **Verdict : OK, sans réserve.** On peut intégrer r013 (écrans 1 à 4), R2-01, le bouton occupé, les aides, la saisie animée et `.kpi-band`.
+
+Le commit suivant, 81c991b8, fait afficher l’état vide « Aucune capture en cours » à la vue de capture ouverte après un envoi fini. C’est conforme au §3 de la spec. Il est validé sous réserve que sa CI soit verte.
