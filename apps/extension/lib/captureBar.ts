@@ -2,6 +2,7 @@ import { SHADOW_VARS_DARK, SHADOW_VARS_LIGHT, shadowControlsCss } from '@flowdsi
 import { browser } from 'wxt/browser';
 import {
   Check,
+  ChevronDown,
   CircleAlert,
   CircleCheck,
   Code,
@@ -13,6 +14,7 @@ import {
   type IconNode,
 } from 'lucide';
 import { strings as s } from './i18n';
+import { BAR_MIN_KEY, captureFlag, setCaptureFlag } from './captureFlags';
 
 /**
  * L60 §2 : une seule barre de capture, la même forme dans les 4 modes. Capsule de 48 px, fond sombre fixe
@@ -82,6 +84,23 @@ export const BAR_CSS = `
   .bar .fin{background:var(--fdb-fin-bg);color:var(--fdb-fin-fg)}
   .bar .fin:hover{background:var(--fdb-fin-hover)}
   .bar svg{flex:none}
+  /* Lot 15 (P6) : « Réduire », dernier bouton de la barre ; la barre devient une pastille de 44 px en bas à
+     droite (point d'enregistrement et compteur). L'attribut data-fd-min est posé sur l'élément qui porte
+     la barre : l'hôte (HTML, vidéo) ou le socle (captures). */
+  .puck{box-sizing:border-box;width:44px;height:44px;display:grid;place-content:center;justify-items:center;gap:3px;
+    padding:0;border:0;border-radius:50%;background:var(--fdb-bg);color:var(--fdb-fg);
+    font:600 11px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:var(--fdb-shadow);
+    cursor:pointer;pointer-events:auto;white-space:nowrap}
+  .puck:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--fdb-focus),var(--fdb-shadow)}
+  .puck .dot{width:10px;height:10px;border-radius:50%;background:#e5484d;animation:fdb-rec 1.6s ease-in-out infinite}
+  .puck.is-paused .dot{background:#f5a524;animation:none}
+  @keyframes fdb-rec{50%{opacity:.35}}
+  @media (prefers-reduced-motion:reduce){.puck .dot{animation:none}}
+  /* Cartes et bulles au-dessus de la pastille, en plus petit, alignées sur son bord droit */
+  [data-fd-min]{align-items:flex-end}
+  :host([data-fd-min]) :is(.card,.toast,.alert),[data-fd-min] :is(.card,.toast,.alert){left:auto;right:0;bottom:52px;
+    transform:none;width:max-content;max-width:min(320px,calc(100vw - 32px));font-size:12px;white-space:normal}
+  :host([data-fd-min]) .card .th,[data-fd-min] .card .th{width:48px;height:30px}
   /* L60 §3 : Terminer, la barre devient le panneau d'envoi */
   .snd{box-sizing:border-box;width:min(380px,calc(100vw - 32px));display:grid;gap:8px;padding:14px 16px;
     border-radius:16px;background:var(--fdb-bg);color:var(--fdb-fg);font:500 13px/1.35 system-ui,sans-serif;
@@ -113,7 +132,10 @@ export function barMarkup(o: {
       <span class="sep" aria-hidden="true"></span>
       <button type="button" class="ico pause" title="${s.shortcutPause}"></button>
       <button type="button" class="fin" title="${s.shortcutStop}"></button>
+      <button type="button" class="ico min" aria-label="${s.barMin}" title="${s.barMin}"></button>
     </div>
+    <button type="button" class="puck" hidden><span class="dot" aria-hidden="true"></span
+      ><span class="pn" aria-hidden="true"></span></button>
     <div class="snd" role="status" hidden>
       <b class="snd-t"></b>
       <span class="pb" role="progressbar" aria-valuemin="0"><i></i></span>
@@ -203,6 +225,8 @@ export type Bar = {
   sending(done: number, total: number): void;
   readonly paused: boolean;
   readonly isSending: boolean;
+  /** Lot 15 (P6) : barre réduite en pastille. */
+  readonly min: boolean;
 };
 
 /**
@@ -217,6 +241,8 @@ export function wireBar(
     onPause: (key?: boolean) => Promise<boolean>;
     onStop: () => void;
     shortcut?: boolean;
+    /** Lot 15 (P6) : la barre vient d'être réduite ou rouverte (fermer un panneau ouvert, par exemple). */
+    onMin?: (min: boolean) => void;
   },
 ): Bar {
   const $ = <T extends Element>(q: string) => root.querySelector(q) as T;
@@ -231,6 +257,42 @@ export function wireBar(
   let paused = false;
   let sendingNow = false;
   let name = o.name;
+  // ── Lot 15 (P6) : réduire la barre en pastille ──
+  const minBtn = $<HTMLButtonElement>('.min');
+  const puck = $<HTMLButtonElement>('.puck');
+  const puckN = $<HTMLElement>('.pn');
+  minBtn.append(barIcon(ChevronDown));
+  let min = false;
+  /** Place de la barre avant la réduction (centrée en bas, ou là où on l'a déplacée). */
+  let place = '';
+  /** Compteur de la pastille (« 4 » pour « 4 étapes », le chronomètre en vidéo) et son nom accessible. */
+  function puckLabel() {
+    const count = pill.textContent?.trim() ?? '';
+    puckN.textContent = /^\d+\s/.test(count) ? String(parseInt(count, 10)) : count;
+    puck.classList.toggle('is-paused', paused);
+    puck.setAttribute('aria-label', (paused ? s.barMinPuckPaused : s.barMinPuck).replace('{{count}}', count));
+  }
+  function setMin(on: boolean, keep = true) {
+    if (on === min) return;
+    min = on;
+    if (on) {
+      place = o.mover.style.cssText;
+      Object.assign(o.mover.style, {
+        left: 'auto',
+        top: 'auto',
+        right: '16px',
+        bottom: '16px',
+        transform: 'none',
+      });
+    } else o.mover.style.cssText = place;
+    o.mover.toggleAttribute('data-fd-min', on);
+    bar.hidden = on;
+    puck.hidden = !on;
+    puckLabel();
+    if (keep) setCaptureFlag(BAR_MIN_KEY, on);
+    if (!on) fitBar(bar);
+    o.onMin?.(on);
+  }
   function setPaused(p: boolean) {
     paused = p;
     bar.classList.toggle('is-paused', p);
@@ -238,11 +300,22 @@ export function wireBar(
     mid.hidden = p;
     pz.hidden = !p;
     pauseBtn.replaceChildren(p ? s.resume : barIcon(Pause));
+    puckLabel();
     pauseBtn.classList.toggle('ico', !p);
     if (p) pauseBtn.removeAttribute('aria-label');
     else pauseBtn.setAttribute('aria-label', s.pause);
   }
   setPaused(false);
+  // L'état réduit est gardé pendant la capture, d'une page à l'autre
+  void captureFlag(BAR_MIN_KEY).then((on) => on && !sendingNow && setMin(true, false));
+  minBtn.addEventListener('click', () => {
+    setMin(true);
+    puck.focus();
+  });
+  puck.addEventListener('click', () => {
+    setMin(false);
+    minBtn.focus();
+  });
   let busy = false;
   const toggle = (key = false) => {
     if (busy) return;
@@ -288,7 +361,10 @@ export function wireBar(
   );
   return {
     bar,
-    setCount: (t) => (pill.textContent = t),
+    setCount: (t) => {
+      pill.textContent = t;
+      puckLabel();
+    },
     setPaused,
     setName: (n, label) => {
       name = n;
@@ -301,8 +377,13 @@ export function wireBar(
     get isSending() {
       return !!sendingNow;
     },
+    get min() {
+      return min;
+    },
     sending(done, total) {
       sendingNow = true;
+      // Le panneau d'envoi reprend la place de la barre, même réduite
+      setMin(false, false);
       bar.hidden = true;
       const box = $<HTMLElement>('.snd');
       box.hidden = false;

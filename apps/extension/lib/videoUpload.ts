@@ -1,9 +1,10 @@
+import { safePageUrl } from './safeUrl';
 import { Upload } from 'tus-js-client';
 import { browser } from 'wxt/browser';
 import type { Json } from '@flowdsiml/supabase-types';
 import { supabase } from './supabase';
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config';
-import { MAX_BYTES, proposePauses } from './video';
+import { MAX_BYTES, pauseTitle, proposePauses } from './video';
 import type { PendingVideo } from './videoStore';
 import { CAM_LOOK_KEY, asCamLook } from './webcamLook';
 
@@ -80,7 +81,7 @@ export async function sendVideo(
   const frames: Record<string, string> = {};
   for (const [i, m] of kept.entries()) {
     const id = `p-${i + 1}`;
-    pauses.push({ id, t: Math.round(m.t), title: m.label.slice(0, 200), body: '' });
+    pauses.push({ id, t: Math.round(m.t), title: pauseTitle(m.label, i + 1), body: '' });
     const blob = opts.keptFrames?.[i] ?? v.frames[v.marks.indexOf(m)];
     if (blob && blob.size) {
       const path = `${v.workspaceId}/${demoId}/${crypto.randomUUID()}.webp`;
@@ -96,7 +97,7 @@ export async function sendVideo(
     position: 0,
     kind: 'video',
     title: (v.title || 'Vidéo').slice(0, 200),
-    page_url: v.url.slice(0, 2000),
+    page_url: safePageUrl(v.url).slice(0, 2000),
     video_path: videoPath,
     webcam_path: camPath,
     video_duration_ms: Math.max(1, Math.min(600000, Math.round(opts.durationMs ?? v.durationMs))),

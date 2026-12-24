@@ -5,6 +5,7 @@ import {
   MAX_BYTES,
   pickCamMime,
   pickMime,
+  pauseTitle,
   proposePauses,
   timer,
   viewportFor,
@@ -51,5 +52,15 @@ describe('webcam à part (VIDEO-ZOOM-01 §1)', () => {
     expect(pickCamMime(() => true)).toBe('video/webm;codecs=vp9');
     expect(pickCamMime((t) => t === 'video/webm;codecs=vp8')).toBe('video/webm;codecs=vp8');
     expect(pickCamMime(() => false)).toBe('video/webm');
+  });
+});
+
+describe('pauseTitle : titre d’un repère envoyé (lot 15, P5)', () => {
+  it('garde le nom du clic', () => {
+    expect(pauseTitle('Sign in', 2)).toBe('Sign in');
+  });
+  it('sans nom : « Clic n », jamais vide', () => {
+    expect(pauseTitle('', 3)).toBe('Clic 3');
+    expect(pauseTitle('   ', 1)).toBe('Clic 1');
   });
 });

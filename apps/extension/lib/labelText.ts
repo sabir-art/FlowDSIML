@@ -1,4 +1,5 @@
 import { looksTechnical } from '@flowdsiml/core';
+import type { ClickKind } from './geometry';
 
 /**
  * L63 : texte du libellé d'un élément cliqué, commun aux trois captures (captures d'écran, vidéo, HTML).
@@ -32,4 +33,25 @@ function firstPiece(el: Element): string {
     if (t) return t;
   }
   return '';
+}
+
+/**
+ * Lot 15 (P4) : genre de l'élément cliqué (bouton, lien, champ, icône seule), pour nommer un clic sans
+ * libellé. Lu par `closest` et par les noms de balises : vaut aussi pour un élément d'un cadre.
+ */
+export function clickKind(el: Element): ClickKind | undefined {
+  if (el.closest('input:not([type=button],[type=submit],[type=reset],[type=image]),textarea,select'))
+    return 'field';
+  if (el.closest('[contenteditable=""],[contenteditable="true"],[role="textbox"],[role="searchbox"]'))
+    return 'field';
+  if (el.closest('button,input,[role="button"],summary')) return 'button';
+  if (el.closest('a[href],[role="link"]')) return 'link';
+  const tag = el.tagName.toLowerCase();
+  if (tag === 'svg' || tag === 'img' || el.closest('svg')) return 'icon';
+  return undefined;
+}
+
+/** Lot 15 (P4) : texte alternatif de l'élément, sinon de l'image qu'il contient (bouton à image seule). */
+export function altText(el: Element): string | null {
+  return el.getAttribute('alt') ?? el.querySelector('img[alt]')?.getAttribute('alt') ?? null;
 }

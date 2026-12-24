@@ -13,6 +13,9 @@ const fr = {
   captureCount_one: '{{count}} détection',
   captureCount_other: '{{count}} détections',
   captureNone: 'Aucune détection',
+  // Lot 15 (P7) : pastille d'une vignette
+  blurredCount_one: '{{count}} zone floutée',
+  blurredCount_other: '{{count}} zones floutées',
   captureN: 'Capture {{n}}',
   capturesCount_one: '{{count}} capture',
   capturesCount_other: '{{count}} captures',
@@ -37,6 +40,9 @@ const fr = {
   back: 'Revenir',
   send_one: 'Flouter et envoyer {{count}} capture',
   send_other: 'Flouter et envoyer {{count}} captures',
+  // Lot 15 (P1) : rien à flouter, le bouton ne promet pas de floutage
+  sendPlain_one: 'Envoyer {{count}} capture',
+  sendPlain_other: 'Envoyer {{count}} captures',
   sending: 'Envoi {{done}} sur {{total}}…',
   removeZone: 'Retirer la zone',
   empty: 'Aucune capture à vérifier.',

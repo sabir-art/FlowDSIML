@@ -1,4 +1,4 @@
-import type { RelRect, Viewport, PxRect } from './geometry';
+import type { ClickKind, RelRect, Viewport, PxRect } from './geometry';
 import type { PiiType } from './pii';
 import type { PageBox } from './fullpage';
 import type { Frame } from './frame';
@@ -29,6 +29,8 @@ export interface PendingCapture {
   url: string;
   title: string;
   label: string;
+  /** Lot 15 (P4) : genre de l'élément cliqué, pour la bulle d'un clic sans nom. */
+  kind?: ClickKind;
   /** L64 §3 : titre et texte proposés par la rédaction automatique (à relire dans l'éditeur). */
   ai?: { title: string; text: string };
   selector: string;

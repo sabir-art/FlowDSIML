@@ -15,8 +15,9 @@ import {
   wireBar,
   wireCard,
 } from '@/lib/captureBar';
-import { defaultHotspotTitle, elementLabel, type PxRect } from '@/lib/geometry';
-import { INTERACTIVE, labelText } from '@/lib/labelText';
+import { defaultHotspotTitle, type PxRect } from '@/lib/geometry';
+import { INTERACTIVE, clickKind } from '@/lib/labelText';
+import { clickedLabel } from '@/lib/typedField';
 import { cssSelector } from '@/lib/selector';
 import type { ClickPayload } from '@/lib/messages';
 import { scanFullPage, scanPage } from '@/lib/scan';
@@ -528,15 +529,8 @@ export default defineContentScript({
         intent,
         click: at,
         element: el ? box(el) : null,
-        label: el
-          ? elementLabel({
-              text: labelText(el),
-              ariaLabel: el.getAttribute('aria-label'),
-              placeholder: el.getAttribute('placeholder'),
-              title: el.getAttribute('title'),
-              alt: el.getAttribute('alt'),
-            })
-          : '',
+        label: el ? clickedLabel(el) : '',
+        kind: el ? clickKind(el) : undefined,
         selector: el ? cssSelector(el) : '',
         tag: el?.tagName.toLowerCase() ?? '',
         viewport: { width: innerWidth, height: innerHeight },

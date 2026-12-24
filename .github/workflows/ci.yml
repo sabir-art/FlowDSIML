@@ -1366,6 +1366,46 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/cadres.e2e.cjs | tee /tmp/e2e-ext-cadres.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-cadres.log
+      - name: 'État d’attente (vrais sites) : après « Se connecter », la page d’arrivée est copiée, pas l’écran d’attente'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-etat-transitoire.e2e.cjs | tee /tmp/e2e-ext-html-etat-transitoire.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-html-etat-transitoire.log
+      - name: 'Adresse sensible (vrais sites) : le mot de passe d’un formulaire envoyé par l’adresse ne part pas avec l’étape'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/adresse-sensible.e2e.cjs | tee /tmp/e2e-ext-adresse-sensible.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-adresse-sensible.log
+      - name: 'Barre réduite (lot 15, P6) : pastille en bas à droite, la capture continue, état gardé d’une page à l’autre'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/barre-reduite.e2e.cjs | tee /tmp/e2e-ext-barre-reduite.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-barre-reduite.log
+      - name: 'Vérification des captures (lot 15, P1 et P7) : le bouton dit ce qui va se passer, pas de pastille « 0 »'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/verif-bouton.e2e.cjs | tee /tmp/e2e-ext-verif-bouton.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-verif-bouton.log
+      - name: 'Même écran (lot 15, P2) : la barre HTML explique une fois qu’un clic n’a pas créé de page'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-meme-ecran.e2e.cjs | tee /tmp/e2e-ext-html-meme-ecran.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-html-meme-ecran.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: always()
         env:

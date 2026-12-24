@@ -1,11 +1,12 @@
 import { watchFrames } from '@/lib/frames';
+import { SAME_SCREEN_KEY, captureFlag, setCaptureFlag } from '@/lib/captureFlags';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
 import { themeHost } from '@/lib/appearance';
 import { stableSelector } from '@flowdsiml/core';
-import { defaultHotspotTitle, elementLabel, hotspotRect, type TypedKind } from '@/lib/geometry';
-import { labelText } from '@/lib/labelText';
-import { fieldName, textField, typedInfo } from '@/lib/typedField';
+import { defaultHotspotTitle, hotspotRect, type TypedKind } from '@/lib/geometry';
+import { clickKind } from '@/lib/labelText';
+import { clickedLabel, fieldName, textField, typedInfo } from '@/lib/typedField';
 import { captureHtml, documentUrl, pageSource } from '@/lib/htmlCapture';
 import { collectLive, earlierReads, listenLive } from '@/lib/liveCapture';
 import { isScreenChange, isVisible, mainHeading } from '@/lib/screenChange';
@@ -54,6 +55,8 @@ const ours = (m: MutationRecord) =>
   (m.type === 'childList' &&
     [...m.addedNodes, ...m.removedNodes].length > 0 &&
     [...m.addedNodes, ...m.removedNodes].every(fdUi));
+/** Lot 15 (P2) : durée de la bulle « Même écran ». */
+const SAME_SCREEN_MS = 6000;
 /** r077 : « Prête » reste ce temps, puis disparaît. */
 const READY_MS = 3000;
 /** Sandbox v2 : document de l'enregistrement vivant, 10 Mo au plus (comme la copie). */
@@ -202,8 +205,8 @@ export default defineContentScript({
       toast.hidden = false;
       if (ready) toastTimer = window.setTimeout(() => (toast.hidden = true), READY_MS);
     }
-    /** Lot 14 : le focus entre dans un cadre, ses clics ne deviennent pas des étapes (une fois par cadre). */
-    function frameNote() {
+    /** Bulle d'information (icône info, titre, ligne), affichée `ms` millisecondes. */
+    function infoNote(title: string, sub: string, ms: number) {
       if (ui.paused) return;
       clearTimeout(toastTimer);
       toast.className = 'toast xt';
@@ -212,12 +215,24 @@ export default defineContentScript({
       ic.append(barIcon(Info));
       const tx = document.createElement('span');
       tx.append(
-        Object.assign(document.createElement('b'), { textContent: s.frameTitle }),
-        Object.assign(document.createElement('small'), { textContent: s.frameSubHtml }),
+        Object.assign(document.createElement('b'), { textContent: title }),
+        Object.assign(document.createElement('small'), { textContent: sub }),
       );
       toast.replaceChildren(ic, tx);
       toast.hidden = false;
-      toastTimer = window.setTimeout(() => (toast.hidden = true), 8000);
+      toastTimer = window.setTimeout(() => (toast.hidden = true), ms);
+    }
+    /** Lot 14 : le focus entre dans un cadre, ses clics ne deviennent pas des étapes (une fois par cadre). */
+    const frameNote = () => infoNote(s.frameTitle, s.frameSubHtml, 8000);
+    /**
+     * Lot 15 (P2) : la première fois qu'un clic change la page sans créer d'étape (onglet, menu, volet),
+     * la barre l'explique : « Même écran : rien de nouveau à copier. ». Une seule fois par capture, pages
+     * suivantes comprises (voir captureFlags).
+     */
+    async function sameScreenNote() {
+      if (busy || ui.paused || (await captureFlag(SAME_SCREEN_KEY))) return;
+      setCaptureFlag(SAME_SCREEN_KEY, true);
+      infoNote(s.htmlSameScreen, s.htmlSameScreenHint, SAME_SCREEN_MS);
     }
     watchFrames({ outside: frameNote });
     function setBusy(on: boolean) {
@@ -252,9 +267,9 @@ export default defineContentScript({
      * `added` : « Ajouter cette page » (bouton ou Alt + Maj + M) ; sinon page de départ ou page suivante.
      * `screen` : r079, l'écran a changé après un clic, sans changer d'adresse.
      */
-    async function capture(added = false, screen = false) {
+    async function capture(added = false, screen = false): Promise<number | undefined> {
       // En pause, aucune page n'est ajoutée (L60 §2)
-      if (busy || ui.paused) return;
+      if (busy || ui.paused) return undefined;
       busy = true;
       const no = ++captureNo;
       setBusy(true);
@@ -279,7 +294,10 @@ export default defineContentScript({
             shot: () => send<string | null>({ type: 'fd:html-shot' }),
           },
         );
-        if (c.tooBig) return end(() => flash(s.htmlTooBig, true));
+        if (c.tooBig) {
+          end(() => flash(s.htmlTooBig, true));
+          return undefined;
+        }
         // Enregistrement vivant à côté de la copie, démos guidées comprises (D16) ; sans source lisible, la copie
         // reste seule
         if (live) {
@@ -307,8 +325,10 @@ export default defineContentScript({
           if (st?.steps === 1) bubble('ready');
           else if (st?.steps) card.show({ n: st.steps, label: cardLabel(st, screen) });
         });
+        return st?.steps;
       } catch {
         end(() => flash(s.htmlFailed, true));
+        return undefined;
       } finally {
         busy = false;
       }
@@ -362,10 +382,21 @@ export default defineContentScript({
       const until = Date.now() + WATCH_MS;
       // 1. L'adresse change sans rechargement
       clearInterval(watch);
+      // Copie faite pour ce clic parce que l'écran avait changé (cas 2), et son numéro d'étape
+      let transition: Promise<number | undefined> | null = null;
       watch = setInterval(() => {
         if (location.href !== from) {
           clearInterval(watch);
-          if (!initial) void settled().then(() => capture());
+          if (initial) return;
+          void settled().then(async () => {
+            // Lot 15 (vrai site d'administration) : après « Se connecter », l'écran bouge d'abord (bouton
+            // qui tourne), puis l'adresse change quand le serveur a répondu. La copie de l'état d'attente
+            // n'est pas une étape : elle est retirée, et la page d'arrivée est copiée à sa place.
+            const n = await transition;
+            if (n && no === clickNo)
+              await browser.runtime.sendMessage({ type: 'fd:undo-step', n }).catch(() => undefined);
+            return capture();
+          });
         } else if (Date.now() > until) clearInterval(watch);
       }, 150);
       // 2. L'écran change sans changement d'adresse : éléments ajoutés ou rendus visibles depuis le clic
@@ -386,8 +417,9 @@ export default defineContentScript({
       });
       // r079 : clic sans effet. Rien ne bouge dans la page pendant 1,5 s (ni ajout, ni attribut, ni texte), la
       // même adresse : pas d'étape, une carte le dit, avec « Ajouter quand même ». Pas pour un champ de saisie.
+      // La page a bougé depuis le clic (suivi hors champ de saisie seulement)
+      let moved = false;
       if (!formControl(el)) {
-        let moved = false;
         const any = new MutationObserver((list) => {
           if (list.some((m) => !ours(m))) moved = true;
         });
@@ -419,13 +451,13 @@ export default defineContentScript({
         // Un clic plus récent a pris le relais ; ou l'adresse a changé (cas 1) ; ou capture de départ en attente
         if (no !== clickNo || location.href !== from || initial) return;
         // Le clic a ouvert ou fermé un menu, une liste, un volet : état passager de la même page
-        if (el.isConnected && el.getAttribute('aria-expanded') !== expanded) return;
+        if (el.isConnected && el.getAttribute('aria-expanded') !== expanded) return void sameScreenNote();
         const tabChosen =
           !!tab && tab.isConnected && tabWas !== 'true' && tab.getAttribute('aria-selected') === 'true';
         if (tabChosen || isScreenChange(document, appeared, heading, { w: innerWidth, h: innerHeight })) {
-          clearInterval(watch);
-          void capture(false, true);
-        }
+          // L'adresse reste surveillée : elle peut encore changer après cet état (réponse du serveur)
+          transition = capture(false, true);
+        } else if (moved) void sameScreenNote();
       });
     }
 
@@ -446,19 +478,12 @@ export default defineContentScript({
         ) ??
         t;
       // r080 : un champ de texte est nommé par son libellé, jamais par ce qu'on y a tapé
-      const label = field
-        ? fieldName(field)
-        : elementLabel({
-            text: labelText(el),
-            ariaLabel: el.getAttribute('aria-label'),
-            placeholder: el.getAttribute('placeholder'),
-            title: el.getAttribute('title'),
-            alt: el.getAttribute('alt'),
-          });
+      const label = clickedLabel(el);
       void send({
         type: 'fd:html-click',
         sel: stableSelector(el),
         label,
+        kind: clickKind(el),
         transient: !!seen && !seen.has(el),
         rect: (() => {
           const r = el.getBoundingClientRect();

@@ -86,6 +86,7 @@ export async function handleClick(
       url: msg.url.slice(0, 2000),
       title: msg.title.slice(0, 300),
       label: msg.label,
+      kind: msg.kind,
       selector: msg.selector,
       tag: msg.tag,
       element: msg.element,

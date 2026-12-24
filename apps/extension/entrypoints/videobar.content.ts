@@ -2,8 +2,7 @@ import { watchFrames } from '@/lib/frames';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
 import { themeHost } from '@/lib/appearance';
-import { elementLabel } from '@/lib/geometry';
-import { labelText } from '@/lib/labelText';
+import { clickedLabel } from '@/lib/typedField';
 import { maskExcerpt } from '@flowdsiml/core';
 import { scanNodes } from '@/lib/scan';
 import type { RecordingStatus, VideoBarRequest } from '@/lib/messages';
@@ -434,15 +433,7 @@ export default defineContentScript({
       last = Date.now();
       const el =
         target?.closest('a,button,input,select,textarea,label,[role],[onclick],[tabindex]') ?? target;
-      const label = el
-        ? elementLabel({
-            text: labelText(el),
-            ariaLabel: el.getAttribute('aria-label'),
-            placeholder: el.getAttribute('placeholder'),
-            title: el.getAttribute('title'),
-            alt: el.getAttribute('alt'),
-          })
-        : '';
+      const label = el ? clickedLabel(el) : '';
       void send({ type: 'fd:video-mark', label, manual: false, zones: shown });
     }
     document.addEventListener('pointerdown', onPointerDown, true);

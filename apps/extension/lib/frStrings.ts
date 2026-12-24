@@ -412,6 +412,10 @@ export const fr = {
   barPages_one: '{{n}} page',
   barPages_other: '{{n}} pages',
   barPaused: 'En pause',
+  // Lot 15 (P6) : barre réduite en pastille, pour libérer le bas de la page
+  barMin: 'Réduire la barre',
+  barMinPuck: 'Capture en cours, {{count}}. Afficher la barre',
+  barMinPuckPaused: 'Capture en pause, {{count}}. Afficher la barre',
   barPausedNote: 'Vos clics ne sont pas capturés',
   // Fenêtre de moins de 650 px : version courte, écrite en entier (jamais de phrase d'état coupée)
   barPausedShort: 'Clics non capturés',
@@ -422,7 +426,10 @@ export const fr = {
   barLabelClicks: 'Capture d’écrans en cours',
   barLabelSandbox: 'Sandbox en cours',
   barLabelVideo: 'Vidéo en cours',
-  barHtmlNote: 'Chaque clic devient une étape',
+  // Lot 15 (P2) : en HTML et en Sandbox, une étape est un écran copié, pas un clic
+  barHtmlNote: 'Chaque nouvel écran devient une étape',
+  htmlSameScreen: 'Même écran\u00a0: rien de nouveau à copier.',
+  htmlSameScreenHint: 'Utilisez « Ajouter cette page » pour garder cet état.',
   barSandboxNote: 'Chaque page visitée est ajoutée',
   barAddPage: 'Ajouter cette page',
   barClicksSeen_one: '{{n}} clic repéré',
