@@ -3871,3 +3871,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Marque blanche : la carte ne porte pas la marque (test `shareCard.test.ts`). L'icône d'onglet et le nom de domaine
   restent ceux de l'outil : certaines messageries les affichent à côté de la carte. Les changer demande un domaine par
   espace.
+
+## 24 décembre 2026 : pages vivantes sur Firefox et WebKit
+
+- Une tâche à part (« Pages vivantes »), pas une part de la tâche « Accessibilité et e2e » : la part la plus courte prend
+  déjà 19 minutes, et l'installation de deux navigateurs l'aurait fait passer au-dessus de 20.
+- WebKit de Playwright est le moteur de Safari, pas Safari lui-même : un essai sur un vrai Mac ou iPhone reste utile.

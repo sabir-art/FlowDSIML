@@ -915,6 +915,58 @@ jobs:
           set -o pipefail
           cd apps/web && BASE_URL=http://localhost:5183 CONC=3 node e2e/styles-instantane.cjs
 
+  # Pages vivantes (D16) sur les moteurs de Firefox et de Safari. Tâche à part : ces navigateurs ne sont installés
+  # qu'ici, et les parts de la tâche e2e gardent leur durée (docs/tech/ci.md)
+  vivant:
+    name: Pages vivantes sur ${{ matrix.navigateur }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        navigateur: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Navigateur (Playwright)
+        # Source apt Microsoft retirée : elle répond parfois 403 et fait échouer l'installation (ci-etapes-rouges.md)
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
+          pnpm --filter @flowdsiml/web exec playwright install --with-deps ${{ matrix.navigateur }}
+      - name: App web et lecteur (serveurs de dev, faux Supabase dans les tests)
+        env:
+          VITE_SUPABASE_ANON_KEY: test
+          # Hôtes fictifs : le faux Supabase et l'adresse publique du lecteur sont servis par les tests
+          VITE_SUPABASE_URL: https://api.tutoclick.example
+          VITE_PLAYER_URL: https://demos.tutoclick.example
+          # Origine réelle de l'app servie par vite : le lecteur en aperçu n'accepte que ses messages
+          VITE_APP_ORIGIN: http://localhost:5173
+          # EXT-CONNECT : identifiant fictif ; les e2e simulent chrome.runtime (aucune extension réelle)
+          VITE_EXTENSION_ID: abcdefghijklmnopabcdefghijklmnop
+        run: |
+          (cd apps/web && nohup pnpm exec vite --port 5173 --strictPort > /tmp/web.log 2>&1 &)
+          (cd apps/player && nohup pnpm exec vite --port 5174 --strictPort > /tmp/player.log 2>&1 &)
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:5173/ >/dev/null && curl -sf http://localhost:5174/ >/dev/null && exit 0
+            sleep 1
+          done
+          cat /tmp/web.log /tmp/player.log; exit 1
+      - name: Page vivante (écritures, cadres, scripts à la demande, défilement)
+        env:
+          BROWSER: ${{ matrix.navigateur }}
+        # Les quatre tests tournent même si l'un échoue : le journal montre tout ce que ce moteur fait autrement
+        run: |
+          cd apps/web && rc=0
+          for t in vivant-cadres vivant-scripts vivant-cadres-captures vivant-defilement; do
+            echo "== $t"; node e2e/$t.e2e.cjs || rc=1
+          done
+          exit $rc
+
   e2e:
     name: E2E publication (éditeur → lecteur)
     runs-on: ubuntu-24.04
