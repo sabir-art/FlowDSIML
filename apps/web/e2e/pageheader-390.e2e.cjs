@@ -90,6 +90,14 @@ const measure = (p) =>
             size: getComputedStyle(info).fontSize,
             ellipsis: getComputedStyle(info).textOverflow,
             belowTitle: ir.top >= tr.bottom - 1,
+            // Centre (recette UX de e1988134) : sous 480 px, l'adresse et « n modifications non publiées » ont
+            // chacune leur ligne ; chaque ligne est mesurée à part
+            lines: [...info.children].map((c) => ({
+              cls: c.className,
+              oneLine: Math.round(c.getBoundingClientRect().height) <= 21,
+              size: getComputedStyle(c).fontSize,
+              ellipsis: getComputedStyle(c).textOverflow,
+            })),
           }
         : null,
       scroll: document.documentElement.scrollWidth > innerWidth,
@@ -138,7 +146,18 @@ const measure = (p) =>
               Math.max(...m.actions.map((a) => a.top)) < Math.min(...m.actions.map((a) => a.top + a.h)),
             `${tag} : actions en ligne 2, alignées à droite, primaire à droite, 40 px (44 au plus), jamais pleine largeur, une seule ligne (${JSON.stringify(m.actions)})`,
           );
-        if (m.info)
+        if (m.info && title === 'Centre de formation' && m.info.lines.some((l) => l.cls === 'cfg-pending'))
+          // Sous 480 px : l'adresse (coupée par « … ») puis les modifications non publiées, une ligne de 13 px chacune
+          ok(
+            m.info.belowTitle &&
+              m.info.lines.length === 2 &&
+              m.info.lines[0].cls === 'cfg-url' &&
+              m.info.lines[0].ellipsis === 'ellipsis' &&
+              m.info.lines[1].cls === 'cfg-pending' &&
+              m.info.lines.every((l) => l.oneLine && l.size === '13px'),
+            `${tag} : adresse puis modifications non publiées, une ligne de 13 px chacune sous le titre, adresse coupée par « … » (${JSON.stringify(m.info)})`,
+          );
+        else if (m.info)
           ok(
             m.info.oneLine && m.info.size === '13px' && m.info.ellipsis === 'ellipsis' && m.info.belowTitle,
             `${tag} : informations secondaires sur une ligne de 13 px sous le titre, coupée par « … » (${JSON.stringify(m.info)})`,
