@@ -61,6 +61,9 @@ const AccessKeys = lazyRest(() =>
 const ConnectPage = lazyRest(() =>
   import('./pages/extension/ConnectPage').then((m) => ({ default: m.ConnectPage })),
 );
+const CapturePage = lazyRest(() =>
+  import('./pages/capture/CapturePage').then((m) => ({ default: m.CapturePage })),
+);
 const NotificationSettings = lazyRest(() =>
   import('./pages/settings/NotificationSettings').then((m) => ({ default: m.NotificationSettings })),
 );
@@ -293,6 +296,17 @@ export function App() {
                       <RequireAuth>
                         <RequireWorkspace>
                           <EditorRoute />
+                        </RequireWorkspace>
+                      </RequireAuth>
+                    }
+                  />
+                  {/* r013 : capture d'une nouvelle démo, lue dans l'extension */}
+                  <Route
+                    path="/capture"
+                    element={
+                      <RequireAuth>
+                        <RequireWorkspace>
+                          <CapturePage />
                         </RequireWorkspace>
                       </RequireAuth>
                     }

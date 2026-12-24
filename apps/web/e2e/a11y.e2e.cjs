@@ -678,6 +678,7 @@ const APP_PAGES = [
   // §9 : vues d'une démo hors de l'éditeur (barre de démo commune, sans barre latérale)
   { name: 'Leads d’une démo', route: `/#/demos/${DEMO}/leads` },
   { name: 'Visiteurs d’une démo', route: `/#/demos/${DEMO}/visitors` },
+  { name: 'Capture en cours (aucune)', route: '/#/capture' },
   { name: 'Analytics', route: '/#/analytics' },
   { name: 'Analytics · sessions', route: '/#/analytics?tab=sessions' },
   { name: 'Analytics · démos', route: '/#/analytics?tab=demos' },

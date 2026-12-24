@@ -8,19 +8,15 @@
  *  - bandeau pendant la capture (« Revenir à la capture », « Annuler l'ajout ») et repère dans la liste ;
  *  - à l'envoi : insertion, toast avec « Annuler », pastille « Nouveau » jusqu'à la première ouverture.
  */
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  CircleCheck,
-  Code,
-  CornerDownRight,
-  Image as ImageIcon,
-  ImagePlus,
-  MousePointerClick,
-  Radio,
-} from 'lucide-react';
+import { CircleCheck, Code, Image as ImageIcon, ImagePlus, MousePointerClick } from 'lucide-react';
 import { Alert, Modal, Select } from '@flowdsiml/ui';
+import { LiveBand, LiveHere, LiveStateBand } from '../../../components/capture/LiveParts';
+import { useLivePlan } from '../../../components/capture/useLivePlan';
 import { useToast } from '../../../components/Toast';
+import { liveBannerKind, useLiveCapture } from '../../../lib/liveCapture';
+import { focusLive } from '../../../lib/extensionLink';
 import { hostAllowed, useHtmlCapture } from '../../../lib/htmlCapture';
 import {
   ADD_HTML_MIN,
@@ -63,8 +59,19 @@ export function useCaptureMore(editor: DemoEditor, demoId: string, select: (inde
    * l'extension (vérification, envoi) : « Réception… », et le repère « Étape n · réception… ».
    */
   const [receiving, setReceiving] = useState(false);
-  const live = useRef(editor);
-  live.current = editor;
+  // r013 : étapes montrées une par une par l'extension (rien n'est encore envoyé) ; `old` : extension trop ancienne
+  const direct = useLiveCapture(demoId, editor.demo?.workspace_id, !!pending);
+  /** Étape provisoire affichée dans le canevas. */
+  const [picked, setPicked] = useState<string | null>(null);
+  /** Bandeau « Capture annulée », quelques secondes. */
+  const [cancelled, setCancelled] = useState(false);
+  useEffect(() => {
+    if (!cancelled) return;
+    const id = window.setTimeout(() => setCancelled(false), 8000);
+    return () => window.clearTimeout(id);
+  }, [cancelled]);
+  const now = useRef(editor);
+  now.current = editor;
   const remember = useCallback(
     (p: Pending | null) => {
       setPending(p);
@@ -98,7 +105,10 @@ export function useCaptureMore(editor: DemoEditor, demoId: string, select: (inde
       try {
         const st = await addStatus(demoId);
         if (stopped || !st) return;
-        if (st.state === 'none') return remember(null);
+        if (st.state === 'none') {
+          setCancelled(true);
+          return remember(null);
+        }
         if (st.state !== 'sent') {
           setReceiving(st.state === 'review');
           // Pendant l'envoi, l'extension ne compte plus les étapes : on garde le dernier nombre lu
@@ -106,13 +116,13 @@ export function useCaptureMore(editor: DemoEditor, demoId: string, select: (inde
         }
         setReceived(0);
         setReceiving(false);
-        const added = (await live.current.adoptSteps(st.stepIds, pending.afterId)) ?? [];
+        const added = (await now.current.adoptSteps(st.stepIds, pending.afterId)) ?? [];
         await clearAddCapture(demoId);
         remember(null);
         if (!added.length) return;
         const ids = added.map((s) => s.id);
         setFresh(ids);
-        const at = pending.afterId ? live.current.steps.findIndex((s) => s.id === pending.afterId) : -1;
+        const at = pending.afterId ? now.current.steps.findIndex((s) => s.id === pending.afterId) : -1;
         select(at + 1);
         const n = at + 1;
         toast(
@@ -124,7 +134,7 @@ export function useCaptureMore(editor: DemoEditor, demoId: string, select: (inde
             durationMs: 8000,
             onClick: () => {
               setFresh([]);
-              void live.current.dropSteps(ids);
+              void now.current.dropSteps(ids);
             },
           },
         );
@@ -150,20 +160,42 @@ export function useCaptureMore(editor: DemoEditor, demoId: string, select: (inde
     (id: string) => setFresh((l) => (l.includes(id) ? l.filter((x) => x !== id) : l)),
     [],
   );
+  // Provisoires : une étape déjà insérée n'est plus montrée deux fois (mêmes identifiants, §4.1)
+  const live = useMemo(() => {
+    const l = direct.live;
+    if (!pending || !l) return null;
+    const known = new Set(editor.steps.map((s) => s.id));
+    return { ...l, steps: l.steps.filter((s) => !known.has(s.id)) };
+  }, [direct.live, pending, editor.steps]);
+  /** Rang de l'étape d'insertion (-1 : au début) ; supprimée entre-temps : à la fin. */
+  const found = pending?.afterId ? editor.steps.findIndex((s) => s.id === pending.afterId) : -1;
+  const at = pending?.afterId && found < 0 ? editor.steps.length - 1 : found;
   return {
     dialog,
+    live,
+    thumbs: direct.thumbs,
+    at,
+    /** Numéro affiché d'une étape : les provisoires décalent les suivantes. */
+    number: (i: number) => i + 1 + (live && i > at ? live.steps.length : 0),
+    picked: live?.steps.find((s) => s.id === picked) ?? null,
+    pick: setPicked,
+    cancelled,
+    /** L'extension ne sait pas montrer les étapes une à une. */
+    old: direct.old,
     open: (afterId: string | null) => setDialog({ afterId }),
     close: () => setDialog(null),
     pending,
     started: (afterId: string | null) => {
+      setCancelled(false);
       setDialog(null);
       remember({ afterId });
     },
     cancel: () => {
       void clearAddCapture(demoId);
       remember(null);
+      setCancelled(true);
     },
-    focus: () => void focusAddCapture(demoId),
+    focus: () => void (live ? focusLive() : focusAddCapture(demoId)),
     afterLabel,
     fresh,
     seen,
@@ -172,51 +204,72 @@ export function useCaptureMore(editor: DemoEditor, demoId: string, select: (inde
   };
 }
 
-/** Bandeau sous l'en-tête, pendant la capture dans un autre onglet (§8.3). */
-export function CaptureMoreBanner({ capture }: { capture: CaptureMore }) {
+/** Bandeau sous l'en-tête, pendant la capture dans un autre onglet (§8.3 ; états : r013, spec §4). */
+export function CaptureMoreBanner({ capture, existing }: { capture: CaptureMore; existing: number }) {
   const { t } = useTranslation();
-  if (!capture.pending) return null;
+  const plan = useLivePlan();
+  const { live } = capture;
+  if (!capture.pending)
+    return capture.cancelled ? (
+      <LiveBand
+        kind="cancelled"
+        title={t('live.band.cancelled.title')}
+        body={t('live.band.cancelled.body')}
+      />
+    ) : null;
+  const kind = live && liveBannerKind(live, existing, plan.limit);
+  if (live && kind)
+    return (
+      <LiveStateBand
+        kind={kind}
+        live={live}
+        existing={existing}
+        plan={plan}
+        onFocus={capture.focus}
+        onCancel={capture.cancel}
+      />
+    );
+  // Extension trop ancienne : les étapes arrivent à la fin, seul leur nombre est connu
   return (
-    <div className="cm-banner" role="status">
-      <Radio aria-hidden="true" />
-      <p>
-        {/*
-          Recette UX lot E : les étapes arrivent à l'envoi. Pendant la capture : « Capture en cours dans
-          l'extension · 3 étapes · elles arriveront à la fin de la capture. » ; à l'envoi : « Réception… »
-        */}
-        <b>{t(capture.receiving ? 'editor.captureMore.receivingAll' : 'editor.captureMore.live')}</b>
-        {' · '}
-        {t('editor.captureMore.received', { count: capture.received })}
-        {capture.receiving ? '.' : ` · ${t('editor.captureMore.arriveEnd')}`}
-      </p>
-      <button type="button" className="fd-btn fd-btn--sm" onClick={capture.focus}>
-        {t('editor.captureMore.back')}
-      </button>
-      <button
-        type="button"
-        className="fd-btn fd-btn--sm fd-btn--ghost cm-banner__cancel"
-        onClick={capture.cancel}
-      >
-        {t('editor.captureMore.cancel')}
-      </button>
-    </div>
+    <LiveBand
+      kind="old"
+      title={
+        capture.receiving
+          ? t('editor.captureMore.receivingAll')
+          : t('live.band.old.title', { count: capture.received })
+      }
+      body={
+        capture.receiving
+          ? t('editor.captureMore.received', { count: capture.received })
+          : t(capture.old ? 'live.band.old.body' : 'editor.captureMore.arriveEnd')
+      }
+      actions={
+        <>
+          <button type="button" className="fd-btn fd-btn--sm" onClick={capture.focus}>
+            {t('live.back')}
+          </button>
+          <button type="button" className="fd-btn fd-btn--sm" onClick={capture.cancel}>
+            {t('editor.captureMore.cancel')}
+          </button>
+        </>
+      }
+    />
   );
 }
 
-/** Repère pointillé dans la liste des étapes : « Les nouvelles étapes arriveront ici ». */
+/** Repère pointillé dans la liste des étapes : « Les prochaines arriveront ici ». */
 export function CaptureMoreMarker({ n, receiving = false }: { n: number; receiving?: boolean }) {
   const { t } = useTranslation();
   return (
-    <li className="cm-marker" data-gap-exempt="">
-      <CornerDownRight aria-hidden="true" />
-      {/* Recette UX lot E : « Étape 4 · réception… » à l'envoi seulement (première étape insérée) */}
+    <LiveHere>
+      {/* Extension ancienne : « Étape 4 · réception… » à l'envoi (première étape insérée) */}
       <span aria-hidden="true">
-        {receiving ? t('editor.captureMore.receiving', { n: n + 1 }) : t('editor.captureMore.here')}
+        {receiving ? t('editor.captureMore.receiving', { n: n + 1 }) : t('live.here')}
       </span>
       <span className="sr-only">
         {n > 0 ? t('editor.captureMore.hereAfter', { n }) : t('editor.captureMore.hereStart')}
       </span>
-    </li>
+    </LiveHere>
   );
 }
 
