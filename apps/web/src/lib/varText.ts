@@ -33,7 +33,7 @@ export function varSource(a: { key: string; fallback: string | null; raw?: strin
   return a.fallback !== null && a.fallback !== '' ? `{{${a.key}|${a.fallback}}}` : `{{${a.key}}}`;
 }
 
-function parseInline(src: string, marks: Mark[], out: Inline[]) {
+function parseInline(src: string, marks: Mark[], out: Inline[], literal = false) {
   let text = '';
   const flush = () => {
     if (text) out.push(marks.length ? { type: 'text', text, marks } : { type: 'text', text });
@@ -56,15 +56,15 @@ function parseInline(src: string, marks: Mark[], out: Inline[]) {
       if (marks.length) v.marks = marks;
       out.push(v);
       i += m[0].length;
-    } else if (!marks.some((k) => k.type === 'link') && (m = LINK.exec(rest))) {
+    } else if (!literal && !marks.some((k) => k.type === 'link') && (m = LINK.exec(rest))) {
       flush();
       parseInline(m[1]!, [...marks, { type: 'link', attrs: { href: m[2]! } }], out);
       i += m[0].length;
-    } else if (!marks.some((k) => k.type === 'bold') && (m = BOLD.exec(rest))) {
+    } else if (!literal && !marks.some((k) => k.type === 'bold') && (m = BOLD.exec(rest))) {
       flush();
       parseInline(m[1]!, [...marks, { type: 'bold' }], out);
       i += m[0].length;
-    } else if (!marks.some((k) => k.type === 'italic') && (m = ITALIC.exec(rest))) {
+    } else if (!literal && !marks.some((k) => k.type === 'italic') && (m = ITALIC.exec(rest))) {
       flush();
       parseInline(m[1]!, [...marks, { type: 'italic' }], out);
       i += m[0].length;
@@ -76,10 +76,14 @@ function parseInline(src: string, marks: Mark[], out: Inline[]) {
   flush();
 }
 
-/** Texte stocké → document de l'éditeur (un paragraphe, retours à la ligne en hardBreak). */
-export function parseVarText(src: string): Doc {
+/**
+ * Texte stocké → document de l'éditeur (un paragraphe, retours à la ligne en hardBreak).
+ * `literal` : champ sans mise en forme (une ligne), les * et les [ ]( ) restent des caractères ; seules les variables
+ * sont reconnues.
+ */
+export function parseVarText(src: string, literal = false): Doc {
   const content: Inline[] = [];
-  parseInline(src, [], content);
+  parseInline(src, [], content, literal);
   return { type: 'doc', content: [content.length ? { type: 'paragraph', content } : { type: 'paragraph' }] };
 }
 
@@ -112,4 +116,12 @@ function emit(nodes: Inline[], level: 0 | 1 | 2 | 3): string {
 /** Document de l'éditeur → texte stocké. Les paragraphes sont séparés par un retour à la ligne. */
 export function serializeVarText(doc: { content?: Array<{ content?: Inline[] }> }): string {
   return (doc.content ?? []).map((p) => emit(p.content ?? [], 0)).join('\n');
+}
+
+/** Coupe un texte à `max` caractères sans jamais laisser une moitié de variable. */
+export function clipVarText(src: string, max: number): string {
+  if (src.length <= max) return src;
+  const cut = src.slice(0, max);
+  const open = cut.lastIndexOf('{{');
+  return open > cut.lastIndexOf('}}') && VAR.test(src.slice(open)) ? cut.slice(0, open) : cut;
 }

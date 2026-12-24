@@ -241,6 +241,32 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     'L13-03 : clic sur un module ouvre la liste filtrée',
   );
 
+  // r109 C3 : sans apprenant, « Exporter CSV » est grisé et dit pourquoi au survol et au clavier
+  {
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    const s = await install(p);
+    s.learners = { ...f.progress, learners: [] };
+    let files = 0;
+    p.on('download', () => (files += 1));
+    await p.goto(`${APP}/#/learners`);
+    const csv = p.getByRole('button', { name: 'Exporter CSV' });
+    await csv.waitFor();
+    ok(
+      (await csv.getAttribute('aria-disabled')) === 'true' &&
+        (await csv.getAttribute('aria-description')) === 'Aucun apprenant à exporter',
+      'r109 C3 : 0 apprenant, « Exporter CSV » grisé, raison donnée au lecteur d’écran',
+    );
+    await csv.hover();
+    await p.locator('.fd-tooltip', { hasText: 'Aucun apprenant à exporter' }).waitFor();
+    await p.mouse.move(0, 0);
+    await csv.focus();
+    await p.keyboard.press('Enter');
+    await p.waitForTimeout(400);
+    ok(files === 0, 'r109 C3 : info-bulle au survol, aucun fichier téléchargé');
+    await p.close();
+  }
+
   // Lecteur : pas de données nominatives
   state.tables.members[0].role = 'viewer';
   await page.goto(`${APP}/#/learners`);

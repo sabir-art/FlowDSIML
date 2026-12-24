@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowUpDown, Folder, LayoutGrid, List, Tag as TagIcon } from 'lucide-react';
 import { FilterContent } from '../../components/toolbar/ListToolbar';
 import { Sk } from '../../components/Skeleton';
+import { useMediaQuery } from '../../lib/useMediaQuery';
 
 /**
  * L32 §2 : squelette du tableau de bord. Mêmes conteneurs que la page (indicateurs, barre de filtres,
@@ -92,9 +93,26 @@ export function DemosSkeleton() {
 }
 
 /**
- * Bande des 4 raccourcis en squelette (L47).
+ * Indicateurs en squelette (L47) : les 4 tuiles ou, sous 768 px, la bande de 64 px (r109 A2), comme dans la
+ * page chargée : rien ne saute à l'arrivée du contenu.
  */
 function KpiSkeletonRow() {
+  const phone = useMediaQuery('(max-width: 767px)');
+  if (phone)
+    return (
+      <div className="kpi-band" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => (
+          <span key={i} className="kpi-band__cell">
+            <span className="kpi-band__v">
+              <Sk w="50%" h={11} />
+            </span>
+            <span className="kpi-band__l">
+              <Sk w="80%" />
+            </span>
+          </span>
+        ))}
+      </div>
+    );
   return (
     <div className="kpi-short" aria-hidden="true">
       {[0, 1, 2, 3].map((i) => (

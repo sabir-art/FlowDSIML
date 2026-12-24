@@ -209,8 +209,8 @@ function seedDistribute(s, { published = true } = {}) {
     'En cours : réglages verrouillés',
   );
   ok(
-    (await dlg.getByRole('button', { name: 'Génération…' }).getAttribute('aria-disabled')) === 'true',
-    'En cours : bouton « Génération… » inactif',
+    (await dlg.getByRole('button', { name: 'Générer le paquet' }).getAttribute('aria-busy')) === 'true',
+    'En cours : bouton « Générer le paquet » occupé',
   );
   await shot('02-scorm-cours');
 
@@ -756,6 +756,65 @@ function seedDistribute(s, { published = true } = {}) {
     await p2.screenshot({ path: `${SHOTS}/l16-09-non-publiee${sfx}.png` });
   }
   await p2.close();
+
+  // ===== r109 C3 : la fenêtre lit le même état que l'en-tête de l'éditeur =====
+  for (const [label, prep, sub, cta] of [
+    ['jamais publiée', () => {}, /jamais publiée/, 'Publier'],
+    [
+      'marquée publiée, sans version en ligne',
+      (s) => Object.assign(s.tables.demos[0], { status: 'published', current_version_id: null }),
+      /jamais publiée/,
+      'Publier',
+    ],
+  ]) {
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    const s = seedDistribute(seed(), { published: false });
+    prep(s);
+    await install(p, s);
+    await p.goto(`${APP}/#/demos/${DEMO}/distribute`);
+    const d = p.locator('dialog.dif-dialog[open]');
+    await d.locator('.dif-empty').waitFor();
+    const bar = await p.locator('.ed-bar').innerText();
+    ok(
+      sub.test(await d.locator('.dif-sub').textContent()) &&
+        (await p.locator('.ed-bar button', { hasText: new RegExp(`^${cta}$`) }).count()) === 1 &&
+        !/Republier|Publiée/.test(bar) &&
+        !/Republier/.test(await d.innerText()),
+      `r109 C3, ${label} : « jamais publiée » dans la fenêtre, « Brouillon » et « Publier » dans l’en-tête (${bar.replace(/\s+/g, ' ')})`,
+    );
+    await p.close();
+  }
+  // Version en ligne illisible : la fenêtre le dit et propose de réessayer, au lieu de « jamais publiée »
+  {
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    await install(p, seedDistribute(seed()));
+    let down = true;
+    await p.route('**/rest/v1/demo_versions**', (r) =>
+      down
+        ? r.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"panne simulée"}' })
+        : r.fallback(),
+    );
+    await p.goto(`${APP}/#/demos/${DEMO}/distribute`);
+    const d = p.locator('dialog.dif-dialog[open]');
+    await d.getByText('L’état de la démo n’a pas pu être chargé').waitFor();
+    ok(
+      !/jamais publiée/.test(await d.innerText()) && (await d.locator('.dif-empty').count()) === 0,
+      'r109 C3, version illisible : l’échec est dit, pas « jamais publiée »',
+    );
+    down = false;
+    await d.getByRole('button', { name: 'Réessayer' }).click();
+    await d.getByText('L’état de la démo n’a pas pu être chargé').waitFor({ state: 'detached' });
+    // Le temps de la relecture, la fenêtre affiche « Chargement… »
+    await d.locator('[role="tab"]:not([aria-disabled="true"])', { hasText: 'SCORM' }).waitFor();
+    ok(
+      !/jamais publiée/.test(await d.innerText()) &&
+        (await d.getByRole('tab', { name: 'SCORM' }).getAttribute('aria-disabled')) !== 'true',
+      'r109 C3, « Réessayer » : la démo publiée retrouve ses onglets',
+    );
+    await p.close();
+  }
 
   // ===== Droits : un lecteur ne voit pas l'entrée =====
   t.members[0].role = 'viewer';

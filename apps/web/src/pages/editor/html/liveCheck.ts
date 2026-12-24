@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import {
   FRAME_SANDBOX,
-  buildLiveSrcdoc,
+  buildLiveHost,
   htmlText,
   liveVerdict,
+  mergeChunks,
+  mergeFrames,
   mergeResponses,
   parseFromFrame,
   type LivePage,
@@ -18,8 +20,17 @@ import type { StepRow } from '../types';
  * écriture ne part), et applique la même règle (liveVerdict) pour prévenir l'auteur.
  */
 
-/** Résultat par étape et par enregistrement (true : copie fixe), gardé pour la visite de l'éditeur. */
-const results = new Map<string, Promise<boolean>>();
+/** Ce que montrera le lecteur : la copie fixe, ou la page vivante, ses contenus non affichés et ses vidéos à lire. */
+export interface LiveCheck {
+  fixed: boolean;
+  notes: number;
+  videos: number;
+}
+const FINE: LiveCheck = { fixed: false, notes: 0, videos: 0 };
+const FIXED: LiveCheck = { ...FINE, fixed: true };
+
+/** Résultat par étape et par enregistrement, gardé pour la visite de l'éditeur. */
+const results = new Map<string, Promise<LiveCheck>>();
 
 /** Attente maximale de la mesure de la page (elle l'envoie vers 2,5 s). */
 const WAIT_MS = 8000;
@@ -30,13 +41,18 @@ async function json(url: string): Promise<LivePage> {
   return (await r.json()) as LivePage;
 }
 
-/** Rejoue la page dans un cadre caché et attend sa mesure ; true si le lecteur montrera la copie fixe. */
-async function probe(liveUrl: string, fixedUrl: string, others: readonly string[]): Promise<boolean> {
+/** Rejoue la page dans un cadre caché et attend ses mesures. */
+async function probe(liveUrl: string, fixedUrl: string, others: readonly string[]): Promise<LiveCheck> {
   const own = await json(liveUrl);
   const all = (await Promise.allSettled(others.map(json)))
     .filter((x): x is PromiseFulfilledResult<LivePage> => x.status === 'fulfilled')
     .map((x) => x.value);
-  const doc = await buildLiveSrcdoc({ ...own, responses: mergeResponses(own, all) });
+  const doc = await buildLiveHost({
+    ...own,
+    responses: mergeResponses(own, all),
+    chunks: mergeChunks(own, all),
+    frames: mergeFrames<LivePage, LivePage>(own, all),
+  });
   const fixed = fetch(fixedUrl).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))));
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', FRAME_SANDBOX);
@@ -48,9 +64,10 @@ async function probe(liveUrl: string, fixedUrl: string, others: readonly string[
   const fixedText = htmlText(await fixed);
   try {
     // Recette UX r076 : mesures toutes les 300 ms, la page vivante passe dès qu'elle a rendu l'écran
-    return await new Promise<boolean>((done) => {
-      const timer = window.setTimeout(() => finish(false), WAIT_MS);
-      function finish(v: boolean) {
+    return await new Promise<LiveCheck>((done) => {
+      let rendered = false;
+      const timer = window.setTimeout(() => finish(FINE), WAIT_MS);
+      function finish(v: LiveCheck) {
         window.clearTimeout(timer);
         window.removeEventListener('message', onMsg);
         done(v);
@@ -58,9 +75,13 @@ async function probe(liveUrl: string, fixedUrl: string, others: readonly string[
       function onMsg(e: MessageEvent) {
         if (e.source !== frame.contentWindow) return;
         const m = parseFromFrame(e.data);
+        if (m?.t === 'gone') return finish(FIXED);
         if (m?.t !== 'health') return;
         const v = liveVerdict(m, fixedText);
-        if (v !== 'wait') finish(v === 'fixed');
+        if (v === 'fixed') finish(FIXED);
+        // Page vivante : on attend la dernière mesure, un cadre peut arriver après le premier rendu
+        else if (v === 'live') rendered = true;
+        if (m.last && rendered) finish({ fixed: false, notes: m.notes ?? 0, videos: m.videos ?? 0 });
       }
       window.addEventListener('message', onMsg);
       frame.srcdoc = doc;
@@ -71,14 +92,14 @@ async function probe(liveUrl: string, fixedUrl: string, others: readonly string[
   }
 }
 
-/** true quand le lecteur montrera la copie fixe de cette étape HTML (page qui demande une connexion). */
-export function useLiveFixed(editor: DemoEditor, step: StepRow | undefined): boolean {
+/** Ce que montrera le lecteur pour cette étape HTML (voir LiveCheck). */
+export function useLiveCheck(editor: DemoEditor, step: StepRow | undefined): LiveCheck {
   const live =
     step?.kind === 'html' && step.html_live_path ? editor.imageUrls[step.html_live_path] : undefined;
   const fixedUrl = step?.kind === 'html' && step.html_path ? editor.imageUrls[step.html_path] : undefined;
-  const [fixedOn, setFixedOn] = useState(false);
+  const [check, setCheck] = useState(FINE);
   useEffect(() => {
-    setFixedOn(false);
+    setCheck(FINE);
     if (!step || !live || !fixedUrl) return;
     let alive = true;
     const key = `${step.id}|${step.html_live_path}`;
@@ -92,12 +113,12 @@ export function useLiveFixed(editor: DemoEditor, step: StepRow | undefined): boo
       results.set(key, p);
       p.catch(() => results.delete(key));
     }
-    p.then((v) => alive && setFixedOn(v)).catch(() => undefined);
+    p.then((v) => alive && setCheck(v)).catch(() => undefined);
     return () => {
       alive = false;
     };
     // Les autres pages ne servent qu'aux réponses rejouées : la mesure ne dépend que de l'étape et de ses fichiers
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step?.id, step?.html_live_path, live, fixedUrl]);
-  return fixedOn;
+  return check;
 }

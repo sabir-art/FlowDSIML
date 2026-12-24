@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
  * Garde de parité des règles copiées (audit 2.4). Les fonctions Edge (Deno) n'importent pas les paquets du
- * monorepo : deux règles de sécurité y sont recopiées à la main. Ce script échoue si une copie s'écarte de
+ * monorepo : des règles de sécurité y sont recopiées à la main. Ce script échoue si une copie s'écarte de
  * son original :
  *   - détecteur de données personnelles : packages/core/src/pii.ts → supabase/functions/ai/lib.ts ;
+ *   - vidéos et cartes gardées : packages/core/src/embedFrame.ts → supabase/functions/html-ingest/embedFrame.ts (en entier) ;
  *   - règles de nettoyage du HTML : packages/core/src/htmlSanitize.ts → supabase/functions/html-ingest/security.ts.
  * Il compare les motifs et les listes, constante par constante, pas le code autour. Les écarts voulus sont
  * écrits plus bas (la copie de l'IA masque toutes les dates et tous les « Prénom NOM », sans les exceptions
@@ -68,6 +69,19 @@ export function compare(original, copy, rules) {
   return errors;
 }
 
+/** Fichiers recopiés en entier : identiques à partir de leur première déclaration (l'en-tête diffère). */
+export const WHOLE = [
+  {
+    label: 'Vidéos et cartes gardées',
+    original: 'packages/core/src/embedFrame.ts',
+    copy: 'supabase/functions/html-ingest/embedFrame.ts',
+  },
+];
+export const sameCode = (original, copy) => {
+  const code = (s) => s.slice(s.indexOf('\nexport '));
+  return original.includes('\nexport ') && code(original) === code(copy);
+};
+
 export const PAIRS = [
   {
     label: 'Données personnelles',
@@ -113,13 +127,18 @@ function main() {
     for (const e of errors) console.error(`${p.label} (${p.original} → ${p.copy})\n  ${e}`);
     failed += errors.length;
   }
+  for (const w of WHOLE)
+    if (!sameCode(readFileSync(ROOT + w.original, 'utf8'), readFileSync(ROOT + w.copy, 'utf8'))) {
+      console.error(`${w.label} : ${w.copy} diffère de ${w.original}`);
+      failed++;
+    }
   if (failed) {
     console.error(`\n${failed} écart(s) entre une règle et sa copie. Corriger les deux fichiers ensemble.`);
     process.exit(1);
   }
   const n = PAIRS.reduce((s, p) => s + p.rules.length, 0);
   console.log(
-    `Règles copiées : ${n} constantes identiques à leur original (${PAIRS.length} paires de fichiers).`,
+    `Règles copiées : ${n} constantes identiques à leur original (${PAIRS.length} paires de fichiers), ${WHOLE.length} fichier recopié en entier.`,
   );
 }
 

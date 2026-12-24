@@ -14,6 +14,7 @@
  */
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 
 const ok = (c, l) => {
@@ -37,7 +38,7 @@ const ok = (c, l) => {
       if (admin) st.platformRole = 'owner';
       await install(p, st);
       await p.goto(`${APP}/#/`);
-      await p.locator('.demo-card').first().waitFor();
+      await demosPretes(p);
       // BAS-01 §3 : un seul élément focalisable dans la carte du compte
       const stops = await p
         .locator('.user-block')

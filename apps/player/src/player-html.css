@@ -8,7 +8,10 @@
   left: 50%;
   bottom: 16px;
   transform: translateX(-50%);
+  /* Sans largeur propre, « left: 50% » ne lui laisse que la moitié du cadre (cinq lignes à 390 px) */
+  width: max-content;
   max-width: calc(100% - 32px);
+  box-sizing: border-box;
   padding: 10px 16px;
   border-radius: 10px;
   background: #141311;
@@ -129,6 +132,8 @@
   font-weight: 600;
 }
 .p-html-key {
+  /* VC-01 : « 1 sur 1 » ne se coupe pas ; la rangée passe à la ligne si la place manque */
+  white-space: nowrap;
   flex: 1;
   margin: 0;
   color: var(--p-muted, #57534e);

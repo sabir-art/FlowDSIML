@@ -145,10 +145,11 @@ const RESERVE = {
         (await page.locator('.pvw .m-c .tt').allInnerTexts()).join(' | ') === 'Facturer un client | Démo CRM',
       'aperçu du Catalogue : titre de la page, accroche, démos affichées dans l’ordre',
     );
-    // A8 : sans audit, un Catalogue affiche « non conforme » ; l'aide de la carte le dit
+    // r109 C3 : la même aide pour les deux types de centre (comme le lecteur)
     ok(
-      (await page.locator('#c-a11y-h').innerText()).includes('non conforme'),
-      'pied de page : l’aide annonce « non conforme » pour un Catalogue (comme le lecteur)',
+      (await page.locator('#c-a11y-h').innerText()).replace(/\s+/g, ' ') ===
+        '« Non évaluée » s’affiche « Accessibilité : non conforme » au public, comme le demande le RGAA.',
+      'pied de page : l’aide dit que « Non évaluée » s’affiche « non conforme »',
     );
 
     // ===== 4. Démos affichées =====

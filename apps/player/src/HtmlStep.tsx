@@ -6,18 +6,27 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import type { Rect, SandboxSettings, Step } from '@flowdsiml/manifest';
 import {
   FRAME_SANDBOX,
-  buildLiveSrcdoc,
+  buildLiveHost,
   htmlText,
   liveVerdict,
   buildSrcdoc,
+  mergeChunks,
+  mergeFrames,
   mergeResponses,
   pageKey,
+  scrollZonesOf,
   parseFromFrame,
   type FrameOp,
   type LivePage,
   type ToFrame,
 } from '@flowdsiml/player-core';
 import { fmt, type Dict } from './i18n';
+import { VideoButton } from './VideoButton';
+import { VideoLayer } from './VideoLayer';
+
+/** Hauteur du bouton d'un encart vidéo dans la page, et la plus petite acceptée à l'écran (spec vivant-video §7). */
+const NOTE_BUTTON = 44;
+const NOTE_BUTTON_MIN = 32;
 
 /** L49 §4 : seules les adresses https peuvent être ouvertes (même règle que l'éditeur et la base). */
 const EXTLINK_RE = /^https:\/\/[^\s"'<>]+$/;
@@ -151,6 +160,8 @@ export function HtmlStep({
   const [zonesOn, setZonesOn] = useState(readZones);
   const [miss, setMiss] = useState(false);
   const missTimer = useRef(0);
+  /** Étapes dont la page a quitté son document : le visiteur n'est prévenu qu'une fois. */
+  const leftSteps = useRef(new Set<string>());
   /** EXT-02 §3.3 : « Continuer sans zone » referme l'encart pour cette étape. */
   const [noZoneClosed, setNoZoneClosed] = useState(false);
   const toggleZones = useCallback((on?: boolean) => {
@@ -167,6 +178,24 @@ export function HtmlStep({
   }, []);
   /** L49 §4 : lien externe autorisé en attente de confirmation (adresse de l'opération). */
   const [leave, setLeave] = useState<string | null>(null);
+  /** Vidéo lue par-dessus la page (identifiant contrôlé par parseFromFrame). */
+  const [video, setVideo] = useState<string | null>(null);
+  /** Vidéos visibles de la page vivante, dans son ordre ; celles de l'essai attendent qu'elle se montre. */
+  const [videos, setVideos] = useState<string[]>([]);
+  const probeVideos = useRef<string[]>([]);
+  /** Bouton du lecteur qui a ouvert la vidéo ; null : l'encart de la page. */
+  const videoFrom = useRef<HTMLElement | null>(null);
+  const openVideo = useCallback((id: string, from: HTMLElement | null) => {
+    videoFrom.current = from;
+    setVideo(id);
+  }, []);
+  const closeVideo = useCallback(() => {
+    setVideo(null);
+    if (videoFrom.current?.isConnected) return videoFrom.current.focus();
+    // Le focus revient à la page (la scène), puis au bouton de l'encart, que la page retrouve
+    frame.current?.focus();
+    frame.current?.contentWindow?.postMessage({ fd: 1, t: 'video-focus' } satisfies ToFrame, '*');
+  }, []);
   const [scale, setScale] = useState(1);
   const [ready, setReady] = useState(false);
   /** A8 guide : zone visée, en px de la page (avant mise à l'échelle) ; found : élément trouvé. */
@@ -193,9 +222,14 @@ export function HtmlStep({
     if (fellBackRef.current) return;
     fellBackRef.current = true;
     phaseRef.current = 'fixed';
+    isLiveRef.current = false;
     setPhase('fixed');
+    setIsLive(false);
     setLiveDoc(null);
+    setVideos([]);
     setFellBack(true);
+    // Encarts vidéo de passage : gris, puisque la copie fixe reste
+    frame.current?.contentWindow?.postMessage({ fd: 1, t: 'stay' } satisfies ToFrame, '*');
   }, []);
   /** r076 : la page vivante a rendu l'écran : elle prend la place de la copie fixe, sans recharger. */
   const goLive = useCallback(() => {
@@ -206,6 +240,7 @@ export function HtmlStep({
     setIsLive(true);
     setMiss(false);
     setZones(probeZones.current);
+    setVideos(probeVideos.current);
   }, []);
 
   useEffect(() => {
@@ -215,6 +250,9 @@ export function HtmlStep({
     setFailed(false);
     setZones(null);
     setMiss(false);
+    setVideo(null);
+    setVideos([]);
+    probeVideos.current = [];
     setFellBack(false);
     fellBackRef.current = false;
     isLiveRef.current = false;
@@ -223,7 +261,6 @@ export function HtmlStep({
     phaseRef.current = 'fixed';
     setPhase('fixed');
     probeZones.current = null;
-    const inert = () => fixedHtml().then(buildSrcdoc);
     // Page vivante : rejouée avec ses scripts et les réponses de toute la démo ; sinon copie fixe
     const vivante = async () => {
       const list = (
@@ -238,21 +275,22 @@ export function HtmlStep({
       const own = list.find((x) => x.id === step.id);
       if (!live || !own) throw new Error('LIVE_MISSING');
       navMap.current = new Map(list.map((x) => [pageKey(x.page.url), x.id]));
+      const pages = list.map((x) => x.page);
       // D16 : tous les scripts de la page s'exécutent (la liste « gardés » n'est plus lue)
-      return buildLiveSrcdoc({
+      return buildLiveHost({
         ...own.page,
-        responses: mergeResponses(
-          own.page,
-          list.map((x) => x.page),
-        ),
+        responses: mergeResponses(own.page, pages),
+        chunks: mergeChunks(own.page, pages),
+        frames: mergeFrames<LivePage, LivePage>(own.page, pages),
       });
     };
     setIsLive(false);
     // r076 (P2) : copie fixe d'abord ; la page vivante à l'essai dessous. Sans copie fixe lisible, la page vivante
     // s'affiche directement (comme avant).
-    const fixedDoc = inert().catch(() => null);
+    const fixed = fixedHtml().catch(() => null);
     const liveD = live ? vivante().catch(() => null) : Promise.resolve(null);
-    void Promise.all([fixedDoc, liveD]).then(([f, l]) => {
+    void Promise.all([fixed, liveD]).then(async ([html, l]) => {
+      const f = html === null ? null : await buildSrcdoc(html, !!l);
       if (!alive) return;
       if (f && l) {
         setDoc(f);
@@ -355,8 +393,15 @@ export function HtmlStep({
       const pw = probe.current?.contentWindow;
       if (pw && e.source === pw && phaseRef.current === 'trial') {
         const m = parseFromFrame(e.data);
-        if (m?.t === 'ready') pw.postMessage(initMsg(), '*');
+        if (m?.t === 'ready')
+          // Zones internes remises en place pendant l'essai, avant que la page se montre
+          void fixedHtml()
+            .then(scrollZonesOf)
+            .catch(() => [])
+            .then((scroll) => pw.postMessage({ ...initMsg(), scroll }, '*'));
         else if (m?.t === 'zones') probeZones.current = m.n;
+        else if (m?.t === 'videos') probeVideos.current = m.ids;
+        else if (m?.t === 'gone') fallBack();
         else if (m?.t === 'health')
           void fixedHtml()
             .then((html) => {
@@ -375,8 +420,31 @@ export function HtmlStep({
       if (m.t === 'ready') {
         // Origine opaque : seule la cible « * » est possible ; aucun secret n'est transmis
         win.postMessage(initMsg(), '*');
+        if (fellBackRef.current) win.postMessage({ fd: 1, t: 'stay' } satisfies ToFrame, '*');
         setReady(true);
-      } else if (m.t === 'target') setSpot({ rect: m.rect, found: m.found });
+      } else if (m.t === 'gone') {
+        // La page vivante a quitté son document : sa copie fixe la remplace (erreur affichée si elle est illisible)
+        if (phaseRef.current !== 'live') return;
+        fallBack();
+        fixedHtml().then(
+          () => {
+            // Spec vivant-cadres §2 : une seule fois par étape, 6 s
+            if (leftSteps.current.has(step.id)) return;
+            leftSteps.current.add(step.id);
+            setMiss(false);
+            setToast(ht.left);
+            window.setTimeout(() => setToast((x) => (x === ht.left ? null : x)), 6000);
+          },
+          () => {
+            setDoc(null);
+            setFailed(true);
+          },
+        );
+      } else if (m.t === 'video') {
+        // Jamais sans geste : un clic dans un cadre active aussi le lecteur qui le contient, un script seul non
+        if (isLiveRef.current && navigator.userActivation?.isActive) openVideo(m.id, null);
+      } else if (m.t === 'videos') setVideos(m.ids);
+      else if (m.t === 'target') setSpot({ rect: m.rect, found: m.found });
       else if (m.t === 'hit') onHit?.();
       else if (m.t === 'go') onGo(m.step);
       else if (m.t === 'nav') {
@@ -418,7 +486,21 @@ export function HtmlStep({
     }
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ops, sandbox, guided, h.links, onGo, ht, onHit, toggleZones, step.id, fallBack, fixedHtml, goLive]);
+  }, [
+    ops,
+    sandbox,
+    guided,
+    h.links,
+    onGo,
+    ht,
+    onHit,
+    toggleZones,
+    step.id,
+    fallBack,
+    fixedHtml,
+    goLive,
+    openVideo,
+  ]);
 
   // EXT-02 §3.1 : cadres des zones, aux couleurs du thème du lecteur
   useEffect(() => {
@@ -582,6 +664,7 @@ export function HtmlStep({
         </div>
       </div>
       {leave && <LeaveDialog url={leave} ht={ht} onClose={() => setLeave(null)} />}
+      {video && <VideoLayer id={video} ht={ht} onClose={closeVideo} />}
     </>
   );
   // Démo guidée : ni titre ni barre sous la page (ils relèvent du Sandbox), comme une capture
@@ -617,6 +700,9 @@ export function HtmlStep({
           </p>
         ) : (
           <span class="p-html-title" />
+        )}
+        {isLive && videos.length > 0 && scale * NOTE_BUTTON < NOTE_BUTTON_MIN && (
+          <VideoButton ids={videos} ht={ht} onOpen={openVideo} />
         )}
         {/* Recette UX de l'étape 3 : une page vivante réagit elle-même, « Zones cliquables 0 » tromperait */}
         {!isLive && (

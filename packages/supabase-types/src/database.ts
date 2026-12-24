@@ -2031,6 +2031,27 @@ export type Database = {
           },
         ];
       };
+      extension_connects: {
+        Row: {
+          code_digest: string | null;
+          created_at: string;
+          id: number;
+          user_id: string;
+        };
+        Insert: {
+          code_digest?: string | null;
+          created_at?: string;
+          id?: never;
+          user_id: string;
+        };
+        Update: {
+          code_digest?: string | null;
+          created_at?: string;
+          id?: never;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       folder_members: {
         Row: {
           created_at: string;
@@ -5239,6 +5260,8 @@ export type Database = {
         Returns: Json;
       };
       export_my_data: { Args: Record<PropertyKey, never>; Returns: Json };
+      extension_connect_issued: { Args: { p_digest: string; p_user: string }; Returns: boolean };
+      extension_connect_reserve: { Args: { p_ttl: number; p_user: string }; Returns: string };
       extension_report: { Args: { p_demo?: string; p_version: string }; Returns: undefined };
       extension_seen: { Args: Record<PropertyKey, never>; Returns: undefined };
       finalize_publication: { Args: { p_version: string }; Returns: undefined };

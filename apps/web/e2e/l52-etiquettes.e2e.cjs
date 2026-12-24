@@ -15,6 +15,7 @@
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 
 const COLORS = ['blue', 'green', 'orange', 'raspberry', 'plum', 'slate', 'teal', 'violet'];
@@ -187,7 +188,7 @@ const NAMES = ['Outil CRM', 'Accueil', 'Agenda', 'Facturation', 'RH', 'Archives'
     );
     // Lecteur d'écran et lien : «\u202f3 démos avec l'étiquette Pilotage\u202f»
     await page.getByRole('link', { name: '3 démos avec l’étiquette Pilotage' }).click();
-    await page.waitForSelector('.demo-card');
+    await demosPretes(page);
     await page.waitForTimeout(300);
     const pil = state.tables.tags.find((x) => x.name === 'Pilotage').id;
     ok(page.url().includes(`etiquettes=${pil}`), 'Démos : ?etiquettes=<id> dans l’adresse');
@@ -426,7 +427,7 @@ const NAMES = ['Outil CRM', 'Accueil', 'Agenda', 'Facturation', 'RH', 'Archives'
     const [d1, d2] = s.tables.demos;
     s.tables.demo_tags = [{ demo_id: d1.id, tag_id: s.tables.tags[0].id, workspace_id: ws }];
     const { page, state } = await openPage(s, '/');
-    await page.waitForSelector('.demo-card');
+    await demosPretes(page);
     const card2 = page.locator('.demo-card').filter({ hasText: d2.title });
     const add = card2.getByRole('button', { name: '+ Étiquette' });
     const opacity = () => add.evaluate((el) => getComputedStyle(el.closest('.tg-card')).opacity);
@@ -470,7 +471,7 @@ const NAMES = ['Outil CRM', 'Accueil', 'Agenda', 'Facturation', 'RH', 'Archives'
     ok((await names(page)).includes('Nouvelle'), 'elle apparaît dans la page Étiquettes');
     // Vue liste : même ligne
     await page.goto(`${APP}/#/`);
-    await page.waitForSelector('.demo-card');
+    await demosPretes(page);
     await page.getByRole('radio', { name: 'Liste' }).click();
     await page.waitForSelector('table');
     ok(
@@ -492,7 +493,7 @@ const NAMES = ['Outil CRM', 'Accueil', 'Agenda', 'Facturation', 'RH', 'Archives'
       .slice(0, 5)
       .map((x) => ({ demo_id: d.id, tag_id: x.id, workspace_id: x.workspace_id }));
     const { page } = await openPage(s, '/');
-    await page.waitForSelector('.demo-card');
+    await demosPretes(page);
     await page
       .getByRole('button', { name: `Étiquettes de ${d.title}` })
       .first()

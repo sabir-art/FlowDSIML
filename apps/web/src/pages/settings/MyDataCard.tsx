@@ -21,6 +21,7 @@ import { useToast } from '../../components/Toast';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { PasswordInput } from '@flowdsiml/ui/password-react';
 import { intlLocale } from '@flowdsiml/core';
+import { BusyButton } from '../../components/BusyButton';
 
 type Check = {
   blocking: Array<{ id: string; name: string }>;
@@ -208,13 +209,14 @@ export function MyDataCard() {
             <p>{t('myData.exportBody')}</p>
           </div>
           <div className="stg-sec__acts">
-            <Button
+            <BusyButton
               icon={<Download aria-hidden="true" />}
-              disabled={exporting}
+              busy={exporting}
+              busyLabel={t('myData.preparing')}
               onClick={() => void prepareExport()}
             >
-              {exporting ? t('myData.preparing') : t('myData.export')}
-            </Button>
+              {t('myData.export')}
+            </BusyButton>
           </div>
         </div>
         {exporting && <div className="st-mydata-bar" aria-hidden="true" />}

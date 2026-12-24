@@ -13,6 +13,10 @@
 //  * Enregistrement vivant (Sandbox v2, D16) : seconde requête { workspaceId, demoId, path, live } pour une page déjà déposée
 //    (path rendu par la première) : enregistrement rejouable contrôlé par live.ts, déposé dans html_live sous
 //    le même nom (.json) ; D16 : pour toute capture HTML, sans réglage d'espace. Renvoie { livePath, live }.
+//  * Envoi rejouable (r013, capture-en-direct.md §3) : { stepId } facultatif = étape que la page remplira, fixée par
+//    l'extension à la capture ; le fichier porte ce nom. Tant que l'étape n'existe pas, un nouvel envoi remplace
+//    le fichier (la personne a pu corriger un flou entre-temps) ; ensuite, 409 STEP_EXISTS et rien n'est touché.
+//    Sans { stepId }, le nom est tiré au sort, comme avant.
 // JWT vérifié par la plateforme (config.toml : verify_jwt = true), puis ici l'utilisateur et son rôle.
 import { serverClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
@@ -94,6 +98,12 @@ async function demoOk(ws: string, demo: string, uid: string): Promise<boolean> {
   return visible === true;
 }
 
+/** Une étape correspond-elle déjà ? En cas d'erreur de lecture : null, l'appelant refuse (jamais de remplacement à l'aveugle). */
+async function stepExists(column: 'id' | 'html_path', value: string): Promise<boolean | null> {
+  const { data, error } = await admin.from('steps').select('id').eq(column, value).limit(1);
+  return error ? null : (data ?? []).length > 0;
+}
+
 /** Enregistrement rejouable d'une page déjà déposée par la première requête (D16 : toute capture HTML). */
 async function ingestLive(req: Request, ws: string, demo: string, path: unknown, live: unknown) {
   if (!UUID.test(ws) || !UUID.test(demo) || typeof path !== 'string')
@@ -111,7 +121,14 @@ async function ingestLive(req: Request, ws: string, demo: string, path: unknown,
     .eq('workspace_id', ws)
     .maybeSingle();
   if (!sec) return json(404, { error: 'PAGE_NOT_FOUND' });
-  const parsed = parseLive(live);
+  const taken = await stepExists('html_path', path);
+  if (taken === null) return json(400, { error: 'STORAGE' });
+  if (taken) return json(409, { error: 'STEP_EXISTS' });
+  // Copie fixe d'un cadre du même site : même nettoyage et même contrôle que la copie de la page
+  const parsed = parseLive(live, (html, url) => {
+    const page = sanitizePage(html, url, new Set());
+    return inert(page) ? page : null;
+  });
   if ('error' in parsed) return json(parsed.error === 'TOO_BIG' ? 413 : 400, { error: parsed.error });
   // Même règle d'espace que la copie : l'hôte de l'enregistrement doit être autorisé
   const verdict = await captureVerdict(parsed.record.url, async (host) => {
@@ -128,7 +145,7 @@ async function ingestLive(req: Request, ws: string, demo: string, path: unknown,
     .upload(livePath, new TextEncoder().encode(JSON.stringify(record)), {
       contentType: 'application/json',
       cacheControl: '31536000',
-      upsert: false,
+      upsert: true,
     });
   if (up.error) return json(400, { error: 'STORAGE' });
   return json(200, { livePath, live: liveMeta(record), safeBrowsing: gsb.status });
@@ -145,6 +162,7 @@ Deno.serve(async (req) => {
   let body: {
     workspaceId?: unknown;
     demoId?: unknown;
+    stepId?: unknown;
     html?: unknown;
     url?: unknown;
     security?: unknown;
@@ -161,11 +179,19 @@ Deno.serve(async (req) => {
   if (body.live !== undefined) return ingestLive(req, ws, demo, body.path, body.live);
   if (!UUID.test(ws) || !UUID.test(demo) || typeof body.html !== 'string' || !body.html)
     return json(400, { error: 'BAD_REQUEST' });
+  if (body.stepId !== undefined && (typeof body.stepId !== 'string' || !UUID.test(body.stepId)))
+    return json(400, { error: 'BAD_REQUEST' });
+  const stepId = body.stepId?.toLowerCase();
   if (new TextEncoder().encode(body.html).length > MAX_BYTES) return json(413, { error: 'TOO_BIG' });
   const uid = await editorOf(req, ws);
   if (!uid) return json(403, { error: 'FORBIDDEN' });
   // Dossier restreint : même réponse que pour une démo inconnue
   if (!(await demoOk(ws, demo, uid))) return json(404, { error: 'DEMO_NOT_FOUND' });
+  if (stepId) {
+    const taken = await stepExists('id', stepId);
+    if (taken === null) return json(400, { error: 'STORAGE' });
+    if (taken) return json(409, { error: 'STEP_EXISTS' });
+  }
   const verdict = await captureVerdict(body.url, async (host) => {
     const r = await admin.rpc('html_capture_allows', { p_ws: ws, p_host: host });
     // En cas d'erreur de lecture du réglage : refus (jamais d'acceptation par défaut)
@@ -190,14 +216,16 @@ Deno.serve(async (req) => {
   if (!inert(page)) return json(422, { error: 'NOT_INERT' });
   const bytes = new TextEncoder().encode(page);
   if (bytes.length > MAX_BYTES) return json(413, { error: 'TOO_BIG' });
-  const path = `${ws}/${demo}/${crypto.randomUUID()}.html`;
+  const path = `${ws}/${demo}/${stepId ?? crypto.randomUUID()}.html`;
   const up = await admin.storage.from('html').upload(path, bytes, {
     contentType: 'text/html',
     cacheControl: '31536000',
-    upsert: false,
+    upsert: !!stepId,
   });
   if (up.error) return json(400, { error: 'STORAGE' });
-  const rec = await admin.from('html_page_security').insert({ path, workspace_id: ws, security });
+  const rec = await admin
+    .from('html_page_security')
+    .upsert({ path, workspace_id: ws, security }, { onConflict: 'path' });
   if (rec.error) {
     await admin.storage.from('html').remove([path]);
     return json(400, { error: 'STORAGE' });

@@ -19,6 +19,7 @@ import {
 import { createWorkspaceRow, extensionSeenAt, updateUserData } from './api';
 import { check, useAction } from '../lib/useAction';
 import { EXTENSION_URL } from '../lib/env';
+import { supportHref } from '../lib/support';
 import { initials } from '../lib/initials';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { useAuth } from '../auth/AuthProvider';
@@ -96,6 +97,10 @@ export function Onboarding() {
   // ONB-02 : extension disponible = adresse du store réglée (ou extension déjà détectée), même condition
   // que « Bientôt disponible » ; sinon l'étape 4 s'ouvre sur l'import et l'étape 5 est toujours la variante B
   const extAvailable = !!EXTENSION_URL || extSeen;
+  // r109 C2, aussi ici : sans lien d'installation, le texte dépend du rôle (qui crée son espace en est propriétaire)
+  const ws = workspaces.find((w) => w.id === wsId);
+  const admin = !ws || ws.role === 'owner' || ws.role === 'admin';
+  const support = admin && ws ? supportHref(ws.settings, t('extension.askSubject')) : null;
   const [noExt, setNoExt] = useState(saved.noExt ?? false);
   const startFile = useRef<HTMLInputElement>(null);
   const { busy, error, run } = useAction();
@@ -443,7 +448,23 @@ export function Onboarding() {
           </ol>
         )}
         {/* ONB-02 §1 : extension pas encore disponible : une ligne discrète, sans lien vers l'extension */}
-        {!extAvailable && <p className="obx-foot">{t('onboarding.extSoonLine')}</p>}
+        {!extAvailable && (
+          <p className="obx-foot">
+            {t(admin ? 'extension.noLinkAdmin' : 'extension.noLink')}
+            {support && (
+              <>
+                {' '}
+                <a
+                  href={support}
+                  target={support.startsWith('https:') ? '_blank' : undefined}
+                  rel="noopener noreferrer"
+                >
+                  {t('extension.askSupport')}
+                </a>
+              </>
+            )}
+          </p>
+        )}
         <p className="obx-links">
           {extAvailable && (
             <button

@@ -9,8 +9,8 @@ numéro et ce que vous avez vu (une capture d'écran aide beaucoup) et envoyez-l
 
 ## Installer la version à vérifier
 
-La version 0.4.4 n'est pas encore sur le Chrome Web Store (les 0.4.0 à 0.4.3 n'ont pas été publiées : la 0.4.4
-les remplace et contient tout ce qu'elles apportaient) : vous l'installez à la main, à partir d'un fichier que
+La version 0.4.4 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2 déjà
+transmis (la 0.4.3 n'a pas été transmise) et contient tout ce qu'ils apportaient : vous l'installez à la main, à partir d'un fichier que
 le chef d'orchestre vous transmet. Comptez cinq minutes.
 
 1. Récupérez le fichier `flowdsimlextension-0.4.4-chrome.zip` transmis par le chef d'orchestre.
@@ -94,7 +94,7 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 >
 > Cette version ne demande aucune autorisation de plus.
 
-Ce qui est nouveau depuis le paquet 0.4.3, pour mémoire : l'ajout à une démo supprimée, le nombre de membres
+Ce qui est nouveau depuis la version de travail 0.4.3, pour mémoire : l'ajout à une démo supprimée, le nombre de membres
 juste après la connexion, et les trois points de sécurité (revue du 24 décembre,
 `docs/tech/extension-securite.md`). Deux nouveautés sont dans le code mais **éteintes** dans ce paquet, parce
 qu'elles attendent leur partie du lecteur : les scripts chargés à la demande et les cadres du même site dans les

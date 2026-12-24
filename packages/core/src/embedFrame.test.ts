@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest';
+import { EMBED_RULES, embedFrame, embedWith } from './embedFrame';
+
+const ID = 'aB3_-xYz012';
+const YT = 'https://www.youtube-nocookie.com/embed/';
+
+describe('vidéos et cartes gardées dans une page capturée', () => {
+  it('YouTube : seul l’identifiant est gardé', () => {
+    for (const u of [
+      `https://www.youtube.com/embed/${ID}`,
+      `https://youtube.com/embed/${ID}/?start=12&origin=https://site.example`,
+      `https://www.youtube-nocookie.com/embed/${ID}#t`,
+      `//www.youtube.com/embed/${ID}`,
+    ])
+      expect(embedFrame(u, 'https://site.example/p'), u).toEqual({
+        service: 'youtube',
+        kind: 'video',
+        src: YT + ID,
+        id: ID,
+      });
+  });
+
+  it('identifiant illisible : la vidéo reste reconnue, rien de son adresse n’est gardé', () => {
+    for (const u of [
+      'https://www.youtube.com/embed/videoseries?list=PL1',
+      'https://www.youtube.com/embed/live_stream?channel=x',
+      'https://www.youtube.com/embed/',
+      `https://www.youtube.com/embed/${ID}x`,
+      `https://www.youtube.com/embed/${ID}/autre`,
+      'https://www.youtube.com/embed/"><script>',
+    ])
+      expect(embedFrame(u), u).toMatchObject({ service: 'youtube', src: YT, id: '' });
+    expect(embedFrame('https://player.vimeo.com/video/76979871?h=abc')?.src).toBe(
+      'https://player.vimeo.com/video/76979871',
+    );
+    expect(embedFrame('https://www.loom.com/embed/x')?.src).toBe('https://www.loom.com/embed/');
+  });
+
+  it('cartes : adresse canonique, réglages utiles seulement', () => {
+    expect(
+      embedFrame('https://openstreetmap.org/export/embed.html?bbox=2.29,48.85&layer=mapnik&x=1')?.src,
+    ).toBe('https://www.openstreetmap.org/export/embed.html?bbox=2.29%2C48.85&layer=mapnik');
+    expect(embedFrame('https://www.google.fr/maps/embed?pb=!1m18!2sfr&key=secret')?.src).toBe(
+      'https://www.google.com/maps/embed?pb=!1m18!2sfr',
+    );
+    expect(embedFrame('https://www.google.com/maps/embed?pb=%22%3E%3Cscript%3E')?.src).toBe(
+      'https://www.google.com/maps/embed?pb=%22%3E%3Cscript%3E',
+    );
+  });
+
+  it('formes piégées : refusées', () => {
+    for (const u of [
+      '',
+      'about:blank',
+      `http://www.youtube.com/embed/${ID}`,
+      `https://www.youtube.com:8443/embed/${ID}`,
+      `https://moi@www.youtube.com/embed/${ID}`,
+      `https://moi:mdp@www.youtube.com/embed/${ID}`,
+      `https://www.youtube.com@tiers.example/embed/${ID}`,
+      `https://www.youtube.com./embed/${ID}`,
+      `https://youtube.com.tiers.example/embed/${ID}`,
+      `https://sous.youtube.com/embed/${ID}`,
+      `https://faux-youtube.com/embed/${ID}`,
+      `https://tiers.example/www.youtube.com/embed/${ID}`,
+      `https://www.youtube.com/watch?v=${ID}`,
+      `https://www.youtube.com/redirect?q=/embed/${ID}`,
+      `https://www.youtube.com/embed/../redirect?q=${ID}`,
+      'https://www.google.com/maps/embed/v1/place?key=x',
+      'https://www.google.com/url?q=/maps/embed',
+      'https://www.google.zip/maps/embed?pb=1',
+      'https://www.openstreetmap.org/export/embed.html/autre',
+      `javascript:location='https://www.youtube.com/embed/${ID}'`,
+      `data:text/html,https://www.youtube.com/embed/${ID}`,
+      `blob:https://www.youtube.com/embed/${ID}`,
+    ])
+      expect(embedFrame(u, 'https://site.example/p'), u).toBeNull();
+  });
+
+  it('l’adresse gardée ne peut pas sortir d’un attribut, et se relit à l’identique', () => {
+    for (const u of [
+      `https://www.youtube.com/embed/${ID}`,
+      'https://www.google.com/maps/embed?pb=" onload="x',
+      "https://www.openstreetmap.org/export/embed.html?bbox=1'<>&marker=%26",
+    ]) {
+      const src = embedFrame(u)!.src;
+      expect(src).not.toMatch(/["<>\s]/);
+      expect(embedFrame(src)?.src).toBe(src);
+    }
+  });
+
+  it('la règle se recopie dans une page : elle n’utilise que ses paramètres', () => {
+    const copie = new Function(`return (${embedWith.toString()})`)() as typeof embedWith;
+    const regles = JSON.parse(JSON.stringify(EMBED_RULES)) as typeof EMBED_RULES;
+    expect(copie(regles, `https://www.youtube.com/embed/${ID}`)?.id).toBe(ID);
+    expect(copie(regles, 'https://tiers.example/')).toBeNull();
+  });
+});

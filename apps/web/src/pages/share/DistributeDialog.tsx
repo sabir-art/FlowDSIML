@@ -11,6 +11,8 @@ import { parseManifest, type Manifest } from '@flowdsiml/manifest';
 import { demoById, versionForDistribute } from './api';
 import { publicDemoUrl } from '../../lib/embed';
 import { formatDate } from '../../lib/format';
+import { isOnline } from '../../lib/demoState';
+import { LoadError } from '../../components/Skeleton';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useToast } from '../../components/Toast';
 import { asSettings } from '../editor/types';
@@ -82,6 +84,8 @@ export function DistributeDialog({
   const editor = useDemoEditor(demoId);
   const access = useDemoAccess(demoId).access;
   const [info, setInfo] = useState<Info | null>(null);
+  /** Démo ou version en ligne illisible (réseau) : on le dit, au lieu d'annoncer « jamais publiée ». */
+  const [failed, setFailed] = useState(false);
   const [tab, setTabState] = useState<Tab>(() => initialTab ?? readTab());
   const [rows, setRows] = useState<WhereRow[] | null>(null);
   const job = useScormJob(demoId);
@@ -99,19 +103,23 @@ export function DistributeDialog({
   };
 
   const load = useCallback(async () => {
+    setFailed(false);
+    const unread = () => {
+      setInfo(null);
+      setFailed(true);
+    };
     const d = await demoById(demoId);
-    if (!d.data) return setInfo(null);
+    if (!d.data) return unread();
     let version: Info['version'] = null;
     let manifest: Manifest | null = null;
-    if (d.data.status === 'published' && d.data.current_version_id) {
+    if (isOnline(d.data)) {
       const v = await versionForDistribute(d.data.current_version_id);
-      if (v.data) {
-        version = { id: v.data.id, number: v.data.number ?? 1, published_at: v.data.published_at };
-        try {
-          manifest = parseManifest(v.data.manifest);
-        } catch {
-          manifest = null;
-        }
+      if (!v.data) return unread();
+      version = { id: v.data.id, number: v.data.number ?? 1, published_at: v.data.published_at };
+      try {
+        manifest = parseManifest(v.data.manifest);
+      } catch {
+        manifest = null;
       }
     }
     setInfo({
@@ -400,7 +408,17 @@ export function DistributeDialog({
                 <span>{pubBlocked ? t('rules.errPublish') : t('rules.errExports')}</span>
               </div>
             )}
-          {info ? body : <p className="muted">{t('common.loading')}</p>}
+          {info ? (
+            body
+          ) : failed ? (
+            <LoadError
+              title={t('distribute.loadError')}
+              body={t('loading.errorBody')}
+              onRetry={() => void load()}
+            />
+          ) : (
+            <p className="muted">{t('common.loading')}</p>
+          )}
         </section>
       </div>
       {foot && <div className="modal-foot">{foot}</div>}

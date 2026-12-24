@@ -1,4 +1,5 @@
 import { EXTENSION_ID } from './env';
+import { supabase } from './supabase';
 
 /**
  * EXT-CONNECT : seul message de l'app vers l'extension (spec L48-G §5) : « attacher une capture HTML à un
@@ -118,3 +119,48 @@ export async function addStatus(demoId: string): Promise<AddStatus | null> {
 export const focusAddCapture = (demoId: string) => ask<{ ok: boolean }>({ type: 'fd:add-focus', demoId });
 /** « Annuler l'ajout », ou accusé de réception après l'insertion : la cible est effacée. */
 export const clearAddCapture = (demoId: string) => ask<{ ok: boolean }>({ type: 'fd:add-clear', demoId });
+
+/**
+ * « Se connecter avec TutoClick » (docs/tech/extension-connexion-app.md) : seule exception à « aucun jeton ». La demande
+ * (nonce) vient de l'extension ; `code` est un code à usage unique, que l'extension échange contre sa propre session.
+ * Sans réponse dans le délai (extension arrêtée pendant l'échange), null.
+ */
+type ConnectReply = { ok: boolean; error?: string };
+const within = <T>(ms: number, p: Promise<T | null>): Promise<T | null> =>
+  Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+/** La demande est-elle encore valable ? Ne la consomme pas. */
+export const checkConnect = (nonce: string) =>
+  within(5_000, ask<ConnectReply>({ type: 'fd:connect-check', nonce }));
+/** Après « Autoriser » : donne le code à l'extension, qui répond une fois sa session ouverte. */
+export const sendConnect = (nonce: string, code: string) =>
+  within(20_000, ask<ConnectReply>({ type: 'fd:connect', nonce, code }));
+
+/**
+ * Capture en direct (r013, docs/tech/capture-en-direct.md §4.2) : l'extension montre les étapes qu'elle garde dans le
+ * navigateur, déjà floutées. Rien ne vient du serveur, rien n'y va ; la réponse brute est contrôlée par lib/liveCapture.
+ */
+type LiveMessage = { type: 'fd:live' | 'fd:live-image' | 'fd:live-focus' } & Record<string, unknown>;
+/** Extension d'avant la comparaison des comptes : elle refuse la clé `user` (« schema »), on ne la lui envoie plus. */
+let withoutUser = false;
+/**
+ * Le message porte l'identifiant du compte ouvert dans l'app : l'extension ne montre rien d'un autre compte (« account »).
+ * Sans session, rien n'est demandé.
+ */
+async function askAsUser<T extends { ok: boolean; error?: unknown }>(msg: LiveMessage): Promise<T | null> {
+  if (withoutUser) return ask<T>(msg);
+  const { data } = await supabase.auth.getSession();
+  const user = data.session?.user.id;
+  if (!user) return { ok: false, error: 'account' } as T;
+  const r = await ask<T>({ ...msg, user });
+  if (r?.error !== 'schema') return r;
+  const again = await ask<T>(msg);
+  if (again && again.error !== 'schema') withoutUser = true;
+  return again;
+}
+export const askLive = (demoId: string | null, have: string[]) =>
+  askAsUser<{ ok: boolean } & Record<string, unknown>>({ type: 'fd:live', demoId, have });
+/** Étape choisie, en grand, pour le canevas (même flou que la vignette). */
+export const askLiveImage = (id: string) =>
+  askAsUser<{ ok: boolean; image?: unknown }>({ type: 'fd:live-image', id });
+/** Met devant l'onglet de la capture, ou celui de la vérification. */
+export const focusLive = () => askAsUser<{ ok: boolean }>({ type: 'fd:live-focus' });

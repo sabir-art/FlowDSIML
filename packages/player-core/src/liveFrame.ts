@@ -17,7 +17,11 @@
  *  - adresses : <base> vers l'adresse d'origine, pour les ressources et les morceaux chargés à la demande.
  * Le mode inerte (htmlFrame.buildSrcdoc) reste celui du canevas d'édition (copie fixe, sans scripts).
  */
-import { FRAME_RUNTIME } from './htmlFrame';
+import { EMBED_RULES } from '@flowdsiml/core';
+import { FRAME_RUNTIME, thumbSrcdoc } from './htmlFrame';
+import { dataBlock } from './liveData';
+import { LIVE_CHUNKS, type LiveChunk } from './liveChunks';
+import { LIVE_FRAMES, type LiveFrameDoc } from './liveFrames';
 import { LIVE_IDB } from './liveIdb';
 import { LIVE_HEALTH_DELAY, LIVE_HEALTH_EVERY } from './liveHealth';
 
@@ -57,6 +61,10 @@ export interface LivePage {
   url: string;
   /** Modules importés par les scripts de la page (morceaux d'une application, chargés à la demande). */
   modules?: LiveModule[];
+  /** Scripts classiques chargés à la demande (L23, liveChunks.ts). Absent des captures plus anciennes. */
+  chunks?: LiveChunk[];
+  /** Cadres du même site (L20, liveFrames.ts), un seul niveau. Absent des captures plus anciennes. */
+  frames?: LiveFrameDoc<LivePage>[];
   /** Document, scripts remplacés par leurs marques. */
   html: string;
   scripts: LiveScript[];
@@ -77,6 +85,9 @@ export interface LiveStats {
 export const LIVE_SHIM = `(function () {
   'use strict';
   var W = window, P = W.parent, D;
+  if (W.__fdLive) return;
+  // Texte de la couche : elle se place aussi en tête des cadres que la page écrit (liveFrames.ts)
+  var SELF = document.currentScript ? document.currentScript.textContent : '';
   try { D = JSON.parse(document.getElementById('fd-replay').textContent); } catch (e) { D = { url: 'https://page.invalid/', responses: [] }; }
   W.__fdLive = true;
   var realFetch = W.fetch.bind(W);
@@ -88,7 +99,8 @@ export const LIVE_SHIM = `(function () {
     document.write('<script type="importmap">' + JSON.stringify({ imports: map }) + '<\\/script>');
   }
   var stats = { replayed: 0, unreplayed: 0, writes: 0 }, statsTimer = 0;
-  function post(m) { m.fd = 1; P.postMessage(m, '*'); }
+  // Cadre enfant (D.child) : le lecteur n'attend de messages que de la page
+  function post(m) { if (D.child) return; m.fd = 1; P.postMessage(m, '*'); }
   function report() { clearTimeout(statsTimer); statsTimer = setTimeout(function () { post({ t: 'live', replayed: stats.replayed, unreplayed: stats.unreplayed, writes: stats.writes }); }, 50); }
   var here = new URL(D.url);
   function abs(u) { try { return new URL(String(u), here.href); } catch (e) { return null; } }
@@ -105,12 +117,17 @@ export const LIVE_SHIM = `(function () {
   }
   var table = {};
   (D.responses || []).forEach(function (r) { table[key(r.method || 'GET', r.url)] = r; });
+  // Scripts classiques à la demande : servis depuis la capture (liveChunks.ts)
+  var chunkOf = (${LIVE_CHUNKS})(D.chunks, key);
   /** Réponse de la couche : enregistrée, succès fictif d'une écriture, ou null (lecture à tenter sur le vrai site). */
   function answer(method, u) {
     var m = String(method || 'GET').toUpperCase();
     if (m === 'GET' || m === 'HEAD') {
       var r = table[key('GET', u)];
       if (r) { stats.replayed++; report(); return { status: r.status, type: r.type, body: m === 'HEAD' ? '' : r.body }; }
+      // Chargeur qui lit le code d'un script pour l'évaluer lui-même
+      var c = chunkOf(u);
+      if (c !== null) { stats.replayed++; report(); return { status: 200, type: 'text/javascript', body: m === 'HEAD' ? '' : c }; }
       stats.unreplayed++; report();
       return null;
     }
@@ -188,6 +205,8 @@ export const LIVE_SHIM = `(function () {
   Inert.prototype.send = function () { stats.writes++; report(); };
   Inert.prototype.close = function () { this.readyState = 3; var ev = new Event('close'); if (typeof this.onclose === 'function') this.onclose(ev); this.dispatchEvent(ev); };
   W.WebSocket = Inert;
+  // Autres canaux d'envoi du navigateur : retirés, une page qui les teste prend son repli
+  try { delete W.WebTransport; delete W.fetchLater; } catch (e) {}
   function beacon() { stats.writes++; report(); return true; }
   try { Object.defineProperty(Navigator.prototype, 'sendBeacon', { configurable: true, value: beacon }); } catch (e) {}
   // Worker : son réseau est hors de la couche (une écriture y passerait) ; inerte, il ne répond jamais
@@ -214,6 +233,11 @@ export const LIVE_SHIM = `(function () {
     Object.defineProperty(HTMLIFrameElement.prototype, 'contentWindow', { configurable: true, get: function () { return arm(ifWin.get.call(this)); } });
     Object.defineProperty(HTMLIFrameElement.prototype, 'contentDocument', { configurable: true, get: function () { var d = ifDoc.get.call(this); if (d) arm(d.defaultView); return d; } });
   } catch (e) {}
+  // Cadres que la page ouvre : la couche en tête de ceux qu'elle écrit, un encart si l'adresse n'est pas admise
+  var notes = (${LIVE_FRAMES})(abs, function () {
+    var data = JSON.stringify({ url: here.href, responses: D.responses || [], child: true }).replace(/</g, '\\u003c');
+    return '<script type="application/json" id="fd-replay">' + data + '<\\/script><script>' + SELF + '<\\/script>';
+  }, D.frames, key, P);
 
   // ----- Stockage en mémoire, propre à la visite -----
   function Mem() { this._d = {}; }
@@ -254,10 +278,17 @@ export const LIVE_SHIM = `(function () {
       for (var n = tw.nextNode(); n && txt.length < 20000; n = tw.nextNode())
         if (!(n.parentNode && skip[n.parentNode.nodeName])) txt += ' ' + n.nodeValue;
     } catch (e) {}
-    post({ t: 'health', away: away, text: txt.slice(0, 20000), last: last });
+    var n = notes();
+    post({ t: 'health', away: away, text: txt.slice(0, 20000), last: last, notes: n.notes, videos: n.videos });
     if (!last) setTimeout(health, ${LIVE_HEALTH_EVERY});
   }
-  setTimeout(health, ${LIVE_HEALTH_EVERY});
+  // Cadre capturé qui a une copie fixe : vide après le même délai, la page mère la montre (liveFrames.ts)
+  if (D.fallback) setTimeout(function () {
+    var b = document.body;
+    if (b && (b.innerText || '').trim() === '' && !b.querySelector('img, svg, canvas, video, input, textarea, select'))
+      P.postMessage({ fd: 1, t: 'empty' }, '*');
+  }, ${LIVE_HEALTH_DELAY});
+  if (!D.child) setTimeout(health, ${LIVE_HEALTH_EVERY});
 
   // ----- Navigation virtuelle -----
   function go(u, method) {
@@ -475,30 +506,47 @@ const jsonInScript = (v: unknown) =>
 
 const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+/** Vidéos et cartes écrites dans la page : la réception ne garde pas « frameborder », leur bordure en relief est retirée. */
+const EMBED_STYLE = `<style>:where(${EMBED_RULES.map((r) => `iframe[src^="${r.out}"]`).join()}){border:0}</style>`;
+
 /**
  * Document srcdoc d'une page vivante : adresse de base et données de rejeu en tête, couche de compatibilité
  * avant tout, chaque script de la page à sa place, script du cadre en fin de corps. Aucune CSP : aucun script
- * n'est bloqué (D16). Seules les balises <script> sans marque (jamais attendues après la capture) sont retirées.
+ * n'est bloqué (D16). Les balises <script> sans marque sont retirées, sauf les blocs de données (liveData.ts).
+ * Le lecteur l'affiche dans sa coque (buildLiveHost, liveShell.ts), jamais seul.
+ * child : document d'un cadre de la page ; même couche, mais il ne parle pas au lecteur (ni messages, ni script du
+ * cadre). fallback : il a une copie fixe, montrée s'il reste vide.
  */
-export async function buildLiveSrcdoc(page: LivePage): Promise<string> {
+export async function buildLiveSrcdoc(page: LivePage, child?: { fallback: boolean }): Promise<string> {
   const byId = new Map(page.scripts.map((s) => [s.id, s]));
   const modules = (page.modules ?? []).map((m) => ({
     url: m.url,
     code: modulePrelude(m.code) + virtualDocLocation(absoluteImports(m.code, m.url)),
   }));
+  const chunks = (page.chunks ?? []).map((c) => ({ url: c.url, code: wrapScript({ id: '', code: c.code }) }));
+  const frames = await Promise.all(
+    (child ? [] : (page.frames ?? [])).map(async ({ id, url, el, live, fixed }) => ({
+      id,
+      url,
+      el,
+      live: live && url ? await buildLiveSrcdoc({ ...live, url }, { fallback: !!fixed }) : undefined,
+      fixed: fixed ? thumbSrcdoc(fixed) : undefined,
+    })),
+  );
   const head =
     `<base href="${attr(page.url)}">` +
     '<meta name="referrer" content="no-referrer">' +
-    `<script type="application/json" id="fd-replay">${jsonInScript({ url: page.url, responses: page.responses, modules })}</script>` +
+    EMBED_STYLE +
+    `<script type="application/json" id="fd-replay">${jsonInScript({ url: page.url, responses: page.responses, modules, chunks, frames, ...(child ? { child: true, fallback: child.fallback } : {}) })}</script>` +
     `<script>${LIVE_SHIM}</script>`;
   // Les <base> et meta http-equiv de la page sont retirés : la nôtre donne l'adresse d'origine
   let doc = page.html.replace(/<meta[^>]+http-equiv[^>]*>/gi, '').replace(/<base\b[^>]*>/gi, '');
   // Scripts différés (defer, async) : en fin de corps, dans leur ordre, comme le navigateur les exécute
   const later: string[] = [];
-  doc = doc.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (_m, attrs: string) => {
+  doc = doc.replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (_m, attrs: string, text: string) => {
     const id = /\bdata-fd-script="([^"]+)"/.exec(attrs)?.[1];
     const s = id ? byId.get(id) : undefined;
-    if (!s) return '';
+    if (!s) return dataBlock(attrs, text);
     const body = wrapScript(
       s.module && /^https?:/.test(s.source ?? '') ? { ...s, code: absoluteImports(s.code, s.source!) } : s,
     );
@@ -510,7 +558,7 @@ export async function buildLiveSrcdoc(page: LivePage): Promise<string> {
     return tag;
   });
   doc = /<head[^>]*>/i.test(doc) ? doc.replace(/<head([^>]*)>/i, (m) => m + head) : head + doc;
-  const runtime = later.join('') + `<script>${FRAME_RUNTIME}</script>`;
+  const runtime = later.join('') + (child ? '' : `<script>${FRAME_RUNTIME}</script>`);
   return /<\/body\s*>/i.test(doc)
     ? doc.replace(/<\/body\s*>(?![\s\S]*<\/body)/i, (m) => runtime + m)
     : doc + runtime;

@@ -6,6 +6,7 @@
  */
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const SHOTS = process.env.SHOTS_DIR;
@@ -187,7 +188,7 @@ const formation = {
   // ===== Mes démos =====
   const s = data();
   const page = await open(`${APP}/#/`, s);
-  await page.waitForSelector('.demo-card');
+  await demosPretes(page);
   const card = (title) => page.locator('.demo-card').filter({ has: page.getByRole('link', { name: title }) });
 
   const crm = card('Démo CRM');
@@ -213,7 +214,7 @@ const formation = {
 
   // ===== Sandbox =====
   await page.goto(`${APP}/#/sandbox`);
-  await page.waitForSelector('.demo-card');
+  await demosPretes(page);
   const sb = await art(card('Portail à explorer'));
   ok(
     sb && sb.type === 'sandbox' && sb.fills && sb.colors,

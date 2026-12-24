@@ -1,5 +1,6 @@
 import { assert, assertEquals, assertMatch } from 'jsr:@std/assert@1';
 import { inert, sanitizeCss, sanitizePage } from './lib.ts';
+import marques from '../../../packages/core/src/testing/marques-video.json' with { type: 'json' };
 
 Deno.test('retire scripts, cadres, gestionnaires, URL dangereuses et saisies', () => {
   const out = sanitizePage(`<!doctype html><html><head><base href="https://evil.example/">
@@ -235,4 +236,33 @@ Deno.test('gouv.fr : deux ministères sont deux sites', () => {
   assert(isExternal('https://www.service-public.gouv.fr/', 'https://travail-emploi.gouv.fr/a'));
   assert(!isExternal('https://aide.travail-emploi.gouv.fr/x', 'https://travail-emploi.gouv.fr/a'));
   assert(isExternal('https://autre.co.uk/', 'https://acme.co.uk/'));
+});
+
+Deno.test('marque d’une vidéo : mêmes cas que le nettoyage de l’extension, et résultat inerte', () => {
+  for (const { nom, html, attendu } of marques) {
+    const passe = (h: string) => sanitizePage(`<html><body>${h}</body></html>`, 'https://site.example/page');
+    const out = passe(html);
+    const corps = (h: string) =>
+      /<body>([\s\S]*)<\/body>/
+        .exec(h)![1]!
+        .replace('<iframe data-tc-video ', '<iframe data-tc-video="" ')
+        .replace('<iframe data-tc-video>', '<iframe data-tc-video="">');
+    assertEquals(corps(out), attendu, nom);
+    assertEquals(corps(passe(corps(out))), attendu, `${nom} : second passage`);
+    assert(inert(out), `${nom} : inerte`);
+  }
+});
+
+Deno.test('garde-fou : seul un cadre vide et marqué passe', () => {
+  const page = (h: string) => `<!doctype html>\n<html><body>${h}</body></html>`;
+  assert(inert(page('<iframe data-tc-video="" class="a" style="border:0" width="5"></iframe>')));
+  for (const x of [
+    '<iframe></iframe>',
+    '<iframe data-tc-video="" src="https://tiers.example/"></iframe>',
+    '<iframe data-tc-video="" srcdoc="x"></iframe>',
+    '<iframe data-tc-video="">x</iframe>',
+    '<iframe data-tc-video="" class="a">',
+    '<IFRAME data-tc-video="" name="n"></IFRAME>',
+  ])
+    assert(!inert(page(x)), x);
 });

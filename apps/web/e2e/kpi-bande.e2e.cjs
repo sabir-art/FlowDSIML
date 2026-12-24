@@ -6,7 +6,9 @@
  * accessible avec les 4 valeurs. Au-dessus de 768 px, rien ne change (les 4 tuiles). Faux Supabase. THEME=dark, SHOTS_DIR.
  */
 const { chromium } = require('playwright');
+const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';
@@ -29,7 +31,7 @@ const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ').trim();
     page.on('pageerror', (e) => errors.push(e.message));
     await install(page, seed());
     await page.goto(`${APP}/#/`);
-    await page.locator('.demo-card').first().waitFor();
+    await demosPretes(page);
     return page;
   };
 
@@ -43,7 +45,10 @@ const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ').trim();
       w: Math.round(c.getBoundingClientRect().width),
       v: getComputedStyle(c.querySelector('.kpi-band__v')),
       l: getComputedStyle(c.querySelector('.kpi-band__l')),
-      text: c.textContent,
+      text: [...c.children]
+        .filter((x) => !x.matches('.sr-only'))
+        .map((x) => x.textContent)
+        .join(' '),
     }));
     return {
       h: Math.round(r.height),
@@ -70,9 +75,14 @@ const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ').trim();
       JSON.stringify(['Vues', 'Visiteurs', 'Complétion', 'Leads']),
     `libellés courts (${m.text.map(norm)})`,
   );
-  const label = norm(await band.getAttribute('aria-label'));
+  const label = norm(await band.textContent());
+  const { violations } = await new AxeBuilder({ page }).analyze();
   ok(
-    /^Statistiques des 30 derniers jours : \d[\d ]* vues?, \d[\d ]* visiteurs?, \d+ % de complétion, \d[\d ]* leads?\. Ouvrir Analytics$/.test(
+    !violations.some((v) => v.id === 'label-content-name-mismatch'),
+    'axe : le nom accessible contient le texte affiché',
+  );
+  ok(
+    /^\d[\d ]* Vues ?, \d[\d ]* Visiteurs ?, \d+ % Complétion ?, \d[\d ]* Leads ?, sur les 30 derniers jours\. Ouvrir Analytics$/.test(
       label,
     ),
     `nom accessible avec les 4 valeurs (${label})`,
@@ -95,9 +105,62 @@ const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ').trim();
   await page.waitForURL(/#\/analytics/);
   ok(true, 'un toucher ouvre Analytics');
 
+  // ===== 390 px, chargement lent : le squelette a déjà la bande, rien ne saute =====
+  {
+    const ctx = await b.newContext({
+      viewport: { width: 390, height: 900 },
+      locale: 'fr-FR',
+      colorScheme: THEME,
+    });
+    await ctx.addInitScript((th) => {
+      localStorage.setItem('fd.theme', th);
+      localStorage.setItem('fd.onb.open.ws-1', '0');
+    }, THEME);
+    const slow = await ctx.newPage();
+    slow.on('pageerror', (e) => errors.push(e.message));
+    await install(slow, seed());
+    // Le compteur suit tout le chargement, fondu de sortie du squelette compris
+    await slow.addInitScript(() => {
+      window.__tiles = 0;
+      new MutationObserver(() => {
+        window.__tiles = Math.max(window.__tiles, document.querySelectorAll('.kpi-short').length);
+      }).observe(document, { childList: true, subtree: true });
+    });
+    let release;
+    const gate = new Promise((r) => (release = r));
+    await slow.route('**/rest/v1/rpc/dashboard_home**', async (r) => {
+      await gate;
+      await r.fallback();
+    });
+    await slow.goto(`${APP}/#/`);
+    const sk = slow.locator('[data-skeleton] .kpi-band');
+    await sk.waitFor();
+    const skel = await sk.evaluate((e) => ({
+      h: Math.round(e.getBoundingClientRect().height),
+      top: Math.round(e.getBoundingClientRect().top),
+      cells: e.children.length,
+    }));
+    if (SHOTS) await slow.screenshot({ path: `${SHOTS}/kpi-bande-${THEME}-390-squelette.png` });
+    release();
+    await slow.locator('a.kpi-band').waitFor();
+    await sk.waitFor({ state: 'detached' });
+    const top = await slow.locator('a.kpi-band').evaluate((e) => Math.round(e.getBoundingClientRect().top));
+    ok(
+      skel.h === 64 && skel.cells === 4 && Math.abs(skel.top - top) <= 1,
+      `chargement lent : bande de 64 px dans le squelette, au même endroit (${skel.top} puis ${top})`,
+    );
+    ok(
+      (await slow.evaluate(() => window.__tiles)) === 0,
+      'chargement lent : jamais de tuiles à 390 px, squelette compris',
+    );
+    await ctx.close();
+  }
+
   // ===== 1440 px : inchangé =====
   const wide = await open(1440);
-  await wide.locator('.kpi-short').waitFor();
+  // Le squelette de chargement porte la même classe pendant son fondu de sortie : on attend son départ
+  await wide.locator('nav.kpi-short').waitFor();
+  await wide.waitForFunction(() => document.querySelectorAll('.kpi-short').length === 1);
   ok(
     (await wide.locator('.kpi-band').count()) === 0 &&
       (await wide.locator('.kpi-short .kpi-sc').count()) === 4,

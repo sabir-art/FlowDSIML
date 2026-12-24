@@ -1,6 +1,7 @@
 /** L12-07 : étiquettes des démos (menu de la carte, filtre, réglages de l'éditeur). */
 const { chromium } = require('playwright');
 const { install } = require('./fake-supabase.cjs');
+const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 
@@ -16,7 +17,7 @@ const SHOTS = process.env.SHOTS_DIR;
   };
 
   await page.goto(`${APP}/#/`);
-  await page.waitForSelector('.demo-card');
+  await demosPretes(page);
 
   // Menu « … » de la carte → Étiquettes → créer « Logiciel métier » (vert)
   await page.getByRole('button', { name: 'Actions pour Démo CRM' }).click();
@@ -64,7 +65,7 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.waitForSelector('.tgs-row .tg');
   ok(page.url().includes('#/settings/tags'), 'L52 : « Gérer les étiquettes » mène à Paramètres › Étiquettes');
   await page.goto(`${APP}/#/`);
-  await page.waitForSelector('.demo-card');
+  await demosPretes(page);
 
   // Éditeur › Réglages : champ à pastilles
   await page.goto(`${APP}/#/demos/0b5c1f0e-0000-4000-8000-000000000001/edit?tab=settings`);

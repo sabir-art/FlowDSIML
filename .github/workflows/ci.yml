@@ -76,11 +76,11 @@ jobs:
           VITE_SUPABASE_ANON_KEY: test
           WXT_SUPABASE_URL: https://api.tutoclick.example
           WXT_SUPABASE_ANON_KEY: test
-      - name: Edge Functions (deno check de toutes les fonctions + tests du dispatch des webhooks, de la médiathèque, de html-ingest, de l'Assistance IA, d'access-email, d'invite-email, de notify-email, de l'API publique, de track, d'open-demo, d'open-center, des exports fabriqués par le serveur, des fichiers joints à l'Assistant et des adaptateurs IA)
+      - name: Edge Functions (deno check de toutes les fonctions + tests du dispatch des webhooks, de la médiathèque, de html-ingest, de l'Assistance IA, d'access-email, d'invite-email, de notify-email, de l'API publique, de track, d'open-demo, d'open-center, des exports fabriqués par le serveur, des fichiers joints à l'Assistant, de la connexion de l'extension et des adaptateurs IA)
         working-directory: supabase/functions
         run: |
           npx -y deno@2.5.6 check --no-lock */index.ts
-          npx -y deno@2.5.6 test --no-lock --allow-net=127.0.0.1 webhooks-dispatch/ media/ ai/ access-email/ invite-email/ notify-email/ api/ track/ open-demo/ open-center/ exports/ agent-file/
+          npx -y deno@2.5.6 test --no-lock --allow-net=127.0.0.1 webhooks-dispatch/ media/ ai/ access-email/ invite-email/ notify-email/ api/ track/ open-demo/ open-center/ exports/ agent-file/ extension-connect/
           npx -y deno@2.5.6 test --no-lock --allow-env --allow-net=127.0.0.1 html-ingest/ html-recheck/ _shared/
 
   secrets:
@@ -123,6 +123,10 @@ jobs:
           set -o pipefail
           sudo -u postgres env PGHOST=/var/run/postgresql PGUSER=postgres psql -v ON_ERROR_STOP=1 -d flowdsiml_test -XtA -F "$(printf '\t')" -f /tmp/fdrepo/supabase/tests/local/schema_names.sql > /tmp/schema.tsv
           node scripts/check-db-types.mjs /tmp/schema.tsv
+      # La table d'Auth lue par extension_connect_reserve n'est qu'imitée plus haut : ici, la vraie.
+      # Versions figées dans liens_auth.sh, essayées le 24/12/2026 : Postgres 17.12.0.000, Auth (GoTrue) 2.198.0
+      - name: "Connexion de l'extension : un lien d'Auth en attente n'est jamais annulé (vrais Postgres et GoTrue)"
+        run: bash supabase/tests/local/liens_auth.sh
 
   a11y:
     name: Accessibilité et e2e de l'app (part ${{ matrix.shard }} sur 8)
@@ -175,6 +179,9 @@ jobs:
       - name: Chevrons des listes déroulantes et menus à 12 px au moins du bord, sur toutes les pages
         if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/chevrons.e2e.cjs
+      - name: 'Thème sombre : bordures des champs et textes secondaires sur toutes les pages (r109 C3)'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        run: cd apps/web && node e2e/contraste-sombre.e2e.cjs
       - name: Aucun bouton à l'apparence native (toutes les pages)
         if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/boutons-natifs.e2e.cjs
@@ -316,6 +323,9 @@ jobs:
       - name: 'Images ajoutées par-dessus la capture : panneau Image, canevas, incrustation à la publication (retours du 24/11 §1)'
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/image-calques.e2e.cjs && THEME=dark node e2e/image-calques.e2e.cjs
+      - name: "Connexion de l'extension par l'app : 12 états, code jamais gardé, changement de compte (1440 et 390 px, clair et sombre)"
+        if: ${{ !cancelled() && matrix.shard == 4 }}
+        run: cd apps/web && for w in 1440 390; do for th in light dark; do WIDTH=$w THEME=$th node e2e/extension-connexion.e2e.cjs || exit 1; done; done
       - name: 'Toasts : fermés par une navigation décidée par la personne, gardés sur la page'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/toasts-navigation.e2e.cjs
@@ -328,6 +338,9 @@ jobs:
       - name: Éditeur, capturer de nouvelles étapes (EXT-02 §8) (fenêtre, extension détectée ou requise, bandeau, repère, insertion, « Nouveau », annulation)
         if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/capture-etapes.e2e.cjs && THEME=dark node e2e/capture-etapes.e2e.cjs
+      - name: "Capture en direct (r013) : carte de Mes démos, étapes provisoires dans l'éditeur, vue de la capture, rien d'envoyé (1440 et 390 px, clair et sombre)"
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        run: cd apps/web && for w in 1440 390; do for th in light dark; do WIDTH=$w THEME=$th node e2e/capture-direct.e2e.cjs || exit 1; done; done
       - name: Démo mélangée, captures et étape HTML (EXT-02 §8) (éditeur selon le type de l'étape, lecteur capture puis page HTML puis capture)
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/demo-melangee.e2e.cjs
@@ -438,73 +451,73 @@ jobs:
         run: |
           set -o pipefail
           cd apps/web && node e2e/invitation-etats.e2e.cjs | tee /tmp/e2e-invitation.log
-          ! grep -q '^NOT OK' /tmp/e2e-invitation.log
+          ! grep '^NOT OK' /tmp/e2e-invitation.log
       - name: 'Équipe : états des invitations, renvoi, cloche et réglage (INVITE-01 lot C)'
         if: ${{ !cancelled() && matrix.shard == 8 }}
         run: |
           set -o pipefail
           cd apps/web && node e2e/invitation-admin.e2e.cjs | tee /tmp/e2e-invitation-admin.log
-          ! grep -q '^NOT OK' /tmp/e2e-invitation-admin.log
+          ! grep '^NOT OK' /tmp/e2e-invitation-admin.log
       - name: 'Partage : message de l’invitation à une démo, avec et sans service d’envoi (L11)'
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: |
           set -o pipefail
           cd apps/web && node e2e/invitation-message.e2e.cjs | tee /tmp/e2e-invitation-message.log
-          ! grep -q '^NOT OK' /tmp/e2e-invitation-message.log
+          ! grep '^NOT OK' /tmp/e2e-invitation-message.log
       - name: 'Pastilles de statut BADGE-01 : famille, rayon et contraste par zone, clair et sombre'
         if: ${{ !cancelled() && matrix.shard == 5 }}
         run: |
           set -o pipefail
           cd apps/web && node e2e/badge-statuts.e2e.cjs | tee /tmp/e2e-badge.log
-          ! grep -q '^NOT OK' /tmp/e2e-badge.log
+          ! grep '^NOT OK' /tmp/e2e-badge.log
       - name: 'Centre de formation : guide en 3 étapes (vide, brouillon, fait, 1024 à 1440, 390, sombre, EN)'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: |
           set -o pipefail
           cd apps/web && node e2e/centre-guide.e2e.cjs | tee /tmp/e2e-centre-guide.log
-          ! grep -q '^NOT OK' /tmp/e2e-centre-guide.log
+          ! grep '^NOT OK' /tmp/e2e-centre-guide.log
       - name: 'Zoom du canevas : Ajuster sans plafond, 100 % réel, 7 niveaux, raccourcis, molette (VIDEO-ZOOM-01)'
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: |
           set -o pipefail
           cd apps/web && node e2e/zoom-canevas.e2e.cjs | tee /tmp/e2e-zoom-canevas.log
-          ! grep -q '^NOT OK' /tmp/e2e-zoom-canevas.log
+          ! grep '^NOT OK' /tmp/e2e-zoom-canevas.log
       - name: 'Étape vidéo : frise étiquetée, forme d’onde, sous-titres (VIDEO-ZOOM-01 §3)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: |
           set -o pipefail
           cd apps/web && node e2e/frise-video.e2e.cjs | tee /tmp/e2e-frise-video.log
-          ! grep -q '^NOT OK' /tmp/e2e-frise-video.log
+          ! grep '^NOT OK' /tmp/e2e-frise-video.log
       - name: 'Étape vidéo : rapport réel de la vidéo, sans bande noire, éditeur et lecteur (VIDEO-ZOOM-01 §4)'
         if: ${{ !cancelled() && matrix.shard == 8 }}
         run: |
           set -o pipefail
           cd apps/web && node e2e/video-rapport.e2e.cjs | tee /tmp/e2e-video-rapport.log
-          ! grep -q '^NOT OK' /tmp/e2e-video-rapport.log
+          ! grep '^NOT OK' /tmp/e2e-video-rapport.log
       - name: 'Vidéo : bulle webcam dans le lecteur et sur le canevas (VIDEO-ZOOM-01 §1c)'
         if: ${{ !cancelled() && matrix.shard == 8 }}
         run: |
           set -o pipefail
           cd apps/web && node e2e/video-webcam.e2e.cjs | tee /tmp/e2e-video-webcam.log
-          ! grep -q '^NOT OK' /tmp/e2e-video-webcam.log
+          ! grep '^NOT OK' /tmp/e2e-video-webcam.log
       - name: 'Éditeur : reprise après une écriture échouée et confirmation en quittant (r075)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: |
           set -o pipefail
           cd apps/web && node e2e/enregistrement-reprise.e2e.cjs | tee /tmp/e2e-reprise.log
-          ! grep -q '^NOT OK' /tmp/e2e-reprise.log
+          ! grep '^NOT OK' /tmp/e2e-reprise.log
       - name: 'Éditeur : bandeau d’erreur à l’échec définitif seulement, Réessayer (horloge simulée)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: |
           set -o pipefail
           cd apps/web && node e2e/enregistrement-echec.e2e.cjs | tee /tmp/e2e-echec.log
-          ! grep -q '^NOT OK' /tmp/e2e-echec.log
+          ! grep '^NOT OK' /tmp/e2e-echec.log
       - name: 'Éditeur : état d’enregistrement dans l’en-tête (FR, EN, 3 largeurs)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: |
           set -o pipefail
           cd apps/web && node e2e/entete-enregistrement.e2e.cjs | tee /tmp/e2e-entete.log
-          ! grep -q '^NOT OK' /tmp/e2e-entete.log
+          ! grep '^NOT OK' /tmp/e2e-entete.log
       # Liste courte par risque (partage, export, formation, lecteur, aide) ; le reste : e2e-complet.yml
       - name: 'Partage : règles de l’espace (mot de passe, expiration, exports)'
         if: ${{ !cancelled() && matrix.shard == 6 }}
@@ -528,7 +541,7 @@ jobs:
           # Images extraites des fichiers produits : ffmpeg (installé s'il manque)
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           cd apps/web && node e2e/export-webcam.e2e.cjs | tee /tmp/e2e-export-webcam.log
-          ! grep -q '^NOT OK' /tmp/e2e-export-webcam.log
+          ! grep '^NOT OK' /tmp/e2e-export-webcam.log
       - name: 'Centre de formation : accueil, filtres, cartes, page d’une formation'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/center.e2e.cjs
@@ -747,77 +760,77 @@ jobs:
           set -o pipefail
           cd apps/web
           for th in light dark; do for w in 1440 390; do THEME=$th WIDTH=$w node e2e/console-compatible.e2e.cjs || echo "NOT OK - arrêt du script ($th $w)"; done; done | tee /tmp/e2e-compatible.log
-          ! grep -q '^NOT OK' /tmp/e2e-compatible.log
+          ! grep '^NOT OK' /tmp/e2e-compatible.log
       - name: 'Mes démos : sélection multiple et actions groupées (r107), clair et sombre, 1440 et 390 px'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: |
           set -o pipefail
           cd apps/web
           for th in light dark; do for w in 1440 390; do THEME=$th WIDTH=$w node e2e/demos-selection.e2e.cjs || echo "NOT OK - arrêt du script ($th $w)"; done; done | tee /tmp/e2e-selection.log
-          ! grep -q '^NOT OK' /tmp/e2e-selection.log
+          ! grep '^NOT OK' /tmp/e2e-selection.log
       - name: 'Mes démos et catalogue : illustration par type sans capture (r108, r125), clair et sombre, 1440 et 390 px'
         if: ${{ !cancelled() && matrix.shard == 5 }}
         run: |
           set -o pipefail
           cd apps/web
           for th in light dark; do for w in 1440 390; do THEME=$th WIDTH=$w node e2e/vignettes-type.e2e.cjs || echo "NOT OK - arrêt du script ($th $w)"; done; done | tee /tmp/e2e-vignettes.log
-          ! grep -q '^NOT OK' /tmp/e2e-vignettes.log
+          ! grep '^NOT OK' /tmp/e2e-vignettes.log
       - name: 'Mes démos et éditeur : vignette choisie (r108), clair et sombre, 1440 et 390 px'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: |
           set -o pipefail
           cd apps/web
           for th in light dark; do for w in 1440 390; do THEME=$th WIDTH=$w node e2e/vignette-choisie.e2e.cjs || echo "NOT OK - arrêt du script ($th $w)"; done; done | tee /tmp/e2e-vignette-choisie.log
-          ! grep -q '^NOT OK' /tmp/e2e-vignette-choisie.log
+          ! grep '^NOT OK' /tmp/e2e-vignette-choisie.log
       - name: 'États vides : action principale = fenêtre de l’en-tête (r109 A1), clair et sombre, 1440 et 390 px'
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: |
           set -o pipefail
           cd apps/web
           for th in light dark; do for w in 1440 390; do THEME=$th WIDTH=$w node e2e/etat-vide-actions.e2e.cjs || echo "NOT OK - arrêt du script ($th $w)"; done; done | tee /tmp/e2e-etat-vide.log
-          ! grep -q '^NOT OK' /tmp/e2e-etat-vide.log
+          ! grep '^NOT OK' /tmp/e2e-etat-vide.log
       - name: 'Point de la cible en anneau, éditeur et lecteur (r109 A3), clair et sombre'
         if: ${{ !cancelled() && matrix.shard == 8 }}
         run: |
           set -o pipefail
           cd apps/web
           for th in light dark; do THEME=$th node e2e/anneau-cible.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-anneau.log
-          ! grep -q '^NOT OK' /tmp/e2e-anneau.log
+          ! grep '^NOT OK' /tmp/e2e-anneau.log
       - name: 'Onglets qui défilent à 390 px : fondu et onglet actif visible (r109 A4), clair et sombre'
         if: ${{ !cancelled() && matrix.shard == 1 }}
         run: |
           set -o pipefail
           cd apps/web
           for th in light dark; do THEME=$th node e2e/onglets-fondu.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-onglets.log
-          ! grep -q '^NOT OK' /tmp/e2e-onglets.log
+          ! grep '^NOT OK' /tmp/e2e-onglets.log
       - name: 'Nouvelle démo en un clic de moins (r109 A6), clair et sombre'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: |
           set -o pipefail
           cd apps/web
           for th in light dark; do THEME=$th node e2e/nouvelle-demo-rapide.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-nd-rapide.log
-          ! grep -q '^NOT OK' /tmp/e2e-nd-rapide.log
+          ! grep '^NOT OK' /tmp/e2e-nd-rapide.log
       - name: 'Retours visuels communs : réglages, état occupé, copie (r109 A5), clair et sombre'
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: |
           set -o pipefail
           cd apps/web
           for th in light dark; do THEME=$th node e2e/retours-visuels.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-retours.log
-          ! grep -q '^NOT OK' /tmp/e2e-retours.log
+          ! grep '^NOT OK' /tmp/e2e-retours.log
       - name: 'Mes démos sur téléphone : bande de chiffres (r109 A2), clair et sombre'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: |
           set -o pipefail
           cd apps/web
           for th in light dark; do THEME=$th node e2e/kpi-bande.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-kpi-bande.log
-          ! grep -q '^NOT OK' /tmp/e2e-kpi-bande.log
+          ! grep '^NOT OK' /tmp/e2e-kpi-bande.log
       - name: 'Centre de formation : sommaire collant des réglages (r109 B3), clair et sombre'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: |
           set -o pipefail
           cd apps/web
           for th in light dark; do THEME=$th node e2e/centre-sommaire.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-sommaire.log
-          ! grep -q '^NOT OK' /tmp/e2e-sommaire.log
+          ! grep '^NOT OK' /tmp/e2e-sommaire.log
       - name: 'Apprenants : relances et variables (learners)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/learners.e2e.cjs
@@ -902,6 +915,63 @@ jobs:
           set -o pipefail
           cd apps/web && BASE_URL=http://localhost:5183 CONC=3 node e2e/styles-instantane.cjs
 
+  # Pages vivantes (D16) sur les moteurs de Firefox et de Safari. Tâche à part : ces navigateurs ne sont installés
+  # qu'ici, et les parts de la tâche e2e gardent leur durée (docs/tech/ci.md)
+  vivant:
+    name: Pages vivantes sur ${{ matrix.navigateur }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        navigateur: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Navigateur (Playwright)
+        # Source apt Microsoft retirée : elle répond parfois 403 et fait échouer l'installation (ci-etapes-rouges.md)
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
+          # 30 à 45 s d'habitude ; un téléchargement bloqué (24/12) usait toute la limite de la tâche : on recommence
+          for essai in 1 2 3; do
+            timeout 180 pnpm --filter @flowdsiml/web exec playwright install --with-deps ${{ matrix.navigateur }} && exit 0
+            echo "::warning::Installation de ${{ matrix.navigateur }} : essai $essai sans résultat"
+          done
+          exit 1
+      - name: App web et lecteur (serveurs de dev, faux Supabase dans les tests)
+        env:
+          VITE_SUPABASE_ANON_KEY: test
+          # Hôtes fictifs : le faux Supabase et l'adresse publique du lecteur sont servis par les tests
+          VITE_SUPABASE_URL: https://api.tutoclick.example
+          VITE_PLAYER_URL: https://demos.tutoclick.example
+          # Origine réelle de l'app servie par vite : le lecteur en aperçu n'accepte que ses messages
+          VITE_APP_ORIGIN: http://localhost:5173
+          # EXT-CONNECT : identifiant fictif ; les e2e simulent chrome.runtime (aucune extension réelle)
+          VITE_EXTENSION_ID: abcdefghijklmnopabcdefghijklmnop
+        run: |
+          (cd apps/web && nohup pnpm exec vite --port 5173 --strictPort > /tmp/web.log 2>&1 &)
+          (cd apps/player && nohup pnpm exec vite --port 5174 --strictPort > /tmp/player.log 2>&1 &)
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:5173/ >/dev/null && curl -sf http://localhost:5174/ >/dev/null && exit 0
+            sleep 1
+          done
+          cat /tmp/web.log /tmp/player.log; exit 1
+      - name: Page vivante (écritures, cadres, scripts à la demande, défilement)
+        env:
+          BROWSER: ${{ matrix.navigateur }}
+        # Les cinq tests tournent même si l'un échoue : le journal montre tout ce que ce moteur fait autrement
+        run: |
+          cd apps/web && rc=0
+          for t in vivant-cadres vivant-scripts vivant-cadres-captures vivant-defilement vivant-video; do
+            echo "== $t"; node e2e/$t.e2e.cjs || rc=1
+          done
+          exit $rc
+
   e2e:
     name: E2E publication (éditeur → lecteur)
     runs-on: ubuntu-24.04
@@ -941,27 +1011,52 @@ jobs:
         run: |
           set -o pipefail
           cd apps/web && node e2e/publish-player.e2e.cjs | tee /tmp/e2e.log
-          ! grep -q '^NOT OK' /tmp/e2e.log
+          ! grep '^NOT OK' /tmp/e2e.log
       - name: Robustesse du lecteur (réseau coupé ou lent, démo supprimée, vidéo absente, 200 étapes)
         run: |
           set -o pipefail
           cd apps/web && node e2e/player-robustesse.e2e.cjs | tee /tmp/e2e-robustesse.log
-          ! grep -q '^NOT OK' /tmp/e2e-robustesse.log
+          ! grep '^NOT OK' /tmp/e2e-robustesse.log
+      - name: 'Page vivante : cadres et changement de document, aucune écriture vers le vrai site (serveur témoin, D16)'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/vivant-cadres.e2e.cjs | tee /tmp/e2e-vivant-cadres.log
+          ! grep '^NOT OK' /tmp/e2e-vivant-cadres.log
+      - name: 'Page vivante : scripts chargés à la demande, servis depuis la capture (serveur témoin, L23)'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/vivant-scripts.e2e.cjs | tee /tmp/e2e-vivant-scripts.log
+          ! grep '^NOT OK' /tmp/e2e-vivant-scripts.log
+      - name: 'Page vivante : cadres du même site rejoués depuis la capture (serveur témoin, L20)'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/vivant-cadres-captures.e2e.cjs | tee /tmp/e2e-vivant-captures.log
+          ! grep '^NOT OK' /tmp/e2e-vivant-captures.log
+      - name: 'Page vivante : vidéo lue par-dessus la page, jamais dans la page (D16)'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/vivant-video.e2e.cjs | tee /tmp/e2e-vivant-video.log
+          ! grep '^NOT OK' /tmp/e2e-vivant-video.log
+      - name: 'Page vivante : zones internes ouvertes là où elles étaient à la capture (L21)'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/vivant-defilement.e2e.cjs | tee /tmp/e2e-vivant-defilement.log
+          ! grep '^NOT OK' /tmp/e2e-vivant-defilement.log
       - name: Police du lecteur servie par le lecteur (aucune requête vers Google Fonts, police chargée)
         run: |
           set -o pipefail
           cd apps/web && node e2e/lecteur-police.e2e.cjs | tee /tmp/e2e-lecteur-police.log
-          ! grep -q '^NOT OK' /tmp/e2e-lecteur-police.log
+          ! grep '^NOT OK' /tmp/e2e-lecteur-police.log
       - name: Finitions du lecteur LECT-01 (langue, écran de fin, focus après la porte, Centre, porte en sombre)
         run: |
           set -o pipefail
           cd apps/web && node e2e/lecteur-finitions.e2e.cjs | tee /tmp/e2e-lecteur-finitions.log
-          ! grep -q '^NOT OK' /tmp/e2e-lecteur-finitions.log
+          ! grep '^NOT OK' /tmp/e2e-lecteur-finitions.log
       - name: Accès sur invitation et par domaine e-mail (L39, aucun envoi réel)
         run: |
           set -o pipefail
           cd apps/web && node e2e/acces-email.e2e.cjs | tee /tmp/e2e-acces.log
-          ! grep -q '^NOT OK' /tmp/e2e-acces.log
+          ! grep '^NOT OK' /tmp/e2e-acces.log
       # L41 : Console « Modèles IA », menu de l'assistant, modèles gardés par l'espace (fausses clés,
       # aucun appel au fournisseur)
       - name: Console Modèles IA L41 (clés, modèle par fonction, liste de l'assistant, règles d'Auto)
@@ -969,180 +1064,180 @@ jobs:
         run: |
           set -o pipefail
           cd apps/web && node e2e/console-modeles.e2e.cjs | tee /tmp/e2e-console-modeles.log
-          ! grep -q '^NOT OK' /tmp/e2e-console-modeles.log
+          ! grep '^NOT OK' /tmp/e2e-console-modeles.log
       - name: 'Console Modèles IA : encart des règles d’Auto non proposées (r104), clair et sombre'
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/console-regle-auto.e2e.cjs | tee /tmp/e2e-regle-auto.log
           THEME=dark node e2e/console-regle-auto.e2e.cjs | tee -a /tmp/e2e-regle-auto.log
-          ! grep -q '^NOT OK' /tmp/e2e-regle-auto.log
+          ! grep '^NOT OK' /tmp/e2e-regle-auto.log
       - name: Menu « Modèle et effort » de l'assistant AGENT-01 A1a (modèle, effort, plafond, profil)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/assistant-modele.e2e.cjs | tee /tmp/e2e-assistant-modele.log
-          ! grep -q '^NOT OK' /tmp/e2e-assistant-modele.log
+          ! grep '^NOT OK' /tmp/e2e-assistant-modele.log
       - name: Panneau de l'agent AGENT-01 A2b (drapeau de test, flux, étapes, journal, Arrêter, bouclier)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-panneau.e2e.cjs | tee /tmp/e2e-agent-panneau.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-panneau.log
+          ! grep '^NOT OK' /tmp/e2e-agent-panneau.log
       - name: Modifications de l'agent AGENT-01 A3a (aperçu, Appliquer, plan lancé, Tout annuler, enregistrement)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-modifs.e2e.cjs | tee /tmp/e2e-agent-modifs.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-modifs.log
+          ! grep '^NOT OK' /tmp/e2e-agent-modifs.log
       - name: Structure de l'agent AGENT-01 A3b (étape, chapitre, déplacement, Tout annuler d'en-tête, échec définitif)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-structure.e2e.cjs | tee /tmp/e2e-agent-structure.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-structure.log
+          ! grep '^NOT OK' /tmp/e2e-agent-structure.log
       - name: Médias et liens de l'agent AGENT-01 A3c (zoom, recadrage, bulle reliée puis déliée, Tout annuler)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-medias.e2e.cjs | tee /tmp/e2e-agent-medias.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-medias.log
+          ! grep '^NOT OK' /tmp/e2e-agent-medias.log
       - name: Quiz, voix et design par l'agent AGENT-01 A3d (thème, lecteur, script, questions, Tout annuler)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-reglages.e2e.cjs | tee /tmp/e2e-agent-reglages.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-reglages.log
+          ! grep '^NOT OK' /tmp/e2e-agent-reglages.log
       - name: 'Assistant : fenêtres C des outils « plus tard » (bouton d’action, image, formulaire)'
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-suppressions-c.e2e.cjs | tee /tmp/e2e-agent-suppressions-c.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-suppressions-c.log
+          ! grep '^NOT OK' /tmp/e2e-agent-suppressions-c.log
           THEME=dark node e2e/agent-suppressions-c.e2e.cjs | tee /tmp/e2e-agent-suppressions-c-sombre.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-suppressions-c-sombre.log
+          ! grep '^NOT OK' /tmp/e2e-agent-suppressions-c-sombre.log
       - name: Derniers outils « plus tard » de l'agent (images posées sur la capture, suite, champs du formulaire)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-plus-tard.e2e.cjs | tee /tmp/e2e-agent-plus-tard.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-plus-tard.log
+          ! grep '^NOT OK' /tmp/e2e-agent-plus-tard.log
           THEME=dark node e2e/agent-plus-tard.e2e.cjs | tee /tmp/e2e-agent-plus-tard-sombre.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-plus-tard-sombre.log
+          ! grep '^NOT OK' /tmp/e2e-agent-plus-tard-sombre.log
       - name: Historique de l'agent AGENT-01 A3d (jours, personnes, Voir, Aller à l'étape, Afficher plus, vide, erreur)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-historique.e2e.cjs | tee /tmp/e2e-agent-historique.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-historique.log
+          ! grep '^NOT OK' /tmp/e2e-agent-historique.log
       - name: Suppressions confirmées de l'agent AGENT-01 C1 (fenêtre en mode Appliquer, clic rendu au serveur, Échap)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-suppressions.e2e.cjs | tee /tmp/e2e-agent-suppressions.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-suppressions.log
+          ! grep '^NOT OK' /tmp/e2e-agent-suppressions.log
       - name: Publier et dépublier par l'agent AGENT-01 C2 (fenêtre, dialogue RGPD de l'éditeur, Échap)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-publication.e2e.cjs | tee /tmp/e2e-agent-publication.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-publication.log
+          ! grep '^NOT OK' /tmp/e2e-agent-publication.log
       - name: Accès par l'agent AGENT-01 C3 (mot de passe tapé par la personne, jamais envoyé à l'agent ; mode, domaines)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-acces.e2e.cjs | tee /tmp/e2e-agent-acces.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-acces.log
+          ! grep '^NOT OK' /tmp/e2e-agent-acces.log
       - name: Seuil des 25 de l'agent AGENT-01 C5 (25 appliqués directement, 26 avec la fenêtre, Tout annuler)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-seuil.e2e.cjs | tee /tmp/e2e-agent-seuil.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-seuil.log
+          ! grep '^NOT OK' /tmp/e2e-agent-seuil.log
       - name: Voix off de l'agent AGENT-01 C4 (fenêtre en secondes, avancement, écoute, quota insuffisant, échec sans décompte)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-voix.e2e.cjs | tee /tmp/e2e-agent-voix.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-voix.log
+          ! grep '^NOT OK' /tmp/e2e-agent-voix.log
       - name: Refus et limites de l'agent AGENT-01 A5 (refus polis, Lecture seule, limite du jour, assistant désactivé)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-refus.e2e.cjs | tee /tmp/e2e-agent-refus.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-refus.log
+          ! grep '^NOT OK' /tmp/e2e-agent-refus.log
       - name: Bulle ajoutée par l'agent AGENT-01 (élément désigné, vignette, Appliquer, Tout annuler, position devinée refusée)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-bulle.e2e.cjs | tee /tmp/e2e-agent-bulle.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-bulle.log
+          ! grep '^NOT OK' /tmp/e2e-agent-bulle.log
       - name: Bulle sur un élément relevé AGENT-01 (b) (carte nommée, « Lequel ? », introuvable sans élément flouté, ancienne capture)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-elements.e2e.cjs | tee /tmp/e2e-agent-elements.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-elements.log
+          ! grep '^NOT OK' /tmp/e2e-agent-elements.log
       - name: Agent, capture remplacée (avant / après, note attention, Tout annuler)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-capture.e2e.cjs | tee /tmp/e2e-agent-capture.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-capture.log
+          ! grep '^NOT OK' /tmp/e2e-agent-capture.log
       - name: Agent, textes traduits (langue dans le libellé, et 9 autres, variables gardées, seuil des 25)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-traduction.e2e.cjs | tee /tmp/e2e-agent-traduction.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-traduction.log
+          ! grep '^NOT OK' /tmp/e2e-agent-traduction.log
       - name: Agent, liens de partage (créer, lien dans la carte seule, Copier, liste, désactiver, Tout annuler)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-lien.e2e.cjs | tee /tmp/e2e-agent-lien.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-lien.log
+          ! grep '^NOT OK' /tmp/e2e-agent-lien.log
       - name: Éditeur P1-2, étapes depuis une autre démo (720 px, lecture seule, copie tout ou rien, liens)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/depuis-demo.e2e.cjs | tee /tmp/e2e-depuis-demo.log
-          ! grep -q '^NOT OK' /tmp/e2e-depuis-demo.log
+          ! grep '^NOT OK' /tmp/e2e-depuis-demo.log
       - name: Éditeur P1-1, télécharger la capture (PNG, zones gravées dans les pixels, jamais la capture brute)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/telecharger-capture.e2e.cjs | tee /tmp/e2e-telecharger-capture.log
-          ! grep -q '^NOT OK' /tmp/e2e-telecharger-capture.log
+          ! grep '^NOT OK' /tmp/e2e-telecharger-capture.log
       - name: Résumé des différences avant publication (première publication, détail replié, aucune modification, erreur)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/publication-differences.e2e.cjs | tee /tmp/e2e-publication-differences.log
-          ! grep -q '^NOT OK' /tmp/e2e-publication-differences.log
+          ! grep '^NOT OK' /tmp/e2e-publication-differences.log
       - name: Banc d'injection de l'agent AGENT-01 (contenu piégé, faux modèle qui obéit, aucune C sans clic, signalement)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/agent-injection.e2e.cjs | tee /tmp/e2e-agent-injection.log
-          ! grep -q '^NOT OK' /tmp/e2e-agent-injection.log
+          ! grep '^NOT OK' /tmp/e2e-agent-injection.log
       - name: Largeur du panneau de l'assistant AGENT-01 A1b (poignée, clavier, 1 440, 1 280 et 1 024 px)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/panneau-largeur.e2e.cjs | tee /tmp/e2e-panneau-largeur.log
-          ! grep -q '^NOT OK' /tmp/e2e-panneau-largeur.log
+          ! grep '^NOT OK' /tmp/e2e-panneau-largeur.log
       - name: Modèles gardés par l'espace L41 (Paramètres › Assistance IA, retrait seulement)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/assistance-ia-modeles.e2e.cjs | tee /tmp/e2e-assistance-ia-modeles.log
-          ! grep -q '^NOT OK' /tmp/e2e-assistance-ia-modeles.log
+          ! grep '^NOT OK' /tmp/e2e-assistance-ia-modeles.log
       - name: Interrupteur activé et désactivé en gris dans l'éditeur d'un lecteur (Voix off, pour toute la démo)
         if: always()
         run: |
           set -o pipefail
           cd apps/web && node e2e/interrupteur-lecture.e2e.cjs | tee /tmp/e2e-interrupteur.log
-          ! grep -q '^NOT OK' /tmp/e2e-interrupteur.log
+          ! grep '^NOT OK' /tmp/e2e-interrupteur.log
 
   # Extension : capture HTML d'une appli à page unique (routeur côté client). L'extension est construite
   # pour les tests (faux Supabase local, accès aux sites accordé : Playwright ne répond pas aux fenêtres
@@ -1173,7 +1268,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && pnpm build && node e2e/manifeste.cjs | tee /tmp/manifeste.log
-          ! grep -q '^NOT OK' /tmp/manifeste.log
+          ! grep '^NOT OK' /tmp/manifeste.log
       - name: Extension construite pour les tests et faux Supabase
         env:
           WXT_E2E: '1'
@@ -1196,7 +1291,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-spa.e2e.cjs | tee /tmp/e2e-ext.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext.log
+          ! grep '^NOT OK' /tmp/e2e-ext.log
       - name: 'L60 : banc de la capture HTML (6 sites fictifs : tous les états retrouvés, aucun flou à tort, données personnelles masquées, noms lisibles)'
         if: always()
         env:
@@ -1230,22 +1325,22 @@ jobs:
           node e2e/banc/etat-html.cjs > /tmp/banc-etat.json
           # Même détection en mode captures d'écran : données fictives repérées, aucun bouton flouté à tort
           node e2e/banc/etat-captures.cjs | tee /tmp/banc-captures.log
-          ! grep -q '^NOT OK' /tmp/banc-captures.log
+          ! grep '^NOT OK' /tmp/banc-captures.log
           # Vidéo de bout en bout sur un faux flux d'onglet (build des e2e seulement)
           node e2e/banc/etat-video.cjs | tee /tmp/banc-video.log
-          ! grep -q '^NOT OK' /tmp/banc-video.log
+          ! grep '^NOT OK' /tmp/banc-video.log
           # VIDEO-ZOOM-01 §2 : son de l'onglet mixé, bouton de la barre, vidéo marquée avec ou sans son
           node e2e/banc/son-onglet.cjs | tee /tmp/banc-son.log
-          ! grep -q '^NOT OK' /tmp/banc-son.log
+          ! grep '^NOT OK' /tmp/banc-son.log
           # VIDEO-ZOOM-01 §1b : vignette et menu Webcam de la barre (position, taille, clavier, webcam absente)
           node e2e/banc/webcam-barre.cjs | tee /tmp/banc-webcam.log
-          ! grep -q '^NOT OK' /tmp/banc-webcam.log
+          ! grep '^NOT OK' /tmp/banc-webcam.log
           # P0 : micro et webcam, autorisation non encore donnée, accordée, refusée (faux périphériques)
           node e2e/banc/micro-autorisation.cjs | tee /tmp/banc-micro.log
-          ! grep -q '^NOT OK' /tmp/banc-micro.log
+          ! grep '^NOT OK' /tmp/banc-micro.log
           # VIDEO-ZOOM-01 §4 : débit adaptatif (base, paliers, morceaux assemblés en un seul WebM lisible), en accéléré
           node e2e/banc/debit-video.cjs | tee /tmp/banc-debit.log
-          ! grep -q '^NOT OK' /tmp/banc-debit.log
+          ! grep '^NOT OK' /tmp/banc-debit.log
       - name: "L60 lot B : captures du banc envoyées puis ouvertes dans l'app (éditeur, plan du Sandbox, aperçu du lecteur : chaque page à son rang, sous son nom, rendue)"
         if: always()
         env:
@@ -1265,7 +1360,7 @@ jobs:
             sleep 1
           done
           cd apps/extension && node e2e/banc/bout-en-bout.cjs | tee /tmp/banc-bout.log
-          ! grep -q '^NOT OK' /tmp/banc-bout.log
+          ! grep '^NOT OK' /tmp/banc-bout.log
       # Sandbox v2, étape 4d : app et lecteur déjà servis par l'étape précédente
       - name: 'Sandbox v2 étape 4d : capture en série du site de plusieurs pages (passes, aucun piège ouvert, plan complet, couverture 100 %)'
         if: always()
@@ -1274,7 +1369,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/banc/serie.cjs | tee /tmp/banc-serie.log
-          ! grep -q '^NOT OK' /tmp/banc-serie.log
+          ! grep '^NOT OK' /tmp/banc-serie.log
           grep -q '^ok - couverture à 100' /tmp/banc-serie.log
       - name: 'Pages liées B : « Autres pages », résumé, choisir, série, arrêt, 404, limite de 20, vérification, plan, 390 px, axe'
         if: always()
@@ -1283,7 +1378,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/banc/autres-pages.cjs | tee /tmp/banc-autres-pages.log
-          ! grep -q '^NOT OK' /tmp/banc-autres-pages.log
+          ! grep '^NOT OK' /tmp/banc-autres-pages.log
           grep -q '^ok - 11. axe' /tmp/banc-autres-pages.log
       - name: Vidéo gravée avec son (diagnostic 2d) (graphe audio démarré avant la gravure ; bloqué, gravure sans son mais terminée)
         if: always()
@@ -1292,7 +1387,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/burn-audio.e2e.cjs | tee /tmp/e2e-ext-burn-audio.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-burn-audio.log
+          ! grep '^NOT OK' /tmp/e2e-ext-burn-audio.log
           grep -q '^ok - vidéo gravée : son audible' /tmp/e2e-ext-burn-audio.log
       - name: Popup, variante B (EXT-02 §1.2) (types en liste décrite, options résumées, aides, erreur, clavier, aucun contrôle natif)
         if: always()
@@ -1301,7 +1396,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/popup.e2e.cjs | tee /tmp/e2e-ext-popup.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-popup.log
+          ! grep '^NOT OK' /tmp/e2e-ext-popup.log
       - name: Cadre des captures (EXT-02 §5) (barre Page, Élément, Zone ; tracé au clavier ; cadre modifiable à la vérification ; recadrage non destructif)
         if: always()
         env:
@@ -1309,7 +1404,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/cadre.e2e.cjs | tee /tmp/e2e-ext-cadre.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-cadre.log
+          ! grep '^NOT OK' /tmp/e2e-ext-cadre.log
       - name: Vérifier avant l'envoi (titre, type, pages, six groupes, « Garder » une donnée ou un lien, lien refusé)
         if: always()
         env:
@@ -1317,7 +1412,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-verification.e2e.cjs | tee /tmp/e2e-ext-verif.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-verif.log
+          ! grep '^NOT OK' /tmp/e2e-ext-verif.log
       - name: Vidéo, masquage en direct (suit le défilement, passe sous un panneau, « Assistant IA » non masqué)
         if: always()
         env:
@@ -1325,7 +1420,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/video-masque.e2e.cjs | tee /tmp/e2e-ext-masque.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-masque.log
+          ! grep '^NOT OK' /tmp/e2e-ext-masque.log
       - name: Vérifier la vidéo (zones repérées, Démasquer / Masquer, masque ajouté, préparation puis envoi)
         if: always()
         env:
@@ -1333,7 +1428,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/video-revue.e2e.cjs | tee /tmp/e2e-ext-revue.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-revue.log
+          ! grep '^NOT OK' /tmp/e2e-ext-revue.log
       - name: Français seul (D5, D22) avec un navigateur en anglais (popup, vérifications des captures et HTML)
         if: always()
         env:
@@ -1341,7 +1436,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/francais-seul.e2e.cjs | tee /tmp/e2e-ext-fr.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-fr.log
+          ! grep '^NOT OK' /tmp/e2e-ext-fr.log
       - name: "Capture HTML : vidéos en image fixe (affiche, zone à l'écran), jamais la vidéo (r081)"
         if: always()
         env:
@@ -1349,7 +1444,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-video.e2e.cjs | tee /tmp/e2e-ext-video.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-video.log
+          ! grep '^NOT OK' /tmp/e2e-ext-video.log
       - name: 'Barres de capture en fenêtre étroite (captures, HTML, Sandbox, vidéo ; 1 280 à 500 px, repos et pause : rien ne dépasse ni ne se chevauche)'
         if: always()
         env:
@@ -1357,7 +1452,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/barre-etroite.e2e.cjs | tee /tmp/e2e-ext-barre-etroite.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-barre-etroite.log
+          ! grep '^NOT OK' /tmp/e2e-ext-barre-etroite.log
       - name: 'Erreurs techniques dites en français (popup : connexion refusée, réseau coupé, refus de Chrome ; vérification : envoi refusé ; D5)'
         if: always()
         env:
@@ -1365,7 +1460,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/erreurs-francais.e2e.cjs | tee /tmp/e2e-ext-erreurs.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-erreurs.log
+          ! grep '^NOT OK' /tmp/e2e-ext-erreurs.log
       - name: 'Accessibilité de l’extension : axe sans violation sérieuse (popup, barres des 4 modes, vérification des captures ; clair et sombre)'
         if: always()
         env:
@@ -1373,7 +1468,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/a11y.e2e.cjs | tee /tmp/e2e-ext-a11y.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-a11y.log
+          ! grep '^NOT OK' /tmp/e2e-ext-a11y.log
       - name: 'Captures d’écran : un clic sur un lien n’est jamais perdu en silence (appui normal capturé, appui instantané capturé ou signalé)'
         if: always()
         env:
@@ -1381,7 +1476,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/clic-navigation.e2e.cjs | tee /tmp/e2e-ext-clic-navigation.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-clic-navigation.log
+          ! grep '^NOT OK' /tmp/e2e-ext-clic-navigation.log
       - name: 'Démarrage sans barre : adresse interdite non tentée, barre refusée ou sans réponse en 5 s, jamais de capture « en cours » sans rien dire'
         if: always()
         env:
@@ -1389,7 +1484,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/demarrage-sans-barre.e2e.cjs | tee /tmp/e2e-ext-sans-barre.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-sans-barre.log
+          ! grep '^NOT OK' /tmp/e2e-ext-sans-barre.log
       - name: '« Ajouter à une démo » depuis le popup : la vérification rappelle la démo visée (« Destination : ajout à … », « Flouter et ajouter n étapes »)'
         if: always()
         env:
@@ -1397,7 +1492,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/ajout-popup.e2e.cjs | tee /tmp/e2e-ext-ajout-popup.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-ajout-popup.log
+          ! grep '^NOT OK' /tmp/e2e-ext-ajout-popup.log
       - name: 'Page lente (vrais sites) : la barre revient dès que la page est lisible, le clic fait pendant le chargement est capturé'
         if: always()
         env:
@@ -1405,7 +1500,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/barre-page-lente.e2e.cjs | tee /tmp/e2e-ext-barre-page-lente.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-barre-page-lente.log
+          ! grep '^NOT OK' /tmp/e2e-ext-barre-page-lente.log
       - name: 'Composants à shadow DOM (vrais sites) : un menu replié sur le site reste caché sur la copie HTML'
         if: always()
         env:
@@ -1413,7 +1508,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-composants.e2e.cjs | tee /tmp/e2e-ext-html-composants.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-html-composants.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-composants.log
       - name: 'Page quittée pendant la capture (vrais sites) : le lien est suivi, la barre revient, la capture reprend'
         if: always()
         env:
@@ -1421,7 +1516,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/capture-page-quittee.e2e.cjs | tee /tmp/e2e-ext-capture-page-quittee.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-capture-page-quittee.log
+          ! grep '^NOT OK' /tmp/e2e-ext-capture-page-quittee.log
       - name: 'État des cases, boutons radio et listes (vrais sites) : gardé dans la copie HTML, jamais le texte tapé'
         if: always()
         env:
@@ -1429,7 +1524,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-etat-formulaire.e2e.cjs | tee /tmp/e2e-ext-html-etat-formulaire.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-html-etat-formulaire.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-etat-formulaire.log
       - name: 'Données chargées par la page (vrais sites) : le chiffre du haut ne compte que le visible, le reste est dit à part, tout reste masqué'
         if: always()
         env:
@@ -1437,7 +1532,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-donnees-chargees.e2e.cjs | tee /tmp/e2e-ext-html-donnees-chargees.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-html-donnees-chargees.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-donnees-chargees.log
       - name: 'Cadres (vrais sites) : clic capturé dans un cadre du même site, annonce une fois pour un cadre d’un autre site'
         if: always()
         env:
@@ -1445,7 +1540,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/cadres.e2e.cjs | tee /tmp/e2e-ext-cadres.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-cadres.log
+          ! grep '^NOT OK' /tmp/e2e-ext-cadres.log
       - name: 'État d’attente (vrais sites) : après « Se connecter », la page d’arrivée est copiée, pas l’écran d’attente'
         if: always()
         env:
@@ -1453,7 +1548,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-etat-transitoire.e2e.cjs | tee /tmp/e2e-ext-html-etat-transitoire.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-html-etat-transitoire.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-etat-transitoire.log
       - name: 'Adresse sensible (vrais sites) : le mot de passe d’un formulaire envoyé par l’adresse ne part pas avec l’étape'
         if: always()
         env:
@@ -1461,7 +1556,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/adresse-sensible.e2e.cjs | tee /tmp/e2e-ext-adresse-sensible.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-adresse-sensible.log
+          ! grep '^NOT OK' /tmp/e2e-ext-adresse-sensible.log
       - name: 'Copie lente (vrais sites) : changer d’écran pendant une copie HTML ne mélange pas les pages et n’en perd aucune'
         if: always()
         env:
@@ -1469,7 +1564,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-copie-lente.e2e.cjs | tee /tmp/e2e-ext-html-copie-lente.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-html-copie-lente.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-copie-lente.log
       - name: 'Images selon la provenance (vrais sites) : la tuile d’une carte est copiée telle que le site l’affiche, pas l’image de refus du serveur'
         if: always()
         env:
@@ -1477,7 +1572,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-image-provenance.e2e.cjs | tee /tmp/e2e-ext-html-image-provenance.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-html-image-provenance.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-image-provenance.log
       - name: 'Feuille d’impression (vrais sites) : ses règles ne s’appliquent pas à l’écran dans la copie HTML'
         if: always()
         env:
@@ -1485,7 +1580,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-feuille-impression.e2e.cjs | tee /tmp/e2e-ext-html-feuille-impression.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-html-feuille-impression.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-feuille-impression.log
       - name: 'Feuille aux centaines d’icônes (vrais sites) : la copie HTML les lit de front, la page est copiée en quelques secondes'
         if: always()
         env:
@@ -1493,7 +1588,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-feuille-icones.e2e.cjs | tee /tmp/e2e-ext-html-feuille-icones.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-html-feuille-icones.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-feuille-icones.log
       - name: 'Cadres du même site (lot 17) : leur contenu est recopié à plat dans la copie HTML, styles limités au cadre, mêmes protections'
         if: always()
         env:
@@ -1501,7 +1596,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-cadre-meme-site.e2e.cjs | tee /tmp/e2e-ext-html-cadre-meme-site.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-html-cadre-meme-site.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-cadre-meme-site.log
       - name: 'Zones internes défilées (lot 18, L21) : leur position est notée dans la copie HTML, jamais sur html ni body'
         if: always()
         env:
@@ -1509,7 +1604,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-zone-defilee.e2e.cjs | tee /tmp/e2e-ext-html-zone-defilee.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-html-zone-defilee.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-zone-defilee.log
       - name: 'Page suivante chargée très vite : elle est copiée même si le clic finit d’être enregistré après son arrivée'
         if: always()
         env:
@@ -1517,7 +1612,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-clic-page-rapide.e2e.cjs | tee /tmp/e2e-ext-html-clic-page-rapide.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-html-clic-page-rapide.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-clic-page-rapide.log
       - name: 'Grand tableau : copie HTML de 3 000 lignes en moins de 10 s, l’en-tête de colonne sert toujours à la détection'
         if: always()
         env:
@@ -1525,7 +1620,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-grand-tableau.e2e.cjs | tee /tmp/e2e-ext-html-grand-tableau.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-html-grand-tableau.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-grand-tableau.log
       - name: 'Envoi interrompu puis repris (captures) : une seule démo, aucune étape ni image en double, nouvelle démo et ajout'
         if: always()
         env:
@@ -1533,7 +1628,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/envoi-reprise.e2e.cjs | tee /tmp/e2e-ext-envoi-reprise.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-envoi-reprise.log
+          ! grep '^NOT OK' /tmp/e2e-ext-envoi-reprise.log
       - name: 'Envoi interrompu puis repris (copie HTML) : une seule démo, chaque page déposée une seule fois'
         if: always()
         env:
@@ -1541,7 +1636,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/envoi-html-reprise.e2e.cjs | tee /tmp/e2e-ext-envoi-html-reprise.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-envoi-html-reprise.log
+          ! grep '^NOT OK' /tmp/e2e-ext-envoi-html-reprise.log
       - name: 'Navigateur fermé avant l’envoi : au retour, « Reprendre l’envoi » ou « Supprimer », jamais d’effacement silencieux'
         if: always()
         env:
@@ -1549,7 +1644,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/envoi-navigateur-ferme.e2e.cjs | tee /tmp/e2e-ext-envoi-navigateur-ferme.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-envoi-navigateur-ferme.log
+          ! grep '^NOT OK' /tmp/e2e-ext-envoi-navigateur-ferme.log
       - name: 'Envoi interrompu puis repris (vidéo) : une seule démo, la vidéo déjà déposée n’est pas renvoyée'
         if: always()
         env:
@@ -1557,7 +1652,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/envoi-video-reprise.e2e.cjs | tee /tmp/e2e-ext-envoi-video-reprise.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-envoi-video-reprise.log
+          ! grep '^NOT OK' /tmp/e2e-ext-envoi-video-reprise.log
       - name: 'Sécurité : capture gardée cachée à un autre compte et jamais effacée sans confirmation, messages réservés au popup, déconnexion'
         if: always()
         env:
@@ -1565,7 +1660,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/securite-capture-gardee.e2e.cjs | tee /tmp/e2e-ext-securite-capture-gardee.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-securite-capture-gardee.log
+          ! grep '^NOT OK' /tmp/e2e-ext-securite-capture-gardee.log
       - name: 'Ajout à une démo supprimée ou en corbeille : dit clairement, rien n’est déposé, les captures restent'
         if: always()
         env:
@@ -1573,7 +1668,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/ajout-demo-disparue.e2e.cjs | tee /tmp/e2e-ext-ajout-demo-disparue.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-ajout-demo-disparue.log
+          ! grep '^NOT OK' /tmp/e2e-ext-ajout-demo-disparue.log
       - name: 'Sécurité : stockage local fermé aux scripts placés dans les pages, préférences de la barre par messages (liste fermée)'
         if: always()
         env:
@@ -1581,7 +1676,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/securite-stockage-ferme.e2e.cjs | tee /tmp/e2e-ext-securite-stockage-ferme.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-securite-stockage-ferme.log
+          ! grep '^NOT OK' /tmp/e2e-ext-securite-stockage-ferme.log
       - name: 'Popup, menu ⋯ : bon nombre de membres juste après la connexion (deux chargements qui se chevauchent)'
         if: always()
         env:
@@ -1589,7 +1684,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/popup-membres.e2e.cjs | tee /tmp/e2e-ext-popup-membres.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-popup-membres.log
+          ! grep '^NOT OK' /tmp/e2e-ext-popup-membres.log
       - name: 'L23 : scripts chargés à la demande gardés dans l’enregistrement vivant (300 scripts, XHR, pas de JSONP), rien si le réglage est éteint'
         if: always()
         env:
@@ -1597,7 +1692,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-scripts-demande.e2e.cjs | tee /tmp/e2e-ext-html-scripts-demande.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-html-scripts-demande.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-scripts-demande.log
       - name: 'L20 : cadres du même site gardés dans l’enregistrement vivant (écrit, créé par script, rempli par script), jamais ceux d’un autre site'
         if: always()
         env:
@@ -1605,7 +1700,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-cadres.e2e.cjs | tee /tmp/e2e-ext-html-cadres.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-html-cadres.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-cadres.log
       - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
         if: always()
         env:
@@ -1613,7 +1708,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/popup-recette-043.e2e.cjs | tee /tmp/e2e-ext-popup-recette-043.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-popup-recette-043.log
+          ! grep '^NOT OK' /tmp/e2e-ext-popup-recette-043.log
       - name: 'Barre réduite (lot 15, P6) : pastille en bas à droite, la capture continue, état gardé d’une page à l’autre'
         if: always()
         env:
@@ -1621,7 +1716,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/barre-reduite.e2e.cjs | tee /tmp/e2e-ext-barre-reduite.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-barre-reduite.log
+          ! grep '^NOT OK' /tmp/e2e-ext-barre-reduite.log
       - name: 'Vérification des captures (lot 15, P1 et P7) : le bouton dit ce qui va se passer, pas de pastille « 0 »'
         if: always()
         env:
@@ -1629,7 +1724,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/verif-bouton.e2e.cjs | tee /tmp/e2e-ext-verif-bouton.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-verif-bouton.log
+          ! grep '^NOT OK' /tmp/e2e-ext-verif-bouton.log
       - name: 'Même écran (lot 15, P2) : la barre HTML explique une fois qu’un clic n’a pas créé de page'
         if: always()
         env:
@@ -1637,7 +1732,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html-meme-ecran.e2e.cjs | tee /tmp/e2e-ext-html-meme-ecran.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-html-meme-ecran.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-meme-ecran.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: always()
         env:
@@ -1651,7 +1746,7 @@ jobs:
           set -o pipefail
           cd apps/extension && pnpm build
           node e2e/external.e2e.cjs | tee /tmp/e2e-ext-canal.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-canal.log
+          ! grep '^NOT OK' /tmp/e2e-ext-canal.log
       - name: Capturer de nouvelles étapes (EXT-02 §8) (ping, cible de l'éditeur, pastille de la barre, « Ajouter n étapes », retour à l'éditeur)
         if: always()
         env:
@@ -1659,7 +1754,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/ajout.e2e.cjs | tee /tmp/e2e-ext-ajout.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-ajout.log
+          ! grep '^NOT OK' /tmp/e2e-ext-ajout.log
       - name: Capture d'écran de bout en bout (rien n'est envoyé avant « Flouter et envoyer », données personnelles repérées et masquées, métadonnées sans texte, annulation sans envoi)
         if: always()
         env:
@@ -1667,7 +1762,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/capture.e2e.cjs | tee /tmp/e2e-ext-capture.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-capture.log
+          ! grep '^NOT OK' /tmp/e2e-ext-capture.log
       # Les e2e suivants ouvrent l'éditeur sur le faux serveur ET utilisent l'outil de débogage (format mobile,
       # taille de l'onglet) : construction des tests avec WXT_DEBUGGER et WXT_APP_URL (voir e2e/build-app-url.cjs)
       - name: Extension reconstruite pour les tests (outil de débogage, éditeur sur le faux serveur)
@@ -1686,7 +1781,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/video.e2e.cjs | tee /tmp/e2e-ext-video-bout.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-video-bout.log
+          ! grep '^NOT OK' /tmp/e2e-ext-video-bout.log
       - name: 'Capture HTML de bout en bout (bulle jusqu’à « Prête », clic sans effet, saisie, vérification, envoi)'
         if: always()
         env:
@@ -1694,7 +1789,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/html.e2e.cjs | tee /tmp/e2e-ext-html.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-html.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html.log
       # L'app est sur le faux serveur dans cette construction (WXT_APP_URL) : le test y joue la page de l'app
       - name: 'Se connecter avec TutoClick : nonce, origine exacte, usage unique, 5 minutes, session propre à l’extension'
         if: always()
@@ -1703,7 +1798,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/connexion-app.e2e.cjs | tee /tmp/e2e-ext-connexion-app.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-connexion-app.log
+          ! grep '^NOT OK' /tmp/e2e-ext-connexion-app.log
       - name: 'Étapes en direct (r013) : l’app lit la capture en cours, vignettes floutées, identifiants fixés au démarrage, rien n’est envoyé'
         if: always()
         env:
@@ -1711,7 +1806,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/capture-direct.e2e.cjs | tee /tmp/e2e-ext-capture-direct.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-capture-direct.log
+          ! grep '^NOT OK' /tmp/e2e-ext-capture-direct.log
       - name: 'Capture guidée d’une démo à compléter (L26-04 : étapes « À capturer », barre, popup)'
         if: always()
         env:
@@ -1719,7 +1814,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/guided.e2e.cjs | tee /tmp/e2e-ext-guided.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-guided.log
+          ! grep '^NOT OK' /tmp/e2e-ext-guided.log
       - name: 'Capture sur plusieurs onglets, taille de l’onglet et page entière (L25-01)'
         if: always()
         env:
@@ -1727,7 +1822,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/tabs.e2e.cjs | tee /tmp/e2e-ext-tabs.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-tabs.log
+          ! grep '^NOT OK' /tmp/e2e-ext-tabs.log
       - name: '« Terminer » : la barre devient le panneau d’envoi (L60 §3)'
         if: always()
         env:
@@ -1735,7 +1830,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/terminer.e2e.cjs | tee /tmp/e2e-ext-terminer.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-terminer.log
+          ! grep '^NOT OK' /tmp/e2e-ext-terminer.log
       - name: 'Rédaction automatique (L64 §3 : interrupteur, texte proposé, aucune image envoyée)'
         if: always()
         env:
@@ -1743,7 +1838,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/redaction.e2e.cjs | tee /tmp/e2e-ext-redaction.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-redaction.log
+          ! grep '^NOT OK' /tmp/e2e-ext-redaction.log
       - name: 'Listes et menu ⋯ du popup ancrés à leur champ, à 4 px, même après défilement (EXT-LIST-01)'
         if: always()
         env:
@@ -1751,7 +1846,7 @@ jobs:
         run: |
           set -o pipefail
           cd apps/extension && node e2e/listes-ancrage.e2e.cjs | tee /tmp/e2e-ext-listes.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-listes.log
+          ! grep '^NOT OK' /tmp/e2e-ext-listes.log
       - name: 'Autorisations à la demande, construction de la boutique (r078 : un seul encart, accord, refus, « Capturer seulement cette page »)'
         if: always()
         env:
@@ -1763,4 +1858,4 @@ jobs:
           set -o pipefail
           cd apps/extension && pnpm build
           node e2e/permissions.e2e.cjs | tee /tmp/e2e-ext-permissions.log
-          ! grep -q '^NOT OK' /tmp/e2e-ext-permissions.log
+          ! grep '^NOT OK' /tmp/e2e-ext-permissions.log

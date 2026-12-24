@@ -1,6 +1,7 @@
 /** Test e2e des overlays (§15.7) : menus rendus dans #fd-portal, entièrement visibles, à 8 px des bords. */
 const { chromium } = require('playwright');
 const { install } = require('./fake-supabase.cjs');
+const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 
 (async () => {
@@ -60,7 +61,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     page.on('pageerror', (e) => errors.push(e.message));
     await install(page);
     await page.goto(`${APP}/#/`);
-    await page.waitForSelector('.demo-card');
+    await demosPretes(page);
     if (w < 1024) {
       // DB1 : Échap ferme le tiroir de navigation et rend le focus au bouton menu
       const burger = page.getByRole('button', { name: 'Ouvrir le menu' });

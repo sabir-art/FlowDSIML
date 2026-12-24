@@ -214,7 +214,8 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
     await p.waitForSelector('.fc');
     const foot = p.locator('.ctr-foot');
     ok(
-      (await foot.textContent()).match(/Accessibilité.: non évaluée/) !== null &&
+      // r109 C3 : sans audit, le public lit « non conforme » dans les deux types de centre (RGAA)
+      (await foot.textContent()).match(/Accessibilité.: non conforme/) !== null &&
         (await foot.getByRole('link', { name: 'Données personnelles' }).getAttribute('href')).startsWith(
           'https://',
         ),

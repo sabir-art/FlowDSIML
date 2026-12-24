@@ -10,6 +10,7 @@ import { ArrowLeft, ArrowRight, EyeOff, WifiOff } from 'lucide-react';
 import { remotePair, remoteState } from './api';
 import { clock, noteLines } from './present';
 import { openRemote, type RemoteLink, type RemoteMessage } from './remote';
+import { BusyButton } from '../../components/BusyButton';
 import './present.css';
 
 interface Payload {
@@ -227,9 +228,15 @@ export function RemotePhone() {
               )}
             </p>
           )}
-          <button type="submit" className="rmp-connect" disabled={phase === 'pairing'}>
-            {phase === 'pairing' ? t('present.t.connecting') : t('present.t.connect')}
-          </button>
+          <BusyButton
+            bare
+            type="submit"
+            className="rmp-connect"
+            busy={phase === 'pairing'}
+            busyLabel={t('present.t.connecting')}
+          >
+            {t('present.t.connect')}
+          </BusyButton>
         </form>
       </main>
     );

@@ -1,0 +1,108 @@
+/* « Se connecter avec TutoClick » : écran seul (docs/ux/propositions/extension-connexion-app/planche.png).
+   Logo au-dessus, carte centrée de 420 px au plus, sans navigation. */
+.xc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  min-height: 100vh;
+  padding: 48px 16px;
+  background: var(--fd-color-bg);
+}
+.xc-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+}
+/* ===== Textes ===== */
+.xc .xc-title {
+  margin: 0 0 8px;
+  font: 700 18px/1.35 var(--fd-font-sans);
+  letter-spacing: normal;
+}
+/* Focus posé par la page à chaque état, pour les lecteurs d'écran : le titre n'est pas un contrôle, pas d'anneau */
+.xc .xc-title:is(:focus, :focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+.xc .xc-text {
+  margin: 0;
+  color: var(--fd-color-text-muted);
+}
+.xc .xc-small {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: var(--fd-color-text-subtle);
+}
+.xc-lnk {
+  font-size: 13px;
+}
+/* ===== Compte connecté ===== */
+.xc-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-color-surface-sunken);
+}
+.xc-account .avatar {
+  position: relative;
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+}
+.xc-who {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.xc-who > span {
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+/* ===== Actions ===== */
+.xc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+/* ===== Icône d'un état ===== */
+.xc-ico {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 12px;
+  border-radius: var(--fd-radius-control);
+}
+.xc-ico--info {
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+}
+.xc-ico--warning {
+  background: var(--fd-color-warning-soft);
+  color: var(--fd-color-warning);
+}
+.xc-ico--danger {
+  background: var(--fd-color-danger-soft);
+  color: var(--fd-color-danger);
+}
+.xc-ico--success {
+  background: var(--fd-color-success-soft);
+  color: var(--fd-color-success);
+}
+/* ===== Vérification ===== */
+.xc .xc-wait {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--fd-color-text-muted);
+}
+.xc-sk {
+  display: grid;
+  gap: 16px;
+}

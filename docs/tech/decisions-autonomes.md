@@ -518,7 +518,6 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   L'e2e mouvement vérifie ce fondu (0,12 s, opacité seule) au lieu de « aucune animation ». Les toasts n'ont pas
   d'animation : rien à changer.
 
-
 ## 02/12 : chantier CSS, étape 0 (outillage)
 
 Plan : `docs/tech/plan-css.md`. Aucun CSS de l'app n'est modifié à cette étape.
@@ -567,7 +566,6 @@ Plan : `docs/tech/plan-css.md`. Aucun CSS de l'app n'est modifié à cette étap
 - **get_invitation** rend désormais l'adresse masquée (§4 : jamais d'adresse complète).
 - **Types** : `database.ts` est un fichier généré, non modifié à la main ; la RPC n'est pas encore appelée par l'app
   (lot B). Régénération demandée au chef.
-
 
 ## 2026-12-02 · Types régénérés depuis les migrations
 
@@ -967,6 +965,7 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Vidéo d'essai des e2e** (`e2e/fixture-video.webm`) : même image et même durée, son remplacé par un son qui varie
   (l'ancien était un son continu, l'onde faisait un bloc). Nouvelle vidéo muette de 16 Ko pour « Aucun son
   enregistré » (`e2e/fixture-video-muette.webm`).
+
 ## 2026-12-02 · Rangement G3 : Analytics et Console
 
 - **Déplacements seuls**, éléments partagés sortis en premier (`analyticsShared.ts`, `consoleAi.ts`).
@@ -1183,6 +1182,7 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   côté serveur et côté base.
 - **Raison** : même mécanisme que les règles existantes, aucun modèle écrit en dur dans le code. L'écran de la Console
   n'affiche pas encore ces trois règles : il attend la maquette de l'UX (aucune UI de l'agent en A0).
+
 ## 2026-12-03 · Rangement A6 : mises à jour mineures des dépendances
 
 - **Mises à jour faites** (correctifs et mineures, aucune majeure) : `react-router-dom` 7.18.5 → 7.18.7,
@@ -1235,6 +1235,7 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   ils varient autant entre deux passages de la même version (enregistrement différé, vitesse de chargement).
 - **Rouges en local, identiques avant et après** (mêmes vérifications, mêmes requêtes) : `presence`,
   `editeur-donnees`, `capture-etapes`, `texte-alternatif`. Signalés au chef d'orchestre.
+
 ## 07/12 · Console « Auto par niveau » (L41 §4) : l'assistant actuel passe par Équilibré
 
 - **Contexte** : la maquette l41-auto-par-niveau remplace les règles « Demandes courtes » et « Analyse de toute la
@@ -1278,6 +1279,7 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   comme après (4 mesures de chaque côté).
 - **`dashboard`** a eu 3 vérifications rouges au premier passage, pendant que le serveur de développement
   recompilait ; relancé trois fois sur la version rangée, il passe en entier (31 sur 31).
+
 ## 07/12 · PageHeader étroit (COMP-01 §12.1) : largeur mesurée, libellé « Plus d'actions »
 
 - **Contexte** : la règle demande une requête de conteneur sur le PageHeader (moins de 600 px de large) et un bouton
@@ -1328,6 +1330,7 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   ajoutés à `mot-de-passe.e2e` reproduisent les deux mécanismes sans dépendre du rythme (images retenues puis
   rendues, `beforeinput` seul) ; ils échouent avec l'ancien code et passent avec le nouveau.
 - **Raison** : la cause touche la sécurité du champ (une valeur non saisie ne doit jamais être révélable).
+
 ## 2026-12-07 · Rangement D5 : accès aux données du socle et des écrans isolés
 
 - **Sept modules, un commit chacun, 41 appels** : `auth/api.ts` (4 : session, écoute de la session, déconnexion,
@@ -1356,7 +1359,7 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 
 - **Surcharges sans ambiguïté** (option A, choisie par le chef) : `survey_results(p_demo, p_source, p_from?, p_to?)`,
   `choice_results(p_demo, p_source, p_from?, p_to?)` et `segment_count(p_workspace, p_segment, p_demo, p_source,
-  p_from, p_to?)`. Le nouveau paramètre est obligatoire et placé avant ceux qui ont une valeur par défaut : un appel
+p_from, p_to?)`. Le nouveau paramètre est obligatoire et placé avant ceux qui ont une valeur par défaut : un appel
   sans lui n'atteint que l'ancienne fonction, un appel avec lui (null = tout) que la nouvelle. Aucun drop, pas de
   noms en double. Prouvé par pgTAP en appels nommés, comme PostgREST.
 - **Limite** : un appel positionnel avec un littéral non typé en deuxième position (`survey_results(demo, '2026-…')`)
@@ -2800,7 +2803,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   le titre ; « Réessayer » seulement pour une cause inconnue. SCORM et hors ligne (Diffuser) prennent les mêmes
   phrases (code `REFUSED` qui garde la cause) ; « Réessayer » du SCORM masqué pour une cause connue.
 
-
 ## 16/12 · L27 (b) : version accessible fabriquée par le serveur
 
 - Copie groupée pour Deno faite avec Vite (mode bibliothèque), déjà dépendance de l'app : aucune nouvelle dépendance.
@@ -2898,7 +2900,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   lint), puis déplacés tels quels dans `archive/extension/` au commit suivant (déplacement seul).
 - Espaces avant « : » : seules les 5 demandées (frStrings.ts) sont corrigées, avec un test sur frStrings. Les textes
   de la vérification HTML (10) et de la revue vidéo (17) en ont encore : signalé au chef.
-
 
 ## 16/12 · LOT3-01 P1-4 : état vide des panneaux de l'éditeur (recette UX du 16/12)
 
@@ -3409,11 +3410,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   - onde qui bat pendant le calcul ;
   - onde réelle, 32 barres ;
   - barres basses et égales si la lecture échoue.
-  Le calcul reprend celui de la frise vidéo (`video/waveform.ts`, crêtes décodées à 8 kHz). Une onde calculée est
-  gardée par adresse ; un échec n'est pas gardé, pour réessayer à la prochaine adresse. Les barres font 2 px au plus
-  et s'affinent jusqu'à 1 px avec un écart minimal de 1 px : à 32 barres, elles débordaient sous la durée
-  « 0:00 / 0:01 » pendant la lecture. La pulsation s'arrête en mouvement réduit (spec). L'attente du bouton Aperçu
-  (`.vo-pv-wait`) n'est pas modifiée.
+    Le calcul reprend celui de la frise vidéo (`video/waveform.ts`, crêtes décodées à 8 kHz). Une onde calculée est
+    gardée par adresse ; un échec n'est pas gardé, pour réessayer à la prochaine adresse. Les barres font 2 px au plus
+    et s'affinent jusqu'à 1 px avec un écart minimal de 1 px : à 32 barres, elles débordaient sous la durée
+    « 0:00 / 0:01 » pendant la lecture. La pulsation s'arrête en mouvement réduit (spec). L'attente du bouton Aperçu
+    (`.vo-pv-wait`) n'est pas modifiée.
 
 ## 19/12 · Retours r095 à r105 : choix faits sans spec précise
 
@@ -3431,9 +3432,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   - la fonction « Traduire » de Paramètres › Assistance IA est cachée elle aussi ;
   - le bandeau de la console ne cite plus « Traduction » ;
   - le PDF est déclaré en français aussi côté serveur (`exports/lib.ts`).
-  `translate_texts` est retiré des M livrées : il n'est plus déclaré au modèle, mais son code et ses libellés
-  d'historique restent. Le champ `language` de `set_player_settings` est retiré du schéma et refusé par le
-  navigateur.
+    `translate_texts` est retiré des M livrées : il n'est plus déclaré au modèle, mais son code et ses libellés
+    d'historique restent. Le champ `language` de `set_player_settings` est retiré du schéma et refusé par le
+    navigateur.
 - Le lecteur public a un bouton de langue (« Langue : français », e2e player-refonte), alors que l'inventaire r105
   dit « rien à faire ». Je n'y ai pas touché ; c'est signalé au chef.
 
@@ -3751,6 +3752,100 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Lot 16 : une feuille de style d'impression garde sa condition dans la copie (D17) ; les fichiers d'une feuille de
   style sont lus douze à la fois (D18, sites DSFR).
 
+## 24 décembre 2026 : recette r109, lot C (mot de passe, page Extension, finitions)
+
+- C1 : la même liste de règles sert à l'inscription, au nouveau mot de passe et au profil (même composant).
+- C3, statut RGAA : le centre des apprenants affichait « non évaluée » au public. L'aide unique demandée aurait été
+  fausse : le lecteur affiche donc « Accessibilité : non conforme » pour les deux types de centre.
+- C3, état d'une démo : « en ligne » veut dire publiée et avec une version en ligne (`lib/demoState.ts`), pour
+  l'en-tête de l'éditeur, le bouton Publier et la fenêtre Diffuser. Si la version ne peut pas être lue, Diffuser affiche
+  l'échec et « Réessayer », au lieu de « jamais publiée ».
+- C3, thème sombre : `text-subtle` et `insp-meta` gardent #8A95A3 (arbitrage UX du 24/12 : la règle est un contraste de
+  4,5:1 au moins, pas « jamais sous text-muted »). Contrôle permanent du rapport : `e2e/contraste-sombre.e2e.cjs`.
+- C3, champ verrouillé (e-mail du profil) : en sombre, son filet passe à `border-field` ; en clair, il garde `border`.
+
+## 24 décembre 2026 : « Se connecter avec TutoClick », partie serveur
+
+- Décisions du chef : code à usage unique (voie B), refus si un lien d'Auth est en attente (option A), déconnexion
+  globale inchangée, comptes visiteurs refusés.
+- `private.auth_link_pending` n'est pas exposée par l'API : la fonction Edge l'atteint par
+  `public.extension_connect_reserve` (rôle de service seulement), qui contrôle le lien puis prend la place, d'un bloc.
+- Réglage `AUTH_LINK_TTL_SECONDS` illisible : la fonction prend un jour, le maximum d'Auth, et le signale au journal.
+  Elle refuse alors plus souvent, mais n'annule jamais un lien valable.
+- L'empreinte SHA-256 de nos codes est gardée un jour au plus (la durée maximale d'un lien) : sans elle, un code jamais utilisé passerait pour un
+  lien reçu et bloquerait la personne jusqu'à son expiration.
+- Garde de plus : si le rôle qui lit la table d'Auth était soumis à sa RLS, il lirait « aucun lien » en silence ; la
+  fonction échoue dans ce cas.
+- La CI rejoue les migrations sur une imitation d'Auth, qui ne verrait pas une mise à jour de Supabase : une étape lance
+  donc les vraies images de Postgres et de GoTrue, à des versions fixées à la main.
+- Page `/extension/connexion` : l'app contrôle la demande auprès de l'extension à l'arrivée, puis de nouveau au clic sur
+  « Autoriser », avant de créer le code. « Réessayer » revient à la question et n'autorise jamais à la place de la
+  personne. Une demande remplacée par une plus récente s'affiche comme expirée. Sans réponse de l'extension : 5 s pour le
+  contrôle (« introuvable »), 20 s pour la connexion (« n'a pas abouti »).
+
+## 24 décembre 2026 : bouton occupé, saisie animée, filtre de source (demandes UX du 24/12)
+
+- Bouton occupé (règle précisée par l'UX) : `components/BusyButton.tsx`, utilisé par tous les boutons qui affichaient déjà
+  un texte en cours. Libellé et largeur gardés, roue, texte en cours annoncé seulement. Il n'est pas `disabled` pendant
+  l'action, mais ignore les clics et l'envoi du formulaire : le focus clavier y reste. « Publier » n'affiche donc plus
+  « 3/12 ».
+- Champ à variables sur une ligne : les `*` et les `[ ]( )` restent des caractères (avant, le champ ne savait pas les
+  afficher). Un texte trop long est coupé à l'écran aussi, jamais au milieu d'une variable.
+- Filtre de source des visiteurs : la demande de sélection aux flèches en fait un groupe de choix (`radiogroup`), avec un
+  seul arrêt de tabulation.
+- Canevas de l'éditeur : le texte de la saisie animée montre l'exemple de la variable, plus son code.
+
+## 24 décembre 2026 : r013, capture en direct, côté app
+
+- L'app interroge l'extension toutes les 2 s pendant une capture, toutes les 10 s sinon, et seulement si la page est
+  visible. Extension absente ou ancienne : plus d'appel avant le retour sur la page.
+- Une étape porte le nom accessible « Étape 3, Créer un contact, Non envoyée » : la spec dit « Étape 3, non envoyée », mais
+  le nom doit contenir le titre affiché (WCAG 2.5.3).
+- À la limite du plan, la phrase nomme le plan suivant (Free vers Pro, Pro vers Business), pas toujours « Pro ».
+- La capture disparaît sans « envoyée » alors que la page était masquée ou l'envoi en cours : la vue lit la base pour
+  savoir si la démo est arrivée, elle n'annonce jamais une annulation dans le doute.
+- Éditeur réduit sous 1 024 px pendant une capture : le bandeau et les étapes provisoires restent, en lecture. Si la page
+  est rechargée dans cette largeur, ils reviennent avec la fenêtre large.
+- Capture lancée depuis le popup vers une démo existante : l'éditeur de cette démo ne la montre pas (il ne suit que les
+  ajouts qu'il a lancés) ; sa carte dans Mes démos porte la pastille.
+
+## 24 décembre 2026 : page vivante dans une coque (D16, lot A)
+
+- La page vivante est affichée dans une coque qui n'admet, comme cadres d'une autre adresse, que les lecteurs vidéo et
+  les cartes de la copie fixe. Les cadres que la page écrit elle-même reçoivent la couche de compatibilité.
+- Aucun script n'est bloqué : la règle porte sur les cadres seulement, et l'isolation (`allow-scripts` seul) ne change pas.
+- Un cadre vers une adresse non admise reste vide ; la page reçoit quand même « load ». Avant, le vrai site s'y ouvrait.
+- Google Maps : la règle ne sait pas écrire « google.* », donc une liste de 15 pays est admise.
+- Une page vivante qui quitte son document est remplacée par sa copie fixe. Le navigateur ne dit pas vers quelle page
+  elle allait : le lecteur ne peut pas ouvrir la page capturée correspondante.
+- Trois e2e cherchent maintenant la page vivante un cadre plus bas (`player-sandbox-vivant`, `repli-connexion`,
+  `sandbox-vivant-reglages`) ; « aucune CSP » devient « une seule règle, sur les cadres ».
+- L'e2e avec serveur témoin (`vivant-cadres`) est rangé dans « E2E publication », la tâche la plus courte de la CI.
+
+## 24 décembre 2026 : scripts à la demande en page vivante (L23, lot B)
+
+- Safe Browsing vérifie un dossier par groupe de scripts à la demande, pas chaque fichier : la vérification a 5 s et 300
+  adresses au plus. Un fichier signalé seul, dans un dossier sain, n'est donc pas vu.
+- Une réponse JSONP n'est pas gardée : c'est un script qui porte des données, elle échapperait au remplacement des
+  données personnelles. Elle suit le chemin d'avant (le vrai site).
+- Un code lu par `fetch` ou XHR est rendu enveloppé, comme les autres scripts : évalué, il voit l'adresse d'origine.
+
+## 24 décembre 2026 : cadres du même site en page vivante (L20, lots C et D)
+
+- C et D sont livrés ensemble : un cadre rempli par un script est retrouvé par l'identifiant de son élément, avec le même
+  mécanisme que les autres. Je n'ai pas attendu la mesure d'EspoCRM, qui dépend du relevé de l'extension.
+- « Même site » veut dire même origine (protocole, hôte et port) : c'est ce que l'extension peut lire.
+- Un cadre rempli par un script est rendu visible même si l'éditeur qui l'a créé reste masqué. Avec TinyMCE, la barre
+  d'outils manque : à montrer à l'UX quand l'extension relèvera ces cadres.
+
+## 24 décembre 2026 : encart et avis de la page vivante (spec vivant-cadres)
+
+- La ligne de l'éditeur compte les cadres dont l'encart se voit (120 × 60 et plus), pas les pixels de mesure : sinon le
+  nombre annoncé ne correspondrait pas à ce que l'auteur voit.
+- L'avis « Ce lien mène hors de la démo… » ne s'affiche pas si la page se quitte seule pendant l'essai caché : le visiteur
+  n'a cliqué sur rien et n'a vu que la copie fixe.
+- Les notes de version n'avaient pas de fichier : `docs/notes-de-version.md` est créé.
+
 ## 24/12 · Extension 0.4.3, étapes en direct r013 (dev extension, tranché par le chef)
 
 - Titre d'une étape montré à l'app avant l'envoi (`fd:live`) : celui de la page, tel quel. Il n'est remplacé par
@@ -3758,3 +3853,72 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   n'est pas masqué. Raison : ce titre n'est montré qu'à la personne qui capture, dans son navigateur, et elle voit déjà
   cette page à l'écran ; rien ne part au serveur, et la vérification avant l'envoi reste la barrière. Tranché par le
   chef (24/12). Code : `apps/extension/lib/live.ts` (`liveTitle`).
+
+## 24 décembre 2026 : page vivante, défilement et comparaison avec la copie fixe
+
+- Les zones internes défilées à la capture sont reposées dans la page vivante avant qu'elle se montre, pendant 4 s au plus
+  (une application redessine souvent sa page), et plus jamais après un geste du visiteur dans cette page. Un défilement fait
+  dans la copie fixe, pendant l'essai, n'est pas repris.
+- Une zone est cherchée par identifiant, puis par ses classes si elles sont uniques, puis par sa place. Elle n'est
+  touchée que si elle est assez grande pour la position voulue.
+- Trouvé en chemin : la comparaison de la page vivante avec la copie fixe collait les mots de deux blocs voisins d'un HTML
+  compact. Des pages vivantes valables restaient figées, et l'éditeur annonçait à tort « Cette page demande une connexion ».
+
+## 24 décembre 2026 : carte d'un lien partagé
+
+- La carte est écrite au build dans la page du lecteur, la même pour tous les liens. L'image a besoin d'une adresse
+  complète : elle vient de `VITE_APP_ORIGIN`, déjà fournie au déploiement. Sans elle, la carte n'a pas d'image.
+- Marque blanche : la carte ne porte pas la marque (test `shareCard.test.ts`). L'icône d'onglet et le nom de domaine
+  restent ceux de l'outil : certaines messageries les affichent à côté de la carte. Les changer demande un domaine par
+  espace.
+
+## 24 décembre 2026 : pages vivantes sur Firefox et WebKit
+
+- Une tâche à part (« Pages vivantes »), pas une part de la tâche « Accessibilité et e2e » : la part la plus courte prend
+  déjà 19 minutes, et l'installation de deux navigateurs l'aurait fait passer au-dessus de 20.
+- WebKit de Playwright est le moteur de Safari, pas Safari lui-même : un essai sur un vrai Mac ou iPhone reste utile.
+
+## 24 décembre 2026 : coque des pages vivantes, règle `object-src`
+
+- La coque porte une seconde règle, `object-src 'none'` : les navigateurs ne rangent pas tous les documents imbriqués
+  sous `frame-src`. Aucun script n'est bloqué. Un contenu affiché par `object` ou `embed` (PDF, ancien module) est vide.
+
+## 24 décembre 2026 : vidéo lue par-dessus une page vivante
+
+- Cadre vidéo `allow-scripts allow-same-origin`, `strict-origin` : tranché par le chef, pour ce seul cadre. Droits
+  `allow` limités à `autoplay; fullscreen` (chef), moins que la spec UX.
+- `?autoplay=1` est la seule chose ajoutée à l'adresse, écrite en dur : la spec demande la lecture automatique après le clic.
+- Navigateur sans `navigator.userActivation` (Safari avant 16.4, Firefox avant 120) : le bouton ne fait rien. La règle
+  « jamais sans clic » passe avant.
+- « videoseries » (liste) et « live_stream » (direct) ont 11 signes comme un identifiant : refusés, encart sans bouton.
+- « Fermer » n'a pas d'infobulle : au clavier, le premier Échap n'aurait fermé que l'infobulle.
+- En sombre, la barre de la couche prend les couleurs du cadre du lecteur, pas la carte blanche : l'anneau de focus s'y voit.
+- Tests modifiés parce que la spec change : dans `vivant-cadres`, l'exemple de cadre admis est une carte ; dans
+  `repli-connexion` (cas F), contenus et vidéos sont comptés sur deux lignes.
+- **Exception « vidéos et cartes » à la règle « jamais `src` »** (accord du chef, 24/12) : la réception garde un `<iframe>` d'un
+  autre site s'il vient d'une vidéo ou d'une carte de `embedFrame.ts`, sous son adresse canonique. La règle reste entière
+  pour tout autre cadre.
+- Une carte Google Maps passe toujours par `www.google.com`, quel que soit le pays d'origine : la coque n'admet plus que deux
+  adresses. Les cartes avec une clé d'API (`/maps/embed/v1/`) ne sont pas gardées.
+- Une vidéo au `http` simple n'est plus reconnue comme vidéo : elle prend l'encart « Contenu externe ».
+- Limite acceptée par le chef : un clic ailleurs dans la page capturée vaut aussi geste du visiteur. La page peut alors ouvrir
+  la couche, au pire sur une vidéo YouTube à identifiant validé. Un jeton par encart a été étudié et écarté : la page lit le
+  contenu de ses propres cadres, donc le jeton, et pourrait le renvoyer. Il compliquerait sans protéger.
+- Petit écran (spec §7) : le bouton du lecteur apparaît quand l'échelle de la page passe sous 32/44. La page annonce ses vidéos
+  visibles (identifiants seulement, 20 au plus) à chaque changement. Pas de bouton dans une démo HTML guidée : elle montre la copie fixe
+  (spec html-guidee-copie-fixe), donc jamais d'encart vidéo.
+- Firefox et Playwright : un cadre écrit dans le HTML, bloqué puis remplacé par l'encart, s'affiche bien (vérifié sur image),
+  mais l'outil de test n'y a plus accès et attend sans fin. Ces cas se testent par un clic à l'écran et au clavier.
+
+## 24 décembre 2026 : place d'une vidéo dans la copie fixe
+
+- **Exception « marque vidéo » au retrait des cadres** (accord du chef) : à la place d'une vidéo admise, les deux nettoyages
+  laissent `<iframe data-tc-video>`, vide, avec `class`, `style`, `width` et `height` seulement. Tout autre cadre est retiré.
+  Une marque reçue avec une adresse est retirée, avec un contenu ou un autre attribut, elle est vidée. Un style qui
+  contient une adresse, `expression` ou un échappement CSS est laissé en entier.
+- Le lecteur y pose l'encart gris de la page vivante (`VIDEO_OFF_NOTE`, une seule source). Le clic le traverse, pour qu'une
+  étape guidée posée sur la vidéo reste cliquable.
+- Dans un Sandbox, la copie fixe se voit un instant avant la page vivante : l'encart y est sombre, avec son icône seule, et ne
+  devient gris que si la copie fixe reste (VV-01, avis UX).
+- Dans la page vivante, les vidéos et cartes écrites dans le HTML perdent la bordure en relief du navigateur : la réception
+  ne garde pas `frameborder`.

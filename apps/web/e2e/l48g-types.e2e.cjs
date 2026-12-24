@@ -10,6 +10,7 @@ const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { pick, picked } = require('./_select.cjs');
+const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 
 /** Trois démos : captures (seed), HTML (2 étapes html), Sandbox. */
@@ -84,7 +85,7 @@ function data() {
   // ===== Dialogue en deux étapes =====
   const s = data();
   const p = await open(s);
-  await p.locator('.demo-card').first().waitFor();
+  await demosPretes(p);
   await p.getByRole('button', { name: 'Nouvelle démo' }).first().click();
   const nd = p.locator('dialog.new-demo-dialog[open]');
   await nd.waitFor();
@@ -397,7 +398,7 @@ function data() {
 
   // ===== Sombre et 390 px =====
   const m = await open(data(), '/', 390, 'dark');
-  await m.locator('.demo-card').first().waitFor();
+  await demosPretes(m);
   await m.getByRole('button', { name: 'Nouvelle démo' }).first().click();
   await m.locator('dialog.new-demo-dialog[open] .nd-type').first().waitFor();
   // Fin de l'animation d'ouverture avant de mesurer

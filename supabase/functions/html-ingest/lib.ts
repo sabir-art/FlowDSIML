@@ -2,6 +2,7 @@
 // déjà assainie par l'extension ; on ne lui fait pas confiance : tout ce qui peut exécuter du code,
 // charger un contenu tiers ou garder une saisie est retiré à nouveau. Bibliothèque sanitize-html (MIT).
 import sanitizeHtml from 'npm:sanitize-html@2.18.1';
+import { VIDEO_MARK, videoMark } from './embedFrame.ts';
 import { isExternal } from './security.ts';
 
 export const MAX_BYTES = 10 * 1024 * 1024;
@@ -122,12 +123,16 @@ export function sanitizePage(
     parseStyleAttributes: false,
     nonTextTags: ['script', 'noscript', 'textarea', 'title'],
     exclusiveFilter: (frame: { tag: string; attribs: Record<string, string> }) =>
-      DROP.has(frame.tag) ||
+      // Une vidéo laisse un cadre vide et marqué (videoMark) ; la marque n'est jamais reprise telle quelle
+      (DROP.has(frame.tag) && !(frame.tag === 'iframe' && VIDEO_MARK in frame.attribs)) ||
       ((frame.tag === 'set' || frame.tag === 'animate') && /href/i.test(frame.attribs.attributename ?? '')),
     transformTags: {
       '*': (tagName: string, attribs: Record<string, string>) => ({
         tagName,
-        attribs: cleanAttribs(tagName.toLowerCase(), attribs, pageUrl, flagged),
+        attribs:
+          tagName.toLowerCase() === 'iframe'
+            ? (videoMark(attribs, sanitizeCss, pageUrl ?? undefined) ?? {})
+            : cleanAttribs(tagName.toLowerCase(), attribs, pageUrl, flagged),
       }),
     },
   });
@@ -137,14 +142,21 @@ export function sanitizePage(
     (_m: string, open: string, css: string, close: string) =>
       open + sanitizeCss(css).replace(/<\/?style/gi, '') + close,
   );
-  // Saisies : contenu des zones de texte vidé
-  const emptied = styled.replace(/(<textarea\b[^>]*>)[\s\S]*?(<\/textarea>)/gi, '$1$2');
+  // Saisies : contenu des zones de texte vidé ; marque d'une vidéo : aucun contenu
+  const emptied = styled.replace(/(<(textarea|iframe)\b[^>]*>)[\s\S]*?(<\/\2>)/gi, '$1$3');
   return `<!doctype html>\n${emptied.replace(/^\s*<!doctype[^>]*>/i, '')}`;
 }
 
+/** Marque vide d'une vidéo, telle que sanitizePage l'écrit : le seul cadre qui peut rester. */
+const EMPTY_MARK = new RegExp(
+  `<iframe ${VIDEO_MARK}(?:="")?(?: (?:class|style|width|height)="[^"<>]*")*></iframe>`,
+  'g',
+);
 /** Dernier garde-fou : rien d'exécutable ne doit rester. */
 export function inert(html: string): boolean {
-  return !/<\s*(script|iframe|object|embed|base|meta\s+http-equiv)\b|\son\w+\s*=|javascript:/i.test(html);
+  return !/<\s*(script|iframe|object|embed|base|meta\s+http-equiv)\b|\son\w+\s*=|javascript:/i.test(
+    html.replace(EMPTY_MARK, ''),
+  );
 }
 
 // ===== L49 P1 : réglage « Captures HTML » de l'espace =====

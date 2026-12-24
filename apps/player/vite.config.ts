@@ -2,6 +2,7 @@ import { defineConfig } from 'vitest/config';
 import preact from '@preact/preset-vite';
 import { assertBuildEnv } from '../../packages/core/src/buildEnv';
 import { fontPreload } from '../../packages/core/src/fontPreload';
+import { shareCard } from '../../packages/core/src/shareCard';
 
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
@@ -15,6 +16,8 @@ export default defineConfig({
     preact(),
     // P2 : police du texte (sous-ensemble latin) préchargée dès le HTML
     fontPreload('plus-jakarta-sans-latin-wght'),
+    // Lien collé dans une messagerie : titre, phrase et image, sans marque
+    shareCard(),
   ],
   build: {
     target: 'es2020',

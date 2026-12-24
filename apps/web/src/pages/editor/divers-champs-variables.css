@@ -125,6 +125,36 @@
 :root .mk .ed-tool .st-bubble__fields .var-rte__area.is-single {
   font-weight: 600;
 }
+/* Saisie animée (Z2-04) : pleine largeur, le bouton garde son texte « + Variable », celui que cite l'aide ;
+   texte saisi au clavier, donc pas en gras comme un titre */
+:root .mk .ed-tool[data-tool-panel='step'] .cap-typed-field .var-rte--single .var-rte__add {
+  gap: 4px;
+  font-size: 13px;
+  color: var(--fd-color-primary-soft-text);
+}
+:root
+  .mk
+  .ed-tool[data-tool-panel='step']
+  .cap-typed-field
+  .field
+  > .var-rte--single
+  .var-rte__add
+  > .var-rte__add-plus {
+  display: block;
+}
+:root
+  .mk
+  .ed-tool[data-tool-panel='step']
+  .cap-typed-field
+  .field
+  > .var-rte--single
+  .var-rte__add
+  > .var-rte__add-braces {
+  display: none;
+}
+:root .mk .ed-tool .cap-typed-field .var-rte__area.is-single {
+  font-weight: 400;
+}
 :root .mk .ed-tool .st-bubble__fields .var-rte__bar {
   margin: -2px -4px 6px;
   padding: 0 0 4px;

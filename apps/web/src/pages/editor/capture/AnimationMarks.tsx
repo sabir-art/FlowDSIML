@@ -9,10 +9,20 @@ import { intlLocale } from '@flowdsiml/core';
  * L25-04/05 : repères de l'animation sur le canevas (champ de la saisie, flèche et distance du
  * défilement) et lecture de l'aperçu (« Prévisualiser l'animation »), comme dans le lecteur.
  */
-export function AnimationMarks({ step, urls }: { step: StepRow; urls: Record<string, string> }) {
+export function AnimationMarks({
+  step,
+  urls,
+  varText,
+}: {
+  step: StepRow;
+  urls: Record<string, string>;
+  /** Variables remplacées comme dans le reste du canevas (exemples ou valeurs de repli), jamais de {{…}}. */
+  varText: (s: string) => string;
+}) {
   const { t, i18n } = useTranslation();
   const opts = asStepOptions(step.options);
   const anim = opts.animation;
+  const text = anim?.type === 'typing' ? varText(anim.text) : '';
   const fp = opts.fullPage;
   const [play, setPlay] = useState(0);
   const [chars, setChars] = useState<number | null>(null);
@@ -29,7 +39,7 @@ export function AnimationMarks({ step, urls }: { step: StepRow; urls: Record<str
   useEffect(() => {
     if (!play || !anim) return;
     if (anim.type === 'typing') {
-      const total = [...anim.text].length;
+      const total = [...text].length;
       let n = 0;
       setChars(0);
       const id = setInterval(() => {
@@ -57,7 +67,7 @@ export function AnimationMarks({ step, urls }: { step: StepRow; urls: Record<str
   if (anim.type === 'typing') {
     if (!anim.field) return null;
     const f = anim.field;
-    const shown = chars === null ? anim.text : [...anim.text].slice(0, chars).join('');
+    const shown = chars === null ? text : [...text].slice(0, chars).join('');
     return (
       <div
         className={`cap-field-mark${chars !== null ? ' is-playing' : ''}`}
@@ -72,10 +82,10 @@ export function AnimationMarks({ step, urls }: { step: StepRow; urls: Record<str
         <span className="cap-chip">
           <Keyboard />
           {t('editor.capture.canvasTyping')}
-          {anim.text && <span className="cap-chip-t">{anim.text}</span>}
+          {text && <span className="cap-chip-t">{text}</span>}
         </span>
         {/* Texte saisi visible dans le champ (à la lecture : caractère par caractère) */}
-        {anim.text && (
+        {text && (
           <span className="cap-typed">
             {shown}
             {chars !== null && <i className="cap-caret" />}

@@ -199,10 +199,8 @@ function Center({
     info.style === 'workspace' && !!info.brand && info.brand.toUpperCase() !== DEFAULT_BRAND;
   const style = info.style;
   const vars = dark && !customBrand ? themeVars({ ...info, style: 'dark' }) : themeVars(info);
-  const a11y =
-    info.kind === 'demo' && info.a11y === 'non_evalue'
-      ? c.demoA11yNone // A8 : « non conforme » par défaut, jamais « partiellement » sans audit
-      : (c[`a11y_${info.a11y}`] ?? c.a11y_non_evalue);
+  // Sans audit : « non conforme » pour les deux types de centre (A8, r109 C3), jamais « partiellement »
+  const a11y = c[`a11y_${info.a11y}`] ?? c.a11y_non_evalue;
   const help = info.help
     ? info.help.includes('@')
       ? `mailto:${info.help}`

@@ -79,6 +79,8 @@ import { DEMO_STATUS_TONE, type DemoStatusKey } from './demoStatus';
 import { DemosSkeleton } from './DemosSkeleton';
 import { Menu, endCheck, type MenuItem } from '../../components/Menu';
 import { useToast } from '../../components/Toast';
+import { LiveCard } from '../../components/capture/LiveParts';
+import { useLiveCapture } from '../../lib/liveCapture';
 import { publicDemoUrl } from '../../lib/embed';
 import { createDemoFromImages } from './importImages';
 import {
@@ -387,6 +389,18 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     } else setCovers({});
     // eslint-disable-next-line react-hooks/exhaustive-deps -- onb.provide est stable (useCallback)
   }, [ws.id]);
+  // r013 : capture en cours dans ce navigateur (voie A : rien n'est encore envoyé)
+  const capture = useLiveCapture(null, ws.id, editable);
+  const captureEnd = capture.end;
+  useEffect(() => {
+    if (!captureEnd) return;
+    if (captureEnd.how === 'cancelled') toast(t('live.cancelled'));
+    else void load();
+  }, [captureEnd, load, toast, t]);
+  // Un Sandbox en capture s'affiche dans Sandbox, les autres types dans Mes démos
+  const liveHere = capture.live && (capture.live.mode === 'sandbox') === sandbox ? capture.live : null;
+  const liveNew = liveHere?.newDemo ? liveHere : null;
+  const liveCard = liveNew && <LiveCard live={liveNew} thumbs={capture.thumbs} />;
   const cover = useDemoCover({ editable: can('demo.edit'), covers, typeOf, reload: load });
 
   useEffect(() => {
@@ -415,6 +429,8 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     const needle = q.trim().toLowerCase();
     const list = (demos ?? []).filter(
       (d) =>
+        // Pendant l'envoi d'une nouvelle démo, sa carte « Capture en cours » la représente seule
+        d.id !== liveNew?.demoId &&
         inScope(d) &&
         byAuthor(d) &&
         (status === 'all' || d.status === status) &&
@@ -445,6 +461,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     tagFilter,
     tagMode,
     tagStore.links,
+    liveNew?.demoId,
   ]);
 
   // ===== r107 : sélection multiple =====
@@ -927,6 +944,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
       : {};
   // Données et actions des cartes et des lignes (DemoList.tsx)
   const itemCtx: DemoItemCtx = {
+    capturing: liveHere && !liveHere.newDemo ? liveHere.demoId : undefined,
     sandbox,
     editable,
     stats,
@@ -1355,6 +1373,10 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                 </nav>
               )}
 
+              {/* Hors de la grille des démos (liste, aucun résultat, espace vide) : la carte seule, au-dessus */}
+              {liveCard && !(visible.length > 0 && view === 'grid') && (
+                <ul className="demo-grid lc-cards">{liveCard}</ul>
+              )}
               {demos.length === 0 && sandbox ? (
                 // r109 A1 : l'action principale reprend celle de l'en-tête (même fenêtre)
                 <EmptyState
@@ -1424,7 +1446,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
               ) : view === 'list' ? (
                 <DemoTable demos={visible} ctx={itemCtx} />
               ) : (
-                <DemoGrid demos={visible} ctx={itemCtx} />
+                <DemoGrid demos={visible} ctx={itemCtx} lead={liveCard} />
               )}
             </section>
 

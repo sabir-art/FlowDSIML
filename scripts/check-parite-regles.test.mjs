@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { PAIRS, compare, initializer, regexOf, wordsOf } from './check-parite-regles.mjs';
+import { PAIRS, WHOLE, compare, initializer, regexOf, sameCode, wordsOf } from './check-parite-regles.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
@@ -20,6 +20,14 @@ test('une liste se compare quelle que soit sa forme', () => {
 
 test('les copies du dépôt sont identiques à leurs originaux', () => {
   for (const p of PAIRS) assert.deepEqual(compare(read(p.original), read(p.copy), p.rules), [], p.label);
+});
+
+test('un fichier recopié en entier est identique ; un hôte ajouté à la copie est vu', () => {
+  for (const w of WHOLE) assert.ok(sameCode(read(w.original), read(w.copy)), w.label);
+  const [w] = WHOLE;
+  const more = read(w.copy).replace("'player.vimeo.com'", "'player.vimeo.com', 'tiers.example'");
+  assert.notEqual(more, read(w.copy));
+  assert.equal(sameCode(read(w.original), more), false);
 });
 
 test('un motif modifié dans la copie est vu', () => {

@@ -10,6 +10,10 @@ const { sfx, themedContext } = require('./_theme.cjs');
 const { pick } = require('./_select.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
+// r109 C2 : sans lien d'installation, le texte dépend du rôle
+const ADMIN_TEXT =
+  'Le lien d’installation n’est pas encore disponible pour votre espace. Écrivez-nous pour le recevoir.';
+const MEMBER_TEXT = 'Votre administrateur vous donnera le lien d’installation.';
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 
 (async () => {
@@ -138,11 +142,9 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       'ONB-02 §1 : extension pas encore disponible, l’étape s’ouvre sur l’import',
     );
     ok(
-      (await page
-        .getByText('Votre administrateur vous donnera le lien d’installation.', { exact: true })
-        .count()) === 1 &&
+      (await page.getByText(ADMIN_TEXT, { exact: true }).count()) === 1 &&
         (await page.getByRole('button', { name: 'Continuer sans importer' }).count()) === 1,
-      'ONB-02 §1 (r110, r122) : ligne « Votre administrateur vous donnera le lien… » et « Continuer sans importer »',
+      'ONB-02 §1 (r110, r122) : ligne « Le lien d’installation n’est pas encore disponible… » et « Continuer sans importer »',
     );
     ok(
       (await page.getByText('Chrome, Edge, Brave et Arc').count()) === 0,
@@ -434,6 +436,38 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     '« Retirer les images » : la zone revient à vide',
   );
   await filled.getByRole('button', { name: 'Annuler' }).click();
+
+  // ===== r109 C2 : étape de l'extension reprise dans un espace existant, selon le rôle et le lien de support =====
+  for (const [role, contact, text, href] of [
+    ['owner', 'support@acme.example', ADMIN_TEXT, /^mailto:support@acme\.example\?subject=/],
+    ['admin', 'https://aide.acme.example/', ADMIN_TEXT, /^https:\/\/aide\.acme\.example\/$/],
+    ['owner', null, ADMIN_TEXT, null],
+    ['editor', 'support@acme.example', MEMBER_TEXT, null],
+  ]) {
+    const p = await (await themedContext(b, { viewport: { width: 1440, height: 900 } })).newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    const s = seed();
+    const w = s.tables.workspaces[0];
+    w.settings = { ...w.settings, helpContact: contact };
+    for (const m of s.tables.members) m.role = role;
+    await install(p, s);
+    await p.addInitScript(
+      (id) => sessionStorage.setItem('fd.onb.step', JSON.stringify({ step: 3, name: 'Acme', wsId: id })),
+      w.id,
+    );
+    await p.goto(`${APP}/#/onboarding`);
+    await p.locator('.obx-links').waitFor();
+    // Extension publiée (adresse du store réglée) : la ligne n'existe pas
+    if (await p.getByRole('link', { name: /Ajouter à Chrome/ }).count()) {
+      ok((await p.locator('.obx-foot').count()) === 0, `${role} : lien configuré, pas de ligne`);
+    } else {
+      await p.locator('.obx-foot', { hasText: text }).waitFor();
+      const link = p.locator('.obx-foot').getByRole('link', { name: 'Écrire au support' });
+      const got = (await link.count()) ? await link.getAttribute('href') : null;
+      ok(href ? href.test(got ?? '') : got === null, `${role}, support ${contact} : ${text} (${got})`);
+    }
+    await p.context().close();
+  }
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();

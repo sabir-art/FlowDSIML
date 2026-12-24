@@ -3,11 +3,11 @@
  * @flowdsiml/ui/password-react, avec son œil) :
  *  - jauge de force à 4 segments, indicative ;
  *  - règles de la politique (lib/passwordPolicy.ts) cochées en direct ;
- *  - erreur sous le champ : une phrase qui dit quoi faire.
+ *  - erreur sous le champ : une phrase qui dit quoi faire, pour ce que les règles ne disent pas (refus du serveur).
  * Le serveur reste juge : rien ici ne désactive le bouton d'envoi.
  */
 import { Circle, CircleAlert, CircleCheck, CircleX } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PASSWORD_POLICY, passwordRules } from '../lib/passwordPolicy';
 import { passwordStrength } from '../lib/validation';
@@ -61,36 +61,42 @@ function Rule({ state, children }: { state: 'ok' | 'todo' | 'failed'; children: 
   );
 }
 
+/** Toutes les règles de la politique sont-elles tenues ? (le serveur reste juge) */
+export const passwordAccepted = (password: string) => passwordRules(password).every((r) => r.ok);
+
 /**
- * Règles de la politique, une ligne chacune. `failed` : un envoi vient d'être refusé, les règles
- * manquantes passent en erreur. Une région polie annonce le nombre de règles respectées, 1 s après la
- * dernière frappe et seulement s'il a changé.
+ * Règles de la politique, une ligne chacune, dès que le champ prend le focus (`shown`). `failed` : un envoi vient
+ * d'être refusé, les règles manquantes passent en erreur ; la liste suffit, aucune phrase ne les répète (r109 C1).
+ * Une seule annonce, à la soumission : le nombre de règles non tenues. Sa région existe avant la liste, sinon un
+ * lecteur d'écran ne lirait pas le premier message.
  */
-export function PasswordRules({ id, password, failed }: { id: string; password: string; failed?: boolean }) {
+export function PasswordRules({
+  id,
+  password,
+  shown,
+  failed,
+}: {
+  id: string;
+  password: string;
+  shown: boolean;
+  failed?: boolean;
+}) {
   const { t } = useTranslation();
   const rules = passwordRules(password);
-  const ok = rules.filter((r) => r.ok).length;
-  const [said, setSaid] = useState('');
-  const last = useRef(ok);
-  useEffect(() => {
-    if (ok === last.current) return;
-    const timer = setTimeout(() => {
-      last.current = ok;
-      setSaid(t('password.count', { count: ok, total: rules.length }));
-    }, 1000);
-    return () => clearTimeout(timer);
-  }, [ok, rules.length, t]);
+  const missing = rules.filter((r) => !r.ok).length;
   return (
     <>
-      <ul id={id} className="fd-pw-rules" role="list">
-        {rules.map((r) => (
-          <Rule key={r.rule} state={r.ok ? 'ok' : failed ? 'failed' : 'todo'}>
-            {t(`password.rule.${r.rule}`, { min: PASSWORD_POLICY.minLength })}
-          </Rule>
-        ))}
-      </ul>
+      {shown && (
+        <ul id={id} className="fd-pw-rules" role="list">
+          {rules.map((r) => (
+            <Rule key={r.rule} state={r.ok ? 'ok' : failed ? 'failed' : 'todo'}>
+              {t(`password.rule.${r.rule}`, { min: PASSWORD_POLICY.minLength })}
+            </Rule>
+          ))}
+        </ul>
+      )}
       <span className="sr-only" role="status" aria-live="polite">
-        {said}
+        {failed && missing > 0 ? t('password.missing', { count: missing }) : ''}
       </span>
     </>
   );
@@ -107,7 +113,7 @@ export function PasswordMatch({ id, password, confirm }: { id: string; password:
   );
 }
 
-/** Erreur sous le champ : une phrase qui dit quoi faire. */
+/** Erreur sous le champ (refus du serveur, confirmation) : une phrase qui dit quoi faire. */
 export function PasswordError({ id, children }: { id: string; children: ReactNode }) {
   if (!children) return null;
   return (

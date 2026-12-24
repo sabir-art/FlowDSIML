@@ -22,6 +22,7 @@ import {
   CircleAlert,
 } from 'lucide-react';
 import { useMediaQuery } from '../../lib/useMediaQuery';
+import { isOnline } from '../../lib/demoState';
 import {
   EditorRail,
   SHORTCUT_ORDER,
@@ -63,8 +64,8 @@ import { EditorTitleState } from './EditorTitleState';
 import { EditorTabs } from './EditorTabs';
 import { Canvas, type Tool } from './Canvas';
 import { PreviewSwitch, useVarText } from './vars/varPreview';
-import { LiveFixedBand } from './html/LiveFixedBand';
-import { useLiveFixed } from './html/liveCheck';
+import { LiveFixedBand, LiveNotesBand } from './html/LiveFixedBand';
+import { useLiveCheck } from './html/liveCheck';
 import { SandboxPlan } from './html/SandboxPlan';
 import { ChecklistPreview } from './ChecklistPreview';
 import { BrowserBar } from './capture/BrowserBar';
@@ -72,6 +73,8 @@ import { demoFrame } from './capture/FrameFields';
 import { CropCanvas, CropPanel, cropDraftFor, type CropDraft } from './capture/Crop';
 import { StepList } from './StepList';
 import { CaptureMoreBanner, useCaptureMore } from './capture/CaptureMore';
+import { ProvisionalStep } from './capture/ProvisionalStep';
+import { LiveAnnounce } from '../../components/capture/LiveParts';
 import { useArrival } from './capture/Arrival';
 import { useStepComments } from './comments/useStepComments';
 import { CommentsDock, readDock, storeDock, type DockState } from './comments/CommentsDock';
@@ -294,6 +297,10 @@ export function EditorPage() {
     // qu'on en ouvre une autre
     if (openedStep && openedStep !== firstFresh) seenStep(openedStep);
   }, [openedStep, firstFresh, seenStep]);
+  // r013 : choisir une vraie étape quitte l'étape provisoire affichée
+  const pickLive = capture.pick;
+  useEffect(() => pickLive(null), [index, selection, pickLive]);
+  const liveShown = !!capture.picked;
   /** Outils du rail visibles (Assistant : éditeurs), dans l'ordre (raccourcis Alt + 1 à 9). */
   const railOrder = TOOL_ORDER.filter((x) => x !== 'assistant' || can('demo.edit'));
   const [params, setParams] = useSearchParams();
@@ -427,7 +434,7 @@ export function EditorPage() {
   const step = editor.steps[Math.min(index, editor.steps.length - 1)];
   // r076 : la page vivante de l'étape montre-t-elle l'écran capturé ? (bande « Cette page demande une connexion »).
   // Sandbox seulement : une démo HTML guidée montre toujours la copie fixe (spec html-guidee-copie-fixe)
-  const liveFixed = useLiveFixed(editor, sandbox ? step : undefined);
+  const liveCheck = useLiveCheck(editor, sandbox ? step : undefined);
   // EXT-02 §6.3 : projecteur libre de la démo (aperçu dans le canevas quand l'outil est ouvert)
   const freeSpot = freeSpotlightOf(asSettings(editor.demo?.settings));
   // MEDIA-01 : remplacer la capture d'une étape (menu, bouton du panneau, dépôt sur la carte ou le canevas)
@@ -595,6 +602,11 @@ export function EditorPage() {
         editor.redo();
         return;
       }
+      // r013 : étape provisoire affichée : rien à modifier, déplacer ni supprimer ; Échap revient à la démo
+      if (liveShown) {
+        if (e.key === 'Escape') pickLive(null);
+        return;
+      }
       // L48-E §2 : Alt + 1 à 9 ouvre les outils du rail ; L12-06 : Z ouvre le Zoom (jamais pendant la saisie)
       const altDigit = e.altKey && !mod && /^Digit[1-9]$/.test(e.code);
       if (altDigit || (key === 'z' && !mod && !e.altKey && !readOnly)) {
@@ -660,7 +672,7 @@ export function EditorPage() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- railOrder suit les droits
-  }, [editor, selection, readOnly, ws, step?.kind]);
+  }, [editor, selection, readOnly, ws, step?.kind, liveShown, pickLive]);
 
   // L32 : squelette (même géométrie), erreur, délais (docs/ux/specs/l32-squelettes.md §3-4)
   const sk = useSkeleton(editor.loading);
@@ -681,6 +693,7 @@ export function EditorPage() {
     return (
       <PublishRequestContext.Provider value={requestPublish}>
         <EditorNarrowView
+          capture={readOnly ? undefined : capture}
           editor={editor}
           comments={comments}
           index={index}
@@ -1012,7 +1025,7 @@ export function EditorPage() {
         )}
         {/* PAGE-01 §16.1 : variante éditeur de la barre commune ; le h1 de la page est dans la barre */}
         <header className="fd-page-header fd-page-header--editor ed-bar" data-tip-side="bottom">
-          <h1 ref={pageTitle} tabIndex={-1} className="sr-only">
+          <h1 ref={pageTitle} id="ed-page-title" tabIndex={-1} className="sr-only">
             {t('editor.pageTitle', { title: editor.demo.title || t('demos.untitled') })}
           </h1>
           {/* Lot 3 : retour « Démos », filet, titre modifiable sur place (crayon), puis auteur, statut et
@@ -1028,7 +1041,9 @@ export function EditorPage() {
             <span className="ed-vsep" aria-hidden="true" />
             <EditorTitleState
               title={editor.demo.title}
-              status={editor.demo.status}
+              status={
+                editor.demo.status === 'published' && !isOnline(editor.demo) ? 'draft' : editor.demo.status
+              }
               unpublished={unpublished}
               author={author}
               saveState={editor.saveState}
@@ -1273,7 +1288,8 @@ export function EditorPage() {
             )}
           </div>
         )}
-        <CaptureMoreBanner capture={capture} />
+        {!readOnly && <CaptureMoreBanner capture={capture} existing={editor.steps.length} />}
+        <LiveAnnounce live={capture.live} />
         <div
           id="ed-contenu"
           tabIndex={-1}
@@ -1337,7 +1353,12 @@ export function EditorPage() {
             onClosed={stepsCol.setClosed}
             onDragging={setStepsDrag}
           />
+          {/* r013 : étape encore dans le navigateur, à regarder seulement (ni outil, ni panneau) */}
+          {capture.live && capture.picked && (
+            <ProvisionalStep capture={capture} live={capture.live} step={capture.picked} />
+          )}
           <section
+            style={capture.picked ? { display: 'none' } : undefined}
             className={`stage${stageDrop ? ' is-file-over' : ''}`}
             aria-label={t('editor.canvas')}
             id="canvas"
@@ -1462,7 +1483,9 @@ export function EditorPage() {
                       }
                     />
                     {/* r076 : page qui demande une connexion, le lecteur montrera sa copie fixe */}
-                    {liveFixed && <LiveFixedBand />}
+                    {liveCheck.fixed && <LiveFixedBand />}
+                    <LiveNotesBand kind="externalNotes" count={liveCheck.notes} />
+                    <LiveNotesBand kind="videoNotes" count={liveCheck.videos} />
                     <div className="frame fd-player-scope">
                       {step.kind !== 'html' && <ChecklistPreview editor={editor} index={safeIndex} />}
                       {/* L18 : police de la médiathèque appliquée au canevas, comme dans le lecteur */}
@@ -1550,7 +1573,7 @@ export function EditorPage() {
             />
           </section>
           {/* L48-E §3 : panneau de l'outil actif (un seul à la fois), puis le rail d'outils */}
-          {panelOpen && (
+          {panelOpen && !capture.picked && (
             <ToolPanel
               enter={panelMoves}
               id={selectedForm ? 'form' : panel!}
@@ -1578,12 +1601,14 @@ export function EditorPage() {
               {panelBody()}
             </ToolPanel>
           )}
-          <EditorRail
-            active={selectedForm ? null : panel}
-            onToggle={toggleTool}
-            disabled={why}
-            hidden={can('demo.edit') ? [] : ['assistant']}
-          />
+          {!capture.picked && (
+            <EditorRail
+              active={selectedForm ? null : panel}
+              onToggle={toggleTool}
+              disabled={why}
+              hidden={can('demo.edit') ? [] : ['assistant']}
+            />
+          )}
           {/* REV-06 : remplacer l'image de l'étape (image importée, signalée et comptée au bilan RGPD) */}
           <input
             ref={replacePicker}

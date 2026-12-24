@@ -31,7 +31,9 @@ const TXT = {
     extSkip: 'Continuer sans l’extension',
     extInstead: 'Capturer avec l’extension à la place',
     // r110 · r122 (19/12) : sans lien d'installation, plus de « bientôt » : la phrase de la page Extension
-    soonLine: 'Votre administrateur vous donnera le lien d’installation.',
+    // r109 C2 : la personne vient de créer son espace, elle en est propriétaire
+    soonLine:
+      'Le lien d’installation n’est pas encore disponible pour votre espace. Écrivez-nous pour le recevoir.',
     noImport: 'Continuer sans importer',
     captureTitle: 'Lancez votre première capture',
     seeSample: 'Voir une démo d’exemple',
@@ -49,7 +51,7 @@ const TXT = {
     sBrand: 'Personnaliser l’espace',
     sExt: 'Installer l’extension',
     create: 'Créer une démo',
-    createHelp: 'Importez vos écrans ou partez d’un modèle.',
+    createHelp: 'Capturez votre logiciel avec l’extension, ou importez des écrans.',
     capture: 'Capturer',
     soon: 'Bientôt',
     example: 'Voir un exemple',

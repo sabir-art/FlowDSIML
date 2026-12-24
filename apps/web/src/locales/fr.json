@@ -197,7 +197,6 @@
     "googleConsent": "En continuant avec Google, vous acceptez les <terms>conditions d’utilisation</terms> et la <privacy>politique de confidentialité</privacy>."
   },
   "onboarding": {
-    "extSoonLine": "Votre administrateur vous donnera le lien d’installation.",
     "continueNoImport": "Continuer sans importer",
     "startTitle": "Créez votre première démo",
     "startSub": "Trois façons de commencer, sans extension.",
@@ -621,8 +620,8 @@
     "mismatch": "Les deux mots de passe ne sont pas identiques.",
     "met": "respectée",
     "unmet": "non respectée",
-    "count_one": "{{count}} règle sur {{total}} respectée",
-    "count_other": "{{count}} règles sur {{total}} respectées",
+    "missing_one": "Le mot de passe ne respecte pas {{count}} règle.",
+    "missing_other": "Le mot de passe ne respecte pas {{count}} règles.",
     "confirmLabel": "Confirmer le mot de passe"
   },
   "editor": {
@@ -688,7 +687,7 @@
     "showBranding": "Afficher « Créé avec {{app}} »",
     "locale": "Langue du player",
     "variables": "Variables de personnalisation",
-    "variablesHint": "Utilisez {{company}} dans vos textes. Valeur via l’URL (?company=Acme), un lien personnalisé ou la valeur par défaut. Les variables sont partagées par tout l’espace.",
+    "variablesHint": "Ajoutez une variable à un texte avec « + Variable », par exemple le nom de l’entreprise. Sa valeur vient du lien partagé, sinon de sa valeur par défaut. Les variables sont communes à tout l’espace.",
     "variableLabel": "Libellé",
     "variableDefault": "Valeur par défaut",
     "variableKey": "Clé (minuscules, chiffres, _)",
@@ -1266,9 +1265,7 @@
       "running": "Capture en cours dans un autre onglet.",
       "willArriveAfter": "Les étapes arriveront après l’étape {{n}} · {{title}}.",
       "willArriveStart": "Les étapes arriveront au début de la démo.",
-      "back": "Revenir à la capture",
       "cancel": "Annuler l’ajout",
-      "here": "Les nouvelles étapes arriveront ici",
       "hereAfter": "Les nouvelles étapes arriveront après l’étape {{n}}",
       "hereStart": "Les nouvelles étapes arriveront au début",
       "added_one": "{{count}} étape ajoutée après l’étape {{n}}",
@@ -1276,12 +1273,11 @@
       "addedStart_one": "{{count}} étape ajoutée au début",
       "addedStart_other": "{{count}} étapes ajoutées au début",
       "new": "Nouveau",
-      "live": "Capture en cours dans l’extension",
-      "received_one": "{{count}} étape",
-      "received_other": "{{count}} étapes",
       "receiving": "Étape {{n}} · réception…",
-      "arriveEnd": "elles arriveront à la fin de la capture.",
-      "receivingAll": "Réception…"
+      "arriveEnd": "Elles arriveront à la fin de la capture.",
+      "receivingAll": "Réception…",
+      "received_one": "{{count}} étape.",
+      "received_other": "{{count}} étapes."
     },
     "rail": {
       "label": "Outils de l’étape",
@@ -1719,6 +1715,10 @@
     },
     "html": {
       "fixedBand": "Cette page demande une connexion : l’aperçu montre sa copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose.",
+      "externalNotes_one": "{{count}} contenu externe de cette page n’est pas affiché dans la démo.",
+      "externalNotes_other": "{{count}} contenus externes de cette page ne sont pas affichés dans la démo.",
+      "videoNotes_one": "{{count}} vidéo se lira par-dessus la page, avec le bouton « Lire la vidéo ».",
+      "videoNotes_other": "{{count}} vidéos se liront par-dessus la page, avec le bouton « Lire la vidéo ».",
       "fixedWhy": "Pourquoi ?",
       "fixedWhyTitle": "Pourquoi la copie fixe ?",
       "fixedWhyBody": "Le site garde votre session dans votre navigateur. TutoClick ne publie jamais vos identifiants : sans eux, le site renverrait vers sa page de connexion. La démo montre donc la page telle que vous l’avez capturée.",
@@ -1948,7 +1948,7 @@
       "animHelp": "Jouée à l’arrivée sur l’étape, avant la bulle. Désactivée si le visiteur a demandé moins d’animations.",
       "scrollRecapture": "Recapturez l’étape pour animer le défilement.",
       "typed": "Texte saisi",
-      "typedHelp": "Les variables sont possibles, par exemple {{company}}.",
+      "typedHelp": "Vous pouvez y mettre une variable avec « + Variable », comme le nom de l’entreprise.",
       "typedPii": "Le texte contient peut-être {{types}} : utilisez une donnée fictive ou une variable.",
       "fieldFound": "Champ « {{label}} », repéré à la capture",
       "fieldChosen": "Champ choisi sur le canevas",
@@ -2754,6 +2754,7 @@
     "versionOn": "version {{n}}, publiée le {{date}}",
     "versionN": "version {{n}}",
     "neverPublished": "jamais publiée",
+    "loadError": "L’état de la démo n’a pas pu être chargé",
     "modifiedNote": "Des modifications ne sont pas encore publiées : la diffusion utilise la version {{n}}.",
     "publish": "Publier",
     "published": "Démo publiée · version {{n}}",
@@ -2992,7 +2993,7 @@
     },
     "urlParams": "Personnaliser par paramètres d’URL",
     "urlParamsHelp": "Remplacez la valeur par celle du destinataire, ou utilisez un lien personnalisé.",
-    "urlParamsNone": "Cette démo n’utilise pas de variable : ajoutez-en dans les textes de l’éditeur (par exemple {{first_name}}).",
+    "urlParamsNone": "Cette démo n’utilise pas de variable. Ajoutez-en dans les textes de l’éditeur, avec « + Variable ».",
     "elsewhere": "Partager ailleurs",
     "email": "E-mail",
     "gif": "GIF / vidéo",
@@ -4265,6 +4266,7 @@
     "selected_one": "{{count}} apprenant sélectionné",
     "selected_other": "{{count}} apprenants sélectionnés",
     "exportCsv": "Exporter CSV",
+    "exportNone": "Aucun apprenant à exporter",
     "invite": "Inviter des apprenants",
     "untitled": "Formation sans titre",
     "loadError": "Impossible de charger le suivi des apprenants",
@@ -4687,8 +4689,7 @@
     "previewLive": "se met à jour en direct",
     "emptyPreview": "Aucune formation pour le moment",
     "footer": "Pied de page",
-    "a11yHelp": "Affiché « Accessibilité : non évaluée » tant qu'aucun audit n'a été fait.",
-    "a11yHelpDemo": "Affiché « Accessibilité : non conforme » tant qu'aucun audit n'a été fait.",
+    "a11yHelp": "« Non évaluée » s’affiche « Accessibilité : non conforme » au public, comme le demande le RGAA.",
     "a11yUrl": "Lien vers la déclaration",
     "optional": "(facultatif)",
     "privacyUrl": "Lien « Données personnelles »",
@@ -4991,8 +4992,7 @@
     "h": {
       "brand": "Logo, couleurs et style par défaut",
       "extension": "Pour capturer depuis le navigateur",
-      "capture": "Une étape par clic, avec l’extension",
-      "captureNoExt": "Importez vos écrans ou partez d’un modèle.",
+      "capture": "Capturez votre logiciel avec l’extension, ou importez des écrans.",
       "pii": "Masquer une donnée sensible dans une capture",
       "publish": "Lien, mot de passe, expiration",
       "invite": "Éditeur ou lecteur",
@@ -6517,14 +6517,7 @@
       "visitors": "Visiteurs",
       "completion": "Complétion",
       "leads": "Leads",
-      "views_one": "{{n}} vue",
-      "views_other": "{{n}} vues",
-      "visitors_one": "{{n}} visiteur",
-      "visitors_other": "{{n}} visiteurs",
-      "completionOf": "{{value}} de complétion",
-      "leads_one": "{{n}} lead",
-      "leads_other": "{{n}} leads",
-      "label": "Statistiques des 30 derniers jours : {{list}}. Ouvrir Analytics"
+      "more": "sur les 30 derniers jours. Ouvrir Analytics"
     }
   },
   "console": {
@@ -7101,7 +7094,58 @@
     "stateMissing": "Pas encore installée sur ce navigateur",
     "stateInstalled": "Installée sur ce navigateur · version {{version}}",
     "whatTitle": "Ce qu’elle fait",
-    "noLink": "Votre administrateur vous donnera le lien d’installation."
+    "noLink": "Votre administrateur vous donnera le lien d’installation.",
+    "noLinkAdmin": "Le lien d’installation n’est pas encore disponible pour votre espace. Écrivez-nous pour le recevoir.",
+    "askSupport": "Écrire au support",
+    "askSubject": "Lien d’installation de l’extension",
+    "connect": {
+      "checking": "Vérification de la demande…",
+      "busy": "Connexion…",
+      "allow": "Autoriser",
+      "notYou": "Ce n’est pas vous ?",
+      "change": "Changer de compte",
+      "ask": {
+        "title": "Autoriser l’extension TutoClick à se connecter à votre compte ?",
+        "body": "L’extension pourra créer des démos dans vos espaces, en votre nom."
+      },
+      "done": {
+        "title": "L’extension est connectée",
+        "body": "Rouvrez-la avec l’icône TutoClick, à droite de la barre d’adresse. Vous pouvez fermer cet onglet.",
+        "linked": "Se déconnecter de TutoClick, ici ou dans l’extension, déconnecte les deux."
+      },
+      "cancelled": {
+        "title": "Connexion annulée",
+        "body": "L’extension n’a pas été connectée. Vous pouvez fermer cet onglet."
+      },
+      "expired": {
+        "title": "Cette demande a expiré",
+        "body": "Elle n’est valable que 5 minutes, une seule fois, et seule la plus récente compte. Recommencez depuis l’extension : « Se connecter avec TutoClick »."
+      },
+      "invalid": {
+        "title": "Cette demande n’est pas valable",
+        "body": "Le lien est incomplet, ou ne vient pas de l’extension TutoClick. Recommencez depuis l’extension."
+      },
+      "absent": {
+        "title": "Extension introuvable dans ce navigateur",
+        "body": "Ouvrez cette page dans le navigateur où l’extension est installée, ou installez-la."
+      },
+      "limit": {
+        "title": "Trop d’essais",
+        "body": "Par sécurité, 5 demandes par heure au plus. Réessayez dans une heure."
+      },
+      "failed": {
+        "title": "La connexion n’a pas abouti",
+        "body": "Problème de réseau ou de serveur. Vos données ne sont pas touchées."
+      },
+      "pending": {
+        "title": "Un lien reçu par e-mail est en attente",
+        "body": "Pour votre sécurité, un seul lien peut être actif à la fois, et connecter l’extension annulerait celui de l’e-mail. Utilisez-le d’abord, ou réessayez dans une heure."
+      },
+      "visitor": {
+        "title": "Ce compte sert seulement à consulter des démos",
+        "body": "L’extension demande un compte membre d’un espace. Connectez-vous avec ce compte-là."
+      }
+    }
   },
   "folders": {
     "collapseColumn": "Replier les dossiers",
@@ -8867,5 +8911,93 @@
     "csvError": "L’export CSV n’a pas pu être préparé. Réessayez dans un instant.",
     "previewWhen1": "15 déc., 14 h 32",
     "previewWhen2": "15 déc., 11 h 05"
+  },
+  "live": {
+    "title": "Capture en cours",
+    "pill": {
+      "recording": "En direct",
+      "paused": "En pause",
+      "review": "Vérification",
+      "sending": "Envoi… {{done}} sur {{total}}",
+      "stopped": "Arrêté à {{done}} sur {{total}}"
+    },
+    "back": "Revenir à la capture",
+    "openReview": "Ouvrir la vérification",
+    "retry": "Réessayer",
+    "plans": "Voir les plans",
+    "notSent": "Non envoyée",
+    "sent": "Envoyée",
+    "notSentTip": "Gardée dans ce navigateur jusqu’à votre vérification.",
+    "step": "Étape {{n}}",
+    "here": "Les prochaines arriveront ici",
+    "next": "Prochaine étape…",
+    "preview": "Aperçu de l’étape {{n}}, flou déjà appliqué",
+    "stageNote": "Étape {{n}} · aperçu de la capture, flou déjà appliqué",
+    "stagePage": "Étape {{n}} · page capturée",
+    "pageLater": "Aperçu de la page après l’envoi.",
+    "follow": "L’aperçu suit la dernière étape tant que vous n’en choisissez pas une autre.",
+    "inspector": "Cette étape est encore dans votre navigateur. Elle sera modifiable après l’envoi.",
+    "arrived_one": "{{count}} nouvelle étape",
+    "arrived_other": "{{count}} nouvelles étapes",
+    "cancelled": "Capture annulée. Aucune étape n’a été envoyée.",
+    "done": "Démo envoyée. Vous pouvez la modifier.",
+    "card": {
+      "meta_one": "{{count}} étape · visible seulement dans ce navigateur",
+      "meta_other": "{{count}} étapes · visible seulement dans ce navigateur",
+      "open": "Voir la capture"
+    },
+    "view": {
+      "infoTitle": "Rien n’est encore envoyé",
+      "infoBody": "Les étapes restent dans ce navigateur jusqu’à votre vérification. Vous les modifierez dans l’éditeur après l’envoi.",
+      "emptyTitle": "Aucune capture en cours",
+      "emptyBody": "Lancez une capture depuis l’extension TutoClick pour voir les étapes arriver ici.",
+      "home": "Retour à Mes démos",
+      "steps": "Étapes de la capture",
+      "waiting": "La première étape s’affichera ici."
+    },
+    "band": {
+      "askAdmin": "Demandez à un administrateur de l’espace.",
+      "recording": {
+        "title_one": "Capture en cours · {{count}} étape",
+        "title_other": "Capture en cours · {{count}} étapes",
+        "body": "Elles s’ajoutent ici au fil de vos clics. Vous pourrez les modifier après l’envoi."
+      },
+      "paused": {
+        "title_one": "Capture en pause · {{count}} étape",
+        "title_other": "Capture en pause · {{count}} étapes",
+        "body": "Reprenez-la depuis la barre de l’extension."
+      },
+      "review": {
+        "title_one": "Vérification en cours · {{count}} étape",
+        "title_other": "Vérification en cours · {{count}} étapes",
+        "body": "Relisez les zones floutées dans l’onglet de vérification, puis envoyez."
+      },
+      "sending": {
+        "title": "Envoi… {{done}} sur {{total}}",
+        "body": "Gardez ce navigateur ouvert jusqu’à la fin."
+      },
+      "stopped": {
+        "title": "L’envoi s’est arrêté à {{done}} sur {{total}}",
+        "body": "Rien n’est perdu. Il reprendra là où il s’est arrêté, sans doublon."
+      },
+      "cancelled": {
+        "title": "Capture annulée",
+        "body": "Aucune étape n’a été envoyée."
+      },
+      "old": {
+        "title_one": "Capture en cours · {{count}} étape",
+        "title_other": "Capture en cours · {{count}} étapes",
+        "body": "Elles arriveront à la fin de la capture. Mettez l’extension à jour pour les voir arriver une à une."
+      },
+      "limitNear": {
+        "title_one": "Encore {{count}} étape possible",
+        "title_other": "Encore {{count}} étapes possibles",
+        "body": "Le plan {{plan}} permet {{limit}} étapes par démo. Au-delà, elles ne pourront pas être envoyées."
+      },
+      "limitFull": {
+        "title": "Limite de {{limit}} étapes atteinte",
+        "body": "Les étapes suivantes ne seront pas envoyées. Terminez la capture ou passez au plan {{next}}."
+      }
+    }
   }
 }

@@ -2,7 +2,7 @@
  * Mes démos : vue liste (tableau) et vue grille (cartes). Déplacé de DemosPage.tsx tel quel (rangement, aucun
  * changement de fonction ni d'affichage) ; la page fournit les données et les actions par `ctx`.
  */
-import type { DragEvent } from 'react';
+import type { DragEvent, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { Tables } from '@flowdsiml/supabase-types';
@@ -37,6 +37,8 @@ export interface DemoItemCtx {
   menuFor: (d: Demo) => Array<MenuItem | 'separator'>;
   demoDrag: (d: Demo) => { draggable?: boolean; onDragStart?: (e: DragEvent) => void };
   duplicate: (d: Demo) => void;
+  /** r013 : démo à laquelle une capture en cours, dans ce navigateur, ajoute des étapes. */
+  capturing?: string;
   /** r107 : sélection multiple ; absente pour un lecteur (aucune case). */
   pick?: DemoPick;
 }
@@ -67,6 +69,16 @@ function PickBox({ d, pick }: { d: Demo; pick: DemoPick }) {
       }}
       onChange={() => undefined}
     />
+  );
+}
+
+function CapturingPill() {
+  const { t } = useTranslation();
+  return (
+    <span className="lc-pill lc-pill--on">
+      <span className="lc-dot" aria-hidden="true" />
+      {t('live.title')}
+    </span>
   );
 }
 
@@ -134,6 +146,7 @@ export function DemoTable({ demos, ctx }: { demos: Demo[]; ctx: DemoItemCtx }) {
                       )}
                     </span>
                     <Link to={`/demos/${d.id}/edit`}>{d.title}</Link>
+                    {ctx.capturing === d.id && <CapturingPill />}
                   </span>
                 </td>
                 {!ctx.sandbox && (
@@ -187,10 +200,20 @@ export function DemoTable({ demos, ctx }: { demos: Demo[]; ctx: DemoItemCtx }) {
 
 // ===== Vue grille =====
 
-export function DemoGrid({ demos, ctx }: { demos: Demo[]; ctx: DemoItemCtx }) {
+export function DemoGrid({
+  demos,
+  ctx,
+  lead,
+}: {
+  demos: Demo[];
+  ctx: DemoItemCtx;
+  /** r013 : carte « Capture en cours », avant les démos. */
+  lead?: ReactNode;
+}) {
   const { t } = useTranslation();
   return (
     <ul className="demo-grid">
+      {lead}
       {demos.map((d) => {
         const s = ctx.stats[d.id];
         const on = !!ctx.pick?.has(d.id);
@@ -235,6 +258,7 @@ export function DemoGrid({ demos, ctx }: { demos: Demo[]; ctx: DemoItemCtx }) {
                 <Menu wide label={t('demos.actions', { title: d.title })} items={ctx.menuFor(d)} />
               </div>
               <div className="demo-meta">
+                {ctx.capturing === d.id && <CapturingPill />}
                 <StatusBadge tone={ctx.toneOf(d)} title={ctx.hintOf(d)} aria-description={ctx.hintOf(d)}>
                   {t(`status.${ctx.statusOf(d)}`)}
                 </StatusBadge>

@@ -7,6 +7,7 @@ import { useToast } from '../../components/Toast';
 import { WriteButton } from './shared';
 import { PasswordInput } from '@flowdsiml/ui/password-react';
 import { type ProviderState, consoleAi } from './consoleAi';
+import { BusyButton } from '../../components/BusyButton';
 
 /** Libellé d'une cause nommée (« Le fournisseur refuse la clé (401) »). */
 export function causeText(
@@ -172,9 +173,15 @@ export function KeyDialog({
           <button type="button" className="fd-btn" onClick={onClose} disabled={busy}>
             {t('common.cancel')}
           </button>
-          <button type="submit" form="ai-key-f" className="fd-btn fd-btn--primary" disabled={busy}>
-            {busy ? t('console.ai.testing') : t('console.ai.testSave')}
-          </button>
+          <BusyButton
+            type="submit"
+            form="ai-key-f"
+            variant="primary"
+            busy={busy}
+            busyLabel={t('console.ai.testing')}
+          >
+            {t('console.ai.testSave')}
+          </BusyButton>
         </>
       }
     >

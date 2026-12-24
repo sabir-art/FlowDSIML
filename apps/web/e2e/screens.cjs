@@ -3,6 +3,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { openTool } = require('./editor-rail.cjs');
+const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 // THEME=dark : mêmes captures en thème sombre, dans finition/sombre/
@@ -105,7 +106,7 @@ const DEMO2 = '0b5c1f0e-0000-4000-8000-000000000002';
   const mm = await newPage({ viewport: { width: 390, height: 780 } });
   await install(mm, state);
   await mm.goto(`${APP}/#/`);
-  await mm.waitForSelector('.demo-card');
+  await demosPretes(mm);
   await shot(mm, '19-demos-mobile');
   await mm.goto(`${APP}/#/demos/${DEMO}/edit`);
   await mm.waitForSelector('main h1');

@@ -295,6 +295,13 @@
   margin-top: 2px;
   color: var(--fd-color-info);
 }
+/* Spec vivant-cadres §1 : ligne neutre, contenus externes non affichés */
+.html-fixed-band.is-neutral {
+  background: var(--fd-color-surface-2);
+}
+.html-fixed-band.is-neutral .html-fixed-band__icon {
+  color: var(--fd-color-text-muted);
+}
 .html-fixed-band .html-fixed-band__text {
   flex: 1;
   margin: 0;

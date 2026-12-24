@@ -31,11 +31,19 @@ export function words(text: string): Set<string> {
   return out;
 }
 
-/** Texte lisible d'un document HTML (copie fixe), sans scripts ni styles. */
+/**
+ * Texte lisible d'un document HTML (copie fixe), sans scripts ni styles. Un espace entre deux nœuds de texte, comme la
+ * mesure de la page vivante (liveFrame.ts) : lu d'un bloc, « <td>Jean</td><td>Paul</td> » donnait un seul mot,
+ * introuvable dans la page vivante, et une page au HTML compact restait sur sa copie fixe à tort.
+ */
 export function htmlText(html: string): string {
   const d = new DOMParser().parseFromString(html, 'text/html');
   for (const el of [...d.querySelectorAll('script, style, noscript, template')]) el.remove();
-  return d.body?.textContent ?? '';
+  if (!d.body) return '';
+  const out: string[] = [];
+  const walk = d.createTreeWalker(d.body, 4);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) out.push(n.nodeValue ?? '');
+  return out.join(' ');
 }
 
 /**

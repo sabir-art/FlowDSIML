@@ -23,6 +23,7 @@ import {
   useInviteView,
   type Sent,
 } from './invite/InviteCase';
+import { BusyButton } from '../components/BusyButton';
 
 /**
  * INVITE-01 : page d'un lien d'invitation (`/#/invite/:jeton`). Elle dit pourquoi le lien ne s'ouvre pas
@@ -96,16 +97,16 @@ function InviteOutcome({ token, s }: { token: string; s: InviteStatus }) {
       <div className="inv-actions">
         {canRequest && (
           <>
-            <button
-              type="button"
+            <BusyButton
+              bare
               className="btn btn-primary btn-lg btn-block inv-btn"
-              aria-busy={busy || undefined}
-              disabled={busy}
+              icon={<Mail aria-hidden="true" />}
+              busy={busy}
+              busyLabel={t('dropzone.sendingShort')}
               onClick={() => void ask()}
             >
-              <Mail aria-hidden="true" />
               {t('invitePage.request')}
-            </button>
+            </BusyButton>
             <RequestFailure error={error} />
           </>
         )}

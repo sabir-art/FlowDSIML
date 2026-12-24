@@ -75,11 +75,14 @@
 }
 .mk .shd-head h2 {
   margin: 0;
-  /* Une ligne : un nom long est coupé par « … » (nom complet en infobulle), le volet ne grandit pas */
+  /* r109 C3 : deux lignes au plus, puis « … » (nom complet en infobulle) */
+  display: -webkit-box;
   overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
   font: 600 15px/1.3 var(--fd-font-sans);
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .mk .shd-head p {
   margin: 2px 0 0;

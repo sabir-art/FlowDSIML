@@ -10,6 +10,7 @@ import { downloadText } from '../../lib/download';
 import { COHORT_MAX, previewImport, TEMPLATE, type ImportPreview, type ImportRow } from './linksCsv';
 import { StatusBadge } from '@flowdsiml/ui';
 import { FileDropzone, isCsvFile } from '../../components/FileDropzone';
+import { BusyButton } from '../../components/BusyButton';
 import './import-links.css';
 
 export function ImportLinksDialog({
@@ -233,10 +234,17 @@ export function ImportLinksDialog({
               <button type="button" className="btn btn-secondary" onClick={onClose} disabled={busy}>
                 {t('common.cancel')}
               </button>
-              <button type="submit" className="btn btn-primary" disabled={!valid.length || busy}>
-                <Upload aria-hidden="true" />
-                {busy ? t('share.import.creating') : t('share.import.create', { count: valid.length })}
-              </button>
+              <BusyButton
+                bare
+                type="submit"
+                className="btn btn-primary"
+                icon={<Upload aria-hidden="true" />}
+                busy={busy}
+                busyLabel={t('share.import.creating')}
+                disabled={!valid.length}
+              >
+                {t('share.import.create', { count: valid.length })}
+              </BusyButton>
             </div>
           </>
         )}

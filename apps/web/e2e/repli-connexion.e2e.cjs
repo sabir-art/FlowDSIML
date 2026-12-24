@@ -6,6 +6,7 @@
  *  - B. jeton renouvelé par un POST (succès fictif {}) : page « Welcome back » → copie fixe ;
  *  - C. témoin, session lue par un GET enregistré à la capture : la page vivante reste ;
  *  - D. page blanche à la même adresse (le script s'arrête) : moins de la moitié des mots → copie fixe ;
+ *  - F. cadres d'autres sites non admis : ligne neutre dans l'éditeur (spec vivant-cadres §1) ;
  *  - E. redirection au chargement qui garde l'écran (/app/developers → /app/developers/keys) : la page reste vivante,
  *    sans « Aucun lien » (pas de fausse alerte).
  * Éditeur (spec ext-038-retours §r076) : bande « Cette page demande une connexion… » au-dessus du cadre de l'étape
@@ -48,6 +49,12 @@ fetch('${U}/api/user').then((r) => r.json()).then((u) => (u.name ? home(u.name) 
 window.__app.start();`,
   E: `${RENDER}
 history.replaceState(null, '', '/app/developers/keys'); home('Alex');`,
+  // Spec vivant-cadres : deux cadres non admis visibles, un pixel de mesure ; vivant-video : une vidéo lisible, une qui
+  // ne l'est pas (comptée avec les contenus non affichés)
+  F: `${RENDER}
+home('Alex');
+[['https://meteo.example/a', 400, 200], ['https://avis.example/b', 200, 120], ['https://pixel.example/c', 1, 1], ['https://www.youtube.com/embed/aB3_-xYz012', 400, 200], ['https://player.vimeo.com/video/1', 400, 200]]
+  .forEach((c) => { const f = document.createElement('iframe'); f.width = c[1]; f.height = c[2]; f.src = c[0]; root.appendChild(f); });`,
 };
 
 function prepare(state, code) {
@@ -90,7 +97,10 @@ function prepare(state, code) {
 
 (async () => {
   const b = await chromium.launch();
+  // CAS=AB : seulement ces cas (relance locale en plusieurs morceaux) ; sans CAS, tous
+  const cas = process.env.CAS ?? Object.keys(CASES).join('');
   for (const [k, code] of Object.entries(CASES)) {
+    if (!cas.includes(k)) continue;
     const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
     const p = await ctx.newPage();
     const state = seed();
@@ -100,7 +110,7 @@ function prepare(state, code) {
     await p.frameLocator('.html-stage iframe').locator('h1').waitFor();
     // Éditeur : la page est rejouée en cachette (mesure vers 2,5 s), puis la bande s'affiche ou non
     const band = p.locator('.html-fixed-band');
-    const fixedCase = k !== 'C' && k !== 'E';
+    const fixedCase = !['C', 'E', 'F'].includes(k);
     if (fixedCase) {
       const shown = await band
         .waitFor({ timeout: 12000 })
@@ -133,12 +143,42 @@ function prepare(state, code) {
       }
     } else {
       await p.waitForTimeout(5000);
-      ok((await band.count()) === 0, `${k} : éditeur, pas de bande (la page vivante montre l’écran)`);
+      if (k === 'F') {
+        const lignes = (await band.allInnerTexts()).map((x) => x.replace(/[\u00a0\u202f]/g, ' '));
+        ok(
+          lignes.length === 2 &&
+            lignes[0] === '3 contenus externes de cette page ne sont pas affichés dans la démo.' &&
+            lignes[1] === '1 vidéo se lira par-dessus la page, avec le bouton « Lire la vidéo ».' &&
+            (await band.evaluateAll((l) => l.every((x) => x.getAttribute('role') === 'status'))),
+          `F : éditeur, deux lignes neutres, contenus et vidéos comptés à part (« ${lignes.join(' | ')} »)`,
+        );
+        if (process.env.SHOTS_DIR)
+          await p.screenshot({ path: `${process.env.SHOTS_DIR}/vivant-encart-editeur.png` });
+      } else ok((await band.count()) === 0, `${k} : éditeur, pas de bande (la page vivante montre l’écran)`);
     }
     await p.getByRole('radio', { name: 'Aperçu' }).click();
     const player = p.frameLocator('iframe.preview-frame');
     // Cadre visible (la page vivante à l'essai, invisible, porte data-fd-probe)
-    const page = player.frameLocator('.p-html-frame iframe:not([data-fd-probe])');
+    // Lot A (24/12) : la page vivante est dans une coque, un cadre plus bas ; la copie fixe est directement là. Le
+    // cadre montré est choisi une fois, puis lu : entre les deux, la page vivante peut prendre la place de la copie
+    const texteVu = async (timeout) => {
+      const fin = Date.now() + timeout;
+      while (Date.now() < fin) {
+        try {
+          const el = await player
+            .locator('.p-html-frame iframe:not([data-fd-probe])')
+            .elementHandle({ timeout: 500 });
+          const montre = await el.contentFrame();
+          const coque = await montre.$('body > iframe[srcdoc]');
+          const lu = coque ? await coque.contentFrame() : montre;
+          return await lu.evaluate(() => document.body.innerText);
+        } catch {
+          // Cadre remplacé pendant la lecture : on relit celui qui a pris sa place
+          await p.waitForTimeout(20);
+        }
+      }
+      return '';
+    };
     await player.locator('.p-html-frame iframe').first().waitFor({ timeout: 15000 });
     // Recette UX r076 (P2) : copie fixe d'abord ; la page vivante ne se montre que si elle a rendu l'écran.
     // Relevés à 0,3 s, 1,2 s et 2,2 s : jamais la page de connexion ni une page blanche
@@ -146,14 +186,7 @@ function prepare(state, code) {
     const heights = [];
     for (const at of [300, 900, 1000]) {
       await p.waitForTimeout(at);
-      const t = (
-        await page
-          .locator('body')
-          .innerText({ timeout: 2000 })
-          .catch(() => '')
-      )
-        .replace(/\s+/g, ' ')
-        .trim();
+      const t = (await texteVu(2000)).replace(/\s+/g, ' ').trim();
       seen.push(t.slice(0, 24));
       heights.push(
         await player
@@ -166,7 +199,7 @@ function prepare(state, code) {
       seen.every((t) => /^Orbit Clés API|Bonjour Alex/.test(t) && !/Welcome back/.test(t)),
       `${k} : r076 P2, copie fixe ou écran vivant dès le début, jamais la connexion ni une page blanche (${seen.join(' | ')})`,
     );
-    if (k === 'C' || k === 'E')
+    if (['C', 'E', 'F'].includes(k))
       ok(
         /Bonjour Alex/.test(seen[1]) && (await player.locator('iframe[data-fd-probe]').count()) === 0,
         `${k} : r076 P2, la page vivante prend la place en moins de 1,2 s (${seen.join(' | ')})`,
@@ -184,17 +217,14 @@ function prepare(state, code) {
       `${k} : r076 P3, la scène garde sa hauteur à la bascule (${heights.join(', ')})`,
     );
     const fixed = (await player.locator('.p-html-frame[data-fd-fixed]').count()) === 1;
-    const text = await page
-      .locator('body')
-      .innerText({ timeout: 5000 })
-      .catch(() => '');
+    const text = await texteVu(5000);
     const flat = text.replace(/\s+/g, ' ').trim();
-    if (k === 'C' || k === 'E')
+    if (['C', 'E', 'F'].includes(k))
       ok(
         !fixed &&
           /Bonjour Alex/.test(flat) &&
           (await player.getByText('Aucun lien à cet endroit', { exact: false }).count()) === 0,
-        `${k} : ${k === 'C' ? 'session lue par un GET enregistré' : 'redirection qui garde l’écran'}, la page vivante reste (« ${flat.slice(0, 40)} »)`,
+        `${k} : ${{ C: 'session lue par un GET enregistré', E: 'redirection qui garde l’écran', F: 'cadres non admis' }[k]}, la page vivante reste (« ${flat.slice(0, 40)} »)`,
       );
     else
       ok(
