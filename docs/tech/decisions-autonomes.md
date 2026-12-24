@@ -3634,3 +3634,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   d'adresse, de type et de taille, aucune permission de plus), puis par le service de fond en cas de refus. Les styles,
   scripts et données restent lus par le service de fond. Ce qui est lu ne sert qu'à la capture. Validé par le chef
   (24/12). Le contenu des cadres du même site (L12) devient le lot 17, côté extension seulement, sur le modèle de D7.
+- Lot 17, cadres du même site (L12) : recopiés à plat dans la copie fixe, côté extension seulement
+  (`lib/htmlFrames.ts`). Styles de la page annulés dans le bloc (`all: revert`), règles du cadre prioritaires, conditions
+  de média tranchées dans le cadre au moment de la copie. Exclus : cadres de moins de 2 px, de plus de 2 Mo, vides, et
+  cadre dans un cadre (un seul niveau). Un cadre d'un autre site reste annoncé (L9). Le contenu recopié passe par la
+  détection de données personnelles et le nettoyage commun, inchangé. Validé par le chef (24/12), version 0.4.2.
+- Lot 16 : une feuille de style d'impression garde sa condition dans la copie (D17) ; les fichiers d'une feuille de
+  style sont lus douze à la fois (D18, sites DSFR).
