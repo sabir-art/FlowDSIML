@@ -1,5 +1,5 @@
 import { Play } from 'lucide-preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { fmt, type Dict } from './i18n';
 
 /**
@@ -21,7 +21,8 @@ export function VideoButton({
   const [open, setOpen] = useState(false);
   const many = ids.length > 1;
   const items = () => [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
-  useEffect(() => {
+  // Avant l'affichage : une flèche pressée dès l'ouverture n'est pas perdue
+  useLayoutEffect(() => {
     if (!open) return;
     items()[0]?.focus();
     const away = (e: Event) => {

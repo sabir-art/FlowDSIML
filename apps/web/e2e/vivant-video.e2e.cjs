@@ -15,6 +15,21 @@ const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
   if (!c) process.exitCode = 1;
 };
+/** Attente bornée : aucune étape ne peut bloquer la tâche entière. */
+const avant = (promesse, ms, quoi) => {
+  let t;
+  return Promise.race([
+    promesse,
+    new Promise((_, non) => (t = setTimeout(() => non(new Error(`délai dépassé : ${quoi}`)), ms))),
+  ]).finally(() => clearTimeout(t));
+};
+/** Un cas : borné, et son échec n'empêche pas les suivants. */
+const cas = (nom, fn) => {
+  console.log(`-- ${nom}`);
+  return avant(fn(), 60000, nom).catch((e) =>
+    ok(false, `${nom} : ${e.message.split('\n').slice(0, 3).join(' ')}`),
+  );
+};
 const photo = async (p, nom) =>
   process.env.SHOTS_DIR &&
   p.screenshot({ path: `${process.env.SHOTS_DIR}/${nom}-${WIDTH}-${process.env.THEME ?? 'light'}.png` });
@@ -46,9 +61,20 @@ async function demarre(b, repond, code = PAGE, reste = {}) {
     null,
     { timeout: 8000 },
   );
-  let page;
-  for (const f of p.frames()) if (await f.locator('#v0').count()) page = f;
-  const cadre = async (sel, dans = page) => (await dans.$(sel)).contentFrame();
+  // La page capturée : seul cadre de la coque, elle-même seul cadre du lecteur
+  const page = p.frames().find((f) => f.parentFrame() && f.parentFrame().parentFrame() === p.mainFrame());
+  /** Cadre d'un élément, prêt à répondre ; sinon une erreur qui dit où il en est (Firefox peut ne jamais répondre). */
+  const cadre = async (sel, dans = page) => {
+    const f = await (await dans.waitForSelector(sel, { state: 'attached', timeout: 5000 })).contentFrame();
+    await avant(
+      f.waitForFunction(() => document.readyState === 'complete' && document.body?.firstElementChild, null, {
+        timeout: 5000,
+      }),
+      6000,
+      `cadre ${sel} muet (adresse ${f.url()}, demandes ${p.video.join(' ')})`,
+    );
+    return f;
+  };
   return { p, ctx, page, cadre };
 }
 const simule = (r) =>
@@ -63,7 +89,7 @@ const simule = (r) =>
   // ───────────────────────── Rien sans clic ─────────────────────────
   // Playwright simule un geste à chaque lecture de la page (5 s d'effet) : ici, on ne la lit plus avant l'envoi. Témoin :
   // le même envoi, fait par un vrai clic sur un bouton de la page, ouvre bien la couche.
-  {
+  await cas('sans clic', async () => {
     const seule = `${PAGE} setTimeout(function () { envoie('${ID}'); }, 11000);
       document.getElementById('faux').onclick = function () { envoie('${ID}'); };`;
     const { p, ctx, page } = await demarre(b, simule, seule);
@@ -83,8 +109,8 @@ const simule = (r) =>
       'témoin : le même message, pendant un clic, ouvre la couche',
     );
     await ctx.close();
-  }
-  {
+  });
+  await cas('encarts et couche', async () => {
     const { p, ctx, page, cadre } = await demarre(b, simule);
     const couche = p.locator('dialog.p-vlayer');
 
@@ -266,10 +292,10 @@ const simule = (r) =>
     ok((await fermee()) && (await rendu(v3)), 'fond voilé : couche fermée, focus rendu');
     ok((await page.evaluate(() => window.recus.length)) === 0, 'la page capturée ne reçoit aucun message');
     await ctx.close();
-  }
+  });
 
   // ───────────────────────── Cadres écrits dans la page (gardés à la capture, embedFrame.ts) ─────────────────────────
-  {
+  await cas('cadres écrits dans la page', async () => {
     const CARTE = 'https://www.openstreetmap.org/export/embed.html?bbox=1';
     const html = `<!doctype html><html lang="fr"><head><title>Accueil</title></head><body><h1>Accueil</h1><p>Écran capturé de la page</p>
       <iframe id="v0" width="400" height="225" src="https://www.youtube-nocookie.com/embed/${ID}"></iframe>
@@ -293,10 +319,10 @@ const simule = (r) =>
       'vidéo écrite dans la page : lue par-dessus',
     );
     await ctx.close();
-  }
+  });
 
   // ───────────────────────── Petite échelle : bouton du lecteur, sous la scène (spec §7) ─────────────────────────
-  {
+  await cas('petite échelle', async () => {
     const { p, ctx, page } = await demarre(b, simule);
     const bouton = p.locator('.p-vbtn-main');
     const couche = p.locator('dialog.p-vlayer');
@@ -357,10 +383,10 @@ const simule = (r) =>
     await couche.waitFor();
     ok(true, '« Lire la vidéo » ouvre la couche');
     await ctx.close();
-  }
+  });
 
   // ───────────────────────── Vidéo qui ne charge pas ─────────────────────────
-  {
+  await cas('vidéo qui ne charge pas', async () => {
     const { p, ctx, cadre } = await demarre(b, () => undefined);
     await (await cadre('#v0')).locator('button').click();
     const erreur = p.locator('.p-vlayer-error');
@@ -381,8 +407,9 @@ const simule = (r) =>
       .catch(() => false);
     ok(partie, '« Fermer » du message ferme la couche');
     await ctx.close();
-  }
-  await b.close();
+  });
+  await avant(b.close(), 10000, 'fermeture').catch(() => undefined);
+  process.exit();
 })().catch((e) => {
   console.error(e);
   process.exit(1);
