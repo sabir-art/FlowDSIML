@@ -17,7 +17,7 @@ export const fr = {
   destGone:
     'Cette démo n’existe plus, ou vous ne pouvez plus la modifier. Rien n’a été envoyé : vos captures restent dans ce navigateur.',
   addGone:
-    'Cette démo n’existe plus ou vous ne pouvez plus la modifier. Les captures restent ici : annulez l’ajout dans l’éditeur, puis relancez une capture pour une nouvelle démo.',
+    'Cette démo n’existe plus, ou vous ne pouvez plus la modifier. Vos captures restent dans ce navigateur : annulez l’ajout dans l’éditeur, puis relancez une capture pour une nouvelle démo.',
   // EXT-02 §5 : barre d'enregistrement et cadre des captures
   capBar: 'Capture',
   frameGroup: 'Cadre des prochaines captures',
