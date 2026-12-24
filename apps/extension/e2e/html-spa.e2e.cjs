@@ -226,7 +226,7 @@ const WS = '11111111-1111-1111-1111-111111111111';
   );
   ok(
     pages[0].removed.every((r) => r.group === 'pii' || !r.keepable) &&
-      pages[0].removed.some((r) => r.reason === 'frameThirdParty' && r.source === 'localhost'),
+      pages[0].removed.some((r) => r.reason === 'frameThirdParty' && r.source === '127.0.0.1'),
     'scripts et cadre tiers non gardables, source indiquée',
   );
   // Envoi en Sandbox : les pages sont reliées dans l'ordre des clics

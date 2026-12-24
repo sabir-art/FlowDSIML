@@ -171,26 +171,6 @@ async function boot() {
     return;
   }
   const total = captures.reduce((n, c) => n + detected(c).length, 0);
-  const withHits = captures.filter((c) => detected(c).length > 0).length;
-  const sum = $('summary');
-  sum.hidden = false;
-  sum.className = `rv-alert ${total ? 'rv-alert--warning' : 'rv-alert--info'}`;
-  sum.replaceChildren(
-    ...(total ? [icon(TriangleAlert, 18)] : []),
-    total
-      ? h(
-          'p',
-          {},
-          h(
-            'strong',
-            {},
-            tr('summary', { count: total, captures: tr('capturesCount', { count: withHits }) }),
-          ),
-          ' ',
-          tr('summaryHelp'),
-        )
-      : h('p', {}, tr('none')),
-  );
   render();
   // L60 §3 : sans donnée repérée, pas d'écran de vérification : l'envoi part tout de suite, la barre de
   // l'onglet capturé montre l'avancement (cet onglet reste en arrière-plan)
@@ -214,7 +194,44 @@ async function showSelf() {
   if (self?.id !== undefined) await browser.tabs.update(self.id, { active: true }).catch(() => undefined);
 }
 
+/**
+ * Bandeau du haut. Il suit l'état des détections, comme le bouton d'envoi (recette UX du lot 15) :
+ * « 2 détections · 1 sera floutée », « 2 détections · aucune ne sera floutée ».
+ */
+let summaryState = '';
+function renderSummary() {
+  const found = captures.flatMap((c) => detected(c));
+  const blurred = found.filter((z) => z.blur).length;
+  // Le bandeau est une alerte : il n'est réécrit (donc relu par un lecteur d'écran) que si l'état change
+  const state = `${found.length}:${blurred}`;
+  if (state === summaryState) return;
+  summaryState = state;
+  const sum = $('summary');
+  sum.hidden = false;
+  sum.className = `rv-alert ${found.length ? 'rv-alert--warning' : 'rv-alert--info'}`;
+  sum.replaceChildren(
+    ...(found.length ? [icon(TriangleAlert, 18)] : []),
+    found.length
+      ? h(
+          'p',
+          {},
+          h(
+            'strong',
+            {},
+            tr('summaryState', {
+              detections: tr('captureCount', { count: found.length }),
+              blurred: blurred ? tr('willBlur', { count: blurred }) : tr('willBlurNone'),
+            }),
+          ),
+          ' ',
+          tr(blurred ? 'summaryHelp' : 'summaryHelpNone'),
+        )
+      : h('p', {}, tr('none')),
+  );
+}
+
 function render() {
+  renderSummary();
   renderRail();
   renderStage();
   renderPanel();

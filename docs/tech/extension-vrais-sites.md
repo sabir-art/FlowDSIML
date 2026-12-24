@@ -1,4 +1,4 @@
-# L'extension sur de vrais sites (lots 14 et 15)
+# L'extension sur de vrais sites (lots 14 à 17)
 
 Demande du propriétaire : tester l'extension sur de vrais sites riches, pas seulement sur nos pages de
 test. Mesures des 19 et 20 décembre, avec l'extension (alors en version 0.3.9) **construite et chargée** dans Chromium.
@@ -220,4 +220,125 @@ reste affiché (`e2e/barre-etroite.e2e.cjs` : 270 contrôles au lieu de 274, tou
 | L13 | Un Sandbox d'une seule page n'a aucune zone cliquable. | L'aperçu de l'app affiche son avertissement « Aucune zone cliquable ». | Normal : il faut au moins deux pages, ou ajouter une zone dans l'éditeur. |
 | L14 | Revenir sur une page déjà copiée crée une nouvelle copie. | Catalogue : « All products » trois fois (au départ, après « Home », après « next »), nommées par leur clic depuis P3. | Voulu : chaque passage peut montrer un état différent. |
 | L10 | (rappel) L'enregistrement vivant rejoué par le banc diffère du site quand la page se construit par scripts. | Vite : 86,9 % (la page rejouée hors de son adresse affiche « 404 » ; l'aperçu de la vraie app, lui, affiche la page). | Même piste que L3, côté lecteur. |
+
+---
+
+# Lot 16 : éditeurs de texte, tableaux, cartes, graphiques et sites en français
+
+Demande du chef d'orchestre après le lot 15. Mesures du 24 décembre, extension 0.4.1 **construite et
+chargée** dans Chromium, même méthode (faux Supabase, ouverture de chaque envoi dans la vraie app).
+Sites : `apps/extension/e2e/banc/vrais-sites-lot16.cjs`.
+
+## 12. Sites et gestes du lot 16
+
+| Famille | Site | Gestes joués |
+|---|---|---|
+| Éditeur de texte | ProseMirror (exemple de base) | saisie d'une phrase, bouton du menu (icône seule), menu « Insert », titre |
+| Éditeur de texte | Lexical (bac à sable) | saisie, « gras », menu « Insert », « Horizontal Rule » |
+| Éditeur de texte dans un cadre | TinyMCE (exemple de base, cadre du même site) | titre, saisie dans le cadre, « Bold » |
+| Tableau | DataTables | tri par « Age », recherche, clic sur une ligne, page suivante |
+| Tableau | Tabulator | tri par « Name », cellule, titre |
+| Carte | Leaflet (exemple complet) | zoom, marqueur, glisser la carte, clic sur la carte |
+| Carte | OpenStreetMap (interface en français) | zoom, bouton « Couches », glisser la carte |
+| Graphique (canevas) | Chart.js | « Randomize », « Add Dataset », clic sur le graphique, autre page |
+| Graphique dans un cadre | ECharts (éditeur d'exemples, cadre du même site) | clic sur le graphique, « Run » |
+| Site en français | service-public.gouv.fr (fiche pratique) | refus des cookies, titre, deux volets dépliables, autre fiche |
+| Site en français | Insee (tableau de chiffres) | titre, cellule du tableau, lien « Niveaux géographiques » |
+| Site en français | Wikipédia (grand tableau triable) | en-tête triable, ligne, lien vers un article, titre |
+
+Écarté : le bac à sable de Quill, dont l'éditeur vit dans un cadre d'un **autre** site (limite L9).
+
+## 13. Tableau site × mode du lot 16
+
+| Site | Page | Élément | HTML guidée | Sandbox | Vidéo | Ouverture dans l'app |
+|---|---|---|---|---|---|---|
+| ProseMirror | OK | OK | OK (L5) | OK (L5) | OK (P5) | OK |
+| Lexical | OK | OK | OK | OK (L10) | OK | OK |
+| TinyMCE (cadre) | OK | OK | Limite (L12) | Limite (L12) | OK | OK |
+| DataTables | OK | OK | OK | OK | OK | OK |
+| Tabulator | OK | OK | OK (L15) | OK (L15) | OK | OK |
+| Leaflet | OK | OK | Corrigé (D15) | Corrigé (D15) | OK | OK |
+| OpenStreetMap | OK | OK | Corrigé (D15, D17) | Corrigé (D15, D17) | OK | OK |
+| Chart.js | OK | OK | Corrigé (D16) | Corrigé (D16) | OK | OK |
+| ECharts (cadre) | OK | OK | Limite (L12) | Limite (L12) | OK | OK |
+| service-public | OK | OK | Corrigé (D18) | non rejoué | OK | OK |
+| Insee | OK | OK | OK | OK | OK | OK |
+| Wikipédia (tableau) | OK | OK | OK | OK | OK | OK |
+
+service-public, Sandbox : non rejoué après la correction D18. Le site a une protection contre les robots
+qui a fini par bloquer le banc (réponses vides, puis sa page « Service-public.fr renforce temporairement sa
+sécurité ») ; je n'ai pas insisté. La démo HTML guidée, elle, a été rejouée : 2 pages, copie fixe à 100 %.
+
+Mesures après les corrections D15 et D17, sur les vrais sites : Leaflet, copie fixe **7 % → 100 %** ;
+OpenStreetMap, copie fixe **21 % → 99,8 %** et enregistrement vivant **38 % → 99,8 %**.
+
+Ce qui marche bien, à retenir : un **graphique dessiné sur un canevas** est copié en image, identique au
+site (Chart.js : 100 %) ; les **tableaux** triés, filtrés et paginés donnent une page par état (DataTables :
+4 pages nommées « Zero configuration », « Age », « Search: », « Systems Administrator ») ; le texte d'un
+éditeur « contenteditable » est dans la copie ; les sites en français passent sans défaut propre à la langue.
+
+## 14. Défauts trouvés et corrigés au lot 16
+
+| | Défaut | Où on le voit | Correctif | Test local |
+|---|---|---|---|---|
+| D15 | **Cartes perdues dans la copie HTML.** Pour ranger une image dans la copie, l'extension la relisait depuis son service de fond : la demande ne disait pas de quelle page elle venait. Le serveur de tuiles d'OpenStreetMap répond alors par une image « accès bloqué » (avec un code de réussite) : chaque tuile de la carte était remplacée par cette image. | Leaflet : fidélité de la copie **7 %** ; OpenStreetMap : **21 %**. Toute carte à tuiles d'un logiciel métier est concernée. | Une image ou une police est d'abord relue depuis la page elle-même, comme le fait le site (même règle d'adresses, de types et de tailles) ; si le site ne l'autorise pas, le service de fond prend le relais comme avant. `entrypoints/htmlbar.content.ts`, `lib/assetFetch.ts`. Après : Leaflet **100 %**, OpenStreetMap **72 %**, puis **99,8 %** avec D17. | `e2e/html-image-provenance.e2e.cjs` (rouge avant : « ACCES-BLOQUE » dans la copie ; vert après) |
+| D16 | Le nom d'une étape commençait par l'ancre du titre : « # Vertical Bar Chart ». | Chart.js (documentation VuePress) | Le lien d'ancre d'un titre (« # », « ¶ ») n'est plus lu dans le nom de l'écran. `lib/screenChange.ts` | `lib/screenChange.test.ts` |
+| D17 | **La feuille de style d'impression s'appliquait à l'écran dans la copie.** La copie range toutes les feuilles du site dans une seule ; une feuille réservée à l'impression (`media="print"`) y perdait sa condition. Ce que le site masque à l'impression (en-tête, menus, boutons, panneaux) disparaissait de la copie. | OpenStreetMap : en-tête, panneau de gauche et boutons de la carte absents (fidélité 72 %). Tout site qui a une feuille d'impression est concerné. | Chaque feuille garde sa condition de média dans la copie fixe (`@media print { … }`) et dans l'enregistrement vivant ; une feuille de rechange (« alternate ») n'est plus appliquée. `lib/htmlCapture.ts`, `lib/liveCapture.ts`. Vérifié sur le vrai site : en-tête, panneau et boutons à la même place que sur le site (fidélité 99,8 %). | `e2e/html-feuille-impression.e2e.cjs` (rouge avant : menu, outils, volet et pied masqués), `lib/liveCapture.test.ts` |
+| D18 | **La copie ne finissait pas sur un site de l'État.** La feuille de style du design DSFR référence 726 icônes et 20 polices ; la copie les relisait une à une, et la barre restait plus d'une minute sur « Capture de la page… » (aucune page copiée pendant l'essai). | service-public.gouv.fr ; tout site au design DSFR, et plus généralement toute feuille riche en icônes | Les images et polices d'une feuille sont lues par douze à la fois et rangées en une passe ; chaque ressource n'est lue qu'une fois par copie (copie fixe et enregistrement vivant partagés). `lib/htmlCapture.ts`, `lib/liveCapture.ts` | `e2e/html-feuille-icones.e2e.cjs` (240 icônes de 100 ms : page non copiée en 45 s avant ; 4,8 s après) |
+| P8 | Libellés doublés « GitHub GitHub » dans « Liens externes » de l'éditeur (constat du lot 15) : le titre caché de l'icône svg était lu avec le texte du lien. | Vite, tout lien « icône + texte » | Le libellé d'un lien est son texte affiché, sans le titre de ses icônes ; un lien à icône seule prend son nom accessible, son `title`, puis le titre de l'icône. `lib/labelText.ts`, `lib/htmlCapture.ts` | `lib/labelText.test.ts` |
+
+## 15. Limites vues au lot 16
+
+| | Limite | Ce que voit la personne | Suite possible |
+|---|---|---|---|
+| L12 | (rappel, confirmée) Le contenu d'un **cadre** n'est pas dans la copie HTML. | TinyMCE : l'éditeur est vide dans la copie (son texte vit dans un cadre). ECharts : la zone du graphique est vide. Avec jQuery UI et W3Schools au lot 15, cela fait **4 sites sur 23**, dont l'éditeur de texte le plus répandu des logiciels métier. | À remonter en priorité : recopier à plat un cadre du même site dans la copie fixe. Faisable côté extension, comme les composants (D7), sans toucher au nettoyage commun. |
+| L15 | La détection floute trop sur une page de démonstration de tableaux. | Tabulator : en plus des noms et dates de naissance fictifs du tableau (attendu), un titre et un paragraphe de la page sont floutés (168 remplacements). | La vérification avant l'envoi permet de les garder un à un. À examiner : pourquoi ce titre est pris pour un nom. |
+| L10 | (rappel) L'enregistrement vivant rejoué par le banc reste vide pour une application construite par ses scripts. | Lexical : 25 % ; Leaflet : 2 %. La copie fixe est à 100 %. | Même piste que L3, côté lecteur. |
+
+---
+
+# Lot 17 : les cadres du même site dans la copie HTML (version 0.4.2)
+
+Décision du chef d'orchestre du 24 décembre, sur la limite L12 : le contenu d'un cadre (iframe) manquait
+dans la copie HTML sur 4 sites sur 23, dont l'éditeur de texte le plus répandu des logiciels métier.
+
+## 16. Ce qui change
+
+Un cadre dont le document est lisible depuis la page (même site ; aucune permission de plus, manifeste
+inchangé) est recopié **à plat** dans la copie fixe, sur le modèle des composants (D7) :
+
+- le cadre devient un bloc de sa taille (bordure comprise), qui contient le corps de son document ;
+- ses styles sont recopiés, limités à ce bloc ; ils priment sur ceux de la page, et ceux de la page ne
+  débordent pas dans le bloc (ils y sont annulés, comme dans un document neuf) ;
+- une règle conditionnée à la largeur est tranchée pour la largeur du **cadre**, pas celle de la page ;
+- son contenu passe par les mêmes protections que le reste : détection et remplacement des données
+  personnelles, images rangées dans la copie, cases cochées gardées, scripts retirés, puis le nettoyage
+  commun, inchangé ;
+- un cadre écrit par un script (sans adresse) est recopié aussi ;
+- un cadre d'un **autre** site n'est pas lisible : rien ne change pour lui (limite L9).
+
+Code : `lib/htmlFrames.ts` (un sujet, trois sections), branché dans `lib/htmlCapture.ts`.
+Tests : `e2e/html-cadre-meme-site.e2e.cjs` (12 contrôles ; rouge avant sur le contenu, les styles, la largeur, l'image, la case et le cadre écrit par script), `lib/htmlFrames.test.ts`.
+
+## 17. Mesures sur les quatre sites cibles (démo HTML guidée)
+
+| Site | Avant | Après | Ce que montre la copie |
+|---|---|---|---|
+| TinyMCE (éditeur dans un cadre) | éditeur vide, 94,7 % | **96,1 %** | le texte de l'éditeur, avec titres, gras, couleurs et liens, comme sur le site |
+| jQuery UI « Sortable » | liste absente, 94,6 % | **99,5 %** | les sept éléments de la liste, à leur place |
+| W3Schools (formulaire à étapes) | formulaire absent, 88,2 % | **91,2 %** | le formulaire « Register », ses champs et son bouton ; l'écart restant vient de la publicité vidéo d'un autre site, absente de la copie |
+| ECharts (graphique dans un cadre) | graphique absent, 99,2 % | 98,7 % | le graphique, copié en image ; il est posé quelques pixels plus bas que sur le site |
+
+Les chiffres comparent l'image de la copie à celle du site, pixel par pixel : un contenu absent sur fond
+blanc coûtait peu de points, d'où des écarts modestes pour un gain visible très net.
+
+## 18. Limites du lot 17
+
+| | Limite | Ce que voit la personne | Suite possible |
+|---|---|---|---|
+| L17 | Un cadre **dans** un cadre n'est pas recopié. | Sa place reste vide dans le bloc du cadre parent. | Recopier en profondeur, si un vrai site le demande. |
+| L18 | Le bloc s'ouvre en haut du document du cadre. | Un cadre que la personne avait fait défiler est montré depuis le haut ; on peut le faire défiler dans la copie. | Reprendre la position de défilement. |
+| L19 | Les unités liées à la fenêtre (`vh`, `vw`) valent pour la page, pas pour le cadre. | Un élément dimensionné en `100vh` dans le cadre peut être plus grand que dans le site. | Réécrire ces unités en pixels au moment de la copie. |
+| L20 | Seule la copie fixe est concernée. | L'enregistrement vivant d'un Sandbox garde son comportement d'avant pour les cadres. | À voir avec le lecteur. |
+| L9 | (rappel) Un cadre d'un autre site n'est pas copié. | Vidéo ou publicité d'un autre site : place vide. | Demanderait de changer le manifeste. |
 

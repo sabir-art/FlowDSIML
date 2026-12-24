@@ -1,5 +1,6 @@
 import { freezeFormState } from './htmlFormState';
 import { cloneFlat, shadowRoots } from './htmlShadow';
+import { frameCss, importFrames } from './htmlFrames';
 import type { LiveRaw } from './liveCapture';
 import { frameImage, videoFrames } from './videoFrames';
 import { isVisible, openMenu, screenName } from './screenChange';
@@ -20,6 +21,7 @@ import {
 import { PII_ATTR, type PiiOriginal } from './htmlKeep';
 import { hideWidget, thirdPartyScriptSites, thirdPartyWidgets } from './htmlWidgets';
 import { scanNodes } from './scan';
+import { linkLabel } from './labelText';
 
 /**
  * A8 (L20) : capture HTML de la page courante, dans la page (script de contenu). Copie du DOM
@@ -85,23 +87,41 @@ const abs = (u: string, base: string) => {
   }
 };
 
-/** Remplace les url(...) d'un CSS par des data: (images et polices). */
+/** Lectures menées de front pour les images et polices d'une feuille de style. */
+const CSS_FETCH_POOL = 12;
+const CSS_URL = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g;
+
+/**
+ * Remplace les url(...) d'un CSS par des data: (images et polices).
+ * Lot 16 (D18) : les adresses sont lues par douze à la fois, puis remplacées en une passe. Lues une à une,
+ * les 746 icônes et polices référencées par la feuille d'un site de l'État (DSFR) prenaient plus d'une
+ * minute, pendant laquelle la barre restait sur « Capture de la page… ».
+ */
 async function inlineCssUrls(css: string, base: string, fetchAsset: FetchAsset, budget: { left: number }) {
   const urls = new Set<string>();
-  for (const m of css.matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g))
+  for (const m of css.matchAll(CSS_URL))
     if (m[2] && !m[2].startsWith('data:') && !m[2].startsWith('#')) urls.add(m[2]);
-  for (const u of urls) {
-    const full = abs(u, base);
-    if (!/^https?:/.test(full) || budget.left <= 0) {
-      css = css.split(u).join('');
-      continue;
+  if (!urls.size) return css;
+  const got = new Map<string, string>();
+  const todo = [...urls];
+  const worker = async () => {
+    for (let u = todo.shift(); u !== undefined; u = todo.shift()) {
+      const full = abs(u, base);
+      // Adresse illisible, ou place épuisée dans la copie : l'adresse est retirée
+      if (!/^https?:/.test(full) || budget.left <= 0) {
+        got.set(u, '');
+        continue;
+      }
+      const kind = /\.(woff2?|ttf|otf|eot)(\?|#|$)/i.test(full) ? 'font' : 'image';
+      const data = await fetchAsset(full, kind);
+      budget.left -= data?.length ?? 0;
+      got.set(u, data ?? '');
     }
-    const kind = /\.(woff2?|ttf|otf|eot)(\?|#|$)/i.test(full) ? 'font' : 'image';
-    const data = await fetchAsset(full, kind);
-    budget.left -= data?.length ?? 0;
-    css = css.split(u).join(data ?? '');
-  }
-  return css;
+  };
+  await Promise.all(Array.from({ length: Math.min(CSS_FETCH_POOL, todo.length) }, worker));
+  return css.replace(CSS_URL, (whole: string, _q: string, u: string) =>
+    got.has(u) ? whole.replace(u, () => got.get(u) ?? '') : whole,
+  );
 }
 
 async function collectCss(
@@ -125,16 +145,28 @@ async function collectCss(
     const parts: string[] = [];
     for (const r of [...rules]) {
       if (r instanceof CSSImportRule && r.styleSheet)
-        parts.push(await read(r.styleSheet, r.href ? abs(r.href, base) : base));
+        parts.push(await scoped(r.styleSheet, r.href ? abs(r.href, base) : base, r.media?.mediaText ?? ''));
       else parts.push(r.cssText);
     }
     return inlineCssUrls(parts.join('\n'), sheet.href ?? base, fetchAsset, budget);
+  };
+  /**
+   * Lot 16 (D17) : une feuille réservée à un média (`media="print"` sur le lien, sur la balise style ou sur
+   * l'@import) garde sa condition dans la copie. Toutes les feuilles sont rangées dans une seule : sans
+   * cela, la feuille d'impression du site s'appliquait à l'écran (en-tête, boutons et panneaux masqués).
+   */
+  const scoped = async (sheet: CSSStyleSheet, base: string, own = ''): Promise<string> => {
+    const css = await read(sheet, base);
+    // `own` : condition écrite sur la règle @import (selon la version de Chrome, la feuille importée ne la
+    // porte pas elle-même)
+    const media = (own || sheet.media?.mediaText || '').trim();
+    return css && media && media.toLowerCase() !== 'all' ? `@media ${media} {\n${css}\n}` : css;
   };
   for (const sheet of [...document.styleSheets]) {
     const owner = sheet.ownerNode as Element | null;
     if (owner?.closest('[data-fd-ui]')) continue;
     if (sheet.disabled) continue;
-    out.push(await read(sheet, location.href));
+    out.push(await scoped(sheet, location.href));
   }
   if (extra) out.push(await inlineCssUrls(extra, location.href, fetchAsset, budget));
   return sanitizeCss(out.join('\n'));
@@ -185,6 +217,27 @@ export async function captureHtml(
     clone = live.cloneNode(true) as HTMLElement;
     map = mapClone(live, clone);
   }
+  // Lot 17 : cadres du même site recopiés à plat dans la copie. Leur contenu rejoint la table des nœuds :
+  // il passe par la même détection de données personnelles, les mêmes images et le même nettoyage.
+  const flat = importFrames(document, map);
+  for (const f of flat) {
+    try {
+      detections.push(...scanNodes(f.inner.body));
+    } catch {
+      /* cadre devenu illisible pendant la copie : son contenu reste sans détection propre */
+    }
+    for (const c of Array.from(f.inner.querySelectorAll('canvas'))) {
+      try {
+        canvasData.set(c, c.toDataURL('image/webp', 0.85));
+      } catch {
+        /* canvas « tainted » : laissé vide */
+      }
+    }
+  }
+  // Styles des cadres, limités à leur bloc : lus tout de suite, avant que la page ne change
+  const frameStyles = Promise.all(
+    flat.map((f) => frameCss(f.inner, f.id, (href) => fetchAsset(href, 'css')).catch(() => '')),
+  );
   // Cases, boutons radio, listes : l'état affiché, pas seulement les attributs d'origine
   freezeFormState(map);
 
@@ -241,6 +294,7 @@ export async function captureHtml(
       if (el.hasAttribute(a)) el.setAttribute(a, neutralText(el.getAttribute(a) ?? ''));
 
   // Liens de la page : sélecteur calculé sur la page, libellé lu dans la copie (déjà neutralisée)
+  const linkLabelOf = (copy: Element | undefined) => (copy ? linkLabel(copy) : '');
   const links: HtmlCapture['links'] = [];
   // Lien de la copie → son sélecteur sur la page (pour « Garder » un lien externe)
   const linkOf = new Map<Element, { sel: string; href: string }>();
@@ -248,12 +302,12 @@ export async function captureHtml(
     if (a.closest('[data-fd-ui]')) continue;
     // Pages liées B : un lien e-mail compte parmi les liens ignorés, sans jamais garder l'adresse
     if (/^mailto:/i.test(a.href)) {
-      const label = ((map.get(a) as Element | undefined)?.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const label = linkLabelOf(map.get(a) as Element | undefined);
       links.push({ sel: stableSelector(a), href: 'mailto:', label: label.slice(0, 120) });
       continue;
     }
     if (!/^https?:/.test(a.href)) continue;
-    const label = ((map.get(a) as Element | undefined)?.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const label = linkLabelOf(map.get(a) as Element | undefined);
     const sel = stableSelector(a);
     links.push({ sel, href: a.href, label: label.slice(0, 120) });
     const copy = map.get(a) as Element | undefined;
@@ -300,9 +354,13 @@ export async function captureHtml(
     el.replaceWith(frameImage(el, v, src));
   }
   // Images de la page, arbres cachés compris (toutes passent en data:, la copie ne lit rien sur le réseau)
-  const imgs = roots.length
-    ? [...map.keys()].filter((n): n is HTMLImageElement => n instanceof HTMLImageElement)
-    : [...document.querySelectorAll('img')];
+  const imgs = [
+    ...(roots.length
+      ? [...map.keys()].filter((n): n is HTMLImageElement => n instanceof HTMLImageElement)
+      : [...document.querySelectorAll('img')]),
+    // Images des cadres recopiés (d'une autre fenêtre : relevées à part)
+    ...flat.flatMap((f) => Array.from(f.inner.querySelectorAll('img'))),
+  ];
   for (const img of imgs) {
     const el = map.get(img) as HTMLImageElement | undefined;
     if (!el || el.hasAttribute('data-fd-canvas')) continue;
@@ -325,7 +383,11 @@ export async function captureHtml(
     );
 
   // Feuilles de style → un seul <style>
-  const css = await collectCss(fetchAsset, budget, shadowCss);
+  const css = await collectCss(
+    fetchAsset,
+    budget,
+    [shadowCss, ...(await frameStyles)].filter(Boolean).join('\n'),
+  );
   for (const s of [...clone.querySelectorAll('style, link')]) s.remove();
   const head =
     clone.querySelector('head') ?? clone.insertBefore(document.createElement('head'), clone.firstChild);

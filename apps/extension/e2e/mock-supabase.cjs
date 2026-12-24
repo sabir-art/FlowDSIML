@@ -261,6 +261,8 @@ http
         res.writeHead(200, { 'content-type': 'text/javascript' });
         return res.end('window.__suivi = (window.__suivi || 0) + 1;');
       }
+      // Cadre d'un AUTRE site pour la page d'essai : il est appelé par 127.0.0.1, la page par localhost.
+      // (Depuis le lot 17, un cadre du même site est recopié dans la copie : il ne serait plus « retiré ».)
       if (req.url.startsWith('/spa-cadre')) {
         res.writeHead(200, { 'content-type': 'text/html' });
         return res.end('<html><body><p>Cadre intégré fictif</p></body></html>');
@@ -283,7 +285,7 @@ http
             '<button id="reglages" type="button">Réglages</button><button id="aide" type="button">Aide</button>' +
             '<button id="plus" type="button" aria-expanded="false">Plus</button></nav>' +
             '<div id="liste" role="menu" hidden></div>' +
-            '<main id="vue"></main><iframe src="/spa-cadre" title="Cadre fictif" width="200" height="60"></iframe>' +
+            '<main id="vue"></main><iframe src="http://127.0.0.1:54400/spa-cadre" title="Cadre fictif" width="200" height="60"></iframe>' +
             '<script>(function(){' +
             'var vues={"/spa":"<h1>Accueil</h1><p>Bienvenue dans l\u2019appli fictive.</p>",' +
             '"/spa/clients":"<h1>Clients</h1><ul><li>Société Exemple</li><li>Mairie de Testville</li></ul>",' +
@@ -330,7 +332,7 @@ http
             '<body style="font-family:sans-serif"><h1>Fiche client</h1><p id="suivi">Suivi par Camille MARTIN</p>' +
             '<p id="mail">Contact : camille.martin@exemple.example</p>' +
             '<form action="/envoi" method="post" aria-label="Recherche"><input name="q"><button type="button">Chercher</button></form>' +
-            '<iframe src="/spa-cadre" title="Cadre fictif" width="200" height="60"></iframe>' +
+            '<iframe src="http://127.0.0.1:54400/spa-cadre" title="Cadre fictif" width="200" height="60"></iframe>' +
             '<p><a id="aide" href="https://aide.example.com/guide">Aide en ligne</a> ' +
             '<a id="cg" href="https://legal.example.com/cg">Conditions générales</a> ' +
             '<a id="vieux" href="http://ancien.example.com/">Ancien site</a></p>' +

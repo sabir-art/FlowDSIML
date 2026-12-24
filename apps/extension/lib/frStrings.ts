@@ -97,7 +97,7 @@ export const fr = {
   // Lot 14 (décision UX du 20/12) : le focus entre dans un cadre que la barre ne peut pas écouter
   frameTitle: 'Les clics dans ce cadre ne sont pas capturés',
   frameSubClicks: 'Cliquez à côté du cadre pour garder l’écran.',
-  frameSubHtml: 'Utilisez « Ajouter cette page » pour garder l’écran.',
+  frameSubHtml: 'Utilisez «\u00a0Ajouter cette page\u00a0» pour garder l’écran.',
   frameVideo: 'Les clics dans ce cadre ne sont pas repérés.',
   retry: 'Réessayer',
   back: 'Retour',
@@ -336,14 +336,14 @@ export const fr = {
   // Vérification : capture prise après la dernière étape à remplir
   newStep: 'Nouvelle étape',
   // « Ajouter à une démo » depuis le popup : destination et bouton de la vérification des captures
-  appendDest: 'Destination : ajout à « {{demo}} », à la fin',
+  appendDest: 'Destination : ajout à «\u00a0{{demo}}\u00a0», à la fin',
   appendSend_one: 'Flouter et ajouter {{count}} étape',
   appendSend_other: 'Flouter et ajouter {{count}} étapes',
   // A8 : capture HTML
   typeHtml: 'Capture HTML',
   typeHtmlHelp: 'Page reproduite et modifiable',
   htmlHelp:
-    'Chaque page visitée après un clic est copiée avec ses scripts : champs vidés, données personnelles remplacées. Pour une application à page unique, utilisez « Capturer cette page ».',
+    'Chaque page visitée après un clic est copiée avec ses scripts : champs vidés, données personnelles remplacées. Pour une application à page unique, utilisez «\u00a0Capturer cette page\u00a0».',
   startHtml: 'Démarrer la capture HTML',
   // EXT-CONNECT : capture demandée depuis un Sandbox de l'app
   attachNote: 'Page demandée depuis le Sandbox\u00a0: elle y sera ajoutée après vérification.',
@@ -373,7 +373,7 @@ export const fr = {
   hrTitle: 'Vérification de la capture HTML',
   hrPages: 'Pages capturées',
   hrHelp:
-    'Pages protégées : champs vidés, données personnelles remplacées par « Xxxxxx » et floutées. Rien n’est envoyé avant « Envoyer ».',
+    'Pages protégées : champs vidés, données personnelles remplacées par «\u00a0Xxxxxx\u00a0» et floutées. Rien n’est envoyé avant «\u00a0Envoyer\u00a0».',
   hrType: 'Type de démo',
   hrGuided: 'Démo HTML',
   hrGuidedHelp: 'Une étape par page, dans l’ordre de la capture',
@@ -429,7 +429,7 @@ export const fr = {
   // Lot 15 (P2) : en HTML et en Sandbox, une étape est un écran copié, pas un clic
   barHtmlNote: 'Chaque nouvel écran devient une étape',
   htmlSameScreen: 'Même écran\u00a0: rien de nouveau à copier.',
-  htmlSameScreenHint: 'Utilisez « Ajouter cette page » pour garder cet état.',
+  htmlSameScreenHint: 'Utilisez «\u00a0Ajouter cette page\u00a0» pour garder cet état.',
   barSandboxNote: 'Chaque page visitée est ajoutée',
   barAddPage: 'Ajouter cette page',
   barClicksSeen_one: '{{n}} clic repéré',

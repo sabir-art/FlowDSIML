@@ -116,6 +116,16 @@ describe('Sandbox v2 : enregistrement vivant (extension)', () => {
     expect(raw.responses[1]!.body).toBe('[{"nom":"Durand"}]');
   });
 
+  it('feuilles de style (lot 16, D17) : la feuille d’impression garde sa condition, la feuille de rechange est écartée', async () => {
+    const source = `<!doctype html><html><head><link rel="stylesheet" href="/ecran.css">
+<link rel="stylesheet" media="print" href="/impression.css">
+<link rel="alternate stylesheet" href="/sombre.css" title="Sombre"></head><body><nav>Menu</nav></body></html>`;
+    const raw = (await collectLive({ source, pageUrl: PAGE, recorded: [], get }))!;
+    const doc = new DOMParser().parseFromString(raw.html, 'text/html');
+    const styles = [...doc.querySelectorAll('style')];
+    expect(styles.map((st) => st.getAttribute('media'))).toEqual([null, 'print']);
+    expect(doc.querySelectorAll('link').length).toBe(0);
+  });
   it('sans source lisible : pas d’enregistrement vivant', async () => {
     expect(await collectLive({ source: null, pageUrl: PAGE, recorded: [], get })).toBeNull();
   });

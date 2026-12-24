@@ -3691,22 +3691,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
     zone de la courbe est focalisable (flèches, Début, Fin, Échap), son nom est le titre du graphique ;
   - Z1-09 : toute évolution « en écart » (base de moins de 10) s'affiche « +1 vs 30 j préc. », à toutes les
     largeurs, pas seulement les Leads ; « +1 vs 6 sur les 30 j précédents » passe en info-bulle.
-## 24/12 · Extension 0.4.1, lot 15 « vrais sites » (dev extension, validé par le chef et la lead UX)
-
-- Adresse sensible (D11) : avant tout envoi, les valeurs des paramètres au nom sensible (pass, pwd, secret, token, jeton,
-  key, auth, session, sid, code, otp, signature, credential) et celles où la détection reconnaît une donnée personnelle
-  sont remplacées par `***` ; les identifiants écrits dans l'adresse (`user:motdepasse@`) sont retirés. Le reste de
-  l'adresse ne change pas. Cette fuite justifie de publier la 0.4.1 à la place de la 0.4.0.
-- Copie HTML pendant un changement d'écran (D14) : une seule page peut attendre derrière une copie en cours.
-- Noms d'étapes (P3) : le nom du site n'est retiré que s'il est commun à au moins 2 pages ; un sigle court reste en
-  capitales.
-- Nom d'un repère (P4) : l'ordre déjà recetté (L63) est gardé, aria-label avant le texte visible (recette UX 015fbe16).
-- Barre réduite (P6) : en vidéo, la pastille montre le chronomètre ; les panneaux ancrés à la barre sont masqués quand
-  elle est réduite. La pastille compte les zones qui seront floutées (P7). Sans rien à flouter : « Ajouter n étapes »
-  depuis « Ajouter à une démo » (P1).
-- Contenu des cadres dans la copie HTML (L12) : reporté (chantier du nettoyage commun de `packages/core`), noté en dette.
-- Test de l'adresse sensible : le mot de passe d'essai fictif déclenchait gitleaks ; sur `main`, le renommage de la
-  constante est fusionné au commit d'origine, la chaîne signalée n'entre donc pas dans l'historique de `main`.
 - r109 B3, après la CI de 4be7fc4f : la section visible du sommaire n'a plus de filet de 2 px à gauche (la planche
   le demandait, la règle du client l'interdit : scripts/check-left-bars.mjs) ; elle garde le fond doux et le texte
   en 600. Les entrées sont espacées de 8 px (§18.6) et prennent l'anneau extérieur au clavier (FIELD-01 §11.4).
@@ -3725,6 +3709,34 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   originaux masqués). « ← » et Échap vident et referment la recherche (barre compacte seulement) : sinon un champ non
   vide ne se refermerait jamais. Fermée, « Prise en main » rend le focus à « Actions de la page » quand son bouton
   est replié.
+
+## 24/12 · Extension 0.4.1, lot 15 « vrais sites » (dev extension, validé par le chef et la lead UX)
+
+- Adresse sensible (D11) : avant tout envoi, les valeurs des paramètres au nom sensible (pass, pwd, secret, token, jeton,
+  key, auth, session, sid, code, otp, signature, credential) et celles où la détection reconnaît une donnée personnelle
+  sont remplacées par `***` ; les identifiants écrits dans l'adresse (`user:motdepasse@`) sont retirés. Le reste de
+  l'adresse ne change pas. Cette fuite justifie de publier la 0.4.1 à la place de la 0.4.0.
+- Copie HTML pendant un changement d'écran (D14) : une seule page peut attendre derrière une copie en cours.
+- Noms d'étapes (P3) : le nom du site n'est retiré que s'il est commun à au moins 2 pages ; un sigle court reste en
+  capitales.
+- Nom d'un repère (P4) : l'ordre déjà recetté (L63) est gardé, aria-label avant le texte visible (recette UX 015fbe16).
+- Barre réduite (P6) : en vidéo, la pastille montre le chronomètre ; les panneaux ancrés à la barre sont masqués quand
+  elle est réduite. La pastille compte les zones qui seront floutées (P7). Sans rien à flouter : « Ajouter n étapes »
+  depuis « Ajouter à une démo » (P1).
+- Contenu des cadres dans la copie HTML (L12) : reporté (chantier du nettoyage commun de `packages/core`), noté en dette.
+- Test de l'adresse sensible : le mot de passe d'essai fictif déclenchait gitleaks ; sur `main`, le renommage de la
+  constante est fusionné au commit d'origine, la chaîne signalée n'entre donc pas dans l'historique de `main`.
+- Lot 16, images et polices de la copie HTML (D15) : elles sont d'abord relues depuis la page elle-même (mêmes limites
+  d'adresse, de type et de taille, aucune permission de plus), puis par le service de fond en cas de refus. Les styles,
+  scripts et données restent lus par le service de fond. Ce qui est lu ne sert qu'à la capture. Validé par le chef
+  (24/12). Le contenu des cadres du même site (L12) devient le lot 17, côté extension seulement, sur le modèle de D7.
+- Lot 17, cadres du même site (L12) : recopiés à plat dans la copie fixe, côté extension seulement
+  (`lib/htmlFrames.ts`). Styles de la page annulés dans le bloc (`all: revert`), règles du cadre prioritaires, conditions
+  de média tranchées dans le cadre au moment de la copie. Exclus : cadres de moins de 2 px, de plus de 2 Mo, vides, et
+  cadre dans un cadre (un seul niveau). Un cadre d'un autre site reste annoncé (L9). Le contenu recopié passe par la
+  détection de données personnelles et le nettoyage commun, inchangé. Validé par le chef (24/12), version 0.4.2.
+- Lot 16 : une feuille de style d'impression garde sa condition dans la copie (D17) ; les fichiers d'une feuille de
+  style sont lus douze à la fois (D18, sites DSFR).
 - Lot C r109 (site Vite en « 404 » au rejeu vivant, sans la capture du site sous la main) : deux accès à l'adresse
   échappaient à la location virtuelle. `globalThis.location` dans un module (l'en-tête ne remplaçait pas
   `globalThis`) et `document.location` (propriété figée du navigateur, impossible à redéfinir) : un routeur qui les

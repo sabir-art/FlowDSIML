@@ -1,4 +1,6 @@
 // A8 : téléchargement des ressources d'une page capturée (images, polices, CSS, données), pour le service worker.
+// Lot 16 : la barre de capture HTML s'en sert aussi depuis la page, pour les images et les polices (la demande
+// porte alors la provenance de la page, exigée par certains serveurs d'images) ; même règle, mêmes limites.
 // Déplacé tel quel de entrypoints/background.ts. La règle (adresses, hôtes, types, tailles) est dans assetPolicy.ts.
 import {
   ASSET_MAX_BYTES,

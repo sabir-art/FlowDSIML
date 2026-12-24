@@ -249,7 +249,7 @@ const MOCK = 'http://localhost:54400';
   const piiNames = await piiRows.locator('.tx b').allInnerTexts();
   ok(
     piiNames.length === 3 &&
-      piiNames.some((n) => /^E-mail · « c••••@••••\.example »$/.test(n)) &&
+      piiNames.some((n) => /^E-mail · «\u00a0c••••@••••\.example\u00a0»$/.test(n)) &&
       piiNames.some((n) => /^Nom · /.test(n)) &&
       piiNames.some((n) => /^Téléphone · /.test(n)),
     `données : type et valeur masquée (${piiNames.join(' | ')})`,
@@ -310,7 +310,7 @@ const MOCK = 'http://localhost:54400';
   const dlg = v.getByRole('dialog', { name: 'Garder ce lien externe ?' });
   await dlg.waitFor();
   ok(
-    /« Aide en ligne » mène à aide\.example\.com\. Dans la démo, le visiteur verra d’abord « Vous quittez la démo »/.test(
+    /«\u00a0Aide en ligne\u00a0» mène à aide\.example\.com\. Dans la démo, le visiteur verra d’abord «\u00a0Vous quittez la démo\u00a0»/.test(
       await dlg.innerText(),
     ) && (await v.evaluate(() => document.activeElement?.textContent)) === 'Annuler',
     'fenêtre « Garder ce lien externe ? », focus sur « Annuler »',
@@ -388,7 +388,7 @@ const MOCK = 'http://localhost:54400';
   await pages.getByRole('button', { name: 'Retirer : Agenda' }).click();
   const toast = v.locator('#toast');
   ok(
-    (await toast.innerText()).startsWith('« Agenda » est retirée de la démo.') &&
+    (await toast.innerText()).startsWith('«\u00a0Agenda\u00a0» est retirée de la démo.') &&
       (await sum())['Pages copiées'] === '1' &&
       (await group('Données personnelles remplacées').locator('.gh2 .cnt').innerText()) === '2',
     'page retirée : notification, bilan et compteurs recalculés',
@@ -574,7 +574,7 @@ const MOCK = 'http://localhost:54400';
   ok(
     (await srv.getAttribute('role')) === 'status' &&
       /^Démo envoyée\. 1 élément gardé a été retiré par le serveur\./.test(await srv.innerText()) &&
-      /Lien « Conditions générales » \(legal\.example\.com\)\u00a0: adresse signalée comme dangereuse\./.test(
+      /Lien «\u00a0Conditions générales\u00a0» \(legal\.example\.com\)\u00a0: adresse signalée comme dangereuse\./.test(
         await srv.innerText(),
       ),
     `bandeau de fin d’envoi (${(await srv.innerText()).replace(/\n/g, ' ')})`,
