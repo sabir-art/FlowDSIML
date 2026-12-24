@@ -71,20 +71,35 @@ function isLabelLike(el: Element, text: string): boolean {
  * Libellé de contexte d'un texte affiché : en-tête de colonne, terme <dt>, libellé voisin. column est vrai
  * pour l'en-tête d'une colonne de vrai tableau : seul cas où un nom d'un seul mot est admis (« Durand »).
  */
-function contextLabel(el: Element): { text: string; column?: boolean } {
+/** Ligne d'en-tête de chaque tableau, cherchée une fois par passage (voir `headRow`). */
+type HeadRows = WeakMap<Element, Element | null>;
+
+/**
+ * Ligne d'en-tête d'un tableau : celle du thead, sinon (recette du petit lot UX) la première ligne faite
+ * de th, sinon la première ligne ARIA. Gardée pour le passage : la chercher à chaque cellule relisait toutes
+ * les lignes du tableau, et la copie d'un tableau de 2 000 lignes prenait 25 s (lot 19).
+ */
+function headRow(table: Element, heads: HeadRows): Element | null {
+  const known = heads.get(table);
+  if (known !== undefined) return known;
+  const head =
+    table.querySelector('thead tr') ??
+    Array.from(table.querySelectorAll('tr')).find(
+      (tr) => tr.children.length > 0 && Array.from(tr.children).every((c) => c.tagName === 'TH'),
+    ) ??
+    table.querySelector('[role="row"]');
+  heads.set(table, head);
+  return head;
+}
+
+function contextLabel(el: Element, heads: HeadRows): { text: string; column?: boolean } {
   const cell = el.closest('td,[role="cell"],[role="gridcell"]');
   if (cell) {
     const row = cell.parentElement;
     const table = cell.closest('table,[role="table"],[role="grid"]');
     const idx = row ? Array.prototype.indexOf.call(row.children, cell) : -1;
-    // Ligne d'en-tête : celle du thead, sinon (recette du petit lot UX) la première ligne faite de th,
-    // sinon la première ligne ARIA ; jamais la ligne de la cellule elle-même
-    const head =
-      table?.querySelector('thead tr') ??
-      Array.from(table?.querySelectorAll('tr') ?? []).find(
-        (tr) => tr.children.length > 0 && Array.from(tr.children).every((c) => c.tagName === 'TH'),
-      ) ??
-      table?.querySelector('[role="row"]');
+    // Jamais la ligne de la cellule elle-même
+    const head = table ? headRow(table, heads) : null;
     const th = idx >= 0 && head && head !== row ? head.children[idx] : null;
     if (th) return { text: clean(th.textContent), column: true };
   }
@@ -128,6 +143,7 @@ type Hit = (
  * (captures en image) ; sans lui, tout le document est parcouru (capture HTML, A8).
  */
 function walk(root: ParentNode, visibleOnly: boolean, emit: (h: Hit) => void): void {
+  const heads: HeadRows = new WeakMap();
   const shown = (el: Element) => !visibleOnly || visible(el.getBoundingClientRect());
   // 1) Zones imposées et champs de formulaire
   for (const el of Array.from(root.querySelectorAll<HTMLElement>('[data-fd-blur]')))
@@ -194,7 +210,7 @@ function walk(root: ParentNode, visibleOnly: boolean, emit: (h: Hit) => void): v
     n++;
     // Le texte d'une commande (bouton, lien, onglet) n'est pas la valeur du libellé voisin ; les motifs
     // (adresse e-mail, téléphone…) y restent cherchés
-    const { text: ctx, column } = parent.closest(COMMAND) ? { text: '' } : contextLabel(parent);
+    const { text: ctx, column } = parent.closest(COMMAND) ? { text: '' } : contextLabel(parent, heads);
     const ctxType = labelType(ctx);
     const trimmed = text.trim();
     // La valeur doit avoir la forme de la donnée annoncée : « Statut » après « Nom » est un autre

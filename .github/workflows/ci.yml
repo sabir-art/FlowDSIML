@@ -1518,6 +1518,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-clic-page-rapide.e2e.cjs | tee /tmp/e2e-ext-html-clic-page-rapide.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-html-clic-page-rapide.log
+      - name: 'Grand tableau : copie HTML de 3 000 lignes en moins de 10 s, l’en-tête de colonne sert toujours à la détection'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-grand-tableau.e2e.cjs | tee /tmp/e2e-ext-html-grand-tableau.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-html-grand-tableau.log
       - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
         if: always()
         env:

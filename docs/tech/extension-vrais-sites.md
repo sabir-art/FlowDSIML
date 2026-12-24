@@ -402,6 +402,13 @@ Snipe-IT n'est dans aucun envoi), et les démos s'ouvrent dans l'application ave
 | D22 | Un clic dans une grande zone marquée `tabindex="-1"` (grille d'un tableur, fenêtre) prenait pour nom **tout le texte de la zone**. | Luckysheet : repère vidéo « Add(more rows at bottom) Back to the top » pour un clic sur une cellule. | `tabindex="-1"` seul ne fait plus un élément actif : le clic se nomme par ce qui est vraiment cliqué, sinon par la phrase de repli (« Clic 2 »). `lib/labelText.ts` (`INTERACTIVE`), même règle pour les captures, la vidéo et le cadre du mode Élément. | `lib/typedField.test.ts` |
 | D23 | Une **heure ou un nombre seul** nommait l'étape quand on cliquait dessus dans un bloc qui a un vrai nom. | Agenda : clic sur l'heure d'un rendez-vous, étape « 01:00 ». | Sans lettre et hors élément actif, on prend le nom du bloc court qui l'entoure (le titre du rendez-vous). Jamais dans un tableau ni une liste, où le voisin est une autre donnée ; un numéro de page ou un bouton « 2 » garde son nom. `lib/labelText.ts` (`nearbyName`) | idem |
 
+### Deux défauts trouvés en chemin
+
+| | Défaut | Où on le voit | Correctif | Test local |
+|---|---|---|---|---|
+| D24 | En capture HTML, la **page suivante pouvait ne pas être copiée**, sans rien dire, quand elle se chargeait très vite après un clic. Le service notait « une page suit peut-être » après avoir relu et réécrit la dernière page copiée ; une page arrivée avant la fin de ce travail s'entendait répondre qu'elle ne devait pas être copiée. | Test instable de `e2e/html.e2e.cjs` sur la CI (« page suivante capturée après le clic »), signalé par le dev principal. | La page suivante attend la fin de l'enregistrement du clic avant de demander si elle doit être copiée. `entrypoints/background.ts` (`htmlClickWork`) | `e2e/html-clic-page-rapide.e2e.cjs` (service ralenti dans la construction de test : 1 page au lieu de 2 avant, 2 après) |
+| D25 | La copie HTML (et la détection des captures d'écran) d'un **grand tableau** était très lente : pour chaque cellule, la détection des données personnelles relisait toutes les lignes du tableau pour retrouver l'en-tête de colonne. | Tableau de 2 000 lignes : 25 s ; 3 000 lignes sans en-tête : 40 s, barre bloquée sur « Capture de la page… ». | La ligne d'en-tête de chaque tableau est cherchée une seule fois par passage. 3 000 lignes : 40 s → moins d'une seconde. `lib/scan.ts` (`headRow`) | `e2e/html-grand-tableau.e2e.cjs` (moins de 10 s ; l'en-tête de colonne sert toujours : un nom d'un seul mot sous « Nom » est remplacé) |
+
 ### Laissé tel quel, et pourquoi
 
 | | Limite | Décision |
