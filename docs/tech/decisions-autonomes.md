@@ -3628,3 +3628,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   un lecteur, qui n'a pas la carte, voit un état vide simple (icône et titre).
 - « Créer une formation » (Apprenants, Centre › Sections) ouvre la fenêtre des formations sur le champ de la
   nouvelle, comme le guide du Centre ; seulement pour qui peut gérer les formations.
+
+## 24/12 · r109 lot A, A3 anneau de la cible (dev)
+
+- La couleur de l'anneau est celle de la pastille (`--p-hotspot`, réglable dans le thème de la démo, la marque
+  par défaut) plutôt que `--fd-color-primary` en dur : c'est la couleur que l'utilisateur a déjà choisie pour ses
+  points. La pulsation garde sa durée (1 800 ms) ; l'onde part du halo de 6 px.
+- Le rendu mobile du lecteur (anneau de 44 px, L21-05) n'est pas changé : il avait déjà un centre transparent.

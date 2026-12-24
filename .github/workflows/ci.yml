@@ -773,6 +773,13 @@ jobs:
           cd apps/web
           for th in light dark; do for w in 1440 390; do THEME=$th WIDTH=$w node e2e/etat-vide-actions.e2e.cjs || echo "NOT OK - arrêt du script ($th $w)"; done; done | tee /tmp/e2e-etat-vide.log
           ! grep -q '^NOT OK' /tmp/e2e-etat-vide.log
+      - name: 'Point de la cible en anneau, éditeur et lecteur (r109 A3), clair et sombre'
+        if: ${{ !cancelled() && matrix.shard == 8 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do THEME=$th node e2e/anneau-cible.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-anneau.log
+          ! grep -q '^NOT OK' /tmp/e2e-anneau.log
       - name: 'Apprenants : relances et variables (learners)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/learners.e2e.cjs
