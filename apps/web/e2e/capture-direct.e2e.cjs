@@ -12,6 +12,7 @@ const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
+const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const WIDTH = Number(process.env.WIDTH) || 1440;
 const SHOTS = process.env.SHOTS_DIR;
@@ -165,7 +166,7 @@ function fakeExtension() {
   // ===== Mes démos =====
   {
     const { page, ctx, ws, writes } = await open('/');
-    await page.locator('.demo-grid .demo-card').first().waitFor();
+    await demosPretes(page);
     const total = () => page.getByRole('group', { name: 'Statut' }).textContent();
     // Les nombres arrivent avec les démos (squelette avant)
     await page.getByRole('button', { name: /Toutes · \d/ }).waitFor();
@@ -219,7 +220,7 @@ function fakeExtension() {
   }
   {
     const { page, ctx, ws } = await open('/');
-    await page.locator('.demo-grid .demo-card').first().waitFor();
+    await demosPretes(page);
     await set(page, liveOf(ws, 2));
     await page.locator('.lc-card').waitFor();
     await set(page, { state: 'none' });

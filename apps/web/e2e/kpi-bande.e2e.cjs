@@ -8,6 +8,7 @@
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';
@@ -30,7 +31,7 @@ const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ').trim();
     page.on('pageerror', (e) => errors.push(e.message));
     await install(page, seed());
     await page.goto(`${APP}/#/`);
-    await page.locator('.demo-card').first().waitFor();
+    await demosPretes(page);
     return page;
   };
 

@@ -9,6 +9,7 @@
  */
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';
 
@@ -32,7 +33,7 @@ const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';
   page.on('pageerror', (e) => errors.push(e.message));
   await install(page, seed());
   await page.goto(`${APP}/#/`);
-  await page.locator('.demo-card').first().waitFor();
+  await demosPretes(page);
 
   const dlg = page.locator('dialog[open]');
   const openNew = async () => {

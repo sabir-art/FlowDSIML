@@ -2,6 +2,7 @@
 const { chromium } = require('playwright');
 const { install } = require('./fake-supabase.cjs');
 const { pick } = require('./_select.cjs');
+const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 
@@ -18,7 +19,7 @@ const SHOTS = process.env.SHOTS_DIR;
   };
 
   await page.goto(`${APP}/#/`);
-  await page.waitForSelector('.demo-card');
+  await demosPretes(page);
   ok((await page.locator('.demo-card').count()) === 2, 'deux démos affichées');
   // Les vignettes arrivent après les URL signées : on les attend avant de compter
   await page.waitForSelector('.demo-cover img', { timeout: 5000 }).catch(() => undefined);
@@ -121,7 +122,7 @@ const SHOTS = process.env.SHOTS_DIR;
   const m = await b.newPage({ viewport: { width: 390, height: 800 } });
   await install(m, state);
   await m.goto(`${APP}/#/`);
-  await m.waitForSelector('.demo-card');
+  await demosPretes(m);
   ok(
     await m.locator('.sidebar').evaluate((el) => el.getBoundingClientRect().right <= 0),
     'mobile : barre latérale repliée',
@@ -142,7 +143,7 @@ const SHOTS = process.env.SHOTS_DIR;
   const d2 = await b.newPage({ viewport: { width: 1440, height: 900 } });
   await install(d2, state);
   await d2.goto(`${APP}/#/`);
-  await d2.waitForSelector('.demo-card');
+  await demosPretes(d2);
   await d2.getByRole('radio', { name: 'Liste' }).click();
   ok((await d2.locator('.demo-table tbody tr').count()) > 0, 'DSH-02 : vue liste en tableau');
   await d2.getByRole('radio', { name: 'Grille' }).click();
