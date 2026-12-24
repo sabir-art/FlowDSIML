@@ -144,7 +144,7 @@ async function collectCss(
     const parts: string[] = [];
     for (const r of [...rules]) {
       if (r instanceof CSSImportRule && r.styleSheet)
-        parts.push(await scoped(r.styleSheet, r.href ? abs(r.href, base) : base));
+        parts.push(await scoped(r.styleSheet, r.href ? abs(r.href, base) : base, r.media?.mediaText ?? ''));
       else parts.push(r.cssText);
     }
     return inlineCssUrls(parts.join('\n'), sheet.href ?? base, fetchAsset, budget);
@@ -154,9 +154,11 @@ async function collectCss(
    * l'@import) garde sa condition dans la copie. Toutes les feuilles sont rangées dans une seule : sans
    * cela, la feuille d'impression du site s'appliquait à l'écran (en-tête, boutons et panneaux masqués).
    */
-  const scoped = async (sheet: CSSStyleSheet, base: string): Promise<string> => {
+  const scoped = async (sheet: CSSStyleSheet, base: string, own = ''): Promise<string> => {
     const css = await read(sheet, base);
-    const media = (sheet.media?.mediaText ?? '').trim();
+    // `own` : condition écrite sur la règle @import (selon la version de Chrome, la feuille importée ne la
+    // porte pas elle-même)
+    const media = (own || sheet.media?.mediaText || '').trim();
     return css && media && media.toLowerCase() !== 'all' ? `@media ${media} {\n${css}\n}` : css;
   };
   for (const sheet of [...document.styleSheets]) {
