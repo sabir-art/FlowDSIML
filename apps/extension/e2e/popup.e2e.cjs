@@ -301,12 +301,19 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
       `${tag} · Mobile ${soon ? 'en « Bientôt » sans l’outil de débogage' : 'disponible avec l’outil de débogage'}`,
     );
     ok(
-      (await popup.locator('#settings .pr-k b').allInnerTexts()).join(' | ') ===
-        'Rédaction automatique | Apparence | Taille de l’onglet | Suivre les nouveaux onglets | Micro | Son de l’onglet | Flouter en direct | Webcam dans un coin | Cadre par défaut',
-      `${tag} · réglages : rédaction automatique, apparence, taille, nouveaux onglets, micro, son de l’onglet, flouter, webcam, cadre`,
+      (await popup.locator('#settings .ai-box .pr-k b, #settings .prefs .pr-k b').allInnerTexts()).join(
+        ' | ',
+      ) ===
+        'Rédaction automatique | Apparence | Taille de l’onglet | Suivre les nouveaux onglets | Micro | Son de l’onglet | Flouter en direct | Webcam dans un coin' &&
+        // Recette UX 0.4.3 (EXT-043-06) : le cadre ne se règle plus ici, les Réglages renvoient à la vue du mode
+        (await popup.locator('#frame').isHidden()) &&
+        (await popup.locator('#settings').innerText()).includes(
+          'Le cadre se règle dans la vue Captures d’écran.',
+        ),
+      `${tag} · réglages : rédaction automatique, apparence, taille, nouveaux onglets, micro, son de l’onglet, flouter, webcam ; le cadre renvoie à la vue du mode`,
     );
     const col = await popup.evaluate(() =>
-      ['#size', '#frame'].map((sel) => {
+      ['#size'].map((sel) => {
         const c = document.querySelector(sel).getBoundingClientRect();
         const row = document.querySelector(sel).closest('.pr').getBoundingClientRect();
         const lab = document.querySelector(sel).closest('.pr').querySelector('.pr-k').getBoundingClientRect();
@@ -315,10 +322,9 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     );
     ok(
       col.every(Boolean) &&
-        (await popup.locator('#frame-h').innerText()) === 'Cadre au démarrage, modifiable dans la barre.' &&
         (soon ||
           (await popup.locator('#size-h').innerText()) === 'Mobile\u202f: captures d’écran seulement.'),
-      `${tag} · taille et cadre sous leur libellé, en pleine largeur, aides courtes (${JSON.stringify(col)})`,
+      `${tag} · taille sous son libellé, en pleine largeur, aide courte (${JSON.stringify(col)})`,
     );
     // L64 §4 : apparence (Système par défaut) ; Sombre ou Clair s'appliquent tout de suite au popup
     ok(
@@ -339,9 +345,6 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
       `${tag} · apparence « ${other === 'dark' ? 'Sombre' : 'Clair'} » : popup repeint tout de suite, choix mémorisé`,
     );
     await popup.locator('#look [data-value=system]').click();
-    await popup.click('#frame');
-    await popup.locator('#frame + [role=listbox] [data-value=element]').click();
-    ok((await pref('fd.frame')) === 'element', `${tag} · cadre par défaut mémorisé`);
     const hp = await popup.evaluate(() => ({
       pp: document.querySelector('.pp').offsetHeight,
       doc: Math.min(
@@ -770,13 +773,33 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
         ok(
           (await popup.locator('#modes').isVisible()) &&
             (await popup.evaluate(() => document.activeElement?.dataset.mode)) === 'sandbox' &&
-            (await popup.locator('#settings .prefs .pr').count()) === 8 &&
+            (await popup.locator('#settings .prefs .pr').count()) === 7 &&
+            (await popup.locator('#settings #mode-only .pr').count()) === 1 &&
             (await popup.locator('#settings .ai-box').count()) === 1,
           `${tag} · Échap : retour à la liste, focus sur « Sandbox », réglages rendus aux Réglages`,
         );
       }
     }
     await shot(popup, 'vue-captures');
+    // EXT-043-06 : « Cadre par défaut » se règle ici, sous son libellé, en pleine largeur, et il est mémorisé
+    const cadre = await popup.evaluate(() => {
+      const c = document.querySelector('#frame').getBoundingClientRect();
+      const row = document.querySelector('#frame').closest('.pr').getBoundingClientRect();
+      const lab = document
+        .querySelector('#frame')
+        .closest('.pr')
+        .querySelector('.pr-k')
+        .getBoundingClientRect();
+      return c.top >= lab.bottom && Math.round(c.width) === Math.round(row.width - 24);
+    });
+    ok(
+      cadre &&
+        (await popup.locator('#frame-h').innerText()) === 'Cadre au démarrage, modifiable dans la barre.',
+      `${tag} · vue Captures : cadre sous son libellé, en pleine largeur, aide courte`,
+    );
+    await popup.click('#frame');
+    await popup.locator('#frame + [role=listbox] [data-value=element]').click();
+    ok((await pref('fd.frame')) === 'element', `${tag} · cadre par défaut mémorisé`);
     // Retours 0.3.3 §3 : la destination ouverte depuis la vue du mode y ramène
     await popup.click('#dest-change');
     await popup.waitForSelector('#dest:not([hidden])');

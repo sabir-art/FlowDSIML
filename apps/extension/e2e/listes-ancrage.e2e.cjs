@@ -97,6 +97,20 @@ async function mesure(popup, buttonSel, listSel) {
       vues.push(b);
       await verifier(`réglages ${b}`, b, `${b} + [role=listbox]`);
     }
+    // Recette UX 0.4.3 (EXT-043-06) : « Cadre par défaut » ne se règle plus que dans la vue Captures d'écran.
+    // Elle s'ouvre depuis une page capturable au premier plan.
+    const site = await ctx.newPage();
+    await site.goto('http://localhost:54400/page');
+    await popup.reload();
+    await popup.waitForSelector('#setup:not([hidden])');
+    await popup.waitForFunction(() => document.querySelectorAll('#modes .mode').length === 4);
+    await popup.waitForTimeout(400);
+    await popup.locator('#modes [data-mode=clicks]').click();
+    await popup.waitForSelector('#mv-prefs #frame');
+    for (const b of await listes()) {
+      vues.push(b);
+      await verifier(`vue Captures ${b}`, b, `${b} + [role=listbox]`);
+    }
     ok(vues.includes('#frame'), `« Cadre par défaut » couvert (${vues.join(', ')})`);
     // Champ en haut puis en bas de la vue (contenu défilé) : la liste reste collée à son champ
     await popup.evaluate(() => {
@@ -104,12 +118,12 @@ async function mesure(popup, buttonSel, listSel) {
       const r = document.getElementById('frame').getBoundingClientRect();
       scrollBy(0, r.top - 20);
     });
-    await verifier('réglages #frame, champ en haut de la vue', '#frame', '#frame + [role=listbox]');
+    await verifier('vue Captures #frame, champ en haut de la vue', '#frame', '#frame + [role=listbox]');
     await popup.evaluate(() => {
       const r = document.getElementById('frame').getBoundingClientRect();
       scrollBy(0, r.bottom - innerHeight + 20);
     });
-    await verifier('réglages #frame, champ en bas de la vue', '#frame', '#frame + [role=listbox]');
+    await verifier('vue Captures #frame, champ en bas de la vue', '#frame', '#frame + [role=listbox]');
     ok(errors.length === 0, `aucune erreur (${errors.join(' | ')})`);
     await ctx.close();
   }
