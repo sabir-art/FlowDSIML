@@ -88,7 +88,7 @@ const sql = (q) =>
   execFileSync(psql, [...psqlArgs, '-qtAX', '-v', 'ON_ERROR_STOP=1', '-c', `set role service_role; ${q}`], {
     encoding: 'utf8',
   }).trim();
-const reserve = (p) => sql(`select public.extension_connect_reserve('${p.id}')`);
+const reserve = (p) => sql(`select public.extension_connect_reserve('${p.id}', 3600)`);
 const digest = (s) => createHash('sha256').update(s).digest('hex');
 const link = async (type, email) => {
   const r = await call('/admin/generate_link', { type, email }, SERVICE);

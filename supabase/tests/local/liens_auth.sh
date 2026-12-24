@@ -2,6 +2,8 @@
 # Lance liens_auth.mjs sur les vraies images de Supabase (Postgres et GoTrue), dans des conteneurs jetables : la
 # fonction extension_connect_reserve y est créée par le rôle « postgres », comme en production, et lit la vraie table
 # d'Auth. Échoue si une version d'Auth change cette table ou ses droits : monter les versions ici avec le projet.
+# Versions essayées et figées ci-dessous (24/12/2026) : Postgres 17.12.0.000, Auth (GoTrue) 2.198.0. Celles de la
+# production ne sont pas connues d'ici.
 # Besoin : Docker et Node 22. Usage : bash supabase/tests/local/liens_auth.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"

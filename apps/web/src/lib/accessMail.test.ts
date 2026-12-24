@@ -15,13 +15,4 @@ describe('e-mail d’accès : durée de validité', () => {
     expect(m, 'otp_expiry présent dans config.toml').not.toBeNull();
     expect(DEFAULT_TTL_SECONDS).toBe(Number(m![1]));
   });
-
-  it('« lien en attente » (connexion de l’extension) : même durée dans la base', () => {
-    const sql = readFileSync(
-      resolve(process.cwd(), '../../supabase/migrations/20261224130000_extension_connexion.sql'),
-      'utf8',
-    );
-    expect(sql).toContain("(now() at time zone 'utc') - interval '1 hour'");
-    expect(DEFAULT_TTL_SECONDS).toBe(3600);
-  });
 });

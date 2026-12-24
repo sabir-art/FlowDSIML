@@ -3,10 +3,20 @@
 // JWT vérifié par la plateforme (config.toml : verify_jwt = true), puis ici par Auth (session encore ouverte).
 import { serverClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
+import { DEFAULT_TTL_SECONDS } from '../access-email/ttl.ts';
 import { connectRoute, type Deps } from './route.ts';
 
 const MAX_BODY = 1_000;
 const admin = serverClient();
+
+/** Durée des liens d'Auth par e-mail, en secondes : celle du projet (config.toml, otp_expiry). Pas un secret. */
+function linkTtl(): number {
+  const v = Number(Deno.env.get('AUTH_LINK_TTL_SECONDS') || DEFAULT_TTL_SECONDS);
+  if (Number.isInteger(v) && v >= 60 && v <= 86_400) return v;
+  // Réglage illisible : la durée la plus longue qu'Auth accepte, pour ne jamais annuler un lien encore valable
+  console.error('extension-connect : AUTH_LINK_TTL_SECONDS doit être un entier de 60 à 86400');
+  return 86_400;
+}
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
@@ -21,7 +31,10 @@ const deps: Deps = {
     return u ? { id: u.id, email: u.email || null, visitor: u.app_metadata?.kind === 'visitor' } : null;
   },
   async reserve(userId) {
-    const { data, error } = await admin.rpc('extension_connect_reserve', { p_user: userId });
+    const { data, error } = await admin.rpc('extension_connect_reserve', {
+      p_user: userId,
+      p_ttl: linkTtl(),
+    });
     // Une lecture impossible (table d'Auth changée par une version) doit se voir : code d'erreur SQL seul
     if (error) console.error(`extension-connect : réservation impossible (${error.code || 'réseau'})`);
     return !error && (data === 'ok' || data === 'limit' || data === 'pending') ? data : null;

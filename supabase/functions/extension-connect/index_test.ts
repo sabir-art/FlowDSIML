@@ -34,7 +34,7 @@ function reset() {
   calls.length = 0;
 }
 
-const { handler, calls } = await loadFunction(
+const { handler, calls, env } = await loadFunction(
   () => import('./index.ts'),
   (c: Call) => {
     if (c.url.endsWith('/auth/v1/user')) return user ? ok(user) : ok({ msg: 'invalid JWT' }, 403);
@@ -131,9 +131,27 @@ edgeTest(
     assertEquals(JSON.parse(text), { error: 'RATE_LIMIT' });
     assertEquals(linkCalls().length, 0);
     const rpc = calls.find((c) => c.url.includes('/rpc/extension_connect_reserve'))!;
-    assertEquals(JSON.parse(rpc.body), { p_user: UID });
+    assertEquals(JSON.parse(rpc.body), { p_user: UID, p_ttl: 3600 });
   },
 );
+
+edgeTest('Durée des liens : réglage AUTH_LINK_TTL_SECONDS ; illisible, la plus longue d’Auth', async () => {
+  const sent: [string, number][] = [
+    ['7200', 7200],
+    ['', 3600],
+    ['une heure', 86_400],
+    ['0', 86_400],
+    ['999999', 86_400],
+  ];
+  for (const [value, ttl] of sent) {
+    reset();
+    env.AUTH_LINK_TTL_SECONDS = value;
+    assertEquals((await run('')).r.status, 200);
+    const rpc = calls.find((c) => c.url.includes('/rpc/extension_connect_reserve'))!;
+    assertEquals(JSON.parse(rpc.body).p_ttl, ttl, value);
+  }
+  delete env.AUTH_LINK_TTL_SECONDS;
+});
 
 edgeTest('Lien d’Auth en attente : 409, aucun code créé (le lien reçu n’est pas annulé)', async () => {
   reset();

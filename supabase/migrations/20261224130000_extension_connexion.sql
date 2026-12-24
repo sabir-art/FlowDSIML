@@ -20,41 +20,44 @@ revoke all on public.extension_connects from public, anon, authenticated;
 
 -- Un lien d'Auth de cette personne est-il encore valable ? Lecture seule d'une table interne d'Auth, qui peut changer
 -- avec une version : la lecture échoue alors, et avec elle la demande de code (jamais de code dans le doute).
--- Auth laisse expires_at vide : la durée est celle des liens (otp_expiry de config.toml, 1 heure). created_at est sans
--- fuseau, en UTC.
-create or replace function private.auth_link_pending(p_user uuid)
+-- Auth laisse expires_at vide : la durée des liens est donnée par la fonction Edge (AUTH_LINK_TTL_SECONDS, 3600 par
+-- défaut ; un jour au plus, le maximum d'Auth). created_at est sans fuseau, en UTC.
+create or replace function private.auth_link_pending(p_user uuid, p_ttl integer)
 returns boolean language plpgsql stable security definer set search_path = '' as $$
 begin
+  if p_ttl is null or p_ttl not between 60 and 86400 then raise exception 'BAD_TTL'; end if;
   -- La table a la RLS active et aucune règle : un rôle qui n'en est pas exempté lirait « aucun lien » en silence
   if row_security_active('auth.one_time_tokens') then raise exception 'AUTH_UNREADABLE'; end if;
   return exists (
     select 1 from auth.one_time_tokens t
      where t.user_id = p_user
-       and t.created_at > (now() at time zone 'utc') - interval '1 hour'
+       and t.created_at > (now() at time zone 'utc') - make_interval(secs => p_ttl)
        and not exists (
          select 1 from public.extension_connects c
           where c.user_id = p_user
             and c.code_digest = encode(sha256(convert_to(t.token_hash, 'UTF8')), 'hex')));
 end $$;
-revoke all on function private.auth_link_pending(uuid) from public, anon, authenticated;
+revoke all on function private.auth_link_pending(uuid, integer) from public, anon, authenticated;
 
 -- « ok » : une place est prise parmi les 5 de l'heure ; « pending » : un lien est en attente, aucune place prise ;
--- « limit » : les 5 places sont prises. Un code demandé compte, même si la suite échoue. Les lignes de plus d'une heure
--- de la personne ne servent plus : elles sont effacées au passage.
-create or replace function public.extension_connect_reserve(p_user uuid)
+-- « limit » : les 5 places sont prises. Un code demandé compte, même si la suite échoue. Les lignes de la personne
+-- sont effacées au passage quand elles ne servent plus : ni au plafond (une heure), ni à reconnaître un de nos codes
+-- encore valable (un jour au plus).
+create or replace function public.extension_connect_reserve(p_user uuid, p_ttl integer)
 returns text language plpgsql security definer set search_path = '' as $$
 begin
   if p_user is null then raise exception 'BAD_USER'; end if;
   -- Deux demandes simultanées de la même personne passent l'une après l'autre
   perform pg_advisory_xact_lock(hashtextextended('extension_connect:' || p_user::text, 0));
-  delete from public.extension_connects where user_id = p_user and created_at <= now() - interval '1 hour';
-  if private.auth_link_pending(p_user) then return 'pending'; end if;
-  if (select count(*) from public.extension_connects where user_id = p_user) >= 5 then return 'limit'; end if;
+  delete from public.extension_connects where user_id = p_user and created_at <= now() - interval '1 day';
+  if private.auth_link_pending(p_user, p_ttl) then return 'pending'; end if;
+  if (select count(*) from public.extension_connects
+        where user_id = p_user and created_at > now() - interval '1 hour') >= 5 then return 'limit'; end if;
   insert into public.extension_connects (user_id) values (p_user);
   return 'ok';
 end $$;
-revoke all on function public.extension_connect_reserve(uuid) from public, anon, authenticated;
-grant execute on function public.extension_connect_reserve(uuid) to service_role;
+revoke all on function public.extension_connect_reserve(uuid, integer) from public, anon, authenticated;
+grant execute on function public.extension_connect_reserve(uuid, integer) to service_role;
 
 -- Empreinte du code qui vient d'être créé, posée sur la dernière place prise ; faux s'il n'y en a pas.
 create or replace function public.extension_connect_issued(p_user uuid, p_digest text)

@@ -3770,8 +3770,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   globale inchangée, comptes visiteurs refusés.
 - `private.auth_link_pending` n'est pas exposée par l'API : la fonction Edge l'atteint par
   `public.extension_connect_reserve` (rôle de service seulement), qui contrôle le lien puis prend la place, d'un bloc.
-- L'empreinte SHA-256 de nos codes est gardée une heure environ : sans elle, un code jamais utilisé passerait pour un
-  lien reçu et bloquerait la personne une heure.
+- Réglage `AUTH_LINK_TTL_SECONDS` illisible : la fonction prend un jour, le maximum d'Auth, et le signale au journal.
+  Elle refuse alors plus souvent, mais n'annule jamais un lien valable.
+- L'empreinte SHA-256 de nos codes est gardée un jour au plus (la durée maximale d'un lien) : sans elle, un code jamais utilisé passerait pour un
+  lien reçu et bloquerait la personne jusqu'à son expiration.
 - Garde de plus : si le rôle qui lit la table d'Auth était soumis à sa RLS, il lirait « aucun lien » en silence ; la
   fonction échoue dans ce cas.
 - La CI rejoue les migrations sur une imitation d'Auth, qui ne verrait pas une mise à jour de Supabase : une étape lance
