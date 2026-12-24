@@ -10,4 +10,11 @@ export const APP_URL: string = import.meta.env.WXT_APP_URL || 'http://localhost:
  * (Chrome ne permet pas de la rendre facultative). Format mobile et page entière restent visibles en
  * « Bientôt » ; la taille d'onglet passe par windows.update. WXT_DEBUGGER=1 au build rétablit l'option A.
  */
+/**
+ * « Se connecter avec TutoClick » : le bouton du popup n'est montré que si la page de l'app qui donne
+ * l'accord existe (WXT_APP_CONNECT=1 au build), et dans les constructions de test. La réception du code, elle,
+ * est toujours en place : sans demande ouverte par le popup, elle refuse tout.
+ */
+export const APP_CONNECT: boolean =
+  import.meta.env.WXT_APP_CONNECT === '1' || import.meta.env.WXT_E2E === '1';
 export const DEBUGGER: boolean = import.meta.env.WXT_DEBUGGER === '1';

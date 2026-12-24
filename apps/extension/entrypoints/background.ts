@@ -1,3 +1,5 @@
+import { isConnect } from '@/lib/appConnect';
+import { receiveConnect } from '@/lib/appConnectFlow';
 import { resetCaptureFlags } from '@/lib/captureFlags';
 import { siteSummary } from '@/lib/linkedPages';
 import { tabCaptureSize } from '@/lib/captureSize';
@@ -753,6 +755,8 @@ async function onExternal(
   msg: unknown,
   sender: Browser.runtime.MessageSender,
 ): Promise<Record<string, unknown>> {
+  // « Se connecter avec TutoClick » : origine donnée par Chrome seulement, jamais déduite d'une adresse
+  if (isConnect(msg)) return receiveConnect(msg, sender.origin);
   const from = sender.origin ?? (sender.url ? (originOf(sender.url) ?? undefined) : undefined);
   // EXT-02 §8 : messages de l'ajout d'étapes depuis l'éditeur
   const add = parseAdd(msg, from, originOf(APP_URL));
