@@ -38,3 +38,16 @@ Captures :
 **VV-01 — P3.** Dans un Sandbox, la copie fixe s’affiche un instant avant la page vivante. Avec le §8, l’encart gris « Vidéo non disponible dans la démo » y passerait juste avant « Lire la vidéo ». Il annoncerait une panne qui n’en est pas une.
 - **Correction :** quand la copie fixe n’est qu’un passage avant la page vivante, le même composant affiche l’encart vidéo sombre, avec l’icône `circle-play` seule, sans texte ni bouton.
 - L’encart gris « Vidéo non disponible » est réservé à la copie fixe qui reste à l’écran : démo guidée, ou page vivante qui n’a pas pu se charger.
+
+## Tête 7adbb3cd : §8 et VV-01
+
+- `vivant-video` donne 46 ok × 4 (1440 et 390 px, clair et sombre), 0 ko.
+- **§8, copie fixe d’une démo guidée :**
+  - l’encart gris « Vidéo non disponible dans la démo » s’affiche, avec l’icône seule à 200 × 120 et rien à 1 × 1 ;
+  - les lecteurs d’écran lisent son titre, et il n’a rien de focalisable ;
+  - il laisse passer le clic, et aucune requête ne part vers le service.
+- **VV-01 :** dans un Sandbox, pendant l’attente, l’encart est sombre avec l’icône seule. Il ne devient gris que si la copie fixe reste. Corrigé.
+- **Fondu de la couche :** 120 ms au lieu de 150, avec le jeton le plus proche, à cause de la garde MOTION-01. C’est accepté.
+- **CI :** celle de 69e22a90 était rouge sur la partie 4, contrôle MOTION-01 (une durée écrite en dur). La correction est dans 7adbb3cd. La CI de 7adbb3cd tournait encore pendant cette recette.
+- **Capture :** `captures/copie-fixe-et-attente.png`.
+- **Verdict :** OK pour « Lire la vidéo », le §8 et VV-01, à valider définitivement quand la CI de 7adbb3cd sera verte.
