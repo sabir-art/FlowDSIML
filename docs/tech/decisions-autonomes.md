@@ -3635,3 +3635,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   par défaut) plutôt que `--fd-color-primary` en dur : c'est la couleur que l'utilisateur a déjà choisie pour ses
   points. La pulsation garde sa durée (1 800 ms) ; l'onde part du halo de 6 px.
 - Le rendu mobile du lecteur (anneau de 44 px, L21-05) n'est pas changé : il avait déjà un centre transparent.
+- r109 A4 : le fondu est posé par `useScrollFade` en masque (style en ligne) plutôt que par une règle CSS dans
+  chaque zone : une seule source pour Analytics, Apprenants, Console et Partager. Le masque efface le contenu vers
+  le fond de la barre et ne capte aucun clic. L'onglet actif est ramené dans la rangée seulement (défilement
+  horizontal), sans faire défiler la page. Les onglets d'indicateurs (`KpiTabs`) gardent leur référence de focus :
+  non touchés.

@@ -780,6 +780,13 @@ jobs:
           cd apps/web
           for th in light dark; do THEME=$th node e2e/anneau-cible.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-anneau.log
           ! grep -q '^NOT OK' /tmp/e2e-anneau.log
+      - name: 'Onglets qui défilent à 390 px : fondu et onglet actif visible (r109 A4), clair et sombre'
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do THEME=$th node e2e/onglets-fondu.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-onglets.log
+          ! grep -q '^NOT OK' /tmp/e2e-onglets.log
       - name: 'Apprenants : relances et variables (learners)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/learners.e2e.cjs

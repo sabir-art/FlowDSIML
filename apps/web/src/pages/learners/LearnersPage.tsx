@@ -49,6 +49,7 @@ import { LearnerDrawer } from './LearnerDrawer';
 import { FormationView } from './FormationView';
 import { StructuresView } from './StructuresView';
 import { ListView } from './ListView';
+import { useScrollFade } from '../../components/useScrollFade';
 
 type Overlay =
   | { kind: 'fiche'; id: string }
@@ -60,6 +61,8 @@ type Overlay =
 /** L13 : suivi des apprenants (liste, fiche, vue par formation, export CSV, suppression RGPD). */
 export function LearnersPage() {
   const { t } = useTranslation();
+  // r109 A4 : fondu aux bords et onglet actif ramené dans la vue
+  const tabRow = useScrollFade<HTMLDivElement>();
   const { current, can, reload: refresh } = useWorkspace();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
@@ -254,7 +257,13 @@ export function LearnersPage() {
           />
         ) : (
           <>
-            <div className="tabs l13-tabs" data-scroll-x role="tablist" aria-label={t('learners.tabs.label')}>
+            <div
+              className="tabs l13-tabs"
+              data-scroll-x
+              ref={tabRow}
+              role="tablist"
+              aria-label={t('learners.tabs.label')}
+            >
               {TABS.map((id, i) => (
                 <button
                   key={id}
