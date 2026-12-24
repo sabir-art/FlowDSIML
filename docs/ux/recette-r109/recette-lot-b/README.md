@@ -63,3 +63,11 @@ Ce qui est conforme :
 - **Apprenants à 390 px :** l'action gardée dans la ligne est « Exporter CSV », et « Gérer les formations » passe dans « Actions de la page ». C'est l'inverse qu'il faut. L'action gardée doit être l'action principale de la page, ici « Gérer les formations » ; « Exporter CSV » passe dans le menu. La règle de B5 : on garde le **premier bouton primaire** de l'en-tête, pas le dernier bouton.
 
 **Le lot B est OK**, avec ce P3. Le chef peut l'intégrer une fois la CI verte.
+
+## P3 de B5 corrigé (944d585d), 24/12 : OK
+
+`pageheader-390` : 92 ok en clair et en sombre.
+- La ligne ne garde que le premier bouton primaire.
+- **Apprenants sans primaire** (pas de parcours à modules) : tout va dans « Actions de la page », dans l'ordre de l'en-tête. C'est juste : on ne promeut pas un bouton secondaire au rang d'action principale.
+
+Le lot B est OK sans réserve.
