@@ -241,8 +241,9 @@ async function jouer(cas) {
       .catch(() => undefined);
     const refus = (await review.locator('#error-text').innerText()).trim();
     ok(
-      /^Cette démo n’existe plus, ou vous ne pouvez plus la modifier\. Vos captures restent dans ce navigateur/.test(refus) &&
-        (await review.locator('#rail .rv-thumb').count()) === 3,
+      /^Cette démo n’existe plus, ou vous ne pouvez plus la modifier\. Vos captures restent dans ce navigateur/.test(
+        refus,
+      ) && (await review.locator('#rail .rv-thumb').count()) === 3,
       `${N} · démo refusée par la base : le message le dit, les captures restent (${refus.slice(0, 60)}…)`,
     );
     await ctx.close();
