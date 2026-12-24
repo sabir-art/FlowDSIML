@@ -1,3 +1,5 @@
+import { ownsCaptures } from '@/lib/unsent';
+import { markSending, markSent, markStopped } from '@/lib/liveFlow';
 import '@flowdsiml/ui/tokens.css';
 import './style.css';
 import { browser } from 'wxt/browser';
@@ -35,7 +37,7 @@ import { sendCaptures } from '@/lib/upload';
 import type { FillTarget } from '@/lib/messages';
 import { rs, tr } from '@/lib/reviewStrings';
 import { strings } from '@/lib/i18n';
-import { errorText } from '@/lib/errorText';
+import { demoGone, errorText } from '@/lib/errorText';
 import { defaultHotspotTitle } from '@/lib/geometry';
 import { frameFor, type FrameMode } from '@/lib/frame';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
@@ -147,7 +149,8 @@ async function boot() {
   });
 
   target = ((await browser.storage.local.get('fd.review'))['fd.review'] as typeof target) ?? null;
-  const all = await pending.all();
+  // Capture d'un autre compte (navigateur partagé) : rien n'est montré ici
+  const all = (await ownsCaptures()) ? await pending.all() : [];
   // Captures avec détections d'abord (spec), numérotation d'origine conservée
   captures = [...all].sort(
     (a, b) => Number(detected(b).length > 0) - Number(detected(a).length > 0) || a.order - b.order,
@@ -610,6 +613,8 @@ $('send').addEventListener('click', async () => {
   const ordered = [...captures].sort((a, b) => a.order - b.order);
   try {
     const created: string[] = [];
+    // r013 : l'app qui montre la capture sait que l'envoi est en cours, coupé, ou fini
+    await markSending();
     const demoId = await sendCaptures(
       ordered,
       { ...target, appendTo: target.addTo?.demoId ?? target.appendTo ?? null },
@@ -619,6 +624,7 @@ $('send').addEventListener('click', async () => {
       },
       created,
     );
+    await markSent(demoId);
     await pending.clear();
     await browser.storage.local.remove('fd.review');
     // L'app lit l'état de l'extension (version, dernière capture, dernière démo)
@@ -662,6 +668,7 @@ $('send').addEventListener('click', async () => {
     await showSelf();
     location.href = editor;
   } catch (err) {
+    await markStopped();
     toBar({ type: 'fd:send-done' });
     await showSelf();
     $('error').hidden = false;
@@ -672,9 +679,14 @@ $('send').addEventListener('click', async () => {
       navigator.onLine === false
         ? { title: undefined, text: strings.sendOffline }
         : errorText((err as Error).message ?? String(err), 'send');
-    $('error-text').textContent = target.addTo
-      ? strings.addGone
-      : [said.title, said.text].filter(Boolean).join('. ');
+    // Ajout à une démo : « cette démo n'existe plus » seulement si la base le dit (droits, démo absente).
+    // Une coupure de réseau n'en est pas une : « Envoyer » reprendra, on ne pousse pas à annuler l'ajout.
+    $('error-text').textContent =
+      target.addTo && demoGone(err)
+        ? strings.addGone
+        : (target.appendTo || target.fill) && navigator.onLine !== false && demoGone(err)
+          ? strings.destGone
+          : [said.title, said.text].filter(Boolean).join('. ');
     send.disabled = false;
     $('cancel').removeAttribute('disabled');
     $('send-text').textContent = sendLabel(ordered.length);

@@ -1,0 +1,87 @@
+# Extension : revue de sécurité (version 0.4.3)
+
+Revue de toute l'extension après les lots du jour (connexion par l'app, envoi rejouable, capture
+gardée, suivi en direct). Elle couvre quatre questions : ce que l'app peut demander à l'extension, ce
+que l'extension garde et combien de temps, ce qui peut se retrouver dans un journal, et ce qui reste
+après « Supprimer » et après la déconnexion.
+
+Priorités : P1 = fuite ou perte de données possible sans effort ; P2 = possible dans un cas précis ;
+P3 = durcissement, sans risque concret connu.
+
+## 1. Constats
+
+| N° | Constat | Risque | Priorité | Correctif |
+| --- | --- | --- | --- | --- |
+| S1 | Une capture gardée (pas encore envoyée) était proposée à **n'importe quel compte** qui se connectait ensuite sur le même navigateur : carte « Une capture n'a pas été envoyée », et images non floutées dans l'écran de vérification. | Sur un poste partagé, le compte B voit les écrans capturés par le compte A, et peut les envoyer dans son propre espace. | P1 | **Corrigé.** La capture porte l'identifiant du compte qui l'a démarrée (`fd.captureOwner`). Un autre compte ne voit ni la carte ni les images, et les trois écrans de vérification restent vides. La capture n'est pas effacée : son propriétaire la retrouve en se reconnectant. |
+| S2 | Cinq messages internes réservés au popup (démarrer une capture, lire, reprendre ou supprimer la capture gardée) étaient acceptés de n'importe quel expéditeur interne, y compris un script de l'extension injecté dans une page. | Une page qui prendrait la main sur ce script (faille du navigateur) pourrait effacer la capture gardée ou démarrer une capture sans geste de la personne. | P2 | **Corrigé.** Ces messages ne sont acceptés que d'une page de l'extension elle-même (`lib/sender.ts`). Les messages de la barre de capture (pause, arrêt, clic) restent ouverts aux scripts de contenu, car c'est leur rôle. |
+| S6 | Après « Se déconnecter », quatre repères liés au compte restaient en mémoire locale : démo visée par l'ajout d'étapes, Sandbox rattaché, série de pages liées, dernier espace choisi. | Le compte suivant hérite d'une destination ou d'un espace qui n'est pas le sien (l'envoi serait de toute façon refusé par le serveur). | P3 | **Corrigé.** Ces repères sont retirés à la déconnexion, ainsi que l'attente de connexion par l'app et l'état « envoi en cours ». |
+| S7 | La session (jeton d'accès et jeton de renouvellement) est gardée dans `storage.local`, que les scripts de l'extension placés dans les pages pouvaient lire et écrire. | Même hypothèse que S2 : une page qui prendrait la main sur un de ces scripts lirait la session, ou modifierait une capture en attente. | P2 | **Corrigé (lot 22).** `storage.local` est fermé aux scripts placés dans les pages (`setAccessLevel('TRUSTED_CONTEXTS')`, aucune permission). La barre de capture demande ses six préférences au service, par message, dans une liste fermée où chaque valeur est remise en forme (`lib/pagePrefs.ts`) : cadre, type de capture HTML (lecture seule), apparence (lecture seule), barre réduite, bulle « Même écran », bulle webcam. |
+| S3 | Une ligne de journal écrit le message technique d'une erreur dans la console (`lib/errorText.ts`). | Faible : ces messages ne contiennent ni jeton ni contenu de page, et la console d'une page de l'extension n'est lisible que par la personne. | P3 | Laissé tel quel : cette ligne sert au diagnostic. À retirer si un message d'erreur venait un jour à porter une donnée. |
+| S4 | Pour deux familles de messages de l'app (ajout d'étapes, Sandbox), l'origine est lue dans `sender.origin`, avec un repli sur l'adresse de l'onglet. | Aucun connu : les deux valeurs sont fournies par Chrome, pas par la page. Les messages plus récents (connexion, direct) n'utilisent que `sender.origin`. | P3 | Laissé tel quel. À aligner si on retouche ce code. |
+| S8 | Le suivi en direct (`fd:live`) répond à l'app sans vérifier que le compte ouvert dans l'app est celui de l'extension. | Faible : la réponse ne part que vers notre propre app, ne contient que des titres et des vignettes floutées, et rien n'est envoyé au serveur. Depuis S1, une capture d'un autre compte n'est plus annoncée. | P3 | Laissé tel quel. |
+
+Conséquence de S1 : il n'y a qu'une place de capture par navigateur, donc une capture du compte B
+remplacerait celle du compte A. Elle n'est jamais effacée en silence (décision du chef, 24 décembre) :
+le popup dit à B « Une capture d'un autre compte attend sur ce navigateur », sans rien en montrer,
+et ne propose que « Supprimer », avec confirmation. Tant que B n'a pas confirmé, aucune capture ne
+démarre, ni depuis le popup ni depuis l'app.
+
+## 2. Le canal entre l'app et l'extension
+
+Seule l'origine exacte de l'app peut écrire à l'extension (`externally_connectable`, une seule
+adresse, pas de joker). Chaque message est validé par un schéma avant tout traitement ; un message
+inconnu ou mal formé reçoit une erreur courte, sans détail.
+
+| Message | Ce qu'il fait | Ce que l'extension répond | Garde |
+| --- | --- | --- | --- |
+| `fd:connect-check` | Demande si une connexion est attendue. | Oui ou non, rien d'autre. | Origine donnée par Chrome. |
+| `fd:connect` | Remet le code à usage unique. | Réussite ou code d'erreur. Jamais de jeton. | Nonce de 128 bits gardé en `storage.session`, 5 minutes, usage unique, clic « Autoriser » dans l'app. |
+| `fd:live`, `fd:live-image`, `fd:live-focus` | Montre dans l'app les étapes de la capture en cours. | Titres, nombre d'étapes, vignettes **floutées**. | Lecture seule, rien n'est envoyé au serveur. |
+| `fd:add-*` | Ajout d'étapes à la démo ouverte dans l'éditeur. | État de la capture, nombre d'étapes. | Connexion requise ; `fd:add-clear` efface la capture en attente : c'est l'action « Annuler » de l'éditeur, voulue. |
+| `fd:sandbox-attach` | Ouvre un onglet et rattache la capture à un Sandbox. | Démarré ou non. | Connexion requise ; sans accès déjà accordé au site, rien ne démarre. |
+
+Aucune réponse ne contient de jeton, d'adresse e-mail ou de contenu de page non flouté.
+
+L'extension n'expose aucun fichier aux pages (`web_accessible_resources` vide) : un site ne peut ni
+détecter l'extension par ce moyen ni charger ses pages dans un cadre.
+
+## 3. Ce qui est gardé, et combien de temps
+
+| Donnée | Où | Durée |
+| --- | --- | --- |
+| Session du compte | `storage.local`, fermé aux scripts placés dans les pages (S7) | Jusqu'à la déconnexion (qui ferme la session partout). |
+| Captures d'écran, copies HTML, vidéo en attente | Base locale du navigateur (IndexedDB) | Jusqu'à l'envoi réussi, « Supprimer », ou le démarrage de la capture suivante. |
+| Destination de la capture, brouillon, propriétaire | `storage.local` | Même durée que la capture. |
+| Plans d'envoi (reprise après coupure) | `storage.local` | Effacés à l'envoi réussi, à la suppression et au démarrage d'une capture. Ils ne contiennent que des identifiants et des empreintes, aucun jeton, aucune image. |
+| Nonce de connexion par l'app | `storage.session` | 5 minutes, usage unique, effacé à la fermeture du navigateur. |
+| État de la capture en cours, état « envoi en cours » | `storage.session` | Jusqu'à la fermeture du navigateur. Inaccessible aux scripts de contenu. |
+| Réglages (micro, webcam, cadre, apparence…) | `storage.local` | Gardés : ce sont des préférences du navigateur, sans donnée de compte. |
+
+## 4. Après « Supprimer » et après la déconnexion
+
+- **« Supprimer »** (carte de la capture non envoyée) : images, copies HTML, destination, brouillon,
+  plans d'envoi et propriétaire sont effacés. Vérifié par test.
+- **« Se déconnecter »** : la session est fermée partout, les repères du compte sont retirés (S6).
+  Une capture gardée n'est **pas** effacée : elle reste pour son propriétaire et reste cachée aux
+  autres comptes (S1). Pour ne rien laisser sur un poste partagé, il faut la supprimer avant de se
+  déconnecter.
+- **Désinstaller l'extension** efface tout ce qu'elle garde.
+
+## 5. Vérifié, sans défaut trouvé
+
+- Aucun jeton dans une adresse, un journal ou le stockage d'une page (connexion par l'app).
+- Les crochets de test (`WXT_E2E`) sont absents de la construction de la boutique.
+- Les ressources d'une copie HTML ne sont téléchargées que pour l'onglet capturé, depuis son cadre
+  principal, pendant une capture.
+- Les permissions sont inchangées et figées par `e2e/manifeste.cjs` ; cette revue n'en ajoute aucune.
+
+## 6. Tests
+
+- `apps/extension/e2e/securite-capture-gardee.e2e.cjs` (14 contrôles) : S1, S2 et S6. Rouge sur
+  l'ancien code pour S2 (capture effacée et capture démarrée depuis un script de contenu).
+- `apps/extension/lib/sender.test.ts` : qui est une page de l'extension.
+- `apps/extension/e2e/securite-stockage-ferme.e2e.cjs` (9 contrôles) : S7. Rouge sur l'ancien code (session lue et
+  stockage écrit depuis une page).
+- `apps/extension/lib/pagePrefs.test.ts` : la liste fermée et la forme de chaque préférence.
+- Déjà en place : `connexion-app` (nonce, origine, usage unique, expiration), `external` (schémas et
+  origine des messages de l'app), `capture-direct` (vignettes floutées), `manifeste` et `permissions`.

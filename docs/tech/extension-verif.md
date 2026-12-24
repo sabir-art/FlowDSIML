@@ -49,6 +49,10 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 >   maintenant dans la copie HTML.
 > - La copie HTML ne masque plus l'en-tête, les menus ou les boutons d'un site qui a une feuille de style
 >   pour l'impression, et elle est beaucoup plus rapide sur les sites riches en icônes.
+> - Si la connexion coupe pendant un envoi, « Envoyer » reprend là où il s'était arrêté : plus de démo en
+>   double.
+> - Si vous fermez le navigateur avant d'avoir envoyé, TutoClick vous propose au retour de reprendre
+>   l'envoi ou de supprimer la capture. Rien n'est effacé sans vous le demander.
 > - La copie HTML d'une page avec un très grand tableau ne reste plus bloquée de longues secondes.
 > - Dans une copie HTML, un agenda ou un tableau s'ouvre là où vous l'aviez fait défiler, et non plus
 >   tout en haut.
@@ -171,6 +175,17 @@ d'un onglet.
 | 7.9 | Dans votre application de test, envoyez un formulaire de recherche (l'adresse finit par `?q=…`), en capture d'écran. Dans l'éditeur, regardez l'adresse de l'étape. | L'adresse est celle de la page. Si elle contenait un mot de passe, un jeton ou une adresse e-mail, cette valeur est remplacée par `***`. |
 
 | 7.10 | Faites une copie HTML d'une page de votre application qui contient une carte (plan) ou un éditeur de texte riche. Ouvrez la démo dans l'éditeur. | La carte est complète (pas d'images « accès bloqué »). Le texte de l'éditeur est là, avec sa mise en forme. |
+
+### 7.11 « Se connecter avec TutoClick » avec Google, puis avec un lien reçu par e-mail
+
+À faire quand le bouton « Se connecter avec TutoClick » est en ligne. Ces deux cas passent par de vrais
+services (Google, e-mail) : les tests automatiques ne les couvrent pas.
+
+1. Déconnecté de TutoClick, cliquez sur « Se connecter avec TutoClick » dans l'extension, puis
+   connectez-vous avec Google. Vous devez revenir seul sur la question « Autoriser l'extension… », et
+   l'extension doit être connectée après « Autoriser ».
+2. Recommencez avec un lien de connexion reçu par e-mail, ouvert dans le même navigateur, en moins de
+   5 minutes.
 
 ## 8. Ce qu'il est inutile de revérifier à la main
 

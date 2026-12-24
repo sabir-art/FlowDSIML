@@ -4,6 +4,7 @@ import { shadowControlsCss } from '@flowdsiml/ui/shadow';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
 import { themeHost } from '@/lib/appearance';
+import { readPref, watchPref, writePref, type FrameState } from '@/lib/pagePrefs';
 import { Check, Crop, Monitor, SquareMousePointer, createElement, type IconNode } from 'lucide';
 import {
   BAR_CSS,
@@ -22,7 +23,7 @@ import { cssSelector } from '@/lib/selector';
 import type { ClickPayload } from '@/lib/messages';
 import { scanFullPage, scanPage } from '@/lib/scan';
 import { barCount, guideChip, lang, strings, tabChip } from '@/lib/i18n';
-import { asFrameMode, elementCrop, type FrameMode } from '@/lib/frame';
+import { elementCrop, type FrameMode } from '@/lib/frame';
 import { collectTargets } from '@/lib/targets';
 
 /**
@@ -38,7 +39,6 @@ import { collectTargets } from '@/lib/targets';
  * ne créent pas d'étape. Le cadre et la zone sont gardés d'une page à l'autre (storage.local).
  */
 const FRAME_KEY = 'fd.frameState';
-type FrameState = { mode: FrameMode; zone: PxRect | null };
 
 export default defineContentScript({
   matches: ['<all_urls>'],
@@ -260,7 +260,8 @@ export default defineContentScript({
       keptZone.hidden = !(frame.mode === 'zone' && frame.zone && !tracing);
       if (!keptZone.hidden && frame.zone) place(keptZone, frame.zone);
     }
-    const store = () => void browser.storage.local.set({ [FRAME_KEY]: frame }).catch(() => undefined);
+    // Le cadre est gardé par le service : la barre n'a pas accès au stockage de l'extension (S7)
+    const store = () => writePref(FRAME_KEY, frame);
     function choose(mode: FrameMode) {
       if (tracing) endTrace(false);
       frame = { ...frame, mode };
@@ -271,23 +272,19 @@ export default defineContentScript({
       if (mode === 'zone' && !frame.zone) startTrace();
     }
     redraw.addEventListener('click', () => startTrace());
-    void browser.storage.local
-      .get(FRAME_KEY)
-      .then((r) => {
-        const v = r[FRAME_KEY] as Partial<FrameState> | undefined;
-        frame = { mode: asFrameMode(v?.mode), zone: v?.zone ?? null };
+    void readPref<FrameState>(FRAME_KEY)
+      .then((v) => {
+        frame = v;
         paint();
         if (frame.mode === 'zone' && !frame.zone) startTrace();
       })
       .catch(() => paint());
     // Un autre onglet suivi a changé le cadre : cette barre suit
-    const onStorage = (changes: Record<string, { newValue?: unknown }>) => {
-      const v = changes[FRAME_KEY]?.newValue as Partial<FrameState> | undefined;
-      if (!v || tracing) return;
-      frame = { mode: asFrameMode(v.mode), zone: v.zone ?? null };
+    const unwatch = watchPref<FrameState>(FRAME_KEY, (v) => {
+      if (tracing) return;
+      frame = v;
       paint();
-    };
-    browser.storage.onChanged.addListener(onStorage);
+    });
 
     // ===== Tracé de la zone (souris et clavier) =====
     let draft: PxRect = { left: 0, top: 0, width: 0, height: 0 };
@@ -618,7 +615,7 @@ export default defineContentScript({
         document.removeEventListener('pointerdown', onDown, true);
         stopFrames();
         document.removeEventListener('pointermove', onPointerMove, true);
-        browser.storage.onChanged.removeListener(onStorage);
+        unwatch();
         host.remove();
         w.__fdRecorder = false;
       }

@@ -1,3 +1,4 @@
+import { ownsCaptures } from '@/lib/unsent';
 import '@flowdsiml/ui/tokens.css';
 import '@/lib/fonts.css';
 import '../html-review/style.css';
@@ -124,7 +125,8 @@ async function main() {
   $('confirm-yes').textContent = old.vrDelete;
 
   const send = $<HTMLButtonElement>('send');
-  const v = await videoStore.get();
+  // Vidéo d'un autre compte (navigateur partagé) : rien n'est montré ici
+  const v = (await ownsCaptures()) ? await videoStore.get() : undefined;
   if (!v) {
     alertMsg(old.vrNone);
     $('split').hidden = true;

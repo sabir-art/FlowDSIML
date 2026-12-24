@@ -24,11 +24,29 @@
   color: var(--fd-color-success);
 }
 .err > .err-yes,
-.err.err--ok > .err-ko {
+.err > .err-info,
+.err.err--ok > .err-ko,
+.err.err--info > .err-ko {
   display: none;
 }
-.err.err--ok > .err-yes {
+.err.err--ok > .err-yes,
+.err.err--info > .err-info {
   display: block;
+}
+/* Décision UX du 24/12 : le rouge est réservé aux vraies erreurs. Attention : ambre ; information : neutre */
+.err.err--warn {
+  border-color: var(--fd-color-warning);
+  background: var(--fd-color-warning-soft);
+}
+.err.err--warn > svg {
+  color: var(--fd-color-warning);
+}
+.err.err--info {
+  border-color: var(--fd-color-border);
+  background: var(--fd-color-surface-sunken);
+}
+.err.err--info > svg {
+  color: var(--fd-color-text-muted);
 }
 .err b:empty {
   display: none;

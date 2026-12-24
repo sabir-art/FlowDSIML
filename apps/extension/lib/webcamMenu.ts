@@ -20,6 +20,7 @@ import type { Strings } from './i18n';
  * le menu règle la position et la taille de la bulle, pris en compte tout de suite et gardés pour la personne
  * (`fd.webcamLook`). La vignette vient du document hors écran, qui a déjà la webcam : aucune autorisation de plus.
  */
+import { readPref, writePref } from './pagePrefs';
 import { CAM_LOOK_KEY, POS, SIZES, asCamLook, type CamLook, type CamPos, type CamSize } from './webcamLook';
 
 export { CAM_LOOK_KEY, asCamLook };
@@ -194,7 +195,7 @@ export function wireCam(
     };
     const set = (patch: Partial<CamLook>) => {
       look = { ...look, ...patch };
-      void browser.storage.local.set({ [CAM_LOOK_KEY]: look });
+      writePref(CAM_LOOK_KEY, look);
       paintButton();
       renderMenu();
     };
@@ -278,8 +279,8 @@ export function wireCam(
   };
   document.addEventListener('pointerdown', outside, true);
 
-  void browser.storage.local.get(CAM_LOOK_KEY).then((r) => {
-    look = asCamLook(r[CAM_LOOK_KEY]);
+  void readPref<CamLook>(CAM_LOOK_KEY).then((v) => {
+    look = asCamLook(v);
     paintButton();
   });
   // Vignette : quatre images par seconde, demandées au document hors écran (fd:rec-…, ignoré par le service)
