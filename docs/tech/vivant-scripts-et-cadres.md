@@ -1,6 +1,7 @@
 # Enregistrement vivant : scripts à la demande (L23) et cadres du même site (L20)
 
-Conception du 24/12/2026, acceptée le même jour. Lot A (coque) codé ; lots B, C et D à venir.
+Conception du 24/12/2026, acceptée le même jour. Lots A à D codés côté
+lecteur et réception ; restent les relevés de l'extension (scripts à la demande, cadres).
 Constats de départ : `extension-vrais-sites.md` (sections 18 à 20). Règle à tenir : D16 (page rejouée dans une iframe
 à origine opaque, `sandbox="allow-scripts"` seul, écritures neutralisées).
 
@@ -43,8 +44,10 @@ revient **pas** tout seul en vivant.
    (`window` et `location` virtuels). L'attribut `integrity` est retiré, car le code est enveloppé. Le `blob:` n'est
    créé qu'au moment de la demande. Le navigateur gère lui-même l'ordre et les évènements.
 4. Non trouvée : comportement actuel (le vrai site, sinon `error`).
-5. `document.write('<script src=…>')` : l'adresse est remplacée dans le texte écrit. À coder, pas encore essayé.
+5. `document.write('<script src=…>')` : l'adresse est remplacée dans le texte écrit.
 6. Chargeur qui lit le code par `fetch` ou XHR puis l'évalue : `chunks` répond aussi à ces lectures.
+7. Les scripts à la demande des autres pages de la démo servent aussi : un clic peut charger un morceau que seule la
+   page suivante a relevé (même règle que les réponses).
 
 **Extension** : la liste vient de `performance` (type `script`) et des `script[src]` encore présents. Le navigateur
 n'y garde que 250 entrées par défaut : l'enregistreur doit appeler `performance.setResourceTimingBufferSize` au début
@@ -52,21 +55,27 @@ du chargement, sinon EspoCRM reste incomplet.
 
 ### 3.2 Cadres du même site (L20)
 
-**Enregistrement** : une liste `frames: [{ id, url, mode, page }]`. `page` a la même forme que la page
-(`html`, `scripts`, `modules`, `chunks`, `responses`), sans cadre à l'intérieur.
+**Enregistrement** : une liste `frames: [{ id, url?, el?, live?, fixed? }]`.
 
-| Cas | Proposition |
+- `id` : `f1`, `f2`… Un cadre écrit dans la page est marqué `<iframe data-fd-frame="f1">` dans `html`.
+- `url` : adresse du document, sur la même origine que la page.
+- `el` : attribut `id` de l'élément, pour un cadre sans adresse, rempli par un script.
+- `live` : `{ html, scripts, modules, chunks, responses }`, comme la page, sans cadre à l'intérieur. Demande `url`.
+- `fixed` : copie sans script (celle du lot 17), seule ou en repli de `live`. Il faut au moins l'un des deux.
+
+| Cas | Lecture |
 |---|---|
-| Cadre écrit dans la page | Sa place est marquée `<iframe data-fd-frame="f1">`. Le lecteur y écrit le document gardé. |
-| Cadre créé par un script avec une adresse (ECharts) | `src` est redéfini comme pour les scripts : l'adresse est cherchée dans `frames`. |
-| Cadre créé vide et rempli par un script (TinyMCE) | Impossible en vivant sans partager l'origine, donc **refusé**. Le lecteur y met la copie fixe du cadre, sans script. On voit le texte, on ne peut pas le modifier. |
+| Cadre écrit dans la page | Retrouvé par sa marque. |
+| Cadre créé par un script avec une adresse (ECharts) | Retrouvé par son adresse : exacte, sinon sans ses paramètres si un seul cadre a ce chemin. |
+| Cadre créé vide et rempli par un script (TinyMCE) | Impossible en vivant sans partager l'origine, donc **refusé**. Retrouvé par `el`, il montre sa copie fixe. |
 
-- `mode: "live"` si la source du cadre est lisible, sinon `mode: "fixed"` (copie sans script, déjà faite depuis le
-  lot 17, passée par le nettoyage commun).
 - Le document du cadre est construit par `buildLiveSrcdoc`, comme la page : ses lectures, écritures, stockage et
-  adresse passent par la couche. Ses messages au lecteur (`nav`, `health`) ne sont pas relayés.
-- **Limite** : la page et son cadre ne peuvent plus se lire directement (`parent.maFonction()`). Seul `postMessage`
-  marche, avec l'origine `null`. Un cadre qui en dépend et reste vide passe à sa copie fixe.
+  adresse passent par la couche. Il n'envoie rien au lecteur.
+- Un cadre qui porte `live` et `fixed` montre sa copie fixe s'il est encore vide après 2,5 s.
+- Les cadres à adresse relevés sur une autre page de la démo servent aussi.
+- **Limites** : la page et son cadre ne peuvent plus se lire directement (`parent.maFonction()`) ; seul `postMessage`
+  marche, avec l'origine `null`. Essayé avec un vrai TinyMCE 7 : le texte capturé se voit, mais la barre d'outils de
+  l'éditeur n'apparaît pas, car il ne finit pas son démarrage.
 
 ## 4. Isolation
 
@@ -89,9 +98,10 @@ La règle porte sur les cadres, pas sur les scripts. La coque relaie les message
 - `frames` : 10 au plus, un seul niveau, mêmes contrôles que la page, comptés dans les mêmes totaux.
 - Tout `<iframe>` sans marque déclarée est retiré. Un cadre marqué ne garde que `id`, `name`, `title`, `class`,
   `style`, `width` et `height` ; jamais `src`, `srcdoc`, `sandbox` ni `allow`.
-- Safe Browsing vérifie aussi les adresses de `chunks` et `frames`, par paquets.
-- Données personnelles : même remplacement dans les cadres. Une réponse JSONP est un script qui porte des données : elle
-  est traitée comme une réponse, pas comme du code.
+- Safe Browsing vérifie le dossier des `chunks` (un par dossier : 2 000 adresses dépasseraient son délai de 5 s) et les
+  adresses des `frames`. Un dossier signalé retire tous ses scripts.
+- Données personnelles : même remplacement dans les cadres. Une réponse JSONP est un script qui porte des données :
+  l'extension ne la met pas dans `chunks` (adresse avec un paramètre `callback`, `jsonp` ou `jsoncallback`).
 - Aucune migration : la publication copie l'enregistrement tel quel. Une ancienne capture se lit comme avant.
 
 ## 6. Découpage
@@ -105,8 +115,8 @@ La règle porte sur les cadres, pas sur les scripts. La coque relaie les message
 | D | Cadre rempli par un script : copie fixe | dev, puis dev extension | e2e TinyMCE |
 
 Le lecteur et la réception passent en ligne avant l'extension : une extension plus récente que le serveur ne casse rien,
-les champs inconnus sont ignorés. A passe en premier, les autres s'appuient dessus. Après A et B, on mesure EspoCRM avant
-de lancer C.
+les champs inconnus sont ignorés. A passe en premier, les autres s'appuient dessus. C et D partagent le même mécanisme et
+sont livrés ensemble. La mesure sur EspoCRM attend le relevé de l'extension.
 
 ## 7. Décisions prises (chef d'orchestre, 24/12)
 

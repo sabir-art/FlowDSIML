@@ -17,8 +17,9 @@
  *  - adresses : <base> vers l'adresse d'origine, pour les ressources et les morceaux chargés à la demande.
  * Le mode inerte (htmlFrame.buildSrcdoc) reste celui du canevas d'édition (copie fixe, sans scripts).
  */
-import { FRAME_RUNTIME } from './htmlFrame';
-import { LIVE_FRAMES } from './liveFrames';
+import { FRAME_RUNTIME, thumbSrcdoc } from './htmlFrame';
+import { LIVE_CHUNKS, type LiveChunk } from './liveChunks';
+import { LIVE_FRAMES, type LiveFrameDoc } from './liveFrames';
 import { LIVE_IDB } from './liveIdb';
 import { LIVE_HEALTH_DELAY, LIVE_HEALTH_EVERY } from './liveHealth';
 
@@ -58,6 +59,10 @@ export interface LivePage {
   url: string;
   /** Modules importés par les scripts de la page (morceaux d'une application, chargés à la demande). */
   modules?: LiveModule[];
+  /** Scripts classiques chargés à la demande (L23, liveChunks.ts). Absent des captures plus anciennes. */
+  chunks?: LiveChunk[];
+  /** Cadres du même site (L20, liveFrames.ts), un seul niveau. Absent des captures plus anciennes. */
+  frames?: LiveFrameDoc<LivePage>[];
   /** Document, scripts remplacés par leurs marques. */
   html: string;
   scripts: LiveScript[];
@@ -110,12 +115,17 @@ export const LIVE_SHIM = `(function () {
   }
   var table = {};
   (D.responses || []).forEach(function (r) { table[key(r.method || 'GET', r.url)] = r; });
+  // Scripts classiques à la demande : servis depuis la capture (liveChunks.ts)
+  var chunkOf = (${LIVE_CHUNKS})(D.chunks, key);
   /** Réponse de la couche : enregistrée, succès fictif d'une écriture, ou null (lecture à tenter sur le vrai site). */
   function answer(method, u) {
     var m = String(method || 'GET').toUpperCase();
     if (m === 'GET' || m === 'HEAD') {
       var r = table[key('GET', u)];
       if (r) { stats.replayed++; report(); return { status: r.status, type: r.type, body: m === 'HEAD' ? '' : r.body }; }
+      // Chargeur qui lit le code d'un script pour l'évaluer lui-même
+      var c = chunkOf(u);
+      if (c !== null) { stats.replayed++; report(); return { status: 200, type: 'text/javascript', body: m === 'HEAD' ? '' : c }; }
       stats.unreplayed++; report();
       return null;
     }
@@ -221,11 +231,11 @@ export const LIVE_SHIM = `(function () {
     Object.defineProperty(HTMLIFrameElement.prototype, 'contentWindow', { configurable: true, get: function () { return arm(ifWin.get.call(this)); } });
     Object.defineProperty(HTMLIFrameElement.prototype, 'contentDocument', { configurable: true, get: function () { var d = ifDoc.get.call(this); if (d) arm(d.defaultView); return d; } });
   } catch (e) {}
-  // Cadres que la page ouvre : la couche en tête de ceux qu'elle écrit, vide si l'adresse n'est pas admise
-  (${LIVE_FRAMES})(abs, function () {
+  // Cadres que la page ouvre : la couche en tête de ceux qu'elle écrit, un encart si l'adresse n'est pas admise
+  var notes = (${LIVE_FRAMES})(abs, function () {
     var data = JSON.stringify({ url: here.href, responses: D.responses || [], child: true }).replace(/</g, '\\u003c');
     return '<script type="application/json" id="fd-replay">' + data + '<\\/script><script>' + SELF + '<\\/script>';
-  });
+  }, D.frames, key);
 
   // ----- Stockage en mémoire, propre à la visite -----
   function Mem() { this._d = {}; }
@@ -266,9 +276,15 @@ export const LIVE_SHIM = `(function () {
       for (var n = tw.nextNode(); n && txt.length < 20000; n = tw.nextNode())
         if (!(n.parentNode && skip[n.parentNode.nodeName])) txt += ' ' + n.nodeValue;
     } catch (e) {}
-    post({ t: 'health', away: away, text: txt.slice(0, 20000), last: last });
+    post({ t: 'health', away: away, text: txt.slice(0, 20000), last: last, notes: notes() });
     if (!last) setTimeout(health, ${LIVE_HEALTH_EVERY});
   }
+  // Cadre capturé qui a une copie fixe : vide après le même délai, la page mère la montre (liveFrames.ts)
+  if (D.fallback) setTimeout(function () {
+    var b = document.body;
+    if (b && (b.innerText || '').trim() === '' && !b.querySelector('img, svg, canvas, video, input, textarea, select'))
+      P.postMessage({ fd: 1, t: 'empty' }, '*');
+  }, ${LIVE_HEALTH_DELAY});
   if (!D.child) setTimeout(health, ${LIVE_HEALTH_EVERY});
 
   // ----- Navigation virtuelle -----
@@ -492,17 +508,29 @@ const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
  * avant tout, chaque script de la page à sa place, script du cadre en fin de corps. Aucune CSP : aucun script
  * n'est bloqué (D16). Seules les balises <script> sans marque (jamais attendues après la capture) sont retirées.
  * Le lecteur l'affiche dans sa coque (buildLiveHost, liveShell.ts), jamais seul.
+ * child : document d'un cadre de la page ; même couche, mais il ne parle pas au lecteur (ni messages, ni script du
+ * cadre). fallback : il a une copie fixe, montrée s'il reste vide.
  */
-export async function buildLiveSrcdoc(page: LivePage): Promise<string> {
+export async function buildLiveSrcdoc(page: LivePage, child?: { fallback: boolean }): Promise<string> {
   const byId = new Map(page.scripts.map((s) => [s.id, s]));
   const modules = (page.modules ?? []).map((m) => ({
     url: m.url,
     code: modulePrelude(m.code) + virtualDocLocation(absoluteImports(m.code, m.url)),
   }));
+  const chunks = (page.chunks ?? []).map((c) => ({ url: c.url, code: wrapScript({ id: '', code: c.code }) }));
+  const frames = await Promise.all(
+    (child ? [] : (page.frames ?? [])).map(async ({ id, url, el, live, fixed }) => ({
+      id,
+      url,
+      el,
+      live: live && url ? await buildLiveSrcdoc({ ...live, url }, { fallback: !!fixed }) : undefined,
+      fixed: fixed ? thumbSrcdoc(fixed) : undefined,
+    })),
+  );
   const head =
     `<base href="${attr(page.url)}">` +
     '<meta name="referrer" content="no-referrer">' +
-    `<script type="application/json" id="fd-replay">${jsonInScript({ url: page.url, responses: page.responses, modules })}</script>` +
+    `<script type="application/json" id="fd-replay">${jsonInScript({ url: page.url, responses: page.responses, modules, chunks, frames, ...(child ? { child: true, fallback: child.fallback } : {}) })}</script>` +
     `<script>${LIVE_SHIM}</script>`;
   // Les <base> et meta http-equiv de la page sont retirés : la nôtre donne l'adresse d'origine
   let doc = page.html.replace(/<meta[^>]+http-equiv[^>]*>/gi, '').replace(/<base\b[^>]*>/gi, '');
@@ -523,7 +551,7 @@ export async function buildLiveSrcdoc(page: LivePage): Promise<string> {
     return tag;
   });
   doc = /<head[^>]*>/i.test(doc) ? doc.replace(/<head([^>]*)>/i, (m) => m + head) : head + doc;
-  const runtime = later.join('') + `<script>${FRAME_RUNTIME}</script>`;
+  const runtime = later.join('') + (child ? '' : `<script>${FRAME_RUNTIME}</script>`);
   return /<\/body\s*>/i.test(doc)
     ? doc.replace(/<\/body\s*>(?![\s\S]*<\/body)/i, (m) => runtime + m)
     : doc + runtime;

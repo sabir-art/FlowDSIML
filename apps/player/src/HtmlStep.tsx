@@ -10,6 +10,8 @@ import {
   htmlText,
   liveVerdict,
   buildSrcdoc,
+  mergeChunks,
+  mergeFrames,
   mergeResponses,
   pageKey,
   parseFromFrame,
@@ -151,6 +153,8 @@ export function HtmlStep({
   const [zonesOn, setZonesOn] = useState(readZones);
   const [miss, setMiss] = useState(false);
   const missTimer = useRef(0);
+  /** Étapes dont la page a quitté son document : le visiteur n'est prévenu qu'une fois. */
+  const leftSteps = useRef(new Set<string>());
   /** EXT-02 §3.3 : « Continuer sans zone » referme l'encart pour cette étape. */
   const [noZoneClosed, setNoZoneClosed] = useState(false);
   const toggleZones = useCallback((on?: boolean) => {
@@ -240,13 +244,13 @@ export function HtmlStep({
       const own = list.find((x) => x.id === step.id);
       if (!live || !own) throw new Error('LIVE_MISSING');
       navMap.current = new Map(list.map((x) => [pageKey(x.page.url), x.id]));
+      const pages = list.map((x) => x.page);
       // D16 : tous les scripts de la page s'exécutent (la liste « gardés » n'est plus lue)
       return buildLiveHost({
         ...own.page,
-        responses: mergeResponses(
-          own.page,
-          list.map((x) => x.page),
-        ),
+        responses: mergeResponses(own.page, pages),
+        chunks: mergeChunks(own.page, pages),
+        frames: mergeFrames<LivePage, LivePage>(own.page, pages),
       });
     };
     setIsLive(false);
@@ -383,10 +387,20 @@ export function HtmlStep({
         // La page vivante a quitté son document : sa copie fixe la remplace (erreur affichée si elle est illisible)
         if (phaseRef.current !== 'live') return;
         fallBack();
-        fixedHtml().catch(() => {
-          setDoc(null);
-          setFailed(true);
-        });
+        fixedHtml().then(
+          () => {
+            // Spec vivant-cadres §2 : une seule fois par étape, 6 s
+            if (leftSteps.current.has(step.id)) return;
+            leftSteps.current.add(step.id);
+            setMiss(false);
+            setToast(ht.left);
+            window.setTimeout(() => setToast((x) => (x === ht.left ? null : x)), 6000);
+          },
+          () => {
+            setDoc(null);
+            setFailed(true);
+          },
+        );
       } else if (m.t === 'target') setSpot({ rect: m.rect, found: m.found });
       else if (m.t === 'hit') onHit?.();
       else if (m.t === 'go') onGo(m.step);

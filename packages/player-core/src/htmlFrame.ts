@@ -108,9 +108,9 @@ export type FromFrame =
   | { fd: 1; t: 'go'; step: string }
   /**
    * r076 : état de la page vivante (texte affiché, départ de son adresse sans action du visiteur), toutes les
-   * 300 ms ; last : la dernière mesure (2,5 s).
+   * 300 ms ; last : la dernière mesure (2,5 s) ; notes : encarts « Contenu externe non affiché » visibles.
    */
-  | { fd: 1; t: 'health'; away: boolean; text: string; last: boolean }
+  | { fd: 1; t: 'health'; away: boolean; text: string; last: boolean; notes?: number }
   /** Page vivante arrêtée en quittant son document (coque, liveShell.ts) : la copie fixe la remplace. */
   | { fd: 1; t: 'gone' }
   /**
@@ -205,7 +205,14 @@ export function parseFromFrame(data: unknown): FromFrame | null {
         : null;
     case 'health':
       return typeof m.away === 'boolean' && str(m.text, 20000)
-        ? { fd: 1, t: 'health', away: m.away, text: m.text as string, last: m.last === true }
+        ? {
+            fd: 1,
+            t: 'health',
+            away: m.away,
+            text: m.text as string,
+            last: m.last === true,
+            ...(num(m.notes) && (m.notes as number) > 0 ? { notes: Math.floor(m.notes as number) } : {}),
+          }
         : null;
     case 'live':
       return num(m.replayed) && num(m.unreplayed) && num(m.writes)

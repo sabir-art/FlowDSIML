@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { buildSrcdoc, parseFromFrame } from './htmlFrame';
+import { mergeChunks } from './liveChunks';
 import { mergeResponses, pageKey, type LivePage } from './liveFrame';
 
 describe('parseFromFrame : seuls les messages au format strict passent', () => {
@@ -149,6 +150,18 @@ describe('mergeResponses : réponses de la page, puis celles des autres pages, s
       'GET b',
       'GET b2',
       'POST w',
+    ]);
+  });
+});
+
+describe('mergeChunks : scripts à la demande de toute la démo', () => {
+  it('ceux de la page d’abord, une adresse une seule fois, anciennes captures sans liste', () => {
+    const c = (url: string, code: string) => ({ url, code });
+    const page = { chunks: [c('https://site.example/a.js', '1')] };
+    const autre = { chunks: [c('https://site.example/a.js', '2'), c('https://site.example/b.js', '3')] };
+    expect(mergeChunks<{ chunks?: { url: string; code: string }[] }>(page, [{}, autre, page])).toEqual([
+      c('https://site.example/a.js', '1'),
+      c('https://site.example/b.js', '3'),
     ]);
   });
 });

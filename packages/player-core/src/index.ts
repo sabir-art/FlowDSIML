@@ -165,8 +165,9 @@ export function stackWindowHint(foot: HTMLElement): boolean {
 }
 export * from './htmlFrame';
 export * from './liveFrame';
+export { mergeChunks, type LiveChunk } from './liveChunks';
 export * from './liveShell';
-export { FRAME_SOURCES } from './liveFrames';
+export { FRAME_SOURCES, mergeFrames, type LiveFrameDoc } from './liveFrames';
 export * from './liveHealth';
 export * from './animation';
 export * from './crop';

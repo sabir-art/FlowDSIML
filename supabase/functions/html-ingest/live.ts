@@ -5,17 +5,23 @@
 //  * Scripts acceptés seulement s'ils sont déclarés et marqués dans le document ; tailles et types bornés.
 //  * Réponses : GET seulement, adresse http(s), 1 Mo par réponse, 300 au plus et 10 Mo en tout.
 //  * Modules importés par les modules de la page (D16) : adresse http(s), comptés dans les bornes des scripts.
+//  * Scripts classiques chargés à la demande (chunks, L23) : adresse http(s), 2 000 au plus, dans le total des octets
+//    de scripts.
+//  * Cadres du même site (frames, L20) : 10 au plus, un seul niveau, mêmes contrôles et mêmes totaux que la page ; copie
+//    fixe passée par le nettoyage commun. Dans le document, un <iframe> ne reste que marqué, sans adresse ni contenu.
 //  * Une adresse signalée par Safe Browsing bloque le script (keep = false) ou retire la réponse.
 // Ce contrôle borne ce qui est stocké ; il ne bloque aucun script (D16 : aucune CSP à la lecture).
 
 export const LIVE_MAX = {
   html: 10 * 1024 * 1024,
   scripts: 200,
+  chunks: 2000,
   script: 3 * 1024 * 1024,
   scriptsTotal: 15 * 1024 * 1024,
   responses: 300,
   response: 1024 * 1024,
   responsesTotal: 10 * 1024 * 1024,
+  frames: 10,
   record: 30 * 1024 * 1024,
 };
 
@@ -35,6 +41,8 @@ export interface LiveModuleIn {
   url: string;
   code: string;
 }
+/** Script classique chargé à la demande par la page (L23), servi depuis la capture à la lecture. */
+export type LiveChunkIn = LiveModuleIn;
 export interface LiveResponseIn {
   method?: string;
   url: string;
@@ -42,11 +50,22 @@ export interface LiveResponseIn {
   type: string;
   body: string;
 }
+/** Cadre du même site (L20) : document rejoué (live), copie fixe sans script (fixed), ou les deux. */
+export interface LiveFrameIn {
+  id: string;
+  url?: string;
+  /** Attribut id de l'élément, pour un cadre créé vide et rempli par un script. */
+  el?: string;
+  live?: LiveRecord;
+  fixed?: string;
+}
 export interface LiveRecord {
   url: string;
   html: string;
   scripts: LiveScriptIn[];
   modules: LiveModuleIn[];
+  chunks: LiveChunkIn[];
+  frames?: LiveFrameIn[];
   responses: LiveResponseIn[];
 }
 /** Fiche d'un script dans steps.html_meta.live (jamais son code). */
@@ -65,8 +84,82 @@ const httpUrl = (u: unknown): u is string =>
 
 export type LiveError = 'BAD_REQUEST' | 'TOO_BIG';
 
+// ───────────────────────── Cadres du même site ─────────────────────────
+
+/** Nettoyage d'une copie fixe (html, adresse) ; null si elle n'est pas inerte. Fourni par index.ts (sanitizePage). */
+export type CleanFixed = (html: string, url: string) => string | null;
+
+const FRAME_ID = /^f[0-9]{1,2}$/;
+const FRAME_ATTRS = /\s(id|name|title|class|style|width|height)="([^"]*)"/gi;
+
+/** Balises <iframe> du document : seules celles d'un cadre déclaré restent, réduites à leur place et leur taille. */
+function markFrames(html: string, ids: ReadonlySet<string>): string {
+  return html
+    .replace(/<iframe\b((?:[^>"]|"[^"]*")*)>[\s\S]*?<\/iframe\s*>/gi, (_m, attrs: string) => {
+      const id = /\sdata-fd-frame="(f[0-9]{1,2})"/.exec(attrs)?.[1];
+      if (!id || !ids.has(id)) return '';
+      const kept = [...attrs.matchAll(FRAME_ATTRS)].map((a) => ` ${a[1]!.toLowerCase()}="${a[2]}"`);
+      return `<iframe data-fd-frame="${id}"${kept.join('')}></iframe>`;
+    })
+    .replace(/<iframe\b(?!\sdata-fd-frame="f[0-9]{1,2}")(?:[^>"]|"[^"]*")*>?/gi, '');
+}
+
+function parseFrames(v: unknown, pageUrl: string, clean: CleanFixed): LiveFrameIn[] | { error: LiveError } {
+  if (v === undefined) return [];
+  if (!Array.isArray(v)) return { error: 'BAD_REQUEST' };
+  if (v.length > LIVE_MAX.frames) return { error: 'TOO_BIG' };
+  const origin = new URL(pageUrl).origin;
+  const out: LiveFrameIn[] = [];
+  for (const f of v as Array<Record<string, unknown>>) {
+    if (!f || typeof f !== 'object' || typeof f.id !== 'string' || !FRAME_ID.test(f.id))
+      return { error: 'BAD_REQUEST' };
+    if (out.some((x) => x.id === f.id)) return { error: 'BAD_REQUEST' };
+    // Même site seulement : un cadre d'un autre site n'est ni lu ni rejoué
+    if (f.url !== undefined && (!httpUrl(f.url) || new URL(f.url).origin !== origin))
+      return { error: 'BAD_REQUEST' };
+    if (f.el !== undefined && (typeof f.el !== 'string' || !f.el || f.el.length > 200))
+      return { error: 'BAD_REQUEST' };
+    const frame: LiveFrameIn = { id: f.id, url: f.url as string | undefined, el: f.el as string | undefined };
+    if (f.live !== undefined) {
+      if (!frame.url || !f.live || typeof f.live !== 'object') return { error: 'BAD_REQUEST' };
+      // Un seul niveau : les cadres d'un cadre ne sont pas gardés
+      const r = parseLive({ ...f.live, url: frame.url, frames: undefined }, clean);
+      if ('error' in r) return r;
+      frame.live = r.record;
+    }
+    if (f.fixed !== undefined) {
+      if (typeof f.fixed !== 'string') return { error: 'BAD_REQUEST' };
+      if (size(f.fixed) > LIVE_MAX.html) return { error: 'TOO_BIG' };
+      frame.fixed = clean(f.fixed, frame.url ?? pageUrl) ?? undefined;
+    }
+    if (frame.live || frame.fixed) out.push(frame);
+  }
+  return out;
+}
+
+// ───────────────────────── Enregistrement ─────────────────────────
+
+/** Octets des scripts (page, modules, à la demande) et des réponses, cadres compris. */
+function totals(r: LiveRecord): { scripts: number; responses: number } {
+  const sum = (l: string[]) => l.reduce((n, x) => n + size(x), 0);
+  const t = {
+    scripts: sum([...r.scripts, ...r.modules, ...r.chunks].map((x) => x.code)),
+    responses: sum(r.responses.map((x) => x.body)),
+  };
+  for (const f of r.frames ?? []) {
+    if (!f.live) continue;
+    const c = totals(f.live);
+    t.scripts += c.scripts;
+    t.responses += c.responses;
+  }
+  return t;
+}
+
 /** Contrôle la forme et les tailles ; rend l'enregistrement nettoyé ou une erreur. */
-export function parseLive(v: unknown): { record: LiveRecord } | { error: LiveError } {
+export function parseLive(
+  v: unknown,
+  clean: CleanFixed = () => null,
+): { record: LiveRecord } | { error: LiveError } {
   if (!v || typeof v !== 'object') return { error: 'BAD_REQUEST' };
   const o = v as Record<string, unknown>;
   if (!httpUrl(o.url) || typeof o.html !== 'string' || !o.html) return { error: 'BAD_REQUEST' };
@@ -111,6 +204,22 @@ export function parseLive(v: unknown): { record: LiveRecord } | { error: LiveErr
     total += bytes;
     modules.push({ url: m.url, code: m.code });
   }
+  // Scripts à la demande : leur propre nombre, même total d'octets ; une adresse n'est gardée qu'une fois
+  const chunks: LiveChunkIn[] = [];
+  const rawChunks = o.chunks === undefined ? [] : o.chunks;
+  if (!Array.isArray(rawChunks)) return { error: 'BAD_REQUEST' };
+  if (rawChunks.length > LIVE_MAX.chunks) return { error: 'TOO_BIG' };
+  const seen = new Set<string>();
+  for (const c of rawChunks as Array<Record<string, unknown>>) {
+    if (!c || typeof c !== 'object' || !httpUrl(c.url) || typeof c.code !== 'string')
+      return { error: 'BAD_REQUEST' };
+    if (seen.has(c.url)) continue;
+    seen.add(c.url);
+    const bytes = size(c.code);
+    if (bytes > LIVE_MAX.script) return { error: 'TOO_BIG' };
+    total += bytes;
+    chunks.push({ url: c.url, code: c.code });
+  }
   if (total > LIVE_MAX.scriptsTotal) return { error: 'TOO_BIG' };
 
   const responses: LiveResponseIn[] = [];
@@ -136,8 +245,11 @@ export function parseLive(v: unknown): { record: LiveRecord } | { error: LiveErr
   }
   if (rtotal > LIVE_MAX.responsesTotal) return { error: 'TOO_BIG' };
 
+  const frames = parseFrames(o.frames, o.url, clean);
+  if ('error' in frames) return frames;
+
   // Document : seules les marques de scripts déclarés restent ; meta http-equiv retirées
-  const html = o.html
+  const html = markFrames(o.html, new Set(frames.map((f) => f.id)))
     .replace(/<meta\b[^>]*http-equiv[^>]*>/gi, '')
     .replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (_m, attrs: string, body: string) => {
       const id = /\bdata-fd-script="(s[0-9]{1,4})"/.exec(attrs)?.[1];
@@ -152,25 +264,45 @@ export function parseLive(v: unknown): { record: LiveRecord } | { error: LiveErr
     // Un script déclaré mais absent du document n'a pas de place : il n'est pas gardé
     scripts: scripts.filter((s) => marked.has(s.id)),
     modules,
+    chunks,
+    ...(frames.length ? { frames } : {}),
     responses,
   };
+  const t = totals(record);
+  if (t.scripts > LIVE_MAX.scriptsTotal || t.responses > LIVE_MAX.responsesTotal) return { error: 'TOO_BIG' };
   if (size(JSON.stringify(record)) > LIVE_MAX.record) return { error: 'TOO_BIG' };
   return { record };
 }
 
-/** Adresses à vérifier par Safe Browsing : source des scripts (si adresse) et réponses. */
+/** Dossier d'une adresse : « https://site.example/js/app.js?v=2 » → « https://site.example/js/ ». */
+const folder = (u: string) => new URL('.', u).href;
+
+/**
+ * Adresses à vérifier par Safe Browsing : source des scripts (si adresse), dossiers des scripts à la demande (un par
+ * dossier : 2 000 adresses dépasseraient le délai de la vérification) et réponses.
+ */
 export function liveUrls(r: LiveRecord): string[] {
   const out = new Set<string>();
+  for (const f of r.frames ?? []) {
+    if (f.url) out.add(f.url);
+    if (f.live) for (const u of liveUrls(f.live)) out.add(u);
+  }
   for (const s of r.scripts) if (s.source && /^https?:\/\//i.test(s.source)) out.add(s.source);
+  for (const c of r.chunks) out.add(folder(c.url));
   for (const x of r.responses) out.add(x.url);
   return [...out].slice(0, 300);
 }
 
-/** Applique le verdict Safe Browsing : script signalé bloqué, réponse signalée retirée. */
+/** Applique le verdict Safe Browsing : script signalé bloqué, réponse ou dossier de scripts signalé retiré. */
 export function applyFlags(r: LiveRecord, flagged: Set<string>): LiveRecord {
+  const frames = r.frames
+    ?.filter((f) => !f.url || !flagged.has(f.url))
+    .map((f) => (f.live ? { ...f, live: applyFlags(f.live, flagged) } : f));
   return {
     ...r,
+    ...(frames ? { frames } : {}),
     scripts: r.scripts.map((s) => (s.source && flagged.has(s.source) ? { ...s, keep: false } : s)),
+    chunks: r.chunks.filter((c) => !flagged.has(folder(c.url))),
     responses: r.responses.filter((x) => !flagged.has(x.url)),
   };
 }

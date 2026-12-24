@@ -3821,3 +3821,27 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Trois e2e cherchent maintenant la page vivante un cadre plus bas (`player-sandbox-vivant`, `repli-connexion`,
   `sandbox-vivant-reglages`) ; « aucune CSP » devient « une seule règle, sur les cadres ».
 - L'e2e avec serveur témoin (`vivant-cadres`) est rangé dans « E2E publication », la tâche la plus courte de la CI.
+
+## 24 décembre 2026 : scripts à la demande en page vivante (L23, lot B)
+
+- Safe Browsing vérifie un dossier par groupe de scripts à la demande, pas chaque fichier : la vérification a 5 s et 300
+  adresses au plus. Un fichier signalé seul, dans un dossier sain, n'est donc pas vu.
+- Une réponse JSONP n'est pas gardée : c'est un script qui porte des données, elle échapperait au remplacement des
+  données personnelles. Elle suit le chemin d'avant (le vrai site).
+- Un code lu par `fetch` ou XHR est rendu enveloppé, comme les autres scripts : évalué, il voit l'adresse d'origine.
+
+## 24 décembre 2026 : cadres du même site en page vivante (L20, lots C et D)
+
+- C et D sont livrés ensemble : un cadre rempli par un script est retrouvé par l'identifiant de son élément, avec le même
+  mécanisme que les autres. Je n'ai pas attendu la mesure d'EspoCRM, qui dépend du relevé de l'extension.
+- « Même site » veut dire même origine (protocole, hôte et port) : c'est ce que l'extension peut lire.
+- Un cadre rempli par un script est rendu visible même si l'éditeur qui l'a créé reste masqué. Avec TinyMCE, la barre
+  d'outils manque : à montrer à l'UX quand l'extension relèvera ces cadres.
+
+## 24 décembre 2026 : encart et avis de la page vivante (spec vivant-cadres)
+
+- La ligne de l'éditeur compte les cadres dont l'encart se voit (120 × 60 et plus), pas les pixels de mesure : sinon le
+  nombre annoncé ne correspondrait pas à ce que l'auteur voit.
+- L'avis « Ce lien mène hors de la démo… » ne s'affiche pas si la page se quitte seule pendant l'essai caché : le visiteur
+  n'a cliqué sur rien et n'a vu que la copie fixe.
+- Les notes de version n'avaient pas de fichier : `docs/notes-de-version.md` est créé.

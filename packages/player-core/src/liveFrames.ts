@@ -2,6 +2,44 @@
  * Lecture vivante : cadres enfants de la page rejouée, adresses admises et garde (D16, lot A ; voir liveShell.ts).
  */
 
+// ───────────────────────── Cadres capturés ─────────────────────────
+
+/**
+ * Cadre du même site gardé avec la page (L20). On le retrouve par sa marque dans le document (data-fd-frame), par son
+ * adresse (cadre créé par un script) ou par l'identifiant de son élément (cadre créé vide et rempli par un script).
+ */
+export interface LiveFrameDoc<Page> {
+  id: string;
+  /** Adresse d'origine du document (absente d'un cadre rempli par un script). */
+  url?: string;
+  /** Attribut id de l'élément, pour un cadre sans adresse. */
+  el?: string;
+  /** Document rejoué avec ses scripts. */
+  live?: Page;
+  /** Copie fixe, sans script : seule, ou montrée si le document vivant reste vide. */
+  fixed?: string;
+}
+
+/**
+ * Cadres d'une page : les siens, puis ceux des autres pages de la démo, par leur adresse seulement (leurs marques et
+ * leurs identifiants n'ont de sens que dans leur page).
+ */
+export function mergeFrames<Page, T extends { frames?: LiveFrameDoc<Page>[] }>(
+  page: T,
+  all: readonly T[],
+): LiveFrameDoc<Page>[] {
+  const out = [...(page.frames ?? [])];
+  const seen = new Set(out.map((f) => f.url));
+  for (const p of all)
+    for (const f of p === page ? [] : (p.frames ?? [])) {
+      if (!f.url || seen.has(f.url)) continue;
+      seen.add(f.url);
+      const { el: _el, ...rest } = f;
+      out.push({ ...rest, id: '' });
+    }
+  return out;
+}
+
 // ───────────────────────── Adresses admises ─────────────────────────
 
 /** Pays de Google Maps admis : une règle « frame-src » ne sait pas écrire « google.* ». */
@@ -24,19 +62,53 @@ export const FRAME_SOURCES: readonly string[] = [
   ...GOOGLE.flatMap((d) => [`https://www.google.${d}/maps/embed`, `https://google.${d}/maps/embed`]),
 ];
 
+/**
+ * Encart d'un cadre non admis, copié tel quel de docs/ux/specs/vivant-cadres.md §1 : sans script, sans lien, sans
+ * l'adresse du site. Rien sous 120 × 60, l'icône seule sous 240 px de large.
+ */
+export const FRAME_NOTE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Contenu externe non affiché dans la démo</title>
+<style>html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center;gap:8px;background:#eceef1;color:#4b5563;font:13px/1.4 system-ui,sans-serif;text-align:center;padding:8px;box-sizing:border-box}
+svg{flex:none;width:20px;height:20px}@media (max-width:239px){span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (max-width:119px),(max-height:59px){body{display:none}html{background:transparent}}</style></head>
+<body><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 3h1"/><path d="M9 21h1"/><path d="M14 3h1"/><path d="M14 21h1"/><path d="M3 9v1"/><path d="M21 9v1"/><path d="M3 14v1"/><path d="M21 14v1"/></svg><span>Contenu externe non affiché dans la démo</span></body></html>`;
+
 // ───────────────────────── Garde des cadres ─────────────────────────
 
 /**
- * Fonction (texte ES5, écrite dans LIVE_SHIM) appelée avec la fonction qui rend absolue une adresse et celle qui
- * fabrique la tête d'un document enfant. Les accès directs (src, srcdoc, setAttribute) sont traités sur le moment ; un
+ * Fonction (texte ES5, écrite dans LIVE_SHIM) appelée avec la fonction qui rend absolue une adresse, celle qui
+ * fabrique la tête d'un document enfant, les cadres capturés ({ id, url, el, live, fixed } : documents prêts à écrire)
+ * et la fonction qui normalise une adresse. Les accès directs (src, srcdoc, setAttribute) sont traités sur le moment ; un
+ * Rend une fonction qui compte les encarts visibles. Un
  * cadre écrit en HTML, cloné ou modifié autrement l'est par l'observateur, avant que le navigateur ne l'ouvre.
  */
-export const LIVE_FRAMES = `function (abs, headOf) {
-  if (typeof HTMLIFrameElement === 'undefined') return;
+export const LIVE_FRAMES = `function (abs, headOf, kept, key) {
+  if (typeof HTMLIFrameElement === 'undefined') return function () { return 0; };
+  var NOTE = ${JSON.stringify(FRAME_NOTE)}, noted = [];
   var OK = ${JSON.stringify(FRAME_SOURCES)};
   var IP = HTMLIFrameElement.prototype, set0 = Element.prototype.setAttribute, get0 = Element.prototype.getAttribute;
   var srcD = Object.getOwnPropertyDescriptor(IP, 'src'), docD = Object.getOwnPropertyDescriptor(IP, 'srcdoc');
-  if (!srcD || !docD) return;
+  if (!srcD || !docD) return function () { return 0; };
+  // Cadres capturés : par marque, par adresse (exacte, sinon même chemin s'il est seul) et par identifiant d'élément
+  var byMark = {}, byUrl = {}, byPath = {}, byEl = {}, shown = [];
+  (kept || []).forEach(function (f) {
+    if (f.id) byMark[f.id] = f;
+    if (f.el) byEl[f.el] = f;
+    if (f.url) { var k = key('GET', f.url), p = k.split('?')[0]; byUrl[k] = f; byPath[p] = p in byPath ? null : f; }
+  });
+  function byAddress(u) { var k = key('GET', u); return byUrl[k] || byPath[k.split('?')[0]] || null; }
+  function show(el, f) {
+    shown = shown.filter(function (x) { return x.el !== el; });
+    if (f.live && f.fixed) shown.push({ el: el, f: f });
+    // Cadre rempli par un script : l'éditeur qui l'a créé reste souvent masqué, faute d'avoir pu démarrer
+    if (!f.url) el.style.setProperty('visibility', 'visible', 'important');
+    put(el, f.live || f.fixed);
+  }
+  // Document vivant resté vide (il lisait sa page directement, ce que l'isolation interdit) : sa copie fixe
+  addEventListener('message', function (e) {
+    if (!e.data || e.data.fd !== 1 || e.data.t !== 'empty') return;
+    e.stopImmediatePropagation();
+    shown.forEach(function (x) { if (x.el.contentWindow === e.source) put(x.el, x.f.fixed); });
+  });
   /** Ce que la page a demandé, par cadre : { src, srcdoc } (elle relit ses propres valeurs). */
   var asked = new WeakMap(), done = new WeakMap(), head = null;
   function ask(el) { var a = asked.get(el); if (!a) asked.set(el, a = {}); return a; }
@@ -48,22 +120,32 @@ export const LIVE_FRAMES = `function (abs, headOf) {
     return html.slice(0, at) + head + html.slice(at);
   }
   function put(el, doc) { done.set(el, doc); set0.call(el, 'srcdoc', doc); }
-  function setDoc(el, v) { v = String(v); ask(el).srcdoc = v; put(el, guarded(v)); }
+  function setDoc(el, v) {
+    v = String(v); ask(el).srcdoc = v;
+    if (el.id && byEl[el.id]) show(el, byEl[el.id]); else put(el, guarded(v));
+  }
   function setSrc(el, v) {
     v = String(v);
     var a = ask(el), u = abs(v), href = u ? u.href : '';
     a.src = v;
     if (a.srcdoc !== undefined) return;
+    var f = byAddress(v);
+    if (v.trim() && f) { show(el, f); return; }
     if (!v.trim() || /^about:blank/i.test(href)) { drop(el); set0.call(el, 'src', v); return; }
     if (/^javascript:/i.test(href)) { drop(el); set0.call(el, 'src', 'about:blank'); return; }
     if (OK.some(function (p) { return href.indexOf(p) === 0; })) { drop(el); set0.call(el, 'src', href); return; }
-    put(el, '<!doctype html>');
+    if (noted.indexOf(el) < 0) noted.push(el);
+    put(el, NOTE);
   }
   /** Retire le contenu que la garde avait posé. */
   function drop(el) { if (done.has(el)) { done.delete(el); el.removeAttribute('srcdoc'); } }
   function check(el) {
     var d = get0.call(el, 'srcdoc'), s = get0.call(el, 'src'), a = ask(el);
     if (d !== null) { if (d !== done.get(el)) setDoc(el, d); return; }
+    // Marque écrite à la capture : le document gardé, et l'adresse d'origine que la page relit
+    var f = byMark[get0.call(el, 'data-fd-frame')];
+    if (f && a.src === undefined && s === null) { if (f.url) a.src = f.url; show(el, f); return; }
+    if ((s === null || s === '' || s === 'about:blank') && el.id && byEl[el.id]) { show(el, byEl[el.id]); return; }
     if (s !== null && !(a.src !== undefined && (s === a.src || s === 'about:blank' || OK.some(function (p) { return s.indexOf(p) === 0; })))) setSrc(el, s);
   }
   Object.defineProperty(IP, 'src', {
@@ -102,4 +184,8 @@ export const LIVE_FRAMES = `function (abs, headOf) {
   // Racine d'un composant (shadow DOM) : invisible de l'observateur du document, suivie à sa création
   var shadow = Element.prototype.attachShadow;
   if (shadow) Element.prototype.attachShadow = function () { var r = shadow.apply(this, arguments); watch(r); return r; };
+  /** Nombre d'encarts qui se voient (mêmes seuils que l'encart). */
+  return function () {
+    return noted.filter(function (el) { return el.isConnected && done.get(el) === NOTE && el.clientWidth >= 120 && el.clientHeight >= 60; }).length;
+  };
 }`;

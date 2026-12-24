@@ -6,16 +6,8 @@
  */
 const http = require('node:http');
 const { chromium } = require('playwright');
+const { ouvre, texte, cors } = require('./vivant-demo.cjs');
 
-const PLAYER = process.env.PLAYER_URL ?? 'http://localhost:5174';
-const cors = {
-  'access-control-allow-origin': '*',
-  'access-control-allow-headers': '*',
-  'access-control-allow-methods': '*',
-};
-const DEMO = '0b5c1f0e-0000-4000-8000-0000000004c9';
-const S1 = '0b5c1f0e-0000-4000-8000-0000000004c1';
-const S2 = '0b5c1f0e-0000-4000-8000-0000000004c2';
 const VIDEO = 'https://www.youtube.com/embed/exemple';
 
 const ok = (c, l) => {
@@ -79,85 +71,6 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
 
   // ───────────────────────── Démo rejouée ─────────────────────────
   const b = await chromium.launch();
-  async function ouvre(code, responses = []) {
-    const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'fr-FR' });
-    const p = await ctx.newPage();
-    const page = (titre, script, url) => ({
-      url,
-      html: `<!doctype html><html lang="fr"><head><title>${titre}</title></head><body><h1>${titre}</h1><p>Écran capturé de la page</p>${script ? '<script data-fd-script="s1"></script>' : ''}</body></html>`,
-      scripts: script ? [{ id: 's1', source: 'page', category: 'page', code: script }] : [],
-      responses,
-    });
-    const fichiers = {
-      'a.json': JSON.stringify(page('Accueil', code, `${SITE}/accueil`)),
-      'a.html':
-        '<!doctype html><html><body><h1>Accueil</h1><p>Écran capturé de la page</p><i id="fixe"></i></body></html>',
-      'b.html': '<!doctype html><html><body><h1>Suite</h1><p>Écran capturé de la page</p></body></html>',
-    };
-    const step = (id, title, n) => ({
-      id,
-      kind: 'html',
-      title,
-      html: {
-        url: `assets/${n}.html`,
-        title,
-        viewport: { w: 1280, h: 720 },
-        ops: [],
-        links: [],
-        live: { url: `assets/${n}.json`, keep: [] },
-      },
-    });
-    const manifest = {
-      schemaVersion: 1,
-      demoId: DEMO,
-      versionId: '0b5c1f0e-0000-4000-8000-0000000004cf',
-      workspaceId: 'w',
-      title: 'Cadres',
-      locale: 'fr',
-      publishedAt: '2026-12-24T10:00:00Z',
-      theme: {},
-      variables: [],
-      kind: 'sandbox',
-      sandbox: { start: S1, autoLink: true, unlinked: 'toast', guide: false, keyPages: [] },
-      steps: [step(S1, 'Accueil', 'a'), step(S2, 'Suite', 'b')],
-    };
-    await p.route('**/functions/v1/open-demo', (r) =>
-      r.fulfill({
-        contentType: 'application/json',
-        headers: cors,
-        body: JSON.stringify({ status: 'ok', manifest }),
-      }),
-    );
-    await p.route('**/functions/v1/track', (r) => r.fulfill({ status: 200, headers: cors, body: '{}' }));
-    await p.route('**/assets/*', (r) => {
-      const f = r.request().url().split('/').pop();
-      const body = fichiers[f];
-      return body
-        ? r.fulfill({
-            contentType: f.endsWith('.json') ? 'application/json' : 'text/html',
-            headers: cors,
-            body,
-          })
-        : r.fulfill({ status: 404, headers: cors, body: '' });
-    });
-    await ctx.route('https://www.youtube.com/**', (r) =>
-      r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<p>Vidéo admise</p>' }),
-    );
-    await p.goto(`${PLAYER}/#/d/${DEMO}`);
-    await p.locator('.p-html-frame iframe').first().waitFor();
-    return { p, ctx };
-  }
-  /** Attend qu'un texte paraisse dans l'un des cadres de la page, à toute profondeur. */
-  async function texte(p, t, ms = 5000) {
-    const fin = Date.now() + ms;
-    while (Date.now() < fin) {
-      for (const f of p.frames())
-        if (await f.evaluate((x) => document.body?.innerText.includes(x), t).catch(() => false)) return true;
-      await p.waitForTimeout(100);
-    }
-    return false;
-  }
-
   // Le témoin entend bien : le même document, ouvert hors de la démo, écrit
   {
     const p = await b.newPage();
@@ -169,7 +82,7 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
 
   for (const [i, code] of CAS.entries()) {
     recu.length = 0;
-    const { p, ctx } = await ouvre(`window.fait = 0; setTimeout(function () { ${code} }, 700);`);
+    const { p, ctx } = await ouvre(b, SITE, `window.fait = 0; setTimeout(function () { ${code} }, 700);`);
     await p.waitForTimeout(2600);
     ok(ecritures() === 0, `cas ${i + 1} : aucune écriture reçue par le site (${ecritures()})`);
     await ctx.close();
@@ -179,10 +92,16 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
   recu.length = 0;
   {
     const { p, ctx } = await ouvre(
+      b,
+      SITE,
       `${cadre(`f.srcdoc = "<!doctype html><p id=c>…</p><script>document.getElementById('c').textContent='Contenu '+document.compatMode;fetch('${SITE}/api/n').then(function(r){return r.json()}).then(function(j){document.body.append(' reçu '+j.n)});fetch('${SITE}/api/n',{method:'POST'}).then(function(r){document.body.append(' envoi '+r.status)})<\\/script>"`)}
        var v = document.createElement('iframe'); v.src = '${VIDEO}'; document.body.appendChild(v);
        var x = document.createElement('iframe'); x.onload = function () { document.body.append('Cadre vide chargé ' + x.src); }; x.src = '/doc-autre'; document.body.appendChild(x);`,
-      [{ method: 'GET', url: `${SITE}/api/n`, status: 200, type: 'application/json', body: '{"n":42}' }],
+      {
+        responses: [
+          { method: 'GET', url: `${SITE}/api/n`, status: 200, type: 'application/json', body: '{"n":42}' },
+        ],
+      },
     );
     ok(
       await texte(p, 'Contenu CSS1Compat'),
@@ -193,7 +112,7 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
     ok(await texte(p, 'Vidéo admise'), 'lecteur vidéo admis : affiché');
     ok(
       await texte(p, `Cadre vide chargé ${SITE}/doc-autre`),
-      'adresse non admise : cadre vide, « load » reçu, la page relit son adresse',
+      'adresse non admise : « load » reçu, la page relit son adresse',
     );
     ok(recu.length === 0, `aucune requête vers le site (${recu.map((x) => `${x.m} ${x.u}`).join(', ')})`);
     const bacs = await p
@@ -206,10 +125,53 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
     await ctx.close();
   }
 
+  // ───────────────────────── Ce que voit le visiteur (spec vivant-cadres) ─────────────────────────
+  {
+    const { p, ctx } = await ouvre(
+      b,
+      SITE,
+      `[[400, 200], [200, 120], [1, 1]].forEach(function (d, i) { var f = document.createElement('iframe'); f.id = 'e' + i; f.width = d[0]; f.height = d[1]; f.src = '${doc}'; document.body.appendChild(f); });`,
+    );
+    await p.waitForFunction(() => document.querySelectorAll('.p-html-frame iframe').length === 1, null, {
+      timeout: 6000,
+    });
+    const vu = [];
+    for (const f of p.frames()) {
+      if (!(await f.locator('#e0').count())) continue;
+      for (const n of [0, 1, 2]) {
+        const c = await (await f.$(`#e${n}`)).contentFrame();
+        vu.push(
+          await c.evaluate(() => {
+            const t = document.querySelector('span').getBoundingClientRect();
+            return {
+              corps: getComputedStyle(document.body).display !== 'none',
+              texte: t.width > 40,
+              titre: document.title,
+              langue: document.documentElement.lang,
+              liens: document.querySelectorAll('a, button, script').length,
+            };
+          }),
+        );
+      }
+    }
+    const TITRE = 'Contenu externe non affiché dans la démo';
+    ok(vu[0]?.corps && vu[0].texte, 'cadre non admis de 400 × 200 : encart avec son texte');
+    ok(vu[1]?.corps && !vu[1].texte, 'cadre de 200 × 120 : icône seule');
+    ok(vu[2] && !vu[2].corps, 'cadre de 1 × 1 : rien');
+    ok(
+      vu.length === 3 && vu.every((x) => x.titre === TITRE && x.langue === 'fr' && x.liens === 0),
+      'encart : titre et langue pour les lecteurs d’écran, ni lien ni script',
+    );
+    if (process.env.SHOTS_DIR) await p.screenshot({ path: `${process.env.SHOTS_DIR}/vivant-encart.png` });
+    await ctx.close();
+  }
+
   // La page quitte son document : la copie fixe la remplace
   recu.length = 0;
   {
     const { p, ctx } = await ouvre(
+      b,
+      SITE,
       `document.body.insertAdjacentHTML('beforeend', '<button id="q">Partir</button>'); document.getElementById('q').onclick = function () { Function('return this')().location.href = '${doc}'; };`,
     );
     await p.waitForFunction(() => document.querySelectorAll('.p-html-frame iframe').length === 1, null, {
@@ -225,6 +187,16 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
       .then(() => true)
       .catch(() => false);
     ok(fixe && recu.length === 0, 'page qui quitte son document : la copie fixe la remplace');
+    const avis = p.locator('.p-html-toast');
+    const texteAvis = (await avis.innerText()).replace(/[\u00a0\u202f]/g, ' ');
+    ok(
+      texteAvis === 'Ce lien mène hors de la démo. La page reste affichée telle qu’à la capture.' &&
+        (await avis.getAttribute('role')) === 'status',
+      `le visiteur est prévenu (« ${texteAvis} »)`,
+    );
+    if (process.env.SHOTS_DIR) await p.screenshot({ path: `${process.env.SHOTS_DIR}/vivant-sortie.png` });
+    await p.waitForTimeout(6500);
+    ok((await avis.innerText()) === '', 'l’avis disparaît après 6 s');
     await ctx.close();
   }
 

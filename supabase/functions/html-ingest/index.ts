@@ -124,7 +124,11 @@ async function ingestLive(req: Request, ws: string, demo: string, path: unknown,
   const taken = await stepExists('html_path', path);
   if (taken === null) return json(400, { error: 'STORAGE' });
   if (taken) return json(409, { error: 'STEP_EXISTS' });
-  const parsed = parseLive(live);
+  // Copie fixe d'un cadre du même site : même nettoyage et même contrôle que la copie de la page
+  const parsed = parseLive(live, (html, url) => {
+    const page = sanitizePage(html, url, new Set());
+    return inert(page) ? page : null;
+  });
   if ('error' in parsed) return json(parsed.error === 'TOO_BIG' ? 413 : 400, { error: parsed.error });
   // Même règle d'espace que la copie : l'hôte de l'enregistrement doit être autorisé
   const verdict = await captureVerdict(parsed.record.url, async (host) => {
