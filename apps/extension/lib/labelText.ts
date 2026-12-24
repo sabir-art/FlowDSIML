@@ -10,10 +10,12 @@ import type { ClickKind } from './geometry';
 export const INTERACTIVE = 'a,button,input,select,textarea,label,[role],[onclick],[tabindex]';
 
 export function labelText(el: Element): string {
-  if (el instanceof HTMLInputElement) {
+  // Par le nom de la balise, pas par `instanceof` : un élément d'un cadre vient d'une autre fenêtre
+  if (el.tagName === 'INPUT') {
+    const input = el as HTMLInputElement;
     // Un bouton écrit en <input> porte son libellé dans `value` (« Login », « Envoyer ») : c'est le texte
     // du bouton, pas une saisie. Tout autre champ reste sans nom ici : jamais ce qu'on y a tapé.
-    return ['submit', 'button', 'reset'].includes(el.type) ? el.value : '';
+    return ['submit', 'button', 'reset'].includes(input.type) ? input.value : '';
   }
   if (el.matches(INTERACTIVE) || !el.firstElementChild) {
     const text = (el as HTMLElement).innerText ?? el.textContent ?? '';

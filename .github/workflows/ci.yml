@@ -1382,6 +1382,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/adresse-sensible.e2e.cjs | tee /tmp/e2e-ext-adresse-sensible.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-adresse-sensible.log
+      - name: 'Copie lente (vrais sites) : changer d’écran pendant une copie HTML ne mélange pas les pages et n’en perd aucune'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-copie-lente.e2e.cjs | tee /tmp/e2e-ext-html-copie-lente.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-html-copie-lente.log
       - name: 'Barre réduite (lot 15, P6) : pastille en bas à droite, la capture continue, état gardé d’une page à l’autre'
         if: always()
         env:

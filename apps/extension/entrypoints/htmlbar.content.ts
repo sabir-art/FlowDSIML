@@ -262,6 +262,8 @@ export default defineContentScript({
         : '';
     }
     let busy = false;
+    /** Une page est arrivée pendant une copie : à copier ensuite (une seule en attente). */
+    let queued = false;
     let captureNo = 0;
     /**
      * `added` : « Ajouter cette page » (bouton ou Alt + Maj + M) ; sinon page de départ ou page suivante.
@@ -269,7 +271,13 @@ export default defineContentScript({
      */
     async function capture(added = false, screen = false): Promise<number | undefined> {
       // En pause, aucune page n'est ajoutée (L60 §2)
-      if (busy || ui.paused) return undefined;
+      if (ui.paused) return undefined;
+      if (busy) {
+        // Lot 15 (D14) : la personne est arrivée sur une autre page pendant qu'une copie se terminait.
+        // Cette page n'est plus perdue : elle est copiée dès que la copie en cours est finie.
+        if (!added && !screen) queued = true;
+        return undefined;
+      }
       busy = true;
       const no = ++captureNo;
       setBusy(true);
@@ -331,6 +339,10 @@ export default defineContentScript({
         return undefined;
       } finally {
         busy = false;
+        if (queued) {
+          queued = false;
+          void capture();
+        }
       }
     }
     capBtn.onclick = () => void capture(true);
