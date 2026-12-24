@@ -1,0 +1,99 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Capture en direct (r013) — maquette</title>
+<style>
+.t-light{--bg:#eef2f6;--surface:#fff;--sunken:#f6f8fa;--border:#e2e8ef;--field:#8a94a2;--text:#080808;--muted:#4f5966;--subtle:#5f6b78;--primary:#a3195b;--psoft:#fbf0f5;--onp:#fff;--ok:#557014;--oksoft:#f1f6e6;--warn:#855104;--wsoft:#fdf3e3;--err:#c42b1c;--esoft:#fdecea;--shot:#dfe5ec}
+.t-dark{--bg:#0b0d10;--surface:#15191f;--sunken:#0f1216;--border:#272e37;--field:#5e6978;--text:#f3f5f8;--muted:#a9b3bf;--subtle:#8a95a3;--primary:#cf86a9;--psoft:#35101f;--onp:#080808;--ok:#aed054;--oksoft:#1d2410;--warn:#f8bb61;--wsoft:#2b2010;--err:#f97066;--esoft:#2c1412;--shot:#232a33}
+*{box-sizing:border-box}body{margin:0;font:13px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;background:#d9dee5;color:#111;padding:24px;width:1600px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 6px}p.note{margin:0 0 10px;color:#333;max-width:1500px}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.lbl{font:600 12px system-ui;color:#333;margin:0 0 4px}
+.scr{background:var(--bg);color:var(--text);border:1px solid #b8c0ca;border-radius:12px;overflow:hidden}
+.w1440{width:760px;height:430px;display:grid;grid-template-columns:150px 1fr}
+.w390{width:300px;min-height:430px}
+.side{background:var(--surface);border-right:1px solid var(--border);padding:12px 10px;font-size:12px;color:var(--muted)}
+.side b{color:var(--text)}.side div{padding:5px 6px;border-radius:6px}.side .on{background:var(--psoft);color:var(--primary);font-weight:600}
+.main{padding:14px 16px;overflow:hidden}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:10px}.top h3{margin:0;font-size:17px;flex:1}
+.btn{height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--field);display:inline-flex;align-items:center;gap:6px;font-weight:600;background:var(--surface);color:var(--text);font-size:12px;white-space:nowrap}
+.p{background:var(--primary);border-color:var(--primary);color:var(--onp)}
+.d{color:var(--err);border-color:var(--err)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dc{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.dc .th{height:86px;background:var(--shot)}
+.dc .bd{padding:8px 10px}.dc b{display:block;font-size:13px}.dc span{color:var(--subtle);font-size:11px}
+.live{border:1.5px dashed var(--primary)}
+.mos{height:86px;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;padding:3px;background:var(--sunken)}
+.mos i{background:var(--shot);border-radius:4px}.mos i:first-child{grid-row:1/3}
+.pill{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.pl{background:var(--psoft);color:var(--primary)}.pn{background:var(--sunken);color:var(--muted);border:1px solid var(--border)}.pw{background:var(--wsoft);color:var(--warn)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.ln{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:6px}
+.ico{width:12px;height:12px;display:inline-block;vertical-align:-2px}
+/* éditeur */
+.ed{display:grid;grid-template-columns:170px 1fr 170px;gap:0;height:100%}
+.list{border-right:1px solid var(--border);background:var(--surface);padding:8px;overflow:hidden}
+.st{display:flex;gap:7px;align-items:center;padding:5px;border-radius:8px;margin-bottom:4px;border:1px solid transparent}
+.st i{width:40px;height:26px;border-radius:4px;background:var(--shot);flex:none}
+.st b{font-size:11px;font-weight:600;display:block;line-height:1.25}.st span{font-size:10px;color:var(--subtle)}
+.st.sel{border-color:var(--primary);background:var(--psoft)}
+.st.prov i{outline:1.5px dashed var(--primary);outline-offset:-1.5px;background:var(--sunken)}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;color:var(--primary)}
+.here{font-size:10px;color:var(--primary);font-weight:600;text-align:center;border-top:1.5px dashed var(--primary);padding-top:3px;margin:4px 0}
+.cv{padding:12px;background:var(--bg)}.cv .shot{height:220px;border-radius:8px;background:var(--shot);border:1px solid var(--border)}
+.insp{border-left:1px solid var(--border);background:var(--surface);padding:10px;font-size:11px;color:var(--muted)}
+.insp b{color:var(--text);font-size:12px;display:block;margin-bottom:4px}
+.bn{border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:9px 11px;margin-bottom:10px;display:flex;gap:9px;align-items:flex-start}
+.bn .t{flex:1}.bn b{display:block;font-size:12.5px}.bn span{color:var(--muted);font-size:12px}
+.bw{background:var(--wsoft);border-color:transparent}.bw .ic{color:var(--warn)}
+.be{background:var(--esoft);border-color:transparent}
+.ic{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;flex:none;font-weight:700;font-size:12px;color:var(--primary);background:var(--psoft)}
+.icn{color:var(--muted);background:var(--sunken)}
+.bar{height:6px;border-radius:3px;background:var(--border);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--primary)}
+.pop{width:300px;background:var(--surface);color:var(--text);border:1px solid #b8c0ca;border-radius:12px;padding:14px}
+.pop h4{margin:0 0 8px;font-size:14px}
+.box{border:1px solid var(--border);border-radius:10px;padding:10px;background:var(--sunken);margin-bottom:10px}
+.box b{display:block}.box span{color:var(--subtle);font-size:12px}
+.m390 .top h3{font-size:16px}.m390 .main{padding:12px}
+.appbar{height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--border);background:var(--surface);font-weight:600}
+.small{font-size:11px;color:var(--subtle)}
+</style></head><body>
+<h1>Capture en direct (r013) — maquette (D13)</h1>
+<p class="note">Voie A : les étapes restent dans le navigateur jusqu’à la vérification ; l’app les montre sans rien envoyer. Les écrans 1 à 4 servent aussi en voie B, seul le texte « dans ce navigateur » change. Jetons réels, données fictives (Acme, Démo CRM). Icônes Lucide nommées en clair (<code>cloud-off</code>, <code>pause</code>, <code>shield-check</code>…), carrés de couleur ici. Aucune barre colorée à gauche : le repère des étapes provisoires est un contour en pointillé et un badge.</p>
+<div id="out"></div>
+<script>
+const T=['t-light','t-dark'];
+const side=`<div class="side"><b>TutoClick</b><div style="margin-top:10px" class="on">Démos</div><div>Sandbox</div><div>Médiathèque</div><div>Analytics</div><div>Centre de formation</div></div>`;
+const liveCard=(st='live')=>`<div class="dc live"><div class="mos"><i></i><i></i><i></i></div><div class="bd"><div class="ln"><b>Capture en cours</b>${st==='live'?'<span class="pill pl"><span class="dot"></span>En direct</span>':'<span class="pill pn">⏸ En pause</span>'}</div><span>7 étapes · visible seulement dans ce navigateur</span><div class="ln"><span></span><span class="btn" style="height:26px">Voir la capture</span></div></div></div>`;
+const demo=(n,m)=>`<div class="dc"><div class="th"></div><div class="bd"><b>${n}</b><span>${m}</span></div></div>`;
+const mesDemos=(t)=>`<div class="scr w1440 ${t}">${side}<div class="main"><div class="top"><h3>Démos</h3><span class="btn p">+ Nouvelle démo</span></div><div class="grid">${liveCard()}${demo('Démo CRM','Brouillon · 3 étapes')}${demo('Onboarding','Publiée · 8 étapes')}</div></div></div>`;
+const steps=(prov,after=2)=>{let h='';for(let i=1;i<=4;i++){h+=`<div class="st ${i===1?'':''}"><i></i><div><b>${i>after?i+prov:i}. ${['Ouvrir le CRM','Créer un contact','Remplir la fiche','Enregistrer'][i-1]}</b></div></div>`;if(i===after){for(let k=0;k<prov;k++)h+=`<div class="st prov ${k===prov-1?'sel':''}"><i></i><div><b>Étape ${after+k+1}</b><span class="badge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"/><path d="M5.8 5.8A7 7 0 0 0 9 19h9a5 5 0 0 0 1.7-.3"/><path d="M21.5 15.4A4.5 4.5 0 0 0 17.5 10h-1.3a7 7 0 0 0-5.8-4.9"/></svg> Non envoyée</span></div></div>`;h+=`<div class="here">Les prochaines arriveront ici</div>`}}return h};
+const banner={
+ rec:`<div class="bn"><span class="ic">●</span><div class="t"><b>Capture en cours · 3 étapes</b><span>Elles s’ajoutent ici au fil de vos clics. Vous pourrez les modifier après l’envoi.</span></div><span class="btn">Revenir à la capture</span><span class="btn">Annuler l’ajout</span></div>`,
+ pause:`<div class="bn"><span class="ic icn">⏸</span><div class="t"><b>Capture en pause · 3 étapes</b><span>Reprenez-la depuis la barre de l’extension.</span></div><span class="btn">Revenir à la capture</span></div>`,
+ rev:`<div class="bn"><span class="ic">✓</span><div class="t"><b>Vérification en cours · 7 étapes</b><span>Relisez les zones floutées dans l’onglet de vérification, puis envoyez.</span></div><span class="btn">Ouvrir la vérification</span></div>`,
+ send:`<div class="bn"><span class="ic">↑</span><div class="t"><b>Envoi… 4 sur 7</b><span>Gardez ce navigateur ouvert jusqu’à la fin.</span><div class="bar" role="progressbar"><i style="width:57%"></i></div></div></div>`,
+ stop:`<div class="bn bw"><span class="ic">!</span><div class="t"><b>L’envoi s’est arrêté à 4 sur 7</b><span>Rien n’est perdu. Il reprendra là où il s’est arrêté, sans doublon.</span></div><span class="btn">Réessayer</span></div>`,
+ cancel:`<div class="bn"><span class="ic icn">i</span><div class="t"><b>Capture annulée</b><span>Aucune étape n’a été envoyée.</span></div></div>`,
+ old:`<div class="bn"><span class="ic icn">i</span><div class="t"><b>Capture en cours · 3 étapes</b><span>Elles arriveront à la fin de la capture. Mettez l’extension à jour pour les voir arriver une à une.</span></div><span class="btn">Revenir à la capture</span></div>`,
+ lim:`<div class="bn bw"><span class="ic">!</span><div class="t"><b>Encore 3 étapes possibles</b><span>Le plan Free permet 30 étapes par démo. Au-delà, elles ne pourront pas être envoyées.</span></div><span class="btn">Voir les plans</span></div>`,
+ limFull:`<div class="bn be"><span class="ic" style="color:var(--err);background:transparent">!</span><div class="t"><b>Limite de 30 étapes atteinte</b><span>Les étapes suivantes ne seront pas envoyées. Terminez la capture ou passez au plan Pro.</span></div><span class="btn">Voir les plans</span></div>`};
+const editeur=(t,b='rec')=>`<div class="scr w1440 ${t}" style="grid-template-columns:1fr"><div style="display:flex;flex-direction:column;height:100%"><div class="appbar">‹ Démo CRM <span class="pill pn" style="margin-left:6px">Brouillon</span><span style="flex:1"></span><span class="btn">Partager</span><span class="btn p">Publier</span></div><div style="padding:8px 12px 0">${banner[b]}</div><div class="ed" style="flex:1;min-height:0"><div class="list">${steps(3)}</div><div class="cv"><div class="shot"></div><p class="small" style="margin:8px 0 0">Étape 5 · aperçu de la capture, flou déjà appliqué</p></div><div class="insp"><b>Étape 5</b><span class="badge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"/><path d="M5.8 5.8A7 7 0 0 0 9 19h9a5 5 0 0 0 1.7-.3"/><path d="M21.5 15.4A4.5 4.5 0 0 0 17.5 10h-1.3a7 7 0 0 0-5.8-4.9"/></svg> Non envoyée</span><p>Cette étape est encore dans votre navigateur. Elle sera modifiable après l’envoi.</p></div></div></div></div>`;
+const nouvelle=(t,b='rec')=>`<div class="scr w1440 ${t}" style="grid-template-columns:1fr"><div style="display:flex;flex-direction:column;height:100%"><div class="appbar">‹ Capture en cours <span class="pill pl" style="margin-left:6px"><span class="dot"></span>En direct</span><span style="flex:1"></span><span class="btn">Revenir à la capture</span></div><div style="padding:8px 12px 0">${b==='rec'?`<div class="bn"><span class="ic icn">i</span><div class="t"><b>Rien n’est encore envoyé</b><span>Les étapes restent dans ce navigateur jusqu’à votre vérification. Vous les modifierez dans l’éditeur après l’envoi.</span></div></div>`:banner[b]}</div><div class="ed" style="flex:1;min-height:0;grid-template-columns:170px 1fr"><div class="list">${[1,2,3,4,5].map(i=>`<div class="st prov ${i===5?'sel':''}"><i></i><div><b>Étape ${i}</b><span class="badge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"/><path d="M5.8 5.8A7 7 0 0 0 9 19h9a5 5 0 0 0 1.7-.3"/><path d="M21.5 15.4A4.5 4.5 0 0 0 17.5 10h-1.3a7 7 0 0 0-5.8-4.9"/></svg> Non envoyée</span></div></div>`).join('')}<div class="here">Prochaine étape…</div></div><div class="cv"><div class="shot" style="height:250px"></div><p class="small" style="margin:8px 0 0">L’aperçu suit la dernière étape tant que vous ne choisissez pas une autre.</p></div></div></div></div>`;
+const m390=(t,kind)=>{let body='';
+ if(kind==='demos')body=`<div class="appbar">☰ Démos<span style="flex:1"></span><span class="btn p">+ Nouvelle</span></div><div class="main">${liveCard()}<div style="height:10px"></div>${demo('Démo CRM','Brouillon · 3 étapes')}</div>`;
+ if(kind==='ed')body=`<div class="appbar">‹ Démo CRM<span style="flex:1"></span><span class="btn">⋯</span></div><div class="main">${banner.rec.replace('<span class="btn">Revenir à la capture</span><span class="btn">Annuler l’ajout</span>','')}<div style="display:flex;gap:6px;margin:-4px 0 10px"><span class="btn">Revenir à la capture</span><span class="btn">Annuler l’ajout</span></div><div class="list" style="border:1px solid var(--border);border-radius:10px">${steps(2)}</div></div>`;
+ if(kind==='new')body=`<div class="appbar">‹ Capture en cours<span style="flex:1"></span><span class="pill pl"><span class="dot"></span>En direct</span></div><div class="main">${banner.send}<div class="list" style="border:1px solid var(--border);border-radius:10px">${[1,2,3,4,5].map(i=>`<div class="st ${i<=4?'':'prov'}"><i></i><div><b>Étape ${i}</b>${i<=4?'<span class="badge" style="color:var(--ok)">✓ Envoyée</span>':'<span class="badge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 2 20 20"/><path d="M5.8 5.8A7 7 0 0 0 9 19h9a5 5 0 0 0 1.7-.3"/><path d="M21.5 15.4A4.5 4.5 0 0 0 17.5 10h-1.3a7 7 0 0 0-5.8-4.9"/></svg> Non envoyée</span>'}</div></div>`).join('')}</div></div>`;
+ return `<div class="scr w390 m390 ${t}">${body}</div>`};
+const popup=(t,k)=>{let b='';
+ if(k==='found')b=`<h4>Une capture n’a pas été envoyée</h4><div class="box"><b>7 étapes · Démo CRM</b><span>Commencée le 24/12 à 10:42 · espace Acme</span></div><p class="small" style="margin:0 0 10px">Elle est toujours dans ce navigateur. Choisissez avant d’en commencer une autre.</p><div style="display:flex;gap:8px"><span class="btn p">Vérifier et envoyer</span><span class="btn d">Supprimer</span></div>`;
+ if(k==='stopped')b=`<h4>L’envoi s’est arrêté à 4 sur 7</h4><div class="box"><b>Démo CRM · espace Acme</b><span>Les 4 premières étapes sont déjà dans la démo.</span></div><div style="display:flex;gap:8px"><span class="btn p">Reprendre l’envoi</span><span class="btn d">Supprimer</span></div>`;
+ if(k==='confirm')b=`<h4>Supprimer cette capture ?</h4><p style="margin:0 0 10px;color:var(--muted)">Les 7 étapes n’ont pas été envoyées : elles seront perdues.</p><div style="display:flex;gap:8px"><span class="btn" style="background:var(--err);border-color:var(--err);color:var(--onp)">Supprimer les 7 étapes</span><span class="btn">Annuler</span></div>`;
+ return `<div class="pop ${t}">${b}</div>`};
+let o='';
+o+=`<h2>1 · Mes démos : carte « Capture en cours » (1440)</h2><div class="row">${T.map(t=>`<div><div class="lbl">${t==='t-light'?'Clair':'Sombre'}</div>${mesDemos(t)}</div>`).join('')}</div>`;
+o+=`<h2>2 · Éditeur ouvert, ajout d’étapes après l’étape 2 (1440)</h2><div class="row">${T.map(t=>`<div><div class="lbl">${t==='t-light'?'Clair':'Sombre'}</div>${editeur(t)}</div>`).join('')}</div>`;
+o+=`<h2>3 · Nouvelle démo : vue de la capture, en lecture seule (1440)</h2><div class="row">${T.map(t=>`<div><div class="lbl">${t==='t-light'?'Clair':'Sombre'}</div>${nouvelle(t)}</div>`).join('')}</div>`;
+o+=`<h2>1 à 3 à 390 px (fenêtre étroite d’ordinateur)</h2><div class="row">${['demos','ed','new'].map((k,i)=>m390(i%2?'t-dark':'t-light',k)).join('')}${['demos','ed','new'].map((k,i)=>m390(i%2?'t-light':'t-dark',k)).join('')}</div>`;
+o+=`<h2>4 · États (bandeau de l’éditeur et de la vue de capture)</h2><div class="row">${T.map(t=>`<div style="width:760px"><div class="lbl">${t==='t-light'?'Clair':'Sombre'}</div><div class="scr ${t}" style="padding:12px">${['rec','pause','rev','send','stop','cancel','old','lim','limFull'].map(k=>banner[k]).join('')}</div></div>`).join('')}</div>`;
+o+=`<h2>5 · Popup de l’extension : capture non envoyée retrouvée</h2><div class="row">${T.map(t=>['found','stopped','confirm'].map(k=>popup(t,k)).join('')).join('')}</div>`;
+document.getElementById('out').innerHTML=o;
+</script></body></html>
