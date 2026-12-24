@@ -151,3 +151,32 @@ Deno.test(
     assertEquals(parseLive({ ...base(), modules: many }), { error: 'TOO_BIG' });
   },
 );
+
+Deno.test('live : scripts à la demande (L23), gardés une fois, bornés, dossiers vérifiés', () => {
+  const at = (n: number) => ({ url: `https://app.example.com/js/m${n}.js`, code: `define([],${n})` });
+  const r = parseLive({ ...base(), chunks: [at(1), at(2), at(1)] });
+  assert('record' in r);
+  assertEquals(r.record.chunks, [at(1), at(2)]);
+  assert(liveUrls(r.record).includes('https://app.example.com/js/'), 'un dossier, pas chaque fichier');
+  assertEquals(applyFlags(r.record, new Set(['https://app.example.com/js/'])).chunks, []);
+
+  // Ancienne extension : sans la liste, l'enregistrement est accepté
+  const ancien = parseLive(base());
+  assert('record' in ancien);
+  assertEquals(ancien.record.chunks, []);
+
+  const trop = Array.from({ length: LIVE_MAX.chunks + 1 }, (_, i) => at(i));
+  assertEquals(parseLive({ ...base(), chunks: trop }), { error: 'TOO_BIG' });
+  assert('record' in parseLive({ ...base(), chunks: trop.slice(1) }), '2 000 : accepté');
+  assertEquals(parseLive({ ...base(), chunks: 'x' }), { error: 'BAD_REQUEST' });
+  assertEquals(parseLive({ ...base(), chunks: [{ url: 'javascript:1', code: '' }] }), {
+    error: 'BAD_REQUEST',
+  });
+  // Total commun avec les scripts de la page : 15 Mo
+  const gros = 'x'.repeat(LIVE_MAX.script);
+  const lourds = Array.from({ length: 5 }, (_, i) => ({
+    url: `https://app.example.com/g${i}.js`,
+    code: gros,
+  }));
+  assertEquals(parseLive({ ...base(), chunks: lourds }), { error: 'TOO_BIG' });
+});

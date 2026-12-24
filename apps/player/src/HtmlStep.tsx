@@ -10,6 +10,7 @@ import {
   htmlText,
   liveVerdict,
   buildSrcdoc,
+  mergeChunks,
   mergeResponses,
   pageKey,
   parseFromFrame,
@@ -240,13 +241,12 @@ export function HtmlStep({
       const own = list.find((x) => x.id === step.id);
       if (!live || !own) throw new Error('LIVE_MISSING');
       navMap.current = new Map(list.map((x) => [pageKey(x.page.url), x.id]));
+      const pages = list.map((x) => x.page);
       // D16 : tous les scripts de la page s'exécutent (la liste « gardés » n'est plus lue)
       return buildLiveHost({
         ...own.page,
-        responses: mergeResponses(
-          own.page,
-          list.map((x) => x.page),
-        ),
+        responses: mergeResponses(own.page, pages),
+        chunks: mergeChunks(own.page, pages),
       });
     };
     setIsLive(false);

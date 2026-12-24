@@ -18,6 +18,7 @@
  * Le mode inerte (htmlFrame.buildSrcdoc) reste celui du canevas d'édition (copie fixe, sans scripts).
  */
 import { FRAME_RUNTIME } from './htmlFrame';
+import { LIVE_CHUNKS, type LiveChunk } from './liveChunks';
 import { LIVE_FRAMES } from './liveFrames';
 import { LIVE_IDB } from './liveIdb';
 import { LIVE_HEALTH_DELAY, LIVE_HEALTH_EVERY } from './liveHealth';
@@ -58,6 +59,8 @@ export interface LivePage {
   url: string;
   /** Modules importés par les scripts de la page (morceaux d'une application, chargés à la demande). */
   modules?: LiveModule[];
+  /** Scripts classiques chargés à la demande (L23, liveChunks.ts). Absent des captures plus anciennes. */
+  chunks?: LiveChunk[];
   /** Document, scripts remplacés par leurs marques. */
   html: string;
   scripts: LiveScript[];
@@ -110,12 +113,17 @@ export const LIVE_SHIM = `(function () {
   }
   var table = {};
   (D.responses || []).forEach(function (r) { table[key(r.method || 'GET', r.url)] = r; });
+  // Scripts classiques à la demande : servis depuis la capture (liveChunks.ts)
+  var chunkOf = (${LIVE_CHUNKS})(D.chunks, key);
   /** Réponse de la couche : enregistrée, succès fictif d'une écriture, ou null (lecture à tenter sur le vrai site). */
   function answer(method, u) {
     var m = String(method || 'GET').toUpperCase();
     if (m === 'GET' || m === 'HEAD') {
       var r = table[key('GET', u)];
       if (r) { stats.replayed++; report(); return { status: r.status, type: r.type, body: m === 'HEAD' ? '' : r.body }; }
+      // Chargeur qui lit le code d'un script pour l'évaluer lui-même
+      var c = chunkOf(u);
+      if (c !== null) { stats.replayed++; report(); return { status: 200, type: 'text/javascript', body: m === 'HEAD' ? '' : c }; }
       stats.unreplayed++; report();
       return null;
     }
@@ -499,10 +507,11 @@ export async function buildLiveSrcdoc(page: LivePage): Promise<string> {
     url: m.url,
     code: modulePrelude(m.code) + virtualDocLocation(absoluteImports(m.code, m.url)),
   }));
+  const chunks = (page.chunks ?? []).map((c) => ({ url: c.url, code: wrapScript({ id: '', code: c.code }) }));
   const head =
     `<base href="${attr(page.url)}">` +
     '<meta name="referrer" content="no-referrer">' +
-    `<script type="application/json" id="fd-replay">${jsonInScript({ url: page.url, responses: page.responses, modules })}</script>` +
+    `<script type="application/json" id="fd-replay">${jsonInScript({ url: page.url, responses: page.responses, modules, chunks })}</script>` +
     `<script>${LIVE_SHIM}</script>`;
   // Les <base> et meta http-equiv de la page sont retirés : la nôtre donne l'adresse d'origine
   let doc = page.html.replace(/<meta[^>]+http-equiv[^>]*>/gi, '').replace(/<base\b[^>]*>/gi, '');

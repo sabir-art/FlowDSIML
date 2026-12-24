@@ -5,12 +5,15 @@
 //  * Scripts acceptés seulement s'ils sont déclarés et marqués dans le document ; tailles et types bornés.
 //  * Réponses : GET seulement, adresse http(s), 1 Mo par réponse, 300 au plus et 10 Mo en tout.
 //  * Modules importés par les modules de la page (D16) : adresse http(s), comptés dans les bornes des scripts.
+//  * Scripts classiques chargés à la demande (chunks, L23) : adresse http(s), 2 000 au plus, dans le total des octets
+//    de scripts.
 //  * Une adresse signalée par Safe Browsing bloque le script (keep = false) ou retire la réponse.
 // Ce contrôle borne ce qui est stocké ; il ne bloque aucun script (D16 : aucune CSP à la lecture).
 
 export const LIVE_MAX = {
   html: 10 * 1024 * 1024,
   scripts: 200,
+  chunks: 2000,
   script: 3 * 1024 * 1024,
   scriptsTotal: 15 * 1024 * 1024,
   responses: 300,
@@ -35,6 +38,8 @@ export interface LiveModuleIn {
   url: string;
   code: string;
 }
+/** Script classique chargé à la demande par la page (L23), servi depuis la capture à la lecture. */
+export type LiveChunkIn = LiveModuleIn;
 export interface LiveResponseIn {
   method?: string;
   url: string;
@@ -47,6 +52,7 @@ export interface LiveRecord {
   html: string;
   scripts: LiveScriptIn[];
   modules: LiveModuleIn[];
+  chunks: LiveChunkIn[];
   responses: LiveResponseIn[];
 }
 /** Fiche d'un script dans steps.html_meta.live (jamais son code). */
@@ -111,6 +117,22 @@ export function parseLive(v: unknown): { record: LiveRecord } | { error: LiveErr
     total += bytes;
     modules.push({ url: m.url, code: m.code });
   }
+  // Scripts à la demande : leur propre nombre, même total d'octets ; une adresse n'est gardée qu'une fois
+  const chunks: LiveChunkIn[] = [];
+  const rawChunks = o.chunks === undefined ? [] : o.chunks;
+  if (!Array.isArray(rawChunks)) return { error: 'BAD_REQUEST' };
+  if (rawChunks.length > LIVE_MAX.chunks) return { error: 'TOO_BIG' };
+  const seen = new Set<string>();
+  for (const c of rawChunks as Array<Record<string, unknown>>) {
+    if (!c || typeof c !== 'object' || !httpUrl(c.url) || typeof c.code !== 'string')
+      return { error: 'BAD_REQUEST' };
+    if (seen.has(c.url)) continue;
+    seen.add(c.url);
+    const bytes = size(c.code);
+    if (bytes > LIVE_MAX.script) return { error: 'TOO_BIG' };
+    total += bytes;
+    chunks.push({ url: c.url, code: c.code });
+  }
   if (total > LIVE_MAX.scriptsTotal) return { error: 'TOO_BIG' };
 
   const responses: LiveResponseIn[] = [];
@@ -152,25 +174,34 @@ export function parseLive(v: unknown): { record: LiveRecord } | { error: LiveErr
     // Un script déclaré mais absent du document n'a pas de place : il n'est pas gardé
     scripts: scripts.filter((s) => marked.has(s.id)),
     modules,
+    chunks,
     responses,
   };
   if (size(JSON.stringify(record)) > LIVE_MAX.record) return { error: 'TOO_BIG' };
   return { record };
 }
 
-/** Adresses à vérifier par Safe Browsing : source des scripts (si adresse) et réponses. */
+/** Dossier d'une adresse : « https://site.example/js/app.js?v=2 » → « https://site.example/js/ ». */
+const folder = (u: string) => new URL('.', u).href;
+
+/**
+ * Adresses à vérifier par Safe Browsing : source des scripts (si adresse), dossiers des scripts à la demande (un par
+ * dossier : 2 000 adresses dépasseraient le délai de la vérification) et réponses.
+ */
 export function liveUrls(r: LiveRecord): string[] {
   const out = new Set<string>();
   for (const s of r.scripts) if (s.source && /^https?:\/\//i.test(s.source)) out.add(s.source);
+  for (const c of r.chunks) out.add(folder(c.url));
   for (const x of r.responses) out.add(x.url);
   return [...out].slice(0, 300);
 }
 
-/** Applique le verdict Safe Browsing : script signalé bloqué, réponse signalée retirée. */
+/** Applique le verdict Safe Browsing : script signalé bloqué, réponse ou dossier de scripts signalé retiré. */
 export function applyFlags(r: LiveRecord, flagged: Set<string>): LiveRecord {
   return {
     ...r,
     scripts: r.scripts.map((s) => (s.source && flagged.has(s.source) ? { ...s, keep: false } : s)),
+    chunks: r.chunks.filter((c) => !flagged.has(folder(c.url))),
     responses: r.responses.filter((x) => !flagged.has(x.url)),
   };
 }

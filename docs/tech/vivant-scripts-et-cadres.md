@@ -1,6 +1,7 @@
 # Enregistrement vivant : scripts à la demande (L23) et cadres du même site (L20)
 
-Conception du 24/12/2026, acceptée le même jour. Lot A (coque) codé ; lots B, C et D à venir.
+Conception du 24/12/2026, acceptée le même jour. Lots A (coque) et B (scripts à la demande,
+côté lecteur et réception) codés ; relevé par l'extension (B'), C et D à venir.
 Constats de départ : `extension-vrais-sites.md` (sections 18 à 20). Règle à tenir : D16 (page rejouée dans une iframe
 à origine opaque, `sandbox="allow-scripts"` seul, écritures neutralisées).
 
@@ -43,8 +44,10 @@ revient **pas** tout seul en vivant.
    (`window` et `location` virtuels). L'attribut `integrity` est retiré, car le code est enveloppé. Le `blob:` n'est
    créé qu'au moment de la demande. Le navigateur gère lui-même l'ordre et les évènements.
 4. Non trouvée : comportement actuel (le vrai site, sinon `error`).
-5. `document.write('<script src=…>')` : l'adresse est remplacée dans le texte écrit. À coder, pas encore essayé.
+5. `document.write('<script src=…>')` : l'adresse est remplacée dans le texte écrit.
 6. Chargeur qui lit le code par `fetch` ou XHR puis l'évalue : `chunks` répond aussi à ces lectures.
+7. Les scripts à la demande des autres pages de la démo servent aussi : un clic peut charger un morceau que seule la
+   page suivante a relevé (même règle que les réponses).
 
 **Extension** : la liste vient de `performance` (type `script`) et des `script[src]` encore présents. Le navigateur
 n'y garde que 250 entrées par défaut : l'enregistreur doit appeler `performance.setResourceTimingBufferSize` au début
@@ -89,9 +92,10 @@ La règle porte sur les cadres, pas sur les scripts. La coque relaie les message
 - `frames` : 10 au plus, un seul niveau, mêmes contrôles que la page, comptés dans les mêmes totaux.
 - Tout `<iframe>` sans marque déclarée est retiré. Un cadre marqué ne garde que `id`, `name`, `title`, `class`,
   `style`, `width` et `height` ; jamais `src`, `srcdoc`, `sandbox` ni `allow`.
-- Safe Browsing vérifie aussi les adresses de `chunks` et `frames`, par paquets.
-- Données personnelles : même remplacement dans les cadres. Une réponse JSONP est un script qui porte des données : elle
-  est traitée comme une réponse, pas comme du code.
+- Safe Browsing vérifie le dossier des `chunks` (un par dossier : 2 000 adresses dépasseraient son délai de 5 s) et les
+  adresses des `frames`. Un dossier signalé retire tous ses scripts.
+- Données personnelles : même remplacement dans les cadres. Une réponse JSONP est un script qui porte des données :
+  l'extension ne la met pas dans `chunks` (adresse avec un paramètre `callback`, `jsonp` ou `jsoncallback`).
 - Aucune migration : la publication copie l'enregistrement tel quel. Une ancienne capture se lit comme avant.
 
 ## 6. Découpage

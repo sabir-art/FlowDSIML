@@ -965,6 +965,11 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/vivant-cadres.e2e.cjs | tee /tmp/e2e-vivant-cadres.log
           ! grep -q '^NOT OK' /tmp/e2e-vivant-cadres.log
+      - name: 'Page vivante : scripts chargés à la demande, servis depuis la capture (serveur témoin, L23)'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/vivant-scripts.e2e.cjs | tee /tmp/e2e-vivant-scripts.log
+          ! grep -q '^NOT OK' /tmp/e2e-vivant-scripts.log
       - name: Police du lecteur servie par le lecteur (aucune requête vers Google Fonts, police chargée)
         run: |
           set -o pipefail

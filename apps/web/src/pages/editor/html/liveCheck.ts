@@ -4,6 +4,7 @@ import {
   buildLiveHost,
   htmlText,
   liveVerdict,
+  mergeChunks,
   mergeResponses,
   parseFromFrame,
   type LivePage,
@@ -36,7 +37,11 @@ async function probe(liveUrl: string, fixedUrl: string, others: readonly string[
   const all = (await Promise.allSettled(others.map(json)))
     .filter((x): x is PromiseFulfilledResult<LivePage> => x.status === 'fulfilled')
     .map((x) => x.value);
-  const doc = await buildLiveHost({ ...own, responses: mergeResponses(own, all) });
+  const doc = await buildLiveHost({
+    ...own,
+    responses: mergeResponses(own, all),
+    chunks: mergeChunks(own, all),
+  });
   const fixed = fetch(fixedUrl).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))));
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', FRAME_SANDBOX);

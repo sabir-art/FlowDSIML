@@ -3821,3 +3821,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Trois e2e cherchent maintenant la page vivante un cadre plus bas (`player-sandbox-vivant`, `repli-connexion`,
   `sandbox-vivant-reglages`) ; « aucune CSP » devient « une seule règle, sur les cadres ».
 - L'e2e avec serveur témoin (`vivant-cadres`) est rangé dans « E2E publication », la tâche la plus courte de la CI.
+
+## 24 décembre 2026 : scripts à la demande en page vivante (L23, lot B)
+
+- Safe Browsing vérifie un dossier par groupe de scripts à la demande, pas chaque fichier : la vérification a 5 s et 300
+  adresses au plus. Un fichier signalé seul, dans un dossier sain, n'est donc pas vu.
+- Une réponse JSONP n'est pas gardée : c'est un script qui porte des données, elle échapperait au remplacement des
+  données personnelles. Elle suit le chemin d'avant (le vrai site).
+- Un code lu par `fetch` ou XHR est rendu enveloppé, comme les autres scripts : évalué, il voit l'adresse d'origine.
