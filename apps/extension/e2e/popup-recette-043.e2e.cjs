@@ -62,6 +62,15 @@ const SHOTS = process.env.SHOTS_DIR;
     await popup.locator('#connect-app').isHidden(),
     'sans la page de l’app : pas de bouton « Se connecter avec TutoClick »',
   );
+  // EXT-044-01 : sans le bouton de l'app, « Se connecter » reste le bouton principal de la vue
+  const principal = await popup.evaluate(() => {
+    const f = document.querySelector('button[form="login"]');
+    return f.classList.contains('btn-primary') && f.textContent.trim() === 'Se connecter';
+  });
+  ok(
+    principal,
+    'sans le bouton « Se connecter avec TutoClick » : « Se connecter » reste le bouton principal',
+  );
   ok(oubli.cible === '_blank' && /noopener/.test(oubli.rel), 'il s’ouvre dans un nouvel onglet');
   const profil = await lien('#profile-link');
   const phrase = (await popup.locator('#profile-link').locator('xpath=..').innerText()).replace(/\s+/g, ' ');
