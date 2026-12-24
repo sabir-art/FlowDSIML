@@ -330,6 +330,9 @@ importers:
 
   packages/player-core:
     dependencies:
+      '@flowdsiml/core':
+        specifier: workspace:*
+        version: link:../core
       '@flowdsiml/manifest':
         specifier: workspace:*
         version: link:../manifest

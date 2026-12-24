@@ -20,16 +20,16 @@ const DEMO = '0b5c1f0e-0000-4000-8000-0000000004c9';
 const S1 = '0b5c1f0e-0000-4000-8000-0000000004c1';
 const S2 = '0b5c1f0e-0000-4000-8000-0000000004c2';
 
-async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null) {
+async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null, guidee = false) {
   const ctx = await themedContext(b, { viewport: { width: WIDTH, height: 800 }, locale: 'fr-FR' });
   const p = await ctx.newPage();
-  /** Suivi des demandes vers le lecteur vidéo admis (diagnostic d'un navigateur). */
+  /** Suivi des demandes vers la carte admise (diagnostic d'un navigateur). */
   p.demandes = [];
-  p.on('request', (r) => r.url().includes('youtube') && p.demandes.push(`${r.method()} ${r.url()}`));
-  p.on('response', (r) => r.url().includes('youtube') && p.demandes.push(`reçu ${r.status()}`));
+  p.on('request', (r) => r.url().includes('openstreetmap') && p.demandes.push(`${r.method()} ${r.url()}`));
+  p.on('response', (r) => r.url().includes('openstreetmap') && p.demandes.push(`reçu ${r.status()}`));
   p.on(
     'requestfailed',
-    (r) => r.url().includes('youtube') && p.demandes.push(`échec ${r.failure()?.errorText}`),
+    (r) => r.url().includes('openstreetmap') && p.demandes.push(`échec ${r.failure()?.errorText}`),
   );
   const page = (titre, script, url) => ({
     url,
@@ -69,8 +69,8 @@ async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null) {
     publishedAt: '2026-12-24T10:00:00Z',
     theme: {},
     variables: [],
-    kind: 'sandbox',
-    sandbox: { start: S1, autoLink: true, unlinked: 'toast', guide: false, keyPages: [] },
+    kind: guidee ? 'guided' : 'sandbox',
+    sandbox: guidee ? null : { start: S1, autoLink: true, unlinked: 'toast', guide: false, keyPages: [] },
     steps: [step(S1, 'Accueil', 'a'), step(S2, 'Suite', 'b')],
   };
   await p.route('**/functions/v1/open-demo', (r) =>
@@ -92,8 +92,8 @@ async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null) {
         })
       : r.fulfill({ status: 404, headers: cors, body: '' });
   });
-  await ctx.route('https://www.youtube.com/**', (r) =>
-    r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<p>Lecteur admis</p>' }),
+  await ctx.route('https://www.openstreetmap.org/**', (r) =>
+    r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<p>Carte admise</p>' }),
   );
   await p.goto(`${PLAYER}/#/d/${DEMO}`);
   await p.locator('.p-html-frame iframe').first().waitFor();
@@ -104,7 +104,14 @@ async function texte(p, t, ms = 5000) {
   const fin = Date.now() + ms;
   while (Date.now() < fin) {
     for (const f of p.frames())
-      if (await f.evaluate((x) => document.body?.innerText.includes(x), t).catch(() => false)) return true;
+      // Un cadre peut ne jamais répondre (Firefox, cadre bloqué puis remplacé) : une seconde au plus
+      if (
+        await Promise.race([
+          f.evaluate((x) => document.body?.innerText.includes(x), t).catch(() => false),
+          new Promise((non) => setTimeout(non, 1000)),
+        ])
+      )
+        return true;
     await p.waitForTimeout(100);
   }
   return false;

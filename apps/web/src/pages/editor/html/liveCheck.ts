@@ -20,12 +20,14 @@ import type { StepRow } from '../types';
  * écriture ne part), et applique la même règle (liveVerdict) pour prévenir l'auteur.
  */
 
-/** Ce que montrera le lecteur : la copie fixe, ou la page vivante et son nombre d'encarts à la place d'un cadre. */
+/** Ce que montrera le lecteur : la copie fixe, ou la page vivante, ses contenus non affichés et ses vidéos à lire. */
 export interface LiveCheck {
   fixed: boolean;
   notes: number;
+  videos: number;
 }
-const FINE: LiveCheck = { fixed: false, notes: 0 };
+const FINE: LiveCheck = { fixed: false, notes: 0, videos: 0 };
+const FIXED: LiveCheck = { ...FINE, fixed: true };
 
 /** Résultat par étape et par enregistrement, gardé pour la visite de l'éditeur. */
 const results = new Map<string, Promise<LiveCheck>>();
@@ -73,13 +75,13 @@ async function probe(liveUrl: string, fixedUrl: string, others: readonly string[
       function onMsg(e: MessageEvent) {
         if (e.source !== frame.contentWindow) return;
         const m = parseFromFrame(e.data);
-        if (m?.t === 'gone') return finish({ fixed: true, notes: 0 });
+        if (m?.t === 'gone') return finish(FIXED);
         if (m?.t !== 'health') return;
         const v = liveVerdict(m, fixedText);
-        if (v === 'fixed') finish({ fixed: true, notes: 0 });
+        if (v === 'fixed') finish(FIXED);
         // Page vivante : on attend la dernière mesure, un cadre peut arriver après le premier rendu
         else if (v === 'live') rendered = true;
-        if (m.last && rendered) finish({ fixed: false, notes: m.notes ?? 0 });
+        if (m.last && rendered) finish({ fixed: false, notes: m.notes ?? 0, videos: m.videos ?? 0 });
       }
       window.addEventListener('message', onMsg);
       frame.srcdoc = doc;

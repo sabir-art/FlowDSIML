@@ -1,13 +1,13 @@
 /**
- * D16, lot A : une page vivante n'ouvre dans la démo que des documents qui portent la couche de compatibilité, ou un
- * lecteur vidéo ou une carte admis. Un serveur témoin joue le vrai site et note tout ce qu'il reçoit : aucune
+ * D16, lot A : une page vivante n'ouvre dans la démo que des documents qui portent la couche de compatibilité, ou une
+ * carte admise (les vidéos : vivant-video.e2e.cjs). Un serveur témoin joue le vrai site et note tout ce qu'il reçoit : aucune
  * ÉCRITURE ne doit lui parvenir, quelle que soit la façon dont la page ouvre un cadre ou change de document.
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark, SHOTS_DIR=dossier.
  */
 const http = require('node:http');
 const { moteur, ouvre, texte, cors } = require('./vivant-demo.cjs');
 
-const VIDEO = 'https://www.youtube.com/embed/exemple';
+const CARTE = 'https://www.openstreetmap.org/export/embed.html?bbox=1';
 
 const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
@@ -96,7 +96,7 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
       b,
       SITE,
       `${cadre(`f.srcdoc = "<!doctype html><p id=c>…</p><script>document.getElementById('c').textContent='Contenu '+document.compatMode;fetch('${SITE}/api/n').then(function(r){return r.json()}).then(function(j){document.body.append(' reçu '+j.n)});fetch('${SITE}/api/n',{method:'POST'}).then(function(r){document.body.append(' envoi '+r.status)})<\\/script>"`)}
-       var v = document.createElement('iframe'); v.src = '${VIDEO}'; document.body.appendChild(v);
+       var v = document.createElement('iframe'); v.src = '${CARTE}'; document.body.appendChild(v);
        var x = document.createElement('iframe'); x.onload = function () { document.body.append('Cadre vide chargé ' + x.src); }; x.src = '/doc-autre'; document.body.appendChild(x);`,
       {
         responses: [
@@ -111,11 +111,11 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
     ok(await texte(p, 'reçu 42'), 'cadre écrit par la page : lecture enregistrée rejouée');
     ok(await texte(p, 'envoi 200'), 'cadre écrit par la page : écriture en succès fictif');
     // Texte sans accent : WebKit lit la page simulée sans tenir compte de son encodage annoncé
-    const video = await texte(p, 'Lecteur admis');
-    ok(video, 'lecteur vidéo admis : affiché');
-    // Détails écrits seulement si la vidéo manque (un navigateur peut refuser autrement)
-    if (!video) {
-      const cadre = p.frames().find((f) => f.url().startsWith(VIDEO));
+    const carte = await texte(p, 'Carte admise');
+    ok(carte, 'carte admise : affichée');
+    // Détails écrits seulement si la carte manque (un navigateur peut refuser autrement)
+    if (!carte) {
+      const cadre = p.frames().find((f) => f.url().startsWith(CARTE));
       const vu = await cadre
         ?.evaluate(() => [document.contentType, document.documentElement.outerHTML.slice(0, 300)])
         .catch((e) => e.message);

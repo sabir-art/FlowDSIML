@@ -54,15 +54,16 @@ export function LiveFixedBand() {
 }
 
 /**
- * Spec vivant-cadres §1 : la page vivante a des cadres remplacés par l'encart « Contenu externe non affiché ». Ligne
- * neutre (la démo fonctionne), sans l'adresse du site.
+ * Specs vivant-cadres §1 et vivant-video §5 : cadres de la page vivante remplacés par un encart, contenus non affichés
+ * ou vidéos à lire. Lignes neutres (la démo fonctionne), sans l'adresse du site ; rien si le nombre est nul.
  */
-export function LiveNotesBand({ count }: { count: number }) {
+export function LiveNotesBand({ count, kind }: { count: number; kind: 'externalNotes' | 'videoNotes' }) {
   const { t } = useTranslation();
+  if (count < 1) return null;
   return (
     <div className="html-fixed-band is-neutral" role="status">
       <Info className="html-fixed-band__icon" aria-hidden="true" />
-      <p className="html-fixed-band__text">{t('editor.html.externalNotes', { count })}</p>
+      <p className="html-fixed-band__text">{t(`editor.html.${kind}`, { count })}</p>
     </div>
   );
 }

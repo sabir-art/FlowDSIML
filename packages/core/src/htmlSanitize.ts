@@ -1,12 +1,14 @@
 /**
  * A8 : assainissement d'une capture HTML (côté extension ; le serveur assainit à nouveau). Retire
  * tout ce qui peut exécuter du code, charger un contenu tiers ou garder une saisie : scripts,
- * cadres, objets, gestionnaires on*, URL javascript:, valeurs des champs. Le résultat est inerte.
+ * cadres, objets, gestionnaires on*, URL javascript:, valeurs des champs. Le résultat est inerte. Une vidéo
+ * intégrée laisse à sa place un cadre vide et marqué (embedFrame.ts, videoMark), compté comme retiré.
  * L49 §3 : renvoie aussi les compteurs du rapport d'analyse, avec les mêmes règles que countSecurity côté
  * serveur (supabase/functions/html-ingest/security.ts : mêmes chiffres sur la même page). Compteurs
  * déclaratifs côté extension ; garantie = assainissement serveur.
  */
 import { getDomain } from 'tldts';
+import { videoMark } from './embedFrame';
 
 const SCRIPTS = 'script,noscript';
 const FRAMES = 'iframe,frame,frameset,object,embed,applet';
@@ -108,7 +110,20 @@ export function sanitizeDom(root: Element, pageUrl?: string): HtmlSecurityCounts
     if (el.matches(SCRIPTS)) c.scripts++;
     else if (el.matches(FRAMES)) c.frames++;
     else c.other++;
-    el.remove();
+    const mark =
+      el.tagName.toLowerCase() === 'iframe' &&
+      videoMark(
+        Object.fromEntries([...el.attributes].map((a) => [a.name.toLowerCase(), a.value])),
+        sanitizeCss,
+        pageUrl,
+      );
+    if (!mark) {
+      el.remove();
+      continue;
+    }
+    const empty = el.ownerDocument.createElement('iframe');
+    for (const [k, v] of Object.entries(mark)) empty.setAttribute(k, v);
+    el.replaceWith(empty);
   }
   const all = [root, ...root.querySelectorAll('*')];
   for (const el of all) {

@@ -49,10 +49,11 @@ fetch('${U}/api/user').then((r) => r.json()).then((u) => (u.name ? home(u.name) 
 window.__app.start();`,
   E: `${RENDER}
 history.replaceState(null, '', '/app/developers/keys'); home('Alex');`,
-  // Spec vivant-cadres : deux cadres non admis visibles, un pixel de mesure, un lecteur vidéo admis
+  // Spec vivant-cadres : deux cadres non admis visibles, un pixel de mesure ; vivant-video : une vidéo lisible, une qui
+  // ne l'est pas (comptée avec les contenus non affichés)
   F: `${RENDER}
 home('Alex');
-[['https://meteo.example/a', 400, 200], ['https://avis.example/b', 200, 120], ['https://pixel.example/c', 1, 1], ['https://www.youtube.com/embed/x', 400, 200]]
+[['https://meteo.example/a', 400, 200], ['https://avis.example/b', 200, 120], ['https://pixel.example/c', 1, 1], ['https://www.youtube.com/embed/aB3_-xYz012', 400, 200], ['https://player.vimeo.com/video/1', 400, 200]]
   .forEach((c) => { const f = document.createElement('iframe'); f.width = c[1]; f.height = c[2]; f.src = c[0]; root.appendChild(f); });`,
 };
 
@@ -96,7 +97,10 @@ function prepare(state, code) {
 
 (async () => {
   const b = await chromium.launch();
+  // CAS=AB : seulement ces cas (relance locale en plusieurs morceaux) ; sans CAS, tous
+  const cas = process.env.CAS ?? Object.keys(CASES).join('');
   for (const [k, code] of Object.entries(CASES)) {
+    if (!cas.includes(k)) continue;
     const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
     const p = await ctx.newPage();
     const state = seed();
@@ -140,12 +144,13 @@ function prepare(state, code) {
     } else {
       await p.waitForTimeout(5000);
       if (k === 'F') {
-        const texte = (await band.innerText().catch(() => '')).replace(/[\u00a0\u202f]/g, ' ');
+        const lignes = (await band.allInnerTexts()).map((x) => x.replace(/[\u00a0\u202f]/g, ' '));
         ok(
-          texte ===
-            '2 contenus externes de cette page ne sont pas affichés dans la démo. Seuls les lecteurs vidéo et les cartes le sont.' &&
-            (await band.getAttribute('role')) === 'status',
-          `F : éditeur, ligne neutre, deux cadres comptés (« ${texte} »)`,
+          lignes.length === 2 &&
+            lignes[0] === '3 contenus externes de cette page ne sont pas affichés dans la démo.' &&
+            lignes[1] === '1 vidéo se lira par-dessus la page, avec le bouton « Lire la vidéo ».' &&
+            (await band.evaluateAll((l) => l.every((x) => x.getAttribute('role') === 'status'))),
+          `F : éditeur, deux lignes neutres, contenus et vidéos comptés à part (« ${lignes.join(' | ')} »)`,
         );
         if (process.env.SHOTS_DIR)
           await p.screenshot({ path: `${process.env.SHOTS_DIR}/vivant-encart-editeur.png` });

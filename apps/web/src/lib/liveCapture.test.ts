@@ -30,6 +30,7 @@ describe('parseLive', () => {
   it('aucune capture, extension ancienne ou muette', () => {
     expect(parseLive({ ok: true, state: 'none' })).toBe('none');
     expect(parseLive({ ok: false, error: 'signed-out' })).toBe('none');
+    expect(parseLive({ ok: false, error: 'account' })).toBe('none');
     expect(parseLive({ ok: false, error: 'schema' })).toBe('old');
     expect(parseLive(null)).toBe('absent');
   });

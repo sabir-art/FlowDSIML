@@ -3882,3 +3882,43 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 - La coque porte une seconde règle, `object-src 'none'` : les navigateurs ne rangent pas tous les documents imbriqués
   sous `frame-src`. Aucun script n'est bloqué. Un contenu affiché par `object` ou `embed` (PDF, ancien module) est vide.
+
+## 24 décembre 2026 : vidéo lue par-dessus une page vivante
+
+- Cadre vidéo `allow-scripts allow-same-origin`, `strict-origin` : tranché par le chef, pour ce seul cadre. Droits
+  `allow` limités à `autoplay; fullscreen` (chef), moins que la spec UX.
+- `?autoplay=1` est la seule chose ajoutée à l'adresse, écrite en dur : la spec demande la lecture automatique après le clic.
+- Navigateur sans `navigator.userActivation` (Safari avant 16.4, Firefox avant 120) : le bouton ne fait rien. La règle
+  « jamais sans clic » passe avant.
+- « videoseries » (liste) et « live_stream » (direct) ont 11 signes comme un identifiant : refusés, encart sans bouton.
+- « Fermer » n'a pas d'infobulle : au clavier, le premier Échap n'aurait fermé que l'infobulle.
+- En sombre, la barre de la couche prend les couleurs du cadre du lecteur, pas la carte blanche : l'anneau de focus s'y voit.
+- Tests modifiés parce que la spec change : dans `vivant-cadres`, l'exemple de cadre admis est une carte ; dans
+  `repli-connexion` (cas F), contenus et vidéos sont comptés sur deux lignes.
+- **Exception « vidéos et cartes » à la règle « jamais `src` »** (accord du chef, 24/12) : la réception garde un `<iframe>` d'un
+  autre site s'il vient d'une vidéo ou d'une carte de `embedFrame.ts`, sous son adresse canonique. La règle reste entière
+  pour tout autre cadre.
+- Une carte Google Maps passe toujours par `www.google.com`, quel que soit le pays d'origine : la coque n'admet plus que deux
+  adresses. Les cartes avec une clé d'API (`/maps/embed/v1/`) ne sont pas gardées.
+- Une vidéo au `http` simple n'est plus reconnue comme vidéo : elle prend l'encart « Contenu externe ».
+- Limite acceptée par le chef : un clic ailleurs dans la page capturée vaut aussi geste du visiteur. La page peut alors ouvrir
+  la couche, au pire sur une vidéo YouTube à identifiant validé. Un jeton par encart a été étudié et écarté : la page lit le
+  contenu de ses propres cadres, donc le jeton, et pourrait le renvoyer. Il compliquerait sans protéger.
+- Petit écran (spec §7) : le bouton du lecteur apparaît quand l'échelle de la page passe sous 32/44. La page annonce ses vidéos
+  visibles (identifiants seulement, 20 au plus) à chaque changement. Pas de bouton dans une démo HTML guidée : elle montre la copie fixe
+  (spec html-guidee-copie-fixe), donc jamais d'encart vidéo.
+- Firefox et Playwright : un cadre écrit dans le HTML, bloqué puis remplacé par l'encart, s'affiche bien (vérifié sur image),
+  mais l'outil de test n'y a plus accès et attend sans fin. Ces cas se testent par un clic à l'écran et au clavier.
+
+## 24 décembre 2026 : place d'une vidéo dans la copie fixe
+
+- **Exception « marque vidéo » au retrait des cadres** (accord du chef) : à la place d'une vidéo admise, les deux nettoyages
+  laissent `<iframe data-tc-video>`, vide, avec `class`, `style`, `width` et `height` seulement. Tout autre cadre est retiré.
+  Une marque reçue avec une adresse est retirée, avec un contenu ou un autre attribut, elle est vidée. Un style qui
+  contient une adresse, `expression` ou un échappement CSS est laissé en entier.
+- Le lecteur y pose l'encart gris de la page vivante (`VIDEO_OFF_NOTE`, une seule source). Le clic le traverse, pour qu'une
+  étape guidée posée sur la vidéo reste cliquable.
+- Dans un Sandbox, la copie fixe se voit un instant avant la page vivante : l'encart y est sombre, avec son icône seule, et ne
+  devient gris que si la copie fixe reste (VV-01, avis UX).
+- Dans la page vivante, les vidéos et cartes écrites dans le HTML perdent la bordure en relief du navigateur : la réception
+  ne garde pas `frameborder`.

@@ -10,6 +10,7 @@
  */
 
 import { LIVE_SCROLL, type ScrollZone } from './liveScroll';
+import { MARK_STYLE, MAX_VIDEOS, STAY_NOTES, isVideoId, withVideoNotes } from './liveVideo';
 
 /** Opération appliquée dans la page (valeurs déjà résolues par le parent : variables, URL). */
 export interface FrameOp {
@@ -78,7 +79,11 @@ export type ToFrame =
    * EXT-02 §3 : zones cliquables de la page (liens vers une étape, liens externes autorisés). show : cadres
    * affichés ou non ; flash : affichés 1,2 s (clic à côté d'une zone) ; dark : couleurs du thème sombre.
    */
-  | { fd: 1; t: 'zones'; show?: boolean; flash?: true; dark?: boolean };
+  | { fd: 1; t: 'zones'; show?: boolean; flash?: true; dark?: boolean }
+  /** Page vivante : vidéo refermée, le focus revient sur le bouton de l'encart (liveVideo.ts). */
+  | { fd: 1; t: 'video-focus' }
+  /** Copie fixe d'un Sandbox qui reste à l'écran : ses vidéos ne seront pas lisibles (liveVideo.ts, VV-01). */
+  | { fd: 1; t: 'stay' };
 
 /** r109 B1 : niveau du fil décrit pour un humain (balise, rôle ARIA, texte visible ou nom accessible). */
 export interface TrailNode {
@@ -112,9 +117,14 @@ export type FromFrame =
   | { fd: 1; t: 'go'; step: string }
   /**
    * r076 : état de la page vivante (texte affiché, départ de son adresse sans action du visiteur), toutes les
-   * 300 ms ; last : la dernière mesure (2,5 s) ; notes : encarts « Contenu externe non affiché » visibles.
+   * 300 ms ; last : la dernière mesure (2,5 s) ; encarts visibles : notes, contenus non affichés ; videos, « Lire la
+   * vidéo ».
    */
-  | { fd: 1; t: 'health'; away: boolean; text: string; last: boolean; notes?: number }
+  | { fd: 1; t: 'health'; away: boolean; text: string; last: boolean; notes?: number; videos?: number }
+  /** Page vivante : clic sur « Lire la vidéo » d'un encart ; id : identifiant YouTube, jamais une adresse. */
+  | { fd: 1; t: 'video'; id: string }
+  /** Page vivante : vidéos visibles, dans l'ordre de la page, à chaque changement (bouton du lecteur, petit écran). */
+  | { fd: 1; t: 'videos'; ids: string[] }
   /** Page vivante arrêtée en quittant son document (coque, liveShell.ts) : la copie fixe la remplace. */
   | { fd: 1; t: 'gone' }
   /**
@@ -216,8 +226,15 @@ export function parseFromFrame(data: unknown): FromFrame | null {
             text: m.text as string,
             last: m.last === true,
             ...(num(m.notes) && (m.notes as number) > 0 ? { notes: Math.floor(m.notes as number) } : {}),
+            ...(num(m.videos) && (m.videos as number) > 0 ? { videos: Math.floor(m.videos as number) } : {}),
           }
         : null;
+    case 'videos':
+      return Array.isArray(m.ids) && m.ids.length <= MAX_VIDEOS && m.ids.every(isVideoId)
+        ? { fd: 1, t: 'videos', ids: m.ids }
+        : null;
+    case 'video':
+      return isVideoId(m.id) ? { fd: 1, t: 'video', id: m.id } : null;
     case 'live':
       return num(m.replayed) && num(m.unreplayed) && num(m.writes)
         ? {
@@ -929,6 +946,8 @@ export const FRAME_RUNTIME = `(function () {
       }
       apply();
       if (live && Array.isArray(m.scroll)) (${LIVE_SCROLL})(m.scroll);
+    } else if (m.t === 'stay') {
+      (${STAY_NOTES})();
     } else if (m.t === 'zones' && mode === 'player') {
       if (typeof m.dark === 'boolean') zonesDark = m.dark;
       if (typeof m.show === 'boolean') zonesOn = m.show;
@@ -997,18 +1016,23 @@ export function frameCsp(scriptHash: string): string {
  * Document srcdoc : CSP et referrer en tête, notre script en fin de corps. Les balises <script>
  * éventuelles de la page (déjà retirées en amont) sont neutralisées une fois de plus.
  */
-export async function buildSrcdoc(html: string): Promise<string> {
+export async function buildSrcdoc(html: string, waiting = false): Promise<string> {
   const h = await runtimeHash();
   const head =
     `<meta http-equiv="Content-Security-Policy" content="${frameCsp(h)}">` +
-    '<meta name="referrer" content="no-referrer">';
+    '<meta name="referrer" content="no-referrer">' +
+    MARK_STYLE;
   let doc = html.replace(/<script\b[\s\S]*?<\/script\s*>/gi, '').replace(/<meta[^>]+http-equiv[^>]*>/gi, '');
   // Remplacements par fonction : le script contient « $& », qui serait interprété dans une chaîne
   doc = /<head[^>]*>/i.test(doc) ? doc.replace(/<head([^>]*)>/i, (m) => m + head) : head + doc;
   const script = `<script>${FRAME_RUNTIME}</script>`;
-  return /<\/body\s*>/i.test(doc)
-    ? doc.replace(/<\/body\s*>(?![\s\S]*<\/body)/i, (m) => script + m)
-    : doc + script;
+  // Encarts en dernier : leur document a sa propre tête et son propre corps
+  return withVideoNotes(
+    /<\/body\s*>/i.test(doc)
+      ? doc.replace(/<\/body\s*>(?![\s\S]*<\/body)/i, (m) => script + m)
+      : doc + script,
+    waiting,
+  );
 }
 
 /**
@@ -1018,11 +1042,14 @@ export async function buildSrcdoc(html: string): Promise<string> {
 export function thumbSrcdoc(html: string): string {
   const head =
     `<meta http-equiv="Content-Security-Policy" content="${frameCsp("'none'")}">` +
-    '<meta name="referrer" content="no-referrer">';
+    '<meta name="referrer" content="no-referrer">' +
+    MARK_STYLE;
   const doc = html
     .replace(/<script\b[\s\S]*?<\/script\s*>/gi, '')
     .replace(/<meta[^>]+http-equiv[^>]*>/gi, '');
-  return /<head[^>]*>/i.test(doc) ? doc.replace(/<head([^>]*)>/i, (m) => m + head) : head + doc;
+  return withVideoNotes(
+    /<head[^>]*>/i.test(doc) ? doc.replace(/<head([^>]*)>/i, (m) => m + head) : head + doc,
+  );
 }
 
 /** Attributs de l'iframe (jamais allow-same-origin, ni popups, ni navigation, ni formulaires). */

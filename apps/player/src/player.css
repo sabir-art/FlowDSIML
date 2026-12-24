@@ -10,6 +10,7 @@
    - player-voix.css : classes p
    - player-parcours.css : classes sr, p
    - player-html.css : classes p
+   - player-couche-video.css : classes p (vidéo lue par-dessus une page vivante)
    - player-animations.css : classes p
    - player-orbe.css : classes p
    - player-refonte-suite.css : suite de refonte.css, placée ici parce que l'ordre des règles l'exige
@@ -28,6 +29,7 @@
 @import './player-voix.css';
 @import './player-parcours.css';
 @import './player-html.css';
+@import './player-couche-video.css';
 @import './player-animations.css';
 @import './player-orbe.css';
 @import './player-refonte-suite.css';

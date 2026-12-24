@@ -353,6 +353,16 @@ cette erreur et rend l'étape rouge. Non reproduit en local (fichier plus lent, 
 **Correctif (dev, 18/12).** Le fichier attend, avant de fermer jsdom, la dernière mesure de santé (`last: true`) :
 plus aucun minuteur de la couche n'est en vol. Aucune attente n'est assouplie.
 
+## « Mes démos : sélection multiple » : `NOT OK - deux cartes (8)` (main 43266a6c, 24/12)
+
+**Cause.** Le squelette de Mes démos (6 cartes grises) a la même classe `.demo-card` que les vraies cartes et reste le temps
+d'un fondu. Le test attendait `.demo-card`, puis comptait : 6 cartes, ou 8 pendant le fondu, au lieu de 2. Reproduit en
+ralentissant le faux serveur (suite des comptes : 6, 8, 2). La ligne « NOT OK » était loin de la fin du journal.
+
+**Correctif (dev, 24/12).** Attente commune `e2e/_demos.cjs` (`demosPretes` : vraies cartes là, squelette parti), utilisée
+par les 16 tests qui ouvrent Mes démos. Les attentes ne changent pas. Les étapes de la CI affichent maintenant leurs
+lignes « NOT OK » en dernier.
+
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant
 qu'elles ne le sont pas, `main` reste rouge et le déploiement automatique ne part pas.

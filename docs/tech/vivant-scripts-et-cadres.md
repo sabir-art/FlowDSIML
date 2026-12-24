@@ -99,7 +99,7 @@ message « Cette page demande une connexion » dans l'éditeur.
 | Aucun script bloqué | Inchangé. |
 
 **Ajout proposé : une coque.** La page vivante est placée dans un document intermédiaire qui porte deux règles :
-`frame-src`, limitée aux lecteurs vidéo et cartes déjà admis par `packages/core`, et `object-src 'none'`. Un document du site qui n'est pas dans
+`frame-src`, limitée aux cartes déjà admises par `packages/core` (les vidéos : §8), et `object-src 'none'`. Un document du site qui n'est pas dans
 la capture ne peut alors plus s'ouvrir dans la démo. Un `srcdoc` posé par la page reçoit la couche en tête.
 Ces règles portent sur les documents imbriqués, pas sur les scripts. La coque relaie les messages entre la page et le lecteur.
 
@@ -108,7 +108,7 @@ Ces règles portent sur les documents imbriqués, pas sur les scripts. La coque 
 - `chunks` : adresse http(s), 3 Mo par script, **2 000 au plus** (au lieu de 200 pour l'ensemble). Le total de 15 Mo de
   scripts et celui de 30 Mo par enregistrement ne bougent pas : c'est le poids qui compte pour le visiteur.
 - `frames` : 10 au plus, un seul niveau, mêmes contrôles que la page, comptés dans les mêmes totaux.
-- Tout `<iframe>` sans marque déclarée est retiré. Un cadre marqué ne garde que `id`, `name`, `title`, `class`,
+- Tout `<iframe>` sans marque déclarée est retiré, sauf une vidéo ou une carte admise (§8). Un cadre marqué ne garde que `id`, `name`, `title`, `class`,
   `style`, `width` et `height` ; jamais `src`, `srcdoc`, `sandbox` ni `allow`.
 - Safe Browsing vérifie le dossier des `chunks` (un par dossier : 2 000 adresses dépasseraient son délai de 5 s) et les
   adresses des `frames`. Un dossier signalé retire tous ses scripts.
@@ -139,3 +139,41 @@ sont livrés ensemble. La mesure sur EspoCRM attend le relevé de l'extension.
 3. **2 000 scripts à la demande, total de 15 Mo inchangé** : accepté, à revoir après la mesure d'EspoCRM.
 
 Hors sujet ici : la position de défilement en vivant (L21) et les données tirées au hasard (L24).
+
+## 8. Vidéos et cartes : essais avec les vrais services (24/12, Chromium)
+
+Un service n'est affiché dans la page que si l'essai réel, avec `allow-scripts` seul, est bon. Sinon, il prend un encart.
+
+| Service | Dans la page isolée | Ce que montre la démo |
+|---|---|---|
+| OpenStreetMap | s'affiche | la carte |
+| Google Maps | s'affiche | la carte |
+| YouTube | reste noir | encart « Lire la vidéo », puis lecture par-dessus la page |
+| Vimeo | image floue, sans lecteur | encart « Vidéo non disponible dans la démo » |
+| Loom | reste blanc | encart « Vidéo non disponible dans la démo » |
+
+**Quels cadres sont gardés** : une seule liste et une seule règle, `packages/core/src/embedFrame.ts`, pour l'extension, la
+réception (copie comparée mot à mot par `check-parite-regles`) et le lecteur. `https` seulement, hôte exact, sans port ni
+identifiants. L'adresse est réécrite sous sa forme canonique : l'identifiant pour une vidéo, `bbox`, `layer`, `marker` ou
+`pb` pour une carte. La balise ne garde que `src`, `id`, `title`, `class`, `style`, `width` et `height`.
+
+**Couche de lecture** (spec `docs/ux/specs/vivant-video.md`, code `liveVideo.ts` et `VideoLayer.tsx`) :
+
+- De la page au lecteur ne passe qu'un identifiant de 11 signes. Le lecteur écrit lui-même l'adresse, toujours
+  `https://www.youtube-nocookie.com/embed/<identifiant>?autoplay=1`.
+- Le message n'est accepté que de la fenêtre de la page vivante, et seulement pendant un geste du visiteur
+  (`navigator.userActivation`). Un clic ailleurs dans la page compte aussi pour un geste : la page pourrait alors ouvrir
+  la couche, mais jamais autre chose qu'une vidéo YouTube.
+- Seul ce cadre a `allow-scripts allow-same-origin`, et `referrerpolicy="strict-origin"`. Rien d'autre n'a été nécessaire.
+- Essai réel : deux vidéos lues plus de 10 s dans la couche. Depuis un serveur, YouTube répond parfois « Vidéo non
+  disponible », avec ou sans isolation : refaire l'essai depuis un poste ordinaire.
+
+**Limites connues :**
+
+- L'extension retire encore les cadres écrits dans le HTML de la page : en attendant sa prochaine version, seuls les cadres
+  créés par un script montrent la carte ou l'encart. Les captures déjà faites sont à refaire.
+- Échap n'est pas reçu quand le clavier est dans le lecteur YouTube (autre site) : Tab ramène à « Fermer ».
+- Un refus immédiat du réseau (service bloqué par une entreprise) affiche la page d'erreur du navigateur, pas notre
+  message : le navigateur annonce ce cadre comme chargé. Notre message couvre l'absence de réponse en 10 s.
+- La copie fixe d'une page n'affiche ni vidéo ni carte. Une vidéo y laisse l'encart « Vidéo non disponible dans la démo », pour les captures
+  faites avec la prochaine extension.

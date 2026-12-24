@@ -1484,7 +1484,8 @@ export function EditorPage() {
                     />
                     {/* r076 : page qui demande une connexion, le lecteur montrera sa copie fixe */}
                     {liveCheck.fixed && <LiveFixedBand />}
-                    {!liveCheck.fixed && liveCheck.notes > 0 && <LiveNotesBand count={liveCheck.notes} />}
+                    <LiveNotesBand kind="externalNotes" count={liveCheck.notes} />
+                    <LiveNotesBand kind="videoNotes" count={liveCheck.videos} />
                     <div className="frame fd-player-scope">
                       {step.kind !== 'html' && <ChecklistPreview editor={editor} index={safeIndex} />}
                       {/* L18 : police de la médiathèque appliquée au canevas, comme dans le lecteur */}

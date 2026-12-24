@@ -13,6 +13,7 @@
  * Le classement passe par `classifyRemoved`, qui interroge d'abord les classeurs enregistrés avec
  * `registerHtmlClassifier` : c'est le point d'extension où une IA pourra plus tard dire « malveillant ou non ».
  */
+import { embedFrame } from './embedFrame';
 import { isExternalLink, siteOf } from './htmlSanitize';
 import type { PiiType } from './pii';
 
@@ -102,15 +103,6 @@ const TRACKERS = [
 ];
 const TRACKER_CODE = /\b(gtag|ga|fbq|_paq\.push|hj|mixpanel\.|analytics\.(track|page)|dataLayer\.push)\s*\(/;
 
-/** Fournisseurs dont un cadre intégré peut être gardé (https seulement). */
-const FRAME_ALLOW: Array<{ host: RegExp; path?: RegExp; reason: 'frameVideo' | 'frameMap' }> = [
-  { host: /^(www\.)?youtube(-nocookie)?\.com$/, path: /^\/embed\//, reason: 'frameVideo' },
-  { host: /^player\.vimeo\.com$/, path: /^\/video\//, reason: 'frameVideo' },
-  { host: /^(www\.)?loom\.com$/, path: /^\/embed\//, reason: 'frameVideo' },
-  { host: /^(www\.)?openstreetmap\.org$/, path: /^\/export\/embed/, reason: 'frameMap' },
-  { host: /^(www\.)?google\.[a-z.]{2,6}$/, path: /^\/maps\/embed/, reason: 'frameMap' },
-];
-
 const parse = (u: string, base?: string): URL | null => {
   try {
     return new URL(u, base);
@@ -120,12 +112,10 @@ const parse = (u: string, base?: string): URL | null => {
 };
 const hostMatches = (host: string, list: string[]) => list.some((d) => host === d || host.endsWith(`.${d}`));
 
-/** Cadre intégré d'un fournisseur de la liste blanche (https) : sa raison, sinon null. */
+/** Cadre intégré d'une vidéo ou d'une carte admise (embedFrame.ts) : sa raison, sinon null. */
 export function allowedFrame(src: string, pageUrl?: string): 'frameVideo' | 'frameMap' | null {
-  const u = parse(src, pageUrl);
-  if (!u || u.protocol !== 'https:') return null;
-  const hit = FRAME_ALLOW.find((f) => f.host.test(u.hostname) && (!f.path || f.path.test(u.pathname)));
-  return hit?.reason ?? null;
+  const f = embedFrame(src, pageUrl);
+  return f && (f.kind === 'video' ? 'frameVideo' : 'frameMap');
 }
 
 export type HtmlClassifier = (el: Element, pageUrl: string | undefined) => HtmlClassification | null;

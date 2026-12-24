@@ -1,0 +1,173 @@
+/* Vidéo d'une page vivante, lue par-dessus la page (spec vivant-video §4) */
+
+/* ---------- Voile ---------- */
+.p-vlayer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(8 8 8 / 72%);
+  overflow: hidden;
+}
+.p-vlayer[open] {
+  display: grid;
+  place-items: center;
+  animation: p-vlayer-in var(--p-motion-duration-fast) var(--p-motion-ease-standard);
+}
+.p-vlayer::backdrop {
+  background: transparent;
+}
+/* La page derrière ne défile pas */
+:root:has(.p-vlayer[open]) {
+  overflow: hidden;
+}
+@keyframes p-vlayer-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .p-vlayer[open] {
+    animation: none;
+  }
+}
+
+/* ---------- Panneau : barre, puis vidéo en 16:9 ; jamais plus haut que l'écran ---------- */
+.p-vlayer-panel {
+  width: min(960px, 92vw, (100dvh - 84px) * 16 / 9);
+  border-radius: 16px;
+  background: #000;
+  overflow: hidden;
+}
+.p-vlayer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  /* 4 px autour de « Fermer » : son anneau de focus n'est pas coupé */
+  padding: 4px 4px 4px 16px;
+  background: var(--p-surface, #fff);
+  color: var(--p-text, #080808);
+}
+/* Sombre : couleurs du cadre du lecteur, l'anneau de focus clair s'y voit */
+.is-dark .p-vlayer-bar {
+  background: var(--p-chrome);
+  color: var(--p-chrome-text);
+}
+.p-vlayer-bar h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.p-vlayer-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.p-vlayer-x:hover {
+  background: color-mix(in srgb, currentcolor 10%, transparent);
+}
+.p-vlayer-x svg {
+  width: 20px;
+  height: 20px;
+}
+.p-vlayer-screen {
+  aspect-ratio: 16 / 9;
+}
+.p-vlayer-screen iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.p-vlayer-error {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  height: 100%;
+  color: #fff;
+  font-size: 14px;
+}
+.p-vlayer-error p {
+  margin: 0;
+}
+
+/* ---------- Téléphone : toute la largeur, ou toute la hauteur en paysage ---------- */
+@media (max-width: 480px), (max-height: 480px) {
+  .p-vlayer-panel {
+    width: min(100vw, (100dvh - 52px) * 16 / 9);
+    border-radius: 0;
+  }
+}
+
+/* ---------- Bouton sous la scène, quand celui de l'encart est trop petit à l'écran (§7) ---------- */
+.p-vbtn {
+  position: relative;
+  flex: none;
+}
+.p-vbtn-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  /* Habillage du lecteur, comme « Zones cliquables » */
+  border: 1px solid color-mix(in srgb, var(--p-chrome-text, #141311) 32%, transparent);
+  border-radius: 999px;
+  background: var(--p-chrome, #fff);
+  color: var(--p-chrome-text, #141311);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.p-vbtn-main svg {
+  width: 16px;
+  height: 16px;
+}
+.p-vbtn-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  max-height: 240px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--p-chrome-text, #141311) 16%, transparent);
+  border-radius: 12px;
+  background: var(--p-chrome, #fff);
+  color: var(--p-chrome-text, #141311);
+  box-shadow: var(--p-shadow);
+  overflow-y: auto;
+}
+.p-vbtn-menu button {
+  flex: none;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.p-vbtn-menu button:hover {
+  background: color-mix(in srgb, currentcolor 10%, transparent);
+}

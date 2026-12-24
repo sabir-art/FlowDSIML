@@ -42,6 +42,7 @@ function fakeExtension() {
   window.__live = { state: 'none' };
   window.__add = { state: 'none', steps: 0, stepIds: [] };
   window.__old = false;
+  window.__other = false;
   const draw = (n, w) => {
     const c = document.createElement('canvas');
     c.width = w;
@@ -90,6 +91,8 @@ function fakeExtension() {
                     ),
                   };
         }
+        // Autre compte dans l'extension : rien, si l'app a bien dit le sien
+        if (window.__other && msg.user && /^fd:live/.test(msg.type)) r = { ok: false, error: 'account' };
         setTimeout(() => cb(r), 0);
       },
     },
@@ -501,6 +504,26 @@ function fakeExtension() {
     await page.getByText('Démo envoyée. Vous pouvez la modifier.').waitFor();
     await page.waitForFunction(() => document.activeElement?.id === 'ed-page-title');
     ok(true, 'après l’envoi : éditeur ouvert, message, focus sur le titre');
+    await ctx.close();
+  }
+  {
+    // Extension connectée à un autre compte : rien n'est montré, sans message d'erreur
+    const { page, ctx, ws } = await open('/capture');
+    await page.getByRole('heading', { name: 'Aucune capture en cours' }).waitFor();
+    await page.evaluate(() => (window.__other = true));
+    await set(page, liveOf(ws, 2));
+    await page.waitForTimeout(800);
+    ok(
+      (await page.locator('.lc-step, .lc-band').count()) === 0 &&
+        (await page.getByRole('heading', { name: 'Aucune capture en cours' }).count()) === 1,
+      'autre compte dans l’extension : ni étape, ni bandeau',
+    );
+    ok(
+      await page.evaluate(() =>
+        window.__sent.filter((m) => m.type === 'fd:live').every((m) => m.user === 'u-alice'),
+      ),
+      'chaque demande porte le compte de l’app',
+    );
     await ctx.close();
   }
   {
