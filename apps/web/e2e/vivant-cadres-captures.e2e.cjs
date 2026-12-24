@@ -2,7 +2,7 @@
  * L20 : cadres du même site gardés avec la page, dans une page vivante. Cadre écrit dans la page, cadre créé par un
  * script avec une adresse, cadre créé vide et rempli par un script (copie fixe), cadre resté vide (copie fixe). Un
  * serveur témoin joue le vrai site : il ne reçoit rien.
- * Serveur attendu : lecteur sur 5174 (e2e/README.md).
+ * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark, SHOTS_DIR=dossier.
  */
 const http = require('node:http');
 const { chromium } = require('playwright');

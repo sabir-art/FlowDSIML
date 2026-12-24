@@ -3,6 +3,10 @@
  * fonction réelle appelée. `reste` complète l'enregistrement de la première page (réponses, scripts à la demande) ;
  * `suite` celui de la deuxième.
  */
+const { themedContext } = require('./_theme.cjs');
+
+/** Relance locale : WIDTH=390, THEME=dark. */
+const WIDTH = Number(process.env.WIDTH ?? 1280);
 const PLAYER = process.env.PLAYER_URL ?? 'http://localhost:5174';
 const cors = {
   'access-control-allow-origin': '*',
@@ -14,7 +18,7 @@ const S1 = '0b5c1f0e-0000-4000-8000-0000000004c1';
 const S2 = '0b5c1f0e-0000-4000-8000-0000000004c2';
 
 async function ouvre(b, SITE, code, reste = {}, suite = {}) {
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'fr-FR' });
+  const ctx = await themedContext(b, { viewport: { width: WIDTH, height: 800 }, locale: 'fr-FR' });
   const p = await ctx.newPage();
   const page = (titre, script, url) => ({
     url,

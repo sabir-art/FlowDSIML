@@ -1,7 +1,7 @@
 /**
  * L23 : scripts classiques chargés à la demande (chargeur AMD, morceaux), servis depuis la capture à la lecture. Un
  * serveur témoin joue le vrai site : il ne reçoit que la demande du script absent de la capture.
- * Serveur attendu : lecteur sur 5174 (e2e/README.md).
+ * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark, SHOTS_DIR=dossier.
  */
 const http = require('node:http');
 const { chromium } = require('playwright');

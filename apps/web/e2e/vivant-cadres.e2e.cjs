@@ -2,7 +2,7 @@
  * D16, lot A : une page vivante n'ouvre dans la démo que des documents qui portent la couche de compatibilité, ou un
  * lecteur vidéo ou une carte admis. Un serveur témoin joue le vrai site et note tout ce qu'il reçoit : aucune
  * ÉCRITURE ne doit lui parvenir, quelle que soit la façon dont la page ouvre un cadre ou change de document.
- * Serveur attendu : lecteur sur 5174 (e2e/README.md).
+ * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark, SHOTS_DIR=dossier.
  */
 const http = require('node:http');
 const { chromium } = require('playwright');
