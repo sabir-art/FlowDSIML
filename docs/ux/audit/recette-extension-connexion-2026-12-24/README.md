@@ -46,3 +46,15 @@ Captures :
 
 - **CNX-01 P3, état 03 « Connexion… ».** Le bouton est pâli, comme un bouton désactivé. En clair, le texte blanc sur ce rose pâle est peu lisible.
   - Correction proposée : garder la couleur primaire pleine avec le spinner, et `aria-busy="true"` sur le bouton. Le bouton reste bloqué, mais lisible (≥ 4,5:1).
+
+## Suites décidées le 24/12, après le retour du dev
+
+- **CNX-01 corrigé** (b6611c15). Contraste mesuré : 7,4:1 en clair, 7,3:1 en sombre.
+- **Bouton occupé, même règle partout** (composant commun d’A5) :
+  - pendant une action, le bouton garde sa couleur pleine, avec la roue et le texte en cours (« Enregistrement… ») ;
+  - il porte `aria-busy="true"` et ne réagit pas aux clics ;
+  - l’aspect pâli est réservé aux boutons vraiment indisponibles.
+- **Phrases d’aide sans code (esprit de Z2-04)** :
+  - Réglages de la démo, sans variable : « Ajoutez une variable à un texte avec « + Variable », par exemple le nom de l’entreprise. Sa valeur vient du lien partagé, sinon de sa valeur par défaut. Les variables sont communes à tout l’espace. »
+  - Partager, sans variable : « Cette démo n’utilise pas de variable. Ajoutez-en dans les textes de l’éditeur, avec « + Variable ». »
+  - Saisie animée : c’est aujourd’hui un champ simple, sans « + Variable ». Il devient le même champ à variables que les autres (VarTextField, texte simple, une ligne, « + Variable » et pastilles). On garde la limite de 200 caractères et le contrôle des données. Aide : « Vous pouvez y mettre une variable avec « + Variable », comme le nom de l’entreprise. »
