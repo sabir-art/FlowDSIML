@@ -1542,6 +1542,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/envoi-html-reprise.e2e.cjs | tee /tmp/e2e-ext-envoi-html-reprise.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-envoi-html-reprise.log
+      - name: 'Navigateur fermé avant l’envoi : au retour, « Reprendre l’envoi » ou « Supprimer », jamais d’effacement silencieux'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/envoi-navigateur-ferme.e2e.cjs | tee /tmp/e2e-ext-envoi-navigateur-ferme.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-envoi-navigateur-ferme.log
       - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
         if: always()
         env:

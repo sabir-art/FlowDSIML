@@ -113,6 +113,32 @@
 
         <!-- L60 §1 : « Que voulez-vous capturer ? ». Retours 0.3.3 §2 : un clic sur un mode ouvre sa vue -->
         <section id="setup" aria-labelledby="modes-t" hidden>
+          <!-- Capture gardée et pas encore envoyée : reprendre son envoi ou la supprimer, avant toute autre capture -->
+          <div id="unsent" class="ux-card" role="status" hidden>
+            <b data-i18n="unsentTitle"></b>
+            <p id="unsent-line" class="muted small"></p>
+            <div class="ux-row" id="unsent-actions">
+              <button
+                type="button"
+                id="unsent-resume"
+                class="btn btn-primary"
+                data-i18n="unsentResume"
+              ></button>
+              <button type="button" id="unsent-delete" class="btn" data-i18n="unsentDelete"></button>
+            </div>
+            <div id="unsent-ask" hidden>
+              <p class="small" id="unsent-q" data-i18n="unsentAsk"></p>
+              <div class="ux-row">
+                <button type="button" id="unsent-keep" class="btn" data-i18n="unsentKeep"></button>
+                <button
+                  type="button"
+                  id="unsent-yes"
+                  class="btn btn-danger"
+                  data-i18n="unsentDelete"
+                ></button>
+              </div>
+            </div>
+          </div>
           <p id="attach-note" class="note" hidden></p>
           <div class="qh">
             <h1 id="modes-t" data-i18n="whatCapture"></h1>

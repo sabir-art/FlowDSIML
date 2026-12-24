@@ -49,6 +49,10 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 >   maintenant dans la copie HTML.
 > - La copie HTML ne masque plus l'en-tête, les menus ou les boutons d'un site qui a une feuille de style
 >   pour l'impression, et elle est beaucoup plus rapide sur les sites riches en icônes.
+> - Si la connexion coupe pendant un envoi, « Envoyer » reprend là où il s'était arrêté : plus de démo en
+>   double.
+> - Si vous fermez le navigateur avant d'avoir envoyé, TutoClick vous propose au retour de reprendre
+>   l'envoi ou de supprimer la capture. Rien n'est effacé sans vous le demander.
 > - La copie HTML d'une page avec un très grand tableau ne reste plus bloquée de longues secondes.
 > - Dans une copie HTML, un agenda ou un tableau s'ouvre là où vous l'aviez fait défiler, et non plus
 >   tout en haut.

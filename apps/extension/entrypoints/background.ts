@@ -1,3 +1,4 @@
+import { DRAFT_KEY, discardUnsent, findUnsent, resumeUnsent, type Draft } from '@/lib/unsent';
 import { isConnect } from '@/lib/appConnect';
 import { receiveConnect } from '@/lib/appConnectFlow';
 import { resetCaptureFlags } from '@/lib/captureFlags';
@@ -242,6 +243,9 @@ function startPending(): Promise<RecordingStatus> {
 async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<RecordingStatus> {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error('Non connecté');
+  // Une capture gardée et pas encore envoyée n'est jamais effacée sans prévenir : la personne choisit
+  // d'abord, dans le popup, de reprendre son envoi ou de la supprimer (lib/unsent.ts)
+  if (await findUnsent()) throw new Error(strings.unsentBlocks);
   await pending.clear();
   const mode = req.mode ?? 'clicks';
   // EXT-02 §5 : la capture part du cadre par défaut de la personne (Réglages de l'extension), sans zone
@@ -384,6 +388,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
     series: null,
   });
   if (!(await barReady(req.tabId, mode, req.fakeBar))) return abortStart();
+  await saveDraft(state);
   return state;
 }
 
@@ -811,6 +816,63 @@ async function onExternal(
   return { ok: true, started: true };
 }
 
+/** Destination de l'écran de vérification des captures d'écran, d'après l'état de la capture. */
+function clicksTarget(state: RecordingStatus): Record<string, unknown> {
+  return {
+    workspaceId: state.workspaceId,
+    title: state.title || 'Nouvelle démo',
+    // F7 : démo mobile (cadre téléphone dans le lecteur)
+    device: state.mode === 'mobile' ? 'mobile' : 'desktop',
+    viewport: state.mode === 'mobile' ? (state.viewport ?? null) : null,
+    fill: state.fill ?? null,
+    // L64 §2 : dossier de la nouvelle démo, ou démo existante (étapes à la fin)
+    folderId: state.folderId ?? null,
+    appendTo: state.addTo ? null : (state.appendDemo?.id ?? null),
+    // Titre de la démo visée, rappelé à la vérification (« Destination : ajout à « … », à la fin »)
+    appendTitle: state.addTo ? null : (state.appendDemo?.title ?? null),
+    // EXT-02 §8 : ajout à la démo ouverte dans l'éditeur
+    addTo: state.addTo ?? null,
+  };
+}
+
+/** Destination de l'écran de vérification des copies HTML, d'après l'état de la capture. */
+async function htmlTarget(state: RecordingStatus): Promise<Record<string, unknown>> {
+  // EXT-CONNECT : capture rattachée à un Sandbox du même espace (posée par l'app)
+  const attach = (await browser.storage.local.get('fd.attach'))['fd.attach'] as PendingAttach | undefined;
+  const appendTo = state.addTo
+    ? state.addTo.demoId
+    : state.appendDemo
+      ? state.appendDemo.id
+      : attach && attach.workspaceId === state.workspaceId && Date.now() - attach.at < ATTACH_TTL_MS
+        ? attach.demoId
+        : undefined;
+  return {
+    workspaceId: state.workspaceId,
+    title: state.title || 'Nouvelle démo',
+    appendTo,
+    // Démo choisie dans le popup (« Ajouter à une démo ») : son titre est rappelé à la vérification
+    appendTitle: appendTo && appendTo === state.appendDemo?.id ? (state.appendDemo?.title ?? null) : null,
+    // Rattachement posé par l'app : il vise toujours un Sandbox (EXT-CONNECT)
+    toSandbox: !state.addTo && !state.appendDemo && !!appendTo,
+    folderId: state.folderId ?? null,
+    // EXT-02 §8 : ajout à la démo ouverte dans l'éditeur (étapes HTML)
+    addTo: state.addTo ?? null,
+  };
+}
+
+/**
+ * Destination rangée dès le démarrage (lib/unsent.ts) : si le navigateur se ferme avant « Terminer », les
+ * étapes déjà prises gardent leur destination et peuvent être reprises.
+ */
+async function saveDraft(state: RecordingStatus): Promise<void> {
+  if (!state.workspaceId || state.mode === 'video') return;
+  const draft: Draft =
+    state.mode === 'html'
+      ? { kind: 'html', target: await htmlTarget(state) }
+      : { kind: 'clicks', target: clicksTarget(state) };
+  await browser.storage.local.set({ [DRAFT_KEY]: draft });
+}
+
 async function stop(): Promise<RecordingStatus> {
   const state = await getState();
   if (state.mode === 'video') return stopVideo();
@@ -820,30 +882,7 @@ async function stop(): Promise<RecordingStatus> {
       if (t.id >= 0)
         await browser.tabs.sendMessage(t.id, { type: 'fd:recorder-stop' }).catch(() => undefined);
     if (state.workspaceId && (await htmlStore.count()) > 0) {
-      // EXT-CONNECT : capture rattachée à un Sandbox du même espace (posée par l'app)
-      const attach = (await browser.storage.local.get('fd.attach'))['fd.attach'] as PendingAttach | undefined;
-      const appendTo = state.addTo
-        ? state.addTo.demoId
-        : state.appendDemo
-          ? state.appendDemo.id
-          : attach && attach.workspaceId === state.workspaceId && Date.now() - attach.at < ATTACH_TTL_MS
-            ? attach.demoId
-            : undefined;
-      await browser.storage.local.set({
-        'fd.htmlReview': {
-          workspaceId: state.workspaceId,
-          title: state.title || 'Nouvelle démo',
-          appendTo,
-          // Démo choisie dans le popup (« Ajouter à une démo ») : son titre est rappelé à la vérification
-          appendTitle:
-            appendTo && appendTo === state.appendDemo?.id ? (state.appendDemo?.title ?? null) : null,
-          // Rattachement posé par l'app : il vise toujours un Sandbox (EXT-CONNECT)
-          toSandbox: !state.addTo && !state.appendDemo && !!appendTo,
-          folderId: state.folderId ?? null,
-          // EXT-02 §8 : ajout à la démo ouverte dans l'éditeur (étapes HTML)
-          addTo: state.addTo ?? null,
-        },
-      });
+      await browser.storage.local.set({ 'fd.htmlReview': await htmlTarget(state) });
       if (state.addTo) {
         const t = await addTarget();
         if (t && t.demoId === state.addTo.demoId) await saveTarget({ ...t, state: 'review' });
@@ -868,23 +907,7 @@ async function stop(): Promise<RecordingStatus> {
       .catch(() => undefined);
   }
   if (state.workspaceId && caps.length > 0) {
-    await browser.storage.local.set({
-      'fd.review': {
-        workspaceId: state.workspaceId,
-        title: state.title || 'Nouvelle démo',
-        // F7 : démo mobile (cadre téléphone dans le lecteur)
-        device: state.mode === 'mobile' ? 'mobile' : 'desktop',
-        viewport: state.mode === 'mobile' ? (state.viewport ?? null) : null,
-        fill: state.fill ?? null,
-        // L64 §2 : dossier de la nouvelle démo, ou démo existante (étapes à la fin)
-        folderId: state.folderId ?? null,
-        appendTo: state.addTo ? null : (state.appendDemo?.id ?? null),
-        // Titre de la démo visée, rappelé à la vérification (« Destination : ajout à « … », à la fin »)
-        appendTitle: state.addTo ? null : (state.appendDemo?.title ?? null),
-        // EXT-02 §8 : ajout à la démo ouverte dans l'éditeur
-        addTo: state.addTo ?? null,
-      },
-    });
+    await browser.storage.local.set({ 'fd.review': clicksTarget(state) });
     if (state.addTo) {
       const t = await addTarget();
       if (t && t.demoId === state.addTo.demoId) await saveTarget({ ...t, state: 'review' });
@@ -1035,6 +1058,10 @@ export default defineBackground(() => {
           : togglePaused(!!(m as { key?: boolean }).key),
       );
     if (m.type === 'fd:cancel') return cancel();
+    // Capture gardée, pas encore envoyée : la retrouver, rouvrir sa vérification, la supprimer
+    if (p.type === 'fd:unsent') return getState().then((s) => (s.recording ? null : findUnsent()));
+    if (p.type === 'fd:unsent-resume') return resumeUnsent();
+    if (p.type === 'fd:unsent-discard') return discardUnsent().then(() => true);
     return undefined;
   });
 

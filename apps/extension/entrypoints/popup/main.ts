@@ -23,6 +23,7 @@ import {
 } from '@/lib/popupData';
 import { APP_CONNECT, APP_URL, DEBUGGER } from '@/lib/config';
 import { createConnectView } from './connexion';
+import { createUnsentCard } from './nonEnvoye';
 import { APP_NAME, htmlCaptureVerdict, parseHtmlCapture } from '@flowdsiml/core';
 import type { CaptureMode, FillTarget, PopupRequest, RecordingStatus } from '@/lib/messages';
 import { lang, stepsCaptured, strings } from '@/lib/i18n';
@@ -1008,6 +1009,8 @@ function view(v: View) {
   show('ws-sec', v !== 'login' && spaces.length > 0);
 }
 
+const unsent = createUnsentCard({ onGone: () => void render() });
+
 /** Vrai tant que l'extension se sait connectée : sert à dire « Votre session TutoClick a été fermée » une seule fois. */
 const SIGNED_IN_KEY = 'fd.signedIn';
 let aliveChecked = false;
@@ -1069,6 +1072,8 @@ async function render() {
   connect.hide();
   void browser.storage.local.set({ [SIGNED_IN_KEY]: true });
   if ($('settings').hidden && $('dest').hidden) view('setup');
+  // Capture gardée et pas encore envoyée : la carte passe avant tout le reste de l'accueil
+  await unsent.sync();
   await loadWorkspaces();
   await Promise.all([loadFills(), syncHtmlRule(), loadDest(), syncAi()]);
   await syncAttach();

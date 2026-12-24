@@ -409,6 +409,17 @@ Snipe-IT n'est dans aucun envoi), et les démos s'ouvrent dans l'application ave
 | D24 | En capture HTML, la **page suivante pouvait ne pas être copiée**, sans rien dire, quand elle se chargeait très vite après un clic. Le service notait « une page suit peut-être » après avoir relu et réécrit la dernière page copiée ; une page arrivée avant la fin de ce travail s'entendait répondre qu'elle ne devait pas être copiée. | Test instable de `e2e/html.e2e.cjs` sur la CI (« page suivante capturée après le clic »), signalé par le dev principal. | La page suivante attend la fin de l'enregistrement du clic avant de demander si elle doit être copiée. `entrypoints/background.ts` (`htmlClickWork`) | `e2e/html-clic-page-rapide.e2e.cjs` (service ralenti dans la construction de test : 1 page au lieu de 2 avant, 2 après) |
 | D25 | La copie HTML (et la détection des captures d'écran) d'un **grand tableau** était très lente : pour chaque cellule, la détection des données personnelles relisait toutes les lignes du tableau pour retrouver l'en-tête de colonne. | Tableau de 2 000 lignes : 25 s ; 3 000 lignes sans en-tête : 40 s, barre bloquée sur « Capture de la page… ». | La ligne d'en-tête de chaque tableau est cherchée une seule fois par passage. 3 000 lignes : 40 s → moins d'une seconde. `lib/scan.ts` (`headRow`) | `e2e/html-grand-tableau.e2e.cjs` (moins de 10 s ; l'en-tête de colonne sert toujours : un nom d'un seul mot sous « Nom » est remplacé) |
 
+### Deux défauts d'envoi (relevés par le dev principal, priorité du chef du 24/12)
+
+| | Défaut | Correctif | Test local |
+|---|---|---|---|
+| D26 | **Coupure de réseau pendant l'envoi** : un second « Envoyer » créait une seconde démo, ou ajoutait deux fois les étapes déjà parties (identifiants tirés à chaque essai). | L'envoi est rejouable : la démo, le rang de départ et l'identifiant de chaque étape sont fixés au premier essai et gardés (`lib/sendPlan.ts`). Une ligne ou une image déjà arrivée compte comme faite ; une page HTML déjà déposée n'est pas redéposée, sauf si son contenu a changé entre deux essais. Captures d'écran (`lib/upload.ts`) et copies HTML (`lib/htmlUpload.ts`). | `e2e/envoi-reprise.e2e.cjs` (nouvelle démo, et ajout à une démo coupé entre une étape et sa bulle), `e2e/envoi-html-reprise.e2e.cjs` ; rouges avant (2 démos, étapes et images en double) |
+| D27 | **Navigateur fermé avant l'envoi** : rien ne proposait de reprendre, et la capture suivante effaçait ce qui était gardé. | Le popup montre « Une capture n'a pas été envoyée », avec « Reprendre l'envoi » et « Supprimer » (confirmation). Une autre capture ne démarre pas tant que ce choix n'est pas fait : plus aucun effacement silencieux. La destination est rangée dès le démarrage : une capture jamais terminée est reprise aussi (`lib/unsent.ts`, `entrypoints/popup/nonEnvoye.ts`). | `e2e/envoi-navigateur-ferme.e2e.cjs` (le navigateur est vraiment fermé puis rouvert sur le même profil) |
+
+Reste à faire, noté : la vidéo tire encore ses identifiants à chaque essai (une seule étape, envoi par
+reprise TUS) ; côté serveur, `html-ingest` doit accepter l'identifiant de l'étape comme nom de fichier pour
+qu'une page redéposée après une coupure en plein dépôt ne laisse pas de fichier orphelin (dev principal).
+
 ### Laissé tel quel, et pourquoi
 
 | | Limite | Décision |

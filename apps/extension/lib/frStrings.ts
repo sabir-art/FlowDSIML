@@ -125,6 +125,17 @@ export const fr = {
   connectWaitText: 'dans l’onglet TutoClick qui vient de s’ouvrir.',
   connectCancel: 'Annuler',
   connectExpired: 'La demande a expiré. Recommencez.',
+  // Capture gardée dans le navigateur et pas encore envoyée (navigateur fermé avant l'envoi)
+  unsentTitle: 'Une capture n’a pas été envoyée',
+  unsentLine_one: '1 étape gardée dans ce navigateur, pour « {{title}} ».',
+  unsentLine_other: '{{n}} étapes gardées dans ce navigateur, pour « {{title}} ».',
+  unsentLineVideo: 'Une vidéo gardée dans ce navigateur.',
+  unsentResume: 'Reprendre l’envoi',
+  unsentDelete: 'Supprimer',
+  unsentAsk: 'Supprimer cette capture ? Elle sera effacée de ce navigateur.',
+  unsentKeep: 'Annuler',
+  unsentBlocks:
+    'Une capture n’a pas été envoyée. Ouvrez l’extension pour reprendre son envoi ou la supprimer.',
   // Décision du chef (24/12) : se déconnecter de l'app déconnecte aussi l'extension, et l'inverse
   signedOutElsewhere: 'Votre session TutoClick a été fermée. Reconnectez-vous pour continuer.',
   // EXT-043-02 : e-mail de confirmation perdu

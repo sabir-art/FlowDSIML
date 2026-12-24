@@ -162,3 +162,25 @@ a {
   display: flex;
   align-items: center;
 }
+
+/* Capture gardée et pas encore envoyée : carte en tête de l'accueil, le reste attend le choix */
+.ux-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+  background: var(--fd-color-surface-sunken);
+}
+.ux-card p {
+  margin: 0;
+}
+.ux-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.has-unsent > :not(.ux-card) {
+  display: none;
+}

@@ -91,6 +91,10 @@ export type PopupRequest =
       /** Geste clavier (Alt + Maj + P) : dédoublonné avec le raccourci de Chrome. */ key?: boolean;
     }
   | { type: 'fd:cancel' }
+  // Capture gardée et pas encore envoyée (lib/unsent.ts) : état, reprise de l'envoi, suppression
+  | { type: 'fd:unsent' }
+  | { type: 'fd:unsent-resume' }
+  | { type: 'fd:unsent-discard' }
   | { type: 'fd:status' };
 
 /**
