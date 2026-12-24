@@ -21,6 +21,7 @@ import {
   type ToFrame,
 } from '@flowdsiml/player-core';
 import { fmt, type Dict } from './i18n';
+import { VideoLayer } from './VideoLayer';
 
 /** L49 §4 : seules les adresses https peuvent être ouvertes (même règle que l'éditeur et la base). */
 const EXTLINK_RE = /^https:\/\/[^\s"'<>]+$/;
@@ -172,6 +173,14 @@ export function HtmlStep({
   }, []);
   /** L49 §4 : lien externe autorisé en attente de confirmation (adresse de l'opération). */
   const [leave, setLeave] = useState<string | null>(null);
+  /** Vidéo lue par-dessus la page (identifiant contrôlé par parseFromFrame). */
+  const [video, setVideo] = useState<string | null>(null);
+  const closeVideo = useCallback(() => {
+    setVideo(null);
+    // Le focus revient à la page (la scène), puis au bouton de l'encart, que la page retrouve
+    frame.current?.focus();
+    frame.current?.contentWindow?.postMessage({ fd: 1, t: 'video-focus' } satisfies ToFrame, '*');
+  }, []);
   const [scale, setScale] = useState(1);
   const [ready, setReady] = useState(false);
   /** A8 guide : zone visée, en px de la page (avant mise à l'échelle) ; found : élément trouvé. */
@@ -222,6 +231,7 @@ export function HtmlStep({
     setFailed(false);
     setZones(null);
     setMiss(false);
+    setVideo(null);
     setFellBack(false);
     fellBackRef.current = false;
     isLiveRef.current = false;
@@ -407,6 +417,9 @@ export function HtmlStep({
             setFailed(true);
           },
         );
+      } else if (m.t === 'video') {
+        // Jamais sans geste : un clic dans un cadre active aussi le lecteur qui le contient, un script seul non
+        if (isLiveRef.current && navigator.userActivation?.isActive) setVideo(m.id);
       } else if (m.t === 'target') setSpot({ rect: m.rect, found: m.found });
       else if (m.t === 'hit') onHit?.();
       else if (m.t === 'go') onGo(m.step);
@@ -613,6 +626,7 @@ export function HtmlStep({
         </div>
       </div>
       {leave && <LeaveDialog url={leave} ht={ht} onClose={() => setLeave(null)} />}
+      {video && <VideoLayer id={video} ht={ht} onClose={closeVideo} />}
     </>
   );
   // Démo guidée : ni titre ni barre sous la page (ils relèvent du Sandbox), comme une capture

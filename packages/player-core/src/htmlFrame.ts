@@ -10,6 +10,7 @@
  */
 
 import { LIVE_SCROLL, type ScrollZone } from './liveScroll';
+import { isVideoId } from './liveVideo';
 
 /** Opération appliquée dans la page (valeurs déjà résolues par le parent : variables, URL). */
 export interface FrameOp {
@@ -78,7 +79,9 @@ export type ToFrame =
    * EXT-02 §3 : zones cliquables de la page (liens vers une étape, liens externes autorisés). show : cadres
    * affichés ou non ; flash : affichés 1,2 s (clic à côté d'une zone) ; dark : couleurs du thème sombre.
    */
-  | { fd: 1; t: 'zones'; show?: boolean; flash?: true; dark?: boolean };
+  | { fd: 1; t: 'zones'; show?: boolean; flash?: true; dark?: boolean }
+  /** Page vivante : vidéo refermée, le focus revient sur le bouton de l'encart (liveVideo.ts). */
+  | { fd: 1; t: 'video-focus' };
 
 /** r109 B1 : niveau du fil décrit pour un humain (balise, rôle ARIA, texte visible ou nom accessible). */
 export interface TrailNode {
@@ -112,9 +115,12 @@ export type FromFrame =
   | { fd: 1; t: 'go'; step: string }
   /**
    * r076 : état de la page vivante (texte affiché, départ de son adresse sans action du visiteur), toutes les
-   * 300 ms ; last : la dernière mesure (2,5 s) ; notes : encarts « Contenu externe non affiché » visibles.
+   * 300 ms ; last : la dernière mesure (2,5 s) ; encarts visibles : notes, contenus non affichés ; videos, « Lire la
+   * vidéo ».
    */
-  | { fd: 1; t: 'health'; away: boolean; text: string; last: boolean; notes?: number }
+  | { fd: 1; t: 'health'; away: boolean; text: string; last: boolean; notes?: number; videos?: number }
+  /** Page vivante : clic sur « Lire la vidéo » d'un encart ; id : identifiant YouTube, jamais une adresse. */
+  | { fd: 1; t: 'video'; id: string }
   /** Page vivante arrêtée en quittant son document (coque, liveShell.ts) : la copie fixe la remplace. */
   | { fd: 1; t: 'gone' }
   /**
@@ -216,8 +222,11 @@ export function parseFromFrame(data: unknown): FromFrame | null {
             text: m.text as string,
             last: m.last === true,
             ...(num(m.notes) && (m.notes as number) > 0 ? { notes: Math.floor(m.notes as number) } : {}),
+            ...(num(m.videos) && (m.videos as number) > 0 ? { videos: Math.floor(m.videos as number) } : {}),
           }
         : null;
+    case 'video':
+      return isVideoId(m.id) ? { fd: 1, t: 'video', id: m.id } : null;
     case 'live':
       return num(m.replayed) && num(m.unreplayed) && num(m.writes)
         ? {

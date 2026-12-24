@@ -23,13 +23,13 @@ const S2 = '0b5c1f0e-0000-4000-8000-0000000004c2';
 async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null) {
   const ctx = await themedContext(b, { viewport: { width: WIDTH, height: 800 }, locale: 'fr-FR' });
   const p = await ctx.newPage();
-  /** Suivi des demandes vers le lecteur vidéo admis (diagnostic d'un navigateur). */
+  /** Suivi des demandes vers la carte admise (diagnostic d'un navigateur). */
   p.demandes = [];
-  p.on('request', (r) => r.url().includes('youtube') && p.demandes.push(`${r.method()} ${r.url()}`));
-  p.on('response', (r) => r.url().includes('youtube') && p.demandes.push(`reçu ${r.status()}`));
+  p.on('request', (r) => r.url().includes('openstreetmap') && p.demandes.push(`${r.method()} ${r.url()}`));
+  p.on('response', (r) => r.url().includes('openstreetmap') && p.demandes.push(`reçu ${r.status()}`));
   p.on(
     'requestfailed',
-    (r) => r.url().includes('youtube') && p.demandes.push(`échec ${r.failure()?.errorText}`),
+    (r) => r.url().includes('openstreetmap') && p.demandes.push(`échec ${r.failure()?.errorText}`),
   );
   const page = (titre, script, url) => ({
     url,
@@ -92,8 +92,8 @@ async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null) {
         })
       : r.fulfill({ status: 404, headers: cors, body: '' });
   });
-  await ctx.route('https://www.youtube.com/**', (r) =>
-    r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<p>Lecteur admis</p>' }),
+  await ctx.route('https://www.openstreetmap.org/**', (r) =>
+    r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<p>Carte admise</p>' }),
   );
   await p.goto(`${PLAYER}/#/d/${DEMO}`);
   await p.locator('.p-html-frame iframe').first().waitFor();

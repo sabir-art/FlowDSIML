@@ -357,6 +357,10 @@ const dict = {
       leaveBody: 'Ce lien ouvre un site extérieur dans un nouvel onglet\u00a0:',
       leaveStay: 'Rester dans la démo',
       leaveOpen: 'Ouvrir',
+      videoTitle: 'Vidéo YouTube',
+      videoClose: 'Fermer la vidéo',
+      videoError: 'La vidéo n’a pas pu être chargée.',
+      close: 'Fermer',
     },
     video: {
       label: 'Vidéo de la démo',
@@ -788,6 +792,10 @@ const dict = {
       leaveBody: 'This link opens an external site in a new tab:',
       leaveStay: 'Stay in the demo',
       leaveOpen: 'Open',
+      videoTitle: 'YouTube video',
+      videoClose: 'Close the video',
+      videoError: 'The video could not be loaded.',
+      close: 'Close',
     },
     video: {
       label: 'Demo video',

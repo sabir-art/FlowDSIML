@@ -1,0 +1,298 @@
+/**
+ * Page vivante : vidéo lue par-dessus la page (spec docs/ux/specs/vivant-video.md). Le service vidéo est simulé.
+ * Trois règles tenues ici : le cadre vidéo n'a jamais qu'une adresse youtube-nocookie avec un identifiant valable ; la
+ * page capturée et sa coque gardent « allow-scripts » seul ; ce cadre n'existe qu'après le clic du visiteur.
+ * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark, SHOTS_DIR=dossier.
+ */
+const { moteur, ouvre } = require('./vivant-demo.cjs');
+
+const ID = 'aB3_-xYz012';
+const ADRESSE = `https://www.youtube-nocookie.com/embed/${ID}?autoplay=1`;
+const SITE = 'https://site.example';
+const WIDTH = Number(process.env.WIDTH ?? 1280);
+
+const ok = (c, l) => {
+  console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
+  if (!c) process.exitCode = 1;
+};
+const photo = async (p, nom) =>
+  process.env.SHOTS_DIR &&
+  p.screenshot({ path: `${process.env.SHOTS_DIR}/${nom}-${WIDTH}-${process.env.THEME ?? 'light'}.png` });
+
+/** Page capturée : elle note tout message reçu (elle ne doit rien savoir de la vidéo). */
+const PAGE = `
+  window.recus = []; addEventListener('message', function (e) { if (/video/.test(JSON.stringify(e.data))) recus.push(e.data); });
+  [['v0', 400, 225], ['v1', 200, 120], ['v2', 1, 1]].forEach(function (d) {
+    var f = document.createElement('iframe'); f.id = d[0]; f.width = d[1]; f.height = d[2]; f.src = 'https://www.youtube.com/embed/${ID}?rel=0'; document.body.appendChild(f); });
+  document.body.insertAdjacentHTML('beforeend', '<iframe id="off" width="400" height="225" src="https://www.youtube.com/embed/videoseries?list=PL1"></iframe>');
+  var n = document.createElement('iframe'); n.id = 'enfant'; n.width = 420; n.height = 240;
+  n.srcdoc = '<!doctype html><body style="margin:0"><iframe id="v3" width="400" height="225" src="https://www.youtube-nocookie.com/embed/${ID}"></iframe>'; document.body.appendChild(n);
+  document.body.insertAdjacentHTML('beforeend', '<button id="faux">Autre bouton</button>');
+  window.envoie = function (id) { Function('return this')().parent.postMessage({ fd: 1, t: 'video', id: id }, '*'); };
+  document.getElementById('faux').onclick = function () { ['videoseries', '../../watch', 'https://tiers.example/', 'javascript:alert(1)', 'blob:x', 'data:text/html,x', ''].forEach(envoie); };`;
+
+/** Ouvre la démo et attend que la page vivante ait pris sa place. */
+async function demarre(b, repond, code = PAGE) {
+  const { p, ctx } = await ouvre(b, SITE, code);
+  p.video = [];
+  await ctx.route(/^https:\/\/([\w-]+\.)*(youtube|youtube-nocookie|tiers)\.(com|example)\//, (r) => {
+    p.video.push(r.request().url());
+    return repond(r);
+  });
+  await p.waitForFunction(
+    () =>
+      document.querySelectorAll('.p-html-frame iframe').length === 1 &&
+      !document.querySelector('[data-fd-probe]'),
+    null,
+    { timeout: 8000 },
+  );
+  let page;
+  for (const f of p.frames()) if (await f.locator('#v0').count()) page = f;
+  const cadre = async (sel, dans = page) => (await dans.$(sel)).contentFrame();
+  return { p, ctx, page, cadre };
+}
+const simule = (r) =>
+  r.fulfill({
+    contentType: 'text/html; charset=utf-8',
+    body: '<!doctype html><body style="background:#222;color:#fff"><button id="lecteur">Video simulee</button>',
+  });
+
+(async () => {
+  const b = await moteur.launch();
+
+  // ───────────────────────── Rien sans clic ─────────────────────────
+  // Playwright simule un geste à chaque lecture de la page (5 s d'effet) : ici, on ne la lit plus avant l'envoi. Témoin :
+  // le même envoi, fait par un vrai clic sur un bouton de la page, ouvre bien la couche.
+  {
+    const seule = `${PAGE} setTimeout(function () { envoie('${ID}'); }, 11000);
+      document.getElementById('faux').onclick = function () { envoie('${ID}'); };`;
+    const { p, ctx, page } = await demarre(b, simule, seule);
+    await p.waitForTimeout(11500);
+    const demandes = p.video.length;
+    const couche = p.locator('dialog.p-vlayer');
+    ok(
+      demandes === 0 && (await couche.count()) === 0,
+      `sans clic du visiteur : ni couche, ni requête vers le service (${demandes})`,
+    );
+    await page.locator('#faux').click();
+    ok(
+      await couche.waitFor({ timeout: 2000 }).then(
+        () => true,
+        () => false,
+      ),
+      'témoin : le même message, pendant un clic, ouvre la couche',
+    );
+    await ctx.close();
+  }
+  {
+    const { p, ctx, page, cadre } = await demarre(b, simule);
+    const couche = p.locator('dialog.p-vlayer');
+
+    // ───────────────────────── Encarts ─────────────────────────
+    const lu = [];
+    for (const s of ['#v0', '#v1', '#v2'])
+      lu.push(
+        await (
+          await cadre(s)
+        ).evaluate(() => {
+          const bt = document.querySelector('button');
+          const r = bt.getBoundingClientRect();
+          return {
+            corps: getComputedStyle(document.body).display !== 'none',
+            texte: document.body.innerText.replace(/\s+/g, ' ').trim(),
+            nom: bt.getAttribute('aria-label'),
+            bulle: bt.title,
+            w: r.width,
+            h: r.height,
+            titre: document.title,
+            focalisables: document.querySelectorAll('a, button, input, [tabindex]').length,
+          };
+        }),
+      );
+    ok(
+      lu[0].corps && lu[0].texte === 'Vidéo YouTube Lire la vidéo' && lu[0].h === 44,
+      `400 × 225 : nom du service et bouton de 44 px (« ${lu[0].texte} », ${lu[0].h})`,
+    );
+    ok(
+      lu[1].corps && lu[1].texte === '' && lu[1].w === 44 && lu[1].h === 44,
+      `200 × 120 : bouton rond seul (${lu[1].w} × ${lu[1].h})`,
+    );
+    ok(!lu[2].corps, '1 × 1 : rien');
+    ok(
+      lu.every(
+        (x) =>
+          x.nom === 'Lire la vidéo YouTube' &&
+          x.bulle === x.nom &&
+          x.focalisables === 1 &&
+          x.titre === 'Vidéo YouTube : lire par-dessus la page',
+      ),
+      'encart : nom accessible, titre, un seul élément focalisable',
+    );
+    const off = await cadre('#off');
+    ok(
+      (await off.locator('body').innerText()).trim() === 'Vidéo non disponible dans la démo' &&
+        (await off.locator('button, a, script').count()) === 0,
+      'vidéo non reconnue : « Vidéo non disponible dans la démo », sans bouton',
+    );
+    await photo(p, 'video-encarts');
+
+    // ───────────────────────── Identifiants piégés ─────────────────────────
+    await page.locator('#faux').click();
+    await p.waitForTimeout(500);
+    ok(
+      (await couche.count()) === 0 && p.video.length === 0,
+      'identifiants piégés envoyés pendant un clic : refusés',
+    );
+
+    // ───────────────────────── Couche ─────────────────────────
+    const ouvreVideo = async (f) => {
+      await f.locator('button').click();
+      await couche.waitFor();
+      await p.locator('.p-vlayer-screen iframe').waitFor();
+    };
+    /** La couche se retire à l'événement « close », juste après le geste. */
+    const fermee = () =>
+      couche
+        .waitFor({ state: 'detached', timeout: 2000 })
+        .then(() => true)
+        .catch(() => false);
+    /** Bouton de l'encart au premier plan du clavier, de la page jusqu'à lui. */
+    const rendu = async (f) => {
+      for (let i = 0; i < 30; i++) {
+        if (await f.evaluate(() => document.hasFocus() && document.activeElement?.tagName === 'BUTTON'))
+          return true;
+        await p.waitForTimeout(50);
+      }
+      return false;
+    };
+    const v0 = await cadre('#v0');
+    await ouvreVideo(v0);
+    const etat = await p.evaluate(() => {
+      const c = document.querySelector('.p-vlayer-screen iframe');
+      const d = document.querySelector('.p-vlayer');
+      const x = document.querySelector('.p-vlayer-x').getBoundingClientRect();
+      const e = document.querySelector('.p-vlayer-screen').getBoundingClientRect();
+      const pan = document.querySelector('.p-vlayer-panel').getBoundingClientRect();
+      return {
+        src: c.getAttribute('src'),
+        srcdoc: c.hasAttribute('srcdoc'),
+        sandbox: c.getAttribute('sandbox'),
+        allow: c.getAttribute('allow'),
+        ref: c.getAttribute('referrerpolicy'),
+        cadres: document.querySelectorAll('.p-vlayer iframe').length,
+        page: [...document.querySelectorAll('.p-html-frame iframe')].map((f) => f.getAttribute('sandbox')),
+        nom: document.getElementById(d.getAttribute('aria-labelledby')).textContent,
+        modal: d.matches(':modal') && d.getAttribute('aria-modal'),
+        focus: document.activeElement.className || document.activeElement.tagName,
+        x: [x.width, x.height],
+        ratio: e.width / e.height,
+        largeur: pan.width,
+        dedans: pan.top >= 0 && pan.bottom <= innerHeight && pan.left >= 0 && pan.right <= innerWidth,
+      };
+    });
+    ok(
+      etat.src === ADRESSE && !etat.srcdoc && etat.cadres === 1,
+      `cadre vidéo : adresse reconstruite (${etat.src})`,
+    );
+    ok(
+      etat.sandbox === 'allow-scripts allow-same-origin' &&
+        etat.ref === 'strict-origin' &&
+        etat.allow === 'autoplay; fullscreen',
+      `cadre vidéo : droits au plus juste (${etat.sandbox} ; ${etat.ref} ; ${etat.allow})`,
+    );
+    const coque = await p.locator('.p-html-frame iframe').getAttribute('srcdoc');
+    ok(
+      etat.page.length === 1 &&
+        etat.page[0] === 'allow-scripts' &&
+        !/allow-same-origin/.test(coque) &&
+        /<iframe sandbox="allow-scripts"/.test(coque),
+      'page capturée et coque : « allow-scripts » seul',
+    );
+    ok(
+      etat.nom === 'Vidéo YouTube' && etat.modal === 'true' && etat.focus === 'p-vlayer-x',
+      `fenêtre modale nommée, focus sur « Fermer » (${etat.nom}, ${etat.focus})`,
+    );
+    ok(
+      etat.x.every((n) => n === 44) &&
+        Math.abs(etat.ratio - 16 / 9) < 0.02 &&
+        etat.dedans &&
+        etat.largeur === (WIDTH <= 480 ? WIDTH : Math.min(960, etat.largeur)),
+      `panneau en 16:9 dans l'écran, « Fermer » de 44 px (${Math.round(etat.largeur)} px)`,
+    );
+    ok(
+      p.video.length === 1 && p.video[0] === ADRESSE,
+      `une seule requête vers le service (${p.video.join(', ')})`,
+    );
+    await p.waitForTimeout(250);
+    await photo(p, 'video-couche');
+
+    // Focus gardé dans la couche, flèches sans effet sur l'étape
+    const ici = p.url();
+    await p.keyboard.press('ArrowRight');
+    const tour = [];
+    for (let i = 0; i < 4; i++) {
+      await p.keyboard.press('Tab');
+      // Le focus change de document : laissé le temps d'un geste humain
+      await p.waitForTimeout(150);
+      tour.push(await p.evaluate(() => document.activeElement.closest?.('.p-vlayer')?.className ?? 'dehors'));
+    }
+    ok(
+      tour.every((x) => x === 'p-vlayer'),
+      `Tab reste dans la couche (${tour.join(', ')})`,
+    );
+    ok((await couche.count()) === 1 && p.url() === ici, 'flèche : la couche reste, l’étape ne change pas');
+
+    // Trois façons de fermer
+    ok(
+      await p.evaluate(() => document.activeElement.className === 'p-vlayer-x'),
+      'après deux tours, Tab est revenu sur « Fermer »',
+    );
+    await p.keyboard.press('Escape');
+    ok(
+      (await fermee()) && (await p.locator('.p-vlayer').count()) === 0 && (await rendu(v0)),
+      'Échap : cadre vidéo retiré, focus rendu à « Lire la vidéo »',
+    );
+    const v1 = await cadre('#v1');
+    await ouvreVideo(v1);
+    await p.locator('.p-vlayer-x').click();
+    ok((await fermee()) && (await rendu(v1)), '« Fermer » : couche fermée, focus rendu');
+    const v3 = await cadre('#v3', await cadre('#enfant'));
+    await ouvreVideo(v3);
+    ok(
+      (await p.locator('.p-vlayer-screen iframe').getAttribute('src')) === ADRESSE,
+      'vidéo dans un cadre de la page : la couche s’ouvre aussi',
+    );
+    await p.mouse.click(5, 5);
+    ok((await fermee()) && (await rendu(v3)), 'fond voilé : couche fermée, focus rendu');
+    ok((await page.evaluate(() => window.recus.length)) === 0, 'la page capturée ne reçoit aucun message');
+    await ctx.close();
+  }
+
+  // ───────────────────────── Vidéo qui ne charge pas ─────────────────────────
+  {
+    const { p, ctx, cadre } = await demarre(b, () => undefined);
+    await (await cadre('#v0')).locator('button').click();
+    const erreur = p.locator('.p-vlayer-error');
+    await erreur.waitFor({ timeout: 14000 }).catch(() => undefined);
+    ok(
+      (await erreur.count()) === 1 &&
+        (await erreur.locator('p').innerText()) === 'La vidéo n’a pas pu être chargée.' &&
+        (await erreur.locator('a').count()) === 0 &&
+        (await p.locator('.p-vlayer iframe').count()) === 0,
+      'après 10 s sans réponse : message, sans lien',
+    );
+    await photo(p, 'video-erreur');
+    await erreur.getByRole('button', { name: 'Fermer' }).click();
+    const partie = await p
+      .locator('.p-vlayer')
+      .waitFor({ state: 'detached', timeout: 2000 })
+      .then(() => true)
+      .catch(() => false);
+    ok(partie, '« Fermer » du message ferme la couche');
+    await ctx.close();
+  }
+  await b.close();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

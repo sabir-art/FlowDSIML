@@ -3882,3 +3882,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 - La coque porte une seconde règle, `object-src 'none'` : les navigateurs ne rangent pas tous les documents imbriqués
   sous `frame-src`. Aucun script n'est bloqué. Un contenu affiché par `object` ou `embed` (PDF, ancien module) est vide.
+
+## 24 décembre 2026 : vidéo lue par-dessus une page vivante
+
+- Cadre vidéo `allow-scripts allow-same-origin`, `strict-origin` : tranché par le chef, pour ce seul cadre. Droits
+  `allow` limités à `autoplay; fullscreen` (chef), moins que la spec UX.
+- `?autoplay=1` est la seule chose ajoutée à l'adresse, écrite en dur : la spec demande la lecture automatique après le clic.
+- Navigateur sans `navigator.userActivation` (Safari avant 16.4, Firefox avant 120) : le bouton ne fait rien. La règle
+  « jamais sans clic » passe avant.
+- « videoseries » (liste) et « live_stream » (direct) ont 11 signes comme un identifiant : refusés, encart sans bouton.
+- « Fermer » n'a pas d'infobulle : au clavier, le premier Échap n'aurait fermé que l'infobulle.
+- En sombre, la barre de la couche prend les couleurs du cadre du lecteur, pas la carte blanche : l'anneau de focus s'y voit.
+- Tests modifiés parce que la spec change : dans `vivant-cadres`, l'exemple de cadre admis est une carte ; dans
+  `repli-connexion` (cas F), contenus et vidéos sont comptés sur deux lignes.

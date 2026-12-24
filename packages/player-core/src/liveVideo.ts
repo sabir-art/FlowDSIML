@@ -1,0 +1,55 @@
+/**
+ * Page vivante : vidéos (spec docs/ux/specs/vivant-video.md). Isolé, le lecteur d'un service vidéo ne démarre pas (il
+ * demande un stockage) : la page montre un encart, et « Lire la vidéo » ouvre la vidéo par-dessus, dans le lecteur.
+ * De la page au lecteur ne passe qu'un identifiant, jamais une adresse : le lecteur reconstruit la sienne (videoSrc).
+ * Essais avec les vrais services : docs/tech/vivant-scripts-et-cadres.md.
+ */
+
+// ───────────────────────── Identifiant et adresse ─────────────────────────
+
+/** Vidéo YouTube : 11 signes. « videoseries » et « live_stream » en ont 11 aussi, mais désignent une liste ou un direct. */
+const YOUTUBE_ID = '(?!videoseries$|live_stream$)[A-Za-z0-9_-]{11}';
+const YOUTUBE_RE = new RegExp(`^${YOUTUBE_ID}$`);
+
+export const isVideoId = (v: unknown): v is string => typeof v === 'string' && YOUTUBE_RE.test(v);
+
+/** Seule adresse du cadre vidéo du lecteur, lancée tout de suite (la personne vient de cliquer) ; null : refusée. */
+export function videoSrc(id: unknown): string | null {
+  return isVideoId(id) ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1` : null;
+}
+
+/**
+ * Fonction (texte ES5, écrite dans la garde des cadres) : adresse complète d'un cadre → identifiant de la vidéo, ''
+ * pour un lecteur vidéo non lisible dans la démo, null si ce n'est pas un lecteur vidéo.
+ */
+export const VIDEO_OF = `function (href) {
+  var m = /^https?:\\/\\/(?:www\\.)?(youtube(?:-nocookie)?\\.com|youtu\\.be|player\\.vimeo\\.com|loom\\.com)(\\/[^?#]*)?(?:[?#]|$)/i.exec(href);
+  if (!m) return null;
+  var y = /^youtube/i.test(m[1]) && /^\\/embed\\/(${YOUTUBE_ID})\\/?$/.exec(m[2] || '');
+  return y ? y[1] : '';
+}`;
+
+// ───────────────────────── Encarts ─────────────────────────
+
+const svg = (paths: string, filled = false) =>
+  `<svg aria-hidden="true" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+
+/**
+ * Encart avec bouton (spec §2) : seul script, le nôtre. Le clic part vers la garde de la page, qui y joint
+ * l'identifiant ; à la fermeture, le lecteur demande le retour du focus.
+ */
+export const VIDEO_NOTE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Vidéo YouTube : lire par-dessus la page</title>
+<style>html,body{margin:0;height:100%}body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#1f2937;color:#f9fafb;font:13px/1.4 system-ui,sans-serif;text-align:center;overflow:hidden}
+svg{flex:none;width:40px;height:40px}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:#111827;font:600 14px/1 system-ui,sans-serif;cursor:pointer}
+button svg{width:16px;height:16px}button:hover{background:#e5e7eb}button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (max-width:239px),(max-height:134px){body>svg,p,button span{display:none}button{width:44px;padding:0}}p{margin:0}
+@media (max-width:119px),(max-height:59px){body{display:none}html{background:transparent}}</style></head>
+<body>${svg('<path d="M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"/><circle cx="12" cy="12" r="10"/>')}<p>Vidéo YouTube</p><button type="button" aria-label="Lire la vidéo YouTube" title="Lire la vidéo YouTube">${svg('<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/>', true)}<span>Lire la vidéo</span></button>
+<script>(function(){var b=document.querySelector('button');b.onclick=function(){parent.postMessage({fd:1,t:'video'},'*')};addEventListener('message',function(e){if(e.source===parent&&e.data&&e.data.fd===1&&e.data.t==='video-focus')b.focus()})})()</script></body></html>`;
+
+/** Encart sans bouton (spec §3) : même gabarit que « Contenu externe non affiché dans la démo ». */
+export const VIDEO_OFF_NOTE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Vidéo non disponible dans la démo</title>
+<style>html,body{margin:0;height:100%}body{display:flex;align-items:center;justify-content:center;gap:8px;background:#eceef1;color:#4b5563;font:13px/1.4 system-ui,sans-serif;text-align:center;padding:8px;box-sizing:border-box}
+svg{flex:none;width:20px;height:20px}@media (max-width:239px){span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (max-width:119px),(max-height:59px){body{display:none}html{background:transparent}}</style></head>
+<body>${svg('<path d="M10.66 6H14a2 2 0 0 1 2 2v2.5l5.248-3.062A.5.5 0 0 1 22 7.87v8.196"/><path d="M16 16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2"/><path d="m2 2 20 20"/>')}<span>Vidéo non disponible dans la démo</span></body></html>`;

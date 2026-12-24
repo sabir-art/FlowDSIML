@@ -1,6 +1,7 @@
 /**
  * Lecture vivante : cadres enfants de la page rejouée, adresses admises et garde (D16, lot A ; voir liveShell.ts).
  */
+import { VIDEO_NOTE, VIDEO_OF, VIDEO_OFF_NOTE } from './liveVideo';
 
 // ───────────────────────── Cadres capturés ─────────────────────────
 
@@ -46,17 +47,11 @@ export function mergeFrames<Page, T extends { frames?: LiveFrameDoc<Page>[] }>(
 const GOOGLE = ['com', 'fr', 'be', 'ch', 'ca', 'lu', 'de', 'es', 'it', 'nl', 'pt', 'ma', 'tn', 'dz', 'co.uk'];
 
 /**
- * Lecteurs vidéo et cartes admis dans une page vivante : les mêmes que dans la copie fixe (allowedFrame de
- * packages/core, le test vérifie l'accord). Forme commune à la règle « frame-src » et à la garde : début d'adresse.
+ * Cartes affichées dans une page vivante, toutes admises aussi dans la copie fixe (allowedFrame de packages/core, le
+ * test vérifie l'accord). Une vidéo n'y est jamais : elle prend un encart (liveVideo.ts). Forme commune à la règle
+ * « frame-src » et à la garde : début d'adresse.
  */
 export const FRAME_SOURCES: readonly string[] = [
-  'https://www.youtube.com/embed/',
-  'https://youtube.com/embed/',
-  'https://www.youtube-nocookie.com/embed/',
-  'https://youtube-nocookie.com/embed/',
-  'https://player.vimeo.com/video/',
-  'https://www.loom.com/embed/',
-  'https://loom.com/embed/',
   'https://www.openstreetmap.org/export/embed.html',
   'https://openstreetmap.org/export/embed.html',
   ...GOOGLE.flatMap((d) => [`https://www.google.${d}/maps/embed`, `https://google.${d}/maps/embed`]),
@@ -74,20 +69,25 @@ svg{flex:none;width:20px;height:20px}@media (max-width:239px){span{position:abso
 
 // ───────────────────────── Garde des cadres ─────────────────────────
 
+/** Texte écrit dans un script : une fin de script y couperait la couche. */
+const inScript = (v: string) => JSON.stringify(v).replace(/<\//g, '<\\/');
+
 /**
  * Fonction (texte ES5, écrite dans LIVE_SHIM) appelée avec la fonction qui rend absolue une adresse, celle qui
  * fabrique la tête d'un document enfant, les cadres capturés ({ id, url, el, live, fixed } : documents prêts à écrire)
- * et la fonction qui normalise une adresse. Les accès directs (src, srcdoc, setAttribute) sont traités sur le moment ; un
- * Rend une fonction qui compte les encarts visibles. Un
+ * la fonction qui normalise une adresse et la fenêtre parente. Les accès directs (src, srcdoc, setAttribute) sont traités sur le moment ; un
+ * Rend une fonction qui compte les encarts visibles ({ notes, videos }). Un
  * cadre écrit en HTML, cloné ou modifié autrement l'est par l'observateur, avant que le navigateur ne l'ouvre.
  */
-export const LIVE_FRAMES = `function (abs, headOf, kept, key) {
-  if (typeof HTMLIFrameElement === 'undefined') return function () { return 0; };
-  var NOTE = ${JSON.stringify(FRAME_NOTE)}, noted = [];
+export const LIVE_FRAMES = `function (abs, headOf, kept, key, up) {
+  function none() { return { notes: 0, videos: 0 }; }
+  if (typeof HTMLIFrameElement === 'undefined') return none;
+  var NOTE = ${JSON.stringify(FRAME_NOTE)}, VIDEO = ${inScript(VIDEO_NOTE)}, OFF = ${JSON.stringify(VIDEO_OFF_NOTE)};
+  var videoOf = ${VIDEO_OF}, ids = new WeakMap(), written = [], asker = null;
   var OK = ${JSON.stringify(FRAME_SOURCES)};
   var IP = HTMLIFrameElement.prototype, set0 = Element.prototype.setAttribute, get0 = Element.prototype.getAttribute;
   var srcD = Object.getOwnPropertyDescriptor(IP, 'src'), docD = Object.getOwnPropertyDescriptor(IP, 'srcdoc');
-  if (!srcD || !docD) return function () { return 0; };
+  if (!srcD || !docD) return none;
   // Cadres capturés : par marque, par adresse (exacte, sinon même chemin s'il est seul) et par identifiant d'élément
   var byMark = {}, byUrl = {}, byPath = {}, byEl = {}, shown = [];
   (kept || []).forEach(function (f) {
@@ -109,6 +109,19 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key) {
     e.stopImmediatePropagation();
     shown.forEach(function (x) { if (x.el.contentWindow === e.source) put(x.el, x.f.fixed); });
   });
+  // « Lire la vidéo » : la garde joint l'identifiant (ou relaie celui d'un cadre enfant) et la page ne reçoit rien ; le
+  // lecteur contrôle tout (htmlFrame.ts, HtmlStep). Au retour, le focus reprend le même chemin jusqu'au bouton.
+  addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.fd !== 1 || (d.t !== 'video' && d.t !== 'video-focus')) return;
+    e.stopImmediatePropagation();
+    if (d.t === 'video') {
+      var el = written.filter(function (x) { return x.isConnected && x.contentWindow === e.source; })[0];
+      if (!el) return;
+      asker = el;
+      up.postMessage({ fd: 1, t: 'video', id: done.get(el) === VIDEO ? ids.get(el) : d.id }, '*');
+    } else if (e.source === up && asker && asker.isConnected) { asker.focus(); asker.contentWindow.postMessage(d, '*'); }
+  });
   /** Ce que la page a demandé, par cadre : { src, srcdoc } (elle relit ses propres valeurs). */
   var asked = new WeakMap(), done = new WeakMap(), head = null;
   function ask(el) { var a = asked.get(el); if (!a) asked.set(el, a = {}); return a; }
@@ -119,7 +132,7 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key) {
     var m = /^\\s*(?:<!-{2}[\\s\\S]*?-->\\s*)*<!doctype[^>]*>/i.exec(html), at = m ? m[0].length : 0;
     return html.slice(0, at) + head + html.slice(at);
   }
-  function put(el, doc) { done.set(el, doc); set0.call(el, 'srcdoc', doc); }
+  function put(el, doc) { if (written.indexOf(el) < 0) written.push(el); done.set(el, doc); set0.call(el, 'srcdoc', doc); }
   function setDoc(el, v) {
     v = String(v); ask(el).srcdoc = v;
     if (el.id && byEl[el.id]) show(el, byEl[el.id]); else put(el, guarded(v));
@@ -134,8 +147,9 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key) {
     if (!v.trim() || /^about:blank/i.test(href)) { drop(el); set0.call(el, 'src', v); return; }
     if (/^javascript:/i.test(href)) { drop(el); set0.call(el, 'src', 'about:blank'); return; }
     if (OK.some(function (p) { return href.indexOf(p) === 0; })) { drop(el); set0.call(el, 'src', href); return; }
-    if (noted.indexOf(el) < 0) noted.push(el);
-    put(el, NOTE);
+    var v1 = videoOf(href);
+    if (v1) ids.set(el, v1);
+    put(el, v1 ? VIDEO : v1 === '' ? OFF : NOTE);
   }
   /** Retire le contenu que la garde avait posé. */
   function drop(el) { if (done.has(el)) { done.delete(el); el.removeAttribute('srcdoc'); } }
@@ -184,8 +198,14 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key) {
   // Racine d'un composant (shadow DOM) : invisible de l'observateur du document, suivie à sa création
   var shadow = Element.prototype.attachShadow;
   if (shadow) Element.prototype.attachShadow = function () { var r = shadow.apply(this, arguments); watch(r); return r; };
-  /** Nombre d'encarts qui se voient (mêmes seuils que l'encart). */
+  /** Encarts qui se voient (mêmes seuils que l'encart) : contenus non affichés d'un côté, vidéos à lire de l'autre. */
   return function () {
-    return noted.filter(function (el) { return el.isConnected && done.get(el) === NOTE && el.clientWidth >= 120 && el.clientHeight >= 60; }).length;
+    var n = none();
+    written.forEach(function (el) {
+      if (!el.isConnected || el.clientWidth < 120 || el.clientHeight < 60) return;
+      var d = done.get(el);
+      if (d === VIDEO) n.videos++; else if (d === NOTE || d === OFF) n.notes++;
+    });
+    return n;
   };
 }`;
