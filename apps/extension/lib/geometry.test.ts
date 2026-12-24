@@ -39,7 +39,7 @@ describe('geometry', () => {
   it('produit un libellé et un titre', () => {
     expect(elementLabel({ text: '  Créer   un  projet ' })).toBe('Créer un projet');
     expect(elementLabel({ ariaLabel: 'Fermer', text: 'x' })).toBe('Fermer');
-    expect(defaultHotspotTitle('Créer')).toBe('Cliquez sur « Créer »');
+    expect(defaultHotspotTitle('Créer')).toBe('Cliquez sur «\u00a0Créer\u00a0»');
     expect(defaultHotspotTitle('', 'en')).toBe('Click here');
     // Lot 15 (P4) : sans nom, la phrase dit au moins ce qu'est l'élément
     expect(defaultHotspotTitle('')).toBe('Cliquez ici');
@@ -47,7 +47,9 @@ describe('geometry', () => {
     expect(defaultHotspotTitle('', 'fr', undefined, undefined, 'link')).toBe('Cliquez sur ce lien');
     expect(defaultHotspotTitle('', 'fr', undefined, undefined, 'field')).toBe('Cliquez dans ce champ');
     expect(defaultHotspotTitle('', 'fr', undefined, undefined, 'icon')).toBe('Cliquez sur cette icône');
-    expect(defaultHotspotTitle('Créer', 'fr', undefined, undefined, 'button')).toBe('Cliquez sur « Créer »');
+    expect(defaultHotspotTitle('Créer', 'fr', undefined, undefined, 'button')).toBe(
+      'Cliquez sur «\u00a0Créer\u00a0»',
+    );
   });
 });
 
@@ -74,28 +76,32 @@ describe('fenêtre réellement capturée (recette du petit lot UX)', () => {
 
 describe('r080 : étape de saisie', () => {
   it('texte tapé : la table de la recette UX du 16/12, jamais « Cliquez sur » sa valeur', () => {
-    expect(defaultHotspotTitle('Rechercher', 'fr', 'song')).toBe('Saisissez « song » dans « Rechercher »');
-    expect(defaultHotspotTitle('', 'fr', 'song', 'search')).toBe('Saisissez « song » dans la recherche');
-    expect(defaultHotspotTitle('', 'fr', 'song')).toBe('Saisissez « song » dans ce champ');
+    expect(defaultHotspotTitle('Rechercher', 'fr', 'song')).toBe(
+      'Saisissez «\u00a0song\u00a0» dans «\u00a0Rechercher\u00a0»',
+    );
+    expect(defaultHotspotTitle('', 'fr', 'song', 'search')).toBe(
+      'Saisissez «\u00a0song\u00a0» dans la recherche',
+    );
+    expect(defaultHotspotTitle('', 'fr', 'song')).toBe('Saisissez «\u00a0song\u00a0» dans ce champ');
     expect(defaultHotspotTitle('Mot de passe', 'fr', '', 'password')).toBe(
-      'Saisissez votre mot de passe dans « Mot de passe »',
+      'Saisissez votre mot de passe dans «\u00a0Mot de passe\u00a0»',
     );
     expect(defaultHotspotTitle('', 'fr', '', 'password')).toBe('Saisissez votre mot de passe');
     expect(defaultHotspotTitle('E-mail', 'fr', '', 'email')).toBe(
-      'Saisissez votre adresse e-mail dans « E-mail »',
+      'Saisissez votre adresse e-mail dans «\u00a0E-mail\u00a0»',
     );
     expect(defaultHotspotTitle('Tél.', 'fr', '', 'phone')).toBe(
-      'Saisissez votre numéro de téléphone dans « Tél. »',
+      'Saisissez votre numéro de téléphone dans «\u00a0Tél.\u00a0»',
     );
-    expect(defaultHotspotTitle('Nom', 'fr', '', 'name')).toBe('Saisissez votre nom dans « Nom »');
+    expect(defaultHotspotTitle('Nom', 'fr', '', 'name')).toBe('Saisissez votre nom dans «\u00a0Nom\u00a0»');
     expect(defaultHotspotTitle('Adresse', 'fr', '', 'address')).toBe(
-      'Saisissez votre adresse dans « Adresse »',
+      'Saisissez votre adresse dans «\u00a0Adresse\u00a0»',
     );
     expect(defaultHotspotTitle('Né le', 'fr', '', 'birthdate')).toBe(
-      'Saisissez votre date de naissance dans « Né le »',
+      'Saisissez votre date de naissance dans «\u00a0Né le\u00a0»',
     );
-    expect(defaultHotspotTitle('Code', 'fr', '', 'other')).toBe('Saisissez du texte dans « Code »');
-    expect(defaultHotspotTitle('Rechercher')).toBe('Cliquez sur « Rechercher »');
+    expect(defaultHotspotTitle('Code', 'fr', '', 'other')).toBe('Saisissez du texte dans «\u00a0Code\u00a0»');
+    expect(defaultHotspotTitle('Rechercher')).toBe('Cliquez sur «\u00a0Rechercher\u00a0»');
   });
 
   it('valeur montrée : une ligne, 40 caractères, rien pour une donnée sensible ou personnelle', () => {

@@ -166,7 +166,7 @@ const MOCK = 'http://localhost:54400';
   );
   ok(
     (await rows.locator('.mr-name').allInnerTexts()).join('|') ===
-      'Nom · « C•••••• M•••••• »|E-mail · « c••••@••••.example »|Téléphone · « 06 •• •• •• •• »',
+      'Nom · «\u00a0C•••••• M••••••\u00a0»|E-mail · «\u00a0c••••@••••.example\u00a0»|Téléphone · «\u00a006 •• •• •• ••\u00a0»',
     `une ligne par donnée, type et valeur masquée (${(await rows.locator('.mr-name').allInnerTexts()).join(' | ')})`,
   );
   ok(
@@ -228,7 +228,7 @@ const MOCK = 'http://localhost:54400';
       .getByRole('button', { name: /^Pourquoi masqué/ })
       .getAttribute('aria-expanded')) === 'true' &&
       (await v.locator('#list > li.why').innerText()) ===
-        'Repéré comme un nom de personne\u00a0: le texte suit le libellé « Contact ». Si ce n’en est pas un, « Démasquer » rétablit l’image d’origine sur ce passage.',
+        'Repéré comme un nom de personne\u00a0: le texte suit le libellé «\u00a0Contact\u00a0». Si ce n’en est pas un, «\u00a0Démasquer\u00a0» rétablit l’image d’origine sur ce passage.',
     `« Pourquoi masqué ? » : raison du repérage et ce qu’on peut faire (${await v.locator('#list > li.why').innerText()})`,
   );
   await shot(v, 'video-pourquoi');

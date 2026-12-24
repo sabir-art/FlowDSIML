@@ -235,9 +235,9 @@ const journal = async () => (await fetch(`${MOCK}/__log`)).json();
       steps[0].options?.aiText === true &&
       hots[0]?.body === 'Cliquez sur « Nouveau projet » pour continuer.' &&
       !steps[1].options?.aiText &&
-      hots[1]?.title === 'Cliquez sur « Filtrer »' &&
+      hots[1]?.title === 'Cliquez sur «\u00a0Filtrer\u00a0»' &&
       !steps[2]?.options?.aiText &&
-      hots[2]?.title === 'Cliquez sur « Nouveau projet »',
+      hots[2]?.title === 'Cliquez sur «\u00a0Nouveau projet\u00a0»',
     `envoi : étape 1 avec le titre et le texte proposés (aiText), étapes 2 (échec) et 3 (délai) avec le libellé du clic, sans repère (${JSON.stringify(steps.map((s) => [s.title, !!s.options?.aiText]))})`,
   );
   await setAi({ enabled: true, fail: false });

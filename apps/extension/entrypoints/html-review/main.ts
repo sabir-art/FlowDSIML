@@ -146,7 +146,7 @@ const linkKeepable = (it: HtmlRemovedItem) => !!it.sel && /^https:\/\/[^\s"'<>]+
 function itemName(it: HtmlRemovedItem): { name: string; mono: boolean } {
   if (it.group === 'pii') {
     const type = it.piiType ? rs.types[it.piiType] : s.fallback.pii;
-    return { name: it.name ? `${type} · « ${it.name} »` : type, mono: false };
+    return { name: it.name ? `${type} · «\u00a0${it.name}\u00a0»` : type, mono: false };
   }
   // Lot B : élément ajouté par un script tiers, nommé par son texte (« Discuter avec nous »)
   if (it.reason === 'widgetThirdParty') return { name: it.name || s.fallback.widget, mono: false };

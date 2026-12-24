@@ -109,13 +109,13 @@ export function defaultHotspotTitle(
 ): string {
   // r080 : texte tapé dans un champ, une étape de saisie et non un clic ; titres sans point final
   if (typed !== undefined) {
-    const where = label ? ` dans « ${label} »` : '';
+    const where = label ? ` dans «\u00a0${label}\u00a0»` : '';
     if (typed)
-      return `Saisissez « ${typed} »${where || (kind === 'search' ? ' dans la recherche' : ' dans ce champ')}`;
+      return `Saisissez «\u00a0${typed}\u00a0»${where || (kind === 'search' ? ' dans la recherche' : ' dans ce champ')}`;
     return `${HIDDEN[kind && kind !== 'search' ? kind : 'other']}${where}`;
   }
   if (!label) return NAMELESS[locale][element ?? 'other'];
-  return locale === 'en' ? `Click “${label}”` : `Cliquez sur « ${label} »`;
+  return locale === 'en' ? `Click “${label}”` : `Cliquez sur «\u00a0${label}\u00a0»`;
 }
 
 /** r080 : valeur tapée montrée dans la bulle, sur une ligne et courte ; vide si elle ne doit pas l'être. */

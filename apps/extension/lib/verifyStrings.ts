@@ -12,9 +12,9 @@ const fr = {
   // Ajout à une démo existante (décision UX du 19/12) : le mot « Sandbox » ne s'affiche que pour un Sandbox
   titleSteps: 'Vérifier les étapes',
   titlePages: 'Vérifier les pages',
-  append: 'Destination\u00a0: pages ajoutées au Sandbox « {{name}} »',
+  append: 'Destination\u00a0: pages ajoutées au Sandbox «\u00a0{{name}}\u00a0»',
   appendUnnamed: 'Destination\u00a0: pages ajoutées au Sandbox d’où vous avez lancé la capture',
-  appendSteps: 'Destination\u00a0: ajout à « {{name}} », à la fin',
+  appendSteps: 'Destination\u00a0: ajout à «\u00a0{{name}}\u00a0», à la fin',
   appendStepsUnnamed: 'Destination\u00a0: ajout à la démo choisie, à la fin',
   addPages_one: 'Ajouter {{count}} page',
   addPages_other: 'Ajouter {{count}} pages',
@@ -75,7 +75,7 @@ const fr = {
     whyForms:
       'Les formulaires réagissent comme sur le site, mais rien ne part\u00a0: la page reçoit un succès fictif, et aucune donnée saisie dans la démo n’est envoyée au site d’origine.',
     whyPii:
-      'TutoClick a repéré ces données dans les pages et dans les réponses que la page a lues, et les a remplacées par des valeurs fictives. « Garder » rétablit le texte d’origine dans la démo.',
+      'TutoClick a repéré ces données dans les pages et dans les réponses que la page a lues, et les a remplacées par des valeurs fictives. «\u00a0Garder\u00a0» rétablit le texte d’origine dans la démo.',
     framesTitle: 'Contenus d’autres sites',
     framesState: 'Vidéos, cartes, discussions intégrées\u00a0: un encadré les remplace dans la démo',
     frameStatus: 'Encadré',
@@ -149,16 +149,16 @@ const fr = {
     pageScripts:
       'La démo est une copie fixe de la page. La navigation est rejouée à partir de vos clics, sans exécuter le code du site. Hors du site d’origine, ces scripts ne fonctionneraient pas de toute façon.',
     widgets:
-      'Un script d’un autre site (discussion, cookies, aide) a ajouté ces éléments à la page. Dans la démo, ils ne réagiraient pas aux clics\u00a0: ils sont retirés. « Garder » les laisse affichés, sans effet.',
+      'Un script d’un autre site (discussion, cookies, aide) a ajouté ces éléments à la page. Dans la démo, ils ne réagiraient pas aux clics\u00a0: ils sont retirés. «\u00a0Garder\u00a0» les laisse affichés, sans effet.',
     trackingScripts:
       'Ces scripts mesurent l’audience du site d’origine. Dans une démo, ils enverraient des données sur vos visiteurs à des tiers\u00a0: ils ne sont jamais copiés.',
     frames:
       'Un cadre intégré charge une autre page à l’intérieur de la vôtre. Il est retiré, parce qu’il exécuterait du code extérieur dans la démo.',
     forms:
       'Les formulaires restent affichés, mais ils n’envoient rien\u00a0: aucune donnée saisie dans la démo ne part vers le site d’origine.',
-    pii: 'TutoClick a repéré ces données sur la page et les a remplacées par des valeurs fictives avant de la copier. « Garder » rétablit le texte d’origine dans la démo.',
+    pii: 'TutoClick a repéré ces données sur la page et les a remplacées par des valeurs fictives avant de la copier. «\u00a0Garder\u00a0» rétablit le texte d’origine dans la démo.',
     externalLinks:
-      'Ces liens mènent hors de votre démo. Ils restent visibles mais ne s’ouvrent pas, pour que le visiteur reste dans la démo. « Garder » les rend cliquables\u00a0: le visiteur verra d’abord « Vous quittez la démo ».',
+      'Ces liens mènent hors de votre démo. Ils restent visibles mais ne s’ouvrent pas, pour que le visiteur reste dans la démo. «\u00a0Garder\u00a0» les rend cliquables\u00a0: le visiteur verra d’abord «\u00a0Vous quittez la démo\u00a0».',
   },
   reasonWhy: {
     scriptInline:
@@ -168,7 +168,7 @@ const fr = {
     scriptThirdParty:
       'Script chargé depuis un autre site. Hors du site d’origine, il ne fonctionnerait pas, et la démo n’en a pas besoin.',
     widgetThirdParty:
-      'Ajouté à la page par un script d’un autre site (discussion, cookies, aide). Dans la démo, il ne réagirait pas aux clics\u00a0: il est retiré. « Garder » le laisse affiché, sans effet.',
+      'Ajouté à la page par un script d’un autre site (discussion, cookies, aide). Dans la démo, il ne réagirait pas aux clics\u00a0: il est retiré. «\u00a0Garder\u00a0» le laisse affiché, sans effet.',
     scriptTracking:
       'Script de mesure d’audience. Dans une démo, il enverrait des données sur vos visiteurs à un tiers.',
     frameVideo:
@@ -178,19 +178,19 @@ const fr = {
     frameThirdParty:
       'Cadre qui charge une autre page à l’intérieur de la vôtre. Il exécuterait du code extérieur dans la démo\u00a0: il est retiré.',
     form: 'Le formulaire reste affiché, mais il n’envoie rien\u00a0: aucune donnée saisie dans la démo ne part vers le site d’origine.',
-    pii: 'Donnée personnelle repérée sur la page, remplacée par une valeur fictive. « Garder » rétablit le texte d’origine dans la démo.',
+    pii: 'Donnée personnelle repérée sur la page, remplacée par une valeur fictive. «\u00a0Garder\u00a0» rétablit le texte d’origine dans la démo.',
     piiKept:
-      'Vous gardez cette donnée\u00a0: le texte d’origine sera visible dans la démo. « Retirer » la remplace de nouveau.',
+      'Vous gardez cette donnée\u00a0: le texte d’origine sera visible dans la démo. «\u00a0Retirer\u00a0» la remplace de nouveau.',
     linkExternal:
-      'Lien vers un autre site. Il reste visible mais ne s’ouvre pas, pour que le visiteur reste dans la démo. « Garder » le rend cliquable\u00a0: le visiteur verra d’abord « Vous quittez la démo ».',
+      'Lien vers un autre site. Il reste visible mais ne s’ouvre pas, pour que le visiteur reste dans la démo. «\u00a0Garder\u00a0» le rend cliquable\u00a0: le visiteur verra d’abord «\u00a0Vous quittez la démo\u00a0».',
     linkKept:
-      'Vous gardez ce lien\u00a0: dans la démo, le visiteur verra d’abord « Vous quittez la démo » et choisira de continuer ou non.',
+      'Vous gardez ce lien\u00a0: dans la démo, le visiteur verra d’abord «\u00a0Vous quittez la démo\u00a0» et choisira de continuer ou non.',
     linkLocked:
       'Lien vers un autre site, qui ne s’ouvre pas dans la démo. Il ne peut pas être gardé\u00a0: son adresse n’est pas sécurisée (http). Seuls les liens en https peuvent l’être.',
   },
   pageWhyReady: 'La page est copiée en entier. Elle pèse {{size}}, sous la limite de {{max}} par page.',
   pageWhyHeavy:
-    '« {{title}} » pèse {{size}}, au-delà des {{max}} permis par page\u00a0: elle ne sera pas envoyée. Retirez-la, ou recapturez-la avec moins de contenu affiché.',
+    '«\u00a0{{title}}\u00a0» pèse {{size}}, au-delà des {{max}} permis par page\u00a0: elle ne sera pas envoyée. Retirez-la, ou recapturez-la avec moins de contenu affiché.',
   // NUM-01 : espace insécable entre le nombre et l'unité
   size: '{{n}}\u00a0Mo',
   sizeKb: '{{n}}\u00a0Ko',
@@ -209,16 +209,16 @@ const fr = {
   cancel: 'Annuler',
   keepLinkTitle: 'Garder ce lien externe ?',
   keepLinkBody:
-    '« {{label}} » mène à {{host}}. Dans la démo, le visiteur verra d’abord « Vous quittez la démo » et choisira de continuer ou non.',
+    '«\u00a0{{label}}\u00a0» mène à {{host}}. Dans la démo, le visiteur verra d’abord «\u00a0Vous quittez la démo\u00a0» et choisira de continuer ou non.',
   keepLinkOk: 'Garder le lien',
   deleteTitle: 'Supprimer la capture ?',
   deleteBody: 'Les pages seront effacées de ce navigateur. Rien n’a été envoyé.',
   deleteOk: 'Supprimer la capture',
-  pageRemoved: '« {{title}} » est retirée de la démo.',
+  pageRemoved: '«\u00a0{{title}}\u00a0» est retirée de la démo.',
   undo: 'Annuler',
   srv_one: 'Démo envoyée. 1 élément gardé a été retiré par le serveur.',
   srv_other: 'Démo envoyée. {{n}} éléments gardés ont été retirés par le serveur.',
-  srvLink: 'Lien « {{label}} » ({{host}})\u00a0: adresse signalée comme dangereuse.',
+  srvLink: 'Lien «\u00a0{{label}}\u00a0» ({{host}})\u00a0: adresse signalée comme dangereuse.',
   openDemo: 'Ouvrir la démo',
 };
 

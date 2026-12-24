@@ -196,7 +196,7 @@ const WS = '11111111-1111-1111-1111-111111111111';
   }));
   ok(
     cinfo.t === 'Étape 1 capturée' &&
-      /^Cliquez sur « .+ »$/.test(cinfo.l) &&
+      /^Cliquez sur «\u00a0.+\u00a0»$/.test(cinfo.l) &&
       cinfo.img &&
       cinfo.role === 'status' &&
       cinfo.gap === 8,
@@ -345,7 +345,7 @@ const WS = '11111111-1111-1111-1111-111111111111';
   // Clic sur un bloc plus grand qu'un bouton : son premier titre, jamais des textes collés
   const names = await review.locator('.rv-cap__text b').allInnerTexts();
   ok(
-    names[2] === 'Cliquez sur « App de test »' && names.every((n) => !/projetSuivan/.test(n)),
+    names[2] === 'Cliquez sur «\u00a0App de test\u00a0»' && names.every((n) => !/projetSuivan/.test(n)),
     `titres des étapes lisibles (${names.join(' | ')})`,
   );
   const seg = (n) => review.getByRole('radiogroup', { name: `Cadre de la capture ${n}` });
