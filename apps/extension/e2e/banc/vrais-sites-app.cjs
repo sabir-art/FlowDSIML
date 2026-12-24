@@ -58,7 +58,8 @@ async function ouvrirDansApp(b, envoi, shots) {
     await p.goto(`${APP}/#/demos/${DEMO}/edit`);
     const cadre = p.frameLocator('.html-stage iframe');
     await cadre.locator('body').waitFor({ timeout: 30000 });
-    const rail = p.locator('.rail-list .step');
+    // La liste de l'éditeur, pas le squelette gris qui s'efface en fondu par-dessus (posé hors de #main)
+    const rail = p.locator('#main .rail-list .step');
     await rail.first().waitFor({ timeout: 15000 });
     r.liste = await rail.count();
     // Chaque étape : son nom dans la liste, et du contenu rendu dans le cadre de l'éditeur
