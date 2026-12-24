@@ -122,3 +122,9 @@ Les deux lignes sont neutres, avec l’icône Info, et ne donnent aucune adresse
   - **Focus :** à la fermeture de la couche, il revient sur ce bouton.
   - Le clic sur l’encart réduit marche toujours.
 - **Vidéo écrite dans le HTML de la page :** l’extension la retire encore, et sa correction suit. Pour la recette, en attendant, on utilise une page qui ajoute la vidéo par un script.
+- **Précisions après e1f622e4 :**
+  - **Page vivante sans « Zones cliquables » :** le bouton est seul à droite de « Pages clés vues ». C’est accepté.
+  - **Démo HTML guidée, sans rangée sous la scène :** le bouton va dans la barre de navigation du bas, juste avant le plein écran.
+    - C’est un bouton icône `circle-play` de 44 px, avec le nom accessible et la bulle d’aide « Lire la vidéo ».
+    - Avec plusieurs vidéos, une pastille porte le nombre, et le nom devient « Vidéos · 2 ». Le menu est le même.
+    - Même règle d’apparition : seulement quand le bouton de l’encart fait moins de 32 px à l’écran.
