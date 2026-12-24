@@ -1292,7 +1292,8 @@
       "hb",
       "cta--soon",
       "fc-flag",
-      "fc-cov--off"
+      "fc-cov--off",
+      "fc-art"
     ]
   },
   "apps/player/src/player.css": {
