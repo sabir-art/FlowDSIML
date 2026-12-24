@@ -92,7 +92,7 @@ vaut plus rien (`nonce`).
 - L'extension ne doit pas échouer en silence quand sa session a été fermée ailleurs. À chaque ouverture du
   popup, elle demande au serveur si sa session vaut encore (`sessionAlive`, `lib/popupData.ts`). Si le
   serveur la refuse (session introuvable, 401, 403), elle retire sa session et affiche une fois
-  « Vous avez été déconnecté. » Une panne de réseau ne déconnecte personne.
+  « Votre session TutoClick a été fermée. » Une panne de réseau ne déconnecte personne.
 - Une déconnexion voulue, depuis le menu de l'extension, n'affiche pas ce message.
 
 ## 7. Voie retenue, et ce qu'elle implique
@@ -171,7 +171,7 @@ Extension, `e2e/connexion-app.e2e.cjs` (faux Supabase ; la page de l'app est jou
 6. Message valide : un seul échange (`verify`, `magiclink`), le popup en attente passe au choix du mode.
 7. Refus du même message **rejoué**, et de tout message **sans demande en attente**.
 8. Refus d'une demande **expirée**, qui est retirée ; le popup rouvert dit « La demande a expiré. »
-9. Déconnexion globale ; « Vous avez été déconnecté. » une seule fois quand la session est fermée ailleurs ;
+9. Déconnexion globale ; « Votre session TutoClick a été fermée. » une seule fois quand la session est fermée ailleurs ;
    réseau coupé : la personne reste connectée.
 
 Unitaires : `lib/appConnect.test.ts` (chaque refus, origines voisines comprises).

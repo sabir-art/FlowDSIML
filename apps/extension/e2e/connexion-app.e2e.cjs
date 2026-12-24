@@ -11,7 +11,7 @@
  *     choix du mode.
  *  6. Refus du même message rejoué, et de tout message sans demande en attente.
  *  7. Demande de plus de 5 minutes : refusée et retirée ; le popup dit « La demande a expiré. Recommencez. »
- *  8. Déconnexion : globale (décision du chef), et « Vous avez été déconnecté. » quand la session a été
+ *  8. Déconnexion : globale (décision du chef), et « Votre session TutoClick a été fermée. » quand la session a été
  *     fermée ailleurs.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1, WXT_APP_URL sur le faux serveur).
  */
@@ -255,6 +255,27 @@ const CODE = 'code-fictif-0123456789abcdef0123456789';
   );
   await popup.reload();
   await popup.waitForSelector('#error:not([hidden])');
+  const ton = () =>
+    popup.evaluate(() => {
+      const e = document.getElementById('error');
+      const vue = [...e.querySelectorAll(':scope > svg')].filter(
+        (x) => getComputedStyle(x).display !== 'none',
+      );
+      return {
+        classes: [...e.classList].filter((c) => c.startsWith('err--')).join(' '),
+        role: e.getAttribute('role'),
+        icone: vue.map((x) => [...x.classList].find((c) => c.startsWith('lucide-'))).join(' '),
+        focus: document.activeElement?.id,
+      };
+    });
+  const tonExpire = await ton();
+  ok(
+    tonExpire.classes === 'err--warn' &&
+      tonExpire.role === 'status' &&
+      /triangle-alert/.test(tonExpire.icone) &&
+      tonExpire.focus === 'connect-app',
+    `demande expirée : bandeau Attention (ambre, triangle), role=status, focus sur le bouton (${JSON.stringify(tonExpire)})`,
+  );
   ok(
     (await bandeau()) === 'La demande a expiré. Recommencez.' && (await popup.locator('#login').isVisible()),
     `popup rouvert après 5 minutes : formulaire et « La demande a expiré. Recommencez. » (${await bandeau()})`,
@@ -280,8 +301,16 @@ const CODE = 'code-fictif-0123456789abcdef0123456789';
   await popup.waitForSelector('#login:not([hidden])');
   await popup.waitForSelector('#error:not([hidden])');
   ok(
-    (await bandeau()) === 'Vous avez été déconnecté.',
-    `session fermée ailleurs : « Vous avez été déconnecté. » (${await bandeau()})`,
+    (await bandeau()) === 'Votre session TutoClick a été fermée. Reconnectez-vous pour continuer.',
+    `session fermée ailleurs : le popup le dit (${await bandeau()})`,
+  );
+  const tonFerme = await ton();
+  ok(
+    tonFerme.classes === 'err--info' &&
+      tonFerme.role === 'status' &&
+      /info/.test(tonFerme.icone) &&
+      tonFerme.focus === 'email',
+    `session fermée : bandeau Information (neutre, icône info), role=status, focus sur le premier champ (${JSON.stringify(tonFerme)})`,
   );
   await popup.reload();
   await popup.waitForSelector('#login:not([hidden])');

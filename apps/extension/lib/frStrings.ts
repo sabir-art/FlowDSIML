@@ -126,7 +126,7 @@ export const fr = {
   connectCancel: 'Annuler',
   connectExpired: 'La demande a expiré. Recommencez.',
   // Décision du chef (24/12) : se déconnecter de l'app déconnecte aussi l'extension, et l'inverse
-  signedOutElsewhere: 'Vous avez été déconnecté.',
+  signedOutElsewhere: 'Votre session TutoClick a été fermée. Reconnectez-vous pour continuer.',
   // EXT-043-02 : e-mail de confirmation perdu
   resendConfirm: 'Renvoyer l’e-mail de confirmation',
   resentTo: 'E-mail renvoyé à {{email}}.',

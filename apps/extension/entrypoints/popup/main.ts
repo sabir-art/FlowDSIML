@@ -558,8 +558,11 @@ type Problem = {
   blocking?: boolean;
   /** EXT-043-02 : adresse non confirmée, proposer de renvoyer l'e-mail */
   resend?: boolean;
-  /** Bonne nouvelle (« E-mail renvoyé ») : bandeau vert, annoncé sans urgence */
-  good?: boolean;
+  /**
+   * Ton du bandeau quand ce n'est pas une erreur (le rouge est réservé aux vraies erreurs) : bonne nouvelle
+   * (vert, coche), attention (ambre, triangle), information (neutre). Annoncé sans urgence (role=status).
+   */
+  tone?: 'good' | 'warn' | 'info';
 };
 let blocked = false;
 function problem(p: Problem | null) {
@@ -568,8 +571,10 @@ function problem(p: Problem | null) {
   show('error-retry', !!p?.retry);
   show('error-unblock', !!p?.unblock);
   show('error-resend', !!p?.resend);
-  $('error').classList.toggle('err--ok', !!p?.good);
-  $('error').setAttribute('role', p?.good ? 'status' : 'alert');
+  $('error').classList.toggle('err--ok', p?.tone === 'good');
+  $('error').classList.toggle('err--warn', p?.tone === 'warn');
+  $('error').classList.toggle('err--info', p?.tone === 'info');
+  $('error').setAttribute('role', p?.tone ? 'status' : 'alert');
   $('error').hidden = !p;
   blocked = !!p?.blocking;
   // Page impossible à capturer : les 4 lignes restent, désactivées ; destination et aide masquées
@@ -1003,7 +1008,7 @@ function view(v: View) {
   show('ws-sec', v !== 'login' && spaces.length > 0);
 }
 
-/** Vrai tant que l'extension se sait connectée : sert à dire « Vous avez été déconnecté » une seule fois. */
+/** Vrai tant que l'extension se sait connectée : sert à dire « Votre session TutoClick a été fermée » une seule fois. */
 const SIGNED_IN_KEY = 'fd.signedIn';
 let aliveChecked = false;
 /** Écran de connexion ; si la session a disparu sans « Se déconnecter » ici, on le dit. */
@@ -1013,7 +1018,9 @@ async function signedOut() {
   const was = (await browser.storage.local.get(SIGNED_IN_KEY))[SIGNED_IN_KEY] === true;
   if (!was) return;
   await browser.storage.local.remove(SIGNED_IN_KEY);
-  problem({ text: strings.signedOutElsewhere });
+  // Information, pas une erreur ; le focus va au premier champ du formulaire
+  problem({ text: strings.signedOutElsewhere, tone: 'info' });
+  $('email').focus();
 }
 
 async function render() {
@@ -1164,7 +1171,11 @@ const connectOff =
   import.meta.env.WXT_E2E === '1' && new URLSearchParams(location.search).get('connect') === '0';
 const connect = createConnectView({
   enabled: APP_CONNECT && !connectOff,
-  notice: (text) => problem(text ? { text } : null),
+  // Demande expirée : attention (ambre), le focus revient sur le bouton
+  notice: (text) => {
+    problem(text ? { text, tone: 'warn' } : null);
+    if (text) $('connect-app').focus();
+  },
   onSession: () => void render(),
 });
 // EXT-043-04 : ce que veut dire « Données vérifiées »
@@ -1185,7 +1196,7 @@ $('error-resend').addEventListener('click', async () => {
     return problem({ ...errorText(err, 'login'), resend: true });
   }
   const sent = strings.resentTo.replace('{{email}}', maskEmail(email));
-  problem({ text: sent, resend: true, good: true });
+  problem({ text: sent, resend: true, tone: 'good' });
   clearTimeout(resendTimer);
   resendTimer = setTimeout(() => {
     button.disabled = false;

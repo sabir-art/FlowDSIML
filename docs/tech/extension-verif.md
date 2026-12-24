@@ -172,6 +172,17 @@ d'un onglet.
 
 | 7.10 | Faites une copie HTML d'une page de votre application qui contient une carte (plan) ou un éditeur de texte riche. Ouvrez la démo dans l'éditeur. | La carte est complète (pas d'images « accès bloqué »). Le texte de l'éditeur est là, avec sa mise en forme. |
 
+### 7.11 « Se connecter avec TutoClick » avec Google, puis avec un lien reçu par e-mail
+
+À faire quand le bouton « Se connecter avec TutoClick » est en ligne. Ces deux cas passent par de vrais
+services (Google, e-mail) : les tests automatiques ne les couvrent pas.
+
+1. Déconnecté de TutoClick, cliquez sur « Se connecter avec TutoClick » dans l'extension, puis
+   connectez-vous avec Google. Vous devez revenir seul sur la question « Autoriser l'extension… », et
+   l'extension doit être connectée après « Autoriser ».
+2. Recommencez avec un lien de connexion reçu par e-mail, ouvert dans le même navigateur, en moins de
+   5 minutes.
+
 ## 8. Ce qu'il est inutile de revérifier à la main
 
 Ces points sont couverts par les tests automatiques, rejoués à chaque modification : la forme de la barre
