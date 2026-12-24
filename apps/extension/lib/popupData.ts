@@ -34,7 +34,8 @@ export async function resendConfirmation(email: string): Promise<string | null> 
 }
 
 export async function signOut(): Promise<void> {
-  await supabase.auth.signOut();
+  // Cette session seulement : la déconnexion de l'extension ne touche pas celle de l'app
+  await supabase.auth.signOut({ scope: 'local' });
 }
 
 /**

@@ -20,7 +20,8 @@ import {
   type DemoRow,
   type FolderRow,
 } from '@/lib/popupData';
-import { APP_URL, DEBUGGER } from '@/lib/config';
+import { APP_CONNECT, APP_URL, DEBUGGER } from '@/lib/config';
+import { startConnect } from '@/lib/appConnectFlow';
 import { APP_NAME, htmlCaptureVerdict, parseHtmlCapture } from '@flowdsiml/core';
 import type { CaptureMode, FillTarget, PopupRequest, RecordingStatus } from '@/lib/messages';
 import { lang, stepsCaptured, strings } from '@/lib/i18n';
@@ -1136,6 +1137,9 @@ $<HTMLAnchorElement>('signup-link').href = `${app}/#/signup`;
 // EXT-043-01 : sans mot de passe (compte créé avec Google) ou mot de passe oublié, l'issue est dans l'app
 $<HTMLAnchorElement>('forgot-link').href = `${app}/#/forgot-password`;
 $<HTMLAnchorElement>('profile-link').href = `${app}/#/settings/profile`;
+// Second temps d'EXT-043-01 : l'accord se donne dans l'app, l'extension reçoit sa propre session
+show('connect-app', APP_CONNECT);
+$('connect-app').addEventListener('click', () => void startConnect());
 // EXT-043-04 : ce que veut dire « Données vérifiées »
 $('verified').title = strings.verifiedHelp;
 $('verified').setAttribute('aria-label', `${strings.verified}. ${strings.verifiedHelp}`);

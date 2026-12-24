@@ -118,6 +118,8 @@ export const fr = {
   googleHint:
     'Inscrit avec Google ? Définissez un mot de passe dans TutoClick › Profil, puis connectez-vous ici.',
   openProfile: 'Ouvrir mon profil',
+  // EXT-043-01, second temps : la personne déjà connectée à l'app autorise l'extension d'un clic
+  connectWithApp: 'Se connecter avec TutoClick',
   // EXT-043-02 : e-mail de confirmation perdu
   resendConfirm: 'Renvoyer l’e-mail de confirmation',
   resentTo: 'E-mail renvoyé à {{email}}.',

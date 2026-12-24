@@ -71,6 +71,10 @@
         </div>
 
         <form id="login" hidden novalidate>
+          <!-- EXT-043-01, second temps : accord donné dans l'app, sans mot de passe (masqué tant que la page de l'app n'existe pas) -->
+          <button type="button" id="connect-app" class="btn" hidden>
+            <i data-lucide="external-link"></i><span data-i18n="connectWithApp"></span>
+          </button>
           <div>
             <label class="fl" for="email" data-i18n="email"></label>
             <input class="inp" id="email" type="email" autocomplete="email" required />

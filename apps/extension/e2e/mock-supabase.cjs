@@ -90,6 +90,8 @@ http
       if (req.url.startsWith('/rest/v1/workspaces') && req.method === 'GET')
         return send(200, { settings: { htmlCapture } });
       if (req.url.startsWith('/auth/v1/token')) return send(200, session);
+      // « Se connecter avec TutoClick » : échange du code à usage unique contre une session
+      if (req.url.startsWith('/auth/v1/verify')) return send(200, session);
       if (req.url.startsWith('/auth/v1/user')) return send(200, user);
       if (req.url.startsWith('/rest/v1/members')) {
         const list = members ?? [

@@ -1528,6 +1528,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/popup-recette-043.e2e.cjs | tee /tmp/e2e-ext-popup-recette-043.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-popup-recette-043.log
+      - name: 'Se connecter avec TutoClick : nonce, origine exacte, usage unique, 5 minutes, session propre à l’extension'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/connexion-app.e2e.cjs | tee /tmp/e2e-ext-connexion-app.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-connexion-app.log
       - name: 'Barre réduite (lot 15, P6) : pastille en bas à droite, la capture continue, état gardé d’une page à l’autre'
         if: always()
         env:
