@@ -168,7 +168,9 @@ export function StepPanel({
                 onChange={(v) => editor.updateStep(step.id, { body: v })}
               />
             )}
-            {step.kind === 'image' && <AnimationFields editor={editor} step={step} readOnly={readOnly} row />}
+            {step.kind === 'image' && (
+              <AnimationFields editor={editor} step={step} catalog={catalog} readOnly={readOnly} row />
+            )}
             <Row label={t('editor.chapter')} htmlFor="st-chapter">
               <Select
                 id="st-chapter"

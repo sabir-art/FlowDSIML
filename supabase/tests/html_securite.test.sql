@@ -1,7 +1,7 @@
 -- Tests pgTAP : L49 P2, rapport d'analyse de sécurité (compteurs du serveur, jamais ceux du navigateur).
 begin;
 set search_path = public, extensions;
-select plan(13);
+select plan(15);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000491a1', 'olga-sec@acme.example');
 create function pg_temp.login(uid uuid) returns void language plpgsql as $$
@@ -19,7 +19,7 @@ insert into public.demos (id, workspace_id, title, kind)
 create temp table p as select
   (select ws from ctx) || '/00000000-0000-0000-0000-0000000491d1/00000000-0000-0000-0000-0000000491f1.html' as a,
   (select ws from ctx) || '/00000000-0000-0000-0000-0000000491d1/00000000-0000-0000-0000-0000000491f2.html' as b;
-grant all on p to authenticated;
+grant all on p to authenticated, service_role;
 insert into storage.objects (bucket_id, name) select 'html', a from p union all select 'html', b from p;
 
 -- Écrit par html-ingest (service_role) ; page a analysée, page b sans compteurs
@@ -27,6 +27,16 @@ insert into public.html_page_security (path, workspace_id, security)
   select a, (select ws from ctx), '{"scripts":2,"handlers":1,"frames":0,"forms":0,"externalLinks":3,"piiReplaced":1,"other":0,"analyzedAt":"2026-11-21T02:00:00Z"}' from p;
 select throws_ok($$ insert into public.html_page_security (path, workspace_id, security)
   select b, (select ws from ctx), '{"scripts":-1}' from p $$, '23514', null, 'compteur négatif refusé');
+
+-- r013 : page renvoyée avant la création de l'étape, le service remplace son rapport ; jamais un membre
+set local role service_role;
+select lives_ok($$ insert into public.html_page_security (path, workspace_id, security)
+  select a, workspace_id, security from pg_temp.p join public.html_page_security on path = a
+  on conflict (path) do update set security = excluded.security, workspace_id = excluded.workspace_id $$,
+  'le service peut remplacer le rapport d''une page');
+reset role;
+select ok(not has_table_privilege('authenticated', 'public.html_page_security', 'update')
+  and not has_table_privilege('anon', 'public.html_page_security', 'update'), 'ni un membre ni un anonyme ne le peut');
 
 -- Le navigateur envoie un faux rapport : remplacé par celui du serveur
 select pg_temp.login('00000000-0000-0000-0000-0000000491a1');

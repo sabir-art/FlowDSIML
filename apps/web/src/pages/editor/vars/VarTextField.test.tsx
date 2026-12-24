@@ -53,3 +53,41 @@ describe('VarTextField : aucune écriture sans saisie', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 });
+
+describe('VarTextField sur une ligne : texte simple', () => {
+  const area = () => document.getElementById('f')!;
+  it('les * et les crochets restent des caractères, la variable devient une pastille', async () => {
+    render({
+      id: 'f',
+      label: 'Texte',
+      value: 'a *b* **c** [d](https://exemple.example) {{company}}',
+      onChange: vi.fn(),
+      catalog: [],
+      singleLine: true,
+    });
+    await act(async () => undefined);
+    expect(area().textContent).toContain('a *b* **c** [d](https://exemple.example) ');
+    expect(area().querySelectorAll('.var-chip')).toHaveLength(1);
+  });
+
+  it('erreur signalée pendant la frappe : le champ reste le même (focus gardé)', async () => {
+    const base: Props = {
+      id: 'f',
+      label: 'Texte',
+      value: 'abc',
+      onChange: vi.fn(),
+      catalog: [],
+      singleLine: true,
+    };
+    const draw = render(base);
+    await act(async () => undefined);
+    const before = area();
+    draw({ ...base, invalid: true });
+    await act(async () => undefined);
+    expect(area()).toBe(before);
+    expect(before.getAttribute('aria-invalid')).toBe('true');
+    draw(base);
+    await act(async () => undefined);
+    expect(before.hasAttribute('aria-invalid')).toBe(false);
+  });
+});

@@ -20,7 +20,7 @@ import Link from '@tiptap/extension-link';
 import HardBreak from '@tiptap/extension-hard-break';
 import History from '@tiptap/extension-history';
 import { NodeSelection } from '@tiptap/pm/state';
-import { parseVarText, serializeVarText, varSource } from '../../../lib/varText';
+import { clipVarText, parseVarText, serializeVarText, varSource } from '../../../lib/varText';
 import type { CatalogItem } from '../../../lib/varCatalog';
 import { VarCatalog, VarSettings, markHelpSeen } from './VarPopovers';
 import './vars.css';
@@ -161,6 +161,10 @@ const VariableNode = Node.create<{ ctx: { current: Ctx } }>({
   },
 });
 
+/** Une ligne : ni retour ni mise en forme, un * ou un [lien](…) tapé reste tel quel. */
+const load = (src: string, singleLine: boolean) =>
+  singleLine ? parseVarText(src.replace(/\n/g, ' '), true) : parseVarText(src);
+
 export function VarTextField({
   id,
   label,
@@ -238,6 +242,10 @@ export function VarTextField({
   ctx.current.catalog = catalog;
   ctx.current.onOpen = (p) => setPill(p);
   const last = useRef(value);
+  // Lu par la vue à chaque transaction : une erreur qui apparaît pendant la frappe ne recrée pas l'éditeur
+  // (le focus et le curseur seraient perdus)
+  const invalidRef = useRef(invalid);
+  invalidRef.current = invalid;
 
   const editor = useEditor(
     {
@@ -252,7 +260,7 @@ export function VarTextField({
           ? []
           : [Bold, Italic, Link.configure({ openOnClick: false, autolink: false }), HardBreak]),
       ],
-      content: parseVarText(singleLine ? value.replace(/\n/g, ' ') : value),
+      content: load(value, singleLine),
       editorProps: {
         attributes: (state) => ({
           id,
@@ -260,7 +268,7 @@ export function VarTextField({
           'aria-multiline': singleLine ? 'false' : 'true',
           'aria-label': label,
           ...(describedBy ? { 'aria-describedby': describedBy } : {}),
-          ...(invalid ? { 'aria-invalid': 'true' } : {}),
+          ...(invalidRef.current ? { 'aria-invalid': 'true' } : {}),
           class: `var-rte__area${singleLine ? ' is-single' : ''}`,
           ...(singleLine ? {} : { style: `min-height:${rows * 22}px` }),
           ...(placeholder && state.doc.childCount === 1 && state.doc.firstChild?.childCount === 0
@@ -283,19 +291,22 @@ export function VarTextField({
         handlePaste: (view, e) => {
           const text = e.clipboardData?.getData('text/plain');
           if (!text || !/\{\{|\*|\[/.test(text)) return false;
-          const doc = parseVarText(singleLine ? text.replace(/\n/g, ' ') : text);
+          const doc = load(text, singleLine);
           const nodes = doc.content[0]?.content ?? [];
           editorRef.current?.chain().focus().insertContent(nodes).run();
           return true;
         },
       },
       onUpdate: ({ editor: ed }) => {
-        const out = serializeVarText(ed.getJSON() as never).slice(0, maxLength);
+        const all = serializeVarText(ed.getJSON() as never);
+        const out = singleLine ? clipVarText(all, maxLength) : all.slice(0, maxLength);
+        // Une ligne : ce qui dépasse la limite ne reste pas à l'écran (il ne serait pas enregistré)
+        if (singleLine && out !== all) ed.commands.setContent(load(out, singleLine), false);
         last.current = out;
         onChange(out);
       },
     },
-    [id, singleLine, plain, label, placeholder, describedBy, invalid],
+    [id, singleLine, plain, label, placeholder, describedBy],
   );
   const editorRef = useRef<Editor | null>(null);
   editorRef.current = editor;
@@ -304,8 +315,11 @@ export function VarTextField({
   useEffect(() => {
     if (!editor || value === last.current) return;
     last.current = value;
-    editor.commands.setContent(parseVarText(value), false);
-  }, [editor, value]);
+    editor.commands.setContent(load(value, singleLine), false);
+  }, [editor, value, singleLine]);
+  useEffect(() => {
+    if (editor) editor.view.dispatch(editor.state.tr);
+  }, [editor, invalid]);
   // Sans événement « update » (émis par défaut par Tiptap) : changer l'état n'est pas une saisie, rien n'est réécrit
   // en base (main rouge du 10/12, enregistrement-echec)
   useEffect(() => editor?.setEditable(!disabled, false), [editor, disabled]);

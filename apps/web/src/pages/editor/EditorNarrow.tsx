@@ -19,6 +19,8 @@ import { PublishButton } from './PublishButton';
 import { PublishRequestContext } from './publishRequest';
 import { useUnpublished } from './useUnpublished';
 import { useVarText } from './vars/varPreview';
+import { CaptureMoreBanner, type CaptureMore } from './capture/CaptureMore';
+import { LiveRows } from '../../components/capture/LiveParts';
 import { useToast } from '../../components/Toast';
 
 /**
@@ -33,7 +35,10 @@ export function EditorNarrowView({
   onShare,
   registerPublish,
   autoPublish = false,
+  capture,
 }: {
+  /** r013 : ajout d'étapes en cours dans l'extension (éditeur ouvert, fenêtre réduite ensuite). */
+  capture?: CaptureMore;
   editor: DemoEditor;
   comments: ReturnType<typeof useStepComments>;
   index: number;
@@ -138,7 +143,9 @@ export function EditorNarrowView({
         <Link to="/" className="editor-narrow__back" aria-label={t('editor.narrow.back')}>
           <ChevronLeft aria-hidden="true" />
         </Link>
-        <h1 className="editor-narrow__title">{editor.demo.title || t('editor.untitled')}</h1>
+        <h1 id="ed-page-title" tabIndex={-1} className="editor-narrow__title">
+          {editor.demo.title || t('editor.untitled')}
+        </h1>
         <button type="button" className="fd-btn fd-btn--sm" data-share-open="" onClick={onShare}>
           <Share2 aria-hidden="true" />
           {t('editor.share')}
@@ -149,7 +156,14 @@ export function EditorNarrowView({
         canPublish={can('demo.publish') && canPublishWith(shareRules, ws?.role)}
         onRepublish={() => publishRef.current?.()}
       />
+      {/* r013 : fenêtre réduite pendant une capture : l'état et les étapes reçues, à la suite */}
+      {capture && <CaptureMoreBanner capture={capture} existing={editor.steps.length} />}
       <div className="editor-narrow__body">
+        {capture?.live && capture.live.steps.length > 0 && (
+          <ol className="editor-narrow__live" aria-label={t('live.view.steps')}>
+            <LiveRows live={capture.live} thumbs={capture.thumbs} from={capture.at + 2} />
+          </ol>
+        )}
         {/* LOT3-01 : l'avis devient un encart sous la barre */}
         <div className="editor-narrow__notice" role="note">
           <Monitor className="editor-narrow__icon" aria-hidden="true" />

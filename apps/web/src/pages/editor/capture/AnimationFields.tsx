@@ -4,6 +4,8 @@ import { maxScroll } from '@flowdsiml/player-core';
 import type { StepAnimation } from '@flowdsiml/manifest';
 import type { DemoEditor } from '../useDemoEditor';
 import { asStepOptions, type StepRow } from '../types';
+import type { CatalogItem } from '../../../lib/varCatalog';
+import { VarTextField } from '../vars/VarTextField';
 import { defaultAnimation, typedPii } from './animation';
 import { intlLocale } from '@flowdsiml/core';
 
@@ -20,11 +22,13 @@ const DURATIONS = [0.6, 1.2, 2] as const;
 export function AnimationFields({
   editor,
   step,
+  catalog,
   readOnly,
   row = false,
 }: {
   editor: DemoEditor;
   step: StepRow;
+  catalog: CatalogItem[];
   readOnly: boolean;
   /** INSPECTOR-01 v1.1 : ligne « Animation » de la section Étape (libellés courts, aides en infobulle). */
   row?: boolean;
@@ -100,19 +104,20 @@ export function AnimationFields({
 
       {anim?.type === 'typing' && (
         <>
-          <div className="field">
-            <label className="t-label" htmlFor="cap-typed">
-              {t('editor.capture.typed')}
-            </label>
-            <input
+          <div className="st-bubble__fields cap-typed-field">
+            {/* Même contrôle que les autres textes (Z2-04) : « + Variable » et pastilles, jamais la clé */}
+            <VarTextField
+              singleLine
               id="cap-typed"
-              className="input input-sm"
-              value={anim.text}
+              label={t('editor.capture.typed')}
               maxLength={200}
+              catalog={catalog}
+              canManage={!readOnly}
               disabled={readOnly}
-              aria-describedby="cap-typed-h"
-              aria-invalid={pii.length > 0 || undefined}
-              onChange={(e) => patch({ text: e.target.value })}
+              describedBy="cap-typed-h"
+              invalid={pii.length > 0}
+              value={anim.text}
+              onChange={(text) => patch({ text })}
             />
             <span className="help" id="cap-typed-h">
               {t('editor.capture.typedHelp')}
@@ -129,7 +134,7 @@ export function AnimationFields({
               </div>
             )}
           </div>
-          <div className="field cap-field">
+          <div className="field field--full cap-field">
             <span className="help">
               {anim.field
                 ? anim.fieldLabel

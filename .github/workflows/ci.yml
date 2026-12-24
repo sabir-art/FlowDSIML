@@ -324,7 +324,7 @@ jobs:
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/image-calques.e2e.cjs && THEME=dark node e2e/image-calques.e2e.cjs
       - name: "Connexion de l'extension par l'app : 12 états, code jamais gardé, changement de compte (1440 et 390 px, clair et sombre)"
-        if: ${{ !cancelled() && matrix.shard == 6 }}
+        if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && for w in 1440 390; do for th in light dark; do WIDTH=$w THEME=$th node e2e/extension-connexion.e2e.cjs || exit 1; done; done
       - name: 'Toasts : fermés par une navigation décidée par la personne, gardés sur la page'
         if: ${{ !cancelled() && matrix.shard == 2 }}
@@ -338,6 +338,9 @@ jobs:
       - name: Éditeur, capturer de nouvelles étapes (EXT-02 §8) (fenêtre, extension détectée ou requise, bandeau, repère, insertion, « Nouveau », annulation)
         if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/capture-etapes.e2e.cjs && THEME=dark node e2e/capture-etapes.e2e.cjs
+      - name: "Capture en direct (r013) : carte de Mes démos, étapes provisoires dans l'éditeur, vue de la capture, rien d'envoyé (1440 et 390 px, clair et sombre)"
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        run: cd apps/web && for w in 1440 390; do for th in light dark; do WIDTH=$w THEME=$th node e2e/capture-direct.e2e.cjs || exit 1; done; done
       - name: Démo mélangée, captures et étape HTML (EXT-02 §8) (éditeur selon le type de l'étape, lecteur capture puis page HTML puis capture)
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: cd apps/web && node e2e/demo-melangee.e2e.cjs

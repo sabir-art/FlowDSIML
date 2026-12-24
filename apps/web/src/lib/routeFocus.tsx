@@ -56,7 +56,8 @@ export function RouteFocus() {
       first.current = false;
       return;
     }
-    if (Date.now() - lastInteraction > 1500) return;
+    // Une cible demandée vaut même sans geste récent (ex. fin d'envoi d'une capture, r013)
+    if (!targetId && Date.now() - lastInteraction > 1500) return;
     let tries = 0;
     let timer = 0;
     const tryFocus = () => {

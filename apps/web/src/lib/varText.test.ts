@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseVarText, serializeVarText, varSource } from './varText';
+import { clipVarText, parseVarText, serializeVarText, varSource } from './varText';
 
 const roundTrip = (s: string) => serializeVarText(parseVarText(s));
 
@@ -31,5 +31,17 @@ describe('L46 : texte stocké ⇄ éditeur riche', () => {
       '{{first_name|à vous}}',
     );
     expect(varSource({ key: 'company', fallback: null })).toBe('{{company}}');
+  });
+  it('texte littéral : seules les variables sont reconnues, l’aller-retour est identique', () => {
+    const src = 'a *b* **c** [d](https://exemple.example) {{company}}';
+    const d = parseVarText(src, true);
+    expect(d.content[0]!.content!.map((n) => n.type)).toEqual(['text', 'variable']);
+    expect(serializeVarText(d)).toBe(src);
+  });
+  it('limite de longueur : une variable n’est jamais coupée en deux', () => {
+    expect(clipVarText('abc {{company}}', 200)).toBe('abc {{company}}');
+    expect(clipVarText('abc {{company}} suite', 10)).toBe('abc ');
+    expect(clipVarText('abc {{company}} suite', 17)).toBe('abc {{company}} s');
+    expect(clipVarText('abcdef {{ libre', 10)).toBe('abcdef {{ ');
   });
 });

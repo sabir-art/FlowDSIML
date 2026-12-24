@@ -22,6 +22,7 @@ import { useConfirm } from '../../../components/ConfirmDialog';
 import type { DemoEditor } from '../useDemoEditor';
 import type { StepRow } from '../types';
 import { VOICE_ACCEPT, VOICE_MAX_BYTES, VOICE_MAX_MS, bubbleText, formatClock, voiceExt } from './voice';
+import { BusyButton } from '../../../components/BusyButton';
 
 /**
  * EXT-02 §6.4 : « Voix off » dans le panneau de 320 px. Une piste par étape, 2 min et 5 Mo au plus.
@@ -432,16 +433,18 @@ export function VoiceFields({
             )}
             {tab === 'import' && !fresh && (
               <div className="vo-import">
-                <button
-                  type="button"
+                <BusyButton
+                  bare
                   className="btn btn-secondary btn-sm"
+                  icon={<Upload aria-hidden="true" />}
+                  busy={sending}
+                  busyLabel={t('dropzone.sendingShort')}
                   disabled={busy}
                   aria-controls="voicefields-file"
                   onClick={() => file.current?.click()}
                 >
-                  <Upload aria-hidden="true" />
-                  {sending ? t('dropzone.sendingShort') : t('dropzone.import')}
-                </button>
+                  {t('dropzone.import')}
+                </BusyButton>
                 {sending && <UploadBar label={t('editor.voice.sending')} />}
                 <span className="help">{t('editor.voice.importHelp')}</span>
               </div>

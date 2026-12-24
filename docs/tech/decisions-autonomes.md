@@ -518,7 +518,6 @@ la règle des composants partagés, et note ici chaque décision : contexte, cho
   L'e2e mouvement vérifie ce fondu (0,12 s, opacité seule) au lieu de « aucune animation ». Les toasts n'ont pas
   d'animation : rien à changer.
 
-
 ## 02/12 : chantier CSS, étape 0 (outillage)
 
 Plan : `docs/tech/plan-css.md`. Aucun CSS de l'app n'est modifié à cette étape.
@@ -567,7 +566,6 @@ Plan : `docs/tech/plan-css.md`. Aucun CSS de l'app n'est modifié à cette étap
 - **get_invitation** rend désormais l'adresse masquée (§4 : jamais d'adresse complète).
 - **Types** : `database.ts` est un fichier généré, non modifié à la main ; la RPC n'est pas encore appelée par l'app
   (lot B). Régénération demandée au chef.
-
 
 ## 2026-12-02 · Types régénérés depuis les migrations
 
@@ -967,6 +965,7 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 - **Vidéo d'essai des e2e** (`e2e/fixture-video.webm`) : même image et même durée, son remplacé par un son qui varie
   (l'ancien était un son continu, l'onde faisait un bloc). Nouvelle vidéo muette de 16 Ko pour « Aucun son
   enregistré » (`e2e/fixture-video-muette.webm`).
+
 ## 2026-12-02 · Rangement G3 : Analytics et Console
 
 - **Déplacements seuls**, éléments partagés sortis en premier (`analyticsShared.ts`, `consoleAi.ts`).
@@ -1183,6 +1182,7 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   côté serveur et côté base.
 - **Raison** : même mécanisme que les règles existantes, aucun modèle écrit en dur dans le code. L'écran de la Console
   n'affiche pas encore ces trois règles : il attend la maquette de l'UX (aucune UI de l'agent en A0).
+
 ## 2026-12-03 · Rangement A6 : mises à jour mineures des dépendances
 
 - **Mises à jour faites** (correctifs et mineures, aucune majeure) : `react-router-dom` 7.18.5 → 7.18.7,
@@ -1235,6 +1235,7 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   ils varient autant entre deux passages de la même version (enregistrement différé, vitesse de chargement).
 - **Rouges en local, identiques avant et après** (mêmes vérifications, mêmes requêtes) : `presence`,
   `editeur-donnees`, `capture-etapes`, `texte-alternatif`. Signalés au chef d'orchestre.
+
 ## 07/12 · Console « Auto par niveau » (L41 §4) : l'assistant actuel passe par Équilibré
 
 - **Contexte** : la maquette l41-auto-par-niveau remplace les règles « Demandes courtes » et « Analyse de toute la
@@ -1278,6 +1279,7 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   comme après (4 mesures de chaque côté).
 - **`dashboard`** a eu 3 vérifications rouges au premier passage, pendant que le serveur de développement
   recompilait ; relancé trois fois sur la version rangée, il passe en entier (31 sur 31).
+
 ## 07/12 · PageHeader étroit (COMP-01 §12.1) : largeur mesurée, libellé « Plus d'actions »
 
 - **Contexte** : la règle demande une requête de conteneur sur le PageHeader (moins de 600 px de large) et un bouton
@@ -1328,6 +1330,7 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
   ajoutés à `mot-de-passe.e2e` reproduisent les deux mécanismes sans dépendre du rythme (images retenues puis
   rendues, `beforeinput` seul) ; ils échouent avec l'ancien code et passent avec le nouveau.
 - **Raison** : la cause touche la sécurité du champ (une valeur non saisie ne doit jamais être révélable).
+
 ## 2026-12-07 · Rangement D5 : accès aux données du socle et des écrans isolés
 
 - **Sept modules, un commit chacun, 41 appels** : `auth/api.ts` (4 : session, écoute de la session, déconnexion,
@@ -1356,7 +1359,7 @@ Mission élargie au rangement complet par le propriétaire (confirmé dans la se
 
 - **Surcharges sans ambiguïté** (option A, choisie par le chef) : `survey_results(p_demo, p_source, p_from?, p_to?)`,
   `choice_results(p_demo, p_source, p_from?, p_to?)` et `segment_count(p_workspace, p_segment, p_demo, p_source,
-  p_from, p_to?)`. Le nouveau paramètre est obligatoire et placé avant ceux qui ont une valeur par défaut : un appel
+p_from, p_to?)`. Le nouveau paramètre est obligatoire et placé avant ceux qui ont une valeur par défaut : un appel
   sans lui n'atteint que l'ancienne fonction, un appel avec lui (null = tout) que la nouvelle. Aucun drop, pas de
   noms en double. Prouvé par pgTAP en appels nommés, comme PostgREST.
 - **Limite** : un appel positionnel avec un littéral non typé en deuxième position (`survey_results(demo, '2026-…')`)
@@ -2800,7 +2803,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   le titre ; « Réessayer » seulement pour une cause inconnue. SCORM et hors ligne (Diffuser) prennent les mêmes
   phrases (code `REFUSED` qui garde la cause) ; « Réessayer » du SCORM masqué pour une cause connue.
 
-
 ## 16/12 · L27 (b) : version accessible fabriquée par le serveur
 
 - Copie groupée pour Deno faite avec Vite (mode bibliothèque), déjà dépendance de l'app : aucune nouvelle dépendance.
@@ -2898,7 +2900,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   lint), puis déplacés tels quels dans `archive/extension/` au commit suivant (déplacement seul).
 - Espaces avant « : » : seules les 5 demandées (frStrings.ts) sont corrigées, avec un test sur frStrings. Les textes
   de la vérification HTML (10) et de la revue vidéo (17) en ont encore : signalé au chef.
-
 
 ## 16/12 · LOT3-01 P1-4 : état vide des panneaux de l'éditeur (recette UX du 16/12)
 
@@ -3409,11 +3410,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   - onde qui bat pendant le calcul ;
   - onde réelle, 32 barres ;
   - barres basses et égales si la lecture échoue.
-  Le calcul reprend celui de la frise vidéo (`video/waveform.ts`, crêtes décodées à 8 kHz). Une onde calculée est
-  gardée par adresse ; un échec n'est pas gardé, pour réessayer à la prochaine adresse. Les barres font 2 px au plus
-  et s'affinent jusqu'à 1 px avec un écart minimal de 1 px : à 32 barres, elles débordaient sous la durée
-  « 0:00 / 0:01 » pendant la lecture. La pulsation s'arrête en mouvement réduit (spec). L'attente du bouton Aperçu
-  (`.vo-pv-wait`) n'est pas modifiée.
+    Le calcul reprend celui de la frise vidéo (`video/waveform.ts`, crêtes décodées à 8 kHz). Une onde calculée est
+    gardée par adresse ; un échec n'est pas gardé, pour réessayer à la prochaine adresse. Les barres font 2 px au plus
+    et s'affinent jusqu'à 1 px avec un écart minimal de 1 px : à 32 barres, elles débordaient sous la durée
+    « 0:00 / 0:01 » pendant la lecture. La pulsation s'arrête en mouvement réduit (spec). L'attente du bouton Aperçu
+    (`.vo-pv-wait`) n'est pas modifiée.
 
 ## 19/12 · Retours r095 à r105 : choix faits sans spec précise
 
@@ -3431,9 +3432,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   - la fonction « Traduire » de Paramètres › Assistance IA est cachée elle aussi ;
   - le bandeau de la console ne cite plus « Traduction » ;
   - le PDF est déclaré en français aussi côté serveur (`exports/lib.ts`).
-  `translate_texts` est retiré des M livrées : il n'est plus déclaré au modèle, mais son code et ses libellés
-  d'historique restent. Le champ `language` de `set_player_settings` est retiré du schéma et refusé par le
-  navigateur.
+    `translate_texts` est retiré des M livrées : il n'est plus déclaré au modèle, mais son code et ses libellés
+    d'historique restent. Le champ `language` de `set_player_settings` est retiré du schéma et refusé par le
+    navigateur.
 - Le lecteur public a un bouton de langue (« Langue : français », e2e player-refonte), alors que l'inventaire r105
   dit « rien à faire ». Je n'y ai pas touché ; c'est signalé au chef.
 
@@ -3781,3 +3782,29 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   « Autoriser », avant de créer le code. « Réessayer » revient à la question et n'autorise jamais à la place de la
   personne. Une demande remplacée par une plus récente s'affiche comme expirée. Sans réponse de l'extension : 5 s pour le
   contrôle (« introuvable »), 20 s pour la connexion (« n'a pas abouti »).
+
+## 24 décembre 2026 : bouton occupé, saisie animée, filtre de source (demandes UX du 24/12)
+
+- Bouton occupé (règle précisée par l'UX) : `components/BusyButton.tsx`, utilisé par tous les boutons qui affichaient déjà
+  un texte en cours. Libellé et largeur gardés, roue, texte en cours annoncé seulement. Il n'est pas `disabled` pendant
+  l'action, mais ignore les clics et l'envoi du formulaire : le focus clavier y reste. « Publier » n'affiche donc plus
+  « 3/12 ».
+- Champ à variables sur une ligne : les `*` et les `[ ]( )` restent des caractères (avant, le champ ne savait pas les
+  afficher). Un texte trop long est coupé à l'écran aussi, jamais au milieu d'une variable.
+- Filtre de source des visiteurs : la demande de sélection aux flèches en fait un groupe de choix (`radiogroup`), avec un
+  seul arrêt de tabulation.
+- Canevas de l'éditeur : le texte de la saisie animée montre l'exemple de la variable, plus son code.
+
+## 24 décembre 2026 : r013, capture en direct, côté app
+
+- L'app interroge l'extension toutes les 2 s pendant une capture, toutes les 10 s sinon, et seulement si la page est
+  visible. Extension absente ou ancienne : plus d'appel avant le retour sur la page.
+- Une étape porte le nom accessible « Étape 3, Créer un contact, Non envoyée » : la spec dit « Étape 3, non envoyée », mais
+  le nom doit contenir le titre affiché (WCAG 2.5.3).
+- À la limite du plan, la phrase nomme le plan suivant (Free vers Pro, Pro vers Business), pas toujours « Pro ».
+- La capture disparaît sans « envoyée » alors que la page était masquée ou l'envoi en cours : la vue lit la base pour
+  savoir si la démo est arrivée, elle n'annonce jamais une annulation dans le doute.
+- Éditeur réduit sous 1 024 px pendant une capture : le bandeau et les étapes provisoires restent, en lecture. Si la page
+  est rechargée dans cette largeur, ils reviennent avec la fenêtre large.
+- Capture lancée depuis le popup vers une démo existante : l'éditeur de cette démo ne la montre pas (il ne suit que les
+  ajouts qu'il a lancés) ; sa carte dans Mes démos porte la pastille.

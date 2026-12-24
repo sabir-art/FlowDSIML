@@ -3,6 +3,11 @@
 .cap-anim .help + .help {
   margin-top: 6px;
 }
+/* Saisie animée : aide sous le champ à variables */
+.cap-anim .cap-typed-field > .help {
+  display: block;
+  margin-top: 6px;
+}
 .cap-anim > .t-label {
   display: block;
   margin: 12px 0 6px;
@@ -156,4 +161,31 @@
 }
 .cap-field-mark:not(.is-playing) .cap-typed {
   background: rgb(255 255 255 / 85%);
+}
+
+/* ===== r013 : étape encore dans le navigateur, à la place du canevas et du panneau ===== */
+.cap-live {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--fd-color-content-bg);
+}
+.cap-live-note {
+  flex: none;
+  width: 280px;
+  padding: 16px;
+  border-left: 1px solid var(--fd-color-border);
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text-muted);
+  font: 400 13px / 1.45 var(--fd-font-sans);
+}
+.cap-live-note > b {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--fd-color-text);
+  font-weight: 700;
+}
+.cap-live-note > p {
+  margin: 12px 0 0;
 }

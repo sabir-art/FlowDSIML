@@ -1,4 +1,4 @@
-import { AlertTriangle, Loader2, Rocket } from 'lucide-react';
+import { AlertTriangle, Rocket } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { branchIssues } from './branch';
 import { publishedColumns, useDataset } from './data/datasetStore';
@@ -7,7 +7,6 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { canPublishWith, useShareRules } from '../../lib/shareRules';
 import { isOnline } from '../../lib/demoState';
-import { Button } from '@flowdsiml/ui';
 import { publishDemo } from '../../lib/publish';
 import {
   liveVersion,
@@ -29,6 +28,7 @@ import { buildDraftManifest, sandboxOf } from './draftManifest';
 import { asSettings } from './types';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useToast } from '../../components/Toast';
+import { BusyButton } from '../../components/BusyButton';
 
 export function PublishButton({
   editor,
@@ -333,21 +333,19 @@ export function PublishButton({
       )}
       <span className="publish-wrap">
         {!hideButton && (
-          <Button
-            variant={variant}
-            icon={progress ? <Loader2 className="spin" /> : <Rocket />}
+          <BusyButton
+            variant={variant === 'primary' ? 'primary' : undefined}
+            icon={<Rocket />}
+            busy={progress !== null}
+            busyLabel={t('publish.publishing')}
             onClick={() => !restricted && void publish()}
-            disabled={progress !== null || !editor.steps.length}
+            disabled={!editor.steps.length}
             aria-disabled={restricted || undefined}
             aria-describedby={restricted ? 'publish-restricted' : undefined}
             title={restricted ? t('rules.errPublish') : undefined}
           >
-            {progress
-              ? `${t('publish.publishing')} ${progress}`
-              : isOnline(demo)
-                ? (republishLabel ?? t('publish.republish'))
-                : t('publish.publish')}
-          </Button>
+            {isOnline(demo) ? (republishLabel ?? t('publish.republish')) : t('publish.publish')}
+          </BusyButton>
         )}
         {error && (
           <span role="alert" className="publish-error">

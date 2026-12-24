@@ -57,6 +57,7 @@ import { useTranslation } from 'react-i18next';
 import { useToast } from '../../components/Toast';
 import { useFlip } from '../../lib/flip';
 import { CaptureMoreDialog, CaptureMoreMarker, type CaptureMore } from './capture/CaptureMore';
+import { LiveRows } from '../../components/capture/LiveParts';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { deleteFormWithUndo } from './formDelete';
 import { copyStepToClipboard, readStepClipboard, useStepClipboard, type StepClip } from './stepClipboard';
@@ -126,6 +127,8 @@ export function StepList({
     if (a.type === 'chapter') return editor.chapters.find((c) => c.id === a.chapterId)?.title || '?';
     return a.type === 'end' ? t('editor.rules.railEnd') : t('editor.rules.railUrl');
   };
+  /** r013 : numéro affiché ; les étapes en cours de capture décalent les suivantes. */
+  const num = (i: number) => capture?.number(i) ?? i + 1;
   const { current: ws } = useWorkspace();
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
@@ -525,12 +528,12 @@ export function StepList({
                   type="button"
                   className="rail-pill"
                   aria-current={i === current && !selectedFormId ? 'step' : undefined}
-                  aria-label={t('editor.stepPill', { n: i + 1, title: s.title || t('editor.untitled') })}
+                  aria-label={t('editor.stepPill', { n: num(i), title: s.title || t('editor.untitled') })}
                   data-tip={s.title || t('editor.untitled')}
                   data-tip-side="right"
                   onClick={() => onSelect(i)}
                 >
-                  {i + 1}
+                  {num(i)}
                 </button>
               </li>
             ))}
@@ -598,9 +601,7 @@ export function StepList({
         />
       )}
       <ol className="rail-list" aria-label={t('editor.railLabel')} ref={listRef}>
-        {capture?.pending && capture.pending.afterId === null && (
-          <CaptureMoreMarker n={0} receiving={capture.receiving} />
-        )}
+        {capture?.pending && capture.at < 0 && <CaptureProvisional capture={capture} />}
         {editor.steps.map((s, i) => {
           // F7 : vignette d'une étape vidéo = image de sa première pause, sinon icône de lecture
           const firstFrame = s.kind === 'video' ? Object.values(asVideo(s.video).frames)[0] : undefined;
@@ -626,7 +627,7 @@ export function StepList({
                     </span>
                     <span className="meta">
                       <b>{form.title || t('editor.leadForm')}</b>
-                      <span className="icons">{t('editor.form.beforeStep', { n: i + 1 })}</span>
+                      <span className="icons">{t('editor.form.beforeStep', { n: num(i) })}</span>
                     </span>
                   </button>
                   {/* Même menu ⋯ que les étapes, avec les entrées qui valent pour un formulaire */}
@@ -720,7 +721,7 @@ export function StepList({
                 <button
                   type="button"
                   className={`step${grabbed === i ? ' is-grabbed' : ''}`}
-                  aria-current={i === current && !selectedFormId ? 'step' : undefined}
+                  aria-current={i === current && !selectedFormId && !capture?.picked ? 'step' : undefined}
                   data-step-index={i}
                   onClick={() => onSelect(i)}
                   onKeyDown={(e) => {
@@ -742,7 +743,7 @@ export function StepList({
                       <GripVertical />
                     </span>
                   )}
-                  <span className="n">{i + 1}</span>
+                  <span className="n">{num(i)}</span>
                   <span className="th">
                     {url ? (
                       <>
@@ -837,7 +838,7 @@ export function StepList({
                     <button
                       type="button"
                       className="rail-act"
-                      aria-label={t('editor.stepMenu.playFrom', { n: i + 1 })}
+                      aria-label={t('editor.stepMenu.playFrom', { n: num(i) })}
                       title={t('editor.stepMenu.playFromShort')}
                       onClick={() => onPlayFrom(i)}
                     >
@@ -845,13 +846,11 @@ export function StepList({
                     </button>
                   )}
                   {!readOnly && (
-                    <Menu wide label={t('editor.stepMenu.actions', { n: i + 1 })} items={stepMenu(s, i)} />
+                    <Menu wide label={t('editor.stepMenu.actions', { n: num(i) })} items={stepMenu(s, i)} />
                   )}
                 </span>
               </li>
-              {capture?.pending?.afterId === s.id && (
-                <CaptureMoreMarker n={i + 1} receiving={capture.receiving} />
-              )}
+              {capture?.pending && capture.at === i && <CaptureProvisional capture={capture} />}
             </Fragment>
           );
         })}
@@ -884,6 +883,27 @@ export function StepList({
                   })}
           </span>
         </Link>
+      )}
+    </>
+  );
+}
+
+/** r013 : étapes que l'extension garde encore dans le navigateur, puis l'endroit où arrivent les suivantes. */
+function CaptureProvisional({ capture }: { capture: CaptureMore }) {
+  const { live, at } = capture;
+  return (
+    <>
+      {live && (
+        <LiveRows
+          live={live}
+          thumbs={capture.thumbs}
+          from={at + 2}
+          selected={capture.picked?.id ?? null}
+          onSelect={capture.pick}
+        />
+      )}
+      {(!live || live.state === 'recording' || live.state === 'paused') && (
+        <CaptureMoreMarker n={at + 1 + (live?.steps.length ?? 0)} receiving={capture.receiving} />
       )}
     </>
   );

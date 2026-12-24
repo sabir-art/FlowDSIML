@@ -69,10 +69,6 @@
   gap: 8px;
   margin-top: 16px;
 }
-/* Assez large pour « Connexion… » et sa roue : le bouton ne bouge pas */
-.xc-go {
-  min-width: 136px;
-}
 /* ===== Icône d'un état ===== */
 .xc-ico {
   display: grid;

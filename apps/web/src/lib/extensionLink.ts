@@ -133,3 +133,15 @@ export const checkConnect = (nonce: string) =>
 /** Après « Autoriser » : donne le code à l'extension, qui répond une fois sa session ouverte. */
 export const sendConnect = (nonce: string, code: string) =>
   within(20_000, ask<ConnectReply>({ type: 'fd:connect', nonce, code }));
+
+/**
+ * Capture en direct (r013, docs/tech/capture-en-direct.md §4.2) : l'extension montre les étapes qu'elle garde dans le
+ * navigateur, déjà floutées. Rien ne vient du serveur, rien n'y va ; la réponse brute est contrôlée par lib/liveCapture.
+ */
+export const askLive = (demoId: string | null, have: string[]) =>
+  ask<Record<string, unknown>>({ type: 'fd:live', demoId, have });
+/** Étape choisie, en grand, pour le canevas (même flou que la vignette). */
+export const askLiveImage = (id: string) =>
+  ask<{ ok: boolean; image?: unknown }>({ type: 'fd:live-image', id });
+/** Met devant l'onglet de la capture, ou celui de la vérification. */
+export const focusLive = () => ask<{ ok: boolean }>({ type: 'fd:live-focus' });
