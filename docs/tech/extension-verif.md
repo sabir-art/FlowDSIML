@@ -49,6 +49,7 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 >   maintenant dans la copie HTML.
 > - La copie HTML ne masque plus l'en-tête, les menus ou les boutons d'un site qui a une feuille de style
 >   pour l'impression, et elle est beaucoup plus rapide sur les sites riches en icônes.
+> - La copie HTML d'une page avec un très grand tableau ne reste plus bloquée de longues secondes.
 > - Dans une copie HTML, un agenda ou un tableau s'ouvre là où vous l'aviez fait défiler, et non plus
 >   tout en haut.
 > - Les étapes portent de meilleurs noms dans les logiciels métier : un menu réduit à ses icônes donne
