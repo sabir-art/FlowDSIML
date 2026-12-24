@@ -71,6 +71,22 @@ describe('clickedLabel : nom d’un élément cliqué (captures et vidéo)', () 
       '<label for="u">Username</label><div><input id="u" type="text" value="demo"></div>';
     expect(clickedLabel(document.getElementById('u')!)).toBe('Username');
   });
+  it('lien de menu replié en icônes : le nom porté par son icône (lot 18, vrai CRM)', () => {
+    document.body.innerHTML =
+      '<a id="m" href="#Account"><span title="Accounts"><span class="icone"></span></span><span style="display:none">Accounts</span></a>';
+    expect(clickedLabel(document.getElementById('m')!)).toBe('Accounts');
+  });
+  it('symbole seul ou identifiant technique : pas un nom, on prend le titre s’il existe (lot 18)', () => {
+    document.body.innerHTML =
+      '<button id="a">▼</button><button id="b" title="Trier">▼</button><span id="c" tabindex="0">2ea63b97-f355-30e0-b36d-94775f8876e9</span>';
+    expect(clickedLabel(document.getElementById('a')!)).toBe('');
+    expect(clickedLabel(document.getElementById('b')!)).toBe('Trier');
+    expect(clickedLabel(document.getElementById('c')!)).toBe('');
+  });
+  it('cellule « flèche puis texte » : la ligne qui nomme, pas la flèche (lot 18, vrai tableur)', () => {
+    document.body.innerHTML = '<div id="d" tabindex="0">▼\nLaptop stand</div>';
+    expect(clickedLabel(document.getElementById('d')!)).toBe('Laptop stand');
+  });
   it('bouton : son texte, comme avant', () => {
     document.body.innerHTML = '<button id="b">Sign in</button>';
     expect(clickedLabel(document.getElementById('b')!)).toBe('Sign in');

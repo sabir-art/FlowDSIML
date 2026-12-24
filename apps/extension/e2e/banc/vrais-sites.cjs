@@ -327,6 +327,8 @@ const SITES = [
   ...require('./vrais-sites-lot15.cjs')({ clic, pause }),
   // ── Lot 16 : éditeurs de texte, tableaux, cartes et graphiques (canevas), sites en français ──
   ...require('./vrais-sites-lot16.cjs')({ clic, pause }),
+  // ── Lot 18 : logiciels métier avec démo publique (CRM, gestion, parc, agenda, tableurs) ──
+  ...require('./vrais-sites-lot18.cjs')({ clic, pause }),
 ];
 
 // ───────────────────────── 2. Navigateur et extension ─────────────────────────
