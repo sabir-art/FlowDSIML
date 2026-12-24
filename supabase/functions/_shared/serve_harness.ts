@@ -11,6 +11,8 @@ export interface Call {
   body: string;
   /** En-tête Authorization de l'appel (jeton vérifié par Auth, clé de service). */
   auth: string | null;
+  /** Dépôt dans le stockage : « true » si le fichier peut remplacer celui qui existe. */
+  upsert: string | null;
 }
 
 export const FAKE_ENV: Record<string, string> = {
@@ -38,6 +40,7 @@ export async function loadFunction(
       method: req.method,
       body: await req.text(),
       auth: req.headers.get('authorization'),
+      upsert: req.headers.get('x-upsert'),
     };
     calls.push(call);
     return respond(call);
