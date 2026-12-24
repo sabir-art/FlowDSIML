@@ -183,92 +183,105 @@ const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ').trim();
   await shot(page, 'vide');
   await page.keyboard.press('Escape');
 
-  // ===== Éditeur : menu « ⋯ » d'une étape =====
-  await page.goto(`${APP}/#/demos/${crm.id}/edit`);
-  const stepMenu = async (n) => {
-    await page
-      .getByRole('button', { name: `Actions de l’étape ${n}` })
-      .first()
-      .click();
-    return page.getByRole('menu');
-  };
-  m = await stepMenu(2);
-  ok(
-    (await m.getByRole('menuitem', { name: 'Revenir à la vignette par défaut' }).count()) === 1 &&
-      (await m.getByRole('menuitem', { name: 'Utiliser comme vignette' }).count()) === 0,
-    'éditeur : l’étape qui sert de vignette propose « Revenir à la vignette par défaut »',
-  );
-  await page.keyboard.press('Escape');
-  m = await stepMenu(1);
-  await m.getByRole('menuitem', { name: 'Utiliser comme vignette' }).click();
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll('.toasts .toast-text')].some((x) =>
-      /Vignette de la démo mise à jour\./.test(x.textContent),
-    ),
-  );
-  const saved = async () => {
-    for (let i = 0; i < 40 && !/\/cover-s1-/.test(row().cover_path || ''); i++)
-      await page.waitForTimeout(100);
-    return row().cover_path || '';
-  };
-  ok(
-    /\/cover-s1-[a-z0-9]+\.webp$/.test(await saved()),
-    `éditeur : étape 1 en vignette, enregistrée (${row().cover_path})`,
-  );
-  m = await stepMenu(1);
-  ok(
-    (await m.getByRole('menuitem', { name: 'Revenir à la vignette par défaut' }).count()) === 1,
-    'éditeur : le menu de l’étape 1 propose ensuite le retour',
-  );
-  await page.keyboard.press('Escape');
-  m = await stepMenu(3);
-  ok(
-    (await m.getByRole('menuitem', { name: /vignette/ }).count()) === 0,
-    'éditeur : étape sans image (texte), aucune entrée de vignette',
-  );
-  await page.keyboard.press('Escape');
+  // ===== Éditeur =====
+  // Sous 1024 px, l'éditeur n'est pas disponible (LOT3-01 : « L’éditeur s’utilise sur ordinateur ») : ses menus
+  // d'étape n'existent pas, on vérifie seulement l'avis.
+  if (WIDTH < 1024) {
+    await page.goto(`${APP}/#/demos/${crm.id}/edit`);
+    await page.getByText('L’éditeur s’utilise sur ordinateur').waitFor();
+    ok(
+      (await page.getByRole('button', { name: /Actions de l’étape/ }).count()) === 0,
+      'éditeur étroit : avis, sans menu d’étape',
+    );
+  } else {
+    // ===== Éditeur : menu « ⋯ » d'une étape =====
+    await page.goto(`${APP}/#/demos/${crm.id}/edit`);
+    const stepMenu = async (n) => {
+      await page
+        .getByRole('button', { name: `Actions de l’étape ${n}` })
+        .first()
+        .click();
+      return page.getByRole('menu');
+    };
+    m = await stepMenu(2);
+    ok(
+      (await m.getByRole('menuitem', { name: 'Revenir à la vignette par défaut' }).count()) === 1 &&
+        (await m.getByRole('menuitem', { name: 'Utiliser comme vignette' }).count()) === 0,
+      'éditeur : l’étape qui sert de vignette propose « Revenir à la vignette par défaut »',
+    );
+    await page.keyboard.press('Escape');
+    m = await stepMenu(1);
+    await m.getByRole('menuitem', { name: 'Utiliser comme vignette' }).click();
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.toasts .toast-text')].some((x) =>
+        /Vignette de la démo mise à jour\./.test(x.textContent),
+      ),
+    );
+    const saved = async () => {
+      for (let i = 0; i < 40 && !/\/cover-s1-/.test(row().cover_path || ''); i++)
+        await page.waitForTimeout(100);
+      return row().cover_path || '';
+    };
+    ok(
+      /\/cover-s1-[a-z0-9]+\.webp$/.test(await saved()),
+      `éditeur : étape 1 en vignette, enregistrée (${row().cover_path})`,
+    );
+    m = await stepMenu(1);
+    ok(
+      (await m.getByRole('menuitem', { name: 'Revenir à la vignette par défaut' }).count()) === 1,
+      'éditeur : le menu de l’étape 1 propose ensuite le retour',
+    );
+    await page.keyboard.press('Escape');
+    m = await stepMenu(3);
+    ok(
+      (await m.getByRole('menuitem', { name: /vignette/ }).count()) === 0,
+      'éditeur : étape sans image (texte), aucune entrée de vignette',
+    );
+    await page.keyboard.press('Escape');
 
-  // ===== Éditeur : étape vidéo, image affichée =====
-  const vs = seed();
-  const vbase = vs.tables.steps.find((x) => x.demo_id === crm.id);
-  vs.tables.steps.unshift({
-    ...vbase,
-    id: 'vid-1',
-    position: 0,
-    kind: 'video',
-    title: 'Saisie filmée',
-    image_path: null,
-    video_path: `${crm.workspace_id}/${crm.id}/0b5c1f0e-0000-4000-8000-0000000000c1.webm`,
-    video_duration_ms: 12000,
-    video: { pauses: [], captions: [], frames: {} },
-  });
-  vs.tables.steps.filter((x) => x.id !== 'vid-1' && x.demo_id === crm.id).forEach((x) => (x.position += 1));
-  const vp = await open(vs);
-  await vp.page.goto(`${APP}/#/demos/${crm.id}/edit`);
-  const video = vp.page.locator('.vd-stage video');
-  await video.waitFor();
-  await vp.page.waitForFunction(() => document.querySelector('.vd-stage video')?.readyState >= 2);
-  await vp.page.getByRole('button', { name: 'Actions de l’étape 1' }).first().click();
-  const frameItem = vp.page.getByRole('menuitem', { name: 'Utiliser l’image affichée comme vignette' });
-  ok(
-    (await frameItem.count()) === 1,
-    'éditeur, vidéo affichée : « Utiliser l’image affichée comme vignette »',
-  );
-  await frameItem.click();
-  const vrow = () => vp.state.tables.demos.find((d) => d.id === crm.id);
-  for (let i = 0; i < 40 && !/\/cover-vid-1-/.test(vrow().cover_path || ''); i++)
-    await vp.page.waitForTimeout(100);
-  ok(
-    /\/cover-vid-1-[a-z0-9]+\.webp$/.test(vrow().cover_path || '') &&
-      !!vp.state.storage[`captures/${vrow().cover_path}`],
-    `éditeur, vidéo : image de la vidéo enregistrée en vignette (${vrow().cover_path})`,
-  );
-  await vp.page.getByRole('button', { name: 'Actions de l’étape 2' }).first().click();
-  ok(
-    (await vp.page.getByRole('menuitem', { name: 'Utiliser l’image affichée comme vignette' }).count()) === 0,
-    'éditeur : l’entrée vidéo n’est pas proposée sur une autre étape',
-  );
-  await vp.page.keyboard.press('Escape');
+    // ===== Éditeur : étape vidéo, image affichée =====
+    const vs = seed();
+    const vbase = vs.tables.steps.find((x) => x.demo_id === crm.id);
+    vs.tables.steps.unshift({
+      ...vbase,
+      id: 'vid-1',
+      position: 0,
+      kind: 'video',
+      title: 'Saisie filmée',
+      image_path: null,
+      video_path: `${crm.workspace_id}/${crm.id}/0b5c1f0e-0000-4000-8000-0000000000c1.webm`,
+      video_duration_ms: 12000,
+      video: { pauses: [], captions: [], frames: {} },
+    });
+    vs.tables.steps.filter((x) => x.id !== 'vid-1' && x.demo_id === crm.id).forEach((x) => (x.position += 1));
+    const vp = await open(vs);
+    await vp.page.goto(`${APP}/#/demos/${crm.id}/edit`);
+    const video = vp.page.locator('.vd-stage video');
+    await video.waitFor();
+    await vp.page.waitForFunction(() => document.querySelector('.vd-stage video')?.readyState >= 2);
+    await vp.page.getByRole('button', { name: 'Actions de l’étape 1' }).first().click();
+    const frameItem = vp.page.getByRole('menuitem', { name: 'Utiliser l’image affichée comme vignette' });
+    ok(
+      (await frameItem.count()) === 1,
+      'éditeur, vidéo affichée : « Utiliser l’image affichée comme vignette »',
+    );
+    await frameItem.click();
+    const vrow = () => vp.state.tables.demos.find((d) => d.id === crm.id);
+    for (let i = 0; i < 40 && !/\/cover-vid-1-/.test(vrow().cover_path || ''); i++)
+      await vp.page.waitForTimeout(100);
+    ok(
+      /\/cover-vid-1-[a-z0-9]+\.webp$/.test(vrow().cover_path || '') &&
+        !!vp.state.storage[`captures/${vrow().cover_path}`],
+      `éditeur, vidéo : image de la vidéo enregistrée en vignette (${vrow().cover_path})`,
+    );
+    await vp.page.getByRole('button', { name: 'Actions de l’étape 2' }).first().click();
+    ok(
+      (await vp.page.getByRole('menuitem', { name: 'Utiliser l’image affichée comme vignette' }).count()) ===
+        0,
+      'éditeur : l’entrée vidéo n’est pas proposée sur une autre étape',
+    );
+    await vp.page.keyboard.press('Escape');
+  }
 
   // ===== Lecteur : aucune entrée =====
   const v = seed();
