@@ -11,6 +11,7 @@ Le dev extension a fait 8 propositions avant de coder (constats sur 11 sites pub
 | P5 | **Oui : « Clic n »** | Un repère vidéo sans nom s'appelle « Clic 3 », numéroté dans l'ordre des repères. Jamais de ligne vide. |
 | P6 | **Oui, bouton « Réduire » seulement** (pas de glisser) | Un bouton `chevron-down` en fin de barre, `aria-label="Réduire la barre"`. Une fois réduite, la barre devient une **pastille** de 44 px en bas à droite (16 px des bords) : point rouge d'enregistrement (fixe si mouvement réduit) et compteur (« 4 »), `aria-label="Capture en cours, 4 étapes. Afficher la barre"`. Un clic ou Entrée sur la pastille rouvre la barre. **La capture continue** pendant la réduction, et les clics sur la pastille ne sont jamais capturés. L'état réduit est gardé pendant la capture (y compris au changement de page) et oublié à la fin. Les cartes d'information (étape capturée, étape manquée, cadre) s'affichent au-dessus de la pastille, en plus petit. Aucune nouvelle permission. |
 | P7 | **Oui** | La pastille d'une vignette est masquée à 0. À partir de 1, elle porte `title` et `aria-label` « n zones floutées » (« 1 zone floutée »). |
+| P9 | **Oui** | En vidéo, comme en captures d'écran, les clics dans un **cadre du même site** deviennent des repères de chapitre, avec la même règle de nom (P4, P5), et sans annonce. Pour un **cadre d'un autre site**, l'annonce « Les clics dans ce cadre ne sont pas repérés. » est inchangée. Aucune nouvelle permission. Dans le test des cadres, l'annonce vidéo se vérifie désormais sur le cadre de l'autre site, et on ajoute un contrôle : un clic dans le cadre du même site donne un repère nommé. |
 | P8 | **Pour le dev principal** (signalé au chef) | Dans « Liens externes », quand l'élément a un texte visible, on ne lui ajoute pas le `title` de l'icône : « GitHub », pas « GitHub GitHub ». |
 
 ## Recette
@@ -26,3 +27,4 @@ Le dev extension a fait 8 propositions avant de coder (constats sur 11 sites pub
   - au clavier : Tab atteint la pastille, et Entrée la rouvre ;
   - à 360 px de large : la pastille ne recouvre rien d'important.
 - **P7 :** aucune pastille « 0 ».
+- **P9 :** en vidéo, sur une page avec un cadre du même site (liste triable), chaque clic dans le cadre donne un repère nommé. Avec un cadre d'un autre site, l'annonce s'affiche une fois.
