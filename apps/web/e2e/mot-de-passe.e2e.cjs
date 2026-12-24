@@ -80,8 +80,22 @@ const VALIDE = 'Acmedemo2026!';
         (await page.locator('.fd-pw-meter__bar .is-on').count()) === 1,
       `${tag} : une règle manque, la jauge reste à « Faible » (1 segment)`,
     );
-    await page.getByRole('status').filter({ hasText: 'règles sur 5 respectées' }).waitFor();
-    ok(true, `${tag} : « 3 règles sur 5 respectées » annoncé après la frappe`);
+    // r109 C1 : une seule annonce, à la soumission ; rien pendant la frappe
+    await page.waitForTimeout(1200);
+    const said = page.getByRole('status').filter({ hasText: /\S/ });
+    ok((await said.count()) === 0, `${tag} : aucune annonce pendant la frappe`);
+    const icon = await page
+      .locator('#password-rules li.is-todo svg')
+      .first()
+      .evaluate((e) => {
+        const probe = document.createElement('i');
+        probe.style.color = 'var(--fd-color-text-subtle)';
+        document.body.append(probe);
+        const want = getComputedStyle(probe).color;
+        probe.remove();
+        return getComputedStyle(e).color === want;
+      });
+    ok(icon, `${tag} : règle en attente, icône en text-subtle`);
 
     // Œil : apparu avec la frappe ; affiche, garde le focus et le curseur ; indépendant de l'autre champ
     ok(
@@ -150,24 +164,27 @@ const VALIDE = 'Acmedemo2026!';
     );
     if (theme === 'light') await axe(page, 'Nouveau mot de passe, saisie');
 
-    // Envoi avec une règle manquante : rien n'est envoyé, l'erreur dit quoi faire
+    // Envoi avec des règles manquantes : rien n'est envoyé, la liste dit quoi faire, sans phrase en double (r109 C1)
     const submit = page.getByRole('button', { name: 'Mettre à jour le mot de passe' });
     ok(!(await submit.isDisabled()), `${tag} : le bouton d’envoi n’est jamais désactivé`);
     await submit.click();
     const err = page.locator('#password-error');
-    await err.waitFor();
+    await page.locator('#password-rules li.is-failed').first().waitFor();
     ok(
-      sp(await err.innerText()) ===
-        'Ajoutez au moins un chiffre et un caractère spécial (par ex. ! ? # @).' &&
-        (await err.getAttribute('role')) === 'alert' &&
-        (await err.locator('svg.lucide-circle-alert').count()) === 1,
-      `${tag} : une phrase reprend les règles manquantes, sous le champ (alerte, icône)`,
+      (await err.count()) === 0 && (await page.getByText(/Utilisez au moins|Ajoutez au moins/).count()) === 0,
+      `${tag} : aucune phrase ne répète les règles manquantes`,
+    );
+    ok(
+      (await said.count()) === 1 &&
+        sp(await said.innerText()) === 'Le mot de passe ne respecte pas 2 règles.' &&
+        (await said.getAttribute('aria-live')) === 'polite',
+      `${tag} : une seule annonce, « Le mot de passe ne respecte pas 2 règles. »`,
     );
     ok(
       (await pw.getAttribute('aria-invalid')) === 'true' &&
-        (await pw.getAttribute('aria-describedby')) === 'password-error password-rules' &&
+        (await pw.getAttribute('aria-describedby')) === 'password-rules' &&
         (await page.evaluate(() => document.activeElement?.id)) === 'password',
-      `${tag} : champ invalide, décrit par l’erreur, focus rendu au champ`,
+      `${tag} : champ invalide, décrit par la liste, focus rendu au champ`,
     );
     ok(
       (await page.locator('#password-rules li.is-failed svg.lucide-circle-x').count()) === 2,
@@ -191,7 +208,11 @@ const VALIDE = 'Acmedemo2026!';
       ) && (await page.locator('.fd-pw-meter__bar .is-on').count()) >= 2,
       `${tag} : toutes les règles respectées, la jauge dépasse « Faible »`,
     );
-    ok((await err.count()) === 0, `${tag} : l’erreur disparaît à la correction`);
+    ok(
+      (await page.locator('#password-rules li.is-failed').count()) === 0 &&
+        (await pw.getAttribute('aria-invalid')) === null,
+      `${tag} : l’erreur disparaît à la correction`,
+    );
     await submit.click();
     await page.locator('#confirm-error').waitFor();
     ok(
@@ -214,6 +235,12 @@ const VALIDE = 'Acmedemo2026!';
       sp(await err.innerText()) === 'Choisissez un mot de passe différent de l’actuel.' &&
         state.passwordUpdates === 1,
       `${tag} : refus « identique à l’actuel » dit tel quel, pas « trop faible »`,
+    );
+    ok(
+      (await err.getAttribute('role')) === 'alert' &&
+        (await err.locator('svg.lucide-circle-alert').count()) === 1 &&
+        (await pw.getAttribute('aria-describedby')) === 'password-error password-rules',
+      `${tag} : refus du serveur en alerte sous le champ, avec son icône`,
     );
     state.passwordRefusal = {
       error_code: 'weak_password',
@@ -241,7 +268,7 @@ const VALIDE = 'Acmedemo2026!';
     await page.goto(`${APP}/#/reset-password`);
     await page.locator('#password').pressSequentially(SANS_CHIFFRE);
     await page.getByRole('button', { name: 'Mettre à jour le mot de passe' }).click();
-    await page.locator('#password-error').waitFor();
+    await page.locator('#password-rules li.is-failed').first().waitFor();
     ok(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       '390 px : pas de défilement horizontal (saisie et erreur)',
@@ -267,17 +294,33 @@ const VALIDE = 'Acmedemo2026!';
       'Inscription : œil, jauge « Faible » et cinq règles',
     );
     await page.locator('form button[type=submit]').click();
-    await page.locator('#password-error').waitFor();
+    await page.locator('#password-rules li.is-failed').first().waitFor();
     ok(
-      sp(await page.locator('#password-error').innerText()) ===
-        'Utilisez au moins 8 caractères. Ajoutez au moins une majuscule, un chiffre et un caractère spécial (par ex. ! ? # @).',
-      'Inscription : l’erreur reprend toutes les règles manquantes',
+      (await page.locator('#password-error').count()) === 0 &&
+        (await page.getByText(/Utilisez au moins|Ajoutez au moins/).count()) === 0,
+      'Inscription : pas de phrase en double de la liste',
     );
     ok(
       (await page.locator('#password-rules li.is-failed').count()) === 4,
       'Inscription : quatre règles en erreur',
     );
     await axe(page, 'Inscription, erreur de mot de passe');
+    // Mot de passe laissé vide : les cinq règles s'affichent en erreur, le champ y est relié
+    await pw.fill('');
+    await page.locator('form button[type=submit]').click();
+    await page.locator('#password-rules li.is-failed').first().waitFor();
+    ok(
+      (await page.locator('#password-rules li.is-failed').count()) === 5 &&
+        (await pw.getAttribute('aria-invalid')) === 'true' &&
+        (await pw.getAttribute('aria-describedby')) === 'password-rules',
+      'Inscription : champ vide à l’envoi, cinq règles en erreur',
+    );
+    // Connexion : le même exemple d'adresse qu'à l'inscription
+    await page.goto(`${APP}/#/login`);
+    ok(
+      (await page.locator('#email').getAttribute('placeholder')) === 'nom@entreprise.example',
+      'Connexion : exemple « nom@entreprise.example »',
+    );
     await page.close();
   }
 

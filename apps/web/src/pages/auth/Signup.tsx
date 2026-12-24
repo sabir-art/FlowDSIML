@@ -6,8 +6,13 @@ import { authRedirect } from '../../lib/supabase';
 import { resendConfirmation, signInWithOAuth, signUp } from './api';
 import { check, useAction } from '../../lib/useAction';
 import { fieldA11y, focusFirstError, validateForm, type FieldErrors } from '../../lib/validation';
-import { localPasswordError, passwordErrorMessage } from '../../lib/errors';
-import { PasswordError, PasswordMeter, PasswordRules } from '../../components/PasswordField';
+import { passwordErrorMessage } from '../../lib/errors';
+import {
+  PasswordError,
+  PasswordMeter,
+  PasswordRules,
+  passwordAccepted,
+} from '../../components/PasswordField';
 import { PasswordInput } from '@flowdsiml/ui/password-react';
 import { useAuth } from '../../auth/AuthProvider';
 import { AuthLayout, GoogleMark, MkFieldError, StepsAside } from './AuthLayout';
@@ -28,6 +33,9 @@ export function Signup() {
   const resend = useAction({ inline: true });
   const [pwTouched, setPwTouched] = useState(false);
   const [pwFailed, setPwFailed] = useState(false);
+  /** Refus du serveur (mot de passe trop courant…) : ce que la liste des règles ne dit pas. */
+  const [pwRefused, setPwRefused] = useState('');
+  const pwShown = pwTouched || !!password || pwFailed;
 
   if (user) return <Navigate to={redirect} replace />;
 
@@ -35,11 +43,11 @@ export function Signup() {
     e.preventDefault();
     const form = e.currentTarget;
     const errs = validateForm(form, t);
-    // Mot de passe : les règles de la politique, dans les mêmes phrases que les refus du serveur
-    const local = password ? localPasswordError(t, password) : null;
-    if (local) errs.password = local;
+    // Mot de passe : la liste des règles montre ce qui manque, sans phrase en double (r109 C1)
+    if (!passwordAccepted(password)) errs.password ||= t('validation.required');
     setErrors(errs);
     setPwFailed(!!errs.password);
+    setPwRefused('');
     if (focusFirstError(form, errs)) return;
     const r = await run(async () => {
       const res = await signUp({
@@ -52,7 +60,7 @@ export function Signup() {
       });
       const refused = res.error && passwordErrorMessage(t, res.error, password);
       if (refused) {
-        setErrors({ password: refused });
+        setPwRefused(refused);
         setPwFailed(true);
         document.getElementById('password')?.focus();
         return false;
@@ -189,17 +197,18 @@ export function Signup() {
                 onFocus={() => setPwTouched(true)}
                 onChange={(e) => {
                   setPassword(e.target.value);
-                  setErrors((x) => ({ ...x, password: '' }));
+                  setPwRefused('');
                   setPwFailed(false);
                 }}
-                aria-describedby={errors.password ? 'password-error password-rules' : 'password-rules'}
-                aria-invalid={errors.password ? true : undefined}
+                aria-describedby={
+                  [pwRefused && 'password-error', pwShown && 'password-rules'].filter(Boolean).join(' ') ||
+                  undefined
+                }
+                aria-invalid={pwFailed ? true : undefined}
               />
               <PasswordMeter password={password} />
-              <PasswordError id="password-error">{errors.password}</PasswordError>
-              {(pwTouched || password) && (
-                <PasswordRules id="password-rules" password={password} failed={pwFailed} />
-              )}
+              <PasswordError id="password-error">{pwRefused}</PasswordError>
+              <PasswordRules id="password-rules" password={password} shown={pwShown} failed={pwFailed} />
             </div>
             <label className="check auth-consent">
               <input

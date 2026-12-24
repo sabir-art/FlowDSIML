@@ -177,6 +177,7 @@ export function Login() {
             type="email"
             autoComplete="email"
             name="email"
+            placeholder={t('auth.emailPlaceholder')}
             required
             value={email}
             onChange={(e) => {

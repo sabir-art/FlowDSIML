@@ -621,8 +621,8 @@
     "mismatch": "Les deux mots de passe ne sont pas identiques.",
     "met": "respectée",
     "unmet": "non respectée",
-    "count_one": "{{count}} règle sur {{total}} respectée",
-    "count_other": "{{count}} règles sur {{total}} respectées",
+    "missing_one": "Le mot de passe ne respecte pas {{count}} règle.",
+    "missing_other": "Le mot de passe ne respecte pas {{count}} règles.",
     "confirmLabel": "Confirmer le mot de passe"
   },
   "editor": {
