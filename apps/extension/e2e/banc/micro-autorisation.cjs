@@ -435,6 +435,8 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
   );
   if (SHOTS) await revue.screenshot({ path: `${SHOTS}/autorisation-video-webcam.png` });
   await revue.close();
+  // Vidéo non envoyée : la personne la supprime avant d'en commencer une autre (plus d'effacement silencieux)
+  await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:unsent-discard' }));
   await until(async () => !(await status()).recording, 8000);
 
   // ===== 5. Refus partiel : micro accordé, webcam bloquée =====
