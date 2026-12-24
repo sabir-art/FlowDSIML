@@ -6,7 +6,7 @@
  *  1. La page d'arrivée est copiée, à sa nouvelle adresse.
  *  2. L'état d'attente n'est pas une étape : deux pages en tout, la connexion puis le tableau de bord.
  *  3. Le clic reste le lien de la première page vers la seconde.
- * Le test sert lui-même son site (port 54428). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
+ * Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -18,7 +18,8 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SITE = 'http://localhost:54428';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
 /** Site fictif : la connexion affiche un écran d'attente, puis le tableau de bord 1,4 s plus tard. */
 const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Administration</title>
 <style>body{font-family:sans-serif;margin:0;padding:24px}section{min-height:420px;padding:24px;border:1px solid #ccd}</style></head>
@@ -40,7 +41,8 @@ const site = require('http').createServer((req, res) => {
 });
 
 (async () => {
-  await new Promise((r) => site.listen(54428, r));
+  await new Promise((r) => site.listen(0, r));
+  SITE = `http://localhost:${site.address().port}`;
   await fetch('http://localhost:54400/__html-capture', {
     method: 'POST',
     body: JSON.stringify({ mode: 'allowed', domains: [] }),

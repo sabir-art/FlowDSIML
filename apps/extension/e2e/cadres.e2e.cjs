@@ -8,7 +8,7 @@
  *  3. HTML : même annonce, avec « Ajouter cette page ».
  *  4. Vidéo (lot 15, P9) : cadre du même site, le clic devient un repère nommé, sans annonce ; cadre d'un
  *     autre site : « Les clics dans ce cadre ne sont pas repérés. »
- * Le test sert lui-même un site (port 54426) et un autre site pour le cadre étranger (port 54427).
+ * Le test sert lui-même un site (port libre choisi au lancement) et un autre site pour le cadre étranger (port libre choisi au lancement).
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -21,18 +21,20 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SITE = 'http://localhost:54426';
-const AUTRE = 'http://localhost:54427';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let AUTRE = '';
 const SHOTS = process.env.SHOTS_DIR;
 const page0 = (titre, corps) =>
   `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${titre}</title></head><body style="font-family:sans-serif;margin:0;padding:16px">${corps}</body></html>`;
-const serve = (port, pages) =>
+const serve = (pages) =>
   new Promise((r) => {
     const s = require('http').createServer((req, res) => {
       res.writeHead(200, { 'content-type': 'text/html' });
       res.end(pages(req.url));
     });
-    s.listen(port, () => r(s));
+    s.listen(0, () => r(s));
   });
 const until = async (fn, ms) => {
   const end = Date.now() + ms;
@@ -44,7 +46,7 @@ const until = async (fn, ms) => {
 };
 
 (async () => {
-  const site = await serve(54426, (u) =>
+  const site = await serve((u) =>
     u.startsWith('/dedans')
       ? page0(
           'Dedans',
@@ -57,12 +59,14 @@ const until = async (fn, ms) => {
            <iframe id="autre" src="${AUTRE}/ailleurs" style="width:420px;height:120px;border:2px solid #c99;display:block"></iframe>`,
         ),
   );
-  const autre = await serve(54427, () =>
+  const autre = await serve(() =>
     page0(
       'Ailleurs',
       '<button id="ailleurs" style="font-size:16px;padding:8px">Bouton d’un autre site</button>',
     ),
   );
+  SITE = `http://localhost:${site.address().port}`;
+  AUTRE = `http://localhost:${autre.address().port}`;
   const ext = path.resolve(__dirname, '../.output/chrome-mv3');
   const texts = (page) =>
     page.evaluate(() =>

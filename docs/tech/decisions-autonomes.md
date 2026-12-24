@@ -3709,6 +3709,19 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   originaux masqués). « ← » et Échap vident et referment la recherche (barre compacte seulement) : sinon un champ non
   vide ne se refermerait jamais. Fermée, « Prise en main » rend le focus à « Actions de la page » quand son bouton
   est replié.
+- Lot C r109 (site Vite en « 404 » au rejeu vivant, sans la capture du site sous la main) : deux accès à l'adresse
+  échappaient à la location virtuelle. `globalThis.location` dans un module (l'en-tête ne remplaçait pas
+  `globalThis`) et `document.location` (propriété figée du navigateur, impossible à redéfinir) : un routeur qui les
+  lit voit about:srcdoc et affiche sa page 404. Correctif : `globalThis` ajouté à l'en-tête des modules, et
+  `document.location` réécrit en `__fdScope.location` dans le code des scripts et des modules. À confirmer sur la
+  capture du dev extension.
+- Lot C r109, L21 (défilement des zones internes d'une copie HTML) : `data-fd-scroll="<haut>,<gauche>"` est validé par
+  le nettoyage du navigateur et par celui du serveur (`html-ingest/lib.ts`, qui fait foi), même règle vérifiée par
+  `check-parite-regles` ; 7 chiffres au plus, retiré de html et body. Le cadre repose la position d'un coup, même si
+  la page est en défilement doux, et la reprend après le chargement des images si la zone était trop courte. Une
+  modification dans l'éditeur garde la position en cours, pas celle de la capture. Le lecteur écoute aussi le
+  défilement des zones internes : la bulle suit son élément. Limites : la vignette de la liste des étapes (sans aucun
+  script) reste en haut ; une page écrite de droite à gauche a un défilement horizontal négatif, que la règle refuse.
 
 ## 24/12 · Extension 0.4.1, lot 15 « vrais sites » (dev extension, validé par le chef et la lead UX)
 
@@ -3737,16 +3750,3 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   détection de données personnelles et le nettoyage commun, inchangé. Validé par le chef (24/12), version 0.4.2.
 - Lot 16 : une feuille de style d'impression garde sa condition dans la copie (D17) ; les fichiers d'une feuille de
   style sont lus douze à la fois (D18, sites DSFR).
-- Lot C r109 (site Vite en « 404 » au rejeu vivant, sans la capture du site sous la main) : deux accès à l'adresse
-  échappaient à la location virtuelle. `globalThis.location` dans un module (l'en-tête ne remplaçait pas
-  `globalThis`) et `document.location` (propriété figée du navigateur, impossible à redéfinir) : un routeur qui les
-  lit voit about:srcdoc et affiche sa page 404. Correctif : `globalThis` ajouté à l'en-tête des modules, et
-  `document.location` réécrit en `__fdScope.location` dans le code des scripts et des modules. À confirmer sur la
-  capture du dev extension.
-- Lot C r109, L21 (défilement des zones internes d'une copie HTML) : `data-fd-scroll="<haut>,<gauche>"` est validé par
-  le nettoyage du navigateur et par celui du serveur (`html-ingest/lib.ts`, qui fait foi), même règle vérifiée par
-  `check-parite-regles` ; 7 chiffres au plus, retiré de html et body. Le cadre repose la position d'un coup, même si
-  la page est en défilement doux, et la reprend après le chargement des images si la zone était trop courte. Une
-  modification dans l'éditeur garde la position en cours, pas celle de la capture. Le lecteur écoute aussi le
-  défilement des zones internes : la bulle suit son élément. Limites : la vignette de la liste des étapes (sans aucun
-  script) reste en haut ; une page écrite de droite à gauche a un défilement horizontal négatif, que la règle refuse.

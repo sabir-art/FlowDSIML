@@ -6,7 +6,7 @@
  *  1. L'image rangée dans la copie est celle que le site affiche, pas l'image de refus.
  *  2. Une image que la page ne peut pas relire elle-même (serveur sans autorisation de lecture) reste copiée,
  *     par le service de fond, comme avant.
- * Le test sert son site (port 54434) et un serveur d'images d'un autre port (54435).
+ * Le test sert son site (port libre choisi au lancement) et un serveur d'images sur un autre port libre.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -19,13 +19,15 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SITE = 'http://localhost:54434';
-const IMAGES = 'http://localhost:54435';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let IMAGES = '';
 const svg = (texte, couleur) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="${couleur}"/><text x="20" y="130" font-size="28">${texte}</text></svg>`;
 /** Serveur d'images : la vraie tuile si la demande vient de la page du site, sinon une image de refus (200). */
 const images = require('http').createServer((req, res) => {
-  const duSite = (req.headers.referer ?? '').startsWith('http://localhost:54434');
+  const duSite = (req.headers.referer ?? '').startsWith(SITE);
   const ouverte = req.url.startsWith('/tuile');
   res.writeHead(200, {
     'content-type': 'image/svg+xml',
@@ -41,19 +43,23 @@ const images = require('http').createServer((req, res) => {
       : svg('LOGO-PARTENAIRE', '#69c'),
   );
 });
-const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Carte des agences</title></head>
+// Écrite à la demande : l'adresse du serveur d'images n'est connue qu'après son lancement
+const PAGE =
+  () => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Carte des agences</title></head>
 <body style="font-family:sans-serif;padding:24px"><h1>Carte des agences</h1>
 <p><img id="tuile" src="${IMAGES}/tuile/13/4093/2723.svg" width="256" height="256" alt="Carte">
 <img id="logo" src="${IMAGES}/logo.svg" width="128" height="128" alt="Partenaire"></p>
 <button id="suite">Voir la liste</button></body></html>`;
 const site = require('http').createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html' });
-  res.end(PAGE);
+  res.end(PAGE());
 });
 
 (async () => {
-  await new Promise((r) => site.listen(54434, r));
-  await new Promise((r) => images.listen(54435, r));
+  await new Promise((r) => site.listen(0, r));
+  SITE = `http://localhost:${site.address().port}`;
+  await new Promise((r) => images.listen(0, r));
+  IMAGES = `http://localhost:${images.address().port}`;
   await fetch('http://localhost:54400/__html-capture', {
     method: 'POST',
     body: JSON.stringify({ mode: 'allowed', domains: [] }),
@@ -123,7 +129,7 @@ const site = require('http').createServer((req, res) => {
                   );
                   return {
                     images: Object.fromEntries(lues),
-                    distantes: (p.html.match(/src="http[^"]*54435/g) ?? []).length,
+                    distantes: (p.html.match(/src="http:\/\/localhost:\d+\/(?:tuile|logo)/g) ?? []).length,
                   };
                 }),
             );

@@ -1,6 +1,6 @@
 import { autocompleteType, labelType, matchText } from '@flowdsiml/core';
 import { elementLabel, typedShown, type TypedKind } from './geometry';
-import { altText, labelText } from './labelText';
+import { altText, hiddenName, labelText, meaningless } from './labelText';
 
 /**
  * r080 (retours du propriétaire du 16/12) : un texte tapé dans un champ donne une étape de saisie
@@ -40,12 +40,19 @@ export function fieldName(f: HTMLElement): string {
 export function clickedLabel(el: Element): string {
   const field = textField(el);
   if (field) return fieldName(field);
+  // Un symbole seul ou un identifiant technique ne nomme rien (lot 18) : candidat écarté
+  const named = (v: string | null | undefined) => (meaningless(v) ? null : v);
   return elementLabel({
-    text: labelText(el),
-    ariaLabel: el.getAttribute('aria-label'),
+    // Ligne par ligne : une cellule « ▼ / Laptop stand » se nomme par sa deuxième ligne, pas par la flèche
+    text: labelText(el)
+      .split(/[\r\n]+/)
+      .filter((line) => !meaningless(line))
+      .join('\n'),
+    ariaLabel: named(el.getAttribute('aria-label')),
     placeholder: el.getAttribute('placeholder'),
-    title: el.getAttribute('title'),
-    alt: altText(el),
+    // Sans texte affiché ni titre propre : le nom porté par ce qu'il contient (menu replié en icônes)
+    title: named(el.getAttribute('title')) ?? named(hiddenName(el)),
+    alt: named(altText(el)),
   });
 }
 

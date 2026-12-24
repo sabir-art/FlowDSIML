@@ -332,6 +332,18 @@ Tests : `e2e/html-cadre-meme-site.e2e.cjs` (12 contrôles ; rouge avant sur le c
 Les chiffres comparent l'image de la copie à celle du site, pixel par pixel : un contenu absent sur fond
 blanc coûtait peu de points, d'où des écarts modestes pour un gain visible très net.
 
+## 17 bis. Non-régression et vitesse (0.4.2)
+
+Après le lot 17, les sites des lots 14 et 15 ont été rejoués en démo HTML guidée avec la 0.4.2 : aucun
+recul. Wikipédia 100 %, MDN 98,5 %, TodoMVC 99,7 %, SauceDemo 100 %, AdminLTE 98,5 %, catalogue 99,7 %,
+formulaire Selenium 99,8 % (toujours aucun mot de passe dans l'envoi). La page piège à cadre (éditeur
+TinyMCE dans un cadre) passe à 100 %, et le site d'administration react-admin donne 4 pages au lieu de 3
+(effet du correctif D14).
+
+| | Défaut | Où on le voit | Correctif | Test local |
+|---|---|---|---|---|
+| D19 | Les images d'une page étaient relues **une à une** pour être rangées dans la copie. Sur une page riche en images, la barre restait longtemps sur « Capture de la page… ». | Site d'actualité : 129 images, 17 s de copie ; la première page n'arrivait pas dans le délai du banc. | Les images de la page sont lues par douze à la fois, comme les icônes des feuilles de style (D18) ; leur adresse est relevée d'un coup, au moment de la copie. `lib/htmlCapture.ts` | `e2e/html-feuille-icones.e2e.cjs` (240 icônes et 120 images : 17,6 s avant, 6,9 s après) |
+
 ## 18. Limites du lot 17
 
 | | Limite | Ce que voit la personne | Suite possible |
@@ -342,3 +354,41 @@ blanc coûtait peu de points, d'où des écarts modestes pour un gain visible tr
 | L20 | Seule la copie fixe est concernée. | L'enregistrement vivant d'un Sandbox garde son comportement d'avant pour les cadres. | À voir avec le lecteur. |
 | L9 | (rappel) Un cadre d'un autre site n'est pas copié. | Vidéo ou publicité d'un autre site : place vide. | Demanderait de changer le manifeste. |
 
+
+## 19. Lot 18 : logiciels métier avec une démo publique (version 0.4.3)
+
+Six démos publiques, ouvertes sans créer de compte (identifiants de démonstration affichés par l'éditeur
+lui-même quand il y en a) : un CRM, un logiciel de gestion français, un outil de suivi de parc et de
+tickets de matériel, un agenda, deux tableurs. Cinq modes chacun, soit 30 passages. Aucune image de ces
+sites n'est dans le dépôt. Banc : `e2e/banc/vrais-sites-lot18.cjs`.
+
+Écartés : FreeScout (sa démo demande une adresse e-mail), osTicket et Wekan (démos injoignables d'ici).
+
+| Logiciel | Page | Élément | HTML guidé | Sandbox | Vidéo | Fidélité de la copie HTML |
+|---|---|---|---|---|---|---|
+| EspoCRM (CRM) | oui | oui | 5 pages | 5 pages | oui | 98,6 % |
+| Dolibarr (gestion, en français) | oui | oui | 5 pages | 5 pages | oui | 100 % |
+| Snipe-IT (parc et tickets de matériel) | oui | oui | 2 pages | 2 pages | oui | 99,7 % |
+| TOAST UI Calendar (agenda) | oui | oui | 4 pages | 4 pages | oui | **74,7 %** (voir L21) |
+| Handsontable (tableur) | oui | oui | 1 page | 1 page | oui | 91,7 % (voir L21) |
+| Luckysheet (tableur dessiné) | oui | oui | 1 page | 1 page | oui | 99,6 % |
+
+Tous les envois aboutissent, aucune saisie ne fuit (le mot de passe de démonstration de Dolibarr et de
+Snipe-IT n'est dans aucun envoi), et les démos s'ouvrent dans l'application avec leurs étapes.
+
+### Défauts trouvés et corrigés
+
+| | Défaut | Où on le voit | Correctif | Test local |
+|---|---|---|---|---|
+| D20 | Un lien de menu **replié en icônes** n'avait pas de nom : son libellé est dans la page, mais masqué. Bulle « Cliquez sur ce lien », repère vidéo vide. | EspoCRM : menu de gauche (Accounts, Opportunities, Calendar). | Sans texte affiché ni titre propre, l'élément prend le nom porté par ce qu'il contient (nom accessible, `title`, titre de l'icône). Résultat : « Accounts », « Opportunities », « Calendar ». `lib/labelText.ts` (`hiddenName`), `lib/typedField.ts` | `lib/typedField.test.ts`, `lib/labelText.test.ts` |
+| D21 | Un **symbole seul** ou un **identifiant technique** servait de nom d'étape : « ▼ », « 2ea63b97-f355-… ». | Handsontable (flèche d'une cellule à liste), Snipe-IT (ligne de tableau). | Un texte sans lettre ni chiffre, un UUID ou une longue suite hexadécimale ne nomme rien : on prend la ligne suivante du texte (« Footrest »), sinon la phrase de repli (« Cliquez sur ce bouton », « Clic 3 »). `lib/labelText.ts` (`meaningless`) | idem |
+
+### Limites vues au lot 18
+
+| | Limite | Ce que voit la personne | Suite possible |
+|---|---|---|---|
+| L21 | La copie HTML ne garde pas le **défilement d'une zone interne** (grille d'un agenda, corps d'un tableau). | L'agenda copié montre la grille depuis minuit au lieu de l'heure affichée sur le site ; le tableur montre ses premières lignes. Le contenu est là, on peut le faire défiler. | L'extension peut noter la position de chaque zone défilée ; c'est le lecteur (`packages/player-core`) qui doit la reposer à l'ouverture. À décider avec le dev principal. |
+| L22 | Un tableur **dessiné sur un canevas** n'a pas de cellules dans la page. | Le clic sur une cellule n'a pas de nom (« Clic 2 ») ; la copie HTML montre le tableur en image, fidèle mais figé. | Aucune côté extension. |
+| L23 | Un logiciel qui charge ses scripts **à la demande** (EspoCRM : plus de 1 000 fichiers demandés à la relecture) ne revit pas dans l'enregistrement vivant d'un Sandbox. | La copie fixe est fidèle (98,6 %) ; la version « vivante » affiche la page mais ses menus ne répondent pas. | Limite connue de l'enregistrement vivant (les demandes vers le site d'origine sont coupées). |
+| L24 | L'agenda de démonstration tire ses rendez-vous **au hasard** à chaque chargement. | Dans l'enregistrement vivant, les rendez-vous ne sont pas ceux de la capture (53,8 %). La copie fixe garde les bons. | Propre aux démos à données aléatoires. |
+| L25 | Noms d'étapes tirés de l'interface du logiciel : « prev », « 01:00 ». | Bulle « Cliquez sur « prev » » : c'est le nom que le logiciel donne à son bouton. | La personne renomme l'étape dans l'éditeur. |

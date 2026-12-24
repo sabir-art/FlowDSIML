@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { altText, clickKind, labelText, linkLabel, shownText } from './labelText';
+import { altText, clickKind, hiddenName, labelText, linkLabel, meaningless, shownText } from './labelText';
 
 const el = (html: string) => {
   document.body.innerHTML = html;
@@ -60,5 +60,42 @@ describe('linkLabel : libellé d’un lien relevé dans la copie (constat P8 du 
   });
   it('texte ordinaire : inchangé, sur une ligne', () => {
     expect(linkLabel(el('<a href="/x">Conditions\n  générales</a>'))).toBe('Conditions générales');
+  });
+});
+
+describe('hiddenName : élément actif sans texte affiché (lot 18, menu d’un vrai CRM replié en icônes)', () => {
+  it('titre de l’icône contenue, sinon libellé masqué', () => {
+    const lien = el(
+      '<a href="#Account"><span class="court" title="Accounts"><span class="icone"></span></span><span style="display:none">Accounts</span></a>',
+    );
+    expect(hiddenName(lien)).toBe('Accounts');
+    expect(hiddenName(el('<a href="#x"><span style="display:none">Opportunities</span></a>'))).toBe(
+      'Opportunities',
+    );
+    expect(hiddenName(el('<button><svg><title>Imprimer</title></svg></button>'))).toBe('Imprimer');
+  });
+  it('rien pour un bloc ordinaire, ni pour un texte long', () => {
+    expect(hiddenName(el('<div><span title="Info">i</span></div>'))).toBeNull();
+    expect(hiddenName(el(`<a href="#x">${'mot '.repeat(30)}</a>`))).toBeNull();
+    expect(hiddenName(el('<button><i class="icone"></i></button>'))).toBeNull();
+  });
+});
+
+describe('meaningless : texte qui ne nomme rien (lot 18, vrais logiciels)', () => {
+  it('symbole seul ou identifiant technique', () => {
+    for (const t of [
+      '▼',
+      '×',
+      '…',
+      ' › ',
+      '',
+      '2ea63b97-f355-30e0-b36d-94775f8876e9',
+      '9f86d081884c7d659a2feaa0c55ad015',
+    ])
+      expect(meaningless(t)).toBe(true);
+  });
+  it('un vrai nom, un nombre, une référence courte restent des noms', () => {
+    for (const t of ['Assets', 'OK', '42', 'FAC-2024-001', 'Étape 3', 'abcdef', '1234567890123456'])
+      expect(meaningless(t)).toBe(false);
   });
 });

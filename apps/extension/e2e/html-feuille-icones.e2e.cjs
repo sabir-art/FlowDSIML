@@ -2,9 +2,10 @@
  * Lot 16 (vrais sites, D18) : feuille de style qui référence des centaines d'icônes (sites de l'État au
  * design DSFR : 726 icônes et 20 polices). La copie HTML les relisait une à une : plus d'une minute sur
  * « Capture de la page… », et la première page n'arrivait jamais pendant l'essai.
- *  1. La page est copiée vite : les 240 icônes du test (100 ms chacune) sont lues de front.
+ *  1. La page est copiée vite : les 240 icônes de la feuille et les 120 images de la page (100 ms chacune)
+ *     sont lues de front.
  *  2. L'icône affichée par la page est bien rangée dans la copie.
- * Le test sert lui-même son site (port 54437). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
+ * Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -16,15 +17,19 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SITE = 'http://localhost:54437';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
 const N = 240;
+/** Images affichées par la page elle-même (lot 17 : elles étaient lues une à une, elles aussi). */
+const IMAGES = 120;
 const ATTENTE_MS = 100;
-/** Lues une à une : 24 s. Lues de front : quelques secondes. */
-const LIMITE_MS = 10000;
+/** Lues une à une : 36 s en théorie, 17,6 s mesurées avant le correctif des images. Lues de front : 7 s. */
+const LIMITE_MS = 13000;
 const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Démarches</title>
 <link rel="stylesheet" href="/icones.css"></head>
 <body style="font-family:sans-serif;padding:24px"><h1>Démarches</h1>
-<p><span class="ico i-7" id="utilisee"></span> Carte d’identité</p><button id="suite">Suivant</button></body></html>`;
+<p><span class="ico i-7" id="utilisee"></span> Carte d’identité</p><button id="suite">Suivant</button>
+<p>${Array.from({ length: IMAGES }, (_, i) => `<img src="/images/${i}.svg" width="24" height="24" alt="">`).join('')}</p></body></html>`;
 const CSS =
   '.ico{display:inline-block;width:24px;height:24px;background:#036}' +
   Array.from(
@@ -33,15 +38,20 @@ const CSS =
   ).join('');
 let demandes = 0;
 const site = require('http').createServer((req, res) => {
-  const m = /^\/icones\/(\d+)\.svg/.exec(req.url);
+  const m = /^\/(?:icones|images)\/(\d+)\.svg/.exec(req.url);
   if (m) {
-    demandes += 1;
-    setTimeout(() => {
-      res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'no-store' });
-      res.end(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><title>ICONE-${m[1]}</title><circle cx="12" cy="12" r="10"/></svg>`,
-      );
-    }, ATTENTE_MS);
+    // Seule la relecture faite pour la copie (une demande de script) est lente ; l'affichage par la page ne l'est pas
+    const pourLaCopie = req.headers['sec-fetch-dest'] !== 'image';
+    if (pourLaCopie) demandes += 1;
+    setTimeout(
+      () => {
+        res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'no-store' });
+        res.end(
+          `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><title>ICONE-${m[1]}</title><circle cx="12" cy="12" r="10"/></svg>`,
+        );
+      },
+      pourLaCopie ? ATTENTE_MS : 0,
+    );
     return;
   }
   const css = req.url.startsWith('/icones.css');
@@ -50,7 +60,8 @@ const site = require('http').createServer((req, res) => {
 });
 
 (async () => {
-  await new Promise((r) => site.listen(54437, r));
+  await new Promise((r) => site.listen(0, r));
+  SITE = `http://localhost:${site.address().port}`;
   await fetch('http://localhost:54400/__html-capture', {
     method: 'POST',
     body: JSON.stringify({ mode: 'allowed', domains: [] }),
@@ -97,7 +108,7 @@ const site = require('http').createServer((req, res) => {
   const duree = Date.now() - debut;
   ok(
     (await status()).steps >= 1 && duree < LIMITE_MS,
-    `la page est copiée vite malgré ${N} icônes référencées (${(duree / 1000).toFixed(1)} s, limite ${LIMITE_MS / 1000} s ; une à une : ${(N * ATTENTE_MS) / 1000} s ; ${demandes} lectures)`,
+    `la page est copiée vite malgré ${N} icônes référencées et ${IMAGES} images (${(duree / 1000).toFixed(1)} s, limite ${LIMITE_MS / 1000} s ; une à une : ${((N + IMAGES) * ATTENTE_MS) / 1000} s ; ${demandes} lectures)`,
   );
   await page.waitForTimeout(1500);
   const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/html-review.html'), { timeout: 20000 });

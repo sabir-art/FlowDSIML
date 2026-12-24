@@ -4,7 +4,7 @@
  * quelle avec l'étape (page_url, fiche de la page, enregistrement vivant).
  *  1. Rien de ce que l'extension envoie ne contient le mot de passe tapé, ni l'adresse e-mail tapée.
  *  2. L'adresse garde le reste : le chemin et les paramètres sans risque.
- * Le test sert lui-même son site (port 54429). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
+ * Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -16,7 +16,8 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SITE = 'http://localhost:54429';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
 /** Site fictif : un formulaire d'inscription envoyé par l'adresse, puis une page de confirmation. */
 const SAISI = 'motdepasse-fictif-54429';
 const MAIL = 'camille@exemple.example';
@@ -36,7 +37,8 @@ const site = require('http').createServer((req, res) => {
 });
 
 (async () => {
-  await new Promise((r) => site.listen(54429, r));
+  await new Promise((r) => site.listen(0, r));
+  SITE = `http://localhost:${site.address().port}`;
   await fetch('http://localhost:54400/__html-capture', {
     method: 'POST',
     body: JSON.stringify({ mode: 'allowed', domains: [] }),

@@ -6,7 +6,7 @@
  * commun ; le texte tapé dans un champ reste retiré (donnée personnelle ou mot de passe possibles).
  *  1. Sur le site : case cochée par script, radio « Large », liste sur « Sombre », champs remplis.
  *  2. Sur la copie relue sans script : même état coché et choisi ; aucun texte tapé nulle part.
- * Le test sert lui-même sa page (port 54424). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
+ * Le test sert lui-même sa page (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -18,7 +18,8 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SITE = 'http://localhost:54424';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
 const SHOTS = process.env.SHOTS_DIR;
 /** Site fictif : réglages d'apparence posés par script, comme le fait un vrai site au chargement. */
 const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Apparence</title>
@@ -57,7 +58,8 @@ const ATTENDU = { suivi: true, pub: false, standard: false, large: true, couleur
 const pareil = (a) => JSON.stringify(a) === JSON.stringify(ATTENDU);
 
 (async () => {
-  await new Promise((r) => site.listen(54424, r));
+  await new Promise((r) => site.listen(0, r));
+  SITE = `http://localhost:${site.address().port}`;
   await fetch('http://localhost:54400/__html-capture', {
     method: 'POST',
     body: JSON.stringify({ mode: 'allowed', domains: [] }),

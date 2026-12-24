@@ -9,8 +9,9 @@
  *  4. Son contenu passe par les mêmes protections : donnée personnelle remplacée, image rangée dans la copie,
  *     case cochée gardée, aucun script.
  *  5. Un cadre écrit par un script (sans adresse) est recopié aussi.
- *  6. Un cadre d'un AUTRE site n'est pas recopié (comme avant).
- * Le test sert son site (port 54438) et un autre site pour le cadre étranger (port 54439).
+ *  6. Un cadre d'un AUTRE site n'est pas recopié (comme avant), y compris s'il est niché dans le cadre du
+ *     même site : il reste annoncé parmi les contenus retirés.
+ * Le test sert son site (port libre choisi au lancement) et un autre site pour le cadre étranger (port libre choisi au lancement).
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -23,9 +24,12 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SITE = 'http://localhost:54438';
-const AUTRE = 'http://localhost:54439';
-const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche client</title>
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let AUTRE = '';
+// Pages écrites à la demande : l'adresse de l'autre site n'est connue qu'après son lancement
+const PAGE = () => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche client</title>
 <style>body{font-family:sans-serif;padding:24px} h2{color:rgb(200, 0, 0)} #hors{color:rgb(10, 10, 10)}
 /* Règles fortes de la page (deux identifiants) et propriété que le cadre ne fixe pas */
 #zone #interieur h2{font-size:11px;font-weight:400} p{letter-spacing:5px}</style></head>
@@ -37,12 +41,14 @@ const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>
   const d = document.getElementById('ecrit').contentDocument;
   d.open(); d.write('<p id="parscript">Formulaire écrit par script</p>'); d.close();
 </script></body></html>`;
-const CADRE = `<!doctype html><html lang="fr" class="theme"><head><meta charset="utf-8"><title>Éditeur</title>
+const CADRE =
+  () => `<!doctype html><html lang="fr" class="theme"><head><meta charset="utf-8"><title>Éditeur</title>
 <link rel="stylesheet" href="cadre.css">
 <style>.etroit,.large{display:none} @media (max-width:500px){.etroit{display:block}} @media (min-width:900px){.large{display:block}}</style></head>
 <body class="mce"><h2 id="dedans">Texte de l’éditeur</h2>
 <p class="note">Contact : camille.martin@exemple.example</p>
 <p><img id="logo" src="img/logo.svg" width="40" height="40" alt="Logo"> <input type="checkbox" id="case"> Relire</p>
+<iframe id="niche" src="${AUTRE}/niche" title="Vidéo du partenaire" width="200" height="40"></iframe>
 <p class="etroit" id="etroit">Vue étroite</p><p class="large" id="large">Vue large</p>
 <script>document.getElementById('case').checked = true; window.scriptDuCadre = 'ne-doit-pas-etre-copie';</script>
 </body></html>`;
@@ -60,16 +66,22 @@ const FICHIERS = {
 const site = require('http').createServer((req, res) => {
   const f = FICHIERS[req.url.split('?')[0]];
   res.writeHead(200, { 'content-type': f ? f[0] : 'text/html' });
-  res.end(f ? f[1] : PAGE);
+  res.end(f ? (typeof f[1] === 'function' ? f[1]() : f[1]) : PAGE());
 });
 const autre = require('http').createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html' });
-  res.end('<!doctype html><html><body><button id="ailleurs">Bouton d’un autre site</button></body></html>');
+  res.end(
+    req.url.startsWith('/niche')
+      ? '<!doctype html><html><body><p id="niche-texte">Contenu niché d’un autre site</p></body></html>'
+      : '<!doctype html><html><body><button id="ailleurs">Bouton d’un autre site</button></body></html>',
+  );
 });
 
 (async () => {
-  await new Promise((r) => site.listen(54438, r));
-  await new Promise((r) => autre.listen(54439, r));
+  await new Promise((r) => site.listen(0, r));
+  SITE = `http://localhost:${site.address().port}`;
+  await new Promise((r) => autre.listen(0, r));
+  AUTRE = `http://localhost:${autre.address().port}`;
   await fetch('http://localhost:54400/__html-capture', {
     method: 'POST',
     body: JSON.stringify({ mode: 'allowed', domains: [] }),
@@ -138,12 +150,17 @@ const autre = require('http').createServer((req, res) => {
         const r = indexedDB.open('fd-html', 1);
         r.onsuccess = () => {
           const g = r.result.transaction('pages').objectStore('pages').getAll();
-          g.onsuccess = () => res(g.result.sort((a, b) => a.order - b.order).map((p) => p.html));
+          g.onsuccess = () =>
+            res(
+              g.result
+                .sort((a, b) => a.order - b.order)
+                .map((p) => ({ html: p.html, retires: p.removed ?? [] })),
+            );
         };
       }),
   );
   const copie = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-copie-')), 'copie.html');
-  fs.writeFileSync(copie, pages[0] ?? '');
+  fs.writeFileSync(copie, pages[0]?.html ?? '');
   const relu = await ctx.newPage();
   await relu.route('**/*', (r) => (r.request().url().startsWith('file:') ? r.continue() : r.abort()));
   await relu.goto(`file://${copie}`);
@@ -173,7 +190,9 @@ const autre = require('http').createServer((req, res) => {
       scripts: document.querySelectorAll('script').length,
     };
   });
-  const html = pages[0] ?? '';
+  const html = pages[0]?.html ?? '';
+  // Cadres d'un autre site annoncés à l'écran de vérification (contenus retirés), avec leur titre
+  const annonces = (pages[0]?.retires ?? []).filter((r) => r.reason === 'frameThirdParty');
   const logo =
     (/id="logo"[^>]*src="(data:[^"]+)"|src="(data:[^"]+)"[^>]*id="logo"/.exec(html) ?? [])
       .slice(1)
@@ -232,6 +251,11 @@ const autre = require('http').createServer((req, res) => {
   ok(
     !html.includes('Bouton d’un autre site') && vu.cadres === 0,
     'le cadre d’un autre site n’est pas recopié',
+  );
+  ok(
+    !html.includes('Contenu niché d’un autre site') &&
+      annonces.some((r) => /Vidéo du partenaire/.test(r.name ?? r.label ?? r.title ?? JSON.stringify(r))),
+    `un cadre d’un autre site niché DANS le cadre du même site n’est pas recopié, et il est annoncé comme avant (${annonces.length} cadres d’un autre site annoncés : ${JSON.stringify(annonces).slice(0, 220)})`,
   );
   autre.close();
   site.close();
