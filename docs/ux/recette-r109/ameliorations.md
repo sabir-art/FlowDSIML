@@ -224,3 +224,47 @@ Sous 768 px, l'en-tête de page (PageHeader) tient sur **une ligne de 56 px** :
 - **B1 :** le type et le texte, plutôt qu'un nom libre. C'est prévisible, et cela reste lisible pour le support.
 - **B2 :** une règle de conteneur, et non une retouche page par page, pour couvrir toutes les sections étroites.
 - **B5 :** le seul lot qui touche toutes les pages. Il vient en dernier dans le lot B, et l'on peut le livrer seul.
+
+---
+
+# Lot C (spécifié le 24/12)
+
+Ce sont des textes et des finitions : pas de nouvelle planche. Chaque point est décrit au pixel près.
+
+## C1 · Inscription : règles du mot de passe visibles dès le focus (Z1-04, Z1-05)
+
+- **Liste des règles :** les 5 règles (8 caractères, une minuscule, une majuscule, un chiffre, un caractère spécial) s'affichent sous le champ **dès qu'il prend le focus**, pas seulement après « Créer mon compte ».
+  - Elles se cochent au fil de la saisie : icône `circle-check` en `--fd-color-success`, ou `circle` en `--fd-color-text-subtle` tant que la règle n'est pas tenue.
+  - À la soumission, les règles non tenues passent en `circle-x` et en `--fd-color-danger`.
+  - La liste est liée au champ par `aria-describedby`. Une seule annonce `aria-live="polite"` à la soumission : « Le mot de passe ne respecte pas 2 règles. »
+- **La phrase rouge** « Utilisez au moins 8 caractères. Ajoutez… » est **retirée**, car la liste suffit.
+- **La barre de force** (Faible, Moyen, Fort) reste, au-dessus de la liste.
+- **Connexion :** le champ e-mail prend l'exemple « nom@entreprise.example », comme à l'inscription.
+
+**Recette :** boutons-auth, champs-focus. Au focus, les 5 règles sont visibles ; à la saisie, elles se cochent ; à la soumission, il n'y a pas de phrase en double.
+
+## C2 · Extension : texte selon le rôle (Z1-03)
+
+Ce point s'applique quand l'adresse d'installation (`VITE_EXTENSION_URL`) est vide :
+
+| Rôle | Texte | Action |
+| --- | --- | --- |
+| Membre (éditeur, lecteur) | « Votre administrateur vous donnera le lien d’installation. » (inchangé) | — |
+| Propriétaire, administrateur | « Le lien d’installation n’est pas encore disponible pour votre espace. Écrivez-nous pour le recevoir. » | « Écrire au support », si le lien du support existe (règle r113). Sinon, aucun bouton. |
+
+Avec une adresse : le bouton « Installer l’extension » est là pour tous les rôles, et rien ne change.
+
+**Recette :** page Extension en propriétaire et en éditeur, avec et sans lien du support.
+
+## C3 · Finitions
+
+- **Annuler et Enregistrer** (Z5-02) : c'est déjà fait avec A5.
+- **Prise en main** (Z1-06) : la carte « Capturer une première démo » dit « Capturez votre logiciel avec l’extension, ou importez des écrans. », la même phrase que l'état vide.
+- **Médiathèque** (Z1-10) : c'est déjà fait avec A1.
+- **Exporter CSV** (Z4-03) : il est désactivé à 0 apprenant, avec l'info-bulle « Aucun apprenant à exporter ».
+- **Règle RGAA** (Z4-05) : la même aide pour les deux types de centre, « « Non évaluée » s’affiche « Accessibilité : non conforme » au public, comme le demande le RGAA. »
+- **Partager** (Z3-03) : le titre de la fenêtre tient sur deux lignes au plus avant d'être coupé.
+- **Diffuser** (Z3-01) : la fenêtre lit le même état que l'en-tête ; « Publier » remplace « Republier » si la démo n'a jamais été publiée.
+- **Thème sombre** (passage global) : aucune bordure de champ sous `--fd-color-border-field`, et aucun texte secondaire sous `--fd-color-text-muted` sur `surface`. Le contrôle axe en sombre doit rester sans violation sérieuse.
+
+**Recette :** un test par point, plus le parcours complet du second passage r109.
