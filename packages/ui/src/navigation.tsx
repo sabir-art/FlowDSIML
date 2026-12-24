@@ -1,8 +1,10 @@
 import {
   Children,
+  createContext,
   Fragment,
   isValidElement,
   useCallback,
+  useContext,
   useLayoutEffect,
   useRef,
   useState,
@@ -105,6 +107,13 @@ export function Breadcrumb({
 
 /** COMP-01 §12.1 (07/12) : largeur du PageHeader sous laquelle il passe sur deux lignes. */
 export const PAGE_HEADER_NARROW = 600;
+/**
+ * r109 B5 (décision UX du 24/12) : emplacement de « ⋯ » dans la barre mobile de l'app, juste avant l'aide, et son
+ * nom accessible (« Actions de la page »). Fourni par la mise en page de l'app ; sans lui, « ⋯ » reste dans la barre.
+ */
+export const PageActionsSlot = createContext<{ target: HTMLElement | null; label: string } | null>(null);
+/** r109 B5 : écran sous lequel le PageHeader est compact (une ligne de 56 px, actions secondaires dans « ⋯ »). */
+export const PAGE_HEADER_COMPACT = '(max-width: 767px)';
 
 /** Éléments d'un nœud React, fragments dépliés (pour séparer le statut des informations secondaires). */
 function flatten(node: ReactNode): ReactNode[] {
@@ -119,6 +128,10 @@ const menuItems = (m: HTMLElement) =>
   [...m.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')].filter(
     (e) => e.getClientRects().length,
   );
+/** Élément gardé dans la barre compacte (recherche) : `data-ph-keep`, jamais repris dans « Plus d'actions ». */
+function isKept(c: ReactNode): boolean {
+  return isValidElement(c) && (c.props as Record<string, unknown>)['data-ph-keep'] !== undefined;
+}
 /** Pastille de statut : StatusBadge, ou pastille « fd-pill » / « fd-status-badge » écrite par l'app. */
 function isBadge(c: ReactNode): boolean {
   if (!isValidElement(c)) return false;
@@ -176,13 +189,33 @@ export function PageHeader({
   const acts = useRef<HTMLDivElement>(null);
   const moreBtn = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
+  const slot = useContext(PageActionsSlot);
   const [narrow, setNarrow] = useState(false);
+  // r109 B5 : sous 768 px, une ligne de 56 px (titre, recherche, principale) ; le reste dans « Plus d'actions »
+  const [compact, setCompact] = useState(
+    () => typeof matchMedia === 'function' && matchMedia(PAGE_HEADER_COMPACT).matches,
+  );
   const [fold, setFold] = useState(false);
   const [open, setOpen] = useState(false);
   // Change à chaque mesure : les informations secondaires sont remesurées même si narrow et fold ne changent pas
   const [tick, setTick] = useState(0);
   // Deux lignes seulement s'il y a des actions ou des informations : une page sans rien garde sa ligne de 56 px
-  const two = narrow && (!!actions || info.length > 0);
+  const two = !compact && narrow && (!!actions || info.length > 0);
+  // Barre compacte : « ⋯ » va dans la barre mobile (s'il y a un emplacement) sous le nom « Actions de la page »
+  const inSlot = compact && !!slot?.target;
+  const moreName = inSlot ? slot?.label : labels.moreActions;
+  useLayoutEffect(() => {
+    if (typeof matchMedia !== 'function') return;
+    const q = matchMedia(PAGE_HEADER_COMPACT);
+    const on = () => {
+      setCompact(q.matches);
+      setFold(false);
+      setOpen(false);
+    };
+    on();
+    q.addEventListener('change', on);
+    return () => q.removeEventListener('change', on);
+  }, []);
   // Largeur de la barre, mesurée avant la première peinture (pas de saut au chargement) : deux lignes sous 600 px ;
   // à chaque changement, les actions sont remesurées dépliées
   useLayoutEffect(() => {
@@ -203,12 +236,15 @@ export function PageHeader({
     const a = acts.current;
     if (!a) return;
     const items = [...a.children].filter(
-      (c) => !c.matches('.fd-page-header__sep, .fd-page-header__tools, .fd-page-header__more'),
+      (c) =>
+        !c.matches('.fd-page-header__sep, .fd-page-header__tools, .fd-page-header__more, [data-ph-keep]'),
     );
     const primary =
       items.find((c) => c.matches('.fd-btn--primary') || !!c.querySelector('.fd-btn--primary')) ??
       items.at(-1);
     for (const c of items) c.toggleAttribute('data-ph-primary', c === primary);
+    // B5 : barre compacte, tout ce qui n'est ni le primaire ni la recherche passe dans « ⋯ »
+    if (compact && !fold && moreName && items.length > 1) setFold(true);
     // Largeur naturelle : somme des actions et des écarts (alignées à droite, le dépassement part vers la gauche,
     // que scrollWidth ne compte pas)
     const shown = items.filter((c) => c.getBoundingClientRect().width > 0);
@@ -226,7 +262,7 @@ export function PageHeader({
     }
     // Remesure à chaque mesure de la barre (tick) et quand les actions ou les informations changent ; setFold(true)
     // n'agit qu'une fois (fold faux), sans boucle
-  }, [two, fold, tick, labels.moreActions, actions, after]);
+  }, [two, compact, fold, tick, labels.moreActions, moreName, actions, after]);
   const close = useCallback((focus: boolean) => {
     setOpen(false);
     if (focus) moreBtn.current?.focus();
@@ -237,13 +273,16 @@ export function PageHeader({
     const a = acts.current;
     if (!open || !m || !a) return;
     // Même ordre que la ligne 2 (le bouton « Plus d'actions » en moins) : le primaire n'est pas répété
-    const orig = [...a.children].filter((c) => !c.matches('.fd-page-header__more'));
+    // La recherche (data-ph-keep) n'est pas reprise dans le menu (voir `menuActions`)
+    const orig = [...a.children].filter((c) => !c.matches('.fd-page-header__more, [data-ph-keep]'));
     [...m.children].forEach((c, i) => {
       const o = orig[i];
       if (o?.matches('[data-ph-primary], .fd-page-header__sep, .fd-page-header__tools'))
         // `hidden` ne suffit pas : l'affichage des boutons (.fd-btn) l'emporterait
         (c as HTMLElement).style.display = 'none';
     });
+    // Copies des actions : leurs id resteraient en double avec les originaux (masqués) de la barre
+    for (const e of m.querySelectorAll('[id]')) e.removeAttribute('id');
     // Menu commun (COMP-01) : des entrées de menu, atteintes aux flèches
     for (const e of menuItems(m)) {
       e.setAttribute('role', 'menuitem');
@@ -253,10 +292,27 @@ export function PageHeader({
     if (ready) menuItems(m)[0]?.focus();
   }, [open, ready]);
 
-  return (
+  // « Plus d'actions » : dans la ligne 2 (deux lignes), ou dans la barre mobile de l'app (barre compacte, B5)
+  const moreButton = (
+    <button
+      ref={moreBtn}
+      type="button"
+      className={`fd-btn ${inSlot ? 'fd-btn--ghost' : 'fd-btn--secondary'} fd-btn--icon fd-page-header__more`}
+      aria-label={moreName}
+      title={moreName}
+      aria-haspopup="true"
+      aria-expanded={open}
+      onClick={() => setOpen((o) => !o)}
+    >
+      <Ellipsis aria-hidden="true" />
+    </button>
+  );
+  // Sous-titre (informations secondaires) de la barre compacte : sous l'en-tête, hors de la ligne de 56 px
+  const sub = compact && info.length > 0;
+  const header = (
     <header
       ref={head}
-      className={`fd-page-header${mobileBack ? ' fd-page-header--mback' : ''}${two ? ' fd-page-header--narrow' : ''}${fold ? ' is-folded' : ''}`}
+      className={`fd-page-header${mobileBack ? ' fd-page-header--mback' : ''}${two ? ' fd-page-header--narrow' : ''}${compact ? ' fd-page-header--compact' : ''}${fold ? ' is-folded' : ''}`}
     >
       {back && <BackButton {...back} as={as} />}
       {mobileBack && (
@@ -279,27 +335,14 @@ export function PageHeader({
           {title}
         </h1>
       )}
-      {after && (
+      {after && (badges.length > 0 || !sub) && (
         <div className="fd-page-header__after">
           {badges}
-          {info.length > 0 && <span className="fd-page-header__info">{info}</span>}
+          {info.length > 0 && !sub && <span className="fd-page-header__info">{info}</span>}
         </div>
       )}
       <div className="fd-page-header__actions" ref={acts}>
-        {fold && (
-          <button
-            ref={moreBtn}
-            type="button"
-            className="fd-btn fd-btn--secondary fd-btn--icon fd-page-header__more"
-            aria-label={labels.moreActions}
-            title={labels.moreActions}
-            aria-haspopup="true"
-            aria-expanded={open}
-            onClick={() => setOpen((o) => !o)}
-          >
-            <Ellipsis aria-hidden="true" />
-          </button>
-        )}
+        {fold && !inSlot && moreButton}
         {actions}
         {tools && (
           <>
@@ -318,7 +361,7 @@ export function PageHeader({
             style={style}
             data-ready={ready || undefined}
             role="menu"
-            aria-label={labels.moreActions}
+            aria-label={moreName}
             onClick={(e) => {
               if ((e.target as HTMLElement).closest('a[href], button')) close(false);
             }}
@@ -340,10 +383,23 @@ export function PageHeader({
               list[to]!.focus();
             }}
           >
-            {actions}
+            {flatten(actions).filter((c) => !isKept(c))}
           </div>,
           getPortal(moreBtn.current),
         )}
     </header>
+  );
+  const slotted = fold && inSlot && slot?.target ? createPortal(moreButton, slot.target) : null;
+  if (!sub && !slotted) return header;
+  return (
+    <>
+      {header}
+      {slotted}
+      {sub && (
+        <div className="fd-page-header__sub">
+          <span className="fd-page-header__info">{info}</span>
+        </div>
+      )}
+    </>
   );
 }

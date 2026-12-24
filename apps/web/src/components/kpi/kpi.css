@@ -129,6 +129,49 @@
 .kpi-chart__fig {
   position: relative;
   margin: 0;
+  /* r109 B4 : place des repères 0 et maximum, à gauche de la courbe */
+  padding-left: 40px;
+}
+/* r109 B4 : zone de la courbe, focalisable (flèches gauche et droite) ; la bulle du jour s'y pose */
+.kpi-chart__plot {
+  position: relative;
+  border-radius: var(--fd-radius-control-sm);
+  touch-action: pan-y;
+}
+.kpi-chart__plot:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--fd-color-focus);
+}
+.kpi-chart__grid--max {
+  stroke-dasharray: 4 4;
+}
+.kpi-chart__dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid var(--fd-color-surface);
+  border-radius: var(--fd-radius-full);
+  background: var(--fd-color-primary);
+  pointer-events: none;
+}
+.kpi-chart__tip {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  padding: 6px 8px;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-color-text);
+  color: var(--fd-color-surface);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.kpi-chart__tip.is-start {
+  transform: none;
+}
+.kpi-chart__tip.is-end {
+  transform: translateX(-100%);
 }
 .kpi-chart__svg {
   display: block;
@@ -153,13 +196,16 @@
 .kpi-chart__axis {
   position: absolute;
   top: 0;
-  right: 0;
+  left: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  width: 32px;
   height: 240px;
   font-size: 12px;
-  color: var(--fd-color-text-muted);
+  line-height: 16px;
+  text-align: right;
+  color: var(--fd-color-text-subtle);
   pointer-events: none;
 }
 .kpi-chart__dates {
@@ -346,6 +392,10 @@
   }
   .kpi-trend__s {
     display: none;
+  }
+  /* r109 B4 (Z1-09) : « +1 vs 30 j préc. » garde son suffixe sur téléphone */
+  .kpi-trend__s.is-keep {
+    display: inline;
   }
   .kpi-chart {
     padding: 18px;

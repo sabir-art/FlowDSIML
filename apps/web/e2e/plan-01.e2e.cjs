@@ -168,7 +168,11 @@ async function open(b, route, prepare, viewport = { width: 1440, height: 900 }) 
   // ===== 2. Fenêtre d'invitation =====
   {
     const { ctx, page, s, errors: e } = await open(b, '/settings/members');
-    await page.getByRole('button', { name: 'Inviter', exact: true }).click();
+    // Bouton de l'en-tête (l'état vide de la liste a le sien depuis r109 A1)
+    await page
+      .getByRole('button', { name: 'Inviter', exact: true })
+      .and(page.locator(':not(.fd-es *)'))
+      .click();
     const dlg = page.locator('dialog[open]');
     await dlg.waitFor();
     const help = dlg.locator('#inv-seats');

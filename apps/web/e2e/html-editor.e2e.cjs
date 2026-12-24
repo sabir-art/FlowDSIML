@@ -90,11 +90,12 @@ const page = (h1) => `<!doctype html><html><head><meta charset="utf-8"><title>${
     'r087 (b) : Flou actif sur une étape HTML',
   );
   ok(
-    (await p.getByText('Élément introuvable dans la nouvelle capture').count()) === 1,
-    'élément introuvable signalé',
+    (await p.getByText(/^Élément introuvable\s:\slien\s«\sExporter\s»$/).count()) === 1,
+    'r109 B1 : élément introuvable signalé en mots (« Élément introuvable : lien « Exporter » »)',
   );
   ok(
-    (await p.getByRole('button', { name: 'Supprimer la modification de a.export-disparu' }).count()) === 1,
+    (await p.getByRole('button', { name: /^Supprimer la modification de lien\s«\sExporter\s»$/ }).count()) ===
+      1,
     'élément introuvable : bouton « Supprimer » nommé',
   );
 
@@ -102,13 +103,72 @@ const page = (h1) => `<!doctype html><html><head><meta charset="utf-8"><title>${
   await frame.locator('div.kpi').first().locator('b.value').click();
   const bar = p.getByRole('toolbar', { name: 'Actions sur l’élément sélectionné' });
   await bar.waitFor();
-  const crumbs = await p.getByRole('group', { name: 'Fil du sélecteur' }).innerText();
+  // r109 B1 : niveaux nommés pour un humain, le sélecteur en info-bulle du dernier niveau et de la pastille
+  const trailGroup = p.getByRole('group', { name: 'Fil d’éléments' });
+  const crumbs = (await trailGroup.innerText()).replace(/\s+/g, ' ');
   ok(
-    /Étape HTML/.test(crumbs) &&
-      /body › main › div\.kpi › b\.value/.test(crumbs.replace(/\s+/g, ' ').replace(/ › /g, ' › ')),
-    `fil du sélecteur (${crumbs.replace(/\s+/g, ' ')})`,
+    /Étape HTML/.test(crumbs) && /Page › Zone principale › Bloc › Texte « 312 »/.test(crumbs),
+    `r109 B1 : fil d’éléments en mots (${crumbs})`,
   );
-  ok((await p.getByText('Élément · b.value').count()) === 1, 'panneau « Élément · b.value »');
+  ok(
+    (await trailGroup.getByRole('button').last().getAttribute('title')) === 'b.value' &&
+      (await p.locator('.eltb-tag').getAttribute('title')) === 'b.value' &&
+      (await p.locator('.eltb-tag').innerText()).replace(/\s+/g, ' ') === 'Texte « 312 »',
+    'r109 B1 : pastille « Texte « 312 » », sélecteur en info-bulle',
+  );
+  ok(
+    (await p.getByText(/^Élément · Texte\s«\s312\s»$/).count()) === 1,
+    'panneau « Élément · Texte « 312 » »',
+  );
+  ok(
+    (await p
+      .locator('.html-crumbs, .eltb-tag, .sec-title, .mods')
+      .evaluateAll((els) => els.some((e) => /\bb\.value\b|div\.kpi|a\.export/.test(e.innerText)))) === false,
+    'r109 B1 : aucun sélecteur visible hors info-bulle',
+  );
+  ok(
+    (await p
+      .locator('.sec')
+      .filter({ has: p.locator('#html-text') })
+      .getByRole('button', { name: 'Insérer une variable' })
+      .count()) === 1 && (await p.getByText('{{company}}').count()) === 0,
+    'r109 B1 (Z2-04) : « + Variable » sur le champ Texte, plus d’aide {{company}}',
+  );
+  // Recette du lot B : le champ Texte n'est jamais écrasé (160 px au moins), libellé au-dessus, pleine largeur,
+  // « + Variable » en haut à droite ; le fil est dans la police du texte, le dernier niveau en gras
+  const field = await p
+    .locator('.sec')
+    .filter({ has: p.locator('#html-text') })
+    .evaluate((sec) => {
+      const box = sec.querySelector('.var-rte').getBoundingClientRect();
+      const area = sec.querySelector('#html-text').getBoundingClientRect();
+      const label = sec.querySelector('.var-field > .label').getBoundingClientRect();
+      const add = sec.querySelector('.var-rte__add').getBoundingClientRect();
+      const inner = sec.getBoundingClientRect();
+      const pad =
+        parseFloat(getComputedStyle(sec).paddingLeft) + parseFloat(getComputedStyle(sec).paddingRight);
+      return {
+        w: Math.round(box.width),
+        area: Math.round(area.width),
+        full: box.width >= inner.width - pad - 2,
+        labelAbove: label.bottom <= box.top + 1,
+        addTopRight: add.right >= box.right - 12 && add.top <= box.top + 12,
+      };
+    });
+  ok(
+    field.w >= 160 && field.area >= 100 && field.full && field.labelAbove && field.addTopRight,
+    `recette lot B : champ Texte de 160 px au moins, libellé au-dessus, pleine largeur, « + Variable » en haut à droite (${JSON.stringify(field)})`,
+  );
+  const trailFont = await trailGroup.evaluate((g) => ({
+    font: getComputedStyle(g).fontFamily,
+    sans: getComputedStyle(document.documentElement).getPropertyValue('--fd-font-sans').trim(),
+    last: getComputedStyle(g.querySelector('[aria-current="true"] b')).fontWeight,
+  }));
+  ok(
+    trailFont.font.split(',')[0].replace(/["']/g, '') === trailFont.sans.split(',')[0].replace(/["']/g, '') &&
+      Number(trailFont.last) >= 600,
+    `recette lot B : fil dans la police du texte, dernier niveau en gras (${JSON.stringify(trailFont)})`,
+  );
   // La barre ne couvre pas l'élément
   const elBox = await frame.locator('div.kpi').first().locator('b.value').boundingBox();
   const barBox = await bar.boundingBox();
@@ -139,7 +199,7 @@ const page = (h1) => `<!doctype html><html><head><meta charset="utf-8"><title>${
     !!g && ops(1).some((o) => o.group === g && o.value === '2 000') && ops(2).some((o) => o.group === g),
     'texte appliqué sur toutes les étapes (même groupe)',
   );
-  await p.getByRole('button', { name: 'Annuler la modification du texte de div.kpi › b.value' }).click();
+  await p.getByRole('button', { name: /^Annuler la modification du texte de texte\s«\s312\s»$/ }).click();
   await p.waitForTimeout(1300);
   ok(
     ![0, 1, 2].some((i) => ops(i).some((o) => o.op === 'text')),
@@ -180,14 +240,25 @@ const page = (h1) => `<!doctype html><html><head><meta charset="utf-8"><title>${
   // Clavier : Tab (élément suivant), Échap (parent)
   // Coin gauche du titre : la barre d'actions de l'élément précédent peut en recouvrir le centre
   await frame.locator('h1').click({ position: { x: 6, y: 6 } });
+  await p
+    .waitForFunction(() => /^Titre/.test(document.querySelector('.eltb-tag')?.textContent ?? ''), null, {
+      timeout: 5000,
+    })
+    .catch(() => {});
+  const h1Text = (await frame.locator('h1').innerText()).replace(/\s+/g, ' ').trim();
+  const h1Pill = (await p.locator('.eltb-tag').innerText()).replace(/\s+/g, ' ');
+  ok(
+    h1Pill === `Titre « ${h1Text.length > 24 ? `${h1Text.slice(0, 23).trimEnd()}…` : h1Text} »`,
+    `r109 B1 : titre nommé avec son texte, espaces gardés (${h1Pill})`,
+  );
   await frame.locator('body').press('Escape');
   await p.waitForTimeout(200);
-  ok((await p.getByText('Élément · main').count()) === 1, 'Échap : élément parent');
+  ok((await p.getByText('Élément · Zone principale').count()) === 1, 'Échap : élément parent');
   await frame.locator('body').press('Tab');
   await p.waitForTimeout(200);
-  ok((await p.getByText(/^Élément · /).innerText()) !== 'Élément · main', 'Tab : élément suivant');
+  ok((await p.getByText(/^Élément · /).innerText()) !== 'Élément · Zone principale', 'Tab : élément suivant');
   // Fil : retour au parent par bouton (depuis la sélection courante)
-  const trail = p.getByRole('group', { name: 'Fil du sélecteur' });
+  const trail = p.getByRole('group', { name: 'Fil d’éléments' });
   const parentBtn = trail.getByRole('button').nth(-2);
   const parentLabel = ((await parentBtn.getAttribute('aria-label')) ?? '').replace('Sélectionner ', '');
   await parentBtn.click();
@@ -201,7 +272,7 @@ const page = (h1) => `<!doctype html><html><head><meta charset="utf-8"><title>${
   await frame.locator('h1').click();
   await p.waitForTimeout(200);
   await frame.locator('img[data-fd-canvas]').click();
-  await p.getByText('Élément · img').waitFor();
+  await p.getByText(/^Élément · Image/).waitFor();
   // Graphique capturé en image : il se remplace (L28-05), il ne se réécrit pas
   ok(
     (await bar.getByRole('button', { name: 'Modifier le texte', exact: true }).count()) === 0 &&
@@ -210,7 +281,7 @@ const page = (h1) => `<!doctype html><html><head><meta charset="utf-8"><title>${
     'graphique (image) : « Remplacer l’image » dans la barre et section « Image »',
   );
   // Introuvable : suppression
-  await p.getByRole('button', { name: 'Supprimer la modification de a.export-disparu' }).click();
+  await p.getByRole('button', { name: /^Supprimer la modification de lien\s«\sExporter\s»$/ }).click();
   await p.waitForTimeout(1300);
   ok(!ops(0).some((o) => o.id === 'nf1'), 'modification introuvable supprimée');
   // L20-01 : capture avec de vraies modifications (texte avant → après, élément masqué, flou, lien)

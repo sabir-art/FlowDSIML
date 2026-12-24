@@ -11,7 +11,7 @@ export { usePopover } from './usePopover';
 export type { Placement, Rect } from './floating';
 export { Composer } from './composer';
 export type { ComposerProps, ComposerInputProps } from './composer';
-export { PageHeader, Breadcrumb, BackButton } from './navigation';
+export { PageHeader, PageActionsSlot, Breadcrumb, BackButton } from './navigation';
 export type { Crumb, NavLinkComponent } from './navigation';
 export { Modal } from './modal';
 export { Slider } from './slider';

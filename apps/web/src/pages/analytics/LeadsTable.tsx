@@ -10,7 +10,6 @@ import { toCsv } from '@flowdsiml/core';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { Alert, Button, EmptyState } from '@flowdsiml/ui';
 import { LoadError } from '../../components/Skeleton';
-import { LeadsPreview } from '../../components/EmptyPreviews';
 import { NoMatch } from '../../components/empty/NoMatch';
 import { deleteLead, leadsOf } from './api';
 import { check, useAction } from '../../lib/useAction';
@@ -107,7 +106,7 @@ export function LeadsTable({ demoId }: { demoId?: string }) {
         // EMPTY-01 : aperçu ; « Ajouter un formulaire » mène ailleurs (éditeur), action secondaire
         <EmptyState
           level={3}
-          preview={<LeadsPreview />}
+          illustration={3}
           title={t('leads.emptyTitle')}
           body={t(demoId ? 'leads.emptyHintDemo' : 'leads.emptyHint')}
           action={

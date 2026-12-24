@@ -32,32 +32,36 @@
   place-items: center;
   z-index: 5;
 }
+/* r109 A3 : anneau de 16 px, trait de 2 px de la couleur de la pastille (marque de l'espace), centre transparent
+   (le libellé dessous reste lisible), halo fixe de 6 px à 22 %. Même rendu dans l'éditeur, l'aperçu et le lecteur. */
 .p-beacon-dot {
-  width: 20px;
-  height: 20px;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: var(--p-hotspot);
-  border: 3px solid #fff;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 30%);
+  background: transparent;
+  border: 2px solid var(--p-hotspot);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--p-hotspot) 22%, transparent);
 }
+/* Pulsation inchangée (durée et jeton) : une onde part du halo ; mouvement réduit : anneau et halo fixes */
 .p-pulse .p-beacon-dot {
   animation: p-pulse var(--p-motion-duration-pulse) infinite;
 }
 @keyframes p-pulse {
   0% {
     box-shadow:
-      0 2px 6px rgb(0 0 0 / 30%),
-      0 0 0 0 color-mix(in srgb, var(--p-hotspot) 55%, transparent);
+      0 0 0 6px color-mix(in srgb, var(--p-hotspot) 22%, transparent),
+      0 0 0 6px color-mix(in srgb, var(--p-hotspot) 40%, transparent);
   }
   70% {
     box-shadow:
-      0 2px 6px rgb(0 0 0 / 30%),
-      0 0 0 14px transparent;
+      0 0 0 6px color-mix(in srgb, var(--p-hotspot) 22%, transparent),
+      0 0 0 16px transparent;
   }
   100% {
     box-shadow:
-      0 2px 6px rgb(0 0 0 / 30%),
-      0 0 0 0 transparent;
+      0 0 0 6px color-mix(in srgb, var(--p-hotspot) 22%, transparent),
+      0 0 0 6px transparent;
   }
 }
 /* Bulle avec flèche, ancrée au centre de la pastille */

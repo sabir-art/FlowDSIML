@@ -254,7 +254,13 @@ const SHOTS = process.env.SHOTS_DIR;
   if (f0.scrolls) {
     await row.evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
     await pm.waitForFunction(() => !document.querySelector('.an-tabrow').hasAttribute('data-more'));
-    ok((await fade()).mask === 'none', '390 px : en bout de défilement, plus de fondu');
+    // r109 A4 : plus de fondu à droite ; à gauche, un fondu tant que l'on a défilé
+    const f1 = await fade();
+    ok(
+      /rgb\(0, 0, 0\)\)$/.test(f1.mask.trim()) &&
+        /^linear-gradient\(to right, (transparent|rgba\(0, 0, 0, 0\))/.test(f1.mask),
+      `390 px : en bout de défilement, plus de fondu à droite, fondu à gauche (${f1.mask})`,
+    );
   }
   ok(
     !(await pm.locator('.an-demos__t thead th', { hasText: 'Visiteurs' }).isVisible()),
@@ -351,5 +357,86 @@ const SHOTS = process.env.SHOTS_DIR;
   }
 
   ok(errors.length === 0, `aucune erreur de page${errors.length ? ` : ${errors.join(' / ')}` : ''}`);
+  // ===== r109 B4 (Z1-08, Z1-09) : courbe lisible, valeur du jour ; tuile Leads =====
+  for (const width of [1440, 390]) {
+    const ctx = await b.newContext({
+      viewport: { width, height: 900 },
+      locale: 'fr-FR',
+      hasTouch: width < 768,
+      isMobile: width < 768,
+    });
+    const pg = await ctx.newPage();
+    pg.on('pageerror', (e) => errors.push(e.message));
+    // Une seule démo publiée : 7 leads contre 6, l'évolution est un écart (« +1 vs 6 ») comme dans le constat Z1-09
+    const one = seed();
+    let kept = false;
+    for (const d of one.tables.demos)
+      if (d.status === 'published') {
+        if (kept) d.status = 'draft';
+        kept = true;
+      }
+    await install(pg, one);
+    await pg.goto(`${APP}/#/analytics`);
+    await pg.waitForSelector('.kpi-chart__plot');
+    const axis = (await pg.locator('.kpi-chart__axis span').allInnerTexts()).map((x) => x.trim());
+    const top = Number((axis[0] ?? '').replace(/\D/g, ''));
+    ok(
+      axis.length === 2 && axis[1] === '0' && top >= 10 && top % 10 === 0,
+      `${width} px : repères 0 et maximum arrondi à la dizaine (${axis.join(' / ')})`,
+    );
+    const dash = await pg
+      .locator('.kpi-chart__grid--max')
+      .evaluate((e) => getComputedStyle(e).strokeDasharray);
+    ok(dash !== 'none' && dash !== '', `${width} px : filet pointillé sur le maximum (${dash})`);
+    const plot = pg.locator('.kpi-chart__plot');
+    const tip = pg.locator('.kpi-chart__tip');
+    const DAY = /^\d{1,2}(er)? \S+ · \d[\d\s]* vues?$/;
+    if (width < 768) {
+      // Au toucher : la bulle du jour et son point
+      await plot.tap({ position: { x: 40, y: 60 } });
+    } else {
+      await plot.hover({ position: { x: 200, y: 100 } });
+    }
+    await tip.waitFor({ timeout: 3000 }).catch(() => {});
+    const tipText = ((await tip.count()) ? await tip.innerText() : '').replace(/[\u202f\u00a0]/g, ' ');
+    ok(
+      DAY.test(tipText) && (await pg.locator('.kpi-chart__dot').count()) === 1,
+      `${width} px : ${width < 768 ? 'au toucher' : 'au survol'}, bulle « jour · vues » et point (${tipText})`,
+    );
+    if (width >= 768) {
+      // Au clavier : flèches gauche et droite, annonce polie, Échap
+      await pg.mouse.move(0, 0);
+      await plot.focus();
+      await pg.keyboard.press('Home');
+      const first = await tip.innerText();
+      await pg.keyboard.press('ArrowRight');
+      const second = await tip.innerText();
+      const live = await pg.locator('.kpi-chart__fig [aria-live="polite"]').innerText();
+      ok(first !== second && live === second, `clavier : flèches, valeur annoncée (${first} → ${second})`);
+      await pg.keyboard.press('Escape');
+      ok((await tip.count()) === 0, 'clavier : Échap masque la bulle');
+    }
+    // Z1-09 : la tuile Leads dit « vs 30 j préc. » (jamais « vs 6 » seul) à toutes les largeurs
+    const leads = pg.locator('.kpi-tab').filter({ hasText: 'Leads' });
+    // Texte visible seulement (la phrase des lecteurs d'écran est à part)
+    const vis = (
+      await leads.locator('.kpi-trend').evaluate((e) =>
+        [...e.querySelectorAll('[aria-hidden="true"]')]
+          .filter((x) => getComputedStyle(x).display !== 'none')
+          .map((x) => x.textContent)
+          .join(''),
+      )
+    )
+      .replace(/[\u202f\u00a0]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    ok(/^\+1 vs 30 j préc\.$/.test(vis), `${width} px : tuile Leads « +1 vs 30 j préc. » (${vis})`);
+    ok(
+      /vs 6/.test((await leads.locator('.kpi-trend').getAttribute('title')) ?? ''),
+      `${width} px : tuile Leads, le détail « vs 6 » au survol`,
+    );
+    await ctx.close();
+  }
+
   await b.close();
 })();

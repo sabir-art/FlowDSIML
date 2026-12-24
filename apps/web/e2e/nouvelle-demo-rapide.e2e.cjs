@@ -1,0 +1,89 @@
+/**
+ * r109 A6 (spec recette-r109/ameliorations.md) : créer une démo en un clic de moins. Fenêtre « Nouvelle démo »,
+ * étape 1 sur 2 :
+ *  - double clic sur une carte de type, ou Entrée sur la carte qui a le focus : étape 2, sans « Continuer » ;
+ *  - « Continuer » reste là ;
+ *  - le dernier type utilisé est présélectionné à l'ouverture suivante (repli : « Démo par captures ») ;
+ *  - flèches haut et bas d'une carte à l'autre (radiogroup).
+ * Faux Supabase. THEME=dark.
+ */
+const { chromium } = require('playwright');
+const { install, seed } = require('./fake-supabase.cjs');
+const APP = process.env.APP_URL || 'http://localhost:5173';
+const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';
+
+(async () => {
+  const b = await chromium.launch();
+  const errors = [];
+  const ok = (c, l) => {
+    console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
+    if (!c) process.exitCode = 1;
+  };
+  const ctx = await b.newContext({
+    viewport: { width: 1440, height: 900 },
+    locale: 'fr-FR',
+    colorScheme: THEME,
+  });
+  await ctx.addInitScript((th) => {
+    localStorage.setItem('fd.theme', th);
+    localStorage.setItem('fd.onb.open.ws-1', '0');
+  }, THEME);
+  const page = await ctx.newPage();
+  page.on('pageerror', (e) => errors.push(e.message));
+  await install(page, seed());
+  await page.goto(`${APP}/#/`);
+  await page.locator('.demo-card').first().waitFor();
+
+  const dlg = page.locator('dialog[open]');
+  const openNew = async () => {
+    await page.locator('.fd-page-header').getByRole('button', { name: 'Nouvelle démo' }).click();
+    await dlg.waitFor();
+  };
+  const checked = () => dlg.locator('input[name="nd-type"]:checked').getAttribute('value');
+  // Étape 2 : les cartes de type ont laissé place aux sources
+  const step2 = () =>
+    dlg
+      .locator('.nd-types')
+      .waitFor({ state: 'detached', timeout: 3000 })
+      .then(
+        () => true,
+        () => false,
+      );
+  const close = async () => {
+    await page.keyboard.press('Escape');
+    await dlg.waitFor({ state: 'detached' }).catch(() => dlg.waitFor({ state: 'hidden' }));
+  };
+
+  // Sans type gardé : « Démo par captures »
+  await openNew();
+  ok((await checked()) === 'captures', `repli : « Démo par captures » présélectionnée (${await checked()})`);
+  ok((await dlg.getByRole('button', { name: 'Continuer' }).count()) === 1, '« Continuer » reste là');
+
+  // Flèche bas puis Entrée : étape 2 sur le type suivant
+  await dlg.locator('input[name="nd-type"]:checked').focus();
+  await page.keyboard.press('ArrowDown');
+  const afterArrow = await checked();
+  ok(afterArrow !== 'captures', `flèche bas : carte suivante (${afterArrow})`);
+  await page.keyboard.press('Enter');
+  ok(await step2(), `Entrée sur la carte : étape 2 (${afterArrow})`);
+  await close();
+
+  // Double clic sur « Démo HTML » : étape 2
+  await openNew();
+  await dlg.locator('label.nd-type', { has: page.locator('input[value="html"]') }).dblclick();
+  ok(await step2(), 'double clic sur « Démo HTML » : étape 2');
+  ok((await dlg.getByRole('heading').first().textContent()).length > 0, 'étape 2 de la démo HTML affichée');
+  await close();
+
+  // Démo vidéo deux fois de suite : présélectionnée à la seconde ouverture
+  await openNew();
+  await dlg.locator('label.nd-type', { has: page.locator('input[value="video"]') }).dblclick();
+  ok(await step2(), 'double clic sur « Démo vidéo » : étape 2');
+  await close();
+  await openNew();
+  ok((await checked()) === 'video', `seconde ouverture : « Démo vidéo » déjà choisie (${await checked()})`);
+  await close();
+
+  ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
+  await b.close();
+})();

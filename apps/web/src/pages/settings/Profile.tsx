@@ -13,6 +13,7 @@ import { OrbLookSwitcher } from '../../components/OrbLookSwitcher';
 import { useToast } from '../../components/Toast';
 import { MyDataCard } from './MyDataCard';
 import { ProfilePhoto } from './ProfilePhoto';
+import { BusyButton } from '../../components/BusyButton';
 
 /**
  * Paramètres › Profil, maquette lot1-parametres/profil : sections posées sur le fond de contenu (Photo et
@@ -130,12 +131,19 @@ export function Profile() {
       pending={dirty}
       actions={
         <>
-          <Button onClick={reset} disabled={info.busy}>
+          <Button onClick={reset} disabled={info.busy || !dirty}>
             {t('common.cancel')}
           </Button>
-          <Button variant="primary" type="submit" form="pf-form" disabled={info.busy}>
+          <BusyButton
+            variant="primary"
+            type="submit"
+            form="pf-form"
+            busy={info.busy}
+            busyLabel={t('common.saving')}
+            disabled={!dirty}
+          >
             {t('common.save')}
-          </Button>
+          </BusyButton>
         </>
       }
     >

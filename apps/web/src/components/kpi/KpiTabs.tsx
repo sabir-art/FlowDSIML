@@ -3,7 +3,7 @@
  * le graphique ; l'onglet actif est souligné et pilote le graphique et le tri du tableau.
  * Clavier : une seule carte dans l'ordre de tabulation, flèches (activation immédiate), Début, Fin.
  */
-import { useEffect, useId, useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowRight, TrendingDown, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -12,7 +12,6 @@ import { formatDate, formatNumber, unit } from '../../lib/format';
 import { Sk } from '../Skeleton';
 import './kpi.css';
 import { EmptyState } from '@flowdsiml/ui';
-import { AnalyticsPreview } from '../EmptyPreviews';
 
 /** L47-01 : 4 indicateurs (les visiteurs récurrents ont leur bloc ; les clics vont sous « Étape par étape »). */
 export type KpiKey = 'views' | 'visitors' | 'completion' | 'leads';
@@ -48,9 +47,19 @@ export const metricValues = (r: SeriesRow): Partial<Record<KpiKey, number>> => (
 });
 
 /** Évolution : texte visible court, phrase complète pour les lecteurs d'écran. */
+/** Texte d'une évolution : court, suffixe, phrase lue ; `keep` : suffixe gardé à toutes les largeurs. */
+export interface TrendText {
+  short: string;
+  suffix: string;
+  sr: string;
+  keep?: boolean;
+  /** Détail montré au survol. */
+  title?: string;
+}
+
 export function useTrendText() {
   const { t } = useTranslation();
-  return (tr: Trend, days: number) => {
+  return (tr: Trend, days: number): TrendText => {
     const sign = (n: number) => (n > 0 ? '+' : n < 0 ? '−' : '');
     const word = (n: number) => (n > 0 ? t('kpi.plus') : n < 0 ? t('kpi.minus') : '');
     const n = (v: number) => formatNumber(Math.abs(v));
@@ -66,9 +75,12 @@ export function useTrendText() {
           sr: t('kpi.srMult', { value: formatNumber(tr.value) }),
         };
       case 'abs':
+        // r109 B4 (Z1-09) : « +1 vs 30 j préc. » à toutes les largeurs ; « vs 6 sur les 30 j précédents » au survol
         return {
-          short: `${sign(tr.value)}${n(tr.value)} ${t('kpi.vsValue', { value: formatNumber(tr.previous) })}`,
-          suffix: t('kpi.theDays', { count: days }),
+          short: `${sign(tr.value)}${n(tr.value)}`,
+          suffix: t('kpi.vsShort', { count: days }),
+          keep: true,
+          title: `${sign(tr.value)}${n(tr.value)} ${t('kpi.vsValue', { value: formatNumber(tr.previous) })} ${t('kpi.theDays', { count: days })}`,
           sr: t('kpi.srAbs', {
             sign: word(tr.value),
             value: n(tr.value),
@@ -97,7 +109,7 @@ export function TrendBadge({ trend, days }: { trend: Trend; days: number }) {
   const dir = trendDirection(trend);
   const Icon = dir === 'up' ? TrendingUp : dir === 'down' ? TrendingDown : null;
   return (
-    <span className="kpi-trend">
+    <span className="kpi-trend" title={text.title}>
       <span
         aria-hidden="true"
         className={`kpi-trend__v${dir ? ` is-${dir}` : ''}${trend.kind === 'new' ? ' is-new' : ''}${trend.kind === 'none' ? ' is-none' : ''}`}
@@ -106,7 +118,7 @@ export function TrendBadge({ trend, days }: { trend: Trend; days: number }) {
         {text.short}
       </span>
       {text.suffix && (
-        <span className="kpi-trend__s" aria-hidden="true">
+        <span className={`kpi-trend__s${text.keep ? ' is-keep' : ''}`} aria-hidden="true">
           {' '}
           {text.suffix}
         </span>
@@ -214,9 +226,16 @@ export function alignDays<T extends { day: string }>(
   });
 }
 
+/** r109 B4 : maximum de l'axe arrondi à la dizaine supérieure (10 au moins). */
+export function axisMax(values: number[]): number {
+  return Math.max(10, Math.ceil(Math.max(0, ...values) / 10) * 10);
+}
+
 /**
- * Courbe de la période (2,5 px, aire légère) et de la période précédente en pointillé gris.
- * Taux : axe de 0 à 100 %. Les valeurs restent lisibles au clavier (tableau masqué).
+ * Courbe de la période (2,5 px) et de la période précédente en pointillé gris. Taux : axe de 0 à 100 %.
+ * r109 B4 : repères 0 et maximum arrondi, filet pointillé sur le maximum ; valeur du jour dans une bulle au survol,
+ * au toucher, ou au clavier (flèches gauche et droite quand le graphique a le focus), annoncée poliment. Les valeurs
+ * restent aussi dans un tableau masqué.
  */
 export function TrendChart({
   title,
@@ -225,6 +244,7 @@ export function TrendChart({
   days,
   rate = false,
   loading = false,
+  unitLabel,
 }: {
   title: string;
   cur: Array<{ day: string; v: number }> | null;
@@ -232,28 +252,52 @@ export function TrendChart({
   days: number;
   rate?: boolean;
   loading?: boolean;
+  /** Valeur du jour avec son unité (« 26 vues ») ; sans lui, le nombre seul. */
+  unitLabel?: (v: number) => string;
 }) {
   const { t } = useTranslation();
   const H = 240;
   const W = 1000;
-  const max = useMemo(() => {
-    if (rate) return 1;
-    const all = [...(cur ?? []), ...(prev ?? [])].map((d) => d.v);
-    return Math.max(1, ...all) * 1.15;
-  }, [cur, prev, rate]);
+  const max = useMemo(
+    () => (rate ? 1 : axisMax([...(cur ?? []), ...(prev ?? [])].map((d) => d.v))),
+    [cur, prev, rate],
+  );
+  const yOf = (v: number) => 8 + (H - 16) * (1 - Math.min(1, v / max));
   const pts = (s: Array<{ v: number }>) =>
     s
       .map((d, i) => {
         const x = s.length > 1 ? (i / (s.length - 1)) * W : W / 2;
-        const y = 8 + (H - 16) * (1 - Math.min(1, d.v / max));
-        return `${x.toFixed(1)},${y.toFixed(1)}`;
+        return `${x.toFixed(1)},${yOf(d.v).toFixed(1)}`;
       })
       .join(' ');
   const fmt = (v: number) => (rate ? `${Math.round(v * 100)}\u00a0%` : formatNumber(v));
+  const valueText = (v: number) => (rate ? fmt(v) : unitLabel ? unitLabel(v) : fmt(v));
+  // Jour montré (survol, toucher ou clavier) ; null : aucune bulle
+  const [at, setAt] = useState<number | null>(null);
+  const plot = useRef<HTMLDivElement>(null);
+  const hintId = useId();
+  const titleId = useId();
+  const n = cur?.length ?? 0;
+  const pick = (clientX: number) => {
+    const r = plot.current?.getBoundingClientRect();
+    if (!r || n === 0) return;
+    const f = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+    setAt(Math.round(f * (n - 1)));
+  };
+  const day = at !== null && cur?.[at] ? cur[at] : null;
+  const dayText = day
+    ? t('kpi.dayValue', {
+        date: formatDate(day.day, { day: 'numeric', month: 'short' }),
+        value: valueText(day.v),
+      })
+    : '';
+  const left = day && n > 1 ? ((at ?? 0) / (n - 1)) * 100 : 50;
   return (
     <div className="kpi-chart">
       <header className="kpi-chart__head">
-        <h2 className="kpi-chart__t">{title}</h2>
+        <h2 className="kpi-chart__t" id={titleId}>
+          {title}
+        </h2>
         <span className="kpi-chart__leg" aria-hidden="true">
           <span>
             <i />
@@ -271,35 +315,94 @@ export function TrendChart({
         <p className="kpi-chart__none">{t('kpi.noDaily')}</p>
       ) : (
         <figure className="kpi-chart__fig" /* §18.6 : graphique et dates de son axe */ data-gap-exempt="">
-          <svg
-            className="kpi-chart__svg"
-            viewBox={`0 0 ${W} ${H}`}
-            preserveAspectRatio="none"
-            role="img"
-            aria-label={t('kpi.chartLabel', { metric: title, count: days })}
+          <span className="kpi-chart__axis" aria-hidden="true">
+            <span>{rate ? unit(100, '%') : formatNumber(max)}</span>
+            <span>{rate ? unit(0, '%') : formatNumber(0)}</span>
+          </span>
+          <div
+            ref={plot}
+            className="kpi-chart__plot"
+            tabIndex={0}
+            role="group"
+            aria-labelledby={titleId}
+            aria-describedby={hintId}
+            onPointerMove={(e) => e.pointerType === 'mouse' && pick(e.clientX)}
+            onPointerDown={(e) => pick(e.clientX)}
+            onPointerLeave={(e) =>
+              e.pointerType === 'mouse' && document.activeElement !== plot.current && setAt(null)
+            }
+            onBlur={() => setAt(null)}
+            onKeyDown={(e) => {
+              if (!n) return;
+              const last = n - 1;
+              const next =
+                e.key === 'ArrowLeft'
+                  ? Math.max(0, (at ?? last) - 1)
+                  : e.key === 'ArrowRight'
+                    ? Math.min(last, (at ?? -1) + 1)
+                    : e.key === 'Home'
+                      ? 0
+                      : e.key === 'End'
+                        ? last
+                        : e.key === 'Escape'
+                          ? null
+                          : undefined;
+              if (next === undefined) return;
+              e.preventDefault();
+              setAt(next);
+            }}
           >
-            {[0, 0.5, 1].map((f) => (
+            <svg
+              className="kpi-chart__svg"
+              viewBox={`0 0 ${W} ${H}`}
+              preserveAspectRatio="none"
+              role="img"
+              aria-label={t('kpi.chartLabel', { metric: title, count: days })}
+            >
               <line
-                key={f}
                 x1="0"
                 x2={W}
-                y1={8 + (H - 16) * (1 - f)}
-                y2={8 + (H - 16) * (1 - f)}
+                y1={yOf(max)}
+                y2={yOf(max)}
+                className="kpi-chart__grid kpi-chart__grid--max"
+                vectorEffect="non-scaling-stroke"
+              />
+              <line
+                x1="0"
+                x2={W}
+                y1={yOf(0)}
+                y2={yOf(0)}
                 className="kpi-chart__grid"
                 vectorEffect="non-scaling-stroke"
               />
-            ))}
-            {prev && (
-              <polyline points={pts(prev)} className="kpi-chart__prev" vectorEffect="non-scaling-stroke" />
+              {prev && (
+                <polyline points={pts(prev)} className="kpi-chart__prev" vectorEffect="non-scaling-stroke" />
+              )}
+              <polyline points={pts(cur)} className="kpi-chart__cur" vectorEffect="non-scaling-stroke" />
+            </svg>
+            {day && (
+              <>
+                <span
+                  className="kpi-chart__dot"
+                  aria-hidden="true"
+                  style={{ left: `${left}%`, top: `${(yOf(day.v) / H) * 100}%` }}
+                />
+                <span
+                  className={`kpi-chart__tip${left > 70 ? ' is-end' : left < 30 ? ' is-start' : ''}`}
+                  aria-hidden="true"
+                  style={{ left: `${left}%` }}
+                >
+                  {dayText}
+                </span>
+              </>
             )}
-            <polyline points={pts(cur)} className="kpi-chart__cur" vectorEffect="non-scaling-stroke" />
-          </svg>
-          {rate && (
-            <span className="kpi-chart__axis" aria-hidden="true">
-              <span>{unit(100, '%')}</span>
-              <span>{unit(0, '%')}</span>
-            </span>
-          )}
+          </div>
+          <span className="sr-only" id={hintId}>
+            {t('kpi.chartKeys')}
+          </span>
+          <span className="sr-only" aria-live="polite">
+            {dayText}
+          </span>
           <span className="kpi-chart__dates" aria-hidden="true">
             <span>{formatDate(cur[0]!.day, { day: 'numeric', month: 'short' })}</span>
             <span>{formatDate(cur[cur.length - 1]!.day, { day: 'numeric', month: 'short' })}</span>
@@ -364,7 +467,7 @@ export function MetricTable({
       {sorted.length === 0 ? (
         <EmptyState
           level={3}
-          preview={<AnalyticsPreview />}
+          illustration={2}
           title={t('empty.analyticsTitle')}
           body={t('empty.analyticsBody')}
         />

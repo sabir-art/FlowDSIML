@@ -30,6 +30,7 @@ import { type WhereRow, whereRows, WherePanel } from './DistributeWhere';
 import { type MailState, MailPanel, MailFoot } from './DistributeMail';
 import { IntranetPanel } from './DistributeIntranet';
 import { passOf, scormDefaults, ScormPanel, ScormFoot } from './DistributeScorm';
+import { useScrollFade } from '../../components/useScrollFade';
 
 type Info = DemoInfo;
 
@@ -68,6 +69,8 @@ export function DistributeDialog({
   initialTab?: Tab;
 }) {
   const { t } = useTranslation();
+  // r109 A4 : fondu aux bords et onglet actif ramené dans la vue
+  const tabRow = useScrollFade<HTMLDivElement>();
   const toast = useToast();
   const navigate = useNavigate();
   const { can, current } = useWorkspace();
@@ -348,7 +351,13 @@ export function DistributeDialog({
             <span className="dif-draft__act">{publishBtn()}</span>
           </div>
         )}
-        <div className="tabs" role="tablist" aria-label={t('distribute.channel')} data-scroll-x="">
+        <div
+          className="tabs"
+          role="tablist"
+          aria-label={t('distribute.channel')}
+          data-scroll-x=""
+          ref={tabRow}
+        >
           {TABS.map((x, i) => (
             <button
               key={x.id}

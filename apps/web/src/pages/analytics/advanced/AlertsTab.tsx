@@ -32,7 +32,6 @@ import { useConfirm } from '../../../components/ConfirmDialog';
 import { Loading } from '../../../components/guards';
 import type { Segment } from './SegmentsTab';
 import { EmptyState, Select, StatusBadge } from '@flowdsiml/ui';
-import { AlertsPreview } from '../../../components/EmptyPreviews';
 import { SHOW_SOON } from '../../../lib/bientot';
 
 export type Alert = Tables<'alerts'>;
@@ -139,7 +138,7 @@ export function AlertsTab({
         // EMPTY-01 : « Nouvelle alerte » est dans la barre de l'onglet
         <EmptyState
           live
-          preview={<AlertsPreview />}
+          illustration={3}
           title={t('analytics.adv.al.emptyTitle')}
           body={t('analytics.adv.al.emptyBody')}
         />

@@ -120,6 +120,22 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     'mention « valeurs de repli »',
   );
   ok(!(await title.innerText()).includes('Camille'), 'aperçu en valeurs de repli');
+
+  // r109 B2 (Z2-03) : panneau Étape (outil Sélection) : la bulle du canevas suffit, plus d'aperçu en double ;
+  // le Hotspot garde le sien, le canevas n'y montrant pas la bulle
+  await p.getByRole('radio', { name: 'Exemples' }).click();
+  await p.locator('.ed-rail [data-tool="step"]').click();
+  const stepSec = p.locator('[data-tool-panel="step"] .st-bubble-sec');
+  await stepSec.waitFor();
+  ok(
+    (await stepSec.locator('.st-bubble, .st-bubble__lbl').count()) === 0 &&
+      (await stepSec.getByRole('textbox', { name: 'Titre de la bulle' }).count()) === 1,
+    'r109 B2 (Z2-03) : panneau Étape sans aperçu de la bulle, champs Titre et Texte gardés',
+  );
+  ok(
+    (await p.locator('.canvas-tip .p-tip-title').innerText()).includes('commençons par'),
+    'r109 B2 (Z2-03) : la bulle reste visible sur le canevas',
+  );
   ok(errors.length === 0, `aucune erreur de page${errors.length ? ` : ${errors.join(' | ')}` : ''}`);
   await b.close();
 })().catch((e) => {

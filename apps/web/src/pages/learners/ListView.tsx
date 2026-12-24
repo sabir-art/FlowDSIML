@@ -12,7 +12,6 @@ import {
   Search,
 } from 'lucide-react';
 import { Button, EmptyState } from '@flowdsiml/ui';
-import { LearnersPreview } from '../../components/EmptyPreviews';
 import { NoMatch } from '../../components/empty/NoMatch';
 import { formatDateTime, formatRelativeShort } from '../../lib/format';
 import { Menu, type MenuItem } from '../../components/Menu';
@@ -199,7 +198,7 @@ export function ListView(props: {
         {rows.length === 0 ? (
           <EmptyState
             level={3}
-            preview={<LearnersPreview />}
+            illustration={3}
             title={t('learners.empty.none')}
             body={t('learners.empty.noneHint')}
           />

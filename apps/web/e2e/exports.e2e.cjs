@@ -248,6 +248,12 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await p.locator('.shd-nav').getByRole('button', { name: 'Exporter', exact: true }).click();
     await p.locator('#sh-panel-export').getByRole('button', { name: 'Exporter', exact: true }).click();
     await p.waitForSelector('dialog.x15-dialog[open]');
+    // La source de l'export se charge après l'ouverture : on attend son verdict avant de lire la fenêtre
+    await p
+      .locator('dialog.x15-dialog')
+      .getByText(/jamais été publiée/)
+      .waitFor({ timeout: 15000 })
+      .catch(() => {});
     ok(
       /jamais été publiée/.test(await p.locator('dialog.x15-dialog').textContent()),
       'Brouillon : message explicatif',

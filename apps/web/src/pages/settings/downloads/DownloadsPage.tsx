@@ -11,7 +11,6 @@ import { EmptyState } from '@flowdsiml/ui';
 import { useAuth } from '../../../auth/AuthProvider';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { Menu, type MenuItem } from '../../../components/Menu';
-import { DownloadsPreview } from '../../../components/EmptyPreviews';
 import { LoadError, Sk } from '../../../components/Skeleton';
 import { useToast } from '../../../components/Toast';
 import { SettingsShell } from '../SettingsShell';
@@ -280,11 +279,7 @@ export function DownloadsPage() {
       <section className="stg-sec jt" aria-labelledby="jt-title">
         {firstUse ? (
           // EMPTY-01, sorte 1 : premier usage, avec aperçu ; ni filtres, ni bouton
-          <EmptyState
-            preview={<DownloadsPreview />}
-            title={t('downloads.empty.title')}
-            body={t('downloads.empty.body')}
-          />
+          <EmptyState illustration={3} title={t('downloads.empty.title')} body={t('downloads.empty.body')} />
         ) : (
           <>
             <div className="jt-tools">

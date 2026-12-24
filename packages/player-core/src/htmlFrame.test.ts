@@ -92,6 +92,21 @@ describe('htmlFrame', () => {
     const typed = parseFromFrame({ fd: 1, t: 'select', click: 'oui', el });
     expect(typed?.t === 'select' && typed.click).toBeFalsy();
   });
+  it('r109 B1 : nœuds du fil, un par niveau, sinon aucun', () => {
+    const base = { sel: 'b', short: 'b', rect: { x: 0, y: 0, w: 1, h: 1 }, text: '312', tag: 'b' };
+    const nodes = [
+      { tag: 'body', role: '', text: '' },
+      { tag: 'b', role: '', text: '312' },
+    ];
+    const ok = parseFromFrame({ fd: 1, t: 'select', el: { ...base, trail: ['body', 'b.value'], nodes } });
+    expect(ok?.t === 'select' && ok.el?.nodes).toEqual(nodes);
+    // Longueur différente du fil, texte trop long ou forme inattendue : fil sans nœuds (sélecteurs seuls)
+    const short = parseFromFrame({ fd: 1, t: 'select', el: { ...base, trail: ['body'], nodes } });
+    expect(short?.t === 'select' && short.el?.nodes).toEqual([]);
+    const long = [{ tag: 'b', role: '', text: 'x'.repeat(81) }];
+    const tooLong = parseFromFrame({ fd: 1, t: 'select', el: { ...base, trail: ['b'], nodes: long } });
+    expect(tooLong?.t === 'select' && tooLong.el?.nodes).toEqual([]);
+  });
   it('A8 guide : un sélecteur reçu n’est jamais évalué autrement que par querySelector', () => {
     // Borné à 500 caractères, cherché par querySelector sous try (un sélecteur invalide ou hostile
     // échoue sans rien exécuter ; cas réel vérifié dans e2e/guide-sandbox.e2e.cjs)

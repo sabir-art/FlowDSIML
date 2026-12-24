@@ -2,15 +2,16 @@ import type { ReactNode } from 'react';
 import './emptystate.css';
 
 /**
- * EMPTY-01 : état vide unique de l'app. L'action qui crée le premier élément est dans l'en-tête de la
- * page, jamais ici : `action` ne sert qu'à autre chose (« Voir un exemple », « Effacer les filtres »).
- *  - premier usage : `preview`, un aperçu atténué du résultat (décoratif : aria-hidden, inerte), posé
- *    sur un socle en léger dégradé, puis un titre et une phrase ;
- *  - aucun résultat : `icon` (Lucide, 20 px), sans aperçu ;
- *  - vide dans un panneau : `size="compact"`, une ligne de texte gris, sans aperçu ni bouton.
+ * EMPTY-01, revu par la recette r109 (A1) : état vide unique de l'app.
+ *  - premier usage : `illustration`, 2 ou 3 lignes abstraites (un carré et deux barres grises), sans aucun
+ *    texte lisible (décorative : aria-hidden), puis un titre, une phrase et les actions ;
+ *  - `action` : l'action principale (bouton primaire, la même que celle de l'en-tête), puis une secondaire au
+ *    plus ; centrées, empilées en pleine largeur à 390 px si elles ne tiennent pas sur une ligne ;
+ *  - aucun résultat : `icon` (Lucide, 20 px), sans illustration ;
+ *  - vide dans un panneau : `size="compact"`, une ligne de texte gris, sans illustration ni bouton.
  */
 export function EmptyState({
-  preview,
+  illustration,
   icon,
   title,
   body,
@@ -20,7 +21,8 @@ export function EmptyState({
   live = false,
   className = '',
 }: {
-  preview?: ReactNode;
+  /** Nombre de lignes de l'illustration abstraite (premier usage). */
+  illustration?: 2 | 3;
   icon?: ReactNode;
   title: string;
   body?: ReactNode;
@@ -40,11 +42,18 @@ export function EmptyState({
     );
   return (
     <div className={`fd-es ${className}`.trim()} role={live ? 'status' : undefined}>
-      {preview ? (
-        // inert : rien n'y est focalisable ni cliquable, même si l'aperçu réutilise de vrais composants
-        // data-gap-exempt : maquette réduite, ses écarts ne sont pas ceux de l'interface (§18.6)
-        <div className="fd-es__base" aria-hidden="true" inert data-gap-exempt="">
-          <div className="fd-es__preview">{preview}</div>
+      {illustration ? (
+        // Aucun texte : des barres grises seulement, pour qu'on ne les prenne pas pour de vraies données
+        <div className="fd-es__ill" aria-hidden="true">
+          {Array.from({ length: illustration }, (_, i) => (
+            <span key={i} className="fd-es__ill-row">
+              <span className="fd-es__ill-sq" />
+              <span className="fd-es__ill-bars">
+                <span className="fd-es__ill-bar" />
+                <span className="fd-es__ill-bar fd-es__ill-bar--short" />
+              </span>
+            </span>
+          ))}
         </div>
       ) : (
         icon && (

@@ -17,7 +17,6 @@ import {
   Type,
 } from 'lucide-react';
 import { Button, EmptyState } from '@flowdsiml/ui';
-import { CenterPreview } from '../../components/EmptyPreviews';
 import { LoadError } from '../../components/Skeleton';
 import { Menu, type MenuItem } from '../../components/Menu';
 import type { PathSummary } from './centerDraft';
@@ -40,6 +39,7 @@ export function VisibleCoursesCard({
   counts,
   onChange,
   onManage,
+  onCreate,
   onAdd,
   onEdit,
   onRename,
@@ -53,6 +53,8 @@ export function VisibleCoursesCard({
   counts: { paths: Record<string, number> };
   onChange: (next: DraftSection[]) => void;
   onManage: () => void;
+  /** r109 A1 : « Créer une formation » de l'état vide (fenêtre des formations, sur le champ de la nouvelle). */
+  onCreate: () => void;
   onAdd: (type: 'collection' | 'auto') => void;
   onEdit: (s: ModuleSection) => void;
   onRename: (s: ModuleSection) => void;
@@ -153,9 +155,14 @@ export function VisibleCoursesCard({
       ) : rows.length === 0 ? (
         <EmptyState
           level={3}
-          preview={<CenterPreview />}
+          illustration={3}
           title={t('center.visibleEmpty')}
           body={t('center.visibleEmptyHelp')}
+          action={
+            <Button variant="primary" icon={<Plus />} onClick={onCreate}>
+              {t('center.guide.create')}
+            </Button>
+          }
         />
       ) : (
         <>

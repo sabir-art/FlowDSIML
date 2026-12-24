@@ -34,7 +34,6 @@ import {
 } from './webhooks';
 import './integrations.css';
 import { Button, Modal, EmptyState, StatusBadge } from '@flowdsiml/ui';
-import { WebhooksPreview } from '../../../components/EmptyPreviews';
 
 export function WebhooksPage() {
   const { t } = useTranslation();
@@ -114,7 +113,7 @@ export function WebhooksPage() {
         {hooks === null ? null : hooks.length === 0 ? (
           // EMPTY-01 : « Ajouter un webhook » n'est que dans l'en-tête de la page
           <EmptyState
-            preview={<WebhooksPreview />}
+            illustration={3}
             title={t('integrations.emptyTitle')}
             body={t('integrations.emptyBody')}
           />

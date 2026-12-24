@@ -88,7 +88,8 @@
   color: var(--fd-color-text-muted);
 }
 .ph-narrow,
-.fd-btn.ph-search-btn {
+.fd-btn.ph-search-btn,
+.fd-btn.ph-search-back {
   display: none;
 }
 @media (max-width: 767px) {
@@ -436,12 +437,12 @@
   width: min(1040px, calc(100vw - 32px));
 }
 @media (max-width: 767px) {
-  /* Recherche repliée en bouton d'icône de 36 px ; ouverte, le champ prend la place du titre */
+  /* Recherche repliée en bouton d'icône de 44 px (r109 B5) ; ouverte, le champ prend la place du titre */
   .fd-btn.ph-search-btn {
     display: inline-grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     padding: 0;
     color: var(--fd-color-text);
   }
@@ -450,12 +451,26 @@
     height: 20px;
     stroke-width: 2.1;
   }
-  .fd-page-header:has(.ph-search.is-open) :is(.fd-page-header__title, .ph-search-btn) {
+  /* r109 B5 : ouverte, la recherche prend toute la barre, « ← » à gauche (retour) ; titre, bouton de recherche,
+     « Plus d'actions » et action principale s'effacent le temps de la saisie */
+  .fd-page-header:has(.ph-search.is-open)
+    :is(.fd-page-header__title, .fd-page-header__after, .ph-search-btn) {
     display: none;
   }
   .fd-page-header:has(.ph-search.is-open) .fd-page-header__actions {
     flex: 1;
     min-width: 0;
+  }
+  .fd-page-header:has(.ph-search.is-open) .fd-page-header__actions > :not([data-ph-keep]) {
+    display: none;
+  }
+  .fd-btn.ph-search-back {
+    display: inline-grid;
+    place-items: center;
+    color: var(--fd-color-text);
+  }
+  .ph-search.is-open {
+    height: 44px;
   }
 }
 /* « Nouvelle démo » sous 768 px : feuille du bas (D5), pas en plein écran */
@@ -484,8 +499,9 @@
   background: var(--fd-color-tint);
 }
 @media (max-width: 1023px) {
-  /* Sous 768 px la barre ne garde que l'action principale : l'anneau de la prise en main reste aussi */
-  .fd-page-header__actions:has(> .fd-btn--primary) > .fd-btn.onb-btn {
+  /* Sous 1 024 px l'anneau de la prise en main reste à côté de l'action principale ; barre compacte (r109 B5,
+     sous 768 px) : il passe dans « Plus d'actions » */
+  .fd-page-header:not(.is-folded) .fd-page-header__actions:has(> .fd-btn--primary) > .fd-btn.onb-btn {
     display: inline-flex;
   }
   .fd-btn.onb-btn {

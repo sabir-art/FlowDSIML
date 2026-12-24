@@ -23,6 +23,11 @@ type Props = {
   hotspot: HotspotRow;
   catalog: CatalogItem[];
   readOnly: boolean;
+  /**
+   * Aperçu en lecture seule au-dessus des champs. r109 B2 (Z2-03) : retiré du panneau Étape, où la bulle du canevas
+   * (outil Sélection) le doublait ; gardé dans le Hotspot, où le canevas ne montre pas la bulle.
+   */
+  preview?: boolean;
 };
 
 const placeOf = (h: HotspotRow): Place =>
@@ -36,7 +41,16 @@ const btnOf = (h: HotspotRow): Btn => asAction(h.action).type as Btn;
  * (valeurs d'exemple ou de repli, comme le canevas ; aria-hidden, le contenu étant dans les champs), puis les champs
  * Titre et Texte cadrés, variables en puces. En tête d'Étape et du Hotspot.
  */
-export function BubblePreview({ idPrefix, editor, step, index, hotspot, catalog, readOnly }: Props) {
+export function BubblePreview({
+  idPrefix,
+  editor,
+  step,
+  index,
+  hotspot,
+  catalog,
+  readOnly,
+  preview = true,
+}: Props) {
   const { t } = useTranslation();
   const mode = usePreviewMode();
   const vp = varPreview(catalog, editor.variables, mode);
@@ -62,34 +76,38 @@ export function BubblePreview({ idPrefix, editor, step, index, hotspot, catalog,
 
   return (
     <>
-      <p className="st-bubble__lbl">
-        {t(mode === 'fallbacks' ? 'editor.bubble.previewFallbacks' : 'editor.bubble.previewExamples')}
-      </p>
-      <div className="st-bubble" aria-hidden="true">
-        {/* data-gap-exempt : titre et texte d'une même bulle, serrés comme dans le lecteur */}
-        <div className="st-bubble__card" data-gap-exempt>
-          <b
-            className="st-bubble__title"
-            dangerouslySetInnerHTML={{
-              __html: vp.plainHtml(hotspot.title) || escapeHtml(t('editor.newHotspot')),
-            }}
-          />
-          {hotspot.body.trim() && (
-            <div
-              className="st-bubble__text p-rich"
-              dangerouslySetInnerHTML={{ __html: vp.html(hotspot.body) }}
-            />
-          )}
-          <div className="st-bubble__foot">
-            <span>{t('editor.bubble.count', { n: index + 1, total: editor.steps.length })}</span>
-            {btnOf(hotspot) !== 'none' && (
-              <span className="st-bubble__btn">
-                {vp.text(opts.buttonLabel) || (last ? t('editor.hs.finish') : t('editor.hs.next'))}
-              </span>
-            )}
+      {preview && (
+        <>
+          <p className="st-bubble__lbl">
+            {t(mode === 'fallbacks' ? 'editor.bubble.previewFallbacks' : 'editor.bubble.previewExamples')}
+          </p>
+          <div className="st-bubble" aria-hidden="true">
+            {/* data-gap-exempt : titre et texte d'une même bulle, serrés comme dans le lecteur */}
+            <div className="st-bubble__card" data-gap-exempt>
+              <b
+                className="st-bubble__title"
+                dangerouslySetInnerHTML={{
+                  __html: vp.plainHtml(hotspot.title) || escapeHtml(t('editor.newHotspot')),
+                }}
+              />
+              {hotspot.body.trim() && (
+                <div
+                  className="st-bubble__text p-rich"
+                  dangerouslySetInnerHTML={{ __html: vp.html(hotspot.body) }}
+                />
+              )}
+              <div className="st-bubble__foot">
+                <span>{t('editor.bubble.count', { n: index + 1, total: editor.steps.length })}</span>
+                {btnOf(hotspot) !== 'none' && (
+                  <span className="st-bubble__btn">
+                    {vp.text(opts.buttonLabel) || (last ? t('editor.hs.finish') : t('editor.hs.next'))}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </>
+      )}
       <div className="st-bubble__fields">
         <VarTextField
           singleLine
@@ -225,7 +243,7 @@ export function StepBubble(props: Props) {
   const { t } = useTranslation();
   return (
     <Section title={t('editor.bubble.title')} className="st-bubble-sec">
-      <BubblePreview {...props} />
+      <BubblePreview {...props} preview={false} />
       <BubbleRows
         editor={props.editor}
         index={props.index}

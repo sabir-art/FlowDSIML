@@ -576,3 +576,22 @@
 .nav-ext--invite > svg {
   color: var(--fd-color-primary);
 }
+/* r109 B5 : « Actions de la page » (⋯) juste avant l'aide, cible de 44 px, icône de 20 px ; vide, il ne prend
+   aucune place */
+.topbar__page {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .topbar__page:not(:empty) {
+    display: flex;
+    margin-left: auto;
+  }
+  .topbar__page .fd-btn--icon {
+    width: 44px;
+    height: 44px;
+  }
+  .topbar__page .fd-btn--icon svg {
+    width: 20px;
+    height: 20px;
+  }
+}

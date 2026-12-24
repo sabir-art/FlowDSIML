@@ -1,10 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BellRing, Download, Eye, GraduationCap, Link2Off, Mail, RefreshCw, Settings2 } from 'lucide-react';
+import {
+  BellRing,
+  Download,
+  Eye,
+  GraduationCap,
+  Link2Off,
+  Mail,
+  Plus,
+  RefreshCw,
+  Settings2,
+} from 'lucide-react';
 import type { Json } from '@flowdsiml/supabase-types';
 import { Alert, Button, EmptyState } from '@flowdsiml/ui';
-import { CenterPreview } from '../../components/EmptyPreviews';
 import { LoadError } from '../../components/Skeleton';
 import {
   deactivateShareLink,
@@ -40,17 +49,20 @@ import { LearnerDrawer } from './LearnerDrawer';
 import { FormationView } from './FormationView';
 import { StructuresView } from './StructuresView';
 import { ListView } from './ListView';
+import { useScrollFade } from '../../components/useScrollFade';
 
 type Overlay =
   | { kind: 'fiche'; id: string }
   | { kind: 'export'; preset?: { path?: string; learner?: string } }
   | { kind: 'erase'; id: string }
-  | { kind: 'paths' }
+  | { kind: 'paths'; create?: boolean }
   | null;
 
 /** L13 : suivi des apprenants (liste, fiche, vue par formation, export CSV, suppression RGPD). */
 export function LearnersPage() {
   const { t } = useTranslation();
+  // r109 A4 : fondu aux bords et onglet actif ramené dans la vue
+  const tabRow = useScrollFade<HTMLDivElement>();
   const { current, can, reload: refresh } = useWorkspace();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
@@ -245,7 +257,13 @@ export function LearnersPage() {
           />
         ) : (
           <>
-            <div className="tabs l13-tabs" data-scroll-x role="tablist" aria-label={t('learners.tabs.label')}>
+            <div
+              className="tabs l13-tabs"
+              data-scroll-x
+              ref={tabRow}
+              role="tablist"
+              aria-label={t('learners.tabs.label')}
+            >
               {TABS.map((id, i) => (
                 <button
                   key={id}
@@ -272,11 +290,22 @@ export function LearnersPage() {
             {!data ? (
               <p className="fd-muted">{t('common.loading')}</p>
             ) : data.paths.length === 0 ? (
-              // EMPTY-01 : « Gérer les formations » de l'en-tête crée la première ; rien n'est répété ici
+              // r109 A1 : « Créer une formation » ouvre la fenêtre des formations sur le champ de la nouvelle
               <EmptyState
-                preview={<CenterPreview />}
+                illustration={3}
                 title={t('learners.empty.noPath')}
                 body={can('members.manage') ? t('learners.empty.noPathHint') : t('learners.empty.askAdmin')}
+                action={
+                  can('members.manage') && (
+                    <Button
+                      variant="primary"
+                      icon={<Plus />}
+                      onClick={() => setOverlay({ kind: 'paths', create: true })}
+                    >
+                      {t('learners.paths.create')}
+                    </Button>
+                  )
+                }
               />
             ) : tab === 'liste' ? (
               <ListView
@@ -365,6 +394,7 @@ export function LearnersPage() {
         {overlay?.kind === 'paths' && current && (
           <PathsDialog
             wsId={current.id}
+            create={overlay.create}
             counts={learnerCounts(rows)}
             onClose={() => {
               setOverlay(null);

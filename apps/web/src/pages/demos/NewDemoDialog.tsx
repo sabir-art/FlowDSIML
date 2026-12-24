@@ -159,11 +159,18 @@ export function NewDemoDialog({
   }, [htmlOff, type]);
 
   /** Garde le type choisi (défaut suivant, préremplissage de l'extension) ; échec sans conséquence. */
-  const next = () => {
+  const next = (k: ContentType = type) => {
+    setType(k);
     setStep(2);
-    if (type !== last) void updateUserData({ content_type: type }).catch(() => undefined);
+    if (k !== last) void updateUserData({ content_type: k }).catch(() => undefined);
   };
   const onCardKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    // r109 A6 : Entrée sur la carte qui a le focus choisit le type et passe à l'étape 2
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      next();
+      return;
+    }
     if (!['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) return;
     e.preventDefault();
     const list = CONTENT_TYPES.filter(usable);
@@ -205,7 +212,7 @@ export function NewDemoDialog({
               <button type="button" className="fd-btn" onClick={onClose}>
                 {t('common.cancel')}
               </button>
-              <button type="button" className="fd-btn fd-btn--primary" onClick={next}>
+              <button type="button" className="fd-btn fd-btn--primary" onClick={() => next()}>
                 {t('common.continue')}
               </button>
             </>
@@ -244,6 +251,8 @@ export function NewDemoDialog({
                   <label
                     key={k}
                     className={`nd-type${type === k ? ' is-selected' : ''}${usable(k) ? '' : ' is-off'}`}
+                    // r109 A6 : double clic sur une carte, le type est choisi et l'on passe à l'étape 2
+                    onDoubleClick={usable(k) ? () => next(k) : undefined}
                   >
                     <span className="nd-type__tile" aria-hidden="true">
                       <Icon />

@@ -27,6 +27,7 @@ import {
   ArrowUpDown,
   ArrowRight,
   BarChart3,
+  ArrowLeft,
   Check,
   Copy,
   FolderInput,
@@ -51,7 +52,6 @@ import {
 } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { Alert, Button, EmptyState, PageHeader, Select } from '@flowdsiml/ui';
-import { DemosPreview, FolderPreview, SandboxPreview } from '../../components/EmptyPreviews';
 import { TourDialog } from '../../help/TourDialog';
 import { NoMatch } from '../../components/empty/NoMatch';
 import { completionRate, contentType, countTrend, rateTrend, type ContentType } from '@flowdsiml/core';
@@ -100,6 +100,7 @@ import { useBulkDemoActions } from './useBulkDemoActions';
 import { SelectionBar } from './SelectionBar';
 import { BulkDialogs } from './BulkDialogs';
 import { useDemoCover } from './useDemoCover';
+import { KpiBand } from './KpiBand';
 import { ColumnGrip, useColumn, type ColumnBounds } from '../../components/ColumnGrip';
 import { useShiftFlip } from '../../lib/shiftFlip';
 
@@ -248,6 +249,8 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   );
   // L48-A §2 : colonne Dossiers au-dessus de 1 024 px ; repli gardé pour la personne
   const wide = useMediaQuery('(min-width: 1024px)');
+  /** r109 A2 : sous 768 px, les indicateurs deviennent une bande de 64 px. */
+  const phone = useMediaQuery('(max-width: 767px)');
   // COL-02 (COMP-01 §19) : largeur et repli gardés pour la personne ; repliée par défaut sous 1 280 px
   const col = useColumn(`fd.folders.col.${user?.id ?? ''}`, FOLDERS_BOUNDS, colClosedByDefault(user?.id));
   // MOTION-01 §3 : la colonne bascule d'un coup, le contenu suit par FLIP (200 ms) ; à l'ouverture
@@ -526,8 +529,15 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   };
   // NAV-03 : ⌘K (ou Ctrl K) place le focus dans la recherche du PageHeader
   const searchRef = useRef<HTMLInputElement>(null);
+  const searchBtn = useRef<HTMLButtonElement>(null);
   /** Sous 768 px, la recherche est un bouton d'icône qui ouvre le champ à la place du titre. */
   const [searchOpen, setSearchOpen] = useState(false);
+  /** r109 B5 : « ← » ou Échap (barre compacte) vide et referme le champ, le focus revient au bouton. */
+  const closeSearch = () => {
+    setQ('');
+    setSearchOpen(false);
+    requestAnimationFrame(() => searchBtn.current?.focus());
+  };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -651,7 +661,9 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
           <>
             {!scopeName && !noDemos && (
               <button
+                ref={searchBtn}
                 type="button"
+                data-ph-keep=""
                 className="fd-btn fd-btn--ghost fd-btn--icon ph-search-btn"
                 aria-label={searchLabel}
                 aria-expanded={searchOpen}
@@ -664,8 +676,21 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                 <Search aria-hidden="true" />
               </button>
             )}
+            {!scopeName && !noDemos && (searchOpen || !!q) && (
+              <button
+                type="button"
+                data-ph-keep=""
+                className="fd-btn fd-btn--ghost fd-btn--icon ph-search-back"
+                aria-label={t('common.closeSearch')}
+                // Le champ ne perd pas le focus avant le clic (sa perte le refermerait sous le pointeur)
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={closeSearch}
+              >
+                <ArrowLeft aria-hidden="true" />
+              </button>
+            )}
             {!scopeName && !noDemos && (
-              <label className={`ph-search${searchOpen || q ? ' is-open' : ''}`}>
+              <label data-ph-keep="" className={`ph-search${searchOpen || q ? ' is-open' : ''}`}>
                 <span className="sr-only">{searchLabel}</span>
                 <Search size={16} aria-hidden="true" />
                 <input
@@ -677,6 +702,13 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   aria-disabled={loading || undefined}
                   readOnly={loading}
                   onChange={(e) => setQ(e.target.value)}
+                  onKeyDown={(e) => {
+                    // Barre compacte seulement : au-delà, le champ reste affiché
+                    if (e.key === 'Escape' && matchMedia('(max-width: 767px)').matches) {
+                      e.preventDefault();
+                      closeSearch();
+                    }
+                  }}
                   onBlur={() => setSearchOpen(false)}
                 />
                 <kbd aria-hidden="true">{IS_MAC ? '⌘K' : 'Ctrl K'}</kbd>
@@ -743,8 +775,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   <span className="ph-wide">{t('demos.installExtension')}</span>
                 </Link>
               )}
-            {/* EMPTY-01 : l'action de création est toujours dans l'en-tête, même liste vide (jamais répétée
-                dans l'état vide) */}
+            {/* L'action de création reste dans l'en-tête, même liste vide ; r109 A1 la reprend dans l'état vide */}
             {editable && (
               <Button
                 variant="primary"
@@ -1270,7 +1301,8 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
 
               {/* PAGE-01 : la barre de filtres est la première ligne, les indicateurs viennent ensuite */}
               {/* L48-B §4 : indicateurs masqués tant qu'aucune démo n'est publiée */}
-              {kpis && anyPublished && !sandbox && scope === 'all' && (
+              {kpis && anyPublished && !sandbox && scope === 'all' && phone && <KpiBand kpis={kpis.cur} />}
+              {kpis && anyPublished && !sandbox && scope === 'all' && !phone && (
                 <nav className="kpi-short" aria-label={t('kpi.shortcuts')}>
                   {(
                     [
@@ -1324,23 +1356,37 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
               )}
 
               {demos.length === 0 && sandbox ? (
-                // EMPTY-01 : l'action « Nouveau Sandbox » est dans l'en-tête, jamais répétée ici
+                // r109 A1 : l'action principale reprend celle de l'en-tête (même fenêtre)
                 <EmptyState
-                  preview={<SandboxPreview />}
+                  illustration={2}
                   title={t('sandboxPage.emptyTitle')}
                   body={t('sandboxPage.emptyBody')}
+                  action={
+                    editable && (
+                      <Button variant="primary" icon={<Plus />} onClick={openNew}>
+                        {t('sandboxPage.new')}
+                      </Button>
+                    )
+                  }
                 />
               ) : demos.length === 0 ? (
-                // EMPTY-01 : aperçu du résultat ; « Nouvelle démo » reste dans l'en-tête ; « Voir un exemple »
-                // ouvre la démo d'exemple fictive (Acme CRM) dans le lecteur, sans statistiques
+                // r109 A1 : « Nouvelle démo » (même fenêtre que l'en-tête), puis « Voir un exemple », qui ouvre
+                // la démo d'exemple fictive (Acme CRM) dans le lecteur, sans statistiques
                 <EmptyState
-                  preview={<DemosPreview />}
+                  illustration={2}
                   title={editable ? t('demos.empty.title') : t('demos.empty.titleViewer')}
                   body={editable ? t('demos.empty.body') : t('demos.empty.bodyViewer')}
                   action={
-                    <Button variant="default" icon={<Play />} onClick={() => setExample(true)}>
-                      {t('demos.empty.example')}
-                    </Button>
+                    <>
+                      {editable && (
+                        <Button variant="primary" icon={<Plus />} onClick={openNew}>
+                          {t('demos.new')}
+                        </Button>
+                      )}
+                      <Button variant="default" icon={<Play />} onClick={() => setExample(true)}>
+                        {t('demos.empty.example')}
+                      </Button>
+                    </>
                   }
                 />
               ) : visible.length === 0 && inView.length === 0 && scope === 'archived' ? (
@@ -1352,7 +1398,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
               ) : visible.length === 0 && inView.length === 0 && folder !== 'all' ? (
                 // EMPTY-01 : « Nouvelle démo » de l'en-tête crée déjà dans le dossier ouvert
                 <EmptyState
-                  preview={<FolderPreview />}
+                  illustration={2}
                   title={t('demos.empty.folderTitle')}
                   body={t('demos.empty.folderBody', { folder: scopeName ?? '' })}
                 />

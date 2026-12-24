@@ -558,7 +558,7 @@ const live = (n) => ({
   const alEmpty = page.locator('.fd-es').filter({ hasText: 'Créez votre première alerte' });
   await alEmpty.waitFor();
   ok(
-    (await alEmpty.locator('.fd-es__base[aria-hidden="true"]').count()) === 1 &&
+    (await alEmpty.locator('.fd-es__ill[aria-hidden="true"]').count()) === 1 &&
       (await alEmpty.getByRole('button').count()) === 0,
     'alertes : état vide avec aperçu, sans bouton répété',
   );

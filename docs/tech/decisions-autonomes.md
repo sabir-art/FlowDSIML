@@ -3614,6 +3614,102 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   sans masque de l'éditeur, l'image est donc prise telle quelle.
 - Démo dupliquée : garde le chemin de la vignette de l'original (même espace), comme avant pour `cover_path`.
 
+## 24/12 · r109 lot A, A1 états vides (dev)
+
+- `EmptyState` (packages/ui, autorisé par le chef pour ce lot) : la prop `preview` (aperçus avec de faux noms,
+  fausses clés, fausses dates) est remplacée par `illustration={2|3}`, des lignes grises sans texte. Les 20 aperçus de
+  `components/EmptyPreviews.tsx` et leurs textes `emptyPreview.*` sont retirés : la règle « aucun texte lisible »
+  vaut pour tous les états vides (Z5-01), pas seulement les 10 pages de la spec.
+- La règle EMPTY-01 « l'action de l'en-tête n'est jamais répétée dans l'état vide » est remplacée par A1 : les
+  tests qui la vérifiaient (etats-vides, l48b-vides, cles-acces, center) attendent maintenant l'action principale.
+- Actions empilées à 390 px : la boîte des actions prend la largeur de son contenu ; si tout ne tient pas, elle
+  prend toute la largeur et chaque bouton s'étire sur sa ligne (pas de calcul en script).
+- Médiathèque vide (Z1-10) : la carte d'import seule, avec la phrase sous les formats (`note` de FileDropzone) ;
+  un lecteur, qui n'a pas la carte, voit un état vide simple (icône et titre).
+- « Créer une formation » (Apprenants, Centre › Sections) ouvre la fenêtre des formations sur le champ de la
+  nouvelle, comme le guide du Centre ; seulement pour qui peut gérer les formations.
+
+## 24/12 · r109 lot A, A3 anneau de la cible (dev)
+
+- La couleur de l'anneau est celle de la pastille (`--p-hotspot`, réglable dans le thème de la démo, la marque
+  par défaut) plutôt que `--fd-color-primary` en dur : c'est la couleur que l'utilisateur a déjà choisie pour ses
+  points. La pulsation garde sa durée (1 800 ms) ; l'onde part du halo de 6 px.
+- Le rendu mobile du lecteur (anneau de 44 px, L21-05) n'est pas changé : il avait déjà un centre transparent.
+- r109 A4 : le fondu est posé par `useScrollFade` en masque (style en ligne) plutôt que par une règle CSS dans
+  chaque zone : une seule source pour Analytics, Apprenants, Console et Partager. Le masque efface le contenu vers
+  le fond de la barre et ne capte aucun clic. L'onglet actif est ramené dans la rangée seulement (défilement
+  horizontal), sans faire défiler la page. Les onglets d'indicateurs (`KpiTabs`) gardent leur référence de focus :
+  non touchés.
+- r109 A6 : le dernier type était déjà gardé par personne dans le profil (`content_type`, lu aussi par
+  l'extension pour son préremplissage) : je garde ce stockage plutôt que le navigateur demandé par la spec, pour que
+  le choix suive la personne sur ses appareils et dans l'extension. Double clic et Entrée enregistrent le type comme
+  « Continuer ».
+- r109 A5 : l'état occupé est un composant de l'app (`components/BusyButton.tsx`, mêmes classes fd-btn que
+  `Button`) plutôt qu'une option de `Button` dans packages/ui : le chef n'a ouvert packages/ui qu'au composant
+  d'état vide. Appliqué aux « Enregistrer » de Général et de Profil ; Sécurité suivait déjà la règle « inactif sans
+  changement ». La copie (CopyField) suivait déjà la règle (coche en place 2 s, « Copié », une annonce). Les autres
+  boutons d'action de l'app passeront à BusyButton au fil des lots, sans refonte d'un coup.
+- r108 (réponse UX 5ec43699, modules du Centre) : un module protégé par mot de passe n'envoie jamais d'image,
+  même choisie ; il montre l'illustration de son type, qui ne dévoile rien du contenu. Un module expiré garde son
+  cadre éteint, sans illustration. Les deux fonctions d'aide (`demo_card_cover`, `demo_card_type`) vont dans le
+  schéma `private`, hors de l'API.
+- r109 A1 (CI rouge de edfdf737) : écart de 8 px entre les deux barres de l'illustration d'état vide, et non les 6 px
+  de la planche : la règle d'espacement minimal (§18.6, e2e espacements) s'applique aussi à l'illustration. À
+  confirmer par l'UX.
+- r109 B1 (éléments nommés) :
+  - les conteneurs (bloc, zone principale, menu, en-tête, pied, formulaire, tableau, ligne, page) gardent le type
+    seul, comme sur la planche (« Zone principale », « Bloc ») ; le texte ne suit que les éléments qui le portent
+    (lien, bouton, champ, image, titre, cellule, élément de liste, texte) ;
+  - fil : « Page » toujours gardé, ainsi que le parent direct et l'élément ; un bloc sans texte est sauté ; 4 niveaux
+    au plus ;
+  - liste « Modifications de l'étape » : chaque ligne nomme l'élément (avant : le sélecteur en `<code>`) ; noms
+    accessibles des boutons : « Annuler le masquage de lien « Exporter » » ;
+  - sélection multiple : « 3 éléments · Texte » (avant : « 3 éléments b.value ») ; avis du Flou : « Élément
+    flouté : Texte « 312 » » ;
+  - le champ Texte de l'inspecteur HTML reprend VarTextField sur une ligne ; il s'enregistre toujours à la sortie du
+    champ ou avec Entrée.
+- r109 B2 (réglages étroits) :
+  - règle générale par ligne : chaque section de l'inspecteur est un conteneur (insp-sec) ; une ligne de moins de
+    260 px (champ de moins de 160 px à côté du libellé de 92 px) passe en libellé au-dessus. Dans la colonne de
+    320 px, les lignes simples gardent leur libellé à gauche ; la règle prend le relais si la colonne rétrécit ;
+  - Avant / Après : libellé au-dessus pour toute la section, comme la planche (field--full), même pour les lignes qui
+    dépasseraient 160 px ; les deux libellés sont chacun dans leur colonne (l'écart .field + .field ne les décale plus) ;
+  - note sous les captures : zone de texte de 2 à 4 lignes (field-sizing), Entrée sans retour à la ligne (la note
+    reste un paragraphe) ;
+  - Z2-03 : l'aperçu de la bulle est retiré du panneau Étape seulement. Le panneau Hotspot le garde : avec l'outil
+    Points, le canevas ne montre pas la bulle, l'aperçu n'y est donc pas en double.
+- r109 B3 (sommaire du centre) :
+  - entrées en boutons, et non en liens d'ancre : l'app route par le fragment de l'adresse (#/center) ;
+  - à partir de 1280 px, l'aperçu défile avec la page (il était collant à 24 px) et le sommaire, dessous, reste
+    collant à 72 px ; deux blocs collants dans la même colonne se seraient chevauchés. Sous 1280 px, rien ne change ;
+  - centre de démos : l'entrée « Sections » devient « Démos affichées », le titre de sa carte ;
+  - section visible : la dernière carte dont le haut est passé à 96 px du haut ; en bas de page, la dernière.
+- r109 B4 (courbe Analytics) :
+  - repères à gauche pour toutes les courbes (le taux de complétion avait 100 % / 0 à droite) ; le filet du milieu
+    (50 %) est retiré, comme sur la planche : le pointillé du maximum et la ligne de base restent ;
+  - la bulle et le point sont en HTML par-dessus la courbe (un cercle SVG serait déformé par l'étirement) ; la
+    zone de la courbe est focalisable (flèches, Début, Fin, Échap), son nom est le titre du graphique ;
+  - Z1-09 : toute évolution « en écart » (base de moins de 10) s'affiche « +1 vs 30 j préc. », à toutes les
+    largeurs, pas seulement les Leads ; « +1 vs 6 sur les 30 j précédents » passe en info-bulle.
+- r109 B3, après la CI de 4be7fc4f : la section visible du sommaire n'a plus de filet de 2 px à gauche (la planche
+  le demandait, la règle du client l'interdit : scripts/check-left-bars.mjs) ; elle garde le fond doux et le texte
+  en 600. Les entrées sont espacées de 8 px (§18.6) et prennent l'anneau extérieur au clavier (FIELD-01 §11.4).
+- Recette du lot B r109 (B1 et P3 du Centre) : le champ Texte de l'inspecteur HTML reprend l'enveloppe de la bulle
+  (`st-bubble__fields`) plutôt qu'une copie de ses règles : même présentation garantie (libellé au-dessus, pleine
+  largeur, « + Variable » en haut à droite). La raison du bouton « Publier » grisé passe sous le bouton, en position
+  absolue (elle déborde de 7 px sous le filet de la barre de 56 px, sans prendre de place dans la ligne) ; l'UX a
+  tranché le 24/12 : à partir de 768 px elle n'est plus écrite, rien ne sort de la barre. Elle reste en
+  info-bulle portée par une enveloppe : l'info-bulle commune (`packages/ui/src/tooltip.ts`) ignorait les boutons
+  désactivés ; elle prend désormais l'enveloppe `data-tip` d'un bouton désactivé.
+- r109 B5 (en-tête compact sous 768 px) : le compact se décide sur la largeur d'écran (`matchMedia`), la règle du 07/12
+  (deux lignes sous 600 px de barre) reste au-delà de 768 px. « Actions de la page » est porté par un contexte de
+  `packages/ui` (`PageActionsSlot`) que la mise en page de l'app remplit (emplacement de la barre mobile, nom) ; sans
+  lui, « ⋯ » reste dans la ligne. La recherche est marquée `data-ph-keep` : jamais repliée, jamais reprise dans le
+  menu (sa copie aurait volé la référence du champ). Les copies du menu perdent leurs `id` (doublons avec les
+  originaux masqués). « ← » et Échap vident et referment la recherche (barre compacte seulement) : sinon un champ non
+  vide ne se refermerait jamais. Fermée, « Prise en main » rend le focus à « Actions de la page » quand son bouton
+  est replié.
+
 ## 24/12 · Extension 0.4.1, lot 15 « vrais sites » (dev extension, validé par le chef et la lead UX)
 
 - Adresse sensible (D11) : avant tout envoi, les valeurs des paramètres au nom sensible (pass, pwd, secret, token, jeton,

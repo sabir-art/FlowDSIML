@@ -76,10 +76,19 @@ export type ToFrame =
    */
   | { fd: 1; t: 'zones'; show?: boolean; flash?: true; dark?: boolean };
 
+/** r109 B1 : niveau du fil décrit pour un humain (balise, rôle ARIA, texte visible ou nom accessible). */
+export interface TrailNode {
+  tag: string;
+  role: string;
+  text: string;
+}
+
 export interface Selected {
   sel: string;
   short: string;
   trail: string[];
+  /** r109 B1 : un nœud par niveau de `trail`, dans le même ordre (absent d'une page plus ancienne). */
+  nodes: TrailNode[];
   rect: { x: number; y: number; w: number; h: number };
   text: string;
   tag: string;
@@ -142,6 +151,18 @@ const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
 const str = (v: unknown, max: number) => typeof v === 'string' && v.length <= max;
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 const hex = (v: unknown) => typeof v === 'string' && HEX.test(v);
+
+/** r109 B1 : nœuds du fil, un par niveau ; une forme inattendue donne un fil sans nœuds (sélecteurs seuls). */
+function parseNodes(v: unknown, len: number): TrailNode[] {
+  if (!Array.isArray(v) || v.length !== len) return [];
+  const out: TrailNode[] = [];
+  for (const x of v as unknown[]) {
+    const n = x as Record<string, unknown> | null;
+    if (!n || !str(n.tag, 40) || !str(n.role, 40) || !str(n.text, 80)) return [];
+    out.push({ tag: n.tag as string, role: n.role as string, text: n.text as string });
+  }
+  return out;
+}
 
 function parseChart(v: unknown): DetectedChart | null {
   if (!v || typeof v !== 'object') return null;
@@ -271,6 +292,7 @@ export function parseFromFrame(data: unknown): FromFrame | null {
           sel: e.sel as string,
           short: e.short as string,
           trail: e.trail as string[],
+          nodes: parseNodes(e.nodes, (e.trail as string[]).length),
           rect: { x: r.x as number, y: r.y as number, w: r.w as number, h: r.h as number },
           text: e.text as string,
           tag: e.tag as string,
@@ -403,6 +425,20 @@ export const FRAME_RUNTIME = `(function () {
   function trail(el) {
     var out = [];
     for (var cur = el; cur && cur.tagName !== 'HTML'; cur = cur.parentElement) out.unshift(label(cur));
+    return out;
+  }
+  // r109 B1 : chaque niveau du fil décrit pour un humain (balise, rôle, texte visible ou nom accessible)
+  function nodeOf(el) {
+    var vis = el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' ? ''
+      : (el.innerText || el.textContent || '');
+    vis = vis.replace(/\\s+/g, ' ').trim();
+    var alt = el.getAttribute('aria-label') || el.getAttribute('alt') || el.getAttribute('placeholder') || '';
+    return { tag: el.tagName.toLowerCase(), role: (el.getAttribute('role') || '').slice(0, 40),
+      text: (vis || alt.trim()).slice(0, 80) };
+  }
+  function nodes(el) {
+    var out = [];
+    for (var cur = el; cur && cur.tagName !== 'HTML'; cur = cur.parentElement) out.unshift(nodeOf(cur));
     return out;
   }
   function toHex(c) {
@@ -697,7 +733,7 @@ export const FRAME_RUNTIME = `(function () {
       selTag.style.display = 'none';
       if (focus !== false && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
       post({ t: 'select', click: click === true, el: {
-        sel: selected, short: shortSel(el), trail: trail(el),
+        sel: selected, short: shortSel(el), trail: trail(el), nodes: nodes(el),
         rect: { x: r.left, y: r.top, w: r.width, h: r.height },
         text: (el.textContent || '').slice(0, 5000), tag: el.tagName.toLowerCase(),
         canvas: el.hasAttribute('data-fd-canvas'), img: el.tagName === 'IMG',

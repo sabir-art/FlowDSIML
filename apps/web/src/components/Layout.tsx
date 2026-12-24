@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useShiftFlip } from '../lib/shiftFlip';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { AvatarPhoto } from './AvatarPhoto';
@@ -42,6 +42,7 @@ import { NavThemeSwitch } from './QuickTheme';
 import { ExtensionCard, setExtensionCardShown, useExtensionInvite } from './ExtensionCard';
 import { APP_VERSION } from '../lib/env';
 import { modalOnTop } from '../lib/modalOnTop';
+import { PageActionsSlot } from '@flowdsiml/ui';
 
 const ICON = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const;
 
@@ -69,6 +70,9 @@ export function Layout() {
   const platformRole = usePlatformRole();
   const { current, can } = useWorkspace();
   const toast = useToast();
+  // r109 B5 : emplacement de « Actions de la page » dans la barre mobile, transmis aux PageHeader des pages
+  const [pageSlot, setPageSlot] = useState<HTMLDivElement | null>(null);
+  const pageSlotValue = useMemo(() => ({ target: pageSlot, label: t('nav.pageActions') }), [pageSlot, t]);
   // BAS-01 §3 : nom et rôle de la carte du compte (et de son nom accessible)
   const accountName = profile?.full_name || user?.email || '';
   const accountRole = current ? t(`roles.${current.role}`) : user?.email || '';
@@ -206,6 +210,8 @@ export function Layout() {
         <Link className="brand" to="/" aria-label={t('nav.homeLogo')}>
           <img src={symbol} alt="" width={32} height={32} className="brand__symbol" />
         </Link>
+        {/* r109 B5 : « Actions de la page » (⋯) des pages, juste avant l'aide, sous 768 px (PageHeader compact) */}
+        <div className="topbar__page" ref={setPageSlot} />
         {/* Lot 1 (UX, 21/11) : sous 1 024 px, Aide et Notifications à droite de la barre mobile */}
         <div className="topbar__tools">
           <LazyNotificationBell topbar />
@@ -418,7 +424,9 @@ export function Layout() {
       />
       <main ref={main} className="main" id="main" tabIndex={-1}>
         {/* Changement d'espace : la page est remontée, ses données et requêtes de l'ancien espace abandonnées */}
-        <Outlet key={current?.id ?? 'none'} />
+        <PageActionsSlot.Provider value={pageSlotValue}>
+          <Outlet key={current?.id ?? 'none'} />
+        </PageActionsSlot.Provider>
       </main>
     </div>
   );

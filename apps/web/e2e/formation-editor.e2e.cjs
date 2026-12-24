@@ -234,6 +234,46 @@ const N = ' ';
     document.querySelectorAll('.ed-panel, .panel-body, aside').forEach((el) => (el.scrollTop = 0)),
   );
   await shot('l17-02-editeur');
+  // r109 B2 : réglages étroits. Aucun champ de moins de 120 px, aucune superposition dans la colonne ; capture
+  // remplie : vignette de 72 × 45, « Changer » sous la vignette ; libellés côte à côte, alignés
+  const b2 = await page.evaluate(() => {
+    const panel = document.querySelector('.ed-tool');
+    const r = (e) => e.getBoundingClientRect();
+    const ctrls = [
+      ...panel.querySelectorAll('input:not([type=file]):not(.sr-only), textarea, select'),
+    ].filter((e) => r(e).width > 0);
+    const narrow = ctrls.filter((e) => r(e).width < 120).map((e) => e.id || e.className);
+    const over = [];
+    for (const f of panel.querySelectorAll('.field')) {
+      const kids = [...f.children].filter((k) => r(k).width > 0 && r(k).height > 0);
+      for (let i = 0; i < kids.length; i++)
+        for (let j = i + 1; j < kids.length; j++) {
+          const a = r(kids[i]);
+          const b = r(kids[j]);
+          if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)
+            over.push(`${kids[i].className} / ${kids[j].className}`);
+        }
+    }
+    const slot = panel.querySelector('.ba-slot:not(.is-empty)');
+    const th = r(slot.querySelector('.ba-thumb'));
+    const btn = r(slot.querySelector('.menu button'));
+    const la = r(document.getElementById('ba-l-before'));
+    const lb = r(document.getElementById('ba-l-after'));
+    return {
+      narrow,
+      over,
+      thumb: [Math.round(th.width), Math.round(th.height)],
+      below: btn.top >= th.bottom,
+      labels: Math.abs(la.top - lb.top) <= 1 && Math.abs(la.width - lb.width) <= 1,
+    };
+  });
+  ok(b2.narrow.length === 0, `r109 B2 : aucun champ de moins de 120 px (${b2.narrow.join(', ')})`);
+  ok(b2.over.length === 0, `r109 B2 : aucune superposition (${b2.over.join(' | ')})`);
+  ok(
+    b2.thumb.join('×') === '72×45' && b2.below,
+    `r109 B2 : vignette 72 × 45, « Changer » sur la ligne suivante (${b2.thumb.join('×')})`,
+  );
+  ok(b2.labels, 'r109 B2 : libellés « Avant » et « Après » côte à côte, même largeur, alignés');
 
   // Publication : capture « Avant » copiée et ses flous incrustés, manifeste sans flous ni sources
   state.tables.workspaces[0].public_links_enabled = true;

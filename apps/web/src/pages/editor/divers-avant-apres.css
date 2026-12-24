@@ -212,14 +212,17 @@
   color: var(--fd-color-text-muted);
 }
 
-/* L17-02 : avertissement sous une image importée */
+/* L17-02 : avertissement sous une image importée ; r109 B2 : alerte sur toute la largeur (planche r109-lot-b) */
 .ba-warn {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   align-items: flex-start;
-  margin: 6px 0 0;
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-color-warning-soft);
   font-size: 12px;
-  color: var(--fd-color-warning-text, var(--fd-color-text-muted));
+  color: var(--fd-color-warning);
 }
 .ba-warn svg {
   flex: none;
@@ -258,4 +261,29 @@
 /* VIDEO-ZOOM-01 §5 : l'Avant / Après suit la largeur du cadre zoomé */
 .stage-inner > .frame .shot .ba-canvas {
   max-width: none;
+}
+
+/* r109 B2 : capture remplie dans la colonne de réglages : vignette de 72 × 45, nom du fichier à côté, « Changer »
+   sur la ligne suivante (planche r109-lot-b). La capture vide garde sa ligne unique (COMP-01 §18.3). */
+.ba-slot:not(.is-empty) {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 8px 10px;
+  padding: 0;
+  border: 0;
+}
+.ba-slot:not(.is-empty) .ba-thumb {
+  width: 72px;
+  height: 45px;
+}
+.ba-slot:not(.is-empty) > .menu {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+/* Note sous les captures : 2 lignes, puis grandit jusqu'à 4 */
+.mk .ba-note-in {
+  field-sizing: content;
+  min-height: calc(2lh + 18px);
+  max-height: calc(4lh + 18px);
+  resize: none;
 }

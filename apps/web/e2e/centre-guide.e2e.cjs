@@ -164,8 +164,9 @@ function measure() {
     // « … » ; « n modifications non publiées » sur la ligne suivante, en entier
     if (width < 480) {
       const u = await p.evaluate(() => {
-        const a = document.querySelector('.fd-page-header .cfg-url');
-        const pend = document.querySelector('.fd-page-header .cfg-pending');
+        // r109 B5 : sous 768 px, l'adresse et les modifications sont dans le sous-titre, sous la barre
+        const a = document.querySelector(':is(.fd-page-header, .fd-page-header__sub) .cfg-url');
+        const pend = document.querySelector(':is(.fd-page-header, .fd-page-header__sub) .cfg-pending');
         const r = a.getBoundingClientRect();
         const prev = a.previousElementSibling?.getBoundingClientRect();
         return {
@@ -227,7 +228,9 @@ function measure() {
         'cfg-pub-why cfg-why' && (await p.locator('#cfg-why.cfg-guide__step.is-now').count()) === 1,
       `${width} vide : « Publier le centre » inactif décrit par sa raison et par l'étape à faire`,
     );
-    // r112 : le bouton grisé dit pourquoi, à gauche du bouton (barre large) ou sous le titre (barre étroite)
+    // r112 : le bouton grisé dit pourquoi. Recette du lot B r109 (UX, 24/12) : sur une ligne, plus de texte dans la
+    // barre (rien n'en sort, le titre n'est jamais coupé) ; la raison est en info-bulle et en aria-describedby. Sous le
+    // titre sur deux lignes ou en barre compacte
     const why = await p.evaluate(() => {
       const vis = (e) => !!e && e.getClientRects().length > 0;
       const side = document.querySelector('#cfg-pub-why');
@@ -238,23 +241,45 @@ function measure() {
       const shown = vis(side) ? side : vis(under) ? under : null;
       return {
         text: (shown || side)?.textContent,
-        where: vis(side) ? 'gauche' : vis(under) ? 'dessous' : 'aucun',
-        left:
-          vis(side) && btn ? side.getBoundingClientRect().right <= btn.getBoundingClientRect().left : null,
+        where: vis(side) ? 'bouton' : vis(under) ? 'dessous' : 'aucun',
+        below:
+          vis(side) && btn
+            ? side.getBoundingClientRect().top >= btn.getBoundingClientRect().bottom &&
+              Math.abs(side.getBoundingClientRect().right - btn.getBoundingClientRect().right) <= 1
+            : null,
         size: shown ? getComputedStyle(shown).fontSize : null,
+        title: (() => {
+          const t = document.querySelector('.fd-page-header__title');
+          return t.scrollWidth <= t.clientWidth + 1;
+        })(),
       };
     });
     ok(
       why.text === 'Créez une formation pour publier' &&
-        why.size === '12px' &&
-        (width >= 1024 ? why.where === 'gauche' && why.left : why.where !== 'aucun'),
-      `r112 ${width} : « Publier le centre » grisé dit pourquoi (${JSON.stringify(why)})`,
+        (why.where === 'aucun' || why.size === '12px') &&
+        (width >= 1024 ? why.where === 'aucun' && why.title : why.where !== 'aucun'),
+      `r112 ${width} : « Publier le centre » grisé dit pourquoi ${width >= 1024 ? '(info-bulle et aria-describedby, rien dans la barre), titre entier' : 'sous le titre'} (${JSON.stringify(why)})`,
     );
+    if (width === 1440) {
+      await p.locator('.cfg-pub').hover();
+      // Info-bulle commune (aria-hidden : la raison est déjà lue par aria-describedby)
+      const tip = await p
+        .locator('.fd-tooltip')
+        .waitFor({ timeout: 2000 })
+        .then(() => p.locator('.fd-tooltip').innerText())
+        .catch(() => null);
+      ok(
+        tip === 'Créez une formation pour publier',
+        `r112 1440 : la raison en info-bulle du bouton grisé (${tip})`,
+      );
+      await p.mouse.move(0, 0);
+    }
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `guide-vide-${width}.png`) });
     if (width === 1440) {
       const axe = await new AxeBuilder({ page: p }).include('.cfg-guide').analyze();
       ok(axe.violations.length === 0, `axe : guide (${axe.violations.map((v) => v.id).join(', ')})`);
-      const create = p.getByRole('button', { name: 'Créer une formation' });
+      // Bouton du guide (l'état vide des formations visibles a le sien depuis r109 A1)
+      const create = p.locator('.cfg-guide').getByRole('button', { name: 'Créer une formation' });
       ok(
         (await create.getAttribute('class')).includes('primary'),
         'vide : « Créer une formation » en bouton principal',

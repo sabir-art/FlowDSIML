@@ -97,6 +97,8 @@ export function Overview({
           title={t(`kpi.perDay.${metric}`)}
           days={days}
           rate={metric === 'completion'}
+          // r109 B4 : valeur du jour avec son unité (« 26 vues »)
+          unitLabel={(v) => t(`kpi.unit.${metric}`, { count: v, value: formatNumber(v) })}
           loading={!series}
           cur={series?.cur ? alignDays(series.cur.daily, days, series.end, pick) : null}
           prev={series?.prev ? alignDays(series.prev.daily, days, series.end - days * 86400_000, pick) : null}

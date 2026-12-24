@@ -288,7 +288,12 @@ export function OnboardingPanel({
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.getElementById('onb-toggle')?.focus();
+      // r109 B5 : barre compacte, le bouton est replié dans « Plus d'actions » ; le focus revient à ce menu
+      const toggle = document.getElementById('onb-toggle');
+      (toggle?.getClientRects().length
+        ? toggle
+        : document.querySelector<HTMLElement>('.fd-page-header__more')
+      )?.focus();
     };
   }, [drawer, onClose]);
 
