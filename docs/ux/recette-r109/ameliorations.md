@@ -138,3 +138,88 @@ Dans la fenêtre « Nouvelle démo », étape 1 sur 2 (type de contenu) :
 - **A1 :** un seul composant d'état vide, pour la cohérence entre les zones. Les textes de chaque page sont fixés ici.
 - **A5 :** pas de toast pour une copie. Le retour en place suffit, et un toast masquerait la barre d'actions.
 - **A6 :** on mémorise le dernier type, pas un « type préféré » à régler. C'est sans réglage de plus.
+
+---
+
+# Lot B (spécifié le 24/12, après la recette du lot A)
+
+**Planche :** [`../propositions/r109-lot-b/planche.png`](../propositions/r109-lot-b/planche.png), source `planche.html`.
+
+## B1 · Éditeur HTML : éléments nommés pour un humain (Z2-02, Z2-04)
+
+Une seule fonction `nomElement(el)` sert au fil d'éléments, à la pastille de la barre flottante, au titre de l'inspecteur (« Élément · … ») et aux alertes de « Modifications de l’étape ».
+
+- **Type en français, selon la balise ou le rôle :**
+
+  | Balise ou rôle | Type affiché |
+  | --- | --- |
+  | `a` | Lien |
+  | `button`, `[role=button]` | Bouton |
+  | `input`, `textarea`, `select` | Champ |
+  | `img`, `svg` | Image |
+  | `h1` à `h6` | Titre |
+  | `table` | Tableau |
+  | `tr` | Ligne |
+  | `td`, `th` | Cellule |
+  | `li` | Élément de liste |
+  | `nav` | Menu |
+  | `main` | Zone principale |
+  | `header` | En-tête |
+  | `footer` | Pied de page |
+  | `form` | Formulaire |
+  | `section`, `div`, `article` | Bloc |
+  | texte seul (`span`, `b`, `p`…) | Texte |
+
+- **Nom :** le type, suivi du texte entre guillemets (« Texte « 312 » », « Lien « Exporter » »). Le texte est le texte visible, sinon `aria-label`, `alt` ou le texte indicatif du champ. Il est coupé à 24 caractères avec « … ». Sans texte, le type seul.
+- **Fil d'éléments :** `body` devient « Page ». Les niveaux sans texte ni rôle utile sont sautés, et l'on garde 4 niveaux au plus, le dernier en gras.
+- **Alerte d'élément disparu :** « Élément introuvable : lien « Exporter » ».
+- **Sélecteur technique :** il reste en `title` sur la pastille et sur le dernier niveau du fil.
+- **Variables (Z2-04) :** le champ Texte de l'inspecteur HTML prend le même contrôle que la bulle : « + Variable » et la pastille de variable. On retire l'aide avec `{{company}}`.
+
+**Recette :** html-editor, en clair et en sombre. Aucun sélecteur visible hors info-bulle, et une alerte en mots.
+
+## B2 · Réglages étroits : libellé au-dessus du champ (Z4-01, Z2-03)
+
+Dans la colonne des réglages de l'éditeur (largeur ≤ 360 px), **toute** ligne « libellé à gauche, champ à droite » dont le champ ferait moins de 160 px passe en **libellé au-dessus, champ en pleine largeur**. Règle CSS sur le conteneur : `@container (max-width: 360px)`.
+
+- **Capture « Avant / Maintenant » :** vignette de 72 × 45, nom du fichier à côté, « Changer » sur la ligne suivante. L'alerte prend toute la largeur.
+- **Libellés :** deux champs côte à côte (2 colonnes égales), chacun avec son libellé au-dessus.
+- **Notes sous les captures :** zone de texte de 2 lignes, qui grandit jusqu'à 4.
+- **Z2-03 :** on retire l'aperçu de la bulle, en double dans la colonne des étapes par captures.
+
+**Recette :** formation-editor, Avant / Après. Aucun champ de moins de 120 px, aucune superposition, en clair et en sombre.
+
+## B3 · Centre de formation : sommaire collant (Z4-06)
+
+- **Où :** dans la colonne de l'aperçu, sous l'aperçu, à partir de 1280 px. Collant à 72 px du haut.
+- **Contenu :** titre « Sur cette page » en 12 px `text-subtle`, puis les 7 sections (Type de centre, Adresse, Identité, Style prédéfini, Sections, Pied de page, Accès à la page).
+- **Liens :** chacun fait défiler jusqu'à sa carte et pose le focus sur son titre (`tabindex=-1`).
+- **Section visible :** marquée avec `aria-current="true"`, fond `surface-sunken`, filet de 2 px `primary` à gauche, texte en 600.
+- **Sous 1280 px :** pas de sommaire.
+
+**Recette :** center, à 1440 px. Un clic sur « Accès à la page » l'amène en vue, et la marque suit le défilement.
+
+## B4 · Analytics : courbe lisible (Z1-08, Z1-09)
+
+- **Axe vertical :** deux repères, 0 et le maximum arrondi à la dizaine, en 12 px `text-subtle`. Un filet pointillé `border` sur le maximum.
+- **Valeur du jour :** au survol, ou au toucher sous 768 px, une bulle « 12 déc. · 26 vues », avec un point sur la courbe. Au clavier, flèches gauche et droite quand le graphique a le focus. Annonce en `aria-live="polite"`.
+- **Tuile Leads :** « +1 vs 30 j préc. » à toutes les largeurs.
+
+**Recette :** l48d-analytics, à 1440 et 390 px. Les repères sont visibles, et la bulle s'affiche au toucher.
+
+## B5 · En-tête de page compact à 390 px
+
+Sous 768 px, l'en-tête de page (PageHeader) tient sur **une ligne de 56 px** :
+- **Contenu :** titre (18 px, coupé avec « … »), recherche en bouton icône de 44 px, action principale (bouton de 44 px de haut).
+- **Recherche :** au toucher, le champ s'ouvre sur toute la largeur, avec « ← » à gauche (retour) et le focus dans le champ. Échap ou « ← » le referme et rend le focus au bouton.
+- **Actions secondaires :** « Prise en main » et les boutons d'en-tête au-delà du premier passent dans le menu « ⋯ » de la barre mobile. La pastille « 2/6 » reste dans ce menu, avec son nom accessible.
+- **Sous-titre :** il passe sous l'en-tête, en 14 px `text-muted`, hors de la barre de 56 px.
+- **Pages concernées :** toutes celles qui utilisent PageHeader. On vérifie d'abord Mes démos, Sandbox, Apprenants, Équipe, Clés d'accès et Analytics.
+
+**Recette :** pageheader-390. 56 px sur ces 6 pages, l'action principale visible, la recherche qui s'ouvre et se ferme au clavier. Et la première carte de Mes démos avant 300 px : le critère d'A2 redevient tenable.
+
+## Choix faits seule (lot B)
+
+- **B1 :** le type et le texte, plutôt qu'un nom libre. C'est prévisible, et cela reste lisible pour le support.
+- **B2 :** une règle de conteneur, et non une retouche page par page, pour couvrir toutes les sections étroites.
+- **B5 :** le seul lot qui touche toutes les pages. Il vient en dernier dans le lot B, et l'on peut le livrer seul.
