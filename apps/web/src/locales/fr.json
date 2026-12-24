@@ -7101,7 +7101,10 @@
     "stateMissing": "Pas encore installée sur ce navigateur",
     "stateInstalled": "Installée sur ce navigateur · version {{version}}",
     "whatTitle": "Ce qu’elle fait",
-    "noLink": "Votre administrateur vous donnera le lien d’installation."
+    "noLink": "Votre administrateur vous donnera le lien d’installation.",
+    "noLinkAdmin": "Le lien d’installation n’est pas encore disponible pour votre espace. Écrivez-nous pour le recevoir.",
+    "askSupport": "Écrire au support",
+    "askSubject": "Lien d’installation de l’extension"
   },
   "folders": {
     "collapseColumn": "Replier les dossiers",
