@@ -4,28 +4,78 @@ import type { Unsent } from '@/lib/unsent';
 
 /**
  * Carte « Une capture n'a pas été envoyée » de l'accueil du popup (défaut 2 de docs/tech/
- * capture-en-direct.md). Tant qu'elle est là, on ne démarre pas d'autre capture : « Reprendre l'envoi »
- * rouvre la vérification, « Supprimer » demande une confirmation puis efface. Jamais d'effacement silencieux.
+ * capture-en-direct.md ; textes et présentation : docs/ux/specs/capture-en-direct.md §5).
+ * Tant qu'elle est là, les modes sont masqués : on choisit d'abord. « Vérifier et envoyer » rouvre la
+ * vérification (« Reprendre l'envoi » si l'envoi a été coupé en cours) ; « Supprimer » demande une
+ * confirmation dans la carte, puis efface. Jamais d'effacement silencieux.
  */
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const send = <T>(type: string) => browser.runtime.sendMessage({ type }) as Promise<T>;
+const fill = (text: string, vars: Record<string, string | number>) =>
+  Object.entries(vars).reduce((t, [k, v]) => t.replace(`{{${k}}}`, String(v)), text);
+const two = (n: number) => String(n).padStart(2, '0');
 
-export function createUnsentCard(opts: { onGone: () => void }) {
+export function createUnsentCard(opts: {
+  /** Nom d'un espace d'après son identifiant (le popup connaît les espaces de la personne). */
+  spaceName: (id: string | null) => string;
+  onGone: () => void;
+}) {
   const ask = (on: boolean) => {
     $('unsent-ask').hidden = !on;
-    $('unsent-actions').hidden = on;
+    $('unsent-main').hidden = on;
   };
   function paint(u: Unsent | null) {
+    const was = !$('unsent').hidden;
     $('unsent').hidden = !u;
     $('setup').classList.toggle('has-unsent', !!u);
     if (!u) return;
     ask(false);
-    $('unsent-line').textContent =
-      u.kind === 'video'
-        ? strings.unsentLineVideo
-        : (u.count === 1 ? strings.unsentLine_one : strings.unsentLine_other)
-            .replace('{{n}}', String(u.count))
-            .replace('{{title}}', u.title || strings.fillNew);
+    const video = u.kind === 'video';
+    // Envoi coupé en cours : on dit où il s'est arrêté ; sinon l'envoi n'a pas commencé
+    const stopped = !video && u.sent > 0 && u.sent < u.count;
+    const left = u.count - u.sent;
+    const demo =
+      u.newDemo && (!u.title || u.title === strings.unsentNewDemo) ? strings.unsentNewDemo : u.title;
+    const name = opts.spaceName(u.workspaceId);
+    const space = name ? fill(strings.unsentSpace, { name }) : '';
+    $('unsent-t').textContent = stopped
+      ? fill(strings.unsentStopped, { done: u.sent, n: u.count })
+      : strings.unsentTitle;
+    const started = u.startedAt ? new Date(u.startedAt) : null;
+    const when = started
+      ? fill(strings.unsentStarted, {
+          date: `${two(started.getDate())}/${two(started.getMonth() + 1)}`,
+          time: `${two(started.getHours())}:${two(started.getMinutes())}`,
+        })
+      : '';
+    $('unsent-l1').textContent = stopped
+      ? [demo, space].filter(Boolean).join(' · ')
+      : fill(
+          video ? strings.unsentVideo : u.count === 1 ? strings.unsentSteps_one : strings.unsentSteps_other,
+          {
+            n: u.count,
+            demo,
+          },
+        );
+    $('unsent-l2').textContent = stopped
+      ? fill(u.sent === 1 ? strings.unsentAlready_one : strings.unsentAlready_other, { done: u.sent })
+      : [when, space].filter(Boolean).join(' · ');
+    $('unsent-l2').hidden = !$('unsent-l2').textContent;
+    $('unsent-resume').textContent = stopped ? strings.unsentResume : strings.unsentCheck;
+    // Confirmation : ce qui sera perdu, et ce qui reste dans la démo si l'envoi avait commencé
+    $('unsent-lost').textContent = video
+      ? strings.unsentLostVideo
+      : stopped
+        ? `${fill(left === 1 ? strings.unsentLostRest_one : strings.unsentLostRest_other, { n: left })} ${fill(
+            u.sent === 1 ? strings.unsentKept_one : strings.unsentKept_other,
+            { done: u.sent },
+          )}`
+        : fill(u.count === 1 ? strings.unsentLost_one : strings.unsentLost_other, { n: u.count });
+    $('unsent-yes').textContent = video
+      ? strings.unsentYesVideo
+      : fill(left === 1 ? strings.unsentYes_one : strings.unsentYes_other, { n: left });
+    // À l'ouverture : focus sur le bouton principal (le titre est lu par aria-labelledby)
+    if (!was) $('unsent-resume').focus();
   }
   /** À appeler quand le popup montre l'accueil : vrai si une capture attend. */
   async function sync(): Promise<boolean> {

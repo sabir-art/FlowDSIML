@@ -163,23 +163,58 @@ a {
   align-items: center;
 }
 
-/* Capture gardée et pas encore envoyée : carte en tête de l'accueil, le reste attend le choix */
+/* Capture gardée et pas encore envoyée (spec capture-en-direct §5) : carte d'information en tête de
+   l'accueil, le reste attend le choix */
 .ux-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   padding: 12px;
   border: 1px solid var(--fd-color-border);
   border-radius: 12px;
   background: var(--fd-color-surface-sunken);
 }
+.ux-card > div:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .ux-card p {
   margin: 0;
+}
+.ux-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ux-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+}
+.ux-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 8px;
+  background: var(--fd-color-surface);
+}
+.ux-box span {
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
 }
 .ux-row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+.ux-del {
+  border-color: var(--fd-color-danger);
+  color: var(--fd-color-danger);
 }
 .has-unsent > :not(.ux-card) {
   display: none;

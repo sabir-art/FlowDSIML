@@ -3,10 +3,12 @@
  * Les captures restaient dans le navigateur, mais rien ne proposait de les reprendre, et la capture suivante
  * les effaçait sans prévenir. Le test ferme vraiment le navigateur puis le rouvre sur le même profil.
  *  1. Capture terminée, vérification ouverte, navigateur fermé : au retour, le popup montre « Une capture
- *     n'a pas été envoyée », avec « Reprendre l'envoi » et « Supprimer » ; les modes attendent ce choix.
+ *     n'a pas été envoyée », avec « Vérifier et envoyer » et « Supprimer » ; les modes attendent ce choix
+ *     (textes et présentation : docs/ux/specs/capture-en-direct.md §5).
  *  2. Démarrer une autre capture sans choisir est refusé : rien n'est effacé.
- *  3. « Reprendre l'envoi » rouvre la vérification avec les captures et leur destination.
+ *  3. « Vérifier et envoyer » rouvre la vérification avec les captures et leur destination.
  *  4. Capture jamais terminée (navigateur fermé pendant la capture) : ses étapes sont reprises aussi.
+ *  4 bis. Envoi coupé en cours : « L'envoi s'est arrêté à 1 sur 3 », « Reprendre l'envoi ».
  *  5. « Supprimer » demande une confirmation, puis efface ; les modes reviennent.
  * Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
@@ -113,6 +115,9 @@ const carte = (popup) =>
       carte: vu('unsent'),
       texte: document.getElementById('unsent').innerText.replace(/\s+/g, ' ').trim(),
       modes: vu('modes'),
+      focus: document.activeElement?.id,
+      nomme: document.getElementById('unsent').getAttribute('aria-labelledby'),
+      icone: !!document.querySelector('#unsent .ux-ico svg.lucide-cloud-off'),
     };
   });
 
@@ -133,10 +138,14 @@ const carte = (popup) =>
   let c = await carte(s.popup);
   ok(
     c.carte &&
-      /^Une capture n’a pas été envoyée 2 étapes gardées dans ce navigateur, pour «.Catalogue.»\. Reprendre l’envoi Supprimer$/.test(
+      /^Une capture n’a pas été envoyée 2 étapes · Catalogue Commencée le \d\d\/\d\d à \d\d:\d\d · espace Acme Elle est toujours dans ce navigateur\. Choisissez avant d’en commencer une autre\. Vérifier et envoyer Supprimer$/.test(
         c.texte,
       ),
-    `navigateur rouvert : le popup propose de reprendre l’envoi ou de supprimer (${JSON.stringify(c)})`,
+    `navigateur rouvert : le popup dit ce qui est gardé et propose « Vérifier et envoyer » ou « Supprimer » (${c.texte})`,
+  );
+  ok(
+    c.focus === 'unsent-resume' && c.nomme === 'unsent-t' && c.icone,
+    `carte d’information : icône cloud-off, focus sur le bouton principal, nommée par son titre (${JSON.stringify({ focus: c.focus, nomme: c.nomme, icone: c.icone })})`,
   );
   ok(c.carte && !c.modes, 'les modes attendent ce choix');
 
@@ -179,7 +188,7 @@ const carte = (popup) =>
     : null;
   ok(
     !!repris && repris.vignettes === 2 && /Catalogue/.test(repris.destination) && repris.bouton,
-    `« Reprendre l’envoi » rouvre la vérification avec les captures et leur destination (${JSON.stringify(repris)})`,
+    `« Vérifier et envoyer » rouvre la vérification avec les captures et leur destination (${JSON.stringify(repris)})`,
   );
   await s.ctx.close();
 
@@ -193,7 +202,7 @@ const carte = (popup) =>
   await s.popup.waitForSelector('#unsent:not([hidden])', { timeout: 10000 }).catch(() => undefined);
   c = await carte(s.popup);
   ok(
-    c.carte && /3 étapes gardées dans ce navigateur, pour «.Catalogue.»/.test(c.texte),
+    c.carte && /3 étapes · Catalogue Commencée le /.test(c.texte),
     `capture jamais terminée : ses étapes et leur destination sont retrouvées (${c.texte})`,
   );
   const review2P = s.ctx.waitForEvent('page', (p) => p.url().includes('/review.html'), { timeout: 15000 });
@@ -210,21 +219,59 @@ const carte = (popup) =>
     : 0;
   ok(n2 === 3, `sa vérification s’ouvre avec ses 3 captures (${n2})`);
 
-  // 5. « Supprimer » : confirmation, puis effacement
+  // 4 bis. Envoi coupé en cours (plan d'envoi gardé : 1 étape déjà dans la démo) : la carte le dit
   const p3 = await s.ctx.newPage();
   await p3.goto(`chrome-extension://${s.extId}/popup.html`);
   await p3.waitForSelector('#unsent:not([hidden])').catch(() => undefined);
+  await p3.evaluate(
+    () =>
+      new Promise((res) => {
+        const r = indexedDB.open('fd-pending', 1);
+        r.onsuccess = () => {
+          const g = r.result.transaction('captures').objectStore('captures').getAllKeys();
+          g.onsuccess = () =>
+            chrome.storage.local
+              .set({
+                'fd.sendPlan': {
+                  captures: g.result,
+                  demoId: '22222222-2222-4222-8222-222222222222',
+                  newDemo: false,
+                  base: 0,
+                  slots: {},
+                  hotspots: {},
+                  done: [g.result[0]],
+                },
+              })
+              .then(res);
+        };
+      }),
+  );
+  await p3.reload();
+  await p3.waitForSelector('#unsent:not([hidden])').catch(() => undefined);
+  c = await carte(p3);
+  ok(
+    /^L’envoi s’est arrêté à 1 sur 3 Catalogue · espace Acme La première étape est déjà dans la démo\. Elle est toujours dans ce navigateur\. Choisissez avant d’en commencer une autre\. Reprendre l’envoi Supprimer$/.test(
+      c.texte,
+    ),
+    `envoi coupé en cours : la carte dit où il s’est arrêté et propose « Reprendre l’envoi » (${c.texte})`,
+  );
+
+  // 5. « Supprimer » : confirmation, puis effacement
   await p3.click('#unsent-delete').catch(() => undefined);
   const question = await p3.evaluate(() => ({
-    texte: document.getElementById('unsent-q').textContent.trim(),
+    texte: document.getElementById('unsent-ask').innerText.replace(/\s+/g, ' ').trim(),
     vue: document.getElementById('unsent-ask').getBoundingClientRect().height > 0,
     focus: document.activeElement?.id,
+    rouge: document.getElementById('unsent-yes').classList.contains('btn-danger'),
   }));
   ok(
     question.vue &&
-      /^Supprimer cette capture.\? Elle sera effacée de ce navigateur\.$/.test(question.texte) &&
-      question.focus === 'unsent-keep',
-    `« Supprimer » demande une confirmation, focus sur « Annuler » (${JSON.stringify(question)})`,
+      /^Supprimer cette capture.\? Les 2 étapes non envoyées seront perdues\. Celle déjà dans la démo reste\. Supprimer les 2 étapes Annuler$/.test(
+        question.texte,
+      ) &&
+      question.focus === 'unsent-keep' &&
+      question.rouge,
+    `« Supprimer » demande une confirmation qui dit ce qui est perdu et ce qui reste, focus sur « Annuler » (${JSON.stringify(question)})`,
   );
   ok((await gardees(p3)) === 3, 'rien n’est effacé avant la confirmation');
   await p3.click('#unsent-yes').catch(() => undefined);

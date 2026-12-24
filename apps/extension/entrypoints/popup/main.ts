@@ -37,6 +37,7 @@ import {
   ChevronDown,
   ChevronRight,
   CircleAlert,
+  CloudOff,
   CircleCheck,
   CircleQuestionMark,
   Code,
@@ -103,6 +104,7 @@ const ICONS = {
   ChevronDown,
   ChevronRight,
   CircleAlert,
+  CloudOff,
   CircleCheck,
   CircleQuestionMark,
   Crop,
@@ -1009,7 +1011,10 @@ function view(v: View) {
   show('ws-sec', v !== 'login' && spaces.length > 0);
 }
 
-const unsent = createUnsentCard({ onGone: () => void render() });
+const unsent = createUnsentCard({
+  spaceName: (id) => spaces.find((s) => s.id === id)?.name ?? '',
+  onGone: () => void render(),
+});
 
 /** Vrai tant que l'extension se sait connectée : sert à dire « Votre session TutoClick a été fermée » une seule fois. */
 const SIGNED_IN_KEY = 'fd.signedIn';
@@ -1072,9 +1077,9 @@ async function render() {
   connect.hide();
   void browser.storage.local.set({ [SIGNED_IN_KEY]: true });
   if ($('settings').hidden && $('dest').hidden) view('setup');
+  await loadWorkspaces();
   // Capture gardée et pas encore envoyée : la carte passe avant tout le reste de l'accueil
   await unsent.sync();
-  await loadWorkspaces();
   await Promise.all([loadFills(), syncHtmlRule(), loadDest(), syncAi()]);
   await syncAttach();
   await checkPage();

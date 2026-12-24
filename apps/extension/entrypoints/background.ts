@@ -868,8 +868,8 @@ async function saveDraft(state: RecordingStatus): Promise<void> {
   if (!state.workspaceId || state.mode === 'video') return;
   const draft: Draft =
     state.mode === 'html'
-      ? { kind: 'html', target: await htmlTarget(state) }
-      : { kind: 'clicks', target: clicksTarget(state) };
+      ? { kind: 'html', target: await htmlTarget(state), at: Date.now() }
+      : { kind: 'clicks', target: clicksTarget(state), at: Date.now() };
   await browser.storage.local.set({ [DRAFT_KEY]: draft });
 }
 

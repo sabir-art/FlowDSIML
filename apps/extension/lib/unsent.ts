@@ -17,11 +17,22 @@ export interface Unsent {
   count: number;
   /** Démo visée (titre de la nouvelle démo, ou de la démo complétée). */
   title: string;
+  /** Vrai si la capture crée une démo ; faux si elle complète une démo qui existe. */
+  newDemo: boolean;
+  workspaceId: string | null;
+  /** Début de la capture (ms), quand il est connu. */
+  startedAt: number | null;
+  /** Étapes déjà arrivées dans la démo (envoi coupé en cours) ; 0 si l'envoi n'a pas commencé. */
+  sent: number;
 }
 
 const REVIEW_KEY: Record<Exclude<UnsentKind, 'video'>, string> = {
   clicks: 'fd.review',
   html: 'fd.htmlReview',
+};
+const PLAN_KEY: Record<Exclude<UnsentKind, 'video'>, string> = {
+  clicks: 'fd.sendPlan',
+  html: 'fd.htmlSendPlan',
 };
 const PAGE: Record<UnsentKind, '/review.html' | '/html-review.html' | '/video-review.html'> = {
   clicks: '/review.html',
@@ -36,10 +47,21 @@ export const DRAFT_KEY = 'fd.draft';
 export interface Draft {
   kind: Exclude<UnsentKind, 'video'>;
   target: Record<string, unknown>;
+  /** Début de la capture (ms). */
+  at: number;
 }
 
-type Target = { title?: string; appendTitle?: string | null; addTo?: { title?: string } | null };
-const titleOf = (t: Target | undefined) => t?.addTo?.title ?? t?.appendTitle ?? t?.title ?? '';
+type Target = {
+  workspaceId?: string;
+  title?: string;
+  appendTo?: string | null;
+  appendTitle?: string | null;
+  addTo?: { title?: string } | null;
+  fill?: { demoId?: string; title?: string } | null;
+};
+const titleOf = (t: Target | undefined) =>
+  t?.addTo?.title ?? t?.appendTitle ?? t?.fill?.title ?? t?.title ?? '';
+const isNew = (t: Target | undefined) => !t?.addTo && !t?.appendTo && !t?.fill;
 
 export async function findUnsent(): Promise<Unsent | null> {
   const local = await browser.storage.local.get([REVIEW_KEY.clicks, REVIEW_KEY.html, DRAFT_KEY]);
@@ -50,11 +72,32 @@ export async function findUnsent(): Promise<Unsent | null> {
     const target =
       (local[REVIEW_KEY[kind]] as Target | undefined) ??
       (draft?.kind === kind ? (draft.target as Target) : undefined);
+    // Étapes déjà arrivées, d'après le plan d'un envoi coupé (lib/sendPlan.ts)
+    const plan = (await browser.storage.local.get(PLAN_KEY[kind]))[PLAN_KEY[kind]] as
+      { done?: unknown[] } | undefined;
+    const sent = Math.min(count, Array.isArray(plan?.done) ? plan.done.length : 0);
     // Sans destination connue, rien à reprendre : la capture reste à supprimer
-    return { kind, count, title: titleOf(target) };
+    return {
+      kind,
+      count,
+      title: titleOf(target),
+      newDemo: isNew(target),
+      workspaceId: target?.workspaceId ?? null,
+      startedAt: draft?.kind === kind && typeof draft.at === 'number' ? draft.at : null,
+      sent,
+    };
   }
   const video = await videoStore.get().catch(() => undefined);
-  if (video) return { kind: 'video', count: 1, title: (video as { title?: string }).title ?? '' };
+  if (video)
+    return {
+      kind: 'video',
+      count: 1,
+      title: video.title ?? '',
+      newDemo: true,
+      workspaceId: video.workspaceId ?? null,
+      startedAt: null,
+      sent: 0,
+    };
   return null;
 }
 
