@@ -41,7 +41,8 @@
 .fd-es__ill-bars {
   display: grid;
   flex: 1;
-  gap: 6px;
+  /* 8 px et non les 6 px de la planche : écart minimal entre deux éléments voisins (§18.6, e2e espacements) */
+  gap: 8px;
 }
 .fd-es__ill-bar {
   width: 70%;

@@ -3653,3 +3653,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   même choisie ; il montre l'illustration de son type, qui ne dévoile rien du contenu. Un module expiré garde son
   cadre éteint, sans illustration. Les deux fonctions d'aide (`demo_card_cover`, `demo_card_type`) vont dans le
   schéma `private`, hors de l'API.
+- r109 A1 (CI rouge de edfdf737) : écart de 8 px entre les deux barres de l'illustration d'état vide, et non les 6 px
+  de la planche : la règle d'espacement minimal (§18.6, e2e espacements) s'applique aussi à l'illustration. À
+  confirmer par l'UX.
