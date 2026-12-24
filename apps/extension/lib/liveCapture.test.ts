@@ -298,6 +298,19 @@ describe('blocs de données de la page (<script type="application/json">) : gard
     expect(JSON.parse(m![1]!)).toEqual(JSON.parse(bloc));
   });
 
+  it('rien à remplacer : le texte d’origine est gardé, un très grand nombre n’est pas abîmé', () => {
+    const bloc = '{ "id": 12345678901234567890, "html": "<b>gras</b>" }';
+    const raw = {
+      url: 'https://app.acme.example/',
+      html: `<html><head><script type="application/json" id="etat">${bloc}</script></head><body></body></html>`,
+      scripts: [],
+      responses: [],
+      missing: 0,
+    };
+    const m = /id="etat">([\s\S]*?)<\/script>/.exec(redactLive(raw, []).html);
+    expect(m![1]).toBe('{ "id": 12345678901234567890, "html": "\\u003cb>gras\\u003c/b>" }');
+  });
+
   it('un bloc qui n’est pas du JSON valide est traité comme du texte', () => {
     const raw = {
       url: 'https://app.acme.example/',

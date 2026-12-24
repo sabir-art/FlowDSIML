@@ -445,8 +445,12 @@ function redactDataBlocks(html: string, pairs: readonly Pair[], count: Redaction
   return html.replace(DATA_BLOCK, (whole: string, open: string, body: string, close: string) => {
     if (!body.trim()) return whole;
     try {
+      const before = count.n;
       const data = redactValues(JSON.parse(body), pairs, count);
-      return open + JSON.stringify(data).replace(/</g, '\\u003c') + close;
+      // Rien de remplacé : le texte d'origine est gardé (relire puis réécrire abîmerait un très grand nombre,
+      // par exemple un identifiant long écrit sans guillemets)
+      const text = count.n === before ? body : JSON.stringify(data);
+      return open + text.replace(/</g, '\\u003c') + close;
     } catch {
       return whole;
     }
