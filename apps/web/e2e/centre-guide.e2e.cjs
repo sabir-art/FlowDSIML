@@ -254,7 +254,8 @@ function measure() {
     if (width === 1440) {
       const axe = await new AxeBuilder({ page: p }).include('.cfg-guide').analyze();
       ok(axe.violations.length === 0, `axe : guide (${axe.violations.map((v) => v.id).join(', ')})`);
-      const create = p.getByRole('button', { name: 'Créer une formation' });
+      // Bouton du guide (l'état vide des formations visibles a le sien depuis r109 A1)
+      const create = p.locator('.cfg-guide').getByRole('button', { name: 'Créer une formation' });
       ok(
         (await create.getAttribute('class')).includes('primary'),
         'vide : « Créer une formation » en bouton principal',
