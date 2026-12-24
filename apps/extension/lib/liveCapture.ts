@@ -10,6 +10,9 @@
  */
 import { classifyRemoved, labelType, matchText, neutralText, plausibleValue } from '@flowdsiml/core';
 
+import { collectChunks, type LiveChunk } from './liveChunks';
+import { markFrames, type RawFrame } from './liveFrames';
+
 export type LiveKind = 'image' | 'font' | 'css' | 'js' | 'data';
 export type LiveFetch = (url: string, kind: LiveKind) => Promise<string | null>;
 
@@ -42,6 +45,10 @@ export interface LiveRaw {
   scripts: LiveScript[];
   /** Modules importés par les modules de la page (statiquement ou à la demande). Absent avant D16. */
   modules?: LiveModule[];
+  /** L23 : scripts classiques chargés à la demande (lib/liveChunks.ts). Absent tant que le réglage est éteint. */
+  chunks?: LiveChunk[];
+  /** L20 : cadres du même site (lib/liveFrames.ts). Absent tant que le réglage est éteint. */
+  frames?: RawFrame[];
   responses: LiveResponse[];
   /** Scripts de la page que l'extension n'a pas pu lire (adresse refusée, trop lourds). */
   missing: number;
@@ -69,13 +76,23 @@ export const LIVE_LIMITS = {
 };
 
 /** Réponses relevées par l'enregistreur de la page (évènement au nom tiré au hasard). */
-export function listenLive(eventName: string): { take: () => LiveResponse[] } {
+export function listenLive(eventName: string): {
+  take: () => LiveResponse[];
+  /** L23 : adresses du JavaScript lu par fetch ou XHR (jamais gardé comme une réponse). */
+  takeScripts: () => string[];
+} {
   const byUrl = new Map<string, LiveResponse>();
+  const jsRead = new Set<string>();
   let total = 0;
   document.addEventListener(eventName, (e) => {
     try {
       const d = JSON.parse(String((e as CustomEvent).detail)) as Partial<LiveResponse>;
       if (typeof d.url !== 'string' || typeof d.body !== 'string') return;
+      // L23 : du JavaScript lu par fetch ou XHR est un script à la demande, pas une réponse
+      if (/(java|ecma)script/i.test(String(d.type ?? ''))) {
+        if (jsRead.size < 4000) jsRead.add(d.url);
+        return;
+      }
       if (d.body.length > LIVE_LIMITS.response) return;
       const prev = byUrl.get(d.url);
       if (!prev && byUrl.size >= LIVE_LIMITS.responses) return;
@@ -92,7 +109,7 @@ export function listenLive(eventName: string): { take: () => LiveResponse[] } {
       /* détail illisible : ignoré */
     }
   });
-  return { take: () => [...byUrl.values()] };
+  return { take: () => [...byUrl.values()], takeScripts: () => [...jsRead] };
 }
 
 const absUrl = (u: string, base: string) => {
@@ -161,6 +178,10 @@ export async function collectLive(opts: {
   get: LiveFetch;
   /** Adresses lues par la page avant l'enregistreur (performance), relues par le service de fond. */
   earlier?: string[];
+  /** L23 : adresses des scripts chargés par la page (laterScripts). Absent : `chunks` n'est pas produit. */
+  later?: readonly string[];
+  /** L20 : cadres écrits dans la source à laisser en place, marqués (id, adresse de leur attribut `src`). */
+  marks?: ReadonlyArray<{ id: string; src: string }>;
 }): Promise<LiveRaw | null> {
   if (!opts.source) return null;
   const doc = new DOMParser().parseFromString(opts.source, 'text/html');
@@ -168,8 +189,10 @@ export async function collectLive(opts: {
   const base = baseEl
     ? absUrl(baseEl.getAttribute('href') ?? '', opts.pageUrl) || opts.pageUrl
     : opts.pageUrl;
+  // L20 : les cadres gardés restent à leur place sous une marque ; tous les autres sont retirés
+  markFrames(doc, base, opts.marks ?? []);
   doc
-    .querySelectorAll('base, meta[http-equiv], iframe, frame, object, embed, noscript')
+    .querySelectorAll('base, meta[http-equiv], iframe:not([data-fd-frame]), frame, object, embed, noscript')
     .forEach((e) => e.remove());
 
   // Scripts : marques à leur place ; les données (JSON) restent écrites, elles ne s'exécutent pas
@@ -179,7 +202,9 @@ export async function collectLive(opts: {
   for (const el of [...doc.querySelectorAll('script')]) {
     const type = (el.getAttribute('type') ?? '').trim();
     if (DATA_TYPE.test(type)) {
-      if (/<\/script/i.test(el.textContent ?? '')) el.remove();
+      // Bloc de données (configuration d'une application, données structurées) : il ne s'exécute pas, il reste
+      // à sa place. Sauf s'il a une adresse (rien à garder) ou s'il pourrait fermer sa balise.
+      if (el.hasAttribute('src') || /<\/script/i.test(el.textContent ?? '')) el.remove();
       continue;
     }
     if (!JS_TYPE.test(type) || el.hasAttribute('nomodule') || scripts.length >= LIVE_LIMITS.scripts) {
@@ -238,6 +263,22 @@ export async function collectLive(opts: {
       modules.push({ url: u, code: c });
       todo.push([u, c]);
     }
+  }
+
+  // L23 : scripts classiques chargés à la demande (absents du document source), lus et gardés
+  let chunks: LiveChunk[] | undefined;
+  if (opts.later) {
+    const known = new Set([...scripts.map((x) => x.source), ...modules.map((m) => m.url)]);
+    const got = await collectChunks({
+      candidates: opts.later,
+      known,
+      get: opts.get,
+      total,
+      totalMax: LIVE_LIMITS.scriptsTotal,
+    });
+    chunks = got.chunks;
+    missing += got.missing;
+    total += chunks.reduce((n, c) => n + c.code.length, 0);
   }
 
   // Feuilles de style intégrées ; les autres liens (préchargement, icônes) retirés
@@ -300,15 +341,16 @@ export async function collectLive(opts: {
     html: `<!doctype html>\n${doc.documentElement.outerHTML}`,
     scripts,
     modules,
+    ...(chunks ? { chunks } : {}),
     responses,
     missing,
   };
 }
 
 /** Adresses lues par la page (fetch, XHR) avant que l'enregistreur ne soit en place. */
-export function earlierReads(): string[] {
+export function earlierReads(perf: Performance = performance): string[] {
   try {
-    return (performance.getEntriesByType('resource') as PerformanceResourceTiming[])
+    return (perf.getEntriesByType('resource') as PerformanceResourceTiming[])
       .filter((e) => e.initiatorType === 'fetch' || e.initiatorType === 'xmlhttprequest')
       .map((e) => e.name)
       .filter((u) => /^https?:/.test(u));
@@ -378,6 +420,43 @@ function redactJson(
   return v;
 }
 
+/** Remplace les données personnelles dans chaque chaîne d'une valeur JSON, sans regarder les clés. */
+function redactValues(v: unknown, pairs: readonly Pair[], count: Redaction): unknown {
+  if (typeof v === 'string') return redactText(v, pairs, count);
+  if (Array.isArray(v)) return v.map((x) => redactValues(x, pairs, count));
+  if (v && typeof v === 'object')
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, redactValues(x, pairs, count)]));
+  return v;
+}
+
+const DATA_BLOCK =
+  /(<script\b[^>]*\btype=["']?application\/(?:ld\+)?json["']?[^>]*>)([\s\S]*?)(<\/script\s*>)/gi;
+/**
+ * Blocs de données du document (`<script type="application/json">`) : lus comme du JSON, pour remplacer aussi
+ * une valeur écrite sous forme échappée (`\\u00e9`, `\\/`), que la recherche dans le texte ne voit pas. Le bloc
+ * est réécrit en JSON, sans `<` (il ne peut pas fermer sa balise). Illisible : il reste traité comme du texte.
+ *
+ * Chaque valeur est traitée comme le texte du document (valeurs déjà remplacées dans la copie, e-mails,
+ * téléphones…), et non d'après le nom de sa clé comme une réponse : ces blocs portent la configuration de
+ * l'application, et une clé qui ressemble à un libellé (« intl-tel-input ») ferait remplacer une valeur dont
+ * elle a besoin pour démarrer (mesuré sur un vrai CRM).
+ */
+function redactDataBlocks(html: string, pairs: readonly Pair[], count: Redaction): string {
+  return html.replace(DATA_BLOCK, (whole: string, open: string, body: string, close: string) => {
+    if (!body.trim()) return whole;
+    try {
+      const before = count.n;
+      const data = redactValues(JSON.parse(body), pairs, count);
+      // Rien de remplacé : le texte d'origine est gardé (relire puis réécrire abîmerait un très grand nombre,
+      // par exemple un identifiant long écrit sans guillemets)
+      const text = count.n === before ? body : JSON.stringify(data);
+      return open + text.replace(/</g, '\\u003c') + close;
+    } catch {
+      return whole;
+    }
+  });
+}
+
 /**
  * Enregistrement prêt à l'envoi : données personnelles remplacées dans le document (texte et attributs) et
  * dans les réponses ; les valeurs que l'auteur a gardées ne figurent pas dans `pairs`.
@@ -397,7 +476,7 @@ export function redactLive(
     return e === o ? [[o, m] as const] : [[o, m] as const, [e, m] as const];
   });
   // Les scripts écrits dans la page peuvent porter des données (état initial) : traités comme du texte
-  const html = redactText(raw.html, htmlPairs, count);
+  const html = redactDataBlocks(redactText(raw.html, htmlPairs, count), pairs, count);
   const scripts = raw.scripts.map((s) =>
     s.source === 'page'
       ? {

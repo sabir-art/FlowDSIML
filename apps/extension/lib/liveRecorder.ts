@@ -9,12 +9,22 @@
  * est tiré au hasard à l'injection ; le détail est une chaîne JSON (copiable entre les mondes).
  * Fonction autonome : elle est sérialisée par executeScript, elle ne peut rien importer.
  */
-export function liveRecorder(eventName: string): void {
+export function liveRecorder(eventName: string, chunks = false): void {
   const w = window as unknown as Record<string, unknown>;
   const flag = '__fdLiveRecorder';
   if (w[flag]) return;
   w[flag] = true;
   const MAX = 1024 * 1024;
+  // L23 : scripts chargés à la demande. Le navigateur ne garde que 250 entrées dans `performance` : sans
+  // cette ligne, posée au début du chargement, la liste d'une grosse application serait incomplète.
+  if (chunks) {
+    try {
+      performance.setResourceTimingBufferSize(5000);
+    } catch {
+      /* jamais d'erreur visible de la page */
+    }
+  }
+  const isJs = (t: string) => chunks && /^(application|text)\/(x-)?(java|ecma)script/i.test(t);
   const textual = (t: string) =>
     /^(application\/([a-z0-9.+-]*\+)?json|application\/(xml|x-www-form-urlencoded)|text\/(plain|xml|csv))/i.test(
       t,
@@ -41,7 +51,10 @@ export function liveRecorder(eventName: string): void {
     if (method === 'GET') {
       p.then((res) => {
         const type = res.headers.get('content-type') ?? '';
-        if (!textual(type) || res.type === 'opaque') return;
+        if (res.type === 'opaque') return;
+        // Du JavaScript lu par fetch : seule son adresse est notée, le code sera relu avec les autres scripts
+        if (isJs(type)) return send(res.url, res.status, type, '');
+        if (!textual(type)) return;
         const len = Number(res.headers.get('content-length') ?? '0');
         if (len > MAX) return;
         res
@@ -67,6 +80,7 @@ export function liveRecorder(eventName: string): void {
       this.addEventListener('load', () => {
         try {
           const type = this.getResponseHeader('content-type') ?? '';
+          if (isJs(type)) return send(this.responseURL, this.status, type, '');
           if (!textual(type)) return;
           const text =
             this.responseType === '' || this.responseType === 'text'

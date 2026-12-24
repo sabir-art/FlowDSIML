@@ -175,7 +175,11 @@ async function collectCss(
 
 export async function captureHtml(
   fetchAsset: FetchAsset,
-  opts: { shot?: () => Promise<string | null> } = {},
+  opts: {
+    shot?: () => Promise<string | null>;
+    /** L20 : cadres du même site recopiés dans la copie (élément, numéro de leur bloc, leurs styles). */
+    onFrames?: (frames: Array<{ frame: HTMLIFrameElement; id: string; css: string }>) => void;
+  } = {},
 ): Promise<HtmlCapture> {
   const live = document.documentElement;
   // r081 : image fixe de chaque vidéo, avant le clonage (lue directement, ou découpée dans une capture)
@@ -395,11 +399,9 @@ export async function captureHtml(
     );
 
   // Feuilles de style → un seul <style>
-  const css = await collectCss(
-    fetchAsset,
-    budget,
-    [shadowCss, ...(await frameStyles)].filter(Boolean).join('\n'),
-  );
+  const styles = await frameStyles;
+  opts.onFrames?.(flat.map((f, i) => ({ frame: f.frame, id: f.id, css: sanitizeCss(styles[i] ?? '') })));
+  const css = await collectCss(fetchAsset, budget, [shadowCss, ...styles].filter(Boolean).join('\n'));
   for (const s of [...clone.querySelectorAll('style, link')]) s.remove();
   const head =
     clone.querySelector('head') ?? clone.insertBefore(document.createElement('head'), clone.firstChild);
