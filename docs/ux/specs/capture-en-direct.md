@@ -112,6 +112,11 @@ Ce panneau s’affiche à l’ouverture du popup, à la place de « Démarrer »
   - « Reprendre l’envoi » seulement quand l’envoi a été coupé en cours.
   - Si l’extension ne sait pas distinguer les deux cas, on affiche « Vérifier et envoyer ».
 - **Capture demandée par un autre chemin** (depuis l’éditeur) : « Une capture n’a pas été envoyée. Ouvrez l’extension pour la vérifier et l’envoyer, ou la supprimer. »
+- **Précisions du 24/12, sur les choix du dev extension (53d8bce5) :**
+  - **Nouvelle démo :** on affiche le titre donné par la personne, et « Nouvelle démo » seulement s’il n’y en a pas.
+  - **Singuliers validés :** « La première étape est déjà dans la démo. » ; « L’étape n’a pas été envoyée : elle sera perdue. » avec le bouton « Supprimer l’étape » ; « L’étape non envoyée sera perdue. Celle déjà dans la démo reste. »
+  - **Vidéo :** « Vidéo · Catalogue » sans date ; « La vidéo n’a pas été envoyée : elle sera perdue. » avec le bouton « Supprimer la vidéo ».
+  - **Envoi coupé :** la phrase devient « Le reste est toujours dans ce navigateur. Choisissez avant d’en commencer une autre. », car une partie est déjà dans la démo.
 
 ## 6. Téléphone et fenêtres étroites
 
