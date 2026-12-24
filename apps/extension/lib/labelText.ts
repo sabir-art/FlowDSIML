@@ -85,3 +85,33 @@ export function linkLabel(el: Element): string {
     named(altText(el))
   );
 }
+
+/**
+ * Lot 18 (vrai CRM) : nom d'un élément actif qui n'affiche aucun texte, comme un lien de menu replié en
+ * icônes (son libellé est dans la page, masqué). Dans l'ordre : nom accessible ou `title` d'un élément
+ * qu'il contient, titre de son icône svg, puis son texte masqué s'il est court.
+ */
+export function hiddenName(el: Element): string | null {
+  if (!el.matches(INTERACTIVE)) return null;
+  const named = el.querySelector('[aria-label], [title]');
+  const raw =
+    named?.getAttribute('aria-label') ||
+    named?.getAttribute('title') ||
+    el.querySelector('svg title')?.textContent ||
+    shownText(el);
+  const name = (raw ?? '').replace(/\s+/g, ' ').trim();
+  return name && name.length <= 60 ? name : null;
+}
+
+/**
+ * Lot 18 : texte qui ne nomme rien pour une personne. Un symbole seul (« ▼ », « × », « … ») ou un
+ * identifiant technique (UUID, longue suite hexadécimale) ne fait pas un nom d'étape : on cherche un autre
+ * nom, sinon la phrase de repli (« Cliquez sur ce bouton », « Clic 3 »).
+ */
+export function meaningless(text: string | null | undefined): boolean {
+  const t = (text ?? '').replace(/\s+/g, ' ').trim();
+  if (!t) return true;
+  if (!/[\p{L}\p{N}]/u.test(t)) return true;
+  if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(t)) return true;
+  return /^[0-9a-f]{16,}$/i.test(t) && /\d/.test(t) && /[a-f]/i.test(t);
+}
