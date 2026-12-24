@@ -3,6 +3,11 @@
 .cap-anim .help + .help {
   margin-top: 6px;
 }
+/* Saisie animée : aide sous le champ à variables */
+.cap-anim .cap-typed-field > .help {
+  display: block;
+  margin-top: 6px;
+}
 .cap-anim > .t-label {
   display: block;
   margin: 12px 0 6px;

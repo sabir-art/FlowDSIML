@@ -113,14 +113,31 @@ ${Array.from({ length: 9 }, (_, i) => `<div class="row">Rapport ${i + 1} · Équ
     (await sec.getByRole('alert').textContent()).includes('une adresse e-mail'),
     'donnée personnelle signalée dans le texte saisi',
   );
-  await typed.fill('Rapport mensuel de {{company}}');
+  ok(
+    (await typed.getAttribute('aria-invalid')) === 'true' &&
+      (await typed.evaluate((e) => e === document.activeElement)),
+    'alerte pendant la frappe : champ marqué, focus gardé',
+  );
+  // Z2-04 : même champ à variables que les autres textes, la clé n'est jamais montrée
+  await typed.fill('Rapport mensuel de ');
+  await page.keyboard.press('End');
+  await sec.getByRole('button', { name: 'Insérer une variable' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('option', { name: /^Nom de l’entreprise/ })
+    .first()
+    .click();
   ok((await sec.getByRole('alert').count()) === 0, 'variable : pas d’alerte');
+  ok(
+    (await typed.locator('.var-chip').count()) === 1 && !(await typed.textContent()).includes('{{'),
+    'variable en pastille, sans la clé',
+  );
   await radio('Lente').click();
   await page.waitForTimeout(700);
   const a1 = s1.options.animation;
   ok(
     a1?.type === 'typing' &&
-      a1.text === 'Rapport mensuel de {{company}}' &&
+      /^Rapport mensuel de \{\{company(\|[^}]*)?\}\} ?$/.test(a1.text) &&
       a1.speed === 'slow' &&
       a1.fieldLabel === 'Nom du rapport',
     'saisie enregistrée (texte, vitesse, champ)',
@@ -129,6 +146,19 @@ ${Array.from({ length: 9 }, (_, i) => `<div class="row">Rapport ${i + 1} · Équ
   ok(
     (await page.locator('.cap-field-mark .cap-chip').textContent()).startsWith('Saisie animée'),
     'canevas : repère du champ',
+  );
+  ok(
+    /^Rapport mensuel de [^{}]+$/.test(
+      (await page.locator('.cap-field-mark .cap-typed').textContent()).trim(),
+    ),
+    'canevas : la variable est remplacée par son exemple',
+  );
+  ok(
+    await sec
+      .getByRole('button', { name: 'Choisir un autre champ' })
+      .or(sec.getByRole('button', { name: 'Insérer une variable' }))
+      .evaluateAll((l) => l.length === 2 && l.every((b) => b.scrollWidth <= b.clientWidth)),
+    '« + Variable » et « Choisir un autre champ » : texte entier dans le bouton',
   );
   await sec.getByRole('button', { name: 'Prévisualiser l’animation' }).click();
   await page.waitForSelector('.cap-field-mark.is-playing');

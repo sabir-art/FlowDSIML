@@ -537,7 +537,7 @@ export function Canvas({
       )}
 
       {/* L25-04/05 : repères et aperçu de l'animation de l'étape */}
-      <AnimationMarks step={step} urls={editor.imageUrls} />
+      <AnimationMarks step={step} urls={editor.imageUrls} varText={sub} />
 
       {/* Images ajoutées : au-dessus de la capture, sous les flous, les hotspots, la bulle et le projecteur */}
       {step.kind === 'image' && (
