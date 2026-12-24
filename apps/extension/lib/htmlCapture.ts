@@ -1,4 +1,5 @@
 import { freezeFormState } from './htmlFormState';
+import { freezeScroll } from './htmlScroll';
 import { cloneFlat, shadowRoots } from './htmlShadow';
 import { frameCss, importFrames } from './htmlFrames';
 import type { LiveRaw } from './liveCapture';
@@ -240,6 +241,8 @@ export async function captureHtml(
   );
   // Cases, boutons radio, listes : l'état affiché, pas seulement les attributs d'origine
   freezeFormState(map);
+  // L21 : position des zones internes défilées (grille d'agenda, corps de tableau), reposée par le lecteur
+  freezeScroll(map);
 
   // Données repérées : texte remplacé dans la source et flou
   const blurredEls = new Set<Element>();
