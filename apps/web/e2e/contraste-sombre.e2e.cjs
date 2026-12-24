@@ -114,7 +114,12 @@ function measure() {
   const pages = APP_PAGES.filter(
     (s) => !only.length || only.some((o) => s.name.toLowerCase().includes(o.toLowerCase())),
   );
-  for (const s of pages) {
+  // Quatre pages à la fois : chacune passe l'essentiel de son temps à attendre
+  const queue = [...pages];
+  const work = async () => {
+    for (let s = queue.shift(); s; s = queue.shift()) await one(s);
+  };
+  const one = async (s) => {
     try {
       const m = await appPage(b, s, 'dark', async (p) => {
         // Une fenêtre en cours d'ouverture est encore translucide : on attend la fin des animations
@@ -137,7 +142,8 @@ function measure() {
       console.log(`NOT OK - ${s.name} : mesure impossible (${e.message.split('\n')[0]})`);
       process.exitCode = 1;
     }
-  }
+  };
+  await Promise.all([work(), work(), work(), work()]);
   await b.close();
   console.log(
     `\n${total.bordure} bordure(s) sur ${total.fields} champs, ${total.texte} texte(s) sur ${total.texts} (${pages.length} pages)`,
