@@ -126,6 +126,22 @@ const sp = (s) => (s || '').replace(/[\u202f\u00a0]/g, ' ').trim();
         sp(await page.locator('.xc h1').innerText()) === ASK,
       'état 3 : « Connexion… » occupé, « Annuler » retiré, titre gardé',
     );
+    const look = await busy.evaluate((e) => {
+      const lum = (c) => {
+        const [r, g, b] = c
+          .match(/[\d.]+/g)
+          .slice(0, 3)
+          .map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const cs = getComputedStyle(e);
+      const [hi, lo] = [lum(cs.color), lum(cs.backgroundColor)].sort((x, y) => y - x);
+      return { opacity: cs.opacity, ratio: (hi + 0.05) / (lo + 0.05) };
+    });
+    ok(
+      look.opacity === '1' && look.ratio >= 4.5,
+      `état 3 (CNX-01) : bouton occupé plein, texte lisible (${look.ratio.toFixed(1)}:1, opacité ${look.opacity})`,
+    );
     await shot(page, '03-en-cours');
     await h1(page, 'L’extension est connectée');
     ok(
