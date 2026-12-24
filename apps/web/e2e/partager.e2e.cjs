@@ -181,7 +181,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     ['deux lignes', 'Créer et envoyer un devis', 2],
     ['coupé', 'Créer et envoyer une facture à un client depuis sa fiche, '.repeat(6).trim(), 2],
   ]) {
-    const { page } = await open(`/demos/${DEMO}/analytics?share=lien`, (st, demo) => {
+    const { page } = await open(`/demos/${DEMO}/analytics?share=${MOBILE ? 'menu' : 'lien'}`, (st, demo) => {
       demo.title = title;
     });
     await dlg(page).waitFor();
