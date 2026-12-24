@@ -55,4 +55,4 @@ La CI 51610579614 est entièrement verte : 13 contrôles réussis, 1 ignoré (l�
 - **Banc :** `capture-direct` donne 47 ok à 1440 px, en clair et en sombre. La barre d’envoi a le même rendu.
 - **Verdict : OK, sans réserve.** On peut intégrer r013 (écrans 1 à 4), R2-01, le bouton occupé, les aides, la saisie animée et `.kpi-band`.
 
-Le commit suivant, 81c991b8, fait afficher l’état vide « Aucune capture en cours » à la vue de capture ouverte après un envoi fini. C’est conforme au §3 de la spec. Il est validé sous réserve que sa CI soit verte.
+Le commit suivant, 81c991b8, fait afficher l’état vide « Aucune capture en cours » à la vue de capture ouverte après un envoi fini. C’est conforme au §3 de la spec. Il est validé sous réserve que sa CI soit verte. **Mise à jour :** sa CI 51615137609 est verte (13 contrôles réussis, 1 ignoré), donc 81c991b8 est validé et toute la plage b40d80ee..81c991b8 peut être intégrée.
