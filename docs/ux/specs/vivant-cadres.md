@@ -63,3 +63,5 @@ Quand la page vivante est remplacée par sa copie fixe, le lecteur affiche un to
 - L’encart a le contraste ≥ 4,5:1 et n’a aucun lien. Son titre est lu par les lecteurs d’écran.
 - Un lien qui quitte la page affiche le toast une seule fois, puis la copie fixe.
 - La ligne d’information de l’éditeur compte bien les cadres remplacés.
+
+> **Mise à jour du 24/12 :** les vidéos (YouTube et autres services qui ne jouent pas dans la page) et la nouvelle ligne de l’éditeur sont décrites dans `vivant-video.md`. La phrase « Seuls les lecteurs vidéo et les cartes le sont » y est remplacée.
