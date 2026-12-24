@@ -423,7 +423,7 @@ export function pageKey(url: string): string {
  */
 export function wrapScript(s: LiveScript): string {
   // Un </script> écrit dans le code fermerait la balise : on le coupe (sans changer le sens en JS)
-  const code = s.code.replace(/<\/(script)/gi, '<\\/$1');
+  const code = virtualDocLocation(s.code).replace(/<\/(script)/gi, '<\\/$1');
   return s.module ? modulePrelude(code) + code : `with (window.__fdScope) {\n${code}\n}`;
 }
 
@@ -433,12 +433,23 @@ export function wrapScript(s: LiveScript): string {
  */
 export function modulePrelude(code: string): string {
   const own = (n: string) => new RegExp(`\\b(?:var|let|const|function|class)\\s+${n}\\b`).test(code);
+  // Lot C r109 (site Vite en « 404 ») : globalThis aussi, et les noms globaux de la couche lus directement (une
+  // constante globalThis ne peut pas se lire elle-même dans sa déclaration)
   const parts = [
-    own('window') ? '' : 'window = globalThis.__fdWindow',
-    own('self') ? '' : 'self = globalThis.__fdWindow',
-    own('location') ? '' : 'location = globalThis.__fdLocation',
+    own('window') ? '' : 'window = __fdWindow',
+    own('self') ? '' : 'self = __fdWindow',
+    own('globalThis') ? '' : 'globalThis = __fdWindow',
+    own('location') ? '' : 'location = __fdLocation',
   ].filter(Boolean);
   return parts.length ? `const ${parts.join(', ')};\n` : '';
+}
+
+/**
+ * Lot C r109 : `document.location` ne peut pas être redéfini (propriété figée du navigateur) ; un routeur qui le lit
+ * verrait about:srcdoc et afficherait sa page 404. Il est réécrit vers la location virtuelle (lecture et affectation).
+ */
+export function virtualDocLocation(code: string): string {
+  return code.replace(/(?<![\w$.])document\.location\b/g, '__fdScope.location');
 }
 
 /**
@@ -473,7 +484,7 @@ export async function buildLiveSrcdoc(page: LivePage): Promise<string> {
   const byId = new Map(page.scripts.map((s) => [s.id, s]));
   const modules = (page.modules ?? []).map((m) => ({
     url: m.url,
-    code: modulePrelude(m.code) + absoluteImports(m.code, m.url),
+    code: modulePrelude(m.code) + virtualDocLocation(absoluteImports(m.code, m.url)),
   }));
   const head =
     `<base href="${attr(page.url)}">` +
