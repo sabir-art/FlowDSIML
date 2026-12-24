@@ -1,7 +1,7 @@
 /**
  * r109 A5 (spec recette-r109/ameliorations.md) : règle commune des retours visuels.
  *  - Général, Profil, Sécurité : « Annuler » et « Enregistrer » inactifs tant que rien ne change ;
- *  - Général, Enregistrer : état occupé (roue, « Enregistrement… », aria-busy, couleur pleine, clic ignoré, largeur inchangée),
+ *  - Général, Enregistrer : état occupé (roue, libellé gardé, « Enregistrement… » annoncé, aria-busy, couleur pleine, clic ignoré, largeur inchangée),
  *    puis toast de succès ;
  *  - Partager › Lien : une seule confirmation de copie (coche en place et « Copié »), pas de toast.
  * Faux Supabase (données fictives). THEME=dark.
@@ -82,13 +82,22 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000002';
       text: e.textContent.trim(),
       disabled: e.disabled,
       opacity: getComputedStyle(e).opacity,
+      said: [...document.querySelectorAll('[role="status"]')].some(
+        (x) => x.textContent === 'Enregistrement…',
+      ),
       fits: e.scrollWidth <= e.clientWidth,
       spin: !!e.querySelector('svg.lucide-loader-circle'),
       w: Math.round(e.getBoundingClientRect().width),
     }));
     ok(
-      m.text === 'Enregistrement…' && !m.disabled && m.opacity === '1' && m.spin && m.fits && m.w === before,
-      `Enregistrer : état occupé, roue, « Enregistrement… », couleur pleine, largeur gardée (${JSON.stringify(m)} ; ${before})`,
+      m.text === 'Enregistrer' &&
+        m.said &&
+        !m.disabled &&
+        m.opacity === '1' &&
+        m.spin &&
+        m.fits &&
+        m.w === before,
+      `Enregistrer : état occupé, roue, libellé et largeur gardés, « Enregistrement… » annoncé, couleur pleine (${JSON.stringify(m)} ; ${before})`,
     );
     // Chaque variante occupée (principal, secondaire, danger ; app et maquettes) reste pleine et lisible
     const contrast = await page.evaluate(async () => {

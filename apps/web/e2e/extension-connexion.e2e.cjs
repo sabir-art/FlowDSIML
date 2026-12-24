@@ -117,14 +117,18 @@ const sp = (s) => (s || '').replace(/[\u202f\u00a0]/g, ' ').trim();
     await shot(page, '02-question');
     sim.delay = 800;
     await allow(page).click();
-    const busy = page.getByRole('button', { name: 'Connexion…' });
+    const busy = page.getByRole('button', { name: 'Autoriser' });
     await busy.waitFor();
     ok(
       (await busy.getAttribute('aria-busy')) === 'true' &&
+        (await page
+          .getByRole('status')
+          .filter({ hasText: /^Connexion…$/ })
+          .count()) === 1 &&
         (await busy.evaluate((e) => e.scrollWidth <= e.clientWidth)) &&
         (await page.getByRole('button', { name: 'Annuler' }).count()) === 0 &&
         sp(await page.locator('.xc h1').innerText()) === ASK,
-      'état 3 : « Connexion… » occupé, « Annuler » retiré, titre gardé',
+      'état 3 : « Autoriser » occupé, « Connexion… » annoncé, « Annuler » retiré, titre gardé',
     );
     const look = await busy.evaluate((e) => {
       const lum = (c) => {

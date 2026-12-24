@@ -169,10 +169,10 @@ function wav(sec) {
   const bar = sec.getByRole('progressbar', { name: 'Envoi de la voix off' });
   await bar.waitFor();
   ok(
-    (await sec.getByRole('button', { name: 'Envoi…' }).getAttribute('aria-busy')) === 'true' &&
+    (await sec.locator('.vo-import button[aria-busy="true"]').count()) === 1 &&
       (await bar.evaluate((e) => Math.round(e.getBoundingClientRect().height))) === 6 &&
       (await sec.getByRole('alert').count()) === 0,
-    'envoi en cours : bouton « Envoi… » occupé, barre de 6 px, l’erreur précédente a disparu',
+    'envoi en cours : bouton occupé, barre de 6 px, l’erreur précédente a disparu',
   );
   release();
   const card = sec.locator('.vo-card');

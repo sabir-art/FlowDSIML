@@ -307,7 +307,9 @@ export function ScormFoot({
         <button type="button" className="btn btn-secondary" onClick={() => clearScormJob(demoId)}>
           {t('distribute.scorm.cancel')}
         </button>
-        <BusyButton bare className="btn btn-primary" busy busyLabel={t('distribute.scorm.generatingBtn')} />
+        <BusyButton bare className="btn btn-primary" busy busyLabel={t('distribute.scorm.generatingBtn')}>
+          {t('distribute.scorm.generate')}
+        </BusyButton>
       </>
     );
   if (st === 'ready')

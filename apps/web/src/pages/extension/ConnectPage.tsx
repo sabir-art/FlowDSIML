@@ -128,7 +128,6 @@ export function ConnectPage() {
         <div className="xc-actions">
           <BusyButton
             variant="primary"
-            className="xc-go"
             busy={view === 'busy'}
             busyLabel={t('extension.connect.busy')}
             onClick={() => void authorize()}

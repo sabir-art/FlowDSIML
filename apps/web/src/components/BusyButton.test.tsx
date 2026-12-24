@@ -33,12 +33,13 @@ function render(busy: boolean, disabled = false) {
 }
 
 describe('BusyButton', () => {
-  it('occupé : aria-busy, texte en cours, jamais désactivé, ni clic ni envoi du formulaire', () => {
+  it('occupé : aria-busy, libellé gardé, texte en cours annoncé, jamais désactivé, ni clic ni envoi du formulaire', () => {
     const { btn, onClick, onSubmit } = render(true, true);
     expect(btn.getAttribute('aria-busy')).toBe('true');
     expect(btn.disabled).toBe(false);
     expect(btn.hasAttribute('aria-disabled')).toBe(false);
-    expect(btn.textContent).toBe('Suppression…');
+    expect(btn.textContent).toBe('Supprimer');
+    expect(document.querySelector('[role="status"]')!.textContent).toBe('Suppression…');
     expect(btn.querySelector('svg.spin')).not.toBeNull();
     act(() => btn.click());
     expect(onClick).not.toHaveBeenCalled();

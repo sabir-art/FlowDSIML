@@ -337,8 +337,7 @@ export function PublishButton({
             variant={variant === 'primary' ? 'primary' : undefined}
             icon={<Rocket />}
             busy={progress !== null}
-            reserve={false}
-            busyLabel={`${t('publish.publishing')} ${progress ?? ''}`.trim()}
+            busyLabel={t('publish.publishing')}
             onClick={() => !restricted && void publish()}
             disabled={!editor.steps.length}
             aria-disabled={restricted || undefined}

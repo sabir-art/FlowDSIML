@@ -202,18 +202,15 @@ export function CustomDialog({
       footer={
         <>
           {/* Dans le pied, pas en « footerLead » : celui-ci est masqué sous 480 px */}
-          {/* Retiré pendant l'enregistrement, qui teste lui-même : son texte en cours prend la place */}
-          {busy !== 'save' && (
-            <BusyButton
-              className="console-ai-cmp-test"
-              busy={busy === 'test'}
-              busyLabel={t('console.ai.custom.testing')}
-              disabled={!!busy}
-              onClick={() => void runProbe('test')}
-            >
-              {t('console.ai.custom.test')}
-            </BusyButton>
-          )}
+          <BusyButton
+            className="console-ai-cmp-test"
+            busy={busy === 'test'}
+            busyLabel={t('console.ai.custom.testing')}
+            disabled={!!busy}
+            onClick={() => void runProbe('test')}
+          >
+            {t('console.ai.custom.test')}
+          </BusyButton>
           <button type="button" className="fd-btn" onClick={onClose} disabled={busy === 'save'}>
             {t('common.cancel')}
           </button>
@@ -222,7 +219,6 @@ export function CustomDialog({
             form="cmp-f"
             variant="primary"
             busy={busy === 'save'}
-            reserve={false}
             busyLabel={t('console.ai.testing')}
             disabled={!ready || !!busy}
           >
