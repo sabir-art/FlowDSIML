@@ -3750,3 +3750,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   détection de données personnelles et le nettoyage commun, inchangé. Validé par le chef (24/12), version 0.4.2.
 - Lot 16 : une feuille de style d'impression garde sa condition dans la copie (D17) ; les fichiers d'une feuille de
   style sont lus douze à la fois (D18, sites DSFR).
+
+## 24/12 · Extension 0.4.3, étapes en direct r013 (dev extension, tranché par le chef)
+
+- Titre d'une étape montré à l'app avant l'envoi (`fd:live`) : celui de la page, tel quel. Il n'est remplacé par
+  « Étape n » que si une adresse e-mail ou un numéro de téléphone y est reconnu. Un nom propre dans un titre de page
+  n'est pas masqué. Raison : ce titre n'est montré qu'à la personne qui capture, dans son navigateur, et elle voit déjà
+  cette page à l'écran ; rien ne part au serveur, et la vérification avant l'envoi reste la barrière. Tranché par le
+  chef (24/12). Code : `apps/extension/lib/live.ts` (`liveTitle`).
