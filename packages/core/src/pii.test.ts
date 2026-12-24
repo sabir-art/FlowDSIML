@@ -50,6 +50,9 @@ describe('détection de données personnelles', () => {
       'Jeton JWT',
     ])
       expect(types(`Voir ${t}`)).toEqual([]);
+    // Cas du dev extension (L15) : un titre seul, sans libellé de champ
+    expect(types('Virtual DOM - Vertical')).toEqual([]);
+    expect(types('Virtual DOM - Horizontal')).toEqual([]);
     expect(types('Virtual DOM revu par Camille DURAND')).toEqual([['name', 'Camille DURAND']]);
     expect(types('Contact : Lucie MARTIN')).toEqual([['name', 'Lucie MARTIN']]);
     // Un nom de famille qui ressemble à un sigle connu reste écarté seulement s'il en est un exactement
