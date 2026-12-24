@@ -3582,3 +3582,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   commun garde `checked` et `selected` et retire toujours `value` et le texte des `<textarea>` (décision du chef).
 - Rapport et limites restantes : `docs/tech/extension-vrais-sites.md`. Les vérifications qui demandent un vrai Chrome
   sont à faire à la main avant la 0.4.0.
+
+## 24/12 · r108 + r125, vignettes par défaut selon le type (dev)
+
+- Dessins : copiés des symboles de la planche (captures, HTML, vidéo, Sandbox), dans `packages/player-core/src/typeArt.ts`,
+  partagés par Mes démos et le catalogue public. La pastille « </> » de la démo HTML est tracée (chemin), pas écrite
+  en texte : un texte dépendrait de la police chargée et changerait d'un appareil à l'autre.
+- Couleurs : uniquement des variables `--art-*`, reliées aux jetons de chaque surface (`fd-*` dans l'app, `--c-*` et
+  `--brand` dans le catalogue). En sombre, le cadre de la vidéo prend la couleur du fond pour rester plus foncé que
+  la vignette.
+- Démo vide : le type n'est pas enregistré, il se déduit des étapes. Une démo guidée sans étape montre donc
+  l'illustration Captures (les démos HTML et vidéo sont créées avec leur contenu).
+- Catalogue : le bandeau de la carte est bien plus large que 16:10. Le dessin y est montré entier, centré, sur le fond
+  de l'illustration prolongé, au lieu d'être recadré (sinon la pastille `</>` était coupée). Le type vient de
+  `center_demos` (nouvelle migration) ; une publication sans type (ancienne réponse) montre Captures.

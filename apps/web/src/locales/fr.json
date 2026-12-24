@@ -3726,6 +3726,7 @@
     "sortTitle": "Nom A-Z",
     "sortViews": "Plus vues",
     "deleteTitle": "Supprimer « {{title}} » ?",
+    "toComplete": "à compléter",
     "views_one": "{{n}} vue",
     "views_other": "{{n}} vues",
     "leads_one": "{{n}} lead",

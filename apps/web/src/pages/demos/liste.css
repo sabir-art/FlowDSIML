@@ -121,10 +121,6 @@
 .demo-cover {
   position: relative;
 }
-.demo-cover-empty {
-  position: absolute;
-  inset: 0;
-}
 /* DSH-02 : vue liste */
 /* Lot 2 : tableau à filets sur le fond de la page (pas de carte), lignes de 56 px */
 .demo-table-wrap {
@@ -320,30 +316,34 @@
     white-space: normal;
   }
 }
-.demo-cover-empty .fake {
+/* r108 §1 : illustration du type quand la démo n'a ni vignette ni capture (dessin partagé avec le Catalogue public,
+   packages/player-core/typeArt). Les variables --art-* du dessin reprennent les jetons du thème, en clair et en
+   sombre ; un seul accent, primary. */
+.demo-art {
   position: absolute;
-  inset: 14% 10% 0;
-  border-radius: var(--fd-radius-control-sm) var(--fd-radius-control-sm) 0 0;
-  background: var(--fd-color-surface);
-  box-shadow: 0 4px 12px rgb(8 10 14 / 0.08);
+  inset: 0;
+  --art-bg: var(--fd-color-surface-sunken);
+  --art-page: var(--fd-color-surface-raised);
+  --art-a: var(--fd-color-border);
+  --art-b: color-mix(in srgb, var(--fd-color-border) 72%, var(--fd-color-border-strong));
+  --art-dark: var(--fd-color-surface-inverse);
+  --art-line: var(--fd-color-text-subtle);
+  --art-accent: var(--fd-color-primary);
+  --art-on-accent: var(--fd-color-on-primary);
 }
-.demo-cover-empty .fake::before {
-  content: '';
-  position: absolute;
-  top: 10px;
-  left: calc(26% + 12px);
-  width: 40%;
-  height: 8px;
-  border-radius: var(--fd-radius-detail);
-  background: var(--fd-color-border);
+/* Sombre : le cadre de la vidéo reste plus foncé que le fond */
+:root[data-theme='dark'] .demo-art {
+  --art-dark: var(--fd-color-bg);
 }
-.demo-cover-empty .dot {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--fd-color-primary);
-  box-shadow: 0 0 0 2px #fff;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .demo-art {
+    --art-dark: var(--fd-color-bg);
+  }
+}
+.demo-art__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .dt-name {
   display: flex;
@@ -359,6 +359,7 @@
   text-decoration: underline;
 }
 .dt-thumb {
+  position: relative;
   flex: none;
   width: 40px;
   height: 26px;

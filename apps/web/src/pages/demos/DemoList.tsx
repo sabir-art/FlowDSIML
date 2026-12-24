@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { StatusBadge } from '@flowdsiml/ui';
 import { completionRate, type ContentType } from '@flowdsiml/core';
+import { typeArtSvg } from '@flowdsiml/player-core';
 import { TypeBadge } from '../../components/TypeBadge';
 import { formatDateTime, formatNumber, formatRelativeShort } from '../../lib/format';
 import { Menu, type MenuItem } from '../../components/Menu';
@@ -126,7 +127,11 @@ export function DemoTable({ demos, ctx }: { demos: Demo[]; ctx: DemoItemCtx }) {
                 <td>
                   <span className="dt-name">
                     <span className="dt-thumb" aria-hidden="true">
-                      {ctx.covers[d.id] ? <img src={ctx.covers[d.id]} alt="" loading="lazy" /> : null}
+                      {ctx.covers[d.id] ? (
+                        <img src={ctx.covers[d.id]} alt="" loading="lazy" />
+                      ) : (
+                        <TypeArt type={ctx.typeOf(d)} />
+                      )}
                     </span>
                     <Link to={`/demos/${d.id}/edit`}>{d.title}</Link>
                   </span>
@@ -216,10 +221,7 @@ export function DemoGrid({ demos, ctx }: { demos: Demo[]; ctx: DemoItemCtx }) {
               {ctx.covers[d.id] ? (
                 <img src={ctx.covers[d.id]} alt="" loading="lazy" />
               ) : (
-                <span className="demo-cover-empty">
-                  <span className="fake fd-player-scope" />
-                  <span className="dot" style={dotPosition(d.id)} />
-                </span>
+                <TypeArt type={ctx.typeOf(d)} />
               )}
             </div>
             <div className="demo-body">
@@ -241,29 +243,37 @@ export function DemoGrid({ demos, ctx }: { demos: Demo[]; ctx: DemoItemCtx }) {
                     {t('rules.accessToFix')}
                   </StatusBadge>
                 )}
-                <span>
-                  {/* L48-G §4 : un Sandbox dit toujours son nombre de pages */}
-                  {ctx.sandbox && <>{t('sandboxPage.pages', { count: ctx.stepCounts[d.id] ?? 0 })} · </>}
-                  {ctx.sandbox && (ctx.deadCounts[d.id] ?? 0) > 0 && (
-                    <>
-                      <span className="sb-dead-count">
-                        {t('sandboxPage.deadLinks', { count: ctx.deadCounts[d.id] })}
-                      </span>{' '}
-                      ·{' '}
-                    </>
-                  )}
-                  {d.status === 'published' ? (
-                    <>
-                      {t('demos.views', { count: s?.views ?? 0, n: formatNumber(s?.views ?? 0) })} ·{' '}
-                      {t('demos.leads', { count: s?.leads ?? 0, n: formatNumber(s?.leads ?? 0) })} ·{' '}
-                    </>
-                  ) : (
-                    !ctx.sandbox && <>{t('demos.steps', { count: ctx.stepCounts[d.id] ?? 0 })} · </>
-                  )}
-                  <time dateTime={d.updated_at} title={formatDateTime(d.updated_at)}>
-                    {formatRelativeShort(d.updated_at)}
-                  </time>
-                </span>
+                {!(ctx.stepCounts[d.id] ?? 0) ? (
+                  // r108 §1 : avant la première capture, « 0 étape · à compléter » (ou « 0 page »)
+                  <span>
+                    {ctx.sandbox ? t('sandboxPage.pages', { count: 0 }) : t('demos.steps', { count: 0 })} ·{' '}
+                    {t('demos.toComplete')}
+                  </span>
+                ) : (
+                  <span>
+                    {/* L48-G §4 : un Sandbox dit toujours son nombre de pages */}
+                    {ctx.sandbox && <>{t('sandboxPage.pages', { count: ctx.stepCounts[d.id] ?? 0 })} · </>}
+                    {ctx.sandbox && (ctx.deadCounts[d.id] ?? 0) > 0 && (
+                      <>
+                        <span className="sb-dead-count">
+                          {t('sandboxPage.deadLinks', { count: ctx.deadCounts[d.id] })}
+                        </span>{' '}
+                        ·{' '}
+                      </>
+                    )}
+                    {d.status === 'published' ? (
+                      <>
+                        {t('demos.views', { count: s?.views ?? 0, n: formatNumber(s?.views ?? 0) })} ·{' '}
+                        {t('demos.leads', { count: s?.leads ?? 0, n: formatNumber(s?.leads ?? 0) })} ·{' '}
+                      </>
+                    ) : (
+                      !ctx.sandbox && <>{t('demos.steps', { count: ctx.stepCounts[d.id] ?? 0 })} · </>
+                    )}
+                    <time dateTime={d.updated_at} title={formatDateTime(d.updated_at)}>
+                      {formatRelativeShort(d.updated_at)}
+                    </time>
+                  </span>
+                )}
               </div>
               <CardTags demo={d} store={ctx.tagStore} editable={ctx.editable} />
             </div>
@@ -292,10 +302,12 @@ function HeadBox({ demos, pick }: { demos: Demo[]; pick: DemoPick }) {
   );
 }
 
-/** Position stable du point chaud d'une vignette sans capture (comme les vignettes de la maquette). */
-function dotPosition(id: string) {
-  let h = 0;
-  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
-  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0;
-  return { left: `${22 + (h % 46)}%`, top: `${30 + ((h >>> 8) % 34)}%` };
+/**
+ * r108 §1 : illustration du type de la démo quand elle n'a ni vignette ni capture (dessin partagé avec le Catalogue
+ * public, packages/player-core/typeArt). Texte statique, aucune donnée de l'utilisateur.
+ */
+function TypeArt({ type }: { type: ContentType }) {
+  return (
+    <span className="demo-art" dangerouslySetInnerHTML={{ __html: typeArtSvg(type, 'demo-art__svg') }} />
+  );
 }

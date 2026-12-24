@@ -1,4 +1,5 @@
 import { safeExternalUrl } from '@flowdsiml/manifest';
+import { artType, typeArtSvg } from '@flowdsiml/player-core';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   ArrowRight,
@@ -755,7 +756,15 @@ function DemoCard({ c, d, q }: { c: C; d: CenterDemo; q: string }) {
   return (
     <a class="fc dc" href={moduleHref(d.demoId)}>
       <span class="cov">
-        {d.cover ? <img class="fc-img" src={d.cover} alt="" loading="lazy" /> : <span class="fc-shot" />}
+        {d.cover ? (
+          <img class="fc-img" src={d.cover} alt="" loading="lazy" />
+        ) : (
+          // r125 : sans capture, l'illustration du type, la même que dans Mes démos (packages/player-core/typeArt)
+          <span
+            class="fc-art"
+            dangerouslySetInnerHTML={{ __html: typeArtSvg(artType(d.type ?? d.kind), 'fc-art__svg', 'meet') }}
+          />
+        )}
       </span>
       <span class="bd">
         <h3>
