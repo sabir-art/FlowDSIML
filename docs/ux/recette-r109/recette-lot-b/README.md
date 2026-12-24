@@ -35,3 +35,8 @@ Tous les tests passent, mais l'œil trouve un défaut.
 
 - **Fil d'éléments :** il est encore en police à chasse fixe. Il passe dans la police du texte (`--fd-font-sans`), et le dernier niveau reste en gras.
 - **En-tête du Centre à 1440 px :** la phrase de raison (« Choisissez une adresse libre pour publier ») coupe le titre (« Centre de formati… ») et les modifications (« 1 modification non publi… »). La raison passe en info-bulle du bouton désactivé et sous le bouton ; elle ne prend plus de place dans la ligne. Le titre ne doit jamais être coupé à 1440 px.
+
+## Décisions du 24/12, à la livraison de 8fd9f31c et de B5
+
+- **B5, première carte de Mes démos à 308 px :** on garde le critère d'A2 (moins de 360 px, titre visible). Les marges ne sont pas resserrées pour tenir un chiffre. Le critère de 300 px reposait sur un en-tête mesuré à tort à 152 px ; il en fait 97, et le gain réel est de 41 px.
+- **En-tête du Centre à 1440 px :** la raison écrite sous le bouton dépassait de 7 px sous le filet de la barre. À partir de 768 px, elle n'est plus écrite. Elle reste en info-bulle (enveloppe `data-tip`) et en `aria-describedby` du bouton désactivé, et le guide du Centre dit déjà l'étape à faire. Sous 768 px, la règle r112 ne change pas : la raison passe sous le titre.
