@@ -295,6 +295,70 @@ const simule = (r) =>
     await ctx.close();
   }
 
+  // ───────────────────────── Petite échelle : bouton du lecteur, sous la scène (spec §7) ─────────────────────────
+  {
+    const { p, ctx, page } = await demarre(b, simule);
+    const bouton = p.locator('.p-vbtn-main');
+    const couche = p.locator('dialog.p-vlayer');
+    const dit = async (l) => (await l.innerText()).replace(/\u00a0/g, ' ').trim();
+    await p.setViewportSize({ width: 1280, height: 800 });
+    await p.waitForTimeout(500);
+    ok((await bouton.count()) === 0, 'grand écran : pas de bouton du lecteur, celui de l’encart suffit');
+    await p.setViewportSize({ width: 390, height: 800 });
+    await bouton.waitFor();
+    const r = await bouton.boundingBox();
+    ok(
+      (await dit(bouton)) === 'Vidéos · 3' && r.height === 44,
+      `390 px : « ${await dit(bouton)} », ${r.height} px de haut (1 × 1 non comptée, cadre enfant compté)`,
+    );
+    await bouton.click();
+    const choix = p.locator('.p-vbtn-menu [role="menuitem"]');
+    const noms = (await choix.allInnerTexts()).map((x) => x.replace(/\u00a0/g, ' '));
+    const actif = () => p.evaluate(() => document.activeElement.textContent.replace(/\u00a0/g, ' '));
+    await photo(p, 'video-menu');
+    const premier = await actif();
+    await p.keyboard.press('ArrowDown');
+    ok(
+      noms.join() === 'Vidéo 1,Vidéo 2,Vidéo 3' && premier === 'Vidéo 1' && (await actif()) === 'Vidéo 2',
+      `menu dans l’ordre de la page, flèches (${noms.join(', ')})`,
+    );
+    const menu = await p.locator('.p-vbtn-menu').boundingBox();
+    ok(menu.x >= 0 && menu.x + menu.width <= 390, 'menu dans l’écran');
+    await p.keyboard.press('Escape');
+    ok(
+      (await choix.count()) === 0 && (await actif()) === 'Vidéos · 3',
+      'Échap ferme le menu, focus sur le bouton',
+    );
+    await bouton.click();
+    await choix.nth(1).click();
+    await couche.waitFor();
+    ok(
+      (await p.locator('.p-vlayer-screen iframe').getAttribute('src')) === ADRESSE,
+      'le choix ouvre la même couche',
+    );
+    await p.locator('.p-vlayer-x').click();
+    await couche.waitFor({ state: 'detached' });
+    ok((await actif()) === 'Vidéos · 3', 'fermeture : focus rendu au bouton du lecteur');
+    // La page retire ou masque des vidéos : le bouton suit
+    await page.evaluate(() => {
+      document.getElementById('v1').remove();
+      document.getElementById('enfant').style.display = 'none';
+    });
+    await p.waitForFunction(() => /Lire/.test(document.querySelector('.p-vbtn-main')?.textContent), null, {
+      timeout: 3000,
+    });
+    ok((await dit(bouton)) === 'Lire la vidéo', 'une seule vidéo restante : « Lire la vidéo »');
+    ok(
+      await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+      'aucun débordement en largeur',
+    );
+    await photo(p, 'video-bouton');
+    await bouton.click();
+    await couche.waitFor();
+    ok(true, '« Lire la vidéo » ouvre la couche');
+    await ctx.close();
+  }
+
   // ───────────────────────── Vidéo qui ne charge pas ─────────────────────────
   {
     const { p, ctx, cadre } = await demarre(b, () => undefined);

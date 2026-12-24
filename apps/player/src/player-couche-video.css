@@ -113,3 +113,61 @@
     border-radius: 0;
   }
 }
+
+/* ---------- Bouton sous la scène, quand celui de l'encart est trop petit à l'écran (§7) ---------- */
+.p-vbtn {
+  position: relative;
+  flex: none;
+}
+.p-vbtn-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 16px;
+  /* Habillage du lecteur, comme « Zones cliquables » */
+  border: 1px solid color-mix(in srgb, var(--p-chrome-text, #141311) 32%, transparent);
+  border-radius: 999px;
+  background: var(--p-chrome, #fff);
+  color: var(--p-chrome-text, #141311);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.p-vbtn-main svg {
+  width: 16px;
+  height: 16px;
+}
+.p-vbtn-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  max-height: 240px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--p-chrome-text, #141311) 16%, transparent);
+  border-radius: 12px;
+  background: var(--p-chrome, #fff);
+  color: var(--p-chrome-text, #141311);
+  box-shadow: var(--p-shadow);
+  overflow-y: auto;
+}
+.p-vbtn-menu button {
+  flex: none;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.p-vbtn-menu button:hover {
+  background: color-mix(in srgb, currentcolor 10%, transparent);
+}

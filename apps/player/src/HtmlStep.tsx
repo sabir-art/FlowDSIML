@@ -21,7 +21,12 @@ import {
   type ToFrame,
 } from '@flowdsiml/player-core';
 import { fmt, type Dict } from './i18n';
+import { VideoButton } from './VideoButton';
 import { VideoLayer } from './VideoLayer';
+
+/** Hauteur du bouton d'un encart vidéo dans la page, et la plus petite acceptée à l'écran (spec vivant-video §7). */
+const NOTE_BUTTON = 44;
+const NOTE_BUTTON_MIN = 32;
 
 /** L49 §4 : seules les adresses https peuvent être ouvertes (même règle que l'éditeur et la base). */
 const EXTLINK_RE = /^https:\/\/[^\s"'<>]+$/;
@@ -175,8 +180,18 @@ export function HtmlStep({
   const [leave, setLeave] = useState<string | null>(null);
   /** Vidéo lue par-dessus la page (identifiant contrôlé par parseFromFrame). */
   const [video, setVideo] = useState<string | null>(null);
+  /** Vidéos visibles de la page vivante, dans son ordre ; celles de l'essai attendent qu'elle se montre. */
+  const [videos, setVideos] = useState<string[]>([]);
+  const probeVideos = useRef<string[]>([]);
+  /** Bouton du lecteur qui a ouvert la vidéo ; null : l'encart de la page. */
+  const videoFrom = useRef<HTMLElement | null>(null);
+  const openVideo = useCallback((id: string, from: HTMLElement | null) => {
+    videoFrom.current = from;
+    setVideo(id);
+  }, []);
   const closeVideo = useCallback(() => {
     setVideo(null);
+    if (videoFrom.current?.isConnected) return videoFrom.current.focus();
     // Le focus revient à la page (la scène), puis au bouton de l'encart, que la page retrouve
     frame.current?.focus();
     frame.current?.contentWindow?.postMessage({ fd: 1, t: 'video-focus' } satisfies ToFrame, '*');
@@ -211,6 +226,7 @@ export function HtmlStep({
     setPhase('fixed');
     setIsLive(false);
     setLiveDoc(null);
+    setVideos([]);
     setFellBack(true);
   }, []);
   /** r076 : la page vivante a rendu l'écran : elle prend la place de la copie fixe, sans recharger. */
@@ -222,6 +238,7 @@ export function HtmlStep({
     setIsLive(true);
     setMiss(false);
     setZones(probeZones.current);
+    setVideos(probeVideos.current);
   }, []);
 
   useEffect(() => {
@@ -232,6 +249,8 @@ export function HtmlStep({
     setZones(null);
     setMiss(false);
     setVideo(null);
+    setVideos([]);
+    probeVideos.current = [];
     setFellBack(false);
     fellBackRef.current = false;
     isLiveRef.current = false;
@@ -379,6 +398,7 @@ export function HtmlStep({
             .catch(() => [])
             .then((scroll) => pw.postMessage({ ...initMsg(), scroll }, '*'));
         else if (m?.t === 'zones') probeZones.current = m.n;
+        else if (m?.t === 'videos') probeVideos.current = m.ids;
         else if (m?.t === 'gone') fallBack();
         else if (m?.t === 'health')
           void fixedHtml()
@@ -419,8 +439,9 @@ export function HtmlStep({
         );
       } else if (m.t === 'video') {
         // Jamais sans geste : un clic dans un cadre active aussi le lecteur qui le contient, un script seul non
-        if (isLiveRef.current && navigator.userActivation?.isActive) setVideo(m.id);
-      } else if (m.t === 'target') setSpot({ rect: m.rect, found: m.found });
+        if (isLiveRef.current && navigator.userActivation?.isActive) openVideo(m.id, null);
+      } else if (m.t === 'videos') setVideos(m.ids);
+      else if (m.t === 'target') setSpot({ rect: m.rect, found: m.found });
       else if (m.t === 'hit') onHit?.();
       else if (m.t === 'go') onGo(m.step);
       else if (m.t === 'nav') {
@@ -462,7 +483,21 @@ export function HtmlStep({
     }
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
-  }, [ops, sandbox, guided, h.links, onGo, ht, onHit, toggleZones, step.id, fallBack, fixedHtml, goLive]);
+  }, [
+    ops,
+    sandbox,
+    guided,
+    h.links,
+    onGo,
+    ht,
+    onHit,
+    toggleZones,
+    step.id,
+    fallBack,
+    fixedHtml,
+    goLive,
+    openVideo,
+  ]);
 
   // EXT-02 §3.1 : cadres des zones, aux couleurs du thème du lecteur
   useEffect(() => {
@@ -662,6 +697,9 @@ export function HtmlStep({
           </p>
         ) : (
           <span class="p-html-title" />
+        )}
+        {isLive && videos.length > 0 && scale * NOTE_BUTTON < NOTE_BUTTON_MIN && (
+          <VideoButton ids={videos} ht={ht} onOpen={openVideo} />
         )}
         {/* Recette UX de l'étape 3 : une page vivante réagit elle-même, « Zones cliquables 0 » tromperait */}
         {!isLive && (

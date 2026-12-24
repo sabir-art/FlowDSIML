@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { FRAME_SOURCES } from './liveFrames';
 import { parseFromFrame } from './htmlFrame';
-import { isVideoId, videoSrc } from './liveVideo';
+import { MAX_VIDEOS, isVideoId, videoSrc } from './liveVideo';
 
 const ID = 'aB3_-xYz012';
 
@@ -52,6 +52,19 @@ describe('identifiant de vidéo', () => {
     expect(
       parseFromFrame({ fd: 1, t: 'video', id: ID, url: 'https://tiers.example/', src: 'x', srcdoc: '<p>' }),
     ).toEqual({ fd: 1, t: 'video', id: ID });
+  });
+});
+
+describe('liste des vidéos de la page', () => {
+  it('des identifiants valables seulement, en nombre borné', () => {
+    expect(parseFromFrame({ fd: 1, t: 'videos', ids: [ID, ID] })).toEqual({
+      fd: 1,
+      t: 'videos',
+      ids: [ID, ID],
+    });
+    expect(parseFromFrame({ fd: 1, t: 'videos', ids: [] })).toEqual({ fd: 1, t: 'videos', ids: [] });
+    for (const ids of [[ID, 'https://tiers.example/'], 'x', null, Array(MAX_VIDEOS + 1).fill(ID)])
+      expect(parseFromFrame({ fd: 1, t: 'videos', ids })).toBeNull();
   });
 });
 

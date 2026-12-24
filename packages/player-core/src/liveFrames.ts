@@ -2,7 +2,7 @@
  * Lecture vivante : cadres enfants de la page rejouée, adresses admises et garde (D16, lot A ; voir liveShell.ts).
  */
 import { EMBED_RULES, embedWith } from '@flowdsiml/core';
-import { VIDEO_NOTE, VIDEO_OFF_NOTE } from './liveVideo';
+import { MAX_VIDEOS, VIDEO_NOTE, VIDEO_OFF_NOTE } from './liveVideo';
 
 // ───────────────────────── Cadres capturés ─────────────────────────
 
@@ -76,7 +76,9 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key, up) {
   function none() { return { notes: 0, videos: 0 }; }
   if (typeof HTMLIFrameElement === 'undefined') return none;
   var NOTE = ${JSON.stringify(FRAME_NOTE)}, VIDEO = ${inScript(VIDEO_NOTE)}, OFF = ${JSON.stringify(VIDEO_OFF_NOTE)};
-  var embed = ${embedWith.toString()}, RULES = ${JSON.stringify(EMBED_RULES)}, ids = new WeakMap(), written = [], asker = null;
+  var embed = ${embedWith.toString()}, RULES = ${JSON.stringify(EMBED_RULES)}, ids = new WeakMap(), written = [], asker = null, inner = new WeakMap(), told = '', planned = 0;
+  // Un encart montré ou masqué par la page (onglet, menu) change de taille
+  var sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(function () { plan(); });
   var IP = HTMLIFrameElement.prototype, set0 = Element.prototype.setAttribute, get0 = Element.prototype.getAttribute;
   var srcD = Object.getOwnPropertyDescriptor(IP, 'src'), docD = Object.getOwnPropertyDescriptor(IP, 'srcdoc');
   if (!srcD || !docD) return none;
@@ -105,11 +107,12 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key, up) {
   // lecteur contrôle tout (htmlFrame.ts, HtmlStep). Au retour, le focus reprend le même chemin jusqu'au bouton.
   addEventListener('message', function (e) {
     var d = e.data;
-    if (!d || d.fd !== 1 || (d.t !== 'video' && d.t !== 'video-focus')) return;
+    if (!d || d.fd !== 1 || (d.t !== 'video' && d.t !== 'videos' && d.t !== 'video-focus')) return;
     e.stopImmediatePropagation();
-    if (d.t === 'video') {
+    if (d.t !== 'video-focus') {
       var el = written.filter(function (x) { return x.isConnected && x.contentWindow === e.source; })[0];
       if (!el) return;
+      if (d.t === 'videos') { inner.set(el, Array.isArray(d.ids) ? d.ids : []); plan(); return; }
       asker = el;
       up.postMessage({ fd: 1, t: 'video', id: done.get(el) === VIDEO ? ids.get(el) : d.id }, '*');
     } else if (e.source === up && asker && asker.isConnected) { asker.focus(); asker.contentWindow.postMessage(d, '*'); }
@@ -124,7 +127,7 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key, up) {
     var m = /^\\s*(?:<!-{2}[\\s\\S]*?-->\\s*)*<!doctype[^>]*>/i.exec(html), at = m ? m[0].length : 0;
     return html.slice(0, at) + head + html.slice(at);
   }
-  function put(el, doc) { if (written.indexOf(el) < 0) written.push(el); done.set(el, doc); set0.call(el, 'srcdoc', doc); }
+  function put(el, doc) { if (written.indexOf(el) < 0) { written.push(el); if (sized) sized.observe(el); } plan(); done.set(el, doc); set0.call(el, 'srcdoc', doc); }
   function setDoc(el, v) {
     v = String(v); ask(el).srcdoc = v;
     if (el.id && byEl[el.id]) show(el, byEl[el.id]); else put(el, guarded(v));
@@ -185,17 +188,31 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key, up) {
       if (m.type === 'attributes') { if (m.target instanceof HTMLIFrameElement) check(m.target); }
       else m.addedNodes.forEach(scan);
     });
+    if (written.length) plan();
   });
   function watch(root) { ob.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'srcdoc'] }); }
   watch(document);
   // Racine d'un composant (shadow DOM) : invisible de l'observateur du document, suivie à sa création
   var shadow = Element.prototype.attachShadow;
   if (shadow) Element.prototype.attachShadow = function () { var r = shadow.apply(this, arguments); watch(r); return r; };
+  function seen(el) { return el.isConnected && el.clientWidth >= 120 && el.clientHeight >= 60; }
+  // Vidéos visibles, dans l'ordre de la page (cadres enfants compris), dites au lecteur dès qu'elles changent
+  function plan() { clearTimeout(planned); planned = setTimeout(tell, 100); }
+  function tell() {
+    var l = [];
+    written.filter(seen).sort(function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; }).forEach(function (el) {
+      if (done.get(el) === VIDEO) l.push(ids.get(el)); else if (inner.has(el)) l = l.concat(inner.get(el));
+    });
+    l = l.slice(0, ${MAX_VIDEOS});
+    if (String(l) === told) return;
+    told = String(l);
+    up.postMessage({ fd: 1, t: 'videos', ids: l }, '*');
+  }
   /** Encarts qui se voient (mêmes seuils que l'encart) : contenus non affichés d'un côté, vidéos à lire de l'autre. */
   return function () {
     var n = none();
     written.forEach(function (el) {
-      if (!el.isConnected || el.clientWidth < 120 || el.clientHeight < 60) return;
+      if (!seen(el)) return;
       var d = done.get(el);
       if (d === VIDEO) n.videos++; else if (d === NOTE || d === OFF) n.notes++;
     });

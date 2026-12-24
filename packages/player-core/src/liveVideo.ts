@@ -12,6 +12,9 @@ import { embedFrame } from '@flowdsiml/core';
 export const isVideoId = (v: unknown): v is string =>
   typeof v === 'string' && v !== '' && embedFrame(`https://www.youtube-nocookie.com/embed/${v}`)?.id === v;
 
+/** Vidéos annoncées au lecteur par page, au plus. */
+export const MAX_VIDEOS = 20;
+
 /** Seule adresse du cadre vidéo du lecteur, lancée tout de suite (la personne vient de cliquer) ; null : refusée. */
 export function videoSrc(id: unknown): string | null {
   return isVideoId(id) ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1` : null;

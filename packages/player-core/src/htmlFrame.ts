@@ -10,7 +10,7 @@
  */
 
 import { LIVE_SCROLL, type ScrollZone } from './liveScroll';
-import { isVideoId } from './liveVideo';
+import { MAX_VIDEOS, isVideoId } from './liveVideo';
 
 /** Opération appliquée dans la page (valeurs déjà résolues par le parent : variables, URL). */
 export interface FrameOp {
@@ -121,6 +121,8 @@ export type FromFrame =
   | { fd: 1; t: 'health'; away: boolean; text: string; last: boolean; notes?: number; videos?: number }
   /** Page vivante : clic sur « Lire la vidéo » d'un encart ; id : identifiant YouTube, jamais une adresse. */
   | { fd: 1; t: 'video'; id: string }
+  /** Page vivante : vidéos visibles, dans l'ordre de la page, à chaque changement (bouton du lecteur, petit écran). */
+  | { fd: 1; t: 'videos'; ids: string[] }
   /** Page vivante arrêtée en quittant son document (coque, liveShell.ts) : la copie fixe la remplace. */
   | { fd: 1; t: 'gone' }
   /**
@@ -224,6 +226,10 @@ export function parseFromFrame(data: unknown): FromFrame | null {
             ...(num(m.notes) && (m.notes as number) > 0 ? { notes: Math.floor(m.notes as number) } : {}),
             ...(num(m.videos) && (m.videos as number) > 0 ? { videos: Math.floor(m.videos as number) } : {}),
           }
+        : null;
+    case 'videos':
+      return Array.isArray(m.ids) && m.ids.length <= MAX_VIDEOS && m.ids.every(isVideoId)
+        ? { fd: 1, t: 'videos', ids: m.ids }
         : null;
     case 'video':
       return isVideoId(m.id) ? { fd: 1, t: 'video', id: m.id } : null;
