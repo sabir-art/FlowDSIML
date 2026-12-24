@@ -197,7 +197,6 @@
     "googleConsent": "En continuant avec Google, vous acceptez les <terms>conditions d’utilisation</terms> et la <privacy>politique de confidentialité</privacy>."
   },
   "onboarding": {
-    "extSoonLine": "Votre administrateur vous donnera le lien d’installation.",
     "continueNoImport": "Continuer sans importer",
     "startTitle": "Créez votre première démo",
     "startSub": "Trois façons de commencer, sans extension.",
