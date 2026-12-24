@@ -3,6 +3,7 @@ import '@/lib/fonts.css';
 import './style.css';
 import { browser } from 'wxt/browser';
 import { strings, tr } from '@/lib/i18n';
+import { sendFailure } from '@/lib/errorText';
 import { normUrl, reasonsOf, siteSummary } from '@/lib/linkedPages';
 import type { Series } from '@/lib/linkedSeries';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
@@ -1205,10 +1206,10 @@ async function main() {
       $('srv').hidden = false;
       scrollTo({ top: 0 });
       open.focus();
-    } catch {
+    } catch (err) {
       busy(false);
       $('progress').textContent = '';
-      alertMsg(s.sendError);
+      alertMsg(sendFailure(err, s.sendError));
     }
   });
 

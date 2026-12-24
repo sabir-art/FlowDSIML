@@ -27,6 +27,12 @@ export async function signIn(email: string, password: string): Promise<string | 
   return error ? error.message : null;
 }
 
+/** EXT-043-02 : renvoie l'e-mail de confirmation d'inscription ; le message d'erreur du serveur, ou null. */
+export async function resendConfirmation(email: string): Promise<string | null> {
+  const { error } = await supabase.auth.resend({ type: 'signup', email });
+  return error ? error.message : null;
+}
+
 export async function signOut(): Promise<void> {
   await supabase.auth.signOut();
 }

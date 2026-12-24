@@ -13,6 +13,7 @@ import {
   memberWorkspaces,
   memberships,
   reportExtension,
+  resendConfirmation,
   signIn,
   signOut,
   stepsToFill,
@@ -79,6 +80,7 @@ import {
 import { createSelect, createSwitch, icon, type Option } from './ui';
 import { createModeView } from './vueMode';
 import { errorText, type ErrorMoment } from '@/lib/errorText';
+import { maskEmail } from '@/lib/maskEmail';
 import { canCapture as canCapturePage } from '@/lib/capturable';
 import { pageTitle } from '@/lib/pageLine';
 import { APPEARANCE_KEY, asAppearance, followAppearance, paintPage, type Appearance } from '@/lib/appearance';
@@ -546,13 +548,26 @@ function viewport(): { w: number; h: number } {
 }
 
 // ===== Bandeau d'erreur (EXT-02 §1.3) : titre, phrase, action ; « Démarrer » désactivé, jamais masqué =====
-type Problem = { title?: string; text: string; retry?: boolean; unblock?: boolean; blocking?: boolean };
+type Problem = {
+  title?: string;
+  text: string;
+  retry?: boolean;
+  unblock?: boolean;
+  blocking?: boolean;
+  /** EXT-043-02 : adresse non confirmée, proposer de renvoyer l'e-mail */
+  resend?: boolean;
+  /** Bonne nouvelle (« E-mail renvoyé ») : bandeau vert, annoncé sans urgence */
+  good?: boolean;
+};
 let blocked = false;
 function problem(p: Problem | null) {
   $('error-title').textContent = p?.title ?? '';
   $('error-text').textContent = p ? ` ${p.text} ` : '';
   show('error-retry', !!p?.retry);
   show('error-unblock', !!p?.unblock);
+  show('error-resend', !!p?.resend);
+  $('error').classList.toggle('err--ok', !!p?.good);
+  $('error').setAttribute('role', p?.good ? 'status' : 'alert');
   $('error').hidden = !p;
   blocked = !!p?.blocking;
   // Page impossible à capturer : les 4 lignes restent, désactivées ; destination et aide masquées
@@ -1117,7 +1132,37 @@ $('dest-back').addEventListener('click', () => {
 });
 
 // ===== Connexion et déconnexion (confirmation pendant une capture) =====
-$<HTMLAnchorElement>('signup-link').href = `${APP_URL.replace(/\/$/, '')}/#/signup`;
+$<HTMLAnchorElement>('signup-link').href = `${app}/#/signup`;
+// EXT-043-01 : sans mot de passe (compte créé avec Google) ou mot de passe oublié, l'issue est dans l'app
+$<HTMLAnchorElement>('forgot-link').href = `${app}/#/forgot-password`;
+$<HTMLAnchorElement>('profile-link').href = `${app}/#/settings/profile`;
+// EXT-043-04 : ce que veut dire « Données vérifiées »
+$('verified').title = strings.verifiedHelp;
+$('verified').setAttribute('aria-label', `${strings.verified}. ${strings.verifiedHelp}`);
+
+// EXT-043-02 : renvoyer l'e-mail de confirmation. Le bandeau le dit 60 s, bouton désactivé pendant ce temps.
+const RESEND_WAIT = 60_000;
+let resendTimer: ReturnType<typeof setTimeout> | undefined;
+$('error-resend').addEventListener('click', async () => {
+  const button = $<HTMLButtonElement>('error-resend');
+  const email = $<HTMLInputElement>('email').value.trim();
+  if (!email || button.disabled) return;
+  button.disabled = true;
+  const err = await resendConfirmation(email);
+  if (err) {
+    button.disabled = false;
+    return problem({ ...errorText(err, 'login'), resend: true });
+  }
+  const sent = strings.resentTo.replace('{{email}}', maskEmail(email));
+  problem({ text: sent, resend: true, good: true });
+  clearTimeout(resendTimer);
+  resendTimer = setTimeout(() => {
+    button.disabled = false;
+    // Le bandeau dit encore « E-mail renvoyé » : le message d'origine revient, l'e-mail peut être renvoyé
+    if (!$('error').hidden && $('error-text').textContent?.trim() === sent)
+      error('Email not confirmed', 'login');
+  }, RESEND_WAIT);
+});
 
 $('login').addEventListener('submit', async (e) => {
   e.preventDefault();
