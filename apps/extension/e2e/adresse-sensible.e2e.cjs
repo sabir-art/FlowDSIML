@@ -18,7 +18,7 @@ const ok = (c, l) => {
 const WS = '11111111-1111-1111-1111-111111111111';
 const SITE = 'http://localhost:54429';
 /** Site fictif : un formulaire d'inscription envoyé par l'adresse, puis une page de confirmation. */
-const SECRET = 'motdepasse-fictif-54429';
+const SAISI = 'motdepasse-fictif-54429';
 const MAIL = 'camille@exemple.example';
 const page1 = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Inscription</title></head>
 <body style="font-family:sans-serif;padding:24px"><h1>Inscription</h1>
@@ -84,10 +84,10 @@ const site = require('http').createServer((req, res) => {
   await page.locator('#contact').click({ delay: 120 });
   await page.keyboard.type(MAIL);
   await page.locator('#mdp').click({ delay: 120 });
-  await page.keyboard.type(SECRET);
+  await page.keyboard.type(SAISI);
   await page.locator('#envoyer').click({ delay: 120 });
   await page.locator('#merci').waitFor({ timeout: 8000 });
-  ok(page.url().includes(SECRET), 'le site écrit bien le mot de passe dans l’adresse de la page d’arrivée');
+  ok(page.url().includes(SAISI), 'le site écrit bien le mot de passe dans l’adresse de la page d’arrivée');
   // La copie de la page d'arrivée se fait après l'affichage stable : on attend que le compteur ne bouge plus
   let stable = 0;
   let vu = -1;
@@ -118,7 +118,7 @@ const site = require('http').createServer((req, res) => {
   const tout = JSON.stringify(log);
   const adresses = etapes(log).map((l) => JSON.parse(l.body).page_url ?? '');
   ok(etapes(log).length >= 2, `les deux pages sont envoyées (${etapes(log).length} étapes)`);
-  ok(!tout.includes(SECRET), 'rien de ce qui est envoyé ne contient le mot de passe tapé');
+  ok(!tout.includes(SAISI), 'rien de ce qui est envoyé ne contient le mot de passe tapé');
   ok(!tout.includes(MAIL) && !tout.includes(encodeURIComponent(MAIL)), 'ni l’adresse e-mail tapée');
   ok(
     adresses.some((u) => u.includes('/merci?') && u.includes('motdepasse=***') && u.includes('offre=essai')),
