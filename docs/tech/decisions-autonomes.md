@@ -3713,7 +3713,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Recette du lot B r109 (B1 et P3 du Centre) : le champ Texte de l'inspecteur HTML reprend l'enveloppe de la bulle
   (`st-bubble__fields`) plutôt qu'une copie de ses règles : même présentation garantie (libellé au-dessus, pleine
   largeur, « + Variable » en haut à droite). La raison du bouton « Publier » grisé passe sous le bouton, en position
-  absolue (elle déborde de 7 px sous le filet de la barre de 56 px, sans prendre de place dans la ligne), et en
+  absolue (elle déborde de 7 px sous le filet de la barre de 56 px, sans prendre de place dans la ligne) ; l'UX a
+  tranché le 24/12 : à partir de 768 px elle n'est plus écrite, rien ne sort de la barre. Elle reste en
   info-bulle portée par une enveloppe : l'info-bulle commune (`packages/ui/src/tooltip.ts`) ignorait les boutons
   désactivés ; elle prend désormais l'enveloppe `data-tip` d'un bouton désactivé.
 - r109 B5 (en-tête compact sous 768 px) : le compact se décide sur la largeur d'écran (`matchMedia`), la règle du 07/12

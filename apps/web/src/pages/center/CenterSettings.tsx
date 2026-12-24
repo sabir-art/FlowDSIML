@@ -410,7 +410,7 @@ export function CenterSettings() {
             </a>
           )}
           {/* Recette du lot B r109 : la raison ne prend plus de place dans la ligne (elle coupait le titre à 1 440 px) ;
-              info-bulle sur l'enveloppe (un bouton désactivé n'en reçoit pas) et ligne sous le bouton */}
+              info-bulle sur l'enveloppe (un bouton désactivé n'en reçoit pas), aria-describedby vers le texte masqué */}
           <span className="cfg-pub" data-tip={publishWhy ?? undefined}>
             <Button
               variant="primary"

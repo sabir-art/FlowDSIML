@@ -544,19 +544,10 @@
   font: 400 12px / 1.3 var(--fd-font-sans);
   text-align: right;
 }
-/* Recette du lot B r109 : raison sous le bouton, hors de la ligne (titre entier) ; info-bulle sur l'enveloppe */
+/* Recette du lot B r109 (UX, 24/12) : sur une ligne, la raison n'est plus écrite (rien ne sort de la barre) ; elle
+   reste en info-bulle de l'enveloppe du bouton et en aria-describedby. Sous le titre sur deux lignes ou en compact */
 .cfg-pub {
-  position: relative;
   display: inline-flex;
-}
-.fd-page-header:not(.fd-page-header--narrow, .fd-page-header--compact) .cfg-pub > .cfg-pub-why {
-  position: absolute;
-  top: calc(100% + 2px);
-  right: 0;
-  display: block;
-  max-width: none;
-  white-space: nowrap;
-  pointer-events: none;
 }
 :is(.fd-page-header--narrow, .fd-page-header__sub) .cfg-pub-why--under {
   display: block;

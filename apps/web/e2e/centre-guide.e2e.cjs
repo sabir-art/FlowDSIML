@@ -228,8 +228,9 @@ function measure() {
         'cfg-pub-why cfg-why' && (await p.locator('#cfg-why.cfg-guide__step.is-now').count()) === 1,
       `${width} vide : « Publier le centre » inactif décrit par sa raison et par l'étape à faire`,
     );
-    // r112 : le bouton grisé dit pourquoi. Recette du lot B r109 : sur une ligne, sous le bouton et hors de la ligne
-    // (le titre n'est jamais coupé), et en info-bulle du bouton ; sous le titre sur deux lignes
+    // r112 : le bouton grisé dit pourquoi. Recette du lot B r109 (UX, 24/12) : sur une ligne, plus de texte dans la
+    // barre (rien n'en sort, le titre n'est jamais coupé) ; la raison est en info-bulle et en aria-describedby. Sous le
+    // titre sur deux lignes ou en barre compacte
     const why = await p.evaluate(() => {
       const vis = (e) => !!e && e.getClientRects().length > 0;
       const side = document.querySelector('#cfg-pub-why');
@@ -255,9 +256,9 @@ function measure() {
     });
     ok(
       why.text === 'Créez une formation pour publier' &&
-        why.size === '12px' &&
-        (width >= 1024 ? why.where === 'bouton' && why.below && why.title : why.where !== 'aucun'),
-      `r112 ${width} : « Publier le centre » grisé dit pourquoi, sous le bouton, titre entier (${JSON.stringify(why)})`,
+        (why.where === 'aucun' || why.size === '12px') &&
+        (width >= 1024 ? why.where === 'aucun' && why.title : why.where !== 'aucun'),
+      `r112 ${width} : « Publier le centre » grisé dit pourquoi ${width >= 1024 ? '(info-bulle et aria-describedby, rien dans la barre), titre entier' : 'sous le titre'} (${JSON.stringify(why)})`,
     );
     if (width === 1440) {
       await p.locator('.cfg-pub').hover();
