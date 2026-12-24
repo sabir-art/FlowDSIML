@@ -3905,5 +3905,5 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   la couche, au pire sur une vidéo YouTube à identifiant validé. Un jeton par encart a été étudié et écarté : la page lit le
   contenu de ses propres cadres, donc le jeton, et pourrait le renvoyer. Il compliquerait sans protéger.
 - Petit écran (spec §7) : le bouton du lecteur apparaît quand l'échelle de la page passe sous 32/44. La page annonce ses vidéos
-  visibles (identifiants seulement, 20 au plus) à chaque changement. Pas de bouton dans une démo HTML guidée : elle n'a
-  pas de rangée sous la scène.
+  visibles (identifiants seulement, 20 au plus) à chaque changement. Pas de bouton dans une démo HTML guidée : elle montre la copie fixe
+  (spec html-guidee-copie-fixe), donc jamais d'encart vidéo.
