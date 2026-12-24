@@ -104,7 +104,14 @@ async function texte(p, t, ms = 5000) {
   const fin = Date.now() + ms;
   while (Date.now() < fin) {
     for (const f of p.frames())
-      if (await f.evaluate((x) => document.body?.innerText.includes(x), t).catch(() => false)) return true;
+      // Un cadre peut ne jamais répondre (Firefox, cadre bloqué puis remplacé) : une seconde au plus
+      if (
+        await Promise.race([
+          f.evaluate((x) => document.body?.innerText.includes(x), t).catch(() => false),
+          new Promise((non) => setTimeout(non, 1000)),
+        ])
+      )
+        return true;
     await p.waitForTimeout(100);
   }
   return false;

@@ -46,6 +46,27 @@ const PAGE = `
   window.envoie = function (id) { Function('return this')().parent.postMessage({ fd: 1, t: 'video', id: id }, '*'); };
   document.getElementById('faux').onclick = function () { ['videoseries', '../../watch', 'https://tiers.example/', 'javascript:alert(1)', 'blob:x', 'data:text/html,x', ''].forEach(envoie); };`;
 
+/**
+ * « Lire la vidéo » cliqué à l'écran, puis Entrée après la fermeture : elle rouvre la couche si le focus est bien revenu au
+ * bouton. Pour un encart qui remplace un cadre écrit dans le HTML : Firefox l'affiche (vu sur image, 24/12), mais
+ * Playwright n'a plus accès à son contenu.
+ */
+async function clicEtRetour(p, element) {
+  const r = await element.boundingBox();
+  const cadre = p.locator('.p-vlayer-screen iframe');
+  await p.mouse.click(r.x + r.width / 2, r.y + r.height * 0.66);
+  await cadre.waitFor({ timeout: 5000 });
+  const src = await cadre.getAttribute('src');
+  await p.mouse.click(5, 5);
+  await p.locator('dialog.p-vlayer').waitFor({ state: 'detached', timeout: 2000 });
+  await p.waitForTimeout(300);
+  await p.keyboard.press('Enter');
+  const rouverte = await cadre.waitFor({ timeout: 3000 }).then(
+    () => true,
+    () => false,
+  );
+  return { src, rouverte };
+}
 /** Ouvre la démo et attend que la page vivante ait pris sa place. */
 async function demarre(b, repond, code = PAGE, reste = {}) {
   const { p, ctx } = await ouvre(b, SITE, code, reste);
@@ -81,12 +102,6 @@ async function demarre(b, repond, code = PAGE, reste = {}) {
       const srcdoc = await h.evaluate((e) =>
         Element.prototype.getAttribute.call(e, 'srcdoc')?.slice(60, 130),
       );
-      // DIAG
-      const img = await h.screenshot({ timeout: 5000 }).then(
-        (x) => x.toString('base64'),
-        (e) => e.message,
-      );
-      console.log(`DIAG ${sel} ${img}`);
       throw new Error(
         `cadre ${sel} muet : adresse ${f.url()} ; contenu ${srcdoc} ; demandes ${p.video.join(' ')}`,
       );
@@ -300,14 +315,9 @@ const simule = (r) =>
     await ouvreVideo(v1);
     await p.locator('.p-vlayer-x').click();
     ok((await fermee()) && (await rendu(v1)), '« Fermer » : couche fermée, focus rendu');
-    const v3 = await cadre('#v3', await cadre('#enfant'));
-    await ouvreVideo(v3);
-    ok(
-      (await p.locator('.p-vlayer-screen iframe').getAttribute('src')) === ADRESSE,
-      'vidéo dans un cadre de la page : la couche s’ouvre aussi',
-    );
-    await p.mouse.click(5, 5);
-    ok((await fermee()) && (await rendu(v3)), 'fond voilé : couche fermée, focus rendu');
+    const v3 = await clicEtRetour(p, await (await cadre('#enfant')).$('#v3'));
+    ok(v3.src === ADRESSE, 'vidéo dans un cadre de la page : la couche s’ouvre aussi');
+    ok(v3.rouverte, 'fond voilé : couche fermée, focus rendu au bouton (Entrée la rouvre)');
     ok((await page.evaluate(() => window.recus.length)) === 0, 'la page capturée ne reçoit aucun message');
     await ctx.close();
   });
@@ -320,21 +330,22 @@ const simule = (r) =>
       <iframe id="carte" width="400" height="225" src="${CARTE}"></iframe>
       <iframe id="off" width="400" height="225" src="https://player.vimeo.com/video/76979871"></iframe>
       <script data-fd-script="s1"></script></body></html>`;
-    const { p, ctx, cadre } = await demarre(b, simule, 'window.pret = 1;', { html });
+    const { p, ctx, page } = await demarre(b, simule, 'window.pret = 1;', { html });
+    const contenu = (id) =>
+      page.evaluate((x) => Element.prototype.getAttribute.call(document.getElementById(x), 'srcdoc'), id);
     ok(
-      p.video.length === 0 && /Lire la vidéo/.test(await (await cadre('#v0')).locator('body').innerText()),
+      p.video.length === 0 && /Lire la vidéo/.test(await contenu('v0')),
       `vidéo écrite dans la page : encart, aucune requête vers le service (${p.video.join(', ')})`,
     );
     ok(await texte(p, 'Carte admise'), 'carte écrite dans la page : affichée');
     ok(
-      /Vidéo non disponible/.test(await (await cadre('#off')).locator('body').innerText()),
-      'Vimeo : « Vidéo non disponible dans la démo »',
+      /Vidéo non disponible dans la démo/.test(await contenu('off')) && !/<button/.test(await contenu('off')),
+      'Vimeo : « Vidéo non disponible dans la démo », sans bouton',
     );
-    await (await cadre('#v0')).locator('button').click();
-    await p.locator('.p-vlayer-screen iframe').waitFor();
+    const v0 = await clicEtRetour(p, await page.$('#v0'));
     ok(
-      (await p.locator('.p-vlayer-screen iframe').getAttribute('src')) === ADRESSE,
-      'vidéo écrite dans la page : lue par-dessus',
+      v0.src === ADRESSE && v0.rouverte,
+      'vidéo écrite dans la page : lue par-dessus, focus rendu au bouton',
     );
     await ctx.close();
   });

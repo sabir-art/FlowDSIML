@@ -3907,3 +3907,5 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Petit écran (spec §7) : le bouton du lecteur apparaît quand l'échelle de la page passe sous 32/44. La page annonce ses vidéos
   visibles (identifiants seulement, 20 au plus) à chaque changement. Pas de bouton dans une démo HTML guidée : elle montre la copie fixe
   (spec html-guidee-copie-fixe), donc jamais d'encart vidéo.
+- Firefox et Playwright : un cadre écrit dans le HTML, bloqué puis remplacé par l'encart, s'affiche bien (vérifié sur image),
+  mais l'outil de test n'y a plus accès et attend sans fin. Ces cas se testent par un clic à l'écran et au clavier.
