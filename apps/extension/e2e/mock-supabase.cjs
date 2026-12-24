@@ -83,6 +83,11 @@ http
         members = JSON.parse(buf.toString() || 'null');
         return send(200, members);
       }
+      // Compte rendu par la connexion : un test change de compte sur le même navigateur
+      if (req.url === '/__user') {
+        Object.assign(user, JSON.parse(buf.toString() || '{}'));
+        return send(200, user);
+      }
       if (req.url === '/__blocked') {
         blocked = JSON.parse(buf.toString() || '[]');
         return send(200, blocked);

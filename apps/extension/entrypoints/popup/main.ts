@@ -1016,6 +1016,13 @@ const unsent = createUnsentCard({
   onGone: () => void render(),
 });
 
+/**
+ * Ce qui est lié au compte et n'a plus lieu d'être après « Se déconnecter » (revue de sécurité du 24/12) :
+ * cible d'un ajout depuis l'éditeur, rattachement à un Sandbox, série de pages liées, dernier espace choisi.
+ * Une capture gardée n'est PAS effacée : elle reste pour son compte, cachée aux autres (lib/unsent.ts).
+ */
+const ACCOUNT_KEYS = ['fd.addTarget', 'fd.attach', 'fd.linkedSeries', 'fd.lastWorkspace'];
+
 /** Vrai tant que l'extension se sait connectée : sert à dire « Votre session TutoClick a été fermée » une seule fois. */
 const SIGNED_IN_KEY = 'fd.signedIn';
 let aliveChecked = false;
@@ -1238,7 +1245,8 @@ $('logout').addEventListener('click', async () => {
     $('logout-no').focus();
     return;
   }
-  await browser.storage.local.remove(SIGNED_IN_KEY);
+  await browser.storage.local.remove([SIGNED_IN_KEY, ...ACCOUNT_KEYS]);
+  await browser.storage.session.remove(['fd.connect', 'fd.sendState']);
   await signOut();
   await render();
 });
@@ -1246,7 +1254,8 @@ $('logout-no').addEventListener('click', () => show('logout-ask', false));
 $('logout-yes').addEventListener('click', async () => {
   show('logout-ask', false);
   await send({ type: 'fd:cancel' });
-  await browser.storage.local.remove(SIGNED_IN_KEY);
+  await browser.storage.local.remove([SIGNED_IN_KEY, ...ACCOUNT_KEYS]);
+  await browser.storage.session.remove(['fd.connect', 'fd.sendState']);
   await signOut();
   await render();
 });

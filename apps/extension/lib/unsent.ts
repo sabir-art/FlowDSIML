@@ -3,6 +3,7 @@ import { pending } from './pending';
 import { htmlStore } from './htmlStore';
 import { videoStore } from './videoStore';
 import { clearHtmlPlan, clearPlan, clearVideoPlan } from './sendPlan';
+import { supabase } from './supabase';
 
 /**
  * Capture gardée dans le navigateur et pas encore envoyée (défaut 2 de docs/tech/capture-en-direct.md) :
@@ -51,6 +52,21 @@ export interface Draft {
   at: number;
 }
 
+/**
+ * Compte qui a fait la capture gardée (revue de sécurité du 24/12, S1). Sur un navigateur partagé, la personne
+ * suivante qui se connecte à l'extension ne doit ni se voir proposer cette capture, ni voir ses images à
+ * l'écran de vérification. Elle reste pour son compte, qui la retrouve en se reconnectant.
+ */
+export const OWNER_KEY = 'fd.captureOwner';
+
+/** Vrai si les captures gardées sont celles du compte connecté (ou d'avant cette règle : propriétaire inconnu). */
+export async function ownsCaptures(): Promise<boolean> {
+  const owner = (await browser.storage.local.get(OWNER_KEY))[OWNER_KEY];
+  if (typeof owner !== 'string') return true;
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user.id === owner;
+}
+
 type Target = {
   workspaceId?: string;
   title?: string;
@@ -64,6 +80,8 @@ const titleOf = (t: Target | undefined) =>
 const isNew = (t: Target | undefined) => !t?.addTo && !t?.appendTo && !t?.fill;
 
 export async function findUnsent(): Promise<Unsent | null> {
+  // Capture d'un autre compte : elle n'est pas proposée à celui-ci
+  if (!(await ownsCaptures())) return null;
   const local = await browser.storage.local.get([REVIEW_KEY.clicks, REVIEW_KEY.html, DRAFT_KEY]);
   const draft = local[DRAFT_KEY] as Draft | undefined;
   for (const kind of ['clicks', 'html'] as const) {
@@ -131,7 +149,13 @@ export async function discardUnsent(): Promise<void> {
   await pending.clear();
   await htmlStore.clear();
   await videoStore.clear();
-  await browser.storage.local.remove([REVIEW_KEY.clicks, REVIEW_KEY.html, DRAFT_KEY, 'fd.autoSend']);
+  await browser.storage.local.remove([
+    REVIEW_KEY.clicks,
+    REVIEW_KEY.html,
+    DRAFT_KEY,
+    OWNER_KEY,
+    'fd.autoSend',
+  ]);
   await clearPlan();
   await clearHtmlPlan();
   await clearVideoPlan();

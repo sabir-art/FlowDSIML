@@ -1,3 +1,4 @@
+import { ownsCaptures } from '@/lib/unsent';
 import { markSending, markSent, markStopped } from '@/lib/liveFlow';
 import '@flowdsiml/ui/tokens.css';
 import '@/lib/fonts.css';
@@ -994,7 +995,8 @@ async function main() {
   $('delete').replaceChildren(icon(Trash2), s.delete);
   $('send').textContent = s.send;
 
-  pages = (await htmlStore.all()).sort((a, b) => a.order - b.order);
+  // Capture d'un autre compte (navigateur partagé) : rien n'est montré ici
+  pages = (await ownsCaptures()) ? (await htmlStore.all()).sort((a, b) => a.order - b.order) : [];
   linkedSeries =
     ((await browser.storage.local.get('fd.linkedSeries'))['fd.linkedSeries'] as Series | undefined) ?? null;
   const target = (await browser.storage.local.get('fd.htmlReview'))['fd.htmlReview'] as

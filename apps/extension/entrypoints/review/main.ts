@@ -1,3 +1,4 @@
+import { ownsCaptures } from '@/lib/unsent';
 import { markSending, markSent, markStopped } from '@/lib/liveFlow';
 import '@flowdsiml/ui/tokens.css';
 import './style.css';
@@ -148,7 +149,8 @@ async function boot() {
   });
 
   target = ((await browser.storage.local.get('fd.review'))['fd.review'] as typeof target) ?? null;
-  const all = await pending.all();
+  // Capture d'un autre compte (navigateur partagé) : rien n'est montré ici
+  const all = (await ownsCaptures()) ? await pending.all() : [];
   // Captures avec détections d'abord (spec), numérotation d'origine conservée
   captures = [...all].sort(
     (a, b) => Number(detected(b).length > 0) - Number(detected(a).length > 0) || a.order - b.order,

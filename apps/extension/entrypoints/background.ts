@@ -1,7 +1,8 @@
 import { isLive } from '@/lib/live';
 import { receiveLive } from '@/lib/liveFlow';
 import { clearHtmlPlan, clearPlan, clearVideoPlan } from '@/lib/sendPlan';
-import { DRAFT_KEY, discardUnsent, findUnsent, resumeUnsent, type Draft } from '@/lib/unsent';
+import { DRAFT_KEY, OWNER_KEY, discardUnsent, findUnsent, resumeUnsent, type Draft } from '@/lib/unsent';
+import { fromExtensionPage } from '@/lib/sender';
 import { isConnect } from '@/lib/appConnect';
 import { receiveConnect } from '@/lib/appConnectFlow';
 import { resetCaptureFlags } from '@/lib/captureFlags';
@@ -249,6 +250,8 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
   // Une capture gardée et pas encore envoyée n'est jamais effacée sans prévenir : la personne choisit
   // d'abord, dans le popup, de reprendre son envoi ou de la supprimer (lib/unsent.ts)
   if (await findUnsent()) throw new Error(strings.unsentBlocks);
+  // La capture appartient au compte qui la démarre : un autre compte, sur le même navigateur, ne la verra pas
+  await browser.storage.local.set({ [OWNER_KEY]: auth.user.id });
   // Plus rien n'attend : un plan d'envoi resté d'une capture abandonnée ne doit pas servir à la suivante
   await Promise.all([clearPlan(), clearHtmlPlan(), clearVideoPlan()]);
   // r013 : l'état « envoyé » de la capture précédente ne vaut plus dès qu'une autre commence
@@ -889,6 +892,15 @@ async function saveDraft(state: RecordingStatus): Promise<void> {
   await browser.storage.local.set({ [DRAFT_KEY]: draft });
 }
 
+/** Messages qui démarrent une capture ou touchent aux captures gardées : pages de l'extension seulement. */
+const PAGE_ONLY = new Set<string>([
+  'fd:start',
+  'fd:start-pending',
+  'fd:unsent',
+  'fd:unsent-resume',
+  'fd:unsent-discard',
+]);
+
 async function stop(): Promise<RecordingStatus> {
   const state = await getState();
   if (state.mode === 'video') return stopVideo();
@@ -1055,6 +1067,9 @@ export default defineBackground(() => {
       });
     const p = m as PopupRequest;
     if (p.type === 'fd:status') return getState();
+    // Réservés aux pages de l'extension (popup, vérification) : jamais acceptés d'un script de contenu, seul
+    // contexte qu'une page web compromise pourrait faire parler (lib/sender.ts)
+    if (PAGE_ONLY.has(p.type) && !fromExtensionPage(sender, browser.runtime.id)) return undefined;
     if (p.type === 'fd:media-ready') return resumeMedia(null, sender.tab?.id);
     if (p.type === 'fd:media-skip') return resumeMedia({ mic: p.mic, webcam: p.webcam }, sender.tab?.id);
     if (p.type === 'fd:media-unblock') return unblockMedia();
