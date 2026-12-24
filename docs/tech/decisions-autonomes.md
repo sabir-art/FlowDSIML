@@ -3877,3 +3877,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Une tâche à part (« Pages vivantes »), pas une part de la tâche « Accessibilité et e2e » : la part la plus courte prend
   déjà 19 minutes, et l'installation de deux navigateurs l'aurait fait passer au-dessus de 20.
 - WebKit de Playwright est le moteur de Safari, pas Safari lui-même : un essai sur un vrai Mac ou iPhone reste utile.
+
+## 24 décembre 2026 : coque des pages vivantes, règle `object-src`
+
+- La coque porte une seconde règle, `object-src 'none'` : les navigateurs ne rangent pas tous les documents imbriqués
+  sous `frame-src`. Aucun script n'est bloqué. Un contenu affiché par `object` ou `embed` (PDF, ancien module) est vide.

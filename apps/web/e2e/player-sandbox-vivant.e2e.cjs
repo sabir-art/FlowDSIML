@@ -186,8 +186,8 @@ const ok = (c, l) => {
     (await iframe.getAttribute('srcdoc')) ?? '',
   )?.[1];
   ok(
-    /^frame-src [^;]+$/.test(regle ?? ''),
-    'coque : une seule règle, sur les cadres (aucune sur les scripts, D16)',
+    /^frame-src [^;]+; object-src 'none'$/.test(regle ?? ''),
+    'coque : deux règles, sur les documents imbriqués (aucune sur les scripts, D16)',
   );
   ok(
     (await iframe.getAttribute('sandbox')) === 'allow-scripts' &&
