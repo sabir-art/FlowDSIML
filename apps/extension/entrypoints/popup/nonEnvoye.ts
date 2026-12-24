@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser';
 import { strings } from '@/lib/i18n';
-import type { Unsent } from '@/lib/unsent';
+import type { OtherUnsent, Unsent } from '@/lib/unsent';
 
 /**
  * Carte « Une capture n'a pas été envoyée » de l'accueil du popup (défaut 2 de docs/tech/
@@ -8,6 +8,8 @@ import type { Unsent } from '@/lib/unsent';
  * Tant qu'elle est là, les modes sont masqués : on choisit d'abord. « Vérifier et envoyer » rouvre la
  * vérification (« Reprendre l'envoi » si l'envoi a été coupé en cours) ; « Supprimer » demande une
  * confirmation dans la carte, puis efface. Jamais d'effacement silencieux.
+ * Capture d'un autre compte (une seule place par navigateur) : la carte dit seulement qu'elle attend, sans
+ * rien en montrer, et ne propose que « Supprimer ».
  */
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const send = <T>(type: string) => browser.runtime.sendMessage({ type }) as Promise<T>;
@@ -24,12 +26,24 @@ export function createUnsentCard(opts: {
     $('unsent-ask').hidden = !on;
     $('unsent-main').hidden = on;
   };
-  function paint(u: Unsent | null) {
+  function paint(u: Unsent | OtherUnsent | null) {
     const was = !$('unsent').hidden;
     $('unsent').hidden = !u;
     $('setup').classList.toggle('has-unsent', !!u);
     if (!u) return;
     ask(false);
+    // Capture d'un autre compte : on dit seulement qu'elle attend ; la seule action est de la supprimer
+    const other = 'other' in u;
+    $('unsent-l1').parentElement!.hidden = other;
+    $('unsent-resume').hidden = other;
+    if (other) {
+      $('unsent-t').textContent = strings.unsentOther;
+      $('unsent-hint').textContent = strings.unsentOtherHint;
+      $('unsent-lost').textContent = strings.unsentOtherLost;
+      $('unsent-yes').textContent = strings.unsentOtherYes;
+      if (!was) $('unsent-delete').focus();
+      return;
+    }
     const video = u.kind === 'video';
     // Envoi coupé en cours : on dit où il s'est arrêté ; sinon l'envoi n'a pas commencé
     const stopped = !video && u.sent > 0 && u.sent < u.count;
@@ -80,7 +94,7 @@ export function createUnsentCard(opts: {
   }
   /** À appeler quand le popup montre l'accueil : vrai si une capture attend. */
   async function sync(): Promise<boolean> {
-    const u = await send<Unsent | null>('fd:unsent').catch(() => null);
+    const u = await send<Unsent | OtherUnsent | null>('fd:unsent').catch(() => null);
     paint(u);
     return !!u;
   }

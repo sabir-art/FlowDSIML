@@ -20,9 +20,11 @@ P3 = durcissement, sans risque concret connu.
 | S4 | Pour deux familles de messages de l'app (ajout d'étapes, Sandbox), l'origine est lue dans `sender.origin`, avec un repli sur l'adresse de l'onglet. | Aucun connu : les deux valeurs sont fournies par Chrome, pas par la page. Les messages plus récents (connexion, direct) n'utilisent que `sender.origin`. | P3 | Laissé tel quel. À aligner si on retouche ce code. |
 | S8 | Le suivi en direct (`fd:live`) répond à l'app sans vérifier que le compte ouvert dans l'app est celui de l'extension. | Faible : la réponse ne part que vers notre propre app, ne contient que des titres et des vignettes floutées, et rien n'est envoyé au serveur. Depuis S1, une capture d'un autre compte n'est plus annoncée. | P3 | Laissé tel quel. |
 
-Conséquence de S1 à connaître : si le compte B démarre une capture alors qu'une capture du compte A
-attend encore, celle de A est effacée (il n'y a qu'une place de capture par navigateur). B n'a aucun
-moyen de la voir avant. Garder une capture par compte demanderait de revoir le stockage : à décider.
+Conséquence de S1 : il n'y a qu'une place de capture par navigateur, donc une capture du compte B
+remplacerait celle du compte A. Elle n'est jamais effacée en silence (décision du chef, 24 décembre) :
+le popup dit à B « Une capture d'un autre compte attend sur ce navigateur », sans rien en montrer,
+et ne propose que « Supprimer », avec confirmation. Tant que B n'a pas confirmé, aucune capture ne
+démarre, ni depuis le popup ni depuis l'app.
 
 ## 2. Le canal entre l'app et l'extension
 
@@ -75,7 +77,7 @@ détecter l'extension par ce moyen ni charger ses pages dans un cadre.
 
 ## 6. Tests
 
-- `apps/extension/e2e/securite-capture-gardee.e2e.cjs` (11 contrôles) : S1, S2 et S6. Rouge sur
+- `apps/extension/e2e/securite-capture-gardee.e2e.cjs` (14 contrôles) : S1, S2 et S6. Rouge sur
   l'ancien code pour S2 (capture effacée et capture démarrée depuis un script de contenu).
 - `apps/extension/lib/sender.test.ts` : qui est une page de l'extension.
 - Déjà en place : `connexion-app` (nonce, origine, usage unique, expiration), `external` (schémas et

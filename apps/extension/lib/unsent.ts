@@ -119,6 +119,22 @@ export async function findUnsent(): Promise<Unsent | null> {
   return null;
 }
 
+/** Capture gardée d'un autre compte : rien n'en est dit, sauf qu'elle attend. */
+export interface OtherUnsent {
+  other: true;
+}
+
+/**
+ * Une capture d'un AUTRE compte attend-elle sur ce navigateur ? Il n'y a qu'une place de capture : en démarrer
+ * une l'effacerait. On ne l'efface jamais sans le dire (décision du chef, 24/12) : le popup prévient, sans
+ * rien montrer de cette capture, et la personne confirme la suppression avant de pouvoir démarrer.
+ */
+export async function otherUnsent(): Promise<boolean> {
+  if (await ownsCaptures()) return false;
+  if ((await pending.count()) || (await htmlStore.count())) return true;
+  return !!(await videoStore.get().catch(() => undefined));
+}
+
 /** Rouvre l'écran de vérification de la capture gardée (ou revient à son onglet s'il est ouvert). */
 export async function resumeUnsent(): Promise<boolean> {
   const unsent = await findUnsent();

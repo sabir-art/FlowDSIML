@@ -1,7 +1,15 @@
 import { isLive } from '@/lib/live';
 import { receiveLive } from '@/lib/liveFlow';
 import { clearHtmlPlan, clearPlan, clearVideoPlan } from '@/lib/sendPlan';
-import { DRAFT_KEY, OWNER_KEY, discardUnsent, findUnsent, resumeUnsent, type Draft } from '@/lib/unsent';
+import {
+  DRAFT_KEY,
+  OWNER_KEY,
+  discardUnsent,
+  findUnsent,
+  otherUnsent,
+  resumeUnsent,
+  type Draft,
+} from '@/lib/unsent';
 import { fromExtensionPage } from '@/lib/sender';
 import { isConnect } from '@/lib/appConnect';
 import { receiveConnect } from '@/lib/appConnectFlow';
@@ -250,6 +258,8 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
   // Une capture gardée et pas encore envoyée n'est jamais effacée sans prévenir : la personne choisit
   // d'abord, dans le popup, de reprendre son envoi ou de la supprimer (lib/unsent.ts)
   if (await findUnsent()) throw new Error(strings.unsentBlocks);
+  // Celle d'un autre compte non plus : ce compte la supprime d'abord, en le sachant (popup)
+  if (await otherUnsent()) throw new Error(strings.unsentOtherBlocks);
   // La capture appartient au compte qui la démarre : un autre compte, sur le même navigateur, ne la verra pas
   await browser.storage.local.set({ [OWNER_KEY]: auth.user.id });
   // Plus rien n'attend : un plan d'envoi resté d'une capture abandonnée ne doit pas servir à la suivante
@@ -1090,7 +1100,10 @@ export default defineBackground(() => {
       );
     if (m.type === 'fd:cancel') return cancel();
     // Capture gardée, pas encore envoyée : la retrouver, rouvrir sa vérification, la supprimer
-    if (p.type === 'fd:unsent') return getState().then((s) => (s.recording ? null : findUnsent()));
+    if (p.type === 'fd:unsent')
+      return getState().then(async (s) =>
+        s.recording ? null : ((await findUnsent()) ?? ((await otherUnsent()) ? { other: true } : null)),
+      );
     if (p.type === 'fd:unsent-resume') return resumeUnsent();
     if (p.type === 'fd:unsent-discard') return discardUnsent().then(() => true);
     return undefined;

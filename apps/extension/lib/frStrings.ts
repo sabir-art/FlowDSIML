@@ -158,6 +158,13 @@ export const fr = {
   unsentYes_other: 'Supprimer les {{n}} étapes',
   unsentYesVideo: 'Supprimer la vidéo',
   unsentKeep: 'Annuler',
+  // Capture gardée d'un autre compte (une seule place par navigateur) : rien n'en est montré
+  unsentOther: 'Une capture d’un autre compte attend sur ce navigateur',
+  unsentOtherHint: 'En démarrer une nouvelle la supprimera. Supprimez-la d’abord pour continuer.',
+  unsentOtherLost: 'Elle n’a pas été envoyée : elle sera perdue pour l’autre compte.',
+  unsentOtherYes: 'Supprimer la capture',
+  unsentOtherBlocks:
+    'Une capture d’un autre compte attend sur ce navigateur. Ouvrez l’extension pour la supprimer avant d’en démarrer une.',
   unsentBlocks:
     'Une capture n’a pas été envoyée. Ouvrez l’extension pour la vérifier et l’envoyer, ou la supprimer.',
   // Décision du chef (24/12) : se déconnecter de l'app déconnecte aussi l'extension, et l'inverse

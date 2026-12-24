@@ -1558,7 +1558,7 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/envoi-video-reprise.e2e.cjs | tee /tmp/e2e-ext-envoi-video-reprise.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-envoi-video-reprise.log
-      - name: 'Sécurité : capture gardée cachée à un autre compte, messages réservés au popup, rien du compte après la déconnexion'
+      - name: 'Sécurité : capture gardée cachée à un autre compte et jamais effacée sans confirmation, messages réservés au popup, déconnexion'
         if: always()
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules

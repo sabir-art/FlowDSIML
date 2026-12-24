@@ -194,8 +194,29 @@ const carte = (popup) =>
   await popup.waitForTimeout(800);
   const cB = await carte(popup);
   ok(
-    !cB.carte && cB.modes,
-    `compte B : pas de carte « capture non envoyée », les modes sont là (${JSON.stringify({ carte: cB.carte, modes: cB.modes })})`,
+    cB.carte &&
+      !cB.modes &&
+      /^Une capture d’un autre compte attend sur ce navigateur En démarrer une nouvelle la supprimera\. Supprimez-la d’abord pour continuer\. Supprimer$/.test(
+        cB.texte,
+      ) &&
+      !/Catalogue|étape|espace/.test(cB.texte),
+    `compte B : la carte dit seulement qu’une capture d’un autre compte attend, sans rien en montrer (${cB.texte})`,
+  );
+  await popup.evaluate(
+    (a) =>
+      chrome.runtime.sendMessage({ type: 'fd:start', workspaceId: a.WS, title: 'B', tabId: a.tabId }).then(
+        () => 'démarrée',
+        (e) => String(e.message ?? e),
+      ),
+    {
+      WS,
+      tabId: await popup.evaluate(async (u) => (await chrome.tabs.query({ url: `${u}/*` })).pop().id, SITE),
+    },
+  );
+  const enCours = (await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:status' }))).recording;
+  ok(
+    !enCours && (await gardees(popup)) === 2,
+    `compte B : démarrer une capture est refusé tant qu’il n’a pas supprimé, rien n’est effacé en silence (en cours : ${enCours})`,
   );
   const rB = await ctx.newPage();
   await rB.goto(`chrome-extension://${extId}/review.html`);
@@ -228,6 +249,32 @@ const carte = (popup) =>
     cA.carte && /2 étapes · Catalogue/.test(cA.texte),
     `compte A reconnecté : il retrouve sa capture (${cA.texte.slice(0, 60)}…)`,
   );
+
+  // 2 bis. Le compte B revient et choisit de supprimer : confirmation, puis les modes reviennent
+  await popup.click('#more');
+  await popup.click('#logout');
+  await popup.waitForSelector('#login:not([hidden])');
+  await compte({ id: B, email: 'b@acme.example' });
+  await popup.fill('#email', 'b@acme.example');
+  await popup.fill('#password', 'x');
+  await popup.click('button[form=login]');
+  await popup.waitForSelector('#unsent:not([hidden])');
+  await popup.click('#unsent-delete');
+  const demande = (await popup.locator('#unsent-ask').innerText()).replace(/\s+/g, ' ').trim();
+  ok(
+    /^Supprimer cette capture \? Elle n’a pas été envoyée : elle sera perdue pour l’autre compte\. Supprimer la capture Annuler$/.test(
+      demande,
+    ) && (await gardees(popup)) === 2,
+    `compte B : « Supprimer » demande une confirmation, rien n’est encore effacé (${demande})`,
+  );
+  await popup.click('#unsent-yes');
+  await popup.waitForSelector('#unsent', { state: 'hidden' });
+  const apres = await carte(popup);
+  ok(
+    (await gardees(popup)) === 0 && !apres.carte && apres.modes,
+    'compte B : après confirmation, la capture est supprimée et les modes reviennent',
+  );
+  await compte({ id: '00000000-0000-0000-0000-0000000000aa', email: 'a@b.c' });
 
   // 3. Après « Se déconnecter » : rien de lié au compte ne reste, ni session ni repères de travail
   await popup.evaluate(() =>
