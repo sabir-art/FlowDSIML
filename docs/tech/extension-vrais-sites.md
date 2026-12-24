@@ -355,7 +355,7 @@ TinyMCE dans un cadre) passe à 100 %, et le site d'administration react-admin d
 | L9 | (rappel) Un cadre d'un autre site n'est pas copié. | Vidéo ou publicité d'un autre site : place vide. | Demanderait de changer le manifeste. |
 
 
-## 19. Lot 18 : logiciels métier avec une démo publique (0.4.2 + correctifs de nommage)
+## 19. Lot 18 : logiciels métier avec une démo publique (version 0.4.3)
 
 Six démos publiques, ouvertes sans créer de compte (identifiants de démonstration affichés par l'éditeur
 lui-même quand il y en a) : un CRM, un logiciel de gestion français, un outil de suivi de parc et de
