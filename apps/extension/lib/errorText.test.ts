@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { demoGone, errorText, sendFailure } from './errorText';
 import { strings } from './i18n';
 
@@ -100,5 +100,19 @@ describe('sendFailure : ajout à une démo qui a disparu', () => {
     expect(sendFailure(gone, 'serveur', true)).toBe(strings.destGone);
     expect(sendFailure(gone, 'serveur')).toBe('serveur');
     expect(sendFailure(new TypeError('Failed to fetch'), 'serveur', true)).toBe(strings.sendOffline);
+  });
+});
+
+describe('lot 23 : rien de technique dans la console d’une construction de la boutique', () => {
+  it('le message technique n’est pas écrit dans la console (il ne l’est que dans une construction de test)', () => {
+    const debug = vi.spyOn(console, 'debug').mockImplementation(() => undefined);
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    expect(
+      errorText('TypeError: Failed to fetch https://api.acme.example/rest/v1/demos', 'start').text,
+    ).toBeTruthy();
+    expect(debug).not.toHaveBeenCalled();
+    expect(log).not.toHaveBeenCalled();
+    debug.mockRestore();
+    log.mockRestore();
   });
 });

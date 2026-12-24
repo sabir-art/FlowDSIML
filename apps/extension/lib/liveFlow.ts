@@ -190,6 +190,8 @@ export async function receiveLive(
   const { data } = await supabase.auth.getSession();
   if (!data.session) return { ok: false, error: 'signed-out' };
   const { req } = parsed;
+  // Lot 23 : le compte ouvert dans l'app n'est pas celui de l'extension : un code, et rien de la capture
+  if (req.user && req.user !== data.session.user.id) return { ok: false, error: 'account' };
   if (req.type === 'fd:live') return liveReply(req);
   if (req.type === 'fd:live-image') {
     const caps = await pending.all();

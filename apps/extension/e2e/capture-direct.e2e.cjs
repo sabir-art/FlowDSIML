@@ -160,6 +160,30 @@ const until = async (fn, ms) => {
     `chaque étape a sa vignette de 320 px, légère (${JSON.stringify(t0)}, ${deux?.steps?.map((x) => x.thumb?.length).join(' et ')} caractères)`,
   );
   const ids = deux.steps.map((x) => x.id);
+
+  // Lot 23 : le compte ouvert dans l'app accompagne le message. Un autre compte que celui de l'extension ne
+  // reçoit qu'un code : ni titre, ni vignette, ni image, et l'onglet de la capture ne lui est pas montré
+  const MOI = '00000000-0000-0000-0000-0000000000aa';
+  const AUTRE = '99999999-9999-4999-8999-999999999999';
+  const meme = await live({ user: MOI });
+  ok(
+    meme?.state === 'recording' && meme.steps.length === 2 && !!meme.steps[0].thumb,
+    `même compte dans l’app et l’extension : la capture est montrée (${meme?.state ?? JSON.stringify(meme)}, ${meme?.steps?.length} étapes)`,
+  );
+  const refus = [
+    await live({ user: AUTRE }),
+    await dire(app, { type: 'fd:live-image', v: 1, id: ids[0], user: AUTRE }),
+    await dire(app, { type: 'fd:live-focus', v: 1, user: AUTRE }),
+  ];
+  ok(
+    refus.every((r) => JSON.stringify(r) === '{"ok":false,"error":"account"}'),
+    `autre compte dans l’app : rien d’autre qu’un code, pour les trois messages (${JSON.stringify(refus)})`,
+  );
+  const malforme = await live({ user: 'moi' });
+  ok(
+    malforme?.ok === false && malforme.error === 'schema',
+    `compte mal formé : refus (${JSON.stringify(malforme)})`,
+  );
   const deja = await live({ have: [ids[0]] });
   ok(
     deja.steps.length === 2 && deja.steps[0].thumb === undefined && !!deja.steps[1].thumb,

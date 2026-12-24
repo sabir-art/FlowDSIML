@@ -8,7 +8,8 @@
  * Usage : node e2e/banc/connexion-app-boutique.cjs   (faux Supabase lancé). Hors CI : la CI joue le même
  * parcours sur la construction de test (e2e/connexion-app.e2e.cjs) ; ce banc sert avant de construire un paquet.
  *
- *  0. C'est bien la construction de la boutique : ni `debugger`, ni crochet de test, canal ouvert à la seule app.
+ *  0. C'est bien la construction de la boutique : ni `debugger`, ni crochet de test, ni message technique écrit
+ *     dans la console, canal ouvert à la seule app.
  *  1. Le bouton est là. Un clic ouvre la page de l'app avec un nonce et l'identifiant de l'extension ; le popup
  *     attend. La page de l'app contrôle la demande, la personne clique « Autoriser », l'extension échange le code
  *     contre SA session (une seule fois) et le popup passe seul au choix du mode.
@@ -70,6 +71,20 @@ const PAGE_APP = (
   ok(
     !perms.includes('debugger') && !fond.includes('fd.e2e.') && !fond.includes('fd-e2e-faux-flux'),
     `construction de la boutique : ni « debugger », ni crochet de test (version ${manifest.version})`,
+  );
+  // Lot 23 : rien de technique dans la console d'une construction de la boutique
+  const construits = [];
+  const lire = (d) => {
+    for (const n of fs.readdirSync(d)) {
+      const p = path.join(d, n);
+      if (fs.statSync(p).isDirectory()) lire(p);
+      else if (/\.js$/.test(n)) construits.push(fs.readFileSync(p, 'utf8'));
+    }
+  };
+  lire(ext);
+  ok(
+    construits.length > 5 && !construits.some((t) => t.includes('erreur technique')),
+    `aucun message technique écrit dans la console (${construits.length} fichiers construits lus)`,
   );
   ok(
     JSON.stringify(manifest.externally_connectable?.matches) === JSON.stringify([`${APP}/*`]),
