@@ -17,7 +17,7 @@
 .p-vlayer[open] {
   display: grid;
   place-items: center;
-  animation: p-vlayer-in 150ms ease-out;
+  animation: p-vlayer-in var(--p-motion-duration-fast) var(--p-motion-ease-standard);
 }
 .p-vlayer::backdrop {
   background: transparent;
