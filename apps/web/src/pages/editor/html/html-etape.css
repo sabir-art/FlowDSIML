@@ -13,7 +13,8 @@
   min-height: 28px;
   padding: 6px 10px;
   border-bottom: 1px solid var(--fd-color-border);
-  font: 12px/1.4 var(--fd-font-mono, ui-monospace, monospace);
+  /* r109 B1 (recette du lot B) : niveaux nommés, dans la police du texte ; le dernier reste en gras */
+  font: 12px/1.4 var(--fd-font-sans);
 }
 .html-crumbs .badge {
   margin-right: 6px;

@@ -159,9 +159,10 @@ export function HtmlFields({
             {t('editor.html.element', { sel: nomSelection(sel, t) })}
           </div>
           {/* r109 B1 (Z2-04) : même contrôle que la bulle, « + Variable » et pastilles ; enregistré à la sortie du
-              champ ou avec Entrée */}
+              champ ou avec Entrée. Recette du lot B : même présentation que la bulle (libellé au-dessus, champ en
+              pleine largeur, « + Variable » en haut à droite), jamais un champ écrasé dans la colonne du libellé */}
           <div
-            className="field"
+            className="st-bubble__fields"
             onBlur={commit}
             onKeyDown={(e) => {
               if (e.key === 'Enter') commit();

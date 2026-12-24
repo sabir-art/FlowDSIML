@@ -265,7 +265,10 @@ export function installTooltips({ doc = document, container }: TooltipOptions = 
     const t = e.target;
     if (!(t instanceof win.Element)) return null;
     const el = t.closest(TARGET) as HTMLElement | null;
-    if (!el || (el as HTMLButtonElement).disabled) return null;
+    if (!el) return null;
+    // Un bouton désactivé n'a pas d'infobulle ; son enveloppe `data-tip` (la raison du grisé) en porte une
+    if ((el as HTMLButtonElement).disabled)
+      return (el.parentElement?.closest('[data-tip]') as HTMLElement | null) ?? null;
     return el;
   };
 

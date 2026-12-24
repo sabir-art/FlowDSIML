@@ -3710,3 +3710,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - r109 B3, après la CI de 4be7fc4f : la section visible du sommaire n'a plus de filet de 2 px à gauche (la planche
   le demandait, la règle du client l'interdit : scripts/check-left-bars.mjs) ; elle garde le fond doux et le texte
   en 600. Les entrées sont espacées de 8 px (§18.6) et prennent l'anneau extérieur au clavier (FIELD-01 §11.4).
+- Recette du lot B r109 (B1 et P3 du Centre) : le champ Texte de l'inspecteur HTML reprend l'enveloppe de la bulle
+  (`st-bubble__fields`) plutôt qu'une copie de ses règles : même présentation garantie (libellé au-dessus, pleine
+  largeur, « + Variable » en haut à droite). La raison du bouton « Publier » grisé passe sous le bouton, en position
+  absolue (elle déborde de 7 px sous le filet de la barre de 56 px, sans prendre de place dans la ligne), et en
+  info-bulle portée par une enveloppe : l'info-bulle commune (`packages/ui/src/tooltip.ts`) ignorait les boutons
+  désactivés ; elle prend désormais l'enveloppe `data-tip` d'un bouton désactivé.

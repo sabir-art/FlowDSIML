@@ -544,8 +544,20 @@
   font: 400 12px / 1.3 var(--fd-font-sans);
   text-align: right;
 }
-.fd-page-header:not(.fd-page-header--narrow) > .fd-page-header__actions > .cfg-pub-why {
-  display: inline;
+/* Recette du lot B r109 : sur une ligne, la raison est sous le bouton Publier, hors de la ligne (elle ne coupe plus
+   le titre ni les modifications) ; l'enveloppe porte aussi l'info-bulle */
+.cfg-pub {
+  position: relative;
+  display: inline-flex;
+}
+.fd-page-header:not(.fd-page-header--narrow) .cfg-pub > .cfg-pub-why {
+  position: absolute;
+  top: calc(100% + 2px);
+  right: 0;
+  display: block;
+  max-width: none;
+  white-space: nowrap;
+  pointer-events: none;
 }
 .fd-page-header--narrow .cfg-pub-why--under {
   display: block;

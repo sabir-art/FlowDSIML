@@ -409,29 +409,33 @@ export function CenterSettings() {
               {t('center.open')}
             </a>
           )}
-          {publishWhy && (
-            <span className="cfg-pub-why" id="cfg-pub-why">
-              {publishWhy}
-            </span>
-          )}
-          <Button
-            variant="primary"
-            disabled={!canPublish || busy || !slugUsable || (!!row?.published && !pending)}
-            aria-describedby={
-              [publishWhy && 'cfg-pub-why', !canPublish && loaded && 'cfg-why'].filter(Boolean).join(' ') ||
-              undefined
-            }
-            onClick={() =>
-              void run(async () => {
-                await saveDraftNow();
-                check(await publishCenter(ws));
-                await load();
-                toast(t('center.published'));
-              })
-            }
-          >
-            {row?.published ? t('center.publishChanges') : t('center.publish')}
-          </Button>
+          {/* Recette du lot B r109 : la raison ne prend plus de place dans la ligne (elle coupait le titre à 1 440 px) ;
+              info-bulle sur l'enveloppe (un bouton désactivé n'en reçoit pas) et ligne sous le bouton */}
+          <span className="cfg-pub" data-tip={publishWhy ?? undefined}>
+            <Button
+              variant="primary"
+              disabled={!canPublish || busy || !slugUsable || (!!row?.published && !pending)}
+              aria-describedby={
+                [publishWhy && 'cfg-pub-why', !canPublish && loaded && 'cfg-why'].filter(Boolean).join(' ') ||
+                undefined
+              }
+              onClick={() =>
+                void run(async () => {
+                  await saveDraftNow();
+                  check(await publishCenter(ws));
+                  await load();
+                  toast(t('center.published'));
+                })
+              }
+            >
+              {row?.published ? t('center.publishChanges') : t('center.publish')}
+            </Button>
+            {publishWhy && (
+              <span className="cfg-pub-why" id="cfg-pub-why">
+                {publishWhy}
+              </span>
+            )}
+          </span>
         </>
       }
     >

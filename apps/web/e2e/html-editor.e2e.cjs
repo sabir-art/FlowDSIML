@@ -134,6 +134,41 @@ const page = (h1) => `<!doctype html><html><head><meta charset="utf-8"><title>${
       .count()) === 1 && (await p.getByText('{{company}}').count()) === 0,
     'r109 B1 (Z2-04) : « + Variable » sur le champ Texte, plus d’aide {{company}}',
   );
+  // Recette du lot B : le champ Texte n'est jamais écrasé (160 px au moins), libellé au-dessus, pleine largeur,
+  // « + Variable » en haut à droite ; le fil est dans la police du texte, le dernier niveau en gras
+  const field = await p
+    .locator('.sec')
+    .filter({ has: p.locator('#html-text') })
+    .evaluate((sec) => {
+      const box = sec.querySelector('.var-rte').getBoundingClientRect();
+      const area = sec.querySelector('#html-text').getBoundingClientRect();
+      const label = sec.querySelector('.var-field > .label').getBoundingClientRect();
+      const add = sec.querySelector('.var-rte__add').getBoundingClientRect();
+      const inner = sec.getBoundingClientRect();
+      const pad =
+        parseFloat(getComputedStyle(sec).paddingLeft) + parseFloat(getComputedStyle(sec).paddingRight);
+      return {
+        w: Math.round(box.width),
+        area: Math.round(area.width),
+        full: box.width >= inner.width - pad - 2,
+        labelAbove: label.bottom <= box.top + 1,
+        addTopRight: add.right >= box.right - 12 && add.top <= box.top + 12,
+      };
+    });
+  ok(
+    field.w >= 160 && field.area >= 100 && field.full && field.labelAbove && field.addTopRight,
+    `recette lot B : champ Texte de 160 px au moins, libellé au-dessus, pleine largeur, « + Variable » en haut à droite (${JSON.stringify(field)})`,
+  );
+  const trailFont = await trailGroup.evaluate((g) => ({
+    font: getComputedStyle(g).fontFamily,
+    sans: getComputedStyle(document.documentElement).getPropertyValue('--fd-font-sans').trim(),
+    last: getComputedStyle(g.querySelector('[aria-current="true"] b')).fontWeight,
+  }));
+  ok(
+    trailFont.font.split(',')[0].replace(/["']/g, '') === trailFont.sans.split(',')[0].replace(/["']/g, '') &&
+      Number(trailFont.last) >= 600,
+    `recette lot B : fil dans la police du texte, dernier niveau en gras (${JSON.stringify(trailFont)})`,
+  );
   // La barre ne couvre pas l'élément
   const elBox = await frame.locator('div.kpi').first().locator('b.value').boundingBox();
   const barBox = await bar.boundingBox();
