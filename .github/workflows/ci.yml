@@ -1422,6 +1422,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-cadre-meme-site.e2e.cjs | tee /tmp/e2e-ext-html-cadre-meme-site.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-html-cadre-meme-site.log
+      - name: 'Zones internes défilées (lot 18, L21) : leur position est notée dans la copie HTML, jamais sur html ni body'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-zone-defilee.e2e.cjs | tee /tmp/e2e-ext-html-zone-defilee.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-html-zone-defilee.log
       - name: 'Barre réduite (lot 15, P6) : pastille en bas à droite, la capture continue, état gardé d’une page à l’autre'
         if: always()
         env:
