@@ -3644,3 +3644,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   l'extension pour son préremplissage) : je garde ce stockage plutôt que le navigateur demandé par la spec, pour que
   le choix suive la personne sur ses appareils et dans l'extension. Double clic et Entrée enregistrent le type comme
   « Continuer ».
+- r109 A5 : l'état occupé est un composant de l'app (`components/BusyButton.tsx`, mêmes classes fd-btn que
+  `Button`) plutôt qu'une option de `Button` dans packages/ui : le chef n'a ouvert packages/ui qu'au composant
+  d'état vide. Appliqué aux « Enregistrer » de Général et de Profil ; Sécurité suivait déjà la règle « inactif sans
+  changement ». La copie (CopyField) suivait déjà la règle (coche en place 2 s, « Copié », une annonce). Les autres
+  boutons d'action de l'app passeront à BusyButton au fil des lots, sans refonte d'un coup.

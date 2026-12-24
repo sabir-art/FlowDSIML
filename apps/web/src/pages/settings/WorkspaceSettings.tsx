@@ -13,6 +13,7 @@ import { Alert, Button, Select } from '@flowdsiml/ui';
 import { SUPPORT_EMAIL_RE, SUPPORT_HTTPS_RE } from '../../lib/support';
 import { ONE_LANGUAGE } from '../../lib/uneLangue';
 import { SHOW_SOON } from '../../lib/bientot';
+import { BusyButton } from '../../components/BusyButton';
 
 const HTTPS = /^https:\/\/\S+$/;
 
@@ -184,12 +185,19 @@ export function WorkspaceSettings() {
       actions={
         editable ? (
           <>
-            <Button onClick={reset} disabled={busy}>
+            <Button onClick={reset} disabled={busy || !dirty}>
               {t('common.cancel')}
             </Button>
-            <Button variant="primary" type="submit" form="ws-form" disabled={busy}>
+            <BusyButton
+              variant="primary"
+              type="submit"
+              form="ws-form"
+              busy={busy}
+              busyLabel={t('common.saving')}
+              disabled={!dirty}
+            >
               {t('common.save')}
-            </Button>
+            </BusyButton>
           </>
         ) : undefined
       }
