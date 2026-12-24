@@ -18,12 +18,22 @@ Ce qui est conforme :
 
 **Modules du Centre de formation :** oui, ils prennent aussi la vignette choisie, ou l'illustration du type par défaut. Une démo doit avoir la même image partout : Mes démos, Catalogue, Centre.
 
-## Parties B et C (c64efa49)
+## Parties B et C (c64efa49, d71213ef) : OK
 
-Recette quand le commit sera poussé :
-- fenêtre « Changer la vignette… » ;
-- « Revenir à la vignette par défaut » ;
-- « Utiliser comme vignette » dans l'éditeur ;
-- vignette publiée avec les masques incrustés.
+`vignette-choisie` : 29 ok en clair et en sombre, avec la base à jour du lot A.
 
-Pour la fenêtre, je dirai sur les captures si une maquette est nécessaire.
+Ce qui est conforme :
+- **Fenêtre « Changer la vignette » :** vignette actuelle en grand, puis une grille en 16:10. La grille commence par « Vignette par défaut », puis les étapes numérotées (« 1. Écran 1 », « 2. Écran 2 »). Le choix porte le contour r095. Les boutons sont « Annuler » et « Utiliser cette vignette ».
+- **Démo sans étape :** seule la vignette par défaut est proposée, avec « Ajoutez des étapes pour choisir une image ». « Utiliser cette vignette » reste inactif. C'est juste.
+- **Après le choix :** toast « Vignette de la démo mise à jour. » et la carte change.
+- **Retour à la vignette par défaut :** il se fait en choisissant la tuile « Vignette par défaut » dans la grille. C'est plus simple qu'un bouton séparé : **validé** à la place du bouton de la spec.
+- **Éditeur :** « Utiliser comme vignette » et « Utiliser l’image affichée comme vignette » (vidéo) sont couverts par le test.
+- **Vignette publiée :** elle a les masques incrustés, et elle apparaît dans le catalogue.
+
+**Pas de maquette nécessaire :** la fenêtre faite sur la modale commune est conforme à la spec.
+
+![Changer la vignette : clair, sombre, carte mise à jour, démo vide](vignette-choisie.png)
+
+## Verdict
+
+**r108 + r125 OK en entier** (b051eb47..d71213ef). Le chef peut les intégrer avec le lot A, une fois la CI verte.
