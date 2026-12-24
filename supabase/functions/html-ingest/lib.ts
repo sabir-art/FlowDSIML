@@ -39,6 +39,9 @@ const URL_ATTRS = new Set([
 ]);
 const BAD_URL = /^\s*(javascript|vbscript|data:(?!image\/(png|jpe?g|gif|webp|svg\+xml|avif)[;,]))/i;
 
+/** L21 : position de défilement d'une zone interne (data-fd-scroll) ; même règle que packages/core. */
+const SCROLL_POS = /^\d{1,7},\d{1,7}$/;
+
 /** CSS sans import ni exécution (expression(), javascript:, behavior, -moz-binding). */
 export function sanitizeCss(css: string): string {
   return css
@@ -72,6 +75,7 @@ function cleanAttribs(
       ['srcdoc', 'formaction', 'autofocus', 'nonce', 'integrity', 'http-equiv'].includes(name)
     )
       continue;
+    if (name === 'data-fd-scroll' && (tag === 'html' || tag === 'body' || !SCROLL_POS.test(v))) continue;
     if (URL_ATTRS.has(name) && BAD_URL.test(v)) continue;
     // Données tapées retirées (mots de passe possibles) ; l'état affiché (`checked` des cases et boutons radio,
     // `selected` des listes) est gardé, comme dans packages/core/src/htmlSanitize.ts (décision du 20/12)

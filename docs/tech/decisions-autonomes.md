@@ -3743,3 +3743,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   lit voit about:srcdoc et affiche sa page 404. Correctif : `globalThis` ajouté à l'en-tête des modules, et
   `document.location` réécrit en `__fdScope.location` dans le code des scripts et des modules. À confirmer sur la
   capture du dev extension.
+- Lot C r109, L21 (défilement des zones internes d'une copie HTML) : `data-fd-scroll="<haut>,<gauche>"` est validé par
+  le nettoyage du navigateur et par celui du serveur (`html-ingest/lib.ts`, qui fait foi), même règle vérifiée par
+  `check-parite-regles` ; 7 chiffres au plus, retiré de html et body. Le cadre repose la position d'un coup, même si
+  la page est en défilement doux, et la reprend après le chargement des images si la zone était trop courte. Une
+  modification dans l'éditeur garde la position en cours, pas celle de la capture. Le lecteur écoute aussi le
+  défilement des zones internes : la bulle suit son élément. Limites : la vignette de la liste des étapes (sans aucun
+  script) reste en haut ; une page écrite de droite à gauche a un défilement horizontal négatif, que la règle refuse.

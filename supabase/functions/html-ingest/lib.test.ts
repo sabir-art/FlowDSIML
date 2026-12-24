@@ -54,6 +54,15 @@ Deno.test('20/12 : état affiché gardé (checked, selected), données tapées r
     assert(!bad.test(out), `${bad} : ${out}`);
 });
 
+Deno.test('L21 : data-fd-scroll gardé avec deux entiers positifs, retiré sinon (et sur html ou body)', () => {
+  const zone = (v: string) => sanitizePage(`<div data-fd-scroll="${v}">x</div>`);
+  for (const v of ['480,0', '0,1200']) assert(zone(v).includes(`<div data-fd-scroll="${v}">`), v);
+  for (const v of ['480', '-1,0', '1.5,0', '480, 0', '480,0,0', '12345678,0', 'javascript:x'])
+    assert(!zone(v).includes('data-fd-scroll'), v);
+  const page = sanitizePage('<html data-fd-scroll="5,0"><body data-fd-scroll="5,0"><p>x</p></body></html>');
+  assert(!page.includes('data-fd-scroll'), page);
+});
+
 Deno.test('garde le texte, les styles et la structure', () => {
   const out = sanitizePage(
     '<main class="kpi"><b class="value" style="color:#a3195b">312</b> dossiers</main>',

@@ -626,7 +626,41 @@ export const FRAME_RUNTIME = `(function () {
   var BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   function keepSize(el) { var r = el.getBoundingClientRect(); if (r.width && r.height) { el.style.width = r.width + 'px'; el.style.height = r.height + 'px'; } }
   function safeImg(u) { return typeof u === 'string' && (/^https:\\/\\//.test(u) || /^data:image\\/(png|jpe?g|gif|webp|avif);/.test(u)); }
+  // L21 : défilement des zones internes (agenda, tableur), posé à la capture dans data-fd-scroll « haut,gauche ».
+  // Reposé après le rendu ; quand le corps est remplacé, la position en cours est gardée. Une zone trop courte
+  // (images pas encore chargées) est reprise à chaque chargement, tant que personne ne l'a fait défiler.
+  var late = [];
+  function scrollZones() { return document.body ? [].slice.call(document.body.querySelectorAll('[data-fd-scroll]')) : []; }
+  function scrollPos(el) {
+    var m = /^(\\d{1,7}),(\\d{1,7})$/.exec(el.getAttribute('data-fd-scroll') || '');
+    return m ? { top: +m[1], left: +m[2] } : null;
+  }
+  function putScroll(el, pos) {
+    // « instant » : une page en défilement doux partirait du haut, sous les yeux du visiteur
+    el.scrollTo({ top: pos.top, left: pos.left, behavior: 'instant' });
+    var z = { el: el, pos: pos, top: el.scrollTop, left: el.scrollLeft };
+    if (Math.abs(z.top - pos.top) > 1 || Math.abs(z.left - pos.left) > 1) late.push(z);
+  }
+  function restoreScroll(kept) {
+    late = [];
+    scrollZones().forEach(function (el, i) { var pos = (kept && kept[i]) || scrollPos(el); if (pos) putScroll(el, pos); });
+  }
+  function retryScroll() {
+    if (!late.length) return;
+    var again = late; late = [];
+    again.forEach(function (z) { if (z.el.isConnected && z.el.scrollTop === z.top && z.el.scrollLeft === z.left) putScroll(z.el, z.pos); });
+    if (target) postTarget();
+  }
+  document.addEventListener('load', retryScroll, true);
+  addEventListener('load', retryScroll);
+  function keptScroll() {
+    return scrollZones().map(function (el) {
+      for (var i = 0; i < late.length; i++) if (late[i].el === el && el.scrollTop === late[i].top && el.scrollLeft === late[i].left) return late[i].pos;
+      return { top: el.scrollTop, left: el.scrollLeft };
+    });
+  }
   function apply() {
+    var first = !original, kept = first ? null : keptScroll();
     // Page vivante : le corps porte les écouteurs de la page, il n'est jamais remplacé
     if (original && !live) {
       document.body.replaceWith(original.cloneNode(true));
@@ -634,6 +668,7 @@ export const FRAME_RUNTIME = `(function () {
       original = document.body.cloneNode(true);
     }
     applyPlayerExtras(applyOps());
+    if (first || !live) restoreScroll(kept);
     if (mode === 'player') watchLive();
   }
   function applyOps() {
@@ -858,7 +893,8 @@ export const FRAME_RUNTIME = `(function () {
     var t = targetBox();
     return !!t && e.clientX >= t.r.x && e.clientX <= t.r.x + t.r.w && e.clientY >= t.r.y && e.clientY <= t.r.y + t.r.h;
   }
-  addEventListener('scroll', function () { if (target) postTarget(); }, { passive: true });
+  // En capture : le défilement d'une zone interne (L21) ne remonte pas jusqu'à la fenêtre
+  addEventListener('scroll', function () { if (target) postTarget(); }, { passive: true, capture: true });
   addEventListener('resize', function () { if (target) postTarget(); drawZones(); });
 
   addEventListener('message', function (e) {
