@@ -96,7 +96,10 @@ function prepare(state, code) {
 
 (async () => {
   const b = await chromium.launch();
+  // CAS=AB : seulement ces cas (relance locale en plusieurs morceaux) ; sans CAS, tous
+  const cas = process.env.CAS ?? Object.keys(CASES).join('');
   for (const [k, code] of Object.entries(CASES)) {
+    if (!cas.includes(k)) continue;
     const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
     const p = await ctx.newPage();
     const state = seed();
@@ -142,8 +145,7 @@ function prepare(state, code) {
       if (k === 'F') {
         const texte = (await band.innerText().catch(() => '')).replace(/[\u00a0\u202f]/g, ' ');
         ok(
-          texte ===
-            '2 contenus externes de cette page ne sont pas affichés dans la démo. Seuls les lecteurs vidéo et les cartes le sont.' &&
+          texte === '2 contenus externes de cette page ne sont pas affichés dans la démo.' &&
             (await band.getAttribute('role')) === 'status',
           `F : éditeur, ligne neutre, deux cadres comptés (« ${texte} »)`,
         );
