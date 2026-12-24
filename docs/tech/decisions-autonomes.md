@@ -3829,3 +3829,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Une réponse JSONP n'est pas gardée : c'est un script qui porte des données, elle échapperait au remplacement des
   données personnelles. Elle suit le chemin d'avant (le vrai site).
 - Un code lu par `fetch` ou XHR est rendu enveloppé, comme les autres scripts : évalué, il voit l'adresse d'origine.
+
+## 24 décembre 2026 : cadres du même site en page vivante (L20, lots C et D)
+
+- C et D sont livrés ensemble : un cadre rempli par un script est retrouvé par l'identifiant de son élément, avec le même
+  mécanisme que les autres. Je n'ai pas attendu la mesure d'EspoCRM, qui dépend du relevé de l'extension.
+- « Même site » veut dire même origine (protocole, hôte et port) : c'est ce que l'extension peut lire.
+- Un cadre rempli par un script est rendu visible même si l'éditeur qui l'a créé reste masqué. Avec TinyMCE, la barre
+  d'outils manque : à montrer à l'UX quand l'extension relèvera ces cadres.

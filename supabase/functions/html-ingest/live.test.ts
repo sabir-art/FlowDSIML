@@ -180,3 +180,65 @@ Deno.test('live : scripts à la demande (L23), gardés une fois, bornés, dossie
   }));
   assertEquals(parseLive({ ...base(), chunks: lourds }), { error: 'TOO_BIG' });
 });
+
+// ───────────────────────── Cadres du même site (L20) ─────────────────────────
+
+const propre = (h: string) => h.replace(/<script[\s\S]*?<\/script>/gi, '');
+const cadre = () => ({
+  id: 'f1',
+  url: 'https://app.example.com/cadre',
+  live: {
+    html: '<html><body><p>Cadre</p><script data-fd-script="s1"></script><script>non()</script></body></html>',
+    scripts: [{ id: 's1', code: 'oui()', keep: true, category: 'page' }],
+    responses: [],
+  },
+  fixed: '<p>Copie</p><script>non()</script>',
+});
+
+Deno.test('live : cadre du même site, mêmes contrôles que la page, copie fixe nettoyée', () => {
+  const v = base();
+  v.html = v.html.replace(
+    '<h1>',
+    '<iframe data-fd-frame="f1" src="https://ailleurs.example/" srcdoc="<b>x</b>" sandbox="" allow="camera" ' +
+      'onload="fuite()" title="A > B" width="300" style="border:0"></iframe>' +
+      '<iframe data-fd-frame="f9" title="non déclaré"></iframe><iframe src="/libre">x</iframe><iframe src="/ouvert"><h1>',
+  );
+  const r = parseLive({ ...v, frames: [cadre()] }, propre);
+  assert('record' in r);
+  assertEquals(
+    r.record.html.match(/<iframe[^]*?<\/iframe>/g),
+    ['<iframe data-fd-frame="f1" title="A > B" width="300" style="border:0"></iframe>'],
+    'seul le cadre déclaré reste, sans adresse, contenu ni droit',
+  );
+  assert(!/<iframe(?! data-fd-frame="f1")/.test(r.record.html), 'aucune autre balise, même non fermée');
+  const f = r.record.frames![0]!;
+  assert(!/non\(\)/.test(f.live!.html) && f.live!.url === 'https://app.example.com/cadre');
+  assertEquals(f.fixed, '<p>Copie</p>');
+  assert(liveUrls(r.record).includes('https://app.example.com/cadre'));
+  assertEquals(applyFlags(r.record, new Set(['https://app.example.com/cadre'])).frames, []);
+});
+
+Deno.test('live : cadres refusés (autre site, forme, nombre, total) ; sans cadre, la clé est absente', () => {
+  const avec = (...frames: unknown[]) => parseLive({ ...base(), frames }, propre);
+  assertEquals(avec({ ...cadre(), url: 'https://ailleurs.example/x' }), { error: 'BAD_REQUEST' });
+  assertEquals(avec({ ...cadre(), id: 'x' }), { error: 'BAD_REQUEST' });
+  assertEquals(avec(cadre(), cadre()), { error: 'BAD_REQUEST' });
+  assertEquals(avec({ id: 'f1', live: cadre().live }), { error: 'BAD_REQUEST' });
+  assertEquals(avec(...Array.from({ length: 11 }, (_, i) => ({ ...cadre(), id: `f${i}` }))), {
+    error: 'TOO_BIG',
+  });
+  // Total commun : 6 cadres de 3 Mo de scripts dépassent 15 Mo
+  const lourd = (i: number) => ({
+    ...cadre(),
+    id: `f${i}`,
+    live: { ...cadre().live, scripts: [{ ...cadre().live.scripts[0], code: 'x'.repeat(LIVE_MAX.script) }] },
+  });
+  assertEquals(avec(...[1, 2, 3, 4, 5, 6].map(lourd)), { error: 'TOO_BIG' });
+  const sans = parseLive(base());
+  assert('record' in sans && !('frames' in sans.record));
+  // Cadre rempli par un script : sa copie fixe seule ; une copie qui n'est pas inerte est écartée
+  const el = parseLive({ ...base(), frames: [{ id: 'f1', el: 'texte_ifr', fixed: '<p>a</p>' }] }, propre);
+  assert('record' in el && el.record.frames![0]!.el === 'texte_ifr');
+  const rejet = parseLive({ ...base(), frames: [{ id: 'f1', el: 'x', fixed: '<p>a</p>' }] }, () => null);
+  assert('record' in rejet && !rejet.record.frames);
+});

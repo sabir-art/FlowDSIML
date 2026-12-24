@@ -1,7 +1,7 @@
 # Enregistrement vivant : scripts à la demande (L23) et cadres du même site (L20)
 
-Conception du 24/12/2026, acceptée le même jour. Lots A (coque) et B (scripts à la demande,
-côté lecteur et réception) codés ; relevé par l'extension (B'), C et D à venir.
+Conception du 24/12/2026, acceptée le même jour. Lots A à D codés côté
+lecteur et réception ; restent les relevés de l'extension (scripts à la demande, cadres).
 Constats de départ : `extension-vrais-sites.md` (sections 18 à 20). Règle à tenir : D16 (page rejouée dans une iframe
 à origine opaque, `sandbox="allow-scripts"` seul, écritures neutralisées).
 
@@ -55,21 +55,27 @@ du chargement, sinon EspoCRM reste incomplet.
 
 ### 3.2 Cadres du même site (L20)
 
-**Enregistrement** : une liste `frames: [{ id, url, mode, page }]`. `page` a la même forme que la page
-(`html`, `scripts`, `modules`, `chunks`, `responses`), sans cadre à l'intérieur.
+**Enregistrement** : une liste `frames: [{ id, url?, el?, live?, fixed? }]`.
 
-| Cas | Proposition |
+- `id` : `f1`, `f2`… Un cadre écrit dans la page est marqué `<iframe data-fd-frame="f1">` dans `html`.
+- `url` : adresse du document, sur la même origine que la page.
+- `el` : attribut `id` de l'élément, pour un cadre sans adresse, rempli par un script.
+- `live` : `{ html, scripts, modules, chunks, responses }`, comme la page, sans cadre à l'intérieur. Demande `url`.
+- `fixed` : copie sans script (celle du lot 17), seule ou en repli de `live`. Il faut au moins l'un des deux.
+
+| Cas | Lecture |
 |---|---|
-| Cadre écrit dans la page | Sa place est marquée `<iframe data-fd-frame="f1">`. Le lecteur y écrit le document gardé. |
-| Cadre créé par un script avec une adresse (ECharts) | `src` est redéfini comme pour les scripts : l'adresse est cherchée dans `frames`. |
-| Cadre créé vide et rempli par un script (TinyMCE) | Impossible en vivant sans partager l'origine, donc **refusé**. Le lecteur y met la copie fixe du cadre, sans script. On voit le texte, on ne peut pas le modifier. |
+| Cadre écrit dans la page | Retrouvé par sa marque. |
+| Cadre créé par un script avec une adresse (ECharts) | Retrouvé par son adresse : exacte, sinon sans ses paramètres si un seul cadre a ce chemin. |
+| Cadre créé vide et rempli par un script (TinyMCE) | Impossible en vivant sans partager l'origine, donc **refusé**. Retrouvé par `el`, il montre sa copie fixe. |
 
-- `mode: "live"` si la source du cadre est lisible, sinon `mode: "fixed"` (copie sans script, déjà faite depuis le
-  lot 17, passée par le nettoyage commun).
 - Le document du cadre est construit par `buildLiveSrcdoc`, comme la page : ses lectures, écritures, stockage et
-  adresse passent par la couche. Ses messages au lecteur (`nav`, `health`) ne sont pas relayés.
-- **Limite** : la page et son cadre ne peuvent plus se lire directement (`parent.maFonction()`). Seul `postMessage`
-  marche, avec l'origine `null`. Un cadre qui en dépend et reste vide passe à sa copie fixe.
+  adresse passent par la couche. Il n'envoie rien au lecteur.
+- Un cadre qui porte `live` et `fixed` montre sa copie fixe s'il est encore vide après 2,5 s.
+- Les cadres à adresse relevés sur une autre page de la démo servent aussi.
+- **Limites** : la page et son cadre ne peuvent plus se lire directement (`parent.maFonction()`) ; seul `postMessage`
+  marche, avec l'origine `null`. Essayé avec un vrai TinyMCE 7 : le texte capturé se voit, mais la barre d'outils de
+  l'éditeur n'apparaît pas, car il ne finit pas son démarrage.
 
 ## 4. Isolation
 
@@ -109,8 +115,8 @@ La règle porte sur les cadres, pas sur les scripts. La coque relaie les message
 | D | Cadre rempli par un script : copie fixe | dev, puis dev extension | e2e TinyMCE |
 
 Le lecteur et la réception passent en ligne avant l'extension : une extension plus récente que le serveur ne casse rien,
-les champs inconnus sont ignorés. A passe en premier, les autres s'appuient dessus. Après A et B, on mesure EspoCRM avant
-de lancer C.
+les champs inconnus sont ignorés. A passe en premier, les autres s'appuient dessus. C et D partagent le même mécanisme et
+sont livrés ensemble. La mesure sur EspoCRM attend le relevé de l'extension.
 
 ## 7. Décisions prises (chef d'orchestre, 24/12)
 

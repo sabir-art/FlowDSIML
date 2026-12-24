@@ -2,6 +2,44 @@
  * Lecture vivante : cadres enfants de la page rejouée, adresses admises et garde (D16, lot A ; voir liveShell.ts).
  */
 
+// ───────────────────────── Cadres capturés ─────────────────────────
+
+/**
+ * Cadre du même site gardé avec la page (L20). On le retrouve par sa marque dans le document (data-fd-frame), par son
+ * adresse (cadre créé par un script) ou par l'identifiant de son élément (cadre créé vide et rempli par un script).
+ */
+export interface LiveFrameDoc<Page> {
+  id: string;
+  /** Adresse d'origine du document (absente d'un cadre rempli par un script). */
+  url?: string;
+  /** Attribut id de l'élément, pour un cadre sans adresse. */
+  el?: string;
+  /** Document rejoué avec ses scripts. */
+  live?: Page;
+  /** Copie fixe, sans script : seule, ou montrée si le document vivant reste vide. */
+  fixed?: string;
+}
+
+/**
+ * Cadres d'une page : les siens, puis ceux des autres pages de la démo, par leur adresse seulement (leurs marques et
+ * leurs identifiants n'ont de sens que dans leur page).
+ */
+export function mergeFrames<Page, T extends { frames?: LiveFrameDoc<Page>[] }>(
+  page: T,
+  all: readonly T[],
+): LiveFrameDoc<Page>[] {
+  const out = [...(page.frames ?? [])];
+  const seen = new Set(out.map((f) => f.url));
+  for (const p of all)
+    for (const f of p === page ? [] : (p.frames ?? [])) {
+      if (!f.url || seen.has(f.url)) continue;
+      seen.add(f.url);
+      const { el: _el, ...rest } = f;
+      out.push({ ...rest, id: '' });
+    }
+  return out;
+}
+
 // ───────────────────────── Adresses admises ─────────────────────────
 
 /** Pays de Google Maps admis : une règle « frame-src » ne sait pas écrire « google.* ». */
@@ -27,16 +65,38 @@ export const FRAME_SOURCES: readonly string[] = [
 // ───────────────────────── Garde des cadres ─────────────────────────
 
 /**
- * Fonction (texte ES5, écrite dans LIVE_SHIM) appelée avec la fonction qui rend absolue une adresse et celle qui
- * fabrique la tête d'un document enfant. Les accès directs (src, srcdoc, setAttribute) sont traités sur le moment ; un
+ * Fonction (texte ES5, écrite dans LIVE_SHIM) appelée avec la fonction qui rend absolue une adresse, celle qui
+ * fabrique la tête d'un document enfant, les cadres capturés ({ id, url, el, live, fixed } : documents prêts à écrire)
+ * et la fonction qui normalise une adresse. Les accès directs (src, srcdoc, setAttribute) sont traités sur le moment ; un
  * cadre écrit en HTML, cloné ou modifié autrement l'est par l'observateur, avant que le navigateur ne l'ouvre.
  */
-export const LIVE_FRAMES = `function (abs, headOf) {
+export const LIVE_FRAMES = `function (abs, headOf, kept, key) {
   if (typeof HTMLIFrameElement === 'undefined') return;
   var OK = ${JSON.stringify(FRAME_SOURCES)};
   var IP = HTMLIFrameElement.prototype, set0 = Element.prototype.setAttribute, get0 = Element.prototype.getAttribute;
   var srcD = Object.getOwnPropertyDescriptor(IP, 'src'), docD = Object.getOwnPropertyDescriptor(IP, 'srcdoc');
   if (!srcD || !docD) return;
+  // Cadres capturés : par marque, par adresse (exacte, sinon même chemin s'il est seul) et par identifiant d'élément
+  var byMark = {}, byUrl = {}, byPath = {}, byEl = {}, shown = [];
+  (kept || []).forEach(function (f) {
+    if (f.id) byMark[f.id] = f;
+    if (f.el) byEl[f.el] = f;
+    if (f.url) { var k = key('GET', f.url), p = k.split('?')[0]; byUrl[k] = f; byPath[p] = p in byPath ? null : f; }
+  });
+  function byAddress(u) { var k = key('GET', u); return byUrl[k] || byPath[k.split('?')[0]] || null; }
+  function show(el, f) {
+    shown = shown.filter(function (x) { return x.el !== el; });
+    if (f.live && f.fixed) shown.push({ el: el, f: f });
+    // Cadre rempli par un script : l'éditeur qui l'a créé reste souvent masqué, faute d'avoir pu démarrer
+    if (!f.url) el.style.setProperty('visibility', 'visible', 'important');
+    put(el, f.live || f.fixed);
+  }
+  // Document vivant resté vide (il lisait sa page directement, ce que l'isolation interdit) : sa copie fixe
+  addEventListener('message', function (e) {
+    if (!e.data || e.data.fd !== 1 || e.data.t !== 'empty') return;
+    e.stopImmediatePropagation();
+    shown.forEach(function (x) { if (x.el.contentWindow === e.source) put(x.el, x.f.fixed); });
+  });
   /** Ce que la page a demandé, par cadre : { src, srcdoc } (elle relit ses propres valeurs). */
   var asked = new WeakMap(), done = new WeakMap(), head = null;
   function ask(el) { var a = asked.get(el); if (!a) asked.set(el, a = {}); return a; }
@@ -48,12 +108,17 @@ export const LIVE_FRAMES = `function (abs, headOf) {
     return html.slice(0, at) + head + html.slice(at);
   }
   function put(el, doc) { done.set(el, doc); set0.call(el, 'srcdoc', doc); }
-  function setDoc(el, v) { v = String(v); ask(el).srcdoc = v; put(el, guarded(v)); }
+  function setDoc(el, v) {
+    v = String(v); ask(el).srcdoc = v;
+    if (el.id && byEl[el.id]) show(el, byEl[el.id]); else put(el, guarded(v));
+  }
   function setSrc(el, v) {
     v = String(v);
     var a = ask(el), u = abs(v), href = u ? u.href : '';
     a.src = v;
     if (a.srcdoc !== undefined) return;
+    var f = byAddress(v);
+    if (v.trim() && f) { show(el, f); return; }
     if (!v.trim() || /^about:blank/i.test(href)) { drop(el); set0.call(el, 'src', v); return; }
     if (/^javascript:/i.test(href)) { drop(el); set0.call(el, 'src', 'about:blank'); return; }
     if (OK.some(function (p) { return href.indexOf(p) === 0; })) { drop(el); set0.call(el, 'src', href); return; }
@@ -64,6 +129,10 @@ export const LIVE_FRAMES = `function (abs, headOf) {
   function check(el) {
     var d = get0.call(el, 'srcdoc'), s = get0.call(el, 'src'), a = ask(el);
     if (d !== null) { if (d !== done.get(el)) setDoc(el, d); return; }
+    // Marque écrite à la capture : le document gardé, et l'adresse d'origine que la page relit
+    var f = byMark[get0.call(el, 'data-fd-frame')];
+    if (f && a.src === undefined && s === null) { if (f.url) a.src = f.url; show(el, f); return; }
+    if ((s === null || s === '' || s === 'about:blank') && el.id && byEl[el.id]) { show(el, byEl[el.id]); return; }
     if (s !== null && !(a.src !== undefined && (s === a.src || s === 'about:blank' || OK.some(function (p) { return s.indexOf(p) === 0; })))) setSrc(el, s);
   }
   Object.defineProperty(IP, 'src', {

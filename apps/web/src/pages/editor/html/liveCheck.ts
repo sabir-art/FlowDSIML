@@ -5,6 +5,7 @@ import {
   htmlText,
   liveVerdict,
   mergeChunks,
+  mergeFrames,
   mergeResponses,
   parseFromFrame,
   type LivePage,
@@ -41,6 +42,7 @@ async function probe(liveUrl: string, fixedUrl: string, others: readonly string[
     ...own,
     responses: mergeResponses(own, all),
     chunks: mergeChunks(own, all),
+    frames: mergeFrames<LivePage, LivePage>(own, all),
   });
   const fixed = fetch(fixedUrl).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))));
   const frame = document.createElement('iframe');

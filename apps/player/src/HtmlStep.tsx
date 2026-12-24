@@ -11,6 +11,7 @@ import {
   liveVerdict,
   buildSrcdoc,
   mergeChunks,
+  mergeFrames,
   mergeResponses,
   pageKey,
   parseFromFrame,
@@ -247,6 +248,7 @@ export function HtmlStep({
         ...own.page,
         responses: mergeResponses(own.page, pages),
         chunks: mergeChunks(own.page, pages),
+        frames: mergeFrames<LivePage, LivePage>(own.page, pages),
       });
     };
     setIsLive(false);
