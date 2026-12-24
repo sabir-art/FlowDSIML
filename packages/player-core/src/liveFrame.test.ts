@@ -5,6 +5,7 @@ import {
   absoluteImports,
   buildLiveSrcdoc,
   modulePrelude,
+  virtualDocLocation,
   wrapScript,
   type LivePage,
 } from './liveFrame';
@@ -118,7 +119,7 @@ describe('Lecture vivante (liveFrame), D16 : aucun script bloqué', () => {
       {
         url: 'https://site.example/assets/chunk-a.js',
         code:
-          'const window = globalThis.__fdWindow, self = globalThis.__fdWindow, location = globalThis.__fdLocation;\n' +
+          'const window = __fdWindow, self = __fdWindow, globalThis = __fdWindow, location = __fdLocation;\n' +
           'export const a=window.location.pathname;',
       },
     ]);
@@ -136,12 +137,24 @@ describe('Lecture vivante (liveFrame), D16 : aucun script bloqué', () => {
 
   it('en-tête de module : un nom que le module déclare lui-même n’est pas redéclaré', () => {
     expect(modulePrelude('x()')).toBe(
-      'const window = globalThis.__fdWindow, self = globalThis.__fdWindow, location = globalThis.__fdLocation;\n',
+      'const window = __fdWindow, self = __fdWindow, globalThis = __fdWindow, location = __fdLocation;\n',
     );
     expect(modulePrelude('const self = this; let location = 1;')).toBe(
-      'const window = globalThis.__fdWindow;\n',
+      'const window = __fdWindow, globalThis = __fdWindow;\n',
     );
     expect(wrapScript({ id: 'c', code: 'a = "</script>"' })).not.toContain('</script>');
+  });
+
+  it('lot C r109 : document.location réécrit vers la location virtuelle (lecture et affectation), pas les homonymes', () => {
+    expect(virtualDocLocation('a=document.location.pathname;document.location="/x"')).toBe(
+      'a=__fdScope.location.pathname;__fdScope.location="/x"',
+    );
+    expect(virtualDocLocation('frame.document.location;mydocument.location;document.locationBar')).toBe(
+      'frame.document.location;mydocument.location;document.locationBar',
+    );
+    expect(wrapScript({ id: 'c', code: 'r(document.location.pathname)' })).toContain(
+      'r(__fdScope.location.pathname)',
+    );
   });
 
   it('données de rejeu : « </script> » d’une réponse ne ferme pas la balise', async () => {

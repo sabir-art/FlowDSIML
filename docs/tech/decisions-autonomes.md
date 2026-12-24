@@ -3725,3 +3725,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   originaux masqués). « ← » et Échap vident et referment la recherche (barre compacte seulement) : sinon un champ non
   vide ne se refermerait jamais. Fermée, « Prise en main » rend le focus à « Actions de la page » quand son bouton
   est replié.
+- Lot C r109 (site Vite en « 404 » au rejeu vivant, sans la capture du site sous la main) : deux accès à l'adresse
+  échappaient à la location virtuelle. `globalThis.location` dans un module (l'en-tête ne remplaçait pas
+  `globalThis`) et `document.location` (propriété figée du navigateur, impossible à redéfinir) : un routeur qui les
+  lit voit about:srcdoc et affiche sa page 404. Correctif : `globalThis` ajouté à l'en-tête des modules, et
+  `document.location` réécrit en `__fdScope.location` dans le code des scripts et des modules. À confirmer sur la
+  capture du dev extension.
