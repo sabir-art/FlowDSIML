@@ -250,7 +250,7 @@ const carte = (popup) =>
   await p3.waitForSelector('#unsent:not([hidden])').catch(() => undefined);
   c = await carte(p3);
   ok(
-    /^L’envoi s’est arrêté à 1 sur 3 Catalogue · espace Acme La première étape est déjà dans la démo\. Elle est toujours dans ce navigateur\. Choisissez avant d’en commencer une autre\. Reprendre l’envoi Supprimer$/.test(
+    /^L’envoi s’est arrêté à 1 sur 3 Catalogue · espace Acme La première étape est déjà dans la démo\. Le reste est toujours dans ce navigateur\. Choisissez avant d’en commencer une autre\. Reprendre l’envoi Supprimer$/.test(
       c.texte,
     ),
     `envoi coupé en cours : la carte dit où il s’est arrêté et propose « Reprendre l’envoi » (${c.texte})`,

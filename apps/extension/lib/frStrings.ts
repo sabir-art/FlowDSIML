@@ -138,6 +138,8 @@ export const fr = {
   unsentAlready_one: 'La première étape est déjà dans la démo.',
   unsentAlready_other: 'Les {{done}} premières étapes sont déjà dans la démo.',
   unsentHint: 'Elle est toujours dans ce navigateur. Choisissez avant d’en commencer une autre.',
+  // Envoi coupé en cours : une partie est déjà dans la démo
+  unsentHintRest: 'Le reste est toujours dans ce navigateur. Choisissez avant d’en commencer une autre.',
   unsentCheck: 'Vérifier et envoyer',
   unsentResume: 'Reprendre l’envoi',
   unsentDelete: 'Supprimer',

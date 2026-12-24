@@ -1,3 +1,5 @@
+import { isLive } from '@/lib/live';
+import { receiveLive } from '@/lib/liveFlow';
 import { clearHtmlPlan, clearPlan, clearVideoPlan } from '@/lib/sendPlan';
 import { DRAFT_KEY, discardUnsent, findUnsent, resumeUnsent, type Draft } from '@/lib/unsent';
 import { isConnect } from '@/lib/appConnect';
@@ -249,6 +251,8 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
   if (await findUnsent()) throw new Error(strings.unsentBlocks);
   // Plus rien n'attend : un plan d'envoi resté d'une capture abandonnée ne doit pas servir à la suivante
   await Promise.all([clearPlan(), clearHtmlPlan(), clearVideoPlan()]);
+  // r013 : l'état « envoyé » de la capture précédente ne vaut plus dès qu'une autre commence
+  await browser.storage.session.remove('fd.sendState');
   await pending.clear();
   const mode = req.mode ?? 'clicks';
   // EXT-02 §5 : la capture part du cadre par défaut de la personne (Réglages de l'extension), sans zone
@@ -389,6 +393,8 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
     // A8 : la page de départ est capturée dès l'injection de la barre
     htmlAwait: mode === 'html',
     series: null,
+    // r013 : la démo que cette capture créera a son identifiant dès maintenant
+    newDemoId: req.fill || req.appendDemo || adding ? null : crypto.randomUUID(),
   });
   if (!(await barReady(req.tabId, mode, req.fakeBar))) return abortStart();
   await saveDraft(state);
@@ -575,7 +581,8 @@ async function onHtmlBar(
     // r080 : la dernière action de la page précédente était une saisie (carte « Saisissez « … » »)
     const typed = prev && !(menu && !prev.clickSel) ? prev.clickTyped : undefined;
     const typedKind = typed !== undefined ? prev?.clickTypedKind : undefined;
-    await htmlStore.put({ ...m.capture, order });
+    // Identifiant de l'étape fixé à la capture (envoi rejouable, étapes montrées en direct)
+    await htmlStore.put({ ...m.capture, order, stepId: crypto.randomUUID() });
     const done = await setState({ steps: order, htmlAwait: false });
     // Pages liées : la page attendue de la série est ajoutée ; la suivante s'ouvre
     const cur = currentPage(s.series);
@@ -791,6 +798,8 @@ async function onExternal(
 ): Promise<Record<string, unknown>> {
   // « Se connecter avec TutoClick » : origine donnée par Chrome seulement, jamais déduite d'une adresse
   if (isConnect(msg)) return receiveConnect(msg, sender.origin);
+  // r013 : l'app montre les étapes de la capture en cours (rien n'est envoyé au serveur)
+  if (isLive(msg)) return receiveLive(msg, sender.origin);
   const from = sender.origin ?? (sender.url ? (originOf(sender.url) ?? undefined) : undefined);
   // EXT-02 §8 : messages de l'ajout d'étapes depuis l'éditeur
   const add = parseAdd(msg, from, originOf(APP_URL));
@@ -835,6 +844,8 @@ function clicksTarget(state: RecordingStatus): Record<string, unknown> {
     appendTitle: state.addTo ? null : (state.appendDemo?.title ?? null),
     // EXT-02 §8 : ajout à la démo ouverte dans l'éditeur
     addTo: state.addTo ?? null,
+    // Nouvelle démo : son identifiant, fixé au démarrage
+    demoId: state.newDemoId ?? null,
   };
 }
 
@@ -860,6 +871,8 @@ async function htmlTarget(state: RecordingStatus): Promise<Record<string, unknow
     folderId: state.folderId ?? null,
     // EXT-02 §8 : ajout à la démo ouverte dans l'éditeur (étapes HTML)
     addTo: state.addTo ?? null,
+    // Nouvelle démo : son identifiant, fixé au démarrage
+    demoId: appendTo ? null : (state.newDemoId ?? null),
   };
 }
 

@@ -61,6 +61,7 @@ export function createUnsentCard(opts: {
       ? fill(u.sent === 1 ? strings.unsentAlready_one : strings.unsentAlready_other, { done: u.sent })
       : [when, space].filter(Boolean).join(' · ');
     $('unsent-l2').hidden = !$('unsent-l2').textContent;
+    $('unsent-hint').textContent = stopped ? strings.unsentHintRest : strings.unsentHint;
     $('unsent-resume').textContent = stopped ? strings.unsentResume : strings.unsentCheck;
     // Confirmation : ce qui sera perdu, et ce qui reste dans la démo si l'envoi avait commencé
     $('unsent-lost').textContent = video

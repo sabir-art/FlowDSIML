@@ -1656,6 +1656,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/connexion-app.e2e.cjs | tee /tmp/e2e-ext-connexion-app.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-connexion-app.log
+      - name: 'Étapes en direct (r013) : l’app lit la capture en cours, vignettes floutées, identifiants fixés au démarrage, rien n’est envoyé'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/capture-direct.e2e.cjs | tee /tmp/e2e-ext-capture-direct.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-capture-direct.log
       - name: 'Capture guidée d’une démo à compléter (L26-04 : étapes « À capturer », barre, popup)'
         if: always()
         env:

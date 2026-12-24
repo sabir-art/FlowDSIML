@@ -182,6 +182,8 @@ export interface RecordingStatus {
   paused: boolean;
   /** Démo créée à l'envoi (après vérification) ; null pendant la capture. */
   demoId: string | null;
+  /** Identifiant de la démo que cette capture créera, fixé au démarrage (null : démo existante visée). */
+  newDemoId?: string | null;
   workspaceId: string | null;
   /** Titre saisi au démarrage, utilisé à la création de la démo. */
   title: string;

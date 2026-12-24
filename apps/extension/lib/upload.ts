@@ -35,6 +35,8 @@ export async function sendCaptures(
     appendTo?: string | null;
     /** L64 §2 : dossier de la nouvelle démo (null : Toutes les démos). */
     folderId?: string | null;
+    /** r013 : identifiant de la nouvelle démo, fixé au démarrage de la capture. */
+    demoId?: string | null;
   },
   onProgress: (done: number) => void,
   /** Identifiants des étapes créées, dans l'ordre (rempli par l'envoi). */
@@ -268,7 +270,12 @@ async function arrived(plan: SendPlan, captureId: string): Promise<void> {
  */
 async function firstPlan(
   captures: PendingCapture[],
-  target: { workspaceId: string; fill?: FillTarget | null; appendTo?: string | null },
+  target: {
+    workspaceId: string;
+    fill?: FillTarget | null;
+    appendTo?: string | null;
+    demoId?: string | null;
+  },
 ): Promise<SendPlan> {
   const plan: SendPlan = {
     captures: captures.map((c) => c.id),
@@ -318,7 +325,8 @@ async function firstPlan(
     plan.demoId = target.appendTo;
     plan.base = await lastPosition(plan.demoId);
   } else {
-    plan.demoId = crypto.randomUUID();
+    // Identifiant fixé au démarrage de la capture (r013), sinon tiré ici
+    plan.demoId = target.demoId ?? crypto.randomUUID();
     plan.newDemo = true;
   }
   return plan;

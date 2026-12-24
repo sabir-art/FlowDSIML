@@ -119,6 +119,8 @@ export async function sendHtml(
     appendTo?: string;
     /** L64 §2 : dossier de la nouvelle démo. */
     folderId?: string | null;
+    /** r013 : identifiant de la nouvelle démo, fixé au démarrage de la capture. */
+    demoId?: string | null;
     /** Pages liées B : pages du site non ajoutées (décochées, en échec), pour le plan du Sandbox. */
     skipped?: Array<{ url: string; title: string; reason: 'unchecked' | '404' | 'timeout' }>;
   },
@@ -135,10 +137,11 @@ export async function sendHtml(
   if (!plan)
     plan = {
       pages: orders,
-      demoId: target.appendTo ?? crypto.randomUUID(),
+      demoId: target.appendTo ?? target.demoId ?? crypto.randomUUID(),
       newDemo: !target.appendTo,
       first: 0,
-      stepIds: Object.fromEntries(orders.map((o) => [o, crypto.randomUUID()])),
+      // Identifiant fixé à la capture (r013), sinon tiré ici
+      stepIds: Object.fromEntries(ordered.map((p) => [p.order, p.stepId ?? crypto.randomUUID()])),
       hotspots: Object.fromEntries(orders.map((o) => [o, crypto.randomUUID()])),
       files: {},
       done: [],

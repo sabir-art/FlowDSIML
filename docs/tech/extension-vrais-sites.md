@@ -437,6 +437,26 @@ Non vérifié sur une vraie base depuis l'extension : le remplacement d'une imag
 un fichier du stockage (règle `captures_update`, existante d'après le dev principal). À couvrir par l'essai
 de bout en bout sur les vraies images de Supabase.
 
+### Étapes en direct pendant la capture (r013, voie A), part de l'extension
+
+Contrat : `docs/tech/capture-en-direct.md` §4.2 (dev principal). L'app interroge l'extension par le canal
+existant (origine exacte de l'app, schéma strict, aucune permission de plus) ; l'extension ne pousse rien et
+**rien n'est envoyé au serveur** avant « Envoyer ».
+
+- `fd:live` : état (`none`, `recording`, `paused`, `review`, `sending`, `stopped`, `sent` pendant 10 s), démo
+  (identifiant **fixé au démarrage**), liste complète des étapes dans l'ordre, vignettes des seules étapes que
+  l'app n'a pas (20 et 1 Mo au plus par réponse).
+- Vignette de 320 px fabriquée à la demande, jamais au clic : **toutes** les zones repérées y sont floutées,
+  même celles que la personne décochera à la vérification. `fd:live-image` rend l'étape en 1 280 px, même flou.
+- Titre : celui de la page, sauf si une donnée personnelle y est reconnue (e-mail, téléphone…) : « Étape n ».
+  Limite : un nom propre dans un titre de page n'est pas reconnu par ces motifs ; il n'est montré qu'à la
+  personne qui capture, dans son navigateur.
+- Copies HTML et Sandbox : pas d'image, l'étape porte son identifiant (fixé à la copie) et son nom.
+- `fd:live-focus` : met devant l'onglet de la capture, ou celui de la vérification.
+- Code : `lib/live.ts` (contrat, pur, testé), `lib/liveFlow.ts` (état lu dans le stockage, vignettes).
+  Test : `e2e/capture-direct.e2e.cjs` (19 contrôles), dont « la démo et les étapes créées à l'envoi portent
+  les identifiants annoncés pendant la capture ».
+
 ### Laissé tel quel, et pourquoi
 
 | | Limite | Décision |

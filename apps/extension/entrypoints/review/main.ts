@@ -1,3 +1,4 @@
+import { markSending, markSent, markStopped } from '@/lib/liveFlow';
 import '@flowdsiml/ui/tokens.css';
 import './style.css';
 import { browser } from 'wxt/browser';
@@ -610,6 +611,8 @@ $('send').addEventListener('click', async () => {
   const ordered = [...captures].sort((a, b) => a.order - b.order);
   try {
     const created: string[] = [];
+    // r013 : l'app qui montre la capture sait que l'envoi est en cours, coupé, ou fini
+    await markSending();
     const demoId = await sendCaptures(
       ordered,
       { ...target, appendTo: target.addTo?.demoId ?? target.appendTo ?? null },
@@ -619,6 +622,7 @@ $('send').addEventListener('click', async () => {
       },
       created,
     );
+    await markSent(demoId);
     await pending.clear();
     await browser.storage.local.remove('fd.review');
     // L'app lit l'état de l'extension (version, dernière capture, dernière démo)
@@ -662,6 +666,7 @@ $('send').addEventListener('click', async () => {
     await showSelf();
     location.href = editor;
   } catch (err) {
+    await markStopped();
     toBar({ type: 'fd:send-done' });
     await showSelf();
     $('error').hidden = false;
