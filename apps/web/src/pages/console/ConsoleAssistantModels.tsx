@@ -34,6 +34,8 @@ export type { Rule };
 interface AsstState {
   models: AsstRow[];
   rules: Record<Rule, string>;
+  /** r103 : modèles des fournisseurs compatibles, montrés mais pas encore proposables (agent, Auto). */
+  customs?: Array<{ id: string; label: string; via: string }>;
 }
 /**
  * Spec UX §4 : modèles proposés dans l'assistant (ordre, case Proposer, étiquette), règles d'« Auto » par niveau
@@ -144,6 +146,12 @@ export function AssistantModels({
           {m.proposed ? m.label : t('console.ai.notProposed', { name: m.label })}
         </option>
       ))}
+      {/* r103 : visibles, non proposables ; la raison sous l'entrée (même motif que r114) */}
+      {(st.customs ?? []).map((c) => (
+        <option key={c.id} value={c.id} disabled data-description={t('console.ai.custom.notYet')}>
+          {c.label}
+        </option>
+      ))}
     </>
   );
   return (
@@ -237,6 +245,24 @@ export function AssistantModels({
                     <ArrowDown aria-hidden="true" />
                   </button>
                 </span>
+              </li>
+            ))}
+            {/* r103 : modèles compatibles, montrés grisés avec la raison (P3-agent les rendra proposables) */}
+            {(st.customs ?? []).map((c) => (
+              <li key={c.id} className="console-ai-asrow is-off">
+                <span aria-hidden="true" />
+                <input
+                  type="checkbox"
+                  id={`ai-as-p-${c.id}`}
+                  checked={false}
+                  disabled
+                  aria-describedby={`ai-as-why-${c.id}`}
+                  onChange={() => undefined}
+                />
+                <label htmlFor={`ai-as-p-${c.id}`} className="console-ai-name">
+                  <b>{c.label}</b>
+                  <small id={`ai-as-why-${c.id}`}>{t('console.ai.custom.notYetVia', { name: c.via })}</small>
+                </label>
               </li>
             ))}
           </ol>

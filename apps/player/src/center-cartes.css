@@ -124,3 +124,29 @@
 .fc .cov.fc-cov--off .fc-shot {
   opacity: 0.6;
 }
+/* r125 : démo du Catalogue sans capture, l'illustration de son type (dessin partagé avec Mes démos,
+   packages/player-core/typeArt). Les variables --art-* reprennent les jetons de la page publique ; l'accent suit la
+   couleur de l'espace (--brand). */
+.fc-art {
+  position: absolute;
+  inset: 0;
+  --art-bg: var(--c-sunken);
+  --art-page: var(--c-surface);
+  --art-a: var(--c-border);
+  --art-b: var(--c-strong);
+  --art-dark: var(--c-text);
+  --art-line: var(--c-muted);
+  --art-accent: var(--brand);
+  --art-on-accent: var(--brand-on);
+  /* Bandeau plus large que le dessin (16:10) : le fond prolonge celui de l'illustration */
+  background: var(--art-bg);
+}
+/* Sombre : le cadre de la vidéo reste plus foncé que le fond */
+.ctr[data-theme='dark'] .fc-art {
+  --art-dark: var(--c-bg);
+}
+.fc-art__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

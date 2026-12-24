@@ -101,8 +101,8 @@ const page = (h1) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"
     await p.getByRole('button', { name: /Sélectionner les semblables/ }).click();
     await p.waitForTimeout(300);
     ok(
-      (await p.locator('.html-crumbs').textContent()).includes('3 éléments b.value'),
-      'semblables : le fil affiche «\u202f3 éléments b.value\u202f»',
+      (await p.locator('.html-crumbs').textContent()).replace(/\s+/g, ' ').includes('3 éléments · Texte'),
+      'semblables : le fil affiche «\u202f3 éléments · Texte\u202f» (r109 B1)',
     );
     const outlined = await frame
       .locator('[data-fd-ui]')

@@ -263,6 +263,16 @@ export async function publishDemo(
     if (!file) continue;
     res.copies.push({ from: v.voice_path!, to: `${demoId}/assets/voice-${file}`, bucket: 'voices' });
   }
+  // r108 : vignette choisie, déjà faite comme l'image publiée (masques incrustés) : copiée telle quelle. La base
+  // ne la met dans le manifeste que si le chemin est dans l'espace (migration 20261224110000).
+  const cover = typeof res.manifest.cover === 'string' ? res.manifest.cover : null;
+  if (cover) {
+    const d = await supabase.from('demos').select('cover_path').eq('id', demoId).single();
+    if (d.error) throw d.error;
+    // Changée entre-temps : la vignette de cette version n'est plus là, on ne copie pas un autre fichier
+    if (d.data.cover_path?.endsWith(`/${cover.slice('assets/'.length)}`))
+      res.copies.push({ from: d.data.cover_path, to: `${demoId}/${cover}` });
+  }
   // Masques et recadrage par chemin publié (<demo>/assets/…), pour les appliquer dans les pixels.
   // Dette 1 : une capture recadrée est découpée au cadre (cut) et publiée sous son nom « …-r.webp ».
   const burnByPath = new Map<string, { blurs: Mask[]; crop: Frame | null; cut: Frame | null }>(

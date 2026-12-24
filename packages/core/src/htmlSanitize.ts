@@ -28,6 +28,12 @@ const BAD_URL = /^\s*(javascript|vbscript|data:(?!image\/(png|jpe?g|gif|webp|svg
 const CSS_HITS =
   /@import|expression\s*\(|(behavior|-moz-binding)\s*:|url\(\s*['"]?\s*(javascript|vbscript):/gi;
 
+/**
+ * L21 : position de défilement d'une zone interne, « haut,gauche » en pixels entiers, posée par l'extension dans
+ * `data-fd-scroll` et reposée au rendu (packages/player-core/src/htmlFrame.ts). Toute autre valeur est retirée.
+ */
+const SCROLL_POS = /^\d{1,7},\d{1,7}$/;
+
 /** L49 §3 : compteurs du rapport d'analyse de sécurité d'une page HTML capturée. */
 export interface HtmlSecurityCounts {
   scripts: number;
@@ -121,6 +127,10 @@ export function sanitizeDom(root: Element, pageUrl?: string): HtmlSecurityCounts
       }
       if (name === 'autofocus' || name === 'nonce' || name === 'integrity') {
         el.removeAttribute(a.name);
+        continue;
+      }
+      if (name === 'data-fd-scroll') {
+        if (tag === 'html' || tag === 'body' || !SCROLL_POS.test(a.value)) el.removeAttribute(a.name);
         continue;
       }
       if (URL_ATTRS.includes(name) && BAD_URL.test(a.value)) {

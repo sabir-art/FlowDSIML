@@ -229,7 +229,17 @@ const APP_PAGES = [
     name: 'Démos · prise en main',
     route: '/#/',
     open: async (p) => {
-      await p.locator('#onb-toggle').click();
+      // r109 B5 : sous 768 px, l'entrée est repliée dans « Actions de la page » (barre mobile)
+      const ring = p.locator('#onb-toggle');
+      await ring.waitFor({ state: 'attached' });
+      if (await ring.isVisible()) await ring.click();
+      else {
+        await p.getByRole('button', { name: 'Actions de la page' }).click();
+        await p
+          .locator('.fd-page-header__menu')
+          .getByRole('menuitem', { name: /^Prise en main/ })
+          .click();
+      }
       await p.locator('#onb-panel').waitFor();
     },
   },

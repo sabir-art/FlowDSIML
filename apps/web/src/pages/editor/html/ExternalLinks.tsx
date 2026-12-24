@@ -6,6 +6,7 @@ import type { DemoEditor } from '../useDemoEditor';
 import type { StepRow } from '../types';
 import { opOn, removeOp, upsertOp } from './htmlModel';
 import { stepSecurity } from './HtmlSecurity';
+import { linkLabel } from './linkLabel';
 
 interface MetaLink {
   sel: string;
@@ -53,7 +54,8 @@ export function ExternalLinks({
       <div className="sec-title">{t('extLinks.title', { count: links.length })}</div>
       <ul className="xlinks-list">
         {links.map((l) => {
-          const text = (l.label ?? '').trim() || t('extLinks.untitled');
+          // P8 : texte visible seul, sans le title de l'icône en double
+          const text = linkLabel(l.label) || t('extLinks.untitled');
           const op = opOn(step, l.sel, 'extlink');
           const secure = EXTLINK_RE.test(l.href) && l.href.length <= 2000;
           return (

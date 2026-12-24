@@ -783,6 +783,8 @@ export const manifestSchema = z.object({
   /** A8 : démo guidée ou Sandbox (navigation libre entre pages HTML reliées). */
   kind: fallback(z.enum(['guided', 'sandbox']), 'guided'),
   sandbox: nullOrDrop(sandboxSchema),
+  /** r108 : vignette choisie (« assets/cover-… »), pour les catalogues ; absente : image de la 1re étape. */
+  cover: nullOrDrop(z.string().check(z.regex(/^assets\/cover-[\w.-]+$/))),
   voice: fallback(voiceSettingsSchema, {
     captions: true,
     player: 'bubble',

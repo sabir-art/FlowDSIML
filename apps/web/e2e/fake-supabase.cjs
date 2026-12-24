@@ -2299,6 +2299,38 @@ async function install(page, state = seed()) {
           }
           return json(route, 200, id);
         }
+        // r107 : actions groupées (même contrat que la RPC : { done: [{ id, was, folder }], refused: [{ id, reason }] }).
+        // state.bulkRefuse : ids refusés pour « droits insuffisants » (résultat partiel)
+        case 'demos_bulk': {
+          const done = [];
+          const refused = [];
+          state.lastBulk = a;
+          for (const id of a.p_ids || []) {
+            const d = t.demos.find((x) => x.id === id);
+            if (!d || (a.p_action === 'restore') !== !!d.deleted_at) {
+              refused.push({ id, reason: 'not_found' });
+              continue;
+            }
+            if ((state.bulkRefuse || []).includes(id)) {
+              refused.push({ id, reason: 'forbidden' });
+              continue;
+            }
+            done.push({ id, was: d.status, folder: d.folder_id ?? null });
+            if (a.p_action === 'archive') d.status = 'archived';
+            else if (a.p_action === 'unarchive' && d.status === 'archived') d.status = 'draft';
+            else if (a.p_action === 'delete') d.deleted_at = new Date().toISOString();
+            else if (a.p_action === 'restore') d.deleted_at = null;
+            else if (a.p_action === 'move') d.folder_id = a.p_folder ?? null;
+          }
+          return json(route, 200, { done, refused });
+        }
+        case 'demos_status_restore': {
+          for (const it of a.p_items || []) {
+            const d = t.demos.find((x) => x.id === it.id);
+            if (d) d.status = it.status === 'published' && !d.current_version_id ? 'draft' : it.status;
+          }
+          return json(route, 200, null);
+        }
         case 'publish_demo': {
           const d = t.demos.find((x) => x.id === a.p_demo);
           const steps = t.steps.filter((s) => s.demo_id === d.id).sort((x, y) => x.position - y.position);
@@ -4226,6 +4258,12 @@ function aiConsole(state, body, route, json) {
     { fn: 'captions', cap: 'stt', def: 'scribe_v1', provider: 'elevenlabs', features: ['captions'] },
   ];
   const chosenOf = (state.aiFnModels ??= {});
+  // r103 P3 : modèles des fournisseurs compatibles (« custom-… »), pour les fonctions de texte sauf l'assistant
+  const customs = () =>
+    (state.aiCustom ?? []).flatMap((p) =>
+      p.models.map((m) => ({ id: `custom-${m.id}`, label: m.upstream, via: p.name })),
+    );
+  const customOk = (d) => d.cap === 'text' && d.fn !== 'assistant';
   const functions = () => {
     const keyed = new Set(Object.keys(labels).filter((id) => keys[id] || env.includes(id)));
     const out = FNS.map((d) => {
@@ -4239,6 +4277,12 @@ function aiConsole(state, body, route, json) {
         cost: m.cost,
         available: keyed.has(m.provider),
       }));
+      if (customOk(d))
+        choices.push(
+          ...customs().map((c) => ({ ...c, provider: 'custom', speed: 0, cost: 0, available: true })),
+        );
+      if (pick.startsWith('custom-') && customOk(d) && customs().some((c) => c.id === pick))
+        return { ...base, choices, status: 'active', model: pick, provider: null };
       if (pick === 'auto')
         return {
           ...base,
@@ -4289,7 +4333,7 @@ function aiConsole(state, body, route, json) {
         provider: 'anthropic',
         available: keyed.has('anthropic'),
       }));
-    return { models, rules: { ...rules } };
+    return { models, rules: { ...rules }, customs: customs() };
   };
   if (body.action === 'console_assistant') return json(route, 200, { result: asstState() });
   const RULE = {
@@ -4367,7 +4411,8 @@ function aiConsole(state, body, route, json) {
     const d = FNS.find((x) => x.fn === body.fn);
     if (!d) return json(route, 400, { error: 'BAD_FUNCTION' });
     const model = body.model === null || body.model === d.def ? null : body.model;
-    if (model !== null && !CAT.some((m) => m.id === model && m.cap === d.cap))
+    const isCustomOk = customOk(d) && customs().some((c) => c.id === model);
+    if (model !== null && !isCustomOk && !CAT.some((m) => m.id === model && m.cap === d.cap))
       return json(route, 400, { error: 'BAD_MODEL' });
     const old = chosenOf[d.fn] ?? null;
     if (model === null) delete chosenOf[d.fn];
@@ -4382,7 +4427,13 @@ function aiConsole(state, body, route, json) {
     };
     const name = (id) => {
       const m = id ?? d.def;
-      const l = m === 'auto' ? 'Auto' : (CAT.find((c) => c.id === m)?.label ?? 'Ancien modèle (retiré)');
+      const c = customs().find((x) => x.id === m);
+      const l =
+        m === 'auto'
+          ? 'Auto'
+          : c
+            ? `${c.label} (${c.via})`
+            : (CAT.find((x) => x.id === m)?.label ?? 'Ancien modèle (retiré)');
       return id === null ? `${l} (défaut)` : l;
     };
     log('ai.model_changed', FN_LABEL[d.fn], name(old), name(model));
@@ -4407,6 +4458,69 @@ function aiConsole(state, body, route, json) {
     return json(route, 200, { result });
   }
   if (role !== 'admin') return json(route, 403, { error: 'READ_ONLY' });
+  // r103 : fournisseurs compatibles OpenAI (comme _shared/ai/custom.ts, admins seulement, lecture comprise).
+  // Faux fournisseur : adresse https publique ; clé « bonne » acceptée ; « injoignable » dans le nom : NETWORK.
+  if (String(body.action).startsWith('console_custom_')) {
+    const list = (state.aiCustom ??= []);
+    const view = (r) => ({ ...r, key: undefined });
+    if (body.action === 'console_custom_list') return json(route, 200, { result: list.map(view) });
+    const known = body.id ? list.find((r) => r.id === body.id) : null;
+    if (body.id && !known) return json(route, 404, { error: 'NOT_FOUND' });
+    let url = known && body.url === undefined ? known.url : null;
+    if (!url) {
+      try {
+        const u = new URL(String(body.url ?? '').trim());
+        const internal = /^(localhost|127\.|10\.|192\.168\.|169\.254\.)|\.(local|internal)$|^[^.]+$/;
+        if (u.protocol === 'https:' && !u.search && !internal.test(u.hostname))
+          url = (u.origin + u.pathname).replace(/\/+$/, '');
+      } catch {
+        /* adresse illisible */
+      }
+    }
+    if (!url) return json(route, 400, { error: 'BAD_URL' });
+    const key = body.key || known?.key;
+    if (typeof key !== 'string' || key.length < 10 || /\s/.test(key))
+      return json(route, 400, { error: 'BAD_KEY' });
+    const listed = ['codestral', 'mistral-large', 'mistral-small'];
+    const probe = /injoignable/.test(url)
+      ? { ok: false, ms: 10000, cause: 'NETWORK' }
+      : /sans-liste/.test(url)
+        ? { ok: false, ms: 120, cause: 'NO_LIST' }
+        : /bonne/.test(key)
+          ? { ok: true, ms: 240, models: listed }
+          : { ok: false, ms: 180, cause: 'KEY_REFUSED' };
+    if (body.action === 'console_custom_probe') return json(route, 200, { result: probe });
+    if (body.action !== 'console_custom_save') return json(route, 400, { error: 'BAD_REQUEST' });
+    const name = String(body.name ?? '').trim();
+    if (!name || name.length > 40) return json(route, 400, { error: 'BAD_NAME' });
+    const models = Array.isArray(body.models) ? [...new Set(body.models)] : [];
+    if (!models.length) return json(route, 400, { error: 'BAD_MODELS' });
+    if (probe.cause === 'NO_LIST') {
+      // Recette UX (20/12) : sans liste, chaque modèle saisi est vérifié (faux ping : « inconnu… » refusé)
+      if (models.length > 10) return json(route, 400, { error: 'BAD_MODELS' });
+      if (!/bonne/.test(key))
+        return json(route, 422, { error: 'MODEL_REFUSED', model: models[0], cause: 'KEY_REFUSED' });
+      const bad = models.find((m) => m.startsWith('inconnu'));
+      if (bad) return json(route, 422, { error: 'MODEL_REFUSED', model: bad, cause: 'MODEL_UNKNOWN' });
+    } else if (!probe.ok) return json(route, 422, { error: 'TEST_FAILED', cause: probe.cause });
+    else if (!models.every((m) => listed.includes(m))) return json(route, 400, { error: 'BAD_MODELS' });
+    const now = new Date().toISOString();
+    const row = {
+      id: known?.id ?? `00000000-0000-4000-8000-${String(list.length + 1).padStart(12, '0')}`,
+      name,
+      url,
+      key,
+      keyLast4: key.slice(-4),
+      addedAt: known?.addedAt ?? now,
+      state: 'connected',
+      lastTest: { at: now, ok: true, cause: null, ms: probe.ms },
+      models: models.sort().map((m, i) => ({ id: `cm-${i}-${m}`, upstream: m })),
+    };
+    if (known) Object.assign(known, row);
+    else list.push(row);
+    log(known ? 'ai.custom_key_replaced' : 'ai.custom_added', name);
+    return json(route, 200, { result: { id: row.id, models: row.models } });
+  }
   const provider = body.provider;
   if (!labels[provider]) return json(route, 400, { error: 'BAD_PROVIDER' });
   const testOf = (k) =>

@@ -17,6 +17,18 @@ const ok = (c, l) => {
 const norm = (s) => s.replace(/[  ]/g, ' ').replace(/\s+/g, ' ').trim();
 const H = 3600_000;
 const iso = (ms) => new Date(Date.now() + ms).toISOString();
+/**
+ * Le détail des dates ne dépend pas du jour où tourne le test (CI de nuit du 22/12, expiration un 1er janvier) :
+ * - Léa expire toujours un 1er du mois (celui d'après le mois suivant, à midi) : « Expire le 1er <mois> » exact ;
+ * - ailleurs, le jour s'écrit « 1er » ou 2 à 31, jamais « 1 » ni « 01 » (règle partagée de packages/core).
+ */
+const FIRST = (() => {
+  const d = new Date();
+  return new Date(d.getFullYear(), d.getMonth() + 2, 1, 12);
+})();
+const MONTH = new Intl.DateTimeFormat('fr-FR', { month: 'short' }).format(FIRST);
+const DAY = '(?:1er|[2-9]|[12]\\d|3[01])';
+const exact = (text) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
 
 function admin(extra = {}) {
   const state = seed();
@@ -43,7 +55,7 @@ function admin(extra = {}) {
     ...o,
   });
   state.tables.invitations = [
-    inv('lea@acme.example', {}),
+    inv('lea@acme.example', { expires_at: FIRST.toISOString() }),
     inv('marc@acme.example', { role: 'viewer' }),
     inv('paul@acme.example', { expires_at: iso(-4 * 24 * H) }),
     inv('sofia@acme.example', { sent_at: null, send_error: 'unavailable' }),
@@ -60,20 +72,24 @@ function hash(s) {
 }
 
 const EXPECT = {
-  'lea@acme.example': { state: 'Envoyée', tone: 'info', detail: /^Expire le \d+ \S+$/ },
+  'lea@acme.example': { state: 'Envoyée', tone: 'info', detail: exact(`Expire le 1er ${MONTH}`) },
   'marc@acme.example': {
     state: 'Demande reçue',
     tone: 'attention',
-    detail: /^Renvoi demandé (à|le .+ à) \d{2}:\d{2}$/,
+    detail: new RegExp(`^Renvoi demandé (à|le ${DAY} \\S+ à) \\d{2}:\\d{2}$`),
   },
-  'paul@acme.example': { state: 'Expirée', tone: 'danger', detail: /^Depuis le \d+ \S+$/ },
+  'paul@acme.example': { state: 'Expirée', tone: 'danger', detail: new RegExp(`^Depuis le ${DAY} \\S+$`) },
   'sofia@acme.example': {
     state: 'Pas envoyée',
     tone: 'danger',
-    detail: /^Service indisponible · \d+ \S+$/,
+    detail: new RegExp(`^Service indisponible · ${DAY} \\S+$`),
   },
-  'hugo@acme.example': { state: 'Expire bientôt', tone: 'attention', detail: /^Expire (demain|le \d+ \S+)$/ },
-  'nina@acme.example': { state: 'Envoyée', tone: 'info', detail: /^Expire le \d+ \S+$/ },
+  'hugo@acme.example': {
+    state: 'Expire bientôt',
+    tone: 'attention',
+    detail: new RegExp(`^Expire (demain|le ${DAY} \\S+)$`),
+  },
+  'nina@acme.example': { state: 'Envoyée', tone: 'info', detail: new RegExp(`^Expire le ${DAY} \\S+$`) },
 };
 
 const rows = (p) =>

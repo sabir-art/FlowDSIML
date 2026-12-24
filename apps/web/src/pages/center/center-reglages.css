@@ -24,6 +24,17 @@
   flex-direction: column;
   gap: var(--fd-space-5);
 }
+/* r109 B3 : colonne de l'aperçu sur toute la hauteur, pour que le sommaire reste collant ; les cartes s'arrêtent
+   à 72 px du haut quand le sommaire y mène */
+.cfg14 > .cfg14-side {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--fd-space-5);
+}
+.cfg14 .col > section {
+  scroll-margin-top: 72px;
+}
 .cfg14 .fd-card {
   display: flex;
   flex-direction: column;
@@ -533,10 +544,45 @@
   font: 400 12px / 1.3 var(--fd-font-sans);
   text-align: right;
 }
-.fd-page-header:not(.fd-page-header--narrow) > .fd-page-header__actions > .cfg-pub-why {
-  display: inline;
+/* Recette du lot B r109 (UX, 24/12) : sur une ligne, la raison n'est plus écrite (rien ne sort de la barre) ; elle
+   reste en info-bulle de l'enveloppe du bouton et en aria-describedby. Sous le titre sur deux lignes ou en compact */
+.cfg-pub {
+  display: inline-flex;
 }
-.fd-page-header--narrow .cfg-pub-why--under {
+:is(.fd-page-header--narrow, .fd-page-header__sub) .cfg-pub-why--under {
   display: block;
   text-align: left;
+}
+
+/* Recette UX (20/12) : sous 480 px, adresse sans le domaine sur sa ligne (« … »), puis les modifications, entières */
+.cfg-url__short {
+  display: none;
+}
+@media (max-width: 479px) {
+  /* Lignes empilées (raison, adresse, modifications), 8 px entre elles ; deux lignes, ou sous-titre (r109 B5) */
+  :is(.fd-page-header--narrow, .fd-page-header__sub) .fd-page-header__info:has(.cfg-url) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--fd-space-2);
+    white-space: normal;
+  }
+  :is(.fd-page-header--narrow, .fd-page-header__sub) .fd-page-header__info > .cfg-url {
+    display: block;
+    max-width: 100%;
+    margin-left: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  :is(.fd-page-header--narrow, .fd-page-header__sub) .cfg-url__full {
+    display: none;
+  }
+  :is(.fd-page-header--narrow, .fd-page-header__sub) .cfg-url__short {
+    display: inline;
+  }
+  :is(.fd-page-header--narrow, .fd-page-header__sub) .fd-page-header__info > .cfg-pending {
+    display: block;
+    margin-left: 0;
+  }
 }

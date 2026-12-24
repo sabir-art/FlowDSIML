@@ -76,10 +76,19 @@ export type ToFrame =
    */
   | { fd: 1; t: 'zones'; show?: boolean; flash?: true; dark?: boolean };
 
+/** r109 B1 : niveau du fil décrit pour un humain (balise, rôle ARIA, texte visible ou nom accessible). */
+export interface TrailNode {
+  tag: string;
+  role: string;
+  text: string;
+}
+
 export interface Selected {
   sel: string;
   short: string;
   trail: string[];
+  /** r109 B1 : un nœud par niveau de `trail`, dans le même ordre (absent d'une page plus ancienne). */
+  nodes: TrailNode[];
   rect: { x: number; y: number; w: number; h: number };
   text: string;
   tag: string;
@@ -142,6 +151,18 @@ const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
 const str = (v: unknown, max: number) => typeof v === 'string' && v.length <= max;
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 const hex = (v: unknown) => typeof v === 'string' && HEX.test(v);
+
+/** r109 B1 : nœuds du fil, un par niveau ; une forme inattendue donne un fil sans nœuds (sélecteurs seuls). */
+function parseNodes(v: unknown, len: number): TrailNode[] {
+  if (!Array.isArray(v) || v.length !== len) return [];
+  const out: TrailNode[] = [];
+  for (const x of v as unknown[]) {
+    const n = x as Record<string, unknown> | null;
+    if (!n || !str(n.tag, 40) || !str(n.role, 40) || !str(n.text, 80)) return [];
+    out.push({ tag: n.tag as string, role: n.role as string, text: n.text as string });
+  }
+  return out;
+}
 
 function parseChart(v: unknown): DetectedChart | null {
   if (!v || typeof v !== 'object') return null;
@@ -271,6 +292,7 @@ export function parseFromFrame(data: unknown): FromFrame | null {
           sel: e.sel as string,
           short: e.short as string,
           trail: e.trail as string[],
+          nodes: parseNodes(e.nodes, (e.trail as string[]).length),
           rect: { x: r.x as number, y: r.y as number, w: r.w as number, h: r.h as number },
           text: e.text as string,
           tag: e.tag as string,
@@ -403,6 +425,20 @@ export const FRAME_RUNTIME = `(function () {
   function trail(el) {
     var out = [];
     for (var cur = el; cur && cur.tagName !== 'HTML'; cur = cur.parentElement) out.unshift(label(cur));
+    return out;
+  }
+  // r109 B1 : chaque niveau du fil décrit pour un humain (balise, rôle, texte visible ou nom accessible)
+  function nodeOf(el) {
+    var vis = el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' ? ''
+      : (el.innerText || el.textContent || '');
+    vis = vis.replace(/\\s+/g, ' ').trim();
+    var alt = el.getAttribute('aria-label') || el.getAttribute('alt') || el.getAttribute('placeholder') || '';
+    return { tag: el.tagName.toLowerCase(), role: (el.getAttribute('role') || '').slice(0, 40),
+      text: (vis || alt.trim()).slice(0, 80) };
+  }
+  function nodes(el) {
+    var out = [];
+    for (var cur = el; cur && cur.tagName !== 'HTML'; cur = cur.parentElement) out.unshift(nodeOf(cur));
     return out;
   }
   function toHex(c) {
@@ -590,7 +626,41 @@ export const FRAME_RUNTIME = `(function () {
   var BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   function keepSize(el) { var r = el.getBoundingClientRect(); if (r.width && r.height) { el.style.width = r.width + 'px'; el.style.height = r.height + 'px'; } }
   function safeImg(u) { return typeof u === 'string' && (/^https:\\/\\//.test(u) || /^data:image\\/(png|jpe?g|gif|webp|avif);/.test(u)); }
+  // L21 : défilement des zones internes (agenda, tableur), posé à la capture dans data-fd-scroll « haut,gauche ».
+  // Reposé après le rendu ; quand le corps est remplacé, la position en cours est gardée. Une zone trop courte
+  // (images pas encore chargées) est reprise à chaque chargement, tant que personne ne l'a fait défiler.
+  var late = [];
+  function scrollZones() { return document.body ? [].slice.call(document.body.querySelectorAll('[data-fd-scroll]')) : []; }
+  function scrollPos(el) {
+    var m = /^(\\d{1,7}),(\\d{1,7})$/.exec(el.getAttribute('data-fd-scroll') || '');
+    return m ? { top: +m[1], left: +m[2] } : null;
+  }
+  function putScroll(el, pos) {
+    // « instant » : une page en défilement doux partirait du haut, sous les yeux du visiteur
+    el.scrollTo({ top: pos.top, left: pos.left, behavior: 'instant' });
+    var z = { el: el, pos: pos, top: el.scrollTop, left: el.scrollLeft };
+    if (Math.abs(z.top - pos.top) > 1 || Math.abs(z.left - pos.left) > 1) late.push(z);
+  }
+  function restoreScroll(kept) {
+    late = [];
+    scrollZones().forEach(function (el, i) { var pos = (kept && kept[i]) || scrollPos(el); if (pos) putScroll(el, pos); });
+  }
+  function retryScroll() {
+    if (!late.length) return;
+    var again = late; late = [];
+    again.forEach(function (z) { if (z.el.isConnected && z.el.scrollTop === z.top && z.el.scrollLeft === z.left) putScroll(z.el, z.pos); });
+    if (target) postTarget();
+  }
+  document.addEventListener('load', retryScroll, true);
+  addEventListener('load', retryScroll);
+  function keptScroll() {
+    return scrollZones().map(function (el) {
+      for (var i = 0; i < late.length; i++) if (late[i].el === el && el.scrollTop === late[i].top && el.scrollLeft === late[i].left) return late[i].pos;
+      return { top: el.scrollTop, left: el.scrollLeft };
+    });
+  }
   function apply() {
+    var first = !original, kept = first ? null : keptScroll();
     // Page vivante : le corps porte les écouteurs de la page, il n'est jamais remplacé
     if (original && !live) {
       document.body.replaceWith(original.cloneNode(true));
@@ -598,6 +668,7 @@ export const FRAME_RUNTIME = `(function () {
       original = document.body.cloneNode(true);
     }
     applyPlayerExtras(applyOps());
+    if (first || !live) restoreScroll(kept);
     if (mode === 'player') watchLive();
   }
   function applyOps() {
@@ -697,7 +768,7 @@ export const FRAME_RUNTIME = `(function () {
       selTag.style.display = 'none';
       if (focus !== false && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
       post({ t: 'select', click: click === true, el: {
-        sel: selected, short: shortSel(el), trail: trail(el),
+        sel: selected, short: shortSel(el), trail: trail(el), nodes: nodes(el),
         rect: { x: r.left, y: r.top, w: r.width, h: r.height },
         text: (el.textContent || '').slice(0, 5000), tag: el.tagName.toLowerCase(),
         canvas: el.hasAttribute('data-fd-canvas'), img: el.tagName === 'IMG',
@@ -822,7 +893,8 @@ export const FRAME_RUNTIME = `(function () {
     var t = targetBox();
     return !!t && e.clientX >= t.r.x && e.clientX <= t.r.x + t.r.w && e.clientY >= t.r.y && e.clientY <= t.r.y + t.r.h;
   }
-  addEventListener('scroll', function () { if (target) postTarget(); }, { passive: true });
+  // En capture : le défilement d'une zone interne (L21) ne remonte pas jusqu'à la fenêtre
+  addEventListener('scroll', function () { if (target) postTarget(); }, { passive: true, capture: true });
   addEventListener('resize', function () { if (target) postTarget(); drawZones(); });
 
   addEventListener('message', function (e) {

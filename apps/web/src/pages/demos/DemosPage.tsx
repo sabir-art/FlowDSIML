@@ -9,6 +9,7 @@ import {
   useState,
   type DragEvent,
   type FormEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
 import { useExtensionCardShown } from '../../components/ExtensionCard';
@@ -22,9 +23,11 @@ import { useTranslation } from 'react-i18next';
 import { withRestLocale } from '../../i18n';
 import {
   Archive,
+  ArchiveRestore,
   ArrowUpDown,
   ArrowRight,
   BarChart3,
+  ArrowLeft,
   Check,
   Copy,
   FolderInput,
@@ -48,12 +51,10 @@ import {
   Play,
 } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { Alert, Button, EmptyState, PageHeader, Select, StatusBadge } from '@flowdsiml/ui';
-import { DemosPreview, FolderPreview, SandboxPreview } from '../../components/EmptyPreviews';
+import { Alert, Button, EmptyState, PageHeader, Select } from '@flowdsiml/ui';
 import { TourDialog } from '../../help/TourDialog';
 import { NoMatch } from '../../components/empty/NoMatch';
 import { completionRate, contentType, countTrend, rateTrend, type ContentType } from '@flowdsiml/core';
-import { TypeBadge } from '../../components/TypeBadge';
 import { TrendBadge } from '../../components/kpi/KpiTabs';
 import {
   deleteFolder,
@@ -70,7 +71,7 @@ import {
 } from './api';
 import type { StepRow } from '../editor/types';
 import { check, useAction } from '../../lib/useAction';
-import { formatDateTime, formatNumber, formatRelativeShort } from '../../lib/format';
+import { formatNumber } from '../../lib/format';
 import { useAuth } from '../../auth/AuthProvider';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { LoadError, LoadStatus, SlowLine, useMainBusy, useSkeleton } from '../../components/Skeleton';
@@ -90,9 +91,16 @@ import {
 import { loadHome, type Stats } from './home';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { FilterMenu, ListToolbar } from '../../components/toolbar/ListToolbar';
-import { CardTags, TagFilter, TagsDialog, useWorkspaceTags } from '../../components/Tags';
+import { TagFilter, TagsDialog, useWorkspaceTags } from '../../components/Tags';
 import './demos.css';
 import { DEMO_DRAG, FolderColumn, type Scope } from './FolderColumn';
+import { DemoGrid, DemoTable, type DemoItemCtx } from './DemoList';
+import { useDemoSelection } from './useDemoSelection';
+import { useBulkDemoActions } from './useBulkDemoActions';
+import { SelectionBar } from './SelectionBar';
+import { BulkDialogs } from './BulkDialogs';
+import { useDemoCover } from './useDemoCover';
+import { KpiBand } from './KpiBand';
 import { ColumnGrip, useColumn, type ColumnBounds } from '../../components/ColumnGrip';
 import { useShiftFlip } from '../../lib/shiftFlip';
 
@@ -110,7 +118,6 @@ function colClosedByDefault(userId: string | undefined) {
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import { LazyNotificationBell } from '../../components/notifications/LazyNotificationBell';
 import { usePublicPageList } from '../share/usePublicPageList';
-import { SHOW_SOON } from '../../lib/bientot';
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 const CrumbLink = (p: { to: string; className?: string; title?: string; children?: ReactNode }) => (
@@ -242,6 +249,8 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   );
   // L48-A §2 : colonne Dossiers au-dessus de 1 024 px ; repli gardé pour la personne
   const wide = useMediaQuery('(min-width: 1024px)');
+  /** r109 A2 : sous 768 px, les indicateurs deviennent une bande de 64 px. */
+  const phone = useMediaQuery('(max-width: 767px)');
   // COL-02 (COMP-01 §19) : largeur et repli gardés pour la personne ; repliée par défaut sous 1 280 px
   const col = useColumn(`fd.folders.col.${user?.id ?? ''}`, FOLDERS_BOUNDS, colClosedByDefault(user?.id));
   // MOTION-01 §3 : la colonne bascule d'un coup, le contenu suit par FLIP (200 ms) ; à l'ouverture
@@ -365,15 +374,20 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
         prev: null,
       });
     }
-    // Couvertures : URL signées après l'affichage de la liste
-    const first = Object.entries(h.covers);
+    // Couvertures : URL signées après l'affichage de la liste. r108 : la vignette choisie passe avant
+    // l'image de la première étape (sinon, l'illustration du type)
+    const chosen = h.demos
+      .filter((d) => d.cover_path?.startsWith(`${ws.id}/`))
+      .map((d): [string, string] => [d.id, d.cover_path!]);
+    const first = Object.entries({ ...h.covers, ...Object.fromEntries(chosen) });
     if (first.length) {
       const signed = await signedCaptureUrls(first.map(([, path]) => path));
       const byPath = new Map((signed.data ?? []).map((x) => [x.path, x.signedUrl]));
       setCovers(Object.fromEntries(first.map(([demoId, path]) => [demoId, byPath.get(path) ?? ''])));
-    }
+    } else setCovers({});
     // eslint-disable-next-line react-hooks/exhaustive-deps -- onb.provide est stable (useCallback)
   }, [ws.id]);
+  const cover = useDemoCover({ editable: can('demo.edit'), covers, typeOf, reload: load });
 
   useEffect(() => {
     setDemos(null);
@@ -433,6 +447,48 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     tagStore.links,
   ]);
 
+  // ===== r107 : sélection multiple =====
+  const selection = useDemoSelection();
+  const order = visible.map((d) => d.id);
+  const orderKey = order.join(',');
+  /** Annonce aria-live : démos retirées de la sélection par un changement de filtre. */
+  const [selNote, setSelNote] = useState('');
+  useEffect(() => {
+    if (!demos) return;
+    const n = selection.prune(order);
+    setSelNote(n ? t('demos.sel.removed', { count: n }) : '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- suit la liste affichée (ordre et contenu)
+  }, [orderKey]);
+  const bulk = useBulkDemoActions({ demos: demos ?? [], selection, folders, tagStore, reload: load });
+  const selCount = selection.ids.size;
+  useEffect(() => {
+    // Les toasts passent au-dessus de la barre d'actions
+    document.body.classList.toggle('sel-lift', selCount > 0);
+    return () => document.body.classList.remove('sel-lift');
+  }, [selCount]);
+  /** Échap : vide la sélection ; le focus revient sur la dernière case touchée. */
+  const clearSelection = () => {
+    const last = selection.last();
+    selection.clear();
+    requestAnimationFrame(() => {
+      const box = last ? document.querySelector<HTMLInputElement>(`[data-pick="${last}"]`) : null;
+      box?.focus();
+    });
+  };
+  /** Ctrl + A (⌘ + A) hors d'un champ texte : tout le filtre en cours ; Échap : vide la sélection. */
+  const onListKey = (e: ReactKeyboardEvent) => {
+    if (!editable) return;
+    const el = e.target as HTMLElement;
+    const typing = !!el.closest('textarea, select, [contenteditable="true"], input:not([type="checkbox"])');
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a' && !typing) {
+      e.preventDefault();
+      selection.set(order);
+    } else if (e.key === 'Escape' && selCount > 0) {
+      e.preventDefault();
+      clearSelection();
+    }
+  };
+
   const [newOpen, setNewOpen] = useState(false);
   // Images déposées sur la page (voile plein contenu), passées à « Nouvelle démo »
   const [droppedFiles, setDroppedFiles] = useState<File[]>([]);
@@ -473,8 +529,15 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   };
   // NAV-03 : ⌘K (ou Ctrl K) place le focus dans la recherche du PageHeader
   const searchRef = useRef<HTMLInputElement>(null);
+  const searchBtn = useRef<HTMLButtonElement>(null);
   /** Sous 768 px, la recherche est un bouton d'icône qui ouvre le champ à la place du titre. */
   const [searchOpen, setSearchOpen] = useState(false);
+  /** r109 B5 : « ← » ou Échap (barre compacte) vide et referme le champ, le focus revient au bouton. */
+  const closeSearch = () => {
+    setQ('');
+    setSearchOpen(false);
+    requestAnimationFrame(() => searchBtn.current?.focus());
+  };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -598,7 +661,9 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
           <>
             {!scopeName && !noDemos && (
               <button
+                ref={searchBtn}
                 type="button"
+                data-ph-keep=""
                 className="fd-btn fd-btn--ghost fd-btn--icon ph-search-btn"
                 aria-label={searchLabel}
                 aria-expanded={searchOpen}
@@ -611,8 +676,21 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                 <Search aria-hidden="true" />
               </button>
             )}
+            {!scopeName && !noDemos && (searchOpen || !!q) && (
+              <button
+                type="button"
+                data-ph-keep=""
+                className="fd-btn fd-btn--ghost fd-btn--icon ph-search-back"
+                aria-label={t('common.closeSearch')}
+                // Le champ ne perd pas le focus avant le clic (sa perte le refermerait sous le pointeur)
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={closeSearch}
+              >
+                <ArrowLeft aria-hidden="true" />
+              </button>
+            )}
             {!scopeName && !noDemos && (
-              <label className={`ph-search${searchOpen || q ? ' is-open' : ''}`}>
+              <label data-ph-keep="" className={`ph-search${searchOpen || q ? ' is-open' : ''}`}>
                 <span className="sr-only">{searchLabel}</span>
                 <Search size={16} aria-hidden="true" />
                 <input
@@ -624,6 +702,13 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   aria-disabled={loading || undefined}
                   readOnly={loading}
                   onChange={(e) => setQ(e.target.value)}
+                  onKeyDown={(e) => {
+                    // Barre compacte seulement : au-delà, le champ reste affiché
+                    if (e.key === 'Escape' && matchMedia('(max-width: 767px)').matches) {
+                      e.preventDefault();
+                      closeSearch();
+                    }
+                  }}
                   onBlur={() => setSearchOpen(false)}
                 />
                 <kbd aria-hidden="true">{IS_MAC ? '⌘K' : 'Ctrl K'}</kbd>
@@ -690,8 +775,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   <span className="ph-wide">{t('demos.installExtension')}</span>
                 </Link>
               )}
-            {/* EMPTY-01 : l'action de création est toujours dans l'en-tête, même liste vide (jamais répétée
-                dans l'état vide) */}
+            {/* L'action de création reste dans l'en-tête, même liste vide ; r109 A1 la reprend dans l'état vide */}
             {editable && (
               <Button
                 variant="primary"
@@ -804,18 +888,16 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
           },
           { label: t('tags.title'), icon: <Tag />, onSelect: () => setTagging(d) },
           { label: t('demos.moveTo'), icon: <FolderInput />, onSelect: () => setMoving(d) },
-          // r113 : « Archiver » arrive avec r107 ; d'ici là, l'entrée n'est pas rendue
-          ...(SHOW_SOON
-            ? [
-                {
-                  label: t('demos.archive'),
-                  icon: <Archive />,
-                  disabled: true,
-                  end: <span className="soon-text">{t('shell.soon')}</span>,
-                  onSelect: () => {},
-                },
-              ]
-            : []),
+          // r108 : vignette choisie
+          ...cover.itemsFor(d),
+          // r113 (spec r107 §7) : Archiver une démo seule, même règle que le groupe ; « Désarchiver » si archivée
+          d.status === 'archived'
+            ? {
+                label: t('demos.sel.unarchive'),
+                icon: <ArchiveRestore />,
+                onSelect: () => bulk.actions.unarchiveOne(d),
+              }
+            : { label: t('demos.archive'), icon: <Archive />, onSelect: () => bulk.actions.archiveOne(d) },
           'separator',
           { label: t('common.delete'), icon: <Trash2 />, danger: true, onSelect: () => setToDelete(d) },
         ] as Array<MenuItem | 'separator'>)
@@ -843,6 +925,35 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
           },
         }
       : {};
+  // Données et actions des cartes et des lignes (DemoList.tsx)
+  const itemCtx: DemoItemCtx = {
+    sandbox,
+    editable,
+    stats,
+    covers,
+    stepCounts,
+    deadCounts,
+    lockedIds,
+    folders,
+    tagStore,
+    typeOf,
+    statusOf,
+    toneOf,
+    hintOf,
+    menuFor,
+    demoDrag,
+    duplicate,
+    // Un lecteur n'a pas de case (spec §3)
+    pick: editable
+      ? {
+          has: selection.has,
+          any: selCount > 0,
+          toggle: (id, range) => selection.toggle(id, range, order),
+          toggleAll: (on) => selection.set(on ? order : []),
+        }
+      : undefined,
+  };
+  const picked = selCount ? bulk.picked() : [];
   const sortLabels: Record<Sort, string> = {
     updated: t('demos.sortUpdated'),
     created: t('demos.sortCreated'),
@@ -1022,7 +1133,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
             <LoadStatus loading={false} longLoad={sk.longLoad} busy="" done={t('loading.demosDone')} />
             {error && <Alert kind="error">{error}</Alert>}
 
-            <section aria-labelledby="demos-list-title" className="demos-section">
+            <section aria-labelledby="demos-list-title" className="demos-section" onKeyDown={onListKey}>
               {/* PAGE-01 (COMP-01 §16) : le contenu ne répète pas le titre de la page ; le titre de la liste reste
                 pour les lecteurs d'écran, le nombre est dans le segmenté (« Toutes · 4 ») */}
               <h2 id="demos-list-title" className="sr-only">
@@ -1190,7 +1301,8 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
 
               {/* PAGE-01 : la barre de filtres est la première ligne, les indicateurs viennent ensuite */}
               {/* L48-B §4 : indicateurs masqués tant qu'aucune démo n'est publiée */}
-              {kpis && anyPublished && !sandbox && scope === 'all' && (
+              {kpis && anyPublished && !sandbox && scope === 'all' && phone && <KpiBand kpis={kpis.cur} />}
+              {kpis && anyPublished && !sandbox && scope === 'all' && !phone && (
                 <nav className="kpi-short" aria-label={t('kpi.shortcuts')}>
                   {(
                     [
@@ -1244,23 +1356,37 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
               )}
 
               {demos.length === 0 && sandbox ? (
-                // EMPTY-01 : l'action « Nouveau Sandbox » est dans l'en-tête, jamais répétée ici
+                // r109 A1 : l'action principale reprend celle de l'en-tête (même fenêtre)
                 <EmptyState
-                  preview={<SandboxPreview />}
+                  illustration={2}
                   title={t('sandboxPage.emptyTitle')}
                   body={t('sandboxPage.emptyBody')}
+                  action={
+                    editable && (
+                      <Button variant="primary" icon={<Plus />} onClick={openNew}>
+                        {t('sandboxPage.new')}
+                      </Button>
+                    )
+                  }
                 />
               ) : demos.length === 0 ? (
-                // EMPTY-01 : aperçu du résultat ; « Nouvelle démo » reste dans l'en-tête ; « Voir un exemple »
-                // ouvre la démo d'exemple fictive (Acme CRM) dans le lecteur, sans statistiques
+                // r109 A1 : « Nouvelle démo » (même fenêtre que l'en-tête), puis « Voir un exemple », qui ouvre
+                // la démo d'exemple fictive (Acme CRM) dans le lecteur, sans statistiques
                 <EmptyState
-                  preview={<DemosPreview />}
+                  illustration={2}
                   title={editable ? t('demos.empty.title') : t('demos.empty.titleViewer')}
                   body={editable ? t('demos.empty.body') : t('demos.empty.bodyViewer')}
                   action={
-                    <Button variant="default" icon={<Play />} onClick={() => setExample(true)}>
-                      {t('demos.empty.example')}
-                    </Button>
+                    <>
+                      {editable && (
+                        <Button variant="primary" icon={<Plus />} onClick={openNew}>
+                          {t('demos.new')}
+                        </Button>
+                      )}
+                      <Button variant="default" icon={<Play />} onClick={() => setExample(true)}>
+                        {t('demos.empty.example')}
+                      </Button>
+                    </>
                   }
                 />
               ) : visible.length === 0 && inView.length === 0 && scope === 'archived' ? (
@@ -1272,7 +1398,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
               ) : visible.length === 0 && inView.length === 0 && folder !== 'all' ? (
                 // EMPTY-01 : « Nouvelle démo » de l'en-tête crée déjà dans le dossier ouvert
                 <EmptyState
-                  preview={<FolderPreview />}
+                  illustration={2}
                   title={t('demos.empty.folderTitle')}
                   body={t('demos.empty.folderBody', { folder: scopeName ?? '' })}
                 />
@@ -1296,182 +1422,33 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   }}
                 />
               ) : view === 'list' ? (
-                <div className="fd-card demo-table-wrap">
-                  <table className="demo-table">
-                    <caption className="sr-only">{t('demos.listCaption')}</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">{t('demos.colName')}</th>
-                        {!sandbox && (
-                          <th scope="col" className="dt-md">
-                            {t('ctype.col')}
-                          </th>
-                        )}
-                        <th scope="col" className="dt-md">
-                          {t('demos.colStatus')}
-                        </th>
-                        {/* Décision UX du 22/11 : Dossier et Complétion masquées sous 1 280 px */}
-                        <th scope="col" className="dt-xl">
-                          {t('demos.colFolder')}
-                        </th>
-                        <th scope="col">{t('tags.title')}</th>
-                        <th scope="col" className="r dt-md">
-                          {t('demos.colViews')}
-                        </th>
-                        <th scope="col" className="r dt-xl">
-                          {t('demos.colCompletion')}
-                        </th>
-                        <th scope="col">{t('demos.colUpdated')}</th>
-                        <th scope="col">
-                          <span className="sr-only">{t('demos.colActions')}</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {visible.map((d) => {
-                        const s = stats[d.id];
-                        const rate = s ? Math.round(completionRate(s.visitors, s.completions) * 100) : 0;
-                        return (
-                          <tr key={d.id} {...demoDrag(d)}>
-                            <td>
-                              <span className="dt-name">
-                                <span className="dt-thumb" aria-hidden="true">
-                                  {covers[d.id] ? <img src={covers[d.id]} alt="" loading="lazy" /> : null}
-                                </span>
-                                <Link to={`/demos/${d.id}/edit`}>{d.title}</Link>
-                              </span>
-                            </td>
-                            {!sandbox && (
-                              <td className="dt-md">
-                                <TypeBadge type={typeOf(d)} tone />
-                              </td>
-                            )}
-                            <td className="dt-md">
-                              <span className="dt-status">
-                                <StatusBadge tone={toneOf(d)} title={hintOf(d)} aria-description={hintOf(d)}>
-                                  {t(`status.${statusOf(d)}`)}
-                                </StatusBadge>
-                                {lockedIds.has(d.id) && (
-                                  <StatusBadge tone="attention" title={t('rules.accessToFixHelp')}>
-                                    {t('rules.accessToFix')}
-                                  </StatusBadge>
-                                )}
-                              </span>
-                            </td>
-                            <td className="fd-muted dt-xl">
-                              {folders.find((f) => f.id === d.folder_id)?.name ?? '—'}
-                            </td>
-                            <td>
-                              <CardTags demo={d} store={tagStore} editable={editable} list />
-                            </td>
-                            <td className="r num dt-md">{formatNumber(s?.views ?? 0)}</td>
-                            <td className="r nowrap dt-xl">
-                              <span className="dt-rate">
-                                <span className="dt-bar" aria-hidden="true">
-                                  <span style={{ width: `${rate}%` }} />
-                                </span>
-                                <span className="num">{`${rate}\u00a0%`}</span>
-                              </span>
-                            </td>
-                            <td className="fd-muted nowrap">
-                              <time dateTime={d.updated_at} title={formatDateTime(d.updated_at)}>
-                                {formatRelativeShort(d.updated_at)}
-                              </time>
-                            </td>
-                            <td className="r">
-                              <Menu wide label={t('demos.actions', { title: d.title })} items={menuFor(d)} />
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <DemoTable demos={visible} ctx={itemCtx} />
               ) : (
-                <ul className="demo-grid">
-                  {visible.map((d) => {
-                    const s = stats[d.id];
-                    return (
-                      <li
-                        key={d.id}
-                        {...demoDrag(d)}
-                        className="fd-card demo-card"
-                        onKeyDown={(e) => {
-                          // DSH-05 : ⌘D / Ctrl+D duplique la démo dont la carte a le focus
-                          if (editable && (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd') {
-                            e.preventDefault();
-                            duplicate(d);
-                          }
-                        }}
-                      >
-                        {!sandbox && <TypeBadge type={typeOf(d)} cover tone />}
-                        <div
-                          className={`demo-cover${covers[d.id] ? ' fd-player-scope' : ''}`}
-                          aria-hidden="true"
-                        >
-                          {covers[d.id] ? (
-                            <img src={covers[d.id]} alt="" loading="lazy" />
-                          ) : (
-                            <span className="demo-cover-empty">
-                              <span className="fake fd-player-scope" />
-                              <span className="dot" style={dotPosition(d.id)} />
-                            </span>
-                          )}
-                        </div>
-                        <div className="demo-body">
-                          <div className="demo-head">
-                            <h3>
-                              {/* Lien étendu : toute la carte est cliquable */}
-                              <Link className="demo-link" to={`/demos/${d.id}/edit`}>
-                                {d.title}
-                              </Link>
-                            </h3>
-                            <Menu wide label={t('demos.actions', { title: d.title })} items={menuFor(d)} />
-                          </div>
-                          <div className="demo-meta">
-                            <StatusBadge tone={toneOf(d)} title={hintOf(d)} aria-description={hintOf(d)}>
-                              {t(`status.${statusOf(d)}`)}
-                            </StatusBadge>
-                            {lockedIds.has(d.id) && (
-                              <StatusBadge tone="attention" title={t('rules.accessToFixHelp')}>
-                                {t('rules.accessToFix')}
-                              </StatusBadge>
-                            )}
-                            <span>
-                              {/* L48-G §4 : un Sandbox dit toujours son nombre de pages */}
-                              {sandbox && <>{t('sandboxPage.pages', { count: stepCounts[d.id] ?? 0 })} · </>}
-                              {sandbox && (deadCounts[d.id] ?? 0) > 0 && (
-                                <>
-                                  <span className="sb-dead-count">
-                                    {t('sandboxPage.deadLinks', { count: deadCounts[d.id] })}
-                                  </span>{' '}
-                                  ·{' '}
-                                </>
-                              )}
-                              {d.status === 'published' ? (
-                                <>
-                                  {t('demos.views', { count: s?.views ?? 0, n: formatNumber(s?.views ?? 0) })}{' '}
-                                  ·{' '}
-                                  {t('demos.leads', { count: s?.leads ?? 0, n: formatNumber(s?.leads ?? 0) })}{' '}
-                                  ·{' '}
-                                </>
-                              ) : (
-                                !sandbox && <>{t('demos.steps', { count: stepCounts[d.id] ?? 0 })} · </>
-                              )}
-                              <time dateTime={d.updated_at} title={formatDateTime(d.updated_at)}>
-                                {formatRelativeShort(d.updated_at)}
-                              </time>
-                            </span>
-                          </div>
-                          <CardTags demo={d} store={tagStore} editable={editable} />
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <DemoGrid demos={visible} ctx={itemCtx} />
               )}
             </section>
 
+            <p className="sr-only" aria-live="polite">
+              {selNote}
+            </p>
+            {editable && selCount > 0 && (
+              <div onKeyDown={onListKey}>
+                <SelectionBar
+                  count={selCount}
+                  total={visible.length}
+                  allArchived={picked.length > 0 && picked.every((d) => d.status === 'archived')}
+                  anyPublished={picked.some((d) => d.status === 'published')}
+                  canDelete={can('demo.delete')}
+                  actions={{
+                    ...bulk.actions,
+                    clear: clearSelection,
+                    selectAll: () => selection.set(order),
+                  }}
+                />
+              </div>
+            )}
+            <BulkDialogs bulk={bulk} folders={folders} hidden={hidden} tagStore={tagStore} />
+            {cover.dialog}
             {tagging && <TagsDialog demo={tagging} store={tagStore} onClose={() => setTagging(null)} />}
             <Suspense fallback={null}>
               {/* L30-05 : démo générée depuis un plan texte (langue de l'interface) */}
@@ -1685,12 +1662,4 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
       </div>
     </div>
   );
-}
-
-/** Position stable du point chaud d'une vignette sans capture (comme les vignettes de la maquette). */
-function dotPosition(id: string) {
-  let h = 0;
-  for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
-  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0;
-  return { left: `${22 + (h % 46)}%`, top: `${30 + ((h >>> 8) % 34)}%` };
 }

@@ -161,7 +161,7 @@
   }
   /* Maquettes à 390 px : l'action principale seule dans la barre (Annuler disparaît). Barre de moins de 600 px :
      les autres actions passent dans « Plus d'actions » (COMP-01 §12.1), elles ne sont pas masquées */
-  .fd-page-header:not(.fd-page-header--narrow)
+  .fd-page-header:not(.fd-page-header--narrow, .is-folded)
     .fd-page-header__actions:has(> .fd-btn--primary)
     > .fd-btn:not(.fd-btn--primary) {
     display: none;
@@ -281,8 +281,73 @@
 /* Ce qui ne tient pas passe dans « Plus d'actions », juste avant le primaire */
 .fd-page-header.is-folded
   .fd-page-header__actions
-  > :not([data-ph-primary], .fd-page-header__more, .fd-page-header__sep, .fd-page-header__tools) {
+  > :not(
+    [data-ph-primary],
+    [data-ph-keep],
+    .fd-page-header__more,
+    .fd-page-header__sep,
+    .fd-page-header__tools
+  ) {
   display: none;
+}
+/* r109 B5 : sous 768 px, une ligne de 56 px. Titre de 18 px coupé par « … », recherche en icône de 44 px, action
+   principale de 44 px ; les autres actions sont dans « Plus d'actions » (classe posée par PageHeader). */
+.fd-page-header--compact {
+  gap: 8px;
+  padding: 0 12px 0 16px;
+}
+.fd-page-header--compact > :is(.fd-crumb, .fd-page-header__title) {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+/* Quatre classes : l'emporte sur les titres de 16 px des pages (« .pg > .fd-page-header > … », trois classes) */
+.fd-page-header.fd-page-header--compact > .fd-page-header__title.fd-page-header__title,
+.fd-page-header.fd-page-header--compact .fd-crumb .fd-crumb__current {
+  padding: 0;
+  font-size: 18px;
+  line-height: 1.3;
+}
+/* Le statut reste collé au titre, entier : c'est le titre qui se coupe */
+.fd-page-header--compact .fd-page-header__after {
+  flex: none;
+}
+.fd-page-header--compact .fd-page-header__actions {
+  flex: none;
+  flex-wrap: nowrap;
+  margin-left: 0;
+}
+.fd-page-header--compact .fd-page-header__actions [data-ph-primary] {
+  order: 2;
+}
+.fd-page-header--compact .fd-page-header__actions .fd-page-header__more {
+  order: 1;
+}
+.fd-page-header--compact .fd-page-header__actions :is(.fd-btn, .fd-page-header__more) {
+  flex: none;
+  min-height: 44px;
+}
+.fd-page-header--compact .fd-page-header__actions :is(.fd-btn--icon, .fd-page-header__more) {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+/* Sous-titre : sous la barre, 14 px atténué, une ligne coupée par « … » */
+.fd-page-header__sub {
+  padding: 8px 16px 0;
+}
+.fd-page-header__sub .fd-page-header__info {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 400 14px / 1.5 var(--fd-font-sans);
+  color: var(--fd-color-text-muted);
+}
+.fd-page-header__sub .fd-page-header__info > * {
+  display: inline;
+}
+.fd-page-header__sub .fd-page-header__info > * + * {
+  margin-left: 8px;
 }
 /* « Plus d'actions » : le Menu commun de COMP-01 (lignes de 36 px, icône de 16 px, sans contour par ligne) */
 .fd-page-header__menu.fd-page-header__menu {

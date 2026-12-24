@@ -169,3 +169,4 @@ export * from './liveHealth';
 export * from './animation';
 export * from './crop';
 export * from './webcam';
+export * from './typeArt';

@@ -12,7 +12,6 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, CircleAlert, Copy, KeyRound, Plus } from 'lucide-react';
 import { Alert, Button, Modal, Select, EmptyState, StatusBadge } from '@flowdsiml/ui';
-import { KeysPreview } from '../../../components/EmptyPreviews';
 import { SettingsShell } from '../SettingsShell';
 import { apiKeysOf, createApiKey, profileNames, renameApiKey, revokeApiKey } from './api';
 import { SUPABASE_URL } from '../../../lib/env';
@@ -162,11 +161,12 @@ export function AccessKeys() {
             }}
           />
         ) : keys === null ? null : keys.length === 0 ? (
-          // §3 et EMPTY-01 : « Créer une clé » n'est qu'à un endroit, dans l'en-tête de la page
+          // r109 A1 : « Créer une clé » dans l'état vide aussi, même fenêtre que l'en-tête
           <EmptyState
-            preview={<KeysPreview />}
+            illustration={3}
             title={t('accessKeys.emptyTitle')}
             body={t('accessKeys.emptyBody')}
+            action={addButton}
           />
         ) : (
           <table className="stg-table ak-table">

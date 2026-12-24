@@ -58,6 +58,10 @@
     gap: 4px;
     margin-left: auto;
   }
+  /* r109 B5 : « Actions de la page » le précède et prend la marge automatique */
+  .topbar__page:not(:empty) + .topbar__tools {
+    margin-left: 4px;
+  }
   .topbar__tools .fd-btn--icon {
     width: 44px;
     height: 44px;

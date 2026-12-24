@@ -237,7 +237,8 @@ export function BeforeAfterFields({
     const label = sourceLabel(side);
     const name = side === 'before' ? t('editor.ba.captureBefore') : t('editor.ba.captureAfter');
     return (
-      <div className="field">
+      // r109 B2 : libellé au-dessus, vignette 72 × 45 et nom du fichier, « Changer » sur la ligne suivante
+      <div className="field field--full">
         <span className="label" id={`ba-${side}-l`}>
           {name}
         </span>
@@ -333,17 +334,20 @@ export function BeforeAfterFields({
         <div className="sec-title">{t('editor.ba.labels')}</div>
         <div className="ba-two">
           {(['before', 'after'] as const).map((k) => (
-            <div className="field" key={k}>
-              <label htmlFor={`ba-l-${k}`}>{t(`editor.ba.labelField_${k}`)}</label>
-              <input
-                id={`ba-l-${k}`}
-                className="input input-sm"
-                maxLength={BA_LABEL_MAX}
-                disabled={readOnly}
-                placeholder={t(`editor.ba.${k}`)}
-                value={ba.labels[k]}
-                onChange={(e) => set({ labels: { ...ba.labels, [k]: e.target.value } })}
-              />
+            // Une colonne chacune : l'écart entre deux lignes empilées (.field + .field) ne s'y applique pas
+            <div key={k}>
+              <div className="field field--full">
+                <label htmlFor={`ba-l-${k}`}>{t(`editor.ba.labelField_${k}`)}</label>
+                <input
+                  id={`ba-l-${k}`}
+                  className="input input-sm"
+                  maxLength={BA_LABEL_MAX}
+                  disabled={readOnly}
+                  placeholder={t(`editor.ba.${k}`)}
+                  value={ba.labels[k]}
+                  onChange={(e) => set({ labels: { ...ba.labels, [k]: e.target.value } })}
+                />
+              </div>
             </div>
           ))}
         </div>
@@ -351,16 +355,19 @@ export function BeforeAfterFields({
       <div className="sec">
         <div className="sec-title">{t('editor.ba.notes')}</div>
         {(['before', 'after'] as const).map((k) => (
-          <div className="field" key={k}>
+          <div className="field field--full" key={k}>
             <label htmlFor={`ba-n-${k}`}>{ba.labels[k] || t(`editor.ba.${k}`)}</label>
-            <input
+            {/* r109 B2 : zone de texte de 2 lignes qui grandit jusqu'à 4 ; la note reste un seul paragraphe */}
+            <textarea
               id={`ba-n-${k}`}
-              className="input input-sm"
+              className="textarea ba-note-in"
+              rows={2}
               maxLength={BA_NOTE_MAX}
               disabled={readOnly}
               aria-describedby="ba-n-help"
               value={ba.notes[k]}
-              onChange={(e) => set({ notes: { ...ba.notes, [k]: e.target.value } })}
+              onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
+              onChange={(e) => set({ notes: { ...ba.notes, [k]: e.target.value.replace(/\n/g, ' ') } })}
             />
           </div>
         ))}

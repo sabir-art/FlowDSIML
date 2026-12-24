@@ -3,7 +3,7 @@ import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { consoleAction, keyShapeOk, providerStates, type ConsoleDeps, type ProviderRow } from './console.ts';
 import { forgetKey } from './keys.ts';
 import type { KeyTest } from './providers/anthropic.ts';
-import { FUNCTIONS, cutFeatures, resolve, type Fn } from './functions.ts';
+import { FUNCTIONS, cutFeatures, resolve, type Choice, type Fn } from './functions.ts';
 
 const UID = '00000000-0000-0000-0000-0000000041a1';
 const KEY = 'sk-fictive-console-0001';
@@ -281,5 +281,58 @@ Deno.test(
         .status,
       403,
     );
+  },
+);
+
+Deno.test(
+  'r103 P3 : modèle compatible pour les fonctions de texte, sauf l’assistant ; supprimé → repli',
+  async () => {
+    for (const p of ['anthropic', 'openai', 'elevenlabs'] as const) forgetKey(p);
+    const M = 'custom-00000000-0000-4000-8000-000000000001';
+    const customs = [{ id: M, label: 'mistral-large', via: 'Mistral' }];
+    const x = deps({ customs: () => Promise.resolve(customs) });
+    const fns = async () =>
+      (await consoleAction({ action: 'console_functions' }, x.d)).body.result as Array<{
+        fn: string;
+        status: string;
+        model: string | null;
+        choices: Array<Choice>;
+      }>;
+    let r = await fns();
+    const of = (fn: string) => r.find((f) => f.fn === fn)!;
+    assertEquals(
+      of('write').choices.filter((c) => c.provider === 'custom'),
+      [
+        {
+          id: M,
+          label: 'mistral-large',
+          provider: 'custom',
+          speed: 0,
+          cost: 0,
+          available: true,
+          via: 'Mistral',
+        },
+      ],
+    );
+    // Assistant (agent, règles d'Auto) et fonctions audio : jamais proposé ici
+    for (const fn of ['assistant', 'voice', 'captions'])
+      assert(!of(fn).choices.some((c) => c.provider === 'custom'), fn);
+    // Choisi pour la rédaction : actif sans clé Anthropic, la fonction n'est plus coupée
+    const set = await consoleAction({ action: 'console_set_model', fn: 'write', model: M }, x.d);
+    assertEquals(set.status, 200);
+    assertEquals(x.labels.at(-1), 'Rédaction automatique · Claude Haiku (défaut) → mistral-large (Mistral)');
+    r = await fns();
+    assertEquals([of('write').status, of('write').model], ['active', M]);
+    assert(!x.cut.includes('write'));
+    // Refusé pour l'assistant
+    const bad = await consoleAction({ action: 'console_set_model', fn: 'assistant', model: M }, x.d);
+    assertEquals([bad.status, bad.body.error], [400, 'BAD_MODEL']);
+    // Fournisseur supprimé : repli sur le défaut de la fonction (coupée sans clé Anthropic, repli avec)
+    customs.length = 0;
+    r = await fns();
+    assertEquals(of('write').status, 'cut');
+    x.vault.set('anthropic', 'sk-bonne-fictive-0007');
+    r = await fns();
+    assertEquals([of('write').status, of('write').model], ['fallback', 'claude-haiku-5-5']);
   },
 );

@@ -24,7 +24,7 @@ import { useAuth } from '../../../auth/AuthProvider';
 import './video.css';
 
 /** Image de la vidéo au temps courant (WebP), pour une pause ajoutée au montage. */
-async function grabFrame(v: HTMLVideoElement): Promise<Blob | null> {
+export async function grabFrame(v: HTMLVideoElement): Promise<Blob | null> {
   try {
     const c = document.createElement('canvas');
     c.width = v.videoWidth;

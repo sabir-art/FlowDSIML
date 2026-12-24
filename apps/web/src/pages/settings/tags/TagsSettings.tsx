@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { CircleAlert, ArrowDown, ArrowUp, Plus } from 'lucide-react';
 import { Button, EmptyState } from '@flowdsiml/ui';
 import { LoadError } from '../../../components/Skeleton';
-import { TagsPreview } from '../../../components/EmptyPreviews';
 import { SettingsShell } from '../SettingsShell';
 import { liveDemoIds } from './api';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
@@ -159,7 +158,7 @@ export function TagsSettings() {
           <LoadError title={t('loading.pageError')} body={t('loading.errorBody')} onRetry={retry} />
         ) : loaded && store.tags.length === 0 && !creating ? (
           // EMPTY-01 : « Nouvelle étiquette » n'est que dans l'en-tête de la page
-          <EmptyState preview={<TagsPreview />} title={t('tags.emptyTitle')} body={t('tags.emptyBody')} />
+          <EmptyState illustration={3} title={t('tags.emptyTitle')} body={t('tags.emptyBody')} />
         ) : (
           loaded && (
             <div className="tgs-card" role="table" aria-label={t('tags.tableLabel')}>

@@ -13,6 +13,16 @@ Une capture HTML copie la structure des pages de votre logiciel, au lieu d’une
 1. Dans **Nouvelle démo**, choisissez **Démo HTML** ou **Sandbox**, puis la source **Capturer avec l’extension**.
 2. Dans l’extension, choisissez **Capture HTML**, parcourez les pages, puis vérifiez la capture avant l’envoi.
 
+## Ce qui devient une étape
+
+Chaque page copiée devient une étape. Un changement à l’intérieur de la page (une fenêtre qui se ferme, un élément déplacé, un texte qui arrive plus tard, un dessin) ne crée pas de nouvelle page. Pour garder cet état, cliquez sur **Ajouter cette page** dans la barre.
+
+Le bandeau de cookies fait partie de la page copiée. Acceptez-le avant de démarrer la capture.
+
+Une démo guidée montre chaque page telle qu’elle était à la capture. Pour laisser explorer le site librement, choisissez un Sandbox.
+
+Un Sandbox montre le site lui-même, tel qu’il se charge. Ce que vous avez saisi pendant la capture (une tâche ajoutée, un panier rempli) n’y est pas repris.
+
 ## Ce qui est retiré de chaque page
 
 Chaque page est nettoyée deux fois, dans votre navigateur puis sur le serveur : scripts, cadres intégrés, actions au clic et adresses d’envoi des formulaires sont retirés. Les données personnelles repérées sont remplacées et floutées. Rien de la page capturée ne peut s’exécuter dans la démo.

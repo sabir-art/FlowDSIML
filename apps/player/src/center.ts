@@ -14,6 +14,8 @@ export interface CenterModule {
   hasQuiz: boolean;
   access: ModuleAccess;
   cover: string | null;
+  /** r108 : type de contenu, pour l'illustration de repli ; absent d'une réponse plus ancienne : captures. */
+  type?: 'captures' | 'html' | 'video' | 'sandbox';
   status?: ModuleStatus | null;
   seen?: number | null;
   total?: number | null;
@@ -61,6 +63,8 @@ export interface CenterDemo {
   demoId: string;
   title: string;
   kind: 'guided' | 'sandbox';
+  /** r125 : type de contenu (center_demos) ; absent d'une réponse plus ancienne : captures. */
+  type?: 'captures' | 'html' | 'video' | 'sandbox';
   steps: number;
   section: string | null;
   tags: Array<{ name: string; color: string }>;

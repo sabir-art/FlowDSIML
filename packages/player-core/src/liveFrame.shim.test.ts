@@ -7,7 +7,7 @@
  * sans cookies. Stockage et cookies restent en mémoire, location est virtuelle.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LIVE_SHIM } from './liveFrame';
+import { LIVE_SHIM, modulePrelude, wrapScript } from './liveFrame';
 
 const ORIGIN = 'https://site.example/app/clients?b=2&a=1';
 /** Appels au vrai réseau (le fetch d'origine de la fenêtre, capturé par la couche). */
@@ -280,6 +280,19 @@ describe('LIVE_SHIM : stockage, cookies et navigation propres à la visite', () 
       return m;
     });
     expect(nav).toMatchObject({ url: 'https://site.example/factures', method: 'GET' });
+  });
+
+  it('lot C r109 : un routeur qui lit document.location ou globalThis.location (module) voit l’adresse d’origine', () => {
+    const w = window as unknown as Record<string, unknown>;
+    // Script classique : portée « with », document.location réécrit
+    new Function(wrapScript({ id: 'r1', code: 'window.__seenDoc = document.location.pathname' }))();
+    expect(w.__seenDoc).toBe('/app/clients');
+    // En-tête de module (évalué ici en fonction) : globalThis est la fenêtre virtuelle
+    new Function(
+      modulePrelude('x') +
+        'globalThis.__seenGlobal = globalThis.location.pathname; return globalThis.location.href',
+    )();
+    expect(w.__seenGlobal).toBe('/app/clients');
   });
 
   it('history.pushState : route annoncée au lecteur, adresse virtuelle mise à jour', async () => {

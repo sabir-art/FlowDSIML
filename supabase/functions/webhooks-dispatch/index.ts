@@ -6,14 +6,14 @@
 //    que si elle est en attente et que l'utilisateur est admin de son workspace (sinon : même réponse
 //    qu'une livraison inexistante) ; 10 envois immédiats par minute et par utilisateur au plus.
 // Même sécurité réseau dans les deux modes (lib.ts) : DNS puis refus des IP privées, pas de redirection,
-// 10 s, réponse tronquée à 2 Ko ; L37 : connexion à l'IP contrôlée, TLS vérifié pour le nom (pinned.ts). Le résultat est enregistré par webhook_record_result.
+// 10 s, réponse tronquée à 2 Ko ; L37 : connexion à l'IP contrôlée, TLS vérifié pour le nom (_shared/pinnedFetch.ts). Le résultat est enregistré par webhook_record_result.
 // ALERT-01 : messages Slack des alertes (slack.ts). Planifié : { task: 'slack' } ; test immédiat par un
 // admin : { slack_test: <numéro> }. Le lien du message vient du réglage APP_URL (absent : sans lien).
 // Déployée sans vérification JWT par la plateforme : chaque mode vérifie lui-même son accès.
 import { serverClient } from '../_shared/serverClient.ts';
 import { corsHeaders } from '../_shared/cors.ts';
-import { accessMode, deliver, purgeOrphans, type Delivery, type Orphan } from './lib.ts';
-import { pinnedFetch } from './pinned.ts';
+import { MAX_RESPONSE, accessMode, deliver, purgeOrphans, type Delivery, type Orphan } from './lib.ts';
+import { pinnedFetch } from '../_shared/pinnedFetch.ts';
 import { postSlack, type SlackMessage } from './slack.ts';
 
 const BATCH = 25;
@@ -36,7 +36,7 @@ async function resolve(host: string): Promise<string[]> {
   return [...a, ...aaaa];
 }
 
-const send = pinnedFetch();
+const send = pinnedFetch(MAX_RESPONSE);
 
 async function sendOne(d: Delivery) {
   const r = await deliver(d, { resolve, fetch: send });

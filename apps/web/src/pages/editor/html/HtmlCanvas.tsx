@@ -28,6 +28,7 @@ import {
   upsertOp,
   useHtmlEdit,
 } from './htmlModel';
+import { crumbLevels, nomDepuisSelecteur, nomElement, nomSelection, elType } from './elementName';
 import './html.css';
 
 const ICON = { size: 16, 'aria-hidden': true } as const;
@@ -201,7 +202,7 @@ export function HtmlCanvas({
   function blurEl(el: { sel: string; text: string; short: string }) {
     if (readOnly || opOn(step, el.sel, 'blur') || opOn(step, el.sel, 'hide')) return;
     upsertOp(editor, step, { sel: el.sel, op: 'blur', before: el.text.trim().slice(0, 200) }, 'step');
-    setNotice(t('editor.blurTool.blurred', { sel: el.short }));
+    setNotice(t('editor.blurTool.blurred', { sel: nomDepuisSelecteur(el.sel, el.text, t) }));
   }
   function linkTo(stepId: string | null) {
     const sel = ed.selected;
@@ -250,27 +251,38 @@ export function HtmlCanvas({
         // r087 (b) : consigne du mode Flou à la place du fil
         <span className="html-crumb">{t('editor.blurTool.htmlBar')}</span>
       ) : multi ? (
-        <span className="html-crumb">
-          <b>{t('editor.data.trailMulti', { count: multi.length, sel: commonShort(multi) })}</b>
+        <span className="html-crumb" title={commonShort(multi)}>
+          <b>
+            {t('editor.data.trailMulti', {
+              count: multi.length,
+              sel: t(`editor.html.types.${elType({ tag: multi[0]?.short.split(/[.#]/)[0] ?? 'div' })}`),
+            })}
+          </b>
         </span>
       ) : sel ? (
-        sel.trail.map((label, i) => {
-          const isLast = i === sel.trail.length - 1;
-          return (
-            <span key={`${i}-${label}`} className="html-crumb">
-              {i > 0 && <span aria-hidden="true"> › </span>}
-              <button
-                type="button"
-                className="crumb-btn"
-                aria-current={isLast ? 'true' : undefined}
-                aria-label={t('editor.html.trailBtn', { el: label })}
-                onClick={() => frameSend.current?.({ t: 'up', n: sel.trail.length - 1 - i })}
-              >
-                {isLast ? <b>{label}</b> : label}
-              </button>
-            </span>
-          );
-        })
+        // r109 B1 : niveaux nommés pour un humain (« Page › Zone principale › Bloc › Texte « 312 » ») ; le
+        // sélecteur reste en info-bulle du dernier niveau
+        (sel.nodes.length === sel.trail.length ? crumbLevels(sel.nodes) : sel.trail.map((_, i) => i)).map(
+          (i, k) => {
+            const isLast = i === sel.trail.length - 1;
+            const label = sel.nodes[i] ? nomElement(sel.nodes[i], t) : sel.trail[i];
+            return (
+              <span key={`${i}-${label}`} className="html-crumb">
+                {k > 0 && <span aria-hidden="true"> › </span>}
+                <button
+                  type="button"
+                  className="crumb-btn"
+                  aria-current={isLast ? 'true' : undefined}
+                  aria-label={t('editor.html.trailBtn', { el: label })}
+                  title={isLast ? sel.short : undefined}
+                  onClick={() => frameSend.current?.({ t: 'up', n: sel.trail.length - 1 - i })}
+                >
+                  {isLast ? <b>{label}</b> : label}
+                </button>
+              </span>
+            );
+          },
+        )
       ) : (
         <span className="muted">{t('editor.html.noSelection')}</span>
       )}
@@ -314,8 +326,8 @@ export function HtmlCanvas({
             style={barPos ? { left: barPos.left, top: barPos.top } : { visibility: 'hidden' }}
           >
             {/* L20-01 : étiquette du sélecteur, dans la barre (elle ne masque aucun texte de la page) */}
-            <span className="eltb-tag" aria-hidden="true">
-              {sel.short}
+            <span className="eltb-tag" aria-hidden="true" title={sel.short}>
+              {nomSelection(sel, t)}
             </span>
             {/* L28-05 : une image se remplace, elle ne se réécrit pas */}
             {sel.img ? (

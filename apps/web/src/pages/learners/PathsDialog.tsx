@@ -70,6 +70,10 @@ export function PathsDialog({
   const { error, run, setError } = useAction();
   const ref = useRef<HTMLDivElement>(null);
   const confirming = useRef(false);
+  // onClose change à chaque rendu du parent : gardé dans une référence pour que la mise au point de l'ouverture
+  // ne se rejoue pas (elle reprenait le focus au champ « Nom de la nouvelle formation », recette r109 lot A).
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
 
   const load = useCallback(async () => {
     const [p, m, d, s] = await Promise.all([
@@ -109,13 +113,13 @@ export function PathsDialog({
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null;
     ref.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !confirming.current && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !confirming.current && closeRef.current();
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
       if (back?.isConnected) back.focus();
     };
-  }, [onClose]);
+  }, []);
 
   const act = (fn: () => Promise<unknown>, done?: string) =>
     void run(async () => {

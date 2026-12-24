@@ -21,6 +21,7 @@ import { NewsTab } from './ConsoleNews';
 import { Team } from './ConsoleTeam';
 import { Models } from './ConsoleModels';
 import './console.css';
+import { useScrollFade } from '../../components/useScrollFade';
 
 let opened = false;
 
@@ -60,6 +61,8 @@ export const consoleChanged = () => window.dispatchEvent(new Event('fd:console-c
 
 function ConsoleFrame() {
   const { t } = useTranslation();
+  // r109 A4 : fondu aux bords et onglet actif ramené dans la vue
+  const tabRow = useScrollFade<HTMLDivElement>();
   const counts = useCounts();
   const role = useConsoleRole();
   useEffect(() => {
@@ -142,7 +145,7 @@ function ConsoleFrame() {
       </header>
       {/* Sous 1 024 px : les onglets passent sous la barre, sur une ligne qui défile */}
       {/* §18.7 : rangée d'onglets, défilement horizontal voulu sur mobile */}
-      <div className="console-tabrow" data-scroll-x="">
+      <div className="console-tabrow" data-scroll-x="" ref={tabRow}>
         {nav}
       </div>
       <main className="console-main" id="main">

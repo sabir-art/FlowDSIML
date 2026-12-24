@@ -17,7 +17,6 @@ import {
   Webhook as WebhookIcon,
 } from 'lucide-react';
 import { Button, EmptyState, StatusBadge } from '@flowdsiml/ui';
-import { ConnectionsPreview } from '../../../components/EmptyPreviews';
 import { SettingsShell } from '../SettingsShell';
 import slackLogo from '../../../assets/brands/slack.svg';
 import zapierLogo from '../../../assets/brands/zapier.svg';
@@ -278,7 +277,7 @@ export function IntegrationsPage() {
           ) : (
             // EMPTY-01 : l'état vide ne répète pas « Ajouter un webhook » ; il renvoie à la liste complète
             <EmptyState
-              preview={<ConnectionsPreview />}
+              illustration={3}
               title={t('integrations.noneConnected')}
               body={t('integrations.noneConnectedBody')}
               action={<Button onClick={() => setFilter('all')}>{t('integrations.seeAll')}</Button>}

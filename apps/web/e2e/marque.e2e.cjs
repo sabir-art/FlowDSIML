@@ -316,9 +316,15 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   // ===== L27-04 : suppression =====
   await mine.getByRole('button', { name: 'Actions pour Acme bleu' }).click();
   const delDefault = page.getByRole('menuitem', { name: 'Supprimer' });
+  // r114 : la raison est écrite sous le libellé (plus d'infobulle seule) et lue comme description de l'entrée
+  const why = await delDefault.evaluate((el) => {
+    const id = el.getAttribute('aria-describedby');
+    const h = id ? document.getElementById(id) : null;
+    return h && el.contains(h) && h.offsetHeight > 0 ? h.textContent.trim() : null;
+  });
   ok(
     (await delDefault.getAttribute('aria-disabled')) === 'true' &&
-      (await delDefault.getAttribute('title')) === 'Choisissez d’abord un autre style par défaut.',
+      why === 'Choisissez d’abord un autre style par défaut.',
     'style par défaut : « Supprimer » désactivé et expliqué',
   );
   await page.keyboard.press('Escape');

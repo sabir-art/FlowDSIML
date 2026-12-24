@@ -46,16 +46,18 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     (await empty.getByRole('heading', { level: 2 }).textContent()) === 'Créez votre première démo',
     'titre «\u202fCréez votre première démo\u202f»',
   );
+  // r109 A1 : illustration abstraite, sans texte (plus de démos fictives lisibles)
   ok(
-    (await empty.locator('.fd-es__base').getAttribute('aria-hidden')) === 'true' &&
-      (await empty.locator('.fd-es__preview .fd-es-row').count()) === 2,
-    'aperçu décoratif : deux démos fictives',
+    (await empty.locator('.fd-es__ill').getAttribute('aria-hidden')) === 'true' &&
+      (await empty.locator('.fd-es__ill .fd-es__ill-row').count()) === 2 &&
+      (await empty.locator('.fd-es__ill').textContent()).trim() === '',
+    'illustration décorative : deux lignes grises, sans texte',
   );
   ok((await empty.locator('.demos-start__tile, .demos-start').count()) === 0, 'B1 : pas de tuiles de départ');
   ok(
-    (await p.getByRole('button', { name: 'Nouvelle démo' }).count()) === 1 &&
-      (await empty.getByRole('button', { name: 'Nouvelle démo' }).count()) === 0,
-    'EMPTY-01 : « Nouvelle démo » dans l’en-tête seulement, jamais répétée dans l’état vide',
+    (await p.locator('.fd-page-header').getByRole('button', { name: 'Nouvelle démo' }).count()) === 1 &&
+      (await empty.getByRole('button', { name: 'Nouvelle démo' }).count()) === 1,
+    'r109 A1 : « Nouvelle démo » dans l’en-tête et, en action principale, dans l’état vide',
   );
   // « Voir un exemple » : la démo d'exemple fictive dans le lecteur réel (aperçu, sans statistiques)
   await empty.getByRole('button', { name: 'Voir un exemple' }).click();
@@ -69,7 +71,8 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   ok(true, '«\u202fVoir un exemple\u202f» ouvre la démo d’exemple dans le lecteur');
   await p.keyboard.press('Escape');
   await tour.waitFor({ state: 'detached' }).catch(() => {});
-  await p.getByRole('button', { name: 'Nouvelle démo' }).click();
+  // Bouton de l'en-tête (l'état vide a le sien depuis r109 A1)
+  await p.getByRole('button', { name: 'Nouvelle démo' }).and(p.locator(':not(.fd-es *)')).click();
   await p.locator('dialog[open]').first().waitFor();
   ok(true, '«\u202fNouvelle démo\u202f» de l’en-tête ouvre la création');
   await p.keyboard.press('Escape');

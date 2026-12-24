@@ -3510,3 +3510,243 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   mots de passe possibles). Les deux nettoyeurs (`packages/core/src/htmlSanitize.ts`, `html-ingest/lib.ts`) restent
   identiques sur ce point. Pas d'e2e du lecteur : aucun existant ne fait passer une page par le nettoyeur (le faux
   backend sert du HTML déjà nettoyé) ; couvert par le test unitaire de core et le test Deno de html-ingest.
+- r103, découpage appliqué (chef, 20/12) : P2 = Console (ajout, test, remplacement de clé) ; P3 = routage des fonctions
+  de texte (rédaction, cohérence) vers un modèle compatible ; l'agent et les règles d'Auto plus tard (P3-agent), où ces
+  modèles sont déjà montrés grisés avec la raison (« pas encore utilisable par l'assistant ni par Auto »).
+- r103 P3 : identifiant `custom-<uuid>` (forme déjà acceptée par `ai_function_models.model`, aucune migration).
+  Fournisseur supprimé : repli sur le modèle par défaut de la fonction, comme un modèle retiré. Aucun modèle activé à
+  l'ajout : il faut le choisir dans « Modèle par fonction ».
+- r103 P3 : une demande avec image ou fichier n'est pas envoyée à un modèle compatible (422 UNSUPPORTED_INPUT, rien
+  décompté) ; avec un schéma JSON, la consigne de format va dans le message système (pas de `response_format`, que
+  tous les fournisseurs ne prennent pas) et la réponse est relue comme du JSON.
+- r103 P2 : « Tester la connexion » est dans le pied de la fenêtre (le `footerLead` commun est masqué sous 480 px) ;
+  sous 480 px il passe au-dessus d'« Annuler » et « Ajouter ».
+- `ai/index.ts` dépasse 600 lignes (625) : un seul sujet (routeur de l'Edge Function) ; l'appel aux modèles
+  compatibles est dans `ai/customRun.ts` pour ne pas l'allonger davantage.
+- r103, recette UX (20/12) : un fournisseur qui ne sert pas `/models` (404 ou réponse illisible) renvoie `NO_LIST` ;
+  la saisie à la main est acceptée (10 modèles au plus) et chaque modèle est vérifié à l'enregistrement par une
+  demande minimale (1 jeton) ; un nom refusé (400 ou 404) est nommé (`MODEL_REFUSED`, « nom de modèle inconnu »).
+  Le test d'un fournisseur enregistré sans liste vérifie la clé sur son premier modèle.
+  Accepté par le chef (20/12) : cette vérification d'un jeton se fait avec la clé de l'admin et à ses frais, seulement
+  sur son action (enregistrement, « Tester la connexion »), jamais automatiquement. Dit dans l'aide de la fenêtre,
+  quand le fournisseur ne donne pas sa liste (texte de l'UX, dea16786).
+- r107, actions groupées (serveur) : une RPC `demos_bulk` (archiver, désarchiver, supprimer, restaurer, déplacer), un
+  résultat par démo (`done` avec le statut et le dossier d'avant, `refused` avec la raison), 200 au plus. Supprimer en
+  groupe est une suppression douce (`deleted_at`) qui ne retire pas `latest.json` : `demo_gate` refuse déjà une démo
+  supprimée ou non publiée, les liens cessent donc de marcher, et l'annulation (10 s) rend la démo et sa publication
+  telles quelles. Désarchiver remet en brouillon ; l'annulation d'un archivage remet le statut d'avant
+  (`demos_status_restore`), « publiée » seulement si la démo a une version publiée.
+- Lot « démo HTML guidée en copie fixe » (chef, 20/12, spec UX eff7343a) : placé juste après r107, avant r108 + r125.
+  Le Sandbox garde l'enregistrement vivant (D16).
+- r107, sélection (client) : le toast n'a qu'une action. Pour un résultat partiel, il garde « Annuler » (les démos
+  faites) et les refusées restent sélectionnées, elles seules, à la place du bouton « Voir » de la spec : le résultat
+  est le même sans second bouton. La barre et la case suivent la spec ; les boutons de la barre gardent leur icône
+  (spec §3), la planche les montrait en texte seul. La barre est centrée sur la zone de contenu, comme les toasts, et
+  les toasts passent au-dessus d'elle tant qu'elle est affichée. Échap et Ctrl + A agissent dans la liste et dans la
+  barre seulement, pas sur toute la page (un menu ouvert garde son Échap).
+- r107, étiquettes en groupe : une étiquette en tiret ne change pas tant qu'on n'y touche pas ; un clic la fait passer
+  à cochée, puis vide, puis cochée. Une démo qui a déjà 5 étiquettes est refusée pour l'ajout (« 5 étiquettes au plus
+  par démo »), les autres sont faites. Pas d'annulation pour les étiquettes (la spec n'en donne pas).
+- r113 : « Archiver » du menu d'une carte passe par la même RPC que le groupe (fenêtre si la démo est publiée, toast avec
+  « Annuler » 10 s) et ne touche pas à la sélection en cours.
+- Démo HTML guidée en copie fixe (spec UX eff7343a) : la décision se prend dans le lecteur (`HtmlStep`, `Player`) et
+  dans l'éditeur, pas à la publication. Le manifeste garde l'adresse de l'enregistrement vivant, et le lecteur ne la lit
+  que pour un Sandbox. Les démos déjà publiées passent donc à la copie fixe dès la lecture suivante, sans republier. Dans
+  l'éditeur, la bande r076 (« Cette page demande une connexion… ») et la ligne « n scripts rejoués » ne concernent plus
+  que le Sandbox ; le rappel de l'outil Étape a une version « démo guidée » (texte proposé, à valider par l'UX). Clic à
+  côté de la cible dans une démo guidée : plus de « Aucun lien à cet endroit », la bulle rebondit (4 px, durée lente des
+  jetons, rien si le mouvement est réduit). Décision UX (spec corrigée 3c5d5881) : même rebond pour les démos par
+  captures (clic sur la capture hors de l'élément montré, la bulle se rappelle, l'étape ne change pas).
+- r107, recette UX 15dfec6b : la barre d'actions est centrée sur la liste et tient dans sa largeur. Elle ne recouvre
+  donc jamais la colonne Dossiers. Quand la liste est trop étroite pour tout montrer (1440 px avec la colonne), elle
+  passe sur deux lignes, comme sur la planche. À 390 px elle reste sur une ligne de 56 px : compteur court
+  (« 2 sélectionnées », planche), Supprimer, « ⋯ », fermeture. Remplacé par la décision UX ec3f7515 : toujours
+  une ligne ; les actions qui ne tiennent pas passent dans « ⋯ » (Copier les liens, Déplacer vers…, Dupliquer,
+  Étiquettes, Archiver). Le lien « Tout sélectionner (n) » passe dans « ⋯ » en tout dernier recours, après
+  Archiver (choix validé par l'UX) ; dans le menu, il est en tête, séparé des actions par un filet.
+- r107, cases de sélection : le garde COMP-01 (boutons-natifs) exige des cases de 18 × 18 px, la taille du système.
+  La spec demandait 24 px. Je n'ai pas touché au garde : la case garde sa taille de 18 px, et toute la pastille de
+  32 px (un `label`) est cliquable, ce qui donne une cible plus grande que 24 px. La case de la vue liste passe
+  aussi de 20 px à 18 px. À valider par l'UX.
+
+## 20/12 · Extension, lot 14 « vrais sites » (dev extension, validé par le chef et la lead UX)
+
+- Capture de la page entière (D5) : prise 250 ms après le début de l'appui, donc après le relâchement, pour ne pas
+  avaler le clic ; si la page est déjà partie, l'étape garde seulement l'image de la fenêtre.
+- `terminer.e2e` : le contrôle « l'onglet d'envoi s'est fermé » attend la fermeture (3 s au plus) au lieu de lire
+  à l'instant même. L'exigence est inchangée.
+- Données personnelles (L4) : le remplacement reste appliqué partout, y compris aux données que la page charge
+  sans les afficher (sinon elles partiraient dans l'enregistrement vivant publié). Seul le chiffre change : il ne
+  compte que le visible, et une ligne à part annonce les valeurs remplacées dans les données chargées.
+- Copie HTML fixe : l'état coché des cases, boutons radio et listes est recopié avant la copie ; le nettoyeur
+  commun garde `checked` et `selected` et retire toujours `value` et le texte des `<textarea>` (décision du chef).
+- Rapport et limites restantes : `docs/tech/extension-vrais-sites.md`. Les vérifications qui demandent un vrai Chrome
+  sont à faire à la main avant la 0.4.0.
+
+## 24/12 · r108 + r125, vignettes par défaut selon le type (dev)
+
+- Dessins : copiés des symboles de la planche (captures, HTML, vidéo, Sandbox), dans `packages/player-core/src/typeArt.ts`,
+  partagés par Mes démos et le catalogue public. La pastille « </> » de la démo HTML est tracée (chemin), pas écrite
+  en texte : un texte dépendrait de la police chargée et changerait d'un appareil à l'autre.
+- Couleurs : uniquement des variables `--art-*`, reliées aux jetons de chaque surface (`fd-*` dans l'app, `--c-*` et
+  `--brand` dans le catalogue). En sombre, le cadre de la vidéo prend la couleur du fond pour rester plus foncé que
+  la vignette.
+- Démo vide : le type n'est pas enregistré, il se déduit des étapes. Une démo guidée sans étape montre donc
+  l'illustration Captures (les démos HTML et vidéo sont créées avec leur contenu).
+- Catalogue : le bandeau de la carte est bien plus large que 16:10. Le dessin y est montré entier, centré, sur le fond
+  de l'illustration prolongé, au lieu d'être recadré (sinon la pastille `</>` était coupée). Le type vient de
+  `center_demos` (nouvelle migration) ; une publication sans type (ancienne réponse) montre Captures.
+
+## 24/12 · r108 §2, vignette choisie (dev)
+
+- Fichier de la vignette : fait comme l'image publiée de l'étape (images ajoutées visibles, masques incrustés dans
+  les pixels, recadrage découpé), pour ne jamais publier en vignette une zone masquée. Nom
+  « <espace>/<démo>/cover-<étape>-<aléa>.webp » : l'étape d'origine se lit dans le nom (menus de l'éditeur).
+- Publication : un déclencheur sur `demo_versions` ajoute « cover » au manifeste seulement si le chemin est dans
+  l'espace de la démo (sinon il retire une « cover » apportée). L'application copie ensuite le fichier tel quel dans
+  `published`. publish_demo n'a pas été recopiée (400 lignes) pour une ligne de plus.
+- Le catalogue public (center_demos) montre la vignette choisie avant la première capture. Les modules du Centre de
+  formation (sections) gardent la première capture : hors de ce lot, à demander à l'UX.
+- Fenêtre « Changer la vignette… » : pas de maquette (la planche ne montre que les illustrations). Faite d'après la
+  spec avec la modale commune (640 px, `dialog.cov-dlg`), grille en `radiogroup` de boutons `radio`. À recetter.
+- Éditeur : le choix passe par `updateDemo` (enregistrement et Ctrl + Z de l'éditeur). « Utiliser l'image affichée
+  comme vignette » n'est proposée que sur l'étape vidéo affichée (l'image vient du canevas) ; la vidéo est publiée
+  sans masque de l'éditeur, l'image est donc prise telle quelle.
+- Démo dupliquée : garde le chemin de la vignette de l'original (même espace), comme avant pour `cover_path`.
+
+## 24/12 · r109 lot A, A1 états vides (dev)
+
+- `EmptyState` (packages/ui, autorisé par le chef pour ce lot) : la prop `preview` (aperçus avec de faux noms,
+  fausses clés, fausses dates) est remplacée par `illustration={2|3}`, des lignes grises sans texte. Les 20 aperçus de
+  `components/EmptyPreviews.tsx` et leurs textes `emptyPreview.*` sont retirés : la règle « aucun texte lisible »
+  vaut pour tous les états vides (Z5-01), pas seulement les 10 pages de la spec.
+- La règle EMPTY-01 « l'action de l'en-tête n'est jamais répétée dans l'état vide » est remplacée par A1 : les
+  tests qui la vérifiaient (etats-vides, l48b-vides, cles-acces, center) attendent maintenant l'action principale.
+- Actions empilées à 390 px : la boîte des actions prend la largeur de son contenu ; si tout ne tient pas, elle
+  prend toute la largeur et chaque bouton s'étire sur sa ligne (pas de calcul en script).
+- Médiathèque vide (Z1-10) : la carte d'import seule, avec la phrase sous les formats (`note` de FileDropzone) ;
+  un lecteur, qui n'a pas la carte, voit un état vide simple (icône et titre).
+- « Créer une formation » (Apprenants, Centre › Sections) ouvre la fenêtre des formations sur le champ de la
+  nouvelle, comme le guide du Centre ; seulement pour qui peut gérer les formations.
+
+## 24/12 · r109 lot A, A3 anneau de la cible (dev)
+
+- La couleur de l'anneau est celle de la pastille (`--p-hotspot`, réglable dans le thème de la démo, la marque
+  par défaut) plutôt que `--fd-color-primary` en dur : c'est la couleur que l'utilisateur a déjà choisie pour ses
+  points. La pulsation garde sa durée (1 800 ms) ; l'onde part du halo de 6 px.
+- Le rendu mobile du lecteur (anneau de 44 px, L21-05) n'est pas changé : il avait déjà un centre transparent.
+- r109 A4 : le fondu est posé par `useScrollFade` en masque (style en ligne) plutôt que par une règle CSS dans
+  chaque zone : une seule source pour Analytics, Apprenants, Console et Partager. Le masque efface le contenu vers
+  le fond de la barre et ne capte aucun clic. L'onglet actif est ramené dans la rangée seulement (défilement
+  horizontal), sans faire défiler la page. Les onglets d'indicateurs (`KpiTabs`) gardent leur référence de focus :
+  non touchés.
+- r109 A6 : le dernier type était déjà gardé par personne dans le profil (`content_type`, lu aussi par
+  l'extension pour son préremplissage) : je garde ce stockage plutôt que le navigateur demandé par la spec, pour que
+  le choix suive la personne sur ses appareils et dans l'extension. Double clic et Entrée enregistrent le type comme
+  « Continuer ».
+- r109 A5 : l'état occupé est un composant de l'app (`components/BusyButton.tsx`, mêmes classes fd-btn que
+  `Button`) plutôt qu'une option de `Button` dans packages/ui : le chef n'a ouvert packages/ui qu'au composant
+  d'état vide. Appliqué aux « Enregistrer » de Général et de Profil ; Sécurité suivait déjà la règle « inactif sans
+  changement ». La copie (CopyField) suivait déjà la règle (coche en place 2 s, « Copié », une annonce). Les autres
+  boutons d'action de l'app passeront à BusyButton au fil des lots, sans refonte d'un coup.
+- r108 (réponse UX 5ec43699, modules du Centre) : un module protégé par mot de passe n'envoie jamais d'image,
+  même choisie ; il montre l'illustration de son type, qui ne dévoile rien du contenu. Un module expiré garde son
+  cadre éteint, sans illustration. Les deux fonctions d'aide (`demo_card_cover`, `demo_card_type`) vont dans le
+  schéma `private`, hors de l'API.
+- r109 A1 (CI rouge de edfdf737) : écart de 8 px entre les deux barres de l'illustration d'état vide, et non les 6 px
+  de la planche : la règle d'espacement minimal (§18.6, e2e espacements) s'applique aussi à l'illustration. À
+  confirmer par l'UX.
+- r109 B1 (éléments nommés) :
+  - les conteneurs (bloc, zone principale, menu, en-tête, pied, formulaire, tableau, ligne, page) gardent le type
+    seul, comme sur la planche (« Zone principale », « Bloc ») ; le texte ne suit que les éléments qui le portent
+    (lien, bouton, champ, image, titre, cellule, élément de liste, texte) ;
+  - fil : « Page » toujours gardé, ainsi que le parent direct et l'élément ; un bloc sans texte est sauté ; 4 niveaux
+    au plus ;
+  - liste « Modifications de l'étape » : chaque ligne nomme l'élément (avant : le sélecteur en `<code>`) ; noms
+    accessibles des boutons : « Annuler le masquage de lien « Exporter » » ;
+  - sélection multiple : « 3 éléments · Texte » (avant : « 3 éléments b.value ») ; avis du Flou : « Élément
+    flouté : Texte « 312 » » ;
+  - le champ Texte de l'inspecteur HTML reprend VarTextField sur une ligne ; il s'enregistre toujours à la sortie du
+    champ ou avec Entrée.
+- r109 B2 (réglages étroits) :
+  - règle générale par ligne : chaque section de l'inspecteur est un conteneur (insp-sec) ; une ligne de moins de
+    260 px (champ de moins de 160 px à côté du libellé de 92 px) passe en libellé au-dessus. Dans la colonne de
+    320 px, les lignes simples gardent leur libellé à gauche ; la règle prend le relais si la colonne rétrécit ;
+  - Avant / Après : libellé au-dessus pour toute la section, comme la planche (field--full), même pour les lignes qui
+    dépasseraient 160 px ; les deux libellés sont chacun dans leur colonne (l'écart .field + .field ne les décale plus) ;
+  - note sous les captures : zone de texte de 2 à 4 lignes (field-sizing), Entrée sans retour à la ligne (la note
+    reste un paragraphe) ;
+  - Z2-03 : l'aperçu de la bulle est retiré du panneau Étape seulement. Le panneau Hotspot le garde : avec l'outil
+    Points, le canevas ne montre pas la bulle, l'aperçu n'y est donc pas en double.
+- r109 B3 (sommaire du centre) :
+  - entrées en boutons, et non en liens d'ancre : l'app route par le fragment de l'adresse (#/center) ;
+  - à partir de 1280 px, l'aperçu défile avec la page (il était collant à 24 px) et le sommaire, dessous, reste
+    collant à 72 px ; deux blocs collants dans la même colonne se seraient chevauchés. Sous 1280 px, rien ne change ;
+  - centre de démos : l'entrée « Sections » devient « Démos affichées », le titre de sa carte ;
+  - section visible : la dernière carte dont le haut est passé à 96 px du haut ; en bas de page, la dernière.
+- r109 B4 (courbe Analytics) :
+  - repères à gauche pour toutes les courbes (le taux de complétion avait 100 % / 0 à droite) ; le filet du milieu
+    (50 %) est retiré, comme sur la planche : le pointillé du maximum et la ligne de base restent ;
+  - la bulle et le point sont en HTML par-dessus la courbe (un cercle SVG serait déformé par l'étirement) ; la
+    zone de la courbe est focalisable (flèches, Début, Fin, Échap), son nom est le titre du graphique ;
+  - Z1-09 : toute évolution « en écart » (base de moins de 10) s'affiche « +1 vs 30 j préc. », à toutes les
+    largeurs, pas seulement les Leads ; « +1 vs 6 sur les 30 j précédents » passe en info-bulle.
+- r109 B3, après la CI de 4be7fc4f : la section visible du sommaire n'a plus de filet de 2 px à gauche (la planche
+  le demandait, la règle du client l'interdit : scripts/check-left-bars.mjs) ; elle garde le fond doux et le texte
+  en 600. Les entrées sont espacées de 8 px (§18.6) et prennent l'anneau extérieur au clavier (FIELD-01 §11.4).
+- Recette du lot B r109 (B1 et P3 du Centre) : le champ Texte de l'inspecteur HTML reprend l'enveloppe de la bulle
+  (`st-bubble__fields`) plutôt qu'une copie de ses règles : même présentation garantie (libellé au-dessus, pleine
+  largeur, « + Variable » en haut à droite). La raison du bouton « Publier » grisé passe sous le bouton, en position
+  absolue (elle déborde de 7 px sous le filet de la barre de 56 px, sans prendre de place dans la ligne) ; l'UX a
+  tranché le 24/12 : à partir de 768 px elle n'est plus écrite, rien ne sort de la barre. Elle reste en
+  info-bulle portée par une enveloppe : l'info-bulle commune (`packages/ui/src/tooltip.ts`) ignorait les boutons
+  désactivés ; elle prend désormais l'enveloppe `data-tip` d'un bouton désactivé.
+- r109 B5 (en-tête compact sous 768 px) : le compact se décide sur la largeur d'écran (`matchMedia`), la règle du 07/12
+  (deux lignes sous 600 px de barre) reste au-delà de 768 px. « Actions de la page » est porté par un contexte de
+  `packages/ui` (`PageActionsSlot`) que la mise en page de l'app remplit (emplacement de la barre mobile, nom) ; sans
+  lui, « ⋯ » reste dans la ligne. La recherche est marquée `data-ph-keep` : jamais repliée, jamais reprise dans le
+  menu (sa copie aurait volé la référence du champ). Les copies du menu perdent leurs `id` (doublons avec les
+  originaux masqués). « ← » et Échap vident et referment la recherche (barre compacte seulement) : sinon un champ non
+  vide ne se refermerait jamais. Fermée, « Prise en main » rend le focus à « Actions de la page » quand son bouton
+  est replié.
+- Lot C r109 (site Vite en « 404 » au rejeu vivant, sans la capture du site sous la main) : deux accès à l'adresse
+  échappaient à la location virtuelle. `globalThis.location` dans un module (l'en-tête ne remplaçait pas
+  `globalThis`) et `document.location` (propriété figée du navigateur, impossible à redéfinir) : un routeur qui les
+  lit voit about:srcdoc et affiche sa page 404. Correctif : `globalThis` ajouté à l'en-tête des modules, et
+  `document.location` réécrit en `__fdScope.location` dans le code des scripts et des modules. À confirmer sur la
+  capture du dev extension.
+- Lot C r109, L21 (défilement des zones internes d'une copie HTML) : `data-fd-scroll="<haut>,<gauche>"` est validé par
+  le nettoyage du navigateur et par celui du serveur (`html-ingest/lib.ts`, qui fait foi), même règle vérifiée par
+  `check-parite-regles` ; 7 chiffres au plus, retiré de html et body. Le cadre repose la position d'un coup, même si
+  la page est en défilement doux, et la reprend après le chargement des images si la zone était trop courte. Une
+  modification dans l'éditeur garde la position en cours, pas celle de la capture. Le lecteur écoute aussi le
+  défilement des zones internes : la bulle suit son élément. Limites : la vignette de la liste des étapes (sans aucun
+  script) reste en haut ; une page écrite de droite à gauche a un défilement horizontal négatif, que la règle refuse.
+
+## 24/12 · Extension 0.4.1, lot 15 « vrais sites » (dev extension, validé par le chef et la lead UX)
+
+- Adresse sensible (D11) : avant tout envoi, les valeurs des paramètres au nom sensible (pass, pwd, secret, token, jeton,
+  key, auth, session, sid, code, otp, signature, credential) et celles où la détection reconnaît une donnée personnelle
+  sont remplacées par `***` ; les identifiants écrits dans l'adresse (`user:motdepasse@`) sont retirés. Le reste de
+  l'adresse ne change pas. Cette fuite justifie de publier la 0.4.1 à la place de la 0.4.0.
+- Copie HTML pendant un changement d'écran (D14) : une seule page peut attendre derrière une copie en cours.
+- Noms d'étapes (P3) : le nom du site n'est retiré que s'il est commun à au moins 2 pages ; un sigle court reste en
+  capitales.
+- Nom d'un repère (P4) : l'ordre déjà recetté (L63) est gardé, aria-label avant le texte visible (recette UX 015fbe16).
+- Barre réduite (P6) : en vidéo, la pastille montre le chronomètre ; les panneaux ancrés à la barre sont masqués quand
+  elle est réduite. La pastille compte les zones qui seront floutées (P7). Sans rien à flouter : « Ajouter n étapes »
+  depuis « Ajouter à une démo » (P1).
+- Contenu des cadres dans la copie HTML (L12) : reporté (chantier du nettoyage commun de `packages/core`), noté en dette.
+- Test de l'adresse sensible : le mot de passe d'essai fictif déclenchait gitleaks ; sur `main`, le renommage de la
+  constante est fusionné au commit d'origine, la chaîne signalée n'entre donc pas dans l'historique de `main`.
+- Lot 16, images et polices de la copie HTML (D15) : elles sont d'abord relues depuis la page elle-même (mêmes limites
+  d'adresse, de type et de taille, aucune permission de plus), puis par le service de fond en cas de refus. Les styles,
+  scripts et données restent lus par le service de fond. Ce qui est lu ne sert qu'à la capture. Validé par le chef
+  (24/12). Le contenu des cadres du même site (L12) devient le lot 17, côté extension seulement, sur le modèle de D7.
+- Lot 17, cadres du même site (L12) : recopiés à plat dans la copie fixe, côté extension seulement
+  (`lib/htmlFrames.ts`). Styles de la page annulés dans le bloc (`all: revert`), règles du cadre prioritaires, conditions
+  de média tranchées dans le cadre au moment de la copie. Exclus : cadres de moins de 2 px, de plus de 2 Mo, vides, et
+  cadre dans un cadre (un seul niveau). Un cadre d'un autre site reste annoncé (L9). Le contenu recopié passe par la
+  détection de données personnelles et le nettoyage commun, inchangé. Validé par le chef (24/12), version 0.4.2.
+- Lot 16 : une feuille de style d'impression garde sa condition dans la copie (D17) ; les fichiers d'une feuille de
+  style sont lus douze à la fois (D18, sites DSFR).

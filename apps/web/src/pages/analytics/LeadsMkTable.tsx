@@ -9,7 +9,6 @@ import { useConfirm } from '../../components/ConfirmDialog';
 import { YesNo } from '../../components/YesNo';
 import { EmptyState, StatusBadge } from '@flowdsiml/ui';
 import { LoadError } from '../../components/Skeleton';
-import { LeadsPreview } from '../../components/EmptyPreviews';
 
 interface LeadRow {
   id: string;
@@ -112,7 +111,7 @@ export function LeadsMkTable({
   if (res.total === 0)
     return (
       <EmptyState
-        preview={<LeadsPreview />}
+        illustration={3}
         title={t('leads.emptyTitle')}
         body={t('leads.emptyBody')}
         action={

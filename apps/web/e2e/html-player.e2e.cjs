@@ -336,10 +336,13 @@ const manifests = {
     .frameLocator('.p-html-frame iframe:not([data-fd-probe])')
     .locator('#menu a', { hasText: 'Agenda' })
     .click();
-  await g.locator('.p-html-miss b').waitFor();
+  // Spec html-guidee-copie-fixe (20/12) : les liens de la copie ne mènent nulle part, sans message (avant :
+  // « Aucun lien à cet endroit »)
+  await g.waitForTimeout(400);
   ok(
-    (await g.locator('.p-html-miss b').innerText()) === 'Aucun lien à cet endroit',
-    'démo guidée : lien non relié annoncé',
+    (await g.locator('.p-html-miss b').count()) === 0 &&
+      !(await g.locator('body').innerText()).includes('Aucun lien'),
+    'démo guidée : lien non relié, rien ne se passe et aucun message',
   );
   if (SHOTS) await g.screenshot({ path: `${SHOTS}/l20-04-guidee${sfx}.png` });
   await g.getByRole('button', { name: 'Étape suivante' }).click();

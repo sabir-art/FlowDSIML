@@ -148,29 +148,51 @@ const page = (h1) =>
   );
   await shot('rapport-neutralises');
 
-  // ===== D16 : page vivante, scripts rejoués =====
+  // ===== Démo guidée : l'enregistrement vivant n'est pas rejoué (spec html-guidee-copie-fixe, 20/12) =====
   await goStep(2);
   ok(
     (await sec.locator('.hsec-status strong').innerText()) === 'Page sûre' &&
       (await sec.locator('.help').innerText()) === 'Rien à neutraliser sur cette page.',
-    'page vivante : scripts et actions au clic du rapport ne la rendent pas « neutralisée »',
+    'page avec enregistrement vivant : scripts et actions au clic du rapport ne la rendent pas « neutralisée »',
   );
+  await sec.getByRole('button', { name: 'Détail' }).click();
+  ok(
+    !(await sec.locator('.hsec-list').innerText()).includes('rejoué'),
+    'démo guidée : pas de ligne « scripts rejoués » (la copie fixe est montrée)',
+  );
+  ok(
+    (await p.locator('main, body').first().innerText()).includes(
+      'la page telle qu’elle était à la capture, champs vidés et données personnelles remplacées.',
+    ),
+    'inspecteur : aide de la démo guidée (copie fixe partout)',
+  );
+
+  // ===== Sandbox (D16) : page vivante, scripts rejoués =====
+  const kindBefore = state.tables.demos.find((d) => d.id === DEMO).kind;
+  state.tables.demos.find((d) => d.id === DEMO).kind = 'sandbox';
+  await p.reload();
+  await p.frameLocator('.html-stage iframe').locator('h1').waitFor();
+  await goStep(2);
   await sec.getByRole('button', { name: 'Détail' }).click();
   const first = sec.locator('.hsec-list li').first();
   ok(
     (await first.innerText()) === '3 scripts rejoués' &&
       (await first.locator('.hsec-n').count()) === 0 &&
       (await first.getAttribute('class')) === 'hsec-neutral',
-    'page vivante : ligne neutre « 3 scripts rejoués », sans chiffre en regard ni alerte',
+    'Sandbox, page vivante : ligne neutre « 3 scripts rejoués », sans chiffre en regard ni alerte',
   );
   // Inspecteur (aide de l'étape HTML, D16) et rapport d'une page vivante
   ok(
     (await p.locator('main, body').first().innerText()).includes(
       'Fixe dans l’éditeur\u202f; dans l’aperçu et la démo publiée, elle garde ses scripts',
     ),
-    'inspecteur : aide D16 (fixe dans l’éditeur, vivante dans l’aperçu et la démo publiée)',
+    'Sandbox, inspecteur : aide D16 (fixe dans l’éditeur, vivante dans l’aperçu et la démo publiée)',
   );
   await shot('rapport-vivante');
+  // Le reste de la recette sur la démo guidée
+  state.tables.demos.find((d) => d.id === DEMO).kind = kindBefore;
+  await p.reload();
+  await p.frameLocator('.html-stage iframe').locator('h1').waitFor();
 
   // ===== Page plus ancienne : pas de rapport =====
   await goStep(3);

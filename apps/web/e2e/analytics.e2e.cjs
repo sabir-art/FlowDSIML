@@ -205,7 +205,7 @@ const DEMO2 = '0b5c1f0e-0000-4000-8000-000000000002';
       /Ajoutez un formulaire à une démo, ou partagez des liens personnalisés pour identifier vos visiteurs\./.test(
         await page.textContent('#an-panel-leads .fd-es'),
       ) &&
-      (await page.locator('#an-panel-leads .fd-es__base[aria-hidden="true"]').count()) === 1 &&
+      (await page.locator('#an-panel-leads .fd-es__ill[aria-hidden="true"]').count()) === 1 &&
       (await page
         .locator('#an-panel-leads .fd-es a.fd-btn:not(.fd-btn--primary)', {
           hasText: 'Ajouter un formulaire',

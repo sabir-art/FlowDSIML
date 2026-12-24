@@ -6,5 +6,5 @@ a54e23cdd083fd48c13e3d098aafb4e0131da66e:supabase/functions/notify-email/lib_tes
 # Mot de passe factice « motdepasse-fictif-e2e » du test e2e des accès par l'agent.
 d6d22d7365d1519067b17ad3cfdf85f39e6678ed:apps/web/e2e/agent-acces.e2e.cjs:generic-api-key:16
 60a50716b055c5d6cdd2216381e90cf897997564:apps/web/e2e/agent-acces.e2e.cjs:generic-api-key:16
-# Mot de passe factice « motdepasse-fictif-54429 » du test e2e de l'adresse sensible (extension, lot 15).
+# Mot de passe factice « motdepasse-fictif-54429 » du test e2e de l'adresse sensible (extension, lot 15, branche claude/dev-extension).
 8e74eabf09d7e04ff2a266f81b260007cf5c3f83:apps/extension/e2e/adresse-sensible.e2e.cjs:generic-api-key:21

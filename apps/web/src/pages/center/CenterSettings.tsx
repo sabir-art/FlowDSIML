@@ -60,6 +60,8 @@ import {
 } from './centerDraft';
 import './center.css';
 import { AppPage } from '../../components/AppPage';
+import { useMediaQuery } from '../../lib/useMediaQuery';
+import { CenterToc } from './CenterToc';
 
 type Row = {
   slug: string;
@@ -75,7 +77,12 @@ type Row = {
 };
 
 /** L14-08 / L14-09 : réglages du centre de formation (propriétaires et admins). */
+/** Adresse publique sans le domaine : « /c/mission-locale-exemple ». */
+const shortUrl = (url: string) => '/' + url.replace(/^https?:\/\/[^/]+\/?#?\/?/, '');
+
 export function CenterSettings() {
+  // r109 B3 : sommaire des réglages à partir de 1280 px
+  const wide = useMediaQuery('(min-width: 1280px)');
   const { t } = useTranslation();
   const { current, can } = useWorkspace();
   const { user } = useAuth();
@@ -374,10 +381,15 @@ export function CenterSettings() {
           {row?.published ? (
             <>
               <span className="fd-pill">{t('center.statusPublished')}</span>
-              <a href={url} target="_blank" rel="noopener noreferrer">
-                {url.replace(/^https?:\/\//, '')}
+              {/* Recette UX (20/12) : sous 480 px, l'adresse sans le domaine sur sa ligne, l'adresse entière en
+                  infobulle ; le nombre de modifications sur la ligne suivante, en entier */}
+              <a className="cfg-url" href={url} title={url} target="_blank" rel="noopener noreferrer">
+                <span className="cfg-url__full">{url.replace(/^https?:\/\//, '')}</span>
+                <span className="cfg-url__short">{shortUrl(url)}</span>
               </a>
-              {pending ? <span>{t('center.pending', { count: pending })}</span> : null}
+              {pending ? (
+                <span className="cfg-pending">{t('center.pending', { count: pending })}</span>
+              ) : null}
             </>
           ) : (
             <span className="fd-pill" data-tip={t('center.statusDraft')} tabIndex={0}>
@@ -397,29 +409,33 @@ export function CenterSettings() {
               {t('center.open')}
             </a>
           )}
-          {publishWhy && (
-            <span className="cfg-pub-why" id="cfg-pub-why">
-              {publishWhy}
-            </span>
-          )}
-          <Button
-            variant="primary"
-            disabled={!canPublish || busy || !slugUsable || (!!row?.published && !pending)}
-            aria-describedby={
-              [publishWhy && 'cfg-pub-why', !canPublish && loaded && 'cfg-why'].filter(Boolean).join(' ') ||
-              undefined
-            }
-            onClick={() =>
-              void run(async () => {
-                await saveDraftNow();
-                check(await publishCenter(ws));
-                await load();
-                toast(t('center.published'));
-              })
-            }
-          >
-            {row?.published ? t('center.publishChanges') : t('center.publish')}
-          </Button>
+          {/* Recette du lot B r109 : la raison ne prend plus de place dans la ligne (elle coupait le titre à 1 440 px) ;
+              info-bulle sur l'enveloppe (un bouton désactivé n'en reçoit pas), aria-describedby vers le texte masqué */}
+          <span className="cfg-pub" data-tip={publishWhy ?? undefined}>
+            <Button
+              variant="primary"
+              disabled={!canPublish || busy || !slugUsable || (!!row?.published && !pending)}
+              aria-describedby={
+                [publishWhy && 'cfg-pub-why', !canPublish && loaded && 'cfg-why'].filter(Boolean).join(' ') ||
+                undefined
+              }
+              onClick={() =>
+                void run(async () => {
+                  await saveDraftNow();
+                  check(await publishCenter(ws));
+                  await load();
+                  toast(t('center.published'));
+                })
+              }
+            >
+              {row?.published ? t('center.publishChanges') : t('center.publish')}
+            </Button>
+            {publishWhy && (
+              <span className="cfg-pub-why" id="cfg-pub-why">
+                {publishWhy}
+              </span>
+            )}
+          </span>
         </>
       }
     >
@@ -486,6 +502,10 @@ export function CenterSettings() {
               counts={counts}
               onChange={setSections}
               onManage={() => setManaging(true)}
+              onCreate={() => {
+                setCreating(true);
+                setManaging(true);
+              }}
               onAdd={(type) => setSecDialog({ mode: 'new', type })}
               onEdit={(section) => setSecDialog({ mode: 'edit', section })}
               onRename={(section) => setSecDialog({ mode: 'rename', section })}
@@ -509,16 +529,20 @@ export function CenterSettings() {
           />
         </div>
 
-        <CenterPreviewPane
-          draft={draft}
-          visible={visible}
-          sections={sections}
-          canPublish={canPublish}
-          logoUrl={logoUrl}
-          brand={brand}
-          wsName={current?.name}
-          catalogDemos={catalogDemos}
-        />
+        {/* r109 B3 : colonne de l'aperçu, avec le sommaire collant dessous à partir de 1280 px */}
+        <div className="cfg14-side">
+          <CenterPreviewPane
+            draft={draft}
+            visible={visible}
+            sections={sections}
+            canPublish={canPublish}
+            logoUrl={logoUrl}
+            brand={brand}
+            wsName={current?.name}
+            catalogDemos={catalogDemos}
+          />
+          {wide && <CenterToc catalog={draft.kind === 'demo'} />}
+        </div>
       </div>
       {managing && (
         <PathsDialog

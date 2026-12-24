@@ -81,7 +81,7 @@ jobs:
         run: |
           npx -y deno@2.5.6 check --no-lock */index.ts
           npx -y deno@2.5.6 test --no-lock --allow-net=127.0.0.1 webhooks-dispatch/ media/ ai/ access-email/ invite-email/ notify-email/ api/ track/ open-demo/ open-center/ exports/ agent-file/
-          npx -y deno@2.5.6 test --no-lock --allow-env html-ingest/ html-recheck/ _shared/
+          npx -y deno@2.5.6 test --no-lock --allow-env --allow-net=127.0.0.1 html-ingest/ html-recheck/ _shared/
 
   secrets:
     name: Secrets (gitleaks, tout l'historique)
@@ -562,6 +562,9 @@ jobs:
       - name: Éditeur de page HTML (sélection souris et clavier, actions, liens, annulation)
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/html-editor.e2e.cjs
+      - name: Copie HTML, zones internes défilées à la capture (L21, éditeur et lecteur)
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/html-defilement.e2e.cjs
       - name: Plan du Sandbox (liaisons, pages clés, clic non relié)
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/html-sandbox.e2e.cjs
@@ -738,6 +741,83 @@ jobs:
       - name: 'Intégrations : webhooks, journal et test (integrations)'
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/integrations.e2e.cjs
+      - name: 'Console Modèles IA : fournisseur compatible OpenAI (r103), clair et sombre, 1440 et 390 px'
+        if: ${{ !cancelled() && matrix.shard == 4 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do for w in 1440 390; do THEME=$th WIDTH=$w node e2e/console-compatible.e2e.cjs || echo "NOT OK - arrêt du script ($th $w)"; done; done | tee /tmp/e2e-compatible.log
+          ! grep -q '^NOT OK' /tmp/e2e-compatible.log
+      - name: 'Mes démos : sélection multiple et actions groupées (r107), clair et sombre, 1440 et 390 px'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do for w in 1440 390; do THEME=$th WIDTH=$w node e2e/demos-selection.e2e.cjs || echo "NOT OK - arrêt du script ($th $w)"; done; done | tee /tmp/e2e-selection.log
+          ! grep -q '^NOT OK' /tmp/e2e-selection.log
+      - name: 'Mes démos et catalogue : illustration par type sans capture (r108, r125), clair et sombre, 1440 et 390 px'
+        if: ${{ !cancelled() && matrix.shard == 5 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do for w in 1440 390; do THEME=$th WIDTH=$w node e2e/vignettes-type.e2e.cjs || echo "NOT OK - arrêt du script ($th $w)"; done; done | tee /tmp/e2e-vignettes.log
+          ! grep -q '^NOT OK' /tmp/e2e-vignettes.log
+      - name: 'Mes démos et éditeur : vignette choisie (r108), clair et sombre, 1440 et 390 px'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do for w in 1440 390; do THEME=$th WIDTH=$w node e2e/vignette-choisie.e2e.cjs || echo "NOT OK - arrêt du script ($th $w)"; done; done | tee /tmp/e2e-vignette-choisie.log
+          ! grep -q '^NOT OK' /tmp/e2e-vignette-choisie.log
+      - name: 'États vides : action principale = fenêtre de l’en-tête (r109 A1), clair et sombre, 1440 et 390 px'
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do for w in 1440 390; do THEME=$th WIDTH=$w node e2e/etat-vide-actions.e2e.cjs || echo "NOT OK - arrêt du script ($th $w)"; done; done | tee /tmp/e2e-etat-vide.log
+          ! grep -q '^NOT OK' /tmp/e2e-etat-vide.log
+      - name: 'Point de la cible en anneau, éditeur et lecteur (r109 A3), clair et sombre'
+        if: ${{ !cancelled() && matrix.shard == 8 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do THEME=$th node e2e/anneau-cible.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-anneau.log
+          ! grep -q '^NOT OK' /tmp/e2e-anneau.log
+      - name: 'Onglets qui défilent à 390 px : fondu et onglet actif visible (r109 A4), clair et sombre'
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do THEME=$th node e2e/onglets-fondu.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-onglets.log
+          ! grep -q '^NOT OK' /tmp/e2e-onglets.log
+      - name: 'Nouvelle démo en un clic de moins (r109 A6), clair et sombre'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do THEME=$th node e2e/nouvelle-demo-rapide.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-nd-rapide.log
+          ! grep -q '^NOT OK' /tmp/e2e-nd-rapide.log
+      - name: 'Retours visuels communs : réglages, état occupé, copie (r109 A5), clair et sombre'
+        if: ${{ !cancelled() && matrix.shard == 4 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do THEME=$th node e2e/retours-visuels.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-retours.log
+          ! grep -q '^NOT OK' /tmp/e2e-retours.log
+      - name: 'Mes démos sur téléphone : bande de chiffres (r109 A2), clair et sombre'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do THEME=$th node e2e/kpi-bande.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-kpi-bande.log
+          ! grep -q '^NOT OK' /tmp/e2e-kpi-bande.log
+      - name: 'Centre de formation : sommaire collant des réglages (r109 B3), clair et sombre'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do THEME=$th node e2e/centre-sommaire.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-sommaire.log
+          ! grep -q '^NOT OK' /tmp/e2e-sommaire.log
       - name: 'Apprenants : relances et variables (learners)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/learners.e2e.cjs

@@ -281,4 +281,11 @@ button.onb-row:focus-visible {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
+  /* r109 B5 : repliée dans « Plus d'actions » (barre compacte), l'entrée se lit en entier : anneau, libellé, 2/6 */
+  .fd-page-header__menu .onb-btn .onb-btn__t {
+    position: static;
+    width: auto;
+    height: auto;
+    clip: auto;
+  }
 }

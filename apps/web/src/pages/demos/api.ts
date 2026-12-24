@@ -15,6 +15,11 @@ export const createDemoFromTemplate = (args: Args<'create_demo_from_template'>) 
 export const dashboardHome = (args: Args<'dashboard_home'>) => supabase.rpc('dashboard_home', args);
 export const demoStepCounts = (args: Args<'demo_step_counts'>) => supabase.rpc('demo_step_counts', args);
 export const duplicateDemo = (args: Args<'duplicate_demo'>) => supabase.rpc('duplicate_demo', args);
+/** r107 : actions groupées (archiver, désarchiver, supprimer, restaurer, déplacer), un résultat par démo. */
+export const demosBulk = (args: Args<'demos_bulk'>) => supabase.rpc('demos_bulk', args);
+/** r107 : annulation d'un archivage ou d'un désarchivage (statut d'avant de chaque démo). */
+export const demosStatusRestore = (args: Args<'demos_status_restore'>) =>
+  supabase.rpc('demos_status_restore', args);
 export const folderHiddenCount = (args: Args<'folder_hidden_count'>) =>
   supabase.rpc('folder_hidden_count', args);
 export const listMembers = (args: Args<'list_members'>) => supabase.rpc('list_members', args);
@@ -100,6 +105,16 @@ export const signedCaptureUrls = (paths: string[]) =>
   supabase.storage.from('captures').createSignedUrls(paths, 3600);
 export const removeVideos = (paths: string[]) => supabase.storage.from('videos').remove(paths);
 export const removePublished = (paths: string[]) => supabase.storage.from('published').remove(paths);
+
+// ----- Vignette choisie (r108) -----
+/** Étapes d'une démo proposées comme vignette, dans l'ordre (image, masques et calques pour la copie). */
+export const coverSteps = (demoId: string) =>
+  supabase
+    .from('steps')
+    .select('id, position, title, kind, image_path, blurs, options')
+    .eq('demo_id', demoId)
+    .is('deleted_at', null)
+    .order('position');
 
 // ----- Prise en main et compte -----
 export const saveOnboardingPrefs = (row: TablesInsert<'onboarding_prefs'>) =>

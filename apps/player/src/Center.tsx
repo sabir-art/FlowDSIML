@@ -1,4 +1,5 @@
 import { safeExternalUrl } from '@flowdsiml/manifest';
+import { artType, typeArtSvg } from '@flowdsiml/player-core';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   ArrowRight,
@@ -594,7 +595,7 @@ function ModuleCard({ c, m, q, identified }: { c: C; m: SectionModule; q: string
   const body = (
     <>
       <span class={`cov${m.access === 'expired' ? ' fc-cov--off' : ''}`}>
-        {m.cover ? <img class="fc-img" src={m.cover} alt="" loading="lazy" /> : <span class="fc-shot" />}
+        {m.access === 'expired' ? <span class="fc-shot" /> : <Cover src={m.cover} type={m.type} />}
         {flag && (
           <span class={`hb fc-flag ${flag.cls}`}>
             {flag.icon}
@@ -751,11 +752,24 @@ function DemoHome({ t, data, route }: { t: Dict; data: CenterData; route: Route 
   );
 }
 
+/** r108 : vignette d'une démo, la même partout (Mes démos, Catalogue, Centre) : la vignette choisie ou l'image de
+ *  l'étape 1 ; sinon l'illustration de son type (packages/player-core/typeArt). */
+function Cover({ src, type }: { src: string | null; type: string | null | undefined }) {
+  return src ? (
+    <img class="fc-img" src={src} alt="" loading="lazy" />
+  ) : (
+    <span
+      class="fc-art"
+      dangerouslySetInnerHTML={{ __html: typeArtSvg(artType(type), 'fc-art__svg', 'meet') }}
+    />
+  );
+}
+
 function DemoCard({ c, d, q }: { c: C; d: CenterDemo; q: string }) {
   return (
     <a class="fc dc" href={moduleHref(d.demoId)}>
       <span class="cov">
-        {d.cover ? <img class="fc-img" src={d.cover} alt="" loading="lazy" /> : <span class="fc-shot" />}
+        <Cover src={d.cover} type={d.type ?? d.kind} />
       </span>
       <span class="bd">
         <h3>
@@ -780,7 +794,7 @@ function DemoCard({ c, d, q }: { c: C; d: CenterDemo; q: string }) {
  *  La liste des modules reste sur la page de la formation. */
 function PathCard({ c, v, q, href }: { c: C; v: PathView; q: string; href: string }) {
   const p = v.path;
-  const cover = p.modules[0]?.cover ?? null;
+  const first = p.modules[0];
   // Une seule ligne : « 1 module sur 4 validé · 4 modules » une fois commencée
   const line = v.started
     ? [
@@ -802,7 +816,7 @@ function PathCard({ c, v, q, href }: { c: C; v: PathView; q: string; href: strin
   return (
     <a class="fc fc--path" href={href}>
       <span class="cov">
-        {cover ? <img class="fc-img" src={cover} alt="" loading="lazy" /> : <span class="fc-shot" />}
+        {first ? <Cover src={first.cover} type={first.type} /> : <span class="fc-shot" />}
       </span>
       <span class="bd">
         <span class="fc-hd">
@@ -956,7 +970,12 @@ function PathPage({
                 {i + 1}
               </span>
               <span class={`mini${st.kind === 'expired' ? ' mini--none' : ''}`} aria-hidden="true">
-                {m.cover && st.kind !== 'expired' && <img src={m.cover} alt="" loading="lazy" />}
+                {st.kind !== 'expired' &&
+                  (m.cover ? (
+                    <img src={m.cover} alt="" loading="lazy" />
+                  ) : (
+                    <Cover src={null} type={m.type} />
+                  ))}
               </span>
               <div>
                 <h3>

@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { completionRate, computeFunnel, countTrend, rateTrend, toCsv } from '@flowdsiml/core';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { Alert, Button, Card, EmptyState } from '@flowdsiml/ui';
-import { AnalyticsPreview } from '../../components/EmptyPreviews';
 import { analyticsSeries, demoAnalytics, demoById, stepTitles, versionManifest } from './api';
 import { errorMessage } from '../../lib/errors';
 import { downloadText } from '../../lib/download';
@@ -207,6 +206,8 @@ export function DemoAnalyticsPage() {
               title={t(`kpi.perDay.${metric}`)}
               days={days}
               rate={metric === 'completion'}
+              // r109 B4 : valeur du jour avec son unité (« 26 vues »)
+              unitLabel={(v) => t(`kpi.unit.${metric}`, { count: v, value: formatNumber(v) })}
               loading={!series}
               cur={series?.cur ? alignDays(series.cur.daily, days, series.end, pick) : null}
               prev={
@@ -241,7 +242,7 @@ export function DemoAnalyticsPage() {
             {data.visitors === 0 ? (
               <EmptyState
                 level={3}
-                preview={<AnalyticsPreview />}
+                illustration={2}
                 title={t('empty.analyticsTitle')}
                 body={t('empty.analyticsBody')}
               />

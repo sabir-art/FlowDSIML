@@ -25,7 +25,6 @@ import { Menu, type MenuItem } from '../../components/Menu';
 import { SettingsShell } from './SettingsShell';
 import { Alert, Button, StatusBadge, EmptyState } from '@flowdsiml/ui';
 import { LoadError } from '../../components/Skeleton';
-import { TeamPreview } from '../../components/EmptyPreviews';
 import { useToast } from '../../components/Toast';
 export { initials };
 
@@ -395,13 +394,28 @@ export function Members() {
                 )}
               </tbody>
             </table>
-            {/* EMPTY-01 : seul dans l'espace, sans invitation en cours. « Inviter » reste dans l'en-tête */}
+            {/* EMPTY-01 : seul dans l'espace, sans invitation en cours. r109 A1 : « Inviter » ici aussi, même
+                fenêtre que l'en-tête */}
             {canManage && members.length === 1 && invites.length === 0 && !needle && (
               <EmptyState
                 level={3}
-                preview={<TeamPreview />}
+                illustration={3}
                 title={t('members.emptyTitle')}
                 body={t('members.emptyBody')}
+                action={
+                  can('members.invite') && (
+                    <Button
+                      variant="primary"
+                      icon={<UserPlus aria-hidden="true" />}
+                      onClick={() => {
+                        if (seats.full) document.getElementById('team-seats')?.focus();
+                        else setInviting(true);
+                      }}
+                    >
+                      {t('members.inviteShort')}
+                    </Button>
+                  )
+                }
               />
             )}
           </>
