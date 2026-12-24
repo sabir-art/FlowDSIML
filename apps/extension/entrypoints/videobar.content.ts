@@ -3,6 +3,7 @@ import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
 import { themeHost } from '@/lib/appearance';
 import { clickedLabel } from '@/lib/typedField';
+import { INTERACTIVE } from '@/lib/labelText';
 import { maskExcerpt } from '@flowdsiml/core';
 import { scanNodes } from '@/lib/scan';
 import type { RecordingStatus, VideoBarRequest } from '@/lib/messages';
@@ -433,8 +434,7 @@ export default defineContentScript({
       if (target?.closest('[data-fd-ui]')) return;
       if (Date.now() - last < 400) return;
       last = Date.now();
-      const el =
-        target?.closest('a,button,input,select,textarea,label,[role],[onclick],[tabindex]') ?? target;
+      const el = target?.closest(INTERACTIVE) ?? target;
       const label = el ? clickedLabel(el) : '';
       void send({ type: 'fd:video-mark', label, manual: false, zones: shown });
     }
