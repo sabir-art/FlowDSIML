@@ -102,7 +102,7 @@ export function LiveBand({
             aria-valuemin={0}
             aria-valuemax={progress.total}
           >
-            <i style={{ width: `${progress.total ? (progress.done / progress.total) * 100 : 0}%` }} />
+            <i style={{ transform: `scaleX(${progress.total ? progress.done / progress.total : 0})` }} />
           </div>
         )}
       </div>

@@ -116,7 +116,8 @@
   display: block;
   height: 100%;
   background: var(--fd-color-primary);
-  transition: width var(--fd-motion-duration-base) var(--fd-motion-ease-standard);
+  transform-origin: left;
+  transition: transform var(--fd-motion-duration-base) var(--fd-motion-ease-standard);
 }
 @media (max-width: 767px) {
   .lc-band {
