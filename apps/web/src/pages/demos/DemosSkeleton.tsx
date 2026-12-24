@@ -104,7 +104,7 @@ function KpiSkeletonRow() {
         {[0, 1, 2, 3].map((i) => (
           <span key={i} className="kpi-band__cell">
             <span className="kpi-band__v">
-              <Sk w="50%" />
+              <Sk w="50%" h={11} />
             </span>
             <span className="kpi-band__l">
               <Sk w="80%" />
