@@ -12,7 +12,7 @@ Date : 24/12/2026.
 - **Badge** sous le titre de l’étape : icône Lucide `cloud-off`, 12 px, puis « Non envoyée », en `--primary`, 11 px, graisse 600.
 - **Titre de l’étape :** celui que renvoie l’extension, déjà masqué par la détection, sinon « Étape n ».
 - **Rien d’autre :** pas de barre colorée à gauche, et pas d’opacité réduite, pour rester lisible.
-- **Nom accessible de la ligne :** « Étape 5, non envoyée ».
+- **Nom accessible de la ligne :** « Étape 3, Créer un contact, Non envoyée ». Le titre affiché doit y figurer (WCAG 2.5.3). Sans titre sûr : « Étape 3, Non envoyée ».
 - **Bulle d’aide sur le badge :** « Gardée dans ce navigateur jusqu’à votre vérification. » **[A]**
 - **Pendant l’envoi :** quand une étape est envoyée, son badge devient « ✓ Envoyée » (icône `check`, `--ok`) pendant le temps de l’envoi. Il disparaît quand le vrai éditeur s’ouvre.
 
@@ -131,6 +131,6 @@ Ce panneau s’affiche à l’ouverture du popup, à la place de « Démarrer »
 
 - Toutes les combinaisons, 1440 et 390 px, clair et sombre : aucun débordement, et contraste ≥ 4,5:1 pour le badge, la pastille et la ligne de repère.
 - Une étape provisoire ne peut être ni modifiée, ni déplacée, ni supprimée, au clic comme au clavier.
-- Chaque étape provisoire porte le nom accessible « Étape n, non envoyée ». Les arrivées sont annoncées au plus une fois toutes les 2 secondes.
+- Chaque étape provisoire porte le nom accessible « Étape n, titre, Non envoyée ». Les arrivées sont annoncées au plus une fois toutes les 2 secondes.
 - Le passage de la vue de capture à l’éditeur se fait sans doublon ni saut. Le focus va sur le titre.
 - En voie A, aucune requête vers Supabase pendant la capture : le test vient de la conception, je le recette aussi.
