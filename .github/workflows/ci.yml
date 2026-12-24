@@ -1566,6 +1566,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/securite-capture-gardee.e2e.cjs | tee /tmp/e2e-ext-securite-capture-gardee.log
           ! grep -q '^NOT OK' /tmp/e2e-ext-securite-capture-gardee.log
+      - name: 'Ajout à une démo supprimée ou en corbeille : dit clairement, rien n’est déposé, les captures restent'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/ajout-demo-disparue.e2e.cjs | tee /tmp/e2e-ext-ajout-demo-disparue.log
+          ! grep -q '^NOT OK' /tmp/e2e-ext-ajout-demo-disparue.log
       - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
         if: always()
         env:

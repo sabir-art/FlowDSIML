@@ -1219,7 +1219,7 @@ async function main() {
       await markStopped();
       busy(false);
       $('progress').textContent = '';
-      alertMsg(sendFailure(err, s.sendError));
+      alertMsg(sendFailure(err, s.sendError, !!target.appendTo));
     }
   });
 

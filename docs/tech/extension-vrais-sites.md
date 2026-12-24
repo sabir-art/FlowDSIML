@@ -489,3 +489,17 @@ pour la copie fixe ; la reposer en vivant est aussi du ressort du lecteur).
 
 Conclusion : aucun gain possible côté extension seule sans toucher à l'isolement du lecteur. Le seul pas
 utile (copie fixe du cadre écrit dans la page) attend une décision commune.
+
+### D28 : ajout à une démo supprimée entre-temps
+
+Mesuré par le dev sur une base locale : une étape ajoutée à une démo **dans la corbeille** est acceptée sans
+erreur (la personne croit son ajout réussi), et pour une démo **effacée** la base répond `P0001 … introuvable`,
+que l'extension ne reconnaissait pas (« L'envoi a échoué. Réessayez. » en boucle). Le stockage, lui, accepte les
+images dans les deux cas.
+
+Correctif : avant tout dépôt, l'extension lit la démo visée (`lib/demoAlive.ts`). Absente ou en corbeille : « Cette
+démo n'existe plus ou vous ne pouvez plus la modifier. Rien n'a été envoyé : vos captures restent ici. », et rien
+ne part. Les codes d'erreur restent un second filet (`demoGone` reconnaît aussi `P0001 … introuvable` et
+`DEMO_NOT_FOUND`). Captures d'écran et copie HTML ; la vidéo crée toujours une nouvelle démo, elle n'est pas
+concernée. Test : `e2e/ajout-demo-disparue.e2e.cjs` (9 contrôles, rouge avant).
+

@@ -13,6 +13,9 @@ export const fr = {
   addDestStart: 'Destination : ajout à « {{demo}} », au début',
   addSend_one: 'Ajouter {{count}} étape',
   addSend_other: 'Ajouter {{count}} étapes',
+  // Ajout choisi dans le popup (démo existante, démo à compléter) : la démo a disparu entre-temps
+  destGone:
+    'Cette démo n’existe plus ou vous ne pouvez plus la modifier. Rien n’a été envoyé : vos captures restent ici.',
   addGone:
     'Cette démo n’existe plus ou vous ne pouvez plus la modifier. Les captures restent ici : annulez l’ajout dans l’éditeur, puis relancez une capture pour une nouvelle démo.',
   // EXT-02 §5 : barre d'enregistrement et cadre des captures

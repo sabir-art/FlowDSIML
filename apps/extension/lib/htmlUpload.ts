@@ -7,6 +7,7 @@ import type { PendingHtmlPage } from './htmlStore';
 import { defaultHotspotTitle } from './geometry';
 import { distinctNames } from './stepNames';
 import { normUrl } from './linkedPages';
+import { assertDemoAlive } from './demoAlive';
 import { clearHtmlPlan, contentSig, loadHtmlPlan, rowExists, saveHtmlPlan } from './sendPlan';
 
 /**
@@ -154,6 +155,8 @@ export async function sendHtml(
   );
   const dropped: DroppedLink[] = [];
   let first = plan.first;
+  // Ajout à une démo : elle doit encore exister, hors corbeille, avant tout dépôt de page
+  if (target.appendTo) await assertDemoAlive(plan.demoId);
   if (target.appendTo && !resumed) {
     // EXT-CONNECT : pages ajoutées à la fin d'un Sandbox existant ; la base (RLS) vérifie le droit de le
     // modifier. Les liens restés sans page se relient d'eux-mêmes par l'adresse (réglage autoLink).

@@ -9,6 +9,8 @@ let ai = { enabled: true, fail: false };
 let tusOffset = 0;
 // EXT-02 §2.4 : adresses que le faux serveur signale (liens gardés qu'il refuse)
 let blocked = [];
+// Démo visée par un ajout (voir /__demo-state)
+let demoState = null;
 const user = {
   id: '00000000-0000-0000-0000-0000000000aa',
   email: 'a@b.c',
@@ -83,6 +85,18 @@ http
         members = JSON.parse(buf.toString() || 'null');
         return send(200, members);
       }
+      // Démo visée par un ajout : « trashed » (dans la corbeille), « gone » (effacée), ou rien (elle existe)
+      if (req.url === '/__demo-state') {
+        demoState = JSON.parse(buf.toString() || '{}').state ?? null;
+        return send(200, { state: demoState });
+      }
+      if (demoState && req.method === 'GET' && /^\/rest\/v1\/demos\?.*deleted_at/.test(req.url))
+        return send(
+          200,
+          demoState === 'trashed'
+            ? [{ id: '55555555-5555-4555-8555-555555555555', deleted_at: '2026-12-01T00:00:00Z' }]
+            : [],
+        );
       // Compte rendu par la connexion : un test change de compte sur le même navigateur
       if (req.url === '/__user') {
         Object.assign(user, JSON.parse(buf.toString() || '{}'));

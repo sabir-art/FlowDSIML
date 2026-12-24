@@ -71,13 +71,16 @@ export function errorText(raw: string, moment: ErrorMoment): ErrorText {
 /**
  * EXT-043-05 : phrase d'un envoi échoué, pour les écrans qui n'affichent qu'une phrase (copie HTML, vidéo).
  * Sans réseau : les captures sont gardées, on le dit. Sinon la phrase de l'écran (erreur du serveur).
+ * `adding` : l'envoi ajoute à une démo existante.
  */
-export function sendFailure(err: unknown, serverText: string): string {
+export function sendFailure(err: unknown, serverText: string, adding = false): string {
   // L'erreur d'un appel à la base est un objet simple (pas une Error) : son message est lu de la même façon
   const said = (err as { message?: unknown } | null)?.message;
   const msg = typeof said === 'string' ? said : String(err ?? '');
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-  return offline || NETWORK.test(msg) ? strings.sendOffline : serverText;
+  if (offline || NETWORK.test(msg)) return strings.sendOffline;
+  // Ajout à une démo qui a disparu (ou droits retirés) : réessayer ne servirait à rien, on le dit
+  return adding && demoGone(err) ? strings.destGone : serverText;
 }
 
 /**
@@ -94,6 +97,10 @@ export function demoGone(err: unknown): boolean {
   if (NETWORK.test(message)) return false;
   // 42501 : droits refusés (RLS) ; 23503 : la démo n'existe plus (clé étrangère)
   if (code === '42501' || code === '23503') return true;
+  // Lue avant l'envoi (lib/demoAlive.ts), ou dite par html-ingest : effacée, ou dans la corbeille
+  if (code === 'DEMO_GONE' || /DEMO_GONE|DEMO_NOT_FOUND/.test(message)) return true;
+  // Démo effacée pour de bon : un déclencheur répond avant la clé étrangère (P0001 est aussi le code de PLAN_LIMIT)
+  if (code === 'P0001' && /introuvable/i.test(message)) return true;
   if (status === '403' || status === '404') return true;
   return /row-level security|violates foreign key|permission denied/i.test(message);
 }

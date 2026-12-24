@@ -8,6 +8,7 @@ import type { FillTarget } from './messages';
 import { intoCrop } from './frame';
 import { fullHeight, fullPageBlurs } from './fullpage';
 import { prepareTargets } from '@/lib/targets';
+import { assertDemoAlive } from './demoAlive';
 import { clearPlan, isUuid, loadPlan, rowExists, savePlan, type SendPlan } from './sendPlan';
 
 /**
@@ -47,6 +48,8 @@ export async function sendCaptures(
   let plan = await loadPlan(captures.map((c) => c.id));
   if (!plan) plan = await firstPlan(captures, target);
   await savePlan(plan);
+  // Ajout à une démo : elle doit encore exister, hors corbeille, avant tout dépôt d'image
+  if (!plan.newDemo) await assertDemoAlive(plan.demoId);
   if (plan.newDemo) {
     const demo = await supabase
       .from('demos')

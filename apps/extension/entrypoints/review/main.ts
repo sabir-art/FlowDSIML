@@ -682,7 +682,11 @@ $('send').addEventListener('click', async () => {
     // Ajout à une démo : « cette démo n'existe plus » seulement si la base le dit (droits, démo absente).
     // Une coupure de réseau n'en est pas une : « Envoyer » reprendra, on ne pousse pas à annuler l'ajout.
     $('error-text').textContent =
-      target.addTo && demoGone(err) ? strings.addGone : [said.title, said.text].filter(Boolean).join('. ');
+      target.addTo && demoGone(err)
+        ? strings.addGone
+        : (target.appendTo || target.fill) && navigator.onLine !== false && demoGone(err)
+          ? strings.destGone
+          : [said.title, said.text].filter(Boolean).join('. ');
     send.disabled = false;
     $('cancel').removeAttribute('disabled');
     $('send-text').textContent = sendLabel(ordered.length);
