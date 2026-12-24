@@ -202,7 +202,9 @@ export async function collectLive(opts: {
   for (const el of [...doc.querySelectorAll('script')]) {
     const type = (el.getAttribute('type') ?? '').trim();
     if (DATA_TYPE.test(type)) {
-      if (/<\/script/i.test(el.textContent ?? '')) el.remove();
+      // Bloc de données (configuration d'une application, données structurées) : il ne s'exécute pas, il reste
+      // à sa place. Sauf s'il a une adresse (rien à garder) ou s'il pourrait fermer sa balise.
+      if (el.hasAttribute('src') || /<\/script/i.test(el.textContent ?? '')) el.remove();
       continue;
     }
     if (!JS_TYPE.test(type) || el.hasAttribute('nomodule') || scripts.length >= LIVE_LIMITS.scripts) {
@@ -418,6 +420,39 @@ function redactJson(
   return v;
 }
 
+/** Remplace les données personnelles dans chaque chaîne d'une valeur JSON, sans regarder les clés. */
+function redactValues(v: unknown, pairs: readonly Pair[], count: Redaction): unknown {
+  if (typeof v === 'string') return redactText(v, pairs, count);
+  if (Array.isArray(v)) return v.map((x) => redactValues(x, pairs, count));
+  if (v && typeof v === 'object')
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, redactValues(x, pairs, count)]));
+  return v;
+}
+
+const DATA_BLOCK =
+  /(<script\b[^>]*\btype=["']?application\/(?:ld\+)?json["']?[^>]*>)([\s\S]*?)(<\/script\s*>)/gi;
+/**
+ * Blocs de données du document (`<script type="application/json">`) : lus comme du JSON, pour remplacer aussi
+ * une valeur écrite sous forme échappée (`\\u00e9`, `\\/`), que la recherche dans le texte ne voit pas. Le bloc
+ * est réécrit en JSON, sans `<` (il ne peut pas fermer sa balise). Illisible : il reste traité comme du texte.
+ *
+ * Chaque valeur est traitée comme le texte du document (valeurs déjà remplacées dans la copie, e-mails,
+ * téléphones…), et non d'après le nom de sa clé comme une réponse : ces blocs portent la configuration de
+ * l'application, et une clé qui ressemble à un libellé (« intl-tel-input ») ferait remplacer une valeur dont
+ * elle a besoin pour démarrer (mesuré sur un vrai CRM).
+ */
+function redactDataBlocks(html: string, pairs: readonly Pair[], count: Redaction): string {
+  return html.replace(DATA_BLOCK, (whole: string, open: string, body: string, close: string) => {
+    if (!body.trim()) return whole;
+    try {
+      const data = redactValues(JSON.parse(body), pairs, count);
+      return open + JSON.stringify(data).replace(/</g, '\\u003c') + close;
+    } catch {
+      return whole;
+    }
+  });
+}
+
 /**
  * Enregistrement prêt à l'envoi : données personnelles remplacées dans le document (texte et attributs) et
  * dans les réponses ; les valeurs que l'auteur a gardées ne figurent pas dans `pairs`.
@@ -437,7 +472,7 @@ export function redactLive(
     return e === o ? [[o, m] as const] : [[o, m] as const, [e, m] as const];
   });
   // Les scripts écrits dans la page peuvent porter des données (état initial) : traités comme du texte
-  const html = redactText(raw.html, htmlPairs, count);
+  const html = redactDataBlocks(redactText(raw.html, htmlPairs, count), pairs, count);
   const scripts = raw.scripts.map((s) =>
     s.source === 'page'
       ? {

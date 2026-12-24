@@ -229,3 +229,83 @@ describe('Sandbox v2 : enregistrement vivant (extension)', () => {
     expect(JSON.parse(out.responses[0]!.body).email).toBe('camille.durand@exemple.example');
   });
 });
+
+describe('blocs de données de la page (<script type="application/json">) : gardés, données personnelles remplacées', () => {
+  const page = (blocs: string) =>
+    `<!doctype html><html><head><title>t</title>${blocs}</head><body><p>Bonjour</p><script src="/app.js"></script></body></html>`;
+  const get = async (_u: string, kind: string) => (kind === 'js' ? 'app()' : null);
+
+  it('collectLive les laisse à leur place, avec leurs attributs ; un bloc à adresse est retiré', async () => {
+    const raw = await collectLive({
+      source: page(
+        '<script type="application/json" data-name="loader-params">{"basePath":"","aliasMap":{"jquery":"lib!jquery"}}</script>' +
+          '<script type="application/ld+json">{"@type":"Organization","name":"Acme"}</script>' +
+          '<script type="application/json" src="/donnees.json"></script>',
+      ),
+      pageUrl: 'https://app.acme.example/',
+      recorded: [],
+      get,
+    });
+    expect(raw!.html).toContain(
+      '<script type="application/json" data-name="loader-params">{"basePath":"","aliasMap":{"jquery":"lib!jquery"}}</script>',
+    );
+    expect(raw!.html).toContain(
+      '<script type="application/ld+json">{"@type":"Organization","name":"Acme"}</script>',
+    );
+    expect(raw!.html).not.toContain('donnees.json');
+    // Le script de la page, lui, est une marque : son code est à part
+    expect(raw!.html).toContain('<script data-fd-script="s1"></script>');
+  });
+
+  it('redactLive remplace les données personnelles dans ces blocs, même écrites en \\uXXXX, et le bloc reste du JSON', () => {
+    const bloc =
+      '{"user":{"name":"H\\u00e9l\\u00e8ne Martin","emailAddress":"helene.martin@acme.example"},"theme":"Dur\\u00e9e","url":"https:\\/\\/app.acme.example\\/"}';
+    const raw = {
+      url: 'https://app.acme.example/',
+      html: `<html><head><script type="application/json" data-name="app-params">${bloc}</script></head><body><p>Xxxxxx Xxxxxx</p></body></html>`,
+      scripts: [],
+      responses: [],
+      missing: 0,
+    };
+    const out = redactLive(raw, [['Hélène Martin', 'Xxxxxx Xxxxxx']]);
+    const m = /<script type="application\/json" data-name="app-params">([\s\S]*?)<\/script>/.exec(out.html);
+    expect(m).not.toBeNull();
+    const data = JSON.parse(m![1]!) as {
+      user: { name: string; emailAddress: string };
+      theme: string;
+      url: string;
+    };
+    expect(data.user.name).toBe('Xxxxxx Xxxxxx');
+    expect(data.user.emailAddress).not.toContain('helene');
+    expect(data.theme).toBe('Durée');
+    expect(data.url).toBe('https://app.acme.example/');
+    expect(out.html).not.toMatch(/H(é|\\u00e9)l/);
+    expect(out.html).not.toContain('helene.martin');
+    expect(m![1]).not.toContain('</');
+  });
+
+  it('la configuration d’une application n’est pas abîmée : une clé qui ressemble à un libellé ne fait rien remplacer', () => {
+    const bloc =
+      '{"aliasMap":{"intl-tel-input":"lib!intl-tel-input","jquery":"lib!jquery"},"name":"espocrm","email":{"from":"view"}}';
+    const raw = {
+      url: 'https://app.acme.example/',
+      html: `<html><head><script type="application/json" data-name="loader-params">${bloc}</script></head><body></body></html>`,
+      scripts: [],
+      responses: [],
+      missing: 0,
+    };
+    const m = /data-name="loader-params">([\s\S]*?)<\/script>/.exec(redactLive(raw, []).html);
+    expect(JSON.parse(m![1]!)).toEqual(JSON.parse(bloc));
+  });
+
+  it('un bloc qui n’est pas du JSON valide est traité comme du texte', () => {
+    const raw = {
+      url: 'https://app.acme.example/',
+      html: '<html><head><script type="application/json">{pas du json, helene.martin@acme.example}</script></head><body></body></html>',
+      scripts: [],
+      responses: [],
+      missing: 0,
+    };
+    expect(redactLive(raw, []).html).not.toContain('helene.martin');
+  });
+});

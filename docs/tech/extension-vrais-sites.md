@@ -572,3 +572,14 @@ Suite proposée au dev et au chef : (1) garder les blocs de données JSON à la 
 remplacement des données personnelles que le document ; (2) décider si l'on porte un état de stockage choisi, sans
 jeton, ou si ces applications restent en copie fixe.
 
+Décision du chef (24 décembre) : les blocs de données JSON seront gardés par le lecteur et la réception ; aucun état
+de stockage n'est porté, les applications qui exigent une session restent en copie fixe. Côté extension, vérifié par
+test (`lib/liveCapture.test.ts`) et corrigé :
+
+- un bloc de données reste à sa place avec ses attributs ; un bloc qui a une adresse (`src`) est retiré ;
+- une donnée personnelle écrite sous forme échappée dans un bloc (`\u00e9`, `\/`) n'était pas remplacée : le bloc
+  est maintenant lu comme du JSON, chaque valeur traitée comme le texte du document, puis réécrit sans `<` ;
+- les valeurs ne sont pas jugées d'après le nom de leur clé (comme le sont les réponses) : sur EspoCRM, la clé
+  « intl-tel-input » faisait remplacer une valeur de configuration. Contrôlé sur la démo : la configuration du
+  chargeur ressort identique sur les cinq écrans.
+
