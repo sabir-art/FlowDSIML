@@ -298,3 +298,8 @@
 :root .mk .ed-tool .st-panel > .insp-fold-sec:has(> .insp-fold[aria-expanded='true']) {
   background: var(--fd-color-section-open);
 }
+
+/* r109 B2 : chaque section de l'inspecteur est un conteneur de requête (règle des réglages étroits, langage-suite-3) */
+:root .mk :is(.ed-tool, .blurm-side) .sec {
+  container: insp-sec / inline-size;
+}

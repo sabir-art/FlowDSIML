@@ -22,6 +22,15 @@
   color: var(--fd-insp-label);
   overflow-wrap: anywhere;
 }
+/* r109 B2 : réglages étroits. Une ligne de moins de 260 px (champ de moins de 160 px à côté d'un libellé de
+   92 px) passe en libellé au-dessus, champ en pleine largeur. Le conteneur insp-sec est posé sur .sec
+   (composants-suite.css). */
+@container insp-sec (max-width: 259px) {
+  :root .mk :is(.ed-tool, .blurm-side) .field {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 4px;
+  }
+}
 /* Variante pleine largeur : zone de texte, contenu riche, aide ou erreur sous le contrôle */
 :root .mk :is(.ed-tool, .blurm-side) .field:has(> textarea, > .textarea, > .fd-rich, > .vo-text),
 :root .mk :is(.ed-tool, .blurm-side) .field.field--full {

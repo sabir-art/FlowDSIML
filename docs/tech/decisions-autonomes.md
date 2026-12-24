@@ -3668,3 +3668,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
     flouté : Texte « 312 » » ;
   - le champ Texte de l'inspecteur HTML reprend VarTextField sur une ligne ; il s'enregistre toujours à la sortie du
     champ ou avec Entrée.
+- r109 B2 (réglages étroits) :
+  - règle générale par ligne : chaque section de l'inspecteur est un conteneur (insp-sec) ; une ligne de moins de
+    260 px (champ de moins de 160 px à côté du libellé de 92 px) passe en libellé au-dessus. Dans la colonne de
+    320 px, les lignes simples gardent leur libellé à gauche ; la règle prend le relais si la colonne rétrécit ;
+  - Avant / Après : libellé au-dessus pour toute la section, comme la planche (field--full), même pour les lignes qui
+    dépasseraient 160 px ; les deux libellés sont chacun dans leur colonne (l'écart .field + .field ne les décale plus) ;
+  - note sous les captures : zone de texte de 2 à 4 lignes (field-sizing), Entrée sans retour à la ligne (la note
+    reste un paragraphe) ;
+  - Z2-03 : l'aperçu de la bulle est retiré du panneau Étape seulement. Le panneau Hotspot le garde : avec l'outil
+    Points, le canevas ne montre pas la bulle, l'aperçu n'y est donc pas en double.
