@@ -4,8 +4,7 @@
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark, SHOTS_DIR=dossier.
  */
 const http = require('node:http');
-const { chromium } = require('playwright');
-const { ouvre, texte, cors } = require('./vivant-demo.cjs');
+const { moteur, ouvre, texte, cors } = require('./vivant-demo.cjs');
 
 const N = 1200;
 const ok = (c, l) => {
@@ -46,7 +45,7 @@ const CHARGEUR = `
 (async () => {
   await new Promise((res) => temoin.listen(0, '127.0.0.1', res));
   const SITE = `http://127.0.0.1:${temoin.address().port}`;
-  const b = await chromium.launch();
+  const b = await moteur.launch();
 
   // ───────────────────────── Chargeur AMD, 1 200 fichiers ─────────────────────────
   const modules = Array.from({ length: N }, (_, i) => ({

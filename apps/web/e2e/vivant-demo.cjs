@@ -3,8 +3,11 @@
  * fonction réelle appelée. `reste` complète l'enregistrement de la première page (réponses, scripts à la demande) ;
  * `suite` celui de la deuxième, `fixe` remplace la copie fixe de la première.
  */
+const playwright = require('playwright');
 const { themedContext } = require('./_theme.cjs');
 
+/** Navigateur : chromium, ou BROWSER=firefox, BROWSER=webkit (tâche « Pages vivantes » de la CI). */
+const moteur = playwright[process.env.BROWSER ?? 'chromium'];
 /** Relance locale : WIDTH=390, THEME=dark. */
 const WIDTH = Number(process.env.WIDTH ?? 1280);
 const PLAYER = process.env.PLAYER_URL ?? 'http://localhost:5174';
@@ -99,4 +102,4 @@ async function texte(p, t, ms = 5000) {
   return false;
 }
 
-module.exports = { ouvre, texte, cors };
+module.exports = { moteur, ouvre, texte, cors };

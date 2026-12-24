@@ -5,8 +5,7 @@
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark, SHOTS_DIR=dossier.
  */
 const http = require('node:http');
-const { chromium } = require('playwright');
-const { ouvre, texte, cors } = require('./vivant-demo.cjs');
+const { moteur, ouvre, texte, cors } = require('./vivant-demo.cjs');
 
 const VIDEO = 'https://www.youtube.com/embed/exemple';
 
@@ -70,7 +69,7 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
   ];
 
   // ───────────────────────── Démo rejouée ─────────────────────────
-  const b = await chromium.launch();
+  const b = await moteur.launch();
   // Le témoin entend bien : le même document, ouvert hors de la démo, écrit
   {
     const p = await b.newPage();
@@ -197,6 +196,17 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
     if (process.env.SHOTS_DIR) await p.screenshot({ path: `${process.env.SHOTS_DIR}/vivant-sortie.png` });
     await p.waitForTimeout(6500);
     ok((await avis.innerText()) === '', 'l’avis disparaît après 6 s');
+    // VC-01 : le compteur tient sur une ligne, à côté de « Zones cliquables » ou au-dessus
+    const lignes = await p.locator('.p-html-key').evaluate((e) => {
+      const r = document.createRange();
+      r.selectNodeContents(e);
+      return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+    });
+    ok(lignes === 1, `« Pages clés vues » sur une seule ligne (${lignes})`);
+    ok(
+      await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
+      'aucun débordement en largeur',
+    );
     await ctx.close();
   }
 

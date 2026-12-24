@@ -3863,3 +3863,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   touchée que si elle est assez grande pour la position voulue.
 - Trouvé en chemin : la comparaison de la page vivante avec la copie fixe collait les mots de deux blocs voisins d'un HTML
   compact. Des pages vivantes valables restaient figées, et l'éditeur annonçait à tort « Cette page demande une connexion ».
+
+## 24 décembre 2026 : carte d'un lien partagé
+
+- La carte est écrite au build dans la page du lecteur, la même pour tous les liens. L'image a besoin d'une adresse
+  complète : elle vient de `VITE_APP_ORIGIN`, déjà fournie au déploiement. Sans elle, la carte n'a pas d'image.
+- Marque blanche : la carte ne porte pas la marque (test `shareCard.test.ts`). L'icône d'onglet et le nom de domaine
+  restent ceux de l'outil : certaines messageries les affichent à côté de la carte. Les changer demande un domaine par
+  espace.

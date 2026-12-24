@@ -5,8 +5,7 @@
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark, SHOTS_DIR=dossier.
  */
 const http = require('node:http');
-const { chromium } = require('playwright');
-const { ouvre, texte, cors } = require('./vivant-demo.cjs');
+const { moteur, ouvre, texte, cors } = require('./vivant-demo.cjs');
 
 const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
@@ -22,7 +21,7 @@ const temoin = http.createServer((q, r) => {
 (async () => {
   await new Promise((res) => temoin.listen(0, '127.0.0.1', res));
   const SITE = `http://127.0.0.1:${temoin.address().port}`;
-  const b = await chromium.launch();
+  const b = await moteur.launch();
 
   /** Document vivant d'un cadre : un script, une lecture enregistrée, une écriture. */
   const vivant = (nom, code) => ({

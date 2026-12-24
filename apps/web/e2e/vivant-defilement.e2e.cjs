@@ -3,8 +3,7 @@
  * qu'elle remplace. L'application du test dessine son agenda après coup, puis le redessine une fois.
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark.
  */
-const { chromium } = require('playwright');
-const { ouvre } = require('./vivant-demo.cjs');
+const { moteur, ouvre } = require('./vivant-demo.cjs');
 
 const SITE = 'http://127.0.0.1:9';
 const ok = (c, l) => {
@@ -29,7 +28,7 @@ const DESSIN = `
   setTimeout(dessine, 150); setTimeout(dessine, 500);`;
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await moteur.launch();
   const page = {
     html: '<!doctype html><html lang="fr"><head><title>Accueil</title></head><body><h1>Accueil</h1><p>Écran capturé de la page</p><div id="racine"></div><script data-fd-script="s1"></script></body></html>',
   };
