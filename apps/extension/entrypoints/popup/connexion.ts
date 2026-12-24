@@ -24,6 +24,9 @@ export function createConnectView(opts: {
   $('connect-sep').hidden = !opts.enabled;
   // Le bouton règle le cas des comptes créés avec Google : la ligne d'aide n'a plus lieu d'être
   $('google-hint').hidden = opts.enabled;
+  // EXT-044-01 : un seul bouton principal plein dans la vue de connexion. Quand le bouton de l'app est là, le
+  // « Se connecter » du formulaire passe en secondaire (contour) ; sans lui, il reste le bouton principal.
+  document.querySelector('button[form="login"]')?.classList.toggle('btn-primary', !opts.enabled);
 
   const wait = (on: boolean) => {
     $('connect-wait').hidden = !on;

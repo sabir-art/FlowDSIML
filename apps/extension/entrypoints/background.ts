@@ -10,7 +10,7 @@ import {
   resumeUnsent,
   type Draft,
 } from '@/lib/unsent';
-import { fromExtensionPage } from '@/lib/sender';
+import { externalOrigin, fromExtensionPage } from '@/lib/sender';
 import { TIMING_BUFFER } from '@/lib/liveChunks';
 import { prefChanges, servePref } from '@/lib/pagePrefs';
 import { isConnect } from '@/lib/appConnect';
@@ -860,7 +860,8 @@ async function onExternal(
   if (isConnect(msg)) return receiveConnect(msg, sender.origin);
   // r013 : l'app montre les étapes de la capture en cours (rien n'est envoyé au serveur)
   if (isLive(msg)) return receiveLive(msg, sender.origin);
-  const from = sender.origin ?? (sender.url ? (originOf(sender.url) ?? undefined) : undefined);
+  // Origine donnée par Chrome seulement, pour ces messages aussi (lot 23) : l'adresse de l'onglet n'en tient pas lieu
+  const from = externalOrigin(sender);
   // EXT-02 §8 : messages de l'ajout d'étapes depuis l'éditeur
   const add = parseAdd(msg, from, originOf(APP_URL));
   if (add) return add.ok ? onAdd(add.req, sender) : add;

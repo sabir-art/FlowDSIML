@@ -25,6 +25,11 @@ moment de construire. Sinon, construire sans : le bouton reste masqué et rien d
 3. Le propriétaire fait les deux essais du point 7.11 de `extension-verif.md` (Google, lien par e-mail) avec
    ce paquet, avant toute publication sur le Chrome Web Store.
 
+Banc à jouer avant de construire un paquet avec le bouton : `apps/extension/e2e/banc/connexion-app-boutique.cjs`
+(13 contrôles). Il prend la construction de la boutique elle-même, sans crochet de test, contre le faux serveur,
+et joue tout le parcours : bouton, page de l'app (jouée par le banc), « Autoriser », échange unique du code,
+popup connecté, « Annuler », second clic refusé, autre origine sans canal, déconnexion partout.
+
 Pourquoi l'activer : c'est la seule vraie solution pour une personne inscrite avec Google, qui n'a pas de mot de
 passe. Pourquoi ces conditions : un bouton qui ouvre une page absente ou une fonction non déployée laisserait la
 personne sans issue, alors que le message actuel (« définissez un mot de passe dans votre profil ») en donne une.

@@ -71,9 +71,15 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     await popup.goto(`chrome-extension://${extId}/popup.html`);
     await popup.waitForSelector('#login:not([hidden])');
     ok(
-      (await popup.locator('#foot-login .btn-primary').innerText()).trim() === 'Se connecter' &&
+      // EXT-044-01 (recette UX 0.4.4) : avec « Se connecter avec TutoClick » affiché (construction de test), le
+      // « Se connecter » du pied est en secondaire ; le bouton principal de la vue est celui de l'app
+      (await popup.locator('#foot-login button[form="login"]').innerText()).trim() === 'Se connecter' &&
+        !(await popup
+          .locator('#foot-login button[form="login"]')
+          .evaluate((b) => b.classList.contains('btn-primary'))) &&
+        (await popup.locator('#connect-app.btn-primary').isVisible()) &&
         (await popup.locator('#open-settings, #logout').evaluateAll((els) => els.every((e) => e.hidden))),
-      `${tag} · connexion : bouton primaire dans le pied, menu sans réglages ni déconnexion`,
+      `${tag} · connexion : « Se connecter » dans le pied, en secondaire sous le bouton principal de l’app, menu sans réglages ni déconnexion`,
     );
     ok(
       (await popup.locator('#foot-login').evaluate((f) => getComputedStyle(f).padding)) === '12px 16px 16px',

@@ -13,16 +13,22 @@ import { matchText } from '@flowdsiml/core';
 
 export const LIVE_TYPES = ['fd:live', 'fd:live-image', 'fd:live-focus'] as const;
 export type LiveType = (typeof LIVE_TYPES)[number];
-export type LiveRefusal = 'origin' | 'schema' | 'signed-out';
+/** `account` : le compte ouvert dans l'app n'est pas celui de l'extension (rien d'autre n'est dit). */
+export type LiveRefusal = 'origin' | 'schema' | 'signed-out' | 'account';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Identifiants que l'app dit déjà avoir : 200 au plus. */
 export const LIVE_HAVE_MAX = 200;
 
-export type LiveRequest =
+/**
+ * `user` : identifiant du compte ouvert dans l'app (lot 23). L'extension le compare au sien avant de répondre ;
+ * absent (app plus ancienne), la comparaison n'a pas lieu.
+ */
+export type LiveRequest = (
   | { type: 'fd:live'; demoId: string | null; have: string[] }
   | { type: 'fd:live-image'; id: string }
-  | { type: 'fd:live-focus' };
+  | { type: 'fd:live-focus' }
+) & { user?: string };
 
 const KEYS: Record<LiveType, string[]> = {
   'fd:live': ['demoId', 'have', 'type', 'v'],
@@ -47,13 +53,19 @@ export function parseLive(
   const m = msg as Record<string, unknown>;
   const type = m.type as LiveType;
   const keys = KEYS[type];
-  const got = Object.keys(m).sort();
+  // Seule clé facultative : `user`, le compte ouvert dans l'app
+  const got = Object.keys(m)
+    .filter((k) => k !== 'user')
+    .sort();
   if (!keys || m.v !== 1 || got.length !== keys.length || got.some((k, i) => k !== keys[i]))
     return { ok: false, error: 'schema' };
-  if (type === 'fd:live-focus') return { ok: true, req: { type } };
+  if ('user' in m && (typeof m.user !== 'string' || !UUID.test(m.user)))
+    return { ok: false, error: 'schema' };
+  const user = typeof m.user === 'string' ? { user: m.user } : {};
+  if (type === 'fd:live-focus') return { ok: true, req: { type, ...user } };
   if (type === 'fd:live-image')
     return typeof m.id === 'string' && UUID.test(m.id)
-      ? { ok: true, req: { type, id: m.id } }
+      ? { ok: true, req: { type, id: m.id, ...user } }
       : { ok: false, error: 'schema' };
   const demoOk = m.demoId === null || (typeof m.demoId === 'string' && UUID.test(m.demoId));
   const have = m.have;
@@ -64,7 +76,7 @@ export function parseLive(
     have.some((h) => typeof h !== 'string' || !UUID.test(h))
   )
     return { ok: false, error: 'schema' };
-  return { ok: true, req: { type, demoId: m.demoId as string | null, have: have as string[] } };
+  return { ok: true, req: { type, demoId: m.demoId as string | null, have: have as string[], ...user } };
 }
 
 // ===== 2. Réponse =====

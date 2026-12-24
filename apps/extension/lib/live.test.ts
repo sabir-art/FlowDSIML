@@ -77,3 +77,35 @@ describe('liveTitle', () => {
     expect(liveTitle(undefined, 1)).toBe('Étape 1');
   });
 });
+
+describe('lot 23 : le compte de l’app accompagne les messages fd:live', () => {
+  const moi = '99999999-9999-4999-8999-999999999999';
+  it('champ « user » accepté sur les trois messages, et rendu avec la demande', () => {
+    expect(parseLive({ type: 'fd:live', v: 1, demoId: null, have: [], user: moi }, APP, APP)).toEqual({
+      ok: true,
+      req: { type: 'fd:live', demoId: null, have: [], user: moi },
+    });
+    expect(parseLive({ type: 'fd:live-image', v: 1, id: id(2), user: moi }, APP, APP)).toEqual({
+      ok: true,
+      req: { type: 'fd:live-image', id: id(2), user: moi },
+    });
+    expect(parseLive({ type: 'fd:live-focus', v: 1, user: moi }, APP, APP)).toEqual({
+      ok: true,
+      req: { type: 'fd:live-focus', user: moi },
+    });
+  });
+  it('« user » mal formé, ou toute autre clé en plus : refus', () => {
+    expect(parseLive({ type: 'fd:live', v: 1, demoId: null, have: [], user: 'moi' }, APP, APP)).toEqual({
+      ok: false,
+      error: 'schema',
+    });
+    expect(parseLive({ type: 'fd:live-focus', v: 1, user: null }, APP, APP)).toEqual({
+      ok: false,
+      error: 'schema',
+    });
+    expect(parseLive({ type: 'fd:live-focus', v: 1, user: moi, email: 'a@acme.example' }, APP, APP)).toEqual({
+      ok: false,
+      error: 'schema',
+    });
+  });
+});
