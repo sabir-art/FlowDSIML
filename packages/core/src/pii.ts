@@ -36,10 +36,11 @@ const FIRST_LAST = /\b[A-ZÉÈ][a-zà-ÿ]+(?:-[A-ZÉÈ][a-zà-ÿ]+)?[ ]+[A-ZÉÈ
 /**
  * Faux noms : un mot courant d'interface suivi d'un sigle (« Assistant IA », « Export PDF », « Mode API »)
  * a la forme « Prénom NOM » sans en être un. Un sigle connu ou un premier mot d'interface écarte la
- * correspondance ; un vrai nom reste repéré par son libellé de champ ou sa colonne.
+ * correspondance ; un vrai nom reste repéré par son libellé de champ ou sa colonne. Lot C r109 : sigles techniques
+ * ajoutés (« Virtual DOM », « Node CLI », « Stripe SDK » ne sont pas des noms).
  */
 const ACRONYMS = new Set(
-  'IA AI RH UX UI IT QR TV OK ID PC BI PDF API CRM CSV SQL FAQ RGPD SSO URL HTML CSS XML JSON IBAN RIB TVA SMS KPI ERP SAV DSI DSIML PME RSE CDI CDD USA GPS USB VPN SEO PNG JPG SVG ZIP MFA OTP RSS HTTP HTTPS FTP DNS LLM GPT'.split(
+  'IA AI RH UX UI IT QR TV OK ID PC BI PDF API CRM CSV SQL FAQ RGPD SSO URL HTML CSS XML JSON IBAN RIB TVA SMS KPI ERP SAV DSI DSIML PME RSE CDI CDD USA GPS USB VPN SEO PNG JPG SVG ZIP MFA OTP RSS HTTP HTTPS FTP DNS LLM GPT DOM SDK CLI CDN REST JWT CORS CSP IDE NPM YAML TCP IP SSH SSL TLS AWS GCP PHP JS TS CPU GPU RAM OS IOS MVP B2B B2C SAAS'.split(
     ' ',
   ),
 );
