@@ -99,6 +99,7 @@ import { useBulkDemoActions } from './useBulkDemoActions';
 import { SelectionBar } from './SelectionBar';
 import { BulkDialogs } from './BulkDialogs';
 import { useDemoCover } from './useDemoCover';
+import { KpiBand } from './KpiBand';
 import { ColumnGrip, useColumn, type ColumnBounds } from '../../components/ColumnGrip';
 import { useShiftFlip } from '../../lib/shiftFlip';
 
@@ -247,6 +248,8 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   );
   // L48-A §2 : colonne Dossiers au-dessus de 1 024 px ; repli gardé pour la personne
   const wide = useMediaQuery('(min-width: 1024px)');
+  /** r109 A2 : sous 768 px, les indicateurs deviennent une bande de 64 px. */
+  const phone = useMediaQuery('(max-width: 767px)');
   // COL-02 (COMP-01 §19) : largeur et repli gardés pour la personne ; repliée par défaut sous 1 280 px
   const col = useColumn(`fd.folders.col.${user?.id ?? ''}`, FOLDERS_BOUNDS, colClosedByDefault(user?.id));
   // MOTION-01 §3 : la colonne bascule d'un coup, le contenu suit par FLIP (200 ms) ; à l'ouverture
@@ -1268,7 +1271,8 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
 
               {/* PAGE-01 : la barre de filtres est la première ligne, les indicateurs viennent ensuite */}
               {/* L48-B §4 : indicateurs masqués tant qu'aucune démo n'est publiée */}
-              {kpis && anyPublished && !sandbox && scope === 'all' && (
+              {kpis && anyPublished && !sandbox && scope === 'all' && phone && <KpiBand kpis={kpis.cur} />}
+              {kpis && anyPublished && !sandbox && scope === 'all' && !phone && (
                 <nav className="kpi-short" aria-label={t('kpi.shortcuts')}>
                   {(
                     [

@@ -801,6 +801,13 @@ jobs:
           cd apps/web
           for th in light dark; do THEME=$th node e2e/retours-visuels.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-retours.log
           ! grep -q '^NOT OK' /tmp/e2e-retours.log
+      - name: 'Mes démos sur téléphone : bande de chiffres (r109 A2), clair et sombre'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        run: |
+          set -o pipefail
+          cd apps/web
+          for th in light dark; do THEME=$th node e2e/kpi-bande.e2e.cjs || echo "NOT OK - arrêt du script ($th)"; done | tee /tmp/e2e-kpi-bande.log
+          ! grep -q '^NOT OK' /tmp/e2e-kpi-bande.log
       - name: 'Apprenants : relances et variables (learners)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/learners.e2e.cjs
