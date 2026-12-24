@@ -3630,3 +3630,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Contenu des cadres dans la copie HTML (L12) : reporté (chantier du nettoyage commun de `packages/core`), noté en dette.
 - Test de l'adresse sensible : le mot de passe d'essai fictif déclenchait gitleaks ; sur `main`, le renommage de la
   constante est fusionné au commit d'origine, la chaîne signalée n'entre donc pas dans l'historique de `main`.
+- Lot 16, images et polices de la copie HTML (D15) : elles sont d'abord relues depuis la page elle-même (mêmes limites
+  d'adresse, de type et de taille, aucune permission de plus), puis par le service de fond en cas de refus. Les styles,
+  scripts et données restent lus par le service de fond. Ce qui est lu ne sert qu'à la capture. Validé par le chef
+  (24/12). Le contenu des cadres du même site (L12) devient le lot 17, côté extension seulement, sur le modèle de D7.
