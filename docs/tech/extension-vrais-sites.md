@@ -502,3 +502,84 @@ ne part. Les codes d'erreur restent un second filet (`demoGone` reconnaît aussi
 `DEMO_NOT_FOUND`). Captures d'écran et copie HTML ; la vidéo crée toujours une nouvelle démo, elle n'est pas
 concernée. Test : `e2e/ajout-demo-disparue.e2e.cjs` (9 contrôles, rouge avant).
 
+### L23 : scripts chargés à la demande (côté extension)
+
+Contrat du dev : `docs/tech/vivant-scripts-et-cadres.md` §3.1 et §5. L'enregistrement vivant gagne
+`chunks: [{ url, code }]` : les scripts classiques absents du document source (ajoutés par un chargeur, ou lus par
+fetch ou XHR puis évalués). Ni les scripts du document, ni les modules ES, ni le JSONP (des données, pas du code).
+Bornes tenues avant l'envoi : 2 000 scripts, 3 Mo chacun, 15 Mo en tout avec `scripts` et `modules` ; le reste est
+compté dans `missing`.
+
+- Relevé : `lib/liveChunks.ts` (liste du navigateur, balises encore dans la page, JavaScript lu par fetch ou XHR).
+- La liste du navigateur ne garde que 250 entrées par défaut : elle est agrandie dès le début du chargement de
+  chaque page d'une capture HTML (mesuré : 248 scripts sur 300 sans cela, 300 avec).
+- **Réglage éteint dans le paquet** tant que le lecteur et la réception ne sont pas en ligne (`WXT_LIVE_CHUNKS=1`
+  au build pour l'allumer). Éteint, l'enregistrement est exactement celui d'avant, sans champ `chunks`.
+- Test : `e2e/html-scripts-demande.e2e.cjs` (6 contrôles, rouge avant). La mesure sur EspoCRM reste à faire avec
+  le dev, une fois le lecteur en ligne.
+
+### L20 : cadres du même site (côté extension)
+
+Contrat du dev : `docs/tech/vivant-scripts-et-cadres.md` §3.2 et §5. L'enregistrement vivant gagne
+`frames: [{ id, url?, el?, live?, fixed? }]`, 10 au plus, un seul niveau (`lib/liveFrames.ts`).
+
+| Cadre | Ce qui part |
+|---|---|
+| Écrit dans la page, adresse de la même origine | Reste à sa place sous `<iframe data-fd-frame="f1">` (attributs id, name, title, class, style, width, height seulement). `url`, `live` (collectLive appliqué au cadre) et `fixed` en repli. |
+| Créé par un script, avec une adresse de la même origine | `url`, `live`, `fixed`, sans marque dans la page. |
+| Créé vide puis rempli par un script (éditeur de texte) | `el` (attribut `id` de l'élément) et `fixed` seule, sans script. Sans attribut `id`, il n'est pas gardé. |
+| Autre site (protocole, hôte ou port différent) | Rien. |
+
+- `fixed` : document complet tiré du bloc que la copie fixe de la page fait déjà du cadre (lot 17), donc avec le
+  même nettoyage et le même remplacement des données personnelles. Une donnée que l'auteur choisit de « Garder » y est
+  rétablie comme dans la page.
+- `live` : même remplacement des données personnelles que la page (document, scripts écrits, réponses).
+- Les octets des cadres comptent dans les totaux de la page (15 Mo de scripts, 10 Mo de réponses, 30 Mo en tout) :
+  un cadre qui ferait dépasser garde sa copie fixe seule.
+- Un cadre rempli par `document.write` prend l'adresse de la page : il est reconnu à l'absence d'adresse écrite
+  dans son attribut `src`, pas à l'adresse de son document.
+- **Réglage éteint dans le paquet** (`WXT_LIVE_FRAMES=1` au build pour l'allumer). Éteint, aucun champ `frames`
+  et aucun cadre dans le document, comme avant.
+- Test : `e2e/html-cadres.e2e.cjs` (9 contrôles, rouge avant), `lib/liveFrames.test.ts`.
+
+### Mesure EspoCRM en vivant, avec les scripts à la demande (24 décembre)
+
+Démo publique d'EspoCRM, capture Sandbox de cinq écrans (accueil, sociétés, fiche, opportunités, agenda), réglage
+`chunks` allumé (`VIVANT_PLUS=chunks` sur `e2e/banc/vrais-sites.cjs`), puis relecture avec le lecteur de `main`
+(`buildLiveHost`, commit 83e5ceab), sans rien envoyer.
+
+| Mesure | Résultat |
+|---|---|
+| Ressources chargées par la vraie page | 48, dont 17 fichiers de script : très loin des 250 entrées du navigateur |
+| Scripts du document | 7, soit 3,12 Mo |
+| Scripts à la demande gardés (`chunks`) | 10 à 13 selon l'écran, soit 2,2 à 2,75 Mo |
+| Total de scripts par écran | 5,3 à 5,9 Mo, pour un plafond de 15 Mo |
+| Rechargement de la page après le début de la capture | Aucun écart (11 scripts à la demande avec ou sans) |
+
+**Un menu répond-il ? Non, et les scripts à la demande n'y sont pour rien.** Deux causes, hors de l'extension :
+
+1. **Le lecteur et la réception retirent tout `<script>` sans marque, y compris les blocs de données**
+   (`<script type="application/json">`), que l'extension laisse en place parce qu'ils ne s'exécutent pas. EspoCRM y
+   range la configuration de son chargeur (`data-name="loader-params"`). Sans elle, la page rejouée réclame 30
+   fichiers qui n'existent pas (`client/lib/transpiled/src/…`) et ne démarre pas. Essai, sur une copie de travail hors
+   dépôt : en laissant passer ces blocs de données dans `buildLiveSrcdoc`, les demandes tombent de 30 à 3 et
+   l'application démarre.
+2. **Elle démarre alors sur son écran de connexion**, puis affiche « Not found » : elle lit sa session dans le
+   stockage du navigateur (cookie ou localStorage), que l'enregistrement ne porte pas (voulu : ce sont des jetons).
+   Elle demande l'écran de connexion et un gabarit, jamais chargés pendant la capture.
+
+Suite proposée au dev et au chef : (1) garder les blocs de données JSON à la lecture et à la réception, avec le même
+remplacement des données personnelles que le document ; (2) décider si l'on porte un état de stockage choisi, sans
+jeton, ou si ces applications restent en copie fixe.
+
+Décision du chef (24 décembre) : les blocs de données JSON seront gardés par le lecteur et la réception ; aucun état
+de stockage n'est porté, les applications qui exigent une session restent en copie fixe. Côté extension, vérifié par
+test (`lib/liveCapture.test.ts`) et corrigé :
+
+- un bloc de données reste à sa place avec ses attributs ; un bloc qui a une adresse (`src`) est retiré ;
+- une donnée personnelle écrite sous forme échappée dans un bloc (`\u00e9`, `\/`) n'était pas remplacée : le bloc
+  est maintenant lu comme du JSON, chaque valeur traitée comme le texte du document, puis réécrit sans `<` ;
+- les valeurs ne sont pas jugées d'après le nom de leur clé (comme le sont les réponses) : sur EspoCRM, la clé
+  « intl-tel-input » faisait remplacer une valeur de configuration. Contrôlé sur la démo : la configuration du
+  chargeur ressort identique sur les cinq écrans.
+

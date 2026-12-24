@@ -11,6 +11,8 @@
  *
  * Prérequis : node e2e/mock-supabase.cjs, build WXT_E2E=1 WXT_DEBUGGER=1 (voir e2e/README de l'app).
  * Usage : node e2e/banc/vrais-sites.cjs [SITES=wikipedia,todomvc] [MODES=page,html] [SHOTS_DIR=…] [RAPPORT=…]
+ *   VIVANT_PLUS=chunks,frames : allume les réglages L23 et L20 (éteints dans le paquet) ; le rapport donne alors
+ *   le nombre et le poids des scripts de chaque écran. RECHARGER=1 : recharge la page une fois la capture lancée.
  *
  * Sections : 1. sites et gestes · 2. navigateur et extension · 3. modes captures · 4. modes HTML ·
  * 5. mode vidéo · 6. relecture comme le lecteur · 7. programme principal.
@@ -616,6 +618,17 @@ async function html(site, kind, shots) {
       (k) => chrome.storage.local.set({ 'fd.htmlKind': k, 'fd.htmlNoticeOk': true }),
       kind,
     );
+    // L23 et L20 : réglages éteints dans le paquet, allumés ici à la demande (VIVANT_PLUS=chunks,frames)
+    const plus = (process.env.VIVANT_PLUS ?? '').split(',').filter(Boolean);
+    if (plus.length)
+      await s.popup.evaluate(
+        (p) =>
+          chrome.storage.session.set({
+            'fd.e2e.liveChunks': p.includes('chunks'),
+            'fd.e2e.liveFrames': p.includes('frames'),
+          }),
+        plus,
+      );
     r.depart = await s.envoyerMsg({
       type: 'fd:start',
       workspaceId: WS,
@@ -627,6 +640,14 @@ async function html(site, kind, shots) {
     r.premierePage = await until(async () => ((await s.status())?.steps ?? 0) >= 1, 20000);
     r.barre = await barre(s.page);
     if (shots) await s.page.screenshot({ path: `${shots}-barre.png` });
+    // L23 : la page où la capture démarre était déjà chargée (le navigateur n'a gardé que ses 250 premières
+    // ressources). RECHARGER=1 la recharge une fois la capture lancée, pour comparer le nombre de scripts gardés.
+    if (process.env.RECHARGER === '1') {
+      const avant = (await s.status())?.steps ?? 0;
+      await s.page.reload();
+      await site.pret(s.page).catch(() => undefined);
+      r.rechargee = await until(async () => ((await s.status())?.steps ?? 0) > avant, 30000);
+    }
     r.gestes = await jouer(s, site, 6000, shots);
     const reviewP = s.ctx.waitForEvent('page', (p) => p.url().includes('/html-review.html'), {
       timeout: 30000,
@@ -696,6 +717,19 @@ async function html(site, kind, shots) {
     const log = (await journal()).slice(debut);
     r.copies = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest') && l.html).map((l) => l.html);
     r.vivantes = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest') && l.live).map((l) => l.live);
+    // L23 et L20 : scripts et cadres de chaque enregistrement vivant, en nombre et en poids (Mo)
+    const mo = (xs) =>
+      Math.round(((xs ?? []).reduce((n, x) => n + (x.code ?? '').length, 0) / 1048576) * 100) / 100;
+    r.scripts = r.vivantes.map((l) => ({
+      url: String(l.url).slice(0, 80),
+      scripts: (l.scripts ?? []).length,
+      modules: (l.modules ?? []).length,
+      chunks: l.chunks ? l.chunks.length : null,
+      cadres: l.frames ? l.frames.length : null,
+      moScripts: mo(l.scripts),
+      moModules: mo(l.modules),
+      moChunks: mo(l.chunks),
+    }));
     r.etapes = log.filter((l) => l.m === 'POST' && l.u.startsWith('/rest/v1/steps')).length;
     // Ce que l'extension a écrit (démo, étapes, bulles) : rouvert ensuite dans la vraie app
     const ecrit = (u) =>
@@ -936,6 +970,8 @@ async function principal() {
               html: l.html,
               scripts: l.scripts,
               modules: l.modules,
+              ...(l.chunks ? { chunks: l.chunks } : {}),
+              ...(l.frames ? { frames: l.frames } : {}),
               responses: l.responses,
             }));
             const pages = vivantes.map((p) => ({ ...p, responses: mergeResponses(p, vivantes) }));

@@ -48,6 +48,7 @@ import { restorePii } from '@/lib/htmlKeep';
 import { applyWidgets } from '@/lib/htmlWidgets';
 import { sendHtml, type HtmlDemoKind, type SendPage } from '@/lib/htmlUpload';
 import { keptValues, pairsOf, readableText, redactLive } from '@/lib/liveCapture';
+import { fixedFrame } from '@/lib/liveFrames';
 import { rs } from '@/lib/reviewStrings';
 import { supabase } from '@/lib/supabase';
 import { fmt, plural, vs } from '@/lib/verifyStrings';
@@ -962,14 +963,42 @@ function toSend(): SendPage[] {
               readable,
               keptValues(p.piiOriginals, new Set(pii)),
             );
-            return {
-              url: r.url,
-              html: r.html,
-              scripts: r.scripts.map((sc) => ({ ...sc, keep: true })),
+            const part = (x: typeof r) => ({
+              html: x.html,
+              scripts: x.scripts.map((sc) => ({ ...sc, keep: true })),
               // D16 : modules importés, servis depuis la capture à la lecture
-              modules: r.modules,
-              responses: r.responses,
-            };
+              modules: x.modules,
+              // L23 : scripts chargés à la demande (absent tant que le réglage est éteint)
+              ...(x.chunks ? { chunks: x.chunks } : {}),
+              responses: x.responses,
+            });
+            // L20 : cadres du même site. Même remplacement des données personnelles que la page, dans leur
+            // enregistrement vivant ; leur copie fixe est tirée de celle de la page, déjà traitée
+            const frames = (raw.frames ?? []).flatMap((f) => {
+              const fixed = fixedFrame(html, f.box, f.css);
+              const live =
+                f.live && f.url
+                  ? part(
+                      redactLive(
+                        f.live,
+                        pairsOf(p.piiOriginals, new Set(pii)),
+                        readable,
+                        keptValues(p.piiOriginals, new Set(pii)),
+                      ),
+                    )
+                  : null;
+              if (!live && !fixed) return [];
+              return [
+                {
+                  id: f.id,
+                  ...(f.url ? { url: f.url } : {}),
+                  ...(f.el ? { el: f.el } : {}),
+                  ...(live ? { live } : {}),
+                  ...(fixed ? { fixed } : {}),
+                },
+              ];
+            });
+            return { url: r.url, ...part(r), ...(raw.frames ? { frames } : {}) };
           })()
         : undefined;
       return {
