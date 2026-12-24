@@ -212,8 +212,9 @@ Dans la colonne des réglages de l'éditeur (largeur ≤ 360 px), **toute** lign
 Sous 768 px, l'en-tête de page (PageHeader) tient sur **une ligne de 56 px** :
 - **Contenu :** titre (18 px, coupé avec « … »), recherche en bouton icône de 44 px, action principale (bouton de 44 px de haut).
 - **Recherche :** au toucher, le champ s'ouvre sur toute la largeur, avec « ← » à gauche (retour) et le focus dans le champ. Échap ou « ← » le referme et rend le focus au bouton.
-- **Actions secondaires :** « Prise en main » et les boutons d'en-tête au-delà du premier passent dans le menu « ⋯ » de la barre mobile. La pastille « 2/6 » reste dans ce menu, avec son nom accessible.
+- **Actions secondaires :** « Prise en main » et les boutons d'en-tête au-delà du premier passent dans un bouton « ⋯ » de 44 px, placé dans la **barre mobile de l'app** (celle du menu, du logo et de la cloche), juste avant l'aide. Il n'apparaît que si la page a des actions secondaires. Son nom accessible est « Actions de la page ». « Prise en main 2/6 » y garde son nom accessible. La ligne du PageHeader ne garde que le titre, la recherche et l'action principale (décision du 24/12).
 - **Sous-titre :** il passe sous l'en-tête, en 14 px `text-muted`, hors de la barre de 56 px.
+- **Règle du 07/12 :** les deux lignes sous 600 px de barre sont remplacées par B5 partout sous 768 px d'écran.
 - **Pages concernées :** toutes celles qui utilisent PageHeader. On vérifie d'abord Mes démos, Sandbox, Apprenants, Équipe, Clés d'accès et Analytics.
 
 **Recette :** pageheader-390. 56 px sur ces 6 pages, l'action principale visible, la recherche qui s'ouvre et se ferme au clavier. Et la première carte de Mes démos avant 300 px : le critère d'A2 redevient tenable.
