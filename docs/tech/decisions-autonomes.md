@@ -3656,3 +3656,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - r109 A1 (CI rouge de edfdf737) : écart de 8 px entre les deux barres de l'illustration d'état vide, et non les 6 px
   de la planche : la règle d'espacement minimal (§18.6, e2e espacements) s'applique aussi à l'illustration. À
   confirmer par l'UX.
+- r109 B1 (éléments nommés) :
+  - les conteneurs (bloc, zone principale, menu, en-tête, pied, formulaire, tableau, ligne, page) gardent le type
+    seul, comme sur la planche (« Zone principale », « Bloc ») ; le texte ne suit que les éléments qui le portent
+    (lien, bouton, champ, image, titre, cellule, élément de liste, texte) ;
+  - fil : « Page » toujours gardé, ainsi que le parent direct et l'élément ; un bloc sans texte est sauté ; 4 niveaux
+    au plus ;
+  - liste « Modifications de l'étape » : chaque ligne nomme l'élément (avant : le sélecteur en `<code>`) ; noms
+    accessibles des boutons : « Annuler le masquage de lien « Exporter » » ;
+  - sélection multiple : « 3 éléments · Texte » (avant : « 3 éléments b.value ») ; avis du Flou : « Élément
+    flouté : Texte « 312 » » ;
+  - le champ Texte de l'inspecteur HTML reprend VarTextField sur une ligne ; il s'enregistre toujours à la sortie du
+    champ ou avec Entrée.

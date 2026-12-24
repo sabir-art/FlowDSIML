@@ -151,7 +151,8 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.mod code {
+/* r109 B1 : l'élément nommé (« Lien « Exporter » »), le sélecteur en info-bulle */
+.mod-name {
   display: block;
   font-size: 12px;
   font-weight: 600;

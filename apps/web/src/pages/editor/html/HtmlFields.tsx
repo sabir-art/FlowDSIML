@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   AlertTriangle,
@@ -33,6 +33,10 @@ import {
   upsertOp,
   useHtmlEdit,
 } from './htmlModel';
+
+import { useVarCatalog } from '../../../lib/varCatalog';
+import { VarTextField } from '../vars/VarTextField';
+import { enPhrase, nomDepuisSelecteur, nomSelection } from './elementName';
 
 const ICON = { size: 16, 'aria-hidden': true } as const;
 const hostOf = (u: string) => {
@@ -76,7 +80,7 @@ export function HtmlFields({
   const ops = asOps(step.html_ops);
   const textOp = sel ? opOn(step, sel.sel, 'text') : undefined;
   const [text, setText] = useState('');
-  const input = useRef<HTMLInputElement>(null);
+  const catalog = useVarCatalog(editor.variables);
   const n = htmlSteps(editor).length;
   /** Seul le Sandbox rejoue la page (D16) ; une démo HTML guidée montre la copie fixe (html-guidee-copie-fixe). */
   const sandbox = editor.demo?.kind === 'sandbox';
@@ -85,7 +89,7 @@ export function HtmlFields({
     setText(typeof textOp?.value === 'string' ? textOp.value : (sel?.text.trim() ?? ''));
   }, [sel?.sel, textOp?.value]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (ed.focusText) input.current?.focus();
+    if (ed.focusText) document.getElementById('html-text')?.focus();
   }, [ed.focusText]);
 
   function commit() {
@@ -140,39 +144,47 @@ export function HtmlFields({
       {multi && <StyleFields editor={editor} step={step} readOnly={readOnly} />}
       {sel?.chart && <ChartFields editor={editor} step={step} chart={sel.chart} readOnly={readOnly} />}
       {sel && !sel.chart && sel.img && (
-        <ImageSection editor={editor} step={step} sel={sel.sel} short={sel.short} readOnly={readOnly} />
+        <ImageSection
+          editor={editor}
+          step={step}
+          sel={sel.sel}
+          short={sel.short}
+          name={nomSelection(sel, t)}
+          readOnly={readOnly}
+        />
       )}
       {sel && !sel.chart && !sel.img && (
         <div className="sec">
-          <div className="sec-title">{t('editor.html.element', { sel: sel.short })}</div>
-          <div className="field">
-            <label htmlFor="html-text">{t('editor.html.text')}</label>
-            <input
+          <div className="sec-title" title={sel.short}>
+            {t('editor.html.element', { sel: nomSelection(sel, t) })}
+          </div>
+          {/* r109 B1 (Z2-04) : même contrôle que la bulle, « + Variable » et pastilles ; enregistré à la sortie du
+              champ ou avec Entrée */}
+          <div
+            className="field"
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') commit();
+              e.stopPropagation();
+            }}
+          >
+            <VarTextField
+              singleLine
               id="html-text"
-              ref={input}
-              className="input input-sm"
-              value={text}
+              label={t('editor.html.text')}
+              maxLength={4000}
+              catalog={catalog}
+              canManage={!readOnly}
               disabled={readOnly || sel.canvas || sel.img}
-              aria-describedby="html-text-help"
-              onChange={(e) => setText(e.target.value)}
-              onBlur={commit}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  commit();
-                }
-                e.stopPropagation();
-              }}
+              describedBy={sel.canvas ? 'html-text-help' : undefined}
+              value={text}
+              onChange={setText}
             />
-            <span className="help" id="html-text-help">
-              {sel.canvas ? (
-                t('editor.html.canvasHelp')
-              ) : (
-                <>
-                  {t('editor.html.textHelp')} <span className="chip-var">{'{{company}}'}</span>.
-                </>
-              )}
-            </span>
+            {sel.canvas && (
+              <span className="help" id="html-text-help">
+                {t('editor.html.canvasHelp')}
+              </span>
+            )}
           </div>
           <div className="field" style={{ marginTop: 10 }}>
             <span className="label" id="html-apply">
@@ -223,13 +235,20 @@ export function HtmlFields({
           {ops.map((o) => {
             const nf = ed.notFound.includes(o.id);
             const Icon = nf ? AlertTriangle : OP_ICON[o.op];
-            const short = o.op === 'style' ? (o.before ?? shortTrail(o.sel)) : shortTrail(o.sel);
+            // r109 B1 : l'élément nommé pour un humain, le sélecteur en info-bulle
+            const name =
+              o.op === 'style' ? (o.before ?? shortTrail(o.sel)) : nomDepuisSelecteur(o.sel, o.before, t);
             return (
               <li key={o.id} className={`mod${nf ? ' nf' : ''}`}>
                 <Icon {...ICON} />
-                <span>
-                  <code>{short}</code>
-                  {nf ? t('editor.html.notFound') : describe(o)}
+                <span title={shortTrail(o.sel)}>
+                  {nf ? (
+                    t('editor.html.notFoundNamed', { name: enPhrase(name) })
+                  ) : (
+                    <>
+                      <b className="mod-name">{name}</b> {describe(o)}
+                    </>
+                  )}
                   {o.group && <span className="badge">{t('editor.html.badgeAll')}</span>}
                 </span>
                 <button
@@ -238,8 +257,8 @@ export function HtmlFields({
                   disabled={readOnly}
                   aria-label={
                     nf
-                      ? t('editor.html.deleteMod', { sel: short })
-                      : t(`editor.html.undo_${o.op}`, { sel: short })
+                      ? t('editor.html.deleteMod', { sel: enPhrase(name) })
+                      : t(`editor.html.undo_${o.op}`, { sel: enPhrase(name) })
                   }
                   onClick={() => removeOp(editor, step, o.id)}
                 >
@@ -271,12 +290,15 @@ function ImageSection({
   step,
   sel,
   short,
+  name,
   readOnly,
 }: {
   editor: DemoEditor;
   step: StepRow;
   sel: string;
   short: string;
+  /** r109 B1 : nom pour un humain (« Image « Logo » ») ; le sélecteur reste en info-bulle. */
+  name: string;
   readOnly: boolean;
 }) {
   const { t } = useTranslation();
@@ -289,7 +311,9 @@ function ImageSection({
   };
   return (
     <div className="sec html-image-sec">
-      <div className="sec-title">{t('editor.html.element', { sel: short })}</div>
+      <div className="sec-title" title={short}>
+        {t('editor.html.element', { sel: name })}
+      </div>
       <span className="label" id="html-img-t">
         {t('editor.html.imageSec')}
       </span>
