@@ -12,6 +12,7 @@ import { PasswordInput } from '@flowdsiml/ui/password-react';
 import { useToast } from '../../components/Toast';
 import { WriteButton } from './shared';
 import { consoleAi, type CustomProbe, type CustomProvider } from './consoleAi';
+import { BusyButton } from '../../components/BusyButton';
 
 type T = (k: string, o?: Record<string, unknown>) => string;
 
@@ -201,22 +202,32 @@ export function CustomDialog({
       footer={
         <>
           {/* Dans le pied, pas en « footerLead » : celui-ci est masqué sous 480 px */}
-          <button
-            type="button"
-            className="fd-btn console-ai-cmp-test"
-            disabled={!!busy}
-            onClick={() => void runProbe('test')}
-          >
-            {busy === 'test' ? t('console.ai.custom.testing') : t('console.ai.custom.test')}
-          </button>
+          {/* Retiré pendant l'enregistrement, qui teste lui-même : son texte en cours prend la place */}
+          {busy !== 'save' && (
+            <BusyButton
+              className="console-ai-cmp-test"
+              busy={busy === 'test'}
+              busyLabel={t('console.ai.custom.testing')}
+              disabled={!!busy}
+              onClick={() => void runProbe('test')}
+            >
+              {t('console.ai.custom.test')}
+            </BusyButton>
+          )}
           <button type="button" className="fd-btn" onClick={onClose} disabled={busy === 'save'}>
             {t('common.cancel')}
           </button>
-          <button type="submit" form="cmp-f" className="fd-btn fd-btn--primary" disabled={!ready || !!busy}>
-            {busy === 'save'
-              ? t('console.ai.testing')
-              : t(replace ? 'console.ai.custom.save' : 'console.ai.custom.submit')}
-          </button>
+          <BusyButton
+            type="submit"
+            form="cmp-f"
+            variant="primary"
+            busy={busy === 'save'}
+            reserve={false}
+            busyLabel={t('console.ai.testing')}
+            disabled={!ready || !!busy}
+          >
+            {t(replace ? 'console.ai.custom.save' : 'console.ai.custom.submit')}
+          </BusyButton>
         </>
       }
     >
@@ -294,14 +305,15 @@ export function CustomDialog({
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={onDraftKey}
             />
-            <button
-              type="button"
-              className="fd-btn fd-btn--sm"
+            <BusyButton
+              className="fd-btn--sm"
+              busy={busy === 'load'}
+              busyLabel={t('console.ai.custom.testing')}
               disabled={!!busy}
               onClick={() => void runProbe('load')}
             >
-              {busy === 'load' ? t('console.ai.custom.testing') : t('console.ai.custom.load')}
-            </button>
+              {t('console.ai.custom.load')}
+            </BusyButton>
           </div>
           <span className="help" id="cmp-models-h">
             {t('console.ai.custom.modelsHelp')}

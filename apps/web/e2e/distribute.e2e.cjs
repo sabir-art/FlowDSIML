@@ -209,8 +209,8 @@ function seedDistribute(s, { published = true } = {}) {
     'En cours : réglages verrouillés',
   );
   ok(
-    (await dlg.getByRole('button', { name: 'Génération…' }).getAttribute('aria-disabled')) === 'true',
-    'En cours : bouton « Génération… » inactif',
+    (await dlg.getByRole('button', { name: 'Génération…' }).getAttribute('aria-busy')) === 'true',
+    'En cours : bouton « Génération… » occupé',
   );
   await shot('02-scorm-cours');
 

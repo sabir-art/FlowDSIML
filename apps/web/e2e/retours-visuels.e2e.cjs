@@ -1,7 +1,7 @@
 /**
  * r109 A5 (spec recette-r109/ameliorations.md) : règle commune des retours visuels.
  *  - Général, Profil, Sécurité : « Annuler » et « Enregistrer » inactifs tant que rien ne change ;
- *  - Général, Enregistrer : état occupé (roue, « Enregistrement… », aria-busy, désactivé, largeur inchangée),
+ *  - Général, Enregistrer : état occupé (roue, « Enregistrement… », aria-busy, couleur pleine, clic ignoré, largeur inchangée),
  *    puis toast de succès ;
  *  - Partager › Lien : une seule confirmation de copie (coche en place et « Copié »), pas de toast.
  * Faux Supabase (données fictives). THEME=dark.
@@ -81,12 +81,53 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000002';
     const m = await busy.evaluate((e) => ({
       text: e.textContent.trim(),
       disabled: e.disabled,
+      opacity: getComputedStyle(e).opacity,
+      fits: e.scrollWidth <= e.clientWidth,
       spin: !!e.querySelector('svg.lucide-loader-circle'),
       w: Math.round(e.getBoundingClientRect().width),
     }));
     ok(
-      m.text === 'Enregistrement…' && m.disabled && m.spin && m.w === before,
-      `Enregistrer : état occupé, roue, « Enregistrement… », largeur gardée (${JSON.stringify(m)} ; ${before})`,
+      m.text === 'Enregistrement…' && !m.disabled && m.opacity === '1' && m.spin && m.fits && m.w === before,
+      `Enregistrer : état occupé, roue, « Enregistrement… », couleur pleine, largeur gardée (${JSON.stringify(m)} ; ${before})`,
+    );
+    // Chaque variante occupée (principal, secondaire, danger ; app et maquettes) reste pleine et lisible
+    const contrast = await page.evaluate(async () => {
+      const px = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      const lum = (c) => {
+        px.fillStyle = c;
+        px.fillRect(0, 0, 1, 1);
+        const [r, g, b] = [...px.getImageData(0, 0, 1, 1).data].map((v) => {
+          const x = v / 255;
+          return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const host = document.querySelector('.mk') ?? document.body;
+      const out = {};
+      for (const cls of [
+        'fd-btn fd-btn--primary',
+        'fd-btn',
+        'fd-btn fd-btn--danger',
+        'btn btn-primary',
+        'btn btn-secondary',
+        'btn btn-danger',
+      ]) {
+        const b = document.createElement('button');
+        b.className = cls;
+        b.style.transition = 'none';
+        b.setAttribute('aria-busy', 'true');
+        b.textContent = 'Enregistrement…';
+        host.append(b);
+        const c = getComputedStyle(b);
+        const [x, y] = [lum(c.color), lum(c.backgroundColor)].sort((m, n) => n - m);
+        out[cls] = c.opacity === '1' ? Math.round(((x + 0.05) / (y + 0.05)) * 10) / 10 : 0;
+        b.remove();
+      }
+      return out;
+    });
+    ok(
+      Object.values(contrast).every((v) => v >= 4.5),
+      `boutons occupés : couleur pleine et texte à 4,5:1 au moins (${JSON.stringify(contrast)})`,
     );
     await page.waitForFunction(() =>
       [...document.querySelectorAll('.toasts .toast-text')].some((x) => x.textContent.trim().length > 0),

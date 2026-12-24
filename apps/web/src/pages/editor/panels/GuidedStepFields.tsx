@@ -13,6 +13,7 @@ import { asAction, asStepOptions, type StepRow } from '../types';
 import { loopsWithoutExit, unreachableSteps } from '../reachability';
 import { DestinationSelect } from './DestinationSelect';
 import { answersFromText, branchOf, branchPatch, isDead, remapRules, type BranchView } from '../branch';
+import { BusyButton } from '../../../components/BusyButton';
 
 const WINDOW_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const WINDOW_IMAGE_MAX = 5 * 1024 * 1024;
@@ -204,17 +205,19 @@ export function GuidedStepFields({
                     )}
                   </div>
                 ) : (
-                  <button
-                    type="button"
+                  <BusyButton
+                    bare
                     className="btn btn-secondary btn-sm"
-                    disabled={readOnly || sending}
+                    icon={<Upload aria-hidden="true" />}
+                    busy={sending}
+                    busyLabel={t('dropzone.sendingShort')}
+                    disabled={readOnly}
                     aria-controls={`gw-file-${step.id}`}
                     aria-describedby={`gw-img-h-${step.id}`}
                     onClick={() => file.current?.click()}
                   >
-                    <Upload aria-hidden="true" />
-                    {sending ? t('dropzone.sendingShort') : t('dropzone.import')}
-                  </button>
+                    {t('dropzone.import')}
+                  </BusyButton>
                 )}
                 {sending && <UploadBar label={t('editor.window.sending')} />}
                 <span className="fd-help" id={`gw-img-h-${step.id}`}>

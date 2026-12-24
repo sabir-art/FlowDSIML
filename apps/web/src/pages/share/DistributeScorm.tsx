@@ -8,6 +8,7 @@ import type { PassCriterion, ScormOptions } from './scormPackage';
 import { formatSize, Segmented } from './distributeParts';
 import type { DemoInfo, ScormSettings } from './distributeTypes';
 import { refusalText, refusalUnknown } from '../export/exportTicket';
+import { BusyButton } from '../../components/BusyButton';
 
 type Info = DemoInfo;
 
@@ -306,10 +307,7 @@ export function ScormFoot({
         <button type="button" className="btn btn-secondary" onClick={() => clearScormJob(demoId)}>
           {t('distribute.scorm.cancel')}
         </button>
-        <button type="button" className="btn btn-primary" aria-disabled="true">
-          <span className="spinner" aria-hidden="true" />
-          {t('distribute.scorm.generatingBtn')}
-        </button>
+        <BusyButton bare className="btn btn-primary" busy busyLabel={t('distribute.scorm.generatingBtn')} />
       </>
     );
   if (st === 'ready')

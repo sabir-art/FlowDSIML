@@ -3781,3 +3781,18 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   « Autoriser », avant de créer le code. « Réessayer » revient à la question et n'autorise jamais à la place de la
   personne. Une demande remplacée par une plus récente s'affiche comme expirée. Sans réponse de l'extension : 5 s pour le
   contrôle (« introuvable »), 20 s pour la connexion (« n'a pas abouti »).
+
+## 24 décembre 2026 : bouton occupé, saisie animée, filtre de source (demandes UX du 24/12)
+
+- Bouton occupé : la règle est dans `components/BusyButton.tsx`, et les boutons qui affichaient déjà un texte en cours
+  l'utilisent tous. Il n'est plus `disabled` pendant l'action, mais ignore les clics et l'envoi du formulaire : le focus
+  clavier y reste. La place du texte en cours est réservée dès le repos : « Enregistrement… » débordait du bouton, ce que
+  l'aspect pâli cachait. « Enregistrer » est donc plus large au repos.
+- « Publier » n'est pas élargi au repos : il s'élargit pendant la publication, car son texte change (« Publication… 3/12 »).
+- Console, fournisseur compatible : « Tester la connexion » est retiré pendant l'enregistrement, qui teste lui-même.
+  Les trois boutons ne tiennent pas dans le pied de 440 px avec le texte en cours.
+- Champ à variables sur une ligne : les `*` et les `[ ]( )` restent des caractères (avant, le champ ne savait pas les
+  afficher). Un texte trop long est coupé à l'écran aussi, jamais au milieu d'une variable.
+- Filtre de source des visiteurs : la demande de sélection aux flèches en fait un groupe de choix (`radiogroup`), avec un
+  seul arrêt de tabulation.
+- Canevas de l'éditeur : le texte de la saisie animée montre l'exemple de la variable, plus son code.

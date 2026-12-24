@@ -73,12 +73,6 @@
 .xc-go {
   min-width: 136px;
 }
-/* CNX-01 : occupé, le bouton garde son fond plein, la roue dit l'attente (texte à 4,5:1 au moins) */
-.xc-actions .xc-go[aria-busy='true'] {
-  background: var(--fd-color-primary);
-  color: var(--fd-color-on-primary);
-  opacity: 1;
-}
 /* ===== Icône d'un état ===== */
 .xc-ico {
   display: grid;

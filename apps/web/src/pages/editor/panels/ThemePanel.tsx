@@ -31,6 +31,7 @@ import { DropBlock, UploadBar } from '../../../components/DropBlock';
 import { Menu } from '../../../components/Menu';
 import { CUSTOM_FONT } from '@flowdsiml/player-core';
 import { useVarCatalog } from '../../../lib/varCatalog';
+import { BusyButton } from '../../../components/BusyButton';
 
 type ColorKey = 'primary' | 'hotspot' | 'background' | 'surface' | 'text';
 
@@ -328,17 +329,18 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
                     </>
                   ) : (
                     <>
-                      <button
-                        type="button"
+                      <BusyButton
+                        bare
                         className="btn btn-secondary btn-sm"
-                        disabled={sending}
+                        icon={<Upload aria-hidden="true" />}
+                        busy={sending}
+                        busyLabel={t('dropzone.sendingShort')}
                         aria-controls="th-logo"
                         aria-describedby="th-logo-h"
                         onClick={() => logoInput.current?.click()}
                       >
-                        <Upload aria-hidden="true" />
-                        {sending ? t('dropzone.sendingShort') : t('dropzone.import')}
-                      </button>
+                        {t('dropzone.import')}
+                      </BusyButton>
                       {/* L18-03 : un logo déjà dans la médiathèque */}
                       {/* Retours 24/11 §3.1 : « Choisir dans la médiathèque », le même libellé partout */}
                       <button
