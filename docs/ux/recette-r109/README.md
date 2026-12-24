@@ -38,3 +38,5 @@ Il n'y a **aucun P1**. Les parcours vont au bout, sans erreur JS ni débordement
 Il reste **19 P3**, à faire par lots après les P2. La règle des onglets coupés (Z1-07) en couvre trois à elle seule.
 
 Je ferai la recette de chaque correction. Un second passage complet suivra une fois les P2 livrés.
+
+**Améliorations UI/UX** (demande du propriétaire) : voir [ameliorations.md](ameliorations.md). Le lot A est spécifié, avec sa planche.
