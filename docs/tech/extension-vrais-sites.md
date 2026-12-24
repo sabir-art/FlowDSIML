@@ -332,6 +332,18 @@ Tests : `e2e/html-cadre-meme-site.e2e.cjs` (12 contrôles ; rouge avant sur le c
 Les chiffres comparent l'image de la copie à celle du site, pixel par pixel : un contenu absent sur fond
 blanc coûtait peu de points, d'où des écarts modestes pour un gain visible très net.
 
+## 17 bis. Non-régression et vitesse (0.4.2)
+
+Après le lot 17, les sites des lots 14 et 15 ont été rejoués en démo HTML guidée avec la 0.4.2 : aucun
+recul. Wikipédia 100 %, MDN 98,5 %, TodoMVC 99,7 %, SauceDemo 100 %, AdminLTE 98,5 %, catalogue 99,7 %,
+formulaire Selenium 99,8 % (toujours aucun mot de passe dans l'envoi). La page piège à cadre (éditeur
+TinyMCE dans un cadre) passe à 100 %, et le site d'administration react-admin donne 4 pages au lieu de 3
+(effet du correctif D14).
+
+| | Défaut | Où on le voit | Correctif | Test local |
+|---|---|---|---|---|
+| D19 | Les images d'une page étaient relues **une à une** pour être rangées dans la copie. Sur une page riche en images, la barre restait longtemps sur « Capture de la page… ». | Site d'actualité : 129 images, 17 s de copie ; la première page n'arrivait pas dans le délai du banc. | Les images de la page sont lues par douze à la fois, comme les icônes des feuilles de style (D18) ; leur adresse est relevée d'un coup, au moment de la copie. `lib/htmlCapture.ts` | `e2e/html-feuille-icones.e2e.cjs` (240 icônes et 120 images : 17,6 s avant, 6,9 s après) |
+
 ## 18. Limites du lot 17
 
 | | Limite | Ce que voit la personne | Suite possible |

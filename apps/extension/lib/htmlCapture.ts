@@ -87,7 +87,7 @@ const abs = (u: string, base: string) => {
   }
 };
 
-/** Lectures menées de front pour les images et polices d'une feuille de style. */
+/** Lectures menées de front : images et polices d'une feuille de style, images de la page. */
 const CSS_FETCH_POOL = 12;
 const CSS_URL = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g;
 
@@ -361,6 +361,9 @@ export async function captureHtml(
     // Images des cadres recopiés (d'une autre fenêtre : relevées à part)
     ...flat.flatMap((f) => Array.from(f.inner.querySelectorAll('img'))),
   ];
+  // L'adresse affichée de chaque image est relevée tout de suite ; les images sont ensuite lues de front
+  // (lot 17 : une à une, les 129 images d'une page d'actualité retenaient la copie 17 s)
+  const wanted: Array<{ el: HTMLImageElement; src: string }> = [];
   for (const img of imgs) {
     const el = map.get(img) as HTMLImageElement | undefined;
     if (!el || el.hasAttribute('data-fd-canvas')) continue;
@@ -369,11 +372,17 @@ export async function captureHtml(
     el.removeAttribute('loading');
     const src = img.currentSrc || img.src;
     if (!src || src.startsWith('data:')) continue;
-    const data = budget.left > 0 && /^https?:/.test(src) ? await fetchAsset(src, 'image') : null;
-    budget.left -= data?.length ?? 0;
-    if (data) el.setAttribute('src', data);
-    else el.removeAttribute('src');
+    wanted.push({ el, src });
   }
+  const nextImage = async () => {
+    for (let w = wanted.shift(); w; w = wanted.shift()) {
+      const data = budget.left > 0 && /^https?:/.test(w.src) ? await fetchAsset(w.src, 'image') : null;
+      budget.left -= data?.length ?? 0;
+      if (data) w.el.setAttribute('src', data);
+      else w.el.removeAttribute('src');
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(CSS_FETCH_POOL, wanted.length) }, nextImage));
   for (const s of [...clone.querySelectorAll('picture source, video, audio')]) s.remove();
   // Styles en ligne avec url(...)
   for (const el of [...clone.querySelectorAll<HTMLElement>('[style*="url("]')])
