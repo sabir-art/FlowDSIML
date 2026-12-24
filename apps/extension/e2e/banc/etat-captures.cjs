@@ -129,6 +129,8 @@ const ext = path.resolve(__dirname, '../../.output/chrome-mv3');
   // Page piège (recette UX) : rien de personnel, donc AUCUNE zone repérée, à chaque clic
   {
     await review.close();
+    // La capture précédente n'a pas été envoyée : la personne la supprime avant d'en commencer une autre
+    await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:unsent-discard' }));
     const p2 = await ctx.newPage();
     await p2.goto(`${BANC}/piege`);
     await p2.getByRole('heading', { name: 'Offres' }).waitFor();

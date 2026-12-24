@@ -7,6 +7,8 @@ import type { HtmlCapture } from './htmlCapture';
  */
 export interface PendingHtmlPage extends HtmlCapture {
   order: number;
+  /** Identifiant de l'étape, fixé à la capture : il ne change pas d'un essai d'envoi à l'autre (r013). */
+  stepId?: string;
   /** Clic fait sur cette page avant la page suivante (lien proposé vers l'étape suivante). */
   clickSel?: string;
   clickLabel?: string;

@@ -1,3 +1,17 @@
+import { isLive } from '@/lib/live';
+import { receiveLive } from '@/lib/liveFlow';
+import { clearHtmlPlan, clearPlan, clearVideoPlan } from '@/lib/sendPlan';
+import {
+  DRAFT_KEY,
+  OWNER_KEY,
+  discardUnsent,
+  findUnsent,
+  otherUnsent,
+  resumeUnsent,
+  type Draft,
+} from '@/lib/unsent';
+import { fromExtensionPage } from '@/lib/sender';
+import { prefChanges, servePref } from '@/lib/pagePrefs';
 import { isConnect } from '@/lib/appConnect';
 import { receiveConnect } from '@/lib/appConnectFlow';
 import { resetCaptureFlags } from '@/lib/captureFlags';
@@ -242,6 +256,17 @@ function startPending(): Promise<RecordingStatus> {
 async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<RecordingStatus> {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error('Non connecté');
+  // Une capture gardée et pas encore envoyée n'est jamais effacée sans prévenir : la personne choisit
+  // d'abord, dans le popup, de reprendre son envoi ou de la supprimer (lib/unsent.ts)
+  if (await findUnsent()) throw new Error(strings.unsentBlocks);
+  // Celle d'un autre compte non plus : ce compte la supprime d'abord, en le sachant (popup)
+  if (await otherUnsent()) throw new Error(strings.unsentOtherBlocks);
+  // La capture appartient au compte qui la démarre : un autre compte, sur le même navigateur, ne la verra pas
+  await browser.storage.local.set({ [OWNER_KEY]: auth.user.id });
+  // Plus rien n'attend : un plan d'envoi resté d'une capture abandonnée ne doit pas servir à la suivante
+  await Promise.all([clearPlan(), clearHtmlPlan(), clearVideoPlan()]);
+  // r013 : l'état « envoyé » de la capture précédente ne vaut plus dès qu'une autre commence
+  await browser.storage.session.remove('fd.sendState');
   await pending.clear();
   const mode = req.mode ?? 'clicks';
   // EXT-02 §5 : la capture part du cadre par défaut de la personne (Réglages de l'extension), sans zone
@@ -382,8 +407,11 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
     // A8 : la page de départ est capturée dès l'injection de la barre
     htmlAwait: mode === 'html',
     series: null,
+    // r013 : la démo que cette capture créera a son identifiant dès maintenant
+    newDemoId: req.fill || req.appendDemo || adding ? null : crypto.randomUUID(),
   });
   if (!(await barReady(req.tabId, mode, req.fakeBar))) return abortStart();
+  await saveDraft(state);
   return state;
 }
 
@@ -567,7 +595,8 @@ async function onHtmlBar(
     // r080 : la dernière action de la page précédente était une saisie (carte « Saisissez « … » »)
     const typed = prev && !(menu && !prev.clickSel) ? prev.clickTyped : undefined;
     const typedKind = typed !== undefined ? prev?.clickTypedKind : undefined;
-    await htmlStore.put({ ...m.capture, order });
+    // Identifiant de l'étape fixé à la capture (envoi rejouable, étapes montrées en direct)
+    await htmlStore.put({ ...m.capture, order, stepId: crypto.randomUUID() });
     const done = await setState({ steps: order, htmlAwait: false });
     // Pages liées : la page attendue de la série est ajoutée ; la suivante s'ouvre
     const cur = currentPage(s.series);
@@ -783,6 +812,8 @@ async function onExternal(
 ): Promise<Record<string, unknown>> {
   // « Se connecter avec TutoClick » : origine donnée par Chrome seulement, jamais déduite d'une adresse
   if (isConnect(msg)) return receiveConnect(msg, sender.origin);
+  // r013 : l'app montre les étapes de la capture en cours (rien n'est envoyé au serveur)
+  if (isLive(msg)) return receiveLive(msg, sender.origin);
   const from = sender.origin ?? (sender.url ? (originOf(sender.url) ?? undefined) : undefined);
   // EXT-02 §8 : messages de l'ajout d'étapes depuis l'éditeur
   const add = parseAdd(msg, from, originOf(APP_URL));
@@ -811,6 +842,76 @@ async function onExternal(
   return { ok: true, started: true };
 }
 
+/** Destination de l'écran de vérification des captures d'écran, d'après l'état de la capture. */
+function clicksTarget(state: RecordingStatus): Record<string, unknown> {
+  return {
+    workspaceId: state.workspaceId,
+    title: state.title || 'Nouvelle démo',
+    // F7 : démo mobile (cadre téléphone dans le lecteur)
+    device: state.mode === 'mobile' ? 'mobile' : 'desktop',
+    viewport: state.mode === 'mobile' ? (state.viewport ?? null) : null,
+    fill: state.fill ?? null,
+    // L64 §2 : dossier de la nouvelle démo, ou démo existante (étapes à la fin)
+    folderId: state.folderId ?? null,
+    appendTo: state.addTo ? null : (state.appendDemo?.id ?? null),
+    // Titre de la démo visée, rappelé à la vérification (« Destination : ajout à « … », à la fin »)
+    appendTitle: state.addTo ? null : (state.appendDemo?.title ?? null),
+    // EXT-02 §8 : ajout à la démo ouverte dans l'éditeur
+    addTo: state.addTo ?? null,
+    // Nouvelle démo : son identifiant, fixé au démarrage
+    demoId: state.newDemoId ?? null,
+  };
+}
+
+/** Destination de l'écran de vérification des copies HTML, d'après l'état de la capture. */
+async function htmlTarget(state: RecordingStatus): Promise<Record<string, unknown>> {
+  // EXT-CONNECT : capture rattachée à un Sandbox du même espace (posée par l'app)
+  const attach = (await browser.storage.local.get('fd.attach'))['fd.attach'] as PendingAttach | undefined;
+  const appendTo = state.addTo
+    ? state.addTo.demoId
+    : state.appendDemo
+      ? state.appendDemo.id
+      : attach && attach.workspaceId === state.workspaceId && Date.now() - attach.at < ATTACH_TTL_MS
+        ? attach.demoId
+        : undefined;
+  return {
+    workspaceId: state.workspaceId,
+    title: state.title || 'Nouvelle démo',
+    appendTo,
+    // Démo choisie dans le popup (« Ajouter à une démo ») : son titre est rappelé à la vérification
+    appendTitle: appendTo && appendTo === state.appendDemo?.id ? (state.appendDemo?.title ?? null) : null,
+    // Rattachement posé par l'app : il vise toujours un Sandbox (EXT-CONNECT)
+    toSandbox: !state.addTo && !state.appendDemo && !!appendTo,
+    folderId: state.folderId ?? null,
+    // EXT-02 §8 : ajout à la démo ouverte dans l'éditeur (étapes HTML)
+    addTo: state.addTo ?? null,
+    // Nouvelle démo : son identifiant, fixé au démarrage
+    demoId: appendTo ? null : (state.newDemoId ?? null),
+  };
+}
+
+/**
+ * Destination rangée dès le démarrage (lib/unsent.ts) : si le navigateur se ferme avant « Terminer », les
+ * étapes déjà prises gardent leur destination et peuvent être reprises.
+ */
+async function saveDraft(state: RecordingStatus): Promise<void> {
+  if (!state.workspaceId || state.mode === 'video') return;
+  const draft: Draft =
+    state.mode === 'html'
+      ? { kind: 'html', target: await htmlTarget(state), at: Date.now() }
+      : { kind: 'clicks', target: clicksTarget(state), at: Date.now() };
+  await browser.storage.local.set({ [DRAFT_KEY]: draft });
+}
+
+/** Messages qui démarrent une capture ou touchent aux captures gardées : pages de l'extension seulement. */
+const PAGE_ONLY = new Set<string>([
+  'fd:start',
+  'fd:start-pending',
+  'fd:unsent',
+  'fd:unsent-resume',
+  'fd:unsent-discard',
+]);
+
 async function stop(): Promise<RecordingStatus> {
   const state = await getState();
   if (state.mode === 'video') return stopVideo();
@@ -820,30 +921,7 @@ async function stop(): Promise<RecordingStatus> {
       if (t.id >= 0)
         await browser.tabs.sendMessage(t.id, { type: 'fd:recorder-stop' }).catch(() => undefined);
     if (state.workspaceId && (await htmlStore.count()) > 0) {
-      // EXT-CONNECT : capture rattachée à un Sandbox du même espace (posée par l'app)
-      const attach = (await browser.storage.local.get('fd.attach'))['fd.attach'] as PendingAttach | undefined;
-      const appendTo = state.addTo
-        ? state.addTo.demoId
-        : state.appendDemo
-          ? state.appendDemo.id
-          : attach && attach.workspaceId === state.workspaceId && Date.now() - attach.at < ATTACH_TTL_MS
-            ? attach.demoId
-            : undefined;
-      await browser.storage.local.set({
-        'fd.htmlReview': {
-          workspaceId: state.workspaceId,
-          title: state.title || 'Nouvelle démo',
-          appendTo,
-          // Démo choisie dans le popup (« Ajouter à une démo ») : son titre est rappelé à la vérification
-          appendTitle:
-            appendTo && appendTo === state.appendDemo?.id ? (state.appendDemo?.title ?? null) : null,
-          // Rattachement posé par l'app : il vise toujours un Sandbox (EXT-CONNECT)
-          toSandbox: !state.addTo && !state.appendDemo && !!appendTo,
-          folderId: state.folderId ?? null,
-          // EXT-02 §8 : ajout à la démo ouverte dans l'éditeur (étapes HTML)
-          addTo: state.addTo ?? null,
-        },
-      });
+      await browser.storage.local.set({ 'fd.htmlReview': await htmlTarget(state) });
       if (state.addTo) {
         const t = await addTarget();
         if (t && t.demoId === state.addTo.demoId) await saveTarget({ ...t, state: 'review' });
@@ -868,23 +946,7 @@ async function stop(): Promise<RecordingStatus> {
       .catch(() => undefined);
   }
   if (state.workspaceId && caps.length > 0) {
-    await browser.storage.local.set({
-      'fd.review': {
-        workspaceId: state.workspaceId,
-        title: state.title || 'Nouvelle démo',
-        // F7 : démo mobile (cadre téléphone dans le lecteur)
-        device: state.mode === 'mobile' ? 'mobile' : 'desktop',
-        viewport: state.mode === 'mobile' ? (state.viewport ?? null) : null,
-        fill: state.fill ?? null,
-        // L64 §2 : dossier de la nouvelle démo, ou démo existante (étapes à la fin)
-        folderId: state.folderId ?? null,
-        appendTo: state.addTo ? null : (state.appendDemo?.id ?? null),
-        // Titre de la démo visée, rappelé à la vérification (« Destination : ajout à « … », à la fin »)
-        appendTitle: state.addTo ? null : (state.appendDemo?.title ?? null),
-        // EXT-02 §8 : ajout à la démo ouverte dans l'éditeur
-        addTo: state.addTo ?? null,
-      },
-    });
+    await browser.storage.local.set({ 'fd.review': clicksTarget(state) });
     if (state.addTo) {
       const t = await addTarget();
       if (t && t.demoId === state.addTo.demoId) await saveTarget({ ...t, state: 'review' });
@@ -940,12 +1002,31 @@ export default defineBackground(() => {
     });
   });
   // EXT-CONNECT : seul message accepté depuis l'app (origine contrôlée, schéma strict)
+  // S7 : le stockage local (session du compte, captures en attente) est fermé aux scripts placés dans les
+  // pages. C'est le réglage par défaut de storage.session ; pour storage.local il faut le demander.
+  void (browser.storage.local as unknown as { setAccessLevel(o: { accessLevel: string }): Promise<void> })
+    .setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' })
+    .catch(() => undefined);
+  // Les barres ne reçoivent plus les changements du stockage : le service leur annonce ceux de la liste
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local') return;
+    const told = prefChanges(changes);
+    if (!told.length) return;
+    void browser.tabs.query({}).then((tabs) => {
+      for (const t of tabs)
+        if (t.id !== undefined)
+          for (const c of told)
+            void browser.tabs.sendMessage(t.id, { type: 'fd:pref-changed', ...c }).catch(() => undefined);
+    });
+  });
   browser.runtime.onMessageExternal.addListener((msg: unknown, sender) =>
     onExternal(msg, sender).catch(() => ({ ok: false as const, error: 'internal' })),
   );
   browser.runtime.onMessage.addListener((msg: unknown, sender) => {
     const m = msg as ClickPayload | PopupRequest | VideoBarRequest | { type: string };
     if (m.type.startsWith('fd:rec-')) return undefined; // messages destinés au document hors écran
+    // S7 : préférences de la barre dans la page (liste fermée, lib/pagePrefs.ts)
+    if (m.type === 'fd:pref-get' || m.type === 'fd:pref-set') return servePref(msg);
     if (m.type.startsWith('fd:video-')) return onVideoBar(m as VideoBarRequest);
     if (m.type.startsWith('fd:html-') || m.type.startsWith('fd:linked-') || m.type === 'fd:fetch-asset')
       return onHtmlBar(m as HtmlBarRequest, sender);
@@ -1016,6 +1097,9 @@ export default defineBackground(() => {
       });
     const p = m as PopupRequest;
     if (p.type === 'fd:status') return getState();
+    // Réservés aux pages de l'extension (popup, vérification) : jamais acceptés d'un script de contenu, seul
+    // contexte qu'une page web compromise pourrait faire parler (lib/sender.ts)
+    if (PAGE_ONLY.has(p.type) && !fromExtensionPage(sender, browser.runtime.id)) return undefined;
     if (p.type === 'fd:media-ready') return resumeMedia(null, sender.tab?.id);
     if (p.type === 'fd:media-skip') return resumeMedia({ mic: p.mic, webcam: p.webcam }, sender.tab?.id);
     if (p.type === 'fd:media-unblock') return unblockMedia();
@@ -1035,6 +1119,13 @@ export default defineBackground(() => {
           : togglePaused(!!(m as { key?: boolean }).key),
       );
     if (m.type === 'fd:cancel') return cancel();
+    // Capture gardée, pas encore envoyée : la retrouver, rouvrir sa vérification, la supprimer
+    if (p.type === 'fd:unsent')
+      return getState().then(async (s) =>
+        s.recording ? null : ((await findUnsent()) ?? ((await otherUnsent()) ? { other: true } : null)),
+      );
+    if (p.type === 'fd:unsent-resume') return resumeUnsent();
+    if (p.type === 'fd:unsent-discard') return discardUnsent().then(() => true);
     return undefined;
   });
 

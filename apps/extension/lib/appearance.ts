@@ -1,4 +1,4 @@
-import { browser } from 'wxt/browser';
+import { readPref, watchPref } from './pagePrefs';
 
 /**
  * L64 §4 : apparence de l'extension (Système, Clair ou Sombre), mémorisée. Elle vaut pour le popup, la
@@ -9,9 +9,10 @@ export const APPEARANCE_KEY = 'fd.appearance';
 
 export const asAppearance = (v: unknown): Appearance => (v === 'light' || v === 'dark' ? v : 'system');
 
+/** Page de l'extension : lue dans le stockage ; barre dans une page : demandée au service (lib/pagePrefs.ts). */
 export async function readAppearance(): Promise<Appearance> {
   try {
-    return asAppearance((await browser.storage.local.get(APPEARANCE_KEY))[APPEARANCE_KEY]);
+    return asAppearance(await readPref<Appearance>(APPEARANCE_KEY));
   } catch {
     return 'system';
   }
@@ -33,9 +34,8 @@ export function followAppearance(onChange?: (a: Appearance) => void): void {
     paintPage(a);
     onChange?.(a);
   });
-  browser.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local' || !(APPEARANCE_KEY in changes)) return;
-    const a = asAppearance(changes[APPEARANCE_KEY]?.newValue);
+  watchPref<Appearance>(APPEARANCE_KEY, (v) => {
+    const a = asAppearance(v);
     paintPage(a);
     onChange?.(a);
   });
@@ -46,7 +46,5 @@ export function themeHost(host: HTMLElement): void {
   const set = (a: Appearance) => host.setAttribute('data-theme', a);
   set('system');
   void readAppearance().then(set);
-  browser.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && APPEARANCE_KEY in changes) set(asAppearance(changes[APPEARANCE_KEY]?.newValue));
-  });
+  watchPref<Appearance>(APPEARANCE_KEY, (v) => set(asAppearance(v)));
 }

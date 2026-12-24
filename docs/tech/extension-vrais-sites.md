@@ -409,6 +409,60 @@ Snipe-IT n'est dans aucun envoi), et les démos s'ouvrent dans l'application ave
 | D24 | En capture HTML, la **page suivante pouvait ne pas être copiée**, sans rien dire, quand elle se chargeait très vite après un clic. Le service notait « une page suit peut-être » après avoir relu et réécrit la dernière page copiée ; une page arrivée avant la fin de ce travail s'entendait répondre qu'elle ne devait pas être copiée. | Test instable de `e2e/html.e2e.cjs` sur la CI (« page suivante capturée après le clic »), signalé par le dev principal. | La page suivante attend la fin de l'enregistrement du clic avant de demander si elle doit être copiée. `entrypoints/background.ts` (`htmlClickWork`) | `e2e/html-clic-page-rapide.e2e.cjs` (service ralenti dans la construction de test : 1 page au lieu de 2 avant, 2 après) |
 | D25 | La copie HTML (et la détection des captures d'écran) d'un **grand tableau** était très lente : pour chaque cellule, la détection des données personnelles relisait toutes les lignes du tableau pour retrouver l'en-tête de colonne. | Tableau de 2 000 lignes : 25 s ; 3 000 lignes sans en-tête : 40 s, barre bloquée sur « Capture de la page… ». | La ligne d'en-tête de chaque tableau est cherchée une seule fois par passage. 3 000 lignes : 40 s → moins d'une seconde. `lib/scan.ts` (`headRow`) | `e2e/html-grand-tableau.e2e.cjs` (moins de 10 s ; l'en-tête de colonne sert toujours : un nom d'un seul mot sous « Nom » est remplacé) |
 
+### Deux défauts d'envoi (relevés par le dev principal, priorité du chef du 24/12)
+
+| | Défaut | Correctif | Test local |
+|---|---|---|---|
+| D26 | **Coupure de réseau pendant l'envoi** : un second « Envoyer » créait une seconde démo, ou ajoutait deux fois les étapes déjà parties (identifiants tirés à chaque essai). | L'envoi est rejouable : la démo, le rang de départ et l'identifiant de chaque étape sont fixés au premier essai et gardés (`lib/sendPlan.ts`). Une ligne ou une image déjà arrivée compte comme faite ; une page HTML déjà déposée n'est pas redéposée, sauf si son contenu a changé entre deux essais. Captures d'écran (`lib/upload.ts`) et copies HTML (`lib/htmlUpload.ts`). | `e2e/envoi-reprise.e2e.cjs` (nouvelle démo, et ajout à une démo coupé entre une étape et sa bulle), `e2e/envoi-html-reprise.e2e.cjs` ; rouges avant (2 démos, étapes et images en double) |
+| D27 | **Navigateur fermé avant l'envoi** : rien ne proposait de reprendre, et la capture suivante effaçait ce qui était gardé. | Le popup montre « Une capture n'a pas été envoyée », avec « Reprendre l'envoi » et « Supprimer » (confirmation). Une autre capture ne démarre pas tant que ce choix n'est pas fait : plus aucun effacement silencieux. La destination est rangée dès le démarrage : une capture jamais terminée est reprise aussi (`lib/unsent.ts`, `entrypoints/popup/nonEnvoye.ts`). | `e2e/envoi-navigateur-ferme.e2e.cjs` (le navigateur est vraiment fermé puis rouvert sur le même profil) |
+
+Durcissements après relecture du dev principal :
+
+- **Lire avant d'insérer.** Sur un espace à sa limite d'étapes, la base refuse une étape déjà présente pour
+  la limite du plan, avant de la reconnaître comme un doublon. L'envoi lit donc les étapes déjà là, et
+  n'insère que celles qui manquent ; le doublon reconnu par la base reste un second filet.
+- **Une image corrigée remplace l'ancienne.** Tant que l'étape n'est pas dans la base, son image est
+  redéposée à chaque essai : un flou ajouté entre deux essais est dans l'image envoyée. Pour une vidéo ou
+  une page HTML, un contenu qui a changé est redéposé (la vidéo sous un nouveau nom, l'ancienne retirée).
+- **La bulle a un identifiant fixe**, comme l'étape : aucun essai ne peut en créer une seconde.
+- **Copies HTML** : l'identifiant de l'étape est passé à `html-ingest` (`stepId`), qui nomme le fichier avec ;
+  sa réponse « étape déjà présente » vaut page finie. Un serveur plus ancien ignore ce champ : l'envoi
+  utilise toujours le chemin rendu.
+- **Vidéo** : même plan (démo et étape fixées, vidéo et webcam déposées une fois), `e2e/envoi-video-reprise.e2e.cjs`.
+
+Défaut trouvé par l'essai de bout en bout du dev principal (vraie app, vraie base) : pendant un **ajout
+lancé depuis l'éditeur**, toute erreur d'envoi affichait « Cette démo n'existe plus ou vous ne pouvez plus la
+modifier… annulez l'ajout ». Sur une simple coupure de réseau, la personne était poussée à annuler, donc à
+perdre ses captures, alors que « Envoyer » aurait repris. Ce message ne sort plus que si la base ou le stockage
+refuse vraiment (droits, démo absente) ; sinon, le message habituel (`demoGone`, `lib/errorText.ts`).
+
+La carte du popup suit `docs/ux/specs/capture-en-direct.md` §5 : « Vérifier et envoyer », ou « L'envoi s'est
+arrêté à n sur m » et « Reprendre l'envoi » quand il a été coupé en cours.
+
+Non vérifié sur une vraie base depuis l'extension : le remplacement d'une image demande le droit de modifier
+un fichier du stockage (règle `captures_update`, existante d'après le dev principal). À couvrir par l'essai
+de bout en bout sur les vraies images de Supabase.
+
+### Étapes en direct pendant la capture (r013, voie A), part de l'extension
+
+Contrat : `docs/tech/capture-en-direct.md` §4.2 (dev principal). L'app interroge l'extension par le canal
+existant (origine exacte de l'app, schéma strict, aucune permission de plus) ; l'extension ne pousse rien et
+**rien n'est envoyé au serveur** avant « Envoyer ».
+
+- `fd:live` : état (`none`, `recording`, `paused`, `review`, `sending`, `stopped`, `sent` pendant 10 s), démo
+  (identifiant **fixé au démarrage**), liste complète des étapes dans l'ordre, vignettes des seules étapes que
+  l'app n'a pas (20 et 1 Mo au plus par réponse).
+- Vignette de 320 px fabriquée à la demande, jamais au clic : **toutes** les zones repérées y sont floutées,
+  même celles que la personne décochera à la vérification. `fd:live-image` rend l'étape en 1 280 px, même flou.
+- Titre : celui de la page, sauf si une donnée personnelle y est reconnue (e-mail, téléphone…) : « Étape n ».
+  Limite : un nom propre dans un titre de page n'est pas reconnu par ces motifs ; il n'est montré qu'à la
+  personne qui capture, dans son navigateur.
+- Copies HTML et Sandbox : pas d'image, l'étape porte son identifiant (fixé à la copie) et son nom.
+- `fd:live-focus` : met devant l'onglet de la capture, ou celui de la vérification.
+- Code : `lib/live.ts` (contrat, pur, testé), `lib/liveFlow.ts` (état lu dans le stockage, vignettes).
+  Test : `e2e/capture-direct.e2e.cjs` (19 contrôles), dont « la démo et les étapes créées à l'envoi portent
+  les identifiants annoncés pendant la capture ».
+
 ### Laissé tel quel, et pourquoi
 
 | | Limite | Décision |
@@ -435,3 +489,16 @@ pour la copie fixe ; la reposer en vivant est aussi du ressort du lecteur).
 
 Conclusion : aucun gain possible côté extension seule sans toucher à l'isolement du lecteur. Le seul pas
 utile (copie fixe du cadre écrit dans la page) attend une décision commune.
+
+### D28 : ajout à une démo supprimée entre-temps
+
+Mesuré par le dev sur une base locale : une étape ajoutée à une démo **dans la corbeille** est acceptée sans
+erreur (la personne croit son ajout réussi), et pour une démo **effacée** la base répond `P0001 … introuvable`,
+que l'extension ne reconnaissait pas (« L'envoi a échoué. Réessayez. » en boucle). Le stockage, lui, accepte les
+images dans les deux cas.
+
+Correctif : avant tout dépôt, l'extension lit la démo visée (`lib/demoAlive.ts`). Absente ou en corbeille : « Cette démo n’existe plus, ou vous ne pouvez plus la modifier. Rien n’a été envoyé : vos captures restent dans ce navigateur. », et rien
+ne part. Les codes d'erreur restent un second filet (`demoGone` reconnaît aussi `P0001 … introuvable` et
+`DEMO_NOT_FOUND`). Captures d'écran et copie HTML ; la vidéo crée toujours une nouvelle démo, elle n'est pas
+concernée. Test : `e2e/ajout-demo-disparue.e2e.cjs` (9 contrôles, rouge avant).
+

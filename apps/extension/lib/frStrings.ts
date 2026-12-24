@@ -13,8 +13,11 @@ export const fr = {
   addDestStart: 'Destination : ajout à « {{demo}} », au début',
   addSend_one: 'Ajouter {{count}} étape',
   addSend_other: 'Ajouter {{count}} étapes',
+  // Ajout choisi dans le popup (démo existante, démo à compléter) : la démo a disparu entre-temps
+  destGone:
+    'Cette démo n’existe plus, ou vous ne pouvez plus la modifier. Rien n’a été envoyé : vos captures restent dans ce navigateur.',
   addGone:
-    'Cette démo n’existe plus ou vous ne pouvez plus la modifier. Les captures restent ici : annulez l’ajout dans l’éditeur, puis relancez une capture pour une nouvelle démo.',
+    'Cette démo n’existe plus, ou vous ne pouvez plus la modifier. Vos captures restent dans ce navigateur : annulez l’ajout dans l’éditeur, puis relancez une capture pour une nouvelle démo.',
   // EXT-02 §5 : barre d'enregistrement et cadre des captures
   capBar: 'Capture',
   frameGroup: 'Cadre des prochaines captures',
@@ -125,8 +128,48 @@ export const fr = {
   connectWaitText: 'dans l’onglet TutoClick qui vient de s’ouvrir.',
   connectCancel: 'Annuler',
   connectExpired: 'La demande a expiré. Recommencez.',
+  // Capture gardée dans le navigateur et pas encore envoyée (navigateur fermé avant l'envoi)
+  // Spec docs/ux/specs/capture-en-direct.md §5 (lead UX, 24/12)
+  unsentTitle: 'Une capture n’a pas été envoyée',
+  unsentStopped: 'L’envoi s’est arrêté à {{done}} sur {{n}}',
+  unsentSteps_one: '1 étape · {{demo}}',
+  unsentSteps_other: '{{n}} étapes · {{demo}}',
+  unsentVideo: 'Vidéo · {{demo}}',
+  unsentNewDemo: 'Nouvelle démo',
+  unsentStarted: 'Commencée le {{date}} à {{time}}',
+  unsentSpace: 'espace {{name}}',
+  unsentAlready_one: 'La première étape est déjà dans la démo.',
+  unsentAlready_other: 'Les {{done}} premières étapes sont déjà dans la démo.',
+  unsentHint: 'Elle est toujours dans ce navigateur. Choisissez avant d’en commencer une autre.',
+  // Envoi coupé en cours : une partie est déjà dans la démo
+  unsentHintRest: 'Le reste est toujours dans ce navigateur. Choisissez avant d’en commencer une autre.',
+  unsentCheck: 'Vérifier et envoyer',
+  unsentResume: 'Reprendre l’envoi',
+  unsentDelete: 'Supprimer',
+  unsentAskTitle: 'Supprimer cette capture ?',
+  unsentLost_one: 'L’étape n’a pas été envoyée : elle sera perdue.',
+  unsentLost_other: 'Les {{n}} étapes n’ont pas été envoyées : elles seront perdues.',
+  unsentLostVideo: 'La vidéo n’a pas été envoyée : elle sera perdue.',
+  unsentLostRest_one: 'L’étape non envoyée sera perdue.',
+  unsentLostRest_other: 'Les {{n}} étapes non envoyées seront perdues.',
+  unsentKept_one: 'Celle déjà dans la démo reste.',
+  unsentKept_other: 'Les {{done}} déjà dans la démo restent.',
+  unsentYes_one: 'Supprimer l’étape',
+  unsentYes_other: 'Supprimer les {{n}} étapes',
+  unsentYesVideo: 'Supprimer la vidéo',
+  unsentKeep: 'Annuler',
+  // Capture gardée d'un autre compte (une seule place par navigateur) : rien n'en est montré
+  unsentOther: 'Une capture d’un autre compte attend sur ce navigateur',
+  unsentOtherHint:
+    'Elle n’appartient pas au compte connecté. Supprimez-la pour démarrer une nouvelle capture.',
+  unsentOtherLost: 'Elle n’a pas été envoyée : elle sera perdue pour l’autre compte.',
+  unsentOtherYes: 'Supprimer la capture',
+  unsentOtherBlocks:
+    'Une capture d’un autre compte attend sur ce navigateur. Ouvrez l’extension pour la supprimer avant d’en démarrer une.',
+  unsentBlocks:
+    'Une capture n’a pas été envoyée. Ouvrez l’extension pour la vérifier et l’envoyer, ou la supprimer.',
   // Décision du chef (24/12) : se déconnecter de l'app déconnecte aussi l'extension, et l'inverse
-  signedOutElsewhere: 'Vous avez été déconnecté.',
+  signedOutElsewhere: 'Votre session TutoClick a été fermée. Reconnectez-vous pour continuer.',
   // EXT-043-02 : e-mail de confirmation perdu
   resendConfirm: 'Renvoyer l’e-mail de confirmation',
   resentTo: 'E-mail renvoyé à {{email}}.',

@@ -3,6 +3,7 @@ import { SAME_SCREEN_KEY, captureFlag, setCaptureFlag } from '@/lib/captureFlags
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
 import { themeHost } from '@/lib/appearance';
+import { readPref } from '@/lib/pagePrefs';
 import { stableSelector } from '@flowdsiml/core';
 import { defaultHotspotTitle, hotspotRect, type TypedKind } from '@/lib/geometry';
 import { clickKind } from '@/lib/labelText';
@@ -138,8 +139,8 @@ export default defineContentScript({
     });
     // Pages liées, variante B : dans le Sandbox, « Autres pages » prend la place de la phrase de la barre
     let linked: ReturnType<typeof wireLinked> | null = null;
-    void browser.storage.local.get('fd.htmlKind').then((r) => {
-      if (r['fd.htmlKind'] !== 'sandbox') return;
+    void readPref<string | null>('fd.htmlKind').then((kind) => {
+      if (kind !== 'sandbox') return;
       ui.setName(s.barSandbox, s.barLabelSandbox);
       const slot = $<HTMLSpanElement>('.mnote');
       slot.className = 'lk-slot';

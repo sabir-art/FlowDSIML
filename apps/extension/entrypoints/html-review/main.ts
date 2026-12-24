@@ -1,3 +1,5 @@
+import { ownsCaptures } from '@/lib/unsent';
+import { markSending, markSent, markStopped } from '@/lib/liveFlow';
 import '@flowdsiml/ui/tokens.css';
 import '@/lib/fonts.css';
 import './style.css';
@@ -993,7 +995,8 @@ async function main() {
   $('delete').replaceChildren(icon(Trash2), s.delete);
   $('send').textContent = s.send;
 
-  pages = (await htmlStore.all()).sort((a, b) => a.order - b.order);
+  // Capture d'un autre compte (navigateur partagé) : rien n'est montré ici
+  pages = (await ownsCaptures()) ? (await htmlStore.all()).sort((a, b) => a.order - b.order) : [];
   linkedSeries =
     ((await browser.storage.local.get('fd.linkedSeries'))['fd.linkedSeries'] as Series | undefined) ?? null;
   const target = (await browser.storage.local.get('fd.htmlReview'))['fd.htmlReview'] as
@@ -1005,6 +1008,8 @@ async function main() {
         toSandbox?: boolean;
         folderId?: string | null;
         addTo?: { demoId: string; title: string; after: { n: number; title: string } | null } | null;
+        /** r013 : identifiant de la nouvelle démo, fixé au démarrage de la capture. */
+        demoId?: string | null;
       }
     | undefined;
   const send = $<HTMLButtonElement>('send');
@@ -1139,6 +1144,8 @@ async function main() {
     hideToast();
     alertMsg(null);
     try {
+      // r013 : l'app qui montre la capture sait que l'envoi est en cours, coupé, ou fini
+      await markSending();
       const { demoId, dropped, stepIds } = await sendHtml(
         batch,
         {
@@ -1147,12 +1154,14 @@ async function main() {
           kind: target.appendTo ? 'sandbox' : kind,
           appendTo: target.appendTo,
           folderId: target.folderId ?? null,
+          demoId: target.demoId ?? null,
           skipped: kind === 'sandbox' || target.appendTo ? skippedPages() : undefined,
         },
         (done) => {
           $('progress').textContent = fmt(s.sending, { done, total: batch.length });
         },
       );
+      await markSent(demoId);
       await htmlStore.clear();
       await browser.storage.local.remove(['fd.htmlReview', 'fd.attach']);
       // L60 §3 : « ready » : toast « Démo prête » et étapes « Nouvelle » dans l'éditeur (nouvelle démo)
@@ -1207,9 +1216,10 @@ async function main() {
       scrollTo({ top: 0 });
       open.focus();
     } catch (err) {
+      await markStopped();
       busy(false);
       $('progress').textContent = '';
-      alertMsg(sendFailure(err, s.sendError));
+      alertMsg(sendFailure(err, s.sendError, !!target.appendTo));
     }
   });
 

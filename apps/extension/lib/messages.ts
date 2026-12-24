@@ -91,6 +91,10 @@ export type PopupRequest =
       /** Geste clavier (Alt + Maj + P) : dédoublonné avec le raccourci de Chrome. */ key?: boolean;
     }
   | { type: 'fd:cancel' }
+  // Capture gardée et pas encore envoyée (lib/unsent.ts) : état, reprise de l'envoi, suppression
+  | { type: 'fd:unsent' }
+  | { type: 'fd:unsent-resume' }
+  | { type: 'fd:unsent-discard' }
   | { type: 'fd:status' };
 
 /**
@@ -178,6 +182,8 @@ export interface RecordingStatus {
   paused: boolean;
   /** Démo créée à l'envoi (après vérification) ; null pendant la capture. */
   demoId: string | null;
+  /** Identifiant de la démo que cette capture créera, fixé au démarrage (null : démo existante visée). */
+  newDemoId?: string | null;
   workspaceId: string | null;
   /** Titre saisi au démarrage, utilisé à la création de la démo. */
   title: string;
