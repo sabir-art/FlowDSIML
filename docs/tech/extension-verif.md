@@ -87,6 +87,10 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 - Trois sites ouverts dans des onglets : une page de Wikipédia, un site d'actualité (avec publicités et
   bandeau de cookies), et une application où l'on se connecte (par exemple votre propre outil de test).
 
+- Un réglage à contrôler une fois, pour « Se connecter avec TutoClick » : dans Supabase > Authentication >
+  e-mails, la durée des liens doit être de **3600 s**. Si la valeur est différente, prévenez l'équipe (on
+  règle alors `AUTH_LINK_TTL_SECONDS` sur la fonction `extension-connect`).
+
 ## 1. Ouvrir le popup et se connecter
 
 | N°  | À faire                                                  | Résultat attendu                                                                                              |

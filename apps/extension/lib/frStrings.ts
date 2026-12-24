@@ -120,6 +120,13 @@ export const fr = {
   openProfile: 'Ouvrir mon profil',
   // EXT-043-01, second temps : la personne déjà connectée à l'app autorise l'extension d'un clic
   connectWithApp: 'Se connecter avec TutoClick',
+  connectOr: 'ou avec votre e-mail',
+  connectWaitTitle: 'Autorisez la connexion',
+  connectWaitText: 'dans l’onglet TutoClick qui vient de s’ouvrir.',
+  connectCancel: 'Annuler',
+  connectExpired: 'La demande a expiré. Recommencez.',
+  // Décision du chef (24/12) : se déconnecter de l'app déconnecte aussi l'extension, et l'inverse
+  signedOutElsewhere: 'Vous avez été déconnecté.',
   // EXT-043-02 : e-mail de confirmation perdu
   resendConfirm: 'Renvoyer l’e-mail de confirmation',
   resentTo: 'E-mail renvoyé à {{email}}.',
