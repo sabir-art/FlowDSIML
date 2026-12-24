@@ -15,7 +15,7 @@ export const fr = {
   addSend_other: 'Ajouter {{count}} étapes',
   // Ajout choisi dans le popup (démo existante, démo à compléter) : la démo a disparu entre-temps
   destGone:
-    'Cette démo n’existe plus ou vous ne pouvez plus la modifier. Rien n’a été envoyé : vos captures restent ici.',
+    'Cette démo n’existe plus, ou vous ne pouvez plus la modifier. Rien n’a été envoyé : vos captures restent dans ce navigateur.',
   addGone:
     'Cette démo n’existe plus ou vous ne pouvez plus la modifier. Les captures restent ici : annulez l’ajout dans l’éditeur, puis relancez une capture pour une nouvelle démo.',
   // EXT-02 §5 : barre d'enregistrement et cadre des captures
@@ -160,7 +160,8 @@ export const fr = {
   unsentKeep: 'Annuler',
   // Capture gardée d'un autre compte (une seule place par navigateur) : rien n'en est montré
   unsentOther: 'Une capture d’un autre compte attend sur ce navigateur',
-  unsentOtherHint: 'En démarrer une nouvelle la supprimera. Supprimez-la d’abord pour continuer.',
+  unsentOtherHint:
+    'Elle n’appartient pas au compte connecté. Supprimez-la pour démarrer une nouvelle capture.',
   unsentOtherLost: 'Elle n’a pas été envoyée : elle sera perdue pour l’autre compte.',
   unsentOtherYes: 'Supprimer la capture',
   unsentOtherBlocks:

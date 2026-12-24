@@ -196,7 +196,7 @@ const carte = (popup) =>
   ok(
     cB.carte &&
       !cB.modes &&
-      /^Une capture d’un autre compte attend sur ce navigateur En démarrer une nouvelle la supprimera\. Supprimez-la d’abord pour continuer\. Supprimer$/.test(
+      /^Une capture d’un autre compte attend sur ce navigateur Elle n’appartient pas au compte connecté\. Supprimez-la pour démarrer une nouvelle capture\. Supprimer$/.test(
         cB.texte,
       ) &&
       !/Catalogue|étape|espace/.test(cB.texte),

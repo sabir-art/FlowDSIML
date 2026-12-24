@@ -3,7 +3,7 @@
  *  - démo dans la corbeille : la base ACCEPTE l'étape sans erreur, la personne croirait son ajout réussi ;
  *  - démo effacée : la base répond P0001 « introuvable », et le stockage accepte quand même les images.
  * L'extension lit donc la démo avant l'envoi. Attendu, dans les deux cas :
- *  1. « Cette démo n'existe plus… vos captures restent ici », pas « Réessayez » ;
+ *  1. « Cette démo n'existe plus… vos captures restent dans ce navigateur », pas « Réessayez » ;
  *  2. rien n'est déposé : ni image, ni étape, ni page ;
  *  3. les captures sont toujours là ;
  *  4. la démo revenue, le même bouton envoie.
@@ -22,7 +22,7 @@ const MOCK = 'http://localhost:54400';
 const WS = '11111111-1111-1111-1111-111111111111';
 const DEMO = { id: '55555555-5555-4555-8555-555555555555', title: 'Créer une facture' };
 const GONE =
-  /^Cette démo n’existe plus ou vous ne pouvez plus la modifier\. Rien n’a été envoyé\u00a0: vos captures restent ici\.$/;
+  /^Cette démo n’existe plus, ou vous ne pouvez plus la modifier\. Rien n’a été envoyé\u00a0: vos captures restent dans ce navigateur\.$/;
 const etat = (state) => fetch(`${MOCK}/__demo-state`, { method: 'POST', body: JSON.stringify({ state }) });
 const journal = async () => (await fetch(`${MOCK}/__log`)).json();
 /** Écritures parties vers le serveur : images, pages, étapes, bulles. */
@@ -96,7 +96,7 @@ async function ouvrir() {
     ).trim();
     ok(
       GONE.test(dit),
-      `captures · ${nom} : « Cette démo n’existe plus… vos captures restent ici » (${dit || review.url()})`,
+      `captures · ${nom} : « Cette démo n’existe plus… vos captures restent dans ce navigateur » (${dit || review.url()})`,
     );
     const parti = ecritures((await journal()).slice(debut));
     ok(
@@ -170,7 +170,7 @@ async function ouvrir() {
         .catch(() => '')
     ).replace(/\s+/g, ' ');
     ok(
-      /Cette démo n’existe plus ou vous ne pouvez plus la modifier\. Rien n’a été envoyé : vos captures restent ici\./.test(
+      /Cette démo n’existe plus, ou vous ne pouvez plus la modifier\. Rien n’a été envoyé : vos captures restent dans ce navigateur\./.test(
         corps,
       ) && !/L’envoi a échoué/.test(corps),
       `HTML · démo dans la corbeille : « Cette démo n’existe plus… », pas « L’envoi a échoué. Réessayez. » (${/\/demos\//.test(review.url()) ? 'ouvre la démo' : (corps.match(/(Cette démo n’existe plus|L’envoi a échoué)[^.]*\./)?.[0] ?? 'aucun message')})`,
