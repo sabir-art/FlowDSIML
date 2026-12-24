@@ -11,6 +11,7 @@ import {
   type Draft,
 } from '@/lib/unsent';
 import { fromExtensionPage } from '@/lib/sender';
+import { prefChanges, servePref } from '@/lib/pagePrefs';
 import { isConnect } from '@/lib/appConnect';
 import { receiveConnect } from '@/lib/appConnectFlow';
 import { resetCaptureFlags } from '@/lib/captureFlags';
@@ -1001,12 +1002,31 @@ export default defineBackground(() => {
     });
   });
   // EXT-CONNECT : seul message accepté depuis l'app (origine contrôlée, schéma strict)
+  // S7 : le stockage local (session du compte, captures en attente) est fermé aux scripts placés dans les
+  // pages. C'est le réglage par défaut de storage.session ; pour storage.local il faut le demander.
+  void (browser.storage.local as unknown as { setAccessLevel(o: { accessLevel: string }): Promise<void> })
+    .setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' })
+    .catch(() => undefined);
+  // Les barres ne reçoivent plus les changements du stockage : le service leur annonce ceux de la liste
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local') return;
+    const told = prefChanges(changes);
+    if (!told.length) return;
+    void browser.tabs.query({}).then((tabs) => {
+      for (const t of tabs)
+        if (t.id !== undefined)
+          for (const c of told)
+            void browser.tabs.sendMessage(t.id, { type: 'fd:pref-changed', ...c }).catch(() => undefined);
+    });
+  });
   browser.runtime.onMessageExternal.addListener((msg: unknown, sender) =>
     onExternal(msg, sender).catch(() => ({ ok: false as const, error: 'internal' })),
   );
   browser.runtime.onMessage.addListener((msg: unknown, sender) => {
     const m = msg as ClickPayload | PopupRequest | VideoBarRequest | { type: string };
     if (m.type.startsWith('fd:rec-')) return undefined; // messages destinés au document hors écran
+    // S7 : préférences de la barre dans la page (liste fermée, lib/pagePrefs.ts)
+    if (m.type === 'fd:pref-get' || m.type === 'fd:pref-set') return servePref(msg);
     if (m.type.startsWith('fd:video-')) return onVideoBar(m as VideoBarRequest);
     if (m.type.startsWith('fd:html-') || m.type.startsWith('fd:linked-') || m.type === 'fd:fetch-asset')
       return onHtmlBar(m as HtmlBarRequest, sender);
