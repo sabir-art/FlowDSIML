@@ -29,11 +29,26 @@ export function tidy(text: string | null | undefined): string {
     .trim();
 }
 
+/**
+ * Texte d'un titre, sans son ancre de documentation : un lien interne (« #… ») sans lettre ni chiffre,
+ * comme « # » ou « ¶ ». Sans cela une étape s'appelait « # Vertical Bar Chart » (lot 16, vrai site).
+ */
+export function headingText(h: Element): string {
+  const walker = h.ownerDocument.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+  let out = '';
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const anchor = n.parentElement?.closest('a[href^="#"]');
+    if (anchor && h.contains(anchor) && !/[\p{L}\p{N}]/u.test(anchor.textContent ?? '')) continue;
+    out += n.textContent ?? '';
+  }
+  return tidy(out);
+}
+
 /** Titre principal affiché (hors fenêtres et menus), ou titre du document. */
 export function mainHeading(doc: Document): string {
   for (const h of doc.querySelectorAll('h1,[role="heading"][aria-level="1"]')) {
     if (h.closest(`[data-fd-ui],${PASSING}`) || !isVisible(h)) continue;
-    return tidy(h.textContent);
+    return headingText(h);
   }
   return doc.title;
 }

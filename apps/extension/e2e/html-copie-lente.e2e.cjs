@@ -5,7 +5,7 @@
  * suivante n'était jamais copiée.
  *  1. La copie en cours garde le titre et l'adresse de SON écran.
  *  2. La page où l'on arrive pendant la copie est copiée ensuite, une seule fois.
- * Le test sert lui-même son site (port 54433) : l'image de la page « Stock » met 2,5 s à être relue.
+ * Le test sert lui-même son site (port 54433) : l'image de la page « Stock » met 2,5 s à être relue pour la copie.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -39,11 +39,11 @@ nav button{font-size:16px;padding:8px}</style></head>
 </script></body></html>`;
 const IMAGE =
   '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="80"><rect width="120" height="80" fill="#a3195b"/></svg>';
-let lues = 0;
 const site = require('http').createServer((req, res) => {
   if (req.url.startsWith('/affiche.svg')) {
-    // La page l'affiche tout de suite ; la relecture par l'extension (pour la copie) est lente
-    const attente = lues++ === 0 ? 0 : 2500;
+    // La page affiche l'image tout de suite ; sa relecture pour la copie (une demande de script, pas d'une
+    // balise image) est lente
+    const attente = req.headers['sec-fetch-dest'] === 'image' ? 0 : 2500;
     setTimeout(() => {
       res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'no-store' });
       res.end(IMAGE);

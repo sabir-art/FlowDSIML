@@ -20,6 +20,7 @@ import {
 import { PII_ATTR, type PiiOriginal } from './htmlKeep';
 import { hideWidget, thirdPartyScriptSites, thirdPartyWidgets } from './htmlWidgets';
 import { scanNodes } from './scan';
+import { linkLabel } from './labelText';
 
 /**
  * A8 (L20) : capture HTML de la page courante, dans la page (script de contenu). Copie du DOM
@@ -241,6 +242,7 @@ export async function captureHtml(
       if (el.hasAttribute(a)) el.setAttribute(a, neutralText(el.getAttribute(a) ?? ''));
 
   // Liens de la page : sélecteur calculé sur la page, libellé lu dans la copie (déjà neutralisée)
+  const linkLabelOf = (copy: Element | undefined) => (copy ? linkLabel(copy) : '');
   const links: HtmlCapture['links'] = [];
   // Lien de la copie → son sélecteur sur la page (pour « Garder » un lien externe)
   const linkOf = new Map<Element, { sel: string; href: string }>();
@@ -248,12 +250,12 @@ export async function captureHtml(
     if (a.closest('[data-fd-ui]')) continue;
     // Pages liées B : un lien e-mail compte parmi les liens ignorés, sans jamais garder l'adresse
     if (/^mailto:/i.test(a.href)) {
-      const label = ((map.get(a) as Element | undefined)?.textContent ?? '').replace(/\s+/g, ' ').trim();
+      const label = linkLabelOf(map.get(a) as Element | undefined);
       links.push({ sel: stableSelector(a), href: 'mailto:', label: label.slice(0, 120) });
       continue;
     }
     if (!/^https?:/.test(a.href)) continue;
-    const label = ((map.get(a) as Element | undefined)?.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const label = linkLabelOf(map.get(a) as Element | undefined);
     const sel = stableSelector(a);
     links.push({ sel, href: a.href, label: label.slice(0, 120) });
     const copy = map.get(a) as Element | undefined;
