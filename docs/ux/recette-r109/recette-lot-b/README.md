@@ -1,0 +1,37 @@
+# Recette du lot B d'améliorations r109, B1 à B4 (336127c5..9ae3b909), 24/12
+
+B5, l'en-tête à 390 px, sera poussé à part.
+
+Tests rejoués en clair et en sombre (Analytics aussi à 390) :
+
+| Test | Contrôles |
+| --- | --- |
+| html-editor | 34 ok |
+| formation-editor | 34 ok |
+| bulle-apercu | 23 ok |
+| centre-sommaire | 12 ok |
+| l48d-analytics | 55 ok |
+| editeur-donnees | 47 ok |
+
+Tous les tests passent, mais l'œil trouve un défaut.
+
+| Amélioration | Verdict | Constat |
+| --- | --- | --- |
+| B1 · Éléments nommés | **KO, 1 P2** | Le fil (« Page › Zone principale › Bloc › Texte « 312 » »), la pastille « Texte « 312 » », le titre « Élément · Texte « 312 » » et l'alerte « Élément introuvable : lien « Exporter » » sont conformes. **Mais** le champ « Texte » de l'inspecteur est écrasé : quelques pixels de large, on lit « 31 » sous l'icône des variables (`b1-champ-texte-ecrase.png`). Les tests ne le voient pas. |
+| B2 · Réglages étroits | OK | Avant / Après : libellés au-dessus, deux champs côte à côte, notes en pleine largeur, alerte en pleine largeur. L'aperçu de bulle en double est retiré. |
+| B3 · Sommaire | OK | Sous l'aperçu, collant, section visible marquée. **Écart validé :** pas de filet coloré à gauche, car la règle du client interdit les barres de couleur à gauche (garde `check-left-bars`). La planche avait tort. Fond doux et texte en 600 suffisent, avec 8 px entre les entrées et l'anneau au clavier. |
+| B4 · Courbe | OK | Repères 0 et maximum (20), filet pointillé, « +1 vs 30 j préc. » à 1440 et à 390. |
+
+![Lot B : éditeur HTML, Avant / Après, Centre avec le sommaire, Analytics](lot-b.png)
+
+## P2 à corriger (B1)
+
+**Champ « Texte » de l'inspecteur HTML.** Avec le contrôle « + Variable », le champ ne doit jamais faire moins de 160 px.
+- Il suit la règle B2 : libellé « Texte » au-dessus, champ en pleine largeur.
+- « + Variable » se place en haut à droite du champ, comme dans la bulle des captures.
+- Il faut ajouter un contrôle e2e de largeur (≥ 160 px), puisque les tests actuels ne l'ont pas vu.
+
+## P3
+
+- **Fil d'éléments :** il est encore en police à chasse fixe. Il passe dans la police du texte (`--fd-font-sans`), et le dernier niveau reste en gras.
+- **En-tête du Centre à 1440 px :** la phrase de raison (« Choisissez une adresse libre pour publier ») coupe le titre (« Centre de formati… ») et les modifications (« 1 modification non publi… »). La raison passe en info-bulle du bouton désactivé et sous le bouton ; elle ne prend plus de place dans la ligne. Le titre ne doit jamais être coupé à 1440 px.
