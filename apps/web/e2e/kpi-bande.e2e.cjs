@@ -95,9 +95,62 @@ const norm = (x) => (x || '').replace(/[\u202f\u00a0]/g, ' ').trim();
   await page.waitForURL(/#\/analytics/);
   ok(true, 'un toucher ouvre Analytics');
 
+  // ===== 390 px, chargement lent : le squelette a déjà la bande, rien ne saute =====
+  {
+    const ctx = await b.newContext({
+      viewport: { width: 390, height: 900 },
+      locale: 'fr-FR',
+      colorScheme: THEME,
+    });
+    await ctx.addInitScript((th) => {
+      localStorage.setItem('fd.theme', th);
+      localStorage.setItem('fd.onb.open.ws-1', '0');
+    }, THEME);
+    const slow = await ctx.newPage();
+    slow.on('pageerror', (e) => errors.push(e.message));
+    await install(slow, seed());
+    // Le compteur suit tout le chargement, fondu de sortie du squelette compris
+    await slow.addInitScript(() => {
+      window.__tiles = 0;
+      new MutationObserver(() => {
+        window.__tiles = Math.max(window.__tiles, document.querySelectorAll('.kpi-short').length);
+      }).observe(document, { childList: true, subtree: true });
+    });
+    let release;
+    const gate = new Promise((r) => (release = r));
+    await slow.route('**/rest/v1/rpc/dashboard_home**', async (r) => {
+      await gate;
+      await r.fallback();
+    });
+    await slow.goto(`${APP}/#/`);
+    const sk = slow.locator('[data-skeleton] .kpi-band');
+    await sk.waitFor();
+    const skel = await sk.evaluate((e) => ({
+      h: Math.round(e.getBoundingClientRect().height),
+      top: Math.round(e.getBoundingClientRect().top),
+      cells: e.children.length,
+    }));
+    if (SHOTS) await slow.screenshot({ path: `${SHOTS}/kpi-bande-${THEME}-390-squelette.png` });
+    release();
+    await slow.locator('a.kpi-band').waitFor();
+    await sk.waitFor({ state: 'detached' });
+    const top = await slow.locator('a.kpi-band').evaluate((e) => Math.round(e.getBoundingClientRect().top));
+    ok(
+      skel.h === 64 && skel.cells === 4 && Math.abs(skel.top - top) <= 1,
+      `chargement lent : bande de 64 px dans le squelette, au même endroit (${skel.top} puis ${top})`,
+    );
+    ok(
+      (await slow.evaluate(() => window.__tiles)) === 0,
+      'chargement lent : jamais de tuiles à 390 px, squelette compris',
+    );
+    await ctx.close();
+  }
+
   // ===== 1440 px : inchangé =====
   const wide = await open(1440);
-  await wide.locator('.kpi-short').waitFor();
+  // Le squelette de chargement porte la même classe pendant son fondu de sortie : on attend son départ
+  await wide.locator('nav.kpi-short').waitFor();
+  await wide.waitForFunction(() => document.querySelectorAll('.kpi-short').length === 1);
   ok(
     (await wide.locator('.kpi-band').count()) === 0 &&
       (await wide.locator('.kpi-short .kpi-sc').count()) === 4,

@@ -92,11 +92,14 @@ button.fd-nav__item:hover {
   height: 16px;
   margin-top: 1px;
 }
+.fd-pw-rule.is-todo > svg {
+  color: var(--fd-color-text-subtle);
+}
 .fd-pw-rule.is-ok {
   color: var(--fd-color-text);
 }
 .fd-pw-rule.is-failed {
-  color: var(--fd-color-text);
+  color: var(--fd-color-danger-text, var(--fd-color-danger));
 }
 .fd-pw-error {
   display: flex;

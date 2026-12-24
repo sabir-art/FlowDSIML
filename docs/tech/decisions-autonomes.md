@@ -3750,3 +3750,34 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   détection de données personnelles et le nettoyage commun, inchangé. Validé par le chef (24/12), version 0.4.2.
 - Lot 16 : une feuille de style d'impression garde sa condition dans la copie (D17) ; les fichiers d'une feuille de
   style sont lus douze à la fois (D18, sites DSFR).
+
+## 24 décembre 2026 : recette r109, lot C (mot de passe, page Extension, finitions)
+
+- C1 : la même liste de règles sert à l'inscription, au nouveau mot de passe et au profil (même composant).
+- C3, statut RGAA : le centre des apprenants affichait « non évaluée » au public. L'aide unique demandée aurait été
+  fausse : le lecteur affiche donc « Accessibilité : non conforme » pour les deux types de centre.
+- C3, état d'une démo : « en ligne » veut dire publiée et avec une version en ligne (`lib/demoState.ts`), pour
+  l'en-tête de l'éditeur, le bouton Publier et la fenêtre Diffuser. Si la version ne peut pas être lue, Diffuser affiche
+  l'échec et « Réessayer », au lieu de « jamais publiée ».
+- C3, thème sombre : `text-subtle` et `insp-meta` gardent #8A95A3 (arbitrage UX du 24/12 : la règle est un contraste de
+  4,5:1 au moins, pas « jamais sous text-muted »). Contrôle permanent du rapport : `e2e/contraste-sombre.e2e.cjs`.
+- C3, champ verrouillé (e-mail du profil) : en sombre, son filet passe à `border-field` ; en clair, il garde `border`.
+
+## 24 décembre 2026 : « Se connecter avec TutoClick », partie serveur
+
+- Décisions du chef : code à usage unique (voie B), refus si un lien d'Auth est en attente (option A), déconnexion
+  globale inchangée, comptes visiteurs refusés.
+- `private.auth_link_pending` n'est pas exposée par l'API : la fonction Edge l'atteint par
+  `public.extension_connect_reserve` (rôle de service seulement), qui contrôle le lien puis prend la place, d'un bloc.
+- Réglage `AUTH_LINK_TTL_SECONDS` illisible : la fonction prend un jour, le maximum d'Auth, et le signale au journal.
+  Elle refuse alors plus souvent, mais n'annule jamais un lien valable.
+- L'empreinte SHA-256 de nos codes est gardée un jour au plus (la durée maximale d'un lien) : sans elle, un code jamais utilisé passerait pour un
+  lien reçu et bloquerait la personne jusqu'à son expiration.
+- Garde de plus : si le rôle qui lit la table d'Auth était soumis à sa RLS, il lirait « aucun lien » en silence ; la
+  fonction échoue dans ce cas.
+- La CI rejoue les migrations sur une imitation d'Auth, qui ne verrait pas une mise à jour de Supabase : une étape lance
+  donc les vraies images de Postgres et de GoTrue, à des versions fixées à la main.
+- Page `/extension/connexion` : l'app contrôle la demande auprès de l'extension à l'arrivée, puis de nouveau au clic sur
+  « Autoriser », avant de créer le code. « Réessayer » revient à la question et n'autorise jamais à la place de la
+  personne. Une demande remplacée par une plus récente s'affiche comme expirée. Sans réponse de l'extension : 5 s pour le
+  contrôle (« introuvable »), 20 s pour la connexion (« n'a pas abouti »).

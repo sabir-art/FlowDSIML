@@ -176,6 +176,35 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await page.context().close();
   }
 
+  // ===== r109 C3 : un titre long tient sur deux lignes, puis se coupe ; le nom complet est en info-bulle =====
+  for (const [name, title, lines] of [
+    ['deux lignes', 'Créer et envoyer un devis', 2],
+    ['coupé', 'Créer et envoyer une facture à un client depuis sa fiche, '.repeat(6).trim(), 2],
+  ]) {
+    const { page } = await open(`/demos/${DEMO}/analytics?share=${MOBILE ? 'menu' : 'lien'}`, (st, demo) => {
+      demo.title = title;
+    });
+    await dlg(page).waitFor();
+    const h = dlg(page).locator('#shd-title');
+    await h.filter({ hasText: 'Créer et envoyer' }).waitFor();
+    const m = await h.evaluate((el) => ({
+      lines: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)),
+      cut: el.scrollHeight > el.clientHeight + 1,
+      h: [el.scrollHeight, el.clientHeight, getComputedStyle(el).lineHeight, el.clientWidth],
+      tip: el.getAttribute('title') ?? el.getAttribute('data-tip') ?? '',
+    }));
+    ok(
+      (MOBILE || m.lines === lines) &&
+        m.lines <= 2 &&
+        (MOBILE || m.cut === (name === 'coupé')) &&
+        m.tip.includes(title),
+      `titre long (${name}) : ${m.lines} ligne(s), coupé ${m.cut} (${m.h}), nom complet en info-bulle`,
+    );
+    ok(await noScroll(page), `titre long (${name}) : pas de débordement`);
+    await shot(page, `partager-titre-${name.replace(' ', '-')}`);
+    await page.context().close();
+  }
+
   // ===== Les modes, la pastille d'accès, la copie =====
   {
     const { page, state } = await open(
@@ -214,9 +243,14 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await d.locator('.shd-head p', { hasText: /^Publiée le / }).waitFor();
     ok(
       (await d.locator('#shd-title').textContent()) === 'Partager «\u202fDémo CRM\u202f»' &&
-        (await d.locator('#shd-title').evaluate((el) => el.getBoundingClientRect().height)) < 24 &&
+        // r109 C3 : deux lignes au plus, sans coupe pour un nom court
+        (await d
+          .locator('#shd-title')
+          .evaluate(
+            (el) => el.getBoundingClientRect().height < 40 && el.scrollHeight <= el.clientHeight + 1,
+          )) &&
         /^Publiée le 24 nov\.$/.test(await d.locator('.shd-head p').textContent()),
-      `en-tête : titre sur une ligne, « Publiée le 24 nov. » sans l’année (${await d.locator('.shd-head p').textContent()})`,
+      `en-tête : titre entier sur deux lignes au plus, « Publiée le 24 nov. » sans l’année (${await d.locator('.shd-head p').textContent()})`,
     );
     const names = (await d.locator('.shd-nav__item').allTextContents()).map((x) => x.trim());
     ok(

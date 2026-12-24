@@ -60,6 +60,15 @@
   background-color: var(--fd-color-surface-sunken);
   color: var(--fd-color-text-muted);
 }
+/* r109 C3 : en sombre, le filet « border » se perd ; le fond en creux suffit à dire « verrouillé » */
+[data-theme='dark'] .st-wrap--plain .fd-input.stg-input--locked:not(:focus) {
+  border-color: var(--fd-color-border-field);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .st-wrap--plain .fd-input.stg-input--locked:not(:focus) {
+    border-color: var(--fd-color-border-field);
+  }
+}
 /* Photo de profil : vignette ronde de 64 px */
 .st-wrap--plain .avatar.pf-photo__avatar {
   position: relative;

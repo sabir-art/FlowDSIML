@@ -15,6 +15,8 @@ import { AppPage } from '../../components/AppPage';
 import { useAuth } from '../../auth/AuthProvider';
 import { demoTitle, extensionDeclared } from './api';
 import { pingExtension } from '../../lib/extensionLink';
+import { supportHref } from '../../lib/support';
+import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useHelp } from '../../help/HelpProvider';
 import { EXTENSION_LATEST, EXTENSION_URL } from '../../lib/env';
 import { formatRelativeShort } from '../../lib/format';
@@ -27,7 +29,8 @@ import './extension.css';
  *  - détection : l'extension répond sur ce navigateur (fd:ping), ou s'est déclarée pour le compte ; relue toutes les
  *    2 s tant qu'elle n'est pas là, comme au premier lancement ;
  *  - absente : « Pas encore installée sur ce navigateur », « Installer l'extension » (lien de la boutique pris dans la
- *    configuration) ou, sans lien, « Votre administrateur vous donnera le lien d'installation. » ; plus de « Bientôt » ;
+ *    configuration) ; sans lien, selon le rôle (r109 C2) : un membre l'attend de son administrateur, un propriétaire
+ *    ou un administrateur écrit au support, si l'espace en a renseigné le lien ; plus de « Bientôt » ;
  *  - présente : « Installée sur ce navigateur · version … », « Démarrer une capture », puis l'aide.
  */
 export function ExtensionPage() {
@@ -84,6 +87,9 @@ export function ExtensionPage() {
 
 function Welcome() {
   const { t } = useTranslation();
+  const { current } = useWorkspace();
+  const admin = current?.role === 'owner' || current?.role === 'admin';
+  const support = admin && current ? supportHref(current.settings, t('extension.askSubject')) : null;
   return (
     <section className="xt-card xt-hero" aria-labelledby="xt-hero-t">
       <div className="xt-hero__txt">
@@ -122,7 +128,21 @@ function Welcome() {
             <p className="xt-help">{t('onboarding.pinHelp')}</p>
           </>
         ) : (
-          <p className="xt-help">{t('extension.noLink')}</p>
+          <>
+            <p className="xt-help">{t(admin ? 'extension.noLinkAdmin' : 'extension.noLink')}</p>
+            {support && (
+              <div className="xt-hero__act">
+                <a
+                  className="fd-btn fd-btn--primary"
+                  href={support}
+                  target={support.startsWith('https:') ? '_blank' : undefined}
+                  rel="noopener noreferrer"
+                >
+                  {t('extension.askSupport')}
+                </a>
+              </div>
+            )}
+          </>
         )}
       </div>
       {/* Illustration maison (aucune capture de la boutique) : une page, un clic, la fenêtre de l'extension */}

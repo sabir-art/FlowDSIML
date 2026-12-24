@@ -58,6 +58,9 @@ const Profile = lazyRest(() => import('./pages/settings/Profile').then((m) => ({
 const AccessKeys = lazyRest(() =>
   import('./pages/settings/keys/AccessKeys').then((m) => ({ default: m.AccessKeys })),
 );
+const ConnectPage = lazyRest(() =>
+  import('./pages/extension/ConnectPage').then((m) => ({ default: m.ConnectPage })),
+);
 const NotificationSettings = lazyRest(() =>
   import('./pages/settings/NotificationSettings').then((m) => ({ default: m.NotificationSettings })),
 );
@@ -234,6 +237,8 @@ export function App() {
                   <Route path="/forgot-password" element={<ForgotPassword />} />
                   <Route path="/reset-password" element={<ResetPassword />} />
                   <Route path="/invite/:token" element={<AcceptInvite />} />
+                  {/* « Se connecter avec TutoClick » : écran seul ; la page gère elle-même la connexion */}
+                  <Route path="/extension/connexion" element={<ConnectPage />} />
                   {/* E-mails P2 : désinscription du résumé, sans connexion */}
                   <Route path="/unsubscribe/:token" element={<Unsubscribe />} />
                   {/* L26-11 : télécommande du mode présentateur, sans compte */}

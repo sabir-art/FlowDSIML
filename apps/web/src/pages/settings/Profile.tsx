@@ -3,8 +3,14 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { accountDeletionCheck, signInWithPassword, updateProfile, updateUser } from './api';
 import { check, useAction } from '../../lib/useAction';
-import { localPasswordError, passwordErrorMessage } from '../../lib/errors';
-import { PasswordError, PasswordMatch, PasswordMeter, PasswordRules } from '../../components/PasswordField';
+import { passwordErrorMessage } from '../../lib/errors';
+import {
+  PasswordError,
+  PasswordMatch,
+  PasswordMeter,
+  PasswordRules,
+  passwordAccepted,
+} from '../../components/PasswordField';
 import { PasswordInput } from '@flowdsiml/ui/password-react';
 import { useAuth } from '../../auth/AuthProvider';
 import { Alert, Button } from '@flowdsiml/ui';
@@ -86,6 +92,7 @@ export function Profile() {
     });
   }
 
+  const rulesShown = pwTouched || !!password || pwFailed;
   const refusePassword = (message: string) => {
     setPwError(message);
     setPwFailed(true);
@@ -98,8 +105,8 @@ export function Profile() {
       document.getElementById('cp')?.focus();
     };
     if (hasPassword && !current) return refuseCurrent(t('profile.passwordCurrentRequired'));
-    const local = localPasswordError(t, password);
-    if (local) return refusePassword(local);
+    // Règle manquante : la liste la montre, sans phrase en double (r109 C1)
+    if (!passwordAccepted(password)) return refusePassword('');
     if (password !== confirm) {
       setMismatch(true);
       document.getElementById('np2')?.focus();
@@ -317,8 +324,10 @@ export function Profile() {
                   name="new-password"
                   required
                   value={password}
-                  aria-invalid={pwError ? true : undefined}
-                  aria-describedby={pwError ? 'np-error np-rules' : 'np-rules'}
+                  aria-invalid={pwFailed ? true : undefined}
+                  aria-describedby={
+                    [pwError && 'np-error', rulesShown && 'np-rules'].filter(Boolean).join(' ') || undefined
+                  }
                   onFocus={() => setPwTouched(true)}
                   onChange={(e) => {
                     setPassword(e.target.value);
@@ -329,9 +338,7 @@ export function Profile() {
                 />
                 <PasswordMeter password={password} />
                 <PasswordError id="np-error">{pwError}</PasswordError>
-                {(pwTouched || password) && (
-                  <PasswordRules id="np-rules" password={password} failed={pwFailed} />
-                )}
+                <PasswordRules id="np-rules" password={password} shown={rulesShown} failed={pwFailed} />
               </div>
             </div>
             <div className="stg-row">

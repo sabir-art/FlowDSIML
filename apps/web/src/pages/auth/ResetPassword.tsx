@@ -5,8 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Button, Field } from '@flowdsiml/ui';
 import { updateUser } from './api';
 import { check, useAction } from '../../lib/useAction';
-import { localPasswordError, passwordErrorMessage } from '../../lib/errors';
-import { PasswordError, PasswordMatch, PasswordMeter, PasswordRules } from '../../components/PasswordField';
+import { passwordErrorMessage } from '../../lib/errors';
+import {
+  PasswordError,
+  PasswordMatch,
+  PasswordMeter,
+  PasswordRules,
+  passwordAccepted,
+} from '../../components/PasswordField';
 import { PasswordInput } from '@flowdsiml/ui/password-react';
 import { useAuth } from '../../auth/AuthProvider';
 import { AuthLayout } from './AuthLayout';
@@ -19,11 +25,13 @@ export function ResetPassword() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const { busy, error, run } = useAction();
-  /** EXT-02 §7 : erreur sous le champ (règle manquante ou refus du serveur), règles en échec, confirmation. */
+  /** EXT-02 §7 : erreur sous le champ (refus du serveur), règles en échec, confirmation. */
   const [pwError, setPwError] = useState('');
   const [failed, setFailed] = useState(false);
   const [mismatch, setMismatch] = useState(false);
   const [touched, setTouched] = useState(false);
+
+  const rulesShown = touched || !!password || failed;
 
   if (loading) return <Loading />;
   if (!user)
@@ -41,8 +49,8 @@ export function ResetPassword() {
   };
   async function submit(e: FormEvent) {
     e.preventDefault();
-    const local = localPasswordError(t, password);
-    if (local) return refuse(local);
+    // Règle manquante : la liste la montre, sans phrase en double (r109 C1)
+    if (!passwordAccepted(password)) return refuse('');
     if (password !== confirm) {
       setMismatch(true);
       document.getElementById('confirm')?.focus();
@@ -72,8 +80,11 @@ export function ResetPassword() {
             name="new-password"
             required
             value={password}
-            aria-invalid={pwError ? true : undefined}
-            aria-describedby={pwError ? 'password-error password-rules' : 'password-rules'}
+            aria-invalid={failed ? true : undefined}
+            aria-describedby={
+              [pwError && 'password-error', rulesShown && 'password-rules'].filter(Boolean).join(' ') ||
+              undefined
+            }
             onFocus={() => setTouched(true)}
             onChange={(e) => {
               setPassword(e.target.value);
@@ -84,7 +95,7 @@ export function ResetPassword() {
           />
           <PasswordMeter password={password} />
           <PasswordError id="password-error">{pwError}</PasswordError>
-          {(touched || password) && <PasswordRules id="password-rules" password={password} failed={failed} />}
+          <PasswordRules id="password-rules" password={password} shown={rulesShown} failed={failed} />
         </Field>
         <Field label={t('password.confirmLabel')} htmlFor="confirm">
           <PasswordInput

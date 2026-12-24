@@ -118,3 +118,18 @@ export async function addStatus(demoId: string): Promise<AddStatus | null> {
 export const focusAddCapture = (demoId: string) => ask<{ ok: boolean }>({ type: 'fd:add-focus', demoId });
 /** « Annuler l'ajout », ou accusé de réception après l'insertion : la cible est effacée. */
 export const clearAddCapture = (demoId: string) => ask<{ ok: boolean }>({ type: 'fd:add-clear', demoId });
+
+/**
+ * « Se connecter avec TutoClick » (docs/tech/extension-connexion-app.md) : seule exception à « aucun jeton ». La demande
+ * (nonce) vient de l'extension ; `code` est un code à usage unique, que l'extension échange contre sa propre session.
+ * Sans réponse dans le délai (extension arrêtée pendant l'échange), null.
+ */
+type ConnectReply = { ok: boolean; error?: string };
+const within = <T>(ms: number, p: Promise<T | null>): Promise<T | null> =>
+  Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+/** La demande est-elle encore valable ? Ne la consomme pas. */
+export const checkConnect = (nonce: string) =>
+  within(5_000, ask<ConnectReply>({ type: 'fd:connect-check', nonce }));
+/** Après « Autoriser » : donne le code à l'extension, qui répond une fois sa session ouverte. */
+export const sendConnect = (nonce: string, code: string) =>
+  within(20_000, ask<ConnectReply>({ type: 'fd:connect', nonce, code }));

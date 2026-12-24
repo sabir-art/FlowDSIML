@@ -197,7 +197,6 @@
     "googleConsent": "En continuant avec Google, vous acceptez les <terms>conditions d’utilisation</terms> et la <privacy>politique de confidentialité</privacy>."
   },
   "onboarding": {
-    "extSoonLine": "Votre administrateur vous donnera le lien d’installation.",
     "continueNoImport": "Continuer sans importer",
     "startTitle": "Créez votre première démo",
     "startSub": "Trois façons de commencer, sans extension.",
@@ -621,8 +620,8 @@
     "mismatch": "Les deux mots de passe ne sont pas identiques.",
     "met": "respectée",
     "unmet": "non respectée",
-    "count_one": "{{count}} règle sur {{total}} respectée",
-    "count_other": "{{count}} règles sur {{total}} respectées",
+    "missing_one": "Le mot de passe ne respecte pas {{count}} règle.",
+    "missing_other": "Le mot de passe ne respecte pas {{count}} règles.",
     "confirmLabel": "Confirmer le mot de passe"
   },
   "editor": {
@@ -2754,6 +2753,7 @@
     "versionOn": "version {{n}}, publiée le {{date}}",
     "versionN": "version {{n}}",
     "neverPublished": "jamais publiée",
+    "loadError": "L’état de la démo n’a pas pu être chargé",
     "modifiedNote": "Des modifications ne sont pas encore publiées : la diffusion utilise la version {{n}}.",
     "publish": "Publier",
     "published": "Démo publiée · version {{n}}",
@@ -4265,6 +4265,7 @@
     "selected_one": "{{count}} apprenant sélectionné",
     "selected_other": "{{count}} apprenants sélectionnés",
     "exportCsv": "Exporter CSV",
+    "exportNone": "Aucun apprenant à exporter",
     "invite": "Inviter des apprenants",
     "untitled": "Formation sans titre",
     "loadError": "Impossible de charger le suivi des apprenants",
@@ -4687,8 +4688,7 @@
     "previewLive": "se met à jour en direct",
     "emptyPreview": "Aucune formation pour le moment",
     "footer": "Pied de page",
-    "a11yHelp": "Affiché « Accessibilité : non évaluée » tant qu'aucun audit n'a été fait.",
-    "a11yHelpDemo": "Affiché « Accessibilité : non conforme » tant qu'aucun audit n'a été fait.",
+    "a11yHelp": "« Non évaluée » s’affiche « Accessibilité : non conforme » au public, comme le demande le RGAA.",
     "a11yUrl": "Lien vers la déclaration",
     "optional": "(facultatif)",
     "privacyUrl": "Lien « Données personnelles »",
@@ -4991,8 +4991,7 @@
     "h": {
       "brand": "Logo, couleurs et style par défaut",
       "extension": "Pour capturer depuis le navigateur",
-      "capture": "Une étape par clic, avec l’extension",
-      "captureNoExt": "Importez vos écrans ou partez d’un modèle.",
+      "capture": "Capturez votre logiciel avec l’extension, ou importez des écrans.",
       "pii": "Masquer une donnée sensible dans une capture",
       "publish": "Lien, mot de passe, expiration",
       "invite": "Éditeur ou lecteur",
@@ -7101,7 +7100,58 @@
     "stateMissing": "Pas encore installée sur ce navigateur",
     "stateInstalled": "Installée sur ce navigateur · version {{version}}",
     "whatTitle": "Ce qu’elle fait",
-    "noLink": "Votre administrateur vous donnera le lien d’installation."
+    "noLink": "Votre administrateur vous donnera le lien d’installation.",
+    "noLinkAdmin": "Le lien d’installation n’est pas encore disponible pour votre espace. Écrivez-nous pour le recevoir.",
+    "askSupport": "Écrire au support",
+    "askSubject": "Lien d’installation de l’extension",
+    "connect": {
+      "checking": "Vérification de la demande…",
+      "busy": "Connexion…",
+      "allow": "Autoriser",
+      "notYou": "Ce n’est pas vous ?",
+      "change": "Changer de compte",
+      "ask": {
+        "title": "Autoriser l’extension TutoClick à se connecter à votre compte ?",
+        "body": "L’extension pourra créer des démos dans vos espaces, en votre nom."
+      },
+      "done": {
+        "title": "L’extension est connectée",
+        "body": "Rouvrez-la avec l’icône TutoClick, à droite de la barre d’adresse. Vous pouvez fermer cet onglet.",
+        "linked": "Se déconnecter de TutoClick, ici ou dans l’extension, déconnecte les deux."
+      },
+      "cancelled": {
+        "title": "Connexion annulée",
+        "body": "L’extension n’a pas été connectée. Vous pouvez fermer cet onglet."
+      },
+      "expired": {
+        "title": "Cette demande a expiré",
+        "body": "Elle n’est valable que 5 minutes, une seule fois, et seule la plus récente compte. Recommencez depuis l’extension : « Se connecter avec TutoClick »."
+      },
+      "invalid": {
+        "title": "Cette demande n’est pas valable",
+        "body": "Le lien est incomplet, ou ne vient pas de l’extension TutoClick. Recommencez depuis l’extension."
+      },
+      "absent": {
+        "title": "Extension introuvable dans ce navigateur",
+        "body": "Ouvrez cette page dans le navigateur où l’extension est installée, ou installez-la."
+      },
+      "limit": {
+        "title": "Trop d’essais",
+        "body": "Par sécurité, 5 demandes par heure au plus. Réessayez dans une heure."
+      },
+      "failed": {
+        "title": "La connexion n’a pas abouti",
+        "body": "Problème de réseau ou de serveur. Vos données ne sont pas touchées."
+      },
+      "pending": {
+        "title": "Un lien reçu par e-mail est en attente",
+        "body": "Pour votre sécurité, un seul lien peut être actif à la fois, et connecter l’extension annulerait celui de l’e-mail. Utilisez-le d’abord, ou réessayez dans une heure."
+      },
+      "visitor": {
+        "title": "Ce compte sert seulement à consulter des démos",
+        "body": "L’extension demande un compte membre d’un espace. Connectez-vous avec ce compte-là."
+      }
+    }
   },
   "folders": {
     "collapseColumn": "Replier les dossiers",

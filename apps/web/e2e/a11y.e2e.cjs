@@ -17,6 +17,8 @@ const { seedExport, openExportFromShare } = require('./export-data.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
+/** Identifiant fictif de l'extension, celui de la construction de l'app testée (CI : VITE_EXTENSION_ID). */
+const EXTENSION_ID = process.env.VITE_EXTENSION_ID || 'abcdefghijklmnopabcdefghijklmnop';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const BLOCKING = new Set(['serious', 'critical']);
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
@@ -891,6 +893,25 @@ const APP_PAGES = [
   // §3.4 : Médiathèque (vide, puis avec des fichiers des trois catégories)
   { name: 'Médiathèque (page vide)', route: '/#/media' },
   // §7 : page Extension, absente puis présente
+  // « Se connecter avec TutoClick » : question (extension imitée), puis un refus
+  {
+    name: 'Connexion de l’extension',
+    route: `/#/extension/connexion?n=${'0'.repeat(32)}&ext=${EXTENSION_ID}`,
+    open: async (p) => {
+      await p.addInitScript(() => {
+        window.chrome = {
+          runtime: { sendMessage: (_id, _msg, cb) => setTimeout(() => cb({ ok: true }), 10) },
+        };
+      });
+      await p.reload();
+      await p.getByRole('button', { name: 'Autoriser' }).waitFor();
+    },
+  },
+  {
+    name: 'Connexion de l’extension · demande non valable',
+    route: '/#/extension/connexion',
+    open: (p) => p.waitForSelector('.xc-ico'),
+  },
   { name: 'Extension', route: '/#/extension', open: (p) => p.waitForSelector('.xt-card') },
   {
     name: 'Extension · installée',
