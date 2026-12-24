@@ -1,0 +1,119 @@
+# Enregistrement vivant : scripts à la demande (L23) et cadres du même site (L20)
+
+Conception du 24/12/2026. **Rien n'est codé** : elle attend l'accord du chef d'orchestre.
+Constats de départ : `extension-vrais-sites.md` (sections 18 à 20). Règle à tenir : D16 (page rejouée dans une iframe
+à origine opaque, `sandbox="allow-scripts"` seul, écritures neutralisées).
+
+## 1. En bref
+
+- **L23** : l'extension garde aussi les scripts chargés à la demande. À la lecture, quand la page ajoute un script,
+  le lecteur lui donne le code gardé au lieu de l'adresse du site.
+- **L20** : le document d'un cadre du même site est gardé avec la page. Le lecteur le rejoue dans un cadre enfant,
+  avec la même couche de compatibilité et la même isolation que la page.
+- L'isolation ne perd rien : le `sandbox` ne change pas et aucune origine n'est partagée. Elle gagne une coque (§4).
+
+## 2. Ce que le prototype a montré
+
+Prototype jetable, hors dépôt, sur Chromium, avec un serveur témoin qui note chaque requête reçue.
+Données fictives. **Firefox et Safari n'ont pas été essayés**, ni un vrai EspoCRM.
+
+| Essai | Résultat |
+|---|---|
+| RequireJS, 1 200 modules en chaîne, `urlArgs` ajouté à l'adresse | Tous servis de la capture en 2 s environ, 0 requête vers le site |
+| Trois scripts avec `async = false`, `integrity`, `onload`, `document.currentScript` | Ordre gardé, `load` reçu, `currentScript.src` rend l'adresse d'origine |
+| Cadre capturé, rejoué avec ses scripts | Le bouton répond, la lecture enregistrée est rejouée, l'écriture reçoit un faux succès, 0 requête vers le site |
+| Même cadre, la page demande `allow-same-origin` pour lui | Sans effet : l'origine reste opaque, le cadre ne lit ni `parent` ni `top` |
+| TinyMCE, scripts servis de la capture | La barre d'outils s'affiche, mais l'éditeur **ne démarre pas** : il écrit dans son cadre, ce que l'origine opaque interdit |
+
+Le dernier essai corrige la section 20 d'`extension-vrais-sites.md` : un cadre créé vide puis rempli par un script ne
+revient **pas** tout seul en vivant.
+
+## 3. Mécanisme
+
+### 3.1 Scripts à la demande (L23)
+
+**Enregistrement** : une liste `chunks: [{ url, code }]`, à côté de `modules`, sans fiche par script.
+
+**Lecture** (`packages/player-core`) :
+
+1. La couche redéfinit `src`, `setAttribute('src')` et `getAttribute('src')` sur les éléments `script`.
+2. L'adresse est cherchée dans `chunks` : exacte d'abord, puis sans ses paramètres si un seul script a ce chemin
+   (paramètre anti-cache qui change à chaque visite).
+3. Trouvée : le script reçoit une adresse `blob:` qui porte le code gardé, mis dans la même portée que les autres scripts
+   (`window` et `location` virtuels). L'attribut `integrity` est retiré, car le code est enveloppé. Le `blob:` n'est
+   créé qu'au moment de la demande. Le navigateur gère lui-même l'ordre et les évènements.
+4. Non trouvée : comportement actuel (le vrai site, sinon `error`).
+5. `document.write('<script src=…>')` : l'adresse est remplacée dans le texte écrit. À coder, pas encore essayé.
+6. Chargeur qui lit le code par `fetch` ou XHR puis l'évalue : `chunks` répond aussi à ces lectures.
+
+**Extension** : la liste vient de `performance` (type `script`) et des `script[src]` encore présents. Le navigateur
+n'y garde que 250 entrées par défaut : l'enregistreur doit appeler `performance.setResourceTimingBufferSize` au début
+du chargement, sinon EspoCRM reste incomplet.
+
+### 3.2 Cadres du même site (L20)
+
+**Enregistrement** : une liste `frames: [{ id, url, mode, page }]`. `page` a la même forme que la page
+(`html`, `scripts`, `modules`, `chunks`, `responses`), sans cadre à l'intérieur.
+
+| Cas | Proposition |
+|---|---|
+| Cadre écrit dans la page | Sa place est marquée `<iframe data-fd-frame="f1">`. Le lecteur y écrit le document gardé. |
+| Cadre créé par un script avec une adresse (ECharts) | `src` est redéfini comme pour les scripts : l'adresse est cherchée dans `frames`. |
+| Cadre créé vide et rempli par un script (TinyMCE) | Impossible en vivant sans partager l'origine, donc **refusé**. Le lecteur y met la copie fixe du cadre, sans script. On voit le texte, on ne peut pas le modifier. |
+
+- `mode: "live"` si la source du cadre est lisible, sinon `mode: "fixed"` (copie sans script, déjà faite depuis le
+  lot 17, passée par le nettoyage commun).
+- Le document du cadre est construit par `buildLiveSrcdoc`, comme la page : ses lectures, écritures, stockage et
+  adresse passent par la couche. Ses messages au lecteur (`nav`, `health`) ne sont pas relayés.
+- **Limite** : la page et son cadre ne peuvent plus se lire directement (`parent.maFonction()`). Seul `postMessage`
+  marche, avec l'origine `null`. Un cadre qui en dépend et reste vide passe à sa copie fixe.
+
+## 4. Isolation
+
+| Règle D16 | Ce qui la garde |
+|---|---|
+| `sandbox="allow-scripts"` seul | Inchangé. Un cadre enfant hérite des interdictions et ne peut pas les lever (essayé). |
+| Origine opaque | Chaque cadre a la sienne. Rien n'est lisible entre lecteur, page et cadre. |
+| Écritures neutralisées | Chaque document rejoué porte la couche réseau, cadres enfants compris. |
+| Aucun script bloqué | Inchangé. |
+
+**Ajout proposé : une coque.** La page vivante est placée dans un document intermédiaire qui porte une seule règle,
+`frame-src`, limitée aux lecteurs vidéo et cartes déjà admis par `packages/core`. Un document du site qui n'est pas dans
+la capture ne peut alors plus s'ouvrir dans la démo. Un `srcdoc` posé par la page reçoit la couche en tête.
+La règle porte sur les cadres, pas sur les scripts. La coque relaie les messages entre la page et le lecteur.
+
+## 5. Contrôles à la réception (`html-ingest/live.ts`)
+
+- `chunks` : adresse http(s), 3 Mo par script, **2 000 au plus** (au lieu de 200 pour l'ensemble). Le total de 15 Mo de
+  scripts et celui de 30 Mo par enregistrement ne bougent pas : c'est le poids qui compte pour le visiteur.
+- `frames` : 10 au plus, un seul niveau, mêmes contrôles que la page, comptés dans les mêmes totaux.
+- Tout `<iframe>` sans marque déclarée est retiré. Un cadre marqué ne garde que `id`, `name`, `title`, `class`,
+  `style`, `width` et `height` ; jamais `src`, `srcdoc`, `sandbox` ni `allow`.
+- Safe Browsing vérifie aussi les adresses de `chunks` et `frames`, par paquets.
+- Données personnelles : même remplacement dans les cadres. Une réponse JSONP est un script qui porte des données : elle
+  est traitée comme une réponse, pas comme du code.
+- Aucune migration : la publication copie l'enregistrement tel quel. Une ancienne capture se lit comme avant.
+
+## 6. Découpage
+
+| Lot | Contenu | Qui | Preuve |
+|---|---|---|---|
+| A | Coque et couche dans tout cadre enfant | dev | e2e avec serveur témoin : aucune écriture reçue |
+| B | `chunks` : lecteur, réception | dev | e2e RequireJS, 1 200 modules, 0 requête vers le site |
+| B' | Relevé des scripts à la demande | dev extension | EspoCRM : un menu répond en vivant |
+| C | `frames` avec adresse, `live` et `fixed` | dev, puis dev extension | e2e cadre écrit et cadre créé par script |
+| D | Cadre rempli par un script : copie fixe | dev, puis dev extension | e2e TinyMCE |
+
+Le lecteur et la réception passent en ligne avant l'extension : une extension plus récente que le serveur ne casse rien,
+les champs inconnus sont ignorés. A passe en premier, les autres s'appuient dessus. Après A et B, on mesure EspoCRM avant
+de lancer C.
+
+## 7. Décisions à prendre
+
+1. **Coque `frame-src`** : recommandée. Contrepartie : un cadre d'un autre site créé par un script, hors vidéos et cartes
+   admises, sera vide au lieu de charger le vrai site.
+2. **Cadres rejoués avec leurs scripts** (`live`), copie fixe en repli : recommandé, l'isolation est la même que pour
+   la page.
+3. **2 000 scripts à la demande, total de 15 Mo inchangé** : recommandé, à revoir après la mesure d'EspoCRM.
+
+Hors sujet ici : la position de défilement en vivant (L21) et les données tirées au hasard (L24).
