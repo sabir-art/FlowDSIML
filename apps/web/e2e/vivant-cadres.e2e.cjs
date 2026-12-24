@@ -67,6 +67,8 @@ const ecritures = () => recu.filter((x) => x.m !== 'GET' && x.m !== 'HEAD' && x.
     html(`<iframe srcdoc="${echappe}"></iframe>`) +
       ` setTimeout(function () { document.body.appendChild(document.querySelector('iframe').cloneNode(true)); }, 100);`,
     `var t = document.createElement('iframe'); document.body.appendChild(t); t.attributes.setNamedItem(Object.assign(document.createAttribute('srcdoc'), { value: "${inline}" }));`,
+    `var d = document.createElement('object'); d.type = 'text/html'; d.data = "data:text/html,${inline}"; document.body.appendChild(d);`,
+    html(`<object type="text/html" data="${doc}"></object><embed type="text/html" src="${doc}">`),
   ];
 
   // ───────────────────────── Démo rejouée ─────────────────────────

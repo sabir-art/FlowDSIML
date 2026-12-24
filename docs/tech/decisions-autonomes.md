@@ -3853,3 +3853,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   n'est pas masqué. Raison : ce titre n'est montré qu'à la personne qui capture, dans son navigateur, et elle voit déjà
   cette page à l'écran ; rien ne part au serveur, et la vérification avant l'envoi reste la barrière. Tranché par le
   chef (24/12). Code : `apps/extension/lib/live.ts` (`liveTitle`).
+## 24 décembre 2026 : coque des pages vivantes, règle `object-src`
+
+- La coque porte une seconde règle, `object-src 'none'` : les navigateurs ne rangent pas tous les documents imbriqués
+  sous `frame-src`. Aucun script n'est bloqué. Un contenu affiché par `object` ou `embed` (PDF, ancien module) est vide.

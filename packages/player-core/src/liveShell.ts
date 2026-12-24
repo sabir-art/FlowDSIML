@@ -3,7 +3,8 @@
  * docs/tech/vivant-scripts-et-cadres.md §4). Aucun script n'est bloqué. Règle tenue ici : un document ne s'ouvre
  * dans la démo que s'il porte la couche de compatibilité (LIVE_SHIM), ou s'il vient d'un lecteur vidéo ou d'une
  * carte admis.
- *  - la coque (buildLiveHost) : document intermédiaire, sans autre rôle, qui porte la règle « frame-src ». Elle vaut
+ *  - la coque (buildLiveHost) : document intermédiaire, sans autre rôle, qui porte les règles « frame-src » et
+ *    « object-src » (les navigateurs ne rangent pas tous les documents imbriqués sous la première). Elle vaut
  *    pour la page vivante elle-même et, par héritage, pour les cadres qu'elle crée ;
  *  - la garde (LIVE_FRAMES), exécutée dans la couche : un cadre dont la page écrit le contenu (srcdoc) reçoit la
  *    couche en tête ; un cadre vers une adresse non admise reste vide, sans message d'erreur du navigateur.
@@ -46,7 +47,7 @@ export async function buildLiveHost(page: LivePage): Promise<string> {
   const doc = await buildLiveSrcdoc(page);
   return (
     '<!doctype html><html><head><meta charset="utf-8">' +
-    `<meta http-equiv="Content-Security-Policy" content="frame-src ${FRAME_SOURCES.join(' ')}">` +
+    `<meta http-equiv="Content-Security-Policy" content="frame-src ${FRAME_SOURCES.join(' ')}; object-src 'none'">` +
     '<meta name="referrer" content="no-referrer">' +
     '<style>html,body{margin:0;height:100%;overflow:hidden}iframe{display:block;border:0;width:100%;height:100%}</style>' +
     `<script>${HOST_SCRIPT}</script></head><body>` +

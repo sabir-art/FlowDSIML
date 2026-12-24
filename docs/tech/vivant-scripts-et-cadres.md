@@ -86,10 +86,10 @@ du chargement, sinon EspoCRM reste incomplet.
 | Écritures neutralisées | Chaque document rejoué porte la couche réseau, cadres enfants compris. |
 | Aucun script bloqué | Inchangé. |
 
-**Ajout proposé : une coque.** La page vivante est placée dans un document intermédiaire qui porte une seule règle,
-`frame-src`, limitée aux lecteurs vidéo et cartes déjà admis par `packages/core`. Un document du site qui n'est pas dans
+**Ajout proposé : une coque.** La page vivante est placée dans un document intermédiaire qui porte deux règles :
+`frame-src`, limitée aux lecteurs vidéo et cartes déjà admis par `packages/core`, et `object-src 'none'`. Un document du site qui n'est pas dans
 la capture ne peut alors plus s'ouvrir dans la démo. Un `srcdoc` posé par la page reçoit la couche en tête.
-La règle porte sur les cadres, pas sur les scripts. La coque relaie les messages entre la page et le lecteur.
+Ces règles portent sur les documents imbriqués, pas sur les scripts. La coque relaie les messages entre la page et le lecteur.
 
 ## 5. Contrôles à la réception (`html-ingest/live.ts`)
 
