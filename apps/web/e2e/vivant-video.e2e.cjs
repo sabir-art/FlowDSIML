@@ -66,13 +66,31 @@ async function demarre(b, repond, code = PAGE, reste = {}) {
   /** Cadre d'un élément, prêt à répondre ; sinon une erreur qui dit où il en est (Firefox peut ne jamais répondre). */
   const cadre = async (sel, dans = page) => {
     const f = await (await dans.waitForSelector(sel, { state: 'attached', timeout: 5000 })).contentFrame();
-    await avant(
+    const pret = await avant(
       f.waitForFunction(() => document.readyState === 'complete' && document.body?.firstElementChild, null, {
         timeout: 5000,
       }),
       6000,
-      `cadre ${sel} muet (adresse ${f.url()}, demandes ${p.video.join(' ')})`,
+      sel,
+    ).then(
+      () => true,
+      () => false,
     );
+    if (!pret) {
+      const h = await dans.$(sel);
+      const srcdoc = await h.evaluate((e) =>
+        Element.prototype.getAttribute.call(e, 'srcdoc')?.slice(60, 130),
+      );
+      // DIAG
+      const img = await h.screenshot({ timeout: 5000 }).then(
+        (x) => x.toString('base64'),
+        (e) => e.message,
+      );
+      console.log(`DIAG ${sel} ${img}`);
+      throw new Error(
+        `cadre ${sel} muet : adresse ${f.url()} ; contenu ${srcdoc} ; demandes ${p.video.join(' ')}`,
+      );
+    }
     return f;
   };
   return { p, ctx, page, cadre };
@@ -256,11 +274,14 @@ const simule = (r) =>
     const ici = p.url();
     await p.keyboard.press('ArrowRight');
     const tour = [];
-    for (let i = 0; i < 4; i++) {
+    // Deux retours sur « Fermer » ; le nombre d'arrêts dans la vidéo dépend du navigateur
+    let retours = 0;
+    for (let i = 0; i < 10 && retours < 2; i++) {
       await p.keyboard.press('Tab');
       // Le focus change de document : laissé le temps d'un geste humain
       await p.waitForTimeout(150);
       tour.push(await p.evaluate(() => document.activeElement.closest?.('.p-vlayer')?.className ?? 'dehors'));
+      if (await p.evaluate(() => document.activeElement.className === 'p-vlayer-x')) retours++;
     }
     ok(
       tour.every((x) => x === 'p-vlayer'),
@@ -269,10 +290,7 @@ const simule = (r) =>
     ok((await couche.count()) === 1 && p.url() === ici, 'flèche : la couche reste, l’étape ne change pas');
 
     // Trois façons de fermer
-    ok(
-      await p.evaluate(() => document.activeElement.className === 'p-vlayer-x'),
-      'après deux tours, Tab est revenu sur « Fermer »',
-    );
+    ok(retours === 2, `Tab tourne entre la vidéo et « Fermer » (${tour.length} appuis pour deux tours)`);
     await p.keyboard.press('Escape');
     ok(
       (await fermee()) && (await p.locator('.p-vlayer').count()) === 0 && (await rendu(v0)),
