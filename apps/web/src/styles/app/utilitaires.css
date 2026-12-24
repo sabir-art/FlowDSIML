@@ -171,9 +171,6 @@
 .fd-pw-meter__bar > span.is-on {
   background: var(--fd-pw-level);
 }
-.fd-pw-rule.is-todo > svg {
-  color: var(--fd-color-text-subtle);
-}
 .fd-pw-rule.is-ok > svg {
   color: var(--fd-color-success);
 }

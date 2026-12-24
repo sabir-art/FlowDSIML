@@ -92,6 +92,9 @@ button.fd-nav__item:hover {
   height: 16px;
   margin-top: 1px;
 }
+.fd-pw-rule.is-todo > svg {
+  color: var(--fd-color-text-subtle);
+}
 .fd-pw-rule.is-ok {
   color: var(--fd-color-text);
 }
