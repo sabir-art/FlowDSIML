@@ -3707,3 +3707,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Contenu des cadres dans la copie HTML (L12) : reporté (chantier du nettoyage commun de `packages/core`), noté en dette.
 - Test de l'adresse sensible : le mot de passe d'essai fictif déclenchait gitleaks ; sur `main`, le renommage de la
   constante est fusionné au commit d'origine, la chaîne signalée n'entre donc pas dans l'historique de `main`.
+- r109 B3, après la CI de 4be7fc4f : la section visible du sommaire n'a plus de filet de 2 px à gauche (la planche
+  le demandait, la règle du client l'interdit : scripts/check-left-bars.mjs) ; elle garde le fond doux et le texte
+  en 600. Les entrées sont espacées de 8 px (§18.6) et prennent l'anneau extérieur au clavier (FIELD-01 §11.4).

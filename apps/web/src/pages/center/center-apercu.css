@@ -261,6 +261,8 @@ img.ctr-logo {
   top: 72px;
   display: flex;
   flex-direction: column;
+  /* 8 px entre deux entrées : écart minimal entre éléments voisins (§18.6, e2e espacements) */
+  gap: 8px;
   width: 220px;
   padding: 12px;
   border: 1px solid var(--fd-color-border);
@@ -268,7 +270,7 @@ img.ctr-logo {
   background: var(--fd-color-surface);
 }
 .pvw-toc__t {
-  margin: 0 0 4px;
+  margin: 0;
   font-size: 12px;
   color: var(--fd-color-text-subtle);
 }
@@ -289,8 +291,14 @@ img.ctr-logo {
   color: var(--fd-color-text);
 }
 .pvw-toc__a[aria-current='true'] {
+  /* Fond doux et texte en 600, sans barre de couleur à gauche (règle du client, scripts/check-left-bars.mjs) */
   background: var(--fd-color-surface-sunken);
   color: var(--fd-color-text);
   font-weight: 600;
-  box-shadow: inset 2px 0 0 var(--fd-color-primary);
+}
+/* Anneau extérieur au clavier (FIELD-01 §11.4) : 2 px à la couleur du focus, décalé de 2 px */
+.pvw-toc .pvw-toc__a:focus-visible {
+  outline: 2px solid var(--fd-color-focus);
+  outline-offset: 2px;
+  box-shadow: none;
 }

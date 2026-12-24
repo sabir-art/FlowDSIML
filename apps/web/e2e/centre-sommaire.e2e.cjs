@@ -72,8 +72,9 @@ const norm = (s) =>
       return { weight: s.fontWeight, shadow: s.boxShadow, bg: s.backgroundColor };
     });
     ok(
-      mark.weight === '600' && /inset/.test(mark.shadow) && mark.bg !== 'rgba(0, 0, 0, 0)',
-      `section visible : fond, filet de 2 px, texte en 600 (${JSON.stringify(mark)})`,
+      // Sans barre de couleur à gauche (règle du client, check-left-bars) : fond doux et texte en 600
+      mark.weight === '600' && !/inset/.test(mark.shadow) && mark.bg !== 'rgba(0, 0, 0, 0)',
+      `section visible : fond doux, texte en 600, sans barre à gauche (${JSON.stringify(mark)})`,
     );
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/centre-sommaire-${THEME}.png` });
 
