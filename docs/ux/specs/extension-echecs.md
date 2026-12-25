@@ -74,3 +74,16 @@ Le même texte sur les deux écrans (captures d'écran et copie HTML) :
 - **Lien avec D4 et D5 :**
   - à chaque retrait, le compteur de D4 se met à jour ;
   - pour D5, le bandeau disparaît quand l'étape trop lourde est retirée.
+
+## Recette des lots (a) et (b) — f76ed65d8, banc echecs-captures (40 images)
+
+- **D1 :** carte conforme : icône seule, texte avec le nombre d'étapes, « Fermer ».
+- **D2 :** bandeau et « Se reconnecter » conformes.
+  - **EC-01 (P3) :** tant que la session n'est pas rétablie, « Envoyer » reste actif, alors qu'il échouera à coup sûr. Il doit être inactif, avec la raison du bandeau en aria-describedby, jusqu'au retour de la connexion. Il devient alors « Reprendre l'envoi ».
+- **D3 :** conforme en trois temps : le refus, la liste (rendu du menu du popup), puis l'espace choisi. Pendant l'attente, l'envoi est inactif.
+- **D6 :** conforme.
+- **Choix du dev acceptés :**
+  1. sur une démo existante, les textes déjà validés restent, car la base ne distingue pas suppression et droits retirés ;
+  2. « Choisir un autre espace » n'est proposé que pour une démo pas encore créée ;
+  3. les deux textes sur les captures HTML refusées par l'espace choisi sont validés. « Choisissez un autre espace. » n'apparaît que s'il en existe un autre ; sinon, le texte finit par « Demandez l'accès à un administrateur de l'espace. ».
+- **Validation :** quand la CI de f76ed65d8 sera verte. D4 et D5 suivront avec le lot (c).
