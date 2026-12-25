@@ -13,6 +13,7 @@
  * Usage : node e2e/banc/vrais-sites.cjs [SITES=wikipedia,todomvc] [MODES=page,html] [SHOTS_DIR=…] [RAPPORT=…]
  *   VIVANT_PLUS=chunks,frames : allume les réglages L23 et L20 (éteints dans le paquet) ; le rapport donne alors
  *   le nombre et le poids des scripts de chaque écran. RECHARGER=1 : recharge la page une fois la capture lancée.
+ *   VIVANT_DIR=dossier hors dépôt : garde les enregistrements vivants envoyés.
  *
  * Sections : 1. sites et gestes · 2. navigateur et extension · 3. modes captures · 4. modes HTML ·
  * 5. mode vidéo · 6. relecture comme le lecteur · 7. programme principal.
@@ -719,6 +720,14 @@ async function html(site, kind, shots) {
     const log = (await journal()).slice(debut);
     r.copies = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest') && l.html).map((l) => l.html);
     r.vivantes = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest') && l.live).map((l) => l.live);
+    // VIVANT_DIR (hors dépôt) : les enregistrements vivants tels qu'envoyés, pour chercher la cause d'un écart
+    if (process.env.VIVANT_DIR) {
+      fs.mkdirSync(process.env.VIVANT_DIR, { recursive: true });
+      fs.writeFileSync(
+        path.join(process.env.VIVANT_DIR, `${site.id}-${kind}.json`),
+        JSON.stringify(r.vivantes),
+      );
+    }
     // L23 et L20 : scripts et cadres de chaque enregistrement vivant, en nombre et en poids (Mo)
     const mo = (xs) =>
       Math.round(((xs ?? []).reduce((n, x) => n + (x.code ?? '').length, 0) / 1048576) * 100) / 100;

@@ -1,0 +1,189 @@
+/**
+ * Banc du 25 décembre (application de gestion réelle) : après un clic, une application d'une seule page change
+ * d'adresse tout de suite, montre un indicateur d'attente animé en CSS (rien ne bouge dans le DOM), puis affiche
+ * la fiche quand le serveur a répondu. La copie HTML ne doit pas être prise pendant l'attente : la fiche serait
+ * vide dans la démo. Site fictif servi par le test. Attendu, dans ce qui est ENVOYÉ :
+ *  1. la fiche chargée par fetch (réponse en 1,5 s) est dans la copie, pas l'indicateur d'attente ;
+ *  2. de même pour une liste chargée par XMLHttpRequest ;
+ *  3. de même pour une page chargée en entier, qui affiche l'attente puis ses données ;
+ *  4. une demande qui ne finit jamais (attente longue d'un fil de messages) ne bloque rien : la première page
+ *     et les suivantes sont copiées quand même.
+ * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
+ */
+const { chromium } = require('playwright');
+const path = require('path');
+const os = require('os');
+const fs = require('fs');
+
+const ok = (c, l) => {
+  console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
+  if (!c) process.exitCode = 1;
+};
+const WS = '11111111-1111-1111-1111-111111111111';
+// Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
+let SITE = '';
+const LENT = 1500;
+const APP = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Gestion</title>
+<style>body{font-family:sans-serif;padding:16px}.attente{width:32px;height:32px;border:4px solid #ccc;border-top-color:#333;border-radius:50%;animation:t 1s linear infinite}@keyframes t{to{transform:rotate(360deg)}}</style></head>
+<body><h1>Gestion</h1><nav><button id="fiche">Fiche</button> <button id="conges">Congés</button> <a id="liste" href="/liste">Salariés</a></nav><main id="vue"><p>Accueil de la gestion</p></main>
+<script>
+// Fil de messages : une demande qui ne répond jamais, ouverte dès le chargement
+fetch('/api/fil').catch(function () {});
+var vue = document.getElementById('vue');
+document.getElementById('fiche').onclick = function () {
+  history.pushState({}, '', '/fiche');
+  vue.innerHTML = '<div class="attente" role="status" aria-label="Chargement"></div>';
+  fetch('/api/fiche').then(function (r) { return r.json(); }).then(function (d) {
+    vue.innerHTML = '<h2>Fiche</h2><p id="poste">Poste : ' + d.poste + '</p>';
+  });
+};
+document.getElementById('conges').onclick = function () {
+  history.pushState({}, '', '/conges');
+  vue.innerHTML = '<div class="attente" role="status" aria-label="Chargement"></div>';
+  var x = new XMLHttpRequest();
+  x.open('GET', '/api/conges');
+  x.onload = function () {
+    vue.innerHTML = '<h2>Congés</h2><p id="solde">Solde : ' + JSON.parse(x.responseText).solde + '</p>';
+  };
+  x.send();
+};
+</script></body></html>`;
+// Page chargée en entier (pas de changement d'adresse sans rechargement) : elle affiche l'attente, puis ses données
+const LISTE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Salariés</title>
+<style>body{font-family:sans-serif;padding:16px}.attente{width:32px;height:32px;border:4px solid #ccc;border-top-color:#333;border-radius:50%;animation:t 1s linear infinite}@keyframes t{to{transform:rotate(360deg)}}</style></head>
+<body><h1>Salariés</h1><main id="vue"><div class="attente" role="status" aria-label="Chargement"></div></main>
+<script>
+// Comme une vraie application : la demande part une fois son code chargé, pas à la première ligne de la page
+setTimeout(function () {
+var x = new XMLHttpRequest();
+x.open('GET', '/api/liste');
+x.onload = function () {
+  document.getElementById('vue').innerHTML = '<p id="total">' + JSON.parse(x.responseText).total + ' salariés</p>';
+};
+x.send();
+}, 250);
+</script></body></html>`;
+const site = require('http').createServer((req, res) => {
+  const u = new URL(req.url, 'http://x');
+  const json = (o) => {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(o));
+  };
+  if (u.pathname === '/api/fil') return undefined; // jamais de réponse
+  if (u.pathname === '/api/fiche') return setTimeout(() => json({ poste: 'Comptable' }), LENT);
+  if (u.pathname === '/api/liste') return setTimeout(() => json({ total: 3 }), LENT);
+  if (u.pathname === '/api/conges') return setTimeout(() => json({ solde: '12 jours' }), LENT);
+  res.writeHead(200, { 'content-type': 'text/html' });
+  res.end(u.pathname === '/liste' ? LISTE : APP);
+});
+const journal = async () => (await fetch('http://localhost:54400/__log')).json();
+
+(async () => {
+  await new Promise((r) => site.listen(0, r));
+  SITE = `http://localhost:${site.address().port}`;
+  await fetch('http://localhost:54400/__html-capture', {
+    method: 'POST',
+    body: JSON.stringify({ mode: 'allowed', domains: [] }),
+  });
+  const ext = path.resolve(__dirname, '../.output/chrome-mv3');
+  const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-ext-')), {
+    headless: true,
+    locale: 'fr-FR',
+    channel: 'chromium',
+    viewport: { width: 1280, height: 800 },
+    args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
+  });
+  let [sw] = ctx.serviceWorkers();
+  if (!sw) sw = await ctx.waitForEvent('serviceworker');
+  const extId = sw.url().split('/')[2];
+  const page = await ctx.newPage();
+  await page.goto(`${SITE}/`);
+  const debut = (await journal()).length;
+  const popup = await ctx.newPage();
+  await popup.goto(`chrome-extension://${extId}/popup.html`);
+  await popup.fill('#email', 'a@b.c');
+  await popup.fill('#password', 'x');
+  await popup.click('button[form=login]');
+  await popup.waitForSelector('#setup:not([hidden])');
+  const tabId = await popup.evaluate(async (u) => (await chrome.tabs.query({ url: `${u}/*` }))[0].id, SITE);
+  await popup.evaluate(
+    async (a) => {
+      await chrome.storage.local.set({ 'fd.htmlKind': 'guided', 'fd.htmlNoticeOk': true });
+      return chrome.runtime.sendMessage({
+        type: 'fd:start',
+        workspaceId: a.WS,
+        title: 'Gestion',
+        tabId: a.tabId,
+        mode: 'html',
+      });
+    },
+    { WS, tabId },
+  );
+  await page.bringToFront();
+  const status = () => popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:status' }));
+  const attendre = async (n, ms = 30000) => {
+    const fin = Date.now() + ms;
+    while (Date.now() < fin && ((await status()).steps ?? 0) < n)
+      await new Promise((r) => setTimeout(r, 200));
+    return (await status()).steps ?? 0;
+  };
+  const t0 = Date.now();
+  const premiere = await attendre(1, 15000);
+  ok(
+    premiere === 1,
+    `une demande qui ne finit jamais ne bloque pas la première copie (${premiere} page en ${Date.now() - t0} ms)`,
+  );
+  await page.click('#fiche');
+  await page.locator('#poste').waitFor({ timeout: 30000 });
+  await attendre(2);
+  await page.click('#conges');
+  await page.locator('#solde').waitFor({ timeout: 30000 });
+  await attendre(3);
+  // Page suivante chargée en entier : elle aussi affiche l'attente avant ses données
+  await page.click('#liste');
+  await page.locator('#total').waitFor({ timeout: 30000 });
+  const pages = await attendre(4);
+  const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/html-review.html'), { timeout: 20000 });
+  await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
+  const review = await reviewP;
+  await review.waitForSelector('#send:not([disabled])', { timeout: 30000 });
+  await review.click('#send');
+  const limite = Date.now() + 40000;
+  let copies = [];
+  while (Date.now() < limite && copies.length < 4) {
+    copies = (await journal())
+      .slice(debut)
+      .filter((l) => l.u.startsWith('/functions/v1/html-ingest') && l.html)
+      .map((l) => String(l.html));
+    if (copies.length < 4) await new Promise((r) => setTimeout(r, 300));
+  }
+  await ctx.close();
+  ok(
+    pages === 4 && copies.length === 4,
+    `quatre pages copiées et envoyées (${pages} étapes, ${copies.length} copies)`,
+  );
+  const fiche = copies.find((h) => h.includes('Poste') || h.includes('<h2>Fiche')) ?? copies[1] ?? '';
+  const conges = copies.find((h) => h.includes('Solde') || h.includes('<h2>Congés')) ?? copies[2] ?? '';
+  const attente = (h) => /class="attente"/.test(h.replace(/<style[\s\S]*?<\/style>/g, ''));
+  ok(
+    /Poste : Comptable/.test(fiche) && !attente(fiche),
+    `fiche chargée par fetch : la copie montre la fiche, pas l’indicateur d’attente (fiche : ${/Comptable/.test(fiche)}, attente : ${attente(fiche)})`,
+  );
+  ok(
+    /Solde : 12 jours/.test(conges) && !attente(conges),
+    `liste chargée par XMLHttpRequest : la copie montre la liste, pas l’indicateur d’attente (liste : ${/12 jours/.test(conges)}, attente : ${attente(conges)})`,
+  );
+  const liste = copies.find((h) => h.includes('<h1>Salariés')) ?? '';
+  ok(
+    /3 salariés/.test(liste) && !attente(liste),
+    `page chargée en entier : la copie montre ses données, pas l’indicateur d’attente (données : ${/3 salariés/.test(liste)}, attente : ${attente(liste)})`,
+  );
+  ok(
+    copies.filter(attente).length === 0,
+    `aucune copie n’a été prise pendant une attente (${copies.filter(attente).length} sur ${copies.length})`,
+  );
+  site.close();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

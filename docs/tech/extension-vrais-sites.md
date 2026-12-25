@@ -669,3 +669,83 @@ Banc relancé (`SITES=uikit,foundation`) :
 | --- | --- | --- | --- | --- |
 | UIkit | vidéo de fond, adresse « de fond » | 1 920 × 1 080 | 0 | Aucun encart, aucun texte |
 | Foundation | 3 vidéos écrites | 769 × 577, 433, 243 | 1 chacune | « Vidéo YouTube · Lire la vidéo », inchangé |
+
+### Banc du 25 décembre : cinq tableaux de bord et applications de gestion (HTML et Sandbox)
+
+Demande du chef : cinq sites riches jamais passés au banc. Scénarios : `e2e/banc/vrais-sites-lot24.cjs`. Aucune image
+dans le dépôt ; le seul compte utilisé est celui que la démo d'OrangeHRM publie sur sa page de connexion, lu dans la
+page au moment du banc. Extension 0.4.6, lecteur de `main` (b86caece), réglages L23 et L20 éteints comme dans le paquet.
+
+| Site | Ce que c'est | Gestes |
+| --- | --- | --- |
+| Grafana Play | Supervision : panneaux, menu repliable, cadres | Menu « Dashboards », dossier d'exemples |
+| Plausible (démo publique) | Mesure d'audience : courbe, onglets, filtres dans l'adresse | Onglet, filtre « Google », onglet « Countries » |
+| Sakai (PrimeVue) | Administration Vue : tableau paginé, graphiques sur canevas, fenêtre | Table, ligne, Chart, Crud, « New » |
+| Ant Design Pro | Administration React : 17 canevas, onglets, sous-menus | Onglet du graphique, deux pages du menu |
+| OrangeHRM (démo) | Ressources humaines : connexion, liste, fiche | Connexion, PIM, première fiche, Leave |
+
+Résultat, identique en HTML et en Sandbox :
+
+| Site | Pages | Envoi | Copie fixe (ressemblance) | Demandes sorties, copie fixe | Page vivante |
+| --- | --- | --- | --- | --- | --- |
+| Grafana Play | 2 à 3 | oui | 99,9 % | 0 | « Error loading Grafana » |
+| Plausible | 3 | oui | 100 % | 0 | Écran d'erreur du site |
+| Sakai | 5 | oui | 99,6 % | 0 | Toujours le tableau de bord, quelle que soit la page |
+| Ant Design Pro | 4 | oui | 99,9 % | 0 | Reste sur l'écran de chargement du site |
+| OrangeHRM | 5 | oui | 99,8 % | 0 | Fidèle (fiche, liste, congés) |
+
+**La copie fixe est fidèle sur les cinq sites** : menus, tableaux, graphiques sur canevas (carte en nid d'abeilles
+d'Ant Design Pro, camemberts de Sakai), fenêtre « Product Details » ouverte, thème sombre de Grafana. Les 10 envois
+ont réussi, sans erreur dans l'app à l'ouverture.
+
+#### Défaut de l'extension trouvé et corrigé : copie prise pendant le chargement
+
+Sur OrangeHRM, la liste des salariés et la fiche étaient copiées avec l'indicateur d'attente, vides. Cause : la copie
+attendait seulement que le DOM ne bouge plus pendant 0,5 s ; un indicateur animé en CSS ne change rien au DOM pendant
+que la page attend sa réponse. La page vivante, elle, montrait la fiche : la démo avait deux versions différentes.
+
+Correctif (`lib/liveRecorder.ts`, `lib/liveCapture.ts`, `entrypoints/htmlbar.content.ts`) : l'enregistreur de la page
+compte les demandes en cours (`fetch` et `XMLHttpRequest`) et ne transmet que ce nombre. La copie attend que la page
+soit calme **et** qu'aucune demande ne soit en cours, toujours 5 s au plus. Cela vaut après un clic et à l'arrivée sur
+une page chargée en entier. Une demande qui dure (fil de messages, attente longue) cesse de compter après 3 s : elle
+ne bloque rien. Test : `e2e/html-attente-donnees.e2e.cjs` (6 contrôles, rouge avant). Revérifié sur OrangeHRM : liste
+(26 fiches), fiche et congés sont copiés chargés.
+
+Limite : une demande partie avant l'installation de l'enregistreur (tout début du chargement) n'est pas comptée.
+
+#### Écarts qui ne relèvent pas de l'extension (page vivante, côté lecteur)
+
+1. **Grafana** : au démarrage, l'application lit `/bootdata`. L'enregistrement contient bien cette réponse (386 Ko),
+   sous l'adresse `/bootdata`. À la relecture, l'application la redemande avec les réglages de l'adresse
+   (`/bootdata?from=now-6h&to=now&timezone=utc`) : l'adresse ne correspond plus, la demande sort, l'application
+   affiche son erreur. S'y ajoute une erreur « Illegal invocation » dans son code. Piste pour le lecteur : retrouver
+   une réponse par son chemin quand les réglages diffèrent.
+2. **Plausible** : les chiffres sont lus par des demandes d'écriture (`POST …/query`). Par conception, l'extension
+   n'enregistre que les lectures (`GET`), jamais le corps d'une écriture : 3 réponses gardées seulement, et
+   l'application plante sans ses chiffres. Limite de conception, à connaître pour les sites qui lisent en `POST`
+   (requêtes de tableau de bord, GraphQL). La changer demanderait une décision du chef (sécurité).
+3. **Sakai** : chaque page vivante montre le tableau de bord, pas la page copiée, et 145 demandes sortent (morceaux
+   de code chargés à la demande, réglage L23 éteint). Deux conséquences vues : les pages ne correspondent pas à
+   l'étape, et les noms affichés viennent du vrai site à la relecture, sans remplacement.
+4. **Ant Design Pro** : l'écran de chargement du site ne part jamais, sans erreur et sans demande sortie, même avec
+   les scripts à la demande allumés (10 morceaux gardés, 2 Mo). Cause non trouvée.
+
+Tant que la page vivante d'un site échoue ainsi, le visiteur voit l'erreur du site à la place de la copie fixe, qui
+est bonne. À arbitrer par le chef avec le dev : garder la copie fixe quand la page vivante affiche une erreur ou ne
+démarre pas.
+
+#### Autres constats, laissés tels quels
+
+- **Noms de produits floutés** (Sakai) : dans un tableau dont la colonne s'appelle « Name », les noms de produits
+  (« Bamboo Watch ») sont pris pour des noms de personnes : 503 « données personnelles » annoncées. L'écran de
+  vérification permet de les garder. Par prudence, je n'ai pas assoupli la détection : à arbitrer.
+- **Page de connexion d'OrangeHRM** : la copie fixe floute la ligne « Username : … » publiée par la démo ; la page
+  vivante l'affiche, car ce texte vient du code du site, que l'enregistrement ne réécrit pas.
+- **Poids** : 6 à 7 Mo par page sur Sakai et 3,7 à 5,9 Mo sur Grafana, contre 0,4 Mo sur Plausible. Cause non
+  cherchée.
+- **Nom d'étape** : un clic sur une ligne de liste sans texte propre donne « Cliquez ici » et une page nommée
+  « OrangeHRM (2) ».
+- **Position dans la page** : sur Plausible, la troisième page a été copiée alors que le site était descendu vers
+  le bas ; la relecture du banc la montre en haut. Non vérifié dans le lecteur réel.
+- **Geste du banc** : le sélecteur de période de Grafana n'a pas été trouvé (bouton absent de l'accueil). C'est le
+  scénario, pas l'extension.
