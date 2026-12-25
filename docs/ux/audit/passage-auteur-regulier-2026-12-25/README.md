@@ -275,3 +275,16 @@ Restent ouverts :
 - **P3-a (P3) :** à 1440 px, dans Clés d'accès, le bouton « Créer une clé » de l'en-tête est un aplat rose pâle. Il ressemble à un bouton primaire désactivé. Attendu : le même style secondaire en contour que « Nouvelle démo » de l'en-tête (ON-03), pour toutes les pages où l'état vide porte l'action pleine.
 - **Validation :** quand la CI de 0e0cdb3a sera verte.
 - **Validé sur 64a87bc7 :** CI verte (15 succès), vérifiée par l'UX le 25/12 à 22 h 05 UTC. Sont clos : le lot P3, P3-a (bouton en contour vu à 1440 px, en clair et en sombre), VE-02-a, VE-02-b, le statut « Modifiée » et le correctif de l'Aperçu. Le passage de l'auteur régulier est entièrement clos.
+
+## ED-07 — P2 — « Ignorer » pour un nom repéré dans le texte d'une page HTML (25/12, question du dev via le chef)
+
+- **Constat :** un nom repéré dans le texte d'une page HTML peut être masqué, mais pas ignoré. Il revient donc à chaque publication tant qu'il est lisible, même quand c'est un faux positif (un nom de produit, par exemple).
+- **Décision :** oui, « Ignorer » comme pour les détections des captures (ED-01). Mêmes règles, même vocabulaire :
+  - dans l'éditeur, l'étiquette de la détection propose « Masquer » et « Ignorer » ;
+  - « Ignorer » affiche le message « Détection ignorée : Nom », annulable avec Ctrl Z ;
+  - la détection ignorée sort de l'alerte, et Publier dit « n détections ignorées » dans son bilan, avec « Voir » pour les revoir ;
+  - une détection ignorée le reste aux publications suivantes, tant que le texte qui l'a déclenchée ne change pas. Si ce texte change, elle redevient à vérifier ;
+  - dans le panneau, une détection ignorée peut être rétablie avec « Ne plus ignorer ».
+- **Garde-fous :**
+  - on ne propose pas « Tout ignorer » pour les noms ;
+  - les détections de forme sûre (e‑mail, téléphone, numéro de sécurité sociale) gardent « Ignorer », mais Publier les liste à part, sous le titre « Données ignorées à vérifier », dépliées d'office.
