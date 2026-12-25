@@ -602,3 +602,44 @@ carte admise reste à sa place dans l'enregistrement vivant. La liste des servic
   `e2e/html-cadres-admis.e2e.cjs` (5 contrôles, rouge avant ; les sites de vidéo et de carte y sont joués par le
   test, aucune requête ne sort).
 
+### Banc du 25 décembre : cadres admis sur cinq vrais sites, réglage allumé en local
+
+But : savoir si `WXT_LIVE_EMBEDS` peut être allumé dans le prochain paquet. Banc
+`apps/extension/e2e/banc/cadres-admis-vrais-sites.cjs` (hors CI) : cinq pages publiques de documentation dont le
+code source contient une vidéo ou une carte intégrée, capturées en Sandbox, envoyées au faux serveur, puis rejouées
+avec le lecteur de `main` (`buildLiveHost`). Aucune connexion, rien de payant ; les images sont restées hors du dépôt.
+
+| Site | Cadres écrits dans la page | Gardés | Retirés à tort | Enregistrement (document + scripts) | À la relecture |
+|---|---|---|---|---|---|
+| Bootstrap (aide « Ratios ») | 1 vidéo YouTube | 1 | 0 | 0,65 Mo | Encart « Vidéo YouTube · Lire la vidéo », à la taille du cadre (728 × 410) |
+| Tailwind (aide « aspect-ratio ») | 1 vidéo YouTube | 1 | 0 | 4,2 Mo | Encart, 488 × 275 |
+| Foundation (aide « Responsive embed ») | 3 vidéos YouTube | 3 | 0 | 2,6 Mo | Trois encarts, aux tailles d'origine |
+| UIkit (aide « Cover ») | 1 vidéo YouTube (fond d'écran) | 1 | 0 | 1,4 Mo | Encart, étiré à 1 920 × 1 080 comme la vidéo de fond |
+| MDBootstrap (aide « Google maps ») | 4 cartes Google Maps | 4 | 0 | 5,9 Mo | Les quatre cartes s'affichent et répondent |
+
+Constats :
+
+- **Dix cadres admis sur dix sont gardés**, avec leur adresse canonique (les paramètres `rel`, `enablejsapi`,
+  `origin`, `autoplay` et les identifiants de suivi disparaissent). **Aucun retiré à tort, aucun gardé à tort.**
+- **Taille : sans effet mesurable.** Un cadre gardé pèse une balise, environ 150 octets.
+- **Rendu des vidéos** : le lecteur ne charge pas la vidéo dans la page rejouée ; il pose son encart à la place et
+  ouvre la vidéo par-dessus au clic. Le navigateur note un refus de sa règle de sécurité : c'est ce garde-fou, voulu.
+- **Rendu des cartes** : la vraie carte se charge depuis Google à la lecture, comme sur le site.
+- Sans le réglage, ces dix cadres laissent un trou dans la page rejouée.
+
+Limites vues, à connaître avant d'allumer :
+
+1. **Vidéo utilisée comme fond d'écran** (UIkit) : l'encart « Lire la vidéo » remplace un décor et occupe tout le
+   bandeau. Ce n'est pas faux, mais c'est plus voyant que l'original. À regarder par la lead UX.
+2. **Lecteur créé par un script** (une vidéo de Foundation, posée par l'API de YouTube) : il n'est pas écrit dans
+   la page, donc pas gardé par ce lot, et il ne revient pas à la lecture. Sa place reste vide, comme aujourd'hui.
+3. **Ancienne forme d'intégration de Google Maps** (`maps.google.com/maps?q=…&output=embed`, vue sur une autre page
+   de MDBootstrap) : elle n'est pas dans la liste commune, donc retirée. À ajouter ou non par le dev, dans
+   `packages/core`.
+4. **OpenStreetMap** : aucune des pages publiques sondées n'en avait dans son code source. Ce service n'est couvert
+   que par les tests (`lib/liveCapture.test.ts`, `e2e/html-cadres-admis.e2e.cjs`).
+5. Cadres non admis (publicité, contrôle anti-robot) : bien retirés.
+
+Avis : **le réglage peut être allumé dans le prochain paquet.** Aucun défaut de l'extension sur ces cinq sites ; les
+points 1 à 3 relèvent du lecteur, de l'interface ou de la liste commune.
+
