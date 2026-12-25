@@ -123,7 +123,11 @@ function MoveDialog({
             ))}
           </Select>
           {/* L27-09 : un dossier restreint cache les démos à des membres */}
-          {lost > 0 && <p className="fd-help">{t('demos.sel.moveWarn', { count: lost })}</p>}
+          {lost > 0 && (
+            <p className="fd-help">
+              {t(one ? 'folderAccess.moveWarn' : 'demos.sel.moveWarn', { count: lost })}
+            </p>
+          )}
         </>
       }
       confirmLabel={t('demos.sel.moveConfirm')}
