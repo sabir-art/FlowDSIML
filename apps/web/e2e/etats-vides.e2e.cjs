@@ -25,7 +25,8 @@ const PAGES = [
   ['/settings/integrations?categorie=connectees', 'Aucune connexion active', 'Voir les intégrations'],
   ['/settings/downloads', 'Aucun téléchargement pour l’instant'],
   // Pages de liste
-  ['/', 'Créez votre première démo', 'Nouvelle démo|Voir un exemple', true],
+  // ON-02 : sous 1 024 px, un lien texte « Prise en main » s'ajoute sous les boutons
+  ['/', 'Créez votre première démo', 'Nouvelle démo|Voir un exemple', true, 'Prise en main · 0/6'],
   ['/sandbox', 'Aucun Sandbox', 'Nouveau Sandbox', true],
   ['/learners', 'Aucune formation pour l’instant', 'Créer une formation'],
   ['/analytics?tab=leads', 'Aucun lead pour l’instant', 'Ajouter un formulaire'],
@@ -64,7 +65,7 @@ const EMPTY = [
       });
       await ctx.addInitScript((t) => localStorage.setItem('fd.theme', t), theme);
       const bad = [];
-      for (const [route, title, extra, headSame] of PAGES) {
+      for (const [route, title, extra, headSame, lien = ''] of PAGES) {
         const page = await ctx.newPage();
         page.on('pageerror', (e) => errors.push(e.message));
         const state = seed();
@@ -116,10 +117,13 @@ const EMPTY = [
           ]
             .map(name)
             .filter(Boolean);
+          const shown = [...el.querySelectorAll(':is(button, a)')].filter((x) => x.getClientRects().length);
           const t = el.querySelector('.fd-es__title');
           const p = el.querySelector('.fd-es__body');
           return {
-            own: [...el.querySelectorAll(':is(button, a)')].map(name),
+            // Affichés à cette largeur : les boutons, et à part le lien texte
+            own: shown.filter((x) => !x.matches('.onb-link')).map(name),
+            links: shown.filter((x) => x.matches('.onb-link')).map(name),
             head,
             hidden: ill?.getAttribute('aria-hidden') === 'true',
             text: (ill?.textContent ?? 'absente').trim(),
@@ -136,6 +140,9 @@ const EMPTY = [
         });
         if (m.own.join('|') !== (extra ?? ''))
           bad.push(`${where} : boutons de l’état vide « ${m.own.join(', ')} » (attendu « ${extra ?? ''} »)`);
+        const lienAttendu = width < 1024 ? lien : '';
+        if (m.links.join('|') !== lienAttendu)
+          bad.push(`${where} : lien « ${m.links.join(', ')} » (attendu « ${lienAttendu} »)`);
         // L'action principale est celle de l'en-tête (même nom ; même fenêtre : etat-vide-actions.e2e)
         if (headSame && !m.head.some((h) => h === m.own[0] || h.startsWith(m.own[0])))
           bad.push(`${where} : « ${m.own[0]} » absente de l’en-tête (${m.head.join(', ')})`);

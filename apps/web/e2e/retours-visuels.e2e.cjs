@@ -160,10 +160,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000002';
       ).length,
       toasts: [...document.querySelectorAll('.toasts .toast-text')].filter((x) => x.textContent.trim())
         .length,
-      check: !!document
-        .querySelector('#sh-pub')
-        ?.closest('.fd-copy')
-        ?.querySelector('.fd-copy__btn.is-ok svg'),
+      check: !!document.querySelector('#sh-copy svg.lucide-check'),
     }));
     ok(
       m.status === 1 && m.toasts === 0 && m.check,

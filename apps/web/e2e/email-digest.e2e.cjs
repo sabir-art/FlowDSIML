@@ -46,9 +46,9 @@ async function prefsOf(page) {
     const page = await open(seed());
     const prefs = await prefsOf(page);
     ok(
-      (await prefs.getByRole('switch', { name: /par e-mail/ }).count()) === 0 &&
-        !/Bientôt|Par e-mail/.test(await prefs.innerText()),
-      'sans BREVO_API_KEY : colonne «\u202fPar e-mail\u202f» absente, aucun «\u202fBientôt\u202f»',
+      (await prefs.getByRole('switch', { name: /par e‑mail/ }).count()) === 0 &&
+        !/Bientôt|Par e‑mail/.test(await prefs.innerText()),
+      'sans BREVO_API_KEY : colonne «\u202fPar e‑mail\u202f» absente, aucun «\u202fBientôt\u202f»',
     );
     await page.close();
   }
@@ -59,15 +59,15 @@ async function prefsOf(page) {
     state.brevoKey = true;
     const page = await open(state);
     const prefs = await prefsOf(page);
-    const sw = prefs.getByRole('switch', { name: 'Réponses, par e-mail', exact: true });
-    await prefs.getByText('Au plus un e-mail par heure.', { exact: false }).waitFor();
+    const sw = prefs.getByRole('switch', { name: 'Réponses, par e‑mail', exact: true });
+    await prefs.getByText('Au plus un e‑mail par heure.', { exact: false }).waitFor();
     ok(
       !(await sw.isDisabled()) && !(await sw.isChecked()),
       'avec la clé : option active, désactivée par défaut',
     );
     ok(
       (await prefs.locator('#nt-freq-h').innerText()).includes(
-        'Le résumé regroupe vos notifications non lues. Lien de désinscription dans chaque e-mail.',
+        'Le résumé regroupe vos notifications non lues. Lien de désinscription dans chaque e‑mail.',
       ),
       'aide sous l’option',
     );
@@ -102,10 +102,10 @@ async function prefsOf(page) {
     state.tables.notification_settings = [{ user_id: state.user.id, prefs: {}, email: true }];
     const page = await open(state);
     await page.goto(`${APP}/#/unsubscribe/${TOK}`);
-    await page.getByText('Vous ne recevrez plus de notifications par e-mail.').waitFor();
+    await page.getByText('Vous ne recevrez plus de notifications par e‑mail.').waitFor();
     ok(
       (await page.locator('main, body').first().innerText()).includes(
-        'Vous ne recevrez plus de notifications par e-mail. Pour les réactiver, ouvrez TutoClick, cliquez sur la cloche des notifications, puis sur «\u202fPréférences\u202f».',
+        'Vous ne recevrez plus de notifications par e‑mail. Pour les réactiver, ouvrez TutoClick, cliquez sur la cloche des notifications, puis sur «\u202fPréférences\u202f».',
       ) && state.tables.notification_settings[0].email === false,
       'désinscription : option désactivée, confirmation affichée',
     );

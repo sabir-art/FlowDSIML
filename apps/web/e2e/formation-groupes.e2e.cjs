@@ -120,7 +120,7 @@ const GROUP = 'Session du 12 novembre';
   ]);
   ok(
     (await read(tpl)).startsWith('prénom;nom;e-mail;groupe'),
-    'n° 2 : modèle prénom ; nom ; e-mail ; groupe',
+    'n° 2 : modèle prénom ; nom ; e‑mail ; groupe',
   );
   // Recette UX du 23/11 : l'erreur du fichier se lit dans la zone, comme au glossaire
   const zone = dlg.getByRole('group', { name: /Fichier/ });
@@ -179,7 +179,7 @@ const GROUP = 'Session du 12 novembre';
     cellCss.group === 'nowrap' &&
       cellCss.email === 'ellipsis' &&
       cellCss.title === 'camille@structure.example',
-    'Lead UX : groupe sur une ligne, e-mail tronqué avec infobulle',
+    'Lead UX : groupe sur une ligne, e‑mail tronqué avec infobulle',
   );
   const status = await dlg.locator('.sh-import-preview [role=status]').textContent();
   ok(
@@ -195,10 +195,10 @@ const GROUP = 'Session du 12 novembre';
     'n° 2 : groupe du fichier, sinon groupe choisi pour l’import',
   );
   ok(
-    cells[2][4] === 'E-mail invalide' &&
+    cells[2][4] === 'E‑mail invalide' &&
       cells[3][4] === 'Doublon dans le fichier' &&
-      cells[4][4] === 'Déjà un lien pour cet e-mail',
-    'n° 2 : erreurs par ligne (e-mail invalide, doublon, lien existant)',
+      cells[4][4] === 'Déjà un lien pour cet e‑mail',
+    'n° 2 : erreurs par ligne (e‑mail invalide, doublon, lien existant)',
   );
   const axe = await new AxeBuilder({ page })
     .include('[role=dialog]')

@@ -7,7 +7,7 @@ import {
   type CSSProperties,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useToast } from '../../components/Toast';
+import { noteImport } from './ImportNotice';
 import { freeSpotlightRadius, themeSchema, MASK_INTENSITY } from '@flowdsiml/manifest';
 import {
   beaconCenter,
@@ -847,7 +847,6 @@ function ToCaptureCanvas({
   readOnly?: boolean;
 }) {
   const { t } = useTranslation();
-  const toast = useToast();
   const file = useRef<HTMLInputElement>(null);
   const todo = editor.steps.filter((s) => s.to_capture && !s.image_path);
   const n = todo.findIndex((s) => s.id === step.id) + 1;
@@ -881,10 +880,7 @@ function ToCaptureCanvas({
                 const f = e.target.files?.[0];
                 e.target.value = '';
                 // REV-07 : avertissement à l'import (aucune détection automatique)
-                if (f)
-                  void editor
-                    .captureStep(step.id, f)
-                    .then((r) => r && toast(t('editor.importWarn'), undefined, { tone: 'warning' }));
+                if (f) void editor.captureStep(step.id, f).then((r) => r && noteImport(editor.demo!.id));
               }}
             />
             <p className="canvas-tocapture-help">

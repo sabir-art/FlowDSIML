@@ -53,7 +53,7 @@ const TXT = {
     create: 'Créer une démo',
     createHelp: 'Capturez votre logiciel avec l’extension, ou importez des écrans.',
     // ON-01 : le bouton est dans l'état vide, à gauche du panneau
-    createLeft: 'Commencez par votre première démo, à gauche',
+    createLeft: 'Commencez par votre première démo, à\u00a0gauche',
     capture: 'Capturer',
     soon: 'Bientôt',
     example: 'Voir un exemple',
@@ -352,6 +352,9 @@ const ok = (c, l) => {
       const empty = page.locator('.fd-es').first();
       await empty.waitFor();
       const labels = await empty.getByRole('button').allInnerTexts();
+      // ON-01 : sous 768 px la pastille est dans « ⋯ » ; l'état vide porte un lien texte avec le vrai compte
+      const lien = folded ? (labels.pop() ?? '').trim() : null;
+      if (folded) ok(/^\S.* · 0\/6$/.test(lien) && lien.startsWith(T.onb), `${tag} ON-01 : lien « ${lien} »`);
       ok(
         labels.length === 2 && labels[0].trim() === T.newDemo && labels[1].trim() === T.example,
         `${tag} état vide de Démos : « ${T.newDemo} » puis « ${T.example} » (${labels.join(' | ')})`,
@@ -363,8 +366,22 @@ const ok = (c, l) => {
         ((await page.locator('#onb-panel').count()) === 1) === seul,
         `${tag} ON-01 : première arrivée, prise en main ${seul ? 'ouverte à droite' : 'fermée, l’accueil est visible'}`,
       );
+      ok(
+        (await page.locator('.fd-page-header .fd-btn--primary').count()) === 0 &&
+          (await empty.locator('.fd-btn--primary').count()) === 1,
+        `${tag} ON-01 : liste vide, un seul bouton plein, celui de l’état vide`,
+      );
       if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
         if (folded) {
+          // Le lien ouvre le tiroir ; à la fermeture, il reprend le focus
+          await empty.locator('.onb-link').click();
+          await page.getByRole('dialog', { name: T.onb }).waitFor();
+          await page.keyboard.press('Escape');
+          await page.getByRole('dialog', { name: T.onb }).waitFor({ state: 'detached' });
+          ok(
+            await empty.locator('.onb-link').evaluate((el) => el === document.activeElement),
+            `${tag} ON-01 : le lien ouvre le tiroir, puis reprend le focus`,
+          );
           await page.locator('.topbar .fd-page-header__more').click();
           await page
             .locator('.fd-page-header__menu')

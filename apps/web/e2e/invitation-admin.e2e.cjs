@@ -190,7 +190,7 @@ const rows = (p) =>
             `${tag} : raison seule, sans date (${norm(x.detail)})`,
           );
           ok(
-            /^Le service d’e-mail était indisponible : l’invitation n’est pas partie\. Le \d+ \S+\.$/.test(
+            /^Le service d’e‑mail était indisponible : l’invitation n’est pas partie\. Le \d+ \S+\.$/.test(
               norm(x.subTitle || ''),
             ),
             `${tag} : date et phrase complète en infobulle (« ${norm(x.subTitle || '')} »)`,
@@ -205,7 +205,7 @@ const rows = (p) =>
         if (x.email === 'sofia@acme.example')
           ok(
             norm(x.pillTitle || '') ===
-              'Le service d’e-mail était indisponible : l’invitation n’est pas partie.' &&
+              'Le service d’e‑mail était indisponible : l’invitation n’est pas partie.' &&
               x.pillDesc === x.pillTitle,
             `${tag} : phrase complète sur la pastille (title et aria-description)`,
           );
@@ -290,7 +290,7 @@ const rows = (p) =>
     const inv = state.tables.invitations.find((i) => i.email === 'marc@acme.example');
     ok(
       inv.role === 'viewer' && !!inv.sent_at && (state.inviteEmails || []).some((m) => m.email === inv.email),
-      'renvoi : rôle conservé, e-mail parti',
+      'renvoi : rôle conservé, e‑mail parti',
     );
     ok(Date.parse(inv.expires_at) > Date.now() + 13.9 * 24 * H, 'renvoi : expiration à 14 jours');
     await ctx.close();

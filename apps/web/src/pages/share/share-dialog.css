@@ -2,8 +2,10 @@
    L'ordre des imports est l'ordre prouvé des règles : ne pas le changer sans preuve.
    Une règle nouvelle va dans la feuille de sa famille (docs/tech/css-ou-ranger.md) :
    - share-dialog-fenetre.css : fenêtre Partager à deux volets : menu, en-tête, bandeaux (shd-*)
+   - share-dialog-avant.css : avant la première publication et « Démo publiée ! » (shb-*)
    - share-dialog-integrer.css : mode Intégrer : schémas, code, aperçu (she-*)
    - share-dialog-liens.css : modes Lien, Liens personnalisés, Page de la démo et Exporter (shl-*, shp-*, sh-*, shg-*, shx-*) */
 @import './share-dialog-fenetre.css';
+@import './share-dialog-avant.css';
 @import './share-dialog-integrer.css';
 @import './share-dialog-liens.css';

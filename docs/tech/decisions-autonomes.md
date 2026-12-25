@@ -4057,3 +4057,62 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Domaine seul (D20) : pas de case, comme aujourd'hui.
 - Noté : le champ mot de passe partagé a le rôle `combobox` sur un champ `password`. axe le relève en bonne pratique,
   hors règles WCAG ; le test de la fenêtre contrôle les règles WCAG, comme les autres tests de ce champ.
+
+## SH-01 : Partager avant et après la publication (25/12)
+
+- Règle UX et chef (D12) : avant la première publication, seul « Accès » s'ouvre. Les autres modes, « Exporter »
+  compris, sont grisés avec la raison. Une démo dépubliée garde le bandeau et tous ses modes.
+- Décidé seul : si l'accès choisi n'est pas encore enregistré (mot de passe non saisi, aucun invité, aucun domaine),
+  « Publier » est inactif, avec la raison. Sinon la démo partirait en ligne avec l'accès précédent.
+- Décidé seul : « Publier » reste collé en bas de la fenêtre quand une carte dépliée allonge la page ; les réglages
+  repliés s'ouvrent d'office s'il y a déjà une date d'expiration.
+- Après la publication, l'ordre devient : réussite, lien, adresse, accès, paramètres d'URL, confirmation RGPD. Le focus
+  arrive sur « Copier le lien ».
+- À 390 px, publier ouvre aussi Partager. Avant, un simple message s'affichait et le focus allait sur « Voir la démo ».
+
+## SH-02 : lien lisible et adresse personnalisée (25/12)
+
+- Règle UX : lien raccourci au milieu à l'écran, entier dans l'infobulle, le nom accessible et la copie.
+- Décidé seul : seul un identifiant est coupé ; une adresse personnalisée reste lisible en entier. Ctrl + C dans le
+  champ copie aussi le lien entier.
+- Décidé seul : l'aperçu sous « Nom dans l'adresse » garde « /#/l/ », la vraie forme de l'adresse, car on peut la
+  recopier à la main. La maquette montre une forme sans « # » qui n'existe pas aujourd'hui.
+- SH-03 : le champ du lien garde aussi « /#/ ». Le lecteur ne lit que cette partie : sans elle, l'adresse recopiée
+  n'ouvre rien. Champ, aperçu et copie montrent la même forme.
+- « L'ancienne adresse redirige… » n'apparaît que lorsqu'on change un nom déjà enregistré.
+
+## ON-01, complément : lien de l'état vide et ouverture unique (25/12)
+
+- Règle UX : le panneau s'ouvre seul une seule fois, à la première arrivée. Sous 1 024 px, l'état vide de Démos porte le
+  lien « Prise en main · 0/6 ». Liste vide : « Nouvelle démo » de l'en-tête n'est plus un bouton plein.
+- Décidé seul : un panneau ouvert à la main reste ouvert à la visite suivante, comme avant ; seule l'ouverture
+  automatique ne se répète pas.
+- Conséquence à 390 px : liste vide, « Nouvelle démo » de l'en-tête passe dans « ⋯ » (règle du 24/12 : sans bouton
+  plein, aucune action dans la ligne). Celui de l'état vide est à l'écran.
+- Sandbox vide n'est pas touché : la règle vise Démos.
+
+## PB-02 à PB-04 : accès de départ d'une démo neuve (25/12)
+
+- Demande UX et chef (PB-03, D12) : quand les règles de l'espace interdisent le lien ouvert, une démo neuve naît en accès
+  permis et la fenêtre Publier coche cet accès. Migration 20261225130000.
+- Ordre décidé seul : par domaine (celui de l'auteur, hors messagerie grand public), sinon sur invitation. Si seul le mot
+  de passe est permis, rien n'est posé : il se choisit dans la fenêtre Publier.
+- Sans règle de l'espace, rien ne change : première démo par domaine (D20), les suivantes en lien.
+- Décidé seul : les brouillons jamais publiés suivent aussi quand les règles changent. Une démo publiée garde son accès.
+- Décidé seul : la base applique aussi ces règles à la première publication ; `regles_partage.test.sql` est aligné.
+- « Sur invitation » sans invité, ou « Par domaine » sans domaine : « Publier » attend, avec la raison.
+
+## Lot A, point 13 : « e‑mail » ne se coupe plus (25/12)
+
+- Règle UX : trait d'union insécable (U+2011) dans tous les textes affichés par l'app. Un test de `fr.json` le garde.
+- La police de l'app n'avait pas ce caractère : il reprend le dessin du trait d'union (README des polices).
+- Gardent le trait d'union ordinaire : e-mails envoyés, en-têtes des fichiers CSV, fichier « lisez-moi » de l'export,
+  textes par défaut du formulaire (enregistrés dans la démo et lus par le lecteur, dont la police n'a pas U+2011).
+- Les recherches des menus et des variables, et l'import CSV, traitent les deux traits d'union de la même façon.
+- Hors du lot : lecteur public, extension, pages légales et articles d'aide.
+
+## Lot A, point 14 : l'avis d'import ne couvre plus rien (25/12)
+
+- Règle UX : l'avis se place dans le flux, au-dessus de la liste des étapes. À 390 px, il est en tête de la page.
+- Décidé seul : même place pour une image remplacée ou ajoutée dans l'éditeur ; les imports à la suite s'additionnent.
+- L'avis reste jusqu'à sa croix. Colonne des étapes repliée (48 px) : il n'y tient pas, il reste un toast en bas.

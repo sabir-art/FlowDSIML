@@ -118,7 +118,9 @@ export function onboardingProgress(state: State | null, admin: boolean, editor: 
 /**
  * Préférence « panneau ouvert », gardée par personne et par espace. Sans choix encore fait, le panneau
  * s'ouvre si `defaultOpen` (première visite d'un espace tout neuf par son propriétaire ou un admin).
- * ON-01 : en tiroir (`drawer`), il couvrirait la page. Il ne s'ouvre jamais seul, et son ouverture n'est pas gardée.
+ * ON-01 : il ne s'ouvre seul qu'une fois, à la première arrivée ; aux visites suivantes il reste fermé, même s'il n'a
+ * pas été fermé à la main. En tiroir (`drawer`), il couvrirait la page : il ne s'ouvre jamais seul, et son ouverture
+ * n'est pas gardée.
  */
 export function useOnboardingOpen(wsId: string, defaultOpen: boolean, drawer: boolean) {
   const key = `fd.onb.open.${wsId}`;
@@ -132,12 +134,12 @@ export function useOnboardingOpen(wsId: string, defaultOpen: boolean, drawer: bo
   });
   const [drawerOpen, setDrawerOpen] = useState(false);
   const open = drawer ? drawerOpen : (choice ?? defaultOpen);
-  // La première ouverture par défaut devient le choix gardé
+  // Ouverture seule : montrée maintenant, gardée « fermée » pour la visite suivante
   useEffect(() => {
     if (drawer || choice !== null || !defaultOpen) return;
     setOpenState(true);
     try {
-      localStorage.setItem(key, '1');
+      localStorage.setItem(key, '0');
     } catch {
       /* préférence non gardée */
     }
@@ -225,6 +227,23 @@ export function OnboardingButton({
   );
 }
 
+/**
+ * ON-02 : sous 1 024 px, la pastille n'a plus son nom ; sous 768 px, elle est rangée dans « ⋯ » (r109 B5). Tant que la prise en main n'est ni finie ni
+ * masquée, l'état vide de Démos porte ce lien texte, « Prise en main · 0/6 », qui ouvre le tiroir.
+ */
+export function OnboardingLink({ onb, onOpen }: { onb: Onboarding; onOpen: () => void }) {
+  const { t } = useTranslation();
+  const { current, can } = useWorkspace();
+  const admin = current?.role === 'owner' || current?.role === 'admin';
+  const p = onboardingProgress(onb.state, admin, can('demo.edit'));
+  if (!p || p.complete || onb.state?.hiddenAt) return null;
+  return (
+    <button type="button" className="mk-link-inline onb-link" aria-haspopup="dialog" onClick={onOpen}>
+      {t('onb.link', { n: p.n, total: p.total })}
+    </button>
+  );
+}
+
 export function OnboardingPanel({
   onb,
   drawer,
@@ -267,6 +286,7 @@ export function OnboardingPanel({
   useEffect(() => {
     if (!drawer) return;
     const el = panel.current;
+    const opener = document.activeElement as HTMLElement | null;
     el?.querySelector<HTMLElement>('button')?.focus();
     const onKey = (e: KeyboardEvent) => {
       // Une fenêtre modale ouverte par-dessus (« Nouvelle démo ») garde Échap et Tab
@@ -296,10 +316,10 @@ export function OnboardingPanel({
       document.removeEventListener('keydown', onKey);
       // r109 B5 : barre compacte, le bouton est replié dans « Plus d'actions » ; le focus revient à ce menu
       const toggle = document.getElementById('onb-toggle');
-      (toggle?.getClientRects().length
-        ? toggle
-        : document.querySelector<HTMLElement>('.fd-page-header__more')
-      )?.focus();
+      const shown = [opener?.closest<HTMLElement>('.onb-link'), toggle].find(
+        (x) => x?.isConnected && x.getClientRects().length,
+      );
+      (shown ?? document.querySelector<HTMLElement>('.fd-page-header__more'))?.focus();
     };
   }, [drawer, onClose]);
 

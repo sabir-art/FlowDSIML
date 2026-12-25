@@ -496,7 +496,7 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
     await p.waitForTimeout(600);
     ok(tc().published.style === 'contrast', 'L14-08 : publication');
     ok(
-      (await p.getByRole('radio', { name: /Par domaine e-mail|Sur invitation/ }).count()) === 0 &&
+      (await p.getByRole('radio', { name: /Par domaine e‑mail|Sur invitation/ }).count()) === 0 &&
         (await p.getByText('Bientôt').count()) === 0,
       'r127 : domaine et invitation absents, plus aucun « Bientôt »',
     );

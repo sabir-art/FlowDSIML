@@ -178,6 +178,8 @@ export function Menu({
     v
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
+      // « e‑mail » s'écrit avec un trait d'union insécable (U+2011) : la saisie au clavier le trouve aussi
+      .replace(/\u2011/g, '-')
       .toLowerCase();
   const needle = fold(q.trim());
   const shown = search

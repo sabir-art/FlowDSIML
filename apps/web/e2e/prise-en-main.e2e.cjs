@@ -379,6 +379,12 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
         new RegExp(`^Prise en main\\s*0/${T}`).test(await n.locator('#onb-toggle').textContent()),
       `espace neuf (0/${T}) : panneau ouvert à la première visite du propriétaire`,
     );
+    // ON-01 : ouvert seul une seule fois ; laissé ouvert, il ne se rouvre pas à la visite suivante
+    await n.reload();
+    await n.locator('#onb-toggle').waitFor();
+    ok((await np.count()) === 0, 'espace neuf : visite suivante, le panneau ne se rouvre pas seul');
+    await n.locator('#onb-toggle').click();
+    await np.waitFor();
     await np.getByRole('button', { name: 'Fermer le panneau' }).click();
     await n.reload();
     await n.locator('#onb-toggle').waitFor();

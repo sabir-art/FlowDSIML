@@ -26,7 +26,7 @@ export function PublishAudience({
   current: Audience;
   value: Audience;
   onChange: (v: Audience) => void;
-  /** Domaines de l'accès « Par domaine e-mail », prêts à afficher (« ml-exemple.fr et @ml-voisine.fr »). */
+  /** Domaines de l'accès « Par domaine e-mail », prêts à afficher (« ml-exemple.fr et @ml-voisine.fr » : le premier « @ » est dans le texte). */
   domains: string;
   /** Raison pour laquelle un accès ne peut pas être choisi (règles de l'espace, liens publics désactivés). */
   offReason: (a: Audience) => string | null;
@@ -43,7 +43,10 @@ export function PublishAudience({
   if (!list.includes(current)) list.push(current);
   const text = (a: Audience) => {
     if (a === 'domain')
-      return { name: t('access.mode.domain'), help: t('editor.gdpr.audDomainHelp', { domains }) };
+      return {
+        name: t('access.mode.domain'),
+        help: domains ? t('editor.gdpr.audDomainHelp', { domains }) : t('access.modeHelp.domain'),
+      };
     if (a === 'invite') return { name: t('access.mode.invite'), help: t('access.modeHelp.invite') };
     return { name: t(`access.mode.${a}`), help: t(`editor.gdpr.aud.${a}`) };
   };

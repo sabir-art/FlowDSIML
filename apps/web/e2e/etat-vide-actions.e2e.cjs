@@ -65,9 +65,14 @@ const EMPTY = ['demos', 'steps', 'hotspots', 'api_keys', 'invitations', 'learnin
     const page = await open(route);
     const es = page.locator('.fd-es');
     const fromEmpty = await dialogOf(page, es.getByRole('button', { name: label }));
+    // ON-03 : liste vide, « Nouvelle démo » de l'en-tête est secondaire ; barre compacte, elle est dans « ⋯ »
+    const replie = route === '/' && WIDTH < 768;
+    if (replie) await page.getByRole('button', { name: 'Actions de la page' }).click();
     const fromHead = await dialogOf(
       page,
-      page.locator('.fd-page-header, .stg-page__acts').getByRole('button', { name: head }).first(),
+      replie
+        ? page.locator('.fd-page-header__menu').getByRole('menuitem', { name: head })
+        : page.locator('.fd-page-header, .stg-page__acts').getByRole('button', { name: head }).first(),
     );
     ok(
       !!fromEmpty && fromEmpty === fromHead,
@@ -76,7 +81,8 @@ const EMPTY = ['demos', 'steps', 'hotspots', 'api_keys', 'invitations', 'learnin
     if (route === '/') {
       // Disposition : centrées, 8 px entre elles, sur une ligne (elles tiennent à 390 px)
       await settle(page);
-      const box = await es.locator('.fd-es__action > *').evaluateAll((l) =>
+      // Le lien « Prise en main » (ON-01, sous 768 px) vient dessous : les deux boutons seuls
+      const box = await es.locator('.fd-es__action > :not(.onb-link)').evaluateAll((l) =>
         l.map((x) => {
           const r = x.getBoundingClientRect();
           return { l: r.left, r: r.right, t: Math.round(r.top) };

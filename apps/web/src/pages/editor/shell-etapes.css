@@ -450,3 +450,27 @@
   line-height: 18px;
   -webkit-line-clamp: 1;
 }
+
+/* Avis d'import : dans le flux, au-dessus de la liste des étapes (et en tête de la vue étroite) */
+.rail-import {
+  flex: none;
+}
+.mk .rail > .rail-import {
+  padding: 0 12px;
+}
+.rail-import__box {
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 8px 4px 8px 12px;
+  font-size: 13px;
+}
+.rail-import__box > .fd-btn {
+  flex: none;
+  margin-left: auto;
+}
+.editor-narrow__body > .rail-import:empty {
+  display: none;
+}
+.editor-narrow__body .rail-import__box {
+  margin-bottom: 0;
+}

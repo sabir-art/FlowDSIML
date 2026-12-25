@@ -344,7 +344,7 @@ function webhooksState() {
   // ===== Partager › Liens personnalisés › Importer (CSV) : Prêt, erreurs =====
   const IMPORT = {
     Prêt: 'vert',
-    'E-mail invalide': 'framboise',
+    'E‑mail invalide': 'framboise',
     'Doublon dans le fichier': 'framboise',
     'Prénom ou nom manquant': 'framboise',
   };
@@ -372,7 +372,7 @@ function webhooksState() {
     }));
     ok(
       rows.map((r) => r.label).join('|') ===
-        'Prêt|E-mail invalide|Doublon dans le fichier|Prénom ou nom manquant|E-mail invalide',
+        'Prêt|E‑mail invalide|Doublon dans le fichier|Prénom ou nom manquant|E‑mail invalide',
       `Import ${theme} : une pastille par erreur (${rows.map((r) => r.label).join(' | ')})`,
     );
     checkBadges(ok, rows, IMPORT, `Import ${theme}`);
@@ -381,7 +381,7 @@ function webhooksState() {
       .last()
       .evaluate((tr) => tr.lastElementChild.textContent);
     ok(
-      last === 'Prénom ou nom manquant · E-mail invalide',
+      last === 'Prénom ou nom manquant · E‑mail invalide',
       `Import ${theme} : erreurs séparées pour la lecture`,
     );
     // Recette : 4 px entre deux pastilles empilées, au moins 8 px à droite de la colonne Contrôle

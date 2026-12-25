@@ -12,6 +12,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
+import { noteImport } from '../editor/ImportNotice';
 import { useExtensionCardShown } from '../../components/ExtensionCard';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { EXTENSION_URL } from '../../lib/env';
@@ -85,6 +86,7 @@ import { publicDemoUrl } from '../../lib/embed';
 import { createDemoFromImages } from './importImages';
 import {
   OnboardingButton,
+  OnboardingLink,
   OnboardingPanel,
   onboardingProgress,
   useOnboarding,
@@ -604,7 +606,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     );
     if (!id) return;
     setNewOpen(false);
-    toast(t('editor.importWarnMany', { count: files.length }), undefined, { tone: 'warning' });
+    noteImport(id, files.length);
     // L38-8 : l'éditeur s'ouvre en mode guidé (outil Hotspot et aide)
     navigate(`/demos/${id}/edit?guide=1`);
   }
@@ -795,7 +797,8 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
             {/* L'action de création reste dans l'en-tête, même liste vide ; r109 A1 la reprend dans l'état vide */}
             {editable && (
               <Button
-                variant="primary"
+                /* ON-01 : liste vide, le seul bouton plein est celui de l'état vide */
+                variant={noDemos && !sandbox ? 'default' : 'primary'}
                 icon={<Plus />}
                 /* Sous 768 px le libellé visible est court ; le nom accessible reste complet */
                 aria-label={sandbox ? t('sandboxPage.new') : t('demos.new')}
@@ -1408,6 +1411,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                       <Button variant="default" icon={<Play />} onClick={() => setExample(true)}>
                         {t('demos.empty.example')}
                       </Button>
+                      <OnboardingLink onb={onb} onOpen={() => setOnbOpen(true)} />
                     </>
                   }
                 />

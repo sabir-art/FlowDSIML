@@ -91,7 +91,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     manifest.steps.every((s) => s.blurs.length === 0),
     'le manifeste ne renvoie plus les zones à flouter',
   );
-  const publicUrl = await app.inputValue('#sh-pub');
+  const publicUrl = await app.getAttribute('#sh-pub', 'data-tip');
   ok(publicUrl === `${PUBLIC_PLAYER}/#/d/${DEMO}`, 'lien public affiché (adresse publique du lecteur)');
   await app.locator('.shd-nav').getByRole('button', { name: 'Intégrer', exact: true }).click();
   ok((await app.textContent('.sh-code')).includes('<iframe'), 'snippet d’intégration affiché');

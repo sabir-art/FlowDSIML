@@ -64,11 +64,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await dlg.waitFor();
   await dlg.getByRole('button', { name: 'Générer des données fictives' }).click();
   // Garde-fou avant envoi
-  await dlg.getByLabel('Décrivez les colonnes').fill('structure, e-mail du conseiller');
+  await dlg.getByLabel('Décrivez les colonnes').fill('structure, e‑mail du conseiller');
   await dlg.getByRole('button', { name: 'Générer', exact: true }).click();
   ok(
     (await dlg.getByRole('alert').textContent()).includes(
-      'Un jeu de données ne doit contenir ni nom, ni e-mail, ni identifiant de personne.',
+      'Un jeu de données ne doit contenir ni nom, ni e‑mail, ni identifiant de personne.',
     ),
     'Colonne personnelle refusée avant l’envoi',
   );

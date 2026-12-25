@@ -123,7 +123,13 @@ export function VarCatalog({
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
   const [help] = useState(() => !helpSeen());
-  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  // U+2011 (« e‑mail ») vaut un trait d'union pour la recherche
+  const norm = (s: string) =>
+    s
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/\u2011/g, '-')
+      .toLowerCase();
   const list = useMemo(() => {
     const n = norm(q.trim());
     const hit = (c: CatalogItem) =>

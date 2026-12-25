@@ -281,7 +281,7 @@ function measure() {
       return { got: getComputedStyle(document.querySelector('.auth')).backgroundColor, want };
     });
     ok(bg.got === bg.want, `connexion (${theme}) : formulaire sur le fond du contenu (${bg.got})`);
-    await p.getByLabel('Adresse e-mail professionnelle').fill('camille.martin@example.com');
+    await p.getByLabel('Adresse e‑mail professionnelle').fill('camille.martin@example.com');
     const eye = p.getByRole('button', { name: 'Afficher le mot de passe' });
     ok((await eye.count()) === 0, `connexion (${theme}) : pas d’œil tant que rien n’est tapé`);
     await p.locator('#password').pressSequentially('mot-de-passe-faux');
@@ -292,12 +292,12 @@ function measure() {
     ok(
       (await box.getAttribute('role')) === 'alert' &&
         (await box.innerText()).replace(/\s+/g, ' ') ===
-          'Adresse e-mail ou mot de passe incorrect. Vérifiez les deux champs, ou recevez un lien de connexion par e-mail.',
+          'Adresse e‑mail ou mot de passe incorrect. Vérifiez les deux champs, ou recevez un lien de connexion par e‑mail.',
       `connexion (${theme}) : encadré d’erreur en haut du formulaire`,
     );
     ok(
       (await p.locator('#password').inputValue()) === 'mot-de-passe-faux' &&
-        (await p.getByLabel('Adresse e-mail professionnelle').inputValue()) === 'camille.martin@example.com',
+        (await p.getByLabel('Adresse e‑mail professionnelle').inputValue()) === 'camille.martin@example.com',
       `connexion (${theme}) : saisie gardée après l’erreur`,
     );
     ok(
@@ -305,7 +305,7 @@ function measure() {
         (await p.locator('#password').getAttribute('aria-invalid')) === 'true' &&
         (await p.locator('#password').getAttribute('aria-describedby')) === 'login-error' &&
         (await p.locator('#login-error').innerText()).trim() === 'Mot de passe incorrect.' &&
-        (await p.getByLabel('Adresse e-mail professionnelle').getAttribute('aria-invalid')) === null,
+        (await p.getByLabel('Adresse e‑mail professionnelle').getAttribute('aria-invalid')) === null,
       `connexion (${theme}) : mot de passe focalisé, seul champ invalide, « Mot de passe incorrect. »`,
     );
     ok((await p.getByRole('alert').count()) === 1, `connexion (${theme}) : une seule annonce d’erreur`);

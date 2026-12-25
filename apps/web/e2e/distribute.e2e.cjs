@@ -149,8 +149,8 @@ function seedDistribute(s, { published = true } = {}) {
   // §8 : « Hors ligne » est un onglet de Diffuser, avec le SCORM et l'intranet (voir hors-ligne.e2e)
   ok(
     (await dlg.getByRole('tab').allInnerTexts()).map((x) => x.replace(/\s+\d+$/, '').trim()).join('|') ===
-      'Formation|SCORM|Intranet|Hors ligne|E-mail|Où elle est diffusée',
-    'Onglets : Formation, SCORM, Intranet, Hors ligne, E-mail, Où elle est diffusée',
+      'Formation|SCORM|Intranet|Hors ligne|E‑mail|Où elle est diffusée',
+    'Onglets : Formation, SCORM, Intranet, Hors ligne, E‑mail, Où elle est diffusée',
   );
   await tab('SCORM').click();
   ok(
@@ -616,7 +616,7 @@ function seedDistribute(s, { published = true } = {}) {
   await host.close();
 
   // ===== L16-07 : e-mail =====
-  await tab('E-mail').click();
+  await tab('E‑mail').click();
   ok(
     nb(await dlg.getByLabel('Objet').inputValue()) === 'Tutoriel : Créer une fiche usager',
     'Objet prérempli',
@@ -742,7 +742,7 @@ function seedDistribute(s, { published = true } = {}) {
   );
   ok(
     (await d2.getByRole('tab', { name: 'SCORM' }).getAttribute('aria-disabled')) === 'true' &&
-      (await d2.getByRole('tab', { name: 'E-mail' }).getAttribute('aria-disabled')) === 'true',
+      (await d2.getByRole('tab', { name: 'E‑mail' }).getAttribute('aria-disabled')) === 'true',
     'Non publiée : onglets en aria-disabled',
   );
   ok(

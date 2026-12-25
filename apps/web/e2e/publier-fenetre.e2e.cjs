@@ -5,6 +5,7 @@
  *  3. mot de passe déjà défini : gardé si le champ reste vide ;
  *  4. « Sur invitation » en cours : troisième carte, cochée, accès inchangé après la publication ;
  *  5. règles de l'espace : un accès interdit est grisé, avec la raison ; le premier permis est coché ;
+ *     accès réservé imposé (D12) : la carte « Par domaine e-mail » ou « Sur invitation » est cochée ;
  *  6. détection non floutée : bilan en attention, déplié d'office, avec « Revoir l'étape » ;
  *  7. 390 × 844 : « Publier » visible sans défiler. axe dans chaque état.
  * Faux Supabase, données fictives. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/publier-fenetre.e2e.cjs
@@ -168,16 +169,17 @@ const plain = (x) =>
 
   // ───────────────────────── 4. Sur invitation ─────────────────────────
   {
-    const { page, s, dlg, go, carte, acces, publiee } = await ouvre((st, demo) =>
-      st.tables.demo_access.push({
-        demo_id: demo.id,
-        workspace_id: 'ws-1',
-        mode: 'invite',
-        password_changed_at: null,
-        domains: [],
-        ask_email: false,
-        expires_at: null,
-      }),
+    const { page, s, dlg, go, carte, acces, publiee } = await ouvre(
+      (st, demo) =>
+        st.tables.demo_access.push({
+          demo_id: demo.id,
+          workspace_id: 'ws-1',
+          mode: 'invite',
+          password_changed_at: null,
+          domains: [],
+          ask_email: false,
+          expires_at: null,
+        }) && (st.tables.demo_access_invites = [{ demo_id: demo.id, email: 'alex@exemple.example' }]),
     );
     ok(
       (await dlg.getByRole('radio').count()) === 3 && (await carte('Sur invitation').isChecked()),
@@ -217,6 +219,78 @@ const plain = (x) =>
     await page.context().close();
   }
 
+  // ───────────────────────── 5 bis. Accès réservé imposé par l'espace (PB-03, D12) ─────────────────────────
+  for (const [mode, nom, domains] of [
+    ['domain', 'Par domaine e‑mail', ['agence.example']],
+    ['invite', 'Sur invitation', []],
+  ]) {
+    const { page, dlg, go, carte } = await ouvre((st, demo) => {
+      st.tables.share_rules = [
+        {
+          workspace_id: 'ws-1',
+          modes: ['invite', 'domain'],
+          max_link_days: null,
+          publish_role: 'editor',
+          exports_allowed: true,
+        },
+      ];
+      // Accès donné par la base à la création (acces_neuf_regles.test.sql)
+      st.tables.demo_access.push({
+        demo_id: demo.id,
+        workspace_id: 'ws-1',
+        mode,
+        domains,
+        password_changed_at: null,
+        ask_email: false,
+        expires_at: null,
+      });
+      st.tables.demo_access_invites = [];
+    });
+    ok(
+      (await carte(nom).isChecked()) &&
+        (await carte('Toute personne avec le lien').isDisabled()) &&
+        (await carte('Avec un mot de passe').isDisabled()) &&
+        (plain(await dlg.innerText()).match(/Désactivé par les règles de l’espace\./g) || []).length === 2,
+      `accès réservé imposé : « ${nom} » coché, lien et mot de passe grisés avec la raison`,
+    );
+    if (mode === 'domain')
+      ok(
+        (await go.isEnabled()) &&
+          plain(await dlg.innerText()).includes('Seules les adresses @agence.example'),
+        'par domaine : publiable en un clic, le domaine est nommé',
+      );
+    else
+      ok(
+        (await go.isDisabled()) &&
+          (await go.getAttribute('data-tip')) ===
+            'Ajoutez au moins une personne pour activer l’accès sur invitation.',
+        'sur invitation, personne d’invité : « Publier » inactif, avec la raison',
+      );
+    await axe(page, `accès imposé, ${nom}`);
+    await page.context().close();
+  }
+  {
+    // Deux domaines : un « @ » devant chacun (PB-04)
+    const { page, dlg } = await ouvre((st, demo) =>
+      st.tables.demo_access.push({
+        demo_id: demo.id,
+        workspace_id: 'ws-1',
+        mode: 'domain',
+        domains: ['ml-exemple.example', 'ml-voisine.example'],
+        password_changed_at: null,
+        ask_email: false,
+        expires_at: null,
+      }),
+    );
+    ok(
+      plain(await dlg.innerText()).includes(
+        'Seules les adresses @ml-exemple.example et @ml-voisine.example peuvent l’ouvrir',
+      ),
+      'deux domaines : « @ » devant chacun',
+    );
+    await page.context().close();
+  }
+
   // ───────────────────────── 6. Détection non floutée ─────────────────────────
   {
     const { page, dlg } = await ouvre((st, demo) => {
@@ -228,6 +302,12 @@ const plain = (x) =>
         (await dlg.getByRole('button', { name: 'Masquer le détail' }).getAttribute('aria-expanded')) ===
           'true',
       'détection non floutée : bilan en attention, déplié d’office',
+    );
+    ok(
+      (await dlg.locator('.gdpr-summary li').allInnerTexts())
+        .map(plain)
+        .includes('1 détection non floutée · Revoir l’étape 2'),
+      'une seule étape : son numéro n’est dit qu’une fois (PB-02)',
     );
     await axe(page, 'bilan déplié');
     await shot(page, 'attention');
