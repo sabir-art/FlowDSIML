@@ -150,6 +150,8 @@ const fr = {
   columnAskBody:
     'Elles seront envoyées et publiées telles quelles. Vérifiez qu’il s’agit de données d’exemple.',
   columnAskOk: 'Garder les {{n}} valeurs',
+  // Fenêtre de confirmation (MODAL-01) : bouton Fermer de l'en-tête
+  dialogClose: 'Fermer',
   keep: 'Garder',
   keepOf: 'Garder\u00a0: {{name}}',
   remove: 'Retirer',

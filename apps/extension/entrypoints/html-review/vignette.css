@@ -54,12 +54,6 @@
     display: none;
   }
 }
-.dlg .ac {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 8px;
-}
 
 /* Pages liées B : « Pages du site non ajoutées », une ligne par raison, sans action */
 .na-list {

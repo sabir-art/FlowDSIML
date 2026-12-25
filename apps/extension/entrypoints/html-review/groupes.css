@@ -415,29 +415,6 @@
   outline-color: currentColor;
 }
 
-/* Fenêtre de confirmation */
-.dlg {
-  width: 440px;
-  max-width: calc(100% - 32px);
-  padding: 24px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--fd-color-surface);
-  color: var(--fd-color-text);
-  box-shadow: var(--fd-shadow-lg);
-}
-.dlg[open] {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.dlg::backdrop {
-  background: rgb(10 12 16 / 0.5);
-}
-.dlg h2 {
-  margin: 0;
-  font-size: 18px;
-}
 @media (max-width: 767px) {
   .groups {
     gap: 16px;
@@ -555,14 +532,4 @@
   .wy {
     transition: background-color 120ms ease-out;
   }
-}
-/* VR-10c : confirmation avec icône d'alerte devant le titre */
-.dlg .dlg-alert {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.dlg .dlg-alert svg {
-  flex: none;
-  color: var(--fd-color-warning);
 }

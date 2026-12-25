@@ -46,12 +46,19 @@
       </div>
     </div>
     <div id="toast" class="toast" role="status" hidden></div>
-    <dialog id="dlg" class="dlg" aria-labelledby="dlg-t" aria-describedby="dlg-b">
-      <h2 id="dlg-t"></h2>
-      <p id="dlg-b"></p>
-      <div class="ac">
-        <button type="button" class="bt" id="dlg-no"></button>
-        <button type="button" class="bt pr" id="dlg-ok"></button>
+    <!-- Confirmations : gabarit MODAL-01 du système de design (en-tête à tuile, corps, pied teinté) -->
+    <dialog id="dlg" class="fd-modal" aria-labelledby="dlg-t" aria-describedby="dlg-b">
+      <div class="fd-modal__box">
+        <div class="fd-modal__head">
+          <span class="fd-modal__tile" id="dlg-ic" aria-hidden="true"></span>
+          <h2 id="dlg-t"></h2>
+          <button type="button" class="fd-modal__close" id="dlg-x"></button>
+        </div>
+        <div class="fd-modal__body"><p id="dlg-b"></p></div>
+        <div class="fd-modal__foot">
+          <button type="button" class="bt" id="dlg-no"></button>
+          <button type="button" class="bt pr" id="dlg-ok"></button>
+        </div>
       </div>
     </dialog>
     <script type="module" src="./main.ts"></script>
