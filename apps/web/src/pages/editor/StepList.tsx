@@ -1,3 +1,4 @@
+import { ImportNotice, noteImport } from './ImportNotice';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useVarText } from './vars/varPreview';
 import { branchOf } from './branch';
@@ -584,7 +585,7 @@ export function StepList({
               if (f)
                 void editor.addImageStep(at, f).then((r) => {
                   onSelect(at + 1);
-                  if (r) toast(t('editor.importWarn'), undefined, { tone: 'warning' });
+                  if (r) noteImport(editor.demo!.id);
                 });
               e.target.value = '';
             }}
@@ -613,6 +614,7 @@ export function StepList({
           }}
         />
       )}
+      <ImportNotice demoId={editor.demo?.id} asToast={collapsed} />
       <ol className="rail-list" aria-label={t('editor.railLabel')} ref={listRef}>
         {capture?.pending && capture.at < 0 && <CaptureProvisional capture={capture} />}
         {editor.steps.map((s, i) => {

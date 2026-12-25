@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronLeft, Monitor, Play, Share2 } from 'lucide-react';
 import { Select } from '@flowdsiml/ui';
 import type { Manifest } from '@flowdsiml/manifest';
+import { ImportNotice } from './ImportNotice';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { RepublishCropBanner, useCropToRepublish } from './RepublishCropBanner';
 import { canPublishWith, useShareRules } from '../../lib/shareRules';
@@ -156,6 +157,7 @@ export function EditorNarrowView({
             <LiveRows live={capture.live} thumbs={capture.thumbs} from={capture.at + 2} />
           </ol>
         )}
+        <ImportNotice demoId={editor.demo.id} />
         {/* LOT3-01 : l'avis devient un encart sous la barre */}
         <div className="editor-narrow__notice" role="note">
           <Monitor className="editor-narrow__icon" aria-hidden="true" />

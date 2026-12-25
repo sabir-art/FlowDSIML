@@ -12,6 +12,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
 } from 'react';
+import { noteImport } from '../editor/ImportNotice';
 import { useExtensionCardShown } from '../../components/ExtensionCard';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { EXTENSION_URL } from '../../lib/env';
@@ -605,7 +606,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     );
     if (!id) return;
     setNewOpen(false);
-    toast(t('editor.importWarnMany', { count: files.length }), undefined, { tone: 'warning' });
+    noteImport(id, files.length);
     // L38-8 : l'éditeur s'ouvre en mode guidé (outil Hotspot et aide)
     navigate(`/demos/${id}/edit?guide=1`);
   }

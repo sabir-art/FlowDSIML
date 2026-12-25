@@ -1,3 +1,4 @@
+import { noteImport } from './ImportNotice';
 import { SettingsTab } from './panels/SettingsTab';
 import { FormPanel } from './panels/FormPanel';
 import { FormPreview } from './FormPreview';
@@ -455,7 +456,7 @@ export function EditorPage() {
       return;
     }
     void editor.captureStep(stepId, file).then((r) => {
-      if (r) toast(t('editor.importWarn'), undefined, { tone: 'warning' });
+      if (r) noteImport(editor.demo!.id);
     });
   };
   // L25-02 : changer d'étape quitte le recadrage (le brouillon appartient à l'étape)

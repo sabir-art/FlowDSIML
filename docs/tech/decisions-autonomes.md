@@ -4088,3 +4088,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   textes par défaut du formulaire (enregistrés dans la démo et lus par le lecteur, dont la police n'a pas U+2011).
 - Les recherches des menus et des variables, et l'import CSV, traitent les deux traits d'union de la même façon.
 - Hors du lot : lecteur public, extension, pages légales et articles d'aide.
+
+## Lot A, point 14 : l'avis d'import ne couvre plus rien (25/12)
+
+- Règle UX : l'avis se place dans le flux, au-dessus de la liste des étapes. À 390 px, il est en tête de la page.
+- Décidé seul : même place pour une image remplacée ou ajoutée dans l'éditeur ; les imports à la suite s'additionnent.
+- L'avis reste jusqu'à sa croix. Colonne des étapes repliée (48 px) : il n'y tient pas, il reste un toast en bas.
