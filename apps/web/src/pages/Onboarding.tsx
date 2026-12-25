@@ -534,21 +534,24 @@ export function Onboarding() {
         {!noImport && desktopNote}
         {title('obx-t', t('onboarding.startTitle'))}
         <p className="obx-sub">{t(noImport ? 'onboarding.startSubNoImport' : 'onboarding.startSub')}</p>
-        <input
-          ref={startFile}
-          id="obx-start-file"
-          type="file"
-          // Comme FileDropzone : caché à l'écran (sr-only, jamais display: none), ouvert par la ligne « Importer des images »
-          className="sr-only"
-          tabIndex={-1}
-          aria-hidden="true"
-          accept={IMAGE_ACCEPT}
-          multiple
-          onChange={(e) => {
-            pickFiles([...(e.target.files ?? [])]);
-            e.target.value = '';
-          }}
-        />
+        {/* L'import a déjà été proposé à l'étape 4 : ni ligne, ni champ sans bouton */}
+        {!noImport && (
+          <input
+            ref={startFile}
+            id="obx-start-file"
+            type="file"
+            // Comme FileDropzone : caché à l'écran (sr-only, jamais display: none), ouvert par la ligne « Importer des images »
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            accept={IMAGE_ACCEPT}
+            multiple
+            onChange={(e) => {
+              pickFiles([...(e.target.files ?? [])]);
+              e.target.value = '';
+            }}
+          />
+        )}
         <ul className="obx-starts">
           {(noImport ? [starts[2], starts[1]] : starts).map(([key, Icon, go]) => (
             <li key={key}>
