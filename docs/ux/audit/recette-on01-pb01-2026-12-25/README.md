@@ -63,3 +63,4 @@ Date : 2026-12-25.
 - **Point 14 :** l'avis d'import est au-dessus des étapes, avec une croix, et ne couvre plus rien. OK.
   - **A-01 (P3) :** dans la colonne de 250 px, l'avis prend 6 lignes. Texte plus court : « 2 images importées, sans détection automatique. Vérifiez-les et floutez si besoin. »
 - **Validation :** OK quand la CI de 16da62ec sera verte. Elle couvre aussi SH-01, SH-02, ON-02 à 04 et PB-02 à 04 de la poussée précédente.
+- **Validé sur 16da62ec :** CI verte (15 succès). Sont clos : SH-01, SH-02, SH-03, ON-02 à 04, PB-02 à 04 et le lot A (points 13 et 14). Reste ouvert : A-01 (P3, texte de l'avis d'import).
