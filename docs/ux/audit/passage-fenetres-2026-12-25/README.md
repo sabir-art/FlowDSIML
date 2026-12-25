@@ -29,3 +29,19 @@
 ## Rien d’autre
 
 Les autres fenêtres sont conformes, à 1440 et 390 px, en clair et en sombre. Aucun point n’attend de maquette.
+
+## Recette — tête 90109316 (QZ-01, QZ-02) et fcb3f061 (FO-01)
+
+- **Tests :** `quiz-editor` donne 21 ok en clair et 21 ok en sombre ; `learners-manage` donne 28 ok en clair et en sombre.
+  - Le quiz a besoin du lecteur pour son aperçu : sur le banc, il faut le servir sur le port 5174.
+- **QZ-01, OK :** à 390 px, le champ de réponse prend toute la largeur. « Bonne réponse » et la corbeille sont dessous, à droite, en clair et en sombre.
+- **QZ-02, OK :** à l’ajout d’une question, les champs sont neutres. Le contour visible est celui du focus, sans message d’erreur.
+- **Choix validés :**
+  1. une question déjà enregistrée incomplète montre son erreur dès l’ouverture, car c’est là qu’on arrive quand la publication est bloquée ;
+  2. la pastille « Question incomplète » de la liste reste visible : elle dit un état, pas une erreur de saisie.
+- **FO-01, OK, avec une retouche de texte de ma part :** la phrase que j’avais donnée se termine par « appuyez sur + . ». Cela se lit mal, et le bouton n’a pas ce nom pour les lecteurs d’écran.
+  - Formations : « Aucune formation pour l’instant. Donnez-lui un nom, puis ajoutez-la. »
+  - Structures : le texte du dev est validé (« …puis appuyez sur « Ajouter ». »), car son bouton porte ce libellé.
+  - Sombre vu à 390 px, clair vu à 1440 px.
+- **Capture :** `captures/apres-90109316.png`.
+- **Verdict :** OK, à valider définitivement avec la CI verte et la retouche du texte de Formations.
