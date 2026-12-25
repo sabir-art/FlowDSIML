@@ -48,7 +48,16 @@ const site = require('http').createServer((req, res) => {
       ),
     );
   if (u.pathname === '/c')
-    return res.end(page('Réglages', '<p>Langue : français.</p><script src="/c.js"></script>'));
+    return res.end(
+      page(
+        'Réglages',
+        '<p>Langue : français.</p>' +
+          // Comme sur une vraie page de connexion : un bouton, puis une phrase d'interface. Le bouton n'est pas un
+          // libellé, la phrase n'est pas une donnée personnelle
+          '<div><button type="button">Login</button></div><div><p>Forgot your password?</p></div>' +
+          '<script src="/c.js"></script>',
+      ),
+    );
   res.end(
     page(
       'Clients',
@@ -206,6 +215,12 @@ async function capturer(garder, baseAncienne = false) {
       !/Dur\\+x61nd/.test(r.tout) &&
       !/a\.js|b\.js/.test(JSON.stringify([r.a?.html_meta, r.b?.html_meta])),
     'rien ne sort : ni le nom (brut ou échappé) dans aucune demande, ni le fichier dans la marque',
+  );
+
+  const copieC = r.copies.find((h) => h.includes('<h1>Réglages')) ?? '';
+  ok(
+    copieC.includes('Forgot your password?'),
+    `phrase d’interface après un bouton : elle n’est pas prise pour une donnée personnelle (${(/<p[^>]*>[^<]*\?<\/p>/.exec(copieC) ?? ['absente'])[0]})`,
   );
 
   // ===== L'auteur garde le nom : les enregistrements partent =====

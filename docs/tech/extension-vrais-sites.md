@@ -713,6 +713,17 @@ ne bloque rien. Test : `e2e/html-attente-donnees.e2e.cjs` (6 contrôles, rouge a
 
 Limite : une demande partie avant l'installation de l'enregistreur (tout début du chargement) n'est pas comptée.
 
+Suite, même jour (signalé par le dev sur OrangeHRM, Sandbox) : trois copies sur six étaient vides, prises avant le
+démarrage de l'application (corps réduit au gabarit brut, 4 à 19 Ko). Cause : le gros fichier de code d'une
+application peut être demandé après le chargement de la page ; ce n'est ni un `fetch` ni un `XMLHttpRequest`, donc il
+n'était pas compté. La copie attend maintenant aussi les fichiers de code en route (`lib/pendingScripts.ts`), 5 s
+au plus ; un fichier bloqué ou perdu ne la retient jamais plus longtemps. Contrôle ajouté au même test (7 contrôles).
+Rejoué sur OrangeHRM : 5 pages, 5 copies complètes (1,6 à 1,9 Mo).
+
+Faux positif corrigé au passage : sur la page de connexion d'OrangeHRM, « Forgot your password? » était flouté. Le
+bloc qui le précède ne contient que le bouton « Login », lu comme un libellé d'identifiant. Un bloc fait seulement
+de commandes n'est plus un libellé (`lib/scan.ts`).
+
 #### Écarts qui ne relèvent pas de l'extension (page vivante, côté lecteur)
 
 1. **Grafana** : au démarrage, l'application lit `/bootdata`. L'enregistrement contient bien cette réponse (386 Ko),

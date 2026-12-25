@@ -5,6 +5,7 @@ import { browser } from 'wxt/browser';
 import { themeHost } from '@/lib/appearance';
 import { readPref } from '@/lib/pagePrefs';
 import { stableSelector } from '@flowdsiml/core';
+import { watchScripts } from '@/lib/pendingScripts';
 import { defaultHotspotTitle, hotspotRect, type TypedKind } from '@/lib/geometry';
 import { clickKind } from '@/lib/labelText';
 import { clickedLabel, fieldName, textField, typedInfo } from '@/lib/typedField';
@@ -405,12 +406,15 @@ export default defineContentScript({
 
     // Application à page unique : l'adresse change sans rechargement (history.pushState, ancre). Le script
     // de contenu ne voit pas les appels de la page : l'adresse est relue après chaque clic.
+    // La page charge encore : des demandes sont en cours, ou un fichier de code n'est pas arrivé
+    const scriptsLoading = watchScripts(document);
+    const loading = () => !!live?.busy() || scriptsLoading();
     const settled = () =>
       new Promise<void>((resolve) => {
-        // Page calme ET plus aucune demande en cours : une application qui charge ses données montre souvent un
-        // indicateur animé en CSS, sans rien changer au DOM. La fin de la demande relance l'attente du rendu.
+        // Page calme ET plus rien en route (demande, fichier de code) : une application qui charge ses données
+        // montre souvent un indicateur animé en CSS, sans rien changer au DOM. La fin relance l'attente du rendu.
         const calm = () => {
-          if (live?.busy()) quiet = setTimeout(calm, 100);
+          if (loading()) quiet = setTimeout(calm, 100);
           else done();
         };
         let quiet = setTimeout(calm, SETTLE_MS);
@@ -678,8 +682,8 @@ export default defineContentScript({
         // Capture de départ en attente : un clic fait entre-temps ne doit pas produire un doublon
         initial = true;
         setTimeout(() => {
-          // La page charge encore ses données (indicateur d'attente à l'écran) : la copie attend leur arrivée
-          void (live?.busy() ? settled() : Promise.resolve()).then(() => {
+          // La page charge encore son code ou ses données (gabarit brut, indicateur d'attente) : la copie attend
+          void (loading() ? settled() : Promise.resolve()).then(() => {
             initial = false;
             void capture();
           });
