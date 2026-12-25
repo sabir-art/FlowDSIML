@@ -156,3 +156,6 @@ Correction du §6 : ces valeurs sont **remplacées** par des données fictives, 
 - **A4-b (envoi automatique) :**
   - les outils sont atténués, « Arrêter l'envoi » est présent, et la ligne d'aide est conforme ;
   - « Tout flouter sur cette capture » est atténué lui aussi. Son état inactif reste à vérifier par le test (aria-disabled).
+- **Images de e8171392 :**
+  - la zone dépliée est conforme : fond doux, retrait, aucun trait à gauche, et l'état partiel avec deux boutons ;
+  - VR-10c reste ouvert : la confirmation n'a toujours que l'icône devant le titre, sans le gabarit MODAL-01. Ce n'est pas bloquant pour la validation du reste.
