@@ -438,6 +438,8 @@ export const CARD_CSS = `
   .card[data-kind=info]{width:max-content;max-width:min(520px,calc(100vw - 32px))}
   .card[data-kind=info] .tx{white-space:normal}
   .card[data-kind=info] small{overflow:visible}
+  /* PNC-01 : icône seule (20 px), sans bloc de vignette, à la hauteur du titre */
+  .card .th.bare{width:20px;height:20px;background:none;border-radius:0;align-self:flex-start}
   .card .nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .card button{flex:none;white-space:nowrap}
   .card button[hidden]{display:none}
@@ -588,6 +590,8 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       secondary?: string;
       /** Ligne de plus sous le texte, en couleur atténuée (une adresse). */
       note?: string;
+      /** Icône seule, sans le bloc de vignette, alignée sur le titre (PNC-01) : la carte n'a pas d'image. */
+      bare?: boolean;
       /** Annoncée tout de suite aux lecteurs d'écran (role="alert") : un fait que la personne doit connaître. */
       assertive?: boolean;
     }) {
@@ -596,7 +600,7 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       card.dataset.kind = 'info';
       sticky = (!!i.alert && !i.ms) || !!i.sticky;
       const th = document.createElement('span');
-      th.className = i.alert ? 'th warn' : i.done ? 'th ok' : 'th';
+      th.className = (i.alert ? 'th warn' : i.done ? 'th ok' : 'th') + (i.bare ? ' bare' : '');
       th.setAttribute('aria-hidden', 'true');
       const mark = i.alert ? errorIcon(20) : barIcon(i.done ? CircleCheck : MousePointerClick, 20);
       if (i.done) mark.classList.add('lucide-circle-check');
