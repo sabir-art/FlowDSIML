@@ -289,7 +289,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     const link = await d.locator('#sh-pub').inputValue();
     const lien = d.locator('#sh-panel-link');
     await lien.getByRole('button', { name: 'Copier le lien', exact: true }).click();
-    await lien.locator('.fd-copy__ok', { hasText: 'Copié' }).waitFor();
+    await lien.locator('.shl-ok', { hasText: 'Copié' }).waitFor();
     if (MOBILE) {
       const pill = await d.locator('.shl-access').boundingBox();
       ok(
@@ -324,7 +324,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     ok(msg.includes(link) && msg.startsWith('Bonjour'), `Lien : message prêt à envoyer copié (${msg})`);
     // Retour UX : la copie se confirme sur place (« Copié », région polie), jamais par un toast
     ok(
-      (await acts.getByRole('status').textContent()) === 'Copié' &&
+      (await lien.locator('.shl-acts').getByRole('status').textContent()) === 'Copié' &&
         (await page.locator('.toast').count()) === 0,
       'Lien : copies confirmées sur place par « Copié », aucun toast',
     );
@@ -819,12 +819,10 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await page.context().close();
   }
 
-  // ===== Démo non publiée =====
+  // ===== Démo dépubliée (jamais publiée : partager-publier.e2e.cjs, SH-01) =====
   {
     const { page } = await open(`/demos/${DEMO}/analytics?share=lien`, (state, demo) => {
       demo.status = 'draft';
-      demo.current_version_id = null;
-      state.tables.demo_versions.length = 0;
     });
     const d = dlg(page);
     await d.locator('.shd-banner').waitFor();
@@ -845,7 +843,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       'non publiée : le lien est grisé, « Ouvrir » indisponible',
     );
     const off = await d
-      .locator('.shl-acts .fd-btn--icon')
+      .locator('.shl-acts .fd-btn')
       .evaluateAll((l) =>
         l.map(
           (b) =>
@@ -856,8 +854,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
         ),
       );
     ok(
-      off.length === 3 && off.every(Boolean),
-      'non publiée : e-mail, message et QR code désactivés, grisés, avec la raison',
+      off.length === 4 && off.every(Boolean),
+      'non publiée : copie, e-mail, message et QR code désactivés, grisés, avec la raison',
     );
     ok((await d.locator('.shl-access').count()) === 1, 'non publiée : l’accès se règle déjà');
     await shot(page, 'partager-nonpubliee');

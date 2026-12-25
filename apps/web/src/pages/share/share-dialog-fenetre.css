@@ -407,3 +407,24 @@
 .mk .shl-secs .shd-folds {
   margin-top: 0;
 }
+
+/* SH-01, jamais publiée : modes grisés ; sous 640 px, ni liste des modes ni « ← » */
+.mk .shd-nav__item[aria-disabled='true'] {
+  color: var(--fd-color-text-subtle);
+  cursor: not-allowed;
+}
+.mk .shd-nav__item[aria-disabled='true']:hover {
+  background: none;
+}
+/* « Publier » collé en bas : le contrôle qui a le focus ne passe pas dessous */
+.mk.shd.is-before .shd-body {
+  scroll-padding-bottom: 80px;
+}
+@media (max-width: 639px) {
+  .mk.shd.is-before .shd-back {
+    display: none;
+  }
+  .mk.shd.is-before .shd-top {
+    padding-left: 16px;
+  }
+}

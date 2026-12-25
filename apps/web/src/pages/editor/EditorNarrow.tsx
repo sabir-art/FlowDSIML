@@ -21,7 +21,6 @@ import { useUnpublished } from './useUnpublished';
 import { useVarText } from './vars/varPreview';
 import { CaptureMoreBanner, type CaptureMore } from './capture/CaptureMore';
 import { LiveRows } from '../../components/capture/LiveParts';
-import { useToast } from '../../components/Toast';
 
 /**
  * Écran étroit : l'éditeur reste indisponible, mais on lit et on répond aux commentaires (commentaires.md §5).
@@ -52,7 +51,6 @@ export function EditorNarrowView({
 }) {
   const { t } = useTranslation();
   const { current: ws, can } = useWorkspace();
-  const toast = useToast();
   // Recette UX d17c1528 : titres d'étapes avec leurs variables remplacées (jamais « {{company}} »)
   const varText = useVarText(editor.variables);
   // PUB-02 §1 : la rangée d'actions suit l'état de la démo (brouillon, modifiée après publication, à jour)
@@ -65,7 +63,6 @@ export function EditorNarrowView({
   );
   const shareRules = useShareRules(ws?.id);
   const publishRef = useRef<(() => void) | null>(null);
-  const viewRef = useRef<HTMLButtonElement>(null);
   const [params] = useSearchParams();
   const focusComment = params.get('comment');
   const [previewManifest, setPreviewManifest] = useState<Manifest | null>(null);
@@ -128,11 +125,6 @@ export function EditorNarrowView({
           // Démo à jour, bandeau du recadrage : la fenêtre seule (« Publier les modifications » serait faux)
           hideButton={!unpublished}
           republishLabel={t('share.publishChanges')}
-          onPublished={(_n, domain) => {
-            // Message de réussite habituel (D20 : le toast du domaine est déjà affiché), puis « Voir la démo »
-            if (!domain) toast(t('share.justPublished'));
-            requestAnimationFrame(() => viewRef.current?.focus());
-          }}
         />
       </span>
     ) : null;
@@ -178,7 +170,6 @@ export function EditorNarrowView({
           {draft && publishBtn}
           <button
             type="button"
-            ref={viewRef}
             className={draft && publishBtn ? 'fd-btn' : 'fd-btn fd-btn--primary'}
             disabled={!editor.steps.length}
             onClick={preview}

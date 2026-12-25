@@ -2942,7 +2942,8 @@
   "share": {
     "title": "Partager",
     "backToEditor": "Éditeur",
-    "justPublished": "Démo publiée ! Partagez le lien ou intégrez-la sur votre site.",
+    "justPublishedTitle": "Démo publiée !",
+    "justPublishedText": "Partagez le lien ou intégrez-la sur votre site.",
     "notPublished": "Cette démo n'est pas publiée. Publiez-la depuis l'éditeur pour obtenir un lien public.",
     "goPublish": "Ouvrir l'éditeur",
     "publicLink": "Lien public",
@@ -3180,6 +3181,11 @@
     "backToModes": "Retour aux modes de partage",
     "editAccess": "Modifier",
     "publishToEnable": "Publiez la démo pour activer le lien.",
+    "publishToSet": "Publiez la démo pour régler le partage.",
+    "before": {
+      "title": "Votre démo n’est pas encore en ligne",
+      "text": "Choisissez qui pourra la voir, puis publiez-la. Le lien et l’adresse apparaîtront ici."
+    },
     "exportHelp": "Le fichier n’est pas protégé par l’accès.",
     "group": {
       "files": "Fichiers"
@@ -4087,6 +4093,12 @@
       "domain": "Toute adresse d’un domaine autorisé, confirmée par un lien envoyé par e-mail.",
       "token": "Pour un intranet ou un portail : votre site signe l’accès."
     },
+    "beforeHelp": {
+      "invite": "Seules les personnes que vous invitez.",
+      "password": "Vous le donnez à qui vous voulez.",
+      "link": "Sans connexion."
+    },
+    "moreSettings": "Date d’expiration et autres réglages",
     "bandHelp": {
       "link": "Accès libre, sans identification",
       "password": "Le visiteur saisit un mot de passe que vous lui communiquez",

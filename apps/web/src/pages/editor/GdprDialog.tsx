@@ -10,6 +10,7 @@ import { asOps } from './html/htmlModel';
 import { asBeforeAfter, type StepRow } from './types';
 import { todoLines, type TodoItem } from './publishTodo';
 import { PublishDiffBox } from './PublishDiffBox';
+import { atDomains } from '../share/domains';
 import { PASSWORD_MIN, PublishAudience, type Audience } from './PublishAudience';
 import { PublishChecks } from './PublishChecks';
 import type { PublishDiff } from './publishDiff';
@@ -91,11 +92,6 @@ export interface PublishPlan {
   audience: Audience;
   /** Nouveau mot de passe ; null : celui déjà enregistré est gardé. */
   password: string | null;
-}
-
-/** D20 : domaines nommés dans les textes, « ml-exemple.fr et @ml-voisine.fr » (le premier @ est dans le texte). */
-export function atDomains(domains: string[]): string {
-  return new Intl.ListFormat('fr', { type: 'conjunction' }).format(domains.map((d, i) => (i ? `@${d}` : d)));
 }
 
 /**

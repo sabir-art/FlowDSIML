@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { atDomains, gdprSummary } from './GdprDialog';
+import { gdprSummary } from './GdprDialog';
+import { atDomains } from '../share/domains';
 
 describe('gdprSummary', () => {
   it('compte calques, flous incrustés et détections non floutées par étape', () => {

@@ -1,13 +1,12 @@
 import {
   Braces,
-  Check,
   ChevronLeft,
   ChevronRight,
+  CircleCheck,
   Clapperboard,
   Code,
   Copy,
   Download,
-  ExternalLink,
   FileText,
   Globe,
   GraduationCap,
@@ -15,11 +14,8 @@ import {
   Info,
   Link2,
   Lock,
-  Mail,
-  MessageSquareText,
   Plus,
   Power,
-  QrCode,
   Search,
   Share2,
   ShieldCheck,
@@ -28,8 +24,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { extractVariableKeys } from '@flowdsiml/core';
@@ -65,9 +60,10 @@ import { Menu, type MenuItem } from '../../components/Menu';
 import { asSettings } from '../editor/types';
 import { AccessPanel, useDemoAccess } from './AccessPanel';
 import { useShareRules } from '../../lib/shareRules';
-import { downloadQrPng } from '../../lib/qrPng';
 import { PublicPagePanel } from './PublicPagePanel';
 import { AccessBand } from './AccessBand';
+import { COPY_LINK_ID, DemoLink } from './DemoLink';
+import { PublishCta } from './PublishCta';
 import { AddressField } from './AddressField';
 import { PLAYER_URL } from '../../lib/env';
 import { centerLinkUrl, centerModuleOf, type CenterModule } from './centerModule';
@@ -75,7 +71,6 @@ import { ImportLinksDialog } from './ImportLinksDialog';
 import { cohorts, exportLinks, linkFromRow } from './linksCsv';
 import { downloadText } from '../../lib/download';
 import { Status } from '@flowdsiml/ui';
-import { CopyField } from '../../components/CopyField';
 import { Fold } from './Fold';
 import { CopyAction } from './CopyAction';
 import { RadioCards } from './RadioCards';
@@ -165,7 +160,6 @@ export function SharePanel({
   const [importing, setImporting] = useState(false);
   /** L38-7 : formations de l'espace et leurs modules (bloc « Formation »). */
   const tab: Tab = TAB_OF[mode];
-  const [msgCopied, copyMsg] = useCopied();
   // Adresse d'une page personnalisée copiée depuis le menu ⋯ : confirmée sous la liste, sans toast
   const [pageCopied, copyPage] = useCopied();
   const [persoQ, setPersoQ] = useState('');
@@ -275,6 +269,15 @@ export function SharePanel({
     void load();
   }, [load]);
 
+  // SH-01 : juste après une publication, le clavier arrive sur « Copier le lien »
+  const loaded = !!demo;
+  const focusCopy = useRef(justPublished);
+  useEffect(() => {
+    if (!loaded || !focusCopy.current) return;
+    focusCopy.current = false;
+    document.getElementById(COPY_LINK_ID)?.focus();
+  }, [loaded]);
+
   // Pendant le chargement, la fenêtre garde un nom (aria-labelledby="shd-title" de ShareDialog)
   if (!demo)
     return (
@@ -295,22 +298,9 @@ export function SharePanel({
     .slice(0, 2)
     .map((k, i) => [i ? '&' : '?', `${k}=`, variables.find((v) => v.key === k)?.default_value || k] as const);
 
-  // Planche 2 : envoi impossible (démo non publiée, ou accès « Sur invitation ») : boutons grisés, raison
-  // dans l'infobulle
-  const canSend = published && access.access.mode !== 'invite';
-  const sendOff = !published ? t('share.publishToSend') : t('share.inviteNoSend');
-  /** « Envoyer par message » : partage du système s'il existe, sinon message prêt à envoyer copié. */
-  const sendMessage = async () => {
-    const text = t('share.messageText', { title: demo.title, url: publicUrl });
-    if (typeof navigator.share === 'function') {
-      try {
-        return await navigator.share({ title: demo.title, text });
-      } catch (e) {
-        if ((e as Error).name === 'AbortError') return;
-      }
-    }
-    await copyMsg(text);
-  };
+  /** SH-01 : jamais publiée. Seul l'accès se règle, avant la mise en ligne ; aucun lien n'est montré. */
+  const before = !published && !demo.current_version_id;
+  const shown: ShareView = before ? 'acces' : view;
   // « Page de la démo » : la page propre à la démo (à ne pas confondre avec le catalogue public de
   // l'espace) ; « Fichiers » : l'export produit un fichier, hors de l'accès
   const groups: Array<{ label?: string; modes: ShareMode[] }> = [
@@ -318,8 +308,15 @@ export function SharePanel({
     { label: t('share.group.files'), modes: ['exporter'] },
   ];
 
+  const ackLine = published && ack && (
+    <p className="muted sh-sub sh-ack">
+      <ShieldCheck size={14} aria-hidden="true" />
+      {t('share.ackLine', { name: ack.name, date: formatDateTime(ack.at) })}
+    </p>
+  );
+
   return (
-    <div className={`mk sh shd${view === 'menu' ? ' is-menu' : ''}`}>
+    <div className={`mk sh shd${shown === 'menu' ? ' is-menu' : ''}${before ? ' is-before' : ''}`}>
       <aside className="shd-side">
         <div className="shd-head">
           <span className="shd-tile" aria-hidden="true">
@@ -369,8 +366,10 @@ export function SharePanel({
                     key={m}
                     type="button"
                     className="shd-nav__item"
-                    aria-current={view === m ? 'page' : undefined}
-                    onClick={() => onView(m)}
+                    aria-current={shown === m ? 'page' : undefined}
+                    aria-disabled={before && m !== 'acces' ? true : undefined}
+                    data-tip={before && m !== 'acces' ? t('share.publishToSet') : undefined}
+                    onClick={() => !before && onView(m)}
                   >
                     <Icon aria-hidden="true" />
                     <span>{t(`share.modeName.${m}`)}</span>
@@ -394,7 +393,7 @@ export function SharePanel({
             <ChevronLeft aria-hidden="true" />
           </button>
           <h3 id="shd-mode" tabIndex={-1}>
-            {t(`share.modeName.${mode}`)}
+            {t(`share.modeName.${before ? 'acces' : mode}`)}
           </h3>
           <button
             type="button"
@@ -407,41 +406,56 @@ export function SharePanel({
           </button>
         </header>
         <div className="shd-body" aria-labelledby="shd-mode" role="region">
-          {!published && (
+          {before && (
+            <div className="shb-note" role="status">
+              <b>{t('share.before.title')}</b>
+              <span>{t('share.before.text')}</span>
+            </div>
+          )}
+          {!published && !before && (
             <div className="shd-banner" role="status">
               <Info aria-hidden="true" />
               <span>{t('share.publishToEnable')}</span>
               {/* PUB-02 : jamais de bouton sans effet ; sans le droit de publier, le texte seul */}
-              {can('demo.publish') &&
-                (onPublish ? (
-                  <button type="button" className="fd-btn fd-btn--primary fd-btn--sm" onClick={onPublish}>
-                    {t('publish.publish')}
-                  </button>
-                ) : (
-                  <Link className="fd-btn fd-btn--primary fd-btn--sm" to={`/demos/${demoId}/edit?publier=1`}>
-                    {t('publish.publish')}
-                  </Link>
-                ))}
+              {can('demo.publish') && (
+                <PublishCta demoId={demoId} onPublish={onPublish} className="fd-btn--sm" />
+              )}
             </div>
           )}
-          {published && ack && (
-            <p className="muted sh-sub sh-ack">
-              <ShieldCheck size={14} aria-hidden="true" />
-              {t('share.ackLine', { name: ack.name, date: formatDateTime(ack.at) })}
-            </p>
-          )}
-          {justPublished && (
-            <div className="alert alert-success sh-alert" role="status">
-              {t('share.justPublished')}
+          {justPublished && published && (
+            <div className="alert alert-success sh-alert shb-ok" role="status">
+              <CircleCheck aria-hidden="true" />
+              <span>
+                <b>{t('share.justPublishedTitle')}</b>
+                <span>{t('share.justPublishedText')}</span>
+              </span>
             </div>
           )}
+          {tab !== 'link' && ackLine}
           {error && (
             <div className="alert alert-danger sh-alert" role="alert">
               {error}
             </div>
           )}
           <div className="shd-panel">
-            {tab === 'link' && (
+            {before &&
+              (access.ready ? (
+                <AccessPanel
+                  demoId={demoId}
+                  state={access}
+                  editable={editable}
+                  before={(blocked) =>
+                    can('demo.publish') && (
+                      <div className="shb-foot">
+                        <PublishCta demoId={demoId} onPublish={onPublish} blocked={blocked} />
+                      </div>
+                    )
+                  }
+                />
+              ) : (
+                <Loading />
+              ))}
+            {!before && tab === 'link' && (
               <section id="sh-panel-link" aria-labelledby="shd-mode">
                 {publicLinksOff && (
                   <div className="alert sh-note">
@@ -455,96 +469,12 @@ export function SharePanel({
                   24 px entre les sections.
                 */}
                 <div className="shl-secs">
-                  <AccessBand
-                    mode={access.access.mode}
-                    editable={editable}
-                    onChange={() => onView('acces')}
+                  <DemoLink
+                    title={demo.title}
+                    url={publicUrl}
+                    published={published}
+                    invite={access.access.mode === 'invite'}
                   />
-                  <div className="shl-sec">
-                    <span className="shl-label" aria-hidden="true">
-                      {t('share.demoLink')}
-                    </span>
-                    <div className="shl-link">
-                      <CopyField
-                        id="sh-pub"
-                        label={t('share.demoLink')}
-                        value={publicUrl}
-                        copyLabel={t('share.copyLink')}
-                        copiedText={t('common.copied')}
-                        disabled={!published}
-                      />
-                      {published ? (
-                        <a
-                          className="fd-btn fd-btn--icon"
-                          href={publicUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          aria-label={t('share.openLink')}
-                        >
-                          <ExternalLink size={16} aria-hidden="true" />
-                        </a>
-                      ) : (
-                        <button
-                          type="button"
-                          className="fd-btn fd-btn--icon"
-                          aria-disabled="true"
-                          aria-label={t('share.openLink')}
-                          data-tip={t('share.publishToSend')}
-                        >
-                          <ExternalLink size={16} aria-hidden="true" />
-                        </button>
-                      )}
-                    </div>
-                    <div className="shl-acts" role="group" aria-label={t('share.elsewhere')}>
-                      {canSend ? (
-                        <a
-                          className="fd-btn fd-btn--icon"
-                          href={`mailto:?subject=${encodeURIComponent(demo.title)}&body=${encodeURIComponent(publicUrl)}`}
-                          aria-label={t('share.byEmail')}
-                        >
-                          <Mail size={16} aria-hidden="true" />
-                        </a>
-                      ) : (
-                        <button
-                          type="button"
-                          className="fd-btn fd-btn--icon"
-                          aria-disabled="true"
-                          aria-label={t('share.byEmail')}
-                          data-tip={sendOff}
-                        >
-                          <Mail size={16} aria-hidden="true" />
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        className="fd-btn fd-btn--icon"
-                        aria-label={t('share.byMessage')}
-                        data-tip={canSend ? undefined : sendOff}
-                        aria-disabled={canSend ? undefined : 'true'}
-                        onClick={() => canSend && void sendMessage()}
-                      >
-                        {msgCopied ? (
-                          <Check size={16} aria-hidden="true" />
-                        ) : (
-                          <MessageSquareText size={16} aria-hidden="true" />
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        className="fd-btn fd-btn--icon"
-                        aria-label={t('share.qrDownload')}
-                        data-tip={canSend ? undefined : sendOff}
-                        aria-disabled={canSend ? undefined : 'true'}
-                        onClick={() => canSend && void downloadQrPng(publicUrl, `${t('share.qrFile')}.png`)}
-                      >
-                        <QrCode size={16} aria-hidden="true" />
-                      </button>
-                      {/* Confirmation sur place (pas de toast) : toujours présente, annoncée poliment */}
-                      <span className="shl-ok" role="status">
-                        {msgCopied ? t('common.copied') : ''}
-                      </span>
-                    </div>
-                  </div>
                   {/* L28-01 : adresse personnalisée (#/l/<partie lisible>-<suffixe>) */}
                   <div className="shl-sec">
                     <AddressField
@@ -554,6 +484,11 @@ export function SharePanel({
                       onSaved={setAddress}
                     />
                   </div>
+                  <AccessBand
+                    mode={access.access.mode}
+                    editable={editable}
+                    onChange={() => onView('acces')}
+                  />
                   <div className="shd-folds">
                     <Fold icon={<Braces aria-hidden="true" />} title={t('share.urlParamsShort')}>
                       <h4 className="sr-only" id="sh-params-h">
@@ -577,11 +512,12 @@ export function SharePanel({
                       </p>
                     </Fold>
                   </div>
+                  {ackLine}
                 </div>
               </section>
             )}
 
-            {tab === 'embed' && (
+            {!before && tab === 'embed' && (
               <section id="sh-panel-embed" aria-labelledby="shd-mode">
                 {/* L65 §3 : l'accès en bandeau, première ligne du contenu (plus de pastille dans l'en-tête) */}
                 <AccessBand mode={access.access.mode} editable={editable} onChange={() => onView('acces')} />
@@ -612,7 +548,7 @@ export function SharePanel({
               </section>
             )}
 
-            {tab === 'perso' && (
+            {!before && tab === 'perso' && (
               <section id="sh-panel-perso" aria-labelledby="shd-mode">
                 {/* L65 §3 : l'accès en bandeau, première ligne du contenu (plus de pastille dans l'en-tête) */}
                 <AccessBand mode={access.access.mode} editable={editable} onChange={() => onView('acces')} />
@@ -834,13 +770,13 @@ export function SharePanel({
               </section>
             )}
 
-            {tab === 'access' && (
+            {!before && tab === 'access' && (
               <>
                 <p className="help shd-scope">{t('share.accessScope')}</p>
                 <AccessPanel demoId={demo.id} state={access} editable={can('demo.edit')} />
               </>
             )}
-            {tab === 'page' && (
+            {!before && tab === 'page' && (
               <section id="sh-panel-page" aria-labelledby="shd-mode">
                 {/* L65 §3 : l'accès en bandeau, première ligne du contenu (plus de pastille dans l'en-tête) */}
                 <AccessBand mode={access.access.mode} editable={editable} onChange={() => onView('acces')} />
@@ -853,7 +789,7 @@ export function SharePanel({
                 />
               </section>
             )}
-            {tab === 'export' && (
+            {!before && tab === 'export' && (
               <section id="sh-panel-export" aria-labelledby="shd-mode">
                 {/* §1.3 : trois fichiers en cartes radio ; un seul « Exporter », avec la mise en garde à sa
                     gauche. Les réglages du fichier (langue, format, résolution, délai), l'aperçu et

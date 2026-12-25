@@ -4,9 +4,17 @@
   align-items: flex-start;
   gap: 8px;
 }
-.mk .shl-link .fd-copy {
+.mk .shl-link .fd-copy,
+.mk .shl-link .shl-url {
   flex: 1;
   min-width: 0;
+}
+.mk .shl-url {
+  text-overflow: ellipsis;
+}
+.mk .shl-send {
+  display: flex;
+  gap: 8px;
 }
 .mk .shl-link > .fd-btn--icon {
   flex: none;
@@ -184,12 +192,15 @@
 .mk .shl-access__btn {
   flex: none;
 }
-/* Envoi : trois boutons icône de 40 px, 12 px sous le champ, 8 px entre eux */
+/* « Copier le lien », puis l'envoi en trois boutons icône : 40 px de haut, 12 px sous le champ, 8 px entre eux */
 .mk .shl-sec .shl-acts {
   margin-top: 4px;
 }
-.mk .shl-acts > .fd-btn--icon {
+.mk .shl-send > .fd-btn--icon {
   width: 40px;
+  height: 40px;
+}
+.mk .shl-acts > .fd-btn--primary {
   height: 40px;
 }
 @media (max-width: 599px) {

@@ -4037,3 +4037,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Domaine seul (D20) : pas de case, comme aujourd'hui.
 - Noté : le champ mot de passe partagé a le rôle `combobox` sur un champ `password`. axe le relève en bonne pratique,
   hors règles WCAG ; le test de la fenêtre contrôle les règles WCAG, comme les autres tests de ce champ.
+
+## SH-01 : Partager avant et après la publication (25/12)
+
+- Règle UX et chef (D12) : avant la première publication, seul « Accès » s'ouvre. Les autres modes, « Exporter »
+  compris, sont grisés avec la raison. Une démo dépubliée garde le bandeau et tous ses modes.
+- Décidé seul : si l'accès choisi n'est pas encore enregistré (mot de passe non saisi, aucun invité, aucun domaine),
+  « Publier » est inactif, avec la raison. Sinon la démo partirait en ligne avec l'accès précédent.
+- Décidé seul : « Publier » reste collé en bas de la fenêtre quand une carte dépliée allonge la page ; les réglages
+  repliés s'ouvrent d'office s'il y a déjà une date d'expiration.
+- Après la publication, l'ordre devient : réussite, lien, adresse, accès, paramètres d'URL, confirmation RGPD. Le focus
+  arrive sur « Copier le lien ».
+- À 390 px, publier ouvre aussi Partager. Avant, un simple message s'affichait et le focus allait sur « Voir la démo ».

@@ -651,11 +651,21 @@ const APP_PAGES = [
     },
   },
   { name: 'Quiz (éditeur)', route: `/#/demos/${DEMO}/quiz` },
-  { name: 'Partager', route: `/#/demos/${DEMO}/share` },
+  { name: 'Partager · jamais publiée', route: `/#/demos/${DEMO}/share` },
+  {
+    name: 'Partager',
+    route: `/#/demos/${DEMO}/share`,
+    seed: (d) => {
+      Object.assign(d.tables.demos[0], { status: 'published', current_version_id: 'v-1' });
+    },
+    open: (p) => p.waitForSelector('#sh-pub'),
+  },
   {
     name: 'Partager · page publique',
     route: `/#/demos/${DEMO}/share?tab=page`,
     seed: (d) => {
+      // SH-01 : cette page ne se règle qu'une fois la démo publiée
+      Object.assign(d.tables.demos[0], { status: 'published', current_version_id: 'v-1' });
       d.tables.demo_pages = [
         {
           demo_id: DEMO,

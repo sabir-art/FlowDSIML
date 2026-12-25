@@ -117,6 +117,8 @@ async function open(b, lang, route, prepare) {
     // ===== Partager › Accès : champ de date (DateField) =====
     {
       const { ctx, p } = await open(b, lang, `/demos/${DEMO}/edit?share=acces`);
+      // SH-01 : démo jamais publiée, l'expiration est repliée
+      await p.locator('.shb-more').click();
       const toggle = p.getByLabel(E.exp, { exact: true });
       await toggle.waitFor({ timeout: 15000 });
       await toggle.check();

@@ -16,6 +16,7 @@
  */
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
+const { jusqua } = require('./_calme.cjs');
 const { install, seed } = require('./fake-supabase.cjs');
 const { themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
@@ -146,19 +147,20 @@ const names = (loc) =>
     for (const c of await dlg.getByRole('checkbox').all()) await c.check();
     await dlg.getByRole('button', { name: 'Publier', exact: true }).click();
     await page.locator('[role="status"]', { hasText: 'Démo publiée !' }).waitFor({ timeout: 15000 });
-    await page
-      .waitForFunction(() => document.activeElement?.textContent?.trim() === 'Voir la démo', null, {
-        timeout: 5000,
-      })
-      .catch(() => {});
+    // SH-01 : Partager s'ouvre sur la réussite, le focus sur « Copier le lien »
+    const copie = await jusqua(() =>
+      page.evaluate(() => document.activeElement?.textContent?.trim() === 'Copier le lien'),
+    );
+    await page.locator('dialog.shd-dialog').getByRole('button', { name: 'Fermer' }).last().click();
+    await page.locator('dialog.shd-dialog').waitFor({ state: 'detached' });
     const after = await names(acts);
     ok(
       s.tables.demos.find((d) => d.id === DRAFT).status === 'published' &&
         !after.some((x) => PUBLISH.test(x.text)) &&
         after[0]?.text === 'Voir la démo' &&
         after[0].primary &&
-        (await page.evaluate(() => document.activeElement?.textContent?.trim())) === 'Voir la démo',
-      `${tag} · après la publication : message, plus de Publier, focus sur « Voir la démo » (${JSON.stringify(after)})`,
+        copie,
+      `${tag} · après la publication : Partager ouvert, focus sur « Copier le lien », puis plus de Publier (${JSON.stringify(after)})`,
     );
     errors.push(...e);
     await ctx.close();

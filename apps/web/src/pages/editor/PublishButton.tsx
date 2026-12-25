@@ -19,7 +19,8 @@ import {
 } from './api';
 import { errorMessage } from '../../lib/errors';
 import type { DemoEditor } from './useDemoEditor';
-import { atDomains, GdprDialog, type PublishPlan } from './GdprDialog';
+import { GdprDialog, type PublishPlan } from './GdprDialog';
+import { atDomains } from '../share/domains';
 import type { Audience } from './PublishAudience';
 import { publishTodo } from './publishTodo';
 import { publishBlocker } from './publishBlocker';
@@ -49,9 +50,8 @@ export function PublishButton({
   editor: DemoEditor;
   /** « Publier » cliqué depuis une autre vue de la démo (Analytics, Leads, Visiteurs) : la fenêtre s'ouvre. */
   autoOpen?: boolean;
-  /** L16 : publication depuis « Diffuser » : rester dans la modale au lieu d'ouvrir Partager. `domain` : publiée
-   *  par domaine e-mail, le toast D20 est déjà affiché. */
-  onPublished?: (version: number, domain: boolean) => void;
+  /** L16 : publication depuis « Diffuser » : rester dans la modale au lieu d'ouvrir Partager. */
+  onPublished?: (version: number) => void;
   /** PUB-02 §2 : la page reçoit la fonction qui ouvre la publication (`requestPublish`), null au démontage. */
   register?: (open: (() => void) | null) => void;
   /** PUB-02 §1 : « Publier les modifications » en action secondaire dans la vue étroite. */
@@ -285,7 +285,8 @@ export function PublishButton({
       // coupure de « @domaine » sans changer le texte lu ni copié
       if (!ack && domains.length)
         toast(t('publish.doneDomain', { domain: atDomains(domains).replace(/-/g, '-\u2060') }));
-      if (onPublished) onPublished(res.number, !ack && domains.length > 0);
+      // SH-01 : Partager s'ouvre sur « Démo publiée ! », à toutes les largeurs
+      if (onPublished) onPublished(res.number);
       else navigate(`/demos/${demo.id}/edit?share=lien&published=1`);
     } catch (e) {
       setError(errorMessage(t, e));
