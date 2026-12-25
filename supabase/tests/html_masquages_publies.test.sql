@@ -1,8 +1,9 @@
 -- Tests pgTAP : masquages de l'éditeur appliqués au fichier publié (20261225100000_html_masquages_publies.sql,
--- 20261225110000_html_contenus_remplaces.sql).
+-- 20261225110000_html_contenus_remplaces.sql,
+-- 20261225120000_bilan_flous_html.sql).
 begin;
 set search_path = public, extensions;
-select plan(18);
+select plan(22);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000017a1', 'masques@acme.example');
 create function pg_temp.login(uid uuid) returns void language plpgsql as $$
@@ -78,6 +79,24 @@ select ok(not private.html_ops_masked(null) and private.html_baked_ops('{}') = '
 
 select ok(public.html_meta_ok('{"liveSkip":"masked"}') and not public.html_meta_ok('{"liveSkip":"autre"}')
       and not public.html_meta_ok('{"inconnu":1}'), 'liveSkip : une seule valeur ; clé inconnue toujours refusée');
+
+-- Bilan gardé à la publication (export « Mes données ») : éléments floutés des pages HTML
+select pg_temp.login('00000000-0000-0000-0000-0000000017a1');
+update public.steps set html_meta = '{"blurred":2}', html_ops = '[{"id":"o1","sel":"p.nom","op":"blur","scope":"step"},
+  {"id":"o2","sel":"p.age","op":"hide","scope":"step"},{"id":"o3","sel":"p.note","op":"remove","scope":"step"},
+  {"id":"o4","sel":"p.ville","op":"blur","scope":"step"}]' where id = '00000000-0000-0000-0000-0000000017e1';
+update public.steps set html_ops = '[{"id":"o1","sel":"p.nom","op":"text","value":"Autre","scope":"step"}]', html_meta = '{}'
+  where id = '00000000-0000-0000-0000-0000000017e2';
+select lives_ok($$select public.publish_demo('00000000-0000-0000-0000-0000000017d1', '{"reviewed": true, "fictional": true}')$$,
+  'publiée avec des éléments floutés à la capture et dans l''éditeur');
+select is((select (public_ack ->> 'blurred')::int from public.demo_versions
+            where demo_id = '00000000-0000-0000-0000-0000000017d1' order by number desc limit 1), 4,
+  'bilan : 2 floutés à la capture et 2 dans l''éditeur ; masqué, supprimé et remplacé ne comptent pas');
+reset role;
+select ok(private.html_blur_count(null, null) = 0 and private.html_blur_count('{}', '{"blurred":"3"}') = 0
+      and private.html_blur_count('[]', '{"blurred":1e30}') = 100000, 'valeurs absentes, illisibles ou démesurées : jamais d''erreur');
+select ok(not has_function_privilege('authenticated', 'private.html_blur_count(jsonb, jsonb)', 'execute'),
+  'html_blur_count : aucun droit direct');
 
 select * from finish();
 rollback;

@@ -43,12 +43,11 @@ export function securityLine(t: TFunction, statuses: HtmlSecurityStatus[]): stri
 }
 
 /**
- * Bilan RGPD d'une démo. Pur, testé. Le bilan gardé par publish_demo compte aussi les zones de la capture « Avant »,
- * mais pas encore les éléments floutés d'une page HTML.
+ * Bilan RGPD d'une démo (même nombre de zones floutées que publish_demo côté serveur). Pur, testé.
  */
 export function gdprSummary(
   steps: (Pick<StepRow, 'blurs' | 'element_meta'> &
-    Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta'>>)[],
+    Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta' | 'before_blurs'>>)[],
 ) {
   let blurred = 0;
   let pending = 0;
@@ -76,6 +75,8 @@ export function gdprSummary(
       blurred += asOps(s.html_ops).filter((o) => o.op === 'blur').length;
     }
     if (Array.isArray(s.blurs)) blurred += s.blurs.length;
+    // Capture « Avant » d'une étape Avant / Après
+    if (Array.isArray(s.before_blurs)) blurred += s.before_blurs.length;
     const pii = (s.element_meta as { pii?: Array<{ blurred?: boolean }> } | null)?.pii;
     if (!Array.isArray(pii)) return;
     const off = pii.filter((p) => !p.blurred).length;
@@ -138,7 +139,7 @@ export function GdprDialog({
 }: {
   open: boolean;
   steps: (Pick<StepRow, 'blurs' | 'element_meta'> &
-    Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta'>>)[];
+    Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta' | 'before_blurs'>>)[];
   publicEnabled: boolean;
   /** `ack` : les deux cases (accès public) ; null en accès par domaine (D20). `makePublic` : « Rendre publique »
    *  choisi depuis une démo en accès par domaine, l'accès passe sur le lien au moment de publier. */

@@ -43,6 +43,13 @@ describe('gdprSummary', () => {
     ]);
     expect(s.imported).toBe(1);
   });
+  it('compte les zones floutées de la capture « Avant »', () => {
+    const zone = { x: 0, y: 0, w: 0.1, h: 0.1 };
+    const s = gdprSummary([
+      { kind: 'before_after', blurs: [zone], before_blurs: [zone, zone], element_meta: {} },
+    ]);
+    expect(s.blurred).toBe(3);
+  });
   it('REV-07 : images importées dans les étapes', () => {
     const s = gdprSummary([
       { kind: 'image', blurs: [], element_meta: { imported: true } },

@@ -4027,5 +4027,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   remplacé ou supprimé n'y entre pas.
 - Décidé seul : les éléments floutés par l'extension à la capture (`html_meta.blurred`) sont comptés aussi, car ils sont
   floutés pour le visiteur.
-- Pas fait : le bilan gardé avec chaque version (`publish_demo`) ne compte pas encore ces éléments. Aucun écran ne
-  l'affiche. Le corriger demande une nouvelle migration qui reprend toute la fonction.
+- Le bilan gardé avec chaque version (`public_ack`, repris dans l'export « Mes données ») suit la même règle : migration
+  20261225120000, sur décision du chef. La fenêtre compte aussi les zones de la capture « Avant », comme ce bilan.
+- Les versions déjà publiées gardent leur bilan : il garde la trace de ce que l'auteur a vu en confirmant (accord du
+  chef, 25/12).
