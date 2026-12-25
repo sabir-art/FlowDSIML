@@ -297,3 +297,41 @@
   height: 100%;
   object-fit: cover;
 }
+
+/* LM-01 : bulle sans place autour de l'élément montré (téléphone en paysage). Bandeau sur toute la largeur du cadre,
+   40 % de sa hauteur au plus : le texte défile, le compteur et le bouton restent entiers. */
+.p-tip.p-tip-dock {
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: auto;
+  max-height: 40%;
+  padding: 8px 16px;
+  border-radius: 16px 16px 0 0;
+}
+.p-tip.p-tip-dock--top {
+  inset: 0 0 auto;
+  border-radius: 0 0 16px 16px;
+}
+.p-tip.p-tip-dock::after {
+  content: none;
+}
+.p-tip-dock > .p-tip-text {
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  overflow-y: auto;
+}
+.p-tip-dock > .p-actions {
+  flex: none;
+  margin: 0;
+}
+/* Un seul bouton : compteur au-dessus, pour laisser la largeur au texte */
+.p-tip-dock > .p-actions:not(:has(.p-btn ~ .p-btn)) {
+  flex-direction: column;
+  align-items: flex-end;
+}
+.p-tip-dock > .p-actions:not(:has(.p-btn ~ .p-btn)) > .p-tip-count {
+  margin-right: 0;
+}

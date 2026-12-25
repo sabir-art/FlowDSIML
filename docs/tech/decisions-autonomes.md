@@ -3941,3 +3941,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - VV-02 (UX, vraie page UIkit) : réglages élargis (`controls=0` avec `loop`, `mute` ou `autoplay`), et critère de recouvrement
   ajouté (`packages/core/src/backdrop.ts`, prêt pour l'extension et utilisé par le lecteur). Le cadre doit dépasser son conteneur
   des **deux** côtés opposés, de 4 px au moins : une vraie vidéo trop large pour sa colonne ne dépasse que d'un côté.
+
+## 25 décembre 2026 : lecteur sur téléphone (LM-01, LM-02)
+
+- LM-01 : la règle vaut à toutes les tailles d'écran, pas seulement sur téléphone (une démo intégrée dans un petit cadre a le même
+  défaut). Le placement choisi par l'auteur est gardé tant que la bulle tient. Même règle pour le guide d'une démo Sandbox.
+- LM-01 : le bandeau passe en haut de la scène quand l'élément montré est dans sa moitié basse, sinon il le couvrirait. Le texte
+  est à gauche et défile ; le compteur et le bouton restent entiers à droite.

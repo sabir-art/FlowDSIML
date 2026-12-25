@@ -1052,6 +1052,11 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/lecteur-finitions.e2e.cjs | tee /tmp/e2e-lecteur-finitions.log
           ! grep '^NOT OK' /tmp/e2e-lecteur-finitions.log
+      - name: Lecteur sur téléphone (bulle entière en paysage, scène à la hauteur libre en portrait)
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/lecteur-mobile.e2e.cjs | tee /tmp/e2e-lecteur-mobile.log
+          ! grep '^NOT OK' /tmp/e2e-lecteur-mobile.log
       - name: Accès sur invitation et par domaine e-mail (L39, aucun envoi réel)
         run: |
           set -o pipefail

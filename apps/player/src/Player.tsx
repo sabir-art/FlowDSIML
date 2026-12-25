@@ -89,7 +89,6 @@ import {
   spotlightAnchor,
   spotlightVeilPath,
   themeVars,
-  tipClass,
   zoomBox,
   zoomOrigin,
   fontFaceCss,
@@ -107,6 +106,7 @@ import { LeadForm } from './LeadForm';
 import { CenterNext, type FromCenter } from './CenterNext';
 import { contentLang, useDocLang } from './docLang';
 import { ONE_LANGUAGE } from './uneLangue';
+import { useTipFit } from './useTipFit';
 
 interface Props {
   manifest: Manifest;
@@ -1955,6 +1955,8 @@ function ImageStep({
     for (const el of root.querySelectorAll<HTMLElement>(
       ':scope > .p-beacon, :scope > .p-tip, :scope > .p-spotlight',
     )) {
+      // Bandeau : collé au bord du cadre, il ne suit pas le zoom
+      if (el.classList.contains('p-tip-dock')) continue;
       const now = { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight };
       const was = placed.current.get(el);
       const zone = el.classList.contains('p-spotlight');
@@ -2438,22 +2440,27 @@ function Tooltip({
   top,
   lang,
 }: TipProps & { sheet?: boolean; top?: boolean }) {
-  const pos: Record<string, string> = sheet ? {} : beaconCenter(h);
+  const ref = useRef<HTMLDivElement>(null);
+  const fit = useTipFit(ref, sheet ? null : h, h.placement);
   return (
     <div
-      class={sheet ? `p-sheet${top ? ' p-sheet--top' : ''}` : tipClass(h, h.placement)}
-      style={pos}
+      ref={ref}
+      class={sheet ? `p-sheet${top ? ' p-sheet--top' : ''}` : fit.cls}
+      style={sheet || fit.docked ? {} : beaconCenter(h)}
       role="dialog"
       aria-label={sub(h.title)}
     >
-      {h.title && (
-        <div class="p-tip-title" tabIndex={-1} lang={lang}>
-          {sub(h.title)}
-        </div>
-      )}
-      {h.body && <div class="p-rich" lang={lang} dangerouslySetInnerHTML={{ __html: html(h.body) }} />}
-      {/* EXT-02 §6.4 : lecteur de la voix dans la bulle, sous le texte */}
-      <VoiceLine />
+      {/* Bandeau (LM-01) : seul le texte défile, au clavier aussi */}
+      <div class="p-tip-text" tabIndex={fit.docked ? 0 : undefined}>
+        {h.title && (
+          <div class="p-tip-title" tabIndex={-1} lang={lang}>
+            {sub(h.title)}
+          </div>
+        )}
+        {h.body && <div class="p-rich" lang={lang} dangerouslySetInnerHTML={{ __html: html(h.body) }} />}
+        {/* EXT-02 §6.4 : lecteur de la voix dans la bulle, sous le texte */}
+        <VoiceLine />
+      </div>
       {/* PY-4 : pied « n / N » + bouton ; « Précédent » est dans la barre */}
       <div class="p-actions">
         <span class="p-tip-count">

@@ -173,5 +173,6 @@ export { isVideoId, videoSrc } from './liveVideo';
 export { scrollZonesOf, type ScrollZone } from './liveScroll';
 export * from './animation';
 export * from './crop';
+export * from './tipFit';
 export * from './webcam';
 export * from './typeArt';
