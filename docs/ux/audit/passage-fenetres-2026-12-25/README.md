@@ -22,7 +22,7 @@
 
 ### FO-01 — P3 — Formations et structures : « à gauche » faux à 390 px
 
-- **Ce qu’on voit :** « Créez une première formation à gauche. » À 390 px, le champ est au-dessus, pas à gauche. À 1440 px aussi, le champ est au-dessus de ce message.
+- **Ce qu’on voit :** « Créez une première formation à gauche. » À 390 px, le champ est au-dessus, pas à gauche. À 1440 px, le champ est bien à gauche du message ; c’est le passage à 390 px qui rend la phrase fausse.
 - **Ce qui est attendu :** un texte sans direction : « Aucune formation pour l’instant. Donnez-lui un nom, puis appuyez sur + . » Même règle pour l’onglet Structures.
 - **Capture :** `captures/quiz-et-formations-390.png` (à droite).
 
