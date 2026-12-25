@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMBED_RULES, embedFrame, embedWith } from './embedFrame';
+import { EMBED_RULES, embedFrame, embedOfTag, embedWith } from './embedFrame';
 
 const ID = 'aB3_-xYz012';
 const YT = 'https://www.youtube-nocookie.com/embed/';
@@ -17,6 +17,7 @@ describe('vidéos et cartes gardées dans une page capturée', () => {
         kind: 'video',
         src: YT + ID,
         id: ID,
+        decor: false,
       });
   });
 
@@ -34,6 +35,43 @@ describe('vidéos et cartes gardées dans une page capturée', () => {
       'https://player.vimeo.com/video/76979871',
     );
     expect(embedFrame('https://www.loom.com/embed/x')?.src).toBe('https://www.loom.com/embed/');
+  });
+
+  it('vidéo de fond : reconnue à ses réglages, forme canonique stable', () => {
+    const Y = `https://www.youtube.com/embed/${ID}`;
+    const fond = `${YT}${ID}?autoplay=1&controls=0&mute=1`;
+    for (const q of [
+      'controls=0&autoplay=1&mute=1',
+      'autoplay=1&controls=0&showinfo=0&rel=0&loop=1&modestbranding=1&wmode=transparent',
+    ]) {
+      expect(embedFrame(`${Y}?${q}`), q).toMatchObject({ src: fond, id: ID, decor: true });
+      expect(embedFrame(fond), 'relue').toMatchObject({ src: fond, decor: true });
+    }
+    for (const q of [
+      'controls=0',
+      'autoplay=1&mute=1',
+      'controls=0&autoplay=1',
+      'controls=1&autoplay=1&loop=1',
+    ])
+      expect(embedFrame(`${Y}?${q}`), q).toMatchObject({ src: YT + ID, decor: false });
+    expect(embedFrame('https://player.vimeo.com/video/7?background=1&x=2')).toMatchObject({
+      src: 'https://player.vimeo.com/video/7?background=1',
+      decor: true,
+    });
+    expect(embedFrame('https://player.vimeo.com/video/7?loop=1')?.decor).toBe(false);
+  });
+
+  it('vidéo de fond : reconnue aux attributs posés par la page', () => {
+    const src = `https://www.youtube.com/embed/${ID}`;
+    expect(embedOfTag({ src, 'aria-hidden': 'true' })?.decor).toBe(true);
+    expect(embedOfTag({ src, tabindex: '-1' })?.src).toBe(`${YT}${ID}?autoplay=1&controls=0&mute=1`);
+    expect(embedOfTag({ src: 'https://www.loom.com/embed/x', tabindex: '-1' })?.decor).toBe(true);
+    const sans: Record<string, string>[] = [{}, { 'aria-hidden': 'false' }, { tabindex: '0' }];
+    for (const a of sans) expect(embedOfTag({ src, ...a })?.decor).toBe(false);
+    // Une carte n'est jamais un décor ; sans adresse, ou ailleurs : rien
+    expect(embedOfTag({ src: 'https://www.google.com/maps/embed?pb=1', tabindex: '-1' })?.decor).toBe(false);
+    expect(embedOfTag({ tabindex: '-1' })).toBeNull();
+    expect(embedOfTag({ src: 'https://tiers.example/', tabindex: '-1' })).toBeNull();
   });
 
   it('cartes : adresse canonique, réglages utiles seulement', () => {
@@ -61,6 +99,7 @@ describe('vidéos et cartes gardées dans une page capturée', () => {
         kind: 'map',
         src: `${G}?ll=48.85%2C2.29&output=embed`,
         id: '',
+        decor: false,
       });
     for (const u of [
       // Page entière, itinéraire, aucun lieu, autre chemin, hôte voisin

@@ -14,6 +14,11 @@ export interface EmbedRule {
   path: string;
   /** Vidéo : forme de l'identifiant (expression régulière). */
   id?: string;
+  /**
+   * Vidéo de fond (vivant-video §9) : réglages qui la trahissent, un groupe suffit. Le premier est la forme canonique : la
+   * réponse survit ainsi à chaque relecture de l'adresse, sans attribut de plus.
+   */
+  decor?: string[];
   /** Carte : seuls réglages gardés. */
   params?: string[];
   /** Carte : il en faut au moins un, sinon l'adresse ne désigne aucun lieu. */
@@ -36,6 +41,7 @@ export const EMBED_RULES: readonly EmbedRule[] = [
     path: '/embed/',
     // « videoseries » (liste) et « live_stream » (direct) ont 11 signes aussi, sans être des vidéos
     id: '^(?!videoseries$|live_stream$)[A-Za-z0-9_-]{11}$',
+    decor: ['autoplay=1&controls=0&mute=1', 'autoplay=1&controls=0&loop=1'],
     out: 'https://www.youtube-nocookie.com/embed/',
   },
   {
@@ -44,6 +50,7 @@ export const EMBED_RULES: readonly EmbedRule[] = [
     hosts: ['player.vimeo.com'],
     path: '/video/',
     id: '^[0-9]{1,12}$',
+    decor: ['background=1'],
     out: 'https://player.vimeo.com/video/',
   },
   {
@@ -52,6 +59,7 @@ export const EMBED_RULES: readonly EmbedRule[] = [
     hosts: both('loom.com'),
     path: '/embed/',
     id: '^[0-9a-f]{32}$',
+    decor: ['background=1'],
     out: 'https://www.loom.com/embed/',
   },
   {
@@ -90,6 +98,8 @@ export interface EmbedFrame {
   src: string;
   /** Vidéo : identifiant contrôlé, vide s'il est illisible. */
   id: string;
+  /** Vidéo de fond, sans commande : un décor, pas une vidéo à lire. */
+  decor: boolean;
 }
 
 /**
@@ -110,7 +120,17 @@ export function embedWith(rules: readonly EmbedRule[], src: string, base?: strin
       if (u.pathname.indexOf(r.path) !== 0) continue;
       const raw = u.pathname.slice(r.path.length).replace(/\/$/, '');
       const id = new RegExp(r.id || '^$').test(raw) ? raw : '';
-      return { service: r.service, kind: r.kind, src: r.out + id, id: id };
+      const sets = r.decor || [];
+      const has = (q: string) =>
+        q.split('&').every((p) => u.searchParams.get(p.split('=')[0]!) === p.split('=')[1]);
+      const decor = sets.some(has);
+      return {
+        service: r.service,
+        kind: r.kind,
+        src: r.out + id + (decor ? '?' + sets[0] : ''),
+        id: id,
+        decor: decor,
+      };
     }
     if (u.pathname !== r.path) continue;
     const kept: string[] = [];
@@ -129,6 +149,7 @@ export function embedWith(rules: readonly EmbedRule[], src: string, base?: strin
       kind: r.kind,
       src: r.out + (kept.length ? '?' + kept.join('&') : ''),
       id: '',
+      decor: false,
     };
   }
   return null;
@@ -138,10 +159,25 @@ export function embedWith(rules: readonly EmbedRule[], src: string, base?: strin
 export const embedFrame = (src: string, base?: string): EmbedFrame | null =>
   embedWith(EMBED_RULES, src, base);
 
+/**
+ * Même décision, sur la balise : une vidéo que la page cache aux lecteurs d'écran ou au clavier est un décor aussi. Une
+ * vidéo qui ne reçoit pas les clics (« pointer-events: none ») se voit au rendu seulement : l'extension la signale en
+ * posant tabindex="-1" sur sa copie, et le lecteur la reconnaît lui-même.
+ */
+export function embedOfTag(attrs: Readonly<Record<string, string>>, base?: string): EmbedFrame | null {
+  const f = attrs.src === undefined ? null : embedFrame(attrs.src, base);
+  if (!f || f.kind !== 'video' || f.decor) return f;
+  if (attrs['aria-hidden'] !== 'true' && attrs.tabindex !== '-1') return f;
+  const sets = EMBED_RULES.find((r) => r.service === f.service)?.decor;
+  return sets ? embedFrame(`${f.src}?${sets[0]}`) : f;
+}
+
 // ───────────────────────── Copie fixe ─────────────────────────
 
 /** Marque laissée dans la copie fixe à la place d'une vidéo : un cadre vide, où le lecteur pose son encart. */
 export const VIDEO_MARK = 'data-tc-video';
+/** Valeur de la marque d'une vidéo de fond (vide pour une vidéo à lire). */
+export const DECOR_MARK = 'fond';
 
 /**
  * Attributs d'un cadre de la copie fixe : ceux de la marque si c'est une vidéo admise, ou une marque déjà posée, sinon
@@ -153,9 +189,10 @@ export function videoMark(
   css: (style: string) => string,
   base?: string,
 ): Record<string, string> | null {
-  const src = attrs.src;
-  if (src === undefined ? !(VIDEO_MARK in attrs) : embedFrame(src, base)?.kind !== 'video') return null;
-  const out: Record<string, string> = { [VIDEO_MARK]: '' };
+  const f = embedOfTag(attrs, base);
+  if (attrs.src === undefined ? !(VIDEO_MARK in attrs) : f?.kind !== 'video') return null;
+  const decor = f ? f.decor : attrs[VIDEO_MARK] === DECOR_MARK;
+  const out: Record<string, string> = { [VIDEO_MARK]: decor ? DECOR_MARK : '' };
   if (attrs.class) out.class = attrs.class;
   // Une adresse, même écrite avec un échappement CSS, ferait partir une requête : tout le style est alors laissé
   if (attrs.style && !/url|image-set|src\(|expression|@|\\/i.test(attrs.style)) out.style = css(attrs.style);
