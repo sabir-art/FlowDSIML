@@ -4000,3 +4000,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Lien avec D16** : D16 donnait la priorité au fonctionnement, et les lectures non enregistrées allaient au vrai
   site. Ces décisions la durcissent pour la sécurité. **À confirmer par le propriétaire** ; `DECISIONS.md` n'est
   pas modifié en attendant.
+## 25 décembre 2026 : page vivante qui ne démarre pas (vivant-repli)
+
+- Seuil de ressemblance : 80 %, la valeur proposée par l'UX. Banc de dix vrais sites : 83 à 100 % quand la page est juste, 0 à
+  66 % quand elle montre une erreur ou un autre écran. Une page de connexion à 73 % (15 mots, dont un masqué) garde sa copie.
+- Les erreurs de script ne comptent pas à elles seules : trois sites justes en ont une à trois au démarrage. Le texte
+  retrouvé décide. L'écran de chargement qui recouvre la page n'est pas mesuré à part : aucun cas au banc.
+- Raison affichée à l'auteur : seulement « données non enregistrées », la seule que le lecteur connaît avec certitude.
+- Le « repli » n'est pas compté dans le suivi des visites : il faudrait un nouveau type d'événement en base.

@@ -23,7 +23,7 @@ import { dataBlock } from './liveData';
 import { LIVE_CHUNKS, type LiveChunk } from './liveChunks';
 import { LIVE_FRAMES, type LiveFrameDoc } from './liveFrames';
 import { LIVE_IDB } from './liveIdb';
-import { LIVE_HEALTH_DELAY, LIVE_HEALTH_EVERY } from './liveHealth';
+import { LIVE_CHILD_DELAY, LIVE_HEALTH_DELAY, LIVE_HEALTH_EVERY, LIVE_TEXT_MAX } from './liveHealth';
 
 /** Script de la page. Dans le HTML, sa place est marquée par <script data-fd-script="id"></script>. */
 export interface LiveScript {
@@ -275,11 +275,11 @@ export const LIVE_SHIM = `(function () {
     var txt = '', b = document.body, skip = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEMPLATE: 1 };
     try {
       var tw = document.createTreeWalker(b || document.documentElement, NodeFilter.SHOW_TEXT);
-      for (var n = tw.nextNode(); n && txt.length < 20000; n = tw.nextNode())
+      for (var n = tw.nextNode(); n && txt.length < ${LIVE_TEXT_MAX}; n = tw.nextNode())
         if (!(n.parentNode && skip[n.parentNode.nodeName])) txt += ' ' + n.nodeValue;
     } catch (e) {}
     var n = notes();
-    post({ t: 'health', away: away, text: txt.slice(0, 20000), last: last, notes: n.notes, videos: n.videos });
+    post({ t: 'health', away: away, login: !!document.querySelector('input[type=password]'), text: txt.slice(0, ${LIVE_TEXT_MAX}), last: last, notes: n.notes, videos: n.videos });
     if (!last) setTimeout(health, ${LIVE_HEALTH_EVERY});
   }
   // Cadre capturé qui a une copie fixe : vide après le même délai, la page mère la montre (liveFrames.ts)
@@ -287,7 +287,7 @@ export const LIVE_SHIM = `(function () {
     var b = document.body;
     if (b && (b.innerText || '').trim() === '' && !b.querySelector('img, svg, canvas, video, input, textarea, select'))
       P.postMessage({ fd: 1, t: 'empty' }, '*');
-  }, ${LIVE_HEALTH_DELAY});
+  }, ${LIVE_CHILD_DELAY});
   if (!D.child) setTimeout(health, ${LIVE_HEALTH_EVERY});
 
   // ----- Navigation virtuelle -----
@@ -347,6 +347,20 @@ export const LIVE_SHIM = `(function () {
     });
   });
   W.__fdLocation = loc;
+  // Notre <base> porte l'adresse de la page. Un routeur (Vue, Angular) la lirait comme la racine du site et montrerait
+  // l'accueil à la place de la page capturée : lue par un script, elle vaut « / ».
+  var baseEl = document.querySelector('base');
+  if (baseEl) {
+    var baseGet = baseEl.getAttribute;
+    baseEl.getAttribute = function (k) { return String(k).toLowerCase() === 'href' ? '/' : baseGet.call(baseEl, k); };
+  }
+  // Script de la page écrit dans le document : il reprend son adresse d'origine, depuis la racine si le site est le
+  // même (certains chargeurs s'arrêtent sans elle, ou redemandent un script dont ils ne trouvent pas la balise). Il
+  // s'exécute déjà : le navigateur ne recharge rien.
+  W.__fdOwnSrc = function (u) {
+    var el = document.currentScript, x = abs(u);
+    if (el && x) Element.prototype.setAttribute.call(el, 'src', x.origin === here.origin ? x.pathname + x.search : x.href);
+  };
   // Fenêtre vue par les scripts de la page : la vraie, sauf location (virtuelle) ; ses méthodes natives restent
   // liées à la vraie fenêtre (sinon « Illegal invocation »). Les routeurs lisent window.location : sans elle,
   // ils voient about:srcdoc et n'affichent rien.
@@ -455,7 +469,9 @@ export function pageKey(url: string): string {
 export function wrapScript(s: LiveScript): string {
   // Un </script> écrit dans le code fermerait la balise : on le coupe (sans changer le sens en JS)
   const code = virtualDocLocation(s.code).replace(/<\/(script)/gi, '<\\/$1');
-  return s.module ? modulePrelude(code) + code : `with (window.__fdScope) {\n${code}\n}`;
+  if (s.module) return modulePrelude(code) + code;
+  const own = /^https?:/.test(s.source ?? '') ? `__fdOwnSrc(${jsonInScript(s.source)});` : '';
+  return `${own}with (window.__fdScope) {\n${code}\n}`;
 }
 
 /**

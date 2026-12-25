@@ -31,6 +31,9 @@ beforeAll(() => {
     ],
   });
   document.head.append(replay);
+  const base = document.createElement('base');
+  base.href = ORIGIN;
+  document.head.append(base);
   window.fetch = network as unknown as typeof fetch;
   window.WebSocket = class {
     constructor(u: string) {
@@ -49,14 +52,14 @@ beforeAll(() => {
   new Function(LIVE_SHIM)();
 });
 
-// CI du 18/12 (c7fc4bc3) : la mesure de santé tourne 2,5 s ; si le fichier finit avant, son minuteur lisait document
+// CI du 18/12 (c7fc4bc3) : la mesure de santé tourne 6 s ; si le fichier finit avant, son minuteur lisait document
 // après la fermeture de jsdom (« document is not defined »). On attend sa dernière mesure : plus rien ne reste en vol.
 afterAll(async () => {
   await vi.waitFor(
     () => {
       if (!healthDone) throw new Error('mesure de santé encore en cours');
     },
-    { timeout: 5000, interval: 50 },
+    { timeout: 8000, interval: 50 },
   );
 });
 
@@ -80,6 +83,26 @@ const lastStats = async () => {
 };
 
 describe('LIVE_SHIM : écritures jamais transmises au site (D16)', () => {
+  it('la <base> du lecteur est lue « / » par un routeur ; les adresses relatives partent toujours de la page', () => {
+    const base = document.querySelector('base')!;
+    expect(base.getAttribute('href')).toBe('/');
+    expect(base.href).toBe(ORIGIN);
+    expect(document.baseURI).toBe(ORIGIN);
+  });
+
+  it('un script écrit dans la page reprend son adresse : depuis la racine sur le même site, entière ailleurs', () => {
+    const ownSrc = (window as unknown as { __fdOwnSrc: (u: string) => void }).__fdOwnSrc;
+    const el = document.createElement('script');
+    Object.defineProperty(document, 'currentScript', { configurable: true, get: () => el });
+    ownSrc('https://site.example/js/app.js?v=1');
+    expect(el.getAttribute('src')).toBe('/js/app.js?v=1');
+    expect(el.src).toBe('https://site.example/js/app.js?v=1');
+    ownSrc('https://cdn.example/lib.js');
+    expect(el.getAttribute('src')).toBe('https://cdn.example/lib.js');
+    delete (document as unknown as { currentScript?: unknown }).currentScript;
+    expect(() => ownSrc('https://cdn.example/lib.js')).not.toThrow();
+  });
+
   it.each(['POST', 'PUT', 'PATCH'])(
     'fetch %s : succès fictif 200 « {} », rien sur le réseau',
     async (method) => {

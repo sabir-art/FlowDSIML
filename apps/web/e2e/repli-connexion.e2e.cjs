@@ -1,16 +1,19 @@
 /**
  * r076 (retours du propriétaire du 16/12, ElevenLabs) : une page vivante qui demande une connexion. Sa session n'est
  * jamais publiée : rejouée, l'application montre une page blanche ou sa page de connexion. Le lecteur montre alors la
- * copie fixe, en silence. Banc local, données fictives, une démo d'une page par cas, aperçu de l'éditeur :
+ * copie fixe. Banc local, données fictives, une démo d'une page par cas, aperçu de l'éditeur :
  *  - A. session dans IndexedDB (comme Firebase) : base vide, redirection vers /sign-in → copie fixe ;
  *  - B. jeton renouvelé par un POST (succès fictif {}) : page « Welcome back » → copie fixe ;
  *  - C. témoin, session lue par un GET enregistré à la capture : la page vivante reste ;
- *  - D. page blanche à la même adresse (le script s'arrête) : moins de la moitié des mots → copie fixe ;
+ *  - D. page blanche à la même adresse (le script s'arrête) : mots de la copie absents → copie fixe ;
  *  - F. cadres d'autres sites non admis : ligne neutre dans l'éditeur (spec vivant-cadres §1) ;
+ *  - G. erreur du site autour de son menu, donnée non enregistrée (vrais sites du 25/12) → copie fixe ;
  *  - E. redirection au chargement qui garde l'écran (/app/developers → /app/developers/keys) : la page reste vivante,
  *    sans « Aucun lien » (pas de fausse alerte).
- * Éditeur (spec ext-038-retours §r076) : bande « Cette page demande une connexion… » au-dessus du cadre de l'étape
- * pour A, B et D, jamais pour C et E ; role=status, « Pourquoi ? » ouvre l'explication ; axe sans violation.
+ * Éditeur (specs ext-038-retours §r076 et vivant-repli §7) : bande au-dessus du cadre de l'étape, « Cette page demande
+ * une connexion… » si la page est partie ailleurs (A) ou montre un champ de mot de passe (B), « Cette page ne fonctionne
+ * pas hors de son site… » pour D et G, avec la raison pour G ; jamais pour C et E. Lecteur (§3) : ligne neutre sous la
+ * scène quand la copie fixe reste ; role=status, « Pourquoi ? » ouvre l'explication ; axe sans violation.
  * Usage : [THEME=dark] node e2e/repli-connexion.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -42,13 +45,15 @@ r.onsuccess = () => { const g = r.result.transaction('firebaseLocalStorage').obj
   B: `${RENDER}
 (async () => { const t = localStorage.getItem('refresh');
   const res = await (await fetch('https://securetoken.exemple.test/v1/token', { method: 'POST', body: 'refresh_token=' + t })).json();
-  res.id_token ? home(res.user) : root.innerHTML = '<h1>Welcome back</h1><p>Sign in to continue</p>'; })();`,
+  res.id_token ? home(res.user) : root.innerHTML = '<h1>Welcome back</h1><p>Sign in to continue</p><input type="password">'; })();`,
   C: `${RENDER}
 fetch('${U}/api/user').then((r) => r.json()).then((u) => (u.name ? home(u.name) : login()));`,
   D: `${RENDER}
 window.__app.start();`,
   E: `${RENDER}
 history.replaceState(null, '', '/app/developers/keys'); home('Alex');`,
+  G: `${RENDER}
+fetch('${U}/api/absente').catch(() => 0).then(() => { root.innerHTML = '<h1>Orbit</h1><p>Clés API du projet, serveurs MCP connectés, journal des appels de la semaine.</p><p>Oops! Something went wrong</p>'; });`,
   // Spec vivant-cadres : deux cadres non admis visibles, un pixel de mesure ; vivant-video : une vidéo lisible, une qui
   // ne l'est pas (comptée avec les contenus non affichés)
   F: `${RENDER}
@@ -116,18 +121,28 @@ function prepare(state, code) {
         .waitFor({ timeout: 12000 })
         .then(() => true)
         .catch(() => false);
+      const login = ['A', 'B'].includes(k);
+      const debut = login
+        ? 'Cette page demande une connexion'
+        : 'Cette page ne fonctionne pas hors de son site';
+      const attendu = [
+        `${debut}\u00a0: l’aperçu montre sa copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose.`,
+        ...(k === 'G' ? ['Le site redemande des données qui n’ont pas été enregistrées.'] : []),
+      ];
+      const lu = shown ? await band.locator('p').allInnerTexts() : [];
       ok(
-        shown &&
-          (await band.getAttribute('role')) === 'status' &&
-          (await band.locator('p').innerText()) ===
-            'Cette page demande une connexion\u00a0: l’aperçu montre sa copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose.',
-        `${k} : éditeur, bande « Cette page demande une connexion… » (status)`,
+        shown && (await band.getAttribute('role')) === 'status' && lu.join('|') === attendu.join('|'),
+        `${k} : éditeur, bande « ${debut}… » (status)${k === 'G' ? ', avec la raison' : ''}`,
+        lu,
       );
       if (shown) {
         await band.getByRole('button', { name: 'Pourquoi\u202f?' }).click();
         const why = p.getByRole('dialog', { name: 'Pourquoi la copie fixe\u202f?' });
         ok(
-          /TutoClick ne publie jamais vos identifiants/.test(await why.innerText()),
+          (login
+            ? /TutoClick ne publie jamais vos identifiants/
+            : /ont besoin de leur serveur pour s’afficher/
+          ).test(await why.innerText()),
           `${k} : « Pourquoi ? » explique la copie fixe`,
         );
         const a = await new AxeBuilder({ page: p })
@@ -204,8 +219,9 @@ function prepare(state, code) {
         /Bonjour Alex/.test(seen[1]) && (await player.locator('iframe[data-fd-probe]').count()) === 0,
         `${k} : r076 P2, la page vivante prend la place en moins de 1,2 s (${seen.join(' | ')})`,
       );
-    // Mesure de la page vivante jusqu'à 2,5 s, puis copie fixe éventuelle
-    await p.waitForTimeout(2300);
+    // Mesure de la page vivante jusqu'à 6 s, puis copie fixe éventuelle
+    if (fixedCase) await player.locator('.p-html-frame[data-fd-fixed]').waitFor({ timeout: 15000 });
+    else await p.waitForTimeout(2300);
     heights.push(
       await player
         .locator('.p-html-step, .p-html-frame')
@@ -229,8 +245,22 @@ function prepare(state, code) {
     else
       ok(
         fixed && /^Orbit Clés API/.test(flat) && !/Welcome back|Bonjour/.test(flat),
-        `${k} : copie fixe montrée à la place de la page ${k === 'D' ? 'blanche' : 'de connexion'} (« ${flat.slice(0, 40)} »)`,
+        `${k} : copie fixe montrée à la place de la page ${{ D: 'blanche', G: 'en erreur' }[k] ?? 'de connexion'} (« ${flat.slice(0, 40)} »)`,
       );
+    // Spec vivant-repli §3 : la copie fixe ne réagit pas partout, le visiteur le lit sous la scène
+    const ligne = player.locator('.p-html-bar .p-html-asis');
+    const vue = await ligne.allInnerTexts();
+    ok(
+      fixedCase
+        ? vue.join() ===
+            'Cette page s’affiche telle qu’à la capture\u00a0: certains éléments ne réagissent pas.' &&
+            (await ligne.locator('[title]').getAttribute('title')) ===
+              'La version interactive de cette page n’a pas pu démarrer.'
+        : vue.length === 0,
+      `${k} : lecteur, ligne « telle qu’à la capture » ${fixedCase ? 'affichée' : 'absente'}`,
+      vue,
+    );
+    if (process.env.SHOTS_DIR) await p.screenshot({ path: `${process.env.SHOTS_DIR}/repli-${k}.png` });
     await ctx.close();
   }
   await b.close();

@@ -47,6 +47,7 @@ describe('Lecture vivante (liveFrame), D16 : aucun script bloqué', () => {
         textContent: JSON.stringify({ url: 'https://site.example/', responses: [] }),
       }),
       addEventListener: () => undefined,
+      querySelector: () => null,
       write: () => undefined,
     };
     const run = new Function(
@@ -143,6 +144,15 @@ describe('Lecture vivante (liveFrame), D16 : aucun script bloqué', () => {
       'const window = __fdWindow, globalThis = __fdWindow;\n',
     );
     expect(wrapScript({ id: 'c', code: 'a = "</script>"' })).not.toContain('</script>');
+  });
+
+  it('un script venu d’une adresse la retrouve sur sa balise ; pas un script écrit dans la page, ni un module', () => {
+    const source = 'https://site.example/a.js?</script>';
+    const own = wrapScript({ id: 'c', code: 'x()', source });
+    expect(own.startsWith('__fdOwnSrc("https://site.example/a.js?')).toBe(true);
+    expect(own).not.toContain('</script>');
+    expect(wrapScript({ id: 'c', code: 'x()', source: 'page' })).not.toContain('__fdOwnSrc');
+    expect(wrapScript({ id: 'c', code: 'x()', source, module: true })).not.toContain('__fdOwnSrc');
   });
 
   it('lot C r109 : document.location réécrit vers la location virtuelle (lecture et affectation), pas les homonymes', () => {
