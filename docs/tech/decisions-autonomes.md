@@ -3953,3 +3953,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - LM-02 : l'étape arrive déjà cadrée, sans zoom animé : l'animation partirait d'une image plus petite que la scène.
 - LM-02 : l'agrandissement reste ×2 et ne monte que si l'image ne couvre pas la scène. Le lien sous la capture ne compte pas
   comme du vide.
+
+## 25 décembre 2026 : éditeur sans étape (ED-01)
+
+- La phrase d'origine est gardée, en deux parties : « Aucune étape » en titre, la consigne en dessous. En lecture seule, le titre
+  seul : la personne ne peut rien ajouter.
+- Le bouton du centre ouvre le même menu que celui de gauche, produit au même endroit du code (`StepList`).

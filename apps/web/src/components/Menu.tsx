@@ -149,6 +149,8 @@ export function Menu({
     icon?: ReactNode;
     text: string;
     block?: boolean;
+    /** Action principale d'un état vide : bouton primaire de taille normale. */
+    primary?: boolean;
     /** Chevron ▾ après le texte */ chevron?: boolean;
   };
   /** Icône du bouton seul (par défaut « ⋯ »), ex. « + » du rail des étapes. */
@@ -278,7 +280,7 @@ export function Menu({
           custom
             ? `${custom.className} menu-trigger`
             : trigger
-              ? `fd-btn fd-btn--sm menu-trigger${trigger.block ? ' fd-btn--block' : ''}`
+              ? `fd-btn ${trigger.primary ? 'fd-btn--primary' : 'fd-btn--sm'} menu-trigger${trigger.block ? ' fd-btn--block' : ''}`
               : 'fd-btn fd-btn--ghost fd-btn--sm fd-btn--icon menu-trigger'
         }
         aria-label={trigger || custom ? undefined : label}

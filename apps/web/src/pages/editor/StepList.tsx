@@ -80,6 +80,7 @@ export function StepList({
   onPlayFrom,
   onReplaceImage,
   onEdit,
+  emptySlot = null,
   collapsed = false,
   capture,
   arrived = [],
@@ -91,6 +92,8 @@ export function StepList({
   arrived?: string[];
   /** EXT-02 §8 : capturer de nouvelles étapes avec l'extension (fenêtre, repère, pastille « Nouveau »). */
   capture?: CaptureMore;
+  /** ED-01 : emplacement de « Ajouter une étape » au centre, tant que la démo n'a pas d'étape. */
+  emptySlot?: HTMLElement | null;
   /** Lot 3 : colonne repliée en rail de 48 px (pastilles numérotées, « Ajouter une étape » en icône). */
   collapsed?: boolean;
   /** P1-1 : « Lire depuis ici » ouvre l'aperçu à cette étape. */
@@ -503,6 +506,16 @@ export function StepList({
         createPortal(
           <Menu wide label={t('editor.stepMenu.headerActions')} items={stepMenu(cur, current)} />,
           menuSlot,
+        )}
+      {emptySlot &&
+        !readOnly &&
+        createPortal(
+          <Menu
+            label={t('editor.addStep')}
+            trigger={{ icon: <Plus />, text: t('editor.addStep'), primary: true }}
+            items={addItems}
+          />,
+          emptySlot,
         )}
       {confirmDialog}
       {/* Lot 3 : en-tête (nom et nombre), puis « Ajouter une étape » en bouton pleine largeur */}

@@ -7,6 +7,8 @@
  *  - dernière étape sans bouton : « C'est la dernière étape », « Ajouter une pop-up de fin » ajoute une
  *    pop-up après elle et l'ouvre ;
  *  - Points d'intérêt sans point : « Aucun point d'intérêt », « Ajouter un point » le pose au centre ;
+ *  - ED-01, démo sans étape : « Ajouter une étape » en bouton principal au centre, avec le même menu que la colonne de
+ *    gauche ; le panneau de droite ne répète pas la phrase ; en lecture seule, aucun bouton ;
  *  - aucune violation axe dans le panneau.
  */
 const { chromium } = require('playwright');
@@ -198,6 +200,59 @@ const axe = async (p, sel, label) => {
       row,
     );
     ok(p.errors.length === 0, `${theme} dernière étape : aucune erreur de page`, p.errors);
+    await p.context().close();
+
+    // ---- ED-01 : démo sans étape ----
+    const st3 = seed();
+    st3.tables.steps = [];
+    p = await open(b, theme, st3);
+    const vide = p.locator('.stage .fd-es');
+    await vide.getByRole('button', { name: 'Ajouter une étape' }).waitFor();
+    ok(
+      (await vide.locator('.fd-es__title').innerText()) === 'Aucune étape' &&
+        (await vide.locator('.fd-es__body').innerText()) ===
+          'Capturez un parcours avec l’extension ou ajoutez une image.' &&
+        (await vide.locator('.fd-btn--primary').count()) === 1,
+      `${theme} sans étape : titre, phrase et bouton principal au centre`,
+    );
+    const droite = await p.locator('.ed-tool').innerText();
+    ok(
+      droite.includes('Les réglages de l’étape s’affichent ici.') && !droite.includes('Capturez un parcours'),
+      `${theme} sans étape : le panneau de droite ne répète pas la phrase`,
+      droite,
+    );
+    const menu = async (bouton) => {
+      await bouton.click();
+      const items = await p.getByRole('menuitem').allInnerTexts();
+      await p.keyboard.press('Escape');
+      await p.getByRole('menu').waitFor({ state: 'detached' });
+      return items.join('|');
+    };
+    const centre = await menu(vide.getByRole('button', { name: 'Ajouter une étape' }));
+    const gauche = await menu(p.locator('.rail-foot').getByRole('button', { name: 'Ajouter une étape' }));
+    ok(!!centre && centre === gauche, `${theme} sans étape : le même menu au centre et à gauche`, {
+      centre,
+      gauche,
+    });
+    await axe(p, '.stage', `${theme} sans étape`);
+    await vide.getByRole('button', { name: 'Ajouter une étape' }).click();
+    await p.getByRole('menuitem', { name: 'Étape texte' }).click();
+    await p.locator('.rail-list .step').first().waitFor();
+    ok((await vide.count()) === 0, `${theme} étape ajoutée depuis le centre : l’état vide disparaît`);
+    ok(p.errors.length === 0, `${theme} sans étape : aucune erreur de page`, p.errors);
+    await p.context().close();
+
+    const st4 = seed();
+    st4.tables.steps = [];
+    st4.role = 'viewer';
+    for (const x of st4.tables.members) x.role = 'viewer';
+    p = await open(b, theme, st4);
+    await p.locator('.stage .fd-es').waitFor();
+    ok(
+      (await p.locator('.stage .fd-es button').count()) === 0 &&
+        (await p.locator('.stage .fd-es').innerText()).trim() === 'Aucune étape',
+      `${theme} sans étape, lecture seule : ni bouton ni consigne`,
+    );
     await p.context().close();
   }
   await b.close();
