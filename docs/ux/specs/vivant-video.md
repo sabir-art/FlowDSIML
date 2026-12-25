@@ -155,3 +155,8 @@ Il se fait après « Lire la vidéo ».
   - **Décision prise à la capture**, avant le nettoyage de l’adresse, puis notée sur le cadre.
   - **Critère 1 élargi :** `controls=0` avec au moins un de `loop=1`, `mute=1` ou `autoplay=1`.
   - **Critère 4 ajouté :** le cadre dépasse son parent en largeur ou en hauteur, et le parent le coupe (`overflow: hidden` ou `clip`).
+  - **Critère 4, précisé avec le dev (validé) :**
+    - le cadre dépasse des **deux côtés opposés** (gauche et droite, ou haut et bas), d’au moins 4 px ;
+    - le conteneur qui coupe est cherché sur trois niveaux de parents ;
+    - **pourquoi :** une vraie vidéo de largeur fixe dans une colonne trop étroite ne dépasse que d’un côté. Elle garde donc son bouton ;
+    - **limite acceptée :** un fond calé en haut à gauche, sans réglage de fond dans son adresse et cliquable, garde « Lire la vidéo ».
