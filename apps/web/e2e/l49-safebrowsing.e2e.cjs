@@ -167,8 +167,8 @@ const links = [
     .click();
   const gdpr = ed.locator('dialog.gdpr-dialog[open]');
   await gdpr.waitFor();
-  for (const c of await gdpr.locator('.gdpr-checks input').all()) await c.check();
-  await gdpr.getByRole('button', { name: 'Publier en public' }).click();
+  for (const c of await gdpr.locator('.gdpr-check input').all()) await c.check();
+  await gdpr.getByRole('button', { name: 'Publier', exact: true }).click();
   const alert = ed.locator('.publish-error__text');
   await alert.waitFor({ timeout: 5000 }).catch(() => undefined);
   ok(

@@ -4,7 +4,7 @@ import { CircleAlert, CircleCheck } from 'lucide-react';
 import { setDemoAddress } from './api';
 import { check } from '../../lib/useAction';
 import { errorMessage } from '../../lib/errors';
-import { addressPrefix } from '../../lib/embed';
+import { addressPreview } from '../../lib/embed';
 import { checkLabel, normalizeLabel, splitAddress, type LabelState } from '../../lib/address';
 import { useToast } from '../../components/Toast';
 
@@ -55,38 +55,32 @@ export function AddressField({
     }
   }
 
-  const prefix = addressPrefix();
   if (!editable)
     return (
       <div className="field">
         <span className="label">{t('share.customAddress')}</span>
-        <p className="t-mono sh-addr-ro">{address ? `${prefix}${address}` : t('share.address.none')}</p>
+        <p className="t-mono sh-addr-ro">{address ? addressPreview(address) : t('share.address.none')}</p>
       </div>
     );
 
   const bad = state === 'invalid' || state === 'reserved';
+  // Suffixe tiré par le serveur à l'enregistrement : « xxxxxx » tant que le nom n'est pas enregistré
+  const preview = label && `${label}-${current && label === current.label ? current.suffix : 'xxxxxx'}`;
   return (
     <div className="field">
-      <label htmlFor="sh-slug">{t('share.customAddress')}</label>
-      <div className="input-group sh-addr">
-        {/* Planche 2 : préfixe coupé par la gauche (la fin utile reste lisible), 55 % au plus */}
-        <span className="input t-mono muted sh-prefix" title={prefix}>
-          <bdi>{prefix}</bdi>
-        </span>
-        <input
-          id="sh-slug"
-          className="input t-mono sh-slug"
-          value={label}
-          spellCheck={false}
-          maxLength={48}
-          aria-describedby="sh-slug-state sh-slug-help"
-          aria-invalid={bad || undefined}
-          onChange={(e) => setLabel(normalizeLabel(e.target.value))}
-        />
-        <span className="input t-mono muted sh-suffix" aria-hidden="true">
-          -{current && label === current.label ? current.suffix : 'xxxxxx'}
-        </span>
-      </div>
+      {/* SH-02 : un seul champ, le nom ; l'adresse entière est en aperçu dessous */}
+      <label htmlFor="sh-slug">{t('share.address.name')}</label>
+      <input
+        id="sh-slug"
+        className="input"
+        value={label}
+        spellCheck={false}
+        autoComplete="off"
+        maxLength={48}
+        aria-describedby="sh-slug-state sh-slug-help"
+        aria-invalid={bad || undefined}
+        onChange={(e) => setLabel(normalizeLabel(e.target.value))}
+      />
       {bad ? (
         <span className="err-line" id="sh-slug-state" role="alert">
           <CircleAlert aria-hidden="true" />
@@ -109,7 +103,14 @@ export function AddressField({
         </span>
       )}
       <span className="help" id="sh-slug-help">
-        {t('share.address.suffixHelp')} {t('share.address.redirectHelp')}
+        {preview && (
+          <>
+            <span className="sh-addr-preview">{addressPreview(preview)}</span>
+            {' · '}
+          </>
+        )}
+        {t('share.address.suffixHelp')}
+        {current && label !== current.label && ` ${t('share.address.redirectHelp')}`}
       </span>
       <div className="row sh-addr-actions">
         <button

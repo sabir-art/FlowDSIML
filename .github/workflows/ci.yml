@@ -176,6 +176,15 @@ jobs:
       - name: 'Page HTML : les masquages de l’éditeur sont appliqués au fichier publié'
         if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/html-masquages-publies.e2e.cjs
+      - name: 'Parcours d’un nouvel utilisateur : le focus suit l’action (nouvelle démo, inscription)'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/parcours-focus.e2e.cjs
+      - name: e2e fenêtre Publier (accès choisi, mot de passe, règles de l'espace, bilan replié, 390 px)
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        run: cd apps/web && node e2e/publier-fenetre.e2e.cjs
+      - name: e2e Partager avant et après la première publication (SH-01, 1440 et 390 px)
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        run: cd apps/web && node e2e/partager-publier.e2e.cjs
       - name: Chevrons des listes déroulantes et menus à 12 px au moins du bord, sur toutes les pages
         if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/chevrons.e2e.cjs

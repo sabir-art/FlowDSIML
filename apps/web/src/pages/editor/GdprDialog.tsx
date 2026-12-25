@@ -1,25 +1,18 @@
-import {
-  Database,
-  EyeOff,
-  Info,
-  ImageUp,
-  ListTodo,
-  MessageSquareLock,
-  Shield,
-  ShieldCheck,
-  Sparkles,
-  TriangleAlert,
-} from 'lucide-react';
+import { Info, ListTodo, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { Button } from '@flowdsiml/ui';
+import { Button, Modal } from '@flowdsiml/ui';
 import type { HtmlSecurityStatus } from '@flowdsiml/core';
 import type { TFunction } from 'i18next';
 import { pageSecurityStatus, stepSecurity } from './html/HtmlSecurity';
+import { asOps } from './html/htmlModel';
 import { asBeforeAfter, type StepRow } from './types';
 import { todoLines, type TodoItem } from './publishTodo';
 import { PublishDiffBox } from './PublishDiffBox';
+import { atDomains } from '../share/domains';
+import { PASSWORD_MIN, PublishAudience, type Audience } from './PublishAudience';
+import { PublishChecks } from './PublishChecks';
 import type { PublishDiff } from './publishDiff';
 
 /**
@@ -41,10 +34,12 @@ export function securityLine(t: TFunction, statuses: HtmlSecurityStatus[]): stri
   return parts.length ? `${total} : ${parts.join(', ')}` : total;
 }
 
-/** Bilan RGPD d'une démo (même calcul que publish_demo côté serveur). Pur, testé. */
+/**
+ * Bilan RGPD d'une démo (même nombre de zones floutées que publish_demo côté serveur). Pur, testé.
+ */
 export function gdprSummary(
   steps: (Pick<StepRow, 'blurs' | 'element_meta'> &
-    Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops'>>)[],
+    Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta' | 'before_blurs'>>)[],
 ) {
   let blurred = 0;
   let pending = 0;
@@ -64,7 +59,16 @@ export function gdprSummary(
     // L28 051 : image remplacée dans une capture HTML (fichier importé, non vérifié)
     if (s.kind === 'html' && Array.isArray(s.html_ops))
       imported += (s.html_ops as Array<{ op?: string }>).filter((o) => o?.op === 'image').length;
+    // Page HTML : éléments floutés à la capture (déjà dans le fichier) et dans l'éditeur. Un élément masqué,
+    // remplacé ou supprimé n'est pas flouté : l'avis de copie fixe le couvre
+    if (s.kind === 'html') {
+      const atCapture = (s.html_meta as { blurred?: unknown } | null)?.blurred;
+      if (typeof atCapture === 'number') blurred += atCapture;
+      blurred += asOps(s.html_ops).filter((o) => o.op === 'blur').length;
+    }
     if (Array.isArray(s.blurs)) blurred += s.blurs.length;
+    // Capture « Avant » d'une étape Avant / Après
+    if (Array.isArray(s.before_blurs)) blurred += s.before_blurs.length;
     const pii = (s.element_meta as { pii?: Array<{ blurred?: boolean }> } | null)?.pii;
     if (!Array.isArray(pii)) return;
     const off = pii.filter((p) => !p.blurred).length;
@@ -77,35 +81,28 @@ export function gdprSummary(
   return { blurred, pending, pendingSteps, imported, aiText };
 }
 
+export type GdprSummary = ReturnType<typeof gdprSummary>;
+
 export type GdprAck = { reviewed: true; fictional: true };
 
-/** Recette D20 (P3) : « @domaine » ne se coupe pas à son trait d'union (titre, bouton). */
-function keepDomain(text: string, domain: string | undefined): ReactNode {
-  const k = `@${domain ?? ''}`;
-  const i = domain ? text.indexOf(k) : -1;
-  if (i < 0) return text;
-  // Un seul élément : dans un bouton (flex avec écart), trois morceaux recevraient chacun l'écart (double espace)
-  return (
-    <span>
-      {text.slice(0, i)}
-      <span className="gdpr-dom">{k}</span>
-      {text.slice(i + k.length)}
-    </span>
-  );
-}
-
-/** D20 : domaines nommés dans les textes, « ml-exemple.fr et @ml-voisine.fr » (le premier @ est dans le texte). */
-export function atDomains(domains: string[]): string {
-  return new Intl.ListFormat('fr', { type: 'conjunction' }).format(domains.map((d, i) => (i ? `@${d}` : d)));
+/** Publication confirmée : les deux engagements de la case unique, et l'accès à poser avant la mise en ligne. */
+export interface PublishPlan {
+  /** null en accès par domaine (D20) : aucune case, le journal ne prétend pas qu'elle a été cochée. */
+  ack: GdprAck | null;
+  audience: Audience;
+  /** Nouveau mot de passe ; null : celui déjà enregistré est gardé. */
+  password: string | null;
 }
 
 /**
- * Avertissement avant publication publique (spec f1-formation §2) : bilan, deux cases obligatoires,
- * confirmation demandée à chaque publication (pas de « ne plus afficher »). Si les liens publics
- * sont désactivés pour le workspace, la modale l'explique au lieu de proposer la publication.
+ * Fenêtre « Publier » (PB-01, docs/ux/propositions/publier-partager). De haut en bas : ce qui demande une action, « Qui
+ * pourra voir la démo ? », le bilan replié, une confirmation demandée à chaque publication (pas de « ne plus
+ * afficher »). Si les liens publics sont désactivés pour l'espace, la fenêtre l'explique au lieu de proposer la
+ * publication, sauf en accès par domaine (D20).
  */
 export function GdprDialog({
   open,
+  title,
   steps,
   publicEnabled,
   onConfirm,
@@ -121,17 +118,22 @@ export function GdprDialog({
   onPlan,
   diff,
   limit = null,
+  access,
   domains = [],
+  passwordSet = false,
+  invites = null,
+  first,
+  allowed,
   mailPublic = false,
   fixedPages,
 }: {
   open: boolean;
+  /** Titre de la démo. */
+  title: string;
   steps: (Pick<StepRow, 'blurs' | 'element_meta'> &
-    Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta'>>)[];
+    Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta' | 'before_blurs'>>)[];
   publicEnabled: boolean;
-  /** `ack` : les deux cases (accès public) ; null en accès par domaine (D20). `makePublic` : « Rendre publique »
-   *  choisi depuis une démo en accès par domaine, l'accès passe sur le lien au moment de publier. */
-  onConfirm: (ack: GdprAck | null, makePublic: boolean) => void;
+  onConfirm: (plan: PublishPlan) => void;
   onReview: (stepIndex: number) => void;
   onSettings: () => void;
   /** RP-2 : ouvre l'onglet Accès du partage. */
@@ -149,26 +151,68 @@ export function GdprDialog({
   onRename?: () => void;
   /** L48-G : « Voir le plan » (liens sans page du Sandbox). */
   onPlan?: () => void;
-  /** Résumé des différences avec la version en ligne, premier bloc (publication-differences.md). */
+  /** Résumé des différences avec la version en ligne (publication-differences.md), à la republication seulement. */
   diff?: PublishDiff | 'loading';
   /** PLAN-01 §2 : limite de démos publiées atteinte pour une démo pas encore publiée (la limite), sinon null. */
   limit?: number | null;
-  /** D20 : domaines de l'accès « Par domaine e-mail » de la démo (vide : accès public, fenêtre actuelle). */
+  /** Accès actuel de la démo ; null : rien de réglé (« Toute personne avec le lien »). */
+  access: Audience | null;
+  /** D20 : domaines de l'accès « Par domaine e-mail ». */
   domains?: string[];
+  /** Un mot de passe est déjà enregistré pour cette démo. */
+  passwordSet?: boolean;
+  /** Accès « Sur invitation » : nombre de personnes invitées ; null : pas lu. */
+  invites?: number | null;
+  /** Démo jamais publiée. */
+  first: boolean;
+  /** L27-08 : accès permis par les règles de partage de l'espace. */
+  allowed: readonly string[];
   /** D20 §3 cas B : adresse en messagerie grand public, la première démo n'a pas pu être réservée à un domaine. */
   mailPublic?: boolean;
   /** Spec vivant-repli §9 : avis « n pages s'afficheront en copie fixe » (Sandbox), sous « À compléter ». */
   fixedPages?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const ref = useRef<HTMLDialogElement>(null);
-  const [reviewed, setReviewed] = useState(false);
-  const [fictional, setFictional] = useState(false);
-  // D20 : « Rendre publique » bascule sur la fenêtre publique ; l'accès ne change qu'à la publication
-  const [asPublic, setAsPublic] = useState(false);
-  const domainMode = domains.length > 0 && !asPublic;
-  const switched = useRef(false);
   const id = useId();
+  const [checked, setChecked] = useState(false);
+  const [choice, setChoice] = useState<Audience | null>(null);
+  const [password, setPassword] = useState('');
+  const box = useRef<HTMLDivElement>(null);
+  const check = useRef<HTMLInputElement>(null);
+
+  // Une démo déjà publiée garde son accès, même s'il n'est plus proposé ; une première publication suit les règles
+  const kept: Audience | null = first ? null : (access ?? 'link');
+  const offReason = (a: Audience) => {
+    if (!publicEnabled && a !== 'domain' && a !== access) return t('editor.gdpr.disabledTitle');
+    return a === kept || allowed.includes(a) ? null : t('rules.disabledByRules');
+  };
+  // À l'ouverture : l'accès actuel (la base donne un accès permis à une démo neuve), sinon le premier permis
+  const now: Audience = access ?? 'link';
+  const preset: Audience =
+    offReason(now) && !offReason('link')
+      ? 'link'
+      : offReason(now) && !offReason('password')
+        ? 'password'
+        : now;
+  const audience = choice ?? preset;
+
+  useEffect(() => {
+    if (!open) return;
+    setChecked(false);
+    setChoice(null);
+    setPassword('');
+  }, [open]);
+  // Après l'ouverture par la fenêtre : focus sur l'accès coché, ou sur « Publier » en accès par domaine (D20 : un clic)
+  useEffect(() => {
+    if (!open) return;
+    const first =
+      preset === 'domain'
+        ? document.getElementById(`${id}-go`)
+        : box.current?.querySelector<HTMLElement>('input[type="radio"]:checked');
+    first?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- à l'ouverture seulement
+  }, [open]);
+
   const sum = gdprSummary(steps);
   // L49 §3 : pages HTML analysées (information, ne bloque pas la publication)
   const scanned = steps.flatMap((s) => {
@@ -176,58 +220,46 @@ export function GdprDialog({
     // D16 : scripts et actions au clic rejoués, ils ne comptent plus comme retirés
     return r ? [pageSecurityStatus(r)] : [];
   });
-  const ready = reviewed && fictional;
+  // D20 : en accès par domaine, pas de case (la démo ne sort pas du domaine)
+  const needsCheck = audience !== 'domain' && limit === null;
+  const passwordOk =
+    audience !== 'password' || password.length >= PASSWORD_MIN || (passwordSet && password.length === 0);
+  // Accès réservé, mais à personne pour l'instant : à compléter dans Partager › Accès
+  const nobody =
+    audience === 'domain' && !domains.length
+      ? t('access.dom.required')
+      : audience === 'invite' && invites === 0
+        ? t('access.inv.required')
+        : null;
+  const why =
+    limit !== null
+      ? null
+      : nobody
+        ? nobody
+        : !passwordOk
+          ? t('access.pwTooShort')
+          : needsCheck && !checked
+            ? t('editor.gdpr.why')
+            : null;
+  const ready = limit === null && !why && !offReason(audience);
+  const submit = () => {
+    if (!ready) {
+      if (limit === null && !nobody)
+        (passwordOk ? check.current : document.getElementById('acc-pw'))?.focus();
+      return;
+    }
+    onConfirm({
+      ack: audience === 'domain' ? null : { reviewed: true, fictional: true },
+      audience,
+      password: audience === 'password' && password ? password : null,
+    });
+  };
 
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) {
-      setReviewed(false);
-      setFictional(false);
-      setAsPublic(false);
-      switched.current = false;
-      d.showModal();
-      // D20 : en accès par domaine, le focus va au bouton principal (comme la fenêtre de publication)
-      d.querySelector<HTMLElement>('[data-autofocus]')?.focus();
-    } else if (!open && d.open) d.close();
-  }, [open]);
-  // Bascule domaine ↔ public : le lien cliqué disparaît, le focus va au lien qui fait le chemin inverse
-  useEffect(() => {
-    if (switched.current) ref.current?.querySelector<HTMLElement>('[data-switch]')?.focus();
-  }, [asPublic]);
-  const toggle = (v: boolean) => {
-    switched.current = true;
-    setAsPublic(v);
-  };
-  const one = domains.length === 1;
-  const dom = {
-    domain: one ? domains[0] : atDomains(domains),
-    domains: atDomains(domains).replace(/@/g, ''),
-  };
-  const backToDomain = asPublic && domains.length > 0 && (
-    <p className="gdpr-restrict">
-      <button type="button" className="mk-link-inline" data-switch onClick={() => toggle(false)}>
-        {t('publish.backToDomain', dom)}
-      </button>
-    </p>
-  );
-  const headBox =
-    limit !== null ? (
-      <div className="fd-alert fd-alert--warning" role="alert" id={`${id}-limit`}>
-        <TriangleAlert aria-hidden="true" />
-        <div className="fd-alert__body">
-          {t('editor.gdpr.limitReached', { count: limit })}{' '}
-          <Link to="/settings/usage">{t('quota.seeUsage')}</Link>
-        </div>
-      </div>
-    ) : (
-      diff && <PublishDiffBox diff={diff} />
-    );
   const todoBox = todo.length > 0 && (
     <section className="publish-todo" aria-labelledby={`${id}-todo`}>
       <h3 id={`${id}-todo`}>
         <ListTodo aria-hidden="true" />
-        {t('editor.todo.title')}
+        {t('editor.todo.titleCount', { count: todoLines(todo).length })}
       </h3>
       <ul>
         {todoLines(todo).map((line) => (
@@ -273,210 +305,119 @@ export function GdprDialog({
     </section>
   );
 
-  return (
-    <dialog ref={ref} className="dialog gdpr-dialog" onClose={onClose} aria-labelledby={`${id}-t`}>
-      <div className="gdpr-head">
-        <span className="gdpr-chip" aria-hidden="true">
-          <Shield />
-        </span>
-        <h2 id={`${id}-t`}>
-          {domainMode
-            ? keepDomain(
-                t(one ? 'publish.domainTitle' : 'publish.domainTitleMany', dom),
-                one ? domains[0] : undefined,
-              )
-            : publicEnabled
-              ? t('editor.gdpr.title')
-              : t('editor.gdpr.disabledTitle')}
-        </h2>
-      </div>
-      {domainMode ? (
-        // D20 §3 cas A : accès par domaine, sans les deux cases (la démo ne sort pas du domaine)
-        <form
-          method="dialog"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (limit === null) onConfirm(null, false);
-          }}
-        >
-          <div className="dialog-body stack">
-            {headBox}
-            {todoBox}
-            {fixedPages}
-            <p>{t(one ? 'publish.domainBody' : 'publish.domainBodyMany', dom)}</p>
-            <p className="gdpr-restrict gdpr-links">
-              <button type="button" className="mk-link-inline" data-switch onClick={() => toggle(true)}>
-                {t('publish.makePublic')}
-              </button>
-              <button type="button" className="mk-link-inline" onClick={onRestrict}>
-                {t('publish.otherAccess')}
-              </button>
-            </p>
-          </div>
-          <div className="dialog-actions gdpr-actions">
-            <Button type="button" onClick={onClose}>
-              {t('editor.gdpr.cancel')}
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              data-autofocus
-              aria-disabled={limit !== null || undefined}
-              aria-describedby={limit !== null ? `${id}-limit` : undefined}
-            >
-              {keepDomain(
-                t(one ? 'publish.domainCta' : 'publish.domainCtaMany', dom),
-                one ? domains[0] : undefined,
-              )}
-            </Button>
-          </div>
-        </form>
-      ) : !publicEnabled ? (
-        <>
-          <div className="dialog-body stack">
-            <p>{t('editor.gdpr.disabledBody')}</p>
-            {backToDomain}
-          </div>
-          <div className="dialog-actions gdpr-actions">
+  if (!publicEnabled && access !== 'domain')
+    return (
+      <Modal
+        open={open}
+        onClose={onClose}
+        size="md"
+        className="gdpr-dialog"
+        icon={<ShieldCheck />}
+        title={t('editor.gdpr.disabledTitle')}
+        closeLabel={t('editor.gdpr.close')}
+        footer={
+          <>
             <Button onClick={onClose}>{t('editor.gdpr.close')}</Button>
             <Button variant="primary" onClick={onSettings}>
               {t('editor.gdpr.openSettings')}
             </Button>
-          </div>
-        </>
-      ) : (
-        <form
-          method="dialog"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (ready && limit === null) onConfirm({ reviewed: true, fictional: true }, domains.length > 0);
-          }}
-        >
-          <div className="dialog-body stack">
-            {/* D20 §3 cas B : messagerie grand public, la démo n'a pas pu être réservée à un domaine */}
-            {mailPublic && domains.length === 0 && (
-              <div className="fd-alert" role="note">
-                <Info aria-hidden="true" />
-                <div className="fd-alert__body">{t('publish.publicMailbox')}</div>
-              </div>
-            )}
-            {/* PLAN-01 §2 : limite atteinte, l'alerte remplace l'encart de tête ; republier n'est pas concerné */}
-            {headBox}
-            {todoBox}
-            {fixedPages}
-            <p>{t('editor.gdpr.body')}</p>
-            <ul className="gdpr-summary">
-              <li>
-                <EyeOff aria-hidden="true" />
-                {t('editor.gdpr.blurred', { count: sum.blurred })}
-              </li>
-              <li className={sum.pending ? 'is-warning' : undefined}>
-                <TriangleAlert aria-hidden="true" />
-                {sum.pending ? (
-                  <span>
-                    <Trans
-                      i18nKey="editor.gdpr.pending"
-                      count={sum.pending}
-                      values={{ count: sum.pending, steps: sum.pendingSteps.join(', ') }}
-                      components={{ strong: <strong /> }}
-                    />
-                  </span>
-                ) : (
-                  t('editor.gdpr.none')
-                )}
-              </li>
-              {sum.imported > 0 && (
-                <li className="is-warning">
-                  <ImageUp aria-hidden="true" />
-                  {t('editor.gdpr.imported', { count: sum.imported })}
-                </li>
-              )}
-              {branchWarnings.length > 0 && (
-                <li className="is-warning">
-                  <TriangleAlert aria-hidden="true" />
-                  <span>
-                    {t('editor.branch.publishWarn')} {branchWarnings.join(' ')}
-                  </span>
-                </li>
-              )}
-              {sum.aiText > 0 && (
-                <li className="is-warning">
-                  <Sparkles aria-hidden="true" />
-                  {t('ai.generate.gdpr', { count: sum.aiText })}
-                </li>
-              )}
-              {dataset && (
-                <li className="is-warning">
-                  <Database aria-hidden="true" />
-                  {t('editor.gdpr.dataset', { rows: dataset.rows, columns: dataset.columns })}
-                </li>
-              )}
-              {scanned.length > 0 && (
-                <li>
-                  <ShieldCheck aria-hidden="true" />
-                  {securityLine(t, scanned)}
-                </li>
-              )}
-              <li>
-                <MessageSquareLock aria-hidden="true" />
-                {t('editor.gdpr.commentsNote')}
-              </li>
-            </ul>
-            <p className="gdpr-restrict">
-              <Trans
-                i18nKey="editor.gdpr.restrict"
-                components={{
-                  a: <button type="button" className="mk-link-inline" onClick={onRestrict} />,
-                }}
-              />
-            </p>
-            {backToDomain}
-            {/* F1-02 : les deux confirmations regroupées dans un bloc (absentes si la limite est atteinte) */}
-            {limit === null && (
-              <fieldset className="gdpr-checks">
-                <legend className="sr-only">{t('editor.gdpr.checksLegend')}</legend>
-                <label className="gdpr-check">
-                  <input type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} />
-                  <span>{t('editor.gdpr.checkReviewed')}</span>
-                </label>
-                <label className="gdpr-check">
-                  <input
-                    type="checkbox"
-                    checked={fictional}
-                    onChange={(e) => setFictional(e.target.checked)}
-                  />
-                  <span>{t('editor.gdpr.checkFictional')}</span>
-                </label>
-              </fieldset>
-            )}
-          </div>
-          <div className="dialog-actions gdpr-actions">
-            {sum.pendingSteps.length > 0 && (
-              <Button type="button" variant="ghost" onClick={() => onReview(sum.pendingSteps[0]! - 1)}>
-                {t('editor.gdpr.review', { n: sum.pendingSteps[0] })}
-              </Button>
-            )}
-            <Button type="button" onClick={onClose}>
-              {t('editor.gdpr.cancel')}
-            </Button>
-            <Button
-              type="submit"
-              variant="primary"
-              disabled={!ready && limit === null}
-              aria-disabled={limit !== null || undefined}
-              aria-describedby={limit !== null ? `${id}-limit` : ready ? undefined : `${id}-why`}
-            >
-              {t('editor.gdpr.publish')}
-            </Button>
-          </div>
-          {/* RP-3 : aide sous les boutons, alignée à droite */}
-          {!ready && limit === null && (
-            <p id={`${id}-why`} className="fd-help gdpr-why">
-              {t('editor.gdpr.why')}
-            </p>
+          </>
+        }
+      >
+        <p>{t('editor.gdpr.disabledBody')}</p>
+      </Modal>
+    );
+
+  return (
+    <Modal
+      open={open}
+      onClose={onClose}
+      size="md"
+      className="gdpr-dialog"
+      icon={<ShieldCheck />}
+      title={t('editor.gdpr.title', { title })}
+      closeLabel={t('editor.gdpr.close')}
+      footer={
+        <>
+          <Button type="button" onClick={onClose}>
+            {t('editor.gdpr.cancel')}
+          </Button>
+          <Button
+            id={`${id}-go`}
+            type="button"
+            variant="primary"
+            onClick={submit}
+            aria-disabled={!ready || undefined}
+            aria-describedby={limit !== null ? `${id}-limit` : why ? `${id}-why` : undefined}
+            data-tip={why ?? undefined}
+          >
+            {t('publish.publish')}
+          </Button>
+          {/* Raison du bouton inactif, en infobulle et pour les lecteurs d'écran */}
+          {why && (
+            <span id={`${id}-why`} className="sr-only">
+              {why}
+            </span>
           )}
-        </form>
-      )}
-    </dialog>
+        </>
+      }
+    >
+      <div ref={box} className="gdpr-body">
+        {/* PLAN-01 §2 : limite atteinte ; republier n'est pas concerné */}
+        {limit !== null && (
+          <div className="fd-alert fd-alert--warning" role="alert" id={`${id}-limit`}>
+            <TriangleAlert aria-hidden="true" />
+            <div className="fd-alert__body">
+              {t('editor.gdpr.limitReached', { count: limit })}{' '}
+              <Link to="/settings/usage">{t('quota.seeUsage')}</Link>
+            </div>
+          </div>
+        )}
+        {limit === null && diff && (diff === 'loading' || diff.kind !== 'first') && (
+          <PublishDiffBox diff={diff} />
+        )}
+        {todoBox}
+        {fixedPages}
+        <PublishAudience
+          current={access ?? 'link'}
+          value={audience}
+          onChange={setChoice}
+          domains={atDomains(domains)}
+          offReason={offReason}
+          password={password}
+          onPassword={setPassword}
+          passwordSet={passwordSet}
+          onOther={onRestrict}
+        />
+        {/* D20 §3 cas B : messagerie grand public, la démo n'a pas pu être réservée à un domaine */}
+        {mailPublic && access === null && (
+          <div className="fd-alert" role="note">
+            <Info aria-hidden="true" />
+            <div className="fd-alert__body">{t('publish.publicMailbox')}</div>
+          </div>
+        )}
+        {/* Montés à l'ouverture : le détail repart replié à chaque fois */}
+        {open && (
+          <PublishChecks
+            sum={sum}
+            branchWarnings={branchWarnings}
+            dataset={dataset}
+            security={scanned.length ? securityLine(t, scanned) : ''}
+            onReview={onReview}
+          />
+        )}
+        {needsCheck && (
+          <label className="gdpr-check">
+            <input
+              ref={check}
+              type="checkbox"
+              checked={checked}
+              onChange={(e) => setChecked(e.target.checked)}
+            />
+            <span>{t('editor.gdpr.confirm')}</span>
+          </label>
+        )}
+      </div>
+    </Modal>
   );
 }

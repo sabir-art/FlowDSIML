@@ -57,7 +57,7 @@ function published() {
     await page.getByRole('button', { name: 'Inviter des personnes' }).click();
     const dlg = page.getByRole('dialog', { name: 'Inviter des personnes' });
     await dlg.waitFor();
-    await dlg.getByLabel('Adresses e-mail').fill('camille@nord.example, pas-une-adresse');
+    await dlg.getByLabel('Adresses e‑mail').fill('camille@nord.example, pas-une-adresse');
     await dlg.getByRole('button', { name: /^Inviter/ }).click();
     ok(
       // Guillemets français : espace fine insécable (U+202F), comme dans l'app
@@ -65,11 +65,11 @@ function published() {
       'modale : adresse invalide signalée',
     );
     ok(
-      (await dlg.getByRole('checkbox', { name: /Envoyer l’invitation par e-mail/ }).isChecked()) === true,
-      'admin : envoi par e-mail coché',
+      (await dlg.getByRole('checkbox', { name: /Envoyer l’invitation par e‑mail/ }).isChecked()) === true,
+      'admin : envoi par e‑mail coché',
     );
     state.accessLimit = 1;
-    await dlg.getByLabel('Adresses e-mail').fill('Camille@nord.example\nsami@nord.example');
+    await dlg.getByLabel('Adresses e‑mail').fill('Camille@nord.example\nsami@nord.example');
     ok(
       (await dlg.getByRole('button', { name: 'Inviter 2 personnes' }).count()) === 1,
       'modale : libellé compté « Inviter 2 personnes »',
@@ -187,7 +187,7 @@ function published() {
     const page = await newPage();
     await install(page, state);
     await page.goto(`${APP}/#/demos/${DEMO}/share?tab=access`);
-    await page.getByRole('radio', { name: /Par domaine e-mail/ }).check();
+    await page.getByRole('radio', { name: /Par domaine e‑mail/ }).check();
     const field = page.getByLabel('Domaines autorisés');
     await field.fill('gmail.com');
     await field.press('Enter');

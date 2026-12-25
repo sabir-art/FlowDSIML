@@ -52,6 +52,8 @@ const TXT = {
     sExt: 'Installer l’extension',
     create: 'Créer une démo',
     createHelp: 'Capturez votre logiciel avec l’extension, ou importez des écrans.',
+    // ON-01 : le bouton est dans l'état vide, à gauche du panneau
+    createLeft: 'Commencez par votre première démo, à\u00a0gauche',
     capture: 'Capturer',
     soon: 'Bientôt',
     example: 'Voir un exemple',
@@ -337,6 +339,8 @@ const ok = (c, l) => {
       st2.tables.steps = [];
       await page.unrouteAll({ behavior: 'ignoreErrors' });
       await install(page, st2);
+      // Même avec un panneau laissé ouvert sur grand écran : en tiroir, il ne se rouvre pas seul (ON-01)
+      if (width < 1024) await page.evaluate(() => localStorage.setItem('fd.onb.open.ws-1', '1'));
       await page.goto(`${APP}/?r=${Date.now()}#/`);
       // r109 B5 : sous 768 px, l'entrée est repliée dans « Actions de la page » (barre mobile), le bouton masqué
       const folded = width < 768;
@@ -348,13 +352,36 @@ const ok = (c, l) => {
       const empty = page.locator('.fd-es').first();
       await empty.waitFor();
       const labels = await empty.getByRole('button').allInnerTexts();
+      // ON-01 : sous 768 px la pastille est dans « ⋯ » ; l'état vide porte un lien texte avec le vrai compte
+      const lien = folded ? (labels.pop() ?? '').trim() : null;
+      if (folded) ok(/^\S.* · 0\/6$/.test(lien) && lien.startsWith(T.onb), `${tag} ON-01 : lien « ${lien} »`);
       ok(
         labels.length === 2 && labels[0].trim() === T.newDemo && labels[1].trim() === T.example,
         `${tag} état vide de Démos : « ${T.newDemo} » puis « ${T.example} » (${labels.join(' | ')})`,
       );
-      // Le panneau peut déjà être ouvert (espace sans démo) : on ne l'ouvre que s'il est fermé
+      // ON-01 : espace neuf, le panneau s'ouvre seul à droite dès 1 024 px, jamais en tiroir par-dessus la page
+      const seul = width >= 1024;
+      if (seul) await page.locator('#onb-panel').waitFor();
+      ok(
+        ((await page.locator('#onb-panel').count()) === 1) === seul,
+        `${tag} ON-01 : première arrivée, prise en main ${seul ? 'ouverte à droite' : 'fermée, l’accueil est visible'}`,
+      );
+      ok(
+        (await page.locator('.fd-page-header .fd-btn--primary').count()) === 0 &&
+          (await empty.locator('.fd-btn--primary').count()) === 1,
+        `${tag} ON-01 : liste vide, un seul bouton plein, celui de l’état vide`,
+      );
       if ((await toggle.getAttribute('aria-expanded')) !== 'true') {
         if (folded) {
+          // Le lien ouvre le tiroir ; à la fermeture, il reprend le focus
+          await empty.locator('.onb-link').click();
+          await page.getByRole('dialog', { name: T.onb }).waitFor();
+          await page.keyboard.press('Escape');
+          await page.getByRole('dialog', { name: T.onb }).waitFor({ state: 'detached' });
+          ok(
+            await empty.locator('.onb-link').evaluate((el) => el === document.activeElement),
+            `${tag} ON-01 : le lien ouvre le tiroir, puis reprend le focus`,
+          );
           await page.locator('.topbar .fd-page-header__more').click();
           await page
             .locator('.fd-page-header__menu')
@@ -371,14 +398,14 @@ const ok = (c, l) => {
         (await next.innerText()).includes(T.sCapture) &&
           (await next
             .getByRole('button', { name: extAvailable ? T.capture : T.create, exact: true })
-            .count()) === 1,
-        `${tag} §6 : prochaine étape « ${T.sCapture} », bouton « ${extAvailable ? T.capture : T.create} »`,
+            .count()) === (seul ? 0 : 1),
+        `${tag} §6 : prochaine étape « ${T.sCapture} », ${seul ? 'sans bouton (l’état vide a le sien, ON-01)' : `bouton « ${extAvailable ? T.capture : T.create} »`}`,
       );
       // Recette UX : sans extension, l'aide de la prochaine étape suit « Créer une démo »
       if (!extAvailable)
         ok(
-          (await next.locator('.onb-next__h').innerText()).trim() === T.createHelp,
-          `${tag} §6 : aide « ${T.createHelp} » sous la prochaine étape`,
+          (await next.locator('.onb-next__h').innerText()).trim() === (seul ? T.createLeft : T.createHelp),
+          `${tag} §6 : aide « ${seul ? T.createLeft : T.createHelp} » sous la prochaine étape`,
         );
       const rows = (await card.locator('.onb-rows:not(.onb-rows--done) li').allInnerTexts()).map((x) =>
         x.replace(/\s+/g, ' ').trim(),
@@ -395,7 +422,11 @@ const ok = (c, l) => {
         );
       await axe('carte « Prise en main »');
       await shot('prise-en-main');
-      await next.getByRole('button', { name: extAvailable ? T.capture : T.create, exact: true }).click();
+      await (
+        seul
+          ? empty.getByRole('button', { name: T.newDemo, exact: true })
+          : next.getByRole('button', { name: extAvailable ? T.capture : T.create, exact: true })
+      ).click();
       ok(
         await page
           .getByRole('dialog', { name: T.newDemo })

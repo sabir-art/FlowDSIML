@@ -78,14 +78,14 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   ok(
     (await card.getByRole('checkbox', { name: /Sur invitation/ }).isChecked()) &&
       (await card.locator('.check.is-soon').count()) === 0,
-    'L39 : Invitation et Domaine e-mail autorisables (plus de « Bientôt »)',
+    'L39 : Invitation et Domaine e‑mail autorisables (plus de « Bientôt »)',
   );
   ok((await card.locator('fieldset legend').count()) >= 2, 'groupes en fieldset / legend');
   await card.getByRole('checkbox', { name: 'Toute personne avec le lien' }).uncheck();
   await card.getByRole('checkbox', { name: 'Avec un mot de passe' }).uncheck();
   // L39 : quatre modes ; on les décoche tous pour vérifier la règle « au moins un mode »
   await card.getByRole('checkbox', { name: /Sur invitation/ }).uncheck();
-  await card.getByRole('checkbox', { name: /Par domaine e-mail/ }).uncheck();
+  await card.getByRole('checkbox', { name: /Par domaine e‑mail/ }).uncheck();
   // Attend l'alerte et l'état du bouton (lent sous charge en CI)
   const modesAlert = card.getByRole('alert').filter({ hasText: 'Gardez au moins un mode d’accès.' });
   const shown = await modesAlert.waitFor({ timeout: 5000 }).then(
@@ -101,7 +101,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   ok(shown && locked, 'au moins un mode');
   await card.getByRole('checkbox', { name: 'Avec un mot de passe' }).check();
   await card.getByRole('checkbox', { name: /Sur invitation/ }).check();
-  await card.getByRole('checkbox', { name: /Par domaine e-mail/ }).check();
+  await card.getByRole('checkbox', { name: /Par domaine e‑mail/ }).check();
   // Select maison (COMP-01) : ouverture, puis choix de l'option
   await card.getByRole('combobox', { name: 'Durée maximale des liens' }).click();
   await page.getByRole('option', { name: '30 jours' }).click();

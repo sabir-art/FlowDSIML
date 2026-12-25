@@ -118,8 +118,11 @@ export function onboardingProgress(state: State | null, admin: boolean, editor: 
 /**
  * Préférence « panneau ouvert », gardée par personne et par espace. Sans choix encore fait, le panneau
  * s'ouvre si `defaultOpen` (première visite d'un espace tout neuf par son propriétaire ou un admin).
+ * ON-01 : il ne s'ouvre seul qu'une fois, à la première arrivée ; aux visites suivantes il reste fermé, même s'il n'a
+ * pas été fermé à la main. En tiroir (`drawer`), il couvrirait la page : il ne s'ouvre jamais seul, et son ouverture
+ * n'est pas gardée.
  */
-export function useOnboardingOpen(wsId: string, defaultOpen: boolean) {
+export function useOnboardingOpen(wsId: string, defaultOpen: boolean, drawer: boolean) {
   const key = `fd.onb.open.${wsId}`;
   const [choice, setOpenState] = useState<boolean | null>(() => {
     try {
@@ -129,19 +132,21 @@ export function useOnboardingOpen(wsId: string, defaultOpen: boolean) {
       return null;
     }
   });
-  const open = choice ?? defaultOpen;
-  // La première ouverture par défaut devient le choix gardé
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const open = drawer ? drawerOpen : (choice ?? defaultOpen);
+  // Ouverture seule : montrée maintenant, gardée « fermée » pour la visite suivante
   useEffect(() => {
-    if (choice !== null || !defaultOpen) return;
+    if (drawer || choice !== null || !defaultOpen) return;
     setOpenState(true);
     try {
-      localStorage.setItem(key, '1');
+      localStorage.setItem(key, '0');
     } catch {
       /* préférence non gardée */
     }
-  }, [choice, defaultOpen, key]);
+  }, [choice, defaultOpen, drawer, key]);
   const setOpen = useCallback(
     (v: boolean) => {
+      if (drawer) return setDrawerOpen(v);
       setOpenState(v);
       try {
         localStorage.setItem(key, v ? '1' : '0');
@@ -149,7 +154,7 @@ export function useOnboardingOpen(wsId: string, defaultOpen: boolean) {
         /* préférence non gardée */
       }
     },
-    [key],
+    [drawer, key],
   );
   // « Reprendre la prise en main » depuis l'aide : le panneau s'ouvre (même quand tout est fait)
   const [resumed, setResumed] = useState(false);
@@ -222,6 +227,23 @@ export function OnboardingButton({
   );
 }
 
+/**
+ * ON-02 : sous 1 024 px, la pastille n'a plus son nom ; sous 768 px, elle est rangée dans « ⋯ » (r109 B5). Tant que la prise en main n'est ni finie ni
+ * masquée, l'état vide de Démos porte ce lien texte, « Prise en main · 0/6 », qui ouvre le tiroir.
+ */
+export function OnboardingLink({ onb, onOpen }: { onb: Onboarding; onOpen: () => void }) {
+  const { t } = useTranslation();
+  const { current, can } = useWorkspace();
+  const admin = current?.role === 'owner' || current?.role === 'admin';
+  const p = onboardingProgress(onb.state, admin, can('demo.edit'));
+  if (!p || p.complete || onb.state?.hiddenAt) return null;
+  return (
+    <button type="button" className="mk-link-inline onb-link" aria-haspopup="dialog" onClick={onOpen}>
+      {t('onb.link', { n: p.n, total: p.total })}
+    </button>
+  );
+}
+
 export function OnboardingPanel({
   onb,
   drawer,
@@ -229,6 +251,7 @@ export function OnboardingPanel({
   onCapture,
   latestDemoId,
   publishedDemoId,
+  createShown,
 }: {
   onb: Onboarding;
   /** Sous 1 024 px : tiroir modal par la droite. */
@@ -237,6 +260,8 @@ export function OnboardingPanel({
   onCapture: () => void;
   latestDemoId: string | null;
   publishedDemoId: string | null;
+  /** ON-01 : l'état vide de la page montre déjà « Nouvelle démo », à gauche du panneau. */
+  createShown: boolean;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -261,6 +286,7 @@ export function OnboardingPanel({
   useEffect(() => {
     if (!drawer) return;
     const el = panel.current;
+    const opener = document.activeElement as HTMLElement | null;
     el?.querySelector<HTMLElement>('button')?.focus();
     const onKey = (e: KeyboardEvent) => {
       // Une fenêtre modale ouverte par-dessus (« Nouvelle démo ») garde Échap et Tab
@@ -290,10 +316,10 @@ export function OnboardingPanel({
       document.removeEventListener('keydown', onKey);
       // r109 B5 : barre compacte, le bouton est replié dans « Plus d'actions » ; le focus revient à ce menu
       const toggle = document.getElementById('onb-toggle');
-      (toggle?.getClientRects().length
-        ? toggle
-        : document.querySelector<HTMLElement>('.fd-page-header__more')
-      )?.focus();
+      const shown = [opener?.closest<HTMLElement>('.onb-link'), toggle].find(
+        (x) => x?.isConnected && x.getClientRects().length,
+      );
+      (shown ?? document.querySelector<HTMLElement>('.fd-page-header__more'))?.focus();
     };
   }, [drawer, onClose]);
 
@@ -343,6 +369,8 @@ export function OnboardingPanel({
   const later = [...todo.slice(1), ...(SHOW_SOON ? p.visible.filter(soon) : [])];
   const NextIcon = next ? ICONS[next] : null;
   const nextAction = next ? action(next) : null;
+  // ON-01 : un seul bouton pour créer la première démo. En tiroir, l'état vide est caché : le bouton reste
+  const atLeft = next === 'capture' && createShown && !drawer;
 
   const showDone = doneChoice ?? p.complete;
   const content = (
@@ -401,15 +429,17 @@ export function OnboardingPanel({
           </span>
           <b>{t(`onb.s.${next}`)}</b>
           {/* r109 C3 : la première démo a la même phrase que l'état vide de Mes démos, avec ou sans extension */}
-          <span className="onb-next__h">{t(`onb.h.${next}`)}</span>
-          <button
-            type="button"
-            className="fd-btn fd-btn--primary"
-            onClick={(e) => nextAction.go(e.currentTarget)}
-          >
-            {nextAction.play && <Play aria-hidden="true" />}
-            {nextAction.label}
-          </button>
+          <span className="onb-next__h">{t(atLeft ? 'onb.captureLeft' : `onb.h.${next}`)}</span>
+          {!atLeft && (
+            <button
+              type="button"
+              className="fd-btn fd-btn--primary"
+              onClick={(e) => nextAction.go(e.currentTarget)}
+            >
+              {nextAction.play && <Play aria-hidden="true" />}
+              {nextAction.label}
+            </button>
+          )}
         </div>
       )}
 

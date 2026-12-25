@@ -55,8 +55,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   const dlg = app.locator('dialog.gdpr-dialog[open]');
   await dlg.waitFor();
   await dlg.getByLabel(/J’ai relu|J'ai relu/).check();
-  await dlg.getByLabel(/fictives ou floutées/).check();
-  await dlg.getByRole('button', { name: 'Publier en public' }).click();
+  await dlg.getByRole('button', { name: 'Publier', exact: true }).click();
   await app.waitForFunction(() => /share=lien&published=1/.test(location.hash), null, { timeout: 15000 });
   ok(true, 'publication terminée');
 

@@ -2,16 +2,14 @@
  * D20 (docs/ux/specs/d20-premiere-demo-domaine.md 4187021a §5) : la première démo d'un espace naît en accès « Par
  * domaine e-mail » et se publie en un clic. Faux Supabase qui pose l'accès comme le trigger et publie comme la base.
  * Français seulement (D5). Domaines fictifs (.example).
- *  1. adresse en ml-exemple.example : accès par domaine à la création ; fenêtre « Publier pour les adresses
- *     @ml-exemple.example ? » sans case, focus sur « Publier pour @ml-exemple.example » ; liens publics désactivés
- *     sans effet ; publication en un clic, toast, journal { mode, domains } ;
- *  2. « Rendre publique » : fenêtre publique avec ses deux cases et « Revenir à l’accès @… » ; publier en public met
- *     l'accès sur le lien ;
- *  3. messagerie grand public : pas d'accès posé, fenêtre publique avec la ligne d'information ;
- *  4. deux domaines : titre, texte et bouton au pluriel ;
+ *  1. adresse en ml-exemple.example : accès par domaine à la création ; fenêtre Publier (PB-01) : « Par domaine
+ *     e-mail » cochée, domaine nommé, aucune case, focus sur « Publier » ; liens publics désactivés : les autres accès
+ *     sont grisés avec la raison ; publication en un clic, toast, journal { mode, domains } ;
+ *  2. « Toute personne avec le lien » : la confirmation apparaît ; publier met l'accès sur le lien ;
+ *  3. messagerie grand public : pas d'accès posé, « Toute personne avec le lien » et la ligne d'information ;
+ *  4. deux domaines nommés ;
  *  5. deuxième démo : défaut actuel (aucun accès posé) ;
- *  6. 390 px (PUB-02) : depuis la vue étroite, « Publier » ouvre la fenêtre en domaine, en plein écran ;
- *     « @ml-exemple.example » d'un seul tenant dans le titre et le bouton.
+ *  6. 390 px (PUB-02) : depuis la vue étroite, « Publier » ouvre la feuille du bas, en domaine.
  *  axe vert sur la fenêtre, dans ses deux cas.
  * Usage : serveurs lancés (e2e/README.md), puis [THEME=dark] node e2e/d20-premiere-demo.e2e.cjs
  */
@@ -106,46 +104,34 @@ async function openPublish(page, id) {
       `première démo : accès par domaine ml-exemple.example à la création (${JSON.stringify(acc)})`,
     );
     let dlg = await openPublish(page, FIRST);
-    const primary = dlg.getByRole('button', { name: 'Publier pour @ml-exemple.example', exact: true });
+    const primary = dlg.getByRole('button', { name: 'Publier', exact: true });
+    const parDomaine = dlg.getByRole('radio', { name: 'Par domaine e‑mail' });
+    const parLien = dlg.getByRole('radio', { name: 'Toute personne avec le lien' });
     ok(
-      plain(await dlg.locator('h2').innerText()) === 'Publier pour les adresses @ml-exemple.example ?' &&
+      plain(await dlg.locator('h2').innerText()) === 'Publier « Créer une fiche »' &&
+        (await parDomaine.isChecked()) &&
+        (await dlg.getByRole('radio').count()) === 3 &&
         (await dlg.getByRole('checkbox').count()) === 0 &&
-        (await primary.count()) === 1 &&
+        (await primary.isEnabled()) &&
         (await primary.evaluate((x) => x === document.activeElement)),
-      'fenêtre domaine : titre, aucune case, focus sur « Publier pour @ml-exemple.example »',
+      'accès par domaine : troisième carte, cochée ; aucune case, focus sur « Publier »',
     );
     ok(
       plain(await dlg.innerText()).includes(
-        'Seules les personnes qui confirment une adresse en @ml-exemple.example pourront voir la démo : elles reçoivent un lien par e-mail. L’aperçu de l’éditeur reste ouvert aux membres de l’espace.',
-      ) &&
-        !plain(await dlg.innerText()).includes('Les liens publics sont désactivés') &&
-        (await dlg.getByRole('button', { name: 'Rendre publique' }).count()) === 1 &&
-        (await dlg.getByRole('button', { name: 'Autres réglages d’accès' }).count()) === 1,
-      'fenêtre domaine : explication, « Rendre publique », « Autres réglages d’accès », liens publics désactivés sans effet',
+        'Seules les adresses @ml-exemple.example peuvent l’ouvrir, après confirmation par e‑mail.',
+      ) && (await dlg.getByRole('button', { name: 'Autres réglages d’accès' }).count()) === 1,
+      'accès par domaine : le domaine est nommé, « Autres réglages d’accès » présent',
     );
-    await axe(page, 'dialog.gdpr-dialog[open]', 'fenêtre domaine');
-
-    // « Rendre publique », puis retour
-    await dlg.getByRole('button', { name: 'Rendre publique' }).click();
-    const back = dlg.getByRole('button', { name: 'Revenir à l’accès @ml-exemple.example' });
-    await back.waitFor();
     ok(
-      plain(await dlg.locator('h2').innerText()) === 'Liens publics désactivés' &&
-        (await back.evaluate((x) => x === document.activeElement)),
-      '« Rendre publique », liens publics désactivés : la fenêtre publique actuelle, focus sur « Revenir à l’accès… »',
+      (await parLien.isDisabled()) &&
+        (await dlg.getByRole('radio', { name: 'Avec un mot de passe' }).isDisabled()) &&
+        (plain(await dlg.innerText()).match(/Liens publics désactivés/g) ?? []).length === 2,
+      'liens publics désactivés : lien et mot de passe grisés, avec la raison',
     );
-    await back.click();
-    await dlg.getByRole('button', { name: 'Publier pour @ml-exemple.example' }).waitFor();
-    ok(
-      s.tables.demo_access.find((a) => a.demo_id === FIRST).mode === 'domain' &&
-        (await dlg
-          .getByRole('button', { name: 'Rendre publique' })
-          .evaluate((x) => x === document.activeElement)),
-      '« Revenir à l’accès @ml-exemple.example » : retour à la fenêtre domaine, accès inchangé, focus sur « Rendre publique »',
-    );
+    await axe(page, 'dialog.gdpr-dialog[open]', 'accès par domaine');
 
     // Publication en un clic
-    await dlg.getByRole('button', { name: 'Publier pour @ml-exemple.example' }).click();
+    await primary.click();
     // Recette D20 (P3) : un gluon de mots (U+2060) suit le trait d'union, « @domaine » ne se coupe pas
     const toast = page.locator('[role="status"]', {
       hasText: 'Démo publiée pour les adresses @ml-\u2060exemple.example.',
@@ -165,25 +151,21 @@ async function openPublish(page, id) {
       'deuxième démo (espace qui a publié) : aucun accès posé',
     );
 
-    // Republier la première en public : « Rendre publique », deux cases, accès sur le lien
+    // Republier la première avec un lien ouvert : la confirmation est demandée, l'accès passe sur le lien
     // Liens publics activés : relu au chargement de l'app
     s.tables.workspaces[0].public_links_enabled = true;
     await page.reload();
     dlg = await openPublish(page, FIRST);
-    await dlg.getByRole('button', { name: 'Rendre publique' }).click();
-    await dlg.getByRole('checkbox').first().waitFor();
+    await dlg.getByRole('radio', { name: 'Toute personne avec le lien' }).check();
     ok(
-      plain(await dlg.locator('h2').innerText()) === 'Publier en accès public ?' &&
-        (await dlg.getByRole('checkbox').count()) === 2 &&
-        (await dlg.getByRole('button', { name: 'Revenir à l’accès @ml-exemple.example' }).count()) === 1,
-      '« Rendre publique » : fenêtre publique, deux cases, « Revenir à l’accès @ml-exemple.example »',
+      (await dlg.getByRole('checkbox').count()) === 1 &&
+        (await dlg.getByRole('button', { name: 'Publier', exact: true }).isDisabled()) &&
+        s.tables.demo_access.find((a) => a.demo_id === FIRST).mode === 'domain',
+      '« Toute personne avec le lien » : une case à cocher ; accès inchangé tant que rien n’est publié',
     );
-    await axe(page, 'dialog.gdpr-dialog[open]', 'fenêtre publique depuis le domaine');
-    for (const c of await dlg.getByRole('checkbox').all()) await c.check();
-    await dlg
-      .getByRole('button', { name: /^Publier/ })
-      .last()
-      .click();
+    await axe(page, 'dialog.gdpr-dialog[open]', 'lien ouvert depuis le domaine');
+    await dlg.getByRole('checkbox').check();
+    await dlg.getByRole('button', { name: 'Publier', exact: true }).click();
     await page.waitForFunction(() => !document.querySelector('dialog.gdpr-dialog[open]'));
     await page.waitForTimeout(800);
     ok(
@@ -211,8 +193,8 @@ async function openPublish(page, id) {
       .getByText('Votre adresse est une messagerie grand public', { exact: false })
       .waitFor({ timeout: 5000 });
     ok(
-      plain(await dlg.locator('h2').innerText()) === 'Publier en accès public ?' &&
-        (await dlg.getByRole('checkbox').count()) === 2 &&
+      (await dlg.getByRole('radio', { name: 'Toute personne avec le lien' }).isChecked()) &&
+        (await dlg.getByRole('checkbox').count()) === 1 &&
         plain(await dlg.innerText()).includes(
           'Votre adresse est une messagerie grand public : la démo ne peut pas être réservée à un domaine. Ajoutez le domaine de votre structure dans Partager › Accès, ou publiez en accès public.',
         ),
@@ -233,12 +215,10 @@ async function openPublish(page, id) {
     ];
     const dlg = await openPublish(page, FIRST);
     ok(
-      plain(await dlg.locator('h2').innerText()) === 'Publier pour vos domaines e-mail ?' &&
-        plain(await dlg.innerText()).includes(
-          'Seules les personnes qui confirment une adresse de vos domaines (ml-exemple.example et ml-voisine.example) pourront voir la démo',
-        ) &&
-        (await dlg.getByRole('button', { name: 'Publier pour vos domaines', exact: true }).count()) === 1,
-      'deux domaines : titre, texte et bouton au pluriel',
+      plain(await dlg.innerText()).includes(
+        'Seules les adresses @ml-exemple.example et @ml-voisine.example peuvent l’ouvrir, après confirmation par e‑mail.',
+      ),
+      'deux domaines : tous les deux nommés',
     );
     errors.push(...e);
     await ctx.close();
@@ -261,26 +241,13 @@ async function openPublish(page, id) {
     await settled(dlg);
     const geo = await dlg.evaluate((d) => {
       const r = d.getBoundingClientRect();
-      const one = (sel) => {
-        const el = d.querySelector(sel);
-        return !!el && el.getClientRects().length === 1;
-      };
+      const go = [...d.querySelectorAll('.fd-modal__foot button')].at(-1).getBoundingClientRect();
       return {
-        full: r.width === innerWidth && r.height === innerHeight,
-        title: one('h2 .gdpr-dom'),
-        cta: one('.gdpr-actions .gdpr-dom'),
-        // Recette 8826e2a2 : le domaine n'est pas un élément à part du bouton (l'écart du bouton faisait un double espace)
-        single: !d.querySelector('.gdpr-actions .gdpr-dom')?.parentElement?.classList.contains('fd-btn'),
+        sheet: r.width === innerWidth && Math.round(r.bottom) === innerHeight && r.top > 0,
+        go: go.top >= 0 && go.bottom <= innerHeight && go.height >= 44,
       };
     });
-    ok(
-      plain(await dlg.locator('h2').innerText()) === 'Publier pour les adresses @ml-exemple.example ?' &&
-        geo.full &&
-        geo.title &&
-        geo.cta &&
-        geo.single,
-      `390 px : fenêtre domaine en plein écran, « @ml-exemple.example » d’un seul tenant (${JSON.stringify(geo)})`,
-    );
+    ok(geo.sheet && geo.go, `390 px : feuille du bas, « Publier » visible (${JSON.stringify(geo)})`);
     await axe(page, 'dialog.gdpr-dialog[open]', 'fenêtre domaine, 390 px');
     errors.push(...e);
     await ctx.close();

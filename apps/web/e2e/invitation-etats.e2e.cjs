@@ -28,7 +28,7 @@ const CASES = {
       at: `${year}-11-12T10:00:00Z`,
     },
     title: 'Cette invitation a expiré',
-    body: 'Elle était valable jusqu’au 12 novembre. Demandez-en une nouvelle à Camille M. : votre demande lui arrivera dans l’app et par e-mail.',
+    body: 'Elle était valable jusqu’au 12 novembre. Demandez-en une nouvelle à Camille M. : votre demande lui arrivera dans l’app et par e‑mail.',
     ctx: ['Espace', WS, 'Invité par', 'Camille M.', 'Adresse', 'c••••@acme.example'],
     actions: ['Demander une nouvelle invitation', 'Retour à l’accueil'],
     tone: 'warning',
@@ -78,7 +78,7 @@ const CASES = {
     token: '00000000-0000-4000-8000-0000000000e2',
     status: { state: 'replaced', workspace: WS, email: 'c••••@acme.example', at: `${year}-11-25T10:00:00Z` },
     title: 'Ce lien a été remplacé',
-    body: 'Une invitation plus récente vous a été envoyée le 25 novembre. Ouvrez le dernier e-mail reçu de TutoClick.',
+    body: 'Une invitation plus récente vous a été envoyée le 25 novembre. Ouvrez le dernier e‑mail reçu de TutoClick.',
     ctx: ['Espace', WS, 'Adresse', 'c••••@acme.example'],
     actions: ['Retour à l’accueil'],
     tone: 'neutral',
@@ -192,7 +192,7 @@ const read = (p) =>
     ok(r.focused, 'confirmation : le titre reprend le focus');
     ok(
       norm(r.body) ===
-        'Vous recevrez un nouvel e-mail d’invitation dès que cette personne l’aura renvoyée. Vous pourrez redemander dans 24 h si rien n’arrive.',
+        'Vous recevrez un nouvel e‑mail d’invitation dès que cette personne l’aura renvoyée. Vous pourrez redemander dans 24 h si rien n’arrive.',
       `confirmation : phrase « ${norm(r.body)} »`,
     );
     ok(

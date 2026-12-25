@@ -85,8 +85,8 @@ const r = (b) => ({
         .map((k, i) => Math.round(k.getBoundingClientRect().top - kids[i].getBoundingClientRect().bottom));
     });
     ok(
-      order.join() === 'acces,lien,adresse,parametres' && gaps.every((g) => g === 24),
-      `${tag} · ordre bandeau, lien, adresse, paramètres ; 24 px entre sections (${order.join()} ; ${gaps.join()})`,
+      order.join() === 'lien,adresse,acces,parametres' && gaps.every((g) => g === 24),
+      `${tag} · ordre lien, adresse, accès, paramètres (SH-01) ; 24 px entre sections (${order.join()} ; ${gaps.join()})`,
     );
     const label = await lien.locator('.shl-label').boundingBox();
     const field = await lien.locator('#sh-pub').boundingBox();
@@ -105,27 +105,32 @@ const r = (b) => ({
     const btns = acts.locator('.fd-btn--icon');
     const boxes = [];
     for (let i = 0; i < 3; i++) boxes.push(r(await btns.nth(i).boundingBox()));
-    const copy = r(await lien.locator('.fd-copy').boundingBox());
+    const champ = r(await lien.locator('#sh-pub').boundingBox());
+    // SH-01 : « Copier le lien » en bouton principal sous le champ, puis l'envoi en icônes
+    const copy = r(await lien.getByRole('button', { name: 'Copier le lien', exact: true }).boundingBox());
     ok(
       (await btns.count()) === 3 &&
         boxes.every((x) => x.w === 40 && x.h === 40) &&
-        boxes[0].x === copy.x &&
-        boxes[0].y - (copy.y + copy.h) === 12 &&
+        copy.x === champ.x &&
+        copy.h === 40 &&
+        copy.y - (champ.y + champ.h) === 12 &&
+        boxes[0].y === copy.y &&
+        boxes[0].x - (copy.x + copy.w) === 8 &&
         boxes[1].x - (boxes[0].x + 40) === 8 &&
         boxes[2].x - (boxes[1].x + 40) === 8 &&
         (await acts.innerText()).trim() === '',
-      `${tag} · 3 boutons icône de 40 px, bord gauche du champ, 12 px dessous, 8 px entre eux (${JSON.stringify(boxes)} ; champ ${JSON.stringify(copy)})`,
+      `${tag} · « Copier le lien » 12 px sous le champ, puis 3 boutons icône de 40 px, 8 px entre eux (${JSON.stringify([champ, copy, ...boxes])})`,
     );
     const names = await btns.evaluateAll((l) => l.map((x) => x.getAttribute('aria-label')));
     ok(
-      names.join('|') === 'Envoyer par e-mail|Envoyer par message|Télécharger le QR code (PNG)',
+      names.join('|') === 'Envoyer par e‑mail|Envoyer par message|Télécharger le QR code (PNG)',
       `${tag} · noms accessibles (${names.join(' | ')})`,
     );
     // Infobulle au survol, puis au focus
     await btns.nth(0).hover();
     await page.locator('.fd-tooltip').waitFor();
     ok(
-      (await page.locator('.fd-tooltip').innerText()) === 'Envoyer par e-mail' && (await tipSeen(page)),
+      (await page.locator('.fd-tooltip').innerText()) === 'Envoyer par e‑mail' && (await tipSeen(page)),
       `${tag} · infobulle au survol, visible par-dessus la fenêtre`,
     );
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/partager-lien-infobulle-${tag}${sfx}.png` });
@@ -146,23 +151,29 @@ const r = (b) => ({
     );
 
     // Adresse personnalisée
-    const pre = await lien.locator('.sh-prefix').evaluate((el) => {
-      const s = getComputedStyle(el);
-      const g = el.parentElement.getBoundingClientRect();
-      const p = el.getBoundingClientRect();
-      return { dir: s.direction, ratio: p.width / g.width, top: p.bottom <= g.top, font: s.fontSize };
-    });
+    // SH-02 : un seul champ pour le nom, pleine largeur, sans débordement
     const slug = await lien.locator('#sh-slug').boundingBox();
-    if (w > 600)
-      ok(
-        pre.dir === 'rtl' && pre.ratio <= 0.551 && Math.round(slug.height) === 40,
-        `${tag} · préfixe coupé par la gauche, 55 % au plus (${pre.ratio.toFixed(2)})`,
-      );
-    else
-      ok(
-        pre.top && pre.font === '12px' && Math.round(slug.height) === 40 && slug.width > 250,
-        `${tag} · préfixe au-dessus en 12 px, slug pleine largeur de 40 px (${JSON.stringify(pre)})`,
-      );
+    const sec = await lien.locator('.shl-sec', { has: page.locator('#sh-slug') }).boundingBox();
+    ok(
+      Math.round(slug.height) === 40 && Math.round(slug.width) === Math.round(sec.width),
+      `${tag} · « Nom dans l’adresse » : un seul champ de 40 px, pleine largeur (${Math.round(slug.width)})`,
+    );
+    // SH-02 : lien raccourci au milieu, entier dans l'infobulle, le nom accessible et la copie
+    const pub = lien.locator('#sh-pub');
+    const entier = await pub.getAttribute('data-tip');
+    ok(
+      /^[^/]+\/#\/d\/0b5c1f…0001$/.test(await pub.inputValue()) &&
+        entier.endsWith(`/#/d/${DEMO}`) &&
+        (await pub.getAttribute('aria-label')) === `Lien de la démo\u00a0: ${entier}` &&
+        (await pub.evaluate((el) => el.scrollWidth <= el.clientWidth)),
+      `${tag} · lien raccourci, visible en entier dans le champ (${await pub.inputValue()})`,
+    );
+    await pub.click();
+    await page.keyboard.press('Control+C');
+    ok(
+      (await page.evaluate(() => navigator.clipboard.readText())) === entier,
+      `${tag} · Ctrl + C dans le champ copie le lien entier`,
+    );
     // Bandeau d'accès : bouton à 1440, lien sous l'aide à 390
     const btnVis = await lien.locator('.shl-access__btn').isVisible();
     const linkVis = await lien.locator('.shl-access__link').isVisible();
@@ -203,11 +214,14 @@ const r = (b) => ({
     ok(errors.length === 0, `${tag} · aucune erreur JS (${errors.join(' | ')})`);
     await ctx.close();
   }
-  // Démo non publiée : raison « Publiez la démo pour envoyer son lien. »
+  // Démo dépubliée : raison « Publiez la démo pour envoyer son lien. »
   {
     const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
     const page = await ctx.newPage();
-    await install(page, seed());
+    const state = seed();
+    seedExport(state, { steps: 3 });
+    state.tables.demos.find((d) => d.id === DEMO).status = 'draft';
+    await install(page, state);
     await page.goto(`${APP}/#/demos/${DEMO}/share?tab=link`);
     const btns = page.locator('#sh-panel-link .shl-acts .fd-btn--icon');
     await btns.first().waitFor();

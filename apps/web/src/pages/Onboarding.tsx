@@ -16,6 +16,7 @@ import {
   Pin,
   Users,
 } from 'lucide-react';
+import { noteImport } from './editor/ImportNotice';
 import { createWorkspaceRow, extensionSeenAt, updateUserData } from './api';
 import { check, useAction } from '../lib/useAction';
 import { EXTENSION_URL } from '../lib/env';
@@ -26,7 +27,6 @@ import { useAuth } from '../auth/AuthProvider';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
 import { BrandMark } from '../components/BrandMark';
 import { useHelp } from '../help/HelpProvider';
-import { useToast } from '../components/Toast';
 import { createDemoFromImages, IMAGE_ACCEPT, orderImages } from './demos/importImages';
 import { insertDemo } from './demos/api';
 import { FileDropzone } from '../components/FileDropzone';
@@ -78,7 +78,6 @@ export function Onboarding() {
   const { profile, user } = useAuth();
   const { reload, select, workspaces, error: wsError } = useWorkspace();
   const help = useHelp();
-  const toast = useToast();
   const narrow = useMediaQuery('(max-width: 899px)');
   // ONB-02 §3 : téléphone et tablette, la capture se fait sur un ordinateur
   const desktopOnly = useMediaQuery('(max-width: 1023px)');
@@ -219,7 +218,7 @@ export function Onboarding() {
     } catch {
       /* stockage indisponible */
     }
-    toast(t('editor.importWarnMany', { count: files.length }), undefined, { tone: 'warning' });
+    noteImport(id, files.length);
     navigate(`/demos/${id}/edit?guide=1`, { replace: true });
   }
 

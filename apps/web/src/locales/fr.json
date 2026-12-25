@@ -62,7 +62,7 @@
     "noImageStep": "Aucune étape avec une capture dans cette démo",
     "noText": "Écrivez d’abord le texte",
     "noTitle": "Donnez d’abord un titre à l’étape",
-    "noEmail": "Pas d’adresse e-mail pour cet apprenant",
+    "noEmail": "Pas d’adresse e‑mail pour cet apprenant",
     "reminded": "Déjà relancé il y a moins de {{hours}} h",
     "noQuiz": "Aucun quiz à repasser",
     "notLink": "Seul un accès donné par lien se retire ici",
@@ -119,7 +119,7 @@
     "signupTitle": "Créez votre compte",
     "withPassword": "Mot de passe",
     "withMagicLink": "Lien magique",
-    "email": "E-mail",
+    "email": "E‑mail",
     "password": "Mot de passe",
     "passwordNew": "Nouveau mot de passe (8 caractères min.)",
     "passwordConfirm": "Confirmez le mot de passe",
@@ -130,13 +130,13 @@
     "signOut": "Se déconnecter",
     "sendMagicLink": "Recevoir un lien de connexion",
     "magicSent": "Si un compte existe pour cette adresse, un lien de connexion vient d'être envoyé.",
-    "checkEmail": "Compte créé : confirmez votre adresse via l'e-mail que nous venons d'envoyer.",
+    "checkEmail": "Compte créé : confirmez votre adresse via l'e‑mail que nous venons d'envoyer.",
     "forgot": "Mot de passe oublié ?",
     "noAccount": "Pas encore de compte ?",
     "forgotTitle": "Mot de passe oublié",
     "forgotSubtitle": "Nous vous envoyons un lien pour choisir un nouveau mot de passe.",
     "sendResetLink": "Envoyer le lien",
-    "resetSent": "Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d'être envoyé.",
+    "resetSent": "Si un compte existe pour cette adresse, un e‑mail de réinitialisation vient d'être envoyé.",
     "backToLogin": "Retour à la connexion",
     "resetTitle": "Nouveau mot de passe",
     "resetLinkInvalid": "Lien invalide ou expiré. Demandez un nouveau lien.",
@@ -145,14 +145,14 @@
     "strength_1": "faible",
     "strength_2": "bonne",
     "strength_3": "forte",
-    "workEmail": "Adresse e-mail professionnelle",
+    "workEmail": "Adresse e‑mail professionnelle",
     "signupLink": "Créer un compte",
-    "unconfirmedTitle": "Confirmez d’abord votre adresse e-mail.",
+    "unconfirmedTitle": "Confirmez d’abord votre adresse e‑mail.",
     "unconfirmedBody": "Ouvrez le lien envoyé à {{email}} à la création du compte. Regardez aussi dans les courriers indésirables.",
-    "unconfirmedResend": "Renvoyer l’e-mail de confirmation",
-    "unconfirmedResent": "E-mail renvoyé. Le lien expire dans 1 h.",
-    "badTitle": "Adresse e-mail ou mot de passe incorrect.",
-    "badHelp": "Vérifiez les deux champs, ou recevez un lien de connexion par e-mail.",
+    "unconfirmedResend": "Renvoyer l’e‑mail de confirmation",
+    "unconfirmedResent": "E‑mail renvoyé. Le lien expire dans 1 h.",
+    "badTitle": "Adresse e‑mail ou mot de passe incorrect.",
+    "badHelp": "Vérifiez les deux champs, ou recevez un lien de connexion par e‑mail.",
     "badPassword": "Mot de passe incorrect.",
     "usePassword": "Se connecter avec un mot de passe",
     "hasAccount": "Déjà inscrit ?",
@@ -160,9 +160,9 @@
     "strengthLabel": "Robustesse : {{level}}",
     "passwordMinShort": "{{min}} caractères minimum.",
     "google": "Continuer avec Google",
-    "orEmail": "ou avec votre e-mail",
+    "orEmail": "ou avec votre e‑mail",
     "orMagicBefore": "Ou recevez un ",
-    "orMagicLink": "lien de connexion par e-mail",
+    "orMagicLink": "lien de connexion par e‑mail",
     "home": "{{app}}, accueil",
     "changeLanguage": "Changer de langue",
     "privacy": "Confidentialité",
@@ -185,8 +185,8 @@
     "consent": "J’accepte les <terms>conditions d’utilisation</terms> et la <privacy>politique de confidentialité</privacy>.",
     "sentTitle": "Vérifiez votre boîte mail",
     "sentBody": "Nous avons envoyé un lien de confirmation à {{email}}. Il expire dans 1 h. Regardez aussi dans les courriers indésirables.",
-    "resend": "Renvoyer l’e-mail",
-    "resent": "E-mail renvoyé.",
+    "resend": "Renvoyer l’e‑mail",
+    "resent": "E‑mail renvoyé.",
     "stepsTitle": "Capturez · Guidez · Diffusez",
     "step1Title": "Capturez",
     "step1Body": "Cliquez dans le logiciel, l’extension enregistre chaque écran.",
@@ -292,7 +292,7 @@
     "confirmBody": "Votre profil et vos préférences sont supprimés. Vos commentaires restent dans les démos, signés « Ancien membre ». Les démos que vous avez créées restent dans leur espace. Cette action est définitive.",
     "soloDeleted_one": "L’espace « {{name}} » et sa démo seront supprimés.",
     "soloDeleted_other": "L’espace « {{name}} » et ses {{count}} démos seront supprimés.",
-    "email": "Saisissez votre adresse e-mail pour confirmer",
+    "email": "Saisissez votre adresse e‑mail pour confirmer",
     "emailHelp": "Adresse du compte : {{email}}",
     "password": "Mot de passe actuel",
     "sure": "Je comprends que cette action est définitive.",
@@ -309,7 +309,7 @@
   },
   "profile": {
     "title": "Mon profil",
-    "passwordHint": "Pour vous connecter sans lien envoyé par e-mail.",
+    "passwordHint": "Pour vous connecter sans lien envoyé par e‑mail.",
     "changePassword": "Mot de passe",
     "passwordUpdated": "Mot de passe mis à jour.",
     "setPassword": "Définir un mot de passe",
@@ -317,10 +317,10 @@
     "passwordCurrent": "Mot de passe actuel",
     "passwordCurrentRequired": "Saisissez votre mot de passe actuel.",
     "passwordCurrentWrong": "Le mot de passe actuel est incorrect.",
-    "emailHint": "Contactez le support pour changer d’e-mail.",
+    "emailHint": "Contactez le support pour changer d’e‑mail.",
     "section": "Profil",
     "name": "Nom",
-    "email": "E-mail",
+    "email": "E‑mail",
     "prefs": "Préférences",
     "uiLanguage": "Langue de l’interface",
     "appearance": "Apparence",
@@ -364,7 +364,7 @@
     "leave": "Quitter",
     "confirmRemove": "Retirer {{email}} ?",
     "confirmLeave": "Quitter cet espace ?",
-    "emails": "Adresses e-mail",
+    "emails": "Adresses e‑mail",
     "emailsPlaceholder": "Ajouter une adresse…",
     "invalidEmails": "Adresses invalides : {{list}}",
     "member": "Membre",
@@ -410,7 +410,7 @@
     "sent_one": "1 invitation envoyée.",
     "sent_other": "{{count}} invitations envoyées.",
     "rateLimit": "20 invitations par heure au plus. Vous pourrez en envoyer d’autres à {{time}}. Les liens restent disponibles.",
-    "emailFailed": "L’e-mail n’a pas pu partir. Copiez le lien et envoyez-le vous-même.",
+    "emailFailed": "L’e‑mail n’a pas pu partir. Copiez le lien et envoyez-le vous-même.",
     "resend": "Renvoyer l’invitation",
     "removeLoses": "{{name}} perdra l’accès à l’espace. Les démos qu’il ou elle a créées restent dans l’espace, sans changement.",
     "roleLabel": "Rôle",
@@ -422,20 +422,20 @@
     "linkCopiedShort": "Lien copié",
     "inviteStatus": {
       "sent": "Invitation envoyée",
-      "failed": "E-mail non envoyé",
-      "budget": "Limite d’e-mails du jour atteinte",
+      "failed": "E‑mail non envoyé",
+      "budget": "Limite d’e‑mails du jour atteinte",
       "rateLimit": "Plafond horaire atteint"
     },
     "inviteShort": "Inviter",
     "subUnlimited_one": "{{count}} membre. Les invitations expirent au bout de 14 jours.",
     "subUnlimited_other": "{{count}} membres. Les invitations expirent au bout de 14 jours.",
     "colName": "Nom",
-    "colEmail": "E-mail",
+    "colEmail": "E‑mail",
     "colStatus": "Statut",
     "statusActive": "Actif",
     "statusInvited": "Invité",
     "emptyTitle": "Invitez votre équipe",
-    "emptyBody": "Chaque personne reçoit un e-mail d’invitation, avec le rôle que vous choisissez.",
+    "emptyBody": "Chaque personne reçoit un e‑mail d’invitation, avec le rôle que vous choisissez.",
     "changeRole": "Rôle",
     "copyInviteLink": "Copier le lien d’invitation",
     "removeInvite": "Retirer l’invitation…",
@@ -454,8 +454,8 @@
     "sendN_other": "Envoyer {{count}} invitations",
     "sendNone": "Envoyer les invitations",
     "sentTitle": "Invitations envoyées",
-    "sentBody_one": "{{count}} invitation envoyée. Si l’e-mail n’arrive pas, transmettez le lien vous-même.",
-    "sentBody_other": "{{count}} invitations envoyées. Si l’e-mail n’arrive pas, transmettez le lien vous-même.",
+    "sentBody_one": "{{count}} invitation envoyée. Si l’e‑mail n’arrive pas, transmettez le lien vous-même.",
+    "sentBody_other": "{{count}} invitations envoyées. Si l’e‑mail n’arrive pas, transmettez le lien vous-même.",
     "done": "Terminé",
     "resendFailed": "L’invitation n’a pas pu être envoyée. Réessayez plus tard.",
     "inv": {
@@ -480,7 +480,7 @@
         "failed": "Envoi impossible"
       },
       "long": {
-        "unavailable": "Le service d’e-mail était indisponible : l’invitation n’est pas partie.",
+        "unavailable": "Le service d’e‑mail était indisponible : l’invitation n’est pas partie.",
         "failed": "L’invitation n’a pas pu être envoyée. Réessayez."
       },
       "onDate": "Le {{date}}."
@@ -518,7 +518,7 @@
     "publicLinksAdmin": "Seul un administrateur peut modifier ce réglage.",
     "wsName": "Nom de l’espace",
     "identity": "Identité",
-    "identityHelp": "Visible par les membres et dans les e-mails d’invitation.",
+    "identityHelp": "Visible par les membres et dans les e‑mails d’invitation.",
     "website": "Site web",
     "sharing": "Confidentialité et partage",
     "sharingHelp": "Ce que voient les visiteurs de vos démos publiées.",
@@ -562,8 +562,8 @@
     "network": "Connexion au serveur impossible. Vérifiez votre réseau.",
     "forbidden": "Vous n'avez pas les droits pour cette action.",
     "notConfigured": "Configuration manquante : VITE_SUPABASE_ANON_KEY n'est pas définie (voir README).",
-    "badCredentials": "E-mail ou mot de passe incorrect. Vérifiez vos informations et réessayez.",
-    "emailNotConfirmed": "Confirmez d'abord votre adresse e-mail.",
+    "badCredentials": "E‑mail ou mot de passe incorrect. Vérifiez vos informations et réessayez.",
+    "emailNotConfirmed": "Confirmez d'abord votre adresse e‑mail.",
     "alreadyRegistered": "Un compte existe déjà avec cette adresse.",
     "weakPassword": "Mot de passe refusé : choisissez-en un plus robuste.",
     "listLocale": "fr",
@@ -583,7 +583,7 @@
     "planPublished": "Limite de démos publiées atteinte pour l’espace. Voir Paramètres › Utilisation pour demander plus à la DSI.",
     "planMembers": "Limite de membres atteinte pour l’espace. Voir Paramètres › Utilisation pour demander plus à la DSI.",
     "planSteps": "Limite d’étapes par démo atteinte.",
-    "inviteEmail": "Cette invitation a été envoyée à une autre adresse e-mail.",
+    "inviteEmail": "Cette invitation a été envoyée à une autre adresse e‑mail.",
     "inviteExpired": "Cette invitation a expiré.",
     "inviteUsed": "Cette invitation a déjà été utilisée.",
     "inviteNotFound": "Invitation introuvable.",
@@ -693,14 +693,14 @@
     "variableKey": "Clé (minuscules, chiffres, _)",
     "addVariable": "Ajouter",
     "leadForm": "Formulaire de lead",
-    "leadFormHint": "Collectez l’e-mail des visiteurs avant une étape clé.",
+    "leadFormHint": "Collectez l’e‑mail des visiteurs avant une étape clé.",
     "leadFormGateHint": "Choisissez l’étape concernée dans l’outil Étape (« Formulaire de lead avant cette étape »).",
     "createForm": "Créer le formulaire",
     "formTitle": "Titre",
     "formDescription": "Description",
     "formSubmit": "Bouton d’envoi",
     "formFields": "Champs",
-    "fieldEmail": "E-mail (obligatoire)",
+    "fieldEmail": "E‑mail (obligatoire)",
     "fieldName": "Nom complet",
     "fieldCompany": "Entreprise",
     "fieldJob": "Poste",
@@ -921,27 +921,31 @@
     },
     "checklistNoChapter": "Sans chapitre, la checklist liste les étapes.",
     "gdpr": {
-      "title": "Publier en accès public ?",
-      "body": "Toute personne disposant du lien pourra voir cette démo, sans connexion. Avant de publier, vérifiez qu’elle ne contient aucune donnée personnelle réelle (usagers, collègues, partenaires).",
+      "title": "Publier « {{title}} »",
+      "who": "Qui pourra voir la démo ?",
+      "aud": {
+        "link": "Sans connexion. Idéal pour un client ou un partenaire.",
+        "password": "Vous le donnez à qui vous voulez."
+      },
+      "audDomainHelp": "Seules les adresses @{{domains}} peuvent l’ouvrir, après confirmation par e‑mail.",
+      "confirm": "J’ai relu chaque étape, textes compris : les données visibles sont fictives ou floutées.",
+      "checksLine": "Vérifications : {{list}}",
+      "noneShort": "aucune détection oubliée",
+      "pendingShort_one": "{{count}} détection non floutée",
+      "pendingShort_other": "{{count}} détections non floutées",
       "blurred_one": "{{count}} zone floutée",
       "blurred_other": "{{count}} zones floutées",
-      "pending_one": "{{count}} détection non floutée (<strong>{{steps}}</strong>)",
-      "pending_other": "{{count}} détections non floutées (<strong>{{steps}}</strong>)",
+      "pending_one": "{{count}} détection non floutée (étapes <strong>{{steps}}</strong>)",
+      "pending_other": "{{count}} détections non floutées (étapes <strong>{{steps}}</strong>)",
       "commentsNote": "Commentaires internes : jamais publiés",
-      "checkReviewed": "J’ai relu chaque étape, y compris les textes des bulles et du formulaire.",
-      "checkFictional": "Les données visibles sont fictives ou floutées.",
-      "restrict": "Besoin de restreindre l’accès ? Protégez la démo par un <a>mot de passe</a>.",
-      "restrictLink": "Protéger par un mot de passe",
       "review": "Revoir l’étape {{n}}",
       "cancel": "Annuler",
-      "publish": "Publier en public",
-      "why": "Cochez les deux confirmations pour publier.",
+      "why": "Cochez la confirmation pour publier.",
       "disabledTitle": "Liens publics désactivés",
       "disabledBody": "Cet espace n’autorise pas les liens publics : la démo ne peut pas être publiée en accès public. Un administrateur peut les autoriser dans Paramètres.",
       "openSettings": "Ouvrir les paramètres",
       "close": "Fermer",
       "none": "Aucune détection non floutée",
-      "checksLegend": "Confirmations avant publication",
       "imported_one": "{{count}} image importée non vérifiée",
       "imported_other": "{{count}} images importées non vérifiées",
       "dataset": "Jeu de données publié : {{rows}} lignes, {{columns}} colonnes reliées (données fictives ou agrégées uniquement).",
@@ -1173,7 +1177,7 @@
       "sendTo": "Envoyer les leads vers",
       "webhook": "Webhook",
       "leadsTab": "Les leads sont toujours visibles dans l’onglet Leads.",
-      "email": "E-mail",
+      "email": "E‑mail",
       "beforeStep": "Formulaire · avant l’étape {{n}}",
       "actions": "Actions du formulaire",
       "deletedToast": "Formulaire supprimé",
@@ -1944,7 +1948,7 @@
         "delete": "suppression de compte",
         "unsubscribe": "désabonnement",
         "external": "autre site",
-        "email": "e-mail",
+        "email": "e‑mail",
         "file": "fichier"
       }
     },
@@ -1988,7 +1992,7 @@
       "pii_name": "un nom",
       "pii_nir": "un numéro de sécurité sociale",
       "pii_phone": "un numéro de téléphone",
-      "pii_email": "une adresse e-mail",
+      "pii_email": "une adresse e‑mail",
       "pii_address": "une adresse postale",
       "pii_birthdate": "une date de naissance",
       "pii_iban": "un IBAN",
@@ -2159,7 +2163,7 @@
       "modeLinkOff": "Selon le lien personnalisé (reliez d’abord une colonne à une variable)",
       "modeFirst": "Toujours la ligne 1",
       "modeHelp": "Chaque lien personnalisé affiche les chiffres de sa ligne. Sans correspondance, les valeurs de la capture restent.",
-      "notice": "Données fictives ou agrégées uniquement : un jeu de données ne doit contenir ni nom, ni e-mail, ni identifiant de personne. 1 000 lignes et 500 Ko au plus. Seules les colonnes reliées sont publiées.",
+      "notice": "Données fictives ou agrégées uniquement : un jeu de données ne doit contenir ni nom, ni e‑mail, ni identifiant de personne. 1 000 lignes et 500 Ko au plus. Seules les colonnes reliées sont publiées.",
       "save": "Relier",
       "cancel": "Annuler",
       "remove": "Retirer le jeu de données",
@@ -2184,7 +2188,6 @@
       "order": "Étape à capturer {{n}} sur {{total}}",
       "help": "Avec l’extension : ouvrez votre logiciel, lancez la capture et choisissez « Compléter : {{title}} ». Chaque clic remplit l’étape suivante. Vous pouvez aussi importer une image."
     },
-    "importWarn": "Image importée : aucune détection automatique des données personnelles. Vérifiez-la et floutez si besoin.",
     "format": {
       "title": "Format des écrans",
       "allSame": "Toutes les captures font {{w}} × {{h}}.",
@@ -2373,7 +2376,8 @@
       "hShort": "H"
     },
     "todo": {
-      "title": "À compléter",
+      "titleCount_one": "À compléter · {{count}} point",
+      "titleCount_other": "À compléter · {{count}} points",
       "help": "Vous pouvez publier quand même : ces points ne bloquent pas la publication.",
       "see": "Voir",
       "seeStep": "Voir l’étape {{n}}",
@@ -2741,14 +2745,6 @@
     "publish": "Publier",
     "republish": "Republier",
     "publishing": "Publication…",
-    "domainTitle": "Publier pour les adresses @{{domain}} ?",
-    "domainTitleMany": "Publier pour vos domaines e-mail ?",
-    "domainBody": "Seules les personnes qui confirment une adresse en @{{domain}} pourront voir la démo : elles reçoivent un lien par e-mail. L’aperçu de l’éditeur reste ouvert aux membres de l’espace.",
-    "domainBodyMany": "Seules les personnes qui confirment une adresse de vos domaines ({{domains}}) pourront voir la démo : elles reçoivent un lien par e-mail. L’aperçu de l’éditeur reste ouvert aux membres de l’espace.",
-    "domainCta": "Publier pour @{{domain}}",
-    "domainCtaMany": "Publier pour vos domaines",
-    "makePublic": "Rendre publique",
-    "backToDomain": "Revenir à l’accès @{{domain}}",
     "otherAccess": "Autres réglages d’accès",
     "publicMailbox": "Votre adresse est une messagerie grand public : la démo ne peut pas être réservée à un domaine. Ajoutez le domaine de votre structure dans Partager › Accès, ou publiez en accès public.",
     "doneDomain": "Démo publiée pour les adresses @{{domain}}."
@@ -2760,7 +2756,7 @@
     "tab": {
       "scorm": "SCORM",
       "intranet": "Intranet",
-      "mail": "E-mail",
+      "mail": "E‑mail",
       "where": "Où elle est diffusée",
       "training": "Formation",
       "offline": "Hors ligne"
@@ -2779,7 +2775,7 @@
     "copyFailed": "Copie impossible : sélectionnez le texte à la main.",
     "np": {
       "title": "Publiez la démo pour la diffuser",
-      "text": "Le paquet SCORM, le code pour l’intranet et le lien de l’e-mail utilisent la version publiée. Cette démo n’a pas encore été publiée.",
+      "text": "Le paquet SCORM, le code pour l’intranet et le lien de l’e‑mail utilisent la version publiée. Cette démo n’a pas encore été publiée.",
       "open": "Ouvrir dans l’éditeur"
     },
     "scorm": {
@@ -2813,7 +2809,7 @@
       },
       "stats": "Envoyer aussi les statistiques à TutoClick",
       "statsHelp": "Désactivé par défaut. Activé, le paquet transmet la progression au suivi des apprenants. Le LMS doit alors pouvoir joindre {{host}}, et chaque apprenant est identifié par un code chiffré tiré de son identifiant LMS.",
-      "statsPseudo": "Des données d’usage pseudonymisées sont alors envoyées à TutoClick : jamais de nom ni d’e-mail.",
+      "statsPseudo": "Des données d’usage pseudonymisées sont alors envoyées à TutoClick : jamais de nom ni d’e‑mail.",
       "generate": "Générer le paquet",
       "generating": "Génération du paquet…",
       "generatingBtn": "Génération…",
@@ -2876,7 +2872,7 @@
       "previewNext": "Suivant"
     },
     "mail": {
-      "intro": "Ouvre votre messagerie avec un message prêt à envoyer. TutoClick n’envoie aucun e-mail.",
+      "intro": "Ouvre votre messagerie avec un message prêt à envoyer. TutoClick n’envoie aucun e‑mail.",
       "to": "Destinataires",
       "toHelp": "Séparez les adresses par des virgules. Vous pouvez aussi les ajouter dans votre messagerie.",
       "invalid": "Adresse invalide : {{value}}",
@@ -2910,8 +2906,8 @@
       "old": "Version ancienne",
       "upToDate": "À jour",
       "regenerate": "Générer la version {{n}}",
-      "note": "Un paquet SCORM est une copie : après chaque publication, générez-le à nouveau et remplacez-le dans le LMS. Les envois par e-mail ne sont pas suivis ici : ils partent de votre messagerie.",
-      "empty": "Cette démo n’est encore diffusée nulle part. Choisissez un canal dans les onglets SCORM, Intranet ou E-mail."
+      "note": "Un paquet SCORM est une copie : après chaque publication, générez-le à nouveau et remplacez-le dans le LMS. Les envois par e‑mail ne sont pas suivis ici : ils partent de votre messagerie.",
+      "empty": "Cette démo n’est encore diffusée nulle part. Choisissez un canal dans les onglets SCORM, Intranet ou E‑mail."
     },
     "offline": {
       "intro": "Une archive .zip autonome : elle s’ouvre par un double-clic sur index.html, sans réseau.",
@@ -2945,7 +2941,8 @@
   "share": {
     "title": "Partager",
     "backToEditor": "Éditeur",
-    "justPublished": "Démo publiée ! Partagez le lien ou intégrez-la sur votre site.",
+    "justPublishedTitle": "Démo publiée !",
+    "justPublishedText": "Partagez le lien ou intégrez-la sur votre site.",
     "notPublished": "Cette démo n'est pas publiée. Publiez-la depuis l'éditeur pour obtenir un lien public.",
     "goPublish": "Ouvrir l'éditeur",
     "publicLink": "Lien public",
@@ -3002,7 +2999,8 @@
       "invalid": "De 3 à 48 caractères : lettres minuscules, chiffres et tirets, sans tiret au début ni à la fin.",
       "reserved": "Ce mot est réservé. Choisissez-en un autre.",
       "retry": "L’adresse n’a pas pu être créée. Réessayez.",
-      "suffixHelp": "Un suffixe de 6 caractères est ajouté à l’enregistrement, pour que l’adresse reste unique.",
+      "name": "Nom dans l’adresse",
+      "suffixHelp": "Un suffixe de 6 caractères garde l’adresse unique.",
       "redirectHelp": "L’ancienne adresse redirige vers la démo pendant 90 jours.",
       "save": "Enregistrer l’adresse",
       "saved": "Adresse enregistrée.",
@@ -3012,7 +3010,7 @@
     "urlParamsHelp": "Remplacez la valeur par celle du destinataire, ou utilisez un lien personnalisé.",
     "urlParamsNone": "Cette démo n’utilise pas de variable. Ajoutez-en dans les textes de l’éditeur, avec « + Variable ».",
     "elsewhere": "Partager ailleurs",
-    "email": "E-mail",
+    "email": "E‑mail",
     "gif": "GIF / vidéo",
     "v2": "Disponible en V2",
     "embedFormat": "Format d’intégration",
@@ -3035,10 +3033,10 @@
     "passwordHelp": "Les visiteurs doivent saisir un mot de passe avant de voir la démo.",
     "expiration": "Date d’expiration",
     "expirationHelp": "Après cette date, le lien affiche « Cette démo n’est plus disponible ».",
-    "domains": "Domaines e-mail autorisés",
+    "domains": "Domaines e‑mail autorisés",
     "domainsHelp": "Seuls les visiteurs avec une adresse d’un domaine autorisé peuvent ouvrir la démo.",
     "formFirst": "Formulaire avant la démo",
-    "formFirstHelp": "Demander l’e-mail avant la première étape. À configurer dans l’éditeur.",
+    "formFirstHelp": "Demander l’e‑mail avant la première étape. À configurer dans l’éditeur.",
     "configure": "Configurer",
     "socialPreview": "Aperçu sur les réseaux",
     "interactiveDemo": "Démo interactive",
@@ -3048,7 +3046,7 @@
     "launch": "Lancer la démo",
     "newLinkTitle": "Nouveau lien personnalisé",
     "linkNameHelp": "Visible uniquement par votre équipe.",
-    "invalidEmail": "Saisissez une adresse e-mail valide.",
+    "invalidEmail": "Saisissez une adresse e‑mail valide.",
     "expiresAfter": "Expire",
     "createAndCopy": "Créer et copier le lien",
     "publishChanges": "Publier les modifications",
@@ -3122,7 +3120,7 @@
     "import": {
       "open": "Importer (CSV)",
       "title": "Importer une liste d’apprenants",
-      "help": "Un lien personnalisé par ligne. Colonnes : prénom, nom, e-mail, et groupe (facultatif). Les liens sont vérifiés avant d’être créés ; TutoClick n’envoie aucun e-mail.",
+      "help": "Un lien personnalisé par ligne. Colonnes : prénom, nom, e‑mail, et groupe (facultatif). Les liens sont vérifiés avant d’être créés ; TutoClick n’envoie aucun e‑mail.",
       "template": "Télécharger le modèle",
       "templateFile": "modele-apprenants.csv",
       "file": "Fichier CSV",
@@ -3144,9 +3142,9 @@
       "ok": "Prêt",
       "err": {
         "name": "Prénom ou nom manquant",
-        "email": "E-mail invalide",
+        "email": "E‑mail invalide",
         "duplicate": "Doublon dans le fichier",
-        "exists": "Déjà un lien pour cet e-mail",
+        "exists": "Déjà un lien pour cet e‑mail",
         "cohort": "Groupe trop long"
       },
       "create_one": "Créer {{count}} lien",
@@ -3183,6 +3181,11 @@
     "backToModes": "Retour aux modes de partage",
     "editAccess": "Modifier",
     "publishToEnable": "Publiez la démo pour activer le lien.",
+    "publishToSet": "Publiez la démo pour régler le partage.",
+    "before": {
+      "title": "Votre démo n’est pas encore en ligne",
+      "text": "Choisissez qui pourra la voir, puis publiez-la. Le lien et l’adresse apparaîtront ici."
+    },
     "exportHelp": "Le fichier n’est pas protégé par l’accès.",
     "group": {
       "files": "Fichiers"
@@ -3209,7 +3212,7 @@
     },
     "copyLink": "Copier le lien",
     "openLink": "Ouvrir la démo dans un nouvel onglet",
-    "byEmail": "Envoyer par e-mail",
+    "byEmail": "Envoyer par e‑mail",
     "messageText": "Bonjour, voici la démo « {{title}} » : {{url}}",
     "urlParamsShort": "Paramètres d’URL",
     "embedFrame": "Encadré dans la page",
@@ -3237,10 +3240,11 @@
     "exportMp4": "Vidéo MP4",
     "exportGo": "Exporter",
     "exportWhat_pdf": "Un guide pas à pas, à imprimer ou à joindre.",
-    "exportWhat_gif": "Une animation courte, pour un e-mail ou une messagerie.",
+    "exportWhat_gif": "Une animation courte, pour un e‑mail ou une messagerie.",
     "exportWhat_mp4": "Une vidéo de la démo, avec sous-titres si besoin.",
     "clickToStartHint": "Une couverture et un bouton « Lancer la démo » avant le chargement",
     "demoLink": "Lien de la démo",
+    "demoLinkFull": "Lien de la démo : {{url}}",
     "byMessage": "Envoyer par message",
     "qrDownload": "Télécharger le QR code (PNG)",
     "publishToSend": "Publiez la démo pour envoyer son lien.",
@@ -3250,9 +3254,9 @@
     "invite": {
       "messageLabel": "Message (facultatif)",
       "messagePlaceholder": "Ajouter un message…",
-      "messageHelp": "Ajouté tel quel à l’e-mail, sous votre nom.",
+      "messageHelp": "Ajouté tel quel à l’e‑mail, sous votre nom.",
       "messageCount": "{{count}} / 500",
-      "messageUnavailable": "Pas de message possible pour l’instant : l’envoi d’e-mails personnalisés n’est pas configuré pour cet espace. L’invitation part quand même."
+      "messageUnavailable": "Pas de message possible pour l’instant : l’envoi d’e‑mails personnalisés n’est pas configuré pour cet espace. L’invitation part quand même."
     }
   },
   "analytics": {
@@ -3557,7 +3561,7 @@
         "viewsHelp": "Vues des dernières 24 heures.",
         "notify": "Prévenir par",
         "inApp": "Dans l’app (cloche des notifications)",
-        "email": "E-mail",
+        "email": "E‑mail",
         "slack": "Slack",
         "configure": "Configurer dans Intégrations",
         "webhookHelp": "Envoyé aux webhooks abonnés à alert.triggered (configurés par un administrateur).",
@@ -3576,16 +3580,16 @@
         "create": "Créer l’alerte",
         "deleteTitle": "Supprimer l’alerte ?",
         "deleteBody": "Vous ne serez plus prévenu pour ce déclencheur.",
-        "ch_email": "e-mail",
+        "ch_email": "e‑mail",
         "emailHelp": "Envoyé à votre adresse, en moins de 15 minutes.",
         "emailOwner": "Envoyé à la personne qui a créé l’alerte. Elle seule peut changer ce réglage.",
         "appLocked": "Toujours affichée dans l’app",
-        "emailCleared": "E-mail désactivé sur vos alertes",
+        "emailCleared": "E‑mail désactivé sur vos alertes",
         "ch_slack": "Slack",
         "slackHelp": "Un administrateur doit d’abord connecter Slack dans Intégrations.",
         "chWebhookLabel": "Webhook",
         "emptyTitle": "Créez votre première alerte",
-        "emptyBody": "Soyez prévenu d’un nouveau lead ou d’une baisse de complétion, par e-mail ou dans l’app."
+        "emptyBody": "Soyez prévenu d’un nouveau lead ou d’une baisse de complétion, par e‑mail ou dans l’app."
       }
     },
     "ret": {
@@ -3641,7 +3645,7 @@
   },
   "leads": {
     "title": "Leads",
-    "search": "Rechercher un e-mail",
+    "search": "Rechercher un e‑mail",
     "count_one": "{{count}} lead",
     "count_other": "{{count}} leads",
     "empty": "Aucun lead pour l'instant.",
@@ -3654,7 +3658,7 @@
     "emptyHint": "Ajoutez un formulaire à une démo pour collecter des leads.",
     "addForm": "Ajouter un formulaire",
     "noExport": "Aucun lead à exporter",
-    "email": "E-mail",
+    "email": "E‑mail",
     "company": "Entreprise",
     "collected": "Collecté",
     "selectAll": "Tout sélectionner",
@@ -3864,7 +3868,7 @@
   },
   "validation": {
     "required": "Ce champ est obligatoire.",
-    "email": "Saisissez une adresse e-mail valide, par exemple nom@entreprise.com.",
+    "email": "Saisissez une adresse e‑mail valide, par exemple nom@entreprise.com.",
     "passwordMin": "Le mot de passe doit contenir au moins {{min}} caractères.",
     "consent": "Cochez la case pour continuer.",
     "httpsUrl": "Saisissez une adresse commençant par https://."
@@ -4080,21 +4084,27 @@
       "link": "Toute personne avec le lien",
       "password": "Avec un mot de passe",
       "invite": "Sur invitation",
-      "domain": "Par domaine e-mail",
+      "domain": "Par domaine e‑mail",
       "token": "Par jeton d’authentification"
     },
     "modeHelp": {
       "link": "Accès libre, sans identification.",
       "password": "Le visiteur saisit un mot de passe que vous lui communiquez.",
       "invite": "Seules les adresses invitées reçoivent un lien d’accès personnel.",
-      "domain": "Toute adresse d’un domaine autorisé, confirmée par un lien envoyé par e-mail.",
+      "domain": "Toute adresse d’un domaine autorisé, confirmée par un lien envoyé par e‑mail.",
       "token": "Pour un intranet ou un portail : votre site signe l’accès."
     },
+    "beforeHelp": {
+      "invite": "Seules les personnes que vous invitez.",
+      "password": "Vous le donnez à qui vous voulez.",
+      "link": "Sans connexion."
+    },
+    "moreSettings": "Date d’expiration et autres réglages",
     "bandHelp": {
       "link": "Accès libre, sans identification",
       "password": "Le visiteur saisit un mot de passe que vous lui communiquez",
       "invite": "Seules les adresses invitées reçoivent un lien d’accès personnel",
-      "domain": "Toute adresse d’un domaine autorisé, confirmée par un lien envoyé par e-mail",
+      "domain": "Toute adresse d’un domaine autorisé, confirmée par un lien envoyé par e‑mail",
       "token": "Pour un intranet ou un portail : votre site signe l’accès"
     },
     "password": "Mot de passe",
@@ -4107,7 +4117,7 @@
     "pwSaved": "Mot de passe enregistré : la démo est protégée",
     "pwTooShort": "Le mot de passe doit contenir au moins 8 caractères.",
     "pwRequired": "Enregistrez d’abord un mot de passe.",
-    "askEmail": "Demander aussi l’e-mail du visiteur",
+    "askEmail": "Demander aussi l’e‑mail du visiteur",
     "savedLink": "Accès libre : toute personne avec le lien peut voir la démo",
     "savedPassword": "La démo est protégée par mot de passe",
     "expiration": "Date d’expiration",
@@ -4126,7 +4136,7 @@
     "parisTime": "Heure de Paris",
     "seeScreen": "Voir l’écran d’accès",
     "savedInvite": "Accès sur invitation activé.",
-    "savedDomain": "Accès par domaine e-mail activé.",
+    "savedDomain": "Accès par domaine e‑mail activé.",
     "inv": {
       "count_one": "{{count}} personne invitée",
       "count_other": "{{count}} personnes invitées",
@@ -4152,15 +4162,15 @@
       "help": "Chaque personne reçoit un lien d’accès personnel, valable 1 heure et utilisable une fois. Une fois la démo ouverte, l’accès vaut 7 jours sur cet appareil.",
       "title": "Inviter des personnes",
       "close": "Fermer",
-      "emails": "Adresses e-mail",
+      "emails": "Adresses e‑mail",
       "placeholder": "prenom.nom@structure.example",
       "emailsHelp": "Séparez les adresses par une virgule ou un retour à la ligne ({{max}} au plus).",
-      "sendMail": "Envoyer l’invitation par e-mail",
+      "sendMail": "Envoyer l’invitation par e‑mail",
       "sendMailHelp": "Un lien d’accès personnel est envoyé à chaque adresse (10 envois par heure pour l’espace).",
       "sendAdminOnly": "Réservé aux administrateurs : les adresses sont seulement autorisées. Copiez un lien d’accès pour chacune.",
       "submit_one": "Inviter {{count}} personne",
       "submit_other": "Inviter {{count}} personnes",
-      "invalid": "« {{email}} » n’est pas une adresse e-mail valide.",
+      "invalid": "« {{email}} » n’est pas une adresse e‑mail valide.",
       "empty": "Saisissez au moins une adresse.",
       "tooMany": "{{max}} adresses au plus à la fois.",
       "added_one": "{{count}} personne autorisée.",
@@ -4184,7 +4194,7 @@
       "public": "Les messageries grand public (gmail.com, orange.fr…) ne sont pas acceptées.",
       "help": "Toute adresse de ces domaines reçoit un lien pour confirmer son adresse. Les messageries grand public ne sont pas acceptées.",
       "lastOne": "Gardez au moins un domaine, ou choisissez un autre mode d’accès.",
-      "required": "Ajoutez au moins un domaine pour activer l’accès par domaine e-mail."
+      "required": "Ajoutez au moins un domaine pour activer l’accès par domaine e‑mail."
     },
     "copyPw": "Copier le mot de passe",
     "pwCopied": "Mot de passe copié",
@@ -4291,8 +4301,8 @@
     "anonymousLink": "Lien personnalisé sans nom",
     "noStructure": "Sans structure",
     "notStarted": "Aucune formation commencée",
-    "searchLabel": "Rechercher un apprenant par nom ou e-mail",
-    "searchPlaceholder": "Nom ou e-mail",
+    "searchLabel": "Rechercher un apprenant par nom ou e‑mail",
+    "searchPlaceholder": "Nom ou e‑mail",
     "caption": "Apprenants identifiés et leur progression",
     "selectAll": "Tout sélectionner sur cette page",
     "select": "Sélectionner {{name}}",
@@ -4381,7 +4391,7 @@
     "actions": {
       "menu": "Actions pour {{name}}",
       "view": "Voir la fiche",
-      "remind": "Relancer par e-mail",
+      "remind": "Relancer par e‑mail",
       "remindShort": "Relancer",
       "grant": "Accorder une tentative",
       "revoke": "Retirer l'accès",
@@ -4393,9 +4403,9 @@
       "body": "Bonjour,\n\nVous n'avez pas terminé votre formation. Vous pouvez la reprendre là où vous l'aviez laissée depuis votre lien personnel.\n\nBonne journée",
       "done_one": "Relance préparée dans votre messagerie pour {{count}} apprenant.",
       "done_other": "Relance préparée dans votre messagerie pour {{count}} apprenants.",
-      "doneSkipped_one": "Relance préparée pour {{count}} apprenant. {{skipped}} déjà relancé(s) dans les 72 h ou sans e-mail.",
-      "doneSkipped_other": "Relance préparée pour {{count}} apprenants. {{skipped}} déjà relancé(s) dans les 72 h ou sans e-mail.",
-      "none": "Aucun apprenant à relancer : déjà relancés dans les 72 h ou sans e-mail."
+      "doneSkipped_one": "Relance préparée pour {{count}} apprenant. {{skipped}} déjà relancé(s) dans les 72 h ou sans e‑mail.",
+      "doneSkipped_other": "Relance préparée pour {{count}} apprenants. {{skipped}} déjà relancé(s) dans les 72 h ou sans e‑mail.",
+      "none": "Aucun apprenant à relancer : déjà relancés dans les 72 h ou sans e‑mail."
     },
     "grant": {
       "done": "Une tentative supplémentaire a été accordée à {{name}}.",
@@ -4473,7 +4483,7 @@
     },
     "erase": {
       "title": "Supprimer les données de {{name}} ?",
-      "intro": "Demande d'effacement (RGPD, article 17). Cette action est définitive et sera tracée dans le journal de l’espace, sans conserver l'e-mail.",
+      "intro": "Demande d'effacement (RGPD, article 17). Cette action est définitive et sera tracée dans le journal de l’espace, sans conserver l'e‑mail.",
       "item1_one": "Progression et historique de la formation",
       "item1_other": "Progression et historique des {{count}} formations",
       "item2": "Réponses et scores aux quiz",
@@ -4498,7 +4508,7 @@
       "lines_other": "{{count}} lignes",
       "columns": "Colonnes",
       "col": {
-        "identity": "Nom, e-mail, structure et mode d'identification",
+        "identity": "Nom, e‑mail, structure et mode d'identification",
         "progress": "Formations, progression et statut",
         "quiz": "Score au quiz et tentatives",
         "modules": "Détail par module (une colonne par module)"
@@ -4543,11 +4553,11 @@
       "addModule": "Ajouter un module",
       "pickDemo": "Choisir une démo…",
       "delete": "Supprimer la formation {{title}}",
-      "structuresHelp": "Les structures regroupent les apprenants (antenne, service…). Un apprenant est rattaché automatiquement selon le domaine de son e-mail.",
+      "structuresHelp": "Les structures regroupent les apprenants (antenne, service…). Un apprenant est rattaché automatiquement selon le domaine de son e‑mail.",
       "newStructure": "Nom de la nouvelle structure",
       "addStructure": "Ajouter",
-      "domains": "Domaines e-mail de {{name}}",
-      "domainsPlaceholder": "Domaines e-mail, séparés par des virgules",
+      "domains": "Domaines e‑mail de {{name}}",
+      "domainsPlaceholder": "Domaines e‑mail, séparés par des virgules",
       "deleteStructure": "Supprimer la structure {{name}}",
       "done": "Terminé",
       "list": "Formations de l’espace",
@@ -4571,7 +4581,7 @@
       "confirmDeleteBody": "Les démos ne sont pas supprimées. Les apprenants gardent leur historique, mais la formation n'apparaît plus dans le suivi.",
       "removeDomain": "Retirer le domaine {{domain}}",
       "addDomain": "Ajouter un domaine",
-      "addDomainTo": "Ajouter un domaine e-mail à {{name}}",
+      "addDomainTo": "Ajouter un domaine e‑mail à {{name}}",
       "domainInvalid": "« {{domain}} » n'est pas un domaine valide (exemple : mission-locale.example).",
       "domainPublic": "Les messageries grand public comme {{domain}} ne sont pas acceptées comme domaine.",
       "domainLimit": "20 domaines au plus par structure.",
@@ -4597,13 +4607,13 @@
     "groupScope": "Groupe : {{group}}",
     "reminder": {
       "title": "Préparer la relance",
-      "intro_one": "Un e-mail part à {{count}} apprenant, en copie cachée.",
-      "intro_other": "Un e-mail part à {{count}} apprenants, en copie cachée.",
+      "intro_one": "Un e‑mail part à {{count}} apprenant, en copie cachée.",
+      "intro_other": "Un e‑mail part à {{count}} apprenants, en copie cachée.",
       "subject": "Objet",
       "message": "Message",
       "keep": "Enregistrer comme message par défaut de l’espace",
       "open": "Ouvrir dans ma messagerie",
-      "perPerson": "Un seul e-mail part à tous, en copie cachée : pas de valeur par personne.",
+      "perPerson": "Un seul e‑mail part à tous, en copie cachée : pas de valeur par personne.",
       "vars": {
         "learner_first_name": "Prénom de l’apprenant",
         "personal_link": "Lien personnel",
@@ -4663,7 +4673,7 @@
     "colorsHelp": "La couleur principale sert aux boutons, aux barres et au module en cours. Une couleur trop claire pour le texte est refusée avec la valeur du contraste.",
     "help": "Contact « Besoin d'aide ? »",
     "helpPlaceholder": "aide@exemple.org ou https://…",
-    "helpInvalid": "Contact refusé : saisissez un e-mail ou une adresse https.",
+    "helpInvalid": "Contact refusé : saisissez un e‑mail ou une adresse https.",
     "a11y": "Statut d'accessibilité (RGAA)",
     "a11y_non_evalue": "Non évaluée",
     "a11y_partiel": "Partiellement conforme",
@@ -4693,10 +4703,10 @@
     "accessPassword": "Avec un mot de passe",
     "accessPasswordHint": "Définissez d'abord un mot de passe ci-dessous",
     "accessPasswordSet": "Le même pour tous",
-    "access_domain": "Par domaine e-mail",
+    "access_domain": "Par domaine e‑mail",
     "access_invite": "Sur invitation",
     "soon": "Bientôt",
-    "needsMail": "Demande l'envoi d'e-mails",
+    "needsMail": "Demande l'envoi d'e‑mails",
     "passwordLabel": "Mot de passe de la page",
     "passwordNew": "Nouveau mot de passe",
     "passwordSave": "Enregistrer le mot de passe",
@@ -4712,7 +4722,7 @@
     "optional": "(facultatif)",
     "privacyUrl": "Lien « Données personnelles »",
     "urlInvalid": "Adresse refusée : une adresse https est attendue.",
-    "helpHint": "Adresse e-mail ou lien. Vide : l'entrée est masquée.",
+    "helpHint": "Adresse e‑mail ou lien. Vide : l'entrée est masquée.",
     "expired_one": "{{count}} expiré",
     "expired_other": "{{count}} expirés",
     "sections": {
@@ -4984,9 +4994,11 @@
   "onb": {
     "panelTitle": "Prise en main",
     "button": "Prise en main",
+    "link": "Prise en main · {{n}}/{{total}}",
     "buttonAria_one": "Prise en main {{count}}/{{total}}, {{count}} étape sur {{total}}",
     "buttonAria_other": "Prise en main {{count}}/{{total}}, {{count}} étapes sur {{total}}",
     "nextKicker": "Prochaine étape",
+    "captureLeft": "Commencez par votre première démo, à gauche",
     "todo": "À faire ensuite",
     "soonOnly": "Bientôt disponible",
     "doneList": "Terminées",
@@ -5092,14 +5104,14 @@
     "need": "Besoin d’aide ?",
     "contact": "Contacter la DSI",
     "contactLabel": "Lien du support",
-    "contactHelp": "E-mail ou lien https du support de la DSI, proposé dans le panneau d’aide.",
-    "contactInvalid": "Indiquez une adresse e-mail ou un lien qui commence par https://.",
+    "contactHelp": "E‑mail ou lien https du support de la DSI, proposé dans le panneau d’aide.",
+    "contactInvalid": "Indiquez une adresse e‑mail ou un lien qui commence par https://.",
     "fb": {
       "thanksShort": "Merci.",
       "question": "Qu’est-ce qui vous manquait ?",
       "count": "{{n}} / 500",
-      "privacy": "Facultatif. N’indiquez aucune donnée personnelle : ni nom, ni e-mail, ni numéro, ni information sur un usager. Votre réponse est lue par l’équipe TutoClick pour améliorer l’aide, sans votre nom.",
-      "pii": "Ce texte semble contenir une adresse e-mail ou un numéro. Retirez-le avant d’envoyer.",
+      "privacy": "Facultatif. N’indiquez aucune donnée personnelle : ni nom, ni e‑mail, ni numéro, ni information sur un usager. Votre réponse est lue par l’équipe TutoClick pour améliorer l’aide, sans votre nom.",
+      "pii": "Ce texte semble contenir une adresse e‑mail ou un numéro. Retirez-le avant d’envoyer.",
       "error": "Votre commentaire n’a pas pu être envoyé.",
       "send": "Envoyer",
       "skip": "Passer",
@@ -5375,8 +5387,8 @@
     "p_reply": "On répond à un fil où j’ai écrit",
     "p_comment": "On commente une démo que j’ai créée",
     "p_resolved": "On résout mon commentaire",
-    "p_email": "Recevoir aussi par e-mail",
-    "p_emailHelp": "Un e-mail au plus par heure, qui regroupe vos notifications non lues. Lien de désinscription dans chaque e-mail.",
+    "p_email": "Recevoir aussi par e‑mail",
+    "p_emailHelp": "Un e‑mail au plus par heure, qui regroupe vos notifications non lues. Lien de désinscription dans chaque e‑mail.",
     "unread": "Non lue",
     "someone": "Un membre",
     "k_mention": "{{actor}} vous a mentionné·e dans « {{demo}} » · étape {{step}}",
@@ -5545,9 +5557,9 @@
     "ev_learner_quiz_failed": "Quiz échoué",
     "ev_learner_module_validated": "Module validé",
     "ev_alert_triggered": "Alerte déclenchée",
-    "evLeadHint": "e-mail et champs du formulaire",
+    "evLeadHint": "e‑mail et champs du formulaire",
     "eventsRequired": "Choisissez au moins un événement",
-    "gdpr": "Vous transmettez des données personnelles à un tiers : l’e-mail et les champs du formulaire de chaque lead. Vérifiez que cet outil est prévu dans votre registre des traitements.",
+    "gdpr": "Vous transmettez des données personnelles à un tiers : l’e‑mail et les champs du formulaire de chaque lead. Vérifiez que cet outil est prévu dans votre registre des traitements.",
     "formatHelp": "Format : { id, type, created_at, data }, délai de 10 s par envoi. Les données personnelles ne sont envoyées qu’avec les événements qui les concernent.",
     "save": "Enregistrer",
     "create": "Créer le webhook",
@@ -5818,8 +5830,8 @@
     "badge": "Bientôt disponible",
     "why": "Pourquoi et en attendant",
     "emailing": {
-      "title": "Outils d'e-mailing",
-      "body": "Ajouter les leads à une liste ou déclencher un scénario d'e-mails.",
+      "title": "Outils d'e‑mailing",
+      "body": "Ajouter les leads à une liste ou déclencher un scénario d'e‑mails.",
       "items": ["Listes et scénarios", "Respect du consentement du formulaire"],
       "action": "Connecter",
       "why": "Nécessite des comptes et des clés des éditeurs. En attendant : webhooks."
@@ -6149,7 +6161,7 @@
       "caption": "Aperçu du jeu de données généré",
       "invented": "Données inventées : aucun nom ni identifiant de personne.",
       "use": "Utiliser ce jeu de données",
-      "personal": "Un jeu de données ne doit contenir ni nom, ni e-mail, ni identifiant de personne.",
+      "personal": "Un jeu de données ne doit contenir ni nom, ni e‑mail, ni identifiant de personne.",
       "name": "Données fictives"
     },
     "chart": {
@@ -6261,7 +6273,7 @@
       "replaceBody": "L’enregistrement actuel de cette étape sera remplacé. Vous pourrez annuler juste après.",
       "replace": "Remplacer",
       "applied": "Voix appliquée.",
-      "pii": "Le texte contient une donnée personnelle (nom, e-mail, téléphone…) : retirez-la avant de générer la voix.",
+      "pii": "Le texte contient une donnée personnelle (nom, e‑mail, téléphone…) : retirez-la avant de générer la voix.",
       "tooLong": "Texte trop long : la voix off dure 2 min au plus."
     },
     "captions": {
@@ -6404,8 +6416,8 @@
         "fallback": ""
       },
       "email": {
-        "label": "E-mail du visiteur",
-        "description": "Adresse e-mail, pour un e-mail de suivi.",
+        "label": "E‑mail du visiteur",
+        "description": "Adresse e‑mail, pour un e‑mail de suivi.",
         "example": "camille.martin@example.com",
         "fallback": ""
       },
@@ -6742,7 +6754,7 @@
       "removeOf": "Retirer {{name}}",
       "removeTitle": "Retirer {{name}} de la console ?",
       "removeBody": "Le compte garde son accès normal à ses espaces.",
-      "email": "E-mail du compte TutoClick",
+      "email": "E‑mail du compte TutoClick",
       "emailHelp": "Le compte doit déjà exister. Aucune invitation n’est envoyée.",
       "notFound": "Compte introuvable.",
       "already": "Ce compte fait déjà partie de l’équipe.",
@@ -7020,7 +7032,7 @@
     "unseen_other": "{{count}} nouveautés"
   },
   "usage": {
-    "emailsToday": "E-mails envoyés aujourd’hui : {{n}} sur {{cap}}",
+    "emailsToday": "E‑mails envoyés aujourd’hui : {{n}} sur {{cap}}",
     "sub": "Ce que consomme l’espace {{workspace}}, et ses limites. Aucun paiement : pour aller au-delà, faites une demande à la DSI.",
     "ask": "Demander plus à la DSI",
     "askMore": "Demander plus",
@@ -7052,7 +7064,7 @@
       "members": "Membres",
       "published": "Démos publiées",
       "retention": "Conservation des statistiques",
-      "emails": "E-mails envoyés aujourd’hui"
+      "emails": "E‑mails envoyés aujourd’hui"
     },
     "blocked": {
       "ai": "Les demandes à l’assistance IA sont bloquées jusqu’à la remise à zéro.",
@@ -7156,8 +7168,8 @@
         "body": "Problème de réseau ou de serveur. Vos données ne sont pas touchées."
       },
       "pending": {
-        "title": "Un lien reçu par e-mail est en attente",
-        "body": "Pour votre sécurité, un seul lien peut être actif à la fois, et connecter l’extension annulerait celui de l’e-mail. Utilisez-le d’abord, ou réessayez dans une heure."
+        "title": "Un lien reçu par e‑mail est en attente",
+        "body": "Pour votre sécurité, un seul lien peut être actif à la fois, et connecter l’extension annulerait celui de l’e‑mail. Utilisez-le d’abord, ou réessayez dans une heure."
       },
       "visitor": {
         "title": "Ce compte sert seulement à consulter des démos",
@@ -7371,9 +7383,9 @@
     }
   },
   "unsubscribe": {
-    "title": "Notifications par e-mail",
-    "done": "Vous ne recevrez plus de notifications par e-mail. Pour les réactiver, ouvrez TutoClick, cliquez sur la cloche des notifications, puis sur « Préférences ».",
-    "invalid": "Ce lien n’est plus valable. Pour couper les e-mails, ouvrez TutoClick, cliquez sur la cloche des notifications, puis sur « Préférences ».",
+    "title": "Notifications par e‑mail",
+    "done": "Vous ne recevrez plus de notifications par e‑mail. Pour les réactiver, ouvrez TutoClick, cliquez sur la cloche des notifications, puis sur « Préférences ».",
+    "invalid": "Ce lien n’est plus valable. Pour couper les e‑mails, ouvrez TutoClick, cliquez sur la cloche des notifications, puis sur « Préférences ».",
     "open": "Ouvrir TutoClick"
   },
   "videoImport": {
@@ -7425,13 +7437,13 @@
     "sub": "Ce que vous recevez, et où. Ces choix ne valent que pour vous.",
     "event": "Événement",
     "inApp": "Dans l’app",
-    "byEmail": "Par e-mail",
+    "byEmail": "Par e‑mail",
     "inAppFor": "{{name}}, dans l’app",
-    "byEmailFor": "{{name}}, par e-mail",
+    "byEmailFor": "{{name}}, par e‑mail",
     "events": {
       "mention": {
         "name": "Mentions",
-        "help": "Toujours notifiées dans l’app. Vous pouvez choisir l’e-mail."
+        "help": "Toujours notifiées dans l’app. Vous pouvez choisir l’e‑mail."
       },
       "reply": {
         "name": "Réponses",
@@ -7458,7 +7470,7 @@
         "help": "Une personne invitée demande une nouvelle invitation."
       }
     },
-    "emailHelp": "Le résumé regroupe vos notifications non lues. Lien de désinscription dans chaque e-mail. Une notification coupée dans l’app ne part pas par e-mail.",
+    "emailHelp": "Le résumé regroupe vos notifications non lues. Lien de désinscription dans chaque e‑mail. Une notification coupée dans l’app ne part pas par e‑mail.",
     "mutedTitle": "Démos coupées",
     "mutedSub": "Démos dont vous ne recevez plus aucune notification.",
     "mutedNone": "Aucune démo coupée.",
@@ -7468,12 +7480,12 @@
     "saveError": "Le réglage n’a pas pu être enregistré. Réessayez.",
     "always": "Toujours",
     "mentionsAlways": "Les mentions (@) sont toujours notifiées dans l’app.",
-    "mentionsEmail": "Recevoir aussi les mentions par e-mail",
-    "frequency": "Fréquence des e-mails",
+    "mentionsEmail": "Recevoir aussi les mentions par e‑mail",
+    "frequency": "Fréquence des e‑mails",
     "frequency_hourly": "Au fil de l’eau",
     "frequency_daily": "Un résumé par jour à 9 h",
-    "frequencyHelp_hourly": "Au plus un e-mail par heure.",
-    "frequencyHelp_daily": "À 9 h, à votre heure ; pas d’e-mail s’il n’y a rien de nouveau."
+    "frequencyHelp_hourly": "Au plus un e‑mail par heure.",
+    "frequencyHelp_daily": "À 9 h, à votre heure ; pas d’e‑mail s’il n’y a rien de nouveau."
   },
   "accessKeys": {
     "title": "Clés d’accès",
@@ -7523,7 +7535,7 @@
       },
       "leads": {
         "name": "Leads",
-        "help": "Adresses e-mail laissées par les visiteurs. À réserver à un outil de confiance, comme votre CRM."
+        "help": "Adresses e‑mail laissées par les visiteurs. À réserver à un outil de confiance, comme votre CRM."
       }
     },
     "tooMany": "L’espace a déjà 20 clés actives. Révoquez-en une avant d’en créer une autre.",
@@ -7565,7 +7577,7 @@
         },
         "leads": {
           "name": "Les leads d’une démo",
-          "help": "Adresse e-mail et date."
+          "help": "Adresse e‑mail et date."
         }
       },
       "csv": "En CSV avec",
@@ -7642,8 +7654,8 @@
     },
     "expired": {
       "title": "Cette invitation a expiré",
-      "body": "Elle était valable jusqu’au {{date}}. Demandez-en une nouvelle à {{inviter}} : votre demande lui arrivera dans l’app et par e-mail.",
-      "bodyAnon": "Elle était valable jusqu’au {{date}}. Demandez-en une nouvelle à la personne qui vous a invité : votre demande lui arrivera dans l’app et par e-mail."
+      "body": "Elle était valable jusqu’au {{date}}. Demandez-en une nouvelle à {{inviter}} : votre demande lui arrivera dans l’app et par e‑mail.",
+      "bodyAnon": "Elle était valable jusqu’au {{date}}. Demandez-en une nouvelle à la personne qui vous a invité : votre demande lui arrivera dans l’app et par e‑mail."
     },
     "revoked": {
       "title": "Cette invitation a été annulée",
@@ -7663,7 +7675,7 @@
     },
     "replaced": {
       "title": "Ce lien a été remplacé",
-      "body": "Une invitation plus récente vous a été envoyée le {{date}}. Ouvrez le dernier e-mail reçu de {{app}}."
+      "body": "Une invitation plus récente vous a été envoyée le {{date}}. Ouvrez le dernier e‑mail reçu de {{app}}."
     },
     "invalid": {
       "title": "Ce lien n’est pas valide",
@@ -7672,7 +7684,7 @@
     "sent": {
       "title": "Demande envoyée à {{inviter}}",
       "titleAnon": "Demande envoyée",
-      "body": "Vous recevrez un nouvel e-mail d’invitation dès que cette personne l’aura renvoyée. Vous pourrez redemander dans 24 h si rien n’arrive.",
+      "body": "Vous recevrez un nouvel e‑mail d’invitation dès que cette personne l’aura renvoyée. Vous pourrez redemander dans 24 h si rien n’arrive.",
       "alreadyToday": "Vous avez déjà demandé une nouvelle invitation le {{date}} à {{time}}. Vous pourrez redemander à partir de {{retry}}.",
       "alreadyTomorrow": "Vous avez déjà demandé une nouvelle invitation le {{date}} à {{time}}. Vous pourrez redemander à partir de {{retry}} demain."
     },
@@ -8070,8 +8082,8 @@
         "RULE_QUESTION": "Je ne trouve pas de menu de choix à l’étape {{n}}.",
         "RULE_OP": "« Est inférieur à » ne s’applique qu’au score du quiz.",
         "NO_FORM": "Cette démo n’a pas encore de formulaire. Créez-le dans l’onglet Formulaire de l’éditeur.",
-        "FORM_EMAIL_DUP": "Le formulaire a déjà un champ e-mail.",
-        "FORM_EMAIL_REQUIRED": "Le champ e-mail sert à recevoir les leads : il reste obligatoire.",
+        "FORM_EMAIL_DUP": "Le formulaire a déjà un champ e‑mail.",
+        "FORM_EMAIL_REQUIRED": "Le champ e‑mail sert à recevoir les leads : il reste obligatoire.",
         "FORM_FIELDS_MAX": "Le formulaire a {{max}} champs au plus."
       },
       "kept_one": "{{count}} champ modifié depuis par vous a été gardé.",
@@ -8293,7 +8305,7 @@
         "type": {
           "text": "texte",
           "tel": "téléphone",
-          "email": "e-mail"
+          "email": "e‑mail"
         },
         "required": "obligatoire",
         "optional": "facultatif",
@@ -8523,7 +8535,7 @@
         "confirm_other": "Autoriser {{count}} domaines",
         "item": "{{text}}",
         "itemBare": "{{text}}",
-        "body": "Seules les personnes qui confirment une adresse e-mail de ces domaines pourront voir la démo."
+        "body": "Seules les personnes qui confirment une adresse e‑mail de ces domaines pourront voir la démo."
       },
       "set_password": {
         "title": "Protéger la démo par un mot de passe ?",

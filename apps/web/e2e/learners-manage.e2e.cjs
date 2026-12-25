@@ -105,7 +105,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   await dlg.getByRole('tab', { name: 'Structures' }).click();
   await dlg.locator('.gm-st').first().waitFor();
   ok((await dlg.locator('.gm-st:not(.gm-st--new)').count()) === 3, 'L13-07 : une rangée par structure');
-  const nord = dlg.getByRole('textbox', { name: 'Ajouter un domaine e-mail à Antenne Nord' });
+  const nord = dlg.getByRole('textbox', { name: 'Ajouter un domaine e‑mail à Antenne Nord' });
   await nord.fill('gmail.com');
   await nord.press('Enter');
   await page.waitForTimeout(200);

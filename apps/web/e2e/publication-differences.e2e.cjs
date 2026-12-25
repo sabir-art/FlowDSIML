@@ -1,7 +1,7 @@
 /**
  * Publication · résumé des différences avec la version en ligne (docs/ux/specs/publication-differences.md) : premier
  * bloc du dialogue de publication.
- *  - jamais publiée : « Première publication », « 3 étapes seront mises en ligne. », sans détail ;
+ *  - jamais publiée : pas d'encart (PB-01) ;
  *  - version en ligne différente : « Depuis la version en ligne », « 2 modifications · publiée aujourd’hui à … »,
  *    « Voir le détail » replié (aria-expanded, aria-controls), puis les lignes ;
  *  - rien de changé : « Aucune modification » et sa phrase ; le bouton de publication reste ;
@@ -38,7 +38,7 @@ const plain = (x) =>
   await install(page, state);
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
   await page.waitForSelector('.canvas-frame img');
-  const dialog = page.getByRole('dialog', { name: /Publier en accès public/ });
+  const dialog = page.getByRole('dialog', { name: /^Publier «/ });
   const box = dialog.locator('.publish-diff');
   const open = async () => {
     await page.getByRole('button', { name: 'Publier', exact: true }).click();
@@ -51,34 +51,25 @@ const plain = (x) =>
   };
   const close = async () => {
     await page.keyboard.press('Escape');
-    await dialog.waitFor({ state: 'hidden' });
+    // Fermée pour de bon : pendant la sortie, la fenêtre n'a plus de nom mais garde son contenu (inerte), dont un
+    // second bouton « Publier »
+    await page.locator('.gdpr-dialog[open]').waitFor({ state: 'detached' });
+    await page.locator('.gdpr-dialog .fd-modal__box').waitFor({ state: 'detached' });
   };
   const publish = async () => {
     for (const c of await dialog.getByRole('checkbox').all()) await c.check();
-    await dialog.getByRole('button', { name: 'Publier en public' }).click();
+    await dialog.getByRole('button', { name: 'Publier', exact: true }).click();
     const share = page.getByRole('dialog', { name: /^Partager/ });
     await share.waitFor();
     await page.keyboard.press('Escape');
     await share.waitFor({ state: 'detached' });
   };
 
-  // ===== 1. Première publication =====
-  await open();
-  const first = plain(await box.innerText());
-  const order = await dialog.locator('.dialog-body > *').first().getAttribute('class');
-  ok(
-    first === 'Première publication 3 étapes seront mises en ligne.' &&
-      (await box.getByRole('button').count()) === 0 &&
-      order === 'publish-diff',
-    `première publication : premier bloc, sans détail (« ${first} »)`,
-  );
-  ok(
-    (await box.getAttribute('aria-labelledby')) &&
-      (await page.locator(`[id="${await box.getAttribute('aria-labelledby')}"]`).innerText()).includes(
-        'Première publication',
-      ),
-    'encart nommé par son titre',
-  );
+  // ===== 1. Première publication : rien à comparer, pas d'encart (PB-01) =====
+  await page.getByRole('button', { name: 'Publier', exact: true }).click();
+  await dialog.waitFor();
+  await page.waitForTimeout(600);
+  ok((await box.count()) === 0, 'première publication : pas d’encart de différences');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/differences-premiere${sfx}.png` });
   await publish();
 
@@ -88,6 +79,10 @@ const plain = (x) =>
   v.manifest.theme = { ...(v.manifest.theme || {}), primary: '#123456' };
   await open();
   const summary = plain(await box.innerText());
+  ok(
+    (await dialog.locator('.gdpr-body > *').first().getAttribute('class')) === 'publish-diff',
+    'republication : l’encart est le premier bloc',
+  );
   const toggle = box.getByRole('button', { name: 'Voir le détail' });
   const rows = box.locator('.publish-diff__rows');
   ok(
@@ -122,7 +117,7 @@ const plain = (x) =>
   ok(
     /^Aucune modification Rien n’a changé depuis la publication d’aujourd’hui à \d{1,2} h \d{2}\. Publier de nouveau ne change rien pour les personnes qui ont le lien\.$/.test(
       same,
-    ) && (await dialog.getByRole('button', { name: 'Publier en public' }).count()) === 1,
+    ) && (await dialog.getByRole('button', { name: 'Publier', exact: true }).count()) === 1,
     `aucune modification : phrase, bouton gardé (« ${same} »)`,
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/differences-aucune${sfx}.png` });

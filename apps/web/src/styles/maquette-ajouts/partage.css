@@ -44,32 +44,6 @@
 .mk .sh-field {
   margin-top: 16px;
 }
-.mk .sh-prefix {
-  width: auto;
-  border-radius: var(--fd-radius-surface) 0 0 var(--fd-radius-surface);
-  display: flex;
-  align-items: center;
-  background: var(--fd-color-surface-sunken);
-  border-right: 0;
-  white-space: nowrap;
-}
-.mk .sh-slug {
-  border-radius: 0 var(--fd-radius-surface) var(--fd-radius-surface) 0;
-}
-/* L28-01 : adresse personnalisée (préfixe, partie lisible, suffixe tiré par le serveur) */
-.mk .sh-addr .sh-slug {
-  border-radius: 0;
-  min-width: 0;
-}
-.mk .sh-suffix {
-  width: auto;
-  display: flex;
-  align-items: center;
-  border-left: 0;
-  border-radius: 0 var(--fd-radius-surface) var(--fd-radius-surface) 0;
-  background: var(--fd-color-surface-sunken);
-  white-space: nowrap;
-}
 .mk .sh-addr-actions {
   /* L45 (E15) : aide → « Enregistrer l'adresse » à 12 px (le champ porte déjà 6 px d'écart) */
   margin-top: calc(var(--fd-gap-action) - var(--fd-gap-label));

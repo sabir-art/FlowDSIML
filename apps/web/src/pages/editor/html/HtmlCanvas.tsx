@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Copy, Droplet, EyeOff, ImageUp, Link2, MoreHorizontal, PenLine, Route, Trash2 } from 'lucide-react';
+import { noteImport } from '../ImportNotice';
 import { MediaLibrary, mediaUrl } from '../../../components/media/MediaLibrary';
 import { useToast } from '../../../components/Toast';
 import {
@@ -453,7 +454,7 @@ export function HtmlCanvas({
               durationMs: 8000,
             });
             // Image importée : aucune détection automatique, comptée au bilan RGPD
-            toast(t('editor.importWarn'), undefined, { tone: 'warning' });
+            noteImport(editor.demo!.id);
           }}
         />
       )}

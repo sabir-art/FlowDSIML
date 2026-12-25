@@ -45,7 +45,7 @@ const ok = (c, l) => {
     for (const [name, slug] of [
       ['Avec un mot de passe', 'mdp'],
       ['Sur invitation', 'invitation'],
-      ['Par domaine e-mail', 'domaine'],
+      ['Par domaine e‑mail', 'domaine'],
     ]) {
       await page.getByRole('radio', { name: new RegExp(name) }).check();
       const cfg = page.locator('.l11-cfg');

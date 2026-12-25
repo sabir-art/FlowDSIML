@@ -104,7 +104,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   );
 
   // ===== n° 5 : « À compléter » dans la modale Publier =====
-  await page.getByRole('button', { name: 'Publier' }).click();
+  await page.locator('.publish-wrap').getByRole('button', { name: 'Publier' }).click();
   const dlg = page.locator('dialog.gdpr-dialog[open]');
   await dlg.waitFor();
   // Fin de l'animation d'entrée : axe mesure les couleurs finales, pas celles du fondu
@@ -136,7 +136,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
       (await page.evaluate(() => document.activeElement?.classList.contains('ed-title'))),
     'Lead UX : « Renommer » ferme la modale, focus sur le titre de la démo',
   );
-  await page.getByRole('button', { name: 'Publier' }).click();
+  await page.locator('.publish-wrap').getByRole('button', { name: 'Publier' }).click();
   await dlg.waitFor();
   await todo.getByRole('button', { name: 'Voir l’étape 3' }).click();
   await dlg.waitFor({ state: 'detached' }).catch(() => undefined);
@@ -146,11 +146,10 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     'n° 5 : « Voir » ouvre l’étape concernée',
   );
   // Non bloquant : la publication reste possible
-  await page.getByRole('button', { name: 'Publier' }).click();
+  await page.locator('.publish-wrap').getByRole('button', { name: 'Publier' }).click();
   await dlg.waitFor();
   await dlg.getByLabel(/J’ai relu|J'ai relu/).check();
-  await dlg.getByLabel(/fictives ou floutées/).check();
-  await dlg.getByRole('button', { name: 'Publier en public' }).click();
+  await dlg.getByRole('button', { name: 'Publier', exact: true }).click();
   await page.waitForFunction(() => /share=lien&published=1/.test(location.hash), null, { timeout: 15000 });
   ok(true, 'n° 5 : avertissement non bloquant, la démo se publie');
 

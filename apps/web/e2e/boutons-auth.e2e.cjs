@@ -30,10 +30,10 @@ const INVITATION = {
 const PAGES = [
   { name: 'Connexion', route: '/#/login', signedOut: true },
   {
-    name: 'Connexion par lien e-mail',
+    name: 'Connexion par lien e‑mail',
     route: '/#/login',
     signedOut: true,
-    open: (p) => p.getByRole('button', { name: /lien de connexion par e-mail/ }).click(),
+    open: (p) => p.getByRole('button', { name: /lien de connexion par e‑mail/ }).click(),
   },
   { name: 'Inscription', route: '/#/signup', signedOut: true },
   { name: 'Mot de passe oublié', route: '/#/forgot-password', signedOut: true },

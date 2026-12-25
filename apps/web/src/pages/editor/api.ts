@@ -82,17 +82,33 @@ export const workspaceUsage = (wsId: string) => supabase.rpc('workspace_usage', 
 export const publishAccess = (demoId: string) =>
   supabase
     .from('demo_access')
-    .select('mode, domains, ask_email, expires_at')
+    .select('mode, domains, ask_email, expires_at, password_changed_at')
     .eq('demo_id', demoId)
     .maybeSingle();
+/** Nombre de personnes invitées à une démo ; null si la lecture échoue (le serveur reste juge). */
+export const invitesOf = async (demoId: string): Promise<number | null> => {
+  const { count, error } = await supabase
+    .from('demo_access_invites')
+    .select('email', { count: 'exact', head: true })
+    .eq('demo_id', demoId);
+  return error ? null : (count ?? 0);
+};
 export const myMailIsPublic = () => supabase.rpc('my_mail_is_public');
-export const setLinkAccess = (demoId: string, askEmail: boolean, expiresAt: string | null) =>
+/** Accès choisi dans la fenêtre Publier ; le mot de passe et l'expiration déjà réglés sont gardés. */
+export const setPublishAccess = (
+  demoId: string,
+  mode: string,
+  kept: { ask_email: boolean; expires_at: string | null } | null,
+) =>
   supabase.rpc('set_demo_access', {
     p_demo: demoId,
-    p_mode: 'link',
-    p_ask_email: askEmail,
-    p_expires_at: expiresAt,
+    p_mode: mode,
+    p_ask_email: kept?.ask_email ?? false,
+    p_expires_at: kept?.expires_at ?? null,
   });
+/** Mot de passe de la démo : l'accès passe en « Avec un mot de passe ». */
+export const setPublishPassword = (demoId: string, password: string) =>
+  supabase.rpc('set_demo_password', { p_demo: demoId, p_password: password });
 export const liveVersion = (versionId: string) =>
   supabase.from('demo_versions').select('manifest, published_at').eq('id', versionId).maybeSingle();
 export const versionPublishedAt = (versionId: string) =>

@@ -63,7 +63,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   // Recherche
   await page.getByRole('searchbox', { name: /Rechercher un apprenant/ }).fill('dsi-ml');
   await page.waitForTimeout(500);
-  ok((await page.locator('.l13-table tbody tr').count()) === 2, 'L13-01 : recherche par e-mail');
+  ok((await page.locator('.l13-table tbody tr').count()) === 2, 'L13-01 : recherche par e‑mail');
   await page.getByRole('searchbox', { name: /Rechercher un apprenant/ }).fill('');
   await page.waitForTimeout(500);
 
@@ -209,7 +209,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   const del = rg.getByRole('button', { name: 'Supprimer définitivement' });
   ok(await del.isDisabled(), 'L13-05 : désactivé tant que la saisie ne correspond pas');
   await rg.getByRole('textbox').fill('lea.exemple@mission-locale.example');
-  ok(await del.isEnabled(), 'L13-05 : activé avec l’e-mail exact');
+  ok(await del.isEnabled(), 'L13-05 : activé avec l’e‑mail exact');
   await del.click();
   await page.waitForTimeout(500);
   ok(

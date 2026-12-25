@@ -137,7 +137,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   );
   const del = dlg.getByRole('button', { name: 'Supprimer mon compte' });
   ok(await del.isDisabled(), 'bouton inactif tant que rien n’est rempli');
-  const mail = dlg.getByLabel('Saisissez votre adresse e-mail pour confirmer');
+  const mail = dlg.getByLabel('Saisissez votre adresse e‑mail pour confirmer');
   ok(/Adresse du compte\s:\s/.test(await dlg.innerText()), 'adresse du compte en aide');
   await mail.fill('autre@acme.example');
   await dlg.getByLabel('Mot de passe actuel').fill('Correct-Horse-9');

@@ -73,11 +73,11 @@ function published(extra = {}) {
       norm(await submit.textContent()) === 'Inviter des personnes' && (await submit.isDisabled()),
       `${theme} : 0 adresse, « Inviter des personnes » désactivé`,
     );
-    await dlg.getByLabel('Adresses e-mail').fill('a@globex.example');
+    await dlg.getByLabel('Adresses e‑mail').fill('a@globex.example');
     ok(norm(await submit.textContent()) === 'Inviter 1 personne', `${theme} : « Inviter 1 personne »`);
-    await dlg.getByLabel('Adresses e-mail').fill('a@globex.example, b@globex.example, c@globex.example');
+    await dlg.getByLabel('Adresses e‑mail').fill('a@globex.example, b@globex.example, c@globex.example');
     ok(norm(await submit.textContent()) === 'Inviter 3 personnes', `${theme} : « Inviter 3 personnes »`);
-    await dlg.getByLabel('Adresses e-mail').fill('lea.durand@globex.example');
+    await dlg.getByLabel('Adresses e‑mail').fill('lea.durand@globex.example');
     const msg = 'Bonjour Léa,\nvoici la démo du nouveau CRM dont je vous ai parlé.';
     await field.fill(msg);
     const count = dlg.locator('.l11-msg-count');
@@ -88,7 +88,7 @@ function published(extra = {}) {
     ok(
       norm(
         await dlg.locator('#' + (await field.getAttribute('aria-describedby')).split(' ')[0]).textContent(),
-      ) === 'Ajouté tel quel à l’e-mail, sous votre nom.',
+      ) === 'Ajouté tel quel à l’e‑mail, sous votre nom.',
       `${theme} : aide reliée au champ`,
     );
     if (SHOTS) await dlg.screenshot({ path: path.join(SHOTS, `modale-message-${theme}.png`) });
@@ -139,13 +139,13 @@ function published(extra = {}) {
     const help = await dlg.locator('#' + (await field.getAttribute('aria-describedby'))).textContent();
     ok(
       norm(help) ===
-        'Pas de message possible pour l’instant : l’envoi d’e-mails personnalisés n’est pas configuré pour cet espace. L’invitation part quand même.',
+        'Pas de message possible pour l’instant : l’envoi d’e‑mails personnalisés n’est pas configuré pour cet espace. L’invitation part quand même.',
       `${theme} sans envoi : aide reliée`,
     );
     ok((await dlg.locator('.l11-msg-count').count()) === 0, `${theme} sans envoi : pas de compteur`);
     if (SHOTS) await dlg.screenshot({ path: path.join(SHOTS, `modale-sans-envoi-${theme}.png`) });
     if (theme === 'light') {
-      await dlg.getByLabel('Adresses e-mail').fill('paul@globex.example');
+      await dlg.getByLabel('Adresses e‑mail').fill('paul@globex.example');
       await dlg.getByRole('button', { name: /^Inviter/ }).click();
       await dlg.waitFor({ state: 'detached' });
       const inv = state.tables.demo_access_invites.find((i) => i.email === 'paul@globex.example');

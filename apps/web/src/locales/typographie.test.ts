@@ -7,6 +7,8 @@ import fr from './fr.json';
  * - avant « : » et entre un nombre et son unité : espace insécable U+00A0 ;
  * - séparateur de milliers : U+00A0, comme `formatNumber` (U+202F s'affiche mal dans la police de l'app, L26-06) ;
  * - exception : U+00A0 partout dans les e-mails (`email.*`, `distribute.mail.*`).
+ * - « e‑mail » : trait d'union insécable U+2011 (arbitrage UX du 25/12) ; exceptions : textes qui partent hors de l'app
+ *   (e-mails envoyés, en-têtes de fichiers CSV, fichier « lisez-moi », texte repris dans la démo publiée), en trait d'union ordinaire.
  * Sans ces espaces, un texte étroit (toast, carte, 390 px) coupe la ligne au mauvais endroit.
  */
 const NB = ' ';
@@ -51,5 +53,19 @@ describe('typographie des textes français (fr.json)', () => {
 
   it('milliers : U+00A0', () => {
     expect(bad(new RegExp(`\\d[ ${NN}]\\d{3}(?!\\d)`, 'u'))).toEqual([]);
+  });
+
+  it('« e‑mail » : U+2011 à l’écran, trait d’union ordinaire dans les fichiers et les e-mails', () => {
+    const dehors = [
+      'email.',
+      'myData.readme',
+      'learners.csv.',
+      'share.import.col.',
+      'editor.form.defaultDescription',
+      'editor.form.emailPro',
+    ];
+    const sort = (path: string) => dehors.some((x) => path.startsWith(x));
+    expect(bad(/e-mail/i, (p) => !sort(p))).toEqual([]);
+    expect(bad(/e\u2011mail/i, sort)).toEqual([]);
   });
 });

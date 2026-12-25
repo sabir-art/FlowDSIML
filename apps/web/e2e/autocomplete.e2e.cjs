@@ -31,16 +31,17 @@ const APP = [
 const PLAYER = ['Lecteur · formulaire de contact', 'Lecteur · mot de passe', 'Centre · mot de passe'];
 const EXTRA = [
   {
-    name: 'Connexion par lien e-mail',
+    name: 'Connexion par lien e‑mail',
     route: '/#/login',
     signedOut: true,
-    open: (p) => p.getByRole('button', { name: /lien de connexion par e-mail/ }).click(),
+    open: (p) => p.getByRole('button', { name: /lien de connexion par e‑mail/ }).click(),
   },
   {
     name: 'Inviter des membres',
     route: '/#/settings/members',
     open: async (p) => {
-      await p.getByRole('button', { name: 'Inviter', exact: true }).click();
+      // Seul dans l'espace, l'état vide a aussi son bouton « Inviter » (r109 A1) : ici, celui de l'en-tête
+      await p.locator('.stg-page__acts').getByRole('button', { name: 'Inviter', exact: true }).click();
       await p.locator('#inv-email').waitFor();
     },
   },
@@ -49,7 +50,7 @@ const EXTRA = [
 /** Dans la page : champs personnels sans le bon jeton ou sans name. */
 function audit() {
   const RULES = [
-    [/e-?mail|courriel/i, ['email']],
+    [/e[-\u2011]?mail|courriel/i, ['email']],
     [/prénom|first name/i, ['given-name']],
     [/nom de famille|last name/i, ['family-name']],
     [/entreprise|organisation|société|company|organization/i, ['organization']],

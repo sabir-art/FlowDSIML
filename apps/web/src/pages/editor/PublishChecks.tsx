@@ -1,0 +1,137 @@
+/**
+ * PB-01 : bilan de la fenêtre Publier, replié sur une ligne (« Vérifications : 1 zone floutée · aucune détection
+ * oubliée ») avec « Voir le détail ». Ce que personne n'a contrôlé (détection non floutée, image importée) le déplie
+ * d'office et passe la ligne en attention.
+ */
+import { useId, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import {
+  Database,
+  EyeOff,
+  ImageUp,
+  MessageSquareLock,
+  ShieldCheck,
+  Sparkles,
+  TriangleAlert,
+} from 'lucide-react';
+import type { GdprSummary } from './GdprDialog';
+
+export function PublishChecks({
+  sum,
+  branchWarnings,
+  dataset,
+  security,
+  onReview,
+}: {
+  sum: GdprSummary;
+  /** L22-09 : avertissements de branchement (non bloquants). */
+  branchWarnings: string[];
+  /** L25-09 : jeu de données publié (lignes, colonnes reliées). */
+  dataset: { rows: number; columns: number } | null;
+  /** L49 §3 : pages HTML analysées, en une phrase (vide : aucune). */
+  security: string;
+  onReview: (stepIndex: number) => void;
+}) {
+  const { t } = useTranslation();
+  const id = useId();
+  const attention = sum.pending > 0 || sum.imported > 0;
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const open = choice ?? attention;
+  const parts = [
+    t('editor.gdpr.blurred', { count: sum.blurred }),
+    sum.pending ? t('editor.gdpr.pendingShort', { count: sum.pending }) : t('editor.gdpr.noneShort'),
+    sum.imported ? t('editor.gdpr.imported', { count: sum.imported }) : '',
+  ].filter(Boolean);
+  const first = sum.pendingSteps[0];
+  return (
+    <div className={`gdpr-sum${attention ? ' is-warning' : ''}`}>
+      <div className="gdpr-sum__line">
+        <p>
+          {attention && <TriangleAlert aria-hidden="true" />}
+          <span>{t('editor.gdpr.checksLine', { list: parts.join(' · ') })}</span>
+        </p>
+        <button
+          type="button"
+          className="mk-link-inline"
+          aria-expanded={open}
+          aria-controls={open ? id : undefined}
+          onClick={() => setChoice(!open)}
+        >
+          {t(open ? 'editor.publishDiff.hide' : 'editor.publishDiff.show')}
+        </button>
+      </div>
+      {open && (
+        <ul id={id} className="gdpr-summary">
+          <li>
+            <EyeOff aria-hidden="true" />
+            {t('editor.gdpr.blurred', { count: sum.blurred })}
+          </li>
+          <li className={sum.pending ? 'is-warning' : undefined}>
+            <TriangleAlert aria-hidden="true" />
+            {sum.pending ? (
+              <span>
+                {/* PB-02 : une seule étape, son numéro est déjà dans le lien */}
+                {sum.pendingSteps.length > 1 ? (
+                  <Trans
+                    i18nKey="editor.gdpr.pending"
+                    count={sum.pending}
+                    values={{ count: sum.pending, steps: sum.pendingSteps.join(', ') }}
+                    components={{ strong: <strong /> }}
+                  />
+                ) : (
+                  t('editor.gdpr.pendingShort', { count: sum.pending })
+                )}
+                {first !== undefined && (
+                  <>
+                    {' · '}
+                    <button type="button" className="mk-link-inline" onClick={() => onReview(first - 1)}>
+                      {t('editor.gdpr.review', { n: first })}
+                    </button>
+                  </>
+                )}
+              </span>
+            ) : (
+              t('editor.gdpr.none')
+            )}
+          </li>
+          {sum.imported > 0 && (
+            <li className="is-warning">
+              <ImageUp aria-hidden="true" />
+              {t('editor.gdpr.imported', { count: sum.imported })}
+            </li>
+          )}
+          {branchWarnings.length > 0 && (
+            <li className="is-warning">
+              <TriangleAlert aria-hidden="true" />
+              <span>
+                {t('editor.branch.publishWarn')} {branchWarnings.join(' ')}
+              </span>
+            </li>
+          )}
+          {sum.aiText > 0 && (
+            <li className="is-warning">
+              <Sparkles aria-hidden="true" />
+              {t('ai.generate.gdpr', { count: sum.aiText })}
+            </li>
+          )}
+          {dataset && (
+            <li className="is-warning">
+              <Database aria-hidden="true" />
+              {t('editor.gdpr.dataset', { rows: dataset.rows, columns: dataset.columns })}
+            </li>
+          )}
+          {security && (
+            <li>
+              <ShieldCheck aria-hidden="true" />
+              {security}
+            </li>
+          )}
+          <li>
+            <MessageSquareLock aria-hidden="true" />
+            {t('editor.gdpr.commentsNote')}
+          </li>
+        </ul>
+      )}
+    </div>
+  );
+}

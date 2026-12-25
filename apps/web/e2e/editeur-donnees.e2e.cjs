@@ -327,6 +327,8 @@ const page = (h1) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"
     await p.getByRole('button', { name: 'Publier', exact: true }).click();
     const gd = p.locator('.gdpr-dialog');
     await gd.waitFor();
+    // PB-01 : le bilan est replié sur une ligne
+    await gd.getByRole('button', { name: 'Voir le détail' }).click();
     ok(
       (await gd.textContent()).includes('Jeu de données publié\u00a0: 4 lignes, 2 colonnes reliées'),
       'bilan RGPD : jeu de données compté',

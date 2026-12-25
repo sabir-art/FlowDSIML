@@ -48,21 +48,162 @@
   justify-self: start;
 }
 
-/* ---------- F1 : avertissement RGPD avant publication publique (spec f1-formation §2) ---------- */
+/* ---------- PB-01 : fenêtre Publier (docs/ux/propositions/publier-partager) ---------- */
 .gdpr-dialog {
-  width: min(560px, calc(100vw - 32px));
   /* Ouverte depuis la vue étroite (avis centré) : texte aligné à gauche, comme partout */
   text-align: start;
 }
+.gdpr-body {
+  display: grid;
+  gap: 12px;
+}
+/* « Qui pourra voir la démo ? » : cartes radio, l'accès choisi sur fond doux de la marque */
+.gdpr-aud {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.gdpr-aud legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.gdpr-aud__other {
+  justify-self: start;
+  font-size: 13px;
+}
+.gdpr-opt {
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-control);
+  background: var(--fd-color-surface);
+}
+.gdpr-opt.is-on {
+  border-color: var(--fd-color-primary);
+  background: var(--fd-color-primary-soft);
+}
+.gdpr-opt__row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+.gdpr-opt.is-off .gdpr-opt__row {
+  cursor: not-allowed;
+}
+.gdpr-opt__row input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--fd-color-primary);
+}
+.gdpr-opt__tx {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.gdpr-opt__tx b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.gdpr-opt__tx span {
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.gdpr-opt.is-off .gdpr-opt__tx b {
+  color: var(--fd-color-text-muted);
+}
+.gdpr-opt__cfg {
+  display: grid;
+  gap: 8px;
+  padding: 0 12px 12px 38px;
+}
+.gdpr-opt__cfg label {
+  font-size: 13px;
+  font-weight: 600;
+}
+/* Bilan replié sur une ligne, entre deux filets */
+.gdpr-sum {
+  padding: 8px 0;
+  border-block: 1px solid var(--fd-color-border);
+}
+.gdpr-sum__line {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--fd-color-text-muted);
+}
+.gdpr-sum__line p {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+.gdpr-sum__line button {
+  flex: none;
+}
+.gdpr-sum__line svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+.gdpr-sum.is-warning .gdpr-sum__line p {
+  color: var(--fd-color-text);
+}
+.gdpr-sum.is-warning .gdpr-sum__line svg {
+  color: var(--fd-color-warning);
+}
+.gdpr-summary {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+.gdpr-summary li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.gdpr-summary svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--fd-color-text-muted);
+}
+.gdpr-summary li.is-warning svg {
+  color: var(--fd-color-warning);
+}
+.gdpr-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.gdpr-check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--fd-color-primary);
+}
+/* En-tête à pastille, aussi dans la fenêtre du jeu de données */
 .gdpr-head {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-bottom: 8px;
-}
-/* Recette D20 (P3) : « @domaine » d'un seul tenant ; repli pour un domaine plus large que la fenêtre */
-.gdpr-dom {
-  white-space: nowrap;
 }
 .gdpr-head h2 {
   margin: 0;
@@ -82,79 +223,7 @@
   width: 20px;
   height: 20px;
 }
-.gdpr-summary {
-  list-style: none;
-  margin: 0;
-  padding: 12px 14px;
-  border-radius: var(--fd-radius-surface);
-  background: var(--fd-color-surface-sunken);
-  display: grid;
-  gap: 8px;
-}
-.gdpr-summary li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-.gdpr-summary svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  margin-top: 3px;
-  color: var(--fd-color-text-muted);
-}
-.gdpr-summary li.is-warning svg {
-  color: var(--fd-color-warning, #b45309);
-}
-.gdpr-check {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  cursor: pointer;
-}
-.gdpr-check input {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
-  accent-color: var(--fd-color-primary);
-}
-/* RP-1 : résumé en lignes simples, sans fond ; RP-2 / RP-3 */
-.gdpr-summary {
-  padding: 0;
-  background: none;
-  border-radius: 0;
-}
-.gdpr-restrict {
-  margin: 0;
-  font-size: var(--fd-text-body-size, 14px);
-}
-/* D20 : « Rendre publique » et « Autres réglages d’accès » sur une ligne */
-.gdpr-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-}
-.gdpr-dialog .gdpr-why {
-  /* F1-02 : les actions mangent la marge basse de la boîte (marge négative) : on la rend */
-  margin: 20px 0 0;
-  text-align: right;
-}
-/* F1-02 : bloc gris des deux confirmations ; bouton inactif pâle */
-.gdpr-checks {
-  display: grid;
-  gap: 12px;
-  margin: 4px 0 0;
-  padding: 14px 16px;
-  border: 0;
-  border-radius: var(--fd-radius-control);
-  background: var(--fd-color-surface-sunken);
-}
-.gdpr-dialog .dialog-actions button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-/* Résumé des différences avec la version en ligne (publication-differences.md §1) : premier bloc du dialogue */
+/* Résumé des différences avec la version en ligne (publication-differences.md §1) : à la republication */
 .publish-diff {
   display: grid;
   gap: 4px;
@@ -252,9 +321,8 @@
 /* L38-5 : contenu à compléter avant publication (avertissement, non bloquant) */
 .publish-todo {
   padding: 12px 14px;
-  border: 1px solid var(--fd-color-border);
   border-radius: var(--fd-radius-control);
-  background: var(--fd-color-surface-sunken);
+  background: var(--fd-color-warning-soft);
 }
 .publish-todo h3 {
   display: flex;
@@ -328,29 +396,29 @@
     width: 100%;
   }
 }
-/* PUB-02 §1 (MODAL-01, gabarit étroit) : sous 480 px, la fenêtre de publication occupe l'écran ; boutons du pied
-   sur toute la largeur, l'action principale au-dessus */
+/* PB-01, sous 480 px : feuille du bas, à la hauteur du contenu ; boutons du pied sur toute la largeur, l'action
+   principale au-dessus ; « Voir le détail » sous la ligne du bilan */
 @media (max-width: 479px) {
-  .gdpr-dialog {
-    width: 100vw;
-    max-width: 100vw;
-    height: 100dvh;
-    max-height: 100dvh;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
+  .gdpr-dialog.fd-modal {
+    height: fit-content;
+    margin: auto 0 0;
+    border-radius: var(--fd-radius-surface) var(--fd-radius-surface) 0 0;
   }
-  .gdpr-actions {
+  .gdpr-dialog .fd-modal__box {
+    height: auto;
+    max-height: calc(100dvh - 24px);
+  }
+  .gdpr-dialog .fd-modal__foot {
     flex-direction: column-reverse;
     align-items: stretch;
   }
-  .gdpr-actions > .fd-btn {
-    width: 100%;
+  .gdpr-dialog .fd-modal__foot > .fd-btn {
     justify-content: center;
     min-height: 44px;
   }
-  .gdpr-dialog .gdpr-why {
-    text-align: left;
+  .gdpr-sum__line {
+    flex-direction: column;
+    gap: 4px;
   }
 }
 

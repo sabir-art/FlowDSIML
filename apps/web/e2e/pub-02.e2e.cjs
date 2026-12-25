@@ -16,6 +16,7 @@
  */
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
+const { jusqua } = require('./_calme.cjs');
 const { install, seed } = require('./fake-supabase.cjs');
 const { themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
@@ -35,7 +36,7 @@ const axe = async (page, include, tag) => {
 const GDPR = 'dialog.gdpr-dialog[open]';
 const settled = (dlg) =>
   dlg.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((x) => x.finished)));
-/** Libellés des « Publier » : Publier, Publier les modifications, Publier en public… (pas « Publiez »). */
+/** Libellés des « Publier » : Publier, Publier les modifications… (pas « Publiez »). */
 const PUBLISH = /^Publier( |$)/;
 
 async function open(b, route, width, prepare) {
@@ -126,40 +127,40 @@ const names = (loc) =>
     if (width === 390) {
       const full = await dlg.evaluate((d) => {
         const r = d.getBoundingClientRect();
-        return r.width === innerWidth && r.height === innerHeight;
+        // PB-01 : feuille du bas, à la hauteur du contenu
+        return r.width === innerWidth && Math.round(r.bottom) === innerHeight;
       });
       // Ordre à l'écran, de haut en bas : l'action principale au-dessus, chaque bouton sur sa ligne
       const foot = await dlg
-        .locator('.gdpr-actions .fd-btn')
+        .locator('.fd-modal__foot .fd-btn')
         .evaluateAll((xs) =>
           xs
             .map((x) => [x.textContent.trim(), Math.round(x.getBoundingClientRect().top)])
             .sort((a, b) => a[1] - b[1]),
         );
       ok(
-        full &&
-          foot[0]?.[0] === 'Publier en public' &&
-          foot.every(([, top], i) => !i || top > foot[i - 1][1]),
-        `390 px · fenêtre en plein écran, action principale au-dessus (${JSON.stringify(foot)})`,
+        full && foot[0]?.[0] === 'Publier' && foot.every(([, top], i) => !i || top > foot[i - 1][1]),
+        `390 px · feuille du bas, action principale au-dessus (${JSON.stringify(foot)})`,
       );
-      await axe(page, GDPR, 'fenêtre en plein écran');
+      await axe(page, GDPR, 'feuille du bas');
     }
     for (const c of await dlg.getByRole('checkbox').all()) await c.check();
-    await dlg.getByRole('button', { name: 'Publier en public' }).click();
+    await dlg.getByRole('button', { name: 'Publier', exact: true }).click();
     await page.locator('[role="status"]', { hasText: 'Démo publiée !' }).waitFor({ timeout: 15000 });
-    await page
-      .waitForFunction(() => document.activeElement?.textContent?.trim() === 'Voir la démo', null, {
-        timeout: 5000,
-      })
-      .catch(() => {});
+    // SH-01 : Partager s'ouvre sur la réussite, le focus sur « Copier le lien »
+    const copie = await jusqua(() =>
+      page.evaluate(() => document.activeElement?.textContent?.trim() === 'Copier le lien'),
+    );
+    await page.locator('dialog.shd-dialog').getByRole('button', { name: 'Fermer' }).last().click();
+    await page.locator('dialog.shd-dialog').waitFor({ state: 'detached' });
     const after = await names(acts);
     ok(
       s.tables.demos.find((d) => d.id === DRAFT).status === 'published' &&
         !after.some((x) => PUBLISH.test(x.text)) &&
         after[0]?.text === 'Voir la démo' &&
         after[0].primary &&
-        (await page.evaluate(() => document.activeElement?.textContent?.trim())) === 'Voir la démo',
-      `${tag} · après la publication : message, plus de Publier, focus sur « Voir la démo » (${JSON.stringify(after)})`,
+        copie,
+      `${tag} · après la publication : Partager ouvert, focus sur « Copier le lien », puis plus de Publier (${JSON.stringify(after)})`,
     );
     errors.push(...e);
     await ctx.close();
@@ -290,7 +291,7 @@ const names = (loc) =>
     await note.getByRole('button', { name: 'Publier', exact: true }).click();
     await dlg.waitFor();
     for (const c of await dlg.getByRole('checkbox').all()) await c.check();
-    await dlg.getByRole('button', { name: 'Publier en public' }).click();
+    await dlg.getByRole('button', { name: 'Publier', exact: true }).click();
     await page.waitForFunction(() => !document.querySelector('dialog.dif-dialog .dif-draft'), null, {
       timeout: 15000,
     });

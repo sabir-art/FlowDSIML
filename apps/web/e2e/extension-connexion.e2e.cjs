@@ -264,7 +264,7 @@ const sp = (s) => (s || '').replace(/[\u202f\u00a0]/g, ' ').trim();
     [
       '11-lien',
       { server: [409, { error: 'LINK_PENDING' }] },
-      'Un lien reçu par e-mail est en attente',
+      'Un lien reçu par e‑mail est en attente',
       'Réessayer',
     ],
     [
@@ -321,7 +321,7 @@ const sp = (s) => (s || '').replace(/[\u202f\u00a0]/g, ' ').trim();
     });
     await h1(page, ASK);
     await page.getByRole('button', { name: 'Changer de compte' }).click();
-    await page.getByLabel('E-mail').or(page.locator('input[type=email]')).first().waitFor();
+    await page.getByLabel('E‑mail').or(page.locator('input[type=email]')).first().waitFor();
     ok(
       decodeURIComponent(page.url()).endsWith(`/login?redirect=${HERE}`) &&
         state.calls.some((c) => c.path.startsWith('/auth/v1/logout')),

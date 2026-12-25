@@ -237,9 +237,19 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     steps.every((s) => s.element_meta?.imported),
     'étapes marquées importées (bilan RGPD)',
   );
-  await page.getByText(/2 images importées.: aucune détection automatique/).waitFor();
-  const warn = page.locator('.toast.toast--warning');
-  ok((await warn.count()) === 1, 'avertissement en variante avertissement');
+  // L'avis est dans le flux, au-dessus de la liste des étapes : il ne couvre rien (un toast couvrait les commentaires)
+  const avis = page.locator('.rail .rail-import__box.fd-alert--warning');
+  await avis.getByText(/2 images importées.: aucune détection automatique/).waitFor();
+  const [bAvis, bListe] = [await avis.boundingBox(), await page.locator('.rail-list').boundingBox()];
+  ok(
+    (await page.locator('.toast').count()) === 0 && bAvis.y + bAvis.height <= bListe.y,
+    `avertissement dans le flux, au-dessus de la liste des étapes (${JSON.stringify([bAvis, bListe])})`,
+  );
+  await page.waitForSelector('.canvas-frame img');
+  await shot('import-avis');
+  await avis.getByRole('button', { name: 'Fermer' }).click();
+  await avis.waitFor({ state: 'detached' });
+  ok(true, 'avertissement fermé par sa croix');
 
   // ===== Nouvelle démo > Modèles : catégorie de l'usage déclaré en premier =====
   // Sous charge (CI), ne pas quitter l'éditeur pendant qu'il se charge encore après l'import :
@@ -344,9 +354,9 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     changed.length === 1 && changed[0].id === sel.id && changed[0].image_width === 400,
     'image de l’étape remplacée et marquée importée',
   );
-  // Le toast suit l'enregistrement de l'image : on l'attend, on ne le lit pas à la volée
+  // L'avis suit l'enregistrement de l'image : on l'attend, on ne le lit pas à la volée
   const warned = await page
-    .locator('.toast.toast--warning')
+    .locator('.rail-import__box')
     .filter({ hasText: /^Image importée/ })
     .first()
     .waitFor({ timeout: 15000 })

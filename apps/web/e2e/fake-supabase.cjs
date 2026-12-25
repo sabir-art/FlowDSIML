@@ -2350,6 +2350,14 @@ async function install(page, state = seed()) {
           // D20 : en accès par domaine, ni « liens publics désactivés » ni les deux cases ; journal { mode, domains }
           const acc = (t.demo_access || []).find((x) => x.demo_id === d.id);
           const domain = acc?.mode === 'domain' && (acc.domains || []).length > 0;
+          // PB-03 : une première publication respecte les accès permis par les règles
+          const permis = t.share_rules.find((x) => x.workspace_id === d.workspace_id)?.modes;
+          if (
+            permis &&
+            !permis.includes(acc?.mode ?? 'link') &&
+            !t.demo_versions.some((v) => v.demo_id === d.id)
+          )
+            return json(route, 400, { message: 'RULE_MODE', code: 'P0001' });
           if (!domain && ws && ws.public_links_enabled === false)
             return json(route, 400, { message: 'PUBLIC_DISABLED', code: 'P0001' });
           if (!domain && (!a.p_ack?.reviewed || !a.p_ack?.fictional))
@@ -2579,11 +2587,16 @@ async function install(page, state = seed()) {
         }
         case 'create_workspace': {
           // Nouvel espace vide (comme en vrai) : aucune démo, aucune vue
-          const ws = { ...t.workspaces[0], id: crypto.randomUUID(), name: a.p_name, slug: null };
+          const ws = {
+            ...(t.workspaces[0] ?? seed().tables.workspaces[0]),
+            id: crypto.randomUUID(),
+            name: a.p_name,
+            slug: null,
+          };
           t.workspaces.push(ws);
           t.members.push({
             workspace_id: ws.id,
-            user_id: t.members[0].user_id,
+            user_id: t.members[0]?.user_id ?? state.user.id,
             role: 'owner',
             created_at: '2026-01-01',
           });
@@ -3698,6 +3711,8 @@ async function install(page, state = seed()) {
         // D20 : comme le trigger demos_first_domain, une démo créée dans un espace qui n'a jamais publié naît en
         // accès par domaine (domaine de l'adresse de l'auteur, hors messagerie grand public, si les règles de
         // partage l'autorisent)
+        // PB-03 (20261225130000) : lien interdit par les règles, la démo naît en accès permis, même après une
+        // première publication (par domaine, sinon sur invitation)
         if (table === 'demos')
           for (const it of items) {
             const ws = it.workspace_id;
@@ -3707,25 +3722,32 @@ async function install(page, state = seed()) {
                 (d) =>
                   d.workspace_id === ws && d !== it && (d.current_version_id || d.status === 'published'),
               );
-            const dom =
+            const mail =
               String(state.user.email || '')
                 .split('@')[1]
                 ?.toLowerCase() || '';
-            const rule = t.share_rules.find((x) => x.workspace_id === ws);
-            if (
-              published ||
-              !dom ||
-              PUBLIC_MAILBOXES.includes(dom) ||
-              (rule && !rule.modes.includes('domain'))
-            )
-              continue;
+            const dom = PUBLIC_MAILBOXES.includes(mail) ? '' : mail;
+            const modes = t.share_rules.find((x) => x.workspace_id === ws)?.modes ?? [
+              'link',
+              'password',
+              'invite',
+              'domain',
+            ];
+            const reserved = !modes.includes('link');
+            const mode =
+              dom && modes.includes('domain') && (!published || reserved)
+                ? 'domain'
+                : reserved
+                  ? ['invite', 'domain'].find((m) => modes.includes(m))
+                  : null;
+            if (!mode) continue;
             if (!t.demo_access) t.demo_access = [];
             if (!t.demo_access.some((a) => a.demo_id === it.id))
               t.demo_access.push({
                 demo_id: it.id,
                 workspace_id: ws,
-                mode: 'domain',
-                domains: [dom],
+                mode,
+                domains: mode === 'domain' && dom ? [dom] : [],
                 ask_email: false,
               });
           }

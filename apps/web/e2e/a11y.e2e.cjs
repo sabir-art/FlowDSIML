@@ -651,11 +651,21 @@ const APP_PAGES = [
     },
   },
   { name: 'Quiz (éditeur)', route: `/#/demos/${DEMO}/quiz` },
-  { name: 'Partager', route: `/#/demos/${DEMO}/share` },
+  { name: 'Partager · jamais publiée', route: `/#/demos/${DEMO}/share` },
+  {
+    name: 'Partager',
+    route: `/#/demos/${DEMO}/share`,
+    seed: (d) => {
+      Object.assign(d.tables.demos[0], { status: 'published', current_version_id: 'v-1' });
+    },
+    open: (p) => p.waitForSelector('#sh-pub'),
+  },
   {
     name: 'Partager · page publique',
     route: `/#/demos/${DEMO}/share?tab=page`,
     seed: (d) => {
+      // SH-01 : cette page ne se règle qu'une fois la démo publiée
+      Object.assign(d.tables.demos[0], { status: 'published', current_version_id: 'v-1' });
       d.tables.demo_pages = [
         {
           demo_id: DEMO,
@@ -1015,7 +1025,7 @@ const APP_PAGES = [
   // L26-11 : télécommande (saisie du code, sans compte)
   { name: 'Télécommande', route: '/#/t' },
   // L16 : modale « Diffuser » (onglets SCORM, Intranet, E-mail, Où elle est diffusée)
-  ...['SCORM', 'Intranet', 'E-mail', 'Où elle est diffusée'].map((c) => ({
+  ...['SCORM', 'Intranet', 'E‑mail', 'Où elle est diffusée'].map((c) => ({
     name: `Diffuser · ${c}`,
     route: `/#/demos/${DEMO}/distribute`,
     seed: seedDiffusion,
