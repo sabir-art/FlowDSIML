@@ -41,3 +41,10 @@ Oui, avec une image par cas, en clair et en sombre :
 - A1 : ajouter la carte « page changée » au banc des cartes de la barre ;
 - A2 et A3 : ajouter « 12 espaces » et « nom long » au banc du popup ;
 - A4 : une image de l'onglet de vérification pendant l'envoi automatique.
+
+## Compléments du 25/12 (livraison 7533355a)
+
+- **A1, application à page unique :** même carte quand l'adresse a changé avant l'image.
+- **A4, envoi automatique en échec :** le bandeau « l'envoi a commencé » est retiré.
+  - Il est remplacé par « L'envoi s'est arrêté. Rien d'autre n'a été envoyé après l'erreur. », puis l'erreur et « Réessayer ».
+  - Si une partie est déjà envoyée, le texte devient « L'envoi s'est arrêté après 12 images sur 26. », puis l'erreur et « Réessayer ».
