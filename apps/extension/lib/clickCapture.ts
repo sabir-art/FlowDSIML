@@ -8,7 +8,7 @@ import type { ClickPayload } from '@/lib/messages';
 import { pending } from '@/lib/pending';
 import { getState, setState } from '@/lib/recordingState';
 import { supabase } from '@/lib/supabase';
-import { shoot, tracked } from '@/lib/trackedTabs';
+import { shootFull, shootView, tracked } from '@/lib/trackedTabs';
 
 /** L60 §2 : miniature de la carte « Étape n capturée » (144 × 90, 2× la taille affichée). */
 async function thumbOf(bitmap: ImageBitmap): Promise<string> {
@@ -88,7 +88,7 @@ export async function handleClick(
   const tab = tracked(state, tabId) ?? (tabId === state.tabId ? { id: tabId!, n: 1, title: '' } : null);
   if (!tab) return;
   const asked = Date.now();
-  let shot: Awaited<ReturnType<typeof shoot>>;
+  let shot: { view: string; full: string | null };
   try {
     // L'image doit être celle de la page du clic. Une capture qui a attendu son tour trop longtemps, ou dont
     // l'onglet a changé de page avant ou pendant la prise d'image, est abandonnée : le clic reste « manqué » et la
@@ -96,13 +96,17 @@ export async function handleClick(
     shot = await enqueue(async () => {
       if (Date.now() - asked > STALE_MS || !(await stillOn(tab.id, msg.url))) throw new Error('PAGE_CHANGED');
       const left = leaves(tab.id, msg.url);
+      let view: string;
       try {
-        const got = await Promise.race([shoot(tab.id, windowId, state, msg), left.gone]);
+        // La vérification porte sur l'image de la fenêtre seulement : c'est elle qui fait l'étape
+        view = await Promise.race([shootView(tab.id, windowId, state), left.gone]);
         if (!(await stillOn(tab.id, msg.url))) throw new Error('PAGE_CHANGED');
-        return got;
       } finally {
         left.stop();
       }
+      // Page entière : prise après le relâchement, sur une page longue. Si l'adresse change entre-temps (lien de
+      // menu d'une application à page unique), elle manque, et l'étape garde l'image de la fenêtre
+      return { view, full: await shootFull(tab.id, state, msg) };
     });
   } catch (e) {
     // Page quittée : pas une erreur à afficher dans le popup, le signalement « étape non capturée » suffit

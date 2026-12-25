@@ -334,6 +334,8 @@ const SITES = [
   ...require('./vrais-sites-lot18.cjs')({ clic, pause }),
   // ── Banc du 25/12 : tableaux de bord et applications de gestion riches (supervision, audience, administration) ──
   ...require('./vrais-sites-lot24.cjs')({ clic, pause }),
+  // ── Banc du 25/12 (soir) : tableau de bord, boutique et documentation, trois sites jamais essayés ──
+  ...require('./vrais-sites-lot26.cjs')({ clic, pause }),
 ];
 
 // ───────────────────────── 2. Navigateur et extension ─────────────────────────
