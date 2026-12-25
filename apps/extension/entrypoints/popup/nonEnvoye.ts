@@ -112,11 +112,24 @@ export function createUnsentCard(opts: {
     if (!was) $('unsent-resume').focus();
     keepFocus();
   }
+  // La carte dépend du compte connecté : une réponse demandée avant une déconnexion ou un autre rendu ne doit
+  // jamais être affichée après coup. Chaque demande et chaque effacement prennent un numéro ; seul le dernier compte.
+  let turn = 0;
   /** À appeler quand le popup montre l'accueil : vrai si une capture attend. */
   async function sync(): Promise<boolean> {
+    const mine = ++turn;
     const u = await send<Unsent | OtherUnsent | null>('fd:unsent').catch(() => null);
+    if (mine !== turn) return !$('unsent').hidden;
     paint(u);
     return !!u;
+  }
+  /**
+   * Hors session : la carte est retirée. Sinon celle du compte précédent resterait à l'écran jusqu'au rendu
+   * suivant, et le compte qui se connecte verrait un instant une carte qui n'est pas la sienne.
+   */
+  function clear() {
+    turn++;
+    paint(null);
   }
   $('unsent-resume').addEventListener('click', async () => {
     await send('fd:unsent-resume');
@@ -136,5 +149,5 @@ export function createUnsentCard(opts: {
     paint(null);
     opts.onGone();
   });
-  return { sync, keepFocus };
+  return { sync, keepFocus, clear };
 }

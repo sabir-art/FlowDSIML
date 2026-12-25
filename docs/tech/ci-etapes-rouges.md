@@ -409,6 +409,21 @@ son focus (5 s au plus) ; le contrôle est le même, et il dit maintenant où se
 
 **À retenir.** Un focus posé « à l'ouverture » dans un écran qui se rend en plusieurs temps doit être revérifié à la fin du rendu.
 
+## « Sécurité : capture gardée… » : `NOT OK - compte A reconnecté : il retrouve sa capture (Capture d'un autre compte…)` (main d87dc054, 25/12)
+
+**Cause : un défaut du popup, reproduit en local.** La carte « capture non envoyée » n'était jamais retirée à la déconnexion.
+Elle restait donc dans la page, avec le texte du compte précédent, jusqu'à ce que l'accueil du compte suivant la redessine.
+Entre les deux, le compte qui venait de se connecter voyait un instant une carte qui n'était pas la sienne (ici « Capture d'un
+autre compte » sur sa propre capture). Le test, qui attend seulement que la carte soit visible, lisait cet ancien texte sur une
+machine lente. C'est aussi ce qui expliquait le focus perdu du cas précédent : la carte « déjà là » ne reprenait pas le focus.
+
+**Correctif (dev extension, 25/12).** Dans le popup (`entrypoints/popup/nonEnvoye.ts`, `accueil.ts`) : hors session, la carte est
+retirée ; et une réponse demandée avant une déconnexion ou un autre rendu n'est plus jamais affichée après coup (seule la
+dernière demande compte). L'attente du test n'a pas changé ; un contrôle de plus vérifie que la carte n'est plus là sur l'écran de
+connexion (rouge avant le correctif).
+
+**À retenir.** Un élément qui dépend du compte connecté se retire à la déconnexion, il ne s'attend pas au rendu suivant.
+
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant
 qu'elles ne le sont pas, `main` reste rouge et le déploiement automatique ne part pas.
