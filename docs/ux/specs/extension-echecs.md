@@ -44,8 +44,7 @@ Le même texte sur les deux écrans (captures d'écran et copie HTML) :
 - **Refus par le serveur en cours d'envoi** (limite inconnue avant) :
   - rien ne doit rester à moitié envoyé sans que l'auteur le sache ;
   - si une démo partielle existe, le bandeau dit : « Limite d'étapes par démo atteinte : 40 étapes sur 52 sont dans la démo. Les 12 autres restent dans ce navigateur. », avec « Ouvrir la démo » ;
-  - « Supprimer les 12 étapes restantes » reste, avec sa confirmation MODAL-01 ;
-  - le dev dit à l'UX si ce cas peut encore arriver une fois le contrôle avant l'envoi en place.
+  - ce cas reste possible, mais rare : des étapes ajoutées depuis l'app entre le contrôle et l'envoi, ou une offre qui change. Pas de bouton « Supprimer les étapes restantes » : l'auteur a déjà « Retirer » sur chaque capture et « Annuler la capture ».
 
 ## D5 — Envoi trop lourd
 
@@ -62,3 +61,16 @@ Le même texte sur les deux écrans (captures d'écran et copie HTML) :
 
 - Une image par cas, en clair et en sombre, dans un banc.
 - Aucun message ne dit « Réessayez » quand réessayer ne peut pas marcher.
+
+## Retirer une capture (écran de vérification, captures d'écran) — fonction nécessaire à D4 et D5
+
+- **Où :** dans chaque ligne de la liste « Captures · n », à droite, comme « Retirer cette page » en copie HTML. Ce n'est pas sur la vignette du rail.
+- **Bouton :** secondaire, libellé « Retirer » (sans icône, comme en copie HTML). Nom accessible : « Retirer la capture 3 ».
+- **Pas de confirmation :**
+  - la capture part tout de suite, et un toast « Capture 3 retirée · Annuler » reste 6 s, comme dans l'éditeur ;
+  - les captures suivantes sont renumérotées ;
+  - le focus passe au bouton « Retirer » de la capture suivante, ou de la précédente s'il n'y en a plus.
+- **Dernière capture :** « Retirer » est inactif, avec la raison « Une démo garde au moins une étape. Pour tout effacer, utilisez « Annuler la capture ». ».
+- **Lien avec D4 et D5 :**
+  - à chaque retrait, le compteur de D4 se met à jour ;
+  - pour D5, le bandeau disparaît quand l'étape trop lourde est retirée.
