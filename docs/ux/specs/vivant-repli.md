@@ -148,3 +148,11 @@ Correction du §6 : ces valeurs sont **remplacées** par des données fictives, 
 - **Mise à jour du 25/12, sur bc906168 :**
   - VR-10a, VR-10b et les écarts (1) et (2) sont livrés. Le filtre cherche dans le texte masqué, jamais dans la vraie valeur : c'est voulu.
   - VR-10c est corrigé : la confirmation suit MODAL-01 en entier (composants.md §19). Dans la tuile de 40 px, l'icône `triangle-alert` est dans la couleur `text`. Il y a une croix Fermer, et le pied est teinté avec « Annuler » puis « Garder les 25 valeurs » en primaire. Le focus est sur « Annuler » à l'ouverture.
+- **Images de bc906168, relues le 25/12 :**
+  - VR-10a est conforme : en état partiel, « Tout retirer » vient d'abord, puis « Tout garder ».
+  - Le bouton déplié dit « Masquer les 25 valeurs ».
+  - Le filet de 1 px est permis.
+  - La confirmation a son icône, mais pas encore le gabarit MODAL-01 complet (tuile, croix, pied teinté). C'est le prochain commit.
+- **A4-b (envoi automatique) :**
+  - les outils sont atténués, « Arrêter l'envoi » est présent, et la ligne d'aide est conforme ;
+  - « Tout flouter sur cette capture » est atténué lui aussi. Son état inactif reste à vérifier par le test (aria-disabled).
