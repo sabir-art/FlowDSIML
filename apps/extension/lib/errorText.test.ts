@@ -46,7 +46,7 @@ describe('errorText (D5 : jamais un message technique tel quel)', () => {
     expect(errorText(raw, 'load').text).toBe(strings.errLoad);
     expect(errorText(raw, 'start').text).toBe(strings.errStart);
     expect(errorText(raw, 'capture').text).toBe(strings.errCapture);
-    expect(errorText('new row violates row-level security policy', 'send').text).toBe(strings.vrError);
+    expect(errorText('new row violates row-level security policy', 'send').text).toBe(strings.sendServer);
     for (const m of ['login', 'load', 'start', 'capture', 'send'] as const) {
       const e = errorText(raw, m);
       expect(french(`${e.title ?? ''} ${e.text}`)).toBe(true);
@@ -64,7 +64,7 @@ describe('recette UX 0.4.3', () => {
   it('envoi échoué faute de réseau : les captures sont gardées, on le dit (EXT-043-05)', () => {
     expect(errorText('Failed to fetch', 'send')).toEqual({ text: strings.sendOffline });
     expect(errorText('Failed to fetch', 'login').title).toBe(strings.errNetworkTitle);
-    expect(errorText('500 internal', 'send').text).toBe(strings.vrError);
+    expect(errorText('500 internal', 'send').text).toBe(strings.sendServer);
   });
   it('sendFailure : réseau ou serveur, pour les écrans à une phrase', () => {
     expect(sendFailure(new TypeError('Failed to fetch'), 'serveur')).toBe(strings.sendOffline);
@@ -126,8 +126,13 @@ describe('sendRefusal : refus du serveur que réessayer ne règle pas', () => {
   });
   it('droits retirés ou espace supprimé', () => {
     const rls = { code: '42501', message: 'new row violates row-level security policy for table "demos"' };
-    expect(sendRefusal(rls)).toBe(strings.sendForbidden);
-    expect(sendRefusal(new Error('FORBIDDEN'))).toBe(strings.sendForbidden);
+    expect(sendRefusal(rls, 'Acme')).toBe(
+      `${strings.sendForbidden.replace('{space}', 'Acme')} ${strings.sendForbiddenAsk}`,
+    );
+    // Nom de l'espace inconnu sur ce navigateur : « cet espace »
+    expect(sendRefusal(new Error('FORBIDDEN'))).toBe(
+      `${strings.sendForbiddenUnnamed} ${strings.sendForbiddenAsk}`,
+    );
   });
   it('limite d’étapes de l’offre (P0001, comme une démo introuvable : le message tranche)', () => {
     expect(sendRefusal({ code: 'P0001', message: 'PLAN_LIMIT:steps_per_demo' })).toBe(strings.sendPlanSteps);

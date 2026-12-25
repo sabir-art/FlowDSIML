@@ -7,8 +7,10 @@
  *  2. il ne dit pas « Réessayez » quand réessayer ne sert à rien ;
  *  3. les captures sont toujours là et le bouton d'envoi redevient disponible ;
  *  4. la cause levée, le même bouton envoie (aucune étape à refaire).
- * Refus joués : session expirée ; droits retirés ou espace supprimé ; limite d'étapes de l'offre ; envoi trop
- * lourd. Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build
+ * Refus joués : session expirée (avec « Se reconnecter », puis « Vous êtes reconnecté. » et « Reprendre
+ * l'envoi ») ; droits retirés ou espace supprimé (l'espace est nommé) ; limite d'étapes de l'offre ; envoi trop
+ * lourd. Et la panne du serveur (500), où réessayer peut marcher : le message et le bouton disent « Réessayer ».
+ * Textes : docs/ux/specs/extension-echecs.md. Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build
  * WXT_E2E=1, WXT_APP_URL=http://localhost:54400).
  */
 const { chromium } = require('playwright');
@@ -42,68 +44,7 @@ const until = async (fn, ms) => {
   }
   return false;
 };
-const json = (route, status, body) =>
-  route.fulfill({
-    status,
-    contentType: 'application/json',
-    headers: { 'access-control-allow-origin': '*' },
-    body: JSON.stringify(body),
-  });
-const ecrit = (route) => ['POST', 'PUT', 'PATCH'].includes(route.request().method());
-
-/** Les refus : ce que répond le serveur, et ce que l'écran doit dire. */
-const REFUS = [
-  {
-    nom: 'session expirée',
-    pose: async (ctx) => {
-      await ctx.route('**/rest/v1/**', (r) => json(r, 401, { code: 'PGRST301', message: 'JWT expired' }));
-      await ctx.route('**/storage/v1/**', (r) =>
-        json(r, 400, { statusCode: '403', error: 'Unauthorized', message: 'jwt expired' }),
-      );
-      await ctx.route('**/functions/v1/**', (r) => json(r, 401, { code: 401, message: 'Invalid JWT' }));
-    },
-    dit: /Votre session a expiré\./,
-    ou: /icône TutoClick/,
-  },
-  {
-    nom: 'droits retirés ou espace supprimé',
-    pose: async (ctx) => {
-      await ctx.route('**/rest/v1/demos**', (r) =>
-        ecrit(r)
-          ? json(r, 403, {
-              code: '42501',
-              message: 'new row violates row-level security policy for table "demos"',
-            })
-          : r.continue(),
-      );
-    },
-    dit: /Vous ne pouvez plus créer de démo dans cet espace\./,
-  },
-  {
-    nom: 'limite d’étapes de l’offre',
-    pose: async (ctx) => {
-      const refus = { code: 'P0001', message: 'PLAN_LIMIT:steps_per_demo' };
-      await ctx.route('**/rest/v1/steps**', (r) => (ecrit(r) ? json(r, 400, refus) : r.continue()));
-    },
-    dit: /Limite d’étapes par démo atteinte\./,
-  },
-  {
-    nom: 'envoi trop lourd',
-    pose: async (ctx) => {
-      await ctx.route('**/storage/v1/object/**', (r) =>
-        ecrit(r)
-          ? json(r, 413, {
-              statusCode: '413',
-              error: 'Payload too large',
-              message: 'The object exceeded the maximum allowed size',
-            })
-          : r.continue(),
-      );
-      await ctx.route('**/functions/v1/html-ingest**', (r) => json(r, 413, { error: 'TOO_BIG' }));
-    },
-    dit: /trop lourde pour être envoyée\./,
-  },
-];
+const { REFUS } = require('./refus-envoi.cjs');
 
 async function jouer(mode, refus) {
   const nom = `${mode === 'html' ? 'copie HTML' : 'captures d’écran'}, ${refus.nom}`;
@@ -173,17 +114,55 @@ async function jouer(mode, refus) {
     );
   await until(async () => (await alerte()) !== '', 10000);
   const vu = await alerte();
-  ok(
-    refus.dit.test(vu) && (!refus.ou || refus.ou.test(vu)),
-    `${nom} : le message dit la cause — vu : « ${vu} »`,
-  );
+  ok(refus.dit.test(vu), `${nom} : le message dit la cause — vu : « ${vu} »`);
   ok(/rest(ent)? dans ce navigateur/.test(vu), `${nom} : il dit que les captures restent dans ce navigateur`);
-  ok(!/Réessayez/.test(vu), `${nom} : il ne dit pas « Réessayez »`);
+  const bouton = () => review.evaluate(() => document.querySelector('#send').innerText.trim());
+  if (refus.reessayer)
+    ok(
+      (await bouton()) === 'Réessayer',
+      `${nom} : réessayer peut marcher, le bouton dit « ${await bouton()} »`,
+    );
+  else
+    ok(
+      !/Réessaye/.test(vu) && (await bouton()) !== 'Réessayer',
+      `${nom} : ni le message ni le bouton (« ${await bouton()} ») ne disent de réessayer`,
+    );
   ok(
     await until(() => review.evaluate(() => !document.querySelector('#send').disabled), 5000),
     `${nom} : le bouton d’envoi redevient disponible`,
   );
 
+  const reco = await review.getByRole('button', { name: 'Se reconnecter' }).isVisible();
+  ok(
+    reco === !!refus.session,
+    `${nom} : « Se reconnecter » ${refus.session ? 'est proposé' : 'n’est pas proposé'}`,
+  );
+
+  if (refus.session) {
+    // D2 : « Se reconnecter » ouvre la connexion de l'extension dans un onglet ; la session y est reconnue finie
+    const loginP = ctx.waitForEvent('page', { predicate: (p) => /popup\.html/.test(p.url()), timeout: 8000 });
+    await review.getByRole('button', { name: 'Se reconnecter' }).click();
+    const login = await loginP.catch(() => null);
+    const form =
+      !!login &&
+      !!(await login.waitForSelector('#email', { state: 'visible', timeout: 8000 }).catch(() => null));
+    ok(form, `${nom} : « Se reconnecter » ouvre la connexion de l’extension dans un onglet`);
+    await ctx.unrouteAll({ behavior: 'wait' });
+    if (form) {
+      await login.fill('#email', 'a@b.c');
+      await login.fill('#password', 'x');
+      await login.click('button[form=login]');
+    }
+    await review.bringToFront();
+    const retour = await until(
+      () => review.evaluate(() => /Vous êtes reconnecté\./.test(document.body.innerText)),
+      8000,
+    );
+    ok(
+      retour && (await alerte()) === '' && (await bouton()) === 'Reprendre l’envoi',
+      `${nom} : au retour, « Vous êtes reconnecté. », plus d’erreur, bouton « ${await bouton()} »`,
+    );
+  }
   // La cause levée (session retrouvée, droits rendus, place faite) : le même bouton envoie tout
   await ctx.unrouteAll({ behavior: 'wait' });
   await review.click('#send');

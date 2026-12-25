@@ -121,6 +121,14 @@ dialog::backdrop {
   flex: none;
   margin-top: 1px;
 }
+/* Action du bandeau (« Se reconnecter ») : à droite du texte, sans se déformer */
+.rv-alert--error > .btn {
+  flex: none;
+  margin-left: auto;
+}
+.rv-alert--error > .btn[hidden] {
+  display: none;
+}
 .rv-thumb {
   position: relative;
   display: grid;

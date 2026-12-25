@@ -4,9 +4,10 @@
  * et « Terminer » ne faisait rien, sans un mot. Les étapes déjà prises, elles, sont gardées dans le navigateur.
  * Attendu, en captures d'écran et en copie HTML :
  *  1. la barre morte laisse la place à une carte « La capture s'est arrêtée » (role=alert) ;
- *  2. la carte dit que les étapes sont gardées et où les retrouver (l'icône TutoClick) ;
+ *  2. la carte dit que les étapes sont gardées et où les retrouver (l'icône TutoClick, dans la barre d'outils) ;
  *  3. plus aucun bouton sans effet : « Terminer » n'est plus affiché ;
  *  4. « Fermer » retire la carte.
+ * Textes : docs/ux/specs/extension-echecs.md (D1).
  * Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -118,7 +119,7 @@ async function jouer(mode) {
   );
   ok(
     new RegExp(pris === 1 ? 'Votre étape est gardée' : `Vos ${pris} étapes sont gardées`).test(apres.text) &&
-      /icône TutoClick/.test(apres.text),
+      /icône TutoClick, dans la barre d’outils du navigateur/.test(apres.text),
     `${nom} : elle dit que les étapes sont gardées et où les retrouver`,
   );
   ok(!apres.fin, `${nom} : « Terminer », devenu sans effet, n’est plus affiché`);

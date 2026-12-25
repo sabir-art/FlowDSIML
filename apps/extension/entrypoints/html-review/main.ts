@@ -6,7 +6,8 @@ import '@flowdsiml/ui/modal.css';
 import './style.css';
 import { browser } from 'wxt/browser';
 import { strings, tr } from '@/lib/i18n';
-import { sendFailure } from '@/lib/errorText';
+import { refusalKind, sendFailure } from '@/lib/errorText';
+import { openReconnect, spaceName, watchReconnect } from '@/lib/sendRecover';
 import { normUrl, reasonsOf, siteSummary } from '@/lib/linkedPages';
 import type { Series } from '@/lib/linkedSeries';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
@@ -1098,10 +1099,24 @@ function removePage(p: PendingHtmlPage) {
   else $('main').focus();
 }
 
-function alertMsg(msg: string | null) {
-  $('alert').textContent = msg ?? '';
-  $('alert').hidden = !msg;
+/**
+ * Bandeau du haut. `act` : bouton d'action à la suite du texte (« Se reconnecter ») ; `info` : un fait, pas une
+ * erreur (« Vous êtes reconnecté. »), annoncé sans urgence.
+ */
+function alertMsg(msg: string | null, o: { act?: { label: string; run: () => void }; info?: boolean } = {}) {
+  const box = $('alert');
+  box.replaceChildren(msg ?? '');
+  if (msg && o.act) {
+    const b = h('button', { type: 'button', class: 'bt' }, o.act.label);
+    b.addEventListener('click', o.act.run);
+    box.append(b);
+  }
+  box.classList.toggle('is-info', !!o.info);
+  box.setAttribute('role', o.info ? 'status' : 'alert');
+  box.hidden = !msg;
 }
+/** D2 : arrête l'attente du retour de la personne, après « Se reconnecter ». */
+let stopBack: () => void = () => undefined;
 
 // ---------- Type ----------
 let kind: HtmlDemoKind = 'guided';
@@ -1423,6 +1438,7 @@ async function main() {
     busy(true);
     hideToast();
     alertMsg(null);
+    stopBack();
     try {
       // r013 : l'app qui montre la capture sait que l'envoi est en cours, coupé, ou fini
       await markSending();
@@ -1499,7 +1515,26 @@ async function main() {
       await markStopped();
       busy(false);
       $('progress').textContent = '';
-      alertMsg(sendFailure(err, s.sendError, !!target.appendTo));
+      // Refus que réessayer ne règle pas (session, droits, limite, poids) : sa cause, les captures restent.
+      // D2 : session expirée, « Se reconnecter » ouvre la connexion ; au retour, l'écran propose de reprendre.
+      // D6 : panne du serveur, réessayer peut marcher : le bouton le dit
+      const offline = navigator.onLine === false;
+      const kind = offline ? null : refusalKind(err);
+      const text = sendFailure(
+        err,
+        strings.sendServer,
+        !!target.appendTo,
+        await spaceName(target.workspaceId),
+      );
+      send.textContent = text === strings.sendServer ? strings.sendRetry : s.send;
+      if (kind !== 'session') alertMsg(text);
+      else {
+        alertMsg(text, { act: { label: strings.sendReconnect, run: () => void openReconnect() } });
+        stopBack = watchReconnect(() => {
+          alertMsg(strings.sendReconnected, { info: true });
+          send.textContent = strings.sendResume;
+        });
+      }
     }
   });
 

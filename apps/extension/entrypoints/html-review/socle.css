@@ -75,3 +75,14 @@ p {
   background: var(--fd-color-danger-soft);
   font-weight: 600;
 }
+/* Action du bandeau (« Se reconnecter ») : à droite du texte, sans se déformer */
+.alert:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* Un fait, pas une erreur (« Vous êtes reconnecté. ») */
+.alert.is-info {
+  border-color: var(--fd-color-border);
+  background: var(--fd-color-surface-sunken);
+}

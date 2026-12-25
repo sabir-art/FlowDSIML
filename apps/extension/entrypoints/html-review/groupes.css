@@ -402,6 +402,11 @@
 .toast .tx {
   margin-right: auto;
 }
+/* Action du bandeau d'erreur (« Se reconnecter ») : à droite du texte, sans se déformer */
+.alert .bt {
+  flex: none;
+  margin-left: auto;
+}
 .toast .bt {
   border-color: currentColor;
   background: transparent;

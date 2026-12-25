@@ -55,7 +55,7 @@ const FALLBACK: Record<ErrorMoment, () => string> = {
   load: () => strings.errLoad,
   start: () => strings.errStart,
   capture: () => strings.errCapture,
-  send: () => strings.vrError,
+  send: () => strings.sendServer,
 };
 
 /** Vrai si le message est un texte de l'extension (table des textes, ou message français du service). */
@@ -79,24 +79,44 @@ function saidBy(err: unknown): string {
   return typeof said === 'string' ? said : String(err ?? '');
 }
 
+/** Refus du serveur à l'envoi que réessayer ne règle pas (docs/ux/specs/extension-echecs.md, D2 à D5). */
+export type RefusalKind = 'session' | 'forbidden' | 'planSteps' | 'tooBig';
+
 /**
- * Refus du serveur à l'envoi que réessayer ne règle pas (passage « tout va mal ») : session expirée, droits
- * retirés ou espace supprimé, limite d'étapes de l'offre, envoi trop lourd. Null pour toute autre erreur.
- * La phrase dit la cause et que les captures restent dans le navigateur.
+ * Nature du refus : session expirée, droits retirés ou espace supprimé, limite d'étapes de l'offre, envoi trop
+ * lourd. Null pour toute autre erreur (coupure de réseau, panne du serveur : réessayer a un sens).
  */
-export function sendRefusal(err: unknown): string | null {
+export function refusalKind(err: unknown): RefusalKind | null {
   const e = (err ?? {}) as { code?: unknown; status?: unknown; statusCode?: unknown };
   const code = String(e.code ?? '');
   const status = String(e.status ?? e.statusCode ?? '');
   const msg = saidBy(err).trim();
   if (NETWORK.test(msg)) return null;
-  if (SESSION.test(msg) || status === '401') return strings.sendSession;
-  if (/PLAN_LIMIT/.test(msg)) return strings.sendPlanSteps;
+  if (SESSION.test(msg) || status === '401') return 'session';
+  if (/PLAN_LIMIT/.test(msg)) return 'planSteps';
   if (status === '413' || /TOO_BIG|payload too large|exceeded the maximum allowed size|\b413\b/i.test(msg))
-    return strings.sendTooBig;
+    return 'tooBig';
   if (code === '42501' || status === '403' || /^FORBIDDEN$|row-level security|permission denied/i.test(msg))
-    return strings.sendForbidden;
+    return 'forbidden';
   return null;
+}
+
+/**
+ * Phrase d'un refus : la cause, et que les captures restent dans le navigateur. `space` : nom de l'espace visé,
+ * quand il est connu. Sans autre recours à l'écran, les droits retirés disent à qui demander l'accès.
+ */
+export function refusalText(kind: RefusalKind, space?: string | null): string {
+  if (kind === 'session') return strings.sendSession;
+  if (kind === 'planSteps') return strings.sendPlanSteps;
+  if (kind === 'tooBig') return strings.sendTooBig;
+  const what = space ? strings.sendForbidden.replace('{space}', space) : strings.sendForbiddenUnnamed;
+  return `${what} ${strings.sendForbiddenAsk}`;
+}
+
+/** Phrase du refus d'une erreur d'envoi, ou null si ce n'en est pas un. */
+export function sendRefusal(err: unknown, space?: string | null): string | null {
+  const kind = refusalKind(err);
+  return kind ? refusalText(kind, space) : null;
 }
 
 /**
@@ -105,13 +125,13 @@ export function sendRefusal(err: unknown): string | null {
  * Sinon la phrase de l'écran (erreur du serveur).
  * `adding` : l'envoi ajoute à une démo existante.
  */
-export function sendFailure(err: unknown, serverText: string, adding = false): string {
+export function sendFailure(err: unknown, serverText: string, adding = false, space?: string | null): string {
   const msg = saidBy(err);
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   if (offline || NETWORK.test(msg)) return strings.sendOffline;
   // Ajout à une démo qui a disparu (ou droits retirés) : réessayer ne servirait à rien, on le dit
   if (adding && demoGone(err) && !SESSION.test(msg)) return strings.destGone;
-  return sendRefusal(err) ?? serverText;
+  return sendRefusal(err, space) ?? serverText;
 }
 
 /**

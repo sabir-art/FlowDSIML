@@ -89,9 +89,18 @@ export const fr = {
   errSession: 'Votre session a expiré. Reconnectez-vous.',
   // Refus du serveur à l'envoi, que « Réessayez » ne règle pas : la cause, et les captures restent
   sendSession:
-    'Votre session a expiré. Vos captures restent dans ce navigateur : reconnectez-vous depuis l’icône TutoClick, puis reprenez l’envoi.',
+    'Votre session a expiré. Vos captures restent dans ce navigateur : reconnectez-vous, puis reprenez l’envoi.',
   sendForbidden:
+    'Vous ne pouvez plus créer de démo dans l’espace « {space} ». Rien n’a été envoyé : vos captures restent dans ce navigateur.',
+  sendForbiddenUnnamed:
     'Vous ne pouvez plus créer de démo dans cet espace. Rien n’a été envoyé : vos captures restent dans ce navigateur.',
+  sendForbiddenAsk: 'Demandez l’accès à un administrateur de l’espace, puis renvoyez.',
+  // Panne du serveur : réessayer peut marcher, on le propose
+  sendServer: 'L’envoi a échoué. Vos captures restent dans ce navigateur : réessayez dans un instant.',
+  sendRetry: 'Réessayer',
+  sendReconnect: 'Se reconnecter',
+  sendReconnected: 'Vous êtes reconnecté.',
+  sendResume: 'Reprendre l’envoi',
   sendPlanSteps:
     'Limite d’étapes par démo atteinte. Les étapes qui ne sont pas parties restent dans ce navigateur.',
   sendTooBig: 'Une étape est trop lourde pour être envoyée. Vos captures restent dans ce navigateur.',
@@ -108,10 +117,10 @@ export const fr = {
   // Extension mise à jour pendant une capture : la barre de la page n'a plus de lien avec elle
   goneTitle: 'La capture s’est arrêtée',
   goneOne:
-    'TutoClick vient d’être mis à jour. Votre étape est gardée : cliquez sur l’icône TutoClick pour la vérifier et l’envoyer.',
+    'TutoClick vient d’être mis à jour. Votre étape est gardée : cliquez sur l’icône TutoClick, dans la barre d’outils du navigateur, pour la vérifier et l’envoyer.',
   goneMany:
-    'TutoClick vient d’être mis à jour. Vos {n} étapes sont gardées : cliquez sur l’icône TutoClick pour les vérifier et les envoyer.',
-  goneNone: 'TutoClick vient d’être mis à jour. Relancez la capture depuis l’icône TutoClick.',
+    'TutoClick vient d’être mis à jour. Vos {n} étapes sont gardées : cliquez sur l’icône TutoClick, dans la barre d’outils du navigateur, pour les vérifier et les envoyer.',
+  goneNone: 'TutoClick vient d’être mis à jour. Aucune étape n’a été prise.',
   goneClose: 'Fermer',
   // A1 : la page a changé avant la prise d'image (clic sur un lien) ; l'adresse de la page quittée suit
   missedLeftSub: 'La page a changé avant l’image. Revenez à la page précédente et refaites le clic.',

@@ -37,7 +37,8 @@ import { sendCaptures } from '@/lib/upload';
 import type { FillTarget } from '@/lib/messages';
 import { rs, tr } from '@/lib/reviewStrings';
 import { strings } from '@/lib/i18n';
-import { demoGone, errorText, sendRefusal } from '@/lib/errorText';
+import { demoGone, errorText, refusalKind, refusalText } from '@/lib/errorText';
+import { openReconnect, spaceName, watchReconnect } from '@/lib/sendRecover';
 import { defaultHotspotTitle } from '@/lib/geometry';
 import { frameFor, type FrameMode } from '@/lib/frame';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
@@ -226,6 +227,8 @@ function unlockTools() {
 }
 /** A4-b : envoi en cours, et arrêt demandé par l'auteur (« Arrêter l'envoi »). */
 let sendingNow = false;
+/** D2 : arrête l'attente du retour de la personne, après « Se reconnecter ». */
+let stopBack: () => void = () => undefined;
 let stopAsked = false;
 function lockTools() {
   locked = true;
@@ -666,6 +669,9 @@ $('confirm-yes').addEventListener('click', async () => {
   window.close();
 });
 
+$('error-act').textContent = strings.sendReconnect;
+$('error-act').addEventListener('click', () => void openReconnect());
+
 $('send').addEventListener('click', async () => {
   if (!target) return;
   const send = $('send') as HTMLButtonElement;
@@ -678,6 +684,8 @@ $('send').addEventListener('click', async () => {
     $('cancel').removeAttribute('disabled');
   } else $('cancel').setAttribute('disabled', '');
   $('error').hidden = true;
+  $('back').hidden = true;
+  stopBack();
   const ordered = [...captures].sort((a, b) => a.order - b.order);
   // A4 : nouvel essai d'un envoi automatique arrêté : le bandeau redit que l'envoi est en cours
   if (autoSending) $('summary').replaceChildren(h('p', {}, tr('autoSending')));
@@ -752,24 +760,38 @@ $('send').addEventListener('click', async () => {
     // §8.5 : démo supprimée ou droits retirés entre-temps : message clair, les captures restent ici
     // Sinon, l'erreur du serveur est dite en français (D5), jamais affichée telle quelle
     // EXT-043-05 : sans réseau, on dit que les captures sont gardées
-    const refused = navigator.onLine === false ? null : sendRefusal(err);
-    const said =
-      navigator.onLine === false
-        ? { title: undefined, text: strings.sendOffline }
-        : errorText((err as Error).message ?? String(err), 'send');
+    const offline = navigator.onLine === false;
+    const kind = offline ? null : refusalKind(err);
+    const refused = kind ? refusalText(kind, await spaceName(target.workspaceId)) : null;
+    const said = offline
+      ? { title: undefined, text: strings.sendOffline }
+      : errorText((err as Error).message ?? String(err), 'send');
     // Ajout à une démo : « cette démo n'existe plus » seulement si la base le dit (droits, démo absente).
     // Une coupure de réseau n'en est pas une : « Envoyer » reprendra, on ne pousse pas à annuler l'ajout.
     // Refus que réessayer ne règle pas (session, droits, limite, poids) : sa cause, les captures restent.
-    const gone = refused !== strings.sendSession && demoGone(err);
-    $('error-text').textContent =
-      target.addTo && gone
-        ? strings.addGone
-        : (target.appendTo || target.fill) && navigator.onLine !== false && gone
-          ? strings.destGone
-          : (refused ?? [said.title, said.text].filter(Boolean).join('. '));
+    const gone = kind !== 'session' && demoGone(err);
+    const addGone = !!target.addTo && gone;
+    const destGone = !!(target.appendTo || target.fill) && !offline && gone;
+    $('error-text').textContent = addGone
+      ? strings.addGone
+      : destGone
+        ? strings.destGone
+        : (refused ?? [said.title, said.text].filter(Boolean).join('. '));
     send.disabled = false;
     $('cancel').removeAttribute('disabled');
-    $('send-text').textContent = sendLabel(ordered.length);
+    // D6 : panne du serveur, réessayer peut marcher : le bouton le dit. Sinon il garde son libellé
+    const retry = !offline && !kind && !gone;
+    $('send-text').textContent = retry ? strings.sendRetry : sendLabel(ordered.length);
+    // D2 : session expirée. « Se reconnecter » ouvre la connexion ; au retour, l'écran propose de reprendre
+    $('error-act').hidden = kind !== 'session';
+    stopBack();
+    if (kind === 'session')
+      stopBack = watchReconnect(() => {
+        $('error').hidden = true;
+        $('back').textContent = strings.sendReconnected;
+        $('back').hidden = false;
+        $('send-text').textContent = strings.sendResume;
+      });
     // A4 : l'envoi automatique s'est arrêté. « L'envoi a commencé » serait faux à son tour : le bandeau dit où il
     // s'est arrêté, l'erreur suit, et le bouton propose de réessayer
     if (autoSending) {
