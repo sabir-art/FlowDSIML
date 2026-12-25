@@ -2818,7 +2818,9 @@ const htmlStepSchema = /* @__PURE__ */ object({
    * Enregistrement rejouable (document, scripts, réponses), démos guidées comprises (D16). `keep` : ancien
    * choix de l'auteur, ignoré à la lecture (tous les scripts s'exécutent). Absent : page inerte (défaut).
    */
-  live: nullOrDrop(/* @__PURE__ */ object({ url: /* @__PURE__ */ string(), keep: /* @__PURE__ */ _default(maxArray(maxStr(8), 200), []) }))
+  live: nullOrDrop(/* @__PURE__ */ object({ url: /* @__PURE__ */ string(), keep: /* @__PURE__ */ _default(maxArray(maxStr(8), 200), []) })),
+  /** Page toujours montrée en copie fixe : le lecteur dit que certains éléments ne réagissent pas. */
+  fixed: /* @__PURE__ */ optional(/* @__PURE__ */ _catch(/* @__PURE__ */ boolean(), false))
 });
 const sandboxSchema = /* @__PURE__ */ object({
   start: /* @__PURE__ */ _default(/* @__PURE__ */ nullable(/* @__PURE__ */ string()), null),

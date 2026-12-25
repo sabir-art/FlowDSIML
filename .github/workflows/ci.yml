@@ -176,6 +176,9 @@ jobs:
       - name: Clavier, focus, animations réduites, zoom 200 %, lecteur annoncé
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/a11y-clavier.e2e.cjs
+      - name: 'Page HTML : les masquages de l’éditeur sont appliqués au fichier publié'
+        if: ${{ !cancelled() && matrix.shard == 8 }}
+        run: cd apps/web && node e2e/html-masquages-publies.e2e.cjs
       - name: Chevrons des listes déroulantes et menus à 12 px au moins du bord, sur toutes les pages
         if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/chevrons.e2e.cjs
@@ -967,13 +970,13 @@ jobs:
             sleep 1
           done
           cat /tmp/web.log /tmp/player.log; exit 1
-      - name: Page vivante (écritures, cadres, scripts à la demande, défilement)
+      - name: Page vivante (écritures, lectures, cadres, scripts à la demande, défilement)
         env:
           BROWSER: ${{ matrix.navigateur }}
-        # Les cinq tests tournent même si l'un échoue : le journal montre tout ce que ce moteur fait autrement
+        # Les six tests tournent même si l'un échoue : le journal montre tout ce que ce moteur fait autrement
         run: |
           cd apps/web && rc=0
-          for t in vivant-cadres vivant-scripts vivant-cadres-captures vivant-defilement vivant-video; do
+          for t in vivant-cadres vivant-scripts vivant-cadres-captures vivant-defilement vivant-video vivant-reseau; do
             echo "== $t"; node e2e/$t.e2e.cjs || rc=1
           done
           exit $rc
@@ -1028,6 +1031,11 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/vivant-cadres.e2e.cjs | tee /tmp/e2e-vivant-cadres.log
           ! grep '^NOT OK' /tmp/e2e-vivant-cadres.log
+      - name: 'Page vivante : aucun appel de données ne sort de la démo (serveur témoin)'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/vivant-reseau.e2e.cjs | tee /tmp/e2e-vivant-reseau.log
+          ! grep '^NOT OK' /tmp/e2e-vivant-reseau.log
       - name: 'Page vivante : scripts chargés à la demande, servis depuis la capture (serveur témoin, L23)'
         run: |
           set -o pipefail

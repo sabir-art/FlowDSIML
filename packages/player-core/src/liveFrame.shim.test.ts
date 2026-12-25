@@ -3,8 +3,8 @@
  * Couche de compatibilité de la lecture vivante (LIVE_SHIM), exécutée pour de vrai dans une fenêtre jsdom.
  * Règle D16 (décision du 08/12) : aucune ÉCRITURE de la page capturée ne part vers le site du client. POST, PUT,
  * PATCH, DELETE (fetch et XMLHttpRequest), sendBeacon, WebSocket et envoi de formulaire reçoivent un succès
- * fictif ou deviennent une navigation dans le lecteur ; seules les lectures non enregistrées vont au vrai site,
- * sans cookies. Stockage et cookies restent en mémoire, location est virtuelle.
+ * fictif ou deviennent une navigation dans le lecteur ; une lecture non enregistrée reçoit un 404
+ * vide (décision du 25/12). Stockage et cookies restent en mémoire, location est virtuelle.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LIVE_SHIM, modulePrelude, wrapScript } from './liveFrame';
@@ -207,20 +207,19 @@ describe('LIVE_SHIM : lectures', () => {
     expect(network).not.toHaveBeenCalled();
   });
 
-  it('GET non enregistré : part vers le vrai site, sans cookies (credentials « omit »)', async () => {
-    const res = await window.fetch('/api/inconnue');
-    expect(await res.text()).toBe('réel');
-    expect(network).toHaveBeenCalledWith('https://site.example/api/inconnue', {
-      method: 'GET',
-      credentials: 'omit',
-    });
+  it('GET non enregistré : rien ne sort, la page reçoit un 404 vide', async () => {
+    for (const u of ['/api/inconnue', 'https://autre.example/x', '//autre.example/x']) {
+      const res = await window.fetch(u);
+      expect(res.status).toBe(404);
+      expect(await res.text()).toBe('');
+    }
+    expect(network).not.toHaveBeenCalled();
   });
 
-  it('GET non enregistré en échec (CORS, réseau) : la page reçoit un 404 vide', async () => {
-    network.mockRejectedValueOnce(new TypeError('Failed to fetch'));
-    const res = await window.fetch('/api/bloquee');
-    expect(res.status).toBe(404);
-    expect(await res.text()).toBe('');
+  it('données de la page elle-même (blob:, data:) : lues', async () => {
+    const res = await window.fetch('data:text/plain,bonjour');
+    expect(await res.text()).toBe('réel');
+    expect(network).toHaveBeenCalledTimes(1);
   });
 
   it('XMLHttpRequest GET enregistré, réponse JSON décodée', async () => {

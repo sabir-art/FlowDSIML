@@ -4008,3 +4008,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   retrouvé décide. L'écran de chargement qui recouvre la page n'est pas mesuré à part : aucun cas au banc.
 - Raison affichée à l'auteur : seulement « données non enregistrées », la seule que le lecteur connaît avec certitude.
 - Le « repli » n'est pas compté dans le suivi des visites : il faudrait un nouveau type d'événement en base.
+
+## 25 décembre 2026 : masquages de l'éditeur appliqués au fichier publié (décision du chef)
+
+- L'application se fait dans l'app, à la publication, comme pour les captures. L'élément est vidé sur place, jamais retiré :
+  les autres sélecteurs de la page (liens, points chauds) restent justes.
+- Un texte, une image ou un graphique remplacé suit la même règle : appliqué au fichier, et la page reste en copie fixe.
+- À la publication, les valeurs d'origine sont cherchées dans les enregistrements vivants de toute la démo (mot entier,
+  3 caractères au moins, échappements décodés). Une page dont l'enregistrement en contient une reste en copie fixe.
+- Dans un élément flouté, un dessin vectoriel de plus de 32 unités (graphique, signature) est vidé ; une petite icône reste.
+- Le nom du fichier publié dépend des modifications : une page sans modification garde son nom.
