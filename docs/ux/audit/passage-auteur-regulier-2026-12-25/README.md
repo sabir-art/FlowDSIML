@@ -169,3 +169,18 @@ Ses corrections déjà faites seront recettées à la livraison. Ses deux textes
 - Formulaire : la bulle est retirée, la navigation est inactive, la case de consentement fait 20 px dans une ligne de 44 px, et la phrase sur le traitement des données est présente. La case est décochée au départ : c'est le test qui la coche avant la capture.
 - Long titre de démo : il passe sur 2 lignes sans couper le bouton.
 - Rappel d'ED-01 : l'adresse en clair de la capture se voit aussi dans le lecteur publié. ED-01 corrige le problème à la source.
+
+### VE-02 — P2 — « Revenir à cette version » (accord du chef, 25/12)
+
+- **Les trois limites posées par le chef :**
+  1. l'action ne remplace que le brouillon, jamais la version en ligne : rien n'est publié sans passer par Publier ;
+  2. une confirmation, puis Ctrl Z possible ;
+  3. les flous et masquages de la version reprise sont gardés tels quels, et la vérification de Publier s'applique de nouveau.
+- **Interface :**
+  - dans chaque ligne du panneau « Versions publiées », sauf celle du brouillon, se trouve le bouton secondaire « Revenir à cette version » (icône Lucide `undo-2`) ;
+  - la fenêtre de confirmation (gabarit MODAL-01) a pour titre « Revenir à la version 2 ? » et pour texte « Le brouillon actuel sera remplacé par la version 2 du 20 déc. La version en ligne ne change pas avant votre prochaine publication. » ;
+  - ses boutons sont « Annuler » et « Remplacer le brouillon », ce dernier en plein, non rouge, car l'action est annulable ;
+  - après l'action, le toast dit « Brouillon remplacé par la version 2 », avec « Annuler » pendant 6 s. Ctrl Z défait aussi l'action, avec l'annonce « Annulé : retour à la version 2 » ;
+  - la ligne « Brouillon · modifications non publiées » s'affiche ensuite en tête du panneau, si le brouillon diffère de la version en ligne ;
+  - à la prochaine publication, Publier refait tout son bilan, détections comprises, sans rien reprendre de l'ancienne validation.
+- **Ordre :** après les P2 en cours.
