@@ -78,7 +78,7 @@ function script(body) {
   if (/champ téléphone/i.test(text)) return call('add_form_field', { label: 'Téléphone', type: 'tel' });
   if (/renomme le téléphone/i.test(text))
     return call('set_form_field', { field: 'telephone', label: 'Numéro de téléphone', required: true });
-  if (/e-mail facultatif/i.test(text)) return call('set_form_field', { field: 'email', required: false });
+  if (/e‑mail facultatif/i.test(text)) return call('set_form_field', { field: 'email', required: false });
   return endTurn('Je ne sais pas.');
 }
 
@@ -375,15 +375,15 @@ function script(body) {
     formFields()[1].label === 'Téléphone' && formFields()[1].required === false,
     `Annuler : champ remis (${JSON.stringify(formFields()[1])})`,
   );
-  await ask('Rends l’e-mail facultatif');
+  await ask('Rends l’e‑mail facultatif');
   await sleep(500);
   const emailRefusal = plain(await lastCard().innerText());
   ok(
-    emailRefusal.includes('Le champ e-mail sert à recevoir les leads : il reste obligatoire.') &&
+    emailRefusal.includes('Le champ e‑mail sert à recevoir les leads : il reste obligatoire.') &&
       emailRefusal.includes('Échouée Modifier le champ « E-mail professionnel »') &&
       !emailRefusal.includes('{{') &&
       formFields()[0].required === true,
-    `refus : l’e-mail reste obligatoire (${emailRefusal.slice(0, 160)})`,
+    `refus : l’e‑mail reste obligatoire (${emailRefusal.slice(0, 160)})`,
   );
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);

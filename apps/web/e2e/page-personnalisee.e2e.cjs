@@ -45,7 +45,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     manifest: {},
     published_at: '2026-11-14T10:00:00Z',
   });
-  t.variables.push({ id: 'var-2', workspace_id: 'ws-1', key: 'email', label: 'E-mail', default_value: '' });
+  t.variables.push({ id: 'var-2', workspace_id: 'ws-1', key: 'email', label: 'E‑mail', default_value: '' });
   t.members.push({ workspace_id: 'ws-1', user_id: CAMILLE, role: 'editor', created_at: '2026-02-01' });
   state.memberDirectory = { [CAMILLE]: { full_name: 'Camille Fictive', email: 'camille@acme.example' } };
 
@@ -142,7 +142,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   const opts = await optionsOf(page.locator('#sh-pp-sign'));
   ok(
     opts.includes('Camille Fictive') && !opts.some((o) => o.includes('@')),
-    'signature : noms seulement, jamais l’e-mail',
+    'signature : noms seulement, jamais l’e‑mail',
   );
   await pick(page.locator('#sh-pp-sign'), CAMILLE);
   await page.fill('#sh-pp-url', 'http://www.globex.example');
@@ -297,7 +297,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   );
   ok((await p1.getByText('Exporter en PDF').count()) === 0, 'autres démos masquées');
   ok((await p1.locator('.pp-notice').count()) === 1, 'mention « page préparée pour vous »');
-  ok(!(await p1.content()).includes('marie@globex.example'), 'aucun e-mail dans la page');
+  ok(!(await p1.content()).includes('marie@globex.example'), 'aucun e‑mail dans la page');
   if (SHOTS) {
     const h = await p1.evaluate(() => document.documentElement.scrollHeight);
     await p1.setViewportSize({ width: 1440, height: h });

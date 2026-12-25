@@ -79,7 +79,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   await box.fill('Écrivez-moi à test@example.com');
   await art.getByRole('button', { name: 'Envoyer' }).click();
   ok(
-    /adresse e-mail ou un numéro/.test(await art.getByRole('alert').innerText()),
+    /adresse e‑mail ou un numéro/.test(await art.getByRole('alert').innerText()),
     'donnée personnelle bloquée côté client',
   );
   ok(!(state.helpComments || []).length, 'rien envoyé au serveur');
@@ -271,7 +271,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   ok(await o.getByLabel('Rôle de Alice').isDisabled(), 'son propre rôle : non modifiable');
   await o.getByRole('button', { name: 'Ajouter un propriétaire' }).click();
   const add = o.getByRole('dialog', { name: 'Ajouter un propriétaire' });
-  await add.getByLabel('E-mail du compte TutoClick').fill('personne@example.com');
+  await add.getByLabel('E‑mail du compte TutoClick').fill('personne@example.com');
   await add.getByRole('button', { name: 'Ajouter' }).click();
   ok(
     (await add.getByRole('alert').innerText()) === 'Compte introuvable.',

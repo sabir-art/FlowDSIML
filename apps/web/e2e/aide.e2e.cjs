@@ -184,7 +184,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   await field.fill('pas une adresse');
   await page.getByRole('button', { name: 'Enregistrer' }).first().click();
   ok(
-    /adresse e-mail ou un lien/.test(await page.locator('#ws-help-error').innerText()),
+    /adresse e‑mail ou un lien/.test(await page.locator('#ws-help-error').innerText()),
     'contact invalide refusé',
   );
   await field.fill('support@acme.example');

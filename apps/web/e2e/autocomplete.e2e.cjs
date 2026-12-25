@@ -31,10 +31,10 @@ const APP = [
 const PLAYER = ['Lecteur · formulaire de contact', 'Lecteur · mot de passe', 'Centre · mot de passe'];
 const EXTRA = [
   {
-    name: 'Connexion par lien e-mail',
+    name: 'Connexion par lien e‑mail',
     route: '/#/login',
     signedOut: true,
-    open: (p) => p.getByRole('button', { name: /lien de connexion par e-mail/ }).click(),
+    open: (p) => p.getByRole('button', { name: /lien de connexion par e‑mail/ }).click(),
   },
   {
     name: 'Inviter des membres',
@@ -50,7 +50,7 @@ const EXTRA = [
 /** Dans la page : champs personnels sans le bon jeton ou sans name. */
 function audit() {
   const RULES = [
-    [/e-?mail|courriel/i, ['email']],
+    [/e[-\u2011]?mail|courriel/i, ['email']],
     [/prénom|first name/i, ['given-name']],
     [/nom de famille|last name/i, ['family-name']],
     [/entreprise|organisation|société|company|organization/i, ['organization']],

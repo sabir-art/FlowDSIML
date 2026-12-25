@@ -578,7 +578,7 @@ const live = (n) => ({
   await page.calme();
   ok((await dlg.getByLabel('Seuil (%)').count()) === 1, 'seuil en % pour la complétion');
   ok((await dlg.getByText('hooks.acme.example').count()) === 1, 'webhook abonné : domaine affiché');
-  ok((await dlg.getByRole('checkbox', { name: /E-mail/ }).count()) === 0, 'e-mail absent (r113)');
+  ok((await dlg.getByRole('checkbox', { name: /E‑mail/ }).count()) === 0, 'e‑mail absent (r113)');
   // ALERT-01 §7 : Slack grisé avec « Configurer » tant que l'espace n'a pas enregistré son webhook
   ok(
     (await dlg.getByRole('checkbox', { name: /Slack/ }).isDisabled()) &&
@@ -638,18 +638,18 @@ const live = (n) => ({
     await pm.goto(`${APP}/#/analytics`);
     await pm.locator('.an-more').click();
     await pm.getByRole('menuitem', { name: 'Alertes' }).click();
-    await pm.getByText('E-mail désactivé sur vos alertes').waitFor();
-    ok(true, 'après une désinscription : toast « E-mail désactivé sur vos alertes »');
+    await pm.getByText('E‑mail désactivé sur vos alertes').waitFor();
+    ok(true, 'après une désinscription : toast « E‑mail désactivé sur vos alertes »');
     await pm.waitForFunction(() => true);
     await pm.getByRole('button', { name: 'Nouvelle alerte' }).click();
     const d2 = pm.getByRole('dialog', { name: 'Nouvelle alerte' });
-    const mailBox = d2.getByRole('checkbox', { name: 'E-mail' });
+    const mailBox = d2.getByRole('checkbox', { name: 'E‑mail' });
     const appBox = d2.getByRole('checkbox', { name: /^Dans l’app/ });
     await mailBox.waitFor();
     ok(
       (await mailBox.isEnabled()) &&
         (await d2.getByText('Envoyé à votre adresse, en moins de 15 minutes.').count()) === 1,
-      'envoi configuré : case « E-mail » active, avec son aide',
+      'envoi configuré : case « E‑mail » active, avec son aide',
     );
     ok(
       (await d2.locator('.is-soon .soon-text').count()) === 0 &&
@@ -662,7 +662,7 @@ const live = (n) => ({
       (await appBox.isChecked()) &&
         (await appBox.isDisabled()) &&
         (await d2.locator('label[data-tip="Toujours affichée dans l’app"]').count()) === 1,
-      '« E-mail » cochée : « Dans l’app » cochée et verrouillée, infobulle « Toujours affichée dans l’app »',
+      '« E‑mail » cochée : « Dans l’app » cochée et verrouillée, infobulle « Toujours affichée dans l’app »',
     );
     const before = state.tables.alerts.length;
     await d2.getByRole('button', { name: 'Créer l’alerte' }).click();
@@ -670,13 +670,13 @@ const live = (n) => ({
     const made = state.tables.alerts[before];
     ok(
       !!made && made.channels.join() === 'app,email',
-      `alerte créée avec « Dans l’app » et « E-mail » (${made?.channels.join()})`,
+      `alerte créée avec « Dans l’app » et « E‑mail » (${made?.channels.join()})`,
     );
     await pm
-      .getByText(/dans l’app et e-mail/)
+      .getByText(/dans l’app et e‑mail/)
       .first()
       .waitFor();
-    ok(true, 'liste : canaux « dans l’app et e-mail »');
+    ok(true, 'liste : canaux « dans l’app et e‑mail »');
     ok(
       state.tables.notification_settings.find((x) => x.user_id === state.user.id).alert_email_cleared_at ===
         null,
@@ -692,7 +692,7 @@ const live = (n) => ({
       .last()
       .click();
     const d3 = pm.getByRole('dialog', { name: 'Modifier l’alerte' });
-    const other = d3.getByRole('checkbox', { name: 'E-mail' });
+    const other = d3.getByRole('checkbox', { name: 'E‑mail' });
     await other.waitFor();
     // Non modifiable mais focalisable (aria-disabled) : son aide est lue, un clic ne change rien
     await other.focus();
@@ -703,7 +703,7 @@ const live = (n) => ({
         (await other.evaluate((el) => el === document.activeElement)) &&
         (await other.isChecked()) &&
         (await d3.getByText(/Envoyé à la personne qui a créé l’alerte/).count()) === 1,
-      'alerte d’une autre personne : « E-mail » lisible au clavier, non modifiable, avec l’explication',
+      'alerte d’une autre personne : « E‑mail » lisible au clavier, non modifiable, avec l’explication',
     );
     await pm.close();
     state.brevoKey = null;

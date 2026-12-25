@@ -123,14 +123,14 @@ const r = (b) => ({
     );
     const names = await btns.evaluateAll((l) => l.map((x) => x.getAttribute('aria-label')));
     ok(
-      names.join('|') === 'Envoyer par e-mail|Envoyer par message|Télécharger le QR code (PNG)',
+      names.join('|') === 'Envoyer par e‑mail|Envoyer par message|Télécharger le QR code (PNG)',
       `${tag} · noms accessibles (${names.join(' | ')})`,
     );
     // Infobulle au survol, puis au focus
     await btns.nth(0).hover();
     await page.locator('.fd-tooltip').waitFor();
     ok(
-      (await page.locator('.fd-tooltip').innerText()) === 'Envoyer par e-mail' && (await tipSeen(page)),
+      (await page.locator('.fd-tooltip').innerText()) === 'Envoyer par e‑mail' && (await tipSeen(page)),
       `${tag} · infobulle au survol, visible par-dessus la fenêtre`,
     );
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/partager-lien-infobulle-${tag}${sfx}.png` });

@@ -105,7 +105,7 @@ async function openPublish(page, id) {
     );
     let dlg = await openPublish(page, FIRST);
     const primary = dlg.getByRole('button', { name: 'Publier', exact: true });
-    const parDomaine = dlg.getByRole('radio', { name: 'Par domaine e-mail' });
+    const parDomaine = dlg.getByRole('radio', { name: 'Par domaine e‑mail' });
     const parLien = dlg.getByRole('radio', { name: 'Toute personne avec le lien' });
     ok(
       plain(await dlg.locator('h2').innerText()) === 'Publier « Créer une fiche »' &&

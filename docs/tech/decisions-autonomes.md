@@ -4079,3 +4079,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : les brouillons jamais publiés suivent aussi quand les règles changent. Une démo publiée garde son accès.
 - Décidé seul : la base applique aussi ces règles à la première publication ; `regles_partage.test.sql` est aligné.
 - « Sur invitation » sans invité, ou « Par domaine » sans domaine : « Publier » attend, avec la raison.
+
+## Lot A, point 13 : « e‑mail » ne se coupe plus (25/12)
+
+- Règle UX : trait d'union insécable (U+2011) dans tous les textes affichés par l'app. Un test de `fr.json` le garde.
+- La police de l'app n'avait pas ce caractère : il reprend le dessin du trait d'union (README des polices).
+- Gardent le trait d'union ordinaire : e-mails envoyés, en-têtes des fichiers CSV, fichier « lisez-moi » de l'export,
+  textes par défaut du formulaire (enregistrés dans la démo et lus par le lecteur, dont la police n'a pas U+2011).
+- Les recherches des menus et des variables, et l'import CSV, traitent les deux traits d'union de la même façon.
+- Hors du lot : lecteur public, extension, pages légales et articles d'aide.

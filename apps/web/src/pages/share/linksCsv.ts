@@ -35,7 +35,11 @@ const COLUMNS: Record<'firstName' | 'lastName' | 'email' | 'cohort', string[]> =
   email: ['e-mail', 'email', 'mail', 'courriel', 'adresse e-mail', 'adresse email'],
   cohort: ['groupe', 'group', 'session', 'cohorte'],
 };
-const key = (s: string) => foldText(s.trim()).replace(/\s+/g, ' ');
+// U+2011 : en-tête recopié depuis l'écran (« e‑mail »)
+const key = (s: string) =>
+  foldText(s.trim())
+    .replace(/\s+/g, ' ')
+    .replace(/\u2011/g, '-');
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 /** Modèle à télécharger (données fictives). */

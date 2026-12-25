@@ -48,8 +48,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     ok((await page.locator('.nt-table tbody tr').count()) === 6, 'six événements dans le tableau');
     ok(
       (await page.locator('.nt-table thead th').allTextContents()).join('|') ===
-        'Événement|Dans l’app|Par e-mail',
-      'colonnes «\u202fÉvénement\u202f», «\u202fDans l’app\u202f», «\u202fPar e-mail\u202f»',
+        'Événement|Dans l’app|Par e‑mail',
+      'colonnes «\u202fÉvénement\u202f», «\u202fDans l’app\u202f», «\u202fPar e‑mail\u202f»',
     );
     // Retour client : la ligne des mentions n'est plus à l'écran (elles restent toujours notifiées)
     ok(
@@ -58,30 +58,30 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
         (await page.locator('.nt-always').count()) === 0,
       'mentions : plus de ligne dans le tableau',
     );
-    const mentionMail = page.getByRole('switch', { name: 'Recevoir aussi les mentions par e-mail' });
+    const mentionMail = page.getByRole('switch', { name: 'Recevoir aussi les mentions par e‑mail' });
     ok(
       (await page.locator('.nt-mentions').textContent()) ===
         'Les mentions (@) sont toujours notifiées dans l’app.' &&
         (await mentionMail.isEnabled()) &&
         !(await mentionMail.isChecked()),
-      'mentions : phrase au-dessus du tableau, e-mail par un interrupteur dessous (éteint par défaut)',
+      'mentions : phrase au-dessus du tableau, e‑mail par un interrupteur dessous (éteint par défaut)',
     );
     ok(await sw(page, 'Réponses, dans l’app').isChecked(), 'dans l’app : activé par défaut');
     ok(
-      !(await sw(page, 'Commentaires sur mes démos, par e-mail').isChecked()),
-      'par e-mail : rien n’est activé par défaut',
+      !(await sw(page, 'Commentaires sur mes démos, par e‑mail').isChecked()),
+      'par e‑mail : rien n’est activé par défaut',
     );
     ok(
       (await sw(page, 'Nouveaux leads, dans l’app').isChecked()) &&
-        (await sw(page, 'Nouveaux leads, par e-mail').isEnabled()) &&
+        (await sw(page, 'Nouveaux leads, par e‑mail').isEnabled()) &&
         (await page.locator('.nt-table tbody .nt-soon').count()) === 0,
       'nouveaux leads : réglable, sans «\u202fBientôt\u202f»',
     );
     await shot(page, 'notifs');
 
-    await sw(page, 'Commentaires sur mes démos, par e-mail').check();
+    await sw(page, 'Commentaires sur mes démos, par e‑mail').check();
     await page.waitForFunction(
-      () => document.querySelector('[aria-label="Commentaires sur mes démos, par e-mail"]').checked,
+      () => document.querySelector('[aria-label="Commentaires sur mes démos, par e‑mail"]').checked,
     );
     const until = async (fn) => {
       for (let i = 0; i < 100 && !fn(); i++) await page.evaluate(() => new Promise(requestAnimationFrame));
@@ -89,19 +89,19 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     };
     ok(
       await until(() => row(state)?.email === true && row(state)?.email_prefs?.comment === true),
-      'e-mail des commentaires : accord enregistré',
+      'e‑mail des commentaires : accord enregistré',
     );
     ok(
       row(state).email_prefs.reply === false &&
         row(state).email_prefs.alert === false &&
         row(state).email_prefs.mention === false,
-      'les autres événements restent sans e-mail, écrits explicitement',
+      'les autres événements restent sans e‑mail, écrits explicitement',
     );
-    ok(!(await sw(page, 'Réponses, par e-mail').isChecked()), 'un seul interrupteur e-mail activé');
+    ok(!(await sw(page, 'Réponses, par e‑mail').isChecked()), 'un seul interrupteur e‑mail activé');
 
     // §4 : fréquence des e-mails, au fil de l'eau par défaut ; le résumé quotidien part à 9 h, heure de la
     // personne (fuseau du navigateur enregistré avec le réglage)
-    const freq = page.getByRole('radiogroup', { name: 'Fréquence des e-mails' });
+    const freq = page.getByRole('radiogroup', { name: 'Fréquence des e‑mails' });
     ok(
       // NUM-01 : « 9 h » insécable ; comparé espaces ramenées à des espaces ordinaires
       (await freq.getByRole('radio').allInnerTexts()).join('|').replace(/\s+/g, ' ') ===
@@ -110,7 +110,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       'fréquence : « Au fil de l’eau » (par défaut) et « Un résumé par jour à 9 h »',
     );
     ok(
-      (await page.locator('#nt-freq-h').innerText()).startsWith('Au plus un e-mail par heure.') &&
+      (await page.locator('#nt-freq-h').innerText()).startsWith('Au plus un e‑mail par heure.') &&
         !/Bientôt/.test(await page.locator('.nt-freq').innerText()),
       'fréquence : aide de l’option choisie, sans « Bientôt »',
     );
@@ -124,29 +124,29 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     ok(
       (await page.locator('#nt-freq-h').innerText())
         .replace(/\s+/g, ' ')
-        .startsWith('À 9 h, à votre heure ; pas d’e-mail s’il n’y a rien de nouveau.'),
+        .startsWith('À 9 h, à votre heure ; pas d’e‑mail s’il n’y a rien de nouveau.'),
       'fréquence : aide du résumé quotidien',
     );
     await shot(page, 'notifs-frequence');
 
-    await sw(page, 'Réponses, par e-mail').check();
-    ok(await until(() => row(state).email_prefs.reply === true), 'e-mail des réponses activé');
+    await sw(page, 'Réponses, par e‑mail').check();
+    ok(await until(() => row(state).email_prefs.reply === true), 'e‑mail des réponses activé');
     await sw(page, 'Réponses, dans l’app').uncheck();
     ok(await until(() => row(state).prefs?.reply === false), 'réponses coupées dans l’app : enregistré');
     ok(
-      (await sw(page, 'Réponses, par e-mail').isDisabled()) &&
-        !(await sw(page, 'Réponses, par e-mail').isChecked()),
-      'coupé dans l’app : l’e-mail est désactivé et décoché',
+      (await sw(page, 'Réponses, par e‑mail').isDisabled()) &&
+        !(await sw(page, 'Réponses, par e‑mail').isChecked()),
+      'coupé dans l’app : l’e‑mail est désactivé et décoché',
     );
-    await sw(page, 'Commentaires sur mes démos, par e-mail').uncheck();
-    ok(await until(() => row(state).email === false), 'dernier e-mail décoché : l’accord global est retiré');
+    await sw(page, 'Commentaires sur mes démos, par e‑mail').uncheck();
+    ok(await until(() => row(state).email === false), 'dernier e‑mail décoché : l’accord global est retiré');
     await mentionMail.check({ force: true });
     ok(
       await until(() => row(state).email === true && row(state).email_prefs.mention === true),
-      'mentions par e-mail : accord enregistré',
+      'mentions par e‑mail : accord enregistré',
     );
     await mentionMail.uncheck({ force: true });
-    ok(await until(() => row(state).email === false), 'mentions par e-mail coupées : accord global retiré');
+    ok(await until(() => row(state).email === false), 'mentions par e‑mail coupées : accord global retiré');
 
     // Démos coupées
     const li = page.locator('.nt-muted li');
@@ -165,11 +165,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       (await page.locator('.nt-table thead th').count()) === 2 &&
         (await page.locator('.nt-soon').count()) === 0 &&
         (await page.getByText('Bientôt').count()) === 0,
-      'sans service d’e-mail : colonne «\u202fPar e-mail\u202f» absente, aucun «\u202fBientôt\u202f»',
+      'sans service d’e‑mail : colonne «\u202fPar e‑mail\u202f» absente, aucun «\u202fBientôt\u202f»',
     );
     ok(
-      (await page.getByRole('radiogroup', { name: 'Fréquence des e-mails' }).count()) === 0,
-      'sans service d’e-mail : pas de réglage de fréquence',
+      (await page.getByRole('radiogroup', { name: 'Fréquence des e‑mails' }).count()) === 0,
+      'sans service d’e‑mail : pas de réglage de fréquence',
     );
     ok(
       await sw(page, 'Réponses, dans l’app').isEnabled(),

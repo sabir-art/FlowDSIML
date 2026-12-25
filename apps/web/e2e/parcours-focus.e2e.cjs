@@ -76,9 +76,9 @@ const focusSur = async (page, re, libelle) => {
     await page.locator('form button[type=submit]').click();
     await page.locator('.auth-sent').waitFor();
     await focusSur(page, /^Vérifiez votre boîte mail/, 'inscription envoyée : focus sur le message');
-    await page.getByRole('button', { name: 'Renvoyer l’e-mail' }).click();
-    await page.getByText('E-mail renvoyé.').waitFor();
-    await focusSur(page, /^Renvoyer l’e-mail$/, 'e-mail renvoyé : le focus reste sur le bouton');
+    await page.getByRole('button', { name: 'Renvoyer l’e‑mail' }).click();
+    await page.getByText('E‑mail renvoyé.').waitFor();
+    await focusSur(page, /^Renvoyer l’e‑mail$/, 'e‑mail renvoyé : le focus reste sur le bouton');
     await page.context().close();
   }
 

@@ -26,7 +26,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   };
   const login = async (page) => {
     await page.goto(`${APP}/#/login`);
-    await page.getByLabel('E-mail professionnel').fill('camille@acme.example');
+    await page.getByLabel('E‑mail professionnel').fill('camille@acme.example');
     await page.locator('#password').fill('MotDePasse-Fictif-42');
     await page.getByRole('button', { name: 'Se connecter', exact: true }).click();
   };
@@ -39,26 +39,26 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     const text = (await box.innerText()).replace(/\s+/g, ' ');
     ok(
       (await box.getAttribute('role')) === 'alert' &&
-        text.includes('Confirmez d’abord votre adresse e-mail.') &&
+        text.includes('Confirmez d’abord votre adresse e‑mail.') &&
         text.includes('camille@acme.example') &&
         text.includes('courriers indésirables'),
       `${width} px : adresse non confirmée, message clair avec l’adresse et les courriers indésirables`,
     );
     ok(
-      (await page.getByText('Adresse e-mail ou mot de passe incorrect.').count()) === 0 &&
+      (await page.getByText('Adresse e‑mail ou mot de passe incorrect.').count()) === 0 &&
         (await page.locator('#login-error').count()) === 0 &&
         (await page.locator('#password').getAttribute('aria-invalid')) !== 'true',
       `${width} px : aucun « mot de passe incorrect », le champ n’est pas marqué en erreur`,
     );
-    const again = box.getByRole('button', { name: 'Renvoyer l’e-mail de confirmation' });
+    const again = box.getByRole('button', { name: 'Renvoyer l’e‑mail de confirmation' });
     await again.click();
-    await box.getByText('E-mail renvoyé.', { exact: false }).waitFor();
+    await box.getByText('E‑mail renvoyé.', { exact: false }).waitFor();
     ok(
       (state.resends || []).length === 1 &&
         state.resends[0].type === 'signup' &&
         state.resends[0].email === 'camille@acme.example' &&
-        (await box.locator('[role="status"]').innerText()).includes('E-mail renvoyé'),
-      `${width} px : « Renvoyer l’e-mail de confirmation » demande un renvoi de type signup, confirmé et annoncé`,
+        (await box.locator('[role="status"]').innerText()).includes('E‑mail renvoyé'),
+      `${width} px : « Renvoyer l’e‑mail de confirmation » demande un renvoi de type signup, confirmé et annoncé`,
     );
     ok(
       (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0,
@@ -79,10 +79,10 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   {
     const { page } = await open(1440, {});
     await login(page);
-    await page.getByText('Adresse e-mail ou mot de passe incorrect.').waitFor();
+    await page.getByText('Adresse e‑mail ou mot de passe incorrect.').waitFor();
     ok(
       (await page.locator('.auth-unconfirmed').count()) === 0,
-      'identifiants refusés : message habituel, sans renvoi d’e-mail',
+      'identifiants refusés : message habituel, sans renvoi d’e‑mail',
     );
     await page.close();
   }
@@ -92,7 +92,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     const { page } = await open(1440, {});
     await page.goto(`${APP}/#/signup`);
     await page.getByLabel('Nom complet').fill('Camille Durand');
-    await page.getByLabel('E-mail professionnel').fill('camille@acme.example');
+    await page.getByLabel('E‑mail professionnel').fill('camille@acme.example');
     await page.locator('#password').fill('MotDePasse-Fictif-42');
     const consent = page.getByRole('checkbox');
     if (await consent.count()) await consent.first().check();

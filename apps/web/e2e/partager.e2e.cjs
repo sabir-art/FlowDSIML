@@ -312,9 +312,9 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     ok(
       (await acts.locator('.fd-btn--icon').count()) === 3 &&
         (
-          (await acts.getByRole('link', { name: 'Envoyer par e-mail' }).getAttribute('href')) || ''
+          (await acts.getByRole('link', { name: 'Envoyer par e‑mail' }).getAttribute('href')) || ''
         ).startsWith('mailto:?subject='),
-      'Lien : trois boutons icône (e-mail, message, QR code)',
+      'Lien : trois boutons icône (e‑mail, message, QR code)',
     );
     await page.evaluate(() => {
       // Sans partage du système, « Envoyer par message » copie le message prêt à envoyer
@@ -856,7 +856,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       );
     ok(
       off.length === 4 && off.every(Boolean),
-      'non publiée : copie, e-mail, message et QR code désactivés, grisés, avec la raison',
+      'non publiée : copie, e‑mail, message et QR code désactivés, grisés, avec la raison',
     );
     ok((await d.locator('.shl-access').count()) === 1, 'non publiée : l’accès se règle déjà');
     await shot(page, 'partager-nonpubliee');

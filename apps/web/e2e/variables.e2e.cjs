@@ -86,8 +86,8 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   );
   ok(!(await cat.innerText()).includes('first_name'), 'catalogue : aucune clé technique');
   ok(
-    (await cat.getByRole('option', { name: /E-mail du visiteur/ }).count()) === 0,
-    'e-mail du visiteur absent d’une bulle',
+    (await cat.getByRole('option', { name: /E‑mail du visiteur/ }).count()) === 0,
+    'e‑mail du visiteur absent d’une bulle',
   );
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/l46-catalogue${sfx}.png` });
   await p.keyboard.type('entrepr');

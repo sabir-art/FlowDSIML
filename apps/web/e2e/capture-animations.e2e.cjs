@@ -110,7 +110,7 @@ ${Array.from({ length: 9 }, (_, i) => `<div class="row">Rapport ${i + 1} · Équ
   const typed = sec.getByLabel('Texte saisi');
   await typed.fill('lea.martin@acme.example');
   ok(
-    (await sec.getByRole('alert').textContent()).includes('une adresse e-mail'),
+    (await sec.getByRole('alert').textContent()).includes('une adresse e‑mail'),
     'donnée personnelle signalée dans le texte saisi',
   );
   ok(

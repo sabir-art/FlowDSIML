@@ -306,7 +306,7 @@ const RESERVE = {
     ok(!/TutoClick/.test(foot), 'lecteur : «\u202fCréé avec TutoClick\u202f» masqué');
     ok(
       (await p.locator('footer.ctr-foot a[href="mailto:formation@acme.example"]').count()) === 1,
-      'lecteur : lien de contact par e-mail dans le pied',
+      'lecteur : lien de contact par e‑mail dans le pied',
     );
     if (SHOTS)
       await p.screenshot({ path: `${SHOTS}/page-publique-lecteur-${WIDTH}${sfx}.png`, fullPage: true });

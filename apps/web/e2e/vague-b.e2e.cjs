@@ -48,7 +48,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     (await page.locator('.int-list > li', { hasText: 'Enrichissement des visiteurs' }).count()) === 0 &&
       (await page.locator('.int-list > li', { hasText: 'Outils d' }).count()) === 0 &&
       (await page.getByText('Bientôt').count()) === 0,
-    'Intégrations : enrichissement et e-mailing absents, aucun « Bientôt » (r113)',
+    'Intégrations : enrichissement et e‑mailing absents, aucun « Bientôt » (r113)',
   );
   if (SHOTS) await page.locator('.int').screenshot({ path: `${SHOTS}/vb-02-integrations${sfx}.png` });
 

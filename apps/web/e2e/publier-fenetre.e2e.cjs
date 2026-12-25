@@ -221,7 +221,7 @@ const plain = (x) =>
 
   // ───────────────────────── 5 bis. Accès réservé imposé par l'espace (PB-03, D12) ─────────────────────────
   for (const [mode, nom, domains] of [
-    ['domain', 'Par domaine e-mail', ['agence.example']],
+    ['domain', 'Par domaine e‑mail', ['agence.example']],
     ['invite', 'Sur invitation', []],
   ]) {
     const { page, dlg, go, carte } = await ouvre((st, demo) => {

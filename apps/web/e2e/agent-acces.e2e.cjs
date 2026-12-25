@@ -155,7 +155,7 @@ function script(body) {
   const domBody = await dom.locator('p').first().innerText();
   ok(
     domBody ===
-      'Seules les personnes qui confirment une adresse e-mail de ces domaines pourront voir la démo.',
+      'Seules les personnes qui confirment une adresse e‑mail de ces domaines pourront voir la démo.',
     `domaines : la phrase de la fenêtre (${domBody})`,
   );
   const domWait = (

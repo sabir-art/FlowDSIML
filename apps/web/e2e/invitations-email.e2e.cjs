@@ -45,9 +45,9 @@ async function invite(page, emails) {
     const page = await open(state);
     await invite(page, 'marie@acme.example, paul@acme.example');
     ok(
-      (await page.getByLabel('Envoyer l’invitation par e-mail').count()) === 0 &&
+      (await page.getByLabel('Envoyer l’invitation par e‑mail').count()) === 0 &&
         (await page.locator('dialog.fd-modal[open] input[type=checkbox]').count()) === 0,
-      'plus de case «\u202fEnvoyer l’invitation par e-mail\u202f»',
+      'plus de case «\u202fEnvoyer l’invitation par e‑mail\u202f»',
     );
     ok(
       (await page.getByRole('button', { name: 'Envoyer 2 invitations' }).count()) === 1,
@@ -74,7 +74,7 @@ async function invite(page, emails) {
     const sent = state.inviteEmails || [];
     ok(
       sent.map((e) => e.email).join(',') === 'marie@acme.example,paul@acme.example',
-      'faux transport : deux e-mails',
+      'faux transport : deux e‑mails',
     );
     ok(
       sent.every(
@@ -83,7 +83,7 @@ async function invite(page, emails) {
             '{"workspace_name":"Acme","inviter_name":"Olga Exemple","demo_title":""}' &&
           /\?next=%2Finvite%2F[0-9a-f-]{36}$/.test(e.redirectTo),
       ),
-      'e-mail : nom de l’espace, nom de l’invitant et lien d’acceptation seulement',
+      'e‑mail : nom de l’espace, nom de l’invitant et lien d’acceptation seulement',
     );
     // «\u202fCopier le lien\u202f» reste dans la liste des invitations en attente
     await page.getByRole('button', { name: 'Actions pour marie@acme.example' }).click();
@@ -136,7 +136,7 @@ async function invite(page, emails) {
         !(state.inviteEmails || []).length &&
         (await page.locator('.inv-results__status').innerText()) === 'Plafond horaire atteint' &&
         /^20 invitations par heure au plus/.test(await page.getByRole('alert').innerText()),
-      'invitation créée, aucun e-mail, «\u202fPlafond horaire atteint\u202f» et lien à copier',
+      'invitation créée, aucun e‑mail, «\u202fPlafond horaire atteint\u202f» et lien à copier',
     );
     await page.close();
   }
@@ -153,12 +153,12 @@ async function invite(page, emails) {
       .locator('dialog.fd-modal[open]')
       .getByRole('button', { name: /^Envoyer/ })
       .click();
-    await page.getByText('L’e-mail n’a pas pu partir. Copiez le lien et envoyez-le vous-même.').waitFor();
+    await page.getByText('L’e‑mail n’a pas pu partir. Copiez le lien et envoyez-le vous-même.').waitFor();
     ok(
       state.tables.invitations.length === 1 &&
         (await page.getByRole('button', { name: 'Copier le lien de marie@acme.example' }).count()) === 1 &&
         (await page.locator('.inv-results__status').innerText()) ===
-          (extra.emailBudget ? 'Limite d’e-mails du jour atteinte' : 'E-mail non envoyé') &&
+          (extra.emailBudget ? 'Limite d’e‑mails du jour atteinte' : 'E‑mail non envoyé') &&
         !(state.inviteEmails || []).length,
       `${label} : invitation créée, message de repli et lien à copier`,
     );
@@ -175,7 +175,7 @@ async function invite(page, emails) {
     await line.waitFor();
     ok(
       // Lot 1 (maquette Utilisation) : une rangée comme les autres quotas, avec sa jauge
-      (await line.locator('.stg-lab').innerText()) === 'E-mails envoyés aujourd’hui' &&
+      (await line.locator('.stg-lab').innerText()) === 'E‑mails envoyés aujourd’hui' &&
         // NUM-01 : espaces insécables autour de «\u202fsur\u202f»
         (await line.locator('.us-val').innerText()).replace(/[\u00a0\u202f]/g, ' ').trim() ===
           '150 sur 150' &&
@@ -201,7 +201,7 @@ async function invite(page, emails) {
       (state.inviteEmails || []).map((e) => e.email).join(',') === 'marie@acme.example' &&
         (state.directEmails || []).map((e) => e.email).join(',') === 'paul@acme.example' &&
         /^#\/invite\/[0-9a-f-]{36}$/.test(state.directEmails[0].link),
-      'compte existant : pas d’invitation Auth, mais l’e-mail de TutoClick avec le lien de l’invitation',
+      'compte existant : pas d’invitation Auth, mais l’e‑mail de TutoClick avec le lien de l’invitation',
     );
     // Confidentialité : même réponse, même message et même budget, l'admin ne sait pas qui a un compte
     ok(

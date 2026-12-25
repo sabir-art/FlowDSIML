@@ -18,7 +18,7 @@ describe('errorMessage', () => {
     await i18n.changeLanguage('fr');
     expect(errorMessage(i18n.t, { message: 'PLAN_LIMIT:members' })).toContain('Limite de membres');
     expect(errorMessage(i18n.t, new Error('Invalid login credentials'))).toBe(
-      'E-mail ou mot de passe incorrect. Vérifiez vos informations et réessayez.',
+      'E‑mail ou mot de passe incorrect. Vérifiez vos informations et réessayez.',
     );
   });
   it('erreur inconnue (ERR-01 §1.7) : message de secours sans le texte brut, qui ne va qu’à la console', async () => {
@@ -105,7 +105,7 @@ describe('errorMessage', () => {
     });
     it('une autre erreur n’est pas prise pour une erreur de mot de passe', async () => {
       expect(await msg(new Error('Invalid login credentials'))).toBe(
-        'E-mail ou mot de passe incorrect. Vérifiez vos informations et réessayez.',
+        'E‑mail ou mot de passe incorrect. Vérifiez vos informations et réessayez.',
       );
     });
   });

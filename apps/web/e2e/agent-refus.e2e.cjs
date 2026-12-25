@@ -47,7 +47,7 @@ function script(body) {
       input: {
         kind: 'outside',
         action: 'envoyer d’invitations',
-        reason: 'Inviter des personnes envoie un e-mail : c’est à vous de le faire.',
+        reason: 'Inviter des personnes envoie un e‑mail : c’est à vous de le faire.',
         steps: [
           'Ouvrez **Partager**, en haut de l’éditeur.',
           'Dans l’onglet **Inviter**, saisissez les adresses.',
@@ -113,7 +113,7 @@ function script(body) {
   const links = await panel.locator('.ai-as-log a').count();
   ok(
     n1 ===
-      'Je ne peux pas envoyer d’invitations. Inviter des personnes envoie un e-mail : c’est à vous de le faire.',
+      'Je ne peux pas envoyer d’invitations. Inviter des personnes envoie un e‑mail : c’est à vous de le faire.',
     `hors du périmètre : phrase et raison (${n1})`,
   );
   ok(

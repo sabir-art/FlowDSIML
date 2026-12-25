@@ -65,8 +65,8 @@ const SHOTS = process.env.SHOTS_DIR;
       card: !!document.querySelector('.stg-table').closest('.card'),
     }));
     ok(
-      tb.cols.slice(0, 4).join('|') === 'Nom|E-mail|Rôle|Statut' && tb.cols[4] === 'Actions' && !tb.card,
-      `tableau sans carte, colonnes Nom, E-mail, Rôle, Statut (${tb.cols.join('|')})`,
+      tb.cols.slice(0, 4).join('|') === 'Nom|E‑mail|Rôle|Statut' && tb.cols[4] === 'Actions' && !tb.card,
+      `tableau sans carte, colonnes Nom, E‑mail, Rôle, Statut (${tb.cols.join('|')})`,
     );
     ok(
       tb.rows.every((h) => h >= 56),
@@ -306,8 +306,8 @@ const SHOTS = process.env.SHOTS_DIR;
     'champ <input type=email name=email autocomplete=email inputmode=email>',
   );
   ok(
-    (await page.getByLabel('Adresses e-mail').evaluate((el) => el.id)) === 'inv-email',
-    'libellé « Adresses e-mail » relié au champ',
+    (await page.getByLabel('Adresses e‑mail').evaluate((el) => el.id)) === 'inv-email',
+    'libellé « Adresses e‑mail » relié au champ',
   );
   await addr.fill('pas-un-email');
   await modal.getByRole('button', { name: /^Envoyer/ }).click();

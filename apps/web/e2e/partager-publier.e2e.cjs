@@ -84,12 +84,12 @@ const plain = (x) =>
     const cartes = (await acces.locator('.l11-opt b').allInnerTexts()).map(plain);
     ok(
       cartes.join(' | ') ===
-        'Par domaine e-mail | Sur invitation | Avec un mot de passe | Toute personne avec le lien',
+        'Par domaine e‑mail | Sur invitation | Avec un mot de passe | Toute personne avec le lien',
       `${tag} · du plus réservé au plus ouvert`,
       cartes.join(' | '),
     );
     ok(
-      (await acces.getByRole('radio', { name: 'Par domaine e-mail' }).isChecked()) &&
+      (await acces.getByRole('radio', { name: 'Par domaine e‑mail' }).isChecked()) &&
         plain(await acces.locator('.l11-opt').first().innerText()).includes(
           'Seules les adresses @agence.example peuvent l’ouvrir',
         ),
