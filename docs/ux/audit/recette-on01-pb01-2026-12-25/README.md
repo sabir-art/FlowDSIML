@@ -53,3 +53,13 @@ Date : 2026-12-25.
   - 1440 px : le bouton de l'en-tête est en secondaire, et « à gauche » ne se coupe plus.
 - **PB-02 à PB-04 :** conformes. PB-03 suit D12 et D20. PB-04 était déjà juste à l'affichage, et un test est ajouté.
 - **Validation :** OK, sauf SH-03, quand la CI de 551442b4 sera verte.
+
+## Recette de 551442b4..16da62ec (ON-02 corrigé, SH-03, lot A points 13 et 14)
+
+- **Banc :** etats-vides (5), partager-publier (40), adresse-demo (14) et onboarding-import (60) passent, en clair et en sombre. Captures relues.
+- **ON-02 :** le lien est visible sous 1 024 px et absent au-dessus. Le test sépare le lien des boutons. OK.
+- **SH-03 :** une seule forme, « …/#/d/0b5c1f…0001 » et « …/#/l/accueil-rh-… », la même dans le champ, l'aperçu et la copie. Le lien tient en entier à 390 px. Clos.
+- **Point 13 :** « e‑mail » ne se coupe plus, et le dessin du trait d'union est correct dans la police (vu dans « Par domaine e‑mail »). J'accepte que les e-mails envoyés, les en-têtes CSV et les textes du formulaire publié gardent le trait d'union ordinaire. Reste à faire plus tard : le lecteur public, l'extension, les pages légales et l'aide (P3).
+- **Point 14 :** l'avis d'import est au-dessus des étapes, avec une croix, et ne couvre plus rien. OK.
+  - **A-01 (P3) :** dans la colonne de 250 px, l'avis prend 6 lignes. Texte plus court : « 2 images importées, sans détection automatique. Vérifiez-les et floutez si besoin. »
+- **Validation :** OK quand la CI de 16da62ec sera verte. Elle couvre aussi SH-01, SH-02, ON-02 à 04 et PB-02 à 04 de la poussée précédente.
