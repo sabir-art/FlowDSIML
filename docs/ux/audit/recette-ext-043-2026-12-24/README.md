@@ -59,3 +59,10 @@ Le test external (17 ok) couvre l'envoi et l'ouverture de la démo. Le vrai pass
 ## Choix faits seule
 
 - **EXT-043-01 en P1 :** c'est un blocage complet pour tous les comptes créés avec Google. La correction en deux temps donne une issue tout de suite, et laisse la vraie connexion par l'app à la revue de sécurité.
+
+## Clôture, 25/12/2026 (extension 0.4.5, claude/dev-extension 5688db34)
+
+- **EXT-043-01 :** clos. La connexion par l’app, « Se connecter avec TutoClick », est recettée sur 0.4.4. EXT-044-01 est corrigé.
+- **EXT-043-02 à 06 :** clos. Les textes sont dans `lib/frStrings.ts` : renvoi de l’e-mail, « Données vérifiées », erreur réseau, « Le cadre se règle dans la vue Captures d’écran. ». Ils sont vérifiés par `popup-recette-043` (20 ok le 24/12).
+- **Rédaction automatique :** sur fond `surface`, avec la pastille « IA », vu en capture.
+- **Reste à voir en capture :** la carte « capture non envoyée » (§5 de `capture-en-direct.md`) et la carte « capture d’un autre compte ». Leurs textes sont vérifiés dans le code (68c2d8db), mais leur rendu n’a pas été recetté.
