@@ -24,6 +24,7 @@ import { GdprDialog, type PublishPlan } from './GdprDialog';
 import { atDomains } from '../share/domains';
 import type { Audience } from './PublishAudience';
 import { publishTodo } from './publishTodo';
+import { altPatches } from './fileTitle';
 import { publishBlocker } from './publishBlocker';
 import { publishDiff, type PublishDiff } from './publishDiff';
 import { deadLinks } from './html/sandboxGraph';
@@ -250,6 +251,8 @@ export function PublishButton({
     setProgress('…');
     setError(null);
     try {
+      // Étapes au nom de leur fichier : texte alternatif d'office, au bon numéro (fileTitle.ts)
+      for (const { id, alt_text } of altPatches(editor.steps)) editor.updateStep(id, { alt_text });
       await editor.flush();
       // L49 §4.1 : nouvelle vérification Google Safe Browsing des pages HTML. Un lien autorisé devenu
       // dangereux est bloqué par le serveur : l'auteur le voit avant de publier à nouveau. Vérification

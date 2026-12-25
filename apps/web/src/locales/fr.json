@@ -1294,7 +1294,7 @@
       "close": "Fermer le panneau",
       "step": "Étape",
       "cta": "Bouton d’action",
-      "hotspots": "Points d’intérêt",
+      "hotspots": "Hotspots",
       "voice": "Voix off",
       "next": "Suite du parcours",
       "blur": "Flou ou masque",
@@ -2390,7 +2390,7 @@
       "step": "Étape {{n}} : {{issues}}.",
       "k": {
         "untitled": "sans titre",
-        "noBubble": "aucune bulle",
+        "noBubble": "aucun hotspot",
         "emptyBubble": "bulle vide",
         "imageNoAlt": "image sans texte alternatif"
       },
@@ -2411,7 +2411,7 @@
       "left_one": "Il reste {{count}} étape sans bulle.",
       "left_other": "Il reste {{count}} étapes sans bulle."
     },
-    "addHotspot": "Ajouter un point d’intérêt",
+    "addHotspot": "Ajouter un hotspot",
     "narrow": {
       "back": "Retour à Démos"
     },
@@ -2422,9 +2422,9 @@
       "lastTitle": "C’est la dernière étape",
       "lastBody": "Terminez par une pop-up qui invite à prendre rendez-vous.",
       "lastAdd": "Ajouter une pop-up de fin",
-      "pointsTitle": "Aucun point d’intérêt",
-      "pointsBody": "Cliquez sur la capture pour poser un point, ou ajoutez-en un au centre.",
-      "pointsAdd": "Ajouter un point"
+      "pointsTitle": "Aucun hotspot",
+      "pointsBody": "Cliquez sur la capture pour poser un hotspot, ou ajoutez-en un au centre.",
+      "pointsAdd": "Ajouter un hotspot"
     },
     "railQuizAdd": "Ajouter un quiz",
     "railQuizThreshold_one": "Quiz · {{count}} question · seuil {{pct}}",
@@ -5215,7 +5215,7 @@
     "target": "Durée cible",
     "targetMinutes": "Durée cible en minutes",
     "min": "min",
-    "hide": "Masquer les points chauds à l’écran public",
+    "hide": "Masquer les hotspots à l’écran public",
     "hideHelp": "Utile pour une démonstration commentée : vous montrez, sans guider.",
     "blocked": "Le navigateur a bloqué l’écran public. Autorisez les fenêtres pop-up pour ce site, ou choisissez Un seul écran.",
     "retry": "Réessayer",
@@ -7905,7 +7905,7 @@
         "orbLook": "Orbe sur fond clair",
         "orbPlace": "Place de l’orbe",
         "primary": "Couleur principale",
-        "hotspotColor": "Couleur des points d’intérêt",
+        "hotspotColor": "Couleur des hotspots",
         "radius": "Arrondi des bulles",
         "question": "Question",
         "newQuestion": "Nouvelle question",
@@ -8239,7 +8239,7 @@
         "onPrimary": "le texte des boutons",
         "textColor": "le texte",
         "surface": "les bulles",
-        "hotspotColor": "les points d’intérêt",
+        "hotspotColor": "les hotspots",
         "background": "le fond"
       },
       "autoplayOff": "non",

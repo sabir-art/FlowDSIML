@@ -4109,3 +4109,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : un lecteur, qui ne peut pas importer, ne voit que la première phrase sur la page Extension.
 - Tests : `_lien-extension.cjs` donne un lien d'installation à un seul navigateur. La carte et la page Extension sont donc
   testées avec et sans lien (en CI, le serveur tourne sans).
+
+## Lot C : titre des étapes importées, « hotspot » (25/12)
+
+- Règle UX : le nom du fichier sert de titre (« devis-1.png » devient « devis 1 »), jamais de texte alternatif.
+- Décidé seul : tant que le titre est celui du fichier, il suit encore le titre de la première bulle, comme une étape sans
+  titre. Un titre saisi n'est jamais remplacé.
+- Décidé seul : « Capture d'écran de l'étape n » est écrit au moment de publier, avec le numéro du moment, et retiré dès
+  que l'étape a un vrai titre (`editor/fileTitle.ts`). Un texte saisi n'est jamais touché. Le champ montre ce texte comme
+  un exemple.
+- Une image ajoutée dans l'éditeur prend aussi le nom de son fichier ; une image remplacée garde le titre de l'étape.
+- « Point d'intérêt » et « points chauds » deviennent « hotspot » partout. Dans Publier : « aucun hotspot » quand l'étape
+  n'en a pas, « bulle vide » quand le texte manque. Remplace la règle qui évitait « hotspot » dans le panneau vide.

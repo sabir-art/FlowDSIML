@@ -6,7 +6,7 @@
  *    le retire et l'état vide revient ;
  *  - dernière étape sans bouton : « C'est la dernière étape », « Ajouter une pop-up de fin » ajoute une
  *    pop-up après elle et l'ouvre ;
- *  - Points d'intérêt sans point : « Aucun point d'intérêt », « Ajouter un point » le pose au centre ;
+ *  - Hotspots, étape sans hotspot : « Aucun hotspot », « Ajouter un hotspot » le pose au centre ;
  *  - ED-01, démo sans étape : « Ajouter une étape » en bouton principal au centre, avec le même menu que la colonne de
  *    gauche ; le panneau de droite ne répète pas la phrase ; en lecture seule, aucun bouton ;
  *  - aucune violation axe dans le panneau.
@@ -135,25 +135,26 @@ const axe = async (p, sel, label) => {
     await panel.locator('.fd-pe').waitFor();
     ok(true, `${theme} interrupteur coupé : l’état vide revient`);
 
-    // ---- Points d'intérêt de l'étape 2 (aucun point) ----
+    // ---- Hotspots de l'étape 2 (aucun point) ----
     panel = await openTool(p, 'hotspots');
     await panel.locator('.fd-pe').waitFor();
     ok(
-      (await panel.locator('.fd-pe__title').innerText()) === 'Aucun point d’intérêt' &&
+      (await panel.locator('.fd-pe__title').innerText()) === 'Aucun hotspot' &&
         (await panel.locator('.fd-pe__body').innerText()) ===
-          'Cliquez sur la capture pour poser un point, ou ajoutez-en un au centre.' &&
-        (await panel.getByText('hotspot', { exact: false }).count()) === 0,
-      `${theme} Points d’intérêt : titre et phrase de la spec, plus le mot « hotspot »`,
+          'Cliquez sur la capture pour poser un hotspot, ou ajoutez-en un au centre.' &&
+        // Arbitrage UX du 25/12 (point 8) : « hotspot » partout, « point d'intérêt » disparaît
+        (await panel.getByText(/point/i).count()) === 0,
+      `${theme} Hotspots : titre et phrase de la spec, un seul mot`,
     );
     const mp = await measure(panel);
     ok(
       mp.gaps.join() === '12,4,16' && mp.primary && !mp.cut,
-      `${theme} Points d’intérêt : mêmes mesures, phrase entière`,
+      `${theme} Hotspots : mêmes mesures, phrase entière`,
       mp,
     );
-    await axe(p, '[data-tool-panel="hotspots"]', `${theme} Points d’intérêt vide`);
+    await axe(p, '[data-tool-panel="hotspots"]', `${theme} Hotspots vide`);
     const before = (await p.locator('.stage .canvas-hotspot').count()) || 0;
-    await panel.getByRole('button', { name: 'Ajouter un point' }).click();
+    await panel.getByRole('button', { name: 'Ajouter un hotspot' }).click();
     await p.waitForTimeout(700);
     const post = st.calls.find((c) => c.method === 'POST' && c.path.endsWith('/hotspots'));
     const body = Array.isArray(post?.body) ? post.body[0] : post?.body;
@@ -163,7 +164,7 @@ const axe = async (p, sel, label) => {
         Math.abs(body.y - 0.48) < 0.001 &&
         (await p.locator('.stage .canvas-hotspot').count()) === before + 1 &&
         (await panel.locator('.fd-pe').count()) === 0,
-      `${theme} « Ajouter un point » : point posé au centre, ses réglages s’ouvrent`,
+      `${theme} « Ajouter un hotspot » : point posé au centre, ses réglages s’ouvrent`,
       body,
     );
     ok(p.errors.length === 0, `${theme} aucune erreur de page`, p.errors);

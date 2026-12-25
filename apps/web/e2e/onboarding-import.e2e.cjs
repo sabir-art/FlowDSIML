@@ -237,6 +237,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     steps.every((s) => s.element_meta?.imported),
     'étapes marquées importées (bilan RGPD)',
   );
+  // Lot C (25/12) : le nom du fichier sert de titre, jamais de texte alternatif
+  ok(
+    steps.map((s) => s.title).join('|') === 'ecran 2|ecran 10' && steps.every((s) => !s.alt_text),
+    `titres tirés des noms de fichiers (${steps.map((s) => s.title).join('|')}), texte alternatif vide`,
+  );
   // L'avis est dans le flux, au-dessus de la liste des étapes : il ne couvre rien (un toast couvrait les commentaires)
   const avis = page.locator('.rail .rail-import__box.fd-alert--warning');
   await avis.getByText(/2 images importées, sans détection automatique/).waitFor();

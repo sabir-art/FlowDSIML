@@ -1,4 +1,5 @@
 import { insertDemo, insertStep, uploadCapture } from './api';
+import { titleFromFile } from '../editor/fileTitle';
 
 /** Formats acceptés à l'import (mêmes formats que le rail des étapes). */
 export const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp';
@@ -15,7 +16,7 @@ const extOf = (f: File) => (f.type === 'image/png' ? 'png' : f.type === 'image/j
 
 /**
  * REV-06 : crée une démo à partir d'images, une étape par image, dans l'ordre des fichiers. Chaque étape
- * est marquée « importée » : elle n'a pas eu de détection automatique et compte au bilan RGPD.
+ * porte le nom de son fichier et est marquée « importée » : elle n'a pas eu de détection automatique et compte au bilan RGPD.
  * Renvoie l'identifiant de la démo créée.
  */
 export async function createDemoFromImages(opts: {
@@ -44,6 +45,8 @@ export async function createDemoFromImages(opts: {
       demo_id: demo.id,
       workspace_id: opts.workspaceId,
       kind: 'image',
+      // Le nom du fichier plutôt que « Sans titre » (jamais en texte alternatif : editor/fileTitle.ts)
+      title: titleFromFile(file.name.slice(0, 120)),
       image_path: path,
       image_width: bmp.width,
       image_height: bmp.height,

@@ -1,4 +1,5 @@
 import { displayAddress } from '@flowdsiml/core';
+import { autoAlt, isAutoAlt } from '../fileTitle';
 import { VoiceFields } from '../voice/VoiceFields';
 import { useConfirm } from '../../../components/ConfirmDialog';
 import {
@@ -380,8 +381,11 @@ export function StepPanel({
               className="input"
               maxLength={250}
               disabled={readOnly}
-              placeholder={t('editor.alt.default', { title: step.title || t('editor.untitled') })}
-              value={step.alt_text ?? ''}
+              placeholder={
+                autoAlt(step, index) ?? t('editor.alt.default', { title: step.title || t('editor.untitled') })
+              }
+              // Texte posé d'office : montré comme un exemple, pas comme une saisie
+              value={isAutoAlt(step.alt_text) ? '' : (step.alt_text ?? '')}
               onChange={(e) => editor.updateStep(step.id, { alt_text: e.target.value || null })}
             />
           </Row>

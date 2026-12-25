@@ -99,10 +99,10 @@ const SHOTS = process.env.SHOTS_DIR;
     'annonce aria-live du déplacement',
   );
 
-  // L48-E : ajout d'un hotspot depuis l'outil « Points d’intérêt » du rail
+  // L48-E : ajout d'un hotspot depuis l'outil « Hotspots » du rail
   await page.keyboard.press('Escape');
-  await tool('Points d’intérêt');
-  await page.getByRole('button', { name: 'Ajouter un point d’intérêt' }).click();
+  await tool('Hotspots');
+  await page.getByRole('button', { name: 'Ajouter un hotspot' }).click();
   const frame = await page.locator('.stage .canvas-frame').boundingBox();
   await page.mouse.click(frame.x + frame.width * 0.8, frame.y + frame.height * 0.2);
   await page.waitForTimeout(300);

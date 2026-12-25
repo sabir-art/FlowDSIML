@@ -43,6 +43,7 @@ import {
   variablesOf,
   removeFiles,
 } from './api';
+import { titleFromFile } from './fileTitle';
 import { copySteps } from './steps-import/copySteps';
 import { formRewire } from './formDelete';
 import type { ChapterRow, DemoRow, FormRow, HotspotRow, QuestionRow, StepRow, VariableRow } from './types';
@@ -1120,7 +1121,8 @@ export function useDemoEditor(demoId: string) {
             image_width: bmp.width,
             image_height: bmp.height,
             position: afterIndex + 1,
-            element_meta: { imported: true },
+            title: titleFromFile(file.name.slice(0, 120)),
+            element_meta: { imported: true, file_name: file.name.slice(0, 120) },
           });
           if (error) throw error;
           const next = [...steps];
