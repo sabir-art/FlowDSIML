@@ -13,14 +13,18 @@
  *  9. témoins : un clic qui demande un script d'un tiers (mesure), un script lié (préchargement), ou qui mène à une autre
  *     page capturée, garde la page vivante ;
  *  6. témoin : une page saine reste vivante, même si elle réagit et change après un clic.
- * Serveur attendu : lecteur sur 5174 (e2e/README.md). BROWSER=firefox ou webkit (tâche « Pages vivantes » de la CI).
+ * SHOTS_DIR=dossier : captures. Serveur attendu : lecteur sur 5174 (e2e/README.md). BROWSER=firefox ou webkit (tâche « Pages vivantes » de la CI).
  */
+const fs = require('node:fs');
+const { sfx } = require('./_theme.cjs');
 const { moteur, ouvre, texte } = require('./vivant-demo.cjs');
 
 const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
   if (!c) process.exitCode = 1;
 };
+/** SHOTS_DIR : une capture par cas, et l'écran d'avant pour les cas avec un clic. */
+const SHOTS = process.env.SHOTS_DIR;
 const TEXTE =
   'Tableau de bord des ventes Revenu mensuel Abonnements actifs Commandes en attente Clients récents Marge brute Objectif annuel Région Bretagne';
 const ECRAN = `<div id="app"><h1>Accueil</h1><p id="texte">${TEXTE}</p><button id="b">Ouvrir</button></div>`;
@@ -49,6 +53,25 @@ async function vu(p) {
   }
   return 'rien';
 }
+/**
+ * Compte les changements de l'écran où aucune page chargée n'est visible pendant le remplacement. Une page qui
+ * n'a pas encore fini de se charger compte comme absente : c'est l'écran blanc que verrait le visiteur.
+ */
+const guetter = (p) =>
+  p.evaluate(() => {
+    window.__trous = 0;
+    const pretes = new WeakSet(document.querySelectorAll('.p-html-frame iframe'));
+    document.addEventListener('load', (e) => pretes.add(e.target), true);
+    const regarde = () => {
+      const l = [...document.querySelectorAll('.p-html-frame iframe')];
+      if (!l.some((f) => pretes.has(f) && getComputedStyle(f).visibility === 'visible')) window.__trous++;
+    };
+    new MutationObserver(regarde).observe(document.querySelector('.p-html-frame'), {
+      subtree: true,
+      childList: true,
+      attributes: true,
+    });
+  });
 const attend = async (p, voulu, ms) => {
   const fin = Date.now() + ms;
   let v = await vu(p);
@@ -65,10 +88,21 @@ const attend = async (p, voulu, ms) => {
   const page = (corps, style = '') => ({
     html: `<!doctype html><html lang="fr"><head><title>Accueil</title><style>${style}</style></head><body>${corps}<script data-fd-script="s1"></script></body></html>`,
   });
+  if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+  const image = async (p, label, quand) => {
+    if (!SHOTS) return;
+    const nom = label
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/gi, '-');
+    await p.screenshot({ path: `${SHOTS}/vide-${nom}-${quand}${sfx}.png` });
+  };
   const cas = async (label, code, reste, voulu, { fixe = FIXE, suite = {}, clic, apres } = {}) => {
     const { p, ctx } = await ouvre(b, SITE, code, reste, suite, fixe);
     if (clic) {
       ok((await attend(p, 'vivante', 9000)) === 'vivante', `${label} : vivante d’abord`);
+      await image(p, label, 'avant');
+      if (voulu === 'copie fixe') await guetter(p);
       for (const f of p.frames()) {
         const x = f.locator('#app #b');
         if ((await x.count().catch(() => 0)) && !(await f.locator('#fixe').count())) await x.click();
@@ -76,6 +110,12 @@ const attend = async (p, voulu, ms) => {
     } else await p.waitForTimeout(8000);
     const v = await attend(p, voulu, clic ? 5000 : 1000);
     ok(v === voulu, `${label} : ${v}`);
+    if (clic && voulu === 'copie fixe') {
+      await p.locator('.p-html-asis').waitFor();
+      const trous = await p.evaluate(() => window.__trous);
+      ok(trous === 0, `${label} : aucun instant sans page affichée (${trous})`);
+    }
+    await image(p, label, 'apres');
     if (apres) await apres(p);
     await ctx.close();
   };

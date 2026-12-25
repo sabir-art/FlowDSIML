@@ -134,6 +134,8 @@ export function HtmlStep({
   const probe = useRef<HTMLIFrameElement | null>(null);
   const [liveDoc, setLiveDoc] = useState<string | null>(null);
   /** trial : la page vivante est à l'essai sous la copie fixe ; live : elle a pris la place. */
+  /** La page vivante reste à l'écran le temps que sa copie fixe se charge, cachée : aucun écran blanc entre les deux. */
+  const [swap, setSwap] = useState(false);
   const [phase, setPhase] = useState<'fixed' | 'trial' | 'live'>('fixed');
   const phaseRef = useRef<'fixed' | 'trial' | 'live'>('fixed');
   const probeZones = useRef<number | null>(null);
@@ -227,25 +229,37 @@ export function HtmlStep({
     [h.url],
   );
   /** r076 : la page vivante n'a pas rendu l'écran capturé ; elle est retirée, la copie fixe reste. */
-  const fallBack = useCallback(() => {
+  const fallBack = useCallback((keep = false) => {
     if (fellBackRef.current) return;
+    setSwap(keep);
     fellBackRef.current = true;
     keepFocus.current = phaseRef.current === 'live' && document.activeElement === frame.current;
     phaseRef.current = 'fixed';
     isLiveRef.current = false;
     setPhase('fixed');
     setIsLive(false);
-    setLiveDoc(null);
+    if (!keep) setLiveDoc(null);
     setVideos([]);
     setFellBack(true);
     // Encarts vidéo de passage : gris, puisque la copie fixe reste
     frame.current?.contentWindow?.postMessage({ fd: 1, t: 'stay' } satisfies ToFrame, '*');
   }, []);
+  /** Copie fixe prête : elle remplace la page vivante. */
+  const endSwap = useCallback(() => {
+    setSwap(false);
+    setLiveDoc(null);
+  }, []);
+  // Copie fixe lente à se charger : la page vivante, figée ou vide, ne reste pas plus longtemps
+  useEffect(() => {
+    if (!swap) return;
+    const timer = window.setTimeout(endSwap, 3000);
+    return () => window.clearTimeout(timer);
+  }, [swap, endSwap]);
   useLayoutEffect(() => {
-    if (phase !== 'fixed' || !keepFocus.current) return;
+    if (phase !== 'fixed' || swap || !keepFocus.current) return;
     keepFocus.current = false;
     frame.current?.focus({ preventScroll: true });
-  }, [phase]);
+  }, [phase, swap]);
   /** r076 : la page vivante a rendu l'écran : elle prend la place de la copie fixe, sans recharger. */
   const goLive = useCallback(() => {
     if (phaseRef.current !== 'trial') return;
@@ -268,6 +282,7 @@ export function HtmlStep({
     setVideo(null);
     setVideos([]);
     probeVideos.current = [];
+    setSwap(false);
     setFellBack(false);
     fellBackRef.current = false;
     isLiveRef.current = false;
@@ -458,12 +473,12 @@ export function HtmlStep({
         );
       } else if (m.t === 'blank' || m.t === 'stuck') {
         // Écran vide, ou geste qui attend un script absent de la capture : jamais un cadre blanc ni figé
-        if (phaseRef.current === 'live') fallBack();
+        if (phaseRef.current === 'live') fallBack(true);
       } else if (m.t === 'health') {
         // Page montrée trop tôt : l'application a remplacé l'écran capturé par une erreur avant tout geste du visiteur
         if (phaseRef.current !== 'live' || !m.last || m.touched) return;
         void fixedTextRef.current?.then((text) => {
-          if (phaseRef.current === 'live' && liveVerdict(m, text) === 'fixed') fallBack();
+          if (phaseRef.current === 'live' && liveVerdict(m, text) === 'fixed') fallBack(true);
         });
       } else if (m.t === 'video') {
         // Jamais sans geste : un clic dans un cadre active aussi le lecteur qui le contient, un script seul non
@@ -570,7 +585,7 @@ export function HtmlStep({
   }, [ready, targetKey, phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Spec vivant-repli §3 et §8 : page vivante qui n'a pas démarré, ou copie fixe imposée (contenu masqué)
-  const asis = !guided && (fellBack || !!h.fixed || hasHtmlMask(h.ops));
+  const asis = !guided && !swap && (fellBack || !!h.fixed || hasHtmlMask(h.ops));
   const asisRole = useRef(asisSaid ? undefined : ('status' as const));
   useEffect(() => {
     if (asis) asisSaid = true;
@@ -605,6 +620,8 @@ export function HtmlStep({
                 }}
                 key={`${step.id}:${reload}`}
                 srcdoc={doc}
+                class={swap ? 'p-html-probe' : undefined}
+                onLoad={swap ? endSwap : undefined}
                 sandbox={FRAME_SANDBOX}
                 referrerpolicy="no-referrer"
                 title={fmt(ht as unknown as Record<string, string>, 'frame', { title })}
@@ -745,7 +762,7 @@ export function HtmlStep({
           <VideoButton ids={videos} ht={ht} onOpen={openVideo} />
         )}
         {/* Recette UX de l'étape 3 : une page vivante réagit elle-même, « Zones cliquables 0 » tromperait */}
-        {!isLive && (
+        {!isLive && !swap && (
           <button
             type="button"
             class={`p-html-zones${zonesOn && (zones ?? 0) > 0 ? ' is-on' : ''}`}

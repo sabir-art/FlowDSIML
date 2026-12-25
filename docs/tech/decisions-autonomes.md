@@ -4321,3 +4321,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Limite : dans une capture image, un nom écrit hors d'un bouton ou d'un lien ne se retrouve pas (il n'y a que des pixels).
 - Limite : le bilan gardé par la base à la publication (`private.pii_open`) ne compte pas ces noms.
 - Tests : `missedNames.test.ts`, `detections.test.ts`, `e2e/donnees-reperees.e2e.cjs` (partie 4).
+
+## Page vivante : passage à la copie fixe sans écran blanc (25/12, demande UX)
+
+- La page vivante reste affichée le temps que la copie fixe se charge (3 s au plus) ; la ligne arrive en même temps qu'elle.
+- Test : `e2e/vivant-vide.e2e.cjs`, « aucun instant sans page affichée ». `SHOTS_DIR` : une capture par cas.
