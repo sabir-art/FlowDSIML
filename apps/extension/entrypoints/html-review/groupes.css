@@ -78,6 +78,10 @@
   line-height: 1.45;
   color: var(--fd-color-text-muted);
 }
+/* Case en attente de son calcul : elle garde sa place, sans rien afficher */
+.sumbar .xs--wait > * {
+  visibility: hidden;
+}
 .note {
   display: flex;
   gap: 10px;

@@ -119,7 +119,7 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
   if (!sw) sw = await ctx.waitForEvent('serviceworker');
   const extId = sw.url().split('/')[2];
   const page = await ctx.newPage();
-  await page.goto(`${SITE}/${parcours === 'de' ? 'd' : ''}`);
+  await page.goto(`${SITE}/${parcours === 'abc' ? '' : 'd'}`);
   const debut = (await journal()).length;
   const popup = await ctx.newPage();
   await popup.goto(`chrome-extension://${extId}/popup.html`);
@@ -151,7 +151,8 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
   };
   await attendre(1);
   let pages;
-  if (parcours === 'de') {
+  if (parcours === 'seul') pages = await attendre(1);
+  else if (parcours === 'de') {
     await page.click('#vers-e');
     await page.getByText('vous répond').waitFor({ timeout: 30000 });
     pages = await attendre(2);
@@ -163,10 +164,27 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
     await page.getByText('Langue').waitFor({ timeout: 30000 });
     pages = await attendre(3);
   }
-  const attendues = parcours === 'de' ? 2 : 3;
+  const attendues = parcours === 'seul' ? 1 : parcours === 'de' ? 2 : 3;
   const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/html-review.html'), { timeout: 20000 });
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
   const review = await reviewP;
+  // Tout ce que la case des scripts a montré, du premier affichage à l'envoi (pas de texte provisoire faux)
+  await review
+    .evaluate(() => {
+      const lire = () => {
+        const x = document.querySelectorAll('#sumbar .xs')[1];
+        const t = x && !x.classList.contains('xs--wait') ? x.innerText.replace(/\s+/g, ' ').trim() : '';
+        window.__cases = window.__cases ?? [];
+        if (window.__cases.at(-1) !== t) window.__cases.push(t);
+      };
+      lire();
+      new MutationObserver(lire).observe(document.body, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+      });
+    })
+    .catch(() => {});
   await review.waitForSelector('#send:not([disabled])', { timeout: 30000 });
   if (garder) {
     // « Garder » la donnée repérée : l'auteur choisit de la montrer
@@ -199,6 +217,7 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
           )[1] ?? '',
       ),
     );
+  const cases = await review.evaluate(() => window.__cases ?? []);
   await review.click('#send');
   const limite = Date.now() + 40000;
   let envois = [];
@@ -234,6 +253,7 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
     tout: JSON.stringify(envois),
     refus,
     scripts,
+    cases,
   };
 }
 
@@ -337,6 +357,20 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
       m.scripts,
     ),
     `bilan, masqué ici et en clair ailleurs : une page sur deux (${m.scripts})`,
+  );
+  // ===== Aucune page ne garde sa version vivante =====
+  const u = await capturer(false, false, 'seul');
+  ok(
+    u.pages === 1 && u.d?.html_meta?.liveSkip === 'masked' && u.vivants.length === 0,
+    `une seule page, où le nom est masqué : aucun enregistrement vivant ne part (${u.vivants.length})`,
+  );
+  ok(
+    /^0 scripts les pages s’afficheront telles qu’à la capture$/.test(u.scripts),
+    `bilan, aucune page vivante : « les pages s’afficheront telles qu’à la capture » (${u.scripts})`,
+  );
+  ok(
+    [u, r, m].every((x) => x.cases.every((t) => !/rejoué/.test(t))),
+    `bilan : avant la fin du calcul, la case ne dit rien ; jamais « rejoués » si ce n’est pas vrai (${JSON.stringify(u.cases)})`,
   );
   site.close();
 })().catch((e) => {

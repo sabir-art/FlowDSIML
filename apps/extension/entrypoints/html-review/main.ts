@@ -703,27 +703,32 @@ function renderLiveSummary() {
       h('dd', { class: 'xs-d' }, n === 1 ? dOne : dOther),
     );
   // Version vivante gardée pour une partie des pages seulement, ou pour aucune : la ligne le dit
-  const partD = !liveKept?.pages
-    ? L.tileScriptsNoneD
-    : fmt(liveKept.pages === 1 ? L.tileScriptsPartD_one : L.tileScriptsPartD_other, {
-        kept: liveKept.scripts === 1 ? L.tileScriptsKept_one : L.tileScriptsKept_other,
-        k: liveKept.pages,
-        n: liveKept.total,
-      });
+  const partD =
+    !liveKept?.pages || !liveKept.scripts
+      ? L.tileScriptsNoneD
+      : fmt(liveKept.pages === 1 ? L.tileScriptsPartD_one : L.tileScriptsPartD_other, {
+          kept: liveKept.scripts === 1 ? L.tileScriptsKept_one : L.tileScriptsKept_other,
+          k: liveKept.pages,
+          n: liveKept.total,
+        });
+  // Tant que le calcul n'est pas fait, la case garde sa place mais ne dit rien (ni à l'écran ni aux lecteurs
+  // d'écran) : pas de texte provisoire qui pourrait être faux. Ensuite : aucune page vivante ou aucun script,
+  // une partie des pages, ou toutes (texte habituel).
+  const usual = (n: number) =>
+    tile(n, L.tileScripts_one, L.tileScripts_other, L.tileScriptsD_one, L.tileScriptsD_other);
+  let scriptsTile: HTMLElement;
+  if (!liveKept) {
+    scriptsTile = usual(liveScriptsCount());
+    scriptsTile.classList.add('xs--wait');
+    scriptsTile.setAttribute('aria-hidden', 'true');
+  } else if (!liveKept.pages || !liveKept.scripts || liveKept.pages < liveKept.total)
+    scriptsTile = tile(liveKept.scripts, L.tileScripts_one, L.tileScripts_other, partD, partD);
+  else scriptsTile = usual(liveKept.scripts);
   $('sumbar').classList.add('sumbar--3');
   $('sumbar').replaceChildren(
     tile(active().length, L.tilePages_one, L.tilePages_other, L.tilePagesD_one, L.tilePagesD_other),
-    // Pages qui garderont vraiment leur version vivante à l'envoi (calcul différé : `liveKept`). Tant qu'il n'est
-    // pas fait, ou si toutes la gardent, le texte habituel.
-    liveKept && liveKept.pages < liveKept.total
-      ? tile(liveKept.scripts, L.tileScripts_one, L.tileScripts_other, partD, partD)
-      : tile(
-          liveScriptsCount(),
-          L.tileScripts_one,
-          L.tileScripts_other,
-          L.tileScriptsD_one,
-          L.tileScriptsD_other,
-        ),
+    // Pages qui garderont vraiment leur version vivante à l'envoi (calcul différé : `liveKept`)
+    scriptsTile,
     tile(replaced, L.tilePii_one, L.tilePii_other, L.tilePiiD_one, L.tilePiiD_other),
   );
   $('note').hidden = true;
