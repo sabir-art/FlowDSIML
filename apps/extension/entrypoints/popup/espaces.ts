@@ -9,6 +9,7 @@ import { syncHtmlRule } from './modes';
 import { syncAi } from './reglagesCapture';
 import { loadDest, loadFills, syncDest } from './destination';
 import { view } from './vues';
+import { toggleMenu } from './menuPlus';
 
 /** Espaces de la personne : celui de la capture (liste ou nom seul) et la liste du menu ⋯. */
 
@@ -61,6 +62,14 @@ const roleName = (role: string) =>
         : strings.roleViewer;
 export function renderSpaces() {
   show('ws-sec', spaces.length > 0 && $('login').hidden);
+  // A2 : avec plusieurs espaces, l'accueil dit dans lequel la capture ira
+  const current = spaces.find((w) => w.id === workspace.value);
+  show('ws-line', spaces.length >= 2 && !!current);
+  if (current) {
+    $('ws-line').querySelector('span')!.textContent = strings.wsLine.replace('{{name}}', current.name);
+    $('ws-line').title = current.name;
+    $('ws-line').setAttribute('aria-label', strings.wsLineLabel.replace('{{name}}', current.name));
+  }
   $('ws-items').replaceChildren(
     ...spaces.map((w) => {
       const b = document.createElement('button');
@@ -68,6 +77,8 @@ export function renderSpaces() {
       b.setAttribute('role', 'menuitemradio');
       b.tabIndex = -1;
       b.dataset.ws = w.id;
+      // A3 : le nom tient sur une ligne ; entier dans l'infobulle (et dans le nom accessible, lu du texte)
+      b.title = w.name;
       const on = w.id === workspace.value;
       b.setAttribute('aria-checked', String(on));
       const ok = canCapture(w.role);
@@ -112,6 +123,12 @@ export function initSpaces() {
       void syncAi();
       syncDest();
     },
+  });
+  // A2 : la ligne « Espace : … » ouvre le menu sur l'espace actif (le clic ne doit pas le refermer aussitôt)
+  $('ws-line').addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleMenu(true);
+    $('ws-items').querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
   });
   $('ws-items').addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-ws]');

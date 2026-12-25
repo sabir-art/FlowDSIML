@@ -1157,13 +1157,21 @@ export default defineBackground(() => {
     // Clic annoncé dès l'appui : si la page part avant la capture, l'étape manquée sera signalée
     if (m.type === 'fd:click-intent') {
       const id = (m as { id?: unknown }).id;
+      // Adresse de la page du clic : si la page change avant l'image, la barre dira où revenir (A1)
+      const from = (m as { url?: unknown }).url;
       return getState().then((s) =>
         s.recording &&
         !s.paused &&
         typeof id === 'string' &&
         (s.mode ?? 'clicks') !== 'video' &&
         s.mode !== 'html'
-          ? setState({ missed: { id: id.slice(0, 64), at: Date.now() } })
+          ? setState({
+              missed: {
+                id: id.slice(0, 64),
+                at: Date.now(),
+                ...(typeof from === 'string' ? { url: from.slice(0, 2000) } : {}),
+              },
+            })
           : s,
       );
     }

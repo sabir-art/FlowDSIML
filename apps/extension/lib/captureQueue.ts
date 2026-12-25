@@ -1,6 +1,13 @@
-// File d'attente : Chrome limite captureVisibleTab à ~2 appels/seconde.
+// File d'attente : Chrome refuse plus de 2 appels à captureVisibleTab dans la même seconde.
 let chain: Promise<unknown> = Promise.resolve();
-let lastCapture = 0;
+/** Heures des deux dernières prises d'image (la plus ancienne d'abord). */
+let recent: number[] = [];
+/**
+ * Fenêtre de la limite, avec une marge : jamais plus de 2 prises d'image en 1,1 s. Deux clics rapprochés sont donc
+ * pris tout de suite (un clic suivi d'un clic sur un lien : l'image est faite avant que la page ne change) ; seul
+ * le troisième attend.
+ */
+const WINDOW_MS = 1100;
 
 /**
  * Durée au-delà de laquelle une capture est abandonnée. Sur un vrai site, la page peut changer pendant
@@ -11,9 +18,9 @@ export const CAPTURE_MAX_MS = 8000;
 
 export function enqueue<T>(fn: () => Promise<T>, maxMs = CAPTURE_MAX_MS): Promise<T> {
   const p = chain.then(async () => {
-    const wait = 550 - (Date.now() - lastCapture);
+    const wait = recent.length < 2 ? 0 : WINDOW_MS - (Date.now() - recent[0]!);
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    lastCapture = Date.now();
+    recent = [...recent, Date.now()].slice(-2);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const late = new Promise<never>((_, no) => {
       timer = setTimeout(() => no(new Error('CAPTURE_TIMEOUT')), maxMs);

@@ -5,10 +5,15 @@
  *     l'adresse de la page de départ ; aucun avertissement sur la page suivante.
  *  2. Appui instantané (0 ms : script, « tap » très bref) : la page part avant la capture. Soit l'étape est
  *     quand même capturée, soit la barre de la page suivante le dit : « La dernière étape n'a pas été
- *     capturée », « Refaites le clic. », annoncé (role=status). Jamais ni l'un ni l'autre.
+ *     capturée », « La page a changé avant l'image. Revenez à la page précédente et refaites le clic. », l'adresse
+ *     de la page quittée, annoncé (role=status). Jamais ni l'un ni l'autre.
  *     La carte porte l'icône circle-alert et reste jusqu'à « Compris » (ou la prochaine étape capturée).
  *  3. Le signalement ne s'affiche qu'une fois : il a disparu après un rechargement.
  *  4. Un clic sans changement de page reste capturé, sans avertissement.
+ *  5. Série d'appuis brefs sur des liens (site à deux pages de couleurs différentes) : une étape gardée porte
+ *     toujours l'image de la page où le clic a eu lieu, jamais celle de la page suivante ; une capture prise trop
+ *     tard est abandonnée et signalée.
+ *  6. Un clic sur un bouton puis, aussitôt, sur un lien : deux étapes (la seconde n'attend plus son tour).
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -26,7 +31,7 @@ const MISSED = 'La dernière étape n’a pas été capturée';
 
 (async () => {
   const ext = path.resolve(__dirname, '../.output/chrome-mv3');
-  const open = async () => {
+  const open = async (depart = 'http://localhost:54400/page') => {
     const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-ext-')), {
       headless: true,
       locale: 'fr-FR',
@@ -37,7 +42,7 @@ const MISSED = 'La dernière étape n’a pas été capturée';
     if (!sw) sw = await ctx.waitForEvent('serviceworker');
     const extId = sw.url().split('/')[2];
     const page = await ctx.newPage();
-    await page.goto('http://localhost:54400/page');
+    await page.goto(depart);
     const popup = await ctx.newPage();
     await popup.goto(`chrome-extension://${extId}/popup.html`);
     await popup.fill('#email', 'a@b.c');
@@ -45,7 +50,8 @@ const MISSED = 'La dernière étape n’a pas été capturée';
     await popup.click('button[form=login]');
     await popup.waitForSelector('#setup:not([hidden])');
     const tabId = await popup.evaluate(
-      async () => (await chrome.tabs.query({ url: 'http://localhost:54400/*' }))[0].id,
+      async (o) => (await chrome.tabs.query({ url: `${o}/*` }))[0].id,
+      new URL(depart).origin,
     );
     await popup.evaluate(
       (a) =>
@@ -90,6 +96,8 @@ const MISSED = 'La dernière étape n’a pas été capturée';
           // Recette UX du lot 8 : un raté porte l'icône circle-alert, en couleur d'avertissement
           alertIcon: !!c.querySelector('.th.warn svg.lucide-circle-alert'),
           button: c.querySelector('button')?.textContent.trim(),
+          // A1 : adresse de la page quittée, sous le texte
+          note: c.querySelector('.nt')?.textContent.trim() ?? '',
         };
       });
     /** Appui de `hold` ms sur le lien « Suivant », puis arrivée sur la page 2 et délai de vérification. */
@@ -103,7 +111,38 @@ const MISSED = 'La dernière étape n’a pas été capturée';
       await page.waitForSelector('[data-fd-ui]');
       await page.waitForTimeout(2600);
     };
-    return { ctx, page, status, kept, card, pressLink };
+    /** Captures gardées : page du clic et page visible sur l'image (fond rouge : A, bleu : B). */
+    const images = () =>
+      popup.evaluate(async () => {
+        const out = [];
+        for (const d of await indexedDB.databases()) {
+          const db = await new Promise((r) => {
+            const q = indexedDB.open(d.name);
+            q.onsuccess = () => r(q.result);
+          });
+          for (const name of db.objectStoreNames) {
+            const rows = await new Promise((r) => {
+              const q = db.transaction(name).objectStore(name).getAll();
+              q.onsuccess = () => r(q.result);
+            });
+            for (const row of rows) {
+              if (!row?.image) continue;
+              const bmp = await createImageBitmap(row.image);
+              const c = new OffscreenCanvas(4, 4);
+              const g = c.getContext('2d');
+              g.drawImage(bmp, 0, 0, 20, 20, 0, 0, 4, 4);
+              const p = g.getImageData(1, 1, 1, 1).data;
+              out.push({
+                n: row.order,
+                page: new URL(row.url).pathname === '/b' ? 'B' : 'A',
+                image: p[0] > 200 ? 'A' : p[2] > 200 ? 'B' : '?',
+              });
+            }
+          }
+        }
+        return out.sort((a, b) => a.n - b.n);
+      });
+    return { ctx, page, status, kept, card, pressLink, images };
   };
 
   // 1. Appui normal
@@ -130,7 +169,12 @@ const MISSED = 'La dernière étape n’a pas été capturée';
   c = await t.card();
   const captured = st.steps === 1 && caps.length === 1 && caps[0].url.endsWith('/page');
   const told =
-    st.steps === 0 && c?.title === MISSED && c?.sub === 'Refaites le clic.' && c?.role === 'status';
+    st.steps === 0 &&
+    c?.title === MISSED &&
+    // A1 : la page a changé avant l'image, la carte dit où revenir
+    c?.sub === 'La page a changé avant l’image. Revenez à la page précédente et refaites le clic.' &&
+    c?.note === 'localhost:54400/page' &&
+    c?.role === 'status';
   ok(
     captured !== told,
     `appui de 0 ms : étape capturée, ou signalée sur la page suivante, jamais perdue en silence (${captured ? 'capturée' : told ? 'signalée' : 'PERDUE'} ; ${st.steps} étape ; carte ${JSON.stringify(c)})`,
@@ -172,6 +216,47 @@ const MISSED = 'La dernière étape n’a pas été capturée';
   ok(
     st.steps === before + 1 && c?.title !== MISSED && !st.missed,
     `clic sans changement de page : étape capturée, aucun avertissement (${st.steps} étapes, ${JSON.stringify(c)})`,
+  );
+  await t.ctx.close();
+
+  // 5. Appuis brefs en série : jamais l'image d'une autre page
+  const pg = (nom, couleur, vers) =>
+    `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${nom}</title></head><body style="margin:0;padding:24px;background:${couleur}"><h1>${nom}</h1><a id="l" href="${vers}">Suivant</a></body></html>`;
+  const site = require('http').createServer((q, r) => {
+    r.writeHead(200, { 'content-type': 'text/html' });
+    r.end(new URL(q.url, 'http://x').pathname === '/b' ? pg('B', '#0000ff', '/a') : pg('A', '#ff0000', '/b'));
+  });
+  await new Promise((r) => site.listen(0, r));
+  const SITE = `http://localhost:${site.address().port}`;
+  t = await open(`${SITE}/a`);
+  for (const appui of [0, 30, 60, 90, 60, 30, 0, 90]) {
+    const depart = t.page.url();
+    await t.page.click('#l', { delay: appui });
+    await t.page.waitForURL((u) => u.href !== depart);
+    await t.page.waitForSelector('[data-fd-ui]');
+    await t.page.waitForTimeout(1500);
+  }
+  // Les captures en attente ont fini (ou ont été abandonnées)
+  await t.page.waitForTimeout(9000);
+  const images = await t.images();
+  st = await t.status();
+  ok(
+    images.length === st.steps && images.every((i) => i.page === i.image),
+    `appuis brefs en série : chaque étape gardée porte l’image de sa page (${st.steps} étapes sur 8 clics : ${images.map((i) => `${i.page}→${i.image}`).join(' ')})`,
+  );
+  await t.ctx.close();
+  site.close();
+
+  // 6. Un bouton puis, aussitôt, un lien : deux étapes, chacune sur sa page
+  t = await open();
+  await t.page.click('#go', { delay: 90 });
+  await t.page.waitForTimeout(120);
+  await t.pressLink(110);
+  st = await t.status();
+  caps = await t.kept();
+  ok(
+    st.steps === 2 && caps.length === 2 && caps.every((k) => k.url.endsWith('/page')) && !st.missed,
+    `un bouton puis un lien 0,2 s après : deux étapes, prises sur la page de départ (${st.steps} étapes, ${JSON.stringify(caps.map((k) => k.label))})`,
   );
   await t.ctx.close();
 })();

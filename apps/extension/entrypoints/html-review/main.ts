@@ -21,6 +21,7 @@ import {
   EyeOff,
   FileX,
   Shield,
+  Table,
   Files,
   Info,
   LoaderCircle,
@@ -51,6 +52,7 @@ import { applyWidgets } from '@/lib/htmlWidgets';
 import { sendHtml, type HtmlDemoKind, type SendPage } from '@/lib/htmlUpload';
 import { keptValues, pairsOf, readableText, redactLive } from '@/lib/liveCapture';
 import { blurredImage, maskedValues } from '@/lib/liveMasked';
+import { columnGroups, hasHeader } from '@/lib/piiColumns';
 import { fixedFrame } from '@/lib/liveFrames';
 import { rs } from '@/lib/reviewStrings';
 import { supabase } from '@/lib/supabase';
@@ -133,6 +135,10 @@ interface Row {
   tone: 'plain' | 'done' | 'kept' | 'warn';
   why: string;
   action?: { label: string; aria: string; run: () => void };
+  /** Seconde action, affichée avant la première (colonne en partie gardée : « Tout retirer », « Tout garder »). */
+  before?: { label: string; aria: string; run: () => void };
+  /** Ligne d'une colonne de tableau : ses valeurs une à une, dépliées par « Voir les n valeurs ». */
+  sub?: { see: string; hide: string; found: (k: number) => string; rows: Row[] };
 }
 
 const GROUP_ICON: Record<GroupKey, IconNode> = {
@@ -355,7 +361,84 @@ const itemsOf = (p: PendingHtmlPage, g: ReviewGroup) =>
 function rowsOf(g: GroupKey): Row[] {
   if (g === 'pages') return active().map(pageRow);
   if (g === 'responses') return responseRows();
+  if (g === 'pii') return piiRows();
   return active().flatMap((p) => itemsOf(p, g).map((it) => itemRow(p, it)));
+}
+
+// ---------- Données personnelles : une ligne par colonne de tableau (spec vivant-repli §6) ----------
+/**
+ * Au-delà de 20 valeurs d'une même colonne de tableau, une seule ligne les présente, avec « Tout garder » ou
+ * « Tout retirer » ; les autres données gardent leur ligne. Par défaut tout reste remplacé. La détection et
+ * l'envoi ne changent pas : la ligne agit sur les mêmes choix (`kept`) que les lignes une à une.
+ */
+function piiRows(): Row[] {
+  const all = active().flatMap((p) =>
+    itemsOf(p, 'pii').map((it) => ({
+      p,
+      it,
+      key: keyOf(p, it),
+      // Seules les valeurs qu'on peut garder (texte d'origine mis de côté) entrent dans une ligne de colonne
+      column: p.piiOriginals?.[it.id] ? p.piiColumns?.[it.id] : undefined,
+    })),
+  );
+  const groups = columnGroups(all);
+  const grouped = new Set([...groups.values()].flat());
+  const byKey = new Map(all.map((x) => [x.key, x]));
+  const rows: Row[] = [];
+  for (const [column, keys] of groups) {
+    const key = `col:${column}`;
+    const n = nb(keys.length);
+    const name = hasHeader(column) ? fmt(s.columnRow, { n, column }) : fmt(s.columnRowNoHead, { n });
+    const keptN = keys.filter((k) => kept.has(k)).length;
+    const pagesN = new Set(keys.map((k) => k.split(':')[0])).size;
+    const every = keptN === keys.length;
+    const setAll = (on: boolean) => {
+      for (const k of keys) {
+        if (on) kept.add(k);
+        else kept.delete(k);
+      }
+      refresh('pii', key);
+    };
+    const removeAll = {
+      label: s.columnRemoveAll,
+      aria: fmt(s.columnRemoveAllOf, { name }),
+      run: () => setAll(false),
+    };
+    const keepAll = {
+      label: s.columnKeepAll,
+      aria: fmt(s.columnKeepAllOf, { name }),
+      // Des centaines de données possibles publiées d'un clic : confirmation (MODAL-01) ; retirer n'en demande pas
+      run: () =>
+        void ask(fmt(s.columnAskTitle, { n }), s.columnAskBody, fmt(s.columnAskOk, { n }), false, true).then(
+          (yes) => yes && setAll(true),
+        ),
+    };
+    rows.push({
+      key,
+      icon: Table,
+      name,
+      mono: false,
+      source: pagesN === 1 ? s.columnOnePage : fmt(s.columnPages, { n: pagesN }),
+      status: every
+        ? s.columnKept
+        : keptN
+          ? fmt(keptN === 1 ? s.columnPart_one : s.columnPart_other, { k: nb(keptN), n })
+          : s.columnReplaced,
+      tone: keptN ? 'kept' : 'plain',
+      why: s.columnWhy,
+      // VR-10a : « Tout garder » tant qu'il reste une valeur remplacée, « Tout retirer » dès qu'une valeur est
+      // gardée ; en partie gardée, les deux, « Tout retirer » d'abord
+      action: every ? removeAll : keepAll,
+      ...(keptN && !every ? { before: removeAll } : {}),
+      sub: {
+        see: fmt(s.columnSee, { n }),
+        hide: fmt(s.columnHide, { n }),
+        found: (k) => fmt(k === 1 ? s.columnFound_one : s.columnFound_other, { k: nb(k), n }),
+        rows: keys.map((k) => itemRow(byKey.get(k)!.p, byKey.get(k)!.it)),
+      },
+    });
+  }
+  return [...rows, ...all.filter((x) => !grouped.has(x.key)).map((x) => itemRow(x.p, x.it))];
 }
 /** r083 : grands nombres groupés par une espace fine insécable (« 1 204 »). */
 const nb = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
@@ -416,6 +499,8 @@ interface GroupView {
   limit: number;
   /** Lignes dont le « Pourquoi ? » est déplié */
   whyRows: Set<string>;
+  /** Lignes de colonne dont les valeurs sont dépliées */
+  subRows: Set<string>;
 }
 const views = new Map<GroupKey, GroupView>();
 
@@ -441,10 +526,17 @@ function renderRows(v: GroupView) {
   if (!list || !foot) return;
   const all = rowsOf(v.key);
   const q = v.query.trim().toLowerCase();
-  const found = q ? all.filter((r) => `${r.name} ${r.source}`.toLowerCase().includes(q)) : all;
+  const hit = (r: Row) => `${r.name} ${r.source}`.toLowerCase().includes(q);
+  // VR-10b : le filtre cherche aussi dans les colonnes repliées ; une colonne où il trouve se déplie sur ses
+  // seules valeurs trouvées
+  const inside = new Map<string, Row[]>();
+  if (q) for (const r of all) if (r.sub) inside.set(r.key, r.sub.rows.filter(hit));
+  const found = q ? all.filter((r) => hit(r) || (inside.get(r.key)?.length ?? 0) > 0) : all;
   const shown = found.slice(0, v.limit);
   const kids: HTMLElement[] = [];
-  for (const row of shown) {
+  /** Une ligne et, s'il est déplié, son « Pourquoi ? ». `nested` : valeur d'une colonne dépliée. */
+  const build = (row: Row, nested = false): HTMLElement[] => {
+    const out: HTMLElement[] = [];
     const whyId = `why-${v.key}-${row.key.replace(/\W/g, '-')}`;
     const open = v.whyRows.has(row.key);
     const why = h(
@@ -467,11 +559,39 @@ function renderRows(v: GroupView) {
       focusKey(`why:${row.key}`);
     });
     const name = h(row.mono ? 'code' : 'b', {}, row.name);
+    const tx = h('div', { class: 'tx' }, name, h('span', { class: 'mu' }, row.source));
+    // Ligne d'une colonne : « Voir les n valeurs » déplie ses valeurs une à une
+    const subId = `sub-${row.key.replace(/\W/g, '-')}`;
+    const matched = row.sub ? (inside.get(row.key) ?? []) : [];
+    const subOpen = !!row.sub && (matched.length > 0 || v.subRows.has(row.key));
+    if (row.sub && matched.length)
+      tx.append(h('span', { class: 'mu col-found' }, row.sub.found(matched.length)));
+    else if (row.sub) {
+      const see = h(
+        'button',
+        {
+          type: 'button',
+          class: 'col-see',
+          'aria-expanded': String(subOpen),
+          'aria-controls': subId,
+          'data-key': `sub:${row.key}`,
+        },
+        icon(subOpen ? ChevronUp : ChevronDown),
+        subOpen ? row.sub.hide : row.sub.see,
+      );
+      see.addEventListener('click', () => {
+        if (subOpen) v.subRows.delete(row.key);
+        else v.subRows.add(row.key);
+        renderRows(v);
+        focusKey(`sub:${row.key}`);
+      });
+      tx.append(see);
+    }
     const el = h(
       'li',
-      { class: `el2 gr${row.thumb ? ' pgr' : ''}` },
+      { class: `el2 gr${row.thumb ? ' pgr' : ''}${nested ? ' col-val' : ''}` },
       row.thumb ? thumb(row.thumb) : h('span', { class: 'gi', 'aria-hidden': 'true' }, icon(row.icon)),
-      h('div', { class: 'tx' }, name, h('span', { class: 'mu' }, row.source)),
+      tx,
       chip(row),
       why,
     );
@@ -482,11 +602,34 @@ function renderRows(v: GroupView) {
         row.action.label,
       );
       act.addEventListener('click', row.action.run);
-      el.append(act);
+      if (row.before) {
+        const first = h(
+          'button',
+          { type: 'button', class: 'bt ac2', 'aria-label': row.before.aria, 'data-key': `act0:${row.key}` },
+          row.before.label,
+        );
+        first.addEventListener('click', row.before.run);
+        el.classList.add('gr-two');
+        el.append(h('span', { class: 'col-acts' }, first, act));
+      } else el.append(act);
     }
-    kids.push(el);
-    if (open) kids.push(h('li', { class: 'why row-why', id: whyId }, icon(Info), h('p', {}, row.why)));
-  }
+    out.push(el);
+    if (open) out.push(h('li', { class: 'why row-why', id: whyId }, icon(Info), h('p', {}, row.why)));
+    if (row.sub && subOpen)
+      out.push(
+        h(
+          'li',
+          { class: 'col-sub', id: subId },
+          h(
+            'ul',
+            { class: 'col-rows', role: 'list' },
+            ...(matched.length ? matched : row.sub.rows).flatMap((r) => build(r, true)),
+          ),
+        ),
+      );
+    return out;
+  };
+  for (const row of shown) kids.push(...build(row));
   if (!found.length) kids.push(h('li', { class: 'none mu' }, s.noMatch));
   list.replaceChildren(...kids);
   foot.replaceChildren();
@@ -847,6 +990,7 @@ function renderAll() {
         query: '',
         limit: PAGE_SIZE,
         whyRows: new Set(),
+        subRows: new Set(),
       };
       views.set(g, v);
     }
@@ -869,9 +1013,11 @@ function refresh(g: GroupKey, key: string) {
 }
 
 // ---------- Fenêtre de confirmation ----------
-function ask(title: string, body: string, ok: string, danger = false): Promise<boolean> {
+function ask(title: string, body: string, ok: string, danger = false, alert = false): Promise<boolean> {
   const dlg = $<HTMLDialogElement>('dlg');
-  $('dlg-t').textContent = title;
+  // VR-10c : une confirmation qui engage (garder des données d'un coup) porte l'icône d'alerte devant son titre
+  $('dlg-t').classList.toggle('dlg-alert', alert);
+  $('dlg-t').replaceChildren(...(alert ? [icon(TriangleAlert, 20)] : []), title);
   $('dlg-b').textContent = body;
   $('dlg-no').textContent = s.cancel;
   const yes = $('dlg-ok');
@@ -1040,7 +1186,7 @@ function toSend(): SendPage[] {
       const own = new Set(maskedValues([{ piiOriginals: p.piiOriginals, kept: pii }]));
       const guarded = new Set([...protect, ...own]);
       const pairs = allPairs.filter(([o]) => guarded.has(o.trim()));
-      const { piiOriginals: _local, live: raw, ...page } = p;
+      const { piiOriginals: _local, piiColumns: _columns, live: raw, ...page } = p;
       // Enregistrement vivant (D16 : toute capture, guidée comprise) : mêmes valeurs neutres que la copie, sauf
       // les données gardées ; tous les scripts gardés (le lecteur les exécute tous)
       const liveSend = raw

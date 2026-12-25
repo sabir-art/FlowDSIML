@@ -3,6 +3,23 @@ const fr = {
   pageTitle: 'Vérifier les données avant l’envoi',
   subtitle_one: '{{demo}} · {{count}} capture · rien n’a encore quitté votre navigateur',
   subtitle_other: '{{demo}} · {{count}} captures · rien n’a encore quitté votre navigateur',
+  // A4 : envoi automatique (aucune donnée repérée) : plus de « rien n'a encore quitté… », l'envoi a commencé
+  subtitleAuto_one: '{{demo}} · {{count}} capture',
+  subtitleAuto_other: '{{demo}} · {{count}} captures',
+  autoSending: 'Aucune donnée personnelle repérée\u00a0: l’envoi a commencé.',
+  // A4, envoi automatique arrêté par une erreur : le bandeau ne dit plus « l'envoi a commencé »
+  autoStopped: 'L’envoi s’est arrêté. Rien d’autre n’a été envoyé après l’erreur.',
+  autoStoppedAfter_one: 'L’envoi s’est arrêté après {{count}} image sur {{total}}.',
+  autoStoppedAfter_other: 'L’envoi s’est arrêté après {{count}} images sur {{total}}.',
+  autoRetry: 'Réessayer',
+  // A4-b : pendant l'envoi automatique, les captures ne se modifient plus ici ; l'auteur peut arrêter l'envoi
+  sendLocked:
+    'L’envoi est en cours\u00a0: les captures ne peuvent plus être modifiées ici. Vous pourrez les reprendre dans l’éditeur.',
+  stopSend: 'Arrêter l’envoi',
+  resumeSend: 'Reprendre l’envoi',
+  stoppedByYou: 'Vous avez arrêté l’envoi. Rien n’a été envoyé.',
+  stoppedByYouAfter_one: 'Vous avez arrêté l’envoi après {{count}} image sur {{total}}.',
+  stoppedByYouAfter_other: 'Vous avez arrêté l’envoi après {{count}} images sur {{total}}.',
   analyzing: 'Analyse des captures…',
   done: 'Analyse terminée',
   // Recette UX du lot 15 (24/12) : le bandeau suit l'état des détections, comme le bouton d'envoi.

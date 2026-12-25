@@ -556,3 +556,13 @@
     transition: background-color 120ms ease-out;
   }
 }
+/* VR-10c : confirmation avec icône d'alerte devant le titre */
+.dlg .dlg-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dlg .dlg-alert svg {
+  flex: none;
+  color: var(--fd-color-warning);
+}
