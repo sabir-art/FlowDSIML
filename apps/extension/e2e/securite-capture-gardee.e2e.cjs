@@ -202,10 +202,10 @@ const carte = (popup) =>
       !/Catalogue|étape|espace/.test(cB.texte),
     `compte B : la carte dit seulement qu’une capture d’un autre compte attend, sans rien en montrer (${cB.texte})`,
   );
-  await popup.evaluate(
+  const refus = await popup.evaluate(
     (a) =>
       chrome.runtime.sendMessage({ type: 'fd:start', workspaceId: a.WS, title: 'B', tabId: a.tabId }).then(
-        () => 'démarrée',
+        (r) => JSON.stringify(r ?? null),
         (e) => String(e.message ?? e),
       ),
     {
@@ -217,6 +217,13 @@ const carte = (popup) =>
   ok(
     !enCours && (await gardees(popup)) === 2,
     `compte B : démarrer une capture est refusé tant qu’il n’a pas supprimé, rien n’est effacé en silence (en cours : ${enCours})`,
+  );
+  const dit = `${refus} ${JSON.stringify(await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:status' })))}`;
+  ok(
+    dit.includes(
+      'Une capture d’un autre compte attend sur ce navigateur. Ouvrez l’extension pour changer de compte ou la supprimer avant d’en démarrer une.',
+    ),
+    `compte B : le refus dit les deux issues, changer de compte ou supprimer (${refus.slice(0, 160)})`,
   );
   const rB = await ctx.newPage();
   await rB.goto(`chrome-extension://${extId}/review.html`);

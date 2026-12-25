@@ -163,7 +163,7 @@ export const fr = {
   unsentOtherHint: 'Elle n’appartient pas à ce compte. Supprimez-la pour en démarrer une nouvelle.',
   unsentOtherLost: 'Elle n’a pas été envoyée : elle sera perdue pour l’autre compte.',
   unsentOtherBlocks:
-    'Une capture d’un autre compte attend sur ce navigateur. Ouvrez l’extension pour la supprimer avant d’en démarrer une.',
+    'Une capture d’un autre compte attend sur ce navigateur. Ouvrez l’extension pour changer de compte ou la supprimer avant d’en démarrer une.',
   unsentBlocks:
     'Une capture n’a pas été envoyée. Ouvrez l’extension pour la vérifier et l’envoyer, ou la supprimer.',
   // Décision du chef (24/12) : se déconnecter de l'app déconnecte aussi l'extension, et l'inverse
