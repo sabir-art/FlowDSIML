@@ -41,6 +41,8 @@ import {
   type HtmlRemovedItem,
   type HtmlReviewGroup,
   intlLocale,
+  liveHolds,
+  stillHidden,
 } from '@flowdsiml/core';
 import { APP_URL } from '@/lib/config';
 import { htmlStore, type PendingHtmlPage } from '@/lib/htmlStore';
@@ -48,7 +50,7 @@ import { restorePii } from '@/lib/htmlKeep';
 import { applyWidgets } from '@/lib/htmlWidgets';
 import { sendHtml, type HtmlDemoKind, type SendPage } from '@/lib/htmlUpload';
 import { keptValues, pairsOf, readableText, redactLive } from '@/lib/liveCapture';
-import { blurredImage, hasMasked, maskedValues } from '@/lib/liveMasked';
+import { blurredImage, maskedValues } from '@/lib/liveMasked';
 import { fixedFrame } from '@/lib/liveFrames';
 import { rs } from '@/lib/reviewStrings';
 import { supabase } from '@/lib/supabase';
@@ -266,9 +268,13 @@ function pageRow(p: PendingHtmlPage): Row {
     name: fmt(s.pageN, { n: pageNo(p), title }),
     mono: false,
     source: `${addressOf(p.url)} · ${size(p.bytes)}`,
-    status: p.tooBig ? s.status.heavy : s.status.ready,
-    tone: p.tooBig ? 'warn' : 'plain',
-    why: fmt(p.tooBig ? s.pageWhyHeavy : s.pageWhyReady, { title, size: size(p.bytes), max: MAX }),
+    // Une page manque juste avant celle-ci (quittée avant la fin de sa copie) : dit ici, sans rien bloquer
+    status: p.tooBig ? s.status.heavy : p.skippedBefore ? s.status.missingBefore : s.status.ready,
+    tone: p.tooBig || p.skippedBefore ? 'warn' : 'plain',
+    why:
+      !p.tooBig && p.skippedBefore
+        ? `${s.pageWhyMissingBefore} ${fmt(s.pageMissingAddress, { address: p.skippedBefore })}`
+        : fmt(p.tooBig ? s.pageWhyHeavy : s.pageWhyReady, { title, size: size(p.bytes), max: MAX }),
     action: {
       label: s.remove,
       aria: fmt(s.removeOf, { name: title }),
@@ -385,7 +391,13 @@ function stateOf(g: GroupKey): string {
     // Pages liées B : « Prêtes à l'envoi · dont k ajoutées depuis « Autres pages » »
     const k = linkedAdded();
     const ready = k ? `${s.pagesReady} · ${tr('rvCopiedFrom', { k })}` : s.pagesReady;
-    return heavy ? plural(s.pagesHeavy_one, s.pagesHeavy_other, heavy) : ready;
+    // Pages quittées avant la fin de leur copie : le parcours a un trou, le bilan le dit
+    const missing = active().filter((p) => p.skippedBefore).length;
+    const said = [
+      ...(heavy ? [plural(s.pagesHeavy_one, s.pagesHeavy_other, heavy)] : []),
+      ...(missing ? [plural(s.pagesMissing_one, s.pagesMissing_other, missing)] : []),
+    ];
+    return said.length ? said.join(' · ') : ready;
   }
   // r083 : page vivante, un encadré remplace le contenu d'un autre site
   if (g === 'frames' && liveOn()) return s.live.framesState;
@@ -951,26 +963,46 @@ function toSend(): SendPage[] {
     .filter(([o]) => !seenPair.has(o) && !!seenPair.add(o))
     // Les plus longues d'abord : « Camille Durand » avant « Durand »
     .sort((a, b) => b[0].length - a[0].length);
+  // Copie fixe de chaque page telle qu'elle sera envoyée : données gardées rétablies, tous les masquages appliqués
+  const fixed = new Map(
+    active()
+      .filter((p) => !p.tooBig)
+      .map((p) => {
+        const mine = (p.removed ?? []).filter((it) => kept.has(keyOf(p, it)));
+        const pii = mine.filter((it) => it.group === 'pii').map((it) => it.id);
+        // Éléments ajoutés par un script, gardés dans la copie fixe ; D16 : sur une page vivante, ils
+        // réapparaissent d'eux-mêmes à la lecture et sont retirés de la copie fixe
+        const widgets = (p.live ? [] : mine.filter((it) => it.reason === 'widgetThirdParty')).map(
+          (it) => it.id,
+        );
+        const restoredPii = restorePii(p.html, p.piiOriginals, pii);
+        // Lot B : ajouts de scripts tiers retirés, sauf ceux gardés
+        return [
+          p,
+          { mine, pii, restored: restoredPii.restored, html: applyWidgets(restoredPii.html, widgets) },
+        ];
+      }),
+  );
+  // Règle commune avec la publication (packages/core, décision du chef du 25/12) : une valeur lisible en clair
+  // dans l'une des copies fixes est déjà montrée au visiteur ; elle ne coupe pas la page vivante des autres pages
+  // et n'y est pas réécrite. La page où elle est masquée, elle, est toujours vérifiée avec ses propres valeurs.
+  const protect = stillHidden(
+    masked,
+    [...fixed.values()].map((f) => f.html),
+  );
   return active()
     .filter((p) => !p.tooBig)
     .map((p) => {
-      const mine = (p.removed ?? []).filter((it) => kept.has(keyOf(p, it)));
-      const pii = mine.filter((it) => it.group === 'pii').map((it) => it.id);
-      // Éléments ajoutés par un script, gardés dans la copie fixe ; D16 : sur une page vivante, ils
-      // réapparaissent d'eux-mêmes à la lecture et sont retirés de la copie fixe
-      const widgets = (p.live ? [] : mine.filter((it) => it.reason === 'widgetThirdParty')).map(
-        (it) => it.id,
-      );
-      const restoredPii = restorePii(p.html, p.piiOriginals, pii);
-      const restored = restoredPii.restored;
-      // Lot B : ajouts de scripts tiers retirés, sauf ceux gardés
-      const html = applyWidgets(restoredPii.html, widgets);
+      const { mine, pii, restored, html } = fixed.get(p)!;
+      const own = new Set(maskedValues([{ piiOriginals: p.piiOriginals, kept: pii }]));
+      const guarded = new Set([...protect, ...own]);
+      const pairs = allPairs.filter(([o]) => guarded.has(o.trim()));
       const { piiOriginals: _local, live: raw, ...page } = p;
       // Enregistrement vivant (D16 : toute capture, guidée comprise) : mêmes valeurs neutres que la copie, sauf
       // les données gardées ; tous les scripts gardés (le lecteur les exécute tous)
       const liveSend = raw
         ? (() => {
-            const r = redactLive(raw, allPairs, readable, keptValues(p.piiOriginals, new Set(pii)));
+            const r = redactLive(raw, pairs, readable, keptValues(p.piiOriginals, new Set(pii)));
             const part = (x: typeof r) => ({
               html: x.html,
               scripts: x.scripts.map((sc) => ({ ...sc, keep: true })),
@@ -986,7 +1018,7 @@ function toSend(): SendPage[] {
               const fixed = fixedFrame(html, f.box, f.css);
               const live =
                 f.live && f.url
-                  ? part(redactLive(f.live, allPairs, readable, keptValues(p.piiOriginals, new Set(pii))))
+                  ? part(redactLive(f.live, pairs, readable, keptValues(p.piiOriginals, new Set(pii))))
                   : null;
               if (!live && !fixed) return [];
               return [
@@ -1004,7 +1036,8 @@ function toSend(): SendPage[] {
         : undefined;
       // Une valeur masquée reste lisible dans l'enregistrement (code du site, autre page), ou une image est
       // floutée : il ne part pas, le lecteur montrera la copie fixe de cette page (lib/liveMasked.ts)
-      const skip = !!liveSend && (blurredImage(html) || hasMasked(liveSend, masked));
+      const skip =
+        !!liveSend && (blurredImage(html) || liveHolds(JSON.stringify(liveSend), guarded) !== null);
       return {
         ...page,
         liveSend: skip ? undefined : liveSend,

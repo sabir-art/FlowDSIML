@@ -21,10 +21,10 @@ export interface PendingHtmlPage extends HtmlCapture {
   /** Lot B : place de l'élément cliqué, position de secours de la bulle d'une démo guidée. */
   clickRect?: RelRect;
   /**
-   * La page ouverte juste avant celle-ci n'a pas été copiée (quittée avant la fin de sa copie). L'écran de
-   * vérification le dit à cette étape : le parcours a un trou.
+   * La page ouverte juste avant celle-ci n'a pas été copiée (quittée avant la fin de sa copie) : son adresse,
+   * courte et sans paramètres (`shortAddress`). L'écran de vérification le dit à cette étape.
    */
-  skippedBefore?: boolean;
+  skippedBefore?: string;
 }
 
 const DB = 'fd-html';

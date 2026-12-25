@@ -438,6 +438,7 @@ export const CARD_CSS = `
   .card[data-kind=info]{max-width:min(520px,calc(100vw - 32px))}
   .card[data-kind=info] .tx{white-space:normal}
   .card[data-kind=info] small{overflow:visible}
+  .card .nt{overflow-wrap:anywhere}
   .card button{flex:none;white-space:nowrap}
   .card button[hidden]{display:none}
   ${shadowControlsCss('.card')}
@@ -471,6 +472,17 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
   card.dataset.kind = 'step';
   let cur: StepCard | null = null;
   const ai = card.querySelector<HTMLElement>('.ai')!;
+  /** Ligne d'adresse sous le texte d'une carte d'information (créée à la demande, retirée sinon). */
+  const paintNote = (text: string | null) => {
+    let note = card.querySelector<HTMLElement>('.nt');
+    if (!text) return note?.remove();
+    if (!note) {
+      note = document.createElement('small');
+      note.className = 'nt';
+      sub.after(note);
+    }
+    note.textContent = text;
+  };
   /** '' : en attente ; null : rien ; sinon le texte proposé. */
   const paintDraft = (text: string | null) => {
     ai.hidden = text === null;
@@ -547,6 +559,8 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       next.className = 'th';
       next.setAttribute('aria-hidden', 'true');
       card.querySelector('.th')!.replaceWith(next);
+      paintNote(null);
+      card.setAttribute('role', 'status');
       title.textContent = s.cardCaptured.replace('{{n}}', String(c.n));
       sub.textContent = c.label;
       sub.hidden = !c.label;
@@ -572,6 +586,10 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       primary?: boolean;
       /** Second bouton, secondaire : il ferme la carte (« Continuer »). */
       secondary?: string;
+      /** Ligne de plus sous le texte, en couleur atténuée (une adresse). */
+      note?: string;
+      /** Annoncée tout de suite aux lecteurs d'écran (role="alert") : un fait que la personne doit connaître. */
+      assertive?: boolean;
     }) {
       cur = null;
       action = i.onButton;
@@ -587,6 +605,8 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       title.textContent = i.title;
       sub.textContent = i.sub;
       sub.hidden = false;
+      paintNote(i.note ?? null);
+      card.setAttribute('role', i.assertive ? 'alert' : 'status');
       paintDraft(null);
       undo.replaceChildren(i.button);
       undo.classList.toggle('pri', !!i.primary);

@@ -53,7 +53,7 @@ import { PENDING_MEDIA_KEY, accessPlan, missing, type MediaStates } from '@/lib/
 import { PENDING_START_KEY, PENDING_START_TTL } from '@/lib/permissions';
 import { fetchAsset } from '@/lib/assetFetch';
 import { EMPTY, getState, setState } from '@/lib/recordingState';
-import { sameAddress, samePage } from '@/lib/pageAddress';
+import { sameAddress, samePage, shortAddress } from '@/lib/pageAddress';
 import { handleClick } from '@/lib/clickCapture';
 import { enqueue } from '@/lib/captureQueue';
 import { openAccessPage, unblockMedia } from '@/lib/accessPage';
@@ -601,8 +601,8 @@ async function liveChunksOn(): Promise<boolean> {
 // ===== A8 : capture HTML =====
 /** Document en cours dans l'onglet capturé en HTML : son adresse, si sa copie est attendue, si elle est arrivée. */
 let htmlDoc: { url: string; awaited: boolean; stored: boolean } | null = null;
-/** Adresse de la page arrivée juste après une page jamais copiée : sa copie portera `skippedBefore`. */
-let htmlSkippedBefore: string | null = null;
+/** Page arrivée juste après une page jamais copiée (`at`), et l'adresse courte de la page manquante. */
+let htmlSkippedBefore: { at: string; missing: string } | null = null;
 /**
  * Nouveau document dans l'onglet capturé (début de chargement). Si le précédent était attendu et n'a jamais été
  * copié, il manque au parcours : on ne retient pas le clic de l'auteur (décision du chef), mais on le saura à la
@@ -611,8 +611,8 @@ let htmlSkippedBefore: string | null = null;
 function htmlNav(url: string, awaited: boolean): void {
   if (!url || (htmlDoc && htmlDoc.url === url)) return;
   if (htmlDoc && htmlDoc.awaited && !htmlDoc.stored && !sameAddress(htmlDoc.url, url))
-    htmlSkippedBefore = url;
-  htmlDoc = { url, awaited: awaited || htmlSkippedBefore === url, stored: false };
+    htmlSkippedBefore = { at: url, missing: shortAddress(htmlDoc.url) };
+  htmlDoc = { url, awaited: awaited || htmlSkippedBefore?.at === url, stored: false };
 }
 /** Arrivées de documents traitées une par une, dans l'ordre. */
 let htmlNavWork: Promise<unknown> = Promise.resolve();
@@ -675,10 +675,11 @@ async function onHtmlBar(
     // La page d'avant était attendue mais n'a jamais été copiée (quittée avant la fin de sa copie, voir htmlNav) :
     // cette page-ci est copiée dans tous les cas, et portera le trou du parcours
     const here = sender?.tab?.url ?? '';
-    const skipped = !!htmlSkippedBefore && !!here && sameAddress(htmlSkippedBefore, here);
-    const capture = !!s.htmlAwait || skipped;
+    const skipped =
+      htmlSkippedBefore && here && sameAddress(htmlSkippedBefore.at, here) ? htmlSkippedBefore.missing : null;
+    const capture = !!s.htmlAwait || skipped !== null;
     // EXT-02 §8 : la barre de capture HTML porte la même pastille de cible que celle des captures
-    return { capture, pages: s.steps, target: targetChip(s), ...(skipped ? { skipped: true } : {}) };
+    return { capture, pages: s.steps, target: targetChip(s), ...(skipped !== null ? { skipped } : {}) };
   }
   if (m.type === 'fd:html-page') {
     if (s.paused) return { steps: s.steps };
@@ -701,12 +702,15 @@ async function onHtmlBar(
     const { url: _url, ...earlyClick } = early ?? { url: '' };
     // Une copie de ce document est arrivée : plus rien n'est attendu de lui
     if (htmlDoc) htmlDoc.stored = true;
-    const skippedBefore = !!htmlSkippedBefore && sameAddress(htmlSkippedBefore, m.capture.url);
+    const skippedBefore =
+      htmlSkippedBefore && sameAddress(htmlSkippedBefore.at, m.capture.url)
+        ? htmlSkippedBefore.missing
+        : null;
     htmlSkippedBefore = null;
     await htmlStore.put({
       ...m.capture,
       ...earlyClick,
-      ...(skippedBefore ? { skippedBefore: true } : {}),
+      ...(skippedBefore !== null ? { skippedBefore } : {}),
       order,
       stepId: crypto.randomUUID(),
     });

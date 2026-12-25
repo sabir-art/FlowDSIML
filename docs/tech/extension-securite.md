@@ -147,6 +147,13 @@ Règle : ce que l'auteur masque dans la copie fixe ne doit pas être lisible dan
 - D'abord, chaque enregistrement est réécrit avec les valeurs masquées de toute la capture, et plus seulement celles
   de sa page : une application d'une seule page porte souvent les mêmes données sur tous ses écrans. La recherche
   vient ensuite, sur le résultat : il ne reste à trouver que ce qui n'a pas pu être réécrit.
+- **Assouplissement (décision du chef, même jour)** : une valeur lisible en clair dans la copie fixe d'une page de la
+  capture est déjà montrée au visiteur ; elle ne coupe plus la page vivante des autres pages, et n'y est plus
+  réécrite. « En clair » se juge sur les copies fixes telles qu'elles seront envoyées, tous les masquages appliqués.
+  La page où la valeur est masquée reste vérifiée avec ses propres valeurs, même lisibles ailleurs (y compris
+  ailleurs sur cette même page) : si son enregistrement les contient, elle reste en copie fixe. La règle est écrite
+  une seule fois, dans `packages/core` (`stillHidden`, `liveHolds`), commune à la publication ; l'extension l'appelle.
+  Les images floutées ne sont pas concernées : elles gardent le contrôle ci-dessous.
 - Formes cherchées : texte brut, échappements JavaScript et JSON (`\u00e9`, `\u{e9}`, `\xe9`, `\'`, `\/`), entités
   HTML (`&eacute;`, `&#233;`, `&#xe9;`).
 - Valeurs de 3 caractères au moins (comme le remplacement dans le texte), en mot entier : un prénom court n'est pas
@@ -159,7 +166,7 @@ Règle : ce que l'auteur masque dans la copie fixe ne doit pas être lisible dan
 - Dans le doute, la copie fixe : une valeur courante peut se trouver par hasard dans du code, la page perd alors sa
   version vivante, jamais l'inverse.
 
-Tests : `lib/liveMasked.test.ts` (11 cas) et `e2e/html-vivant-masque.e2e.cjs` (8 contrôles : valeur dans un fichier
+Tests : `lib/liveMasked.test.ts` (11 cas) et `e2e/html-vivant-masque.e2e.cjs` (13 contrôles, dont « masqué ici, lisible en clair ailleurs » ; : valeur dans un fichier
 de code, valeur d'une autre page sous forme échappée, page sans rien, valeur gardée par l'auteur). `e2e/html-spa.e2e.cjs`
 couvre la réécriture commune : une valeur masquée sur un écran, écrite dans la page de tous les autres, et les
 quatre pages gardent leur enregistrement vivant.

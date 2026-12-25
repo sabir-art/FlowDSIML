@@ -11,7 +11,9 @@
  *  2. A et B partent sans enregistrement vivant, avec la marque sur leur étape ; C part avec le sien ;
  *  3. le nom ne figure dans aucune demande envoyée, et la marque ne dit ni la valeur ni le fichier ;
  *  4. si l'auteur garde le nom (« Garder »), les trois enregistrements partent ;
- *  5. si la base ne connaît pas encore la marque et refuse l'étape, l'étape repart sans elle : rien n'est perdu.
+ *  5. masqué ici, lisible en clair ailleurs (pages D et E) : la page où le nom est masqué reste en copie fixe ; une
+ *     autre page, où il est en clair, garde son enregistrement vivant, sans réécriture ;
+ *  6. si la base ne connaît pas encore la marque et refuse l'étape, l'étape repart sans elle : rien n'est perdu.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -27,6 +29,7 @@ const WS = '11111111-1111-1111-1111-111111111111';
 // Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
 let SITE = '';
 const NOM = 'Camille Durand';
+const AUTRE = 'Inès Müller';
 const page = (titre, corps) =>
   `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${titre}</title></head><body style="font-family:sans-serif;padding:16px"><h1>${titre}</h1>${corps}</body></html>`;
 const site = require('http').createServer((req, res) => {
@@ -39,7 +42,25 @@ const site = require('http').createServer((req, res) => {
   if (u.pathname === '/a.js') return js(`document.getElementById('n').textContent = ${JSON.stringify(NOM)};`);
   if (u.pathname === '/b.js') return js('window.dernierClient = "Camille\\u0020Dur\\x61nd";');
   if (u.pathname === '/c.js') return js('window.pret = true;');
+  // Parcours « masqué ici, en clair ailleurs » : le même nom est dans le code des deux pages
+  if (u.pathname === '/d.js')
+    return js(`document.getElementById('n').textContent = ${JSON.stringify(AUTRE)};`);
+  if (u.pathname === '/e.js') return js(`window.responsable = ${JSON.stringify(AUTRE)};`);
   res.writeHead(200, { 'content-type': 'text/html' });
+  // D : le nom est masqué dans le tableau (colonne « Nom ») et lisible en clair dans le titre de la même page
+  if (u.pathname === '/d')
+    return res.end(
+      page(
+        'Équipe',
+        `<h2>Bienvenue dans l’équipe de ${AUTRE}</h2><table><thead><tr><th>Nom</th><th>Ville</th></tr></thead><tbody><tr><td id="n"></td><td>Nantes</td></tr></tbody></table>` +
+          '<a id="vers-e" href="/e">Contact</a><script src="/d.js"></script>',
+      ),
+    );
+  // E : le nom n'y est pas masqué, il est lisible en clair
+  if (u.pathname === '/e')
+    return res.end(
+      page('Contact', `<p>Responsable du site, ${AUTRE} vous répond.</p><script src="/e.js"></script>`),
+    );
   if (u.pathname === '/b')
     return res.end(
       page(
@@ -69,7 +90,7 @@ const site = require('http').createServer((req, res) => {
 const journal = async () => (await fetch('http://localhost:54400/__log')).json();
 
 /** Une capture HTML des trois pages, puis l'envoi. `garder` : l'auteur garde la donnée repérée. */
-async function capturer(garder, baseAncienne = false) {
+async function capturer(garder, baseAncienne = false, parcours = 'abc') {
   const ext = path.resolve(__dirname, '../.output/chrome-mv3');
   const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-ext-')), {
     headless: true,
@@ -98,7 +119,7 @@ async function capturer(garder, baseAncienne = false) {
   if (!sw) sw = await ctx.waitForEvent('serviceworker');
   const extId = sw.url().split('/')[2];
   const page = await ctx.newPage();
-  await page.goto(`${SITE}/`);
+  await page.goto(`${SITE}/${parcours === 'de' ? 'd' : ''}`);
   const debut = (await journal()).length;
   const popup = await ctx.newPage();
   await popup.goto(`chrome-extension://${extId}/popup.html`);
@@ -129,12 +150,20 @@ async function capturer(garder, baseAncienne = false) {
     return (await status()).steps ?? 0;
   };
   await attendre(1);
-  await page.click('#vers-b');
-  await page.getByText('Aucune facture').waitFor({ timeout: 30000 });
-  await attendre(2);
-  await page.click('#vers-c');
-  await page.getByText('Langue').waitFor({ timeout: 30000 });
-  const pages = await attendre(3);
+  let pages;
+  if (parcours === 'de') {
+    await page.click('#vers-e');
+    await page.getByText('vous répond').waitFor({ timeout: 30000 });
+    pages = await attendre(2);
+  } else {
+    await page.click('#vers-b');
+    await page.getByText('Aucune facture').waitFor({ timeout: 30000 });
+    await attendre(2);
+    await page.click('#vers-c');
+    await page.getByText('Langue').waitFor({ timeout: 30000 });
+    pages = await attendre(3);
+  }
+  const attendues = parcours === 'de' ? 2 : 3;
   const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/html-review.html'), { timeout: 20000 });
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
   const review = await reviewP;
@@ -152,9 +181,9 @@ async function capturer(garder, baseAncienne = false) {
   const limite = Date.now() + 40000;
   let envois = [];
   const etapes = () => envois.filter((l) => l.m === 'POST' && l.u.startsWith('/rest/v1/steps') && l.body);
-  while (Date.now() < limite && etapes().length < 3) {
+  while (Date.now() < limite && etapes().length < attendues) {
     envois = (await journal()).slice(debut);
-    if (etapes().length < 3) await new Promise((r) => setTimeout(r, 300));
+    if (etapes().length < attendues) await new Promise((r) => setTimeout(r, 300));
   }
   await new Promise((r) => setTimeout(r, 1500));
   envois = (await journal()).slice(debut);
@@ -175,6 +204,11 @@ async function capturer(garder, baseAncienne = false) {
     a: de('/'),
     b: de('/b'),
     c: de('/c'),
+    d: de('/d'),
+    e: de('/e'),
+    vivantsEntiers: envois
+      .filter((l) => l.u.startsWith('/functions/v1/html-ingest') && l.live)
+      .map((l) => l.live),
     tout: JSON.stringify(envois),
     refus,
   };
@@ -234,6 +268,27 @@ async function capturer(garder, baseAncienne = false) {
       [g.a, g.b, g.c].every((x) => x?.html_meta?.liveSkip === undefined && !!x?.html_live_path),
     `nom gardé par l’auteur : les trois enregistrements vivants partent, sans marque (${g.vivants.length} envoyés)`,
   );
+  // ===== Masqué ici, lisible en clair ailleurs (décision du chef du 25 décembre) =====
+  const m = await capturer(false, false, 'de');
+  const copieD = m.copies.find((h) => h.includes('<h1>Équipe')) ?? '';
+  const vivantE = m.vivantsEntiers.find((l) => String(l.url).endsWith('/e'));
+  ok(
+    m.pages === 2 && /<td[^>]*>(?!Inès)[^<]*<\/td>/.test(copieD) && copieD.includes(`équipe de ${AUTRE}`),
+    'page D : le nom est masqué dans le tableau et lisible en clair dans le titre de la même page',
+  );
+  ok(
+    m.d?.html_meta?.liveSkip === 'masked' && m.d?.html_live_path == null,
+    `page D (où le nom est masqué) : toujours en copie fixe, même si le nom est lisible ailleurs (${JSON.stringify({ liveSkip: m.d?.html_meta?.liveSkip, chemin: m.d?.html_live_path ?? null })})`,
+  );
+  ok(
+    m.e?.html_meta?.liveSkip === undefined && !!m.e?.html_live_path && m.vivants.length === 1,
+    `page E (le nom y est en clair, et dans son code) : elle garde son enregistrement vivant (${JSON.stringify({ liveSkip: m.e?.html_meta?.liveSkip, vivants: m.vivants.map((u) => new URL(u).pathname) })})`,
+  );
+  ok(
+    !!vivantE && String(vivantE.html).includes(`${AUTRE} vous répond`),
+    'page E : son enregistrement n’est pas réécrit, le nom déjà visible reste écrit tel quel',
+  );
+
   // ===== Base pas encore à jour : la capture n'est pas perdue =====
   const v = await capturer(false, true);
   ok(

@@ -102,6 +102,9 @@ const fr = {
     externalLinks: 'Visibles, mais ils ne s’ouvrent pas\u00a0: le visiteur reste dans la démo',
   },
   pagesReady: 'Prêtes à l’envoi',
+  // Page quittée avant la fin de sa copie (docs/ux/specs/extension-page-non-copiee.md)
+  pagesMissing_one: '1 page n’a pas été copiée',
+  pagesMissing_other: '{{n}} pages n’ont pas été copiées',
   pagesHeavy_one: '1 page trop lourde',
   pagesHeavy_other: '{{n}} pages trop lourdes',
   framesRemoved_one: '1 retiré',
@@ -131,6 +134,7 @@ const fr = {
     kept: 'Gardé',
     ready: 'Prête',
     heavy: 'Trop lourde',
+    missingBefore: 'Une page manque juste avant',
   },
   inPage: 'dans la page',
   fallback: {
@@ -189,6 +193,9 @@ const fr = {
       'Lien vers un autre site, qui ne s’ouvre pas dans la démo. Il ne peut pas être gardé\u00a0: son adresse n’est pas sécurisée (http). Seuls les liens en https peuvent l’être.',
   },
   pageWhyReady: 'La page est copiée en entier. Elle pèse {{size}}, sous la limite de {{max}} par page.',
+  pageWhyMissingBefore:
+    'La page ouverte juste avant celle-ci n’a pas été copiée, car le clic a eu lieu avant la fin de la copie. Pour l’ajouter, refaites ce passage et attendez la fin de la copie.',
+  pageMissingAddress: 'Page manquante\u00a0: {{address}}',
   pageWhyHeavy:
     '«\u00a0{{title}}\u00a0» pèse {{size}}, au-delà des {{max}} permis par page\u00a0: elle ne sera pas envoyée. Retirez-la, ou recapturez-la avec moins de contenu affiché.',
   // NUM-01 : espace insécable entre le nombre et l'unité

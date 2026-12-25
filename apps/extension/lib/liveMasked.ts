@@ -1,3 +1,4 @@
+import { liveHolds } from '@flowdsiml/core';
 import { pairsOf } from './liveCapture';
 import type { LiveSend } from './htmlUpload';
 
@@ -10,6 +11,10 @@ import type { LiveSend } from './htmlUpload';
  * capture sont donc cherchées dans l'enregistrement de CHAQUE page (le lecteur réunit les réponses, les scripts
  * à la demande et les cadres de toutes les pages d'une démo). Une seule trouvée : l'enregistrement de cette page
  * ne part pas, le lecteur montre sa copie fixe. Dans le doute, la copie fixe.
+ *
+ * Assouplissement (même décision, règle écrite dans `packages/core` : `stillHidden`) : une valeur lisible en clair
+ * dans une copie fixe de la capture est déjà montrée au visiteur ; elle ne coupe pas la page vivante des autres
+ * pages. La page où elle est masquée reste vérifiée avec ses propres valeurs. L'appelant fait ce tri.
  *
  * Rien ne sort d'ici : ni la valeur, ni le fichier, ni l'adresse. Seulement oui ou non.
  */
@@ -34,145 +39,15 @@ export function maskedValues(
   return [...out];
 }
 
-// ===== Formes échappées =====
-const NAMED: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
-  nbsp: ' ',
-  agrave: 'à',
-  acirc: 'â',
-  auml: 'ä',
-  aacute: 'á',
-  atilde: 'ã',
-  aring: 'å',
-  aelig: 'æ',
-  ccedil: 'ç',
-  egrave: 'è',
-  eacute: 'é',
-  ecirc: 'ê',
-  euml: 'ë',
-  igrave: 'ì',
-  iacute: 'í',
-  icirc: 'î',
-  iuml: 'ï',
-  ntilde: 'ñ',
-  ograve: 'ò',
-  oacute: 'ó',
-  ocirc: 'ô',
-  otilde: 'õ',
-  ouml: 'ö',
-  oslash: 'ø',
-  oelig: 'œ',
-  ugrave: 'ù',
-  uacute: 'ú',
-  ucirc: 'û',
-  uuml: 'ü',
-  yacute: 'ý',
-  yuml: 'ÿ',
-  szlig: 'ß',
-  Agrave: 'À',
-  Acirc: 'Â',
-  Auml: 'Ä',
-  Aacute: 'Á',
-  Ccedil: 'Ç',
-  Egrave: 'È',
-  Eacute: 'É',
-  Ecirc: 'Ê',
-  Euml: 'Ë',
-  Icirc: 'Î',
-  Iuml: 'Ï',
-  Ntilde: 'Ñ',
-  Ocirc: 'Ô',
-  Ouml: 'Ö',
-  Ugrave: 'Ù',
-  Ucirc: 'Û',
-  Uuml: 'Ü',
-  rsquo: '’',
-  lsquo: '‘',
-  ndash: '–',
-  mdash: '—',
-};
-const point = (n: number) => {
-  try {
-    return String.fromCodePoint(n);
-  } catch {
-    return '';
-  }
-};
-/**
- * Code ou texte, échappements défaits : JavaScript et JSON (`\\u00e9`, `\\u{e9}`, `\\xe9`, `\\'`, `\\/`) puis
- * entités HTML (`&eacute;`, `&#233;`, `&#xe9;`). Sert à chercher, jamais à exécuter ni à envoyer.
- */
-export function decodeCode(text: string): string {
-  return text
-    .replace(
-      /\\u\{([0-9a-fA-F]{1,6})\}|\\u([0-9a-fA-F]{4})|\\x([0-9a-fA-F]{2})|\\(['"`/\\-])/g,
-      (_m, a, b, c, d) => (d !== undefined ? d : point(parseInt(a ?? b ?? c, 16))),
-    )
-    .replace(/&#x([0-9a-fA-F]{1,6});|&#([0-9]{1,7});|&([a-zA-Z]{2,7});/g, (m, hex, dec, name) =>
-      hex !== undefined
-        ? point(parseInt(hex, 16))
-        : dec !== undefined
-          ? point(Number(dec))
-          : (NAMED[name] ?? m),
-    );
-}
-
 // ===== Recherche =====
-const quote = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** Par paquets : une seule expression pour des centaines de valeurs serait trop lourde à compiler. */
-const BATCH = 200;
-/** Mot entier : ni lettre ni chiffre collé avant ou après (« Ana » n'est pas trouvé dans « Analytics »). */
-function finders(values: readonly string[]): RegExp[] {
-  const sorted = [...new Set(values.map((v) => v.trim()).filter((v) => v.length >= MIN))].sort(
-    (a, b) => b.length - a.length,
-  );
-  const out: RegExp[] = [];
-  for (let i = 0; i < sorted.length; i += BATCH)
-    out.push(
-      new RegExp(
-        `(?<![\\p{L}\\p{N}])(?:${sorted
-          .slice(i, i + BATCH)
-          .map(quote)
-          .join('|')})(?![\\p{L}\\p{N}])`,
-        'u',
-      ),
-    );
-  return out;
-}
-
-type Part = Pick<LiveSend, 'html' | 'scripts' | 'modules' | 'chunks' | 'responses'>;
-/** Tous les textes d'un enregistrement : document, scripts, modules, scripts à la demande, réponses. */
-function* textsOf(part: Part): Generator<string> {
-  yield part.html;
-  for (const s of part.scripts) yield s.code;
-  for (const m of part.modules ?? []) yield m.code;
-  for (const c of part.chunks ?? []) yield c.code;
-  for (const r of part.responses) yield r.body;
-}
-
 /**
  * Vrai si une des valeurs reste lisible dans l'enregistrement prêt à l'envoi (déjà passé par `redactLive`), cadres
- * compris, sous sa forme brute ou échappée.
+ * compris, sous sa forme brute ou échappée. La recherche elle-même est celle de `packages/core` (`liveHolds`),
+ * commune à la publication : mot entier, échappements de code et entités HTML décodés.
  */
 export function hasMasked(live: LiveSend, values: readonly string[]): boolean {
-  const find = finders(values);
-  if (!find.length) return false;
-  const seen = (text: string) => {
-    if (!text) return false;
-    if (find.some((re) => re.test(text))) return true;
-    const plain = decodeCode(text);
-    return plain !== text && find.some((re) => re.test(plain));
-  };
-  for (const t of textsOf(live)) if (seen(t)) return true;
-  for (const f of live.frames ?? []) {
-    if (f.fixed && seen(f.fixed)) return true;
-    if (f.live) for (const t of textsOf(f.live)) if (seen(t)) return true;
-  }
-  return false;
+  const wanted = new Set(values.map((v) => v.trim()).filter((v) => v.length >= MIN));
+  return liveHolds(JSON.stringify(live), wanted) !== null;
 }
 
 // ===== Images floutées =====

@@ -387,7 +387,11 @@ export default defineContentScript({
         end(() => {
           toast.hidden = true;
           // r077 : la première page finie, la barre dit « Prête » ; les suivantes ont leur carte « Étape n capturée »
-          if (st?.steps === 1) bubble('ready');
+          const tell = tellSkipped;
+          tellSkipped = null;
+          // Une page manque avant celle-ci : cette alerte passe avant la carte « Étape n capturée »
+          if (tell) tell();
+          else if (st?.steps === 1) bubble('ready');
           else if (st?.steps) card.show({ n: st.steps, label: cardLabel(st, screen) });
         });
         return st?.steps;
@@ -447,6 +451,19 @@ export default defineContentScript({
       for (const el of document.body.querySelectorAll('*')) if (isVisible(el)) seen.add(el);
     }
 
+    /** À dire une fois la copie de cette page finie : la page d'avant n'a pas été copiée. */
+    let tellSkipped: (() => void) | null = null;
+    const showSkipped = (address: string) =>
+      card.info({
+        title: s.htmlSkippedTitle,
+        sub: s.htmlSkippedSub,
+        note: address,
+        button: s.noticeOk,
+        onButton: () => undefined,
+        ms: 0,
+        alert: true,
+        assertive: true,
+      });
     let initial = false;
     /** Copie de départ pas encore prise (page tout juste arrivée, ou qui charge encore) : la prendre maintenant. */
     let copyNow: (() => void) | null = null;
@@ -678,7 +695,7 @@ export default defineContentScript({
     // Code HTTP de la page (pages liées : une page introuvable de la série n'est pas capturée)
     const status = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)
       ?.responseStatus;
-    void send<{ capture: boolean; pages: number; target?: string | null }>({
+    void send<{ capture: boolean; pages: number; target?: string | null; skipped?: string }>({
       type: 'fd:html-ready',
       status,
     }).then((r) => {
@@ -687,6 +704,10 @@ export default defineContentScript({
       void linked?.refresh();
       setCount(r?.pages ?? pages);
       // L60 §1 : l'avertissement HTML s'affiche une fois, dans le popup, et ne recouvre plus la page
+      // La page d'avant a été quittée avant la fin de sa copie : elle manque au parcours, on le dit tout de suite
+      // (carte d'alerte, jusqu'à « Compris »). Le clic de la personne n'a pas été retenu.
+      const missing = r?.skipped;
+      if (missing !== undefined) tellSkipped = () => showSkipped(missing);
       if (r?.capture) {
         // Capture de départ en attente : un clic fait entre-temps ne doit pas produire un doublon
         initial = true;

@@ -740,7 +740,20 @@ geste suivant.
 
 Limite : si la personne clique sur un lien qui quitte la page avant la fin de la copie, sur un site réel la copie
 n'a pas toujours le temps de finir ; la page manque alors au parcours, mais le clic n'est plus rattaché à une
-mauvaise page. Retenir le clic le temps de la copie changerait le comportement du site : non fait, à décider.
+mauvaise page.
+
+Décision du chef : on ne retient pas le clic et on ne le rejoue pas (on ne modifie pas le site capturé). En
+contrepartie, l'auteur le sait (textes UX : `docs/ux/specs/extension-page-non-copiee.md`) :
+
+- le service suit les documents de l'onglet capturé ; quand une page attendue est remplacée sans avoir été copiée,
+  la page suivante est copiée dans tous les cas et garde l'adresse courte de la page manquante (domaine et chemin,
+  sans paramètres, 48 caractères au plus) ;
+- la barre affiche à cette page une carte d'alerte, « La page précédente n'a pas été copiée », avec cette adresse,
+  jusqu'à « Compris » ;
+- l'écran de vérification le dit dans le bilan (« 1 page n'a pas été copiée ») et sur l'étape qui suit le manque
+  (« Une page manque juste avant », avec l'explication et l'adresse). Rien n'est bloqué.
+
+Test : `e2e/html-attente-donnees.e2e.cjs`, 13 contrôles.
 
 Faux positif corrigé au passage : sur la page de connexion d'OrangeHRM, « Forgot your password? » était flouté. Le
 bloc qui le précède ne contient que le bouton « Login », lu comme un libellé d'identifiant. Un bloc fait seulement

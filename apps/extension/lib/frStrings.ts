@@ -427,6 +427,10 @@ export const fr = {
   // r079 : changement dans la même page, clic sans effet, saisie
   htmlScreenChanged: 'Clic sur «\u202f{{label}}\u202f»\u00a0: l’écran a changé',
   htmlScreenChangedNoLabel: 'L’écran a changé',
+  // Page quittée avant la fin de sa copie (docs/ux/specs/extension-page-non-copiee.md)
+  htmlSkippedTitle: 'La page précédente n’a pas été copiée',
+  htmlSkippedSub:
+    'Vous avez cliqué avant la fin de la copie. Pour l’ajouter, revenez-y et attendez la fin de la copie avant de cliquer.',
   htmlNoChange: 'Ce clic n’a rien changé',
   htmlNoStep: 'Aucune étape ajoutée',
   htmlAddAnyway: 'Ajouter quand même',

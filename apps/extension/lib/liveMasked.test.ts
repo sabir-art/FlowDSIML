@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { blurredImage, decodeCode, hasMasked, markRefused, maskedValues } from './liveMasked';
+import { blurredImage, hasMasked, markRefused, maskedValues } from './liveMasked';
 import type { LiveSend } from './htmlUpload';
 
 const live = (over: Partial<LiveSend> = {}): LiveSend => ({
@@ -121,14 +121,6 @@ describe('recherche dans ce qui n’est pas réécrit', () => {
         'c.durand+test@acme.example',
       ]),
     ).toBe(false);
-  });
-});
-
-describe('décodage des échappements du code', () => {
-  it('JavaScript, JSON et entités HTML', () => {
-    expect(decodeCode("L\\u00e9a \\x41 \\u{1F600} l\\'a \\/ &eacute; &#233; &#xE9; &amp; &quot;")).toBe(
-      'Léa A 😀 l\'a / é é é & "',
-    );
   });
 });
 

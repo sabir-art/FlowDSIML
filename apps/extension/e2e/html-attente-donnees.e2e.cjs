@@ -240,6 +240,22 @@ const journal = async () => (await fetch('http://localhost:54400/__log')).json()
   await page.waitForTimeout(500);
   await page.click('#vers-sortie', { noWaitAfter: true });
   await page.locator('#sortie').waitFor({ timeout: 30000 });
+  // La barre le dit dès l'arrivée sur la page suivante (textes UX : docs/ux/specs/extension-page-non-copiee.md)
+  const carte = await page
+    .waitForFunction(
+      () => {
+        const c = [...document.querySelectorAll('[data-fd-ui]')]
+          .map((h) => h.shadowRoot?.querySelector('.card:not([hidden])'))
+          .find(Boolean);
+        return c && /pas été copiée/.test(c.textContent)
+          ? { role: c.getAttribute('role'), texte: c.innerText.replace(/\s+/g, ' ').trim() }
+          : null;
+      },
+      null,
+      { timeout: 15000 },
+    )
+    .then((h) => h.jsonValue())
+    .catch(() => null);
   const pages = await attendre(9, 20000);
   const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/html-review.html'), { timeout: 20000 });
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
@@ -256,12 +272,26 @@ const journal = async () => (await fetch('http://localhost:54400/__log')).json()
             res(
               g.result.map((p) => ({
                 chemin: new URL(p.url).pathname,
-                manqueAvant: p.skippedBefore === true,
+                manqueAvant: typeof p.skippedBefore === 'string' ? p.skippedBefore : null,
               })),
             );
         };
       }),
   );
+  // Écran de vérification : le bilan et l'étape concernée disent qu'une page manque
+  const ecran = await review.evaluate(() => document.querySelector('main').innerText.replace(/\s+/g, ' '));
+  await review.getByRole('button', { name: 'Voir : Pages copiées' }).click();
+  const ligne = review.locator('li.el2', { hasText: 'Sortie' }).first();
+  const statut = await ligne.innerText().catch(() => '');
+  // « Pourquoi ? » de cette ligne (la liste est redessinée à l'ouverture : on relit l'explication par son panneau)
+  await review.locator('button.wy[data-key^="why:page:"]').last().click();
+  const pourquoi = (
+    await review
+      .locator('[id^="why-"]', { hasText: 'juste avant' })
+      .first()
+      .innerText()
+      .catch(() => '')
+  ).replace(/[ \t\n]+/g, ' ');
   await review.click('#send');
   const limite = Date.now() + 40000;
   let copies = [];
@@ -318,18 +348,33 @@ const journal = async () => (await fetch('http://localhost:54400/__log')).json()
     /Bilan : 12 lignes/.test(bilan) && !/gabarit-brut/.test(bilan),
     `page encore vide à l’arrivée (application qui démarre plus tard) : la copie attend qu’elle affiche quelque chose (page : ${/12 lignes/.test(bilan)}, gabarit : ${/gabarit-brut/.test(bilan)})`,
   );
+  const hote = new URL(SITE).host;
   ok(
     !gardees.some((g) => g.chemin === '/galerie') &&
       gardees
         .filter((g) => g.manqueAvant)
         .map((g) => g.chemin)
-        .join() === '/sortie',
-    `page quittée avant la fin de sa copie : elle manque, la page suivante est copiée et le sait (marquées : ${
-      gardees
-        .filter((g) => g.manqueAvant)
-        .map((g) => g.chemin)
-        .join() || 'aucune'
-    } ; galerie copiée : ${gardees.some((g) => g.chemin === '/galerie')})`,
+        .join() === '/sortie' &&
+      gardees.find((g) => g.chemin === '/sortie')?.manqueAvant === `${hote}/galerie`,
+    `page quittée avant la fin de sa copie : elle manque, la page suivante est copiée et le sait (${JSON.stringify(gardees.filter((g) => g.manqueAvant))} ; galerie copiée : ${gardees.some((g) => g.chemin === '/galerie')})`,
+  );
+  ok(
+    carte?.role === 'alert' &&
+      carte.texte ===
+        `La page précédente n’a pas été copiée Vous avez cliqué avant la fin de la copie. Pour l’ajouter, revenez-y et attendez la fin de la copie avant de cliquer. ${hote}/galerie Compris`,
+    `barre, à l’arrivée sur la page suivante : carte d’alerte avec l’adresse de la page manquante (${JSON.stringify(carte)})`,
+  );
+  ok(
+    /1 page n’a pas été copiée/.test(ecran),
+    `écran de vérification, bilan : « 1 page n’a pas été copiée » (${(/Pages copiées.{0,80}/.exec(ecran) ?? [''])[0]})`,
+  );
+  ok(
+    /Une page manque juste avant/.test(statut) &&
+      pourquoi.includes(
+        'La page ouverte juste avant celle-ci n’a pas été copiée, car le clic a eu lieu avant la fin de la copie. Pour l’ajouter, refaites ce passage et attendez la fin de la copie.',
+      ) &&
+      pourquoi.includes(`Page manquante\u00a0: ${hote}/galerie`),
+    `écran de vérification, étape qui suit le manque : statut, explication et adresse (${statut.replace(/\s+/g, ' ').slice(0, 90)})`,
   );
   ok(
     copies.filter(attente).length === 0,
