@@ -70,3 +70,13 @@ Oui, avec une image par cas, en clair et en sombre :
     - la ligne d'aide devient « L'envoi est en cours : les captures ne peuvent plus être modifiées ici. Vous pourrez les reprendre dans l'éditeur. » ;
     - « Annuler la capture » devient « Arrêter l'envoi ».
 - **Validation :** A1, A2 et A3 sont OK quand la CI de 7533355a sera verte. A4 attend A4-b.
+
+## A4-b, arrêt voulu de l'envoi (3954b11b), décisions du 25/12
+
+- Textes du dev validés :
+  - « Vous avez arrêté l'envoi après 1 image sur 3. » ;
+  - « Vous avez arrêté l'envoi. Rien n'a été envoyé. ».
+- Après un arrêt voulu, le bouton dit « Reprendre l'envoi ». « Réessayer » reste réservé à l'échec.
+- Les outils restent inactifs dès qu'au moins une image est partie. Si rien n'a été envoyé, l'écran revient à son état normal : « Envoyer », « Annuler la capture » et les outils actifs.
+- Un arrêt demandé pendant la dernière image laisse l'envoi se terminer normalement.
+- Le singulier est accordé (« 1 image sur 26 »).
