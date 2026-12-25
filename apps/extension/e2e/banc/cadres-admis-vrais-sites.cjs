@@ -11,7 +11,7 @@
  *  - à la relecture : les cadres présents, leur taille à l'écran, et les demandes qui sortent.
  *
  * Hors CI (réseau). Rien de payant, aucune connexion. Les images restent hors du dépôt (SHOTS_DIR).
- * Usage : node e2e/banc/cadres-admis-vrais-sites.cjs [SITES=bootstrap,uikit] [CHUNKS=1] [SHOTS_DIR=…] [RAPPORT=…]
+ * Usage : node e2e/banc/cadres-admis-vrais-sites.cjs [SITES=bootstrap,uikit] [CHUNKS=1] [SHOTS_DIR=…] [RAPPORT=…] [VIVANT=fichier hors dépôt]
  *   (build WXT_E2E=1, faux Supabase). CHUNKS=1 allume aussi les scripts chargés à la demande (L23).
  */
 const { chromium } = require('playwright');
@@ -163,7 +163,9 @@ async function relire(b, live, shot, outils) {
   for (const f of page.frames()) {
     const vus = await f
       .evaluate(() =>
-        [...document.querySelectorAll('iframe[src]')].map((x) => ({
+        // Tous les cadres, pas seulement `iframe[src]` : un lecteur créé par un script (API YouTube) n'a pas
+        // d'attribut `src` écrit, le lecteur le remplace par son encart et ne rend l'adresse qu'à la lecture.
+        [...document.querySelectorAll('iframe')].map((x) => ({
           src: x.getAttribute('src'),
           w: Math.round(x.getBoundingClientRect().width),
           h: Math.round(x.getBoundingClientRect().height),
@@ -179,7 +181,7 @@ async function relire(b, live, shot, outils) {
   for (const f of page.frames()) {
     const el = await f.frameElement().catch(() => null);
     if (!el) continue;
-    const src = await el.getAttribute('src').catch(() => null);
+    const src = await el.evaluate((x) => x.getAttribute('src')).catch(() => null);
     if (!/^https:/.test(src ?? '')) continue;
     n += 1;
     await el.scrollIntoViewIfNeeded().catch(() => undefined);
@@ -266,6 +268,7 @@ async function relire(b, live, shot, outils) {
       // Scripts gardés : adresses, pour savoir si un lecteur créé par un script pourra être rejoué
       r.scripts = (c.vivant.scripts ?? []).map((x) => String(x.source).slice(0, 90));
       r.chunks = c.vivant.chunks ? c.vivant.chunks.map((x) => String(x.url).slice(0, 90)) : null;
+      if (process.env.VIVANT) fs.writeFileSync(process.env.VIVANT, JSON.stringify(c.vivant));
       r.relecture = await relire(b, c.vivant, SHOTS ? path.join(SHOTS, `${site.id}-relecture.png`) : null, {
         buildLiveHost,
         FRAME_SANDBOX,
