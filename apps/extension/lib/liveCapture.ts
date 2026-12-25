@@ -11,7 +11,7 @@
 import { classifyRemoved, labelType, matchText, neutralText, plausibleValue } from '@flowdsiml/core';
 
 import { collectChunks, type LiveChunk } from './liveChunks';
-import { markFrames, type RawFrame } from './liveFrames';
+import { keepEmbeds, markFrames, type RawFrame } from './liveFrames';
 
 export type LiveKind = 'image' | 'font' | 'css' | 'js' | 'data';
 export type LiveFetch = (url: string, kind: LiveKind) => Promise<string | null>;
@@ -182,6 +182,8 @@ export async function collectLive(opts: {
   later?: readonly string[];
   /** L20 : cadres écrits dans la source à laisser en place, marqués (id, adresse de leur attribut `src`). */
   marks?: ReadonlyArray<{ id: string; src: string }>;
+  /** 0.4.5 : garder les cadres écrits vers une vidéo ou une carte admise. Absent : ils sont retirés. */
+  embeds?: boolean;
 }): Promise<LiveRaw | null> {
   if (!opts.source) return null;
   const doc = new DOMParser().parseFromString(opts.source, 'text/html');
@@ -191,9 +193,11 @@ export async function collectLive(opts: {
     : opts.pageUrl;
   // L20 : les cadres gardés restent à leur place sous une marque ; tous les autres sont retirés
   markFrames(doc, base, opts.marks ?? []);
-  doc
-    .querySelectorAll('base, meta[http-equiv], iframe:not([data-fd-frame]), frame, object, embed, noscript')
-    .forEach((e) => e.remove());
+  // 0.4.5 : les cadres écrits vers une vidéo ou une carte admise restent aussi, adresse canonique
+  const embeds = opts.embeds ? keepEmbeds(doc, base) : new Set<Element>();
+  for (const el of [...doc.querySelectorAll('iframe')])
+    if (!el.hasAttribute('data-fd-frame') && !embeds.has(el)) el.remove();
+  doc.querySelectorAll('base, meta[http-equiv], frame, object, embed, noscript').forEach((e) => e.remove());
 
   // Scripts : marques à leur place ; les données (JSON) restent écrites, elles ne s'exécutent pas
   const scripts: LiveScript[] = [];

@@ -1701,6 +1701,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-cadres.e2e.cjs | tee /tmp/e2e-ext-html-cadres.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-cadres.log
+      - name: '0.4.5 : cadres écrits vers une vidéo ou une carte admise gardés dans l’enregistrement vivant (adresse canonique, attributs sûrs)'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-cadres-admis.e2e.cjs | tee /tmp/e2e-ext-html-cadres-admis.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-cadres-admis.log
       - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
         if: always()
         env:

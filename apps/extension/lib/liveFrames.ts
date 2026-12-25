@@ -1,3 +1,4 @@
+import { embedFrame } from '@flowdsiml/core';
 import type { LiveRaw } from './liveCapture';
 
 /**
@@ -130,6 +131,33 @@ export function markFrames(
     mark.setAttribute('data-fd-frame', m!.id);
     el.replaceWith(mark);
   }
+}
+
+// ===== Cadres d'un autre site admis : vidéos et cartes =====
+/** Attributs qu'un cadre admis garde, en plus de son adresse canonique. */
+const EMBED_ATTRS = ['id', 'title', 'class', 'style', 'width', 'height'];
+
+/**
+ * Dans le document source : un cadre écrit vers une vidéo ou une carte admise (`embedFrame`, liste commune de
+ * `packages/core`) reste à sa place, avec son adresse canonique et ses attributs sûrs seulement. Rend les cadres
+ * gardés ; l'appelant retire tous les autres. La décision n'est jamais prise ici : la liste n'existe qu'à un endroit.
+ */
+export function keepEmbeds(doc: Document, base: string): Set<Element> {
+  const kept = new Set<Element>();
+  for (const el of [...doc.querySelectorAll('iframe[src]')]) {
+    if (el.hasAttribute('data-fd-frame')) continue;
+    const embed = embedFrame(el.getAttribute('src') ?? '', base);
+    if (!embed) continue;
+    const clean = doc.createElement('iframe');
+    clean.setAttribute('src', embed.src);
+    for (const name of EMBED_ATTRS) {
+      const v = el.getAttribute(name);
+      if (v !== null) clean.setAttribute(name, v);
+    }
+    el.replaceWith(clean);
+    kept.add(clean);
+  }
+  return kept;
 }
 
 // ===== Enregistrement vivant de chaque cadre =====

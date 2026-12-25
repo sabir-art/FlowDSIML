@@ -322,3 +322,47 @@ describe('blocs de données de la page (<script type="application/json">) : gard
     expect(redactLive(raw, []).html).not.toContain('helene.martin');
   });
 });
+
+describe('cadres d’un autre site admis (vidéo, carte) : gardés à leur place, adresse canonique (0.4.5)', () => {
+  const page = (cadres: string) =>
+    `<!doctype html><html><head><title>t</title></head><body><h1>Aide</h1>${cadres}<script src="/app.js"></script></body></html>`;
+  const get = async (_u: string, kind: string) => (kind === 'js' ? 'app()' : null);
+  const cadres = (html: string) => html.match(/<iframe[^>]*>/g) ?? [];
+  const SOURCE = page(
+    '<iframe id="v" class="video" title="Présentation" width="560" height="315" style="border:0" ' +
+      'src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&si=suivi" allow="autoplay; camera" allowfullscreen ' +
+      'sandbox="allow-scripts allow-same-origin" referrerpolicy="unsafe-url" onload="x()" srcdoc="&lt;p&gt;x&lt;/p&gt;" name="n"></iframe>' +
+      '<iframe src="//www.openstreetmap.org/export/embed.html?bbox=2.2,48.8,2.4,48.9&layer=mapnik&suivi=1" width="300" height="200"></iframe>' +
+      '<iframe src="https://pub.autre.example/bandeau"></iframe>' +
+      '<iframe src="http://www.youtube.com/embed/dQw4w9WgXcQ"></iframe>' +
+      '<iframe src="https://www.youtube.com/embed/pas-un-identifiant-valable"></iframe>' +
+      '<iframe data-fd-frame="f1" src="https://pub.autre.example/faux"></iframe>',
+  );
+
+  it('réglage allumé : vidéo et carte gardées, adresse canonique, attributs sûrs seulement', async () => {
+    const raw = await collectLive({
+      source: SOURCE,
+      pageUrl: 'https://app.acme.example/aide',
+      recorded: [],
+      get,
+      embeds: true,
+    });
+    expect(cadres(raw!.html)).toEqual([
+      '<iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" id="v" title="Présentation" class="video" style="border:0" width="560" height="315">',
+      '<iframe src="https://www.openstreetmap.org/export/embed.html?bbox=2.2%2C48.8%2C2.4%2C48.9&amp;layer=mapnik" width="300" height="200">',
+      // Vidéo à l'identifiant illisible : gardée, le lecteur dira « Vidéo non disponible dans la démo »
+      '<iframe src="https://www.youtube-nocookie.com/embed/">',
+    ]);
+    expect(raw!.html).not.toMatch(/autre\.example|suivi|autoplay|sandbox|srcdoc|onload|allow|data-fd-frame/);
+  });
+
+  it('réglage éteint : aucun cadre, comme avant', async () => {
+    const raw = await collectLive({
+      source: SOURCE,
+      pageUrl: 'https://app.acme.example/aide',
+      recorded: [],
+      get,
+    });
+    expect(cadres(raw!.html)).toEqual([]);
+  });
+});

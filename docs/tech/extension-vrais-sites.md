@@ -583,3 +583,22 @@ test (`lib/liveCapture.test.ts`) et corrigé :
   « intl-tel-input » faisait remplacer une valeur de configuration. Contrôlé sur la démo : la configuration du
   chargeur ressort identique sur les cinq écrans.
 
+### 0.4.5 : cadres écrits vers une vidéo ou une carte admise
+
+Décision du chef (24 décembre), contrat du dev : un `<iframe>` écrit dans le document source vers une vidéo ou une
+carte admise reste à sa place dans l'enregistrement vivant. La liste des services et la décision sont celles de
+`packages/core` (`embedFrame`), importées sans copie : le lecteur et la réception appliquent la même.
+
+- Ce qui reste du cadre : son adresse **canonique** (rendue par `embedFrame` : ni paramètre de suivi, ni lecture
+  automatique) et les attributs id, title, class, style, width et height. Rien d'autre (ni `allow`, ni `sandbox`,
+  ni `srcdoc`, ni `name`).
+- Une vidéo dont l'identifiant est illisible est gardée, adresse arrêtée à `/embed/` : le lecteur montre « Vidéo non
+  disponible dans la démo ».
+- Tout autre cadre d'un autre site est retiré, comme avant. Les cadres du même site suivent L20.
+- Un seul niveau : un cadre admis écrit dans un cadre du même site n'est pas gardé.
+- `lib/liveFrames.ts` (`keepEmbeds`), appelé par `collectLive`. **Réglage éteint dans le paquet**
+  (`WXT_LIVE_EMBEDS=1` au build pour l'allumer). Éteint, aucun cadre, comme avant.
+- Tests : `lib/liveCapture.test.ts` (vidéo, carte, http refusé, identifiant illisible, fausse marque) et
+  `e2e/html-cadres-admis.e2e.cjs` (5 contrôles, rouge avant ; les sites de vidéo et de carte y sont joués par le
+  test, aucune requête ne sort).
+
