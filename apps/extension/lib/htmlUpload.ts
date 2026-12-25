@@ -52,6 +52,8 @@ export type SendPage = PendingHtmlPage & {
   keepLinks?: Array<{ sel: string; href: string; label: string }>;
   /** Sandbox v2 : enregistrement vivant de la page. */
   liveSend?: LiveSend;
+  /** L'enregistrement vivant n'est pas envoyé : une valeur masquée y resterait lisible (lib/liveMasked.ts). */
+  liveSkip?: 'masked';
 };
 /** Lien gardé que le serveur a refusé (adresse signalée) : dit sur l'écran de fin d'envoi (§2.4). */
 export interface DroppedLink {
@@ -339,6 +341,8 @@ export async function sendHtml(
         blurred: p.blurred,
         canvases: p.canvases,
         ...(live ? { live: live.live } : {}),
+        // Dit seulement que la page n'a pas d'enregistrement vivant, et pourquoi : jamais la valeur ni son fichier
+        ...(p.liveSkip ? { liveSkip: p.liveSkip } : {}),
       } as unknown as NonNullable<Json>,
     });
     // Second filet : étape insérée entre la lecture et maintenant (doublon reconnu par la base)

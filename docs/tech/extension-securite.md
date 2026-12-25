@@ -134,3 +134,35 @@ choix assumés, ou des points qui dépendent d'une autre partie du produit.
 - La console de l'extension ne dit plus rien de technique. Pour diagnostiquer un problème chez une personne, il
   faut une construction de test, ou le message affiché à l'écran.
 
+
+## 8. Valeurs masquées et page vivante (0.4.6, décision du chef du 25 décembre)
+
+Règle : ce que l'auteur masque dans la copie fixe ne doit pas être lisible dans la page vivante de la même démo.
+
+- L'enregistrement vivant réécrit le document, les scripts écrits dans la page et les réponses. Il ne réécrit pas les
+  fichiers de code du site (scripts externes, modules, scripts chargés à la demande).
+- Avant l'envoi (`lib/liveMasked.ts`, appelé par l'écran de vérification), les valeurs masquées de **toute** la
+  capture sont cherchées dans l'enregistrement de **chaque** page, cadres compris : le lecteur réunit les réponses
+  et le code de toutes les pages d'une démo. Les valeurs que l'auteur garde (« Garder ») ne sont pas cherchées.
+- D'abord, chaque enregistrement est réécrit avec les valeurs masquées de toute la capture, et plus seulement celles
+  de sa page : une application d'une seule page porte souvent les mêmes données sur tous ses écrans. La recherche
+  vient ensuite, sur le résultat : il ne reste à trouver que ce qui n'a pas pu être réécrit.
+- Formes cherchées : texte brut, échappements JavaScript et JSON (`\u00e9`, `\u{e9}`, `\xe9`, `\'`, `\/`), entités
+  HTML (`&eacute;`, `&#233;`, `&#xe9;`).
+- Valeurs de 3 caractères au moins (comme le remplacement dans le texte), en mot entier : un prénom court n'est pas
+  « trouvé » au milieu d'un autre mot.
+- Une image floutée dans la copie fixe (ou un élément flouté qui contient une image) vaut la même chose : la page
+  vivante la rechargerait nette.
+- Si une valeur est trouvée, ou une image floutée : l'enregistrement vivant de cette page **n'est pas envoyé**.
+  L'étape porte `html_meta.liveSkip: 'masked'`, `html_live_path` reste vide, le lecteur montre la copie fixe.
+- Rien d'autre ne sort du navigateur : ni la valeur, ni le fichier où elle est, ni son adresse, ni dans les journaux.
+- Dans le doute, la copie fixe : une valeur courante peut se trouver par hasard dans du code, la page perd alors sa
+  version vivante, jamais l'inverse.
+
+Tests : `lib/liveMasked.test.ts` (10 cas) et `e2e/html-vivant-masque.e2e.cjs` (7 contrôles : valeur dans un fichier
+de code, valeur d'une autre page sous forme échappée, page sans rien, valeur gardée par l'auteur). `e2e/html-spa.e2e.cjs`
+couvre la réécriture commune : une valeur masquée sur un écran, écrite dans la page de tous les autres, et les
+quatre pages gardent leur enregistrement vivant.
+
+Limite connue : l'écran de vérification annonce encore « scripts gardés et rejoués » pour toute la capture, même
+quand une page part sans enregistrement vivant. Texte à revoir avec la lead UX.

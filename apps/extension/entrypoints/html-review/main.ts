@@ -48,6 +48,7 @@ import { restorePii } from '@/lib/htmlKeep';
 import { applyWidgets } from '@/lib/htmlWidgets';
 import { sendHtml, type HtmlDemoKind, type SendPage } from '@/lib/htmlUpload';
 import { keptValues, pairsOf, readableText, redactLive } from '@/lib/liveCapture';
+import { blurredImage, hasMasked, maskedValues } from '@/lib/liveMasked';
 import { fixedFrame } from '@/lib/liveFrames';
 import { rs } from '@/lib/reviewStrings';
 import { supabase } from '@/lib/supabase';
@@ -938,6 +939,18 @@ function toSend(): SendPage[] {
   const readable = active()
     .map((x) => readableText(x.html))
     .join(' ');
+  // Valeurs masquées de TOUTE la capture (hors valeurs gardées sur leur page). Le lecteur réunit les réponses et
+  // le code de toutes les pages d'une démo : chaque enregistrement est donc réécrit avec ces valeurs, pas
+  // seulement avec celles de sa page, puis vérifié (lib/liveMasked.ts)
+  const keptOf = (p: PendingHtmlPage) =>
+    (p.removed ?? []).filter((it) => it.group === 'pii' && kept.has(keyOf(p, it))).map((it) => it.id);
+  const masked = maskedValues(active().map((p) => ({ piiOriginals: p.piiOriginals, kept: keptOf(p) })));
+  const seenPair = new Set<string>();
+  const allPairs = active()
+    .flatMap((p) => pairsOf(p.piiOriginals, new Set(keptOf(p))))
+    .filter(([o]) => !seenPair.has(o) && !!seenPair.add(o))
+    // Les plus longues d'abord : « Camille Durand » avant « Durand »
+    .sort((a, b) => b[0].length - a[0].length);
   return active()
     .filter((p) => !p.tooBig)
     .map((p) => {
@@ -957,12 +970,7 @@ function toSend(): SendPage[] {
       // les données gardées ; tous les scripts gardés (le lecteur les exécute tous)
       const liveSend = raw
         ? (() => {
-            const r = redactLive(
-              raw,
-              pairsOf(p.piiOriginals, new Set(pii)),
-              readable,
-              keptValues(p.piiOriginals, new Set(pii)),
-            );
+            const r = redactLive(raw, allPairs, readable, keptValues(p.piiOriginals, new Set(pii)));
             const part = (x: typeof r) => ({
               html: x.html,
               scripts: x.scripts.map((sc) => ({ ...sc, keep: true })),
@@ -978,14 +986,7 @@ function toSend(): SendPage[] {
               const fixed = fixedFrame(html, f.box, f.css);
               const live =
                 f.live && f.url
-                  ? part(
-                      redactLive(
-                        f.live,
-                        pairsOf(p.piiOriginals, new Set(pii)),
-                        readable,
-                        keptValues(p.piiOriginals, new Set(pii)),
-                      ),
-                    )
+                  ? part(redactLive(f.live, allPairs, readable, keptValues(p.piiOriginals, new Set(pii))))
                   : null;
               if (!live && !fixed) return [];
               return [
@@ -1001,9 +1002,13 @@ function toSend(): SendPage[] {
             return { url: r.url, ...part(r), ...(raw.frames ? { frames } : {}) };
           })()
         : undefined;
+      // Une valeur masquée reste lisible dans l'enregistrement (code du site, autre page), ou une image est
+      // floutée : il ne part pas, le lecteur montrera la copie fixe de cette page (lib/liveMasked.ts)
+      const skip = !!liveSend && (blurredImage(html) || hasMasked(liveSend, masked));
       return {
         ...page,
-        liveSend,
+        liveSend: skip ? undefined : liveSend,
+        ...(skip ? { liveSkip: 'masked' as const } : {}),
         html,
         security: { ...p.security, piiReplaced: Math.max(0, (p.security?.piiReplaced ?? 0) - restored) },
         keepLinks: mine
