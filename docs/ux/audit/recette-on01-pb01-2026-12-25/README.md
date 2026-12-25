@@ -37,3 +37,19 @@ Date : 2026-12-25.
 - **PB-01 (11208e31) :** validé. PB-02, PB-03 et PB-04 restent ouverts. Les choix du dev sont acceptés :
   - l'encart des différences n'apparaît qu'à une nouvelle publication ;
   - le bilan s'ouvre d'office s'il reste une détection non floutée ou des images importées non analysées.
+
+## Recette de la poussée 7975e6b1..551442b4 (SH-01, SH-02, ON-02 à ON-04, PB-02 à PB-04)
+
+- **Banc :** partager-publier (40 ok), adresse-demo (14 ok) et publier-fenetre (27 ok), en clair et en sombre, avec captures ; Démos neuf à 1440 et 390 px. Aucun échec, aucun débordement.
+- **SH-01 :** conforme à la maquette 243090b0b.
+  - « Partager » s'ouvre sur « Accès » et les autres onglets sont grisés (aria-disabled).
+  - Puis viennent l'encart « pas encore en ligne », les cartes (domaine coché, avec ses domaines), le lien des réglages avancés et « Publier » collé en bas. À 390 px, même ordre et bouton en pleine largeur.
+  - Choix du dev acceptés : « Publier » attend, avec sa raison, tant que l'accès n'est pas enregistré ; publier à 390 px ouvre Partager ; « Ouvrir » et « Envoyer » restent en icônes.
+- **Après publication :** « Copier le lien » est en tête, le lien est raccourci, la carte d'accès est en place, et le toast du mot de passe s'affiche.
+- **SH-02 :** il y a un seul champ, « Nom dans l'adresse », avec l'aperçu sous le champ.
+  - **SH-03 (P2) :** le champ « Lien de la démo » affiche `…/l/accueil-rh-nJ4zie`, alors que l'aperçu dessous affiche `…/#/l/accueil-rh-nJ4zie`. La même adresse apparaît donc sous deux formes. Règle : l'adresse affichée doit fonctionner si on la recopie à la main. Le champ montre la même forme que l'aperçu, et la copie aussi, sauf si les deux formes ouvrent bien la démo (à vérifier dans le lecteur).
+- **ON-02 à ON-04 :** conformes.
+  - 390 px : le lien « Prise en main · 0/6 » est sous les boutons, et « Nouvelle » de l'en-tête passe dans « ⋯ ». J'accepte, puisque c'est la règle du 24/12.
+  - 1440 px : le bouton de l'en-tête est en secondaire, et « à gauche » ne se coupe plus.
+- **PB-02 à PB-04 :** conformes. PB-03 suit D12 et D20. PB-04 était déjà juste à l'affichage, et un test est ajouté.
+- **Validation :** OK, sauf SH-03, quand la CI de 551442b4 sera verte.
