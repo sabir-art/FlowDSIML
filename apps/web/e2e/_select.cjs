@@ -55,4 +55,24 @@ async function optionsOf(select, { disabled = false, raw = false } = {}) {
   return raw ? kept : kept.map((o) => o.label);
 }
 
-module.exports = { pick, picked, pickedLabel, optionsOf };
+// Choix segmenté, qui devient une liste déroulante du même nom sous 480 px : les mêmes gestes pour les deux formes
+/** Choisit `option` (libellé exact) dans le choix `name`. */
+async function choisir(root, name, option) {
+  const seg = root.getByRole('radiogroup', { name });
+  if (await seg.count()) return seg.getByRole('radio', { name: option, exact: true }).click();
+  return pick(root.getByRole('combobox', { name }), option);
+}
+/** Libellé choisi dans le choix `name`. */
+async function choisi(root, name) {
+  const seg = root.getByRole('radiogroup', { name });
+  if (await seg.count()) return (await seg.locator('[aria-checked="true"]').innerText()).trim();
+  return (await root.getByRole('combobox', { name }).innerText()).trim();
+}
+/** Libellés proposés par le choix `name`. */
+async function choixDe(root, name) {
+  const seg = root.getByRole('radiogroup', { name });
+  if (await seg.count()) return seg.getByRole('radio').allInnerTexts();
+  return optionsOf(root.getByRole('combobox', { name }));
+}
+
+module.exports = { pick, picked, pickedLabel, optionsOf, choisir, choisi, choixDe };
