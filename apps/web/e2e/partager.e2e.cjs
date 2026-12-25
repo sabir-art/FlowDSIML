@@ -286,7 +286,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       'Lien : plus d’interrupteur « Accès public » ; plus de mode Formation (il est dans Diffuser)',
     );
     // Copie du lien
-    const link = await d.locator('#sh-pub').inputValue();
+    // SH-02 : raccourci dans le champ, entier dans l'infobulle
+    const link = await d.locator('#sh-pub').getAttribute('data-tip');
     const lien = d.locator('#sh-panel-link');
     await lien.getByRole('button', { name: 'Copier le lien', exact: true }).click();
     await lien.locator('.shl-ok', { hasText: 'Copié' }).waitFor();

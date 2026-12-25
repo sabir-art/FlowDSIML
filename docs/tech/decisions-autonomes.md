@@ -4049,3 +4049,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Après la publication, l'ordre devient : réussite, lien, adresse, accès, paramètres d'URL, confirmation RGPD. Le focus
   arrive sur « Copier le lien ».
 - À 390 px, publier ouvre aussi Partager. Avant, un simple message s'affichait et le focus allait sur « Voir la démo ».
+
+## SH-02 : lien lisible et adresse personnalisée (25/12)
+
+- Règle UX : lien raccourci au milieu à l'écran, entier dans l'infobulle, le nom accessible et la copie.
+- Décidé seul : seul un identifiant est coupé ; une adresse personnalisée reste lisible en entier. Ctrl + C dans le
+  champ copie aussi le lien entier.
+- Décidé seul : l'aperçu sous « Nom dans l'adresse » garde « /#/l/ », la vraie forme de l'adresse, car on peut la
+  recopier à la main. La maquette montre une forme sans « # » qui n'existe pas aujourd'hui.
+- « L'ancienne adresse redirige… » n'apparaît que lorsqu'on change un nom déjà enregistré.

@@ -6,6 +6,7 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Copy, ExternalLink, Mail, MessageSquareText, QrCode } from 'lucide-react';
 import { useCopied } from '../../components/useCopied';
+import { shortUrl } from '../../lib/embed';
 import { downloadQrPng } from '../../lib/qrPng';
 
 /** Bouton « Copier le lien » : il reçoit le focus à l'ouverture qui suit une publication. */
@@ -58,8 +59,15 @@ export function DemoLink({
           className="input shl-url"
           readOnly
           disabled={!published}
-          value={url}
+          // SH-02 : raccourci à l'écran ; entier dans l'infobulle, le nom accessible et la copie (Ctrl + C compris)
+          value={shortUrl(url)}
+          aria-label={t('share.demoLinkFull', { url })}
+          data-tip={url}
           onClick={(e) => e.currentTarget.select()}
+          onCopy={(e) => {
+            e.preventDefault();
+            e.clipboardData.setData('text/plain', url);
+          }}
         />
         {published ? (
           <a

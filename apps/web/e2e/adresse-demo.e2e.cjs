@@ -49,10 +49,10 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   ok(!/Bientôt/.test(await page.locator('label[for=sh-slug]').innerText()), 'plus de « Bientôt »');
   ok(await save.isDisabled(), 'enregistrer : désactivé sans saisie');
   ok(
-    /Un suffixe de 6 caractères est ajouté à l’enregistrement, pour que l’adresse reste unique\. L’ancienne adresse redirige vers la démo pendant 90 jours\./.test(
-      sp(await page.locator('#sh-slug-help').innerText()),
-    ),
-    'aide : suffixe et redirection 90 jours',
+    (await page.locator('label[for=sh-slug]').innerText()) === 'Nom dans l’adresse' &&
+      sp(await page.locator('#sh-slug-help').innerText()).trim() ===
+        'Un suffixe de 6 caractères garde l’adresse unique.',
+    'SH-02 : un seul champ, le nom ; aide sur le suffixe',
   );
 
   await field.fill('ab');
@@ -64,17 +64,29 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   await field.fill('Accueil RH');
   ok((await field.inputValue()) === 'accueil-rh', 'saisie normalisée (minuscules, tirets)');
   await page.locator('#sh-slug-state').filter({ hasText: 'Adresse valide.' }).waitFor();
-  ok((await page.locator('.sh-suffix').innerText()).trim() === '-xxxxxx', 'suffixe à venir affiché en gris');
+  const apercu = async () => sp(await page.locator('#sh-slug-help').innerText()).trim();
+  ok(
+    /^\S+\/#\/l\/accueil-rh-xxxxxx · Un suffixe/.test(await apercu()) && !/https?:/.test(await apercu()),
+    `aperçu de l’adresse, suffixe à venir (${await apercu()})`,
+  );
   await shot('l28-01-adresse-saisie');
   await save.click();
   await page.getByText('Adresse enregistrée.').waitFor();
   const a1 = t.demo_addresses.find((x) => !x.retired_at).address;
   ok(/^accueil-rh-[A-Za-z0-9]{6}$/.test(a1), 'adresse enregistrée avec un suffixe base62');
-  ok((await page.locator('#sh-pub').inputValue()).endsWith(`/#/l/${a1}`), 'lien public : nouvelle adresse');
-  ok((await page.locator('.sh-suffix').innerText()).trim() === `-${a1.slice(-6)}`, 'suffixe réel affiché');
+  ok(
+    (await page.locator('#sh-pub').inputValue()).endsWith(`/l/${a1}`) &&
+      (await page.locator('#sh-pub').getAttribute('data-tip')).endsWith(`/#/l/${a1}`),
+    'lien public : nouvelle adresse, lisible en entier',
+  );
+  ok((await apercu()).includes(`/#/l/${a1} · `), 'aperçu : suffixe réel');
   await shot('l28-01-adresse-enregistree');
 
   await field.fill('accueil');
+  ok(
+    (await apercu()).endsWith('L’ancienne adresse redirige vers la démo pendant 90 jours.'),
+    'nom modifié : la redirection de 90 jours est annoncée',
+  );
   await page.locator('#sh-slug-state').filter({ hasText: 'Adresse valide.' }).waitFor();
   await save.click();
   await page.waitForTimeout(300);
