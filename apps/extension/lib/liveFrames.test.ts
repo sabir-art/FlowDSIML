@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
+import { embedOfTag } from '@flowdsiml/core';
 import {
+  backdropFrames,
   collectFrames,
   fixedFrame,
   frameKind,
+  keepEmbeds,
   liveWeight,
+  markBackdrops,
   markFrames,
   sameOrigin,
   FRAME_LIMITS,
@@ -116,5 +120,60 @@ describe('liveFrames (L20) : cadres du même site', () => {
       ['f2', false, 'https://app.acme.example/b'],
       ['f3', false, 'texte_ifr'],
     ]);
+  });
+});
+
+// ===== Vidéos de fond (vivant-video §9, VV-02) =====
+describe('vidéo de fond : décidée sur la page affichée, portée dans l’enregistrement et la copie', () => {
+  const page = (body: string) => new DOMParser().parseFromString(`<body>${body}</body>`, 'text/html');
+  const YT = 'https://www.youtube-nocookie.com/embed/c2pz2mlSfXA';
+
+  it('backdropFrames : seulement les vidéos admises qui ne reçoivent pas les clics', () => {
+    document.body.innerHTML = `
+      <iframe id="fond" src="${YT}?autoplay=1" style="pointer-events:none"></iframe>
+      <iframe id="vraie" src="${YT}"></iframe>
+      <iframe id="pub" src="https://pub.example/x" style="pointer-events:none"></iframe>
+      <iframe id="carte" src="https://www.google.com/maps/embed?pb=x" style="pointer-events:none"></iframe>`;
+    expect(backdropFrames(document, 'https://site.example/').map((f) => f.el.id)).toEqual(['fond']);
+    expect(backdropFrames(document, 'https://site.example/')[0]!.key).toBe('youtube:c2pz2mlSfXA');
+  });
+
+  it('keepEmbeds : la vidéo signalée prend l’adresse « de fond », l’autre garde la sienne', () => {
+    const doc = page(
+      `<iframe src="${YT}?autoplay=1&x=1" class="bg"></iframe><iframe src="https://www.youtube.com/embed/aaaaaaaaaaa"></iframe>`,
+    );
+    const kept = [...keepEmbeds(doc, 'https://site.example/', new Set(['youtube:c2pz2mlSfXA']))];
+    const fond = embedOfTag({ src: YT, tabindex: '-1' })!;
+    expect(fond.decor).toBe(true);
+    expect(kept.map((k) => k.getAttribute('src'))).toEqual([
+      fond.src,
+      'https://www.youtube-nocookie.com/embed/aaaaaaaaaaa',
+    ]);
+    // Rien d'autre que l'adresse canonique et les attributs sûrs : pas de tabindex ni de marque écrite ici
+    expect(kept[0]!.getAttributeNames().sort()).toEqual(['class', 'src']);
+  });
+
+  it('keepEmbeds : une vidéo que la page cache elle-même (aria-hidden, nom en majuscules) est un fond aussi', () => {
+    const doc = page(`<iframe SRC="${YT}" ARIA-HIDDEN="true"></iframe>`);
+    const [k] = [...keepEmbeds(doc, 'https://site.example/')];
+    expect(k!.getAttribute('src')).toBe(embedOfTag({ src: YT, 'aria-hidden': 'true' })!.src);
+    expect(k!.hasAttribute('aria-hidden')).toBe(false);
+  });
+
+  it('keepEmbeds : sans signal, rien ne change', () => {
+    const doc = page(`<iframe src="${YT}?autoplay=1"></iframe>`);
+    expect([...keepEmbeds(doc, 'https://site.example/')][0]!.getAttribute('src')).toBe(YT);
+  });
+
+  it('markBackdrops : tabindex="-1" sur la copie, jamais sur la page du client', () => {
+    document.body.innerHTML = `<div><iframe id="fond" src="${YT}" style="pointer-events:none"></iframe><iframe id="vraie" src="${YT}"></iframe></div>`;
+    const clone = document.body.cloneNode(true) as HTMLElement;
+    const map = new Map<Node, Node>();
+    const live = [...document.body.querySelectorAll('iframe')];
+    const copies = [...clone.querySelectorAll('iframe')];
+    live.forEach((el, i) => map.set(el, copies[i]!));
+    markBackdrops(document, 'https://site.example/', map);
+    expect(copies.map((c) => c.getAttribute('tabindex'))).toEqual(['-1', null]);
+    expect(live.map((c) => c.hasAttribute('tabindex'))).toEqual([false, false]);
   });
 });

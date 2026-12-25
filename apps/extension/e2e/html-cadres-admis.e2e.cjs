@@ -7,7 +7,9 @@
  *  1. la vidéo et la carte restent à leur place, adresse canonique (ni suivi, ni lecture automatique) ;
  *  2. seuls src, id, title, class, style, width et height restent (ni allow, ni sandbox, ni srcdoc) ;
  *  3. le cadre d'un autre site, non admis, ne part pas ;
- *  4. réglage éteint (le paquet tant que le chef ne l'allume pas) : aucun cadre, comme avant.
+ *  4. vidéo de fond (vivant-video §9) : un cadre qui ne reçoit pas les clics part avec l'adresse « de fond » de la
+ *     liste commune ; dans la copie fixe, sa place porte la marque de fond. La page du client n'est pas touchée ;
+ *  5. réglage éteint : aucun cadre, comme avant.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1). Le réglage est allumé par l'essai (`fd.e2e.liveEmbeds`).
  */
 const { chromium } = require('playwright');
@@ -34,7 +36,10 @@ const site = require('http').createServer((req, res) => {
           '<iframe id="v" class="video" title="Présentation" width="400" height="225" style="border:0" allow="autoplay; camera" ' +
           'sandbox="allow-scripts allow-same-origin" src="https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1&si=suivi"></iframe>' +
           '<iframe title="Plan" width="300" height="200" src="https://www.openstreetmap.org/export/embed.html?bbox=2.2,48.8,2.4,48.9&layer=mapnik&suivi=1"></iframe>' +
-          '<iframe width="200" height="100" src="https://pub.autre.example/bandeau"></iframe>',
+          '<iframe width="200" height="100" src="https://pub.autre.example/bandeau"></iframe>' +
+          // Vidéo de fond : rien dans l'adresse ne le dit, seul le rendu (elle ne reçoit pas les clics)
+          '<div style="position:relative;height:120px"><iframe class="fond" width="400" height="120" ' +
+          'style="pointer-events:none" src="https://player.vimeo.com/video/123456?h=abc"></iframe></div>',
       ),
     );
   res.end(
@@ -55,7 +60,7 @@ async function capturer(cadres) {
   });
   // Rien de réel : les sites de vidéo et de carte sont joués ici, aucune requête ne sort
   await ctx.route(
-    /^https:\/\/(www\.youtube(-nocookie)?\.com|www\.openstreetmap\.org|pub\.autre\.example)\//,
+    /^https:\/\/(www\.youtube(-nocookie)?\.com|www\.openstreetmap\.org|player\.vimeo\.com|pub\.autre\.example)\//,
     (r) =>
       r.fulfill({
         status: 200,
@@ -102,6 +107,7 @@ async function capturer(cadres) {
   await page.click('#ouvrir');
   await page.getByText('Tableau de bord').waitFor({ timeout: 30000 });
   const pages = await attendre(2);
+  const touche = await page.evaluate(() => document.querySelector('iframe.fond').hasAttribute('tabindex'));
   const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/html-review.html'), { timeout: 20000 });
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
   const review = await reviewP;
@@ -109,17 +115,16 @@ async function capturer(cadres) {
   await review.click('#send');
   const limite = Date.now() + 40000;
   let vivant = null;
+  let copie = '';
   while (Date.now() < limite && !vivant) {
-    vivant =
-      (await journal())
-        .slice(debut)
-        .filter((l) => l.u.startsWith('/functions/v1/html-ingest') && l.live)
-        .map((l) => l.live)
-        .find((l) => String(l.url).endsWith('/app')) ?? null;
+    const envois = (await journal()).slice(debut).filter((l) => l.u.startsWith('/functions/v1/html-ingest'));
+    vivant = envois.map((l) => l.live).find((l) => l && String(l.url).endsWith('/app')) ?? null;
+    // La copie fixe part dans une demande à part : celle de l'application est la seule à porter le titre du tableau
+    copie = String(envois.map((l) => l.html).find((h) => h && h.includes('Tableau de bord')) ?? '');
     if (!vivant) await new Promise((r) => setTimeout(r, 300));
   }
   await ctx.close();
-  return { pages, vivant };
+  return { pages, vivant, copie, touche };
 }
 
 (async () => {
@@ -136,7 +141,7 @@ async function capturer(cadres) {
   const cadres = doc.match(/<iframe[^>]*>/g) ?? [];
   ok(!!a.vivant, `la page part avec son enregistrement vivant (${a.pages} pages copiées)`);
   ok(
-    cadres.length === 2 &&
+    cadres.length === 3 &&
       /src="https:\/\/www\.youtube-nocookie\.com\/embed\/dQw4w9WgXcQ"/.test(cadres[0]) &&
       /src="https:\/\/www\.openstreetmap\.org\/export\/embed\.html\?bbox=[^"]*&amp;layer=mapnik"/.test(
         cadres[1],
@@ -158,6 +163,19 @@ async function capturer(cadres) {
     !/autre\.example|suivi|autoplay|youtube\.com\/embed/.test(tout),
     'le cadre non admis ne part pas ; ni suivi, ni lecture automatique, ni adresse d’origine',
   );
+
+  // ===== Vidéo de fond =====
+  ok(
+    /src="https:\/\/player\.vimeo\.com\/video\/123456\?background=1"/.test(cadres[2] ?? ''),
+    `vidéo de fond : elle part avec l’adresse « de fond » de la liste commune (${cadres[2]})`,
+  );
+  const places = a.copie.match(/<iframe[^>]*>/g) ?? [];
+  ok(
+    places.some((c) => /class="fond"/.test(c) && /data-tc-video="fond"|tabindex="-1"/.test(c)) &&
+      places.filter((c) => /data-tc-video="fond"|tabindex="-1"/.test(c)).length === 1,
+    `copie fixe : seule la place de la vidéo de fond porte la marque de fond (${places.join(' ')})`,
+  );
+  ok(a.touche === false, 'la page du client n’est pas modifiée (aucun tabindex posé sur son cadre)');
 
   // ===== Réglage éteint : comme avant =====
   const b = await capturer(false);
