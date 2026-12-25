@@ -154,16 +154,14 @@ export const fr = {
   unsentLostRest_other: 'Les {{n}} étapes non envoyées seront perdues.',
   unsentKept_one: 'Celle déjà dans la démo reste.',
   unsentKept_other: 'Les {{done}} déjà dans la démo restent.',
-  unsentYes_one: 'Supprimer l’étape',
-  unsentYes_other: 'Supprimer les {{n}} étapes',
-  unsentYesVideo: 'Supprimer la vidéo',
+  // Un seul mot, « capture », quel que soit le contenu : le nombre d'étapes est dans la phrase (recette 0.4.6, C1)
+  unsentYes: 'Supprimer la capture',
   unsentKeep: 'Annuler',
   // Capture gardée d'un autre compte (une seule place par navigateur) : rien n'en est montré
-  unsentOther: 'Une capture d’un autre compte attend sur ce navigateur',
-  unsentOtherHint:
-    'Elle n’appartient pas au compte connecté. Supprimez-la pour démarrer une nouvelle capture.',
+  unsentOther: 'Capture d’un autre compte',
+  unsentOtherSwitch: 'Changer de compte',
+  unsentOtherHint: 'Elle n’appartient pas à ce compte. Supprimez-la pour en démarrer une nouvelle.',
   unsentOtherLost: 'Elle n’a pas été envoyée : elle sera perdue pour l’autre compte.',
-  unsentOtherYes: 'Supprimer la capture',
   unsentOtherBlocks:
     'Une capture d’un autre compte attend sur ce navigateur. Ouvrez l’extension pour la supprimer avant d’en démarrer une.',
   unsentBlocks:

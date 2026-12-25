@@ -266,7 +266,7 @@ const carte = (popup) =>
   }));
   ok(
     question.vue &&
-      /^Supprimer cette capture.\? Les 2 étapes non envoyées seront perdues\. Celle déjà dans la démo reste\. Supprimer les 2 étapes Annuler$/.test(
+      /^Supprimer cette capture.\? Les 2 étapes non envoyées seront perdues\. Celle déjà dans la démo reste\. Supprimer la capture Annuler$/.test(
         question.texte,
       ) &&
       question.focus === 'unsent-keep' &&

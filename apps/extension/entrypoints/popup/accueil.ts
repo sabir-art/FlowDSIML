@@ -115,5 +115,7 @@ export function initHome() {
   unsent = createUnsentCard({
     spaceName: (id) => spaces.find((s) => s.id === id)?.name ?? '',
     onGone: () => void render(),
+    // Même chemin que « Se déconnecter » du menu : une seule déconnexion dans le popup
+    onSwitch: () => $('logout').click(),
   });
 }
