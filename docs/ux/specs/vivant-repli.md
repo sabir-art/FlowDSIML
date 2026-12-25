@@ -167,3 +167,14 @@ Correction du §6 : ces valeurs sont **remplacées** par des données fictives, 
   - La suppression a son bouton en danger, les deux autres leur bouton primaire.
   - Validation quand la CI de 139883e3 sera verte.
 - **VR-10c validé sur 17301b38 :** CI verte (15 succès), vérifiée par l'UX le 25/12 à 20 h 36 UTC. Le code de l'extension est identique à a9bd4bbb, avec main fusionné. La ligne de colonne (vivant-repli §10) est close.
+
+## 11. Page vivante vide ou cassée dans le lecteur (854af07d, 25/12)
+
+- **Règle :** si la page vivante reste vide, s'efface, reste invisible, montre une erreur, ou se vide après un clic, le lecteur affiche la copie fixe avec la ligne du §3. Il n'y a jamais d'écran blanc, ni de nouveau texte.
+- **Décision du chef, prise avec le dev :** la page vivante ne va plus chercher de scripts sur le site d'origine. Si un clic attend un script absent, ou si un bouton reste sans effet faute de script, la copie fixe prend la place environ 1,5 s après, avec la même ligne.
+- **Accessibilité :**
+  - la ligne est annoncée une seule fois par visite (role=status), puis reste visible sans être réannoncée ;
+  - le focus reste dans la page ;
+  - le visiteur reste sur la même étape.
+- **Recette locale :** e2e/vivant-vide, 38 contrôles passent en clair et en sombre (cas 1 à 10, avec des témoins qui restent vivants). Le test ne produit pas d'images.
+- **Validation :** quand la CI de 854af07d sera verte.
