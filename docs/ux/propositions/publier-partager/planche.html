@@ -1,0 +1,68 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Publier et partager — maquette (PB-01, SH-01, SH-02)</title>
+<style>
+.t-light{--bg:#eef2f6;--surface:#fff;--sunken:#f6f8fa;--border:#e2e8ef;--field:#8a94a2;--text:#080808;--muted:#4f5966;--subtle:#5f6b78;--primary:#a3195b;--psoft:#fbf0f5;--onp:#fff;--ok:#557014;--oksoft:#f1f6e6;--warn:#855104;--wsoft:#fdf3e3;--veil:rgba(8,8,8,.45)}
+.t-dark{--bg:#0b0d10;--surface:#15191f;--sunken:#0f1216;--border:#272e37;--field:#5e6978;--text:#f3f5f8;--muted:#a9b3bf;--subtle:#8a95a3;--primary:#cf86a9;--psoft:#35101f;--onp:#080808;--ok:#aed054;--oksoft:#1d2410;--warn:#f8bb61;--wsoft:#2b2010;--veil:rgba(0,0,0,.6)}
+*{box-sizing:border-box}body{margin:0;font:13px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;background:#d9dee5;color:#111;padding:24px;width:1600px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:26px 0 6px}p.note{margin:0 0 10px;color:#333;max-width:1500px}
+.row{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}.lbl{font:600 12px system-ui;color:#333;margin:0 0 4px}
+.scr{position:relative;background:var(--veil);border:1px solid #b8c0ca;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:20px}
+.w1440{width:720px;height:540px}.w390{width:300px;height:640px;padding:0;align-items:flex-end}
+.dlg{background:var(--surface);color:var(--text);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.25);width:460px;overflow:hidden}
+.w390 .dlg{width:100%;border-radius:14px 14px 0 0}
+.hd{display:flex;align-items:center;gap:10px;padding:16px 18px 8px}.hd b{font-size:16px;flex:1}.x{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+.bd{padding:6px 18px 14px}
+.ico{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--psoft);color:var(--primary);font-weight:700;flex:none}
+.box{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--surface)}
+.warn{background:var(--wsoft);border-color:transparent}.warn b{color:var(--text)}
+.box b{display:block;font-size:13px}.box span{color:var(--muted);font-size:12px}
+.seg{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:9px 11px}
+.opt.on{border-color:var(--primary);background:var(--psoft)}
+.rad{width:16px;height:16px;border-radius:50%;border:2px solid var(--field);flex:none;margin-top:2px}.on .rad{border:5px solid var(--primary)}
+.opt b{display:block;font-size:13px}.opt span{color:var(--muted);font-size:12px}
+.sum{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;padding:8px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.lnk{color:var(--primary);text-decoration:underline;font-size:12px}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;font-size:12.5px}.cb{width:16px;height:16px;border:2px solid var(--field);border-radius:4px;flex:none;margin-top:1px}
+.ft{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--border)}
+.w390 .ft{flex-direction:column-reverse}.w390 .ft .btn{width:100%;justify-content:center}
+.btn{height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--field);display:inline-flex;align-items:center;gap:6px;font-weight:600;background:var(--surface);color:var(--text);font-size:13px;white-space:nowrap}
+.p{background:var(--primary);border-color:var(--primary);color:var(--onp)}.dis{opacity:.5}
+.small{font-size:11.5px;color:var(--subtle)}
+.sh{display:grid;grid-template-columns:150px 1fr;width:640px}.w390 .sh{grid-template-columns:1fr;width:100%}.w390 .nav{display:none}.w390 .sum{flex-direction:column;align-items:flex-start;gap:4px}
+.nav{border-right:1px solid var(--border);padding:12px 8px;background:var(--sunken)}.nav div{padding:7px 9px;border-radius:8px;font-size:12.5px;color:var(--text)}
+.nav .on{background:var(--surface);font-weight:600}.nav .off{color:var(--subtle)}
+.empty{text-align:center;padding:26px 10px}.empty .ico{margin:0 auto 10px;width:40px;height:40px}
+.empty b{display:block;font-size:15px;margin-bottom:4px}.empty .t{color:var(--muted);display:block;margin-bottom:14px}
+.ok{background:var(--oksoft);border-color:transparent}.ok b{color:var(--ok)}
+.link{display:flex;gap:8px;align-items:center;margin:8px 0}.fld{flex:1;height:36px;border:1px solid var(--field);border-radius:9px;display:flex;align-items:center;padding:0 10px;color:var(--text);font-size:12.5px;overflow:hidden;white-space:nowrap}
+.fl{font-weight:600;font-size:12.5px;margin:12px 0 4px;display:block}
+.mini{display:flex;gap:6px}.mini .btn{width:36px;padding:0;justify-content:center}
+</style></head><body>
+<h1>Publier et partager — maquette (D13) · PB-01, SH-01, SH-02</h1>
+<p class="note">Jetons réels, données fictives (Acme, Démo CRM, demos.exemple). Icônes Lucide nommées dans la spec. Pas de barre colorée à gauche. Le dev copie la maquette.</p>
+<div id="out"></div>
+<script>
+const T=['t-light','t-dark'];
+const publier=(t,w,state='ok')=>`<div class="scr ${w} ${t}"><div class="dlg"><div class="hd"><span class="ico">⛨</span><b>Publier « Démo CRM »</b><span class="x">✕</span></div><div class="bd">
+${state==='warn'?`<div class="box warn"><b>À compléter · 1 point</b><span>Étape 2 : aucune bulle. Vous pouvez publier quand même. <span class="lnk">Voir</span></span></div>`:''}
+<div class="lbl" style="color:var(--text);font:600 12.5px system-ui;margin-top:6px">Qui pourra voir la démo ?</div>
+<div class="seg"><div class="opt on"><span class="rad"></span><div><b>Toute personne avec le lien</b><span>Sans connexion. Idéal pour un client ou un partenaire.</span></div></div>
+<div class="opt"><span class="rad"></span><div><b>Avec un mot de passe</b><span>Vous le donnez à qui vous voulez.</span></div></div></div>
+<div class="sum"><span>Vérifications : 1 zone floutée · aucune détection oubliée</span><span class="lnk">Voir le détail</span></div>
+<div class="chk"><span class="cb"></span><span>J’ai relu la démo : elle ne montre aucune donnée personnelle réelle.</span></div>
+</div><div class="ft"><span class="btn">Annuler</span><span class="btn p dis">Publier</span></div></div></div>`;
+const shareNot=(t,w)=>`<div class="scr ${w} ${t}"><div class="dlg" style="width:auto"><div class="hd"><span class="ico">⇪</span><b>Partager « Démo CRM »</b><span class="x">✕</span></div><div class="sh"><div class="nav">${w==='w390'?'':'<div class="on">Lien</div><div class="off">Intégrer</div><div class="off">Liens personnalisés</div><div class="off">Page de la démo</div><div class="off">Accès</div>'}</div><div class="bd"><div class="empty"><span class="ico">◌</span><b>Votre démo n’est pas encore en ligne</b><span class="t">Publiez-la pour obtenir son lien de partage.</span><span class="btn p">Publier</span></div></div></div></div></div>`;
+const shareOk=(t,w)=>`<div class="scr ${w} ${t}"><div class="dlg" style="width:auto"><div class="hd"><span class="ico">⇪</span><b>Partager « Démo CRM »</b><span class="x">✕</span></div><div class="sh"><div class="nav">${w==='w390'?'':'<div class="on">Lien</div><div>Intégrer</div><div>Liens personnalisés</div><div>Page de la démo</div><div>Accès</div>'}</div><div class="bd">
+<div class="box ok"><b>✓ Démo publiée !</b><span>Partagez le lien ou intégrez-la sur votre site.</span></div>
+<span class="fl">Lien de la démo</span><div class="link"><span class="fld">demos.exemple/d/0b5c1f…0001</span></div>
+<div class="link"><span class="btn p">⧉ Copier le lien</span><span class="mini"><span class="btn">✉</span><span class="btn">⌗</span></span></div>
+<span class="fl">Nom dans l’adresse</span><div class="link"><span class="fld" style="color:var(--text)">onboarding-crm</span></div>
+<span class="small">demos.exemple/acme/onboarding-crm-a1b2c3 · Un suffixe de 6 caractères garde l’adresse unique.</span>
+</div></div></div></div>`;
+let o='';
+o+=`<h2>PB-01 · Fenêtre « Publier », 1440 (clair : sans point à compléter ; sombre : avec un point à compléter)</h2><div class="row">${publier('t-light','w1440')}${publier('t-dark','w1440','warn')}</div>`;
+o+=`<h2>PB-01 · 390 px (feuille du bas, boutons pleine largeur)</h2><div class="row">${publier('t-light','w390','warn')}${publier('t-dark','w390')}</div>`;
+o+=`<h2>SH-01 · « Partager » avant la première publication (1440 et 390)</h2><div class="row">${shareNot('t-light','w1440')}${shareNot('t-dark','w390')}</div>`;
+o+=`<h2>SH-01 et SH-02 · « Partager » après publication : lien raccourci, « Copier le lien » en tête, un seul champ pour l’adresse</h2><div class="row">${shareOk('t-dark','w1440')}${shareOk('t-light','w390')}</div>`;
+document.getElementById('out').innerHTML=o;
+</script></body></html>
