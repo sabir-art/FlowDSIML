@@ -151,3 +151,7 @@ Il se fait après « Lire la vidéo ».
   - elle n’est pas dans le bouton « Lire la vidéo » / « Vidéos · n » du lecteur.
 - **Copie fixe :** même fond simple, et non l’encart gris « Vidéo non disponible ».
 - **Recette :** le site du banc en UIkit (fond vidéo) montre un fond sombre uni, sans bouton. Une vidéo YouTube normale de la même page garde « Lire la vidéo ».
+- **Mise à jour du 25/12, après le vrai site UIkit (VV-02) :**
+  - **Décision prise à la capture**, avant le nettoyage de l’adresse, puis notée sur le cadre.
+  - **Critère 1 élargi :** `controls=0` avec au moins un de `loop=1`, `mute=1` ou `autoplay=1`.
+  - **Critère 4 ajouté :** le cadre dépasse son parent en largeur ou en hauteur, et le parent le coupe (`overflow: hidden` ou `clip`).
