@@ -279,7 +279,13 @@ const carte = (popup) =>
     connexion: !document.getElementById('login').hidden,
     session: Object.keys(await chrome.storage.local.get(null)).filter((k) => /^sb-/.test(k)).length,
     texte: document.body.innerText,
+    // La carte du compte qui vient de partir ne doit pas rester en place pour le suivant
+    carte: !document.getElementById('unsent').hidden,
   }));
+  ok(
+    change.carte === false,
+    `hors session : la carte du compte précédent est retirée, le suivant ne la verra pas un instant (carte encore là : ${change.carte})`,
+  );
   ok(
     change.connexion && change.session === 0 && !/a@b\.c/.test(change.texte),
     `« Changer de compte » : déconnecté, écran de connexion, l’autre compte n’est pas nommé (${JSON.stringify({ connexion: change.connexion, session: change.session })})`,

@@ -61,11 +61,17 @@ export async function render() {
     }
     return;
   }
-  if (!(await hasSession())) return signedOut();
+  if (!(await hasSession())) {
+    unsent.clear();
+    return signedOut();
+  }
   // Une fois par ouverture : la session vaut-elle encore ? (déconnexion faite dans l'app)
   if (!aliveChecked) {
     aliveChecked = true;
-    if (!(await sessionAlive())) return signedOut();
+    if (!(await sessionAlive())) {
+      unsent.clear();
+      return signedOut();
+    }
   }
   connect.hide();
   void browser.storage.local.set({ [SIGNED_IN_KEY]: true });
