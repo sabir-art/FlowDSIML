@@ -44,6 +44,27 @@
   - le bouton « Publier » est visible sans défiler à 390 × 844 quand il n’y a rien à compléter ;
   - la fenêtre a une seule case, avec le texte du chef.
 - **SH-01 :**
-  - avant publication, aucun lien, champ ni paramètre n’est montré ;
+  - avant publication, aucun lien ni paramètre d’URL n’est montré. Seul « Accès » reste réglable ;
   - après publication, « Copier le lien » est le premier bouton atteint au clavier.
 - **SH-02 :** le lien est raccourci à l’affichage mais copié en entier.
+
+## Décisions après la maquette (2026-12-25, réponse au dev)
+
+- **« Accès » avant la première publication :** l’onglet reste cliquable, avec son contenu actuel, sans lien ni paramètre d’URL. Ainsi, l’auteur peut restreindre l’accès avant la mise en ligne : sur invitation, un autre domaine ou une date d’expiration. C’est une question de confidentialité, et elle passe avant la règle « onglets grisés » de SH-01. Les autres onglets restent grisés.
+- **Dans Publier,** le lien « Autres réglages d’accès » reste sous les cartes.
+- **Carte cochée à l’ouverture :** c’est l’accès actuel. Une troisième carte apparaît si l’accès actuel est « Sur invitation » ou « Par domaine e‑mail ».
+- **Accès par domaine :**
+  - pas de case en plus : la publication reste en un clic (D20) ;
+  - carte « Par domaine e‑mail » ;
+  - sous-texte « Seules les adresses @agence.example peuvent l’ouvrir, après confirmation par e‑mail. ».
+- **Mot de passe :**
+  - le champ est le même que dans Partager > Accès ;
+  - il est enregistré avant la mise en ligne ;
+  - s’il est refusé, rien n’est publié.
+- **Accès interdit par l’espace :** la carte est grisée, avec la raison actuelle.
+- **Republication :** l’encart « Depuis la version en ligne » reste en haut. Pour une première publication, la ligne « Première publication · n étapes » disparaît.
+- **Bilan :**
+  - il garde toutes ses lignes ;
+  - il se déplie d’office s’il contient une ligne en attention ou des images importées non vérifiées.
+- **Démo dépubliée :** elle garde le bandeau actuel.
+- **ON-01 à 390 px :** la pastille est rangée dans « ⋯ » (r109 B5). Un nouvel utilisateur ne la trouverait pas. Tant que la prise en main n’est ni finie ni fermée, l’état vide de Démos ajoute donc, sous son bouton principal, un lien texte « Prise en main · 0/6 », qui ouvre le tiroir.
