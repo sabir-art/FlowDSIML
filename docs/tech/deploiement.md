@@ -18,6 +18,7 @@ Le workflow `Deploy` se lance tout seul après une CI réussie sur `main`, ou à
 
 - **Lancement automatique** : `Deploy` ne part que si la CI du commit a la conclusion « success ». Une CI rouge ou annulée ne déploie rien.
 - **Lancement à la main** : la tâche `garde` interroge l'API GitHub (jeton du workflow, lecture seule) et cherche une CI réussie sur le commit exact. Sans CI verte, le déploiement est refusé avant toute étape Supabase ou Pages.
+- **Lancement automatique (après une CI verte de main)** : la tâche `garde` vérifie aussi que le commit est encore la tête de `main`. Sinon, rien n'est mis en ligne : la CI du commit plus récent s'en chargera. Sans ce contrôle, une CI lente (celle de nuit, par exemple) finie après un commit plus récent remettait l'ancien commit en ligne, front et fonctions Edge.
 - **Urgence** : cocher `force` au lancement. Le déploiement part sans CI verte, et le résumé du run l'écrit en toutes lettres (commit, compte qui a lancé). Chaque usage de `force` se note dans `docs/tech/decisions-autonomes.md`, avec la raison.
 - La CI dure 15 à 20 minutes (voir `docs/tech/ci.md`) : attendre son résultat est la règle, `force` l'exception.
 
