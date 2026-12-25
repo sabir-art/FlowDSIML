@@ -29,7 +29,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  border-left: 2px solid var(--fd-color-border);
+  border-left: 1px solid var(--fd-color-border);
 }
 /* VR-10a : colonne en partie gardée, deux boutons (« Tout retirer », « Tout garder ») : la dernière colonne s'élargit */
 .rows .gr-two {
