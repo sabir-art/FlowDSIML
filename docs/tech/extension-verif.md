@@ -49,7 +49,12 @@ La 0.4.6 remplace la 0.4.5 et contient tout ce qu'elle apportait (vidéos et car
 - **Lecteurs d'écran.** Les annonces de la barre (nouvel onglet, étape capturée) ne se perdent plus quand
   deux arrivent à la suite.
 
-À vérifier à la main : les points 5.7, 5.8, 5.9, 7.12 et 7.13.
+- **Cartes de la barre plus nettes.** Une carte sans image montre son icône seule, sans bloc gris vide. Une
+  seule carte ou bulle s'affiche à la fois au-dessus de la barre. En barre réduite, le bouton d'une carte passe
+  sous son texte quand la place manque. Dans la carte « Toutes les étapes sont capturées », le seul bouton plein
+  reste le « Terminer » de la barre.
+
+À vérifier à la main : les points 5.7, 5.8, 5.9, 7.7, 7.12 et 7.13.
 
 ## Notes de version (pour la fiche du Chrome Web Store)
 
@@ -219,7 +224,7 @@ d'un onglet.
 | 7.5 | Pendant une capture, fermez l'onglet capturé.                                                                      | La capture s'arrête proprement, sans message d'erreur technique. Si des étapes ont été prises, l'écran de vérification s'ouvre pour les envoyer.                                                              |
 | 7.6 | Coupez le réseau juste avant « Envoyer ».                                                                          | Un message en français dit que l'envoi a échoué (jamais un texte technique en anglais). Vos captures ne sont pas perdues : l'écran de vérification reste ouvert et l'envoi repart quand le réseau est revenu. |
 
-| 7.7 | Pendant une capture, cliquez sur le chevron à droite de « Terminer » (« Réduire la barre »). Cliquez dans la page, changez de page, puis cliquez sur la pastille. | La barre devient une pastille ronde en bas à droite, avec un point rouge et le nombre d'étapes. Le nombre monte à chaque clic. Elle reste réduite sur la page suivante. Un clic sur la pastille rouvre la barre entière. |
+| 7.7 | Pendant une capture, cliquez sur le chevron à droite de « Terminer » (« Réduire la barre »). Cliquez dans la page, changez de page, puis cliquez sur la pastille. | La barre devient une pastille ronde en bas à droite, avec un point rouge et le nombre d'étapes. Le nombre monte à chaque clic. Elle reste réduite sur la page suivante. En barre réduite, la carte « Étape capturée » s'affiche au-dessus de la pastille, entière et lisible, son bouton à côté ou sous le texte. Un clic sur la pastille rouvre la barre entière. |
 | 7.8 | En copie HTML, sur une page de documentation à onglets, cliquez sur deux onglets. | Au premier clic, une bulle dit « Même écran : rien de nouveau à copier. » et propose « Ajouter cette page ». Elle ne revient pas au second clic. |
 | 7.9 | Dans votre application de test, envoyez un formulaire de recherche (l'adresse finit par `?q=…`), en capture d'écran. Dans l'éditeur, regardez l'adresse de l'étape. | L'adresse est celle de la page. Si elle contenait un mot de passe, un jeton ou une adresse e-mail, cette valeur est remplacée par `***`. |
 
