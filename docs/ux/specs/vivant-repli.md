@@ -178,3 +178,9 @@ Correction du §6 : ces valeurs sont **remplacées** par des données fictives, 
   - le visiteur reste sur la même étape.
 - **Recette locale :** e2e/vivant-vide, 38 contrôles passent en clair et en sombre (cas 1 à 10, avec des témoins qui restent vivants). Le test ne produit pas d'images.
 - **Validation :** quand la CI de 854af07d sera verte.
+- **Recette de 1c34ca6e (captures avant et après, clair et sombre) :**
+  - e2e/vivant-vide passe ses 43 contrôles dans les deux thèmes ;
+  - cas 5 et 8 : l'écran d'après garde la page en place, sans blanc. La ligne du §3 apparaît sous la scène, et rien ne saute ;
+  - les témoins du cas 10 restent vivants.
+  - **VR-11a (P3) :** en copie fixe, le bouton « Zones cliquables 0 » apparaît à côté de la ligne. Avec 0 zone, il n'apporte rien et intrigue. Il faut le masquer quand le nombre est 0.
+  - **Validation :** quand la CI de 1c34ca6e sera verte.
