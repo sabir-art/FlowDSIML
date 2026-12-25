@@ -56,6 +56,9 @@ export function PreviewDialog({
   );
   const sent = useRef(samples);
   sent.current = samples;
+  // Lus au moment du message : un nouveau rendu de l'éditeur ne remet pas l'aperçu en chargement
+  const latest = useRef({ startQuiz, startStep, note, onAddZone });
+  latest.current = { startQuiz, startStep, note, onAddZone };
 
   useEffect(() => {
     const d = ref.current;
@@ -69,16 +72,18 @@ export function PreviewDialog({
     setStatus('loading');
     const onMsg = (e: MessageEvent) => {
       if (e.origin !== origin || e.source !== frame.current?.contentWindow) return;
+      const { onAddZone: addZone, ...start } = latest.current;
       if ((e.data as { type?: string })?.type === 'fd:preview-ready') {
         frame.current?.contentWindow?.postMessage(
-          { type: 'fd:preview', manifest, startQuiz, startStep, note, ...sent.current },
+          { type: 'fd:preview', manifest, ...start, ...sent.current },
           origin,
         );
         setStatus('ready');
       }
       // EXT-02 §3.3 : « Ajouter une zone » depuis l'encart « Aucune zone cliquable » de l'aperçu
       const d = e.data as { type?: string; stepId?: unknown };
-      if (d?.type === 'fd:preview-add-zone' && typeof d.stepId === 'string' && !note) onAddZone?.(d.stepId);
+      if (d?.type === 'fd:preview-add-zone' && typeof d.stepId === 'string' && !start.note)
+        addZone?.(d.stepId);
     };
     addEventListener('message', onMsg);
     const timer = setTimeout(() => setStatus((s) => (s === 'loading' ? 'timeout' : s)), 8000);
@@ -86,7 +91,7 @@ export function PreviewDialog({
       removeEventListener('message', onMsg);
       clearTimeout(timer);
     };
-  }, [manifest, origin, device, startQuiz, startStep, note, onAddZone]);
+  }, [manifest, origin, device]);
 
   // Autre choix de valeurs, lecteur déjà ouvert : il reçoit les valeurs et reste sur son étape
   useEffect(() => {

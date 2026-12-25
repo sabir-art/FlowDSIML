@@ -203,8 +203,9 @@ export function Members() {
         can('members.invite') ? (
           // PLAN-01 §1.2 : espace complet, le bouton reste atteignable (aria-disabled) et renvoie à la raison
           <Button
-            // AU-02 : une seule action pleine ; celle de l'état vide tant qu'il est affiché
-            variant={alone ? undefined : 'primary'}
+            // AU-02 : une seule action pleine, celle de l'état vide tant qu'il est affiché ; en contour pendant le
+            // chargement, pour ne pas montrer un bouton plein qui pâlit
+            variant={alone || !members.length ? undefined : 'primary'}
             icon={<UserPlus aria-hidden="true" />}
             aria-disabled={seats.full || undefined}
             aria-describedby={seats.full ? 'team-seats' : undefined}

@@ -144,7 +144,7 @@ export function AccessKeys() {
   };
 
   return (
-    <SettingsShell legacy={false} actions={addButton(keys?.length === 0 ? undefined : 'primary')}>
+    <SettingsShell legacy={false} actions={addButton(keys?.length ? 'primary' : undefined)}>
       <section className="stg-sec ak" aria-labelledby="ak-title" aria-busy={keys === null || undefined}>
         <div className="stg-sec__head">
           <div>
