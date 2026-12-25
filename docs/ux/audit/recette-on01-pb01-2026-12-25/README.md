@@ -1,0 +1,31 @@
+# Recette ON-01 et PB-01, sur claude/dev-mvp 7975e6b18
+
+Date : 2026-12-25.
+- Banc : faux Supabase, compte neuf ; 1440 et 390 px, clair et sombre.
+- Outils : `e2e/publier-fenetre.e2e.cjs`, avec captures (19 ok, en clair comme en sombre).
+- CI de 7975e6b18 : en cours au moment de la recette. La validation finale l'attend.
+
+## ON-01 (bdeade1b) : base conforme
+
+- 390 px : le tiroir ne s'ouvre pas seul. L'accueil vide garde son action.
+- 1440 px : la carte « Prochaine étape » ne répète plus le bouton (« Commencez par votre première démo, à gauche »).
+- Aucun débordement.
+- Encore à livrer, puisque demandé après ce commit :
+  - **ON-02 (P2) :** à 390 px, le lien texte « Prise en main · 0/6 » sous les boutons de l'état vide. La pastille est rangée dans « ⋯ », donc le tiroir est introuvable sans ce lien.
+  - **ON-03 (P3), point 5 de l'arbitrage :** tant que la liste est vide, le bouton de l'en-tête (« Nouvelle démo », ou « Nouvelle » à 390 px) passe en style secondaire. Aujourd'hui, il y a deux boutons pleins à chaque largeur.
+  - **ON-04 (P3) :** « à gauche » passe seul à la ligne dans la carte. Mettre une espace insécable : « à gauche ».
+
+## PB-01 (11208e31d) : conforme à la maquette
+
+- Les cartes « Qui pourra voir la démo ? » et « Autres réglages d'accès » sont en place.
+- Bilan replié avec « Voir le détail ». Il se déplie d'office s'il contient une détection non floutée, avec « Masquer le détail ».
+- Une seule case, avec le texte du chef. « Publier » reste inactif tant qu'elle n'est pas cochée.
+- Mot de passe : le champ s'ouvre dans la carte cochée, avec afficher, copier et l'aide « 8 caractères au moins ».
+- 390 px : feuille du bas. « Publier » est visible sans défiler, en pleine largeur, au-dessus d'« Annuler ».
+- Contrastes corrects en sombre, encart « À compléter » compris.
+- **PB-02 (P3) :** la ligne « 1 détection non floutée (2) Revoir l'étape 2 » répète le numéro. Écrire « 1 détection non floutée · Revoir l'étape 2 ».
+- **PB-03 (P2), à vérifier (D12) :** dans le banc, la carte cochée est « Toute personne avec le lien », car c'est l'accès actuel du jeu de test. Pour une démo neuve, la carte cochée doit être l'accès par défaut de l'espace.
+  - Quand l'espace impose un accès restreint (domaine ou invitation), cette carte est cochée et « Toute personne avec le lien » est grisé, avec la raison.
+  - Il faut un test pour ce cas.
+  - Dans la planche, j'avais coché « Toute personne avec le lien » à titre d'exemple. Ce n'est pas une règle.
+- **PB-04 (P3) :** le commentaire du code donne l'exemple « ml-exemple.fr et @ml-voisine.fr ». Le « @ » doit être là pour chaque domaine : « @ml-exemple.fr et @ml-voisine.fr ». À vérifier dans le texte affiché.

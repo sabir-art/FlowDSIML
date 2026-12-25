@@ -61,3 +61,4 @@ Carte d’alerte, même forme que « La dernière étape n’a pas été captur�
   - **PNC-03 :** à confirmer par le test du dev.
   - **Règle étendue :** une carte de la barre sans vraie vignette montre l'icône seule, jamais un bloc gris vide. Cela vaut pour « étape non capturée » et pour les autres cartes.
   - **Validation finale :** quand la CI d'eb116332 sera verte.
+- **Validé sur eb116332 :** CI verte (tous les contrôles passent ; l'instantané des styles est sauté, comme d'habitude). PNC-01, PNC-02 et PNC-03 sont clos. Reste, en P3, la règle des vignettes à étendre aux autres cartes de la barre.
