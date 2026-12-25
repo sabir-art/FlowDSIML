@@ -1,19 +1,26 @@
 import { useCallback, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { CircleAlert, Info } from 'lucide-react';
 import { getPortal, usePopover } from '@flowdsiml/ui';
 import type { LiveCheck } from './liveCheck';
 
 /**
  * r076 (spec ext-038-retours §r076, captures r076-editeur-*) : bande d'information au-dessus du cadre de l'étape,
- * quand le lecteur montrera la copie fixe. Trois textes (spec vivant-repli §7 et §8) : contenu masqué, page qui
+ * quand le lecteur montrera la copie fixe. Quatre textes (spec vivant-repli §7 à §9) : contenu masqué, ici ou sur une autre page, page qui
  * demande une connexion, page qui ne fonctionne pas hors de son site ; dessous, la raison quand elle est connue. Éditeur seulement, jamais le
  * lecteur public. Elle ne se ferme pas ; « Pourquoi ? » ouvre l'explication.
  */
-export function LiveFixedBand({ why }: { why: Pick<LiveCheck, 'masked' | 'login' | 'data'> }) {
-  // Une seule bande : un contenu masqué passe avant le reste (spec §8)
-  const key = why.masked ? 'Masked' : why.login ? '' : 'Site';
+export function LiveFixedBand({
+  why,
+  other,
+}: {
+  why: Pick<LiveCheck, 'masked' | 'login' | 'data'>;
+  /** §9 : le code de la page contient un texte masqué sur une autre page (son nom, et de quoi l'ouvrir). */
+  other?: { title: string | undefined; open: () => void };
+}) {
+  // Une seule bande : un contenu masqué ici, puis sur une autre page, passent avant le reste (specs §8 et §9)
+  const key = why.masked ? 'Masked' : other ? 'Other' : why.login ? '' : 'Site';
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
@@ -28,7 +35,21 @@ export function LiveFixedBand({ why }: { why: Pick<LiveCheck, 'masked' | 'login'
     <div className="html-fixed-band" role="status">
       <CircleAlert className="html-fixed-band__icon" aria-hidden="true" />
       <div className="html-fixed-band__text">
-        <p>{t(`editor.html.fixedBand${key}`)}</p>
+        <p>
+          {key === 'Other' ? (
+            other?.title ? (
+              <Trans
+                i18nKey="editor.html.fixedBandOther"
+                values={{ page: other.title }}
+                components={{ a: <button type="button" className="mk-link-inline" onClick={other.open} /> }}
+              />
+            ) : (
+              t('editor.html.fixedBandOtherUnknown')
+            )
+          ) : (
+            t(`editor.html.fixedBand${key}`)
+          )}
+        </p>
         {key === 'Site' && why.data && (
           <p className="html-fixed-band__reason">{t('editor.html.fixedReasonData')}</p>
         )}
@@ -54,7 +75,7 @@ export function LiveFixedBand({ why }: { why: Pick<LiveCheck, 'masked' | 'login'
             style={place.style}
             data-ready={place.ready ? '' : undefined}
           >
-            <p>{t(`editor.html.fixedWhyBody${key}`)}</p>
+            <p>{t(`editor.html.fixedWhyBody${key === 'Other' ? 'Masked' : key}`)}</p>
           </div>,
           getPortal(btn.current),
         )}
