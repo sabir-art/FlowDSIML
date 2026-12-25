@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { allowedFrame } from '../../core/src/htmlReview';
 import { FRAME_SOURCES } from './liveFrames';
 import { LIVE_SHIM } from './liveFrame';
-import { buildLiveHost } from './liveShell';
+import { buildLiveHost, LIVE_CSP } from './liveShell';
 
 const page = {
   url: 'https://site.example/app?a=1&b=2',
@@ -16,11 +16,18 @@ const page = {
 };
 
 describe('coque de la page vivante', () => {
-  it('trois règles, documents imbriqués et appels de données ; aucune sur les scripts (D16)', async () => {
+  it('données, styles, images, polices et médias viennent de la capture ; aucun script bloqué (D16)', async () => {
     const doc = await buildLiveHost(page);
     const csp = [...doc.matchAll(/Content-Security-Policy" content="([^"]*)"/g)].map((m) => m[1]!);
-    expect(csp).toEqual([`frame-src ${FRAME_SOURCES.join(' ')}; object-src 'none'; connect-src blob: data:`]);
-    expect(csp[0]).not.toMatch(/script|default|style|img/);
+    expect(csp).toEqual([LIVE_CSP]);
+    const regles = Object.fromEntries(
+      csp[0]!.split('; ').map((x) => [x.split(' ')[0], x.split(' ').slice(1)]),
+    );
+    expect(regles['script-src']).toEqual(['*', "'unsafe-inline'", "'unsafe-eval'", 'blob:', 'data:']);
+    expect(regles['default-src']).toEqual(["'unsafe-inline'", 'blob:', 'data:']);
+    expect(regles['connect-src']).toEqual(['blob:', 'data:']);
+    expect(regles['object-src']).toEqual(["'none'"]);
+    expect(regles['frame-src']).toEqual(FRAME_SOURCES);
   });
 
   it('la page garde son isolation : allow-scripts seul, à l’intérieur de la coque', async () => {

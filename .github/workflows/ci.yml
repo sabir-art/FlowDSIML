@@ -1110,7 +1110,7 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/vivant-cadres.e2e.cjs | tee /tmp/e2e-vivant-cadres.log
           ! grep '^NOT OK' /tmp/e2e-vivant-cadres.log
-      - name: 'Page vivante : aucun appel de données ne sort de la démo (serveur témoin)'
+      - name: "Page vivante : rien n'est demandé au site, hors scripts (serveur témoin)"
         run: |
           set -o pipefail
           cd apps/web && node e2e/vivant-reseau.e2e.cjs | tee /tmp/e2e-vivant-reseau.log

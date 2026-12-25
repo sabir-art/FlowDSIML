@@ -4279,3 +4279,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   geste, un texte différent est normal : seul l'écran vide compte.
 - La vérification de l'éditeur (`liveCheck`) suit la même règle.
 - Tests : `e2e/vivant-vide.e2e.cjs` (aussi Firefox et WebKit en CI), `liveHealth.test.ts`.
+
+## Page vivante : ses ressources viennent de la capture (25/12, demande du chef)
+
+- Les données ne sortaient déjà plus. Styles, images, polices, médias et préchargements non plus maintenant (`LIVE_CSP`,
+  `liveShell.ts`). La copie fixe ne demandait déjà rien.
+- Les scripts absents de la capture se demandent toujours au site : D16, décision du propriétaire. Question posée au chef.
+- Coût mesuré sur neuf vrais sites, premier écran, dans le vrai lecteur : un seul passe de la version vivante à sa copie fixe.
+- Les liaisons directes entre navigateurs (WebRTC) sont retirées, comme les autres canaux d'envoi.
+- Test : `e2e/vivant-reseau.e2e.cjs`. Il attendait que styles et images soient demandés au site ; il vérifie maintenant l'inverse.

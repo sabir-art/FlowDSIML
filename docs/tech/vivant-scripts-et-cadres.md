@@ -98,6 +98,7 @@ message « Cette page demande une connexion » dans l'éditeur.
 | Écritures neutralisées | Chaque document rejoué porte la couche réseau, cadres enfants compris. |
 | Aucun script bloqué | Inchangé. |
 | Aucun appel de données vers l'extérieur (25/12) | Une lecture non enregistrée reçoit un 404 vide (couche) ; `connect-src blob: data:` dans la coque. |
+| Ressources de la capture seulement (25/12) | `default-src 'unsafe-inline' blob: data:` dans la coque : styles, images, polices et médias. Scripts libres (D16). |
 
 **Ajout proposé : une coque.** La page vivante est placée dans un document intermédiaire qui porte deux règles :
 `frame-src`, limitée aux cartes déjà admises par `packages/core` (les vidéos : §8), et `object-src 'none'`. Un document du site qui n'est pas dans

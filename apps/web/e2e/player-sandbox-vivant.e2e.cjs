@@ -186,8 +186,10 @@ const ok = (c, l) => {
     (await iframe.getAttribute('srcdoc')) ?? '',
   )?.[1];
   ok(
-    /^frame-src [^;]+; object-src 'none'; connect-src blob: data:$/.test(regle ?? ''),
-    'coque : trois règles, documents imbriqués et appels de données (aucune sur les scripts, D16)',
+    /^default-src 'unsafe-inline' blob: data:; script-src \* [^;]+; connect-src blob: data:; object-src 'none'; frame-src [^;]+$/.test(
+      regle ?? '',
+    ),
+    'coque : données, styles, images, polices et médias de la capture seulement (aucun script bloqué, D16)',
   );
   ok(
     (await iframe.getAttribute('sandbox')) === 'allow-scripts' &&

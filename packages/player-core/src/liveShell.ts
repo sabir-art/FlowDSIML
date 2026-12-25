@@ -5,8 +5,8 @@
  * carte admis.
  *  - la coque (buildLiveHost) : document intermédiaire, sans autre rôle, qui porte les règles « frame-src » et
  *    « object-src » (les navigateurs ne rangent pas tous les documents imbriqués sous la première), et
- *    « connect-src » : aucun appel de données ne sort de la démo (décision du 25/12). Elle vaut
- *    pour la page vivante elle-même et, par héritage, pour les cadres qu'elle crée ;
+ *    « default-src » : données, styles, images, polices et médias viennent de la capture (blob:, data:), jamais du
+ *    site d'origine (décisions du 25/12). Les scripts restent libres (D16) : un morceau absent se demande au site. Elle vaut pour la page vivante elle-même et, par héritage, pour les cadres qu'elle crée ;
  *  - la garde (LIVE_FRAMES), exécutée dans la couche : un cadre dont la page écrit le contenu (srcdoc) reçoit la
  *    couche en tête ; un cadre vers une adresse non admise reste vide, sans message d'erreur du navigateur.
  */
@@ -33,6 +33,12 @@ const HOST_SCRIPT = `(function () {
   });
 })();`;
 
+/** Ressources permises à la page rejouée : celles de la capture, scripts exceptés (D16). Les cadres vidéo et cartes admis gardent leur règle. */
+export const LIVE_CSP =
+  "default-src 'unsafe-inline' blob: data:; script-src * 'unsafe-inline' 'unsafe-eval' blob: data:; " +
+  "connect-src blob: data:; object-src 'none'; " +
+  `frame-src ${FRAME_SOURCES.join(' ')}`;
+
 /** Valeur d'attribut entre apostrophes : le document contient surtout des guillemets (données en JSON). */
 const attr = (v: string) => v.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
 
@@ -48,7 +54,8 @@ export async function buildLiveHost(page: LivePage): Promise<string> {
   const doc = await buildLiveSrcdoc(page);
   return (
     '<!doctype html><html><head><meta charset="utf-8">' +
-    `<meta http-equiv="Content-Security-Policy" content="frame-src ${FRAME_SOURCES.join(' ')}; object-src 'none'; connect-src blob: data:">` +
+    `<meta http-equiv="Content-Security-Policy" content="${LIVE_CSP}">` +
+    '<meta http-equiv="x-dns-prefetch-control" content="off">' +
     '<meta name="referrer" content="no-referrer">' +
     '<style>html,body{margin:0;height:100%;overflow:hidden}iframe{display:block;border:0;width:100%;height:100%}</style>' +
     `<script>${HOST_SCRIPT}</script></head><body>` +

@@ -213,7 +213,14 @@ export const LIVE_SHIM = `(function () {
   Inert.prototype.close = function () { this.readyState = 3; var ev = new Event('close'); if (typeof this.onclose === 'function') this.onclose(ev); this.dispatchEvent(ev); };
   W.WebSocket = Inert;
   // Autres canaux d'envoi du navigateur : retirés, une page qui les teste prend son repli
-  try { delete W.WebTransport; delete W.fetchLater; } catch (e) {}
+  try { delete W.WebTransport; delete W.fetchLater; delete W.RTCPeerConnection; delete W.webkitRTCPeerConnection; } catch (e) {}
+  // Pages et fichiers demandés d'avance au site : sans objet ici, et les règles de la coque ne les couvrent pas
+  if (typeof HTMLLinkElement !== 'undefined') {
+    var LP = HTMLLinkElement.prototype, relD = Object.getOwnPropertyDescriptor(LP, 'rel'), lset = LP.setAttribute;
+    var calm = function (v) { return /\\b(preconnect|dns-prefetch|prefetch|prerender)\\b/i.test(String(v)) ? 'x-' + v : v; };
+    if (relD && relD.set) Object.defineProperty(LP, 'rel', { configurable: true, enumerable: true, get: relD.get, set: function (v) { relD.set.call(this, calm(v)); } });
+    LP.setAttribute = function (k, v) { return lset.call(this, k, String(k).toLowerCase() === 'rel' ? calm(v) : v); };
+  }
   function beacon() { stats.writes++; report(); return true; }
   try { Object.defineProperty(Navigator.prototype, 'sendBeacon', { configurable: true, value: beacon }); } catch (e) {}
   // Worker : son réseau est hors de la couche (une écriture y passerait) ; inerte, il ne répond jamais
