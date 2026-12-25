@@ -61,3 +61,5 @@
 - **Fenêtre Publier en sombre :** lisible. L’avis « 3 pages… » et la liste sont conformes. Le bilan affiche « 1 zone floutée » : l’élément flouté de la page HTML est compté (b445b43e). Capture : `captures/publier-sombre.png`.
 - **Info-bulle « Pourquoi ? » en sombre :** opaque et lisible, prise après son apparition. Capture : `captures/pourquoi-sombre.png`.
 - **Verdict :** OK, à valider avec la CI verte de 70c0efdb.
+
+**70c0efdb validé :** CI entièrement verte (15 contrôles réussis, 1 ignoré, vérifiés par l’UX). Suite sans changement visible : f210ba59, qui compte aussi les zones floutées de la capture « Avant » d’une étape Avant / Après. Rien à recetter à l’écran.
