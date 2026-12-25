@@ -64,3 +64,14 @@ Avec le banc des vrais sites (Grafana, Plausible, Sakai, Ant Design Pro, OrangeH
 - **Données réelles à la relecture (Sakai) — à traiter en sécurité, avant tout.** D’après le banc, la page vivante de Sakai laisse sortir 145 demandes, et « les noms affichés viennent du vrai site à la relecture, sans remplacement ». C’est une question de sécurité et de confidentialité, pas d’interface. Je la signale au chef pour décision.
   - Le repli du §2 réduit le cas, puisque cette page ne ressemble pas à la capture et ne serait pas montrée.
   - Il ne le règle pas : une page vivante qui ressemble assez à la capture pourrait quand même afficher des données venues du site.
+
+## 7. Décisions du 25/12, après les questions du dev (r076 et banc réel)
+
+- **Visiteur :** la ligne du §3 est gardée en Sandbox, même texte, même place, visible tant que la page est affichée. Le chef a adopté cette spec.
+  - **Pourquoi pas le silence de r076 :** dans un Sandbox, le visiteur s’attend à cliquer partout. Une copie fixe fidèle, mais qui ne réagit pas, ressemble à une panne si rien ne l’explique.
+  - En démo guidée, rien ne change.
+- **Auteur, texte de la bande :** les textes du dev remplacent la ligne du §4.
+  - Bande : « Cette page ne fonctionne pas hors de son site : l’aperçu montre sa copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose. »
+  - « Pourquoi ? » : « Certains sites ont besoin de leur serveur pour s’afficher. Quand la page rejouée montre une erreur ou reste bloquée, la démo montre la page telle que vous l’avez capturée. »
+  - Les raisons du §4 (données non enregistrées, autre page, chargement sans fin) restent en option, sous la bande, quand elles sont connues.
+- **Deux textes :** le texte actuel « Cette page demande une connexion… » reste seulement si la page est partie vers une autre adresse ou montre un champ de mot de passe. Dans tous les autres cas, c’est le texte ci-dessus.
