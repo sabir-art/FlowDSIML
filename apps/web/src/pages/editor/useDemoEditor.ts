@@ -55,6 +55,7 @@ import { GIVE_UP_AFTER, createSaveQueue, type SaveState } from './saveQueue';
 import {
   arrange,
   describeEntry,
+  many,
   type Change,
   type HistoryEntry,
   type Patch,
@@ -207,8 +208,8 @@ export function useDemoEditor(demoId: string) {
   const entrySeq = useRef(0);
   // Une action de structure s'écrit en plusieurs requêtes : Ctrl Z attend la précédente, et lit l'état à jour
   const structBusy = useRef<Promise<unknown> | null>(null);
-  const live = useRef({ steps, hotspots, chapters, forms });
-  live.current = { steps, hotspots, chapters, forms };
+  const live = useRef({ steps, hotspots, chapters, forms, questions });
+  live.current = { steps, hotspots, chapters, forms, questions };
   const syncHistory = () => setHistory({ undo: undoStack.current.length, redo: redoStack.current.length });
   // Ctrl + Z ou Ctrl + Maj + Z d'une modification de l'assistant : la carte du panneau suit
   const agentListener = useRef<((tag: string, undone: boolean) => void) | null>(null);
@@ -410,6 +411,9 @@ export function useDemoEditor(demoId: string) {
       push({ changes: [], key: null, at: Date.now(), struct, id });
       return id;
     };
+    /** Action de structure de l'assistant : même Ctrl Z que les autres, marquée de sa carte (`tag`). */
+    const recordAgent = (tag: string, struct: StructOp) =>
+      push({ changes: [], key: null, at: Date.now(), struct, tag });
     /** Étapes qui viennent d'être ajoutées, déjà à leur place. */
     const recordAdded = (verb: StepVerb, added: StepRow[], spots: HotspotRow[], next: StepRow[]) =>
       recordStruct({
@@ -429,8 +433,12 @@ export function useDemoEditor(demoId: string) {
       await persistOrder(live.current.steps.filter((x) => !ids.includes(x.id)));
     };
     /** Joue une action de structure, à l'endroit (`redo`) ou à l'envers. */
-    const playStruct = async (op: StructOp, redo: boolean) => {
+    const playStruct = async (op: StructOp, redo: boolean): Promise<void> => {
       const now = live.current;
+      if (op.kind === 'many') {
+        for (const x of redo ? op.ops : [...op.ops].reverse()) await playStruct(x, redo);
+        return;
+      }
       if (op.kind === 'move') return persistOrder(arrange(now.steps, redo ? op.after : op.before));
       const present = redo !== op.removed;
       if (op.kind === 'steps') {
@@ -461,6 +469,20 @@ export function useDemoEditor(demoId: string) {
         const { data, error } = await insertHotspotRow(op.row);
         if (error) throw error;
         return setHotspots((l) => [...l.filter((h) => h.id !== id), data]);
+      }
+      if (op.kind === 'question') {
+        const renumber = (l: QuestionRow[]) =>
+          l.sort((a, b) => a.position - b.position).map((x, i) => ({ ...x, position: i }));
+        if (!present) {
+          op.row = now.questions.find((x) => x.id === id) ?? op.row;
+          const { error } = await deleteQuizQuestionRow(id);
+          if (error) throw error;
+          return setQuestions((l) => renumber(l.filter((x) => x.id !== id)));
+        }
+        const { data, error } = await insertQuizQuestionRow(op.row);
+        if (error) throw error;
+        // Rétablie avant celle qui a pris sa place
+        return setQuestions((l) => renumber([data, ...l.filter((x) => x.id !== id)]));
       }
       // Chapitre et formulaire : la ligne, puis les étapes qui y étaient reliées
       const field = op.kind === 'chapter' ? 'chapter_id' : 'gate_form_id';
@@ -580,10 +602,10 @@ export function useDemoEditor(demoId: string) {
        */
       agentApply(changes: AgentChange[], tag: string): Promise<boolean> {
         for (const c of changes) apply(c.table, c.id, c.after);
-        undoStack.current.push({ changes: changes.map((c) => ({ ...c })), key: null, at: Date.now(), tag });
-        if (undoStack.current.length > 100) undoStack.current.shift();
-        redoStack.current = [];
-        syncHistory();
+        // Champs écrits à la suite d'une action de structure de la même carte : une seule annulation
+        const top = undoStack.current[undoStack.current.length - 1];
+        if (top?.tag === tag && top.struct) top.changes.push(...changes.map((c) => ({ ...c })));
+        else push({ changes: changes.map((c) => ({ ...c })), key: null, at: Date.now(), tag });
         return flush();
       },
       /**
@@ -618,7 +640,7 @@ export function useDemoEditor(demoId: string) {
        * Fait une action de structure de l'assistant (A3b), sans sélectionner ni faire défiler : rend l'action complétée
        * (`created` : identifiant de la ligne créée) et l'état de l'enregistrement ; undefined si elle a échoué.
        */
-      agentStruct: (op: AgentStructOp) =>
+      agentStruct: (op: AgentStructOp, tag: string) =>
         run(async (): Promise<{ op: AgentStructOp; saved: boolean; order: string[] }> => {
           const saved = await flush();
           if (op.op === 'add_step') {
@@ -634,12 +656,29 @@ export function useDemoEditor(demoId: string) {
             const next = [...steps];
             next.splice(op.at, 0, data);
             await persistOrder(next);
+            recordAgent(tag, {
+              kind: 'steps',
+              removed: false,
+              verb: 'add',
+              steps: [data],
+              hotspots: [],
+              order: next.map((x) => x.id),
+              n: op.at + 1,
+            });
             return { op: { ...op, created: data.id }, saved, order: next.map((x) => x.id) };
           }
           if (op.op === 'move_steps') {
             const next = op.after.flatMap((id) => steps.filter((s) => s.id === id));
             await persistOrder(next);
-            return { op, saved, order: next.map((x) => x.id) };
+            const after = next.map((x) => x.id);
+            const before = steps.map((x) => x.id);
+            recordAgent(tag, {
+              kind: 'move',
+              before,
+              after,
+              n: before.findIndex((id, k) => after[k] !== id) + 1,
+            });
+            return { op, saved, order: after };
           }
           if (op.op === 'add_hotspot') {
             const { data, error } = await insertHotspotRow({
@@ -654,6 +693,7 @@ export function useDemoEditor(demoId: string) {
             });
             if (error) throw error;
             setHotspots((l) => [...l, data]);
+            recordAgent(tag, { kind: 'hotspot', removed: false, row: data });
             return { op: { ...op, created: data.id }, saved, order: steps.map((x) => x.id) };
           }
           // ----- Suppressions C1 (après le clic dans la fenêtre de confirmation) -----
@@ -662,6 +702,15 @@ export function useDemoEditor(demoId: string) {
             const order = steps.map((x) => x.id);
             const { error } = await softDeleteSteps(op.ids);
             if (error) throw error;
+            recordAgent(tag, {
+              kind: 'steps',
+              removed: true,
+              verb: 'delete',
+              steps: steps.filter((x) => op.ids.includes(x.id)),
+              hotspots: hotspots.filter((h) => op.ids.includes(h.step_id)),
+              order,
+              n: order.findIndex((id) => op.ids.includes(id)) + 1,
+            });
             setSteps((l) => l.filter((x) => !op.ids.includes(x.id)));
             setHotspots((l) => l.filter((h) => !op.ids.includes(h.step_id)));
             return { op: { ...op, order }, saved, order: order.filter((id) => !op.ids.includes(id)) };
@@ -672,6 +721,7 @@ export function useDemoEditor(demoId: string) {
             const { data: trash, error } = await trashHotspots(demoId, op.ids);
             if (error) throw error;
             setHotspots((l) => l.filter((h) => !op.ids.includes(h.id)));
+            recordAgent(tag, many(removed.map((row) => ({ kind: 'hotspot', removed: true, row }))));
             return {
               op: {
                 ...op,
@@ -690,6 +740,7 @@ export function useDemoEditor(demoId: string) {
             const { error } = await deleteChapterRow(op.id);
             if (error) throw error;
             setChapters((l) => l.filter((c) => c.id !== op.id));
+            if (removed) recordAgent(tag, { kind: 'chapter', removed: true, row: removed, steps: inIt });
             return {
               op: { ...op, removed: removed as unknown as Record<string, unknown>, steps: inIt },
               saved,
@@ -704,6 +755,7 @@ export function useDemoEditor(demoId: string) {
             setQuestions((l) =>
               l.filter((q) => !op.ids.includes(q.id)).map((q, i) => ({ ...q, position: i })),
             );
+            recordAgent(tag, many(removed.map((row) => ({ kind: 'question', removed: true, row }))));
             return {
               op: {
                 ...op,
@@ -749,6 +801,7 @@ export function useDemoEditor(demoId: string) {
             const { error } = await deleteFormRow(op.id);
             if (error) throw error;
             setForms((l) => l.filter((f) => f.id !== op.id));
+            recordAgent(tag, { kind: 'form', removed: true, row: removed, steps: wired });
             return {
               op: { ...op, removed: removed as unknown as Record<string, unknown>, steps: wired },
               saved,
@@ -758,6 +811,7 @@ export function useDemoEditor(demoId: string) {
           if (op.op === 'add_questions') {
             // Questions à choix unique, à la suite du quiz (A3d)
             const created: string[] = [];
+            const added: QuestionRow[] = [];
             let position = questions.length;
             for (const r of op.rows) {
               const { data, error } = await insertQuizQuestionRow({
@@ -773,8 +827,10 @@ export function useDemoEditor(demoId: string) {
               });
               if (error) throw error;
               created.push(data.id);
+              added.push(data);
               setQuestions((l) => [...l, data]);
             }
+            recordAgent(tag, many(added.map((row) => ({ kind: 'question', removed: false, row }))));
             return { op: { ...op, created }, saved, order: steps.map((x) => x.id) };
           }
           const { data, error } = await insertChapterRow({
@@ -785,6 +841,7 @@ export function useDemoEditor(demoId: string) {
           });
           if (error) throw error;
           setChapters((l) => [...l, data]);
+          recordAgent(tag, { kind: 'chapter', removed: false, row: data, steps: op.steps });
           for (const id of op.steps) apply('steps', id, { chapter_id: data.id });
           return {
             op: { ...op, created: data.id },

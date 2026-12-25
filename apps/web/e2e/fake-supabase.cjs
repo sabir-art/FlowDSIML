@@ -3789,6 +3789,9 @@ async function install(page, state = seed()) {
       if (method === 'DELETE') {
         const list = filtered();
         t[table] = rows.filter((r) => !list.includes(r));
+        // Comme la base (on delete set null) : les étapes reliées à la ligne en sont détachées
+        const lien = { chapters: 'chapter_id', forms: 'gate_form_id' }[table];
+        if (lien) for (const x of t.steps) if (list.some((r) => r.id === x[lien])) x[lien] = null;
         return respond(list);
       }
     }

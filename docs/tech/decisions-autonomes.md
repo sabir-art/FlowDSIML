@@ -4173,8 +4173,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Une action de structure à la fois : Ctrl Z attend la précédente. Refusée par le serveur, elle reste la prochaine à défaire.
 - « Annuler » d'une notification ne défait que son action, même si d'autres ont suivi.
 - Décidé seul : ajouter puis poser un formulaire reste deux actions ; seule sa pose se défait avec Ctrl Z. Les variables de
-  l'espace, visibles dans les autres démos, et les actions de structure de l'assistant, qui ont leur propre « Annuler », n'y
-  sont pas.
+  l'espace, visibles dans les autres démos, n'y sont pas.
+- Les actions de structure de l'assistant (étapes, hotspots, chapitres, formulaire, questions) y sont aussi, à la demande de
+  l'UX : chaque Ctrl Z en défait une, la nomme et met sa carte à « Annulée ». « Tout annuler » d'une carte retire son entrée.
 
 ## ED-03 : étape sans bulle (25/12)
 

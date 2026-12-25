@@ -179,6 +179,42 @@ const stateOf = () => {
     ok(squeezed === 0, `cartes d’actions entières dans le journal (${squeezed} tassée(s))`);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-structure${sfx}.png` });
 
+    // Point 1 (25/12) : Ctrl Z défait aussi les actions de l'assistant, une à une, et les nomme ; Ctrl Maj Z les refait
+    {
+      const apres = order(state);
+      const barre = page.locator('.ed-bar__r');
+      const pas = async (nom, texte) => {
+        await barre.getByRole('button', { name: nom, exact: true }).click();
+        await page.getByText(texte).last().waitFor();
+        await sleep(300);
+      };
+      await pas('Annuler', 'Annulé : déplacement de l’étape');
+      ok(
+        order(state)[0] !== apres[0] && order(state)[1] === 'Bienvenue',
+        'Ctrl Z : l’étape reprend sa place',
+      );
+      await pas('Annuler', 'Annulé : ajout du chapitre');
+      ok(
+        !(state.tables.chapters || []).some((c) => c.title === 'Prise en main') &&
+          !state.tables.steps.some((x) => x.chapter_id === chapter.id),
+        'Ctrl Z : le chapitre part, ses étapes en sortent',
+      );
+      await pas('Annuler', 'Annulé : ajout de l’étape 2');
+      const encore = state.tables.steps
+        .filter((x) => x.demo_id === DEMO && !x.deleted_at)
+        .map((x) => x.title);
+      ok(!encore.includes('Bienvenue'), `Ctrl Z : l’étape ajoutée part (${encore})`);
+      ok((await panel.locator('.ai-ag-st.is-cancelled').count()) === 3, 'les 3 cartes disent « Annulée »');
+      await pas('Rétablir', 'Rétabli : ajout de l’étape 2');
+      await pas('Rétablir', 'Rétabli : ajout du chapitre');
+      await pas('Rétablir', 'Rétabli : déplacement de l’étape');
+      ok(
+        JSON.stringify(order(state)) === JSON.stringify(apres) &&
+          state.tables.steps.filter((x) => x.chapter_id === chapter.id).length === 2 &&
+          (await panel.locator('.ai-ag-st.is-cancelled').count()) === 0,
+        `Ctrl Maj Z : tout revient, chapitre compris (${JSON.stringify(order(state))})`,
+      );
+    }
     ok((await headUndo.count()) === 1, 'Tout annuler de l’en-tête visible avec des actions faites');
     await headUndo.click();
     const dialog = page.getByRole('dialog');

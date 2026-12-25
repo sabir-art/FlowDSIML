@@ -1115,7 +1115,15 @@
       "chapter_add": "ajout du chapitre",
       "chapter_delete": "suppression du chapitre",
       "form_add": "ajout du formulaire",
-      "form_delete": "suppression du formulaire"
+      "form_delete": "suppression du formulaire",
+      "hotspots_add_one": "ajout du hotspot",
+      "hotspots_add_other": "ajout de {{count}} hotspots",
+      "hotspots_delete_one": "suppression du hotspot",
+      "hotspots_delete_other": "suppression de {{count}} hotspots",
+      "questions_add_one": "ajout d’une question du quiz",
+      "questions_add_other": "ajout de {{count}} questions du quiz",
+      "questions_delete_one": "suppression d’une question du quiz",
+      "questions_delete_other": "suppression de {{count}} questions du quiz"
     },
     "mode": "Mode",
     "modeEdit": "Édition",

@@ -1,4 +1,4 @@
-import type { ChapterRow, FormRow, HotspotRow, StepRow } from '../types';
+import type { ChapterRow, FormRow, HotspotRow, QuestionRow, StepRow } from '../types';
 
 /**
  * Annuler et rétablir (Ctrl Z, Ctrl Maj Z) : ce que garde l'historique, et comment il se dit. Logique pure ; les écritures
@@ -33,7 +33,13 @@ export type StructOp =
   | { kind: 'move'; before: string[]; after: string[]; n: number }
   | { kind: 'hotspot'; removed: boolean; row: HotspotRow }
   | { kind: 'chapter'; removed: boolean; row: ChapterRow; steps: string[] }
-  | { kind: 'form'; removed: boolean; row: FormRow; steps: string[] };
+  | { kind: 'form'; removed: boolean; row: FormRow; steps: string[] }
+  | { kind: 'question'; removed: boolean; row: QuestionRow }
+  /** Plusieurs lignes d'une même action de l'assistant (bulles, questions). */
+  | { kind: 'many'; ops: StructOp[] };
+/** Une action sur plusieurs lignes ; une seule ligne : l'action simple. */
+export const many = (ops: StructOp[]): StructOp => (ops.length === 1 ? ops[0]! : { kind: 'many', ops });
+
 /** `tag` : carte de l'assistant qui a fait la modification (AGENT-01 A3a), pour que Ctrl + Z mette sa carte à jour. */
 export type HistoryEntry = {
   /** Actions de structure : numéro qui les désigne, pour l'« Annuler » de leur notification. */
@@ -78,6 +84,11 @@ export function describeEntry(
       ? { key: `steps_${s.verb}`, params: { count: s.steps.length } }
       : { key: `step_${s.verb}`, params: { n: s.n } };
   if (s?.kind === 'move') return { key: 'step_move', params: { n: s.n } };
+  if (s?.kind === 'many') {
+    const one = s.ops[0]!;
+    if (one.kind !== 'hotspot' && one.kind !== 'question') return { key: 'assistant' };
+    return { key: `${one.kind}s_${one.removed ? 'delete' : 'add'}`, params: { count: s.ops.length } };
+  }
   if (s) return { key: `${s.kind}_${s.removed ? 'delete' : 'add'}` };
   if (e.tag) return { key: 'assistant' };
 

@@ -411,7 +411,7 @@ export function AgentPanel({
         } else if (edit.struct) {
           // Structure (A3b) : l'éditeur crée la ligne ou change l'ordre, puis les champs suivent
           const keep = ed.steps[stepRef.current]?.id;
-          const r = await ed.agentStruct(edit.struct);
+          const r = await ed.agentStruct(edit.struct, cardId);
           if (!r) return null;
           keepStep(keep, r.order);
           done = { ...edit, struct: r.op };

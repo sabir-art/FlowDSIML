@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { StepRow } from '../types';
-import { arrange, describeEntry, type Change, type HistoryEntry, type StructOp } from './undoHistory';
+import { arrange, describeEntry, many, type Change, type HistoryEntry, type StructOp } from './undoHistory';
 
 const at = {
   stepNumber: (id: string) => ({ s1: 1, s2: 2 })[id] ?? 0,
@@ -72,6 +72,13 @@ describe('describeEntry', () => {
     expect(
       nom(entry([], { struct: { ...op, removed: false, verb: 'import', steps: [...steps, ...steps] } })),
     ).toEqual({ key: 'steps_import', params: { count: 2 } });
+    // Assistant : plusieurs lignes d'une même action ; une seule se dit comme une action simple
+    const ligne = { kind: 'hotspot', removed: true, row: {} } as unknown as StructOp;
+    expect(nom(entry([], { tag: 'c1', struct: many([ligne, ligne]) }))).toEqual({
+      key: 'hotspots_delete',
+      params: { count: 2 },
+    });
+    expect(nom(entry([], { tag: 'c1', struct: many([ligne]) }))).toEqual({ key: 'hotspot_delete' });
     expect(nom(entry([], { struct: { kind: 'move', before: [], after: [], n: 3 } }))).toEqual({
       key: 'step_move',
       params: { n: 3 },
