@@ -193,7 +193,14 @@ async function relire(b, live, shot, outils) {
         boutons: document.querySelectorAll('button').length,
       }))
       .catch(() => ({ titre: '', texte: '(illisible : document d’un autre site)', boutons: 0 }));
-    contenus.push({ src: String(src).slice(0, 70), adresseDuDocument: f.url().slice(0, 60), ...vu });
+    // Taille lue au même moment que le texte : on sait de quel cadre on parle, sans se fier à l'ordre
+    const boite = await el
+      .evaluate((x) => {
+        const r = x.getBoundingClientRect();
+        return { w: Math.round(r.width), h: Math.round(r.height) };
+      })
+      .catch(() => ({ w: 0, h: 0 }));
+    contenus.push({ src: String(src), ...boite, adresseDuDocument: f.url().slice(0, 60), ...vu });
     if (shot) await el.screenshot({ path: shot.replace(/\.png$/, `-cadre-${n}.png`) }).catch(() => undefined);
   }
   await ctx.close();
