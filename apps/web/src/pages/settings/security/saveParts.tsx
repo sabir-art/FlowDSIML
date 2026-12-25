@@ -2,7 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -64,7 +64,8 @@ export function useSavePart(key: string, part: SavePart) {
   const latest = useRef(part);
   latest.current = part;
   const { dirty, busy, invalid } = part;
-  useEffect(() => {
+  // Avant l'affichage : les boutons de la page arrivent en même temps que les réglages, pas une image après
+  useLayoutEffect(() => {
     register(key, {
       dirty,
       busy,
