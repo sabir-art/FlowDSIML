@@ -89,6 +89,11 @@ empreinte, non. Pour mettre une action à jour : lire la nouvelle empreinte avec
 Chaque tâche a une durée maximale (`timeout-minutes`), environ quatre fois sa durée habituelle : une tâche bloquée
 s'arrête seule au lieu d'occuper un exécuteur pendant six heures.
 
+Le téléchargement du dépôt (`actions/checkout`) s'est déjà bloqué plus de dix minutes chez GitHub. Dans `ci.yml`, chaque
+tâche lui laisse 2 minutes (4 avec tout l'historique), puis fait un second essai avec le même délai. Le premier essai ne
+rend pas la tâche rouge ; le second, si. Ces deux étapes sont répétées dans chaque tâche : une action commune du dépôt ne
+peut pas servir avant que le dépôt soit téléchargé. Une nouvelle tâche les reprend telles quelles.
+
 Les trois autres workflows gardent leurs étiquettes : `deploy.yml` n'est modifié que par le chef d'orchestre.
 Le cache de Turbo n'est pas branché : la tâche « Lint, types, tests, build » dure deux minutes, le gain serait
 faible (audit 8.3).
