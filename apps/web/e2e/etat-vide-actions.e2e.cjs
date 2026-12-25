@@ -65,9 +65,14 @@ const EMPTY = ['demos', 'steps', 'hotspots', 'api_keys', 'invitations', 'learnin
     const page = await open(route);
     const es = page.locator('.fd-es');
     const fromEmpty = await dialogOf(page, es.getByRole('button', { name: label }));
+    // ON-03 : liste vide, « Nouvelle démo » de l'en-tête est secondaire ; barre compacte, elle est dans « ⋯ »
+    const replie = route === '/' && WIDTH < 768;
+    if (replie) await page.getByRole('button', { name: 'Actions de la page' }).click();
     const fromHead = await dialogOf(
       page,
-      page.locator('.fd-page-header, .stg-page__acts').getByRole('button', { name: head }).first(),
+      replie
+        ? page.locator('.fd-page-header__menu').getByRole('menuitem', { name: head })
+        : page.locator('.fd-page-header, .stg-page__acts').getByRole('button', { name: head }).first(),
     );
     ok(
       !!fromEmpty && fromEmpty === fromHead,

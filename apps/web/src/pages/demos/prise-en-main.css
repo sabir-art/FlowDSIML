@@ -290,11 +290,11 @@ button.onb-row:focus-visible {
   }
 }
 
-/* ON-01 : lien « Prise en main · 0/6 » de l'état vide, là où la pastille est rangée dans « ⋯ » */
+/* ON-01 : lien « Prise en main · 0/6 » de l'état vide, sous 1 024 px (la pastille n'a plus son nom, ou est rangée dans « ⋯ ») */
 .onb-link {
   display: none;
 }
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .onb-link {
     display: block;
     flex: 1 0 100%;

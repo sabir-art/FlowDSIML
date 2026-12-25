@@ -228,7 +228,7 @@ export function OnboardingButton({
 }
 
 /**
- * ON-01 : sous 768 px, la pastille est rangée dans « ⋯ » (r109 B5). Tant que la prise en main n'est ni finie ni
+ * ON-02 : sous 1 024 px, la pastille n'a plus son nom ; sous 768 px, elle est rangée dans « ⋯ » (r109 B5). Tant que la prise en main n'est ni finie ni
  * masquée, l'état vide de Démos porte ce lien texte, « Prise en main · 0/6 », qui ouvre le tiroir.
  */
 export function OnboardingLink({ onb, onOpen }: { onb: Onboarding; onOpen: () => void }) {
