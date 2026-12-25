@@ -107,3 +107,23 @@ Avec le banc des vrais sites (Grafana, Plausible, Sakai, Ant Design Pro, OrangeH
 - Le « Pourquoi ? » est le même qu’au §8.
 - Le nom de la page est un lien vers elle.
 - Si une page a les deux causes, la bande du §8 passe en premier et celle-ci ne s’affiche pas.
+
+## 10. Ligne groupée « tout garder / tout retirer » (§6), réponses au dev extension, 25/12
+
+Correction du §6 : ces valeurs sont **remplacées** par des données fictives, pas floutées. On garde donc le vocabulaire de l'écran de vérification : « Garder » et « Retirer », statuts « Remplacée » et « Gardée ». Le mot « flouter » n'apparaît pas sur cette ligne.
+
+- **a. Nom de la ligne :**
+  - avec un en-tête : « 503 valeurs de la colonne « Name » » ;
+  - sans en-tête : « 503 valeurs d'une même colonne de tableau » ;
+  - sous le nom, en `text-muted`, le nombre de pages : « sur 5 pages », ou « sur cette page ».
+- **b. Statut :** « Remplacées », ou « Gardées » après « Tout garder », ou « 12 gardées sur 503 » en cas de choix partiel.
+- **c. Boutons :** « Tout garder » et « Tout retirer », le même vocabulaire que les lignes simples. Noms accessibles : « Tout garder : 503 valeurs de la colonne « Name » », et de même pour « Tout retirer ».
+- **d. Valeurs une à une :** la ligne se déplie avec « Voir les 503 valeurs ». Dans une zone qui défile (320 px au plus), chaque valeur reprend la ligne simple, avec « Garder » ou « Retirer ». Le statut de la ligne groupée se met à jour (« 12 gardées sur 503 »).
+- **e. Regroupement :** d'accord. On regroupe par en-tête identique sur toutes les pages de la capture, et le nombre de pages est dit en (a).
+- **f. « Pourquoi ? » :** « Ces valeurs viennent de la même colonne d'un tableau. TutoClick les remplace par des données fictives, par précaution. Gardez-les seulement si ce sont des données d'exemple. »
+- **g. Confirmation avant « Tout garder » :** oui, avec une fenêtre MODAL-01.
+  - Titre : « Garder les 503 valeurs ? ».
+  - Texte : « Elles seront envoyées et publiées telles quelles. Vérifiez qu'il s'agit de données d'exemple. ».
+  - Boutons : « Annuler » et « Garder les 503 valeurs ».
+  - « Tout retirer » ne demande pas de confirmation, puisqu'il revient à l'état sûr.
+- **h. Seuil :** strictement plus de 20, donc à partir de 21 valeurs. En dessous, ce sont des lignes simples.
