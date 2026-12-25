@@ -10,6 +10,7 @@ import { mediaPublicUrl } from './api';
 import { MEDIA_QUOTA, useMedia, type MediaFile, type MediaFilter } from './useMedia';
 import type { MediaKind } from './mediaKind';
 import './media.css';
+import { ChoiceList } from '../ChoiceList';
 
 export { MEDIA_QUOTA, type MediaFile } from './useMedia';
 
@@ -184,21 +185,32 @@ export function MediaLibrary({
                 onChange={(e) => setQ(e.target.value)}
               />
             </label>
-            <div className="fd-segmented" role="radiogroup" aria-label={t('media.category')}>
-              {FILTERS.map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  role="radio"
-                  aria-checked={filter === f}
-                  // Catégorie incompatible avec ce qu'on choisit : visible, non sélectionnable
-                  aria-disabled={!compatible(kind, f) || undefined}
-                  onClick={() => compatible(kind, f) && setFilter(f)}
-                >
-                  {t(`media.filter_${f}`)}
-                </button>
-              ))}
-            </div>
+            <ChoiceList
+              label={t('media.category')}
+              value={filter}
+              onChange={setFilter}
+              options={FILTERS.map((x) => ({
+                value: x,
+                label: t(`media.filter_${x}`),
+                disabled: !compatible(kind, x),
+              }))}
+            >
+              <div className="fd-segmented" role="radiogroup" aria-label={t('media.category')}>
+                {FILTERS.map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    role="radio"
+                    aria-checked={filter === f}
+                    // Catégorie incompatible avec ce qu'on choisit : visible, non sélectionnable
+                    aria-disabled={!compatible(kind, f) || undefined}
+                    onClick={() => compatible(kind, f) && setFilter(f)}
+                  >
+                    {t(`media.filter_${f}`)}
+                  </button>
+                ))}
+              </div>
+            </ChoiceList>
           </div>
           <span className="sr-only" role="status">
             {m.files ? t('media.count', { count: shown.length }) : ''}

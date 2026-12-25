@@ -5,7 +5,7 @@ import type { Manifest } from '@flowdsiml/manifest';
 import { Button, EmptyState, StatusBadge } from '@flowdsiml/ui';
 import { intlLocale } from '@flowdsiml/core';
 import type { DemoEditor } from '../useDemoEditor';
-import { liveVersion, versionsOf } from '../api';
+import { liveVersion, versionsOf, versionsSame } from '../api';
 import { buildDraftManifest } from '../draftManifest';
 import { publishDiff, type PublishDiff } from '../publishDiff';
 import { PublishDiffBox } from '../PublishDiffBox';
@@ -77,6 +77,38 @@ export function VersionsPanel({
       on = false;
     };
   }, [demo.id, demo.current_version_id, demo.status, again]);
+
+  // Versions identiques au brouillon : relues après chaque enregistrement
+  const [same, setSame] = useState<string[]>([]);
+  const { saveState } = editor;
+  useEffect(() => {
+    if (saveState === 'saving') return;
+    let on = true;
+    const timer = window.setTimeout(
+      () => void versionsSame(demo.id).then(({ data }) => on && setSame(data ?? [])),
+      300,
+    );
+    return () => {
+      on = false;
+      window.clearTimeout(timer);
+    };
+  }, [
+    demo,
+    saveState,
+    editor.steps,
+    editor.hotspots,
+    editor.questions,
+    editor.forms,
+    editor.chapters,
+    again,
+  ]);
+  /** Raison d'un retour impossible ou sans effet. */
+  const whyNot = (v: VersionRow) =>
+    same.includes(v.id)
+      ? t('editor.published.revertSame')
+      : v.restorable
+        ? undefined
+        : t('editor.published.revertOld');
 
   const online = demo.status === 'published';
   const diff: PublishDiff | null = useMemo(() => {
@@ -205,10 +237,10 @@ export function VersionsPanel({
                   size="sm"
                   icon={<Undo2 />}
                   aria-label={t('editor.published.revertOf', { n: v.number })}
-                  aria-disabled={!v.restorable || undefined}
-                  title={v.restorable ? undefined : t('editor.published.revertOld')}
+                  aria-disabled={!!whyNot(v) || undefined}
+                  title={whyNot(v)}
                   onClick={() => {
-                    if (!v.restorable) return;
+                    if (whyNot(v)) return;
                     setTarget(v);
                     setAsking(true);
                   }}

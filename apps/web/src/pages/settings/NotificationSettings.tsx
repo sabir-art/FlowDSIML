@@ -24,6 +24,7 @@ import { emailDigestAvailable } from '../../components/notifications/useNotifica
 import { SettingsShell } from './SettingsShell';
 import { LoadError } from '../../components/Skeleton';
 import { SHOW_SOON } from '../../lib/bientot';
+import { ChoiceList } from '../../components/ChoiceList';
 
 /** Événements réglables, dans l'ordre du tableau. */
 const EVENTS = ['mention', 'reply', 'comment', 'resolved', 'alert', 'lead', 'invite_request'] as const;
@@ -256,25 +257,34 @@ export function NotificationSettings() {
               <span className="t-label" id="nt-freq-l">
                 {t('notifSettings.frequency')}
               </span>
-              <div
-                className="segmented"
-                role="radiogroup"
-                aria-labelledby="nt-freq-l"
-                aria-describedby="nt-freq-h"
+              <ChoiceList
+                labelledBy="nt-freq-l"
+                describedBy="nt-freq-h"
+                value={frequency}
+                disabled={!emailAvailable || !ready}
+                onChange={(f) => void chooseFrequency(f)}
+                options={FREQUENCIES.map((x) => ({ value: x, label: t(`notifSettings.frequency_${x}`) }))}
               >
-                {FREQUENCIES.map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    role="radio"
-                    aria-checked={frequency === f}
-                    aria-disabled={!emailAvailable || !ready || undefined}
-                    onClick={() => emailAvailable && ready && void chooseFrequency(f)}
-                  >
-                    {t(`notifSettings.frequency_${f}`)}
-                  </button>
-                ))}
-              </div>
+                <div
+                  className="segmented"
+                  role="radiogroup"
+                  aria-labelledby="nt-freq-l"
+                  aria-describedby="nt-freq-h"
+                >
+                  {FREQUENCIES.map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      role="radio"
+                      aria-checked={frequency === f}
+                      aria-disabled={!emailAvailable || !ready || undefined}
+                      onClick={() => emailAvailable && ready && void chooseFrequency(f)}
+                    >
+                      {t(`notifSettings.frequency_${f}`)}
+                    </button>
+                  ))}
+                </div>
+              </ChoiceList>
             </div>
             <p className="stg-help nt-help" id="nt-freq-h">
               {t(`notifSettings.frequencyHelp_${frequency}`)} {t('notifSettings.emailHelp')}

@@ -32,6 +32,7 @@ import { Loading } from '../../../components/guards';
 import type { Segment } from './SegmentsTab';
 import { Button, EmptyState, Modal, Select, StatusBadge } from '@flowdsiml/ui';
 import { SHOW_SOON } from '../../../lib/bientot';
+import { ChoiceList } from '../../../components/ChoiceList';
 
 export type Alert = Tables<'alerts'>;
 export const TRIGGERS = [
@@ -533,19 +534,29 @@ function AlertDialog({
             <span className="t-label" id={`${id}-fl`}>
               {t('analytics.adv.al.frequency')}
             </span>
-            <div className="segmented" role="radiogroup" aria-labelledby={`${id}-fl`}>
-              {(['immediate', 'daily', 'weekly'] as const).map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  role="radio"
-                  aria-checked={frequency === f}
-                  onClick={() => setFrequency(f)}
-                >
-                  {t(`analytics.adv.al.f_${f}`)}
-                </button>
-              ))}
-            </div>
+            <ChoiceList
+              labelledBy={`${id}-fl`}
+              value={frequency}
+              onChange={setFrequency}
+              options={(['immediate', 'daily', 'weekly'] as const).map((x) => ({
+                value: x,
+                label: t(`analytics.adv.al.f_${x}`),
+              }))}
+            >
+              <div className="segmented" role="radiogroup" aria-labelledby={`${id}-fl`}>
+                {(['immediate', 'daily', 'weekly'] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    role="radio"
+                    aria-checked={frequency === f}
+                    onClick={() => setFrequency(f)}
+                  >
+                    {t(`analytics.adv.al.f_${f}`)}
+                  </button>
+                ))}
+              </div>
+            </ChoiceList>
           </div>
           <p className="help">{t('analytics.adv.al.antiNoise')}</p>
           {err && (

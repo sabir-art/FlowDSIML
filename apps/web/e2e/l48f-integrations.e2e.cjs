@@ -10,6 +10,7 @@
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { optionsOf, pick } = require('./_select.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 
 const hook = (id, state, ws) => ({
@@ -338,24 +339,26 @@ const hook = (id, state, ws) => ({
   // ===== 390 px =====
   const m = await open(seed(), '/settings/integrations', 390);
   await m.locator('.int-list').first().waitFor();
-  // Maquette lot1-parametres/integrations (390 px) : le filtre segmenté passe à la ligne, sans liste native
+  // Point 10 du parcours d'un auteur régulier : sous 480 px, le filtre est une liste déroulante (maison, jamais native)
+  const cat = m.getByRole('combobox', { name: 'Catégorie' });
   ok(
-    (await m.getByRole('radio', { name: /^Communication$/ }).isVisible()) &&
-      (await m.locator('.int select').count()) === 0,
-    '390 px : filtre segmenté sur plusieurs lignes, aucun select natif',
+    (await cat.isVisible()) &&
+      (await m.locator('.int select').count()) === 0 &&
+      (await optionsOf(cat)).includes('Communication'),
+    '390 px : filtre en liste déroulante, aucun select natif',
   );
   ok(
     await m.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
     '390 px : pas de défilement horizontal',
   );
-  await m.getByRole('radio', { name: /^Automatisation$/ }).click();
+  await pick(cat, 'Automatisation');
   await m.waitForURL(/categorie=automatisation/);
   // Attendre que la liste soit stable (l'ancienne liste disparaît après le changement de catégorie)
   const two = await m
     .waitForFunction(() => document.querySelectorAll('.int-list > li').length === 2, null, { timeout: 5000 })
     .then(() => true)
     .catch(() => false);
-  ok(two, '390 px : Automatisation, 2 lignes (Webhooks, Clés d’API)');
+  ok(two, '390 px : Automatisation, 2 lignes (Webhooks, Clés d’accès)');
   await axe(m, '390 px');
   await m.context().close();
 

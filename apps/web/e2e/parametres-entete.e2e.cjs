@@ -52,9 +52,17 @@ const PAGES = [
       const bad = [];
       for (const [route, title, actions, search] of PAGES) {
         await page.goto(`${APP}/#${route}`);
+        // Sous 768 px, le titre n'est que dans la barre ; l'en-tête garde la phrase et les actions
+        await page
+          .locator(width < 768 ? '.fd-page-header h1' : '.st-wrap > .stg-page h1', { hasText: title })
+          .waitFor();
         const head = page.locator('.st-wrap > .stg-page');
+        // Ni phrase ni action : pas de bande vide
+        if (width < 768 && route === '/settings/privacy') {
+          if (await head.count()) bad.push(`${route} : en-tête vide affiché`);
+          continue;
+        }
         await head.waitFor();
-        await page.locator('.st-wrap > .stg-page h1', { hasText: title }).waitFor();
         // La première section est là, plus rien ne bouge et rien n'est en chargement : les actions d'une page
         // (Sécurité) n'arrivent qu'avec ses réglages
         await page.waitForFunction(() => {

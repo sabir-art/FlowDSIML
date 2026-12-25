@@ -5229,6 +5229,7 @@ export type Database = {
           steps: number;
         }[];
       };
+      demo_versions_same: { Args: { p_demo: string }; Returns: string[] };
       demo_visible: { Args: { p_demo: string }; Returns: boolean };
       demo_visible_to: { Args: { p_demo: string; p_user: string }; Returns: boolean };
       demo_workspace: { Args: { p_demo: string }; Returns: string };

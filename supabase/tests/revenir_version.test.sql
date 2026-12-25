@@ -1,7 +1,7 @@
 -- Tests pgTAP : revenir à une version publiée, et l'annuler (20261225160000_revenir_version.sql).
 begin;
 set search_path = public, extensions;
-select plan(27);
+select plan(33);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000020a1', 'auteur@acme.example'),
@@ -74,6 +74,10 @@ select pg_temp.login('00000000-0000-0000-0000-0000000020a3');
 select throws_ok($$select public.restore_version((select id from v))$$, '42501', null, 'autre espace : refusé');
 select throws_ok($$select public.restore_version('00000000-0000-0000-0000-00000000ffff')$$, 'P0001', 'VERSION_UNAVAILABLE', 'version inconnue');
 
+-- Le brouillon a changé : aucune version ne lui est identique
+select pg_temp.login('00000000-0000-0000-0000-0000000020a1');
+select is((select count(*)::int from public.demo_versions_same('00000000-0000-0000-0000-0000000020d1')), 0, 'brouillon changé : aucune version identique');
+
 -- Revenir
 select pg_temp.login('00000000-0000-0000-0000-0000000020a1');
 create temp table r as select public.restore_version((select id from v)) as j;
@@ -96,6 +100,12 @@ select ok((select (select manifest from public.demo_versions where id = (select 
              and (select current_version_id from public.demos where id = '00000000-0000-0000-0000-0000000020d1') = o.cur
              and (select count(*) from public.demo_versions where demo_id = '00000000-0000-0000-0000-0000000020d1') = 1 from enligne o),
   'version en ligne : intacte, rien n''est publié');
+select is((select array_agg(x) from public.demo_versions_same('00000000-0000-0000-0000-0000000020d1') x), (select array_agg(id) from v),
+  'la version reprise est identique au brouillon');
+select ok((select d.updated_at = x.published_at from public.demos d join public.demo_versions x on x.id = d.current_version_id
+            where d.id = '00000000-0000-0000-0000-0000000020d1'), 'retour à la version en ligne : la démo n''est plus « Modifiée »');
+select pg_temp.login('00000000-0000-0000-0000-0000000020a3');
+select is((select count(*)::int from public.demo_versions_same('00000000-0000-0000-0000-0000000020d1')), 0, 'autre espace : rien');
 reset role;
 select ok((select deleted_at is not null from public.steps where id = '00000000-0000-0000-0000-0000000020b4'),
   'étape ajoutée depuis : à la corbeille, pas effacée');
@@ -107,6 +117,7 @@ select is((select public_ack -> 'pendingSteps' from public.demo_versions where d
 
 -- Annuler, puis refaire
 create temp table r2 as select public.restore_draft((select (j ->> 'kept')::uuid from r)) as j;
+select ok((select updated_at = now() from public.demos where id = '00000000-0000-0000-0000-0000000020d1'), 'annuler : de nouveau modifiée');
 create temp table retour as select public.editor_load('00000000-0000-0000-0000-0000000020d1') as e;
 select is((select jsonb_agg(s - 'updated_at') from retour, jsonb_array_elements(e -> 'steps') s),
           (select jsonb_agg(s - 'updated_at') from avant, jsonb_array_elements(e -> 'steps') s), 'annuler : mêmes étapes qu''avant');
@@ -136,6 +147,8 @@ select public.purge_kept_drafts();
 select is((select count(*)::int from private.demo_drafts where demo_id = '00000000-0000-0000-0000-0000000020d1' and version_id is null), 0,
   'purge : brouillons remplacés après 30 jours');
 select is((select count(*)::int from private.demo_drafts where demo_id = '00000000-0000-0000-0000-0000000020d1'), 2, 'purge : les copies des versions restent');
+select ok(not has_function_privilege('anon', 'public.demo_versions_same(uuid)', 'execute')
+      and not has_function_privilege('authenticated', 'private.draft_core(jsonb)', 'execute'), 'comparaison : droits');
 select ok(not has_function_privilege('anon', 'public.restore_version(uuid)', 'execute')
       and not has_function_privilege('anon', 'public.restore_draft(uuid)', 'execute')
       and not has_function_privilege('authenticated', 'private.apply_draft(uuid, jsonb, boolean)', 'execute')

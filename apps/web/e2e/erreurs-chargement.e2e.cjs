@@ -461,7 +461,10 @@ const pageButton = (p, name) => p.locator('main').getByRole('button', { name, ex
     );
     const text = await p.locator('main').innerText();
     const extra = {
-      keep: c.keep ? (await p.getByRole('radiogroup', { name: c.keep }).count()) > 0 : true,
+      // Sous 480 px, le choix gardé est une liste déroulante
+      keep: c.keep
+        ? (await p.getByRole(WIDTH < 480 ? 'combobox' : 'radiogroup', { name: c.keep }).count()) > 0
+        : true,
       active: c.active ? await p.getByRole('button', { name: c.active }).first().isEnabled() : true,
       controls: c.noControls ? await p.locator('main input, main textarea, main select').count() : 0,
     };

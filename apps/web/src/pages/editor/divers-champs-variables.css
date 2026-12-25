@@ -174,8 +174,8 @@
 }
 @media (max-width: 767px) {
   .preview-bar .var-prev-switch {
-    order: 1;
-    flex: 1 0 100%;
+    grid-column: 1 / -1;
     justify-content: flex-start;
+    order: 1;
   }
 }

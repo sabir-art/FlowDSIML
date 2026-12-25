@@ -90,8 +90,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     (await rows.nth(n - 1).getAttribute('class')).includes('is-sel') &&
       (await panel.locator('.flo-zone').count()) === 1 &&
       (await panel.locator('.flo-foot').innerText()) ===
-        'Chaque zone est enregistrée tout de suite. Ctrl + Z annule.',
-    'la zone tracée est choisie, ses réglages dessous, pied « Ctrl + Z annule »',
+        'Chaque zone est enregistrée tout de suite. Ctrl Z annule.',
+    'la zone tracée est choisie, ses réglages dessous, pied « Ctrl Z annule »',
   );
   // Ligne ↔ canevas
   await rows.nth(0).locator('.flo-pick').click();
@@ -122,7 +122,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   const axe = await new AxeBuilder({ page: p }).include('[data-tool-panel="blur"]').analyze();
   const bad = axe.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
   ok(bad.length === 0, `axe du panneau (${bad.map((v) => v.id).join(', ')})`);
-  // Ctrl + Z annule la dernière zone
+  // Ctrl Z annule la dernière zone
   await p
     .locator('.stage')
     .click({ position: { x: 5, y: 5 } })

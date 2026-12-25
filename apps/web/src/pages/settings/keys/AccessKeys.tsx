@@ -115,10 +115,10 @@ export function AccessKeys() {
     else toast(t('accessKeys.revoked', { name: k.name }));
     void load();
   };
-  const addButton = (
+  const addButton = (variant?: 'primary') => (
     // Visible, mais inactif tant que la liste n'est pas lue
     <Button
-      variant="primary"
+      variant={variant}
       icon={<Plus size={16} />}
       aria-disabled={keys === null || undefined}
       onClick={() => keys !== null && setCreating(true)}
@@ -144,7 +144,7 @@ export function AccessKeys() {
   };
 
   return (
-    <SettingsShell legacy={false} actions={addButton}>
+    <SettingsShell legacy={false} actions={addButton(keys?.length ? 'primary' : undefined)}>
       <section className="stg-sec ak" aria-labelledby="ak-title" aria-busy={keys === null || undefined}>
         <div className="stg-sec__head">
           <div>
@@ -161,12 +161,12 @@ export function AccessKeys() {
             }}
           />
         ) : keys === null ? null : keys.length === 0 ? (
-          // r109 A1 : « Créer une clé » dans l'état vide aussi, même fenêtre que l'en-tête
+          // r109 A1 : « Créer une clé » dans l'état vide aussi, même fenêtre que l'en-tête, qui passe alors en secondaire (AU-02)
           <EmptyState
             illustration={3}
             title={t('accessKeys.emptyTitle')}
             body={t('accessKeys.emptyBody')}
-            action={addButton}
+            action={addButton('primary')}
           />
         ) : (
           <table className="stg-table ak-table">

@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { applyVariables, escapeHtml, richTextToHtml } from '@flowdsiml/core';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { previewValues, useVarCatalog, type CatalogItem } from '../../../lib/varCatalog';
+import { ChoiceList } from '../../../components/ChoiceList';
 
 export type PreviewMode = 'examples' | 'fallbacks';
 let mode: PreviewMode = 'examples';
@@ -79,13 +80,23 @@ export function PreviewSwitch({ visible }: { visible: boolean }) {
       <span className="t-caption muted" id={id}>
         {t('variables.previewWith')}
       </span>
-      <div className="segmented" role="radiogroup" aria-labelledby={id}>
-        {(['examples', 'fallbacks'] as const).map((k) => (
-          <button key={k} type="button" role="radio" aria-checked={m === k} onClick={() => setMode(k)}>
-            {t(k === 'examples' ? 'variables.previewExamples' : 'variables.previewFallbacks')}
-          </button>
-        ))}
-      </div>
+      <ChoiceList
+        labelledBy={id}
+        value={m}
+        onChange={setMode}
+        options={(['examples', 'fallbacks'] as const).map((x) => ({
+          value: x,
+          label: t(x === 'examples' ? 'variables.previewExamples' : 'variables.previewFallbacks'),
+        }))}
+      >
+        <div className="segmented" role="radiogroup" aria-labelledby={id}>
+          {(['examples', 'fallbacks'] as const).map((k) => (
+            <button key={k} type="button" role="radio" aria-checked={m === k} onClick={() => setMode(k)}>
+              {t(k === 'examples' ? 'variables.previewExamples' : 'variables.previewFallbacks')}
+            </button>
+          ))}
+        </div>
+      </ChoiceList>
     </div>
   );
 }

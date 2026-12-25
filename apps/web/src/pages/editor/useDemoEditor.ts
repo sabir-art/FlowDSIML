@@ -245,14 +245,25 @@ export function useDemoEditor(demoId: string) {
     return saves.current.flush();
   }, []);
 
+  /** Comme la base (private.content_dates_demo) : un changement du contenu date la démo, donc son statut « Modifiée ». */
+  const touch = useCallback(() => {
+    setDemo((d) => (d ? { ...d, updated_at: new Date().toISOString() } : d));
+  }, []);
+
   const queue = useCallback(
     (table: Table, id: string, patch: Patch) => {
+      // Ni les variables de l'espace, ni les notes d'une étape, jamais publiées
+      if (
+        table === 'demos' ||
+        (table !== 'variables' && Object.keys(patch).some((k) => k !== 'presenter_notes'))
+      )
+        touch();
       saves.current.add(table, id, patch);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => void flush(), 600);
       setSaveState('saving');
     },
-    [flush],
+    [flush, touch],
   );
 
   // Écrit les modifications en attente avant de quitter la page.
@@ -421,6 +432,8 @@ export function useDemoEditor(demoId: string) {
       apply(table, id, patch);
     };
     const push = (e: HistoryEntry) => {
+      // Version reprise : la démo relue porte déjà sa date
+      if (e.struct && e.struct.kind !== 'version') touch();
       undoStack.current.push(e);
       if (undoStack.current.length > 100) undoStack.current.shift();
       redoStack.current = [];
@@ -539,6 +552,7 @@ export function useDemoEditor(demoId: string) {
       const p = run(async () => {
         await flush();
         await playStruct(op, redo);
+        if (op.kind !== 'version') touch();
         return true;
       });
       structBusy.current = p;
@@ -1159,7 +1173,7 @@ export function useDemoEditor(demoId: string) {
       canRedo: history.redo > 0,
       /** L18 : une modification faite côté serveur (test A/B) rend la démo « non publiée ». */
       markDirty() {
-        setDemo((d) => (d ? { ...d, updated_at: new Date().toISOString() } : d));
+        touch();
       },
       updateChapter(id: string, patch: Partial<ChapterRow>) {
         setChapters((list) => list.map((c) => (c.id === id ? { ...c, ...patch } : c)));
@@ -1771,6 +1785,7 @@ export function useDemoEditor(demoId: string) {
     refresh,
     signImages,
     history,
+    touch,
   ]);
 
   async function persistOrder(next: StepRow[]) {

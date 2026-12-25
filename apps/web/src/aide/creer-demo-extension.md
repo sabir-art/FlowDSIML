@@ -11,7 +11,7 @@ L’extension TutoClick crée une démo à partir de vos clics dans votre logici
 1. Ouvrez la page de votre logiciel dans le navigateur.
 2. Cliquez sur l’icône TutoClick, choisissez l’espace et donnez un titre à la démo.
 3. Cliquez sur **Démarrer la capture**. Chaque clic dans l’onglet crée une étape, avec la position du clic.
-4. Cliquez sur **Terminer** dans la fenêtre de l’extension (ou Alt + Maj + S).
+4. Cliquez sur **Terminer** dans la fenêtre de l’extension (ou Alt Maj S).
 
 ## Vérifier avant l’envoi
 

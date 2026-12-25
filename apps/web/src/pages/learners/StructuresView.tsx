@@ -7,6 +7,7 @@ import { ICON, pct } from './learnersParts';
 import type { ProgressData } from './progress';
 import { MIN_GROUP, heatLevel, structureStats, structuresCsv, trainedByWeek, weekTicks } from './structures';
 import { heatmapPng } from './structuresPng';
+import { ChoiceList } from '../../components/ChoiceList';
 
 // ---------------------------------------------------------------------------
 // F3 §2 : onglet « Pilotage par structure » (maquette f3-suivi.html, vue « structures »)
@@ -216,13 +217,23 @@ export function StructuresView({
               <TrendingUp {...ICON} />
             </span>
             <h2 className="fd-card__title">{t('learners.structures.trendTitle')}</h2>
-            <div className="fd-segmented" role="group" aria-label={t('learners.structures.period')}>
-              {([4, 8, 'all'] as const).map((p) => (
-                <button key={p} type="button" aria-pressed={period === p} onClick={() => setPeriod(p)}>
-                  {t(`learners.structures.weeks.${p}`)}
-                </button>
-              ))}
-            </div>
+            <ChoiceList
+              label={t('learners.structures.period')}
+              value={period}
+              onChange={setPeriod}
+              options={([4, 8, 'all'] as const).map((x) => ({
+                value: x,
+                label: t(`learners.structures.weeks.${x}`),
+              }))}
+            >
+              <div className="fd-segmented" role="group" aria-label={t('learners.structures.period')}>
+                {([4, 8, 'all'] as const).map((p) => (
+                  <button key={p} type="button" aria-pressed={period === p} onClick={() => setPeriod(p)}>
+                    {t(`learners.structures.weeks.${p}`)}
+                  </button>
+                ))}
+              </div>
+            </ChoiceList>
           </div>
           <TrendChart weeks={weeks} goal={s.goal} />
           <p className="fd-help">{t('learners.structures.definition')}</p>

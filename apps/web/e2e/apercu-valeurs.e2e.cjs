@@ -94,10 +94,10 @@ const SHOTS = process.env.SHOTS_DIR;
   );
   await sans.context().close();
 
-  // 390 px (vue étroite) : le sélecteur passe sur sa ligne, rien ne sort de l'en-tête
+  // 390 px (vue étroite) : le sélecteur, en liste déroulante, passe sur sa ligne, rien ne sort de l'en-tête
   const p = await open(() => 'Bienvenue {{first_name|à vous}}.', 390);
   await p.getByRole('button', { name: 'Voir la démo' }).click();
-  await p.locator('.preview-bar').getByRole('radiogroup').waitFor();
+  await p.locator('.preview-bar').getByRole('combobox', { name: 'Aperçu avec' }).waitFor();
   const out = await p.locator('.preview-bar').evaluate((el) => {
     const r = el.getBoundingClientRect();
     return [...el.querySelectorAll('button')].filter((x) => x.getBoundingClientRect().right > r.right).length;

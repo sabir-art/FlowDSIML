@@ -87,6 +87,12 @@
   font: 500 12px var(--fd-font-sans);
   color: var(--fd-color-text-muted);
 }
+/* Écran tactile : aucun raccourci affiché */
+@media (pointer: coarse) {
+  .ph-search kbd {
+    display: none;
+  }
+}
 .ph-narrow,
 .fd-btn.ph-search-btn,
 .fd-btn.ph-search-back {

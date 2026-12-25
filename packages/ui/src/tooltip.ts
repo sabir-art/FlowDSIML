@@ -218,7 +218,9 @@ export function installTooltips({ doc = document, container }: TooltipOptions = 
     const text = doc.createElement('span');
     text.textContent = label;
     b.append(text);
-    const spec = el.dataset.tipShortcut ?? el.getAttribute('aria-keyshortcuts');
+    // Écran tactile : aucun raccourci affiché
+    const touch = win.matchMedia?.('(pointer: coarse)').matches;
+    const spec = touch ? null : (el.dataset.tipShortcut ?? el.getAttribute('aria-keyshortcuts'));
     if (spec) {
       const keys = shortcutKeys(spec, mac);
       const kbd = doc.createElement('span');

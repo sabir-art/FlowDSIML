@@ -71,8 +71,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   ok(await noSidebar(), 'Analytics de la démo : pas de barre latérale de l’application');
   ok(
     (await page.locator('.dv-tt b').textContent()) === 'Démo CRM' &&
-      (await page.locator('.dv-state').textContent()) === 'Non publiée',
-    'barre : nom de la démo, état « Non publiée »',
+      (await page.locator('.dv-state').textContent()) === 'Brouillon',
+    'barre : nom de la démo, état « Brouillon »',
   );
   ok((await h1().textContent()) === 'Analytics de « Démo CRM »', 'h1 de la vue (lu, non affiché)');
   if (!MOBILE) {
@@ -108,12 +108,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     .getByRole('heading', { name: 'Par moyen de partage' })
     .waitFor()
     .catch(() => {});
-  await page
-    .getByRole('group', { name: 'Période' })
-    .waitFor()
-    .catch(() => {});
+  // Sous 480 px, le choix de la période est une liste déroulante
+  const periode = page.getByRole(WIDTH < 480 ? 'combobox' : 'group', { name: 'Période' });
+  await periode.waitFor().catch(() => {});
   ok(
-    (await page.getByRole('group', { name: 'Période' }).count()) === 1 &&
+    (await periode.count()) === 1 &&
       (await page.getByRole('button', { name: 'Exporter', exact: false }).count()) >= 1,
     'Analytics : période (7 j, 30 j, 90 j) et export en bouton icône',
   );

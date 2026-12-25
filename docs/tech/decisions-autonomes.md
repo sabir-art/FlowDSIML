@@ -4257,5 +4257,31 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   « Annuler », Ctrl Z et Ctrl Maj Z y passent.
 - Décidé seul : un fichier disparu (vidéo purgée) refuse le retour et nomme l'étape ; une voix off disparue n'empêche rien, la
   notification la signale. Les purges des vidéos et des voix ne changent pas.
+- Recette UX : le bouton est inactif sur une version identique au brouillon (`demo_versions_same`, contenu comparé par la
+  base). Revenir à la version en ligne remet la date de sa publication : la démo n'est plus « Modifiée ».
 - Limite : une autre personne qui a la démo ouverte voit le changement en rechargeant, comme pour une étape supprimée.
 - Tests : `e2e/revenir-version.e2e.cjs`, `revenir_version.test.sql`.
+
+## Lot P3 du parcours d'un auteur régulier (25/12)
+
+- Sous 480 px, un choix segmenté devient une liste déroulante partout (`components/ChoiceList.tsx`). Décidé seul : les onglets,
+  les boutons en icônes seules et le choix du thème gardent leur forme.
+- Sous 768 px, les Paramètres n'ont qu'un titre, celui de la barre (c'est le h1). Sans phrase ni action, pas d'en-tête.
+- « Affichage » d'une étape texte : le mode choisi se lit sur le choix segmenté. Décidé seul : pas répété à côté du titre.
+- « +2 » : les trois premières icônes gardent l'ordre actuel, l'avertissement en tête.
+- Écran tactile (`pointer: coarse`) : raccourcis cachés dans les menus, les recherches et les infobulles.
+- Aperçu : la forme du lecteur est dessinée par l'app tant que le lecteur n'a pas répondu.
+- Test : `e2e/finitions-p3.e2e.cjs`.
+
+## Statut « Modifiée » : le contenu date la démo (25/12, accord du chef)
+
+- Une étape, une bulle, un chapitre, un formulaire ou une question ajouté, changé ou retiré date maintenant la démo
+  (`private.content_dates_demo`). Avant, une démo publiée dont on changeait une étape restait « Publiée ».
+- Effet sur le tri : « récemment modifiées » remonte aussi une démo dont seul le contenu a changé.
+- Ne datent pas : les purges, une ligne réécrite à l'identique, les notes d'une étape (jamais publiées), le journal de
+  l'assistant. Un contenu changé par l'assistant date la démo, comme à la main : il n'est pas publié non plus.
+- Décidé seul : publier ou retirer ne date plus la démo. Un envoi de fichiers de plus de 2 s la rendait « Modifiée » dès sa
+  mise en ligne.
+- `security definer` : les membres n'ont pas le droit d'écrire `demos.updated_at`. Une seule écriture par transaction.
+- Pas de rattrapage des démos existantes : leur date reste celle d'avant.
+- Tests : `contenu_date_la_demo.test.sql`, `e2e/statut-modifiee.e2e.cjs`.

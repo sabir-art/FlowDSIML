@@ -1,4 +1,4 @@
-import { AppWindow, Ellipsis, GitBranch, Plus, Replace, Trash2, TriangleAlert, Upload } from 'lucide-react';
+import { Ellipsis, Plus, Replace, Trash2, TriangleAlert, Upload } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { VarTextField } from '../vars/VarTextField';
@@ -14,6 +14,7 @@ import { loopsWithoutExit, unreachableSteps } from '../reachability';
 import { DestinationSelect } from './DestinationSelect';
 import { answersFromText, branchOf, branchPatch, isDead, remapRules, type BranchView } from '../branch';
 import { BusyButton } from '../../../components/BusyButton';
+import { SectionTitle } from '../../../components/inspector/Inspector';
 
 const WINDOW_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const WINDOW_IMAGE_MAX = 5 * 1024 * 1024;
@@ -115,17 +116,10 @@ export function GuidedStepFields({
   return (
     <>
       {step.kind === 'text' && (
-        <section className="panel-group stack" aria-labelledby={`gp-${step.id}`}>
-          <div className="fd-card__head" style={{ margin: 0 }}>
-            <span className="fd-icon-chip" aria-hidden="true">
-              <AppWindow />
-            </span>
-            <h2 className="fd-card__title" id={`gp-${step.id}`}>
-              {t('editor.advanced.popup.title')}
-            </h2>
-          </div>
-          <Field label={t('editor.advanced.popup.display')}>
-            <div className="fd-segmented" role="group" aria-label={t('editor.advanced.popup.display')}>
+        <section className="sec" aria-labelledby={`gp-${step.id}`}>
+          <SectionTitle id={`gp-${step.id}`}>{t('editor.advanced.popup.display')}</SectionTitle>
+          <div className="fd-field">
+            <div className="fd-segmented" role="group" aria-labelledby={`gp-${step.id}`}>
               {(['screen', 'popup', 'window'] as const).map((d) => (
                 <button
                   key={d}
@@ -146,7 +140,7 @@ export function GuidedStepFields({
             </div>
             {opts.display === 'popup' && <p className="fd-help">{t('editor.advanced.popup.displayHelp')}</p>}
             {opts.display === 'window' && <p className="fd-help">{t('editor.window.displayHelp')}</p>}
-          </Field>
+          </div>
           {opts.display === 'window' && (
             <>
               <DropBlock onFile={importImage} disabled={readOnly || sending} className="win-img">
@@ -316,15 +310,8 @@ export function GuidedStepFields({
       )}
 
       {step.kind === 'text' && opts.display !== 'window' && (
-        <section className="panel-group stack" aria-labelledby={`gc-${step.id}`}>
-          <div className="fd-card__head" style={{ margin: 0 }}>
-            <span className="fd-icon-chip" aria-hidden="true">
-              <GitBranch />
-            </span>
-            <h2 className="fd-card__title" id={`gc-${step.id}`}>
-              {t('editor.branch.title')}
-            </h2>
-          </div>
+        <section className="sec" aria-labelledby={`gc-${step.id}`}>
+          <SectionTitle id={`gc-${step.id}`}>{t('editor.branch.title')}</SectionTitle>
           <Field label={t('editor.branch.answers')} htmlFor={`gc-answers-${step.id}`}>
             <textarea
               id={`gc-answers-${step.id}`}

@@ -88,55 +88,39 @@
 }
 
 /* ---- Refonte DSI §3 : entonnoir ---- */
-.funnel {
+.funnel,
+.funnel tbody {
+  display: block;
   width: 100%;
-  border-collapse: separate;
-  border-spacing: 0 var(--fd-space-2);
 }
-@media (max-width: 640px) {
-  /* Entonnoir : titre de l'étape sur une ligne, barre + nombre + perte sur la suivante */
-  .funnel,
-  .funnel tbody {
-    display: block;
-  }
+.funnel__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 4px var(--fd-space-3);
+}
+.funnel__row + .funnel__row {
+  margin-top: var(--fd-space-3);
 }
 .funnel__row th,
 .funnel__row td {
   padding: 0;
   font-size: var(--fd-text-body-size);
-  vertical-align: middle;
-}
-@media (max-width: 640px) {
-  .funnel__row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    gap: 4px var(--fd-space-3);
-    margin-bottom: var(--fd-space-3);
-  }
 }
 .funnel__label {
-  width: 30%;
-  padding-right: var(--fd-space-4) !important;
   text-align: left;
   font-weight: 500;
 }
-@media (max-width: 640px) {
-  .funnel__label {
-    width: 45%;
-  }
-  .funnel__label {
-    grid-column: 1 / -1;
-    width: auto;
-    padding-right: 0 !important;
-  }
+.funnel__barcell {
+  grid-row: 2;
+  grid-column: 1 / -1;
 }
 .funnel__bar {
   display: block;
-  height: 12px;
+  height: 6px;
 }
 .funnel__n,
 .funnel__loss {
-  width: 72px;
+  min-width: 56px;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }

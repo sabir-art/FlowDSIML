@@ -577,7 +577,7 @@
       "article": "creer-demo-extension",
       "titre": "Créer une démo avec l’extension · Capturer",
       "section": "Démos",
-      "texte": "1. Ouvrez la page de votre logiciel dans le navigateur.\n2. Cliquez sur l’icône TutoClick, choisissez l’espace et donnez un titre à la démo.\n3. Cliquez sur Démarrer la capture. Chaque clic dans l’onglet crée une étape, avec la position du clic.\n4. Cliquez sur Terminer dans la fenêtre de l’extension (ou Alt + Maj + S).",
+      "texte": "1. Ouvrez la page de votre logiciel dans le navigateur.\n2. Cliquez sur l’icône TutoClick, choisissez l’espace et donnez un titre à la démo.\n3. Cliquez sur Démarrer la capture. Chaque clic dans l’onglet crée une étape, avec la position du clic.\n4. Cliquez sur Terminer dans la fenêtre de l’extension (ou Alt Maj S).",
       "mots": [
         "avec",
         "capture",

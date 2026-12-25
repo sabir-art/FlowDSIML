@@ -93,8 +93,9 @@ function measure() {
         m.bars === 1 && m.top === top && m.sticky === (m.narrow ? 'static' : 'sticky') && m.rule >= 1,
         `${name} (${width} px) : une barre en haut, collante (sur une ligne) ou qui défile (sur deux lignes), avec son filet (${m.bars} barre, haut ${m.top}, ${m.sticky}, ${m.narrow ? 'deux lignes' : 'une ligne'}, filet ${m.rule})`,
       );
-      // §6 (exception à PAGE-01) : dans les Paramètres, le h1 est dans l'en-tête de page, sous la barre
-      if (route.startsWith('/settings'))
+      // §6 (exception à PAGE-01) : dans les Paramètres, le h1 est dans l'en-tête de page, sous la barre ; sous 768 px, la
+      // barre porte seule le titre (point 7 du parcours d'un auteur régulier)
+      if (route.startsWith('/settings') && width >= 768)
         ok(
           m.h1In === 0 && m.h1Out.length === 1 && (await p.locator('.stg-page h1').count()) === 1,
           `${name} (${width} px) : un seul h1, dans l’en-tête de page (${m.h1In} dans la barre, ${m.h1Out.join(' | ')})`,

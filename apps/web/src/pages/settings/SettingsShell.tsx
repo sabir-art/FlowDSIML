@@ -218,6 +218,8 @@ export function SettingsShell({
   // SETTINGS-HDR-01 §3 : sous 600 px, la barre collée en bas n'existe que si des modifications sont en
   // attente et que les actions de l'en-tête ne sont plus à l'écran
   const narrow = useMediaQuery('(max-width: 599px)');
+  // Sous 768 px, un seul titre : celui de la barre, qui devient le h1
+  const compact = useMediaQuery('(max-width: 767px)');
   const acts = useRef<HTMLDivElement>(null);
   const [actsSeen, setActsSeen] = useState(true);
   const watch = narrow && !!pending;
@@ -243,7 +245,7 @@ export function SettingsShell({
           tools={<NotificationBell />}
           labels={{ breadcrumb: t('settings.breadcrumb') }}
           as={CrumbLink}
-          headingInPage
+          headingInPage={!compact}
         />
         <div
           ref={wrap}
@@ -251,18 +253,22 @@ export function SettingsShell({
         >
           {/* SETTINGS-HDR-01 : en-tête compact (titre, sous-titre, recherche et actions à droite) dans
               une bande dont le filet va d'un bord à l'autre de la colonne de contenu */}
-          <header className="stg-page">
-            <div className="stg-page__txt">
-              <h1>{title}</h1>
-              {desc && <p>{desc}</p>}
-            </div>
-            {(search || actions) && (
-              <div className="stg-page__acts" ref={acts}>
-                {search}
-                {(narrow && actionsNarrow) || actions}
-              </div>
-            )}
-          </header>
+          {(!compact || desc || search || actions) && (
+            <header className="stg-page">
+              {(!compact || desc) && (
+                <div className="stg-page__txt">
+                  {!compact && <h1>{title}</h1>}
+                  {desc && <p>{desc}</p>}
+                </div>
+              )}
+              {(search || actions) && (
+                <div className="stg-page__acts" ref={acts}>
+                  {search}
+                  {(narrow && actionsNarrow) || actions}
+                </div>
+              )}
+            </header>
+          )}
           {children}
         </div>
         {/* Annoncée une fois, à son apparition : la région de texte existe avant la barre */}

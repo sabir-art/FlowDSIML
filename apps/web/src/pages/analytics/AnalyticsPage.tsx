@@ -49,6 +49,7 @@ import {
 import { Sessions } from './AnalyticsSessions';
 import { emptyAnalytics, Overview } from './AnalyticsOverview';
 import { SHOW_SOON } from '../../lib/bientot';
+import { ChoiceList } from '../../components/ChoiceList';
 
 // Réexport : la vue « Visiteurs » d'une démo (pages/demo) importe Sessions depuis ce fichier
 export { Sessions } from './AnalyticsSessions';
@@ -408,19 +409,26 @@ export function AnalyticsPage() {
           end={
             <div className="an-toolbar__end">
               {
-                <div className="fd-segmented" role="radiogroup" aria-label={t('analytics.period')}>
-                  {PERIODS.map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      role="radio"
-                      aria-checked={days === p}
-                      onClick={() => setDays(p)}
-                    >
-                      {t('analytics.daysShort', { count: p })}
-                    </button>
-                  ))}
-                </div>
+                <ChoiceList
+                  label={t('analytics.period')}
+                  value={days}
+                  onChange={setDays}
+                  options={PERIODS.map((x) => ({ value: x, label: t('analytics.lastDays', { count: x }) }))}
+                >
+                  <div className="fd-segmented" role="radiogroup" aria-label={t('analytics.period')}>
+                    {PERIODS.map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        role="radio"
+                        aria-checked={days === p}
+                        onClick={() => setDays(p)}
+                      >
+                        {t('analytics.daysShort', { count: p })}
+                      </button>
+                    ))}
+                  </div>
+                </ChoiceList>
               }
               {canExport && (
                 <button

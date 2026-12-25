@@ -203,6 +203,12 @@
   border-radius: var(--fd-radius-detail);
   white-space: nowrap;
 }
+/* Écran tactile : aucun raccourci affiché */
+@media (pointer: coarse) {
+  .menu-kbd {
+    display: none;
+  }
+}
 /* Confirmation au format MODAL-01 (ConfirmDialog) : le texte, puis le champ de saisie exigé */
 .dialog-form {
   display: flex;

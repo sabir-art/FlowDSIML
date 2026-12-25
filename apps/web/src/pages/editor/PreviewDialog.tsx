@@ -3,9 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ExternalLink, Monitor, Smartphone, X } from 'lucide-react';
 import type { Manifest } from '@flowdsiml/manifest';
 import { Button } from '@flowdsiml/ui';
+import { Sk } from '../../components/Skeleton';
 import { PLAYER_URL } from '../../lib/env';
 import { useVarCatalog } from '../../lib/varCatalog';
 import { PreviewSwitch, sampleValues, usePreviewMode } from './vars/varPreview';
+import { ChoiceList } from '../../components/ChoiceList';
 
 /**
  * Aperçu intégré (ED12) : le player réel dans une iframe, alimenté par postMessage avec le
@@ -38,7 +40,10 @@ export function PreviewDialog({
   const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
-  const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
+  const [device, setDevice] = useState<'desktop' | 'mobile'>(() =>
+    // R6-02 : sur un petit écran, la démo s'affiche de toute façon en mise en page mobile
+    window.matchMedia('(max-width: 767px)').matches ? 'mobile' : 'desktop',
+  );
   const [status, setStatus] = useState<'loading' | 'ready' | 'timeout'>('loading');
   const origin = new URL(PLAYER_URL).origin;
   const catalog = useVarCatalog(variables);
@@ -51,6 +56,9 @@ export function PreviewDialog({
   );
   const sent = useRef(samples);
   sent.current = samples;
+  // Lus au moment du message : un nouveau rendu de l'éditeur ne remet pas l'aperçu en chargement
+  const latest = useRef({ startQuiz, startStep, note, onAddZone });
+  latest.current = { startQuiz, startStep, note, onAddZone };
 
   useEffect(() => {
     const d = ref.current;
@@ -64,16 +72,18 @@ export function PreviewDialog({
     setStatus('loading');
     const onMsg = (e: MessageEvent) => {
       if (e.origin !== origin || e.source !== frame.current?.contentWindow) return;
+      const { onAddZone: addZone, ...start } = latest.current;
       if ((e.data as { type?: string })?.type === 'fd:preview-ready') {
         frame.current?.contentWindow?.postMessage(
-          { type: 'fd:preview', manifest, startQuiz, startStep, note, ...sent.current },
+          { type: 'fd:preview', manifest, ...start, ...sent.current },
           origin,
         );
         setStatus('ready');
       }
       // EXT-02 §3.3 : « Ajouter une zone » depuis l'encart « Aucune zone cliquable » de l'aperçu
       const d = e.data as { type?: string; stepId?: unknown };
-      if (d?.type === 'fd:preview-add-zone' && typeof d.stepId === 'string' && !note) onAddZone?.(d.stepId);
+      if (d?.type === 'fd:preview-add-zone' && typeof d.stepId === 'string' && !start.note)
+        addZone?.(d.stepId);
     };
     addEventListener('message', onMsg);
     const timer = setTimeout(() => setStatus((s) => (s === 'loading' ? 'timeout' : s)), 8000);
@@ -81,7 +91,7 @@ export function PreviewDialog({
       removeEventListener('message', onMsg);
       clearTimeout(timer);
     };
-  }, [manifest, origin, device, startQuiz, startStep, note, onAddZone]);
+  }, [manifest, origin, device]);
 
   // Autre choix de valeurs, lecteur déjà ouvert : il reçoit les valeurs et reste sur son étape
   useEffect(() => {
@@ -95,16 +105,27 @@ export function PreviewDialog({
       <header className="preview-bar" data-tip-side="bottom">
         <strong>{t('editor.preview')}</strong>
         <PreviewSwitch visible={withVars} />
-        <div className="segmented" role="group" aria-label={t('editor.previewDevice')}>
-          <button type="button" aria-pressed={device === 'desktop'} onClick={() => setDevice('desktop')}>
-            <Monitor size={15} aria-hidden="true" />
-            {t('editor.desktop')}
-          </button>
-          <button type="button" aria-pressed={device === 'mobile'} onClick={() => setDevice('mobile')}>
-            <Smartphone size={15} aria-hidden="true" />
-            {t('editor.mobile')}
-          </button>
-        </div>
+        <ChoiceList
+          className="preview-device"
+          label={t('editor.previewDevice')}
+          value={device}
+          onChange={setDevice}
+          options={[
+            { value: 'desktop', label: t('editor.desktop') },
+            { value: 'mobile', label: t('editor.mobile') },
+          ]}
+        >
+          <div className="segmented" role="group" aria-label={t('editor.previewDevice')}>
+            <button type="button" aria-pressed={device === 'desktop'} onClick={() => setDevice('desktop')}>
+              <Monitor size={15} aria-hidden="true" />
+              {t('editor.desktop')}
+            </button>
+            <button type="button" aria-pressed={device === 'mobile'} onClick={() => setDevice('mobile')}>
+              <Smartphone size={15} aria-hidden="true" />
+              {t('editor.mobile')}
+            </button>
+          </div>
+        </ChoiceList>
         <Button variant="ghost" icon={<X />} aria-label={t('common.close')} onClick={onClose} />
       </header>
       <div className="preview-body">
@@ -126,6 +147,15 @@ export function PreviewDialog({
             src={`${PLAYER_URL}/#/preview`}
             className={`preview-frame preview-${device}`}
           />
+        )}
+        {/* R6-01 : la forme du lecteur, le temps qu'il se charge ; jamais un cadre blanc */}
+        {manifest && status === 'loading' && (
+          <div className={`preview-wait preview-${device}`} role="status">
+            <span className="sr-only">{t('common.loading')}</span>
+            <Sk h={24} w="60%" />
+            <Sk className="preview-wait__stage" />
+            <Sk h={40} />
+          </div>
         )}
       </div>
     </dialog>

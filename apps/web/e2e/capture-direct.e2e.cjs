@@ -170,9 +170,11 @@ function fakeExtension() {
   {
     const { page, ctx, ws, writes } = await open('/');
     await demosPretes(page);
-    const total = () => page.getByRole('group', { name: 'Statut' }).textContent();
+    // Sous 480 px, le choix du statut est une liste déroulante : elle montre « Toutes · n »
+    const statut = page.getByRole(WIDTH < 480 ? 'combobox' : 'group', { name: 'Statut' });
+    const total = () => statut.textContent();
     // Les nombres arrivent avec les démos (squelette avant)
-    await page.getByRole('button', { name: /Toutes · \d/ }).waitFor();
+    await statut.filter({ hasText: /Toutes · \d/ }).waitFor();
     const counts = await total();
     ok((await page.locator('.lc-card').count()) === 0, 'Mes démos : aucune carte sans capture');
     await set(page, liveOf(ws, 2));

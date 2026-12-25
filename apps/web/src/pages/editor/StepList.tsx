@@ -985,9 +985,12 @@ function StepBadges({
     blurs > 0 && { icon: <Droplet />, label: t('editor.badgeBlurs', { count: blurs }) },
   ].filter(Boolean) as Array<{ icon: React.ReactNode; label: string; ai?: boolean }>;
   if (!items.length) return null;
+  // Trois icônes au plus : le reste se lit dans « +2 », sur l'infobulle et pour les lecteurs d'écran
+  const rest = items.slice(3).map((b) => b.label.replace(/^\p{Lu}(?=\p{Ll})/u, (c) => c.toLowerCase()));
+  const also = rest.length ? t('editor.badgeMore', { list: rest.join(', ') }) : '';
   return (
     <>
-      {items.map((b) => (
+      {items.slice(0, 3).map((b) => (
         <span
           key={b.label}
           title={b.label}
@@ -999,6 +1002,11 @@ function StepBadges({
           {b.ai && <span aria-hidden="true">{t('ai.badge')}</span>}
         </span>
       ))}
+      {also && (
+        <span className="rail-more" title={also} aria-label={also} role="img">
+          <span aria-hidden="true">+{rest.length}</span>
+        </span>
+      )}
     </>
   );
 }
