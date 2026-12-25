@@ -255,3 +255,4 @@ Restent ouverts :
   - À vérifier : ce n'est peut-être qu'un défaut de mise à jour sur la capture.
 - **VE-02-b (P3) :** « Revenir à cette version » reste proposé sur la version identique au brouillon. Il devient inactif dans ce cas, avec la raison « Le brouillon est déjà identique à cette version. ».
 - **Validation :** quand la CI de ac6409d4 sera verte.
+- **Validé sur ac6409d4 :** CI verte (15 succès), vérifiée par l'UX le 25/12 à 20 h 17 UTC. VE-02 est clos. VE-02-a et VE-02-b passent au lot P3.
