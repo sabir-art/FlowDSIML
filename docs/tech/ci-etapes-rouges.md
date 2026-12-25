@@ -392,6 +392,23 @@ quitté vide, montrait son erreur. Reproduit 7 fois sur 8 en cliquant dès l'app
 **Correctif (dev, 25/12).** `routeFocus.tsx` ne déplace plus le focus si la personne a déjà cliqué ou tapé sur le nouvel écran.
 Le test du quiz contient maintenant ce cas.
 
+## « Sécurité : capture gardée… » : `NOT OK - compte B : « Changer de compte »… avec le focus à l'ouverture` (main b86caece, 25/12)
+
+**Constat.** Extension 0.4.6. Après la connexion d'un second compte, la carte « Capture d'un autre compte » s'affiche bien, mais
+plus rien n'a le focus (`"focus":""`). Rouge à chaque passage de la CI sur `main` et sur `claude/dev-mvp`, vert à chaque passage en
+local, même en ralentissant le processeur 20 fois : **la cause exacte n'a pas été reproduite**.
+
+**Ce qui est établi.** L'accueil du popup se rend en plusieurs temps (espaces, carte, modes, page active), et peut se rendre deux
+fois de suite après une connexion. La carte ne posait le focus qu'une fois, au premier affichage ; un rendu suivant pouvait le
+faire perdre sans que rien ne le repose. Le test, lui, lisait le focus après un délai fixe de 800 ms.
+
+**Correctif (dev extension, 25/12).** Dans le popup (`entrypoints/popup/nonEnvoye.ts`, `accueil.ts`) : le focus de la carte est
+garanti. À la fin de chaque affichage de la carte et de chaque rendu de l'accueil, si la carte est à l'écran et que plus rien de
+visible n'a le focus, il revient sur son premier bouton. Dans le test : le délai fixe est remplacé par l'attente de la carte et de
+son focus (5 s au plus) ; le contrôle est le même, et il dit maintenant où se trouve le focus s'il manque.
+
+**À retenir.** Un focus posé « à l'ouverture » dans un écran qui se rend en plusieurs temps doit être revérifié à la fin du rendu.
+
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant
 qu'elles ne le sont pas, `main` reste rouge et le déploiement automatique ne part pas.
