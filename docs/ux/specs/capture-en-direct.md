@@ -142,3 +142,8 @@ Ce panneau s’affiche à l’ouverture du popup, à la place de « Démarrer »
 - Chaque étape provisoire porte le nom accessible « Étape n, titre, Non envoyée ». Les arrivées sont annoncées au plus une fois toutes les 2 secondes.
 - Le passage de la vue de capture à l’éditeur se fait sans doublon ni saut. Le focus va sur le titre.
 - En voie A, aucune requête vers Supabase pendant la capture : le test vient de la conception, je le recette aussi.
+
+- **Mise à jour du 25/12 (arbitrage C1 à C3, lot 0.4.6) :**
+  - le bouton de confirmation dit toujours « Supprimer la capture », et le nombre d’étapes reste dans la phrase ;
+  - carte d’un autre compte : titre « Capture d’un autre compte », aide « Elle n’appartient pas à ce compte. Supprimez-la pour en démarrer une nouvelle. » ;
+  - cette carte gagne une issue neutre, « Changer de compte » (secondaire), avant « Supprimer ».

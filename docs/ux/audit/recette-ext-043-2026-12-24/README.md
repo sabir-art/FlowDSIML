@@ -66,3 +66,21 @@ Le test external (17 ok) couvre l'envoi et l'ouverture de la démo. Le vrai pass
 - **EXT-043-02 à 06 :** clos. Les textes sont dans `lib/frStrings.ts` : renvoi de l’e-mail, « Données vérifiées », erreur réseau, « Le cadre se règle dans la vue Captures d’écran. ». Ils sont vérifiés par `popup-recette-043` (20 ok le 24/12).
 - **Rédaction automatique :** sur fond `surface`, avec la pastille « IA », vu en capture.
 - **Reste à voir en capture :** la carte « capture non envoyée » (§5 de `capture-en-direct.md`) et la carte « capture d’un autre compte ». Leurs textes sont vérifiés dans le code (68c2d8db), mais leur rendu n’a pas été recetté.
+
+## Cartes « capture non envoyée » et « autre compte » — rendu vu le 25/12 (banc du popup, 3afa3b18)
+
+- **Rendu :** les états 20 à 23 du banc, en clair et en sombre, sont conformes au §5 de `capture-en-direct.md`.
+- **Capture :** `captures/cartes-capture-non-envoyee.png`.
+- **Contrastes, par les jetons :** rouge plein `#c42b1c` avec texte blanc, 5,9:1 en clair ; corail `#f97066` avec texte `#080808`, 7,7:1 en sombre. Les deux dépassent 4,5:1.
+
+Arbitrage des constats du dev extension, pour le lot 0.4.6 :
+
+| N° | Priorité | Décision |
+| --- | --- | --- |
+| C1 | P3 | Accepté. Un seul mot, « capture » : le bouton de confirmation dit « Supprimer la capture » dans tous les cas. Le nombre d’étapes reste dans la phrase (« L’étape n’a pas été envoyée : elle sera perdue. », « Les 3 étapes n’ont pas été envoyées… »). Cela remplace « Supprimer les n étapes » du §5. |
+| C2 | P3 | Accepté. Titre : « Capture d’un autre compte ». Aide : « Elle n’appartient pas à ce compte. Supprimez-la pour en démarrer une nouvelle. » |
+| C3 | P3 | Accepté. Ajout d’une issue neutre, « Changer de compte » (bouton secondaire neutre), avant « Supprimer ». Il déconnecte et rouvre la connexion, pour que la personne puisse envoyer la capture avec l’autre compte. Le nom de l’autre compte n’est toujours pas montré. |
+| C4 | — | Rejeté. Les modes masqués et l’aide de la carte suffisent, comme décidé au §5. |
+| C5 | P3 | Accepté, côté tests seulement. Les états 20 à 23 entrent dans le contrôle d’accessibilité de la CI (axe), en clair et en sombre. Aucun défaut de contraste n’a été vu. |
+
+L’anneau de focus visible sur 21 et 22 seulement n’est pas un défaut : il vient de la saisie au clavier juste avant, dans le banc.
