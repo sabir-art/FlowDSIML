@@ -133,3 +133,21 @@ Il se fait après « Lire la vidéo ».
 - **Condition du chef :** le **même composant** que celui de la page vivante, pas une copie. Une seule source pour le HTML de l’encart, utilisée par la garde des cadres et par la copie fixe.
 - **Tailles :** les mêmes que l’autre encart. Rien sous 120 × 60, et l’icône seule sous 240 px de large.
 - **Recette :** une démo guidée avec une vidéo YouTube intégrée montre l’encart à 1440 et 390 px, en clair et en sombre. Le titre de l’encart est lu par les lecteurs d’écran.
+
+## 9. Vidéo de fond (décorative) — décision UX du 25/12, P3
+
+- **Cas :** une vidéo YouTube en fond d’écran (UIkit et autres), souvent en pleine largeur. Elle devenait un encart « Lire la vidéo » étiré à 1 920 × 1 080, plus voyant que l’original.
+- **Règle :** une vidéo **décorative** reçoit un **fond simple**, sans icône, sans texte, sans bouton, et elle n’apparaît dans aucune liste.
+- **Est décorative** une vidéo qui remplit au moins un de ces critères, lus à la capture ou à la lecture :
+  1. paramètres de lecture de fond : `controls=0` et `autoplay=1`, avec `mute=1` ou `loop=1` (YouTube), ou `background=1` (Vimeo) ;
+  2. `pointer-events: none` calculé sur le cadre ou sur un de ses parents ;
+  3. `aria-hidden="true"` ou `tabindex="-1"` posé par la page sur le cadre.
+- **Fond simple :**
+  - couleur unie `#1f2937`, la même que l’encart vidéo. Un texte clair posé par le site sur sa vidéo reste lisible ;
+  - pas de contenu, `<title>` vide, et le cadre reçoit `aria-hidden="true"` et `tabindex="-1"` ;
+  - le clic passe à travers, vers la page.
+- **Ce que la vidéo décorative ne compte pas :**
+  - elle n’est pas comptée dans la ligne « n vidéos se liront par-dessus la page » de l’éditeur ;
+  - elle n’est pas dans le bouton « Lire la vidéo » / « Vidéos · n » du lecteur.
+- **Copie fixe :** même fond simple, et non l’encart gris « Vidéo non disponible ».
+- **Recette :** le site du banc en UIkit (fond vidéo) montre un fond sombre uni, sans bouton. Une vidéo YouTube normale de la même page garde « Lire la vidéo ».
