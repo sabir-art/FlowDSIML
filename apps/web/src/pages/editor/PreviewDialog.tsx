@@ -19,11 +19,14 @@ export function PreviewDialog({
   onClose,
   startQuiz = false,
   startStep,
+  note,
   onAddZone,
 }: {
   /** P1-1 : « Lire depuis ici » ouvre l'aperçu à cette étape (index à partir de 0). */
   startStep?: number;
   manifest: Manifest | null;
+  /** VE-01 : version publiée en lecture seule ; ce texte remplace celui du bandeau. */
+  note?: string;
   /** Variables de l'espace, pour les exemples. */
   variables: Parameters<typeof useVarCatalog>[0];
   onClose: () => void;
@@ -63,14 +66,14 @@ export function PreviewDialog({
       if (e.origin !== origin || e.source !== frame.current?.contentWindow) return;
       if ((e.data as { type?: string })?.type === 'fd:preview-ready') {
         frame.current?.contentWindow?.postMessage(
-          { type: 'fd:preview', manifest, startQuiz, startStep, ...sent.current },
+          { type: 'fd:preview', manifest, startQuiz, startStep, note, ...sent.current },
           origin,
         );
         setStatus('ready');
       }
       // EXT-02 §3.3 : « Ajouter une zone » depuis l'encart « Aucune zone cliquable » de l'aperçu
       const d = e.data as { type?: string; stepId?: unknown };
-      if (d?.type === 'fd:preview-add-zone' && typeof d.stepId === 'string') onAddZone?.(d.stepId);
+      if (d?.type === 'fd:preview-add-zone' && typeof d.stepId === 'string' && !note) onAddZone?.(d.stepId);
     };
     addEventListener('message', onMsg);
     const timer = setTimeout(() => setStatus((s) => (s === 'loading' ? 'timeout' : s)), 8000);
@@ -78,7 +81,7 @@ export function PreviewDialog({
       removeEventListener('message', onMsg);
       clearTimeout(timer);
     };
-  }, [manifest, origin, device, startQuiz, startStep, onAddZone]);
+  }, [manifest, origin, device, startQuiz, startStep, note, onAddZone]);
 
   // Autre choix de valeurs, lecteur déjà ouvert : il reçoit les valeurs et reste sur son étape
   useEffect(() => {

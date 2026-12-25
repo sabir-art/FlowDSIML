@@ -1054,6 +1054,22 @@
     "backToDemos": "Retour aux démos",
     "undo": "Annuler",
     "redo": "Rétablir",
+    "published": {
+      "name": "Version {{n}}",
+      "online": "en ligne",
+      "steps_one": "{{count}} étape",
+      "steps_other": "{{count}} étapes",
+      "view": "Voir",
+      "viewOf": "Voir la version {{n}}",
+      "viewFailed": "Cette version n’a pas pu être ouverte.",
+      "banner": "Version {{n}} du {{date}} · lecture seule",
+      "draft": "Brouillon · modifications non publiées",
+      "seeDiff": "Voir les différences",
+      "hideDiff": "Masquer les différences",
+      "emptyTitle": "Aucune version publiée",
+      "emptyBody": "Chaque publication ajoute ici une version, avec sa date et son auteur.",
+      "errorTitle": "Les versions n’ont pas pu être chargées"
+    },
     "undone": "Annulé : {{what}}",
     "redone": "Rétabli : {{what}}",
     "undoWhat": {
@@ -1388,7 +1404,8 @@
         "readOnly": "Lecture seule"
       },
       "spotlight": "Projecteur",
-      "history": "Historique"
+      "versions": "Versions publiées",
+      "history": "Historique de l’assistant"
     },
     "railLabel": "Étapes, réordonnables avec Espace puis les flèches",
     "blur": {
@@ -8879,7 +8896,7 @@
     }
   },
   "history": {
-    "title": "Historique",
+    "title": "Historique de l’assistant",
     "intro": "Les modifications faites avec l’assistant dans cette démo. Les conversations ne sont pas gardées.",
     "today": "Aujourd’hui",
     "yesterday": "Hier",

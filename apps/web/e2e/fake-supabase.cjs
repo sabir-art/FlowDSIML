@@ -2496,6 +2496,7 @@ async function install(page, state = seed()) {
             manifest,
             published_by: state.user.id,
             published_at: new Date().toISOString(),
+            access_mode: acc?.mode ?? 'link',
             // F1 : confirmation RGPD (auteur, date) quand la publication est publique
             public_ack: a.p_ack ? { by: state.user.id, at: new Date().toISOString(), reviewed: true } : null,
           });
@@ -2570,6 +2571,31 @@ async function install(page, state = seed()) {
               hidden: unseen.length,
             });
           return json(route, 200, out);
+        }
+        // VE-01 : comme la base, une publication interrompue (jamais mise en ligne, sans fichier) n'est pas listée
+        case 'demo_versions_list': {
+          const d = t.demos.find((x) => x.id === a.p_demo);
+          return json(
+            route,
+            200,
+            t.demo_versions
+              .filter(
+                (v) =>
+                  v.demo_id === a.p_demo &&
+                  (v.id === d?.current_version_id ||
+                    state.storage[`published/${v.demo_id}/v${v.number}.json`]),
+              )
+              .sort((x, y) => y.number - x.number)
+              .map((v) => ({
+                id: v.id,
+                number: v.number,
+                published_at: v.published_at,
+                published_by: v.published_by,
+                steps: v.manifest?.steps?.length ?? 0,
+                access_mode: v.access_mode ?? null,
+                online: d.status === 'published' && d.current_version_id === v.id,
+              })),
+          );
         }
         case 'finalize_publication': {
           const v = t.demo_versions.find((x) => x.id === a.p_version);

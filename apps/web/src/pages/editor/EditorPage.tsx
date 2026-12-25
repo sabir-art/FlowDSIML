@@ -15,6 +15,7 @@ import {
   Redo2,
   Search,
   Send,
+  Sparkles,
   Share2,
   Undo2,
   Languages,
@@ -97,6 +98,7 @@ import { canPublishWith, useShareRules } from '../../lib/shareRules';
 import { PublishRequestContext } from './publishRequest';
 import { useUnpublished } from './useUnpublished';
 import { HistoryPanel } from './history/HistoryPanel';
+import { VersionsPanel } from './versions/VersionsPanel';
 import { PreviewDialog } from './PreviewDialog';
 import { ColumnGrip, useColumn, type ColumnBounds } from '../../components/ColumnGrip';
 
@@ -413,6 +415,8 @@ export function EditorPage() {
    */
   const stepsCol = useColumn('fd.editor.stepscol', STEPS_BOUNDS, stepsClosedBefore());
   const [stepsDrag, setStepsDrag] = useState(false);
+  /** VE-01 : version publiée ouverte en lecture seule (texte du bandeau de l'aperçu). */
+  const [previewNote, setPreviewNote] = useState<string | undefined>(undefined);
   /** P1-1 : « Lire depuis ici » : étape de départ de l'aperçu. */
   const [previewStart, setPreviewStart] = useState<number | undefined>(undefined);
   // L12 : rechercher-remplacer (pastilles du rail) et modale des raccourcis
@@ -775,6 +779,7 @@ export function EditorPage() {
 
   function preview(from?: number) {
     setPreviewStart(typeof from === 'number' ? from : undefined);
+    setPreviewNote(undefined);
     setPreviewManifest(buildDraftManifest(editor, ws?.name ?? ''));
   }
 
@@ -824,14 +829,14 @@ export function EditorPage() {
         image: noStep,
       };
   /**
-   * Focus rendu à ce qui a ouvert le panneau : son bouton du rail, ou « … » pour l'Historique, ouvert depuis ce menu
+   * Focus rendu à ce qui a ouvert le panneau : son bouton du rail, ou « … » pour l'Historique et les versions, ouverts depuis ce menu
    * (recette UX A3d).
    */
   function focusOrigin(id: string | null) {
     requestAnimationFrame(() =>
       (
         document.querySelector<HTMLButtonElement>(`.ed-rail button[data-tool="${id}"]`) ??
-        (id === 'history'
+        (id === 'history' || id === 'versions'
           ? document.querySelector<HTMLButtonElement>(`button[aria-label="${CSS.escape(t('editor.more'))}"]`)
           : null)
       )?.focus(),
@@ -883,6 +888,17 @@ export function EditorPage() {
         />
       );
     if (panel === 'history') return <HistoryPanel editor={editor} onGoToStep={(i) => setIndex(i)} />;
+    if (panel === 'versions')
+      return (
+        <VersionsPanel
+          editor={editor}
+          names={names}
+          onView={(manifest, note) => {
+            setPreviewNote(note);
+            setPreviewManifest(manifest);
+          }}
+        />
+      );
     if (panel === 'design') return <ThemePanel editor={editor} readOnly={readOnly} />;
     if (panel === 'spotlight') return <SpotlightPanel editor={editor} step={step} readOnly={readOnly} />;
     if (panel === 'blur' && step?.kind === 'html')
@@ -1086,7 +1102,7 @@ export function EditorPage() {
             ouvrent les pages de la démo */}
           <EditorTabs
             demoId={demoId}
-            previewing={!!previewManifest}
+            previewing={!!previewManifest && !previewNote}
             canPreview={!!editor.steps.length}
             canLeads={can('leads.view')}
             compact={narrowBar}
@@ -1215,10 +1231,15 @@ export function EditorPage() {
                       },
                     ]
                   : []),
-                // AGENT-01 : « Historique » (actions de l'assistant), panneau d'outil ; visible de tout membre
+                // Panneaux visibles de tout membre : versions publiées (VE-01), Historique de l'assistant (AGENT-01)
+                {
+                  label: t('editor.rail.versions'),
+                  icon: <History />,
+                  onSelect: () => setPanel('versions'),
+                },
                 {
                   label: t('history.title'),
-                  icon: <History />,
+                  icon: <Sparkles />,
                   onSelect: () => setPanel('history'),
                 },
                 ...(can('demo.edit')
@@ -1686,6 +1707,7 @@ export function EditorPage() {
           manifest={previewManifest}
           variables={editor.variables}
           startStep={previewStart}
+          note={previewNote}
           onClose={() => {
             setPreviewManifest(null);
             setPreviewStart(undefined);

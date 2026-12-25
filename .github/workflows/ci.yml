@@ -231,6 +231,9 @@ jobs:
       - name: "Aperçu : mêmes valeurs de variables que l'éditeur (ED-04)"
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/apercu-valeurs.e2e.cjs && THEME=dark node e2e/apercu-valeurs.e2e.cjs
+      - name: 'Versions publiées : liste, brouillon modifié, aperçu en lecture seule (VE-01)'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/versions-publiees.e2e.cjs && THEME=dark node e2e/versions-publiees.e2e.cjs
       - name: e2e fenêtre Publier (accès choisi, mot de passe, règles de l'espace, bilan replié, 390 px)
         if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/publier-fenetre.e2e.cjs

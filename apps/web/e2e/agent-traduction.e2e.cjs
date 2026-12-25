@@ -210,7 +210,7 @@ function script(body) {
   // Date posée par la base en vrai (valeur par défaut), absente du faux backend
   for (const x of state.tables.demo_agent_log) x.at ||= new Date().toISOString();
   await page.getByRole('button', { name: 'Plus d’options' }).first().click();
-  await page.getByRole('menuitem', { name: 'Historique' }).click();
+  await page.getByRole('menuitem', { name: 'Historique de l’assistant' }).click();
   const hist = page.locator('[data-tool-panel="history"]');
   await hist.waitFor();
   await hist.locator('.hi-it').first().waitFor();

@@ -48,6 +48,8 @@ type State =
       preview: boolean;
       /** ED-04 : aperçu de l'éditeur, valeurs choisies pour les variables (Exemples ou Valeurs par défaut). */
       samples?: Samples;
+      /** VE-01 : bandeau d'une version publiée relue par son équipe (« Version 2 du 20 déc. · lecture seule »). */
+      note?: string;
       startQuiz?: boolean;
       /** L13 : reprise proposée (« Bon retour ») tant que l'apprenant n'a pas choisi. */
       resume?: ResumeInfo;
@@ -172,6 +174,10 @@ function App() {
               linkToken: null,
               preview: true,
               samples: samplesOf(e.data),
+              note:
+                typeof (e.data as { note?: unknown }).note === 'string'
+                  ? (e.data as { note: string }).note
+                  : undefined,
               // « Tester le quiz » (éditeur) : l'aperçu s'ouvre directement sur le quiz
               startQuiz: (e.data as { startQuiz?: boolean }).startQuiz === true,
               // « Lire depuis ici » (éditeur) : l'aperçu commence à l'étape choisie
@@ -386,6 +392,7 @@ function App() {
       tracker={tracker!}
       preview={state.preview}
       previewWith={state.samples?.with}
+      previewNote={state.note}
       startQuiz={state.startQuiz}
       startStep={state.startStep}
       present={state.present}

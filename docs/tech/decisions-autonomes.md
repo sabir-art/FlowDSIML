@@ -4217,3 +4217,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - L'export des leads garde les droits de lecture : la base refuse `workspace_leads` et la table `leads` sous le rôle éditeur.
   Il lit page par page ; pendant ce temps le bouton dit « Export en cours… » et la page répond. 50 000 lignes : 60 ms de mise
   en forme. Celui d'une démo s'arrêtait aussi, à 1 000 lignes : corrigé.
+
+## VE-01 : versions publiées (25/12)
+
+- Panneau « Versions publiées » (menu « … »), lu par `demo_versions_list`. Une publication interrompue n'y est pas.
+- L'accès choisi est gardé avec chaque version depuis la migration 20261225150000. Avant, il n'est pas affiché.
+- « Voir » relit le fichier mis en ligne, avec les règles d'`open-demo` : images signées, copie fixe d'une page masquée.
+- Décidé seul : la ligne « Brouillon » suit la comparaison réelle, pas la date de modification.
+- Test : `e2e/versions-publiees.e2e.cjs`, `versions_publiees.test.sql`.
