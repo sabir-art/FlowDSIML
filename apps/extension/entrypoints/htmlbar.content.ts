@@ -159,6 +159,11 @@ export default defineContentScript({
     });
     // L60 §2 : carte « Étape n capturée » ; « Annuler » retire la dernière page
     const card = wireCard(root, {
+      // CB-01 : une seule carte ou bulle à la fois au-dessus de la barre, la nouvelle remplace l'ancienne
+      onShow: () => {
+        clearTimeout(toastTimer);
+        toast.hidden = true;
+      },
       onUndo: (c) =>
         browser.runtime
           .sendMessage({ type: 'fd:undo-step', n: c.n })
@@ -185,6 +190,7 @@ export default defineContentScript({
     let toastTimer = 0;
     function flash(text: string, err = false) {
       clearTimeout(toastTimer);
+      card.hide();
       toast.className = err ? 'toast err fdb-err' : 'toast';
       toast.replaceChildren(...(err ? [errorIcon(), text] : [text]));
       toast.hidden = false;
@@ -218,6 +224,7 @@ export default defineContentScript({
     function infoNote(title: string, sub: string, ms: number) {
       if (ui.paused) return;
       clearTimeout(toastTimer);
+      card.hide();
       toast.className = 'toast xt';
       const ic = document.createElement('span');
       ic.className = 'xtl';

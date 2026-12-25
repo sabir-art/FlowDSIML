@@ -204,7 +204,8 @@ require('./build-app-url.cjs')();
     done?.title === 'Toutes les étapes sont capturées' &&
       done.sub === 'Les clics suivants ajouteront des étapes à la fin.' &&
       done.buttons.join('|') === 'Terminer|Continuer' &&
-      done.primary === 'Terminer' &&
+      // CB-03 : aucun bouton plein dans la carte, le seul « Terminer » plein est celui de la barre
+      done.primary === null &&
       done.okIcon &&
       done.role === 'status' &&
       done.whole &&
