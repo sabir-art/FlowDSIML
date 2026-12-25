@@ -52,7 +52,7 @@ import { applyWidgets } from '@/lib/htmlWidgets';
 import { sendHtml, type HtmlDemoKind, type SendPage } from '@/lib/htmlUpload';
 import { keptValues, pairsOf, readableText, redactLive } from '@/lib/liveCapture';
 import { blurredImage, maskedValues } from '@/lib/liveMasked';
-import { columnGroups } from '@/lib/piiColumns';
+import { columnGroups, hasHeader } from '@/lib/piiColumns';
 import { fixedFrame } from '@/lib/liveFrames';
 import { rs } from '@/lib/reviewStrings';
 import { supabase } from '@/lib/supabase';
@@ -135,6 +135,8 @@ interface Row {
   tone: 'plain' | 'done' | 'kept' | 'warn';
   why: string;
   action?: { label: string; aria: string; run: () => void };
+  /** Ligne d'une colonne de tableau : ses valeurs une à une, dépliées par « Voir les n valeurs ». */
+  sub?: { label: string; rows: Row[] };
 }
 
 const GROUP_ICON: Record<GroupKey, IconNode> = {
@@ -379,23 +381,32 @@ function piiRows(): Row[] {
   );
   const groups = columnGroups(all);
   const grouped = new Set([...groups.values()].flat());
+  const byKey = new Map(all.map((x) => [x.key, x]));
   const rows: Row[] = [];
   for (const [column, keys] of groups) {
     const key = `col:${column}`;
-    const name = fmt(s.columnRow, { n: nb(keys.length), column });
+    const n = nb(keys.length);
+    const name = hasHeader(column) ? fmt(s.columnRow, { n, column }) : fmt(s.columnRowNoHead, { n });
     const keptN = keys.filter((k) => kept.has(k)).length;
     const pagesN = new Set(keys.map((k) => k.split(':')[0])).size;
     const every = keptN === keys.length;
+    const setAll = (on: boolean) => {
+      for (const k of keys) {
+        if (on) kept.add(k);
+        else kept.delete(k);
+      }
+      refresh('pii', key);
+    };
     rows.push({
       key,
       icon: Table,
       name,
       mono: false,
-      source: plural(s.columnPages_one, s.columnPages_other, pagesN),
+      source: pagesN === 1 ? s.columnOnePage : fmt(s.columnPages, { n: pagesN }),
       status: every
         ? s.columnKept
         : keptN
-          ? fmt(s.columnPart, { k: nb(keptN), n: nb(keys.length) })
+          ? fmt(keptN === 1 ? s.columnPart_one : s.columnPart_other, { k: nb(keptN), n })
           : s.columnReplaced,
       tone: keptN ? 'kept' : 'plain',
       why: s.columnWhy,
@@ -403,12 +414,16 @@ function piiRows(): Row[] {
         label: every ? s.columnRemoveAll : s.columnKeepAll,
         aria: fmt(every ? s.columnRemoveAllOf : s.columnKeepAllOf, { name }),
         run: () => {
-          for (const k of keys) {
-            if (every) kept.delete(k);
-            else kept.add(k);
-          }
-          refresh('pii', key);
+          if (every) return setAll(false);
+          // Des centaines de données possibles publiées d'un clic : confirmation (MODAL-01) ; retirer n'en demande pas
+          void ask(fmt(s.columnAskTitle, { n }), s.columnAskBody, fmt(s.columnAskOk, { n })).then(
+            (yes) => yes && setAll(true),
+          );
         },
+      },
+      sub: {
+        label: fmt(s.columnSee, { n }),
+        rows: keys.map((k) => itemRow(byKey.get(k)!.p, byKey.get(k)!.it)),
       },
     });
   }
@@ -473,6 +488,8 @@ interface GroupView {
   limit: number;
   /** Lignes dont le « Pourquoi ? » est déplié */
   whyRows: Set<string>;
+  /** Lignes de colonne dont les valeurs sont dépliées */
+  subRows: Set<string>;
 }
 const views = new Map<GroupKey, GroupView>();
 
@@ -501,7 +518,9 @@ function renderRows(v: GroupView) {
   const found = q ? all.filter((r) => `${r.name} ${r.source}`.toLowerCase().includes(q)) : all;
   const shown = found.slice(0, v.limit);
   const kids: HTMLElement[] = [];
-  for (const row of shown) {
+  /** Une ligne et, s'il est déplié, son « Pourquoi ? ». `nested` : valeur d'une colonne dépliée. */
+  const build = (row: Row, nested = false): HTMLElement[] => {
+    const out: HTMLElement[] = [];
     const whyId = `why-${v.key}-${row.key.replace(/\W/g, '-')}`;
     const open = v.whyRows.has(row.key);
     const why = h(
@@ -524,11 +543,36 @@ function renderRows(v: GroupView) {
       focusKey(`why:${row.key}`);
     });
     const name = h(row.mono ? 'code' : 'b', {}, row.name);
+    const tx = h('div', { class: 'tx' }, name, h('span', { class: 'mu' }, row.source));
+    // Ligne d'une colonne : « Voir les n valeurs » déplie ses valeurs une à une
+    const subId = `sub-${row.key.replace(/\W/g, '-')}`;
+    const subOpen = !!row.sub && v.subRows.has(row.key);
+    if (row.sub) {
+      const see = h(
+        'button',
+        {
+          type: 'button',
+          class: 'col-see',
+          'aria-expanded': String(subOpen),
+          'aria-controls': subId,
+          'data-key': `sub:${row.key}`,
+        },
+        icon(subOpen ? ChevronUp : ChevronDown),
+        row.sub.label,
+      );
+      see.addEventListener('click', () => {
+        if (subOpen) v.subRows.delete(row.key);
+        else v.subRows.add(row.key);
+        renderRows(v);
+        focusKey(`sub:${row.key}`);
+      });
+      tx.append(see);
+    }
     const el = h(
       'li',
-      { class: `el2 gr${row.thumb ? ' pgr' : ''}` },
+      { class: `el2 gr${row.thumb ? ' pgr' : ''}${nested ? ' col-val' : ''}` },
       row.thumb ? thumb(row.thumb) : h('span', { class: 'gi', 'aria-hidden': 'true' }, icon(row.icon)),
-      h('div', { class: 'tx' }, name, h('span', { class: 'mu' }, row.source)),
+      tx,
       chip(row),
       why,
     );
@@ -541,9 +585,19 @@ function renderRows(v: GroupView) {
       act.addEventListener('click', row.action.run);
       el.append(act);
     }
-    kids.push(el);
-    if (open) kids.push(h('li', { class: 'why row-why', id: whyId }, icon(Info), h('p', {}, row.why)));
-  }
+    out.push(el);
+    if (open) out.push(h('li', { class: 'why row-why', id: whyId }, icon(Info), h('p', {}, row.why)));
+    if (row.sub && subOpen)
+      out.push(
+        h(
+          'li',
+          { class: 'col-sub', id: subId },
+          h('ul', { class: 'col-rows', role: 'list' }, ...row.sub.rows.flatMap((r) => build(r, true))),
+        ),
+      );
+    return out;
+  };
+  for (const row of shown) kids.push(...build(row));
   if (!found.length) kids.push(h('li', { class: 'none mu' }, s.noMatch));
   list.replaceChildren(...kids);
   foot.replaceChildren();
@@ -904,6 +958,7 @@ function renderAll() {
         query: '',
         limit: PAGE_SIZE,
         whyRows: new Set(),
+        subRows: new Set(),
       };
       views.set(g, v);
     }

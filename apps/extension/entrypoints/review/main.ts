@@ -622,6 +622,9 @@ $('send').addEventListener('click', async () => {
   $('cancel').setAttribute('disabled', '');
   $('error').hidden = true;
   const ordered = [...captures].sort((a, b) => a.order - b.order);
+  // A4 : nouvel essai d'un envoi automatique arrêté : le bandeau redit que l'envoi est en cours
+  if (autoSending) $('summary').replaceChildren(h('p', {}, tr('autoSending')));
+  let arrived = 0;
   try {
     const created: string[] = [];
     // r013 : l'app qui montre la capture sait que l'envoi est en cours, coupé, ou fini
@@ -630,6 +633,7 @@ $('send').addEventListener('click', async () => {
       ordered,
       { ...target, appendTo: target.addTo?.demoId ?? target.appendTo ?? null },
       (done) => {
+        arrived = done;
         $('send-text').textContent = tr('sending', { done, total: ordered.length });
         toBar({ type: 'fd:send-progress', done, total: ordered.length });
       },
@@ -701,6 +705,18 @@ $('send').addEventListener('click', async () => {
     send.disabled = false;
     $('cancel').removeAttribute('disabled');
     $('send-text').textContent = sendLabel(ordered.length);
+    // A4 : l'envoi automatique s'est arrêté. « L'envoi a commencé » serait faux à son tour : le bandeau dit où il
+    // s'est arrêté, l'erreur suit, et le bouton propose de réessayer
+    if (autoSending) {
+      $('summary').replaceChildren(
+        h(
+          'p',
+          {},
+          arrived > 0 ? tr('autoStoppedAfter', { done: arrived, total: ordered.length }) : tr('autoStopped'),
+        ),
+      );
+      $('send-text').textContent = tr('autoRetry');
+    }
   }
 });
 

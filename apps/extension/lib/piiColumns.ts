@@ -6,6 +6,9 @@
 
 /** À partir de ce nombre de valeurs, une colonne a sa ligne unique (« plus de 20 »). */
 export const COLUMN_MIN = 21;
+/** Début de la marque d'une colonne sans en-tête (posée par le repérage, jamais affichée). */
+export const BARE_COLUMN = '\u0001';
+export const hasHeader = (column: string) => !column.startsWith(BARE_COLUMN);
 
 const same = (label: string) => label.trim().toLowerCase().replace(/\s+/g, ' ');
 

@@ -221,71 +221,97 @@ require('./build-app-url.cjs')();
   });
   await new Promise((r) => site.listen(0, r));
   const SITE = `http://localhost:${site.address().port}`;
-  const ctx2 = await chromium.launchPersistentContext(
-    require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'fd-ext-')),
-    {
-      headless: true,
-      locale: 'fr-FR',
-      channel: 'chromium',
-      args: [
-        `--disable-extensions-except=${require('path').resolve(__dirname, '../.output/chrome-mv3')}`,
-        `--load-extension=${require('path').resolve(__dirname, '../.output/chrome-mv3')}`,
-      ],
-    },
-  );
-  // L'envoi dure assez pour lire l'écran pendant qu'il a lieu
-  await ctx2.route('**/rest/v1/steps**', async (route) => {
-    await new Promise((r) => setTimeout(r, 2500));
-    return route.fallback();
-  });
-  let [sw2] = ctx2.serviceWorkers();
-  if (!sw2) sw2 = await ctx2.waitForEvent('serviceworker');
-  const page2 = await ctx2.newPage();
-  await page2.goto(SITE);
-  const popup2 = await ctx2.newPage();
-  await popup2.goto(`chrome-extension://${sw2.url().split('/')[2]}/popup.html`);
-  await popup2.fill('#email', 'a@b.c');
-  await popup2.fill('#password', 'x');
-  await popup2.click('button[form=login]');
-  await popup2.waitForSelector('#setup:not([hidden])');
-  const tab2 = await popup2.evaluate(async (u) => (await chrome.tabs.query({ url: `${u}/*` }))[0].id, SITE);
-  await popup2.evaluate(
-    (tabId) =>
-      chrome.runtime.sendMessage({
-        type: 'fd:start',
-        workspaceId: '11111111-1111-1111-1111-111111111111',
-        title: 'Sans donnée',
-        tabId,
-      }),
-    tab2,
-  );
-  await page2.bringToFront();
-  await page2.waitForSelector('[data-fd-ui]');
-  await page2.waitForTimeout(800);
-  await page2.click('#b', { delay: 100 });
-  await page2.waitForTimeout(2000);
-  const review2P = ctx2.waitForEvent('page', (p) => p.url().includes('/review.html'));
-  await popup2.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
-  const review2 = await review2P;
-  await review2.waitForFunction(() => document.querySelector('#send')?.disabled, null, { timeout: 15000 });
-  const auto = await review2.evaluate(() => ({
-    sousTitre: document.querySelector('#subtitle').textContent.trim(),
-    bandeau: document
-      .querySelector('#summary')
-      .textContent.replace(/\u00a0/g, ' ')
-      .trim(),
-    // Vraiment absente de l'écran, pas seulement marquée cachée
-    mention: document.querySelector('#privacy').getBoundingClientRect().height === 0,
-    bouton: document.querySelector('#send').textContent.trim(),
-  }));
-  ok(
-    auto.sousTitre === 'Sans donnée · 1 capture' &&
-      auto.bandeau === 'Aucune donnée personnelle repérée : l’envoi a commencé.' &&
-      auto.mention &&
-      /^Envoi/.test(auto.bouton),
-    `A4, envoi automatique : plus de « rien n’a encore quitté votre navigateur », le bandeau dit que l’envoi a commencé (${JSON.stringify(auto)})`,
-  );
-  await ctx2.close();
+  for (const cas of ['envoi', 'echec']) {
+    const ctx2 = await chromium.launchPersistentContext(
+      require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'fd-ext-')),
+      {
+        headless: true,
+        locale: 'fr-FR',
+        channel: 'chromium',
+        args: [
+          `--disable-extensions-except=${require('path').resolve(__dirname, '../.output/chrome-mv3')}`,
+          `--load-extension=${require('path').resolve(__dirname, '../.output/chrome-mv3')}`,
+        ],
+      },
+    );
+    // L'envoi dure assez pour lire l'écran pendant qu'il a lieu
+    await ctx2.route('**/rest/v1/steps**', async (route) => {
+      await new Promise((r) => setTimeout(r, 2500));
+      // Second cas : le serveur refuse l'étape, l'envoi automatique s'arrête
+      if (cas === 'echec' && route.request().method() === 'POST')
+        return route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"panne"}' });
+      return route.fallback();
+    });
+    let [sw2] = ctx2.serviceWorkers();
+    if (!sw2) sw2 = await ctx2.waitForEvent('serviceworker');
+    const page2 = await ctx2.newPage();
+    await page2.goto(SITE);
+    const popup2 = await ctx2.newPage();
+    await popup2.goto(`chrome-extension://${sw2.url().split('/')[2]}/popup.html`);
+    await popup2.fill('#email', 'a@b.c');
+    await popup2.fill('#password', 'x');
+    await popup2.click('button[form=login]');
+    await popup2.waitForSelector('#setup:not([hidden])');
+    const tab2 = await popup2.evaluate(async (u) => (await chrome.tabs.query({ url: `${u}/*` }))[0].id, SITE);
+    await popup2.evaluate(
+      (tabId) =>
+        chrome.runtime.sendMessage({
+          type: 'fd:start',
+          workspaceId: '11111111-1111-1111-1111-111111111111',
+          title: 'Sans donnée',
+          tabId,
+        }),
+      tab2,
+    );
+    await page2.bringToFront();
+    await page2.waitForSelector('[data-fd-ui]');
+    await page2.waitForTimeout(800);
+    await page2.click('#b', { delay: 100 });
+    await page2.waitForTimeout(2000);
+    const review2P = ctx2.waitForEvent('page', (p) => p.url().includes('/review.html'));
+    await popup2.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
+    const review2 = await review2P;
+    await review2.waitForFunction(() => document.querySelector('#send')?.disabled, null, { timeout: 15000 });
+    const auto = await review2.evaluate(() => ({
+      sousTitre: document.querySelector('#subtitle').textContent.trim(),
+      bandeau: document
+        .querySelector('#summary')
+        .textContent.replace(/\u00a0/g, ' ')
+        .trim(),
+      // Vraiment absente de l'écran, pas seulement marquée cachée
+      mention: document.querySelector('#privacy').getBoundingClientRect().height === 0,
+      bouton: document.querySelector('#send').textContent.trim(),
+    }));
+    if (cas === 'echec') {
+      await review2.waitForSelector('#error:not([hidden])', { timeout: 30000 });
+      const arret = await review2.evaluate(() => ({
+        bandeau: document
+          .querySelector('#summary')
+          .textContent.replace(/\u00a0/g, ' ')
+          .trim(),
+        erreur: document.querySelector('#error-text').textContent.trim().length > 0,
+        bouton: document.querySelector('#send').textContent.trim(),
+        actif: !document.querySelector('#send').disabled,
+      }));
+      ok(
+        arret.bandeau === 'L’envoi s’est arrêté. Rien d’autre n’a été envoyé après l’erreur.' &&
+          arret.erreur &&
+          arret.bouton === 'Réessayer' &&
+          arret.actif,
+        `A4, envoi automatique arrêté par une erreur : le bandeau le dit, l’erreur suit, bouton « Réessayer » (${JSON.stringify(arret)})`,
+      );
+      await ctx2.close();
+      continue;
+    }
+    ok(
+      auto.sousTitre === 'Sans donnée · 1 capture' &&
+        auto.bandeau === 'Aucune donnée personnelle repérée : l’envoi a commencé.' &&
+        auto.mention &&
+        /^Envoi/.test(auto.bouton),
+      `A4, envoi automatique : plus de « rien n’a encore quitté votre navigateur », le bandeau dit que l’envoi a commencé (${JSON.stringify(auto)})`,
+    );
+    await ctx2.close();
+  }
   site.close();
 })().catch((e) => {
   console.error(e);

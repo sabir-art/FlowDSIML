@@ -3,7 +3,8 @@
  * colonne de tableau, une seule ligne les présente, avec « Tout garder » ; par défaut tout reste remplacé.
  *  1. Tableau de 25 lignes (colonnes « Nom » et « E-mail ») : une ligne par colonne, pas 50 lignes.
  *  2. Une donnée hors tableau garde sa ligne et son bouton « Garder ».
- *  3. « Tout garder » sur la colonne « Nom » : statut « Gardées », bouton « Tout retirer », bilan mis à jour.
+ *  3. « Voir les 25 valeurs » déplie la colonne (zone qui défile) ; « Tout garder » demande une confirmation,
+ *     puis : statut « Gardées », bouton « Tout retirer » (sans confirmation), bilan mis à jour.
  *  4. Envoi : les 25 noms sont dans la copie, les adresses e-mail y restent remplacées.
  *  5. Tableau de 20 lignes : pas de regroupement, une ligne par valeur.
  * Contre le faux Supabase. Usage : voir capture.e2e.cjs (build WXT_E2E=1).
@@ -87,7 +88,7 @@ async function capturer(chemin) {
 /** Lignes du groupe des données personnelles : nom, statut, bouton. */
 const lignes = (review) =>
   review.evaluate(() =>
-    [...document.querySelectorAll('.rows li.el2')].map((li) => ({
+    [...document.querySelectorAll('.rows > li.el2')].map((li) => ({
       nom: li.querySelector('.tx b, .tx code')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
       statut: li.querySelector('.st2')?.textContent.trim() ?? '',
       bouton: li.querySelector('.ac2')?.textContent.trim() ?? '',
@@ -136,8 +137,71 @@ let SITE = '';
     l.length === 3 && seules.length === 1 && seules[0].bouton === 'Garder' && seules[0].statut === 'Remplacé',
     `51 données repérées : 3 lignes en tout, la donnée hors tableau garde sa ligne et « Garder » (${l.length} lignes, ${JSON.stringify(seules)})`,
   );
+  const sous = await review.evaluate(() =>
+    [...document.querySelectorAll('.rows li.el2')].slice(0, 2).map((li) => ({
+      source: li.querySelector('.tx .mu')?.textContent.trim(),
+      voir: li.querySelector('.col-see')?.textContent.trim(),
+      ouvert: li.querySelector('.col-see')?.getAttribute('aria-expanded'),
+    })),
+  );
+  ok(
+    sous.every(
+      (x) => x.source === 'sur cette page' && x.voir === 'Voir les 25 valeurs' && x.ouvert === 'false',
+    ),
+    `sous le nom : « sur cette page », et « Voir les 25 valeurs », replié (${JSON.stringify(sous)})`,
+  );
+  // « Voir les 25 valeurs » : les valeurs une à une, dans une zone qui défile ; en garder une met le statut à jour
+  await review.getByRole('button', { name: 'Voir les 25 valeurs' }).first().click();
+  await review.waitForTimeout(300);
+  const zone = await review.evaluate(() => {
+    const z = document.querySelector('.col-rows');
+    return {
+      valeurs: z?.querySelectorAll('li.el2').length ?? 0,
+      defile: !!z && z.scrollHeight > z.clientHeight && z.getBoundingClientRect().height <= 321,
+      ouvert: document.querySelector('.col-see')?.getAttribute('aria-expanded'),
+    };
+  });
+  ok(
+    zone.valeurs === 25 && zone.defile && zone.ouvert === 'true',
+    `ligne dépliée : 25 valeurs dans une zone de 320 px au plus, qui défile (${JSON.stringify(zone)})`,
+  );
+  await review.locator('.col-rows li.el2 .ac2').first().click();
+  await review.waitForTimeout(400);
+  if (process.env.SHOTS_DIR)
+    await review.screenshot({ path: `${process.env.SHOTS_DIR}/html-colonne-depliee.png`, fullPage: true });
+  l = await lignes(review);
+  ok(
+    l[0].statut === '1 gardée sur 25',
+    `une valeur gardée dans la ligne dépliée : le statut de la colonne suit (« ${l[0].statut} »)`,
+  );
+  await review.locator('.col-rows li.el2 .ac2').first().click();
+  await review.waitForTimeout(400);
   const avant = await remplacees(review);
+  // « Tout garder » demande une confirmation (MODAL-01) ; « Annuler » ne change rien
   await review.getByRole('button', { name: /^Tout garder : 25 valeurs de la colonne « Nom »/ }).click();
+  await review.waitForTimeout(300);
+  const demande = await review.evaluate(() => ({
+    ouverte: document.querySelector('#dlg').open,
+    titre: document.querySelector('#dlg-t').textContent.replace(/\u00a0/g, ' '),
+    texte: document.querySelector('#dlg-b').textContent,
+    boutons: [document.querySelector('#dlg-no').textContent, document.querySelector('#dlg-ok').textContent],
+  }));
+  ok(
+    demande.ouverte &&
+      demande.titre === 'Garder les 25 valeurs ?' &&
+      demande.texte ===
+        'Elles seront envoyées et publiées telles quelles. Vérifiez qu’il s’agit de données d’exemple.' &&
+      demande.boutons.join('|') === 'Annuler|Garder les 25 valeurs',
+    `« Tout garder » : confirmation avant de garder (${JSON.stringify(demande)})`,
+  );
+  if (process.env.SHOTS_DIR)
+    await review.screenshot({ path: `${process.env.SHOTS_DIR}/html-colonne-confirmation.png` });
+  await review.click('#dlg-no');
+  await review.waitForTimeout(300);
+  l = await lignes(review);
+  ok(l[0].statut === 'Remplacées', `« Annuler » : rien n’est gardé (« ${l[0].statut} »)`);
+  await review.getByRole('button', { name: /^Tout garder : 25 valeurs de la colonne « Nom »/ }).click();
+  await review.click('#dlg-ok');
   await review.waitForTimeout(500);
   l = await lignes(review);
   const garde = l.find((x) => x.nom === '25 valeurs de la colonne « Nom »');

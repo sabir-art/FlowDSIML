@@ -7,6 +7,10 @@ const fr = {
   subtitleAuto_one: '{{demo}} · {{count}} capture',
   subtitleAuto_other: '{{demo}} · {{count}} captures',
   autoSending: 'Aucune donnée personnelle repérée\u00a0: l’envoi a commencé.',
+  // A4, envoi automatique arrêté par une erreur : le bandeau ne dit plus « l'envoi a commencé »
+  autoStopped: 'L’envoi s’est arrêté. Rien d’autre n’a été envoyé après l’erreur.',
+  autoStoppedAfter: 'L’envoi s’est arrêté après {{done}} images sur {{total}}.',
+  autoRetry: 'Réessayer',
   analyzing: 'Analyse des captures…',
   done: 'Analyse terminée',
   // Recette UX du lot 15 (24/12) : le bandeau suit l'état des détections, comme le bouton d'envoi.

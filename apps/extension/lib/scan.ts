@@ -1,4 +1,5 @@
 import type { PxRect } from './geometry';
+import { BARE_COLUMN } from './piiColumns';
 import {
   autocompleteType,
   inlineLabelValue,
@@ -149,6 +150,16 @@ type Hit = (
  * Parcours commun : zones imposées, champs remplis, texte affiché. visibleOnly limite au viewport
  * (captures en image) ; sans lui, tout le document est parcouru (capture HTML, A8).
  */
+/**
+ * Colonne d'un tableau sans en-tête : marque interne (rang de la cellule dans sa ligne), jamais affichée. Elle
+ * permet à l'écran de vérification de présenter d'une ligne « 503 valeurs d'une même colonne de tableau ».
+ */
+function bareColumn(el: Element): string | undefined {
+  const cell = el.closest('td,[role="cell"],[role="gridcell"]');
+  const row = cell?.parentElement;
+  return cell && row ? `${BARE_COLUMN}${Array.from(row.children).indexOf(cell)}` : undefined;
+}
+
 function walk(root: ParentNode, visibleOnly: boolean, emit: (h: Hit) => void): void {
   const heads: HeadRows = new WeakMap();
   const shown = (el: Element) => !visibleOnly || visible(el.getBoundingClientRect());
@@ -252,7 +263,7 @@ function walk(root: ParentNode, visibleOnly: boolean, emit: (h: Hit) => void): v
         end: m.end,
         value: text.slice(m.start, m.end),
         by: 'pattern',
-        column: column ? clean(ctx).slice(0, 40) || undefined : undefined,
+        column: column ? clean(ctx).slice(0, 40) || undefined : bareColumn(parent),
       });
   }
 }
