@@ -1,3 +1,4 @@
+import { hasHtmlMask } from '@flowdsiml/core';
 import { DEFAULT_FRAME, ORB_PLACES } from '@flowdsiml/manifest';
 import { asOps } from './html/htmlModel';
 import type { StepRow } from './types';
@@ -111,7 +112,7 @@ export function buildDraftManifest(ed: DemoEditor, workspaceName = ''): Manifest
               links: resolveLinks(s, ed.steps),
               // D16 : toute page qui a son enregistrement est vivante (mêmes règles que la publication)
               live:
-                s.html_live_path && ed.imageUrls[s.html_live_path]
+                s.html_live_path && ed.imageUrls[s.html_live_path] && !hasHtmlMask(asOps(s.html_ops))
                   ? { url: ed.imageUrls[s.html_live_path]!, keep: [] }
                   : null,
             }

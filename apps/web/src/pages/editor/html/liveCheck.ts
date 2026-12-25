@@ -1,3 +1,5 @@
+import { hasHtmlMask } from '@flowdsiml/core';
+import { asOps } from './htmlModel';
 import { useEffect, useState } from 'react';
 import {
   FRAME_SANDBOX,
@@ -103,8 +105,11 @@ async function probe(liveUrl: string, fixedUrl: string, others: readonly string[
 
 /** Ce que montrera le lecteur pour cette étape HTML (voir LiveCheck). */
 export function useLiveCheck(editor: DemoEditor, step: StepRow | undefined): LiveCheck {
+  // Un contenu masqué : la page reste en copie fixe, il n'y a rien à mesurer
   const live =
-    step?.kind === 'html' && step.html_live_path ? editor.imageUrls[step.html_live_path] : undefined;
+    step?.kind === 'html' && step.html_live_path && !hasHtmlMask(asOps(step.html_ops))
+      ? editor.imageUrls[step.html_live_path]
+      : undefined;
   const fixedUrl = step?.kind === 'html' && step.html_path ? editor.imageUrls[step.html_path] : undefined;
   const [check, setCheck] = useState(FINE);
   useEffect(() => {
@@ -115,7 +120,9 @@ export function useLiveCheck(editor: DemoEditor, step: StepRow | undefined): Liv
     let p = results.get(key);
     if (!p) {
       const others = editor.steps
-        .filter((s) => s.kind === 'html' && s.html_live_path && s.id !== step.id)
+        .filter(
+          (s) => s.kind === 'html' && s.html_live_path && s.id !== step.id && !hasHtmlMask(asOps(s.html_ops)),
+        )
         .map((s) => editor.imageUrls[s.html_live_path!])
         .filter((u): u is string => !!u);
       p = probe(live, fixedUrl, others);

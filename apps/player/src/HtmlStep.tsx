@@ -3,6 +3,7 @@ import { mediaPublicUrl } from './config';
 import type { ComponentChildren } from 'preact';
 import { Info, MousePointerClick, Plus } from 'lucide-preact';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { hasHtmlMask } from '@flowdsiml/core';
 import type { Rect, SandboxSettings, Step } from '@flowdsiml/manifest';
 import {
   FRAME_SANDBOX,
@@ -154,7 +155,8 @@ export function HtmlStep({
   const fixedTextRef = useRef<Promise<string> | null>(null);
   // Seul le Sandbox lit l'enregistrement vivant (D16). Une démo HTML guidée montre la copie fixe de chaque étape,
   // celle de la capture, même si l'enregistrement existe : déjà publiées comprises (spec html-guidee-copie-fixe)
-  const live = sandbox ? (h.live ?? null) : null;
+  // Un contenu masqué dans l'éditeur l'est dans la copie fixe : la page garde sa copie fixe
+  const live = sandbox && !hasHtmlMask(h.ops) ? (h.live ?? null) : null;
   const liveKey = livePages.map((p) => `${p.id}:${p.url}`).join('|');
   const [toast, setToast] = useState<string | null>(null);
   /** EXT-02 §3 : nombre de zones cliquables de la page (null : pas encore compté), bascule, message. */

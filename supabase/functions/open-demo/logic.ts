@@ -59,6 +59,23 @@ function replaceAssets(v: unknown, signed: Map<string, string>): unknown {
   return v;
 }
 
+/** Opérations qui cachent un contenu d'une page HTML (même liste que packages/core/src/htmlBake.ts). */
+const MASKS = new Set(['blur', 'mask', 'hide', 'remove']);
+
+/**
+ * Démo publiée avant l'application des masquages au fichier : une page dont un contenu est masqué ne donne que sa
+ * copie fixe, et les opérations ne portent plus la valeur d'avant modification. Sans effet sur une publication récente.
+ */
+export function fixedWhenMasked(manifest: Record<string, unknown>): void {
+  if (!Array.isArray(manifest.steps)) return;
+  for (const s of manifest.steps as Array<{ html?: { ops?: unknown; live?: unknown } | null } | null>) {
+    if (!s?.html || !Array.isArray(s.html.ops)) continue;
+    const ops = s.html.ops as Array<{ op?: unknown; before?: unknown } | null>;
+    if (ops.some((o) => MASKS.has(String(o?.op)))) s.html.live = null;
+    for (const o of ops) if (o && typeof o === 'object') delete o.before;
+  }
+}
+
 export async function openDemo(text: string, deps: Deps): Promise<Reply> {
   if (text.length > MAX_BODY) return { status: 413, body: { error: 'too_large' } };
   let body: { demoId?: unknown; password?: unknown; grant?: unknown; accessToken?: unknown };
@@ -115,6 +132,8 @@ export async function openDemo(text: string, deps: Deps): Promise<Reply> {
   } catch {
     return { status: 200, body: { status: 'not_found' } };
   }
+
+  fixedWhenMasked(manifest);
 
   // Toutes les ressources relatives du manifeste (« assets/… » : images des étapes, et toute image
   // publiée ajoutée plus tard) → URL signées. Les URL absolues (logo du bucket public « branding »,

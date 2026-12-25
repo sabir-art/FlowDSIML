@@ -8,6 +8,7 @@ import {
   type Mask,
 } from '@flowdsiml/manifest';
 import type { Json } from '@flowdsiml/supabase-types';
+import { bakeHtmlOps, bakesHtml, type HtmlOp } from '@flowdsiml/core';
 import { LAYER_RADIUS, LAYER_SHADOW } from './layers';
 import { bakeStepCrop, croppedUrl, stepCut } from './publishCrop';
 import { supabase } from './supabase';
@@ -25,9 +26,12 @@ interface PublishResult {
         ({ crop?: Frame | null; fullPage?: { url?: string } | null } & Record<string, unknown>) | null;
       /** L17 : capture « Avant » d'une étape Avant / Après (flous incrustés comme blurs). */
       beforeAfter?: { before: { url: string }; beforeBlurs: Mask[] } | null;
+      /** A8 : page HTML ; ses modifications sont appliquées au fichier publié. */
+      html?: { url: string; ops?: HtmlOp[]; links?: Array<{ sel: string }> } | null;
+      hotspots?: Array<{ sel?: string | null }>;
     }>;
   };
-  /** F7 / A8 : bucket source (captures par défaut ; videos ou html, copiés sans retouche). */
+  /** F7 / A8 : bucket source (captures par défaut ; videos, copiées sans retouche, ou html). */
   copies: Array<{
     from: string;
     to: string;
@@ -186,6 +190,27 @@ export async function burnStep(
   );
 }
 
+/** Image d'une page HTML refaite à la même taille : illisible (flou) ou vide (publication, bakeHtmlOps). */
+async function redrawImage(src: string, how: 'blur' | 'blank'): Promise<string | null> {
+  // Seule une image écrite dans la page se relit ; une adresse extérieure est remplacée par un pixel vide
+  if (!src.startsWith('data:image/')) return null;
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.min(4096, Math.max(1, img.naturalWidth));
+  canvas.height = Math.min(4096, Math.max(1, img.naturalHeight));
+  if (how === 'blur') {
+    // Réduction puis agrandissement : c'est elle qui rend l'image illisible, comme pour une capture
+    const small = document.createElement('canvas');
+    small.width = Math.max(1, Math.round(canvas.width / 16));
+    small.height = Math.max(1, Math.round(canvas.height / 16));
+    small.getContext('2d')!.drawImage(img, 0, 0, small.width, small.height);
+    canvas.getContext('2d')!.drawImage(small, 0, 0, canvas.width, canvas.height);
+  }
+  return canvas.toDataURL('image/webp', 0.8);
+}
+
 /** Cadre gardé seul, à la taille que porte le manifeste publié (même arrondi que publishCrop). */
 function cutFrame(src: HTMLCanvasElement, fx: number, fy: number, crop: Frame): HTMLCanvasElement {
   const out = document.createElement('canvas');
@@ -297,6 +322,18 @@ export async function publishDemo(
         crop: null,
         cut: null,
       });
+  // Page HTML modifiée : ses masquages, textes et images sont appliqués au fichier publié
+  const htmlByPath = new Map(
+    res.manifest.steps
+      .filter((s) => s.html && bakesHtml(s.html.ops))
+      .map((s) => [
+        `${demoId}/${s.html!.url}`,
+        {
+          ops: s.html!.ops!,
+          selectors: [...(s.html!.links ?? []), ...(s.hotspots ?? [])].flatMap((x) => (x.sel ? [x.sel] : [])),
+        },
+      ]),
+  );
   const copies = res.copies
     .filter((c) => c.bucket || !unused.has(c.to))
     .map((c) => {
@@ -307,7 +344,9 @@ export async function publishDemo(
   let done = 0;
 
   for (const c of copies) {
-    if (!(await exists('published', c.to))) {
+    const edited = c.bucket === 'html' ? htmlByPath.get(c.to) : undefined;
+    // Une page modifiée est toujours réécrite : un onglet resté sur l'ancienne app a pu la déposer sans ses modifications
+    if (edited || !(await exists('published', c.to))) {
       const burn = c.bucket ? undefined : burnByPath.get(c.key);
       const blurs = burn?.blurs ?? [];
       const dl = await supabase.storage.from(c.bucket ?? 'captures').download(c.from);
@@ -323,7 +362,11 @@ export async function publishDemo(
       const burned = blurs.length > 0 || layers.length > 0 || !!cut;
       const blob = burned
         ? await burnStep(dl.data, { blurs, layers, crop: cut ?? burn?.crop ?? null, cut: !!cut })
-        : dl.data;
+        : edited
+          ? new Blob([await bakeHtmlOps(await dl.data.text(), edited.ops, redrawImage, edited.selectors)], {
+              type: 'text/html',
+            })
+          : dl.data;
       const up = await supabase.storage.from('published').upload(c.to, blob, {
         contentType:
           c.bucket === 'videos'

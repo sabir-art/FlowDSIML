@@ -1,7 +1,7 @@
 // `open-demo` est déployée sans vérification de jeton (visiteurs anonymes) : ces tests fixent ce qu'elle
 // refuse, ce qu'elle signe, et le délai identique des refus.
 import { assertEquals } from 'jsr:@std/assert@1';
-import { MAX_BODY, MAX_TOKEN, openDemo, SIGN_TTL, type Deps, type Gate } from './logic.ts';
+import { fixedWhenMasked, MAX_BODY, MAX_TOKEN, openDemo, SIGN_TTL, type Deps, type Gate } from './logic.ts';
 import { signAccessLink } from '../_shared/accessLink.ts';
 
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
@@ -169,4 +169,42 @@ Deno.test('mesure des visites : coupée seulement si l’espace l’a désactiv�
   assertEquals(((await openDemo(ask({}), off.d)).body as { visitMeasure: boolean }).visitMeasure, false);
   const none = deps({ workspace: () => Promise.resolve(null) });
   assertEquals(((await openDemo(ask({}), none.d)).body as { visitMeasure: boolean }).visitMeasure, true);
+});
+
+Deno.test(
+  'page dont un contenu est masqué : copie fixe seule, son enregistrement n’est jamais signé',
+  async () => {
+    const page = (id: string, ops: unknown[]) => ({
+      html: { url: `assets/${id}.html`, ops, live: { url: `assets/${id}.json` } },
+    });
+    const publie = {
+      workspaceId: WS,
+      steps: [
+        page('flou', [{ op: 'blur', sel: 'p', before: 'Texte' }]),
+        page('masque', [{ op: 'mask', sel: 'img' }]),
+        page('cache', [{ op: 'hide', sel: 'p' }]),
+        page('retire', [{ op: 'remove', sel: 'p' }]),
+        page('libre', [{ op: 'text', sel: 'p', value: 'Nouveau', before: 'Texte' }]),
+        { html: null },
+        null,
+      ],
+    };
+    const { d, log } = deps({ manifest: () => Promise.resolve(JSON.stringify(publie)) });
+    const r = await openDemo(ask({}), d);
+    assertEquals(
+      log.signed[0].filter((p) => p.endsWith('.json')),
+      [`${DEMO}/assets/libre.json`],
+    );
+    assertEquals(log.signed[0].filter((p) => p.endsWith('.html')).length, 5);
+    const texte = JSON.stringify(r.body);
+    assertEquals([texte.includes('before'), texte.includes('Nouveau')], [false, true]);
+  },
+);
+
+Deno.test('manifeste sans page HTML, ou de forme inattendue : inchangé', () => {
+  for (const m of [{}, { steps: 'x' }, { steps: [{ html: { ops: 'x', live: { url: 'a' } } }] }]) {
+    const avant = JSON.stringify(m);
+    fixedWhenMasked(m);
+    assertEquals(JSON.stringify(m), avant);
+  }
 });
