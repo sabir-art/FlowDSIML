@@ -51,7 +51,10 @@ const plain = (x) =>
   };
   const close = async () => {
     await page.keyboard.press('Escape');
-    await dialog.waitFor({ state: 'hidden' });
+    // Fermée pour de bon : pendant la sortie, la fenêtre n'a plus de nom mais garde son contenu (inerte), dont un
+    // second bouton « Publier »
+    await page.locator('.gdpr-dialog[open]').waitFor({ state: 'detached' });
+    await page.locator('.gdpr-dialog .fd-modal__box').waitFor({ state: 'detached' });
   };
   const publish = async () => {
     for (const c of await dialog.getByRole('checkbox').all()) await c.check();
