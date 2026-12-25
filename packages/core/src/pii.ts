@@ -31,8 +31,9 @@ const STREET =
   /\b\d{1,4}(?:[ ]?(?:bis|ter))?,?[ ]+(?:rue|avenue|av\.|bd|boulevard|chemin|allée|impasse|place|route|quai|cours|square|résidence|lotissement)\b[^\n,;]{2,60}/gi;
 const POSTCODE_CITY = /\b(?:0[1-9]|[1-8]\d|9[0-8])\d{3}[ ]+[A-ZÉÈ][A-Za-zÀ-ÿ'’ -]{1,40}\b/g;
 const DATE = /\b(?:0?[1-9]|[12]\d|3[01])[/.-](?:0?[1-9]|1[0-2])[/.-](?:19|20)\d{2}\b/g;
-/** Prénom + NOM (nom en capitales), ex. « Camille DURAND ». */
-const FIRST_LAST = /\b[A-ZÉÈ][a-zà-ÿ]+(?:-[A-ZÉÈ][a-zà-ÿ]+)?[ ]+[A-ZÉÈ]{2,}(?:[- ][A-ZÉÈ]{2,})*\b/g;
+/** Prénom + NOM (nom en capitales), ex. « Camille DURAND », « Élodie LEFÈVRE », « Anne-Laure DE LA TOUR », « Zoé D’ALMEIDA ». */
+const FIRST_LAST =
+  /(?<![\p{L}\p{N}_])\p{Lu}\p{Ll}+(?:[-‑]\p{Lu}\p{Ll}+)*[ ]+(?:\p{Lu}['’])?\p{Lu}{2,}(?:[- ‑](?:\p{Lu}['’])?\p{Lu}{2,})*(?![\p{L}\p{N}_])/gu;
 /**
  * Faux noms : un mot courant d'interface suivi d'un sigle (« Assistant IA », « Export PDF », « Mode API »)
  * a la forme « Prénom NOM » sans en être un. Un sigle connu ou un premier mot d'interface écarte la
@@ -40,7 +41,7 @@ const FIRST_LAST = /\b[A-ZÉÈ][a-zà-ÿ]+(?:-[A-ZÉÈ][a-zà-ÿ]+)?[ ]+[A-ZÉÈ
  * ajoutés (« Virtual DOM », « Node CLI », « Stripe SDK » ne sont pas des noms).
  */
 const ACRONYMS = new Set(
-  'IA AI RH UX UI IT QR TV OK ID PC BI PDF API CRM CSV SQL FAQ RGPD SSO URL HTML CSS XML JSON IBAN RIB TVA SMS KPI ERP SAV DSI DSIML PME RSE CDI CDD USA GPS USB VPN SEO PNG JPG SVG ZIP MFA OTP RSS HTTP HTTPS FTP DNS LLM GPT DOM SDK CLI CDN REST JWT CORS CSP IDE NPM YAML TCP IP SSH SSL TLS AWS GCP PHP JS TS CPU GPU RAM OS IOS MVP B2B B2C SAAS'.split(
+  'IA AI RH UX UI IT QR TV OK ID PC BI PDF API CRM CSV SQL FAQ RGPD SSO URL HTML CSS XML JSON IBAN RIB TVA SMS KPI ERP SAV DSI DSIML PME RSE CDI CDD USA GPS USB VPN SEO PNG JPG SVG ZIP MFA OTP RSS HTTP HTTPS FTP DNS LLM GPT DOM SDK CLI CDN REST JWT CORS CSP IDE NPM YAML TCP IP SSH SSL TLS AWS GCP PHP JS TS CPU GPU RAM OS IOS MVP B2B B2C SAAS JSX TSX MDX ESM CJS UMD SSR SSG WASM XHTML'.split(
     ' ',
   ),
 );
@@ -49,10 +50,21 @@ const UI_WORDS = new Set(
     ' ',
   ),
 );
+/**
+ * Mots courants, anglais et français, qui ne sont jamais des prénoms (« Any JSX », « Using ESM », « All FILES »). Ils
+ * n'écartent que la forme « Prénom NOM » : sous un libellé de nom, la valeur reste repérée. N'y ajouter aucun mot qui soit
+ * aussi un prénom (An, My, Can, Will, May, Son…).
+ */
+const COMMON_WORDS = new Set(
+  'any using all new the this these those that with without from for and or your our how what why when where which every each some no not ce cet cette ces nos vos leur leurs dans chaque tout toute tous toutes aucun aucune plusieurs quel quelle'.split(
+    ' ',
+  ),
+);
 const notAName = (m: RegExpExecArray) => {
   const [first = '', ...rest] = m[0].split(/\s+/);
   const caps = rest.join(' ');
-  return !UI_WORDS.has(first.toLowerCase()) && !caps.split(/[- ]/).every((w) => ACRONYMS.has(w));
+  const word = first.toLowerCase();
+  return !UI_WORDS.has(word) && !COMMON_WORDS.has(word) && !caps.split(/[- ]/).every((w) => ACRONYMS.has(w));
 };
 const BIRTH_CONTEXT = /(naissance|né\(e\)|née?\s+le|birth|date of birth|dob)/i;
 

@@ -4301,3 +4301,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Mesuré après un clic, dans le vrai lecteur : Saleor (menus, panier) et MDN (menus) répondent, sans rien demander au site ;
   Docusaurus passe à la copie fixe.
 - Tests : `e2e/vivant-reseau.e2e.cjs`, `e2e/vivant-vide.e2e.cjs` (cas 8 à 10).
+
+## Détection des noms : faux noms techniques, noms accentués (25/12, demande du chef)
+
+- « Any JSX », « Using ESM » ne sont plus pris pour des noms : sigles ajoutés (second mot), courte liste de mots courants
+  anglais et français (premier mot). La liste ne touche que la forme « Prénom NOM » ; sous un libellé « Nom », rien ne change.
+- Décidé seul : aucun mot qui soit aussi un prénom (An, My, Can, Will, May, Son).
+- Trouvé en écrivant le test : les noms accentués ou à apostrophe (« Élodie LEFÈVRE », « Zoé D’ALMEIDA ») n'étaient pas
+  repérés, ou l'étaient à moitié. Le motif couvre maintenant toutes les lettres. La détection monte, elle ne baisse pas.
+- Même motif dans l'extension et l'éditeur (`packages/core`), et dans la copie des fonctions IA
+  (`check-parite-regles.mjs`).

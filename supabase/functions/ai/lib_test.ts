@@ -299,3 +299,8 @@ Deno.test('tâche « assistant » retirée (l’assistant est l’agent) ; modè
   });
   assertEquals(Object.keys(w).sort(), ['lang', 'payload', 'redacted', 'task']);
 });
+
+Deno.test('masquage : noms accentués, composés ou à apostrophe, en entier', () => {
+  for (const n of ['Élodie LEFÈVRE', 'Marie ANDRÉ', 'Hélène BENOÎT-ROY', 'Zoé D’ALMEIDA'])
+    assertEquals(redact(`Suivi par ${n}, lundi`), { text: 'Suivi par [nom], lundi', count: 1 });
+});
