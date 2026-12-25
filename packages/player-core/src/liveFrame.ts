@@ -347,6 +347,20 @@ export const LIVE_SHIM = `(function () {
     });
   });
   W.__fdLocation = loc;
+  // Notre <base> porte l'adresse de la page. Un routeur (Vue, Angular) la lirait comme la racine du site et montrerait
+  // l'accueil à la place de la page capturée : lue par un script, elle vaut « / ».
+  var baseEl = document.querySelector('base');
+  if (baseEl) {
+    var baseGet = baseEl.getAttribute;
+    baseEl.getAttribute = function (k) { return String(k).toLowerCase() === 'href' ? '/' : baseGet.call(baseEl, k); };
+  }
+  // Script de la page écrit dans le document : il reprend son adresse d'origine, depuis la racine si le site est le
+  // même (certains chargeurs s'arrêtent sans elle, ou redemandent un script dont ils ne trouvent pas la balise). Il
+  // s'exécute déjà : le navigateur ne recharge rien.
+  W.__fdOwnSrc = function (u) {
+    var el = document.currentScript, x = abs(u);
+    if (el && x) Element.prototype.setAttribute.call(el, 'src', x.origin === here.origin ? x.pathname + x.search : x.href);
+  };
   // Fenêtre vue par les scripts de la page : la vraie, sauf location (virtuelle) ; ses méthodes natives restent
   // liées à la vraie fenêtre (sinon « Illegal invocation »). Les routeurs lisent window.location : sans elle,
   // ils voient about:srcdoc et n'affichent rien.
@@ -455,7 +469,9 @@ export function pageKey(url: string): string {
 export function wrapScript(s: LiveScript): string {
   // Un </script> écrit dans le code fermerait la balise : on le coupe (sans changer le sens en JS)
   const code = virtualDocLocation(s.code).replace(/<\/(script)/gi, '<\\/$1');
-  return s.module ? modulePrelude(code) + code : `with (window.__fdScope) {\n${code}\n}`;
+  if (s.module) return modulePrelude(code) + code;
+  const own = /^https?:/.test(s.source ?? '') ? `__fdOwnSrc(${jsonInScript(s.source)});` : '';
+  return `${own}with (window.__fdScope) {\n${code}\n}`;
 }
 
 /**

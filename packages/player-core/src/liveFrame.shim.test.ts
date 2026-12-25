@@ -31,6 +31,9 @@ beforeAll(() => {
     ],
   });
   document.head.append(replay);
+  const base = document.createElement('base');
+  base.href = ORIGIN;
+  document.head.append(base);
   window.fetch = network as unknown as typeof fetch;
   window.WebSocket = class {
     constructor(u: string) {
@@ -80,6 +83,26 @@ const lastStats = async () => {
 };
 
 describe('LIVE_SHIM : écritures jamais transmises au site (D16)', () => {
+  it('la <base> du lecteur est lue « / » par un routeur ; les adresses relatives partent toujours de la page', () => {
+    const base = document.querySelector('base')!;
+    expect(base.getAttribute('href')).toBe('/');
+    expect(base.href).toBe(ORIGIN);
+    expect(document.baseURI).toBe(ORIGIN);
+  });
+
+  it('un script écrit dans la page reprend son adresse : depuis la racine sur le même site, entière ailleurs', () => {
+    const ownSrc = (window as unknown as { __fdOwnSrc: (u: string) => void }).__fdOwnSrc;
+    const el = document.createElement('script');
+    Object.defineProperty(document, 'currentScript', { configurable: true, get: () => el });
+    ownSrc('https://site.example/js/app.js?v=1');
+    expect(el.getAttribute('src')).toBe('/js/app.js?v=1');
+    expect(el.src).toBe('https://site.example/js/app.js?v=1');
+    ownSrc('https://cdn.example/lib.js');
+    expect(el.getAttribute('src')).toBe('https://cdn.example/lib.js');
+    delete (document as unknown as { currentScript?: unknown }).currentScript;
+    expect(() => ownSrc('https://cdn.example/lib.js')).not.toThrow();
+  });
+
   it.each(['POST', 'PUT', 'PATCH'])(
     'fetch %s : succès fictif 200 « {} », rien sur le réseau',
     async (method) => {
