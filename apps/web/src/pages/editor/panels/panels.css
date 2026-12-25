@@ -497,3 +497,12 @@
 :root .mk .ed-tool .st-bubble__meta:empty {
   display: none;
 }
+/* ED-03 : étape sans bulle, phrase et bouton pleine largeur en tête du panneau */
+.mk .ed-tool .st-nobubble {
+  margin: 0 0 8px;
+  color: var(--fd-color-text-muted);
+}
+.mk .ed-tool .st-nobubble__add {
+  width: 100%;
+  justify-content: center;
+}

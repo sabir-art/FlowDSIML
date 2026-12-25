@@ -308,13 +308,13 @@ const delivery = (hook, type, status, code, min, extra = {}) => ({
   // Audit UX du 25/11 : l'API v1 existe, la ligne « Clés d'API » ouvre Paramètres › Clés d'accès ;
   // dans Général, le logo renvoie à Thème et couleurs (un seul endroit pour le régler)
   await page.goto(`${BASE}/#/settings/integrations`);
-  const keys = page.locator('.int-row', { hasText: 'Clés d’API' });
+  const keys = page.locator('.int-row', { hasText: 'Clés d’accès' });
   await keys.waitFor();
   ok(
     ((await keys.getAttribute('href')) || '').endsWith('#/settings/keys') &&
       !/Bientôt/.test(await keys.innerText()) &&
       /Ouvrir/.test(await keys.innerText()),
-    '« Clés d’API » : lien « Ouvrir » vers Clés d’accès, sans « Bientôt »',
+    '« Clés d’accès » : lien « Ouvrir » vers Clés d’accès, sans « Bientôt »',
   );
   await page.goto(`${BASE}/#/settings/workspace`);
   const logo = page.locator('.stg-row', { hasText: 'Il se règle dans Thème et couleurs.' });

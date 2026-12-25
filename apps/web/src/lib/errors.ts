@@ -126,6 +126,9 @@ export function errorMessage(t: TFunction, err: unknown, opts?: { password?: str
   ];
   const quiz = /QUIZ_INVALID:(\d+)/.exec(msg);
   if (quiz) return t('errors.quizInvalid', { n: quiz[1] });
+  // VE-02 : version dont un fichier a été purgé depuis
+  const gone = /VERSION_FILES:(\d+)/.exec(msg);
+  if (gone) return t('editor.published.filesGone', { n: gone[1] });
   // L26-04 : étapes « À capturer » restantes
   const cap = /TO_CAPTURE:(\d+)/.exec(msg);
   if (cap) return t('templates.toCaptureLeft', { count: Number(cap[1]) });

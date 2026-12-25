@@ -1,0 +1,38 @@
+import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useToast } from '../../components/Toast';
+import type { DemoEditor } from './useDemoEditor';
+
+/** Notifications avec « Annuler » encore ouvertes (étape supprimée, version reprise), par numéro d'action. */
+const open = new Map<number, () => void>();
+/** Garde de quoi fermer la notification d'une action. */
+export const keepUndoToast = (entry: number, close: () => void) => void open.set(entry, close);
+/** Action défaite avec Ctrl Z : sa notification n'a plus rien à annuler. */
+export function closeRemoveToast(entry: number | undefined) {
+  if (entry === undefined) return;
+  open.get(entry)?.();
+  open.delete(entry);
+}
+
+/**
+ * Suppression d'une étape, la même depuis le menu de la liste et le panneau : tout de suite, sans fenêtre, avec
+ * « Annuler » pendant 6 s ; Ctrl Z la défait aussi. `onBack` : rang de l'étape revenue.
+ */
+export function useRemoveStep(editor: DemoEditor, onBack: (index: number) => void) {
+  const { t } = useTranslation();
+  const toast = useToast();
+  // La notification agit après un rendu : elle passe par l'éditeur à jour, pas par celui du clic
+  const live = useRef(editor);
+  live.current = editor;
+  return async (stepId: string, index: number): Promise<boolean> => {
+    const entry = await editor.deleteStep(stepId);
+    if (entry === undefined) return false;
+    const close = toast(t('editor.stepMenu.deleted', { n: index + 1 }), {
+      label: t('common.undo'),
+      durationMs: 6000,
+      onClick: () => void live.current.undoEntry(entry).then((r) => r && onBack(index)),
+    });
+    keepUndoToast(entry, close);
+    return true;
+  };
+}

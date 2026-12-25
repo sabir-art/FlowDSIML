@@ -145,8 +145,7 @@ async function openEditor(b, state) {
     })),
   );
   ok(
-    rows.map((r) => r.t).join('|') ===
-      'Masquer les points chauds à l’écran public|Piloter depuis mon téléphone' &&
+    rows.map((r) => r.t).join('|') === 'Masquer les hotspots à l’écran public|Piloter depuis mon téléphone' &&
       rows.every((r) => r.sw) &&
       (await dlg.locator('.lx-opts').evaluate((e) => getComputedStyle(e).borderRadius)) === '12px',
     'options : encadré de lignes (rayon 12), libellé, aide et interrupteur',

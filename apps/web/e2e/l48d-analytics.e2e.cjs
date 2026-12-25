@@ -212,13 +212,70 @@ const SHOTS = process.env.SHOTS_DIR;
     (await empties.count()) >= 3 && heights.every((h) => h >= 220),
     `états vides à 220 px au moins (${heights.join(', ')})`,
   );
-  await pe.getByRole('button', { name: 'Élargir à 90 jours' }).first().click();
-  await pe.waitForTimeout(300);
+  // Lot F : aucune visite plus ancienne, « Élargir à 90 jours » n'apporterait rien
+  await pe.waitForLoadState('networkidle');
   ok(
-    (await pe.getByRole('radio', { name: '90 j' }).getAttribute('aria-checked')) === 'true',
-    '« Élargir à 90 jours »',
+    (await pe.getByRole('button', { name: 'Élargir à 90 jours' }).count()) === 0,
+    'aucune visite depuis 90 jours : pas de « Élargir à 90 jours »',
   );
   await pe.context().close();
+
+  // Des visites entre 60 et 90 jours : l'élargissement est proposé
+  const anciennes = async (page) => {
+    await page.route('**/rest/v1/rpc/workspace_analytics', async (route) => {
+      const a = route.request().postDataJSON();
+      const jours = (Date.parse(a.p_to) - Date.parse(a.p_from)) / 86400_000;
+      if (jours < 80) return route.fallback();
+      await route.fulfill({
+        json: {
+          segmentVisitors: null,
+          views: 12,
+          visitors: 9,
+          completions: 4,
+          ctaClicks: 1,
+          leads: 0,
+          daily: [],
+          sources: { direct: 12, embed: 0, link: 0 },
+        },
+      });
+    });
+    await page.reload();
+  };
+  const po = await open(e);
+  await anciennes(po);
+  await po.getByRole('button', { name: 'Élargir à 90 jours' }).first().click();
+  await po.waitForTimeout(300);
+  ok(
+    (await po.getByRole('radio', { name: '90 j' }).getAttribute('aria-checked')) === 'true',
+    'visites plus anciennes : « Élargir à 90 jours »',
+  );
+  await po.context().close();
+
+  // ===== Lot F : espace sans aucune démo, un seul état vide =====
+  for (const width of [1440, 390]) {
+    const z = seed();
+    z.tables.demos.length = 0;
+    const pz = await open(z, '/analytics', width);
+    const panneau = pz.locator('#an-panel-overview');
+    await panneau.getByRole('heading', { name: 'Pas encore de statistiques' }).waitFor();
+    await pz.waitForLoadState('networkidle');
+    ok(
+      (await panneau.innerText()).includes('Publiez une démo pour voir ici ses visites et ses clics.') &&
+        (await pz.locator('.kpi-tab, .an-w, .an-toolbar').count()) === 0 &&
+        (await pz.getByRole('button', { name: 'Élargir à 90 jours' }).count()) === 0,
+      `${width} px, aucune démo : un seul état vide, sans zéros, courbe ni « Élargir »`,
+    );
+    ok(
+      (await pz.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0,
+      `${width} px, aucune démo : pas de défilement horizontal`,
+    );
+    await axe(pz, `aucune démo, ${width} px`);
+    if (SHOTS) await pz.screenshot({ path: `${SHOTS}/lot-f-analytics-${width}.png` });
+    await panneau.getByRole('link', { name: 'Voir mes démos' }).click();
+    await pz.waitForURL(/#\/$/);
+    ok(true, `${width} px, aucune démo : « Voir mes démos » ouvre les démos`);
+    await pz.context().close();
+  }
 
   // ===== Lecteur : 3 onglets, 3 indicateurs =====
   const v = seed();

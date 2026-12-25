@@ -28,6 +28,7 @@ import {
 import { logCsv, logCsvName } from './logFormat';
 import { LogRowView } from './LogRowView';
 import './downloads.css';
+import { ChoiceList } from '../../../components/ChoiceList';
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 const PERIODS: Period[] = [7, 30, 90, 365];
@@ -258,7 +259,7 @@ export function DownloadsPage() {
             value={typed}
             onChange={(e) => setTyped(e.target.value)}
           />
-          <kbd aria-hidden="true">{IS_MAC ? '⌘K' : 'Ctrl K'}</kbd>
+          <kbd aria-hidden="true">{IS_MAC ? '⌘ K' : 'Ctrl K'}</kbd>
         </label>
       }
       actions={
@@ -313,20 +314,27 @@ export function DownloadsPage() {
                   items={pick(RESULTS, (r) => t(`downloads.result.${r}`), q.result, 'resultat')}
                 />
               </div>
-              <div className="fd-segmented" role="radiogroup" aria-label={t('downloads.period.label')}>
-                {PERIODS.map((p) => (
-                  <button
-                    key={p}
-                    type="button"
-                    role="radio"
-                    aria-checked={q.days === p}
-                    className={q.days === p ? 'is-active active' : undefined}
-                    onClick={() => set({ periode: p === 30 ? null : String(p) })}
-                  >
-                    {t(`downloads.period.${p}`)}
-                  </button>
-                ))}
-              </div>
+              <ChoiceList
+                label={t('downloads.period.label')}
+                value={q.days}
+                onChange={(p) => set({ periode: p === 30 ? null : String(p) })}
+                options={PERIODS.map((x) => ({ value: x, label: t(`downloads.period.${x}`) }))}
+              >
+                <div className="fd-segmented" role="radiogroup" aria-label={t('downloads.period.label')}>
+                  {PERIODS.map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      role="radio"
+                      aria-checked={q.days === p}
+                      className={q.days === p ? 'is-active active' : undefined}
+                      onClick={() => set({ periode: p === 30 ? null : String(p) })}
+                    >
+                      {t(`downloads.period.${p}`)}
+                    </button>
+                  ))}
+                </div>
+              </ChoiceList>
             </div>
 
             {phase === 'error' ? (

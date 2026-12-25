@@ -14,6 +14,7 @@ export const EXCEPTIONS = {
   'public.live_steps': 'la source du filtre',
   'public.soft_delete_steps': 'met à la corbeille',
   'public.restore_step': 'restaure depuis la corbeille',
+  'private.apply_draft': 'revient à une version : reprend aussi ses étapes mises à la corbeille',
   'public.purge_deleted_steps': 'purge la corbeille',
   'public.inherit_from_step': 'déclencheur : hérite des champs d’une étape donnée',
   'public.quiz_questions_check_step': 'déclencheur : appartenance d’une question à son étape',

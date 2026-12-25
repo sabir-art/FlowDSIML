@@ -55,6 +55,8 @@ interface Saved {
   wsId: string | null;
   /** ONB-02 §2 : étape 5 sans extension (variante B), atteinte par « Continuer sans… ». */
   noExt: boolean;
+  /** Lot B : import proposé à l'étape 4, puis passé. */
+  noImport?: boolean;
 }
 function readSaved(): Partial<Saved> {
   try {
@@ -96,11 +98,13 @@ export function Onboarding() {
   // ONB-02 : extension disponible = adresse du store réglée (ou extension déjà détectée), même condition
   // que « Bientôt disponible » ; sinon l'étape 4 s'ouvre sur l'import et l'étape 5 est toujours la variante B
   const extAvailable = !!EXTENSION_URL || extSeen;
-  // r109 C2, aussi ici : sans lien d'installation, le texte dépend du rôle (qui crée son espace en est propriétaire)
+  // Lot B (25/12) : « Demander l'extension » seulement si l'espace a un lien de support, pour qui l'administre
   const ws = workspaces.find((w) => w.id === wsId);
   const admin = !ws || ws.role === 'owner' || ws.role === 'admin';
   const support = admin && ws ? supportHref(ws.settings, t('extension.askSubject')) : null;
   const [noExt, setNoExt] = useState(saved.noExt ?? false);
+  /** L'import a déjà été proposé (étape 4) et passé : l'étape 5 ne le repropose pas. */
+  const [noImport, setNoImport] = useState(saved.noImport ?? false);
   const startFile = useRef<HTMLInputElement>(null);
   const { busy, error, run } = useAction();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -118,12 +122,12 @@ export function Onboarding() {
     try {
       sessionStorage.setItem(
         KEY,
-        JSON.stringify({ step: index, firstName, job, name, uses, wsId, noExt } satisfies Saved),
+        JSON.stringify({ step: index, firstName, job, name, uses, wsId, noExt, noImport } satisfies Saved),
       );
     } catch {
       /* stockage indisponible */
     }
-  }, [newSpace, index, firstName, job, name, uses, wsId, noExt]);
+  }, [newSpace, index, firstName, job, name, uses, wsId, noExt, noImport]);
 
   // Le titre de l'étape reçoit le focus à chaque changement d'étape
   const firstRender = useRef(true);
@@ -157,6 +161,7 @@ export function Onboarding() {
   /** ONB-02 §1-2 : « Continuer sans l'extension » ou « sans importer » : étape 5, variante B. */
   const skipToStart = () => {
     setNoExt(true);
+    setNoImport(importing);
     setIndex(index + 1);
   };
 
@@ -248,6 +253,7 @@ export function Onboarding() {
   const jobLabel = job ? t(`onboarding.jobs.${job}`) : '';
 
   // ONB-02 §3 : ligne d'information en tête des étapes 4 et 5, sous 1 024 px
+  // Lot B : avec l'import à l'écran, il passe d'abord ; une seule phrase, sous le bouton (voir l'étape 4)
   const desktopNote = desktopOnly ? (
     <div className="obx-desk">
       <Alert kind="info">{t('onboarding.desktopOnly')}</Alert>
@@ -380,12 +386,15 @@ export function Onboarding() {
   } else if (step === 'ext') {
     body = (
       <>
-        {desktopNote}
+        {!importing && desktopNote}
         {/* ONB-02 §1 : sans extension disponible, l'étape s'ouvre directement sur l'import ; avec, comme avant */}
         {title('obx-t', t(importing ? 'onboarding.importTitle' : 'onboarding.extTitle'))}
         {importing ? (
           // COMP-01 §18.3 : en mode import, le titre et la phrase parlent de l'import, pas de l'extension
-          <p className="obx-sub">{t('onboarding.importSubtitle')}</p>
+          // Lot B : sans extension disponible, la phrase le dit et propose l'import (sur ordinateur)
+          <p className="obx-sub">
+            {t(extAvailable || desktopOnly ? 'onboarding.importSubtitle' : 'extension.notYet')}
+          </p>
         ) : (
           <p className="obx-sub">{t('onboarding.extSubtitle')}</p>
         )}
@@ -398,9 +407,10 @@ export function Onboarding() {
             accept={IMAGE_ACCEPT}
             multiple
             icon={<ImagePlus />}
-            title={t('demos.newImport')}
+            title={t(desktopOnly ? 'onboarding.phoneTitle' : 'onboarding.dropTitle')}
             hint={t('onboarding.importHint')}
-            pickLabel={t('demos.newImportPick')}
+            pickLabel={t('onboarding.startImport')}
+            primary
             busy={busy}
             busyLabel={t('demos.newImportSending')}
             error={importError}
@@ -446,24 +456,7 @@ export function Onboarding() {
             </li>
           </ol>
         )}
-        {/* ONB-02 §1 : extension pas encore disponible : une ligne discrète, sans lien vers l'extension */}
-        {!extAvailable && (
-          <p className="obx-foot">
-            {t(admin ? 'extension.noLinkAdmin' : 'extension.noLink')}
-            {support && (
-              <>
-                {' '}
-                <a
-                  href={support}
-                  target={support.startsWith('https:') ? '_blank' : undefined}
-                  rel="noopener noreferrer"
-                >
-                  {t('extension.askSupport')}
-                </a>
-              </>
-            )}
-          </p>
-        )}
+        {importing && desktopOnly && <p className="obx-foot">{t('onboarding.phoneImport')}</p>}
         <p className="obx-links">
           {extAvailable && (
             <button
@@ -478,6 +471,15 @@ export function Onboarding() {
             >
               {importing ? t('onboarding.extInstead') : t('onboarding.importInstead')}
             </button>
+          )}
+          {!extAvailable && support && (
+            <a
+              href={support}
+              target={support.startsWith('https:') ? '_blank' : undefined}
+              rel="noopener noreferrer"
+            >
+              {t('extension.askIt')}
+            </a>
           )}
           <button type="button" className="link-button" onClick={skipToStart}>
             {importing ? t('onboarding.continueNoImport') : t('onboarding.extSkip')}
@@ -521,34 +523,37 @@ export function Onboarding() {
     );
   } else if (startB) {
     // ONB-02 §2 B : sans extension, trois façons de commencer ; chaque ligne est l'action (pas de bouton principal)
+    // Lot B : l'import déjà proposé à l'étape 4 n'y revient pas ; « Partir d'une démo vide » passe en premier
+    const starts = [
+      ['startImport', ImagePlus, () => startFile.current?.click()],
+      ['startTemplate', LayoutTemplate, () => done('/?new=modeles')],
+      ['startBlank', FilePlus2, () => void createBlank()],
+    ] as const;
     body = (
       <>
-        {desktopNote}
+        {!noImport && desktopNote}
         {title('obx-t', t('onboarding.startTitle'))}
-        <p className="obx-sub">{t('onboarding.startSub')}</p>
-        <input
-          ref={startFile}
-          id="obx-start-file"
-          type="file"
-          // Comme FileDropzone : caché à l'écran (sr-only, jamais display: none), ouvert par la ligne « Importer des images »
-          className="sr-only"
-          tabIndex={-1}
-          aria-hidden="true"
-          accept={IMAGE_ACCEPT}
-          multiple
-          onChange={(e) => {
-            pickFiles([...(e.target.files ?? [])]);
-            e.target.value = '';
-          }}
-        />
+        <p className="obx-sub">{t(noImport ? 'onboarding.startSubNoImport' : 'onboarding.startSub')}</p>
+        {/* L'import a déjà été proposé à l'étape 4 : ni ligne, ni champ sans bouton */}
+        {!noImport && (
+          <input
+            ref={startFile}
+            id="obx-start-file"
+            type="file"
+            // Comme FileDropzone : caché à l'écran (sr-only, jamais display: none), ouvert par la ligne « Importer des images »
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            accept={IMAGE_ACCEPT}
+            multiple
+            onChange={(e) => {
+              pickFiles([...(e.target.files ?? [])]);
+              e.target.value = '';
+            }}
+          />
+        )}
         <ul className="obx-starts">
-          {(
-            [
-              ['startImport', ImagePlus, () => startFile.current?.click()],
-              ['startTemplate', LayoutTemplate, () => done('/?new=modeles')],
-              ['startBlank', FilePlus2, () => void createBlank()],
-            ] as const
-          ).map(([key, Icon, go]) => (
+          {(noImport ? [starts[2], starts[1]] : starts).map(([key, Icon, go]) => (
             <li key={key}>
               <button
                 type="button"
@@ -576,7 +581,17 @@ export function Onboarding() {
         )}
       </>
     );
-    preview = (
+    preview = noImport ? (
+      <div className="obx-tpls">
+        {orderedCategories(uses)
+          .slice(0, 3)
+          .map((c) => (
+            <div key={c} className="obx-card obx-tpl">
+              {t(`templates.cat.${c}`)}
+            </div>
+          ))}
+      </div>
+    ) : (
       <div className="obx-files">
         {['ecran-1.png', 'ecran-2.png', 'ecran-10.png'].map((name, i) => (
           <div key={name} className="obx-card obx-file">

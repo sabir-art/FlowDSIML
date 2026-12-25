@@ -41,7 +41,10 @@ export function BrowserBar({
       <i />
     </>
   );
-  const address = frame.addressBar && <span className={`url${shown ? '' : ' is-capture'}`}>{url}</span>;
+  // Étape sans page (texte, Avant / Après) : pas de pastille d'adresse vide
+  const address = frame.addressBar && url && (
+    <span className={`url${shown ? '' : ' is-capture'}`}>{url}</span>
+  );
   const withTabs = tabs.length > 0 && frame.style !== 'minimal';
   return (
     <div className={`browser browser--${frame.style}${withTabs ? ' has-tabs' : ''}`} aria-hidden="true">

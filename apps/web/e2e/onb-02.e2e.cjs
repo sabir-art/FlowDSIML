@@ -30,15 +30,19 @@ const TXT = {
     extTitle: 'Installez l’extension',
     extSkip: 'Continuer sans l’extension',
     extInstead: 'Capturer avec l’extension à la place',
-    // r110 · r122 (19/12) : sans lien d'installation, plus de « bientôt » : la phrase de la page Extension
-    // r109 C2 : la personne vient de créer son espace, elle en est propriétaire
+    // Lot B (25/12) : sans extension disponible, la phrase sur ordinateur ; sur téléphone, une seule, sous l'import
     soonLine:
-      'Le lien d’installation n’est pas encore disponible pour votre espace. Écrivez-nous pour le recevoir.',
+      'L’extension TutoClick n’est pas encore disponible pour votre espace. En attendant, importez vos captures d’écran.',
+    phoneLine:
+      'Sur téléphone, importez vos captures. La capture en direct se fait sur ordinateur, avec l’extension.',
     noImport: 'Continuer sans importer',
     captureTitle: 'Lancez votre première capture',
     seeSample: 'Voir une démo d’exemple',
     startTitle: 'Créez votre première démo',
     startSub: 'Trois façons de commencer, sans extension.',
+    // Import déjà proposé à l'étape 4 : il ne revient pas à l'étape 5
+    startSubNoImport: 'Deux façons de commencer. Vous pourrez ajouter vos images plus tard.',
+    startsNoImport: ['Partir d’une démo vide', 'Partir d’un modèle'],
     starts: ['Importer des images', 'Partir d’un modèle', 'Partir d’une démo vide'],
     desktop:
       'La capture se fait sur un ordinateur : ouvrez TutoClick sur votre poste de travail pour créer votre première démo.',
@@ -183,19 +187,18 @@ const ok = (c, l) => {
         `${tag} §1 : ni « ${T.soonBadge} » ni lien vers l’extension`,
       );
       ok(
-        (await page.getByText(T.soonLine, { exact: true }).count()) === 1 &&
+        (await page.getByText(width < 1024 ? T.phoneLine : T.soonLine, { exact: true }).count()) === 1 &&
+          (await page.getByText(width < 1024 ? T.soonLine : T.phoneLine, { exact: true }).count()) === 0 &&
           (await page.getByRole('button', { name: T.noImport }).count()) === 1 &&
           (await page.getByRole('button', { name: T.continue, exact: true }).count()) === 0,
-        `${tag} §1 : ligne « ${T.soonLine} », « ${T.noImport} », pas de « ${T.continue} »`,
+        `${tag} §1 : une seule phrase sur l’extension, « ${T.noImport} », pas de « ${T.continue} »`,
       );
       // Extension pas encore publiée : la ligne de l'étape 4 le dit (sert au §6, où « Bientôt » n'existe plus)
-      extSoon = (await page.getByText(T.soonLine, { exact: true }).count()) === 1;
+      extSoon = (await page.getByRole('button', { name: T.noImport }).count()) === 1;
       const desk = page.locator('.obx-desk');
       ok(
-        width < 1024
-          ? (await desk.count()) === 1 && (await desk.innerText()).trim() === T.desktop
-          : (await desk.count()) === 0,
-        `${tag} §3 : ligne « sur ordinateur » ${width < 1024 ? 'présente' : 'absente'} à l’étape 4`,
+        (await desk.count()) === 0,
+        `${tag} lot B : pas de bandeau « sur ordinateur » au-dessus de l’import à l’étape 4`,
       );
       ok(await noHScroll(), `${tag} étape 4 : pas de défilement horizontal`);
       await axe('étape 4 (import)');
@@ -242,12 +245,16 @@ const ok = (c, l) => {
       // §2 B : trois choix, pas de bouton principal
       await heading(T.startTitle).waitFor();
       ok(await focusedOnTitle(), `${tag} étape 5 B : focus sur le titre`);
-      ok((await page.locator('.obx-sub').innerText()) === T.startSub, `${tag} étape 5 B : sous-titre`);
+      ok(
+        (await page.locator('.obx-sub').innerText()) === T.startSubNoImport,
+        `${tag} étape 5 B : sous-titre`,
+      );
       const starts = page.locator('.obx-starts .obx-start b');
       ok(
-        JSON.stringify(await starts.allInnerTexts()) === JSON.stringify(T.starts) &&
-          (await page.locator('.obx-start__tile svg').count()) === 3,
-        `${tag} étape 5 B : trois choix avec icône (${(await starts.allInnerTexts()).join(' | ')})`,
+        JSON.stringify(await starts.allInnerTexts()) === JSON.stringify(T.startsNoImport) &&
+          (await page.locator('.obx-start__tile svg').count()) === 2 &&
+          (await page.locator('.obx-files').count()) === 0,
+        `${tag} étape 5 B : l’import n’est pas reproposé, la démo vide en premier, autre illustration (${(await starts.allInnerTexts()).join(' | ')})`,
       );
       ok(
         (await page.locator('.obx-actions .fd-btn--primary').count()) === 0 &&
@@ -256,10 +263,8 @@ const ok = (c, l) => {
         `${tag} étape 5 B : « ${T.back} » et « ${T.openSpace} », pas de bouton principal`,
       );
       ok(
-        width < 1024
-          ? (await page.locator('.obx-desk').count()) === 1
-          : (await page.locator('.obx-desk').count()) === 0,
-        `${tag} §3 : ligne « sur ordinateur » à l’étape 5 selon la largeur`,
+        (await page.locator('.obx-desk').count()) === 0,
+        `${tag} lot B : pas de bandeau « sur ordinateur » à l’étape 5 après l’import`,
       );
       ok(await noHScroll(), `${tag} étape 5 B : pas de défilement horizontal`);
       await axe('étape 5 B');
@@ -330,7 +335,12 @@ const ok = (c, l) => {
       await heading(T.extTitle).waitFor();
       await page.getByRole('button', { name: T.extSkip }).click();
       await heading(T.startTitle).waitFor();
-      ok(true, `${tag} « ${T.extSkip} » mène à l’étape 5 B`);
+      // L'import n'a pas été proposé à l'étape 4 : il est dans les trois choix
+      ok(
+        JSON.stringify(await page.locator('.obx-starts .obx-start b').allInnerTexts()) ===
+          JSON.stringify(T.starts) && (await page.locator('.obx-sub').innerText()) === T.startSub,
+        `${tag} « ${T.extSkip} » mène à l’étape 5 B, avec l’import`,
+      );
 
       // ===== §6 : carte « Prise en main », espace sans démo =====
       const st2 = seed();

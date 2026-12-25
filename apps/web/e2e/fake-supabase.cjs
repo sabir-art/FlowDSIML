@@ -1111,6 +1111,7 @@ async function install(page, state = seed()) {
         const gone = (t.steps || []).filter((x) => (a.p_steps || []).includes(x.id));
         t.steps = (t.steps || []).filter((x) => !gone.includes(x));
         state.trash.push(...gone.map((x) => ({ ...x, deleted_at: new Date().toISOString() })));
+        dateDemo(t, 'steps', gone);
         return json(route, 200, gone.length);
       }
       // AGENT-03 : corbeilles de l'assistant (questions, voix off) et « Rétablir » de l'Historique
@@ -1811,7 +1812,9 @@ async function install(page, state = seed()) {
           // ne montre pas les sessions des autres
           const rows = t.leads
             .filter((l) => !a.p_demo || l.demo_id === a.p_demo)
-            .slice(0, 30)
+            // AU-01 : `sessionsAnciennes`, des visites de plus de 60 jours seulement
+            .filter(() => !state.sessionsAnciennes || Date.now() - Date.parse(a.p_from) > 60 * 86400000)
+            .slice(0, state.sessionsMax ?? 30)
             .map((l, i) => ({
               session_id: `s${i}`,
               demo_id: l.demo_id,
@@ -2494,9 +2497,11 @@ async function install(page, state = seed()) {
             manifest,
             published_by: state.user.id,
             published_at: new Date().toISOString(),
+            access_mode: acc?.mode ?? 'link',
             // F1 : confirmation RGPD (auteur, date) quand la publication est publique
             public_ack: a.p_ack ? { by: state.user.id, at: new Date().toISOString(), reviewed: true } : null,
           });
+          (state.drafts ??= {})[versionId] = draftOf(t, d.id);
           return json(route, 200, {
             versionId,
             number,
@@ -2568,6 +2573,69 @@ async function install(page, state = seed()) {
               hidden: unseen.length,
             });
           return json(route, 200, out);
+        }
+        // VE-01 : comme la base, une publication interrompue (jamais mise en ligne, sans fichier) n'est pas listée
+        case 'demo_versions_list': {
+          const d = t.demos.find((x) => x.id === a.p_demo);
+          return json(
+            route,
+            200,
+            t.demo_versions
+              .filter(
+                (v) =>
+                  v.demo_id === a.p_demo &&
+                  (v.id === d?.current_version_id ||
+                    state.storage[`published/${v.demo_id}/v${v.number}.json`]),
+              )
+              .sort((x, y) => y.number - x.number)
+              .map((v) => ({
+                id: v.id,
+                number: v.number,
+                published_at: v.published_at,
+                published_by: v.published_by,
+                steps: v.manifest?.steps?.length ?? 0,
+                access_mode: v.access_mode ?? null,
+                online: d.status === 'published' && d.current_version_id === v.id,
+                restorable: !!(state.drafts || {})[v.id],
+              })),
+          );
+        }
+        case 'demo_versions_same': {
+          const now = draftCore(draftOf(t, a.p_demo));
+          return json(
+            route,
+            200,
+            t.demo_versions
+              .filter((v) => v.demo_id === a.p_demo && state.drafts?.[v.id])
+              .filter((v) => draftCore(state.drafts[v.id]) === now)
+              .map((v) => v.id),
+          );
+        }
+        // VE-02 : comme la base, le brouillon remplacé est gardé et rendu (kept) ; étapes absentes à la corbeille
+        case 'restore_version':
+        case 'restore_draft': {
+          const wanted = (state.drafts || {})[a.p_version || a.p_kept];
+          if (!wanted) return json(route, 400, { message: 'VERSION_UNAVAILABLE', code: 'P0001' });
+          if (state.versionFail)
+            return json(route, 400, { message: `VERSION_FILES:${state.versionFail}`, code: 'P0001' });
+          const kept = crypto.randomUUID();
+          state.drafts[kept] = draftOf(t, wanted.demo.id);
+          const next = structuredClone(wanted);
+          const d = t.demos.find((x) => x.id === next.demo.id);
+          for (const k of ['title', 'settings', 'sandbox', 'device', 'viewport', 'cover_path', 'theme_id'])
+            d[k] = next.demo[k];
+          d.updated_at = new Date().toISOString();
+          for (const [table, rows] of Object.entries(next.rows))
+            t[table] = [...(t[table] || []).filter((r) => r.demo_id !== d.id), ...rows];
+          // Identique à la version en ligne : la date de sa publication, la démo n'est plus « Modifiée »
+          const live = t.demo_versions.find((v) => v.id === d.current_version_id);
+          if (
+            live &&
+            state.drafts[live.id] &&
+            draftCore(state.drafts[live.id]) === draftCore(draftOf(t, d.id))
+          )
+            d.updated_at = live.published_at;
+          return json(route, 200, { kept, voices: state.versionVoices || 0 });
         }
         case 'finalize_publication': {
           const v = t.demo_versions.find((x) => x.id === a.p_version);
@@ -3708,6 +3776,7 @@ async function install(page, state = seed()) {
             if (i >= 0) rows.splice(i, 1);
           }
         rows.push(...items);
+        if (table !== 'demos') dateDemo(t, table, items);
         // D20 : comme le trigger demos_first_domain, une démo créée dans un espace qui n'a jamais publié naît en
         // accès par domaine (domaine de l'adresse de l'auteur, hors messagerie grand public, si les règles de
         // partage l'autorisent)
@@ -3756,11 +3825,16 @@ async function install(page, state = seed()) {
       if (method === 'PATCH') {
         const list = filtered();
         for (const r of list) Object.assign(r, body);
+        dateDemo(t, table, list, body);
         return respond(list);
       }
       if (method === 'DELETE') {
         const list = filtered();
         t[table] = rows.filter((r) => !list.includes(r));
+        // Comme la base (on delete set null) : les étapes reliées à la ligne en sont détachées
+        const lien = { chapters: 'chapter_id', forms: 'gate_form_id' }[table];
+        if (lien) for (const x of t.steps) if (list.some((r) => r.id === x[lien])) x[lien] = null;
+        dateDemo(t, table, list);
         return respond(list);
       }
     }
@@ -3966,6 +4040,30 @@ async function install(page, state = seed()) {
     return json(route, 404, { message: 'not mocked ' + p });
   });
   return state;
+}
+
+/** Le contenu date la démo (private.content_dates_demo) ; publier, non. */
+function dateDemo(t, table, rows, patch = {}) {
+  const contenu = ['steps', 'hotspots', 'chapters', 'forms', 'quiz_questions'].includes(table);
+  if (!contenu && table !== 'demos') return;
+  if (contenu && Object.keys(patch).length && Object.keys(patch).every((k) => k === 'presenter_notes'))
+    return;
+  const ids = new Set(rows.map((r) => (contenu ? r.demo_id : r.id)));
+  for (const d of t.demos) if (ids.has(d.id)) d.updated_at = new Date().toISOString();
+}
+/** VE-02 : contenu comparable d'une copie (private.draft_core). */
+function draftCore({ demo, rows }) {
+  const { title, settings, sandbox, device, viewport, cover_path, theme_id } = demo;
+  return JSON.stringify([title, settings, sandbox, device, viewport, cover_path, theme_id, rows], (k, v) =>
+    ['updated_at', 'created_at', 'ignored'].includes(k) ? undefined : v,
+  );
+}
+/** VE-02 : copie du brouillon d'une démo (private.draft_of). */
+function draftOf(t, demoId) {
+  const rows = {};
+  for (const k of ['chapters', 'forms', 'steps', 'hotspots', 'quiz_questions'])
+    rows[k] = (t[k] || []).filter((r) => r.demo_id === demoId);
+  return structuredClone({ demo: t.demos.find((x) => x.id === demoId), rows });
 }
 
 /**

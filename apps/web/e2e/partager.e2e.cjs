@@ -9,6 +9,7 @@
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { choisi, choisir, choixDe } = require('./_select.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
@@ -399,9 +400,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
         ok(
           (await pg.getByLabel('Titre', { exact: true }).getAttribute('maxlength')) === '70' &&
             (await pg.getByLabel('Description').getAttribute('maxlength')) === '200' &&
-            (await pg.getByRole('radiogroup', { name: 'Style' }).getByRole('radio').allInnerTexts()).join(
-              '|',
-            ) === 'Démo|Clair|Sombre',
+            (await choixDe(pg, 'Style')).join('|') === 'Démo|Clair|Sombre',
           'Page de la démo : Titre (70), Description (200), Style Démo · Clair · Sombre',
         );
         const more = pg.getByRole('button', { name: 'Plus de réglages', exact: true });
@@ -540,14 +539,13 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
         );
         await cards.nth(0).click();
         // Encadré : taille automatique ou fixe (gardée par démo) ; « Démarrer au clic » caché (r113)
-        const sizes = emb.getByRole('radiogroup', { name: 'Taille' });
         ok(
-          (await sizes.getByRole('radio', { name: 'Automatique' }).getAttribute('aria-checked')) === 'true' &&
+          (await choisi(emb, 'Taille')) === 'Automatique' &&
             (await emb.locator('.she-soon').count()) === 0 &&
             (await emb.getByText('Bientôt').count()) === 0,
           'Intégrer : taille Automatique par défaut ; « Démarrer au clic » absent (r113)',
         );
-        await sizes.getByRole('radio', { name: 'Fixe' }).click();
+        await choisir(emb, 'Taille', 'Fixe');
         await emb.getByLabel('Largeur').fill('800');
         await emb.getByLabel('Hauteur').fill('500');
         ok(
@@ -557,11 +555,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
         await mode(page, 'Lien');
         await mode(page, 'Intégrer');
         ok(
-          (await sizes.getByRole('radio', { name: 'Fixe' }).getAttribute('aria-checked')) === 'true' &&
+          (await choisi(emb, 'Taille')) === 'Fixe' &&
             (await emb.getByLabel('Largeur').inputValue()) === '800',
           'Intégrer : une intégration en taille fixe se rouvre sur « Fixe » avec ses valeurs',
         );
-        await sizes.getByRole('radio', { name: 'Automatique' }).click();
+        await choisir(emb, 'Taille', 'Automatique');
         await cards.nth(2).click();
         ok(
           (await emb.locator('.she-size').count()) === 0,

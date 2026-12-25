@@ -30,6 +30,7 @@ import { SecretDialog, WebhookForm } from './WebhooksPage';
 import { SlackDialog, slackConnected } from './SlackDialog';
 import './integrations.css';
 import { SHOW_SOON } from '../../../lib/bientot';
+import { ChoiceList } from '../../../components/ChoiceList';
 
 type Cat = 'automation' | 'communication' | 'audience' | 'crm';
 type Filter = 'all' | 'connected' | Cat;
@@ -245,29 +246,37 @@ export function IntegrationsPage() {
       }
     >
       <div className="l23 int">
-        <div
-          ref={segRef}
-          className="segmented stg-seg int-seg"
-          role="radiogroup"
-          aria-label={t('integrations.category')}
-          /* §18.6 : filtre à 24 px de la première section (maquette lot1-parametres/integrations) */
-          data-gap-exempt=""
+        <ChoiceList
+          label={t('integrations.category')}
+          className="int-choice"
+          value={shown}
+          onChange={setFilter}
+          options={filters.map((x) => ({ value: x, label: t(`integrations.cat.${x}`) }))}
         >
-          {filters.map((f) => (
-            <button
-              key={f}
-              type="button"
-              role="radio"
-              data-f={f}
-              aria-checked={shown === f}
-              tabIndex={shown === f ? 0 : -1}
-              onClick={() => setFilter(f)}
-              onKeyDown={(e) => onSegKey(e, f)}
-            >
-              {t(`integrations.cat.${f}`)}
-            </button>
-          ))}
-        </div>
+          <div
+            ref={segRef}
+            className="segmented stg-seg int-seg"
+            role="radiogroup"
+            aria-label={t('integrations.category')}
+            /* §18.6 : filtre à 24 px de la première section (maquette lot1-parametres/integrations) */
+            data-gap-exempt=""
+          >
+            {filters.map((f) => (
+              <button
+                key={f}
+                type="button"
+                role="radio"
+                data-f={f}
+                aria-checked={shown === f}
+                tabIndex={shown === f ? 0 : -1}
+                onClick={() => setFilter(f)}
+                onKeyDown={(e) => onSegKey(e, f)}
+              >
+                {t(`integrations.cat.${f}`)}
+              </button>
+            ))}
+          </div>
+        </ChoiceList>
         {shown === 'connected' ? (
           hooks === null ? null : active > 0 || slack ? (
             <ul className="int-list int-list--bare">

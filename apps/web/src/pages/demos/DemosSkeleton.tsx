@@ -4,6 +4,7 @@ import { ArrowUpDown, Folder, LayoutGrid, List, Tag as TagIcon } from 'lucide-re
 import { FilterContent } from '../../components/toolbar/ListToolbar';
 import { Sk } from '../../components/Skeleton';
 import { useMediaQuery } from '../../lib/useMediaQuery';
+import { ChoiceList } from '../../components/ChoiceList';
 
 /**
  * L32 §2 : squelette du tableau de bord. Mêmes conteneurs que la page (indicateurs, barre de filtres,
@@ -21,13 +22,21 @@ export function DemosSkeleton() {
         <div className="fd-toolbar list-toolbar">
           <div className="fd-toolbar__group" role="group" aria-label={t('toolbar.filters')}>
             <div className="list-toolbar__lead">
-              <div className="fd-segmented" role="group" aria-label={t('demos.status')}>
-                {(['all', 'published', 'draft'] as const).map((k) => (
-                  <button key={k} type="button" aria-pressed={k === 'all'} disabled>
-                    {t(`demos.filter_${k}`)}
-                  </button>
-                ))}
-              </div>
+              <ChoiceList
+                label={t('demos.status')}
+                value="all"
+                disabled
+                onChange={() => {}}
+                options={[{ value: 'all', label: t('demos.filter_all') }]}
+              >
+                <div className="fd-segmented" role="group" aria-label={t('demos.status')}>
+                  {(['all', 'published', 'draft'] as const).map((k) => (
+                    <button key={k} type="button" aria-pressed={k === 'all'} disabled>
+                      {t(`demos.filter_${k}`)}
+                    </button>
+                  ))}
+                </div>
+              </ChoiceList>
             </div>
             <div className="list-toolbar__filters">
               <button type="button" className="fd-btn fd-filter" disabled>

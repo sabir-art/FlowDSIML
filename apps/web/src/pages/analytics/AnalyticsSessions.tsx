@@ -5,7 +5,9 @@ import { sessionVisits, workspaceSessions } from './api';
 import { formatNumber, formatRelativeShort } from '../../lib/format';
 import { Loading } from '../../components/guards';
 import { initials } from '../../lib/initials';
-import { Status } from '@flowdsiml/ui';
+import { EmptyState, Status } from '@flowdsiml/ui';
+import { NoMatch } from '../../components/empty/NoMatch';
+import './cartes.css';
 import { type Source, type Session, PAGE } from './analyticsShared';
 
 export function Sessions({
@@ -15,6 +17,8 @@ export function Sessions({
   source,
   title,
   segment,
+  onDays,
+  onClearFilters,
   hideDemo = false,
   sourceLabel,
 }: {
@@ -24,6 +28,9 @@ export function Sessions({
   source: Source | '';
   title: (id: string) => string;
   segment: unknown;
+  /** « Élargir à 90 jours » de l'état vide, proposé seulement s'il y a des visites plus anciennes. */
+  onDays: (days: number) => void;
+  onClearFilters: () => void;
   /** Vue « Visiteurs » d'une démo : la colonne Démo répéterait la démo courante. */
   hideDemo?: boolean;
   /** Nom du moyen de partage (dans une démo : ceux de la fenêtre Partager). */
@@ -33,27 +40,43 @@ export function Sessions({
   const [page, setPage] = useState(0);
   const [res, setRes] = useState<{ total: number; rows: Session[]; tooSmall?: boolean } | null>(null);
   const [visits, setVisits] = useState<Record<string, number>>({});
+  /** Rien sur la période, mais des visites dans les 90 jours. */
+  const [older, setOlder] = useState(false);
   const segKey = JSON.stringify(segment);
   useEffect(() => setPage(0), [days, demo, source, segKey]);
   useEffect(() => {
     setRes(null);
-    void workspaceSessions({
+    const from = (d: number) => new Date(Date.now() - d * 86400_000).toISOString();
+    let stale = false;
+    const args = {
       p_workspace: wsId,
-      p_from: new Date(Date.now() - days * 86400_000).toISOString(),
       p_to: new Date().toISOString(),
       p_demo: demo || null,
       p_source: source || null,
+      p_segment: segment as never,
+    };
+    void workspaceSessions({
+      ...args,
+      p_from: from(days),
       p_limit: PAGE,
       p_offset: page * PAGE,
-      p_segment: segment as never,
     }).then(async ({ data }) => {
       const r = (data as unknown as { total: number; rows: Session[] }) ?? { total: 0, rows: [] };
       // L26-07 : numéro de visite des sessions affichées (vide si la mesure est désactivée)
       const ids = r.rows.map((x) => x.session_id);
       const v = ids.length ? await sessionVisits({ p_workspace: wsId, p_sessions: ids }) : { data: {} };
+      const wide =
+        !r.total && days < 90
+          ? await workspaceSessions({ ...args, p_from: from(90), p_limit: 1, p_offset: 0 })
+          : null;
+      if (stale) return;
+      setOlder(!!(wide?.data as { total?: number } | null)?.total);
       setVisits((v.data as Record<string, number> | null) ?? {});
       setRes(r);
     });
+    return () => {
+      stale = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wsId, days, demo, source, page, segKey]);
   if (!res) return <Loading />;
@@ -61,13 +84,40 @@ export function Sessions({
     s >= 60
       ? t('analytics.durMin', { m: Math.floor(s / 60), s: String(s % 60).padStart(2, '0') })
       : t('analytics.durSec', { s });
-  const from = res.total ? page * PAGE + 1 : 0;
+  if (res.total === 0) {
+    if (res.tooSmall) return <p className="help">{t('analytics.adv.seg.tooSmall')}</p>;
+    const widen = older ? (
+      <button type="button" className="fd-btn" onClick={() => onDays(90)}>
+        {t('analytics.widen')}
+      </button>
+    ) : undefined;
+    // Filtres posés et rien de plus ancien : c'est le filtre qui vide la liste
+    if ((source || segment) && !older)
+      return (
+        <NoMatch
+          what="session"
+          query=""
+          filters={(source ? 1 : 0) + (segment ? 1 : 0)}
+          onReset={onClearFilters}
+        />
+      );
+    return (
+      <EmptyState
+        live
+        illustration={3}
+        title={t('analytics.noVisitsTitle')}
+        body={t(older ? 'analytics.noVisitsOlder' : 'analytics.noVisitsBody')}
+        action={widen}
+      />
+    );
+  }
+  const from = page * PAGE + 1;
   const to = Math.min(res.total, (page + 1) * PAGE);
   return (
-    <div className="card">
+    <div className="card an-sessions">
       {/* Tableau large : la zone qui défile se parcourt aussi au clavier (RGAA 12.9) */}
       <div className="table-wrap" role="region" aria-label={t('analytics.tab.sessions')} tabIndex={0}>
-        <table className="table">
+        <table className="table an-cartes">
           <caption className="sr-only">{t('analytics.tab.sessions')}</caption>
           <thead>
             <tr>
@@ -80,13 +130,6 @@ export function Sessions({
             </tr>
           </thead>
           <tbody>
-            {res.rows.length === 0 && (
-              <tr>
-                <td colSpan={hideDemo ? 5 : 6} className="muted">
-                  {res.tooSmall ? t('analytics.adv.seg.tooSmall') : t('analytics.noSessions')}
-                </td>
-              </tr>
-            )}
             {res.rows.map((s) => {
               const f = s.lead_fields ?? {};
               const str = (k: string) => (typeof f[k] === 'string' ? (f[k] as string).trim() : '');
@@ -102,8 +145,8 @@ export function Sessions({
               const sub = [name ? s.lead_email : null, company || null].filter(Boolean).join(' · ');
               return (
                 <tr key={s.session_id}>
-                  <td>
-                    <div className="row">
+                  <td className="an-cartes__main">
+                    <div className="row an-sessions__who">
                       <span
                         className={`avatar avatar-sm${s.lead_email ? '' : ' an-anon'}`}
                         aria-hidden="true"
@@ -117,14 +160,16 @@ export function Sessions({
                       </div>
                     </div>
                   </td>
-                  {!hideDemo && <td>{title(s.demo_id)}</td>}
-                  <td>
+                  {!hideDemo && <td data-l={t('leads.demo')}>{title(s.demo_id)}</td>}
+                  <td data-l={t('analytics.source')}>
                     <span className="badge">
                       {sourceLabel ? sourceLabel(s.source as Source) : t(`analytics.src.${s.source}`)}
                     </span>
                   </td>
-                  <td className="r">{dur(s.duration_s)}</td>
-                  <td className="r">
+                  <td className="r" data-l={t('analytics.duration')}>
+                    {dur(s.duration_s)}
+                  </td>
+                  <td className="r" data-l={t('analytics.progress')}>
                     {s.completed ? (
                       <Status size="sm" tone="success">
                         {t('analytics.completed')}
@@ -135,7 +180,9 @@ export function Sessions({
                       </span>
                     )}
                   </td>
-                  <td className="muted">{formatRelativeShort(s.started_at)}</td>
+                  <td className="muted" data-l={t('analytics.date')}>
+                    {formatRelativeShort(s.started_at)}
+                  </td>
                 </tr>
               );
             })}

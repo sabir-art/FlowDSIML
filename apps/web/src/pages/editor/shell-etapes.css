@@ -218,6 +218,12 @@
   font-size: 11px;
   font-weight: 600;
 }
+.rail-more {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 14px;
+  color: var(--fd-color-text-muted);
+}
 .rail-warn {
   color: var(--fd-color-warning);
 }
@@ -320,6 +326,15 @@
    largeur (il n'avait que 55 px : « Catalogue » passait sur deux lignes, « menu Produits » était rogné) */
 .mk .rail-li .step .icons {
   padding-right: 64px;
+}
+.mk .rail-li .step .icons:has(> .rail-more) {
+  flex-wrap: nowrap;
+  gap: 3px;
+  padding-right: 0;
+}
+.mk .rail-li .step .icons:has(> .rail-more) svg {
+  width: 14px;
+  height: 14px;
 }
 .mk .rail-li:hover .step .grip,
 .mk .step:focus-visible .grip {
@@ -473,4 +488,21 @@
 }
 .editor-narrow__body .rail-import__box {
   margin-bottom: 0;
+}
+/* ED-01 : donnée encore lisible sur l'étape, en haut à droite de la vignette */
+.mk .step .th-alert {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--fd-radius-tag);
+  background: var(--fd-color-warning-soft);
+  color: var(--fd-color-warning);
+}
+.mk .step .th-alert svg {
+  width: 12px;
+  height: 12px;
 }

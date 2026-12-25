@@ -111,6 +111,19 @@ export const setPublishPassword = (demoId: string, password: string) =>
   supabase.rpc('set_demo_password', { p_demo: demoId, p_password: password });
 export const liveVersion = (versionId: string) =>
   supabase.from('demo_versions').select('manifest, published_at').eq('id', versionId).maybeSingle();
+/** VE-01 : versions mises en ligne, de la plus récente à la plus ancienne. */
+export const versionsOf = (demoId: string) => supabase.rpc('demo_versions_list', { p_demo: demoId });
+/** Versions dont le contenu est celui du brouillon. */
+export const versionsSame = (demoId: string) => supabase.rpc('demo_versions_same', { p_demo: demoId });
+/** VE-02 : le brouillon d'une version remplace le brouillon ; rend `kept`, le brouillon remplacé, pour y revenir. */
+export const restoreVersion = (versionId: string) =>
+  supabase.rpc('restore_version', { p_version: versionId });
+export const restoreDraft = (kept: string) => supabase.rpc('restore_draft', { p_kept: kept });
+/** Fichier d'une version, tel qu'il a été mis en ligne. */
+export const versionFile = (demoId: string, number: number) =>
+  supabase.storage.from('published').download(`${demoId}/v${number}.json`);
+export const signPublished = (paths: string[]) =>
+  supabase.storage.from('published').createSignedUrls(paths, 3600);
 export const versionPublishedAt = (versionId: string) =>
   supabase.from('demo_versions').select('published_at').eq('id', versionId).maybeSingle();
 export const stepsOf = (demoId: string) =>

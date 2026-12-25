@@ -160,3 +160,22 @@
   padding: 0 0 4px;
   border-bottom: 1px solid var(--fd-color-border);
 }
+
+.var-prev-switch {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+/* ED-04 : le sélecteur « Aperçu avec » dans l'en-tête de l'Aperçu ; petit écran, sur sa propre ligne */
+.preview-bar .var-prev-switch {
+  margin-bottom: 0;
+}
+@media (max-width: 767px) {
+  .preview-bar .var-prev-switch {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    order: 1;
+  }
+}

@@ -206,7 +206,8 @@ const measure = (bar) =>
       (await page
         .locator('.fd-page-header')
         .getByRole('button', { name: /Mesure des visites|Exporter/ })
-        .count()) === 0 && (await bar.getByRole('button', { name: /^Exporter$/ }).count()) === 1,
+        .count()) === 0 &&
+        (await bar.getByRole('button', { name: 'Exporter les vues par jour (CSV)' }).count()) === 1,
       'Analytics : Exporter dans la barre, plus rien dans l’en-tête',
     );
     ok(

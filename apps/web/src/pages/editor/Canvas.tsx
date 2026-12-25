@@ -33,6 +33,7 @@ import { HtmlCanvas } from './html/HtmlCanvas';
 import { AnimationMarks } from './capture/AnimationMarks';
 import { fieldAt } from './capture/animation';
 import { CanvasLayers } from './images/CanvasLayers';
+import { CanvasDetections } from './CanvasDetections';
 import {
   asAction,
   asCta,
@@ -700,6 +701,11 @@ export function Canvas({
             </>
           )}
         </div>
+      )}
+
+      {/* ED-01 : données repérées à la capture et encore lisibles */}
+      {step.kind === 'image' && !layersActive && (tool === 'select' || tool === 'blur') && !drag && (
+        <CanvasDetections editor={editor} step={step} readOnly={readOnly} onDone={setAnnounce} />
       )}
 
       <span className="sr-only" aria-live="polite">

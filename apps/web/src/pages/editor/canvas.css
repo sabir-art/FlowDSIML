@@ -4,10 +4,12 @@
    - canvas-scene.css : canevas de l'étape : cadre, hotspot, bulle, fenêtres (canvas-*)
    - canvas-cadre-navigateur.css : cadre de navigateur autour de la capture (frame-*, browser-*, url)
    - canvas-recadrage.css : recadrage de la capture (crop-*)
+   - canvas-detections.css : donnée repérée et encore lisible (canvas-detect*)
    - canvas-flou.css : panneau « Flou ou masque » et pastille du mode tracé (flo-*)
    - canvas-zones.css : zone cliquable libre et aperçu des zones (hs-*) */
 @import './canvas-scene.css';
 @import './canvas-cadre-navigateur.css';
 @import './canvas-recadrage.css';
+@import './canvas-detections.css';
 @import './canvas-flou.css';
 @import './canvas-zones.css';

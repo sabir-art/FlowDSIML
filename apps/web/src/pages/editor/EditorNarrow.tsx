@@ -210,7 +210,11 @@ export function EditorNarrowView({
           />
         )}
       </div>
-      <PreviewDialog manifest={previewManifest} onClose={() => setPreviewManifest(null)} />
+      <PreviewDialog
+        manifest={previewManifest}
+        variables={editor.variables}
+        onClose={() => setPreviewManifest(null)}
+      />
     </main>
   );
 }

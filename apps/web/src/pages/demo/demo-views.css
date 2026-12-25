@@ -136,7 +136,14 @@
   justify-content: space-between;
   gap: 12px;
 }
-/* R2-01 : petit écran, le filtre de source défile au lieu d'écraser ses libellés (même fondu que les onglets) */
+/* Sous 480 px, le filtre de source est une liste déroulante (point 10) : même cible de 44 px */
+@media (max-width: 479px) {
+  .mk .dv-tools > .dv-source {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+/* R2-01 : entre 480 et 767 px, il défile au lieu d'écraser ses libellés (même fondu que les onglets) */
 @media (max-width: 767px) {
   .mk .dv-source {
     overflow: auto hidden;

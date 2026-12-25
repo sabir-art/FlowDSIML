@@ -96,7 +96,7 @@ const DEMO2 = '0b5c1f0e-0000-4000-8000-000000000002';
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/analytics-demo.png`, fullPage: true });
   const [dl] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Exporter en CSV' }).first().click(),
+    page.getByRole('button', { name: 'Exporter l’entonnoir (CSV)' }).click(),
   ]);
   ok(dl.suggestedFilename().endsWith('.csv'), 'export CSV de l’entonnoir');
   // §9 : les leads de la démo sont dans la vue « Leads » (même barre de démo)
@@ -149,7 +149,8 @@ const DEMO2 = '0b5c1f0e-0000-4000-8000-000000000002';
     'filtre par démo',
   );
   await page.getByRole('tab', { name: 'Sessions' }).click();
-  await page.waitForSelector('#an-panel-sessions table');
+  // AU-01 : démo sans visite, état vide commun (plus de tableau vide ni de pagination)
+  await page.locator('#an-panel-sessions .fd-es').getByText('Aucune visite sur cette période').waitFor();
   ok(
     state.calls.some((c) => c.path.endsWith('/workspace_sessions')),
     'onglet Sessions',
@@ -189,7 +190,7 @@ const DEMO2 = '0b5c1f0e-0000-4000-8000-000000000002';
   );
   const [dl2] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Exporter' }).click(),
+    page.getByRole('button', { name: 'Exporter les leads (CSV)' }).click(),
   ]);
   const csv = require('fs').readFileSync(await dl2.path(), 'utf8');
   ok(csv.includes('prospect@globex.example') && csv.includes('Globex'), 'export CSV des leads');

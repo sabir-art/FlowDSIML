@@ -2,6 +2,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Scan, Sparkles } from 'lucid
 import { useTranslation } from 'react-i18next';
 import type { HotspotAction } from '@flowdsiml/manifest';
 import { Select } from '@flowdsiml/ui';
+import { titledByFile } from '../fileTitle';
 import type { DemoEditor } from '../useDemoEditor';
 import { asAction, asStepOptions, type HotspotRow, type StepRow } from '../types';
 import { VarTextField } from '../vars/VarTextField';
@@ -124,7 +125,7 @@ export function BubblePreview({
             if (v === hotspot.title) return;
             set({ title: v });
             // L38-9 : l'étape reprend le titre de sa première bulle tant qu'il n'a pas été saisi
-            if (first && (!step.title.trim() || step.title === hotspot.title))
+            if (first && (!step.title.trim() || step.title === hotspot.title || titledByFile(step)))
               editor.updateStep(step.id, { title: v });
             clearAi();
           }}

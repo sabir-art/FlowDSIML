@@ -30,6 +30,7 @@
   white-space: nowrap;
 }
 .mk .lv-state > i {
+  flex: none;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -406,5 +407,15 @@
   }
   .mk .lv-bar__filters {
     flex-basis: 100%;
+  }
+  /* L'état du direct passe à la ligne plutôt que de pousser « Exporter » hors de la page */
+  .mk .lv-bar__end {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .mk .lv-state {
+    flex: 1;
+    min-width: 0;
+    white-space: normal;
   }
 }

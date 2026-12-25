@@ -123,7 +123,7 @@ const titles = (state, step) =>
   };
   const openHistory = async (page) => {
     await page.getByRole('button', { name: 'Plus d’options' }).first().click();
-    await page.getByRole('menuitem', { name: 'Historique' }).click();
+    await page.getByRole('menuitem', { name: 'Historique de l’assistant' }).click();
     await page.getByRole('menu').waitFor({ state: 'hidden' });
     const panel = page.locator('[data-tool-panel="history"]');
     await panel.locator('.hi-run').first().waitFor();

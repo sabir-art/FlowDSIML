@@ -5,7 +5,7 @@
  * installée, le test de présence ne répond pas. Vérifie :
  *  - ligne affichée à 1 440 × 900 (Chrome, extension absente, propriétaire), entrée « Extension » masquée, lien vers
  *    /extension avec la phrase en infobulle, « Masquer » frère du lien, axe ;
- *  - pas de carte : sur /extension, pour un lecteur, sur Firefox, extension présente (jamais d'apparition fugace),
+ *  - pas de carte : sans lien d'installation, sur /extension, pour un lecteur, sur Firefox, extension présente (jamais d'apparition fugace),
  *    fenêtre trop basse (et la barre ne défile pas) ;
  *  - rail : l'entrée « Extension » mise en avant, infobulle « Installer l'extension » ;
  *  - tiroir à 390 px : la carte est là ;
@@ -15,6 +15,7 @@
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { avecLien } = require('./_lien-extension.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
@@ -25,9 +26,13 @@ const ok = (c, l) => {
 };
 const { sleep } = require('./_calme.cjs');
 
-async function open(b, { width = 1440, height = 900, path = '/', init, setup, rail = false } = {}) {
+async function open(
+  b,
+  { width = 1440, height = 900, path = '/', init, setup, rail = false, lien = true } = {},
+) {
   const ctx = await themedContext(b, { viewport: { width, height } });
   if (rail) await ctx.addInitScript(() => localStorage.setItem('fd.sidebar', 'rail'));
+  if (lien) await avecLien(ctx);
   if (init) await ctx.addInitScript(init);
   const page = await ctx.newPage();
   page.errors = [];
@@ -142,6 +147,18 @@ async function open(b, { width = 1440, height = 900, path = '/', init, setup, ra
       (await page.locator('.ext-card').count()) === 0 &&
         !(await page.locator('.sidebar').evaluate((e) => e.scrollHeight > e.clientHeight)),
       '1 440 × 740 : pas de carte, la barre ne défile pas',
+    );
+    await ctx.close();
+  }
+
+  {
+    // Lot B (25/12) : sans lien d'installation, rien à installer ; la carte ne s'affiche pas, l'entrée reste
+    const { page, ctx } = await open(b, { lien: false });
+    await sleep(2000);
+    ok(
+      (await page.locator('.ext-card, .nav-ext--invite').count()) === 0 &&
+        (await page.locator('.fd-nav--utils .fd-nav__item', { hasText: /^Extension$/ }).count()) === 1,
+      'sans lien d’installation : pas de carte, l’entrée « Extension » reste',
     );
     await ctx.close();
   }

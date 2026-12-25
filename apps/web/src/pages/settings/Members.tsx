@@ -177,6 +177,9 @@ export function Members() {
       await load();
     });
 
+  // Équipe d'une seule personne : état vide affiché
+  const alone = canManage && members.length === 1 && invites.length === 0 && !needle;
+
   return (
     <SettingsShell
       legacy={false}
@@ -193,14 +196,16 @@ export function Members() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
-          <kbd aria-hidden="true">{IS_MAC ? '⌘K' : 'Ctrl K'}</kbd>
+          <kbd aria-hidden="true">{IS_MAC ? '⌘ K' : 'Ctrl K'}</kbd>
         </label>
       }
       actions={
         can('members.invite') ? (
           // PLAN-01 §1.2 : espace complet, le bouton reste atteignable (aria-disabled) et renvoie à la raison
           <Button
-            variant="primary"
+            // AU-02 : une seule action pleine, celle de l'état vide tant qu'il est affiché ; en contour pendant le
+            // chargement, pour ne pas montrer un bouton plein qui pâlit
+            variant={alone || !members.length ? undefined : 'primary'}
             icon={<UserPlus aria-hidden="true" />}
             aria-disabled={seats.full || undefined}
             aria-describedby={seats.full ? 'team-seats' : undefined}
@@ -396,7 +401,7 @@ export function Members() {
             </table>
             {/* EMPTY-01 : seul dans l'espace, sans invitation en cours. r109 A1 : « Inviter » ici aussi, même
                 fenêtre que l'en-tête */}
-            {canManage && members.length === 1 && invites.length === 0 && !needle && (
+            {alone && (
               <EmptyState
                 level={3}
                 illustration={3}

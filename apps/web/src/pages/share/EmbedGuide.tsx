@@ -5,6 +5,7 @@ import { useToast } from '../../components/Toast';
 import { useAuth } from '../../auth/AuthProvider';
 import { highlightHtml } from './codeBlock';
 import { STEP_COUNT, TARGETS, addressOnly, hasLimit, readTarget, writeTarget, type Target } from './snippets';
+import { ChoiceList } from '../../components/ChoiceList';
 
 /** Outil choisi, mémorisé par utilisateur. */
 export function useEmbedTarget(): [Target, (t: Target) => void] {
@@ -34,27 +35,34 @@ export function TargetPicker({ value, onChange }: { value: Target; onChange: (t:
       <span className="t-label" id={`${id}-l`}>
         {t('snippets.where')}
       </span>
-      <div className="segmented" role="radiogroup" aria-labelledby={`${id}-l`}>
-        {TARGETS.map((x) => (
-          <button
-            key={x}
-            id={`${id}-${x}`}
-            type="button"
-            role="radio"
-            aria-checked={value === x}
-            tabIndex={value === x ? 0 : -1}
-            onClick={() => onChange(x)}
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                e.preventDefault();
-                move(x, e.key === 'ArrowRight' ? 1 : -1);
-              }
-            }}
-          >
-            {t(`snippets.${x}`)}
-          </button>
-        ))}
-      </div>
+      <ChoiceList
+        labelledBy={`${id}-l`}
+        value={value}
+        onChange={onChange}
+        options={TARGETS.map((x) => ({ value: x, label: t(`snippets.${x}`) }))}
+      >
+        <div className="segmented" role="radiogroup" aria-labelledby={`${id}-l`}>
+          {TARGETS.map((x) => (
+            <button
+              key={x}
+              id={`${id}-${x}`}
+              type="button"
+              role="radio"
+              aria-checked={value === x}
+              tabIndex={value === x ? 0 : -1}
+              onClick={() => onChange(x)}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                  e.preventDefault();
+                  move(x, e.key === 'ArrowRight' ? 1 : -1);
+                }
+              }}
+            >
+              {t(`snippets.${x}`)}
+            </button>
+          ))}
+        </div>
+      </ChoiceList>
     </div>
   );
 }

@@ -20,19 +20,17 @@ export async function deleteFormWithUndo(
 ): Promise<boolean> {
   const yes = await ask({
     title: t('editor.confirmDeleteForm'),
-    // Les réponses ne sont pas liées au formulaire (elles restent dans Leads) ; l'annulation se fait
-    // depuis la notification qui suit, pas avec Ctrl + Z : le texte ne promet que cela
+    // Les réponses ne sont pas liées au formulaire : elles restent dans Leads
     body: t('editor.confirmDeleteFormBody', { count: asFields(form.fields).length }),
     confirmLabel: t('editor.deleteForm'),
     danger: true,
   });
   if (!yes) return false;
-  const stepId = editor.steps.find((s) => s.gate_form_id === form.id)?.id ?? null;
-  await editor.deleteForm(form.id);
+  const entry = await editor.deleteForm(form.id);
   toast(t('editor.form.deletedToast'), {
     label: t('common.undo'),
     durationMs: 6000,
-    onClick: () => void editor.restoreForm(form, stepId),
+    onClick: () => void editor.undoEntry(entry),
   });
   return true;
 }

@@ -79,6 +79,26 @@ const focusSur = async (page, re, libelle) => {
     await page.getByRole('button', { name: 'Renvoyer l’e‑mail' }).click();
     await page.getByText('E‑mail renvoyé.').waitFor();
     await focusSur(page, /^Renvoyer l’e‑mail$/, 'e‑mail renvoyé : le focus reste sur le bouton');
+    // Lot F : l'adresse se corrige sans tout retaper
+    await page.getByRole('button', { name: 'Modifier l’adresse' }).click();
+    await page.locator('#email').waitFor();
+    ok(
+      (await page.evaluate(() => document.activeElement?.id)) === 'email',
+      '« Modifier l’adresse » : focus sur l’adresse',
+    );
+    ok(
+      (await page.inputValue('#email')) === 'camille@agence.example' &&
+        (await page.inputValue('#name')) === 'Camille Exemple' &&
+        (await page.getByRole('checkbox').isChecked()),
+      '« Modifier l’adresse » : formulaire déjà rempli',
+    );
+    await page.fill('#email', 'camille.b@agence.example');
+    await page.locator('form button[type=submit]').click();
+    await page.locator('.auth-sent').waitFor();
+    ok(
+      (await page.locator('.auth-sent').innerText()).includes('camille.b@agence.example'),
+      'adresse corrigée : le message nomme la nouvelle adresse',
+    );
     await page.context().close();
   }
 

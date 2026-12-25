@@ -342,3 +342,12 @@
     border-top: 1px solid var(--fd-color-border);
   }
 }
+
+/* Sessions et Visiteurs : jusqu'à trois lignes par visiteur (nom, entreprise, « Nouveau »), sans toucher les filets ;
+   l'initiale reste à gauche du nom sur mobile */
+.mk .an-sessions tbody td {
+  padding-block: 8px;
+}
+.mk .an-sessions .an-sessions__who {
+  flex-wrap: nowrap;
+}

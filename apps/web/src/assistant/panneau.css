@@ -4,6 +4,8 @@
   flex-direction: column;
   gap: 10px;
   min-height: 0;
+  /* Jamais plus large que le panneau, qui rogne ce qui dépasse */
+  min-width: 0;
 }
 .ai-as-context {
   margin: 0;
@@ -14,6 +16,13 @@
 }
 .ai-as-form {
   flex: none;
+}
+/* Assistant désactivé : « Ouvrir le réglage » s'ajoute aux outils, la barre passe à la ligne au lieu de déborder */
+.ai-as-form.is-locked .fd-composer__bar {
+  flex-wrap: wrap;
+}
+.ai-as-form.is-locked .fd-composer__end {
+  margin-left: auto;
 }
 /* Accueil (audit de conformité du 12/12, planche agent-01-hd) : orbe, salutation et question centrés dans l'espace
    libre ; marge haute et basse pour que le halo de l'orbe (37 px autour du globe) ne soit jamais rogné */

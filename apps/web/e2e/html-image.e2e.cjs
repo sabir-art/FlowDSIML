@@ -114,7 +114,7 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Accueil</t
   await lib.getByRole('radio', { name: 'logo-acme-2026.png', exact: true }).click({ force: true });
   await lib.getByRole('button', { name: /^Utiliser/ }).click();
   await p.getByText('Image remplacée.', { exact: true }).waitFor();
-  await p.getByText(/Image importée.: aucune détection automatique/).waitFor();
+  await p.getByText(/Image importée, sans détection automatique/).waitFor();
   ok(true, 'toasts «\u202fImage remplacée.\u202f» (avec Annuler) et avertissement d’import');
   for (let i = 0; i < 40 && !ops().some((o) => o.op === 'image'); i++) await p.waitForTimeout(100);
   ok(

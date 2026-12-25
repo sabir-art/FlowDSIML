@@ -312,8 +312,6 @@
 .mk .l19-block {
   display: block;
 }
-dialog.l19-alert,
-dialog.l19-filter,
 dialog.l19-drawer {
   max-height: calc(100vh - 48px);
   border: 0;
@@ -323,20 +321,8 @@ dialog.l19-drawer {
   color: var(--fd-color-text);
   box-shadow: var(--fd-shadow-lg);
 }
-dialog.l19-alert::backdrop,
-dialog.l19-filter::backdrop,
 dialog.l19-drawer::backdrop {
   background: rgb(12 10 9 / 0.45);
-}
-dialog.l19-alert {
-  width: min(560px, calc(100vw - 32px));
-}
-dialog.l19-alert .modal-body {
-  max-height: calc(100vh - 200px);
-  overflow: auto;
-}
-dialog.l19-filter {
-  width: min(640px, calc(100vw - 32px));
 }
 .mk .l19-form {
   /* §18.2 : 16 px entre les blocs, 20 d'un champ au suivant (règle commune du corps de modale) */
@@ -426,8 +412,4 @@ dialog.l19-drawer {
 :root[data-theme='dark'] .mk .badge.badge-primary.seg-count {
   background: var(--fd-color-surface-selected);
   color: var(--fd-color-text);
-}
-/* L19-04 : modale « Ajouter un filtre » assez large pour les libellés entiers */
-.mk dialog.l19-filter {
-  width: min(820px, calc(100vw - 32px));
 }

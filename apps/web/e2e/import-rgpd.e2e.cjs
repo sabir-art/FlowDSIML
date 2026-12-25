@@ -41,7 +41,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     .locator('.rail-foot input[type=file]')
     .first()
     .setInputFiles({ name: 'ecran.png', mimeType: 'image/png', buffer: png });
-  await page.getByText(/Image importée.: aucune détection automatique/).waitFor();
+  await page.getByText(/Image importée, sans détection automatique/).waitFor();
   ok(true, 'avertissement à l’import');
   const added = state.tables.steps.filter((s) => s.demo_id === DEMO);
   ok(added.length === before + 1 && added.some((s) => s.element_meta?.imported), 'étape importée marquée');

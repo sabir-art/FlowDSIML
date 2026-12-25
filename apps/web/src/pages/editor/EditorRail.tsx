@@ -43,7 +43,8 @@ export type ToolId =
   | 'design'
   | 'assistant'
   | 'settings'
-  // AGENT-01 · Historique de la démo : ouvert depuis le menu « … », pas depuis le rail
+  // Ouverts depuis le menu « … », pas depuis le rail : versions publiées (VE-01), Historique de l'assistant
+  | 'versions'
   | 'history';
 
 export const TOOL_GROUPS: Array<{ key: string; tools: ToolId[] }> = [
@@ -78,7 +79,8 @@ const ICONS: Record<ToolId, LucideIcon> = {
   design: Palette,
   assistant: Sparkles,
   settings: Settings,
-  history: History,
+  versions: History,
+  history: Sparkles,
 };
 
 /** Dernier outil ouvert, gardé par personne dans ce navigateur. */

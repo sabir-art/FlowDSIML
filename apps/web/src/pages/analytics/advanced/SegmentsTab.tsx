@@ -10,6 +10,7 @@ import { useConfirm } from '../../../components/ConfirmDialog';
 import { Menu } from '../../../components/Menu';
 import { ConditionRow } from './segmentUi';
 import { MAX_CONDITIONS, NAME_MAX, defValid, defaultCondition, type SegmentDef } from './segmentModel';
+import { ChoiceList } from '../../../components/ChoiceList';
 
 export type Segment = Tables<'segments'>;
 type Demos = Array<{ id: string; title: string }>;
@@ -175,19 +176,29 @@ export function SegmentsTab({
             onChange={(e) => setName(e.target.value)}
           />
         </div>
-        <div className="segmented l19-match" role="radiogroup" aria-label={t('analytics.adv.seg.match')}>
-          {(['all', 'any'] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              role="radio"
-              aria-checked={def.match === m}
-              onClick={() => setDef({ ...def, match: m })}
-            >
-              {t(`analytics.adv.seg.match_${m}`)}
-            </button>
-          ))}
-        </div>
+        <ChoiceList
+          label={t('analytics.adv.seg.match')}
+          value={def.match}
+          onChange={(match) => setDef({ ...def, match })}
+          options={(['all', 'any'] as const).map((x) => ({
+            value: x,
+            label: t(`analytics.adv.seg.match_${x}`),
+          }))}
+        >
+          <div className="segmented l19-match" role="radiogroup" aria-label={t('analytics.adv.seg.match')}>
+            {(['all', 'any'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                role="radio"
+                aria-checked={def.match === m}
+                onClick={() => setDef({ ...def, match: m })}
+              >
+                {t(`analytics.adv.seg.match_${m}`)}
+              </button>
+            ))}
+          </div>
+        </ChoiceList>
         {def.conditions.map((c, i) => (
           <ConditionRow
             key={i}

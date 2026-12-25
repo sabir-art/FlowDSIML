@@ -4116,3 +4116,172 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Règle UX : l'avis se place dans le flux, au-dessus de la liste des étapes. À 390 px, il est en tête de la page.
 - Décidé seul : même place pour une image remplacée ou ajoutée dans l'éditeur ; les imports à la suite s'additionnent.
 - L'avis reste jusqu'à sa croix. Colonne des étapes repliée (48 px) : il n'y tient pas, il reste un toast en bas.
+
+## Lot B : quand l'extension n'est pas disponible (25/12)
+
+- Règle UX : la phrase « L'extension TutoClick n'est pas encore disponible… », « Importer des images » en bouton
+  principal, plus de « Écrivez-nous ». « Demander l'extension » seulement si l'espace a un lien de support, pour ses
+  propriétaires et administrateurs. La carte de la barre latérale est cachée sans lien d'installation.
+- Sous 1 024 px, une seule phrase, sous le bouton d'import ; le bandeau « La capture se fait sur un ordinateur » ne
+  s'affiche plus avec l'import. Il reste quand l'extension est disponible et que l'import n'est pas à l'écran.
+- « Continuer sans importer » : l'étape 5 ne repropose pas l'import. « Partir d'une démo vide » vient en premier, avec
+  l'illustration des modèles. Texte écrit seul : « Deux façons de commencer. Vous pourrez ajouter vos images plus tard. ».
+- Décidé seul : un lecteur, qui ne peut pas importer, ne voit que la première phrase sur la page Extension.
+- Tests : `_lien-extension.cjs` donne un lien d'installation à un seul navigateur. La carte et la page Extension sont donc
+  testées avec et sans lien (en CI, le serveur tourne sans).
+
+## Lot C : titre des étapes importées, « hotspot » (25/12)
+
+- Règle UX : le nom du fichier sert de titre (« devis-1.png » devient « devis 1 »), jamais de texte alternatif.
+- Décidé seul : tant que le titre est celui du fichier, il suit encore le titre de la première bulle, comme une étape sans
+  titre. Un titre saisi n'est jamais remplacé.
+- Décidé seul : « Capture d'écran de l'étape n » est écrit au moment de publier, avec le numéro du moment, et retiré dès
+  que l'étape a un vrai titre (`editor/fileTitle.ts`). Un texte saisi n'est jamais touché. Le champ montre ce texte comme
+  un exemple.
+- Une image ajoutée dans l'éditeur prend aussi le nom de son fichier ; une image remplacée garde le titre de l'étape.
+- « Point d'intérêt » et « points chauds » deviennent « hotspot » partout. Dans Publier : « aucun hotspot » quand l'étape
+  n'en a pas, « bulle vide » quand le texte manque. Remplace la règle qui évitait « hotspot » dans le panneau vide.
+
+## Lot E : le domaine autorisé est nommé (25/12)
+
+- Règle UX : « Démo publiée ! Seules les adresses @agence.example peuvent l'ouvrir. » et, sur la carte d'accès, « Toute
+  adresse @agence.example » (trois domaines au plus, puis « et 2 autres »).
+- Décidé seul : la phrase est dans la boîte de réussite de Partager, plus en message bref par-dessus, pour ne la dire
+  qu'une fois. Depuis Diffuser, où Partager ne s'ouvre pas, le message bref reste.
+
+## Lot F : statistiques sans démo, adresse d'inscription, import (25/12)
+
+- Règle UX : sans aucune démo, la vue d'ensemble d'Analytics ne montre qu'un état vide. Les onglets restent.
+- Décidé seul : si des visites existent encore (démos parties à la corbeille), les chiffres s'affichent comme avant. Les
+  autres onglets gardent leur propre état vide.
+- « Élargir à 90 jours » vaut pour tous les espaces : proposé seulement si la période d'avant, ou à défaut les 90 derniers
+  jours, contient des visites. Une lecture de plus, faite seulement quand la période d'avant est vide.
+- « Modifier l'adresse » garde aussi le nom, le mot de passe et la case cochée.
+- Décidé seul : images choisies, la source « extension » disparaît comme les modèles et l'IA. Le bouton principal garde son
+  nom, « Créer la démo ». « Retirer les images » ramène les autres sources.
+
+## Parcours d'un auteur régulier : accrocs corrigés (25/12)
+
+- « Déplacer vers… » d'une carte rangeait la démo dès le choix du dossier, et « Annuler » n'annulait rien. La carte ouvre
+  maintenant la même fenêtre que le groupe, sur le dossier de la démo : rien ne bouge avant « Déplacer ».
+- « Supprimer l'étape » du panneau ouvrait une fenêtre vide. Elle dit ce qui est perdu et que c'est définitif : cette
+  suppression ne passe pas par Ctrl Z. Le menu du rail, lui, supprime tout de suite avec « Annuler » pendant 6 s ; accorder
+  les deux est une question posée à l'UX.
+- Rechercher et remplacer tournait en boucle de rendu tant que la barre était ouverte : corrigé, et les deux champs disent à
+  quoi ils servent.
+- « Clés d'API » des Intégrations promettait de piloter les démos : une clé ne fait que lire. Texte corrigé.
+- Focus gardé après une invitation, un archivage, une suppression, et à l'ouverture de l'assistant désactivé.
+- Test : `e2e/auteur-regulier.e2e.cjs`.
+
+## ED-01 : donnée repérée et encore lisible (25/12)
+
+- « En attente » a maintenant une seule définition (`editor/detections.ts`, `private.pii_open` pour le bilan gardé) : ni
+  floutée à la capture, ni couverte en entier par une zone de l'éditeur, ni ignorée, ni sortie du cadre. Une ellipse ne couvre
+  pas : ses coins restent lisibles. Retirer la zone fait revenir l'alerte.
+- Avant, une zone posée à la main ne retirait jamais la donnée du bilan de Publier.
+- Décidé seul : au-delà de 3 données sur l'étape, les étiquettes s'ouvrent au survol ou au focus ; le contour reste.
+- Décidé seul : « Ignorer » s'annule avec Ctrl Z, et le bilan dit « 1 détection ignorée », aussi dans la version gardée.
+- Une image remplacée efface les données repérées sur l'ancienne ; elle compte déjà comme « image importée non vérifiée ».
+
+## Annuler et rétablir : toutes les actions, nommées (25/12)
+
+- Règle UX : Ctrl Z défait la dernière action, quelle qu'elle soit, et l'annonce. L'historique garde maintenant les étapes
+  (ajout, copie, collage, import, capture, déplacement, suppression), les hotspots, les chapitres, le formulaire supprimé et
+  l'image remplacée (`history/undoHistory.ts`, écritures dans `useDemoEditor.ts`).
+- Une étape supprimée à la main va à la corbeille de 30 jours déjà utilisée par l'assistant, au lieu d'être effacée tout de
+  suite. Elle revient avec ses commentaires et son contenu du moment.
+- Une action de structure à la fois : Ctrl Z attend la précédente. Refusée par le serveur, elle reste la prochaine à défaire.
+- « Annuler » d'une notification ne défait que son action, même si d'autres ont suivi.
+- Décidé seul : ajouter puis poser un formulaire reste deux actions ; seule sa pose se défait avec Ctrl Z. Les variables de
+  l'espace, visibles dans les autres démos, n'y sont pas.
+- Les actions de structure de l'assistant (étapes, hotspots, chapitres, formulaire, questions) y sont aussi, à la demande de
+  l'UX : chaque Ctrl Z en défait une, la nomme et met sa carte à « Annulée ». « Tout annuler » d'une carte retire son entrée.
+
+## ED-03 : étape sans bulle (25/12)
+
+- La section « Bulle » reste en tête du panneau : une phrase et « Ajouter une bulle ». La bulle se pose là où le clic a été
+  capturé ; sans clic connu, au centre. Le focus va à son titre.
+- « Voir l’étape » du bilan de Publier ouvre l'étape avec le focus sur ce bouton.
+- Le bilan de Publier s'ouvre déplié quand il reste un avertissement d'embranchement : replié, il passait inaperçu.
+- Tests : `e2e/etape-sans-bulle.e2e.cjs`, `panels/NoBubble.test.ts`.
+
+## Listes d'Analytics, de Leads et de Visiteurs (25/12, points 2, 3, 5, 6 et AU-01)
+
+- « Exporter » de l'onglet Sessions donnait les vues par jour : il donne les sessions, toutes pages comprises. Celui des
+  Leads s'arrêtait à 200 lignes : il va jusqu'au bout. Une page en échec n'exporte pas un fichier incomplet.
+- « Exporter » retiré de Sondages et de Segments, où il donnait les vues par jour. Alertes n'a plus de barre de filtres.
+- Leads : un seul tableau (`LeadsGrid`) pour l'espace et pour une démo. Décidé seul : les cases et la corbeille ne
+  s'affichent que pour qui peut supprimer. L'espace les montrait aux éditeurs, alors que la base refuse leur suppression.
+- Trois fenêtres passées au gabarit commun ; la mesure des visites relit la page après sa fermeture, sinon elle se rouvrait.
+- Visiteurs : état vide illustré. Décidé seul : avec un filtre posé et rien de plus ancien, « Aucune session ne correspond
+  à ces filtres », avec « Réinitialiser les filtres ».
+- Décidé seul : sous 768 px, chaque valeur d'une carte garde le nom de sa colonne.
+- `components/SegmentedChoice.tsx` : liste déroulante sous 480 px (point 10), déjà utilisée par Visiteurs.
+- Test : `e2e/stats-listes.e2e.cjs`.
+
+## ED-02 et ED-04 : panneau de 1024 à 1279 px, valeurs de l'Aperçu (25/12)
+
+- Le panneau pousse toujours le canevas. Décidé seul : quand il lui laisserait moins de 560 px, la colonne des étapes se replie
+  à 48 px, le temps que le panneau reste ouvert (`foldBelow`). Rouverte à la main, elle le reste. Le repli d'office n'est pas
+  gardé comme un choix.
+- L'Aperçu reçoit les mêmes valeurs que le canevas, avec le même sélecteur ; en changer garde l'étape affichée. Décidé seul :
+  les valeurs calculées (titre de la démo, date) y sont les vraies, pas des exemples.
+- Décidé seul : sélecteur et mention absents d'une démo sans variable ; en valeurs par défaut, le bandeau le dit aussi.
+- « Valeurs de repli » devient « Valeurs par défaut » dans l'éditeur (ED-06).
+- Tests : `e2e/panneau-pousse.e2e.cjs`, `e2e/apercu-valeurs.e2e.cjs`, `panelWidth.test.ts`.
+
+## Corbeille des étapes et exports de leads : vérifications du chef (25/12)
+
+- Une étape supprimée à la main prend le même chemin que celle de l'assistant (`soft_delete_steps`). Elle sort de l'éditeur,
+  de la version publiée, des copies et des exports, qui lisent la version publiée ; la purge de 30 jours la couvre
+  (`etapes_suppression_douce.test.sql`, garde `check-live-steps.mjs`).
+- L'export des leads garde les droits de lecture : la base refuse `workspace_leads` et la table `leads` sous le rôle éditeur.
+  Il lit page par page ; pendant ce temps le bouton dit « Export en cours… » et la page répond. 50 000 lignes : 60 ms de mise
+  en forme. Celui d'une démo s'arrêtait aussi, à 1 000 lignes : corrigé.
+
+## VE-01 : versions publiées (25/12)
+
+- Panneau « Versions publiées » (menu « … »), lu par `demo_versions_list`. Une publication interrompue n'y est pas.
+- L'accès choisi est gardé avec chaque version depuis la migration 20261225150000. Avant, il n'est pas affiché.
+- « Voir » relit le fichier mis en ligne, avec les règles d'`open-demo` : images signées, copie fixe d'une page masquée.
+- Décidé seul : la ligne « Brouillon » suit la comparaison réelle, pas la date de modification.
+- Test : `e2e/versions-publiees.e2e.cjs`, `versions_publiees.test.sql`.
+
+## VE-02 : revenir à une version publiée (25/12)
+
+- Chaque publication garde une copie de son brouillon (`private.demo_drafts`, aucun accès direct). « Revenir à cette version »
+  la remet à la place du brouillon ; la version en ligne, son accès et ses liens ne changent pas.
+- Une version publiée avant la migration 20261225150000 n'a pas cette copie : son bouton est indisponible, avec la raison.
+- Les flous et les masques reviennent tels quels. Décidé seul : une détection « ignorée » redevient à vérifier.
+- Les étapes absentes de la version vont à la corbeille (30 jours). Le brouillon remplacé est gardé 30 jours lui aussi ;
+  « Annuler », Ctrl Z et Ctrl Maj Z y passent.
+- Décidé seul : un fichier disparu (vidéo purgée) refuse le retour et nomme l'étape ; une voix off disparue n'empêche rien, la
+  notification la signale. Les purges des vidéos et des voix ne changent pas.
+- Recette UX : le bouton est inactif sur une version identique au brouillon (`demo_versions_same`, contenu comparé par la
+  base). Revenir à la version en ligne remet la date de sa publication : la démo n'est plus « Modifiée ».
+- Limite : une autre personne qui a la démo ouverte voit le changement en rechargeant, comme pour une étape supprimée.
+- Tests : `e2e/revenir-version.e2e.cjs`, `revenir_version.test.sql`.
+
+## Lot P3 du parcours d'un auteur régulier (25/12)
+
+- Sous 480 px, un choix segmenté devient une liste déroulante partout (`components/ChoiceList.tsx`). Décidé seul : les onglets,
+  les boutons en icônes seules et le choix du thème gardent leur forme.
+- Sous 768 px, les Paramètres n'ont qu'un titre, celui de la barre (c'est le h1). Sans phrase ni action, pas d'en-tête.
+- « Affichage » d'une étape texte : le mode choisi se lit sur le choix segmenté. Décidé seul : pas répété à côté du titre.
+- « +2 » : les trois premières icônes gardent l'ordre actuel, l'avertissement en tête.
+- Écran tactile (`pointer: coarse`) : raccourcis cachés dans les menus, les recherches et les infobulles.
+- Aperçu : la forme du lecteur est dessinée par l'app tant que le lecteur n'a pas répondu.
+- Test : `e2e/finitions-p3.e2e.cjs`.
+
+## Statut « Modifiée » : le contenu date la démo (25/12, accord du chef)
+
+- Une étape, une bulle, un chapitre, un formulaire ou une question ajouté, changé ou retiré date maintenant la démo
+  (`private.content_dates_demo`). Avant, une démo publiée dont on changeait une étape restait « Publiée ».
+- Effet sur le tri : « récemment modifiées » remonte aussi une démo dont seul le contenu a changé.
+- Ne datent pas : les purges, une ligne réécrite à l'identique, les notes d'une étape (jamais publiées), le journal de
+  l'assistant. Un contenu changé par l'assistant date la démo, comme à la main : il n'est pas publié non plus.
+- Décidé seul : publier ou retirer ne date plus la démo. Un envoi de fichiers de plus de 2 s la rendait « Modifiée » dès sa
+  mise en ligne.
+- `security definer` : les membres n'ont pas le droit d'écrire `demos.updated_at`. Une seule écriture par transaction.
+- Pas de rattrapage des démos existantes : leur date reste celle d'avant.
+- Tests : `contenu_date_la_demo.test.sql`, `e2e/statut-modifiee.e2e.cjs`.

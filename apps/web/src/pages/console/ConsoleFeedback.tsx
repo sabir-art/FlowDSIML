@@ -34,6 +34,7 @@ import {
   type Comment,
   type Item,
 } from './shared';
+import { ChoiceList } from '../../components/ChoiceList';
 
 const PERIODS = [30, 90, 365] as const;
 
@@ -66,14 +67,28 @@ export function Feedback() {
     <div className="console-stack">
       <h2 className="sr-only">{t('console.tabs.feedback')}</h2>
       <div className="console-bar-row">
-        <div className="fd-segmented" role="group" aria-label={t('console.fb.view')}>
-          <button type="button" aria-pressed={view === 'articles'} onClick={() => set('vue', null)}>
-            {t('console.fb.articles')}
-          </button>
-          <button type="button" aria-pressed={view === 'comments'} onClick={() => set('vue', 'commentaires')}>
-            {t('console.fb.comments')}
-          </button>
-        </div>
+        <ChoiceList
+          label={t('console.fb.view')}
+          value={view}
+          onChange={(v) => set('vue', v === 'comments' ? 'commentaires' : null)}
+          options={(['articles', 'comments'] as const).map((x) => ({
+            value: x,
+            label: t(`console.fb.${x}`),
+          }))}
+        >
+          <div className="fd-segmented" role="group" aria-label={t('console.fb.view')}>
+            <button type="button" aria-pressed={view === 'articles'} onClick={() => set('vue', null)}>
+              {t('console.fb.articles')}
+            </button>
+            <button
+              type="button"
+              aria-pressed={view === 'comments'}
+              onClick={() => set('vue', 'commentaires')}
+            >
+              {t('console.fb.comments')}
+            </button>
+          </div>
+        </ChoiceList>
         {/* L41-02 K4 : filtre « Espace : Tous » comme les barres de liste (L40) */}
         <FilterMenu
           icon={<Building2 />}
@@ -94,13 +109,20 @@ export function Feedback() {
             {t('console.fb.articleFilter', { title: articleTitle(article) })} ×
           </button>
         )}
-        <div className="fd-segmented console-bar-row__end" role="group" aria-label={t('console.fb.period')}>
-          {PERIODS.map((p) => (
-            <button key={p} type="button" aria-pressed={days === p} onClick={() => setDays(p)}>
-              {t(`console.fb.p${p}`)}
-            </button>
-          ))}
-        </div>
+        <ChoiceList
+          label={t('console.fb.period')}
+          value={days}
+          onChange={setDays}
+          options={PERIODS.map((x) => ({ value: x, label: t(`console.fb.p${x}`) }))}
+        >
+          <div className="fd-segmented console-bar-row__end" role="group" aria-label={t('console.fb.period')}>
+            {PERIODS.map((p) => (
+              <button key={p} type="button" aria-pressed={days === p} onClick={() => setDays(p)}>
+                {t(`console.fb.p${p}`)}
+              </button>
+            ))}
+          </div>
+        </ChoiceList>
       </div>
       {view === 'articles' ? (
         <Articles days={days} ws={ws} onOpen={(a) => setParams({ vue: 'commentaires', article: a })} />

@@ -27,7 +27,9 @@ import {
   insertVariableRow,
   quizQuestionsOf,
   restoreAgentAction,
+  restoreDraft,
   restoreStep,
+  restoreVersion,
   softDeleteSteps,
   signedUrl,
   signedUrls,
@@ -43,6 +45,7 @@ import {
   variablesOf,
   removeFiles,
 } from './api';
+import { titleFromFile } from './fileTitle';
 import { copySteps } from './steps-import/copySteps';
 import { formRewire } from './formDelete';
 import type { ChapterRow, DemoRow, FormRow, HotspotRow, QuestionRow, StepRow, VariableRow } from './types';
@@ -51,18 +54,19 @@ import { isMissingFunction } from '../demos/home';
 import { asLayers } from '../../lib/layers';
 import { newAnswerId } from './quizValidation';
 import { GIVE_UP_AFTER, createSaveQueue, type SaveState } from './saveQueue';
+import {
+  arrange,
+  describeEntry,
+  many,
+  type Change,
+  type HistoryEntry,
+  type Patch,
+  type StepVerb,
+  type StructOp,
+  type UndoLabel,
+} from './history/undoHistory';
 
 type Table = 'demos' | 'steps' | 'hotspots' | 'chapters' | 'forms' | 'variables' | 'quiz_questions';
-type Patch = Record<string, unknown>;
-/** L12 : modification annulable (valeurs avant / après des seuls champs modifiés). */
-type Change = {
-  table: 'demos' | 'steps' | 'hotspots' | 'chapters' | 'quiz_questions' | 'variables' | 'forms';
-  id: string;
-  before: Patch;
-  after: Patch;
-};
-/** `tag` : carte de l'assistant qui a fait la modification (AGENT-01 A3a), pour que Ctrl + Z mette sa carte à jour. */
-type HistoryEntry = { changes: Change[]; key: string | null; at: number; tag?: string };
 /** Modification de l'assistant : mêmes lignes qu'une saisie manuelle (docs/tech/assistant-agent.md §1.5). */
 export type AgentChange = {
   table: 'steps' | 'hotspots' | 'chapters' | 'demos' | 'quiz_questions' | 'variables' | 'forms';
@@ -127,6 +131,16 @@ export type AgentStructOp =
       body: string;
       created?: string;
     };
+/** Résultat de Ctrl Z ou Ctrl Maj Z : ce qui a été défait, et l'étape à montrer (elle vient de revenir). */
+export interface UndoDone {
+  what: UndoLabel;
+  /** Numéro de l'action de structure, celui que rend `deleteStep`. */
+  id?: number;
+  /** Action de structure : la sélection peut désigner un élément qui n'existe plus. */
+  struct: boolean;
+  /** Rang de l'étape revenue ; null : l'affichage ne bouge pas. */
+  index: number | null;
+}
 /** Saisies successives d'un même champ fusionnées en une seule étape d'annulation. */
 const COALESCE_MS = 1500;
 
@@ -193,6 +207,13 @@ export function useDemoEditor(demoId: string) {
   const redoStack = useRef<HistoryEntry[]>([]);
   const batchRef = useRef<Change[] | null>(null);
   const [history, setHistory] = useState({ undo: 0, redo: 0 });
+  const entrySeq = useRef(0);
+  // Une action de structure s'écrit en plusieurs requêtes : Ctrl Z attend la précédente, et lit l'état à jour
+  const structBusy = useRef<Promise<unknown> | null>(null);
+  // Actions en cours d'écriture : pas encore dans l'historique tant que le serveur n'a pas répondu
+  const running = useRef(new Set<Promise<unknown>>());
+  const live = useRef({ steps, hotspots, chapters, forms, questions });
+  live.current = { steps, hotspots, chapters, forms, questions };
   const syncHistory = () => setHistory({ undo: undoStack.current.length, redo: redoStack.current.length });
   // Ctrl + Z ou Ctrl + Maj + Z d'une modification de l'assistant : la carte du panneau suit
   const agentListener = useRef<((tag: string, undone: boolean) => void) | null>(null);
@@ -224,14 +245,25 @@ export function useDemoEditor(demoId: string) {
     return saves.current.flush();
   }, []);
 
+  /** Comme la base (private.content_dates_demo) : un changement du contenu date la démo, donc son statut « Modifiée ». */
+  const touch = useCallback(() => {
+    setDemo((d) => (d ? { ...d, updated_at: new Date().toISOString() } : d));
+  }, []);
+
   const queue = useCallback(
     (table: Table, id: string, patch: Patch) => {
+      // Ni les variables de l'espace, ni les notes d'une étape, jamais publiées
+      if (
+        table === 'demos' ||
+        (table !== 'variables' && Object.keys(patch).some((k) => k !== 'presenter_notes'))
+      )
+        touch();
       saves.current.add(table, id, patch);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => void flush(), 600);
       setSaveState('saving');
     },
-    [flush],
+    [flush, touch],
   );
 
   // Écrit les modifications en attente avant de quitter la page.
@@ -300,6 +332,19 @@ export function useDemoEditor(demoId: string) {
     });
   }, []);
 
+  const fill = useCallback(
+    async (data: EditorData) => {
+      setDemo(data.demo);
+      setSteps(data.steps);
+      setHotspots(data.hotspots);
+      setChapters(data.chapters);
+      setForms(data.forms);
+      setVariables(data.variables);
+      setQuestions(data.questions);
+      await signImages(data.steps);
+    },
+    [signImages],
+  );
   const load = useCallback(async () => {
     setLoading(true);
     setLoadError(false);
@@ -319,29 +364,33 @@ export function useDemoEditor(demoId: string) {
       setLoading(false);
       return;
     }
-    setDemo(data.demo);
-    setSteps(data.steps);
-    setHotspots(data.hotspots);
-    setChapters(data.chapters);
-    setForms(data.forms);
-    setVariables(data.variables);
-    setQuestions(data.questions);
-    await signImages(data.steps);
+    await fill(data);
     setLoading(false);
-  }, [demoId, signImages]);
+  }, [demoId, fill]);
+  /** Relit la démo sans squelette : l'éditeur reste en place (VE-02). Refusé : chargement entier, jamais l'ancien contenu. */
+  const refresh = useCallback(async () => {
+    const { data, error } = await editorLoad({ p_demo: demoId });
+    if (error || !data) return load();
+    return fill(data as unknown as EditorData);
+  }, [demoId, fill, load]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
   const run = useCallback(async <T>(fn: () => Promise<T>): Promise<T | undefined> => {
-    try {
-      setLastError(null);
-      return await fn();
-    } catch (e) {
-      setLastError(e);
-      return undefined;
-    }
+    const p = (async () => {
+      try {
+        setLastError(null);
+        return await fn();
+      } catch (e) {
+        setLastError(e);
+        return undefined;
+      }
+    })();
+    running.current.add(p);
+    void p.finally(() => running.current.delete(p));
+    return p;
   }, []);
 
   const api = useMemo(() => {
@@ -382,7 +431,220 @@ export function useDemoEditor(demoId: string) {
       record(table, id, row, patch);
       apply(table, id, patch);
     };
+    const push = (e: HistoryEntry) => {
+      // Version reprise : la démo relue porte déjà sa date
+      if (e.struct && e.struct.kind !== 'version') touch();
+      undoStack.current.push(e);
+      if (undoStack.current.length > 100) undoStack.current.shift();
+      redoStack.current = [];
+      syncHistory();
+    };
+    /** Garde une action de structure ; rend son numéro, pour l'« Annuler » de sa notification. */
+    const recordStruct = (struct: StructOp): number => {
+      const id = ++entrySeq.current;
+      push({ changes: [], key: null, at: Date.now(), struct, id });
+      return id;
+    };
+    /** Action de structure de l'assistant : même Ctrl Z que les autres, marquée de sa carte (`tag`). */
+    const recordAgent = (tag: string, struct: StructOp) =>
+      push({ changes: [], key: null, at: Date.now(), struct, tag });
+    /** Étapes qui viennent d'être ajoutées, déjà à leur place. */
+    const recordAdded = (verb: StepVerb, added: StepRow[], spots: HotspotRow[], next: StepRow[]) =>
+      recordStruct({
+        kind: 'steps',
+        removed: false,
+        verb,
+        steps: added,
+        hotspots: spots,
+        order: next.map((x) => x.id),
+        // Dupliquer : c'est l'étape d'origine qu'on nomme, juste avant sa copie
+        n: next.findIndex((x) => x.id === added[0]?.id) + (verb === 'duplicate' ? 0 : 1),
+      });
+    const dropStepRows = async (ids: string[]) => {
+      const { error } = await softDeleteSteps(ids);
+      if (error) throw error;
+      setHotspots((l) => l.filter((h) => !ids.includes(h.step_id)));
+      await persistOrder(live.current.steps.filter((x) => !ids.includes(x.id)));
+    };
+    /** Joue une action de structure, à l'endroit (`redo`) ou à l'envers. */
+    const playStruct = async (op: StructOp, redo: boolean): Promise<void> => {
+      const now = live.current;
+      if (op.kind === 'many') {
+        for (const x of redo ? op.ops : [...op.ops].reverse()) await playStruct(x, redo);
+        return;
+      }
+      if (op.kind === 'version') {
+        const { data, error } = await restoreDraft(op.kept);
+        if (error) throw error;
+        op.kept = (data as { kept: string }).kept;
+        return refresh();
+      }
+      if (op.kind === 'move') return persistOrder(arrange(now.steps, redo ? op.after : op.before));
+      const present = redo !== op.removed;
+      if (op.kind === 'steps') {
+        const ids = op.steps.map((x) => x.id);
+        if (!present) {
+          // Contenu du moment : ce qui a été écrit depuis l'ajout revient avec l'étape
+          op.steps = now.steps.filter((x) => ids.includes(x.id));
+          op.hotspots = now.hotspots.filter((h) => ids.includes(h.step_id));
+          return dropStepRows(ids);
+        }
+        for (const id of ids) {
+          const { data, error } = await restoreStep(id);
+          if (error) throw error;
+          if (!data) throw new Error('STEP_GONE');
+        }
+        setHotspots((l) => [...l.filter((h) => !ids.includes(h.step_id)), ...op.hotspots]);
+        await persistOrder(arrange([...now.steps.filter((x) => !ids.includes(x.id)), ...op.steps], op.order));
+        return signImages(op.steps);
+      }
+      const { id } = op.row;
+      if (op.kind === 'hotspot') {
+        if (!present) {
+          op.row = now.hotspots.find((h) => h.id === id) ?? op.row;
+          const { error } = await deleteHotspotRow(id);
+          if (error) throw error;
+          return setHotspots((l) => l.filter((h) => h.id !== id));
+        }
+        const { data, error } = await insertHotspotRow(op.row);
+        if (error) throw error;
+        return setHotspots((l) => [...l.filter((h) => h.id !== id), data]);
+      }
+      if (op.kind === 'question') {
+        const renumber = (l: QuestionRow[]) =>
+          l.sort((a, b) => a.position - b.position).map((x, i) => ({ ...x, position: i }));
+        if (!present) {
+          op.row = now.questions.find((x) => x.id === id) ?? op.row;
+          const { error } = await deleteQuizQuestionRow(id);
+          if (error) throw error;
+          return setQuestions((l) => renumber(l.filter((x) => x.id !== id)));
+        }
+        const { data, error } = await insertQuizQuestionRow(op.row);
+        if (error) throw error;
+        // Rétablie avant celle qui a pris sa place
+        return setQuestions((l) => renumber([data, ...l.filter((x) => x.id !== id)]));
+      }
+      // Chapitre et formulaire : la ligne, puis les étapes qui y étaient reliées
+      const field = op.kind === 'chapter' ? 'chapter_id' : 'gate_form_id';
+      if (!present) {
+        op.steps = now.steps.filter((x) => x[field] === id).map((x) => x.id);
+        const { error } = await (op.kind === 'chapter' ? deleteChapterRow(id) : deleteFormRow(id));
+        if (error) throw error;
+        if (op.kind === 'chapter') setChapters((l) => l.filter((c) => c.id !== id));
+        else setForms((l) => l.filter((f) => f.id !== id));
+        return setSteps((l) => l.map((x) => (x[field] === id ? { ...x, [field]: null } : x)));
+      }
+      if (op.kind === 'chapter') {
+        const { data, error } = await insertChapterRow(op.row);
+        if (error) throw error;
+        setChapters((l) => [...l.filter((c) => c.id !== id), data].sort((a, b) => a.position - b.position));
+      } else {
+        const { data, error } = await insertFormRow(op.row);
+        if (error) throw error;
+        setForms((l) => [...l.filter((f) => f.id !== id), data]);
+      }
+      // Une étape reliée à autre chose depuis garde son choix
+      for (const stepId of op.steps)
+        if (now.steps.some((x) => x.id === stepId && !x[field])) apply('steps', stepId, { [field]: id });
+    };
+    /** Une action de structure à la fois ; rend `true` si elle est écrite. */
+    const lockStruct = async (op: StructOp, redo: boolean) => {
+      const p = run(async () => {
+        await flush();
+        await playStruct(op, redo);
+        if (op.kind !== 'version') touch();
+        return true;
+      });
+      structBusy.current = p;
+      const done = await p;
+      if (structBusy.current === p) structBusy.current = null;
+      return !!done;
+    };
+    /**
+     * Attend que l'action en cours soit dans l'historique : un Ctrl Z juste après un ajout défait cet ajout, pas l'action
+     * d'avant. Un long envoi de fichier ne bloque pas Ctrl Z : 2 s au plus (`until`). La boucle reste dans l'appelant :
+     * rien ne doit se glisser entre la dernière vérification et le début de son action.
+     */
+    const busy = (until: number): Promise<unknown> | null =>
+      structBusy.current ??
+      (running.current.size && Date.now() < until
+        ? Promise.race([...running.current, new Promise((r) => setTimeout(r, until - Date.now()))])
+        : null);
+    const labelOf = (e: HistoryEntry) =>
+      describeEntry(e, {
+        stepNumber: (id) => live.current.steps.findIndex((x) => x.id === id) + 1,
+        stepOfHotspot: (id) => live.current.hotspots.find((h) => h.id === id)?.step_id,
+      });
+    /** Ctrl Z (`redo` faux) ou Ctrl Maj Z. Sans action de structure en cours, le champ change tout de suite. */
+    const step = async (redo: boolean): Promise<UndoDone | null> => {
+      const until = Date.now() + 2000;
+      for (let w = busy(until); w; w = busy(until)) await w;
+      const [from, to] = redo ? [redoStack, undoStack] : [undoStack, redoStack];
+      const e = from.current.pop();
+      if (!e) return null;
+      const what = labelOf(e);
+      if (e.struct && !(await lockStruct(e.struct, redo))) {
+        // Refusé (réseau) : l'action reste la prochaine à défaire
+        from.current.push(e);
+        syncHistory();
+        return null;
+      }
+      const changes = redo ? e.changes : [...e.changes].reverse();
+      for (const c of changes) apply(c.table, c.id, redo ? c.after : c.before);
+      if (redo) e.key = null;
+      to.current.push(e);
+      syncHistory();
+      if (e.tag) agentListener.current?.(e.tag, !redo);
+      const back =
+        e.struct?.kind === 'steps' && redo !== e.struct.removed ? e.struct.steps[0]?.id : undefined;
+      const index = back ? live.current.steps.findIndex((x) => x.id === back) : -1;
+      return { what, id: e.id, struct: !!e.struct, index: index < 0 ? null : index };
+    };
+    /** « Annuler » d'une notification : cette action-là, même si d'autres ont suivi. */
+    const undoEntry = async (id: number | undefined): Promise<UndoDone | null> => {
+      const until = Date.now() + 2000;
+      for (let w = busy(until); w; w = busy(until)) await w;
+      const at = undoStack.current.findIndex((x) => x.id === id);
+      const e = undoStack.current[at];
+      if (!e?.struct) return null;
+      if (at === undoStack.current.length - 1) return step(false);
+      // Le brouillon entier revient : ce qui a suivi se défait d'abord, et se refait avec Ctrl Maj Z
+      if (e.struct.kind === 'version') {
+        for (;;) {
+          const done = await step(false);
+          if (!done || done.id === id) return done;
+        }
+      }
+      undoStack.current.splice(at, 1);
+      const what = labelOf(e);
+      const done = await lockStruct(e.struct, false);
+      if (!done) undoStack.current.splice(at, 0, e);
+      syncHistory();
+      return done ? { what, struct: true, index: null } : null;
+    };
     return {
+      undoEntry,
+      /**
+       * VE-02 : le brouillon devient celui d'une version publiée ; la version en ligne ne change pas. Rend le numéro de
+       * l'action et le nombre de voix off dont le fichier n'existe plus ; undefined : refusé, rien n'a changé.
+       */
+      async revertTo(version: { id: string; number: number }) {
+        const until = Date.now() + 2000;
+        for (let w = busy(until); w; w = busy(until)) await w;
+        const p = run(async () => {
+          if (!(await flush())) throw new Error('NOT_SAVED');
+          const { data, error } = await restoreVersion(version.id);
+          if (error) throw error;
+          const { kept, voices } = data as { kept: string; voices: number };
+          const entry = recordStruct({ kind: 'version', n: version.number, kept });
+          await refresh();
+          return { entry, voices };
+        });
+        structBusy.current = p;
+        const done = await p;
+        if (structBusy.current === p) structBusy.current = null;
+        return done;
+      },
       updateDemo(patch: Partial<DemoRow>) {
         edit('demos', demoId, demo as Patch | undefined, patch as Patch);
       },
@@ -409,25 +671,9 @@ export function useDemoEditor(demoId: string) {
           }
         }
       },
-      undo() {
-        const e = undoStack.current.pop();
-        if (!e) return false;
-        for (const c of [...e.changes].reverse()) apply(c.table, c.id, c.before);
-        redoStack.current.push(e);
-        syncHistory();
-        if (e.tag) agentListener.current?.(e.tag, true);
-        return true;
-      },
-      redo() {
-        const e = redoStack.current.pop();
-        if (!e) return false;
-        for (const c of e.changes) apply(c.table, c.id, c.after);
-        e.key = null;
-        undoStack.current.push(e);
-        syncHistory();
-        if (e.tag) agentListener.current?.(e.tag, false);
-        return true;
-      },
+      /** Défait la dernière action, quelle qu'elle soit ; rend ce qui a été défait (null : rien). */
+      undo: () => step(false),
+      redo: () => step(true),
       // ===== Assistant (AGENT-01 A3a, docs/tech/assistant-agent.md §1.5, §1.6) =====
       // Écritures sans sélection, sans outil ouvert ni défilement : rien ne bouge dans l'éditeur.
       /**
@@ -437,10 +683,10 @@ export function useDemoEditor(demoId: string) {
        */
       agentApply(changes: AgentChange[], tag: string): Promise<boolean> {
         for (const c of changes) apply(c.table, c.id, c.after);
-        undoStack.current.push({ changes: changes.map((c) => ({ ...c })), key: null, at: Date.now(), tag });
-        if (undoStack.current.length > 100) undoStack.current.shift();
-        redoStack.current = [];
-        syncHistory();
+        // Champs écrits à la suite d'une action de structure de la même carte : une seule annulation
+        const top = undoStack.current[undoStack.current.length - 1];
+        if (top?.tag === tag && top.struct) top.changes.push(...changes.map((c) => ({ ...c })));
+        else push({ changes: changes.map((c) => ({ ...c })), key: null, at: Date.now(), tag });
         return flush();
       },
       /**
@@ -475,7 +721,7 @@ export function useDemoEditor(demoId: string) {
        * Fait une action de structure de l'assistant (A3b), sans sélectionner ni faire défiler : rend l'action complétée
        * (`created` : identifiant de la ligne créée) et l'état de l'enregistrement ; undefined si elle a échoué.
        */
-      agentStruct: (op: AgentStructOp) =>
+      agentStruct: (op: AgentStructOp, tag: string) =>
         run(async (): Promise<{ op: AgentStructOp; saved: boolean; order: string[] }> => {
           const saved = await flush();
           if (op.op === 'add_step') {
@@ -491,12 +737,29 @@ export function useDemoEditor(demoId: string) {
             const next = [...steps];
             next.splice(op.at, 0, data);
             await persistOrder(next);
+            recordAgent(tag, {
+              kind: 'steps',
+              removed: false,
+              verb: 'add',
+              steps: [data],
+              hotspots: [],
+              order: next.map((x) => x.id),
+              n: op.at + 1,
+            });
             return { op: { ...op, created: data.id }, saved, order: next.map((x) => x.id) };
           }
           if (op.op === 'move_steps') {
             const next = op.after.flatMap((id) => steps.filter((s) => s.id === id));
             await persistOrder(next);
-            return { op, saved, order: next.map((x) => x.id) };
+            const after = next.map((x) => x.id);
+            const before = steps.map((x) => x.id);
+            recordAgent(tag, {
+              kind: 'move',
+              before,
+              after,
+              n: before.findIndex((id, k) => after[k] !== id) + 1,
+            });
+            return { op, saved, order: after };
           }
           if (op.op === 'add_hotspot') {
             const { data, error } = await insertHotspotRow({
@@ -511,6 +774,7 @@ export function useDemoEditor(demoId: string) {
             });
             if (error) throw error;
             setHotspots((l) => [...l, data]);
+            recordAgent(tag, { kind: 'hotspot', removed: false, row: data });
             return { op: { ...op, created: data.id }, saved, order: steps.map((x) => x.id) };
           }
           // ----- Suppressions C1 (après le clic dans la fenêtre de confirmation) -----
@@ -519,6 +783,15 @@ export function useDemoEditor(demoId: string) {
             const order = steps.map((x) => x.id);
             const { error } = await softDeleteSteps(op.ids);
             if (error) throw error;
+            recordAgent(tag, {
+              kind: 'steps',
+              removed: true,
+              verb: 'delete',
+              steps: steps.filter((x) => op.ids.includes(x.id)),
+              hotspots: hotspots.filter((h) => op.ids.includes(h.step_id)),
+              order,
+              n: order.findIndex((id) => op.ids.includes(id)) + 1,
+            });
             setSteps((l) => l.filter((x) => !op.ids.includes(x.id)));
             setHotspots((l) => l.filter((h) => !op.ids.includes(h.step_id)));
             return { op: { ...op, order }, saved, order: order.filter((id) => !op.ids.includes(id)) };
@@ -529,6 +802,7 @@ export function useDemoEditor(demoId: string) {
             const { data: trash, error } = await trashHotspots(demoId, op.ids);
             if (error) throw error;
             setHotspots((l) => l.filter((h) => !op.ids.includes(h.id)));
+            recordAgent(tag, many(removed.map((row) => ({ kind: 'hotspot', removed: true, row }))));
             return {
               op: {
                 ...op,
@@ -547,6 +821,7 @@ export function useDemoEditor(demoId: string) {
             const { error } = await deleteChapterRow(op.id);
             if (error) throw error;
             setChapters((l) => l.filter((c) => c.id !== op.id));
+            if (removed) recordAgent(tag, { kind: 'chapter', removed: true, row: removed, steps: inIt });
             return {
               op: { ...op, removed: removed as unknown as Record<string, unknown>, steps: inIt },
               saved,
@@ -561,6 +836,7 @@ export function useDemoEditor(demoId: string) {
             setQuestions((l) =>
               l.filter((q) => !op.ids.includes(q.id)).map((q, i) => ({ ...q, position: i })),
             );
+            recordAgent(tag, many(removed.map((row) => ({ kind: 'question', removed: true, row }))));
             return {
               op: {
                 ...op,
@@ -606,6 +882,7 @@ export function useDemoEditor(demoId: string) {
             const { error } = await deleteFormRow(op.id);
             if (error) throw error;
             setForms((l) => l.filter((f) => f.id !== op.id));
+            recordAgent(tag, { kind: 'form', removed: true, row: removed, steps: wired });
             return {
               op: { ...op, removed: removed as unknown as Record<string, unknown>, steps: wired },
               saved,
@@ -615,6 +892,7 @@ export function useDemoEditor(demoId: string) {
           if (op.op === 'add_questions') {
             // Questions à choix unique, à la suite du quiz (A3d)
             const created: string[] = [];
+            const added: QuestionRow[] = [];
             let position = questions.length;
             for (const r of op.rows) {
               const { data, error } = await insertQuizQuestionRow({
@@ -630,8 +908,10 @@ export function useDemoEditor(demoId: string) {
               });
               if (error) throw error;
               created.push(data.id);
+              added.push(data);
               setQuestions((l) => [...l, data]);
             }
+            recordAgent(tag, many(added.map((row) => ({ kind: 'question', removed: false, row }))));
             return { op: { ...op, created }, saved, order: steps.map((x) => x.id) };
           }
           const { data, error } = await insertChapterRow({
@@ -642,6 +922,7 @@ export function useDemoEditor(demoId: string) {
           });
           if (error) throw error;
           setChapters((l) => [...l, data]);
+          recordAgent(tag, { kind: 'chapter', removed: false, row: data, steps: op.steps });
           for (const id of op.steps) apply('steps', id, { chapter_id: data.id });
           return {
             op: { ...op, created: data.id },
@@ -892,7 +1173,7 @@ export function useDemoEditor(demoId: string) {
       canRedo: history.redo > 0,
       /** L18 : une modification faite côté serveur (test A/B) rend la démo « non publiée ». */
       markDirty() {
-        setDemo((d) => (d ? { ...d, updated_at: new Date().toISOString() } : d));
+        touch();
       },
       updateChapter(id: string, patch: Partial<ChapterRow>) {
         setChapters((list) => list.map((c) => (c.id === id ? { ...c, ...patch } : c)));
@@ -927,6 +1208,7 @@ export function useDemoEditor(demoId: string) {
           const next = [...steps];
           next.splice(position, 0, data);
           await persistOrder(next);
+          recordAdded('add', [data], [], next);
           return data;
         }),
 
@@ -966,6 +1248,7 @@ export function useDemoEditor(demoId: string) {
           const next = [...steps];
           next.splice(at + 1, 0, ...created);
           await persistOrder(next);
+          if (created.length) recordAdded('add', created, [], next);
           await signImages(created);
           return created.length;
         }),
@@ -995,6 +1278,7 @@ export function useDemoEditor(demoId: string) {
           const next = [...steps];
           next.splice(position, 0, data);
           await persistOrder(next);
+          recordAdded('add', [data], [], next);
           return data;
         }),
 
@@ -1054,6 +1338,7 @@ export function useDemoEditor(demoId: string) {
           } as NonNullable<Json>;
           const { data, error } = await updateStepReturning(stepId, { ...patch, options });
           if (error) throw error;
+          record('steps', stepId, target as unknown as Patch, { ...patch, options });
           await signImages([data]);
           setSteps((list) => list.map((s) => (s.id === stepId ? data : s)));
           return data;
@@ -1068,22 +1353,24 @@ export function useDemoEditor(demoId: string) {
           const path = `${demo!.workspace_id}/${demoId}/${stepId}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
           const up = await uploadFile('captures', path, file, file.type);
           if (up.error) throw up.error;
-          const { data, error } = await updateStepReturning(
+          const target = steps.find((x) => x.id === stepId)!;
+          const patch = {
+            image_path: path,
+            image_width: bmp.width,
+            image_height: bmp.height,
+            to_capture: false,
             // REV-07 : image importée (aucune détection automatique des données personnelles), comptée au bilan RGPD
-            stepId,
-            {
-              image_path: path,
-              image_width: bmp.width,
-              image_height: bmp.height,
-              to_capture: false,
-              element_meta: {
-                ...((steps.find((s) => s.id === stepId)?.element_meta as object) ?? {}),
-                imported: true,
-                fileName: file.name.slice(0, 120),
-              },
+            element_meta: {
+              ...((target.element_meta as object | null) ?? {}),
+              // Les données repérées étaient celles de l'image d'avant
+              pii: [],
+              imported: true,
+              fileName: file.name.slice(0, 120),
             },
-          );
+          };
+          const { data, error } = await updateStepReturning(stepId, patch);
           if (error) throw error;
+          record('steps', stepId, target as unknown as Patch, patch);
           await signImages([data]);
           setSteps((list) => list.map((s) => (s.id === stepId ? data : s)));
           return data;
@@ -1120,13 +1407,15 @@ export function useDemoEditor(demoId: string) {
             image_width: bmp.width,
             image_height: bmp.height,
             position: afterIndex + 1,
-            element_meta: { imported: true },
+            title: titleFromFile(file.name.slice(0, 120)),
+            element_meta: { imported: true, file_name: file.name.slice(0, 120) },
           });
           if (error) throw error;
           const next = [...steps];
           next.splice(afterIndex + 1, 0, data);
           await signImages([data]);
           await persistOrder(next);
+          recordAdded('add', [data], [], next);
           return data;
         }),
 
@@ -1145,29 +1434,42 @@ export function useDemoEditor(demoId: string) {
           if (hs.error) throw hs.error;
           const added = (st.data ?? []) as StepRow[];
           if (!added.length) return added;
-          setHotspots((l) => [...l, ...((hs.data ?? []) as HotspotRow[])]);
+          const spots = (hs.data ?? []) as HotspotRow[];
+          setHotspots((l) => [...l, ...spots]);
           const at = afterId ? steps.findIndex((s) => s.id === afterId) : -1;
           const next = [...steps];
           // Étape d'insertion supprimée entre-temps : les nouvelles étapes vont à la fin
           next.splice(afterId && at < 0 ? next.length : at + 1, 0, ...added);
           await persistOrder(next);
+          recordAdded('capture', added, spots, next);
           await signImages(added);
           return added;
         }),
       /** « Annuler » du toast d'ajout : retire les étapes insérées. */
-      dropSteps: (ids: string[]) =>
-        run(async () => {
-          const { error } = await deleteSteps(demoId, ids);
-          if (error) throw error;
-          setHotspots((l) => l.filter((h) => !ids.includes(h.step_id)));
-          await persistOrder(steps.filter((s) => !ids.includes(s.id)));
-        }),
+      dropSteps: async (ids: string[]) => {
+        const e = undoStack.current.find(
+          (x) => x.struct?.kind === 'steps' && !x.struct.removed && x.struct.steps[0]?.id === ids[0],
+        );
+        if (e) return void (await undoEntry(e.id));
+        await run(() => dropStepRows(ids));
+      },
+      /** Étape à la corbeille (30 jours) ; rend le numéro de l'action, pour `undoEntry`. */
       deleteStep: (id: string) =>
         run(async () => {
-          const { error } = await deleteStepRow(id);
-          if (error) throw error;
-          setHotspots((l) => l.filter((h) => h.step_id !== id));
-          await persistOrder(steps.filter((s) => s.id !== id));
+          await flush();
+          const at = steps.findIndex((x) => x.id === id);
+          if (at < 0) return undefined;
+          const spots = hotspots.filter((h) => h.step_id === id);
+          await dropStepRows([id]);
+          return recordStruct({
+            kind: 'steps',
+            removed: true,
+            verb: 'delete',
+            steps: [steps[at]!],
+            hotspots: spots,
+            order: steps.map((x) => x.id),
+            n: at + 1,
+          });
         }),
 
       /**
@@ -1176,7 +1478,11 @@ export function useDemoEditor(demoId: string) {
        * fichier partagé entre deux étapes), ainsi que les hotspots et leurs bulles. Venue d'une autre
        * démo, l'étape perd son chapitre et son formulaire, et ses liens vers d'autres étapes.
        */
-      pasteStep: (src: { step: StepRow; hotspots: HotspotRow[] }, afterIndex: number) =>
+      pasteStep: (
+        src: { step: StepRow; hotspots: HotspotRow[] },
+        afterIndex: number,
+        verb: 'paste' | 'duplicate' = 'paste',
+      ) =>
         run(async () => {
           await flush();
           const sameDemo = src.step.demo_id === demoId;
@@ -1247,6 +1553,7 @@ export function useDemoEditor(demoId: string) {
           next.splice(position, 0, step);
           await signImages([step]);
           await persistOrder(next);
+          recordAdded(verb, [step], spots, next);
           return step;
         }),
 
@@ -1275,10 +1582,22 @@ export function useDemoEditor(demoId: string) {
           next.splice(afterIndex + 1, 0, ...r.steps);
           await signImages(r.steps);
           await persistOrder(next);
+          recordAdded('import', r.steps, r.hotspots, next);
           return { count: r.steps.length, relinked: r.relinked, inert: r.inert };
         }),
 
-      moveStep: (from: number, to: number) => run(() => persistOrder(moveItem(steps, from, to))),
+      moveStep: (from: number, to: number) =>
+        run(async () => {
+          const next = moveItem(steps, from, to);
+          if (next.every((x, i) => x.id === steps[i]?.id)) return;
+          await persistOrder(next);
+          recordStruct({
+            kind: 'move',
+            before: steps.map((x) => x.id),
+            after: next.map((x) => x.id),
+            n: from + 1,
+          });
+        }),
 
       addHotspot: (stepId: string, x: number, y: number, title: string) =>
         run(async () => {
@@ -1295,6 +1614,7 @@ export function useDemoEditor(demoId: string) {
           });
           if (error) throw error;
           setHotspots((l) => [...l, data]);
+          recordStruct({ kind: 'hotspot', removed: false, row: data });
           return data;
         }),
 
@@ -1315,14 +1635,18 @@ export function useDemoEditor(demoId: string) {
           });
           if (error) throw error;
           setHotspots((l) => [...l, data]);
+          recordStruct({ kind: 'hotspot', removed: false, row: data });
           return data;
         }),
 
       deleteHotspot: (id: string) =>
         run(async () => {
+          await flush();
+          const row = hotspots.find((h) => h.id === id);
           const { error } = await deleteHotspotRow(id);
           if (error) throw error;
           setHotspots((l) => l.filter((h) => h.id !== id));
+          if (row) recordStruct({ kind: 'hotspot', removed: true, row });
         }),
 
       addChapter: (title: string) =>
@@ -1335,6 +1659,7 @@ export function useDemoEditor(demoId: string) {
           });
           if (error) throw error;
           setChapters((l) => [...l, data]);
+          recordStruct({ kind: 'chapter', removed: false, row: data, steps: [] });
           return data;
         }),
 
@@ -1344,6 +1669,9 @@ export function useDemoEditor(demoId: string) {
           if (error) throw error;
           setChapters((l) => l.filter((c) => c.id !== id));
           setSteps((l) => l.map((s) => (s.chapter_id === id ? { ...s, chapter_id: null } : s)));
+          const row = chapters.find((c) => c.id === id);
+          const linked = steps.filter((s) => s.chapter_id === id).map((s) => s.id);
+          if (row) recordStruct({ kind: 'chapter', removed: true, row, steps: linked });
         }),
 
       /** PLY-03 : valeurs par défaut lisibles telles quelles dans le lecteur (libellé, description, consentement). */
@@ -1367,21 +1695,9 @@ export function useDemoEditor(demoId: string) {
           if (error) throw error;
           setForms((l) => l.filter((f) => f.id !== id));
           setSteps((l) => l.map((s) => (s.gate_form_id === id ? { ...s, gate_form_id: null } : s)));
-        }),
-
-      /**
-       * Annule la suppression d'un formulaire : la ligne est recréée telle quelle (même identifiant) et
-       * replacée avant l'étape qu'elle précédait, si cette étape existe encore.
-       */
-      restoreForm: (form: FormRow, stepId: string | null) =>
-        run(async () => {
-          const { data, error } = await insertFormRow(form);
-          if (error) throw error;
-          setForms((l) => (l.some((f) => f.id === data.id) ? l : [...l, data]));
-          if (!stepId) return;
-          const { error: e2 } = await updateStepRow(stepId, { gate_form_id: data.id });
-          if (e2) throw e2;
-          setSteps((l) => l.map((s) => (s.id === stepId ? { ...s, gate_form_id: data.id } : s)));
+          const row = live.current.forms.find((f) => f.id === id);
+          const linked = steps.filter((s) => s.gate_form_id === id).map((s) => s.id);
+          return row && recordStruct({ kind: 'form', removed: true, row, steps: linked });
         }),
 
       addVariable: (key: string) =>
@@ -1455,12 +1771,29 @@ export function useDemoEditor(demoId: string) {
       },
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demoId, demo, steps, hotspots, chapters, questions, queue, run, flush, load, signImages, history]);
+  }, [
+    demoId,
+    demo,
+    steps,
+    hotspots,
+    chapters,
+    questions,
+    queue,
+    run,
+    flush,
+    load,
+    refresh,
+    signImages,
+    history,
+    touch,
+  ]);
 
   async function persistOrder(next: StepRow[]) {
     const ordered = next.map((s, i) => ({ ...s, position: i }));
+    const was = new Map(live.current.steps.map((o) => [o.id, o.position]));
+    live.current.steps = ordered;
     setSteps(ordered);
-    const changed = ordered.filter((s, i) => steps.find((o) => o.id === s.id)?.position !== i);
+    const changed = ordered.filter((s, i) => was.get(s.id) !== i);
     for (const s of changed) {
       const { error } = await updateStepRow(s.id, { position: s.position });
       if (error) throw error;

@@ -1,8 +1,9 @@
 import { Calendar, Check, ChevronDown, Download, Link2, Monitor, ShieldCheck } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toCsv, type ContentType } from '@flowdsiml/core';
+import { EmptyState } from '@flowdsiml/ui';
 import { MeasureDialog, type Returning } from './returning';
 import { KPI_KEYS, kpiFromParam, type Series } from '../../components/kpi/KpiTabs';
 import {
@@ -11,12 +12,13 @@ import {
   liveDemosOf,
   segmentsOf,
   workspaceAnalytics,
-  workspaceLeads,
   workspaceReturning,
 } from './api';
 import { loadDemoTypes } from '../../lib/demoTypes';
 import { TypeBadge } from '../../components/TypeBadge';
 import { downloadText } from '../../lib/download';
+import { exportLeads, exportSessions } from './analyticsExports';
+import { useAction } from '../../lib/useAction';
 import { formatRelativeShort } from '../../lib/format';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { Loading } from '../../components/guards';
@@ -47,6 +49,7 @@ import {
 import { Sessions } from './AnalyticsSessions';
 import { emptyAnalytics, Overview } from './AnalyticsOverview';
 import { SHOW_SOON } from '../../lib/bientot';
+import { ChoiceList } from '../../components/ChoiceList';
 
 // Réexport : la vue « Visiteurs » d'une démo (pages/demo) importe Sessions depuis ce fichier
 export { Sessions } from './AnalyticsSessions';
@@ -115,6 +118,10 @@ export function AnalyticsPage() {
   const [demos, setDemos] = useState<
     Array<{ id: string; title: string; folder: string | null; sandbox: boolean }>
   >([]);
+  /** Espace sans aucune démo : la vue d'ensemble montre un seul état vide. */
+  const [demoState, setDemoState] = useState<'loading' | 'none' | 'some'>('loading');
+  /** Des visites existent avant la période, dans les 90 jours : « Élargir à 90 jours » est proposé. */
+  const [older, setOlder] = useState(false);
   /** L48-G : type de contenu de chaque démo, en badge dans le filtre Démo. */
   const [types, setTypes] = useState<Record<string, ContentType>>({});
   const [data, setData] = useState<WsAnalytics | null>(null);
@@ -132,9 +139,13 @@ export function AnalyticsPage() {
   const [ret, setRet] = useState<Returning | null>(null);
   const [measureOpen, setMeasureOpen] = useState(false);
   const [measureTick, setMeasureTick] = useState(0);
+  const exporting = useAction();
 
   useEffect(() => {
+    setDemoState('loading');
     void Promise.all([liveDemosOf(ws.id), foldersOf(ws.id)]).then(([d, f]) => {
+      // Liste non lue : on ne dit pas « aucune démo »
+      setDemoState(d.data && !d.data.length ? 'none' : 'some');
       const names = new Map((f.data ?? []).map((x) => [x.id, x.name]));
       void loadDemoTypes(ws.id, d.data ?? []).then(setTypes);
       setDemos(
@@ -149,7 +160,9 @@ export function AnalyticsPage() {
   }, [ws.id]);
 
   useEffect(() => {
+    let stale = false;
     if (!failedRef.current) setData(null);
+    setOlder(false);
     const now = Date.now();
     const iso = (d: number) => new Date(now - d * 86400_000).toISOString();
     const args = {
@@ -179,7 +192,17 @@ export function AnalyticsPage() {
       setData((c.data as unknown as WsAnalytics) ?? emptyAnalytics());
       setPrev((p.data as unknown as WsAnalytics) ?? null);
       setLoadedAt(new Date().toISOString());
+      if (stale || days >= 90 || c.error) return;
+      const views = (r: { data: unknown }) => (r.data as WsAnalytics | null)?.views ?? 0;
+      if (views(p) > 0) return setOlder(true);
+      // Rien juste avant la période : on regarde jusqu'à 90 jours
+      void workspaceAnalytics({ ...args, p_from: iso(90), p_to: new Date(now).toISOString() }).then((r) => {
+        if (!stale) setOlder(views(r) > views(c));
+      });
     });
+    return () => {
+      stale = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ws.id, days, demo, source, segKey, measureTick]);
 
@@ -187,43 +210,15 @@ export function AnalyticsPage() {
   // changement de filtre (démo choisie, segment en cours de construction gardés)
   const ownData = tab === 'tests' || tab === 'segments';
   if (!data && !ownData) return <Loading />;
+  if (tab === 'overview' && demoState === 'loading') return <Loading />;
+  const noDemo = tab === 'overview' && demoState === 'none' && !failed && !data?.views;
   const title = (id: string) => demos.find((d) => d.id === id)?.title ?? '—';
   const byDemo = series?.cur?.byDemo ?? [];
 
   const exportCsv = async () => {
-    // Onglet Leads : export des leads de la période (rôle editor et plus)
-    if (tab === 'leads' && canLeads) {
-      const { data: r } = await workspaceLeads({
-        p_workspace: ws.id,
-        p_from: new Date(Date.now() - days * 86400_000).toISOString(),
-        p_to: new Date().toISOString(),
-        p_demo: demo || null,
-        p_limit: 200,
-        p_segment: pSegment as never,
-      });
-      const rows = ((r as unknown as { rows?: Array<Record<string, unknown>> })?.rows ?? []) as Array<{
-        email: string;
-        fields: Record<string, unknown> | null;
-        demo_id: string | null;
-        completed: boolean;
-        consent: boolean;
-        created_at: string;
-      }>;
-      return downloadText(
-        `leads-${days}j.csv`,
-        toCsv(
-          ['email', 'company', 'demo', 'completed', 'consent', 'created_at'],
-          rows.map((x) => [
-            x.email,
-            typeof x.fields?.company === 'string' ? x.fields.company : '',
-            x.demo_id ? title(x.demo_id) : '',
-            x.completed ? 'oui' : 'non',
-            x.consent ? 'oui' : 'non',
-            x.created_at,
-          ]),
-        ),
-      );
-    }
+    const scope = { wsId: ws.id, days, demo, source, segment: pSegment, title };
+    if (tab === 'leads' && canLeads) return exportLeads(scope);
+    if (tab === 'sessions') return exportSessions(scope);
     // Onglet Démos : une ligne par démo de la période
     if (tab === 'demos') {
       return downloadText(
@@ -250,6 +245,8 @@ export function AnalyticsPage() {
   };
 
   const inMore = MORE.includes(tab);
+  // « Exporter » seulement là où il exporte ce qu'on voit (Temps réel a le sien)
+  const canExport = tab === 'overview' || tab === 'demos' || tab === 'sessions' || tab === 'leads';
   return (
     // PAGE-01 (COMP-01 §16.1) : barre « Analytics » avec la date de mise à jour ; les onglets sont la
     // première ligne du contenu
@@ -331,8 +328,9 @@ export function AnalyticsPage() {
       </div>
 
       {/* L48-D §2 : Démo, Source | période, Exporter. Temps réel (§5) : sa propre barre (filtre Démo avec
-          recherche, état du direct, pause, export), le direct ne dépend ni de la source ni de la période */}
-      {tab !== 'live' && (
+          recherche, état du direct, pause, export), le direct ne dépend ni de la source ni de la période.
+          Alertes : pas de barre, aucun filtre ne s'y applique */}
+      {tab !== 'live' && tab !== 'alerts' && !noDemo && (
         <ListToolbar
           className="an-toolbar"
           activeCount={(demo ? 1 : 0) + (source ? 1 : 0)}
@@ -411,29 +409,50 @@ export function AnalyticsPage() {
           end={
             <div className="an-toolbar__end">
               {
-                <div className="fd-segmented" role="radiogroup" aria-label={t('analytics.period')}>
-                  {PERIODS.map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      role="radio"
-                      aria-checked={days === p}
-                      onClick={() => setDays(p)}
-                    >
-                      {t('analytics.daysShort', { count: p })}
-                    </button>
-                  ))}
-                </div>
+                <ChoiceList
+                  label={t('analytics.period')}
+                  value={days}
+                  onChange={setDays}
+                  options={PERIODS.map((x) => ({ value: x, label: t('analytics.lastDays', { count: x }) }))}
+                >
+                  <div className="fd-segmented" role="radiogroup" aria-label={t('analytics.period')}>
+                    {PERIODS.map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        role="radio"
+                        aria-checked={days === p}
+                        onClick={() => setDays(p)}
+                      >
+                        {t('analytics.daysShort', { count: p })}
+                      </button>
+                    ))}
+                  </div>
+                </ChoiceList>
               }
-              <button type="button" className="btn btn-secondary" onClick={() => void exportCsv()}>
-                <Download aria-hidden="true" />
-                {t('analytics.export')}
-              </button>
+              {canExport && (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  aria-label={exporting.busy ? undefined : t(`analytics.exportOf.${tab}`)}
+                  aria-disabled={exporting.busy || undefined}
+                  onClick={() => !exporting.busy && void exporting.run(exportCsv)}
+                >
+                  <Download aria-hidden="true" />
+                  {/* Beaucoup de lignes : la page reste utilisable pendant la lecture */}
+                  {t(exporting.busy ? 'analytics.exporting' : 'analytics.export')}
+                </button>
+              )}
             </div>
           }
         />
       )}
 
+      {exporting.error && (
+        <div className="alert alert-danger" role="alert">
+          {exporting.error}
+        </div>
+      )}
       {FILTERED.includes(tab) && data?.segmentVisitors != null && data.segmentVisitors < 5 && (
         <p className="help l19-small" role="status">
           {t('analytics.adv.seg.tooSmall')}
@@ -448,7 +467,28 @@ export function AnalyticsPage() {
           />
         </section>
       )}
-      {tab === 'overview' && data && !failed && (
+      {noDemo && (
+        <section role="tabpanel" id="an-panel-overview" aria-labelledby="an-tab-overview">
+          <EmptyState
+            illustration={2}
+            title={t('analytics.noDemoTitle')}
+            body={t('analytics.noDemoBody')}
+            action={
+              <>
+                <Link className="fd-btn fd-btn--primary" to="/">
+                  {t('analytics.noDemoAction')}
+                </Link>
+                {older && (
+                  <button type="button" className="fd-btn" onClick={() => setDays(90)}>
+                    {t('analytics.widen')}
+                  </button>
+                )}
+              </>
+            }
+          />
+        </section>
+      )}
+      {tab === 'overview' && data && !failed && !noDemo && (
         <section role="tabpanel" id="an-panel-overview" aria-labelledby="an-tab-overview">
           <Overview
             data={data}
@@ -461,7 +501,7 @@ export function AnalyticsPage() {
             )}
             onMetric={(k) => patchParams({ indicateur: k === 'views' ? null : k })}
             days={days}
-            onWiden={() => setDays(90)}
+            onWiden={older ? () => setDays(90) : undefined}
             demo={demo}
             demos={demos}
             ret={ret}
@@ -487,7 +527,16 @@ export function AnalyticsPage() {
       )}
       {tab === 'sessions' && (
         <section role="tabpanel" id="an-panel-sessions" aria-labelledby="an-tab-sessions">
-          <Sessions wsId={ws.id} days={days} demo={demo} source={source} title={title} segment={pSegment} />
+          <Sessions
+            wsId={ws.id}
+            days={days}
+            onDays={setDays}
+            demo={demo}
+            source={source}
+            title={title}
+            segment={pSegment}
+            onClearFilters={clearFilters}
+          />
         </section>
       )}
       {tab === 'leads' && canLeads && (

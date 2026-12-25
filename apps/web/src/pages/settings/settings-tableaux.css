@@ -262,6 +262,13 @@
   color: var(--fd-color-text-muted);
 }
 
+/* Écran tactile : aucun raccourci affiché */
+@media (pointer: coarse) {
+  .stg-search kbd {
+    display: none;
+  }
+}
+
 @media (max-width: 767px) {
   /* Sans clavier : pas de raccourci affiché, comme dans la recherche de Démos */
   .stg-search kbd {

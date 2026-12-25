@@ -21,9 +21,10 @@ import {
 import { errorMessage } from '../../lib/errors';
 import type { DemoEditor } from './useDemoEditor';
 import { GdprDialog, type PublishPlan } from './GdprDialog';
-import { atDomains } from '../share/domains';
+import { atDomains, glued } from '../share/domains';
 import type { Audience } from './PublishAudience';
 import { publishTodo } from './publishTodo';
+import { altPatches } from './fileTitle';
 import { publishBlocker } from './publishBlocker';
 import { publishDiff, type PublishDiff } from './publishDiff';
 import { deadLinks } from './html/sandboxGraph';
@@ -250,6 +251,8 @@ export function PublishButton({
     setProgress('…');
     setError(null);
     try {
+      // Étapes au nom de leur fichier : texte alternatif d'office, au bon numéro (fileTitle.ts)
+      for (const { id, alt_text } of altPatches(editor.steps)) editor.updateStep(id, { alt_text });
       await editor.flush();
       // L49 §4.1 : nouvelle vérification Google Safe Browsing des pages HTML. Un lien autorisé devenu
       // dangereux est bloqué par le serveur : l'auteur le voit avant de publier à nouveau. Vérification
@@ -284,10 +287,9 @@ export function PublishButton({
       // remonterait les panneaux (conversation de l'assistant comprise)
       await editor.refreshDemo();
       report(true);
-      // Recette D20 (P3) : le toast est du texte ; un gluon de mots (U+2060) après chaque trait d'union empêche la
-      // coupure de « @domaine » sans changer le texte lu ni copié
-      if (!ack && domains.length)
-        toast(t('publish.doneDomain', { domain: atDomains(domains).replace(/-/g, '-\u2060') }));
+      // D20 : qui peut ouvrir la démo ; Partager le dit dans sa boîte de réussite, le toast sert ailleurs (Diffuser)
+      if (onPublished && !ack && domains.length)
+        toast(t('publish.doneDomain', { domain: glued(atDomains(domains)) }));
       // SH-01 : Partager s'ouvre sur « Démo publiée ! », à toutes les largeurs
       if (onPublished) onPublished(res.number);
       else navigate(`/demos/${demo.id}/edit?share=lien&published=1`);

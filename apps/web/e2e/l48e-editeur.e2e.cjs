@@ -1,7 +1,7 @@
 /**
  * Recette L48-E (spec docs/ux/specs/l48e-editeur.md §8). Données fictives, faux Supabase.
  *  - rail d'outils (groupes, flèches, Alt + 3, Échap), un seul panneau, fermeture par l'outil actif ;
- *  - point d'intérêt du canevas → « Points d’intérêt » ; flou en modale (Annuler confirmé, Appliquer) ;
+ *  - point d'intérêt du canevas → « Hotspots » ; flou en modale (Annuler confirmé, Appliquer) ;
  *  - commentaires sous le canevas (21/11 §1, largeur du canevas gardée) ; en-tête (un seul primaire, menu Plus) ;
  *  - étape HTML : Zoom et Recadrage désactivés avec la raison ; outil gardé (fd.editor.tool) ; axe.
  * Usage : node e2e/l48e-editeur.e2e.cjs
@@ -106,7 +106,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await p.locator('.stage').click({ position: { x: 10, y: 10 } });
   await p.keyboard.press('Alt+Digit3');
   await p.locator('[data-tool-panel="hotspots"]').waitFor();
-  ok(true, 'Alt + 3 : Points d’intérêt');
+  ok(true, 'Alt + 3 : Hotspots');
   ok(
     await p.evaluate(() => document.activeElement?.id === 'ed-tool-title'),
     'le titre du panneau prend le focus',
@@ -121,7 +121,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   // Point d'intérêt du canevas → panneau avec ce point
   await p.locator('[data-canvas-item]').first().click();
   await p.locator('[data-tool-panel="hotspots"] #hs-rect-x').waitFor();
-  ok(true, 'clic sur un point : « Points d’intérêt » avec ce point');
+  ok(true, 'clic sur un point : « Hotspots » avec ce point');
   ok(
     JSON.parse(await p.evaluate(() => JSON.stringify(localStorage.getItem('fd.editor.tool')))) === 'hotspots',
     'outil gardé (fd.editor.tool)',

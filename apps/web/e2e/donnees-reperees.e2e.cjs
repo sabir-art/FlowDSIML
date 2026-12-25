@@ -1,0 +1,168 @@
+/**
+ * ED-01 (docs/ux/audit/passage-auteur-regulier-2026-12-25) : donnée personnelle repérée à la capture et encore lisible.
+ * Données fictives.
+ *  - contour et étiquette sur le canevas, alerte sur la vignette ;
+ *  - « Flouter » pose une zone, Ctrl Z la retire et la donnée est de nouveau signalée ;
+ *  - « Ignorer » : plus signalée, dite dans le bilan de Publier ;
+ *  - zone posée à la main sur la donnée : plus en attente ; au-delà de 3 données, étiquettes au survol et au focus.
+ * Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/donnees-reperees.e2e.cjs
+ */
+const { chromium } = require('playwright');
+const { AxeBuilder } = require('@axe-core/playwright');
+const { install, seed } = require('./fake-supabase.cjs');
+const { jusqua } = require('./_calme.cjs');
+const { themedContext, sfx } = require('./_theme.cjs');
+const APP = process.env.APP_URL || 'http://localhost:5173';
+const SHOTS = process.env.SHOTS_DIR;
+
+(async () => {
+  const b = await chromium.launch();
+  const errors = [];
+  const ok = (c, l) => {
+    console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
+    if (!c) process.exitCode = 1;
+  };
+  // « alice@acme.example », en haut à droite de la capture fictive (fixture.png)
+  const mail = {
+    type: 'email',
+    rect: { x: 0.83, y: 0.024, w: 0.15, h: 0.03 },
+    blurred: false,
+    manual: false,
+  };
+  const ouvre = async (pii1, pii2 = []) => {
+    const s = seed();
+    const [e1, e2] = s.tables.steps;
+    e1.element_meta = { pii: pii1 };
+    e2.element_meta = { pii: pii2 };
+    const page = await (
+      await themedContext(b, { viewport: { width: 1440, height: 900 }, locale: 'fr-FR' })
+    ).newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    await install(page, s);
+    await page.goto(`${APP}/#/demos/${s.tables.demos[0].id}/edit`);
+    await page.getByRole('button', { name: 'Actions de l’étape 1' }).waitFor();
+    return { page, e1, e2 };
+  };
+  const shot = async (page, nom) => {
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/donnees-${nom}${sfx}.png` });
+  };
+  const bilan = async (page) => {
+    await page.locator('[data-ed-publish], .publish-wrap button').first().click();
+    const d = page.locator('dialog.gdpr-dialog[open]');
+    await d.waitFor();
+    const detail = d.locator('.gdpr-summary');
+    if (!(await detail.count())) await d.locator('.gdpr-sum__line button').click();
+    const texte = await detail.innerText();
+    await d.getByRole('button', { name: 'Annuler' }).click();
+    await d.waitFor({ state: 'detached' });
+    return texte;
+  };
+
+  // ───────────────────────── 1. Signalée, floutée, annulée ─────────────────────────
+  {
+    const { page, e1 } = await ouvre([mail], [mail]);
+    const label = page.getByRole('group', { name: 'Donnée non floutée : Adresse e‑mail' });
+    await label.waitFor();
+    ok(true, 'canevas : la donnée est entourée et nommée');
+    const badge = page.getByRole('img', { name: '1 donnée à flouter' });
+    ok((await badge.count()) === 2, 'vignettes : alerte sur les deux étapes concernées');
+    const dedans = await label.evaluate((e) => {
+      const r = e.getBoundingClientRect();
+      const c = e.closest('.canvas-detect').parentElement.getBoundingClientRect();
+      return r.left >= c.left && r.right <= c.right + 4;
+    });
+    ok(dedans, 'étiquette dans la capture, même au bord droit');
+    await shot(page, 'signalee');
+    const axe = await new AxeBuilder({ page })
+      .include('.canvas-detect')
+      .include('.th-alert')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    ok(!axe.violations.length, `axe : ${axe.violations.map((v) => v.id).join(', ') || '0 violation'}`);
+
+    // Les contours et les étiquettes n'existent que dans l'éditeur
+    await page.getByRole('radio', { name: 'Aperçu' }).click();
+    const lecteur = page.frameLocator('dialog[open] iframe');
+    await lecteur.locator('img').first().waitFor();
+    ok(
+      (await lecteur.locator('[class*=detect], [class*=alert]').count()) === 0 &&
+        !/Flouter|Donnée non floutée/.test(await lecteur.locator('body').innerText()),
+      'Aperçu : ni contour ni étiquette',
+    );
+    await page.keyboard.press('Escape');
+    await page.locator('dialog[open]').waitFor({ state: 'detached' });
+
+    await label.getByRole('button', { name: 'Flouter' }).click();
+    await label.waitFor({ state: 'detached' });
+    await jusqua(() => e1.blurs.length === 1);
+    ok(e1.blurs.length === 1, '« Flouter » : une zone de flou enregistrée');
+    ok((await badge.count()) === 1, 'vignette de l’étape 1 : plus d’alerte');
+    await jusqua(() => page.evaluate(() => document.activeElement?.classList.contains('canvas-blur')));
+    ok(
+      await page.evaluate(() => document.activeElement?.classList.contains('canvas-blur')),
+      'le focus va à la zone posée',
+    );
+    await shot(page, 'floutee');
+    ok(/1 détection non floutée/.test(await bilan(page)), 'Publier : il ne reste que l’étape 2');
+
+    await page.keyboard.press('Control+z');
+    await label.waitFor();
+    ok(
+      (await page.locator('.canvas-blur').count()) === 0,
+      'Ctrl Z : zone retirée, donnée signalée de nouveau',
+    );
+    await page.context().close();
+  }
+
+  // ───────────────────────── 2. Ignorée ─────────────────────────
+  {
+    const { page, e1 } = await ouvre([mail]);
+    const label = page.getByRole('group', { name: 'Donnée non floutée : Adresse e‑mail' });
+    await label.getByRole('button', { name: 'Ignorer' }).click();
+    await label.waitFor({ state: 'detached' });
+    await jusqua(() => e1.element_meta.pii[0].ignored === true);
+    ok(
+      e1.element_meta.pii[0].ignored === true && e1.blurs.length === 0,
+      '« Ignorer » : enregistré, rien n’est flouté',
+    );
+    const texte = await bilan(page);
+    ok(
+      /1 détection ignorée/.test(texte) && /Aucune détection non floutée/.test(texte),
+      'Publier : la détection ignorée est dite, et n’est plus en attente',
+    );
+    await page.keyboard.press('Control+z');
+    await label.waitFor();
+    ok(true, 'Ctrl Z : la donnée ignorée est signalée de nouveau');
+    await page.context().close();
+  }
+
+  // ───────────────────────── 3. Beaucoup de données ─────────────────────────
+  {
+    const cinq = [0.2, 0.4, 0.5, 0.6, 0.7].map((y) => ({
+      ...mail,
+      type: 'name',
+      rect: { x: 0.3, y, w: 0.1, h: 0.03 },
+    }));
+    const { page } = await ouvre(cinq);
+    const labels = page.locator('.canvas-detect__label');
+    await labels.first().waitFor({ state: 'attached' });
+    const visibles = () =>
+      labels.evaluateAll((l) => l.filter((e) => getComputedStyle(e).opacity === '1').length);
+    await page.mouse.move(5, 5);
+    ok((await labels.count()) === 5 && (await visibles()) === 0, '5 données : contours seuls');
+    await labels.nth(1).getByRole('button', { name: 'Flouter' }).focus();
+    ok((await visibles()) === 1, 'au focus : l’étiquette de cette donnée s’affiche');
+    ok(
+      (await page.getByRole('img', { name: '5 données à flouter' }).count()) === 1,
+      'vignette : nombre de données au pluriel',
+    );
+    await shot(page, 'cinq');
+    await page.context().close();
+  }
+
+  ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
+  await b.close();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

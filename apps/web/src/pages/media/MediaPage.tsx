@@ -37,6 +37,7 @@ import {
   type MediaFilter,
 } from '../../components/media/useMedia';
 import './media-page.css';
+import { ChoiceList } from '../../components/ChoiceList';
 
 const FILTERS: MediaFilter[] = ['all', 'logo', 'image', 'font'];
 
@@ -193,19 +194,26 @@ export function MediaPage() {
                   onChange={(e) => setQ(e.target.value)}
                 />
               </label>
-              <div className="fd-segmented" role="radiogroup" aria-label={t('media.category')}>
-                {FILTERS.map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    role="radio"
-                    aria-checked={filter === f}
-                    onClick={() => setFilter(f)}
-                  >
-                    {t(`media.filter_${f}`)} <span className="mp-n">{counts[f]}</span>
-                  </button>
-                ))}
-              </div>
+              <ChoiceList
+                label={t('media.category')}
+                value={filter}
+                onChange={setFilter}
+                options={FILTERS.map((x) => ({ value: x, label: `${t(`media.filter_${x}`)} ${counts[x]}` }))}
+              >
+                <div className="fd-segmented" role="radiogroup" aria-label={t('media.category')}>
+                  {FILTERS.map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      role="radio"
+                      aria-checked={filter === f}
+                      onClick={() => setFilter(f)}
+                    >
+                      {t(`media.filter_${f}`)} <span className="mp-n">{counts[f]}</span>
+                    </button>
+                  ))}
+                </div>
+              </ChoiceList>
             </div>
             <span className="mp-quota">
               {t('media.quota', { used: sizeLabel(m.used, i18n.language), total: '500' })}
