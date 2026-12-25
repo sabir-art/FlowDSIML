@@ -89,3 +89,51 @@ Ses corrections déjà faites seront recettées à la livraison. Ses deux textes
 3. les points 2, 3, 5 et 6 ;
 4. ED-02 et ED-04 ;
 5. les points P3 en lot, avec ED-05 et ED-06.
+
+## Suite du passage : Leads, Visiteurs, Paramètres, Équipe (a3f3bf13)
+
+- **Pages vues :**
+  - Leads et Visiteurs de la démo ;
+  - Leads de l'espace ;
+  - Paramètres : Équipe, Profil, Général, Sécurité, Thème et couleurs, Variables, Clés d'accès, Confidentialité, Notifications.
+- **Conditions :** 1440 et 390 px, en clair et en sombre. Aucun débordement, aucune erreur de page.
+- **Déjà dans la liste du dev :**
+  - le titre en double à 390 px (son point 7) ;
+  - la phrase en double dans Confidentialité (point 8) ;
+  - le nom des clés (point 9).
+
+### AU-01 — P2 — Visiteurs de la démo : état vide pauvre, tableau coupé à 390 px
+
+- **Ce qu'on voit :**
+  - à 1440 px, un tableau vide avec la ligne « Aucune session sur la période. » et la pagination « 0–0 sur 0 · Précédent · Suivant » ;
+  - à 390 px, les filtres de source (« Tous, Lien, Intégration, Liens personnalis… ») et les colonnes (« Dat… ») sont coupés.
+- **Attendu :**
+  - un état vide comme celui des Leads de la démo, avec l'illustration, « Aucune visite sur cette période », et l'action « Élargir à 90 jours » seulement s'il y a des visites plus anciennes ;
+  - pas de pagination quand il n'y a rien ;
+  - à 390 px, les filtres de source suivent la règle du point 10 (liste déroulante), et chaque session devient une carte (visiteur, source, durée, date), comme les lignes de l'Équipe à 390 px.
+  - La règle des cartes vaut aussi pour le tableau des Leads de l'espace à 390 px, qui ne montre que 2 colonnes sur 6.
+
+### AU-02 — P3 — Deux boutons pleins pour la même action
+
+- **Ce qu'on voit :** « Inviter » apparaît deux fois en bouton plein dans l'Équipe (en-tête et état vide), et « Créer une clé » deux fois dans Clés d'accès.
+- **Attendu :** c'est la même règle qu'ON-03. Tant que l'état vide est affiché, le bouton de l'en-tête passe en style secondaire.
+
+### AU-03 — P3 — Trois mots pour la valeur d'une variable inconnue
+
+- **Ce qu'on voit :** la colonne s'appelle « Si inconnu » dans Variables, l'éditeur dit « Valeurs de repli » (ED-06), et l'aide de la variable dit « valeur par défaut ».
+- **Attendu :** « Valeur par défaut » partout. La colonne devient « Valeur par défaut », et ED-06 applique le même mot dans l'éditeur.
+
+### Vu et conforme
+
+- Leads de la démo vide, avec l'illustration, le texte et « Ajouter un formulaire ».
+- Profil, Général, Sécurité et Thème et couleurs : sections claires, aide sous chaque réglage, ratios de contraste des couleurs affichés.
+- Notifications : interrupteurs nommés, et « Démos coupées » avec son état vide.
+- La barre de Paramètres à 390 px, avec retour et titre.
+
+### Ordre conseillé, mis à jour
+
+1. Le point 1 du dev.
+2. ED-01 et ED-03.
+3. Les points 2, 3, 5 et 6 du dev, puis AU-01.
+4. ED-02 et ED-04.
+5. Tous les P3 en un lot, avec ED-05, ED-06, AU-02 et AU-03.
