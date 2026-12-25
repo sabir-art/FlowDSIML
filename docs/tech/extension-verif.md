@@ -1,4 +1,4 @@
-# Extension : vérifications à la main avant la 0.4.6
+# Extension : vérifications à la main avant la 0.4.7
 
 Cette page est pour le propriétaire. Elle liste ce que les tests automatiques **ne peuvent pas** vérifier,
 parce qu'ils tournent dans un navigateur sans écran : le vrai popup, les fenêtres de Chrome, la vraie
@@ -9,11 +9,11 @@ numéro et ce que vous avez vu (une capture d'écran aide beaucoup) et envoyez-l
 
 ## Installer la version à vérifier
 
-La version 0.4.6 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2, 0.4.4 et 0.4.5 déjà
+La version 0.4.7 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2 et 0.4.4 à 0.4.6 déjà
 transmis (la 0.4.3 n'a pas été transmise) et contient tout ce qu'ils apportaient : vous l'installez à la main, à partir d'un fichier que
 le chef d'orchestre vous transmet. Comptez cinq minutes.
 
-1. Récupérez le fichier `flowdsimlextension-0.4.6-chrome.zip` transmis par le chef d'orchestre.
+1. Récupérez le fichier `flowdsimlextension-0.4.7-chrome.zip` transmis par le chef d'orchestre.
 2. Décompressez-le : double-cliquez dessus (Mac), ou clic droit puis « Extraire tout » (Windows). Vous
    obtenez un dossier. Gardez-le à un endroit stable (Documents, par exemple) : Chrome en a besoin tant que
    vous utilisez cette version.
@@ -22,17 +22,39 @@ le chef d'orchestre vous transmet. Comptez cinq minutes.
    interrupteur, le temps des essais. Deux versions actives en même temps se gênent.
 5. En haut à droite, activez « Mode développeur ».
 6. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier de l'étape 2.
-7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.6**.
+7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.7**.
 8. Cliquez sur l'icône en forme de pièce de puzzle, à droite de la barre d'adresse, puis sur l'épingle à
    côté de « TutoClick Capture » : l'icône reste visible.
 
 Après les essais : supprimez cette version depuis `chrome://extensions` et réactivez celle du Chrome Web
 Store. Vous pouvez alors désactiver « Mode développeur ».
 
-## Nouveau depuis la 0.4.5
+## Nouveau depuis la 0.4.6
 
-La 0.4.6 remplace la 0.4.5 et contient tout ce qu'elle apportait (vidéos et cartes intégrées gardées, encart
-« Lire la vidéo », fond uni pour les vidéos de décor : point 5.6). Ce qui s'ajoute :
+La 0.4.7 remplace la 0.4.6 et contient tout ce qu'elle apportait (rappelé plus bas). Ce qui s'ajoute :
+
+- **Une étape garde toujours l'image de la bonne page.** En captures d'écran, après un clic rapide sur un lien,
+  une étape pouvait garder l'image de la page suivante. Ce n'est plus possible : si la page a changé avant
+  l'image, l'étape n'est pas gardée et la barre le dit (« La page a changé avant l'image. Revenez à la page
+  précédente et refaites le clic. », avec l'adresse de la page).
+- **Clics rapprochés mieux pris.** Deux clics à moins d'une seconde d'écart sont capturés tout de suite. Chrome
+  limite toujours à deux images par seconde : un troisième clic très rapide peut attendre.
+- **Popup avec plusieurs espaces.** L'accueil montre l'espace actif (« Espace : Acme ») ; un clic dessus ouvre
+  le choix de l'espace. Avec beaucoup d'espaces, la liste défile dans le menu et « Se déconnecter » reste
+  accessible. Un nom long tient sur une ligne.
+- **Envoi automatique plus clair.** Quand aucune donnée n'est repérée, l'envoi part seul : l'écran de
+  vérification le dit (« l'envoi a commencé »), ses outils sont inactifs, et « Arrêter l'envoi » l'arrête après
+  l'image en cours. « Reprendre l'envoi » repart d'où il s'était arrêté.
+- **Vérification HTML : une ligne par colonne de tableau.** À partir de 21 données repérées dans une même
+  colonne, une seule ligne les présente (« 503 valeurs de la colonne « Name » »), avec « Tout garder » (après
+  confirmation), « Tout retirer » et « Voir les 503 valeurs ». Par défaut tout reste remplacé.
+
+À vérifier à la main : les points 7.15 à 7.18.
+
+## Pour mémoire : ajouté par la 0.4.6
+
+La 0.4.6 avait remplacé la 0.4.5 (vidéos et cartes intégrées gardées, encart « Lire la vidéo », fond uni pour les
+vidéos de décor : point 5.6) et ajouté :
 
 - **Des copies HTML complètes sur les applications lentes.** La barre attend que la page ait fini de charger
   ses données avant de la copier. Pendant ce temps elle affiche qu'elle copie : attendez la fin avant de
@@ -54,13 +76,13 @@ La 0.4.6 remplace la 0.4.5 et contient tout ce qu'elle apportait (vidéos et car
   sous son texte quand la place manque. Dans la carte « Toutes les étapes sont capturées », le seul bouton plein
   reste le « Terminer » de la barre.
 
-À vérifier à la main : les points 5.7, 5.8, 5.9, 7.7, 7.12 et 7.13.
+Points à vérifier à la main pour ces ajouts : 5.7, 5.8, 5.9, 7.7, 7.12 et 7.13.
 
 ## Notes de version (pour la fiche du Chrome Web Store)
 
 Texte en français simple, à coller tel quel dans « Nouveautés » :
 
-> **Version 0.4.6**
+> **Version 0.4.7**
 >
 > Plus fiable sur les vrais sites :
 >
@@ -84,6 +106,9 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 >   l'envoi ou de supprimer la capture. Rien n'est effacé sans vous le demander.
 > - Si la démo où vous ajoutez des étapes a été supprimée entre-temps, TutoClick vous le dit avant d'envoyer
 >   quoi que ce soit. Vos captures restent dans le navigateur.
+> - Une capture d'écran garde toujours l'image de la page où vous avez cliqué. Si la page a changé trop vite,
+>   TutoClick vous le dit et vous indique où revenir.
+> - Deux clics rapprochés sont capturés sans attendre.
 > - Sur une application lente, la copie HTML attend que la page ait fini de charger ses données. Si vous
 >   cliquez trop tôt, TutoClick vous dit quelle page n'a pas été copiée.
 > - La copie HTML d'une page avec un très grand tableau ne reste plus bloquée de longues secondes.
@@ -99,6 +124,11 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 > - Si votre adresse n'est pas encore confirmée, vous pouvez renvoyer l'e-mail de confirmation.
 > - Quand un envoi échoue faute de connexion, TutoClick vous dit que vos captures sont gardées.
 > - Les messages d'erreur sont en français et disent quoi faire.
+> - Avec plusieurs espaces, le popup montre l'espace actif, et le menu reste utilisable avec une longue liste
+>   d'espaces.
+> - Quand l'envoi part seul, l'écran de vérification le dit, et vous pouvez l'arrêter puis le reprendre.
+> - À l'écran de vérification d'une copie HTML, les données d'une même colonne de tableau tiennent en une
+>   ligne : « Tout garder » ou « Tout retirer » d'un clic.
 > - Juste après la connexion, le menu affiche le bon nombre de membres de chaque espace.
 > - La barre s'adapte aux fenêtres étroites sans rien couper.
 > - L'écran de vérification distingue ce qui est visible dans vos pages de ce qui est remplacé par
@@ -127,7 +157,7 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 >
 > Cette version ne demande aucune autorisation de plus.
 
-Pour mémoire, la 0.4.5 avait ajouté les vidéos et les cartes intégrées gardées dans les copies HTML. La 0.4.4 avait ajouté à la version de travail 0.4.3 : l'ajout à une démo supprimée, le nombre de membres
+Pour mémoire aussi, la 0.4.5 avait ajouté les vidéos et les cartes intégrées gardées dans les copies HTML. La 0.4.4 avait ajouté à la version de travail 0.4.3 : l'ajout à une démo supprimée, le nombre de membres
 juste après la connexion, et les trois points de sécurité (revue du 24 décembre,
 `docs/tech/extension-securite.md`). Deux nouveautés sont dans le code mais **éteintes** dans ce paquet, parce
 qu'elles attendent leur partie du lecteur : les scripts chargés à la demande et les cadres du même site dans les
@@ -136,7 +166,7 @@ démos rejouées (`docs/tech/extension-vrais-sites.md`, L23 et L20).
 ## Avant de commencer
 
 - Un ordinateur avec Google Chrome, un micro et, si possible, une webcam.
-- L'extension TutoClick en version 0.4.6, installée et épinglée comme expliqué ci-dessus.
+- L'extension TutoClick en version 0.4.7, installée et épinglée comme expliqué ci-dessus.
 - Votre compte TutoClick, dans un espace réservé aux essais (créez un espace « Essais » si besoin).
   N'utilisez pas de données réelles de clients pendant ces essais.
 - Trois sites ouverts dans des onglets : une page de Wikipédia, un site d'actualité (avec publicités et
@@ -233,6 +263,10 @@ d'un onglet.
 | 7.12 | Faites une capture d'écran, fermez l'écran de vérification **sans envoyer**. Dans le popup, menu ⋯, « Se déconnecter ». Connectez-vous avec un **autre** compte d'essai. | Dès la déconnexion, la carte de la capture disparaît de l'écran de connexion. Avec le second compte, le popup affiche « Capture d'un autre compte », sans en montrer le titre ni le nombre d'étapes, et propose « Changer de compte » et « Supprimer ». Ne supprimez pas : cliquez sur « Changer de compte » et reconnectez-vous avec le premier compte. Il retrouve sa capture, avec « Vérifier et envoyer ». |
 | 7.13 | Avec le second compte, sur la carte du point 7.12, cliquez sur « Supprimer ». | Une confirmation demande « Supprimer cette capture ? » et prévient qu'elle sera perdue pour l'autre compte. Après « Supprimer la capture », les 4 modes reviennent. |
 | 7.14 | Choisissez « Ajouter à une démo » et une démo d'essai. Faites une capture, et laissez l'écran de vérification ouvert. Dans TutoClick, supprimez cette démo. Revenez à l'écran de vérification et envoyez. | Un message dit « Cette démo n'existe plus, ou vous ne pouvez plus la modifier. Rien n'a été envoyé : vos captures restent dans ce navigateur. ». Rien n'est ajouté nulle part. |
+| 7.15 | En captures d'écran, sur un site à plusieurs pages, cliquez sur un bouton puis, aussitôt, sur un lien du menu. Recommencez trois ou quatre fois, en cliquant vite. Terminez et regardez chaque étape à l'écran de vérification. | Chaque étape montre la page où le clic a eu lieu, jamais la page suivante. Si une étape manque, la barre l'a dit sur la page d'arrivée : « La dernière étape n'a pas été capturée », « La page a changé avant l'image. Revenez à la page précédente et refaites le clic. », avec l'adresse de la page. |
+| 7.16 | Avec un compte membre de plusieurs espaces, ouvrez le popup. Cliquez sur la ligne « Espace : … », choisissez un autre espace. | L'accueil montre « Espace : » suivi du nom de l'espace actif, avec un chevron. Le clic ouvre le menu sur l'espace actif. Après le choix, la ligne et la destination (« Dans … ») portent le nouvel espace. Avec plus de quatre espaces, la liste défile et « Se déconnecter » reste visible. |
+| 7.17 | En captures d'écran, sur une page sans nom ni adresse e-mail, faites cinq ou six clics, puis « Terminer ». Ouvrez tout de suite l'onglet « Vérifier les données avant l'envoi » et cliquez sur « Arrêter l'envoi ». Puis « Reprendre l'envoi ». | Pendant l'envoi, l'onglet dit « Aucune donnée personnelle repérée : l'envoi a commencé. », ses outils sont grisés. Après l'arrêt : « Vous avez arrêté l'envoi après … sur … ». Après la reprise, l'éditeur s'ouvre avec toutes les étapes, sans doublon. Si l'envoi est déjà fini quand vous arrivez, c'est normal : recommencez avec plus de clics. |
+| 7.18 | En « HTML », sur une page avec un tableau d'au moins 21 lignes qui a une colonne de noms ou d'adresses e-mail d'essai. À l'écran de vérification, ouvrez « Données personnelles remplacées ». Cliquez sur « Voir les … valeurs », puis sur « Tout garder ». | Une seule ligne pour la colonne (« 25 valeurs de la colonne « Nom » »), « Remplacées ». « Voir les 25 valeurs » les montre une à une. « Tout garder » demande une confirmation, puis la ligne dit « Gardées ». Après l'envoi, la démo montre ces valeurs ; sans « Tout garder », elles restent remplacées. |
 
 ### 7.11 « Se connecter avec TutoClick » avec Google, puis avec un lien reçu par e-mail
 
