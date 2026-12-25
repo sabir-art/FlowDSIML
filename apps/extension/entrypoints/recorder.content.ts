@@ -21,6 +21,7 @@ import { INTERACTIVE, clickKind } from '@/lib/labelText';
 import { clickedLabel } from '@/lib/typedField';
 import { cssSelector } from '@/lib/selector';
 import type { ClickPayload } from '@/lib/messages';
+import { sameAddress, shortAddress } from '@/lib/pageAddress';
 import { scanFullPage, scanPage } from '@/lib/scan';
 import { barCount, guideChip, lang, strings, tabChip } from '@/lib/i18n';
 import { elementCrop, type FrameMode } from '@/lib/frame';
@@ -166,11 +167,18 @@ export default defineContentScript({
     // Vérifié 1,2 s après l'arrivée sur la page : une capture encore en cours a le temps de finir.
     const MISSED_CHECK_MS = 1200;
     /** Dit que la dernière étape n'a pas été capturée (jamais en silence), une seule fois. */
-    const tellMissed = () => {
-      say(`${s.missedTitle}. ${s.missedSub}`);
+    type Missed = { id: string; at: number; url?: string };
+    const tellMissed = (missed?: Missed | null) => {
+      // A1 : la page a changé avant l'image (clic sur un lien). Refaire le clic demande de revenir en arrière :
+      // la carte le dit et montre l'adresse de la page quittée
+      const left = !!missed?.url && !sameAddress(missed.url, location.href);
+      const sub = left ? s.missedLeftSub : s.missedSub;
+      const address = left ? shortAddress(missed!.url!) : '';
+      say(`${s.missedTitle}. ${sub}${address ? ` ${address}` : ''}`);
       card.info({
         title: s.missedTitle,
-        sub: s.missedSub,
+        sub,
+        ...(address ? { note: address } : {}),
         button: s.noticeOk,
         onButton: () => undefined,
         // Recette UX : un raté reste affiché jusqu'à « Compris » ou la prochaine étape capturée
@@ -182,12 +190,12 @@ export default defineContentScript({
     const missedNow = () =>
       browser.runtime
         .sendMessage({ type: 'fd:status' })
-        .then((st: unknown) => (st as { missed?: { id: string; at: number } | null } | null)?.missed ?? null);
+        .then((st: unknown) => (st as { missed?: Missed | null } | null)?.missed ?? null);
     window.setTimeout(() => {
       void missedNow()
         .then((missed) => {
           if (!missed || Date.now() - missed.at < MISSED_CHECK_MS) return;
-          return tellMissed();
+          return tellMissed(missed);
         })
         .catch(() => undefined);
     }, MISSED_CHECK_MS);
@@ -529,7 +537,9 @@ export default defineContentScript({
       };
       // Annoncé tout de suite : si la page part avant la capture, l'étape ne se perd pas en silence
       const intent = crypto.randomUUID();
-      void browser.runtime.sendMessage({ type: 'fd:click-intent', id: intent }).catch(() => undefined);
+      void browser.runtime
+        .sendMessage({ type: 'fd:click-intent', id: intent, url: location.href })
+        .catch(() => undefined);
       const payload: ClickPayload = {
         type: 'fd:click',
         intent,
@@ -570,7 +580,7 @@ export default defineContentScript({
           const got = r as { n?: number; id?: string; thumb?: string; drafting?: boolean } | null;
           if (!got?.n) {
             // Capture échouée ou abandonnée sur cette page : le dire tout de suite, pas à la page suivante
-            return missedNow().then((missed) => (missed?.id === intent ? tellMissed() : undefined));
+            return missedNow().then((missed) => (missed?.id === intent ? tellMissed(missed) : undefined));
           }
           // Hors de l'image : l'anneau et la carte arrivent une fois la capture prise
           ring(at.x, at.y);

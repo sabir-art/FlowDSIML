@@ -3,6 +3,10 @@ const fr = {
   pageTitle: 'Vérifier les données avant l’envoi',
   subtitle_one: '{{demo}} · {{count}} capture · rien n’a encore quitté votre navigateur',
   subtitle_other: '{{demo}} · {{count}} captures · rien n’a encore quitté votre navigateur',
+  // A4 : envoi automatique (aucune donnée repérée) : plus de « rien n'a encore quitté… », l'envoi a commencé
+  subtitleAuto_one: '{{demo}} · {{count}} capture',
+  subtitleAuto_other: '{{demo}} · {{count}} captures',
+  autoSending: 'Aucune donnée personnelle repérée\u00a0: l’envoi a commencé.',
   analyzing: 'Analyse des captures…',
   done: 'Analyse terminée',
   // Recette UX du lot 15 (24/12) : le bandeau suit l'état des détections, comme le bouton d'envoi.

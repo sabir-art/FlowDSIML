@@ -1,12 +1,13 @@
 /**
  * Banc de recette UX : les cartes de la barre de capture, avec et sans vraie vignette (règle PNC-01 : sans image,
- * l'icône est seule, jamais dans un bloc gris vide). Cinq cartes, barre entière puis barre réduite, en clair et en
+ * l'icône est seule, jamais dans un bloc gris vide). Six cartes, barre entière puis barre réduite, en clair et en
  * sombre : une image par cas (bas de la page). Site fictif servi par le banc.
  *   1. étape capturée avec sa vignette (captures d'écran), pour comparer ;
  *   2. réussite « toutes les étapes sont capturées » (capture guidée) ;
  *   3. alerte « étape non capturée » ;
  *   4. étape HTML capturée (pas d'image : icône de code) ;
- *   5. information « Ce clic n'a rien changé » (HTML).
+ *   5. information « Ce clic n'a rien changé » (HTML) ;
+ *   6. alerte « étape non capturée » quand la page a changé avant l'image (A1), avec l'adresse où revenir.
  * Hors CI : ce sont des images à regarder. Les cartes elles-mêmes sont contrôlées par clic-navigation, guided et
  * html-meme-ecran.
  * Usage : node e2e/banc/cartes-barre-captures.cjs DOSSIER   (build WXT_E2E=1, faux Supabase lancé ; le dossier
@@ -136,6 +137,15 @@ async function photo(tab, texte, fichier) {
           await pause(1500);
           await tab.goto(`${SITE}/suite`);
           await photo(tab, 'pas été capturée', nom(3, 'alerte-etape-non-capturee'));
+          // A1 : la page a changé avant l'image (clic sur un lien) : la carte dit où revenir
+          await tab.getByRole('button', { name: 'Compris' }).click();
+          await popup.evaluate(
+            (u) => chrome.runtime.sendMessage({ type: 'fd:click-intent', id: 'banc-lien', url: u }),
+            `${SITE}/`,
+          );
+          await pause(1500);
+          await tab.reload();
+          await photo(tab, 'pas été capturée', nom(6, 'alerte-page-changee'));
         } else {
           await tab.click('#rien');
           await photo(tab, 'rien changé', nom(5, 'information'));

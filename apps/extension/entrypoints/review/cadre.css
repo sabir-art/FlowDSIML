@@ -460,6 +460,10 @@ dialog::backdrop {
     padding: 10px 12px;
   }
 }
+/* A4 : mention retirée pendant un envoi automatique */
+.rv-privacy[hidden] {
+  display: none;
+}
 .rv-privacy {
   flex: 1;
   display: inline-flex;

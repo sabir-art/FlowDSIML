@@ -97,6 +97,8 @@ export const fr = {
   // Même message, sur la barre de la page suivante, quand la page est partie avant la capture
   missedTitle: 'La dernière étape n’a pas été capturée',
   missedSub: 'Refaites le clic.',
+  // A1 : la page a changé avant la prise d'image (clic sur un lien) ; l'adresse de la page quittée suit
+  missedLeftSub: 'La page a changé avant l’image. Revenez à la page précédente et refaites le clic.',
   // Lot 14 (décision UX du 20/12) : le focus entre dans un cadre que la barre ne peut pas écouter
   frameTitle: 'Les clics dans ce cadre ne sont pas capturés',
   frameSubClicks: 'Cliquez à côté du cadre pour garder l’écran.',
@@ -511,6 +513,9 @@ export const fr = {
   lookDark: 'Sombre',
   // L64 §1 : menu ⋯
   wsSection: 'Espace de travail',
+  // A2 : à partir de 2 espaces, l'accueil dit lequel est actif ; la ligne ouvre le choix de l'espace
+  wsLine: 'Espace\u00a0: {{name}}',
+  wsLineLabel: 'Espace actif\u00a0: {{name}}. Changer d’espace',
   wsMembers_one: '{{n}} membre · {{role}}',
   wsMembers_other: '{{n}} membres · {{role}}',
   wsViewer: 'Lecteur\u202f: capture impossible',

@@ -182,11 +182,22 @@ async function boot() {
   await browser.storage.local.remove('fd.autoSend');
   if (!total && auto && Date.now() - auto.at < 60_000 && !target.addTo) {
     autoTab = auto.tabId;
+    // A4 : l'envoi part sans validation. Les phrases « rien n'a encore quitté votre navigateur » et « aucune
+    // image n'est envoyée avant votre validation » seraient fausses : une seule phrase les remplace
+    autoSending = true;
+    $('subtitle').textContent = tr('subtitleAuto', { demo: target.title ?? '', count: captures.length });
+    $('summary').className = 'rv-alert rv-alert--info';
+    $('summary').replaceChildren(h('p', {}, tr('autoSending')));
+    $('privacy').closest('p')!.hidden = true;
     ($('send') as HTMLButtonElement).click();
+    // Le bouton dit tout de suite que l'envoi est en cours, avant la première étape arrivée
+    $('send-text').textContent = tr('sending', { done: 0, total: captures.length });
   }
 }
 /** L60 §3 : onglet capturé dont la barre montre l'envoi (envoi sans vérification). */
 let autoTab: number | null = null;
+/** A4 : l'envoi automatique a commencé, le bandeau le dit et ne revient pas à « Relisez vos captures ». */
+let autoSending = false;
 const toBar = (m: { type: 'fd:send-progress'; done: number; total: number } | { type: 'fd:send-done' }) =>
   autoTab === null
     ? undefined
@@ -207,7 +218,7 @@ function renderSummary() {
   const blurred = found.filter((z) => z.blur).length;
   // Le bandeau est une alerte : il n'est réécrit (donc relu par un lecteur d'écran) que si l'état change
   const state = `${found.length}:${blurred}`;
-  if (state === summaryState) return;
+  if (state === summaryState || autoSending) return;
   summaryState = state;
   const sum = $('summary');
   sum.hidden = false;

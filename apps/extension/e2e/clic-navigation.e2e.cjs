@@ -5,7 +5,8 @@
  *     l'adresse de la page de départ ; aucun avertissement sur la page suivante.
  *  2. Appui instantané (0 ms : script, « tap » très bref) : la page part avant la capture. Soit l'étape est
  *     quand même capturée, soit la barre de la page suivante le dit : « La dernière étape n'a pas été
- *     capturée », « Refaites le clic. », annoncé (role=status). Jamais ni l'un ni l'autre.
+ *     capturée », « La page a changé avant l'image. Revenez à la page précédente et refaites le clic. », l'adresse
+ *     de la page quittée, annoncé (role=status). Jamais ni l'un ni l'autre.
  *     La carte porte l'icône circle-alert et reste jusqu'à « Compris » (ou la prochaine étape capturée).
  *  3. Le signalement ne s'affiche qu'une fois : il a disparu après un rechargement.
  *  4. Un clic sans changement de page reste capturé, sans avertissement.
@@ -95,6 +96,8 @@ const MISSED = 'La dernière étape n’a pas été capturée';
           // Recette UX du lot 8 : un raté porte l'icône circle-alert, en couleur d'avertissement
           alertIcon: !!c.querySelector('.th.warn svg.lucide-circle-alert'),
           button: c.querySelector('button')?.textContent.trim(),
+          // A1 : adresse de la page quittée, sous le texte
+          note: c.querySelector('.nt')?.textContent.trim() ?? '',
         };
       });
     /** Appui de `hold` ms sur le lien « Suivant », puis arrivée sur la page 2 et délai de vérification. */
@@ -166,7 +169,12 @@ const MISSED = 'La dernière étape n’a pas été capturée';
   c = await t.card();
   const captured = st.steps === 1 && caps.length === 1 && caps[0].url.endsWith('/page');
   const told =
-    st.steps === 0 && c?.title === MISSED && c?.sub === 'Refaites le clic.' && c?.role === 'status';
+    st.steps === 0 &&
+    c?.title === MISSED &&
+    // A1 : la page a changé avant l'image, la carte dit où revenir
+    c?.sub === 'La page a changé avant l’image. Revenez à la page précédente et refaites le clic.' &&
+    c?.note === 'localhost:54400/page' &&
+    c?.role === 'status';
   ok(
     captured !== told,
     `appui de 0 ms : étape capturée, ou signalée sur la page suivante, jamais perdue en silence (${captured ? 'capturée' : told ? 'signalée' : 'PERDUE'} ; ${st.steps} étape ; carte ${JSON.stringify(c)})`,

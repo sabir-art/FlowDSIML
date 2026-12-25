@@ -210,6 +210,83 @@ require('./build-app-url.cjs')();
       log.filter((l) => l.u.startsWith('/storage/v1/object/captures/')).length === nUploadsBefore,
     'annuler efface les captures locales sans rien envoyer',
   );
+
+  // A4 : aucune donnée repérée, l'envoi part seul (L60 §3). L'onglet de vérification ne dit plus « rien n'a
+  // encore quitté votre navigateur » ni « aucune image n'est envoyée avant votre validation »
+  const site = require('http').createServer((q, r) => {
+    r.writeHead(200, { 'content-type': 'text/html' });
+    r.end(
+      '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Page sans donnée</title></head><body><h1>Bienvenue</h1><button id="b">Continuer</button></body></html>',
+    );
+  });
+  await new Promise((r) => site.listen(0, r));
+  const SITE = `http://localhost:${site.address().port}`;
+  const ctx2 = await chromium.launchPersistentContext(
+    require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'fd-ext-')),
+    {
+      headless: true,
+      locale: 'fr-FR',
+      channel: 'chromium',
+      args: [
+        `--disable-extensions-except=${require('path').resolve(__dirname, '../.output/chrome-mv3')}`,
+        `--load-extension=${require('path').resolve(__dirname, '../.output/chrome-mv3')}`,
+      ],
+    },
+  );
+  // L'envoi dure assez pour lire l'écran pendant qu'il a lieu
+  await ctx2.route('**/rest/v1/steps**', async (route) => {
+    await new Promise((r) => setTimeout(r, 2500));
+    return route.fallback();
+  });
+  let [sw2] = ctx2.serviceWorkers();
+  if (!sw2) sw2 = await ctx2.waitForEvent('serviceworker');
+  const page2 = await ctx2.newPage();
+  await page2.goto(SITE);
+  const popup2 = await ctx2.newPage();
+  await popup2.goto(`chrome-extension://${sw2.url().split('/')[2]}/popup.html`);
+  await popup2.fill('#email', 'a@b.c');
+  await popup2.fill('#password', 'x');
+  await popup2.click('button[form=login]');
+  await popup2.waitForSelector('#setup:not([hidden])');
+  const tab2 = await popup2.evaluate(async (u) => (await chrome.tabs.query({ url: `${u}/*` }))[0].id, SITE);
+  await popup2.evaluate(
+    (tabId) =>
+      chrome.runtime.sendMessage({
+        type: 'fd:start',
+        workspaceId: '11111111-1111-1111-1111-111111111111',
+        title: 'Sans donnée',
+        tabId,
+      }),
+    tab2,
+  );
+  await page2.bringToFront();
+  await page2.waitForSelector('[data-fd-ui]');
+  await page2.waitForTimeout(800);
+  await page2.click('#b', { delay: 100 });
+  await page2.waitForTimeout(2000);
+  const review2P = ctx2.waitForEvent('page', (p) => p.url().includes('/review.html'));
+  await popup2.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
+  const review2 = await review2P;
+  await review2.waitForFunction(() => document.querySelector('#send')?.disabled, null, { timeout: 15000 });
+  const auto = await review2.evaluate(() => ({
+    sousTitre: document.querySelector('#subtitle').textContent.trim(),
+    bandeau: document
+      .querySelector('#summary')
+      .textContent.replace(/\u00a0/g, ' ')
+      .trim(),
+    // Vraiment absente de l'écran, pas seulement marquée cachée
+    mention: document.querySelector('#privacy').getBoundingClientRect().height === 0,
+    bouton: document.querySelector('#send').textContent.trim(),
+  }));
+  ok(
+    auto.sousTitre === 'Sans donnée · 1 capture' &&
+      auto.bandeau === 'Aucune donnée personnelle repérée : l’envoi a commencé.' &&
+      auto.mention &&
+      /^Envoi/.test(auto.bouton),
+    `A4, envoi automatique : plus de « rien n’a encore quitté votre navigateur », le bandeau dit que l’envoi a commencé (${JSON.stringify(auto)})`,
+  );
+  await ctx2.close();
+  site.close();
 })().catch((e) => {
   console.error(e);
   process.exit(1);
