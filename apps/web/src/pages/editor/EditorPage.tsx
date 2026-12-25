@@ -111,6 +111,7 @@ function stepsClosedBefore() {
 }
 import { PresentDialog } from '../present/PresentDialog';
 import { ONE_LANGUAGE } from '../../lib/uneLangue';
+import { closeRemoveToast } from './useRemoveStep';
 import { FindBar } from './FindBar';
 import { ShortcutsDialog, isMac } from '../../components/ShortcutsDialog';
 import type { Manifest } from '@flowdsiml/manifest';
@@ -384,6 +385,16 @@ export function EditorPage() {
   };
   const panelRef = useRef(panel);
   panelRef.current = panel;
+  /** Ctrl Z, Ctrl Maj Z et leurs boutons : la notification dit ce qui a été défait ou refait ; l'étape revenue s'affiche. */
+  const stepHistory = async (redo: boolean) => {
+    const done = await (redo ? editor.redo() : editor.undo());
+    if (!done) return;
+    if (done.struct) setSelection({ kind: 'step' });
+    closeRemoveToast(done.id);
+    if (done.index !== null) setIndex(done.index);
+    const what = t(`editor.undoWhat.${done.what.key}`, done.what.params);
+    toast(t(redo ? 'editor.redone' : 'editor.undone', { what }));
+  };
   // L26-02 : les articles « Sur cette page » de l'aide suivent l'outil ouvert
   const help = useHelp();
   const setHelpTab = help?.setEditorTab;
@@ -604,13 +615,12 @@ export function EditorPage() {
       // Annuler / rétablir (le champ en cours de saisie garde son propre Ctrl Z)
       if (mod && key === 'z' && !readOnly) {
         e.preventDefault();
-        if (e.shiftKey) editor.redo();
-        else editor.undo();
+        void stepHistory(e.shiftKey);
         return;
       }
       if (mod && key === 'y' && !readOnly) {
         e.preventDefault();
-        editor.redo();
+        void stepHistory(true);
         return;
       }
       // r013 : étape provisoire affichée : rien à modifier, déplacer ni supprimer ; Échap revient à la démo
@@ -1098,7 +1108,7 @@ export function EditorPage() {
               aria-label={t('editor.undo')}
               title={`${t('editor.undo')} (${isMac ? '⌘' : 'Ctrl'} Z)`}
               disabled={readOnly || !editor.canUndo}
-              onClick={() => editor.undo()}
+              onClick={() => void stepHistory(false)}
             >
               <Undo2 aria-hidden="true" />
             </button>
@@ -1108,7 +1118,7 @@ export function EditorPage() {
               aria-label={t('editor.redo')}
               title={`${t('editor.redo')} (${isMac ? '⌘' : 'Ctrl'} ${t('editor.keys.shift')} Z)`}
               disabled={readOnly || !editor.canRedo}
-              onClick={() => editor.redo()}
+              onClick={() => void stepHistory(true)}
             >
               <Redo2 aria-hidden="true" />
             </button>

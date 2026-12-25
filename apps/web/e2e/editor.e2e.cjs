@@ -201,7 +201,7 @@ const SHOTS = process.env.SHOTS_DIR;
   const delForm = page.getByRole('dialog', { name: 'Supprimer ce formulaire ?' });
   await delForm.waitFor();
   ok(
-    /Le formulaire et (son champ|ses \d+\schamps) sont retirés de la démo\. Les réponses déjà reçues restent dans Leads\. Vous pourrez annuler juste après, depuis la notification\./.test(
+    /Le formulaire et (son champ|ses \d+\schamps) sont retirés de la démo\. Les réponses déjà reçues restent dans Leads\. Vous pourrez annuler avec Ctrl Z\./.test(
       await delForm.innerText(),
     ) &&
       (await delForm.getByRole('button', { name: 'Supprimer le formulaire' }).count()) === 1 &&

@@ -80,6 +80,18 @@ const SHOTS = process.env.SHOTS_DIR;
       .analyze();
     ok(!axe.violations.length, `axe : ${axe.violations.map((v) => v.id).join(', ') || '0 violation'}`);
 
+    // Les contours et les étiquettes n'existent que dans l'éditeur
+    await page.getByRole('radio', { name: 'Aperçu' }).click();
+    const lecteur = page.frameLocator('dialog[open] iframe');
+    await lecteur.locator('img').first().waitFor();
+    ok(
+      (await lecteur.locator('[class*=detect], [class*=alert]').count()) === 0 &&
+        !/Flouter|Donnée non floutée/.test(await lecteur.locator('body').innerText()),
+      'Aperçu : ni contour ni étiquette',
+    );
+    await page.keyboard.press('Escape');
+    await page.locator('dialog[open]').waitFor({ state: 'detached' });
+
     await label.getByRole('button', { name: 'Flouter' }).click();
     await label.waitFor({ state: 'detached' });
     await jusqua(() => e1.blurs.length === 1);

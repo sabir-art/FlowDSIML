@@ -4162,3 +4162,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : au-delà de 3 données sur l'étape, les étiquettes s'ouvrent au survol ou au focus ; le contour reste.
 - Décidé seul : « Ignorer » s'annule avec Ctrl Z, et le bilan dit « 1 détection ignorée », aussi dans la version gardée.
 - Une image remplacée efface les données repérées sur l'ancienne ; elle compte déjà comme « image importée non vérifiée ».
+
+## Annuler et rétablir : toutes les actions, nommées (25/12)
+
+- Règle UX : Ctrl Z défait la dernière action, quelle qu'elle soit, et l'annonce. L'historique garde maintenant les étapes
+  (ajout, copie, collage, import, capture, déplacement, suppression), les hotspots, les chapitres, le formulaire supprimé et
+  l'image remplacée (`history/undoHistory.ts`, écritures dans `useDemoEditor.ts`).
+- Une étape supprimée à la main va à la corbeille de 30 jours déjà utilisée par l'assistant, au lieu d'être effacée tout de
+  suite. Elle revient avec ses commentaires et son contenu du moment.
+- Une action de structure à la fois : Ctrl Z attend la précédente. Refusée par le serveur, elle reste la prochaine à défaire.
+- « Annuler » d'une notification ne défait que son action, même si d'autres ont suivi.
+- Décidé seul : ajouter puis poser un formulaire reste deux actions ; seule sa pose se défait avec Ctrl Z. Les variables de
+  l'espace, visibles dans les autres démos, et les actions de structure de l'assistant, qui ont leur propre « Annuler », n'y
+  sont pas.

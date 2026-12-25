@@ -1,7 +1,7 @@
 import { displayAddress } from '@flowdsiml/core';
 import { autoAlt, isAutoAlt } from '../fileTitle';
 import { VoiceFields } from '../voice/VoiceFields';
-import { useConfirm } from '../../../components/ConfirmDialog';
+import { useRemoveStep } from '../useRemoveStep';
 import {
   ArrowUpRight,
   LocateFixed,
@@ -60,7 +60,7 @@ export function StepPanel({
   section: 'step' | 'cta' | 'voice' | 'next' | 'zoom' | 'image';
 }) {
   const { t } = useTranslation();
-  const [dialog, ask] = useConfirm();
+  const removeStep = useRemoveStep(editor, (i) => onSelectStep?.(i));
   const zoom = asZoom(step.zoom);
   const zoomExtra = (step.zoom ?? {}) as { transition?: 'smooth' | 'instant'; keep?: boolean };
   const setZoom = (p: Record<string, unknown>) =>
@@ -114,7 +114,6 @@ export function StepPanel({
 
   return (
     <div className="sp-panel">
-      {dialog}
       {section === 'step' && (
         <>
           {/* INSPECTOR-01 v1.1 (Position sérielle, Pareto) : la bulle en tête, modifiable sur place */}
@@ -573,20 +572,13 @@ export function StepPanel({
               </span>
             </div>
           </Section>
-          {/* L48-E §3 : « Supprimer l'étape » en pied du panneau Étape, avec confirmation */}
+          {/* « Supprimer l'étape » en pied du panneau Étape : comme le menu de la liste, sans fenêtre, avec « Annuler » */}
           {!readOnly && (
             <div className="sp-foot">
               <button
                 type="button"
                 className="fd-btn fd-btn--ghost sp-delete"
-                onClick={() => {
-                  void ask({
-                    title: t('editor.confirmDeleteStep'),
-                    body: t('editor.confirmDeleteStepBody'),
-                    confirmLabel: t('common.delete'),
-                    danger: true,
-                  }).then((yes) => yes && void editor.deleteStep(step.id));
-                }}
+                onClick={() => void removeStep(step.id, index)}
               >
                 <Trash2 aria-hidden="true" />
                 {t('editor.deleteStep')}

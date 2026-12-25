@@ -1,0 +1,208 @@
+/**
+ * Point 1 du parcours d'un auteur régulier (docs/ux/audit/passage-auteur-regulier-2026-12-25) : Ctrl Z défait la dernière
+ * action, quelle qu'elle soit, dans l'ordre, et dit ce qu'il défait. Données fictives.
+ *  1. suppression depuis le panneau : sans fenêtre, notification avec « Annuler », Ctrl Z ;
+ *  2. texte, duplication, ajout, déplacement, hotspot : défaits puis refaits un par un, sans en sauter ;
+ *  3. ce qui a été écrit dans une étape ajoutée revient avec elle ;
+ *  4. « Annuler » d'une notification après une autre action ; refus du serveur : rien n'est perdu.
+ * Usage : [SHOTS_DIR=…] node e2e/annuler-etapes.e2e.cjs
+ */
+const { chromium } = require('playwright');
+const { install, seed } = require('./fake-supabase.cjs');
+const { jusqua } = require('./_calme.cjs');
+const APP = process.env.APP_URL || 'http://localhost:5173';
+const SHOTS = process.env.SHOTS_DIR;
+
+(async () => {
+  const b = await chromium.launch();
+  const errors = [];
+  const ok = (c, l) => {
+    console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
+    if (!c) process.exitCode = 1;
+  };
+  const ouvre = async () => {
+    const s = seed();
+    const page = await (
+      await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' })
+    ).newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    await install(page, s);
+    await page.goto(`${APP}/#/demos/${s.tables.demos[0].id}/edit`);
+    await page.getByRole('button', { name: 'Actions de l’étape 3' }).waitFor();
+    /** Étapes à l'écran et en base, dans l'ordre. */
+    const ecran = () => page.locator('.rail-name').allInnerTexts();
+    const base = () =>
+      [...s.tables.steps]
+        .filter((x) => x.demo_id === s.tables.demos[0].id)
+        .sort((x, y) => x.position - y.position)
+        .map((x) => x.title);
+    const vaut = async (attendu, label) => {
+      const bon = async () =>
+        (await ecran()).join('|') === attendu.join('|') && base().join('|') === attendu.join('|');
+      await jusqua(bon);
+      ok(await bon(), `${label} (${(await ecran()).join(' | ')} ; base : ${base().join(' | ')})`);
+    };
+    const dit = async (texte) => {
+      const t = page.locator('.toast', { hasText: texte }).last();
+      const vu = await t.waitFor({ timeout: 5000 }).then(
+        () => true,
+        () => false,
+      );
+      ok(vu, `annonce « ${texte} »`);
+    };
+    const annule = () => page.keyboard.press('Control+z');
+    const refait = () => page.keyboard.press('Control+Shift+z');
+    const menu = async (n, item) => {
+      await page.getByRole('button', { name: `Actions de l’étape ${n}` }).click();
+      await page.getByRole('menuitem', { name: item }).click();
+    };
+    const etape = (nom) =>
+      page.locator('.steplist, .rail').getByRole('button', { name: nom }).first().click();
+    return { page, s, vaut, dit, annule, refait, menu, etape };
+  };
+  const DEPART = ['Écran 1', 'Écran 2', 'Merci !'];
+
+  // ───────────────────────── 1. Suppression depuis le panneau ─────────────────────────
+  {
+    const { page, s, vaut, dit, annule, refait } = await ouvre();
+    await page.getByRole('button', { name: 'Supprimer l’étape' }).click();
+    await vaut(['Écran 2', 'Merci !'], 'panneau : l’étape part tout de suite');
+    ok((await page.locator('dialog[open]').count()) === 0, 'aucune fenêtre de confirmation');
+    await dit('Étape 1 supprimée');
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/annuler-suppression.png` });
+    await annule();
+    await vaut(DEPART, 'Ctrl Z : l’étape revient à sa place');
+    await dit('Annulé : suppression de l’étape 1');
+    ok(
+      s.tables.hotspots.some((h) => h.step_id === 's1') &&
+        (await page.locator('.canvas-hotspot').count()) === 1,
+      'son hotspot revient avec elle, et elle s’affiche',
+    );
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/annuler-retour.png` });
+    await refait();
+    await vaut(['Écran 2', 'Merci !'], 'Ctrl Maj Z : supprimée de nouveau');
+    await dit('Rétabli : suppression de l’étape 1');
+    await annule();
+    await vaut(DEPART, 'et Ctrl Z la remet encore');
+    await page.context().close();
+  }
+
+  // ───────────────────────── 2. Dans l'ordre, sans rien sauter ─────────────────────────
+  {
+    const { page, s, vaut, dit, annule, refait, menu } = await ouvre();
+    await page.getByLabel('Nom', { exact: true }).fill('Accueil');
+    await page.keyboard.press('Tab');
+    await vaut(['Accueil', 'Écran 2', 'Merci !'], 'texte : titre changé');
+    await menu(1, /^Dupliquer/);
+    await vaut(['Accueil', 'Accueil', 'Écran 2', 'Merci !'], 'duplication');
+    await page.getByRole('button', { name: 'Ajouter une étape' }).click();
+    await page.getByRole('menuitem', { name: 'Étape texte' }).click();
+    await vaut(['Accueil', 'Accueil', 'Nouvelle étape', 'Écran 2', 'Merci !'], 'ajout d’une étape texte');
+    await menu(3, /^Monter/);
+    await vaut(['Accueil', 'Nouvelle étape', 'Accueil', 'Écran 2', 'Merci !'], 'déplacement');
+    const spots = () => s.tables.hotspots.length;
+    const avant = spots();
+    await page.getByRole('button', { name: 'Actions de l’étape 4' }).locator('xpath=ancestor::li[1]').click();
+    await page.locator('[data-tool="hotspots"]').click();
+    await page.getByRole('button', { name: 'Ajouter un hotspot' }).last().click();
+    await jusqua(() => spots() === avant + 1);
+    ok(spots() === avant + 1, 'hotspot ajouté');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => document.activeElement?.blur());
+
+    await annule();
+    await jusqua(() => spots() === avant);
+    ok(spots() === avant, 'Ctrl Z 1 : le hotspot part');
+    await dit('Annulé : ajout du hotspot');
+    await annule();
+    await vaut(['Accueil', 'Accueil', 'Nouvelle étape', 'Écran 2', 'Merci !'], 'Ctrl Z 2 : ordre remis');
+    await dit('Annulé : déplacement de l’étape 3');
+    await annule();
+    await vaut(['Accueil', 'Accueil', 'Écran 2', 'Merci !'], 'Ctrl Z 3 : étape texte retirée');
+    await dit('Annulé : ajout de l’étape 3');
+    await annule();
+    await vaut(['Accueil', 'Écran 2', 'Merci !'], 'Ctrl Z 4 : copie retirée');
+    await dit('Annulé : duplication de l’étape 1');
+    await annule();
+    await vaut(DEPART, 'Ctrl Z 5 : titre remis');
+    await dit('Annulé : titre de l’étape 1');
+    ok(
+      await page.getByRole('button', { name: 'Annuler', exact: true }).first().isDisabled(),
+      'plus rien à annuler : bouton inactif',
+    );
+    // Cinq fois de suite, sans attendre : chaque action attend la précédente
+    for (let i = 0; i < 5; i++) await refait();
+    await vaut(
+      ['Accueil', 'Nouvelle étape', 'Accueil', 'Écran 2', 'Merci !'],
+      'Ctrl Maj Z cinq fois de suite : tout est refait, dans l’ordre',
+    );
+    await jusqua(() => spots() === avant + 1);
+    ok(spots() === avant + 1, 'le hotspot aussi');
+    await page.context().close();
+  }
+
+  // ───────────────────────── 3. Contenu écrit depuis l'ajout ─────────────────────────
+  {
+    const { page, vaut, annule, refait } = await ouvre();
+    await page.getByRole('button', { name: 'Ajouter une étape' }).click();
+    await page.getByRole('menuitem', { name: 'Étape texte' }).click();
+    await vaut(['Écran 1', 'Nouvelle étape', 'Écran 2', 'Merci !'], 'étape texte ajoutée');
+    await page.getByLabel('Titre', { exact: true }).fill('Bienvenue');
+    await page.keyboard.press('Tab');
+    await vaut(['Écran 1', 'Bienvenue', 'Écran 2', 'Merci !'], 'titre écrit');
+    await annule();
+    await annule();
+    await vaut(DEPART, 'deux Ctrl Z : titre, puis étape');
+    await refait();
+    await refait();
+    await vaut(['Écran 1', 'Bienvenue', 'Écran 2', 'Merci !'], 'deux Ctrl Maj Z : l’étape, puis son titre');
+    await page.context().close();
+  }
+
+  // ───────────────────────── 4. Notification après une autre action, refus du serveur ─────────────────────────
+  {
+    const { page, vaut, annule, menu, dit } = await ouvre();
+    await menu(1, /^Supprimer/);
+    await vaut(['Écran 2', 'Merci !'], 'menu : étape 1 supprimée');
+    await page.getByLabel('Nom', { exact: true }).fill('Fiche');
+    await page
+      .locator('.toast', { hasText: 'Étape 1 supprimée' })
+      .getByRole('button', { name: 'Annuler' })
+      .click();
+    await vaut(
+      ['Écran 1', 'Fiche', 'Merci !'],
+      '« Annuler » de la notification : le titre écrit depuis est gardé',
+    );
+    await page.evaluate(() => document.activeElement?.blur());
+    await annule();
+    await vaut(DEPART, 'Ctrl Z défait ensuite le titre');
+
+    await menu(2, /^Supprimer/);
+    await vaut(['Écran 1', 'Merci !'], 'étape 2 supprimée');
+    await page.route('**/rpc/restore_step', (r) =>
+      r.fulfill({
+        status: 500,
+        headers: { 'access-control-allow-origin': '*' },
+        contentType: 'application/json',
+        body: '{"message":"indisponible"}',
+      }),
+    );
+    await annule();
+    await page.waitForTimeout(500);
+    ok(
+      await page.getByRole('button', { name: 'Annuler', exact: true }).first().isEnabled(),
+      'refus du serveur : l’action reste à défaire',
+    );
+    await page.unroute('**/rpc/restore_step');
+    await annule();
+    await vaut(DEPART, 'second essai : l’étape revient');
+    await dit('Annulé : suppression de l’étape 2');
+    await page.context().close();
+  }
+
+  ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
+  await b.close();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

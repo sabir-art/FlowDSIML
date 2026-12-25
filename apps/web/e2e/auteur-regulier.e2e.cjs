@@ -3,7 +3,7 @@
  * Analytics, les Paramètres et l'équipe. Données fictives.
  *  1. liste des démos : « Déplacer » ne bouge rien avant sa confirmation ; la carte archivée ou supprimée ne perd pas le
  *     focus sur la page ;
- *  2. éditeur : recherche sans boucle de rendu, suppression d'étape expliquée, assistant désactivé entier dans son
+ *  2. éditeur : recherche sans boucle de rendu (suppression d'étape : annuler-etapes), assistant désactivé entier dans son
  *     panneau et focus sur le titre ;
  *  3. Paramètres : fenêtre « Nouvelle variable » à sa taille, fil d'Ariane sans doublon, focus sur le bilan d'invitation ;
  *  4. 390 px : onglet du menu « Plus » visible, « Exporter » du Temps réel et titre du quiz dans la page.
@@ -110,15 +110,6 @@ const SHOTS = process.env.SHOTS_DIR;
     ok(true, 'recherche : résultats comptés, sans boucle de rendu (voir les erreurs, en fin de test)');
     await shot(page, 'recherche');
     await page.keyboard.press('Escape');
-
-    await page.getByRole('button', { name: 'Supprimer l’étape' }).click();
-    const d = page.locator('dialog[open]');
-    ok(
-      /Cette action est définitive\./.test(await d.innerText()),
-      'supprimer une étape : la fenêtre dit ce qui est perdu',
-    );
-    await d.getByRole('button', { name: 'Annuler' }).click();
-    await d.waitFor({ state: 'detached' });
 
     await page.locator('[data-tool="assistant"]').click();
     await page.getByText('L’assistant est désactivé pour cet espace.').waitFor();
