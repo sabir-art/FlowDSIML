@@ -412,7 +412,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const onbAdmin = ws.role === 'owner' || ws.role === 'admin';
   const onbProgress = onboardingProgress(onb.state, onbAdmin, can('demo.edit'));
   // Espace tout neuf (aucune étape faite) : ouvert à la première visite du propriétaire ou d'un admin
-  const [onbOpen, setOnbOpen, onbResumed] = useOnboardingOpen(ws.id, onbAdmin && onbProgress?.n === 0);
+  const [onbOpen, setOnbOpen, onbResumed] = useOnboardingOpen(ws.id, onbAdmin && onbProgress?.n === 0, !wide);
   const closeOnb = useCallback(() => setOnbOpen(false), [setOnbOpen]);
   useMainBusy((!demos || !onb.ready || sk.phase !== 'content') && !loadError);
   const retry = () => {
@@ -1671,6 +1671,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
               onCapture={openNew}
               latestDemoId={demos[0]?.id ?? null}
               publishedDemoId={demos.find((d) => d.status === 'published')?.id ?? null}
+              createShown={demos.length === 0 && editable}
             />
           )}
           {example && (

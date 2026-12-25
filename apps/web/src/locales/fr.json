@@ -4987,6 +4987,7 @@
     "buttonAria_one": "Prise en main {{count}}/{{total}}, {{count}} étape sur {{total}}",
     "buttonAria_other": "Prise en main {{count}}/{{total}}, {{count}} étapes sur {{total}}",
     "nextKicker": "Prochaine étape",
+    "captureLeft": "Commencez par votre première démo, à gauche",
     "todo": "À faire ensuite",
     "soonOnly": "Bientôt disponible",
     "doneList": "Terminées",

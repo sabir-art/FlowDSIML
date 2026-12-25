@@ -4020,3 +4020,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Inscription : focus sur « Vérifiez votre boîte mail » ; « Renvoyer l'e-mail » garde le focus pendant l'envoi, comme
   dans la connexion.
 - Recherche des Paramètres sous 768 px : le raccourci clavier n'est plus affiché, comme dans Démos.
+
+## ON-01 : la « Prise en main » ne couvre plus l'accueil (25/12)
+
+- Règle UX : à 390 px, le panneau ne s'ouvre pas seul ; à droite de la page, sa carte ne répète pas « Nouvelle démo ».
+- Décidé seul : la règle vaut sous 1 024 px, là où le panneau est un tiroir qui couvre la page. Son ouverture n'y est pas
+  gardée. En tiroir, la carte garde son bouton : l'état vide est caché derrière.
