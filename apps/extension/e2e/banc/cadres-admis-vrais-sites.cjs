@@ -11,7 +11,8 @@
  *  - à la relecture : les cadres présents, leur taille à l'écran, et les demandes qui sortent.
  *
  * Hors CI (réseau). Rien de payant, aucune connexion. Les images restent hors du dépôt (SHOTS_DIR).
- * Usage : node e2e/banc/cadres-admis-vrais-sites.cjs [SHOTS_DIR=…] [RAPPORT=…]   (build WXT_E2E=1, faux Supabase)
+ * Usage : node e2e/banc/cadres-admis-vrais-sites.cjs [SITES=bootstrap,uikit] [CHUNKS=1] [SHOTS_DIR=…] [RAPPORT=…]
+ *   (build WXT_E2E=1, faux Supabase). CHUNKS=1 allume aussi les scripts chargés à la demande (L23).
  */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -90,7 +91,7 @@ async function capturer(site) {
     await popup.evaluate(
       async (a) => {
         await chrome.storage.local.set({ 'fd.htmlKind': 'sandbox', 'fd.htmlNoticeOk': true });
-        await chrome.storage.session.set({ 'fd.e2e.liveEmbeds': true });
+        await chrome.storage.session.set({ 'fd.e2e.liveEmbeds': true, 'fd.e2e.liveChunks': a.chunks });
         return chrome.runtime.sendMessage({
           type: 'fd:start',
           workspaceId: a.WS,
@@ -99,7 +100,7 @@ async function capturer(site) {
           mode: 'html',
         });
       },
-      { WS, tabId },
+      { WS, tabId, chunks: process.env.CHUNKS === '1' },
     );
     await page.bringToFront();
     const status = () => popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:status' }));
@@ -152,6 +153,7 @@ async function relire(b, live, shot, outils) {
     html: live.html,
     scripts: live.scripts,
     modules: live.modules,
+    ...(live.chunks ? { chunks: live.chunks } : {}),
     responses: live.responses,
   });
   await page.evaluate((d) => (document.getElementById('f').srcdoc = d), doc);
@@ -226,7 +228,8 @@ async function relire(b, live, shot, outils) {
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   const b = await chromium.launch();
   const rapport = [];
-  for (const site of SITES) {
+  const choisis = SITES.filter((x) => !process.env.SITES || process.env.SITES.split(',').includes(x.id));
+  for (const site of choisis) {
     const r = { site: site.id, url: site.url };
     try {
       const c = await capturer(site);
@@ -260,6 +263,9 @@ async function relire(b, live, shot, outils) {
         copieFixeKo: Math.round((c.copie ?? '').length / 1024),
         cadresDansLaCopieFixe: ((c.copie ?? '').match(/<iframe[^>]*>/g) ?? []).length,
       };
+      // Scripts gardés : adresses, pour savoir si un lecteur créé par un script pourra être rejoué
+      r.scripts = (c.vivant.scripts ?? []).map((x) => String(x.source).slice(0, 90));
+      r.chunks = c.vivant.chunks ? c.vivant.chunks.map((x) => String(x.url).slice(0, 90)) : null;
       r.relecture = await relire(b, c.vivant, SHOTS ? path.join(SHOTS, `${site.id}-relecture.png`) : null, {
         buildLiveHost,
         FRAME_SANDBOX,
