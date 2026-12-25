@@ -266,8 +266,11 @@ require('./build-app-url.cjs')();
     await page2.bringToFront();
     await page2.waitForSelector('[data-fd-ui]');
     await page2.waitForTimeout(800);
-    await page2.click('#b', { delay: 100 });
-    await page2.waitForTimeout(2000);
+    // Trois captures quand l'envoi doit pouvoir être arrêté en route, une seule pour le cas d'erreur
+    for (let i = 0; i < (cas === 'envoi' ? 3 : 1); i++) {
+      await page2.click('#b', { delay: 100 });
+      await page2.waitForTimeout(1800);
+    }
     const review2P = ctx2.waitForEvent('page', (p) => p.url().includes('/review.html'));
     await popup2.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
     const review2 = await review2P;
@@ -304,11 +307,61 @@ require('./build-app-url.cjs')();
       continue;
     }
     ok(
-      auto.sousTitre === 'Sans donnée · 1 capture' &&
+      auto.sousTitre === 'Sans donnée · 3 captures' &&
         auto.bandeau === 'Aucune donnée personnelle repérée : l’envoi a commencé.' &&
         auto.mention &&
         /^Envoi/.test(auto.bouton),
       `A4, envoi automatique : plus de « rien n’a encore quitté votre navigateur », le bandeau dit que l’envoi a commencé (${JSON.stringify(auto)})`,
+    );
+    // A4-b : pendant l'envoi automatique, les outils sont inactifs et l'auteur peut arrêter l'envoi
+    const outils = await review2.evaluate(() => ({
+      flouter: document.querySelector('#blur-all').getAttribute('aria-disabled'),
+      cadres: [...document.querySelectorAll('#caps-list [data-frame]')].every(
+        (b) => b.getAttribute('aria-disabled') === 'true',
+      ),
+      aide: document
+        .querySelector('#add-hint')
+        .textContent.replace(/\u00a0/g, ' ')
+        .trim(),
+      arreter: document.querySelector('#cancel').textContent.trim(),
+      actif: !document.querySelector('#cancel').disabled,
+    }));
+    ok(
+      outils.flouter === 'true' &&
+        outils.cadres &&
+        outils.aide ===
+          'L’envoi est en cours : les captures ne peuvent plus être modifiées ici. Vous pourrez les reprendre dans l’éditeur.' &&
+        outils.arreter === 'Arrêter l’envoi' &&
+        outils.actif,
+      `A4-b, pendant l’envoi automatique : outils inactifs, ligne d’aide, « Arrêter l’envoi » (${JSON.stringify(outils)})`,
+    );
+    // Tracer une zone ne fait plus rien
+    const boite = await review2.locator('#stage').boundingBox();
+    await review2.mouse.move(boite.x + 40, boite.y + 40);
+    await review2.mouse.down();
+    await review2.mouse.move(boite.x + 200, boite.y + 160);
+    await review2.mouse.up();
+    const zones = await review2.locator('#stage .rv-zone, #stage .rv-draft').count();
+    ok(zones === 0, `A4-b : glisser sur la capture ne trace plus de zone (${zones})`);
+    await review2.click('#cancel');
+    await review2.waitForFunction(() => !document.querySelector('#send').disabled, null, { timeout: 30000 });
+    const stop = await review2.evaluate(() => ({
+      bandeau: document
+        .querySelector('#summary')
+        .textContent.replace(/\u00a0/g, ' ')
+        .trim(),
+      erreur: !document.querySelector('#error').hidden,
+      bouton: document.querySelector('#send').textContent.trim(),
+      annuler: document.querySelector('#cancel').textContent.trim(),
+      url: location.href.includes('/review.html'),
+    }));
+    ok(
+      /^Vous avez arrêté l’envoi après [12] images? sur 3\.$/.test(stop.bandeau) &&
+        !stop.erreur &&
+        stop.bouton === 'Réessayer' &&
+        stop.annuler === 'Annuler la capture' &&
+        stop.url,
+      `A4-b, « Arrêter l’envoi » : l’envoi s’arrête après l’image en cours, sans erreur, « Réessayer » (${JSON.stringify(stop)})`,
     );
     await ctx2.close();
   }

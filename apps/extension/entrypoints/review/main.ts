@@ -185,6 +185,7 @@ async function boot() {
     // A4 : l'envoi part sans validation. Les phrases « rien n'a encore quitté votre navigateur » et « aucune
     // image n'est envoyée avant votre validation » seraient fausses : une seule phrase les remplace
     autoSending = true;
+    lockTools();
     $('subtitle').textContent = tr('subtitleAuto', { demo: target.title ?? '', count: captures.length });
     $('summary').className = 'rv-alert rv-alert--info';
     $('summary').replaceChildren(h('p', {}, tr('autoSending')));
@@ -198,6 +199,23 @@ async function boot() {
 let autoTab: number | null = null;
 /** A4 : l'envoi automatique a commencé, le bandeau le dit et ne revient pas à « Relisez vos captures ». */
 let autoSending = false;
+/**
+ * A4-b : dès que l'envoi automatique démarre, les outils de la capture (flouter, tracer une zone, cadre) sont
+ * inactifs : une modification faite ici ne partirait pas avec l'envoi. Ils le restent ensuite sur cet écran.
+ */
+let locked = false;
+/** A4-b : envoi en cours, et arrêt demandé par l'auteur (« Arrêter l'envoi »). */
+let sendingNow = false;
+let stopAsked = false;
+function lockTools() {
+  locked = true;
+  $('main').classList.add('rv-locked');
+  $('add-hint').textContent = tr('sendLocked');
+  for (const el of document.querySelectorAll<HTMLElement>(
+    '#blur-all, #caps-list [data-frame], #zones [data-toggle]',
+  ))
+    el.setAttribute('aria-disabled', 'true');
+}
 const toBar = (m: { type: 'fd:send-progress'; done: number; total: number } | { type: 'fd:send-done' }) =>
   autoTab === null
     ? undefined
@@ -250,7 +268,9 @@ function render() {
   renderStage();
   renderPanel();
   renderFrames();
-  $('send-text').textContent = sendLabel(captures.length);
+  // Pendant un envoi, le bouton garde son avancement ; outils inactifs après un envoi automatique (A4-b)
+  if (!sendingNow) $('send-text').textContent = sendLabel(captures.length);
+  if (locked) lockTools();
 }
 
 function renderRail() {
@@ -521,6 +541,7 @@ $('rail').addEventListener('click', (e) => {
 });
 $('zones').addEventListener('click', (e) => {
   const t = (e.target as HTMLElement).closest<HTMLElement>('[data-toggle]');
+  if (t && locked) return;
   if (t) return toggle(t.dataset.toggle!);
   const row = (e.target as HTMLElement).closest<HTMLElement>('[data-z]');
   if (row) {
@@ -543,6 +564,7 @@ $('zones').addEventListener('keydown', (e) => {
   }
 });
 $('blur-all').addEventListener('click', () => {
+  if (locked) return;
   const c = captures[current]!;
   c.zones.forEach((z) => (z.blur = true));
   save(c);
@@ -559,10 +581,12 @@ const rel = (e: PointerEvent) => {
   };
 };
 $('stage').addEventListener('click', (e) => {
+  if (locked) return;
   const z = (e.target as HTMLElement).closest<HTMLElement>('[data-z]');
   if (z) toggle(z.dataset.z!);
 });
 $('stage').addEventListener('pointerdown', (e) => {
+  if (locked) return;
   if ((e.target as HTMLElement).closest('[data-z]') || e.button !== 0) return;
   const p = rel(e);
   const el = h('div', { class: 'rv-draft' });
@@ -607,7 +631,14 @@ $('stage').addEventListener('pointerup', (e) => {
   render();
 });
 
-$('cancel').addEventListener('click', () => ($('confirm') as HTMLDialogElement).showModal());
+$('cancel').addEventListener('click', () => {
+  // A4-b : pendant l'envoi automatique, ce bouton arrête l'envoi (à la fin de l'image en cours)
+  if (sendingNow && autoSending) {
+    stopAsked = true;
+    return $('cancel').setAttribute('disabled', '');
+  }
+  ($('confirm') as HTMLDialogElement).showModal();
+});
 $('confirm-no').addEventListener('click', () => ($('confirm') as HTMLDialogElement).close());
 $('confirm-yes').addEventListener('click', async () => {
   await pending.clear();
@@ -619,7 +650,13 @@ $('send').addEventListener('click', async () => {
   if (!target) return;
   const send = $('send') as HTMLButtonElement;
   send.disabled = true;
-  $('cancel').setAttribute('disabled', '');
+  sendingNow = true;
+  stopAsked = false;
+  // A4-b : l'envoi automatique peut être arrêté ; un envoi validé par l'auteur garde « Annuler » inactif
+  if (autoSending) {
+    $('cancel').textContent = tr('stopSend');
+    $('cancel').removeAttribute('disabled');
+  } else $('cancel').setAttribute('disabled', '');
   $('error').hidden = true;
   const ordered = [...captures].sort((a, b) => a.order - b.order);
   // A4 : nouvel essai d'un envoi automatique arrêté : le bandeau redit que l'envoi est en cours
@@ -634,6 +671,8 @@ $('send').addEventListener('click', async () => {
       { ...target, appendTo: target.addTo?.demoId ?? target.appendTo ?? null },
       (done) => {
         arrived = done;
+        // A4-b : arrêt demandé : l'image en cours est arrivée, on s'arrête là (l'envoi reprendra d'ici)
+        if (stopAsked && done < ordered.length) throw new Error('STOPPED');
         $('send-text').textContent = tr('sending', { done, total: ordered.length });
         toBar({ type: 'fd:send-progress', done, total: ordered.length });
       },
@@ -683,10 +722,13 @@ $('send').addEventListener('click', async () => {
     await showSelf();
     location.href = editor;
   } catch (err) {
+    sendingNow = false;
+    const byAuthor = (err as Error)?.message === 'STOPPED';
     await markStopped();
     toBar({ type: 'fd:send-done' });
     await showSelf();
-    $('error').hidden = false;
+    $('cancel').textContent = tr('cancel');
+    $('error').hidden = byAuthor;
     // §8.5 : démo supprimée ou droits retirés entre-temps : message clair, les captures restent ici
     // Sinon, l'erreur du serveur est dite en français (D5), jamais affichée telle quelle
     // EXT-043-05 : sans réseau, on dit que les captures sont gardées
@@ -712,7 +754,13 @@ $('send').addEventListener('click', async () => {
         h(
           'p',
           {},
-          arrived > 0 ? tr('autoStoppedAfter', { done: arrived, total: ordered.length }) : tr('autoStopped'),
+          byAuthor
+            ? arrived > 0
+              ? tr('stoppedByYouAfter', { count: arrived, total: ordered.length })
+              : tr('stoppedByYou')
+            : arrived > 0
+              ? tr('autoStoppedAfter', { count: arrived, total: ordered.length })
+              : tr('autoStopped'),
         ),
       );
       $('send-text').textContent = tr('autoRetry');

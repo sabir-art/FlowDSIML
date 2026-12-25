@@ -9,8 +9,16 @@ const fr = {
   autoSending: 'Aucune donnée personnelle repérée\u00a0: l’envoi a commencé.',
   // A4, envoi automatique arrêté par une erreur : le bandeau ne dit plus « l'envoi a commencé »
   autoStopped: 'L’envoi s’est arrêté. Rien d’autre n’a été envoyé après l’erreur.',
-  autoStoppedAfter: 'L’envoi s’est arrêté après {{done}} images sur {{total}}.',
+  autoStoppedAfter_one: 'L’envoi s’est arrêté après {{count}} image sur {{total}}.',
+  autoStoppedAfter_other: 'L’envoi s’est arrêté après {{count}} images sur {{total}}.',
   autoRetry: 'Réessayer',
+  // A4-b : pendant l'envoi automatique, les captures ne se modifient plus ici ; l'auteur peut arrêter l'envoi
+  sendLocked:
+    'L’envoi est en cours\u00a0: les captures ne peuvent plus être modifiées ici. Vous pourrez les reprendre dans l’éditeur.',
+  stopSend: 'Arrêter l’envoi',
+  stoppedByYou: 'Vous avez arrêté l’envoi. Rien n’a été envoyé.',
+  stoppedByYouAfter_one: 'Vous avez arrêté l’envoi après {{count}} image sur {{total}}.',
+  stoppedByYouAfter_other: 'Vous avez arrêté l’envoi après {{count}} images sur {{total}}.',
   analyzing: 'Analyse des captures…',
   done: 'Analyse terminée',
   // Recette UX du lot 15 (24/12) : le bandeau suit l'état des détections, comme le bouton d'envoi.

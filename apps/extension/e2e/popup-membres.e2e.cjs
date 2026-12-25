@@ -112,13 +112,16 @@ const membres = (list) => fetch(`${MOCK}/__members`, { method: 'POST', body: JSO
       texte: b.innerText.replace(/\s+/g, ' ').trim(),
       nom: b.getAttribute('aria-label').replace(/\u00a0/g, ' '),
       icone: !!b.querySelector('svg.lucide-building-2'),
+      // A2-b : un chevron montre que la ligne s'ouvre
+      chevron: !!b.querySelector('svg.lucide-chevron-down'),
     };
   });
   ok(
     ligne.vue &&
       ligne.texte === 'Espace : Acme' &&
       ligne.nom === 'Espace actif : Acme. Changer d’espace' &&
-      ligne.icone,
+      ligne.icone &&
+      ligne.chevron,
     `A2, plusieurs espaces : l’accueil montre « Espace : Acme », bouton nommé, icône building-2 (${JSON.stringify(ligne)})`,
   );
   await popup.click('#ws-line');

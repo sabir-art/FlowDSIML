@@ -460,6 +460,14 @@ dialog::backdrop {
     padding: 10px 12px;
   }
 }
+/* A4-b : envoi automatique en cours ou arrêté : les outils de la capture sont inactifs */
+.rv-locked :is(#blur-all, #caps-list [data-frame], #zones [data-toggle]) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.rv-locked #stage {
+  cursor: default;
+}
 /* A4 : mention retirée pendant un envoi automatique */
 .rv-privacy[hidden] {
   display: none;
