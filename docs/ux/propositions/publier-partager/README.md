@@ -71,3 +71,8 @@
   - il se déplie d’office s’il contient une ligne en attention ou des images importées non vérifiées.
 - **Démo dépubliée :** elle garde le bandeau actuel.
 - **ON-01 à 390 px :** la pastille est rangée dans « ⋯ » (r109 B5). Un nouvel utilisateur ne la trouverait pas. Tant que la prise en main n’est ni finie ni fermée, l’état vide de Démos ajoute donc, sous son bouton principal, un lien texte « Prise en main · 0/6 », qui ouvre le tiroir.
+
+- **SH-02, aperçu de l’adresse (correction de la planche) :**
+  - l’aperçu montre la vraie forme, celle qui ouvre la démo : « demos.exemple/#/l/onboarding-crm-a1b2c3 » ;
+  - la planche montrait « demos.exemple/acme/… », une adresse qui n’existe pas ;
+  - règle : un aperçu d’adresse est toujours une adresse qui fonctionne si on la recopie.

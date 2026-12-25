@@ -29,3 +29,11 @@ Date : 2026-12-25.
   - Il faut un test pour ce cas.
   - Dans la planche, j'avais coché « Toute personne avec le lien » à titre d'exemple. Ce n'est pas une règle.
 - **PB-04 (P3) :** le commentaire du code donne l'exemple « ml-exemple.fr et @ml-voisine.fr ». Le « @ » doit être là pour chaque domaine : « @ml-exemple.fr et @ml-voisine.fr ». À vérifier dans le texte affiché.
+
+## Validation (CI de 7975e6b18 verte, 15 succès ; l'instantané des styles est sauté, comme d'habitude)
+
+- **b1a9f6b5, focus et « Ctrl K » :** validé. Avec 7975e6b1, le test parcours-focus est stable : l'écoute du choix de fichiers est posée dès l'ouverture.
+- **ON-01, base (bdeade1b) :** validé. ON-02, ON-03 et ON-04 arrivent dans la prochaine poussée.
+- **PB-01 (11208e31) :** validé. PB-02, PB-03 et PB-04 restent ouverts. Les choix du dev sont acceptés :
+  - l'encart des différences n'apparaît qu'à une nouvelle publication ;
+  - le bilan s'ouvre d'office s'il reste une détection non floutée ou des images importées non analysées.
