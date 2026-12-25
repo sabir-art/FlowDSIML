@@ -2500,6 +2500,7 @@ async function install(page, state = seed()) {
             // F1 : confirmation RGPD (auteur, date) quand la publication est publique
             public_ack: a.p_ack ? { by: state.user.id, at: new Date().toISOString(), reviewed: true } : null,
           });
+          (state.drafts ??= {})[versionId] = draftOf(t, d.id);
           return json(route, 200, {
             versionId,
             number,
@@ -2594,8 +2595,27 @@ async function install(page, state = seed()) {
                 steps: v.manifest?.steps?.length ?? 0,
                 access_mode: v.access_mode ?? null,
                 online: d.status === 'published' && d.current_version_id === v.id,
+                restorable: !!(state.drafts || {})[v.id],
               })),
           );
+        }
+        // VE-02 : comme la base, le brouillon remplacé est gardé et rendu (kept) ; étapes absentes à la corbeille
+        case 'restore_version':
+        case 'restore_draft': {
+          const wanted = (state.drafts || {})[a.p_version || a.p_kept];
+          if (!wanted) return json(route, 400, { message: 'VERSION_UNAVAILABLE', code: 'P0001' });
+          if (state.versionFail)
+            return json(route, 400, { message: `VERSION_FILES:${state.versionFail}`, code: 'P0001' });
+          const kept = crypto.randomUUID();
+          state.drafts[kept] = draftOf(t, wanted.demo.id);
+          const next = structuredClone(wanted);
+          const d = t.demos.find((x) => x.id === next.demo.id);
+          for (const k of ['title', 'settings', 'sandbox', 'device', 'viewport', 'cover_path', 'theme_id'])
+            d[k] = next.demo[k];
+          d.updated_at = new Date().toISOString();
+          for (const [table, rows] of Object.entries(next.rows))
+            t[table] = [...(t[table] || []).filter((r) => r.demo_id !== d.id), ...rows];
+          return json(route, 200, { kept, voices: state.versionVoices || 0 });
         }
         case 'finalize_publication': {
           const v = t.demo_versions.find((x) => x.id === a.p_version);
@@ -3997,6 +4017,14 @@ async function install(page, state = seed()) {
     return json(route, 404, { message: 'not mocked ' + p });
   });
   return state;
+}
+
+/** VE-02 : copie du brouillon d'une démo (private.draft_of). */
+function draftOf(t, demoId) {
+  const rows = {};
+  for (const k of ['chapters', 'forms', 'steps', 'hotspots', 'quiz_questions'])
+    rows[k] = (t[k] || []).filter((r) => r.demo_id === demoId);
+  return structuredClone({ demo: t.demos.find((x) => x.id === demoId), rows });
 }
 
 /**

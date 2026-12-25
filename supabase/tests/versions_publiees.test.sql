@@ -1,7 +1,7 @@
 -- Tests pgTAP : liste des versions publiées d'une démo (20261225150000_versions_publiees.sql).
 begin;
 set search_path = public, extensions;
-select plan(9);
+select plan(12);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000019a1', 'auteur@acme.example'),
@@ -47,11 +47,16 @@ select public.unpublish_demo('00000000-0000-0000-0000-0000000019d1');
 select is((select count(*)::int from public.demo_versions_list('00000000-0000-0000-0000-0000000019d1') where online), 0,
   'publication retirée : aucune version en ligne');
 
+select is((select count(*)::int from public.demo_versions_list('00000000-0000-0000-0000-0000000019d1') where restorable), 2,
+  'chaque version a la copie de son brouillon');
+
 -- Droits
 select pg_temp.login('00000000-0000-0000-0000-0000000019a2');
 select is((select count(*)::int from public.demo_versions_list('00000000-0000-0000-0000-0000000019d1')), 0,
   'personne d''un autre espace : rien');
+select throws_ok($$select count(*) from private.demo_drafts$$, '42501', null, 'copies des brouillons : aucun accès direct');
 reset role;
+select is((select count(*)::int from private.demo_drafts where demo_id = '00000000-0000-0000-0000-0000000019d1'), 2, 'une copie par version');
 select ok(not has_function_privilege('anon', 'public.demo_versions_list(uuid)', 'execute'), 'aucun droit anonyme');
 select ok(not has_function_privilege('authenticated', 'public.demo_versions_access()', 'execute'), 'déclencheur : aucun appel direct');
 select ok((select prosecdef and proconfig::text like '%search_path=%' from pg_proc where proname = 'demo_versions_list'),

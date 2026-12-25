@@ -51,6 +51,12 @@ describe('describeEntry', () => {
       'several',
     );
   });
+  it('retour à une version publiée (VE-02)', () => {
+    expect(nom({ changes: [], key: null, at: 0, struct: { kind: 'version', n: 2, kept: 'k' } })).toEqual({
+      key: 'version',
+      params: { n: 2 },
+    });
+  });
   it('étape disparue, démo, assistant', () => {
     expect(nom(entry([change('steps', 'zz', { title: '' })])).key).toBe('other');
     expect(nom(entry([change('demos', 'd', { title: '' })])).key).toBe('demoTitle');

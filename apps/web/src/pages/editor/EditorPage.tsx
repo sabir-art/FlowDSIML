@@ -893,6 +893,8 @@ export function EditorPage() {
         <VersionsPanel
           editor={editor}
           names={names}
+          readOnly={readOnly}
+          onReverted={() => setSelection({ kind: 'step' })}
           onView={(manifest, note) => {
             setPreviewNote(note);
             setPreviewManifest(manifest);

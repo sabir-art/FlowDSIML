@@ -4226,3 +4226,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - « Voir » relit le fichier mis en ligne, avec les règles d'`open-demo` : images signées, copie fixe d'une page masquée.
 - Décidé seul : la ligne « Brouillon » suit la comparaison réelle, pas la date de modification.
 - Test : `e2e/versions-publiees.e2e.cjs`, `versions_publiees.test.sql`.
+
+## VE-02 : revenir à une version publiée (25/12)
+
+- Chaque publication garde une copie de son brouillon (`private.demo_drafts`, aucun accès direct). « Revenir à cette version »
+  la remet à la place du brouillon ; la version en ligne, son accès et ses liens ne changent pas.
+- Une version publiée avant la migration 20261225150000 n'a pas cette copie : son bouton est indisponible, avec la raison.
+- Les flous et les masques reviennent tels quels. Décidé seul : une détection « ignorée » redevient à vérifier.
+- Les étapes absentes de la version vont à la corbeille (30 jours). Le brouillon remplacé est gardé 30 jours lui aussi ;
+  « Annuler », Ctrl Z et Ctrl Maj Z y passent.
+- Décidé seul : un fichier disparu (vidéo purgée) refuse le retour et nomme l'étape ; une voix off disparue n'empêche rien, la
+  notification la signale. Les purges des vidéos et des voix ne changent pas.
+- Limite : une autre personne qui a la démo ouverte voit le changement en rechargeant, comme pour une étape supprimée.
+- Tests : `e2e/revenir-version.e2e.cjs`, `revenir_version.test.sql`.

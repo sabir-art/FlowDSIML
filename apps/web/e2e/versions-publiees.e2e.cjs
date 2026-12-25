@@ -78,11 +78,12 @@ const N = '[\\s\\u00a0\\u202f]';
   await lignes.nth(1).waitFor();
   const textes = (await lignes.allInnerTexts()).map((x) => x.replace(/\s+/g, ' ').trim());
   ok(
-    textes.length === 2 && /^Version 2 en ligne .* · Alice.* 2 étapes · .+ Voir$/.test(textes[0]),
+    textes.length === 2 &&
+      /^Version 2 en ligne .* · Alice.* 2 étapes · .+ Voir Revenir à cette version$/.test(textes[0]),
     `version en ligne en tête (${textes[0]})`,
   );
   ok(
-    /^Version 1 20 janv\..* · Ancien membre 3 étapes · .+ Voir$/.test(textes[1]),
+    /^Version 1 20 janv\..* · Ancien membre 3 étapes · .+ Voir Revenir à cette version$/.test(textes[1]),
     `version précédente (${textes[1]})`,
   );
   ok(

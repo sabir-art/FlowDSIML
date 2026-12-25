@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Eye, GitCompare } from 'lucide-react';
+import { Eye, GitCompare, Undo2 } from 'lucide-react';
 import type { Manifest } from '@flowdsiml/manifest';
 import { Button, EmptyState, StatusBadge } from '@flowdsiml/ui';
 import { intlLocale } from '@flowdsiml/core';
@@ -9,10 +9,12 @@ import { liveVersion, versionsOf } from '../api';
 import { buildDraftManifest } from '../draftManifest';
 import { publishDiff, type PublishDiff } from '../publishDiff';
 import { PublishDiffBox } from '../PublishDiffBox';
+import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { LoadError } from '../../../components/Skeleton';
 import { useToast } from '../../../components/Toast';
 import { formatDateTime } from '../../../lib/format';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
+import { keepUndoToast } from '../useRemoveStep';
 import { versionManifest } from './versionManifest';
 import './versions.css';
 
@@ -23,16 +25,22 @@ const MODES = ['link', 'password', 'invite', 'domain'];
  * VE-01 : « Versions publiées » (menu « … » de l'éditeur). En tête, le brouillon s'il diffère de la version en ligne,
  * avec le résumé des différences de la fenêtre Publier ; puis une ligne par version, de la plus récente à la plus
  * ancienne : numéro, « en ligne », date, personne, étapes, accès choisi. « Voir » l'ouvre dans l'Aperçu, en lecture seule.
+ * VE-02 : « Revenir à cette version » remplace le brouillon, après confirmation ; « Annuler » 6 s, ou Ctrl Z.
  */
 export function VersionsPanel({
   editor,
   names,
+  readOnly,
   onView,
+  onReverted,
 }: {
   editor: DemoEditor;
   /** Noms des membres, par identifiant. */
   names: Record<string, string>;
+  readOnly: boolean;
   onView: (manifest: Manifest, note: string) => void;
+  /** Le brouillon a changé en entier : la sélection peut désigner un élément qui n'existe plus. */
+  onReverted: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
@@ -44,6 +52,12 @@ export function VersionsPanel({
   const [opening, setOpening] = useState<number | null>(null);
   const [live, setLive] = useState<{ manifest: unknown; publishedAt: string } | null>(null);
   const [showDiff, setShowDiff] = useState(false);
+  // Version à reprendre ; gardée pendant la fermeture de la fenêtre, pour que son texte ne change pas
+  const [target, setTarget] = useState<VersionRow | null>(null);
+  const [asking, setAsking] = useState(false);
+  // La notification agit après un rendu : elle passe par l'éditeur à jour, pas par celui du clic
+  const latest = useRef({ editor, onReverted });
+  latest.current = { editor, onReverted };
 
   // Relue après une publication ou un retrait
   useEffect(() => {
@@ -100,6 +114,23 @@ export function VersionsPanel({
     setOpening(null);
     if (!m) return toast(t('editor.published.viewFailed'));
     onView(m, t('editor.published.banner', { n: v.number, date: day(v.published_at) }));
+  };
+
+  const revert = async (v: VersionRow) => {
+    const done = await editor.revertTo(v);
+    if (!done) return; // refusé : l'éditeur le dit dans son bandeau
+    onReverted();
+    const close = toast(
+      t('editor.published.reverted', { n: v.number }),
+      {
+        label: t('common.undo'),
+        durationMs: 6000,
+        onClick: () =>
+          void latest.current.editor.undoEntry(done.entry).then((r) => r && latest.current.onReverted()),
+      },
+      done.voices ? { detail: t('editor.published.revertedVoices', { count: done.voices }) } : undefined,
+    );
+    keepUndoToast(done.entry, close);
   };
 
   if (failed)
@@ -168,9 +199,45 @@ export function VersionsPanel({
             >
               {t('editor.published.view')}
             </Button>
+            {!readOnly && (
+              <div className="vs-row__do">
+                <Button
+                  size="sm"
+                  icon={<Undo2 />}
+                  aria-label={t('editor.published.revertOf', { n: v.number })}
+                  aria-disabled={!v.restorable || undefined}
+                  title={v.restorable ? undefined : t('editor.published.revertOld')}
+                  onClick={() => {
+                    if (!v.restorable) return;
+                    setTarget(v);
+                    setAsking(true);
+                  }}
+                >
+                  {t('editor.published.revert')}
+                </Button>
+              </div>
+            )}
           </li>
         ))}
       </ul>
+      <ConfirmDialog
+        open={asking}
+        icon={<Undo2 />}
+        title={t('editor.published.revertTitle', { n: target?.number ?? '' })}
+        body={
+          target &&
+          // « 20 janv. » finit déjà par un point
+          t('editor.published.revertBody', { n: target.number, date: day(target.published_at) }).replace(
+            '..',
+            '.',
+          )
+        }
+        confirmLabel={t('editor.published.revertOk')}
+        onConfirm={async () => {
+          if (target) await revert(target);
+        }}
+        onClose={() => setAsking(false)}
+      />
     </div>
   );
 }

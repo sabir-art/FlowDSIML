@@ -3,9 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { useToast } from '../../components/Toast';
 import type { DemoEditor } from './useDemoEditor';
 
-/** Notifications « Étape 2 supprimée » encore ouvertes, par numéro d'action. */
+/** Notifications avec « Annuler » encore ouvertes (étape supprimée, version reprise), par numéro d'action. */
 const open = new Map<number, () => void>();
-/** Étape revenue avec Ctrl Z : sa notification n'a plus rien à annuler. */
+/** Garde de quoi fermer la notification d'une action. */
+export const keepUndoToast = (entry: number, close: () => void) => void open.set(entry, close);
+/** Action défaite avec Ctrl Z : sa notification n'a plus rien à annuler. */
 export function closeRemoveToast(entry: number | undefined) {
   if (entry === undefined) return;
   open.get(entry)?.();
@@ -30,7 +32,7 @@ export function useRemoveStep(editor: DemoEditor, onBack: (index: number) => voi
       durationMs: 6000,
       onClick: () => void live.current.undoEntry(entry).then((r) => r && onBack(index)),
     });
-    open.set(entry, close);
+    keepUndoToast(entry, close);
     return true;
   };
 }

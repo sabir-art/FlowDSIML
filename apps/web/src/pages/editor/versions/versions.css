@@ -29,13 +29,18 @@
 }
 .vs-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
   padding: 12px 0;
   border-top: 1px solid var(--fd-color-border);
 }
 .vs-row:first-child {
   border-top: 0;
+}
+/* « Revenir à cette version » : sous le texte et « Voir », son libellé reste entier */
+.vs-row__do {
+  flex-basis: 100%;
 }
 .vs-row__tx {
   display: flex;

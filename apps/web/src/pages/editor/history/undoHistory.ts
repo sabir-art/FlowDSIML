@@ -35,6 +35,8 @@ export type StructOp =
   | { kind: 'chapter'; removed: boolean; row: ChapterRow; steps: string[] }
   | { kind: 'form'; removed: boolean; row: FormRow; steps: string[] }
   | { kind: 'question'; removed: boolean; row: QuestionRow }
+  /** VE-02 : brouillon remplacé par la version `n` ; `kept` : le brouillon à remettre pour défaire ou refaire. */
+  | { kind: 'version'; n: number; kept: string }
   /** Plusieurs lignes d'une même action de l'assistant (bulles, questions). */
   | { kind: 'many'; ops: StructOp[] };
 /** Une action sur plusieurs lignes ; une seule ligne : l'action simple. */
@@ -84,6 +86,7 @@ export function describeEntry(
       ? { key: `steps_${s.verb}`, params: { count: s.steps.length } }
       : { key: `step_${s.verb}`, params: { n: s.n } };
   if (s?.kind === 'move') return { key: 'step_move', params: { n: s.n } };
+  if (s?.kind === 'version') return { key: 'version', params: { n: s.n } };
   if (s?.kind === 'many') {
     const one = s.ops[0]!;
     if (one.kind !== 'hotspot' && one.kind !== 'question') return { key: 'assistant' };

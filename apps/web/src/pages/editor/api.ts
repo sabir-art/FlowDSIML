@@ -113,6 +113,10 @@ export const liveVersion = (versionId: string) =>
   supabase.from('demo_versions').select('manifest, published_at').eq('id', versionId).maybeSingle();
 /** VE-01 : versions mises en ligne, de la plus récente à la plus ancienne. */
 export const versionsOf = (demoId: string) => supabase.rpc('demo_versions_list', { p_demo: demoId });
+/** VE-02 : le brouillon d'une version remplace le brouillon ; rend `kept`, le brouillon remplacé, pour y revenir. */
+export const restoreVersion = (versionId: string) =>
+  supabase.rpc('restore_version', { p_version: versionId });
+export const restoreDraft = (kept: string) => supabase.rpc('restore_draft', { p_kept: kept });
 /** Fichier d'une version, tel qu'il a été mis en ligne. */
 export const versionFile = (demoId: string, number: number) =>
   supabase.storage.from('published').download(`${demoId}/v${number}.json`);

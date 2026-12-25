@@ -27,7 +27,9 @@ import {
   insertVariableRow,
   quizQuestionsOf,
   restoreAgentAction,
+  restoreDraft,
   restoreStep,
+  restoreVersion,
   softDeleteSteps,
   signedUrl,
   signedUrls,
@@ -317,6 +319,19 @@ export function useDemoEditor(demoId: string) {
     });
   }, []);
 
+  const fill = useCallback(
+    async (data: EditorData) => {
+      setDemo(data.demo);
+      setSteps(data.steps);
+      setHotspots(data.hotspots);
+      setChapters(data.chapters);
+      setForms(data.forms);
+      setVariables(data.variables);
+      setQuestions(data.questions);
+      await signImages(data.steps);
+    },
+    [signImages],
+  );
   const load = useCallback(async () => {
     setLoading(true);
     setLoadError(false);
@@ -336,16 +351,15 @@ export function useDemoEditor(demoId: string) {
       setLoading(false);
       return;
     }
-    setDemo(data.demo);
-    setSteps(data.steps);
-    setHotspots(data.hotspots);
-    setChapters(data.chapters);
-    setForms(data.forms);
-    setVariables(data.variables);
-    setQuestions(data.questions);
-    await signImages(data.steps);
+    await fill(data);
     setLoading(false);
-  }, [demoId, signImages]);
+  }, [demoId, fill]);
+  /** Relit la démo sans squelette : l'éditeur reste en place (VE-02). Refusé : chargement entier, jamais l'ancien contenu. */
+  const refresh = useCallback(async () => {
+    const { data, error } = await editorLoad({ p_demo: demoId });
+    if (error || !data) return load();
+    return fill(data as unknown as EditorData);
+  }, [demoId, fill, load]);
 
   useEffect(() => {
     void load();
@@ -438,6 +452,12 @@ export function useDemoEditor(demoId: string) {
       if (op.kind === 'many') {
         for (const x of redo ? op.ops : [...op.ops].reverse()) await playStruct(x, redo);
         return;
+      }
+      if (op.kind === 'version') {
+        const { data, error } = await restoreDraft(op.kept);
+        if (error) throw error;
+        op.kept = (data as { kept: string }).kept;
+        return refresh();
       }
       if (op.kind === 'move') return persistOrder(arrange(now.steps, redo ? op.after : op.before));
       const present = redo !== op.removed;
@@ -555,6 +575,13 @@ export function useDemoEditor(demoId: string) {
       const e = undoStack.current[at];
       if (!e?.struct) return null;
       if (at === undoStack.current.length - 1) return step(false);
+      // Le brouillon entier revient : ce qui a suivi se défait d'abord, et se refait avec Ctrl Maj Z
+      if (e.struct.kind === 'version') {
+        for (;;) {
+          const done = await step(false);
+          if (!done || done.id === id) return done;
+        }
+      }
       undoStack.current.splice(at, 1);
       const what = labelOf(e);
       const done = await lockStruct(e.struct, false);
@@ -564,6 +591,26 @@ export function useDemoEditor(demoId: string) {
     };
     return {
       undoEntry,
+      /**
+       * VE-02 : le brouillon devient celui d'une version publiée ; la version en ligne ne change pas. Rend le numéro de
+       * l'action et le nombre de voix off dont le fichier n'existe plus ; undefined : refusé, rien n'a changé.
+       */
+      async revertTo(version: { id: string; number: number }) {
+        while (structBusy.current) await structBusy.current;
+        const p = run(async () => {
+          if (!(await flush())) throw new Error('NOT_SAVED');
+          const { data, error } = await restoreVersion(version.id);
+          if (error) throw error;
+          const { kept, voices } = data as { kept: string; voices: number };
+          const entry = recordStruct({ kind: 'version', n: version.number, kept });
+          await refresh();
+          return { entry, voices };
+        });
+        structBusy.current = p;
+        const done = await p;
+        if (structBusy.current === p) structBusy.current = null;
+        return done;
+      },
       updateDemo(patch: Partial<DemoRow>) {
         edit('demos', demoId, demo as Patch | undefined, patch as Patch);
       },
@@ -1690,7 +1737,21 @@ export function useDemoEditor(demoId: string) {
       },
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demoId, demo, steps, hotspots, chapters, questions, queue, run, flush, load, signImages, history]);
+  }, [
+    demoId,
+    demo,
+    steps,
+    hotspots,
+    chapters,
+    questions,
+    queue,
+    run,
+    flush,
+    load,
+    refresh,
+    signImages,
+    history,
+  ]);
 
   async function persistOrder(next: StepRow[]) {
     const ordered = next.map((s, i) => ({ ...s, position: i }));
