@@ -4000,3 +4000,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   reste toujours en copie fixe. Règle commune avec l'extension : `stillHidden`, `packages/core/src/htmlBake.ts`.
 - Dans un élément flouté, un dessin vectoriel de plus de 32 unités (graphique, signature) est vidé ; une petite icône reste.
 - Le nom du fichier publié dépend des modifications : une page sans modification garde son nom.
+
+## Publier : nombre de zones floutées d'une page HTML (25/12)
+
+- Règle UX : le nombre compte les zones des captures d'écran et les éléments floutés des pages HTML. Un élément masqué,
+  remplacé ou supprimé n'y entre pas.
+- Décidé seul : les éléments floutés par l'extension à la capture (`html_meta.blurred`) sont comptés aussi, car ils sont
+  floutés pour le visiteur.
+- Pas fait : le bilan gardé avec chaque version (`publish_demo`) ne compte pas encore ces éléments. Aucun écran ne
+  l'affiche. Le corriger demande une nouvelle migration qui reprend toute la fonction.

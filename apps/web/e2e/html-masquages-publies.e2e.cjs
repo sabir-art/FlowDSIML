@@ -130,8 +130,13 @@ const vivant = (texte) => ({
     ),
     'éditeur : « Pourquoi ? » l’explique',
   );
-  if (process.env.SHOTS_DIR)
+  if (process.env.SHOTS_DIR) {
+    // Info-bulle entièrement apparue
+    await app
+      .getByRole('dialog', { name: 'Pourquoi la copie fixe\u202f?' })
+      .evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).map((x) => x.finished)));
     await app.screenshot({ path: `${process.env.SHOTS_DIR}/masque-editeur${sfx}.png` });
+  }
   await app.keyboard.press('Escape');
   // Page sans modification, dont le code contient un texte masqué sur la fiche (spec §9)
   await app.locator('[data-step-index="2"]').click();
@@ -172,6 +177,10 @@ const vivant = (texte) => ({
         ].join('|'),
     'fenêtre Publier : 3 pages en copie fixe, chacune avec sa raison',
     pages,
+  );
+  ok(
+    (await dlg.getByText(/^\d+ zones? floutées?$/).innerText()) === '1 zone floutée',
+    'fenêtre Publier : l’élément flouté de la page HTML est compté, pas les éléments masqués ou supprimés',
   );
   if (process.env.SHOTS_DIR)
     await app.screenshot({ path: `${process.env.SHOTS_DIR}/publier-copie-fixe${sfx}.png` });
