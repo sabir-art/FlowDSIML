@@ -40,7 +40,8 @@ const EXTRA = [
     name: 'Inviter des membres',
     route: '/#/settings/members',
     open: async (p) => {
-      await p.getByRole('button', { name: 'Inviter', exact: true }).click();
+      // Seul dans l'espace, l'état vide a aussi son bouton « Inviter » (r109 A1) : ici, celui de l'en-tête
+      await p.locator('.stg-page__acts').getByRole('button', { name: 'Inviter', exact: true }).click();
       await p.locator('#inv-email').waitFor();
     },
   },
