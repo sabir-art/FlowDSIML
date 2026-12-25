@@ -1,0 +1,66 @@
+# Page vivante qui ne démarre pas : repli sur la copie fixe — spec UX (P2)
+
+- **Date :** 25/12/2026.
+- **Origine :** le banc des vrais sites du 25/12 (`docs/tech/extension-vrais-sites.md` sur `claude/dev-extension`). Sur 5 sites, 4 pages vivantes échouent :
+  - Grafana affiche son erreur ;
+  - Plausible affiche son écran d’erreur ;
+  - Sakai montre toujours le tableau de bord ;
+  - Ant Design Pro reste sur son écran de chargement.
+- **La copie fixe est fidèle** sur les 5 sites (99,6 à 100 %). Aujourd’hui, le visiteur voit l’erreur du site à la place d’une copie qui est bonne.
+
+## 1. Principe
+
+**La page vivante ne remplace la copie fixe que si elle ressemble à la capture.** Sinon, la copie fixe reste. Le visiteur ne voit jamais l’erreur d’un site à la place d’une page qui était bonne à la capture.
+
+Le lecteur montre déjà la copie fixe un instant avant la page vivante (voir VV-01). On garde cet ordre et on ajoute une condition au passage.
+
+## 2. Quand passer à la page vivante
+
+Le lecteur prépare la page vivante cachée, comme aujourd’hui, et la compare à la copie fixe. Il ne la montre que si les trois conditions sont remplies dans les **6 secondes** :
+
+1. **Elle a démarré :** son contenu visible a changé depuis le premier rendu, et aucun écran de chargement ne couvre plus la moitié de la scène.
+2. **Elle ressemble à la capture :** au moins 80 % du texte visible de la copie fixe se retrouve dans la page vivante, à l’ordre des mots près. C’est la mesure de « ressemblance » du banc. Le dev fixe le seuil exact au banc ; je propose 80 %.
+3. **Elle ne montre pas d’erreur :** pas d’erreur non rattrapée au démarrage qui arrête l’application.
+
+Si une condition manque au bout de 6 secondes, la copie fixe reste. La page vivante est abandonnée pour cette étape et n’est pas réessayée. Le suivi des visites compte un « repli », pour l’éditeur seulement.
+
+## 3. Ce que voit le visiteur
+
+- **Démo HTML guidée :** rien ne change. Elle montre toujours la copie fixe.
+- **Sandbox en repli :** la copie fixe, sans fenêtre ni toast. Une ligne neutre s’affiche sous la scène, dans la rangée de « Pages clés vues ». Elle reste tant que la page est affichée :
+  - icône Lucide `info`, 14 px, texte `--fd-color-text-muted` ;
+  - « Cette page s’affiche telle qu’à la capture : certains éléments ne réagissent pas. »
+  - Bulle d’aide sur l’icône : « La version interactive de cette page n’a pas pu démarrer. »
+  - À 390 px, la ligne passe sous « Pages clés vues », sur deux lignes au plus.
+- **Pendant les 6 secondes :** aucune roue, aucun message. La copie fixe est déjà là et se lit. Le passage à la page vivante, s’il a lieu, garde la position de défilement.
+- **Les liens entre pages capturées** restent utilisables dans la copie fixe, comme dans une démo guidée.
+
+## 4. Ce que voit l’auteur, dans l’éditeur
+
+La vérification de la page vivante (`liveCheck`) ajoute une ligne d’attention, une par page concernée :
+
+« La version interactive de cette page ne démarre pas : les visiteurs verront la page telle qu’à la capture. »
+
+- Sous la ligne, la raison, quand on la connaît, en `text-muted` :
+  - « Le site redemande des données qui n’ont pas été enregistrées. » (cas Grafana, Plausible) ;
+  - « Le site affiche une autre page que celle capturée. » (cas Sakai) ;
+  - « Le site ne finit pas de charger. » (cas Ant Design Pro).
+- Pas d’adresse, pas de code d’erreur. L’auteur peut garder la démo telle quelle ; il n’y a rien de bloquant.
+
+## 5. Critères de recette
+
+Avec le banc des vrais sites (Grafana, Plausible, Sakai, Ant Design Pro, OrangeHRM), en Sandbox, à 1440 et 390 px, en clair et en sombre :
+
+- les quatre sites en échec montrent leur copie fixe, jamais l’erreur, avec la ligne « Cette page s’affiche telle qu’à la capture… » ;
+- OrangeHRM passe à sa page vivante, sans la ligne ;
+- le passage, quand il a lieu, ne fait pas sauter la page ;
+- l’éditeur montre la ligne d’attention et la bonne raison pour chacun des quatre sites.
+
+## 6. Autres constats du même banc
+
+- **Noms de produits floutés (Sakai, 503 détections) — P3.** La prudence de la détection est juste, mais décocher 503 cases une à une n’est pas faisable.
+  - À l’écran de vérification, quand plus de 20 détections viennent d’une même colonne de tableau, l’extension propose une seule ligne : « 503 valeurs de la colonne « Name » : tout garder / tout flouter ». Par défaut, tout est flouté.
+  - La détection elle-même ne change pas.
+- **Données réelles à la relecture (Sakai) — à traiter en sécurité, avant tout.** D’après le banc, la page vivante de Sakai laisse sortir 145 demandes, et « les noms affichés viennent du vrai site à la relecture, sans remplacement ». C’est une question de sécurité et de confidentialité, pas d’interface. Je la signale au chef pour décision.
+  - Le repli du §2 réduit le cas, puisque cette page ne ressemble pas à la capture et ne serait pas montrée.
+  - Il ne le règle pas : une page vivante qui ressemble assez à la capture pourrait quand même afficher des données venues du site.
