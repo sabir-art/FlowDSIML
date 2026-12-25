@@ -37,7 +37,7 @@ import { sendCaptures } from '@/lib/upload';
 import type { FillTarget } from '@/lib/messages';
 import { rs, tr } from '@/lib/reviewStrings';
 import { strings } from '@/lib/i18n';
-import { demoGone, errorText } from '@/lib/errorText';
+import { demoGone, errorText, sendRefusal } from '@/lib/errorText';
 import { defaultHotspotTitle } from '@/lib/geometry';
 import { frameFor, type FrameMode } from '@/lib/frame';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
@@ -752,18 +752,21 @@ $('send').addEventListener('click', async () => {
     // §8.5 : démo supprimée ou droits retirés entre-temps : message clair, les captures restent ici
     // Sinon, l'erreur du serveur est dite en français (D5), jamais affichée telle quelle
     // EXT-043-05 : sans réseau, on dit que les captures sont gardées
+    const refused = navigator.onLine === false ? null : sendRefusal(err);
     const said =
       navigator.onLine === false
         ? { title: undefined, text: strings.sendOffline }
         : errorText((err as Error).message ?? String(err), 'send');
     // Ajout à une démo : « cette démo n'existe plus » seulement si la base le dit (droits, démo absente).
     // Une coupure de réseau n'en est pas une : « Envoyer » reprendra, on ne pousse pas à annuler l'ajout.
+    // Refus que réessayer ne règle pas (session, droits, limite, poids) : sa cause, les captures restent.
+    const gone = refused !== strings.sendSession && demoGone(err);
     $('error-text').textContent =
-      target.addTo && demoGone(err)
+      target.addTo && gone
         ? strings.addGone
-        : (target.appendTo || target.fill) && navigator.onLine !== false && demoGone(err)
+        : (target.appendTo || target.fill) && navigator.onLine !== false && gone
           ? strings.destGone
-          : [said.title, said.text].filter(Boolean).join('. ');
+          : (refused ?? [said.title, said.text].filter(Boolean).join('. '));
     send.disabled = false;
     $('cancel').removeAttribute('disabled');
     $('send-text').textContent = sendLabel(ordered.length);

@@ -3,6 +3,7 @@ import { CAPTURE_MAX_MS } from '@/lib/captureQueue';
 import { shadowControlsCss } from '@flowdsiml/ui/shadow';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
+import { GONE_CSS, goneText, showGone, watchExtension } from '@/lib/barGone';
 import { themeHost } from '@/lib/appearance';
 import { readPref, watchPref, writePref, type FrameState } from '@/lib/pagePrefs';
 import { Check, Crop, Monitor, SquareMousePointer, createElement, type IconNode } from 'lucide';
@@ -65,6 +66,7 @@ export default defineContentScript({
           flex-direction:column;align-items:center;gap:8px;font:500 13px system-ui,sans-serif}
         ${BAR_CSS}
         ${CARD_CSS}
+        ${GONE_CSS}
         .seg{box-sizing:border-box;height:36px;display:flex;align-items:center;gap:2px;padding:2px;border-radius:999px;
           background:var(--fdb-ctl)}
         .bar .seg button{height:32px;background:transparent;color:var(--fdb-muted)}
@@ -442,6 +444,8 @@ export default defineContentScript({
     });
 
     // ===== « Capture · n », onglet suivi, étape à capturer, cible d'un ajout =====
+    /** Étapes prises, telles que la barre les compte (dites par la carte si le lien avec l'extension se perd). */
+    let taken = 0;
     const refresh = () =>
       browser.runtime
         .sendMessage({ type: 'fd:tab-info' })
@@ -454,7 +458,8 @@ export default defineContentScript({
             guideDone?: boolean;
             target?: string | null;
           } | null;
-          ui.setCount(barCount('steps', info?.steps ?? 0));
+          taken = info?.steps ?? 0;
+          ui.setCount(barCount('steps', taken));
           const said: string[] = [];
           const tab = info && info.n >= 2 ? tabChip(info.n, info.title || document.title) : null;
           if (tab) said.push(tab.announce);
@@ -591,6 +596,7 @@ export default defineContentScript({
             label: payload.label ? defaultHotspotTitle(payload.label, lang) : '',
             drafting: got.drafting,
           });
+          taken = got.n;
           ui.setCount(barCount('steps', got.n));
         })
         .catch(() => undefined)
@@ -631,13 +637,23 @@ export default defineContentScript({
         ui.sending(p.done ?? 0, p.total ?? 0);
       }
       if ((msg as { type?: string })?.type === 'fd:recorder-stop') {
-        document.removeEventListener('pointerdown', onDown, true);
-        stopFrames();
-        document.removeEventListener('pointermove', onPointerMove, true);
-        unwatch();
+        detach();
         host.remove();
         w.__fdRecorder = false;
       }
+    });
+    /** Plus rien n'est écouté dans la page (fin de la capture, ou lien perdu avec l'extension). */
+    const detach = () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      stopFrames();
+      document.removeEventListener('pointermove', onPointerMove, true);
+      unwatch();
+      stopGone();
+    };
+    // Extension mise à jour pendant la capture : la barre, devenue sans effet, laisse la place à une carte
+    const stopGone = watchExtension(() => {
+      detach();
+      showGone(host, card, goneText(taken));
     });
   },
 });

@@ -18,6 +18,9 @@ const OWN = new Set<string>(['Format mobile : pas encore disponible dans cette v
 
 const NETWORK = /failed to fetch|networkerror|network request failed|load failed|err_internet|err_network/i;
 
+const SESSION =
+  /^non connecté$|jwt|not authenticated|invalid refresh token|session (?:not found|missing|expired)|\b401\b/i;
+
 const RULES: Array<{ re: RegExp; to: (moment: ErrorMoment) => ErrorText }> = [
   // Adresse connue d'avance comme impossible à capturer : la capture n'a pas été tentée
   {
@@ -36,8 +39,9 @@ const RULES: Array<{ re: RegExp; to: (moment: ErrorMoment) => ErrorText }> = [
         : { title: strings.errNetworkTitle, text: strings.errNetworkText },
   },
   {
-    re: /^non connecté$|jwt|not authenticated|invalid refresh token|session (?:not found|missing|expired)|\b401\b/i,
-    to: () => ({ text: strings.errSession }),
+    re: SESSION,
+    // À l'envoi, on dit aussi que rien n'est perdu et où se reconnecter
+    to: (moment) => ({ text: moment === 'send' ? strings.sendSession : strings.errSession }),
   },
   {
     // Page système, boutique de Chrome, onglet fermé : Chrome refuse la capture
@@ -69,19 +73,45 @@ export function errorText(raw: string, moment: ErrorMoment): ErrorText {
   return { text: FALLBACK[moment]() };
 }
 
+/** Message d'une erreur d'envoi : celui d'une Error, ou d'un objet simple rendu par un appel à la base. */
+function saidBy(err: unknown): string {
+  const said = (err as { message?: unknown } | null)?.message;
+  return typeof said === 'string' ? said : String(err ?? '');
+}
+
 /**
- * EXT-043-05 : phrase d'un envoi échoué, pour les écrans qui n'affichent qu'une phrase (copie HTML, vidéo).
- * Sans réseau : les captures sont gardées, on le dit. Sinon la phrase de l'écran (erreur du serveur).
+ * Refus du serveur à l'envoi que réessayer ne règle pas (passage « tout va mal ») : session expirée, droits
+ * retirés ou espace supprimé, limite d'étapes de l'offre, envoi trop lourd. Null pour toute autre erreur.
+ * La phrase dit la cause et que les captures restent dans le navigateur.
+ */
+export function sendRefusal(err: unknown): string | null {
+  const e = (err ?? {}) as { code?: unknown; status?: unknown; statusCode?: unknown };
+  const code = String(e.code ?? '');
+  const status = String(e.status ?? e.statusCode ?? '');
+  const msg = saidBy(err).trim();
+  if (NETWORK.test(msg)) return null;
+  if (SESSION.test(msg) || status === '401') return strings.sendSession;
+  if (/PLAN_LIMIT/.test(msg)) return strings.sendPlanSteps;
+  if (status === '413' || /TOO_BIG|payload too large|exceeded the maximum allowed size|\b413\b/i.test(msg))
+    return strings.sendTooBig;
+  if (code === '42501' || status === '403' || /^FORBIDDEN$|row-level security|permission denied/i.test(msg))
+    return strings.sendForbidden;
+  return null;
+}
+
+/**
+ * EXT-043-05 : phrase d'un envoi échoué, pour les deux écrans de vérification et la vidéo.
+ * Sans réseau : les captures sont gardées, on le dit. Refus que réessayer ne règle pas : sa cause (sendRefusal).
+ * Sinon la phrase de l'écran (erreur du serveur).
  * `adding` : l'envoi ajoute à une démo existante.
  */
 export function sendFailure(err: unknown, serverText: string, adding = false): string {
-  // L'erreur d'un appel à la base est un objet simple (pas une Error) : son message est lu de la même façon
-  const said = (err as { message?: unknown } | null)?.message;
-  const msg = typeof said === 'string' ? said : String(err ?? '');
+  const msg = saidBy(err);
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   if (offline || NETWORK.test(msg)) return strings.sendOffline;
   // Ajout à une démo qui a disparu (ou droits retirés) : réessayer ne servirait à rien, on le dit
-  return adding && demoGone(err) ? strings.destGone : serverText;
+  if (adding && demoGone(err) && !SESSION.test(msg)) return strings.destGone;
+  return sendRefusal(err) ?? serverText;
 }
 
 /**

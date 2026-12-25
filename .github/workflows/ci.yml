@@ -1835,6 +1835,22 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-colonne.e2e.cjs | tee /tmp/e2e-ext-html-colonne.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-colonne.log
+      - name: 'Tout va mal : extension mise à jour pendant une capture, la barre le dit et les étapes sont gardées'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/capture-extension-rechargee.e2e.cjs | tee /tmp/e2e-ext-capture-extension-rechargee.log
+          ! grep '^NOT OK' /tmp/e2e-ext-capture-extension-rechargee.log
+      - name: 'Tout va mal : envoi refusé (session expirée, droits retirés, limite d’étapes, envoi trop lourd), cause dite et reprise'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/envoi-refus.e2e.cjs | tee /tmp/e2e-ext-envoi-refus.log
+          ! grep '^NOT OK' /tmp/e2e-ext-envoi-refus.log
       - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
         if: always()
         env:

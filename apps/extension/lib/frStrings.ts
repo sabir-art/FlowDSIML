@@ -87,6 +87,14 @@ export const fr = {
   errNetworkTitle: 'Connexion impossible',
   errNetworkText: 'Vérifiez votre connexion à Internet, puis réessayez.',
   errSession: 'Votre session a expiré. Reconnectez-vous.',
+  // Refus du serveur à l'envoi, que « Réessayez » ne règle pas : la cause, et les captures restent
+  sendSession:
+    'Votre session a expiré. Vos captures restent dans ce navigateur : reconnectez-vous depuis l’icône TutoClick, puis reprenez l’envoi.',
+  sendForbidden:
+    'Vous ne pouvez plus créer de démo dans cet espace. Rien n’a été envoyé : vos captures restent dans ce navigateur.',
+  sendPlanSteps:
+    'Limite d’étapes par démo atteinte. Les étapes qui ne sont pas parties restent dans ce navigateur.',
+  sendTooBig: 'Une étape est trop lourde pour être envoyée. Vos captures restent dans ce navigateur.',
   errTooMany: 'Trop d’essais. Patientez une minute, puis réessayez.',
   errEmailUnconfirmed:
     'Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien de l’e-mail de confirmation, puis reconnectez-vous.',
@@ -97,6 +105,14 @@ export const fr = {
   // Même message, sur la barre de la page suivante, quand la page est partie avant la capture
   missedTitle: 'La dernière étape n’a pas été capturée',
   missedSub: 'Refaites le clic.',
+  // Extension mise à jour pendant une capture : la barre de la page n'a plus de lien avec elle
+  goneTitle: 'La capture s’est arrêtée',
+  goneOne:
+    'TutoClick vient d’être mis à jour. Votre étape est gardée : cliquez sur l’icône TutoClick pour la vérifier et l’envoyer.',
+  goneMany:
+    'TutoClick vient d’être mis à jour. Vos {n} étapes sont gardées : cliquez sur l’icône TutoClick pour les vérifier et les envoyer.',
+  goneNone: 'TutoClick vient d’être mis à jour. Relancez la capture depuis l’icône TutoClick.',
+  goneClose: 'Fermer',
   // A1 : la page a changé avant la prise d'image (clic sur un lien) ; l'adresse de la page quittée suit
   missedLeftSub: 'La page a changé avant l’image. Revenez à la page précédente et refaites le clic.',
   // Lot 14 (décision UX du 20/12) : le focus entre dans un cadre que la barre ne peut pas écouter

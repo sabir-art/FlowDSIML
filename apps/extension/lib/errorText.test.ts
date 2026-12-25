@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { demoGone, errorText, sendFailure } from './errorText';
+import { demoGone, errorText, sendFailure, sendRefusal } from './errorText';
 import { strings } from './i18n';
 
 /** Un texte affiché ne garde aucun mot technique anglais. */
@@ -114,5 +114,40 @@ describe('lot 23 : rien de technique dans la console d’une construction de la 
     expect(log).not.toHaveBeenCalled();
     debug.mockRestore();
     log.mockRestore();
+  });
+});
+
+describe('sendRefusal : refus du serveur que réessayer ne règle pas', () => {
+  it('session expirée : dit où se reconnecter, à la base, au stockage et à la fonction', () => {
+    expect(sendRefusal({ code: 'PGRST301', message: 'JWT expired' })).toBe(strings.sendSession);
+    expect(sendRefusal({ statusCode: '403', message: 'jwt expired' })).toBe(strings.sendSession);
+    expect(sendRefusal(new Error('Non connecté'))).toBe(strings.sendSession);
+    expect(errorText('JWT expired', 'send').text).toBe(strings.sendSession);
+  });
+  it('droits retirés ou espace supprimé', () => {
+    const rls = { code: '42501', message: 'new row violates row-level security policy for table "demos"' };
+    expect(sendRefusal(rls)).toBe(strings.sendForbidden);
+    expect(sendRefusal(new Error('FORBIDDEN'))).toBe(strings.sendForbidden);
+  });
+  it('limite d’étapes de l’offre (P0001, comme une démo introuvable : le message tranche)', () => {
+    expect(sendRefusal({ code: 'P0001', message: 'PLAN_LIMIT:steps_per_demo' })).toBe(strings.sendPlanSteps);
+  });
+  it('envoi trop lourd : stockage (413) ou page refusée par le serveur', () => {
+    const big = { statusCode: '413', message: 'The object exceeded the maximum allowed size' };
+    expect(sendRefusal(big)).toBe(strings.sendTooBig);
+    expect(sendRefusal(new Error('TOO_BIG'))).toBe(strings.sendTooBig);
+  });
+  it('coupure de réseau ou panne du serveur : pas un refus, réessayer a un sens', () => {
+    expect(sendRefusal(new TypeError('Failed to fetch'))).toBeNull();
+    expect(sendRefusal({ message: 'Internal Server Error' })).toBeNull();
+    expect(sendFailure({ message: 'Internal Server Error' }, 'serveur')).toBe('serveur');
+  });
+  it('sendFailure rend la cause du refus, même pour un ajout quand la session a expiré', () => {
+    expect(sendFailure({ code: 'P0001', message: 'PLAN_LIMIT:steps_per_demo' }, 'serveur')).toBe(
+      strings.sendPlanSteps,
+    );
+    expect(sendFailure({ statusCode: '403', message: 'jwt expired' }, 'serveur', true)).toBe(
+      strings.sendSession,
+    );
   });
 });

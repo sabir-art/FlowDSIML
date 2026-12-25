@@ -4285,3 +4285,19 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - `security definer` : les membres n'ont pas le droit d'écrire `demos.updated_at`. Une seule écriture par transaction.
 - Pas de rattrapage des démos existantes : leur date reste celle d'avant.
 - Tests : `contenu_date_la_demo.test.sql`, `e2e/statut-modifiee.e2e.cjs`.
+
+## Extension 0.4.9 : passage « tout va mal » (25/12, demande du chef)
+
+- Huit pannes jouées en captures d'écran et en copie HTML. Sans défaut : onglet capturé fermé, service arrêté puis
+  réveillé (veille), réseau coupé pendant la capture ou l'envoi. Aucune panne ne perd de capture.
+- Corrigé, test rouge d'abord : extension mise à jour pendant une capture (la barre restait affichée, sans effet et
+  sans un mot : elle laisse la place à une carte « La capture s'est arrêtée ») ; envoi refusé pour une raison que
+  réessayer ne règle pas (session expirée, droits retirés ou espace supprimé, limite d'étapes, envoi trop lourd :
+  l'écran disait « L'envoi a échoué. Réessayez. »).
+- Décidé seul : les textes de ces messages, en attendant ceux de la lead UX (liste envoyée le 25/12) ; la barre
+  vérifie chaque seconde qu'elle parle encore à l'extension ; la carte ne propose que « Fermer », car la page ne
+  peut plus rien ouvrir de l'extension.
+- Non corrigé, signalé : la barre vidéo n'a pas encore ce message. Lu dans le code, pas joué : un enregistrement
+  vidéo en cours n'est gardé qu'en mémoire jusqu'à « Terminer », donc une mise à jour ou une fermeture de Chrome
+  pendant l'enregistrement le perdrait.
+- Tests : `e2e/capture-extension-rechargee.e2e.cjs`, `e2e/envoi-refus.e2e.cjs`, `lib/errorText.test.ts`.
