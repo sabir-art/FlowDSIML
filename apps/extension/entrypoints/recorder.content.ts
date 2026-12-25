@@ -238,9 +238,15 @@ export default defineContentScript({
     // ===== Cadre des prochaines captures =====
     let frame: FrameState = { mode: 'page', zone: null };
     let tracing = false;
+    // Annonces pour les lecteurs d'écran. Deux annonces rapprochées (l'onglet suivi, puis une étape, un cadre…)
+    // sont dites ensemble : la seconde n'efface plus la première avant qu'elle ait été lue. Le texte est posé
+    // tout de suite, sans attendre une image d'affichage (un onglet qui n'est pas au premier plan n'en produit pas).
+    const SAID_MS = 3000;
+    let spoken: Array<{ at: number; text: string }> = [];
     const say = (text: string) => {
-      live.textContent = '';
-      requestAnimationFrame(() => (live.textContent = text));
+      const now = Date.now();
+      spoken = [...spoken.filter((x) => now - x.at < SAID_MS && x.text !== text), { at: now, text }];
+      live.textContent = spoken.map((x) => x.text).join('. ');
     };
     const place = (el: HTMLElement, r: PxRect) => {
       el.style.left = `${r.left}px`;
@@ -471,7 +477,7 @@ export default defineContentScript({
             });
             void browser.runtime.sendMessage({ type: 'fd:guide-done-seen' }).catch(() => undefined);
           }
-          if (said.length) live.textContent = said.join('. ');
+          if (said.length) say(said.join('. '));
         })
         .catch(() => undefined);
     void refresh();
