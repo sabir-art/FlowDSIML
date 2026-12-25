@@ -223,6 +223,36 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     (await nd.getByRole('button', { name: /démo vide/ }).count()) === 0,
     'images choisies : plus de « démo vide »',
   );
+  // Lot F : la source est décidée, il ne reste que la zone et un seul bouton principal
+  ok(
+    (await nd.locator('.nd-sources > li').count()) === 1 && (await nd.locator('.nd-src').count()) === 0,
+    'images choisies : plus de modèle, d’IA ni d’extension',
+  );
+  ok(
+    (await nd.locator('.fd-btn--primary:visible').count()) === 1,
+    'images choisies : un seul bouton principal',
+  );
+  {
+    const taille = page.viewportSize();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const pied = await nd.locator('.fd-modal__foot').evaluate((el) => {
+      const s = getComputedStyle(el);
+      const dedans = el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight);
+      return [...el.querySelectorAll('button')]
+        .map((x) => ({ r: x.getBoundingClientRect(), nom: x.textContent.trim() }))
+        .sort((x, y) => x.r.top - y.r.top)
+        .map(({ r, nom }) => ({ nom, plein: Math.abs(r.width - dedans) <= 1, h: r.height, y: r.top }));
+    });
+    ok(
+      pied.length === 3 &&
+        pied[0].nom === 'Créer la démo' &&
+        pied.every((x) => x.plein && x.h >= 44) &&
+        new Set(pied.map((x) => x.y)).size === 3,
+      `390 px : boutons empilés en pleine largeur, le principal en premier (${JSON.stringify(pied)})`,
+    );
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/lot-f-import-390${sfx}.png` });
+    await page.setViewportSize(taille);
+  }
   if (SHOTS) await nd.screenshot({ path: `${SHOTS}/rev-06-nouvelle-demo-images${sfx}.png` });
   await nd.getByRole('button', { name: 'Créer la démo' }).click();
   await page.waitForURL(/\/edit\?guide=1$/);

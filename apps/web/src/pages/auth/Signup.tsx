@@ -36,6 +36,13 @@ export function Signup() {
   useEffect(() => {
     if (sentTo) sent.current?.focus();
   }, [sentTo]);
+  // « Modifier l'adresse » : le formulaire revient tel qu'il était, le focus sur l'adresse
+  const [editEmail, setEditEmail] = useState(false);
+  useEffect(() => {
+    if (!editEmail || sentTo) return;
+    document.getElementById('email')?.focus();
+    setEditEmail(false);
+  }, [editEmail, sentTo]);
   const [pwTouched, setPwTouched] = useState(false);
   const [pwFailed, setPwFailed] = useState(false);
   /** Refus du serveur (mot de passe trop courant…) : ce que la liste des règles ne dit pas. */
@@ -84,7 +91,19 @@ export function Signup() {
           <div>
             <b>{t('auth.sentTitle')}</b>
             <br />
-            <span className="muted">{t('auth.sentBody', { email: sentTo })}</span>{' '}
+            <span className="muted">{t('auth.sentBody', { email: sentTo })}</span>
+            <br />
+            <button
+              type="button"
+              className="mk-link"
+              onClick={() => {
+                setEditEmail(true);
+                setSentTo('');
+              }}
+            >
+              {t('auth.changeEmail')}
+            </button>
+            {' · '}
             <button
               type="button"
               className="mk-link"

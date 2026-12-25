@@ -39,7 +39,7 @@ function Widget({
   csv?: { name: string; header: string[]; rows: Array<Array<string | number>> };
   empty: boolean;
   days: number;
-  onWiden: () => void;
+  onWiden?: () => void;
   icon: ReactNode;
   foot?: ReactNode;
   children: ReactNode;
@@ -68,7 +68,7 @@ function Widget({
         <div className="an-w__empty">
           <span aria-hidden="true">{icon}</span>
           <p>{t('analytics.emptyPeriod')}</p>
-          {days < 90 && (
+          {onWiden && days < 90 && (
             <button type="button" className="link-button" onClick={onWiden}>
               {t('analytics.widen')}
             </button>
@@ -106,7 +106,7 @@ export function Rows({ rows, label }: { rows: Row[]; label: string }) {
   );
 }
 
-type Common = { days: number; onWiden: () => void };
+type Common = { days: number; onWiden?: () => void };
 
 export function SourcesWidget({ sources, ...c }: Common & { sources: Record<string, number | undefined> }) {
   const { t } = useTranslation();

@@ -4128,3 +4128,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   adresse @agence.example » (trois domaines au plus, puis « et 2 autres »).
 - Décidé seul : la phrase est dans la boîte de réussite de Partager, plus en message bref par-dessus, pour ne la dire
   qu'une fois. Depuis Diffuser, où Partager ne s'ouvre pas, le message bref reste.
+
+## Lot F : statistiques sans démo, adresse d'inscription, import (25/12)
+
+- Règle UX : sans aucune démo, la vue d'ensemble d'Analytics ne montre qu'un état vide. Les onglets restent.
+- Décidé seul : si des visites existent encore (démos parties à la corbeille), les chiffres s'affichent comme avant. Les
+  autres onglets gardent leur propre état vide.
+- « Élargir à 90 jours » vaut pour tous les espaces : proposé seulement si la période d'avant, ou à défaut les 90 derniers
+  jours, contient des visites. Une lecture de plus, faite seulement quand la période d'avant est vide.
+- « Modifier l'adresse » garde aussi le nom, le mot de passe et la case cochée.
+- Décidé seul : images choisies, la source « extension » disparaît comme les modèles et l'IA. Le bouton principal garde son
+  nom, « Créer la démo ». « Retirer les images » ramène les autres sources.

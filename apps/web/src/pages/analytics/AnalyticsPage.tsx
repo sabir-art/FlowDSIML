@@ -1,8 +1,9 @@
 import { Calendar, Check, ChevronDown, Download, Link2, Monitor, ShieldCheck } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toCsv, type ContentType } from '@flowdsiml/core';
+import { EmptyState } from '@flowdsiml/ui';
 import { MeasureDialog, type Returning } from './returning';
 import { KPI_KEYS, kpiFromParam, type Series } from '../../components/kpi/KpiTabs';
 import {
@@ -115,6 +116,10 @@ export function AnalyticsPage() {
   const [demos, setDemos] = useState<
     Array<{ id: string; title: string; folder: string | null; sandbox: boolean }>
   >([]);
+  /** Espace sans aucune démo : la vue d'ensemble montre un seul état vide. */
+  const [demoState, setDemoState] = useState<'loading' | 'none' | 'some'>('loading');
+  /** Des visites existent avant la période, dans les 90 jours : « Élargir à 90 jours » est proposé. */
+  const [older, setOlder] = useState(false);
   /** L48-G : type de contenu de chaque démo, en badge dans le filtre Démo. */
   const [types, setTypes] = useState<Record<string, ContentType>>({});
   const [data, setData] = useState<WsAnalytics | null>(null);
@@ -134,7 +139,10 @@ export function AnalyticsPage() {
   const [measureTick, setMeasureTick] = useState(0);
 
   useEffect(() => {
+    setDemoState('loading');
     void Promise.all([liveDemosOf(ws.id), foldersOf(ws.id)]).then(([d, f]) => {
+      // Liste non lue : on ne dit pas « aucune démo »
+      setDemoState(d.data && !d.data.length ? 'none' : 'some');
       const names = new Map((f.data ?? []).map((x) => [x.id, x.name]));
       void loadDemoTypes(ws.id, d.data ?? []).then(setTypes);
       setDemos(
@@ -149,7 +157,9 @@ export function AnalyticsPage() {
   }, [ws.id]);
 
   useEffect(() => {
+    let stale = false;
     if (!failedRef.current) setData(null);
+    setOlder(false);
     const now = Date.now();
     const iso = (d: number) => new Date(now - d * 86400_000).toISOString();
     const args = {
@@ -179,7 +189,17 @@ export function AnalyticsPage() {
       setData((c.data as unknown as WsAnalytics) ?? emptyAnalytics());
       setPrev((p.data as unknown as WsAnalytics) ?? null);
       setLoadedAt(new Date().toISOString());
+      if (stale || days >= 90 || c.error) return;
+      const views = (r: { data: unknown }) => (r.data as WsAnalytics | null)?.views ?? 0;
+      if (views(p) > 0) return setOlder(true);
+      // Rien juste avant la période : on regarde jusqu'à 90 jours
+      void workspaceAnalytics({ ...args, p_from: iso(90), p_to: new Date(now).toISOString() }).then((r) => {
+        if (!stale) setOlder(views(r) > views(c));
+      });
     });
+    return () => {
+      stale = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ws.id, days, demo, source, segKey, measureTick]);
 
@@ -187,6 +207,8 @@ export function AnalyticsPage() {
   // changement de filtre (démo choisie, segment en cours de construction gardés)
   const ownData = tab === 'tests' || tab === 'segments';
   if (!data && !ownData) return <Loading />;
+  if (tab === 'overview' && demoState === 'loading') return <Loading />;
+  const noDemo = tab === 'overview' && demoState === 'none' && !failed && !data?.views;
   const title = (id: string) => demos.find((d) => d.id === id)?.title ?? '—';
   const byDemo = series?.cur?.byDemo ?? [];
 
@@ -332,7 +354,7 @@ export function AnalyticsPage() {
 
       {/* L48-D §2 : Démo, Source | période, Exporter. Temps réel (§5) : sa propre barre (filtre Démo avec
           recherche, état du direct, pause, export), le direct ne dépend ni de la source ni de la période */}
-      {tab !== 'live' && (
+      {tab !== 'live' && !noDemo && (
         <ListToolbar
           className="an-toolbar"
           activeCount={(demo ? 1 : 0) + (source ? 1 : 0)}
@@ -448,7 +470,28 @@ export function AnalyticsPage() {
           />
         </section>
       )}
-      {tab === 'overview' && data && !failed && (
+      {noDemo && (
+        <section role="tabpanel" id="an-panel-overview" aria-labelledby="an-tab-overview">
+          <EmptyState
+            illustration={2}
+            title={t('analytics.noDemoTitle')}
+            body={t('analytics.noDemoBody')}
+            action={
+              <>
+                <Link className="fd-btn fd-btn--primary" to="/">
+                  {t('analytics.noDemoAction')}
+                </Link>
+                {older && (
+                  <button type="button" className="fd-btn" onClick={() => setDays(90)}>
+                    {t('analytics.widen')}
+                  </button>
+                )}
+              </>
+            }
+          />
+        </section>
+      )}
+      {tab === 'overview' && data && !failed && !noDemo && (
         <section role="tabpanel" id="an-panel-overview" aria-labelledby="an-tab-overview">
           <Overview
             data={data}
@@ -461,7 +504,7 @@ export function AnalyticsPage() {
             )}
             onMetric={(k) => patchParams({ indicateur: k === 'views' ? null : k })}
             days={days}
-            onWiden={() => setDays(90)}
+            onWiden={older ? () => setDays(90) : undefined}
             demo={demo}
             demos={demos}
             ret={ret}
