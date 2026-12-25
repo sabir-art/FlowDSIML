@@ -195,3 +195,23 @@ Ses corrections déjà faites seront recettées à la livraison. Ses deux textes
   - Avec 5 données, on ne voit que les contours, et l'étiquette s'ouvre sur la donnée active.
 - **F-01, étape 5, accrocs :** la base est couverte par les tests ci-dessus. Je les recette à l'écran à la prochaine passe.
 - **Validation :** quand la CI de 2a86f3f6 sera verte. Elle vaudra aussi pour les lots B, C, E et F, dont le rouge est corrigé.
+
+## Recette de 2a86f3f6..9d061276 (point 1, ED-02, ED-03, ED-04, ED-06, points 2, 3, 5, 6, AU-01)
+
+- **Banc :** tous ces tests passent, en clair et en sombre :
+  - annuler-etapes (39), etape-sans-bulle (9), stats-listes (34) ;
+  - panneau-pousse (9), apercu-valeurs (10), acces-dossiers (11).
+  - Les captures sont relues.
+- **Conforme :**
+  - **Point 1 :** le toast « Étape 1 supprimée · Annuler ». Ctrl Z annonce « Annulé : suppression de l'étape 1 ».
+  - **ED-03 :** « Cette étape n'a pas de bulle. » avec « Ajouter une bulle ». La bulle est créée sur le clic capturé.
+  - **ED-02 :** à 1024 px, la colonne des étapes est repliée et le canevas a toute sa place.
+  - **ED-04 et ED-06 :** l'Aperçu a son sélecteur « Exemples / Valeurs par défaut », et le bandeau dit quelles valeurs il utilise.
+  - **AU-01 :**
+    - Visiteurs vides : « Aucune visite sur cette période » et « Élargir à 90 jours » ;
+    - à 390 px, des cartes avec le nom de chaque colonne, et les filtres en liste déroulante.
+  - **Point 5 :** le tableau des Leads de la démo, avec cadre, cases et corbeille grise.
+  - **Point 6 :** « Ajouter un filtre » et « Nouvelle alerte » passent au gabarit MODAL-01.
+- **R6-01 (P3) :** à 390 px, l'Aperçu reste blanc environ une seconde avant d'apparaître. Mettre le squelette de chargement du lecteur à la place du blanc.
+- **R6-02 (P3) :** à 390 px, l'Aperçu s'ouvre sur « Ordinateur » alors qu'il affiche la mise en page mobile. Sous 768 px, il s'ouvre sur « Mobile ».
+- **Validation :** quand la CI de 9d061276 sera verte. Elle vaudra aussi pour ED-01, F-01, l'étape 5 et les lots B, C, E et F (depuis 2a86f3f6).
