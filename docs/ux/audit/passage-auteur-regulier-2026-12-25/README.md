@@ -137,3 +137,35 @@ Ses corrections déjà faites seront recettées à la livraison. Ses deux textes
 3. Les points 2, 3, 5 et 6 du dev, puis AU-01.
 4. ED-02 et ED-04.
 5. Tous les P3 en un lot, avec ED-05, ED-06, AU-02 et AU-03.
+
+## Versions publiées, vidéo, lecteur public (a3f3bf13)
+
+- **Banc :** nouvelle-video (77 ok), frise-video (37), lecteur-mobile (98) et player-ux (16), en clair et en sombre, avec captures. S'y ajoutent le menu « ⋯ » de l'éditeur et le panneau « Historique ».
+
+### VE-01 — P2 — L'auteur ne voit pas ses versions publiées
+
+- **Ce qu'on voit :** le menu « ⋯ » de l'éditeur propose « Historique ». Le panneau ne liste que les modifications de l'assistant (« Aucune modification de l'assistant »). Nulle part l'auteur ne voit ce qui est en ligne, depuis quand et par qui, ni ce qui a changé depuis. Les versions existent pourtant : Diffuser affiche « version n, publiée le … », et Publier affiche « Depuis la version en ligne ».
+- **Attendu, partie UX, décidée :**
+  - l'entrée actuelle devient « Historique de l'assistant » ;
+  - une nouvelle entrée, « Versions publiées » (icône Lucide `history`), ouvre un panneau du même gabarit ;
+  - le panneau liste une ligne par version, de la plus récente à la plus ancienne : « Version 3 · en ligne », la date, qui l'a publiée, le nombre d'étapes et l'accès choisi ;
+  - chaque ligne a « Voir », qui ouvre l'Aperçu de cette version en lecture seule, avec le bandeau « Version 2 du 20 déc. · lecture seule » ;
+  - en tête du panneau, si le brouillon diffère de la version en ligne, une ligne « Brouillon · modifications non publiées », avec « Voir les différences » (l'encart de Publier).
+- **À décider par le chef (fonction nouvelle) :** « Revenir à cette version », qui remplacerait le brouillon par une ancienne version.
+  - Si c'est oui : l'action est dans la ligne et ouvre une fenêtre de confirmation, « Le brouillon actuel sera remplacé par la version 2. La version en ligne ne change pas avant votre prochaine publication. ».
+  - Elle est annulable avec Ctrl Z, comme au point 1.
+
+### Vidéo : conforme
+
+- **Nouvelle démo vidéo,** à 1440 et 390 px :
+  - les sources sont claires (extension ou import) ;
+  - les erreurs sont nommées et donnent la solution : format, 53 Mo pour 50 Mo, stockage plein avec « Voir l'utilisation » ;
+  - l'envoi interrompu propose « Reprendre » ou « Arrêter l'envoi ».
+- **Frise :** pistes Pauses, Son et Sous-titres ; états vides explicites (« Aucune pause · P pour en ajouter », « Aucun son enregistré ») ; raccourcis listés dans une infobulle.
+
+### Lecteur public à 390 px : conforme
+
+- En portrait, avec ou sans cadre, et en paysage à 667 et 844 px : la bulle est en bas, entière, la scène reste visible, et « Voir tout l'écran » est proposé.
+- Formulaire : la bulle est retirée, la navigation est inactive, la case de consentement fait 20 px dans une ligne de 44 px, et la phrase sur le traitement des données est présente. La case est décochée au départ : c'est le test qui la coche avant la capture.
+- Long titre de démo : il passe sur 2 lignes sans couper le bouton.
+- Rappel d'ED-01 : l'adresse en clair de la capture se voit aussi dans le lecteur publié. ED-01 corrige le problème à la source.
