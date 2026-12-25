@@ -184,6 +184,38 @@ const { slide } = require('./_slider.cjs');
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     'QZ-01 : aucun débordement horizontal à 390 px',
   );
+  // ===== Clic dès l'arrivée sur la page : le focus reste dans la question (routeFocus ne le reprend pas) =====
+  {
+    const p2 = await (await themedContext(b, { viewport: { width: 1440, height: 900 } })).newPage();
+    p2.on('pageerror', (e) => errors.push(e.message));
+    await install(p2, seed());
+    await p2.goto(`${APP}/#/demos/${DEMO}/edit`);
+    await p2.waitForSelector('.canvas-frame img');
+    await p2.locator('.ed-bar').getByRole('button', { name: 'Plus d’options' }).click();
+    await p2.evaluate(() => {
+      const mo = new MutationObserver(() => {
+        const btn = [...document.querySelectorAll('.quiz-page button')].find((x) =>
+          /Ajouter une question/.test(x.textContent),
+        );
+        if (!btn) return;
+        mo.disconnect();
+        for (const t of ['pointerdown', 'pointerup'])
+          btn.dispatchEvent(new PointerEvent(t, { bubbles: true }));
+        btn.click();
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    });
+    await p2.getByRole('menuitem', { name: /Quiz/ }).click();
+    await p2.locator('#qz-prompt').waitFor();
+    await p2.waitForTimeout(600);
+    ok(
+      (await p2.evaluate(() => document.activeElement?.id)) === 'qz-prompt' &&
+        (await p2.locator('.quiz-question .field-error').count()) === 0,
+      'clic dès l’arrivée : le focus reste dans la question, aucune erreur affichée',
+    );
+    await p2.close();
+  }
+
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();
 })().catch((e) => {

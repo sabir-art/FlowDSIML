@@ -383,6 +383,15 @@ qu'ensuite. Le test cherchait la phrase dès l'ouverture. Reproduit à chaque fo
 **À retenir (troisième cas en deux jours).** `count()`, `textContent()` et `isVisible()` ne patientent pas. Après une action qui
 recharge des données, attendre d'abord l'élément attendu, puis vérifier.
 
+## « Quiz : questions, erreurs à la sortie du champ… » : `NOT OK - QZ-02 : question ajoutée, champs neutres` (d1af71c3, 25/12)
+
+**Cause : un défaut de l'application.** Après un changement d'écran, `RouteFocus` met le focus sur le titre, au plus 100 ms après
+son affichage. Une personne (ou un test) qui avait déjà cliqué « Ajouter une question » se faisait reprendre le focus : le champ,
+quitté vide, montrait son erreur. Reproduit 7 fois sur 8 en cliquant dès l'apparition du bouton.
+
+**Correctif (dev, 25/12).** `routeFocus.tsx` ne déplace plus le focus si la personne a déjà cliqué ou tapé sur le nouvel écran.
+Le test du quiz contient maintenant ce cas.
+
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant
 qu'elles ne le sont pas, `main` reste rouge et le déploiement automatique ne part pas.

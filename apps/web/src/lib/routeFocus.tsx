@@ -5,6 +5,7 @@
  * - au changement d'écran (chemin), le focus passe sur le h1 de l'écran pour qu'un lecteur d'écran
  *   l'annonce. Les changements de filtre ou d'onglet (paramètres d'URL) ne déplacent pas le focus,
  *   le premier affichage non plus (le lien d'évitement reste le premier arrêt) ;
+ *   Rien non plus si la personne a déjà cliqué ou tapé sur le nouvel écran : le focus reste où elle l'a mis ;
  * - L48-F : un lien peut viser un champ précis de l'écran (`state={{ focus: '<id>' }}`), qui prend
  *   alors le focus à la place du h1 (ex. « Renseigner le lien du support »).
  */
@@ -58,11 +59,14 @@ export function RouteFocus() {
     }
     // Une cible demandée vaut même sans geste récent (ex. fin d'envoi d'une capture, r013)
     if (!targetId && Date.now() - lastInteraction > 1500) return;
+    const arrived = Date.now();
     let tries = 0;
     let timer = 0;
     const tryFocus = () => {
       const field = targetId ? document.getElementById(targetId) : null;
       if (field) return field.focus();
+      // La personne a déjà agi sur le nouvel écran (clic, touche) : ne pas lui reprendre le focus
+      if (!targetId && lastInteraction > arrived) return;
       const h = targetId ? null : screenHeading();
       if (h) {
         if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
