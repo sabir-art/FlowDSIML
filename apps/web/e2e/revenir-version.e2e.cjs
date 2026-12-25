@@ -120,6 +120,19 @@ const SHOTS = process.env.SHOTS_DIR;
     'version en ligne inchangée, rien n’est publié',
   );
   ok(await panneau.isVisible(), 'le panneau reste ouvert');
+  await jusqua(async () => (await bouton.getAttribute('aria-disabled')) === 'true');
+  ok(
+    /déjà identique à cette version/.test((await bouton.getAttribute('title')) ?? ''),
+    'version identique au brouillon : bouton inactif, avec la raison',
+  );
+  const statut = page
+    .locator('header')
+    .getByText(/^(Publiée|Modifiée)$/)
+    .first();
+  ok(
+    (await statut.innerText()) === 'Publiée',
+    `retour à la version en ligne : « ${await statut.innerText()} »`,
+  );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/revenir-fait${sfx}.png` });
   await page
     .locator('.toast', { hasText: 'Brouillon remplacé' })
@@ -129,6 +142,11 @@ const SHOTS = process.env.SHOTS_DIR;
   ok(
     bulle().title === 'Titre du brouillon' && etapes() === n1 - 1,
     'notification, « Annuler » : le brouillon revient',
+  );
+  await jusqua(async () => (await bouton.getAttribute('aria-disabled')) !== 'true');
+  ok(
+    (await bouton.getAttribute('aria-disabled')) !== 'true' && (await statut.innerText()) === 'Modifiée',
+    'brouillon différent : bouton actif de nouveau, « Modifiée »',
   );
 
   // Ctrl Z, Ctrl Maj Z

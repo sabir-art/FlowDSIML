@@ -1063,6 +1063,7 @@
       "viewOf": "Voir la version {{n}}",
       "revert": "Revenir à cette version",
       "revertOf": "Revenir à la version {{n}}",
+      "revertSame": "Le brouillon est déjà identique à cette version.",
       "revertOld": "Publiée avant l’arrivée de cette fonction : seul l’aperçu est possible.",
       "revertTitle": "Revenir à la version {{n}} ?",
       "revertBody": "Le brouillon actuel sera remplacé par la version {{n}} du {{date}}. La version en ligne ne change pas avant votre prochaine publication.",

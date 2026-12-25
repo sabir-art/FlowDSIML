@@ -2599,6 +2599,17 @@ async function install(page, state = seed()) {
               })),
           );
         }
+        case 'demo_versions_same': {
+          const now = draftCore(draftOf(t, a.p_demo));
+          return json(
+            route,
+            200,
+            t.demo_versions
+              .filter((v) => v.demo_id === a.p_demo && state.drafts?.[v.id])
+              .filter((v) => draftCore(state.drafts[v.id]) === now)
+              .map((v) => v.id),
+          );
+        }
         // VE-02 : comme la base, le brouillon remplacé est gardé et rendu (kept) ; étapes absentes à la corbeille
         case 'restore_version':
         case 'restore_draft': {
@@ -2615,6 +2626,14 @@ async function install(page, state = seed()) {
           d.updated_at = new Date().toISOString();
           for (const [table, rows] of Object.entries(next.rows))
             t[table] = [...(t[table] || []).filter((r) => r.demo_id !== d.id), ...rows];
+          // Identique à la version en ligne : la date de sa publication, la démo n'est plus « Modifiée »
+          const live = t.demo_versions.find((v) => v.id === d.current_version_id);
+          if (
+            live &&
+            state.drafts[live.id] &&
+            draftCore(state.drafts[live.id]) === draftCore(draftOf(t, d.id))
+          )
+            d.updated_at = live.published_at;
           return json(route, 200, { kept, voices: state.versionVoices || 0 });
         }
         case 'finalize_publication': {
@@ -4019,6 +4038,13 @@ async function install(page, state = seed()) {
   return state;
 }
 
+/** VE-02 : contenu comparable d'une copie (private.draft_core). */
+function draftCore({ demo, rows }) {
+  const { title, settings, sandbox, device, viewport, cover_path, theme_id } = demo;
+  return JSON.stringify([title, settings, sandbox, device, viewport, cover_path, theme_id, rows], (k, v) =>
+    ['updated_at', 'created_at', 'ignored'].includes(k) ? undefined : v,
+  );
+}
 /** VE-02 : copie du brouillon d'une démo (private.draft_of). */
 function draftOf(t, demoId) {
   const rows = {};
