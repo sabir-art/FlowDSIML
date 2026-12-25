@@ -159,3 +159,5 @@ Correction du §6 : ces valeurs sont **remplacées** par des données fictives, 
 - **Images de e8171392 :**
   - la zone dépliée est conforme : fond doux, retrait, aucun trait à gauche, et l'état partiel avec deux boutons ;
   - VR-10c reste ouvert : la confirmation n'a toujours que l'icône devant le titre, sans le gabarit MODAL-01. Ce n'est pas bloquant pour la validation du reste.
+- **Validé sur e8171392 (CI verte, 15 succès, vérifiée par l'UX) :** A1 à A4, A2-b, A4-b, et la ligne de colonne (VR-10a, VR-10b, zone dépliée).
+- **VR-10c** est livré sur b1b5d97d. La tuile suit `packages/ui` (choix du client du 24/11, noté dans composants.md §19.1). Il sera validé quand sa CI sera verte, après relecture des trois confirmations en clair et en sombre.

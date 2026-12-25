@@ -818,6 +818,7 @@ Le client trouve les espacements négligés. Règle vérifiée automatiquement (
 - **Largeur** : 400 px par défaut, 560 px pour une modale à deux colonnes ou à tableau, 720 px pour Partager (P1-3). Plein écran sous 480 px. Rayon de 16 px, filet de 1 px `border`, ombre `--fd-shadow-lg`, voile `rgb(8 10 14 / .45)`.
 - **En-tête**, padding de 16 px 16 px 16 px 24px, filet de 1 px dessous :
   - **tuile d'icône** de 40 px : fond `surface`, filet de 1 px `border`, rayon de 10 px, icône Lucide de 18 px en `text` (en `danger` pour une suppression). Cette taille déroge à ICON-01 pour la seule tuile ;
+    - *Mise à jour du 25/12 :* la tuile suit celle de `packages/ui` (fond `prune-50`, icône `prune`, sans bordure ni survol), choix du client du 24/11, qui remplace le fond `surface` avec filet décrit ci-dessus. Pour une suppression, l'icône reste en `danger`.
   - titre en 18 px 500, sur une ligne ;
   - bouton Fermer (`X`, 32 px, `aria-label="Fermer"`) à droite.
 - **Corps** : padding de 24 px, `gap` de **24 px** entre les champs ou les blocs.
