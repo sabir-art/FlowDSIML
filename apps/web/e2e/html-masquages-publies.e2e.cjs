@@ -118,8 +118,8 @@ const vivant = (texte) => ({
   await bande.waitFor();
   ok(
     (await bande.locator('p').allInnerTexts()).join('|') ===
-      'Un élément de cette page est flouté, masqué ou supprimé\u00a0: la page s’affiche en copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose.',
-    'éditeur : une seule bande, « Un élément de cette page est flouté, masqué ou supprimé… »',
+      'Un élément de cette page est flouté, masqué, remplacé ou supprimé\u00a0: la page s’affiche en copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose.',
+    'éditeur : une seule bande, « Un élément de cette page est flouté, masqué, remplacé ou supprimé… »',
     await bande.locator('p').allInnerTexts(),
   );
   await bande.getByRole('button', { name: 'Pourquoi\u202f?' }).click();
@@ -131,6 +131,20 @@ const vivant = (texte) => ({
   );
   if (process.env.SHOTS_DIR) await app.screenshot({ path: `${process.env.SHOTS_DIR}/masque-editeur.png` });
   await app.keyboard.press('Escape');
+  // Page sans modification, dont le code contient un texte masqué sur la fiche (spec §9)
+  await app.locator('[data-step-index="2"]').click();
+  const bandeAutre = bande.filter({ hasText: 'Le code de cette page' });
+  await bandeAutre.waitFor();
+  ok(
+    (await bande.count()) === 1 &&
+      (await bandeAutre.locator('p').innerText()) ===
+        'Le code de cette page contient encore un texte masqué ou remplacé sur la page «\u202ffiche\u202f»\u00a0: la page s’affiche en copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose.',
+    'éditeur : page touchée par une autre, sa bande nomme la page d’origine, pas le texte',
+    await bande.allInnerTexts(),
+  );
+  await bandeAutre.getByRole('button', { name: 'fiche' }).click();
+  await bande.filter({ hasText: 'Un élément de cette page' }).waitFor();
+  ok(true, 'éditeur : le nom de la page l’ouvre');
 
   // ───────────────────────── Publication ─────────────────────────
   await app
@@ -140,6 +154,26 @@ const vivant = (texte) => ({
     .click();
   const dlg = app.locator('dialog.gdpr-dialog[open]');
   await dlg.waitFor();
+  const avis = dlg.locator('.publish-fixed');
+  await avis.getByText('3 pages s’afficheront en copie fixe, sans menus ni onglets animés.').waitFor();
+  const hauteur = await avis.evaluate((e) => [e.offsetHeight, parseFloat(getComputedStyle(e).minHeight)]);
+  ok(hauteur[0] === hauteur[1], 'fenêtre Publier : la place de l’avis est tenue dès l’ouverture', hauteur);
+  await avis.getByRole('button', { name: 'Voir les pages' }).click();
+  const pages = (await avis.locator('li').allInnerTexts()).map((x) => x.replace(/\s+/g, ' '));
+  ok(
+    (await avis.getAttribute('role')) === 'status' &&
+      pages.join('|') ===
+        [
+          'fiche Un élément de cette page est flouté, masqué, remplacé ou supprimé.',
+          'autre Son code contient encore un texte masqué ou remplacé sur la page « fiche ».',
+          'texte Un élément de cette page est flouté, masqué, remplacé ou supprimé.',
+        ].join('|'),
+    'fenêtre Publier : 3 pages en copie fixe, chacune avec sa raison',
+    pages,
+  );
+  if (process.env.SHOTS_DIR)
+    await app.screenshot({ path: `${process.env.SHOTS_DIR}/publier-copie-fixe.png` });
+  await avis.getByRole('button', { name: 'Masquer les pages' }).click();
   await dlg.getByLabel(/J’ai relu|J'ai relu/).check();
   await dlg.getByLabel(/fictives ou floutées/).check();
   await dlg.getByRole('button', { name: 'Publier en public' }).click();

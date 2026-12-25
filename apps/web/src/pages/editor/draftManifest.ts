@@ -1,5 +1,6 @@
 import { DEFAULT_FRAME, ORB_PLACES } from '@flowdsiml/manifest';
 import { asOps, htmlMasked } from './html/htmlModel';
+import { heldNow } from './html/heldPages';
 import type { StepRow } from './types';
 import { MANIFEST_SCHEMA_VERSION, manifestSchema, type Manifest } from '@flowdsiml/manifest';
 import type { DemoEditor } from './useDemoEditor';
@@ -25,6 +26,8 @@ import { questionErrors } from './quizValidation';
  * avec les URLs signées des captures privées. Jamais publié tel quel.
  */
 export function buildDraftManifest(ed: DemoEditor, workspaceName = ''): Manifest {
+  // Pages retenues à cause d'un texte masqué ailleurs : même rendu qu'une fois publiées, si le calcul est fait
+  const held = heldNow(ed);
   const demo = ed.demo!;
   const settings = asSettings(demo.settings);
   return manifestSchema.parse({
@@ -111,10 +114,10 @@ export function buildDraftManifest(ed: DemoEditor, workspaceName = ''): Manifest
               links: resolveLinks(s, ed.steps),
               // D16 : toute page qui a son enregistrement est vivante (mêmes règles que la publication)
               live:
-                s.html_live_path && ed.imageUrls[s.html_live_path] && !htmlMasked(s)
+                s.html_live_path && ed.imageUrls[s.html_live_path] && !htmlMasked(s) && !held.has(s.id)
                   ? { url: ed.imageUrls[s.html_live_path]!, keep: [] }
                   : null,
-              fixed: htmlMasked(s),
+              fixed: htmlMasked(s) || held.has(s.id),
             }
           : null,
       // F7 : vidéo (URL signée du bucket videos) pour l'aperçu

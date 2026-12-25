@@ -11,7 +11,7 @@ Fichier : `.github/workflows/ci.yml`. Mesures et raisons : `docs/tech/audit-arch
 | Migrations SQL + pgTAP | migrations rejouées deux fois, puis tests, puis `database.ts` comparé au schéma obtenu (`scripts/check-db-types.mjs` : noms, types des colonnes de Row, Insert, arguments des fonctions) | 1 min 30 |
 | Accessibilité et e2e de l'app | 8 parts en parallèle (voir plus bas) | 14 min 30 à 19 min 50 par part |
 | E2E publication | éditeur vers lecteur | 2 à 4 min |
-| Pages vivantes | les six e2e `vivant-*` sur Firefox et sur WebKit (moteur de Safari), une machine chacun ; ces navigateurs ne sont installés que là (trois essais de 3 min au plus) | environ 3 min |
+| Pages vivantes | les six e2e `vivant-*` sur Firefox et sur WebKit (moteur de Safari), une machine chacun ; ces navigateurs ne sont installés que là | environ 3 min |
 | Instantané des styles | branches `claude/chantier*` et `claude/rangement*` seulement : styles calculés du build de la branche comparés à ceux de son point de départ sur `main` (`e2e/styles-instantane.cjs`) | 12 min 30 (mesuré le 2 décembre) |
 | E2E extension | manifeste figé, banc de capture | 6 min |
 
@@ -53,6 +53,11 @@ part dans sa condition :
 3. Lancer `pnpm check:workflows` et `pnpm format:check`.
 
 Une étape sans numéro de part tournerait sur les 8 machines : ne jamais l'oublier.
+
+### Installer un navigateur
+
+Toujours par `bash scripts/ci-navigateur.sh chromium` (ou `firefox`, `webkit`) : 3 minutes au plus par essai, trois essais.
+Un téléchargement bloqué usait sinon la limite de la tâche.
 
 ### Rééquilibrer
 

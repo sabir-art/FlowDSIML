@@ -199,12 +199,45 @@ function decoded(s: string): string {
   );
 }
 
+/** Première des valeurs lue dans le texte, en mot entier : « Nom » ne se trouve pas dans « Nombre ». */
+function firstIn(text: string, values: Iterable<string>): string | null {
+  const word = /[\p{L}\p{N}]/u;
+  for (const v of values)
+    for (let i = text.indexOf(v); i >= 0; i = text.indexOf(v, i + 1)) {
+      const before = text[i - 1] ?? ' ';
+      const after = text[i + v.length] ?? ' ';
+      if (!(word.test(before) && word.test(v[0]!)) && !(word.test(after) && word.test(v.at(-1)!))) return v;
+    }
+  return null;
+}
+
 /**
- * L'enregistrement vivant (fichier JSON) contient-il l'une des valeurs ? Mot entier : « Nom » ne se trouve pas dans
- * « Nombre ». Un enregistrement illisible est tenu pour suspect.
+ * Valeurs encore à protéger (décision du chef du 25/12) : une valeur lisible en clair dans l'une des copies fixes de la
+ * démo est déjà montrée au visiteur, couper une page vivante ne la protège pas. `copies` : les copies fixes telles
+ * qu'elles seront publiées ou envoyées, TOUS les masquages appliqués. La page où la valeur est masquée n'est pas
+ * concernée : elle reste toujours en copie fixe. Règle commune à la publication et à l'extension.
  */
-export function liveHolds(record: string, values: ReadonlySet<string>): boolean {
-  if (!values.size) return false;
+export function stillHidden(values: Iterable<string>, copies: readonly string[]): Set<string> {
+  const left = new Set(values);
+  for (const html of copies) {
+    if (!left.size) break;
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    for (const e of [...doc.querySelectorAll('script, style, noscript, template')]) e.remove();
+    const out: string[] = [];
+    const walker = doc.createTreeWalker(doc.body, 4 /* NodeFilter.SHOW_TEXT */);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) out.push(n.nodeValue ?? '');
+    const text = spaces(out.join(' '));
+    for (const v of [...left]) if (firstIn(text, [v]) !== null) left.delete(v);
+  }
+  return left;
+}
+
+/**
+ * Valeur que l'enregistrement vivant (fichier JSON) contient encore, ou null. Un enregistrement illisible est tenu pour
+ * suspect : chaîne vide.
+ */
+export function liveHolds(record: string, values: ReadonlySet<string>): string | null {
+  if (!values.size) return null;
   const texts: string[] = [];
   const walk = (v: unknown) => {
     if (typeof v === 'string') texts.push(v);
@@ -213,18 +246,43 @@ export function liveHolds(record: string, values: ReadonlySet<string>): boolean 
   try {
     walk(JSON.parse(record));
   } catch {
-    return true;
+    return '';
   }
-  const word = /[\p{L}\p{N}]/u;
-  return texts.some((raw) => {
-    const text = decoded(raw);
-    for (const v of values)
-      for (let i = text.indexOf(v); i >= 0; i = text.indexOf(v, i + 1)) {
-        const before = text[i - 1] ?? ' ';
-        const after = text[i + v.length] ?? ' ';
-        if (!(word.test(before) && word.test(v[0]!)) && !(word.test(after) && word.test(v.at(-1)!)))
-          return true;
-      }
-    return false;
-  });
+  for (const raw of texts) {
+    const v = firstIn(decoded(raw), values);
+    if (v !== null) return v;
+  }
+  return null;
+}
+
+/** Page HTML d'une démo : son fichier de capture, ses opérations, la lecture de son enregistrement vivant. */
+export interface DemoPage {
+  id: string;
+  html: string;
+  ops: readonly HtmlOp[];
+  live: (() => Promise<string>) | null;
+}
+
+/**
+ * Pages sans contenu masqué, mais dont l'enregistrement contient encore une valeur masquée ou remplacée sur une autre
+ * page : elles restent en copie fixe. Rend, pour chacune, la page d'où vient la valeur (null : enregistrement illisible).
+ */
+export async function heldPages(pages: readonly DemoPage[]): Promise<Map<string, string | null>> {
+  const held = new Map<string, string | null>();
+  const from = new Map<string, string>();
+  for (const p of pages)
+    if (hasHtmlMask(p.ops)) for (const v of maskedValues(p.html, p.ops)) if (!from.has(v)) from.set(v, p.id);
+  if (!from.size) return held;
+  // Seul le texte compte ici : les images ne sont pas refaites
+  const copies = await Promise.all(
+    pages.map((p) => (hasHtmlMask(p.ops) ? bakeHtmlOps(p.html, p.ops, async () => null) : p.html)),
+  );
+  const values = stillHidden(from.keys(), copies);
+  // Un à la fois : un enregistrement peut peser 30 Mo
+  for (const p of pages) {
+    if (!p.live || !values.size || hasHtmlMask(p.ops)) continue;
+    const v = liveHolds(await p.live(), values);
+    if (v !== null) held.set(p.id, from.get(v) ?? null);
+  }
+  return held;
 }
