@@ -229,3 +229,15 @@ Ses corrections déjà faites seront recettées à la livraison. Ses deux textes
   - le test de Visiteurs lit la liste déroulante, remontée à 44 px ;
   - Démos compte 45 arrêts de focus, tous visibles, et aucun seuil n'a baissé.
 - **Actions de l'assistant :** elles sont dans Ctrl Z, une à une et nommées. Accepté.
+
+## Validation sur c5f4bd2a (CI verte, 15 succès, vérifiée par l'UX le 25/12 à 19 h 35 UTC)
+
+Sont validés et clos :
+- **Lots du compte neuf :** lots B, C, E et F, F-01 et la correction de l'étape 5.
+- **Points du dev :** le point 1 (suppression annulable et Ctrl Z, y compris les actions de l'assistant), et les points 2, 3, 5 et 6.
+- **Mes points :** ED-01 à ED-04, ED-06, AU-01 et VE-01.
+- **Correctifs de CI :** acces-dossiers, demo-vues et a11y-clavier.
+
+Restent ouverts :
+- VE-02 (en cours) ;
+- le lot P3 : les points 4, 7 à 13, ED-05, AU-02, AU-03, R6-01 et R6-02.
