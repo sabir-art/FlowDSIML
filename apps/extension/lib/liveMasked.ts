@@ -193,3 +193,13 @@ export function blurredImage(html: string): boolean {
       ),
   );
 }
+
+// ===== Base pas encore à jour =====
+/**
+ * Vrai si la base a refusé l'étape à cause de la marque `liveSkip` (contrainte `steps_html_ok` d'une base qui ne
+ * la connaît pas encore). L'appelant renvoie alors l'étape sans la marque : la page part en copie fixe, la capture
+ * n'est pas perdue.
+ */
+export function markRefused(error: { code?: string; message?: string } | null | undefined): boolean {
+  return !!error && error.code === '23514' && /steps_html_ok/.test(error.message ?? '');
+}

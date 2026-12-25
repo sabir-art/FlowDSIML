@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { blurredImage, decodeCode, hasMasked, maskedValues } from './liveMasked';
+import { blurredImage, decodeCode, hasMasked, markRefused, maskedValues } from './liveMasked';
 import type { LiveSend } from './htmlUpload';
 
 const live = (over: Partial<LiveSend> = {}): LiveSend => ({
@@ -143,5 +143,19 @@ describe('image floutée dans la copie', () => {
   it('un texte flouté, ou une image non floutée : non', () => {
     expect(blurredImage('<td data-fd-blurred="">Xxxx</td><img src="a.png">')).toBe(false);
     expect(blurredImage('<p>rien</p>')).toBe(false);
+  });
+});
+
+describe('base pas encore à jour', () => {
+  it('seul le refus de la contrainte des étapes HTML fait renvoyer sans la marque', () => {
+    expect(
+      markRefused({
+        code: '23514',
+        message: 'new row for relation "steps" violates check constraint "steps_html_ok"',
+      }),
+    ).toBe(true);
+    expect(markRefused({ code: '23514', message: 'violates check constraint "steps_kind_ok"' })).toBe(false);
+    expect(markRefused({ code: '23505', message: 'duplicate key' })).toBe(false);
+    expect(markRefused(null)).toBe(false);
   });
 });

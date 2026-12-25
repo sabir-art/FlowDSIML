@@ -159,10 +159,14 @@ Règle : ce que l'auteur masque dans la copie fixe ne doit pas être lisible dan
 - Dans le doute, la copie fixe : une valeur courante peut se trouver par hasard dans du code, la page perd alors sa
   version vivante, jamais l'inverse.
 
-Tests : `lib/liveMasked.test.ts` (10 cas) et `e2e/html-vivant-masque.e2e.cjs` (7 contrôles : valeur dans un fichier
+Tests : `lib/liveMasked.test.ts` (11 cas) et `e2e/html-vivant-masque.e2e.cjs` (8 contrôles : valeur dans un fichier
 de code, valeur d'une autre page sous forme échappée, page sans rien, valeur gardée par l'auteur). `e2e/html-spa.e2e.cjs`
 couvre la réécriture commune : une valeur masquée sur un écran, écrite dans la page de tous les autres, et les
 quatre pages gardent leur enregistrement vivant.
+
+Ordre de mise en ligne : la base d'abord (la contrainte des étapes HTML doit accepter `liveSkip`), le paquet de
+l'extension ensuite. Par prudence, si la base refuse l'étape à cause de cette marque, l'extension la renvoie sans la
+marque : la page part en copie fixe, la capture n'est pas perdue (`markRefused`, dernier contrôle du test e2e).
 
 Limite connue : l'écran de vérification annonce encore « scripts gardés et rejoués » pour toute la capture, même
 quand une page part sans enregistrement vivant. Texte à revoir avec la lead UX.

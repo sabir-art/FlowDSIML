@@ -10,7 +10,8 @@
  *  1. le nom est masqué dans la copie fixe de A ;
  *  2. A et B partent sans enregistrement vivant, avec la marque sur leur étape ; C part avec le sien ;
  *  3. le nom ne figure dans aucune demande envoyée, et la marque ne dit ni la valeur ni le fichier ;
- *  4. si l'auteur garde le nom (« Garder »), les trois enregistrements partent.
+ *  4. si l'auteur garde le nom (« Garder »), les trois enregistrements partent ;
+ *  5. si la base ne connaît pas encore la marque et refuse l'étape, l'étape repart sans elle : rien n'est perdu.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -59,7 +60,7 @@ const site = require('http').createServer((req, res) => {
 const journal = async () => (await fetch('http://localhost:54400/__log')).json();
 
 /** Une capture HTML des trois pages, puis l'envoi. `garder` : l'auteur garde la donnée repérée. */
-async function capturer(garder) {
+async function capturer(garder, baseAncienne = false) {
   const ext = path.resolve(__dirname, '../.output/chrome-mv3');
   const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-ext-')), {
     headless: true,
@@ -68,6 +69,22 @@ async function capturer(garder) {
     viewport: { width: 1280, height: 800 },
     args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
   });
+  // Base pas encore à jour : elle refuse une étape qui porte la marque, comme le ferait sa contrainte
+  let refus = 0;
+  if (baseAncienne)
+    await ctx.route('**/rest/v1/steps**', (route) => {
+      const q = route.request();
+      if (q.method() !== 'POST' || !/"liveSkip"/.test(q.postData() ?? '')) return route.fallback();
+      refus += 1;
+      return route.fulfill({
+        status: 400,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          code: '23514',
+          message: 'new row for relation "steps" violates check constraint "steps_html_ok"',
+        }),
+      });
+    });
   let [sw] = ctx.serviceWorkers();
   if (!sw) sw = await ctx.waitForEvent('serviceworker');
   const extId = sw.url().split('/')[2];
@@ -150,6 +167,7 @@ async function capturer(garder) {
     b: de('/b'),
     c: de('/c'),
     tout: JSON.stringify(envois),
+    refus,
   };
 }
 
@@ -200,6 +218,15 @@ async function capturer(garder) {
     g.vivants.length === 3 &&
       [g.a, g.b, g.c].every((x) => x?.html_meta?.liveSkip === undefined && !!x?.html_live_path),
     `nom gardé par l’auteur : les trois enregistrements vivants partent, sans marque (${g.vivants.length} envoyés)`,
+  );
+  // ===== Base pas encore à jour : la capture n'est pas perdue =====
+  const v = await capturer(false, true);
+  ok(
+    v.refus === 2 &&
+      [v.a, v.b].every((x) => !!x && x.html_meta?.liveSkip === undefined && x.html_live_path == null) &&
+      !!v.c?.html_live_path &&
+      v.vivants.length === 1,
+    `base qui refuse la marque : les pages A et B repartent sans elle, en copie fixe, rien n’est perdu (${v.refus} refus, ${[v.a, v.b, v.c].filter(Boolean).length} étapes créées, ${v.vivants.length} enregistrement vivant)`,
   );
   site.close();
 })().catch((e) => {
