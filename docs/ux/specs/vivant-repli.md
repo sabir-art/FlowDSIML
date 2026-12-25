@@ -145,3 +145,6 @@ Correction du §6 : ces valeurs sont **remplacées** par des données fictives, 
 - **VR-10c (P3) :** la fenêtre de confirmation reprend le gabarit MODAL-01, avec son icône (Lucide `triangle-alert`, couleur d'avertissement).
 - **A4, échec :** les textes sont conformes. Il faut un test pour « L'envoi s'est arrêté après 12 images sur 26. ».
 - **Validation :** OK quand la CI de d1a5442d sera verte, sauf VR-10a, qui va dans le prochain lot.
+- **Mise à jour du 25/12, sur bc906168 :**
+  - VR-10a, VR-10b et les écarts (1) et (2) sont livrés. Le filtre cherche dans le texte masqué, jamais dans la vraie valeur : c'est voulu.
+  - VR-10c est corrigé : la confirmation suit MODAL-01 en entier (composants.md §19). Dans la tuile de 40 px, l'icône `triangle-alert` est dans la couleur `text`. Il y a une croix Fermer, et le pied est teinté avec « Annuler » puis « Garder les 25 valeurs » en primaire. Le focus est sur « Annuler » à l'ouverture.
