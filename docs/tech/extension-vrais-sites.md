@@ -847,15 +847,32 @@ d'écran) ou une page (HTML), sur les gestes que le banc a réussi à faire.
   banc du 25 décembre (matin) ; rien de nouveau, rien de corrigé ici.
 - **Scripts gardés pour une partie des pages** (2 sur 3, 3 sur 5) : une donnée remplacée reste lisible dans le
   code de la page, donc cette page s'affiche en copie fixe. C'est la règle de sécurité voulue. Sur la
-  documentation, 4 « données personnelles » sont repérées sur des pages qui n'en ont pas à première vue : je
-  n'ai pas regardé lesquelles ; de possibles fausses détections, à examiner.
+  documentation, 4 « données personnelles » sont repérées sur des pages qui n'en ont pas : de fausses détections
+  (voir plus bas).
 - **Captures d'écran, image prise pendant une animation** : sur le tableau de bord, l'image du clic sur l'onglet
   montre un graphique encore vide (il se dessine à l'ouverture), et celle du menu de tri montre le menu à
   moitié ouvert. L'image est prise à l'appui, par construction : pas un défaut de l'extension, mais l'auteur
   doit laisser la page finir de s'animer avant de cliquer.
 
-**Limites de ce banc, à ne pas lire comme des défauts de l'extension.** Six gestes sur quinze n'ont pas pu être
-faits : le script n'a pas trouvé l'élément ou un menu ouvert le recouvrait (taille et ajout au panier de la
-boutique, catégorie de la boutique, « Users » et « Add User » du tableau de bord, « Configuration » de la
-documentation en captures d'écran). Le panier et la fenêtre de fiche ne sont donc pas essayés. Pas de mode
-Sandbox ni vidéo, pas de vrai lecteur, un seul passage par site.
+**Second passage, gestes du banc corrigés (0.4.8).** Le premier passage n'avait pas pu faire six gestes sur
+quinze (élément introuvable par le script, ou recouvert par un menu resté ouvert). Après correction des gestes,
+treize sur quinze sont faits, dans les deux modes :
+
+- Tableau de bord, captures d'écran : 5 étapes sur 5 gestes (onglet, « Tasks », menu de tri, « Users », « Add
+  User »). L'image de « Add User » porte 32 zones à flouter (adresses e-mail et téléphones du tableau des
+  utilisateurs). Copie HTML : 5 pages, 53 données remplacées, copie fixe fidèle à 99,3 %.
+- Boutique, captures d'écran : 4 étapes sur 4 gestes faits (fiche produit, taille, « Add to bag », panier). Copie
+  HTML : 4 pages ; « Add to bag » n'ajoute pas de page (même écran), l'ouverture du panier en ajoute une.
+- Documentation : comme au premier passage (4 étapes, 5 pages).
+- Aucun clic perdu : chaque geste fait a donné une étape en captures d'écran.
+- Deux gestes restent non faits par le script : la catégorie « Sneakers » de la boutique (le panier ouvert la
+  recouvre) et « Configuration » de la documentation en captures d'écran (fait en HTML). Ce sont des limites du
+  script.
+
+Je n'ai pas regardé les images de ce second passage (panier, fenêtre « Add User ») : seuls les chiffres du
+rapport sont lus. Pas de mode Sandbox ni vidéo, pas de vrai lecteur.
+
+**Fausses détections sur la documentation.** Deux examinées, de type « Nom » : « Any JSX » (dans « Any
+JSX/TSX/MDX file… ») et « Using ESM » (titre d'encadré « Using ESM-only packages »). Cause : le motif « mot à
+majuscule suivi d'un mot tout en capitales » de `packages/core/src/pii.ts`, dont la liste de sigles ne contient
+ni JSX ni ESM. Ce fichier est hors du périmètre de l'extension : signalé au chef, non corrigé ici.
