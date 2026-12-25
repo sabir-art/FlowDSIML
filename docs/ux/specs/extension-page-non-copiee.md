@@ -26,3 +26,13 @@ Carte d’alerte, même forme que « La dernière étape n’a pas été captur�
   - **Statut :** « Une page manque juste avant »
   - **Explication :** « La page ouverte juste avant celle-ci n’a pas été copiée, car le clic a eu lieu avant la fin de la copie. Pour l’ajouter, refaites ce passage et attendez la fin de la copie. »
   - **Adresse :** « Page manquante : app.example.com/clients »
+
+## Recette du 25/12 — 57090eff (claude/dev-extension)
+
+- **Test :** `html-attente-donnees` donne 13 ok. Textes lus par le test, conformes : la carte de la barre (`role="alert"`, adresse, « Compris »), le bilan « 1 page n’a pas été copiée », le statut « Une page manque juste avant » et l’adresse dans « Pourquoi ? ».
+- **Écart accepté :** la carte apparaît à la fin de la copie de la page suivante, pas dès l’arrivée. Pendant la copie, la barre affiche « Capture de la page… » ; une carte par-dessus brouillerait les deux messages.
+- **Pas encore vu en image :** le dev ajoute les deux états (carte de la barre, ligne de l’écran de vérification) à son banc de captures, en clair et en sombre.
+- **Texte ajouté, « scripts gardés et rejoués » :** cette phrase est fausse quand une page part sans version vivante.
+  - Si toutes les pages ont leur version vivante : texte actuel.
+  - Sinon : « Scripts gardés pour 3 pages sur 4 : les autres s’afficheront telles qu’à la capture. »
+  - Si aucune page n’a de version vivante : « Les pages s’afficheront telles qu’à la capture. »
