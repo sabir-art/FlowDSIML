@@ -632,7 +632,13 @@ Limites vues, à connaître avant d'allumer :
 1. **Vidéo utilisée comme fond d'écran** (UIkit) : l'encart « Lire la vidéo » remplace un décor et occupe tout le
    bandeau. Ce n'est pas faux, mais c'est plus voyant que l'original. À regarder par la lead UX.
 2. **Lecteur créé par un script** (une vidéo de Foundation, posée par l'API de YouTube) : il n'est pas écrit dans
-   la page, donc pas gardé par ce lot, et il ne revient pas à la lecture. Sa place reste vide, comme aujourd'hui.
+   la page, donc pas gardé par ce lot. **Il revient quand même à la lecture** : le script de la page le recrée, et le
+   lecteur lui pose le même encart « Lire la vidéo » (quatre cadres rejoués, 769 × 433 pour celui-ci). Mais le
+   script de l'API n'est enregistré que si le réglage des scripts à la demande (L23) est allumé : alors aucune
+   demande ne sort. Réglage éteint, la relecture va chercher ce script chez YouTube (2 demandes vers
+   `www.youtube.com`). Correction du 25 décembre : la première version de cette note disait que la vidéo ne revenait
+   pas. C'était une erreur du banc, qui ne comptait que les cadres portant un attribut `src` écrit ; ce cadre-là n'en
+   a pas, le lecteur rend son adresse à la lecture seulement.
 3. **Ancienne forme d'intégration de Google Maps** (`maps.google.com/maps?q=…&output=embed`, vue sur une autre page
    de MDBootstrap) : elle n'est pas dans la liste commune, donc retirée. À ajouter ou non par le dev, dans
    `packages/core`.
