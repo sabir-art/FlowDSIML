@@ -81,3 +81,4 @@ Carte d’alerte, même forme que « La dernière étape n’a pas été captur�
   - **CB-03 :** dans la carte de réussite, « Terminer » est en style secondaire.
   - Correction acceptée : les cartes de la barre réduite ne dépassent plus 320 px.
   - Validation quand la CI de 1159a03c sera verte.
+- **Validé sur 1159a03c :** CI verte (15 succès). CB-01, CB-02 et CB-03 sont clos.
