@@ -4026,3 +4026,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Règle UX : à 390 px, le panneau ne s'ouvre pas seul ; à droite de la page, sa carte ne répète pas « Nouvelle démo ».
 - Décidé seul : la règle vaut sous 1 024 px, là où le panneau est un tiroir qui couvre la page. Son ouverture n'y est pas
   gardée. En tiroir, la carte garde son bouton : l'état vide est caché derrière.
+
+## PB-01 : la fenêtre Publier (25/12)
+
+- Règle UX et chef : l'accès se choisit dans la fenêtre, une seule case vaut les deux confirmations gardées en base.
+- L'accès et le mot de passe sont enregistrés avant la mise en ligne. En cas de refus, rien n'est publié.
+- Décidé seul : l'encadré des différences n'apparaît qu'à une nouvelle publication ; le bilan s'ouvre d'office quand une
+  détection reste non floutée ou quand des images importées n'ont pas été analysées.
+- Décidé seul : « Autres réglages d'accès » reste sous les cartes et mène à Partager › Accès.
+- Domaine seul (D20) : pas de case, comme aujourd'hui.
+- Noté : le champ mot de passe partagé a le rôle `combobox` sur un champ `password`. axe le relève en bonne pratique,
+  hors règles WCAG ; le test de la fenêtre contrôle les règles WCAG, comme les autres tests de ce champ.

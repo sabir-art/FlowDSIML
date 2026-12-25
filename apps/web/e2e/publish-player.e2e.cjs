@@ -48,28 +48,36 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     void d.dismiss();
   });
   await app.getByRole('button', { name: 'Publier' }).click();
-  // F1 : avertissement RGPD (deux cases obligatoires)
+  // PB-01 : fenêtre Publier, une seule confirmation (F1)
   const dlg = app.locator('dialog.gdpr-dialog[open]');
   await dlg.waitFor();
-  const pub = dlg.getByRole('button', { name: 'Publier en public' });
-  ok(await pub.isDisabled(), 'RGPD : « Publier en public » bloqué tant que les cases ne sont pas cochées');
+  const pub = dlg.getByRole('button', { name: 'Publier', exact: true });
+  const plain = (x) => x.replace(/\s+/g, ' ').trim();
   ok(
-    (await dlg.locator('.gdpr-restrict button').count()) === 1 &&
-      /Protégez la démo par un mot de passe/.test(await dlg.locator('.gdpr-restrict').innerText()),
-    'RP-2 (REV-09) : seul le mot de passe est proposé',
+    (await pub.isDisabled()) &&
+      (await pub.getAttribute('data-tip')) === 'Cochez la confirmation pour publier.' &&
+      (await dlg.getByRole('checkbox').count()) === 1,
+    'RGPD : une seule case ; « Publier » bloqué tant qu’elle n’est pas cochée, raison en infobulle',
   );
   ok(
-    await dlg
-      .locator('.gdpr-why')
-      .evaluate((el) => !!el.previousElementSibling?.classList.contains('dialog-actions')),
-    'RP-3 : aide sous les boutons',
+    plain(await dlg.locator('.gdpr-check').innerText()) ===
+      'J’ai relu chaque étape, textes compris : les données visibles sont fictives ou floutées.',
+    'RGPD : texte de la confirmation',
+  );
+  ok(
+    (await dlg.getByRole('radio').count()) === 2 &&
+      (await dlg.getByRole('radio', { name: 'Toute personne avec le lien' }).isChecked()),
+    '« Qui pourra voir la démo ? » : lien (coché) ou mot de passe',
   );
   if (process.env.F1_SHOT) await dlg.screenshot({ path: process.env.F1_SHOT });
-  ok((await dlg.textContent()).includes('zone floutée'), 'RGPD : bilan des zones floutées');
+  ok(
+    plain(await dlg.locator('.gdpr-sum__line p').innerText()) ===
+      'Vérifications : 1 zone floutée · aucune détection oubliée' &&
+      (await dlg.locator('.gdpr-summary').count()) === 0,
+    'RGPD : bilan replié sur une ligne',
+  );
   if (process.env.SHOTS_DIR) await app.screenshot({ path: `${process.env.SHOTS_DIR}/f1-rgpd.png` });
-  await dlg.getByLabel(/J’ai relu|J'ai relu/).check();
-  ok(await pub.isDisabled(), 'RGPD : une seule case ne suffit pas');
-  await dlg.getByLabel(/fictives ou floutées/).check();
+  await dlg.getByRole('checkbox').check();
   await pub.click();
   await app.waitForFunction(() => /share=lien&published=1/.test(location.hash), null, { timeout: 15000 });
   ok(true, 'publication terminée, redirection vers la page de partage');

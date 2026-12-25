@@ -205,6 +205,8 @@ const page = (h1) =>
   await p.getByRole('button', { name: 'Publier' }).click();
   const dlg = p.locator('dialog.gdpr-dialog[open]');
   await dlg.waitFor();
+  // PB-01 : le bilan est replié sur une ligne
+  await dlg.getByRole('button', { name: 'Voir le détail' }).click();
   const line = (await dlg.locator('.gdpr-summary li').allInnerTexts()).find((x) => /pages analysées/.test(x));
   ok(
     line === '3 pages analysées : 2 sûres, 1 avec éléments neutralisés',

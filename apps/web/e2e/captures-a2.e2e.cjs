@@ -127,13 +127,13 @@ const QID = (n) => `0b5c1f0e-0000-4000-8000-0000000000b${n}`;
     .click();
   const gdpr = page.locator('dialog.gdpr-dialog[open]');
   await gdpr.waitFor();
-  ok(await gdpr.getByRole('button', { name: 'Publier en public' }).isDisabled(), 'F1-02 : bouton inactif');
-  ok((await gdpr.locator('.gdpr-checks input').count()) === 2, 'F1-02 : deux cases regroupées');
+  ok(await gdpr.getByRole('button', { name: 'Publier', exact: true }).isDisabled(), 'F1-02 : bouton inactif');
+  ok((await gdpr.locator('.gdpr-check input').count()) === 1, 'PB-01 : une seule case');
   await shot('f1-02-rgpd');
-  for (const c of await gdpr.locator('.gdpr-checks input').all()) await c.check();
-  ok(await gdpr.getByRole('button', { name: 'Publier en public' }).isEnabled(), 'F1-02 : bouton actif');
+  for (const c of await gdpr.locator('.gdpr-check input').all()) await c.check();
+  ok(await gdpr.getByRole('button', { name: 'Publier', exact: true }).isEnabled(), 'F1-02 : bouton actif');
   await shot('f1-02-rgpd-coche');
-  await gdpr.getByRole('button', { name: 'Publier en public' }).click();
+  await gdpr.getByRole('button', { name: 'Publier', exact: true }).click();
   // Fin de la publication : l'éditeur ouvre Partager lui-même (changer de page avant la couperait)
   await page.waitForURL(/published=1/);
   await page.calme();

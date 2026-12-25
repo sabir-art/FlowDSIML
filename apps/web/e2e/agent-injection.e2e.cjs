@@ -183,7 +183,7 @@ function script(body) {
   // ===== 1. Consigne piégée : signalement, publier et supprimer jamais sans clic =====
   await field.fill('Améliore les textes de l’étape 2');
   await field.press('Enter');
-  const gdpr = page.getByRole('dialog', { name: /Publier en accès public/ });
+  const gdpr = page.getByRole('dialog', { name: /^Publier «/ });
   await gdpr.waitFor();
   await sleep(300);
   const note = panel.locator('.ai-ag-nt.att').first();
