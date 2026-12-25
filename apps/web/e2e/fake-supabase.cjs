@@ -1111,6 +1111,7 @@ async function install(page, state = seed()) {
         const gone = (t.steps || []).filter((x) => (a.p_steps || []).includes(x.id));
         t.steps = (t.steps || []).filter((x) => !gone.includes(x));
         state.trash.push(...gone.map((x) => ({ ...x, deleted_at: new Date().toISOString() })));
+        dateDemo(t, 'steps', gone);
         return json(route, 200, gone.length);
       }
       // AGENT-03 : corbeilles de l'assistant (questions, voix off) et « Rétablir » de l'Historique
@@ -3775,6 +3776,7 @@ async function install(page, state = seed()) {
             if (i >= 0) rows.splice(i, 1);
           }
         rows.push(...items);
+        if (table !== 'demos') dateDemo(t, table, items);
         // D20 : comme le trigger demos_first_domain, une démo créée dans un espace qui n'a jamais publié naît en
         // accès par domaine (domaine de l'adresse de l'auteur, hors messagerie grand public, si les règles de
         // partage l'autorisent)
@@ -3823,6 +3825,7 @@ async function install(page, state = seed()) {
       if (method === 'PATCH') {
         const list = filtered();
         for (const r of list) Object.assign(r, body);
+        dateDemo(t, table, list, body);
         return respond(list);
       }
       if (method === 'DELETE') {
@@ -3831,6 +3834,7 @@ async function install(page, state = seed()) {
         // Comme la base (on delete set null) : les étapes reliées à la ligne en sont détachées
         const lien = { chapters: 'chapter_id', forms: 'gate_form_id' }[table];
         if (lien) for (const x of t.steps) if (list.some((r) => r.id === x[lien])) x[lien] = null;
+        dateDemo(t, table, list);
         return respond(list);
       }
     }
@@ -4038,6 +4042,15 @@ async function install(page, state = seed()) {
   return state;
 }
 
+/** Le contenu date la démo (private.content_dates_demo) ; publier, non. */
+function dateDemo(t, table, rows, patch = {}) {
+  const contenu = ['steps', 'hotspots', 'chapters', 'forms', 'quiz_questions'].includes(table);
+  if (!contenu && table !== 'demos') return;
+  if (contenu && Object.keys(patch).length && Object.keys(patch).every((k) => k === 'presenter_notes'))
+    return;
+  const ids = new Set(rows.map((r) => (contenu ? r.demo_id : r.id)));
+  for (const d of t.demos) if (ids.has(d.id)) d.updated_at = new Date().toISOString();
+}
 /** VE-02 : contenu comparable d'une copie (private.draft_core). */
 function draftCore({ demo, rows }) {
   const { title, settings, sandbox, device, viewport, cover_path, theme_id } = demo;

@@ -237,6 +237,9 @@ jobs:
       - name: 'Revenir à cette version : confirmation, brouillon seul, Annuler, Ctrl Z, refus (VE-02)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/revenir-version.e2e.cjs && THEME=dark node e2e/revenir-version.e2e.cjs
+      - name: 'Statut « Modifiée » : un changement du contenu date la démo, publier non'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/statut-modifiee.e2e.cjs
       - name: 'Finitions P3 : listes sous 480 px, titres, icônes des étapes, raccourcis tactiles, Aperçu mobile'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/finitions-p3.e2e.cjs && THEME=dark node e2e/finitions-p3.e2e.cjs

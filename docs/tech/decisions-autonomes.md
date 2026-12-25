@@ -4252,3 +4252,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Écran tactile (`pointer: coarse`) : raccourcis cachés dans les menus, les recherches et les infobulles.
 - Aperçu : la forme du lecteur est dessinée par l'app tant que le lecteur n'a pas répondu.
 - Test : `e2e/finitions-p3.e2e.cjs`.
+
+## Statut « Modifiée » : le contenu date la démo (25/12, accord du chef)
+
+- Une étape, une bulle, un chapitre, un formulaire ou une question ajouté, changé ou retiré date maintenant la démo
+  (`private.content_dates_demo`). Avant, une démo publiée dont on changeait une étape restait « Publiée ».
+- Effet sur le tri : « récemment modifiées » remonte aussi une démo dont seul le contenu a changé.
+- Ne datent pas : les purges, une ligne réécrite à l'identique, les notes d'une étape (jamais publiées), le journal de
+  l'assistant. Un contenu changé par l'assistant date la démo, comme à la main : il n'est pas publié non plus.
+- Décidé seul : publier ou retirer ne date plus la démo. Un envoi de fichiers de plus de 2 s la rendait « Modifiée » dès sa
+  mise en ligne.
+- `security definer` : les membres n'ont pas le droit d'écrire `demos.updated_at`. Une seule écriture par transaction.
+- Pas de rattrapage des démos existantes : leur date reste celle d'avant.
+- Tests : `contenu_date_la_demo.test.sql`, `e2e/statut-modifiee.e2e.cjs`.
