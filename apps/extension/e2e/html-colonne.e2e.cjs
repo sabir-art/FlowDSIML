@@ -225,7 +225,15 @@ let SITE = '';
     texte: document.querySelector('#dlg-b').textContent,
     boutons: [document.querySelector('#dlg-no').textContent, document.querySelector('#dlg-ok').textContent],
     // VR-10c : icône d'alerte devant le titre
-    alerte: !!document.querySelector('#dlg-t svg'),
+    alerte: !!document.querySelector('#dlg-ic svg'),
+    // Gabarit MODAL-01 : 400 px, tuile de 40 px, Fermer, pied teinté, focus sur « Annuler »
+    largeur: Math.round(document.querySelector('#dlg').getBoundingClientRect().width),
+    tuile: Math.round(document.querySelector('#dlg-ic').getBoundingClientRect().width),
+    fermer: document.querySelector('#dlg-x').getAttribute('aria-label'),
+    pied:
+      getComputedStyle(document.querySelector('.fd-modal__foot')).backgroundColor !==
+      getComputedStyle(document.querySelector('.fd-modal__body')).backgroundColor,
+    focus: document.activeElement?.id,
   }));
   ok(
     demande.ouverte &&
@@ -233,15 +241,33 @@ let SITE = '';
       demande.texte ===
         'Elles seront envoyées et publiées telles quelles. Vérifiez qu’il s’agit de données d’exemple.' &&
       demande.boutons.join('|') === 'Annuler|Garder les 25 valeurs' &&
-      demande.alerte,
+      demande.alerte &&
+      demande.largeur === 400 &&
+      demande.tuile === 40 &&
+      demande.fermer === 'Fermer' &&
+      demande.pied &&
+      demande.focus === 'dlg-no',
     `« Tout garder » : confirmation avant de garder (${JSON.stringify(demande)})`,
   );
   if (process.env.SHOTS_DIR)
     await review.screenshot({ path: `${process.env.SHOTS_DIR}/html-colonne-confirmation.png` });
-  await review.click('#dlg-no');
+  // Échap ferme, ne garde rien, et rend le focus au bouton « Tout garder »
+  await review.keyboard.press('Escape');
+  await review.waitForTimeout(300);
+  const retour = await review.evaluate(() => ({
+    ouverte: document.querySelector('#dlg').open,
+    focus: document.activeElement?.textContent.trim(),
+  }));
+  l = await lignes(review);
+  ok(
+    !retour.ouverte && retour.focus === 'Tout garder' && l[0].statut === 'Remplacées',
+    `Échap : la fenêtre se ferme, rien n’est gardé, le focus revient à « Tout garder » (${JSON.stringify(retour)}, « ${l[0].statut} »)`,
+  );
+  await review.getByRole('button', { name: /^Tout garder : 25 valeurs de la colonne « Nom »/ }).click();
+  await review.click('#dlg-x');
   await review.waitForTimeout(300);
   l = await lignes(review);
-  ok(l[0].statut === 'Remplacées', `« Annuler » : rien n’est gardé (« ${l[0].statut} »)`);
+  ok(l[0].statut === 'Remplacées', `« Fermer » : rien n’est gardé (« ${l[0].statut} »)`);
   await review.getByRole('button', { name: /^Tout garder : 25 valeurs de la colonne « Nom »/ }).click();
   await review.click('#dlg-ok');
   await review.waitForTimeout(500);

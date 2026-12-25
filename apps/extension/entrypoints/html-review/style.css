@@ -3,7 +3,7 @@
    Une règle nouvelle va dans la feuille de sa famille (docs/tech/css-ou-ranger.md) :
    - socle.css : classes mu, t, vw, intro, alert et le reste
    - bilan.css : classes fl2, inp, ferr, fd
-   - groupes.css : classes cnt, gh2, grp, ac2, fi, lh2, lst, dlg, toast, pth, ft2, none…
+   - groupes.css : classes cnt, gh2, grp, ac2, fi, lh2, lst, toast, pth, ft2, none…
    - colonnes.css : ligne d'une colonne de tableau (classes col-…, gr-two)
    - vignette.css : classes top, bar, sp, ac, na */
 @import './socle.css';

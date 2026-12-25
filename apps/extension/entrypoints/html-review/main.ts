@@ -2,6 +2,7 @@ import { ownsCaptures } from '@/lib/unsent';
 import { markSending, markSent, markStopped } from '@/lib/liveFlow';
 import '@flowdsiml/ui/tokens.css';
 import '@/lib/fonts.css';
+import '@flowdsiml/ui/modal.css';
 import './style.css';
 import { browser } from 'wxt/browser';
 import { strings, tr } from '@/lib/i18n';
@@ -33,6 +34,7 @@ import {
   Trash2,
   TriangleAlert,
   UserRound,
+  X,
   type IconNode,
 } from 'lucide';
 import { h, icon } from '@/lib/dom';
@@ -259,6 +261,8 @@ function itemRow(p: PendingHtmlPage, it: HtmlRemovedItem): Row {
           s.keepLinkTitle,
           fmt(s.keepLinkBody, { label: name, host: hostOf(it.href ?? '') || it.source }),
           s.keepLinkOk,
+          false,
+          ExternalLink,
         ).then((yes) => yes && keep());
       },
     };
@@ -409,9 +413,13 @@ function piiRows(): Row[] {
       aria: fmt(s.columnKeepAllOf, { name }),
       // Des centaines de données possibles publiées d'un clic : confirmation (MODAL-01) ; retirer n'en demande pas
       run: () =>
-        void ask(fmt(s.columnAskTitle, { n }), s.columnAskBody, fmt(s.columnAskOk, { n }), false, true).then(
-          (yes) => yes && setAll(true),
-        ),
+        void ask(
+          fmt(s.columnAskTitle, { n }),
+          s.columnAskBody,
+          fmt(s.columnAskOk, { n }),
+          false,
+          TriangleAlert,
+        ).then((yes) => yes && setAll(true)),
     };
     rows.push({
       key,
@@ -1013,13 +1021,27 @@ function refresh(g: GroupKey, key: string) {
 }
 
 // ---------- Fenêtre de confirmation ----------
-function ask(title: string, body: string, ok: string, danger = false, alert = false): Promise<boolean> {
+/**
+ * Confirmation au gabarit MODAL-01 (docs/ux/composants.md §19, classes `fd-modal` du système de design) : tuile
+ * d'icône, titre, Fermer ; corps ; pied teinté, « Annuler » puis l'action. Focus sur « Annuler », piégé dans la
+ * fenêtre ; Échap, Fermer ou le voile annulent et rendent le focus au bouton d'origine.
+ */
+function ask(
+  title: string,
+  body: string,
+  ok: string,
+  danger = false,
+  tile: IconNode = danger ? Trash2 : CircleQuestionMark,
+): Promise<boolean> {
   const dlg = $<HTMLDialogElement>('dlg');
-  // VR-10c : une confirmation qui engage (garder des données d'un coup) porte l'icône d'alerte devant son titre
-  $('dlg-t').classList.toggle('dlg-alert', alert);
-  $('dlg-t').replaceChildren(...(alert ? [icon(TriangleAlert, 20)] : []), title);
+  dlg.classList.toggle('fd-modal--danger', danger);
+  $('dlg-ic').replaceChildren(icon(tile, 18));
+  $('dlg-t').textContent = title;
   $('dlg-b').textContent = body;
   $('dlg-no').textContent = s.cancel;
+  const close = $('dlg-x');
+  close.setAttribute('aria-label', s.dialogClose);
+  close.replaceChildren(icon(X, 18));
   const yes = $('dlg-ok');
   yes.textContent = ok;
   yes.className = danger ? 'bt pr is-danger' : 'bt pr';
@@ -1029,6 +1051,7 @@ function ask(title: string, body: string, ok: string, danger = false, alert = fa
       dlg.removeEventListener('close', onClose);
       yes.onclick = null;
       $('dlg-no').onclick = null;
+      close.onclick = null;
       if (dlg.open) dlg.close();
       back?.focus();
       resolve(v);
@@ -1037,6 +1060,7 @@ function ask(title: string, body: string, ok: string, danger = false, alert = fa
     dlg.addEventListener('close', onClose);
     yes.onclick = () => done(true);
     $('dlg-no').onclick = () => done(false);
+    close.onclick = () => done(false);
     dlg.showModal();
     $('dlg-no').focus();
   });
