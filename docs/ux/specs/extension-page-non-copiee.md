@@ -62,3 +62,15 @@ Carte d’alerte, même forme que « La dernière étape n’a pas été captur�
   - **Règle étendue :** une carte de la barre sans vraie vignette montre l'icône seule, jamais un bloc gris vide. Cela vaut pour « étape non capturée » et pour les autres cartes.
   - **Validation finale :** quand la CI d'eb116332 sera verte.
 - **Validé sur eb116332 :** CI verte (tous les contrôles passent ; l'instantané des styles est sauté, comme d'habitude). PNC-01, PNC-02 et PNC-03 sont clos. Reste, en P3, la règle des vignettes à étendre aux autres cartes de la barre.
+
+## Recette de la règle des vignettes : b4e61363, banc `e2e/banc/cartes-barre-captures.cjs`, 20 images
+
+- **Conforme :**
+  - les cartes 2 à 5 (réussite, alerte, étape HTML, information) montrent l'icône seule, alignée sur le titre ;
+  - la carte 1 garde son bloc, car elle a une vraie vignette ;
+  - c'est vrai en clair et en sombre, en barre entière et en barre réduite ;
+  - le libellé de la carte 4 n'est plus coupé.
+- **CB-01 (P3), superposition (point a du dev) :** une carte se dessine sur une autre, déjà affichée derrière elle. Règle : une seule carte à la fois au-dessus de la barre. La nouvelle remplace l'ancienne, sans animation qui les montre ensemble.
+- **CB-02 (P3), carte d'information en barre réduite (point b) :** dans 320 px, le titre et le texte se coupent en deux lignes chacun (« Ce clic n'a rien / changé »). Règle : en barre réduite, quand le bouton ne laisse pas une ligne au titre, il passe sous le texte, aligné à gauche. Le titre et le texte restent sur une ligne chacun s'ils tiennent.
+- **CB-03 (P3) :** la carte de réussite montre un « Terminer » plein juste au-dessus du « Terminer » plein de la barre. Un seul bouton plein à l'écran : dans la carte, « Terminer » passe en style secondaire, comme « Continuer ».
+- **Validation :** OK sur la règle, quand la CI de b4e61363 sera verte. CB-01 à CB-03 vont au prochain lot.
