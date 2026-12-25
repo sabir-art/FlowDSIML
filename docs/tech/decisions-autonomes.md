@@ -4009,4 +4009,5 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   floutés pour le visiteur.
 - Le bilan gardé avec chaque version (`public_ack`, repris dans l'export « Mes données ») suit la même règle : migration
   20261225120000, sur décision du chef. La fenêtre compte aussi les zones de la capture « Avant », comme ce bilan.
-- Décidé seul : les versions déjà publiées gardent leur bilan. C'est ce qui a été enregistré à la confirmation.
+- Les versions déjà publiées gardent leur bilan : il garde la trace de ce que l'auteur a vu en confirmant (accord du
+  chef, 25/12).
