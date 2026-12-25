@@ -10,9 +10,14 @@
   min-width: 0;
 }
 .mk .shl-url {
-  /* SH-02 : le lien raccourci tient en entier dans le champ à 390 px */
   font-size: 14px;
   text-overflow: ellipsis;
+}
+/* SH-02 : le lien raccourci tient en entier dans le champ à 390 px */
+@media (max-width: 599px) {
+  .mk .shl-url {
+    font-size: 13px;
+  }
 }
 .mk .shl-send {
   display: flex;

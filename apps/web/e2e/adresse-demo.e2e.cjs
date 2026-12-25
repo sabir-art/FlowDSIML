@@ -75,9 +75,10 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   const a1 = t.demo_addresses.find((x) => !x.retired_at).address;
   ok(/^accueil-rh-[A-Za-z0-9]{6}$/.test(a1), 'adresse enregistrée avec un suffixe base62');
   ok(
-    (await page.locator('#sh-pub').inputValue()).endsWith(`/l/${a1}`) &&
+    /^[^/]+\/#\/l\//.test(await page.locator('#sh-pub').inputValue()) &&
+      (await apercu()).startsWith(`${await page.locator('#sh-pub').inputValue()} · `) &&
       (await page.locator('#sh-pub').getAttribute('data-tip')).endsWith(`/#/l/${a1}`),
-    'lien public : nouvelle adresse, lisible en entier',
+    'lien public : nouvelle adresse, lisible en entier, la même que l’aperçu (SH-03)',
   );
   ok((await apercu()).includes(`/#/l/${a1} · `), 'aperçu : suffixe réel');
   await shot('l28-01-adresse-enregistree');

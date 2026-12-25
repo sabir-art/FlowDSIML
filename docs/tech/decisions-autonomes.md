@@ -4057,11 +4057,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   champ copie aussi le lien entier.
 - Décidé seul : l'aperçu sous « Nom dans l'adresse » garde « /#/l/ », la vraie forme de l'adresse, car on peut la
   recopier à la main. La maquette montre une forme sans « # » qui n'existe pas aujourd'hui.
+- SH-03 : le champ du lien garde aussi « /#/ ». Le lecteur ne lit que cette partie : sans elle, l'adresse recopiée
+  n'ouvre rien. Champ, aperçu et copie montrent la même forme.
 - « L'ancienne adresse redirige… » n'apparaît que lorsqu'on change un nom déjà enregistré.
 
 ## ON-01, complément : lien de l'état vide et ouverture unique (25/12)
 
-- Règle UX : le panneau s'ouvre seul une seule fois, à la première arrivée. Sous 768 px, l'état vide de Démos porte le
+- Règle UX : le panneau s'ouvre seul une seule fois, à la première arrivée. Sous 1 024 px, l'état vide de Démos porte le
   lien « Prise en main · 0/6 ». Liste vide : « Nouvelle démo » de l'en-tête n'est plus un bouton plein.
 - Décidé seul : un panneau ouvert à la main reste ouvert à la visite suivante, comme avant ; seule l'ouverture
   automatique ne se répète pas.

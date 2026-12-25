@@ -162,7 +162,7 @@ const r = (b) => ({
     const pub = lien.locator('#sh-pub');
     const entier = await pub.getAttribute('data-tip');
     ok(
-      /^[^/]+\/d\/0b5c1f…0001$/.test(await pub.inputValue()) &&
+      /^[^/]+\/#\/d\/0b5c1f…0001$/.test(await pub.inputValue()) &&
         entier.endsWith(`/#/d/${DEMO}`) &&
         (await pub.getAttribute('aria-label')) === `Lien de la démo\u00a0: ${entier}` &&
         (await pub.evaluate((el) => el.scrollWidth <= el.clientWidth)),
