@@ -65,9 +65,10 @@ export function WebhookDetail() {
   const [secret, setSecret] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const { data } = await webhookById(id);
+    // Ensemble : sinon, d'un webhook à l'autre, le journal de l'ancien reste affiché sous le nouveau
+    const [{ data }, deliveries] = await Promise.all([webhookById(id), listDeliveries(id)]);
     setHook((data as Webhook | null) ?? null);
-    setLog(await listDeliveries(id));
+    setLog(deliveries);
   }, [id]);
   useEffect(() => {
     void load();
