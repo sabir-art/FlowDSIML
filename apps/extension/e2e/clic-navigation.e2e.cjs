@@ -14,6 +14,7 @@
  *     toujours l'image de la page où le clic a eu lieu, jamais celle de la page suivante ; une capture prise trop
  *     tard est abandonnée et signalée.
  *  6. Un clic sur un bouton puis, aussitôt, sur un lien : deux étapes (la seconde n'attend plus son tour).
+ *  7. Application à page unique : un lien qui change l'adresse sans recharger la page garde son étape.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -259,4 +260,44 @@ const MISSED = 'La dernière étape n’a pas été capturée';
     `un bouton puis un lien 0,2 s après : deux étapes, prises sur la page de départ (${st.steps} étapes, ${JSON.stringify(caps.map((k) => k.label))})`,
   );
   await t.ctx.close();
+
+  // 7. Application à page unique : le lien change l'adresse sans recharger la page (history.pushState). L'image
+  // est prise sur la vue de départ, pendant l'appui : l'étape est gardée, comme pour tout autre clic. La page est
+  // longue : l'image de la page entière, prise après le relâchement, peut manquer, jamais l'étape (régression du
+  // 25/12 : sur une page longue, l'étape était abandonnée parce que l'adresse avait changé pendant cette seconde image)
+  const spa = require('http').createServer((q, r) => {
+    r.writeHead(200, { 'content-type': 'text/html' });
+    r.end(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Appli</title></head>
+      <body style="margin:0;padding:24px;background:#ff0000"><h1 id="vue">Accueil</h1>
+      <a id="l" href="/taches">Tâches</a> <a id="m" href="/clients">Clients</a>
+      ${Array.from({ length: 300 }, (_, i) => `<p>Ligne ${i} <button>Action ${i}</button></p>`).join('')}
+      <script>
+        for (const a of document.querySelectorAll('a')) a.addEventListener('click', (e) => {
+          e.preventDefault();
+          history.pushState({}, '', a.getAttribute('href'));
+          document.getElementById('vue').textContent = a.textContent;
+          document.body.style.background = '#0000ff';
+        });
+      </script></body></html>`);
+  });
+  await new Promise((r) => spa.listen(0, r));
+  const APPLI = `http://localhost:${spa.address().port}`;
+  t = await open(`${APPLI}/`);
+  await t.page.click('#l', { delay: 120 });
+  await t.page.waitForURL('**/taches');
+  await t.page.waitForTimeout(2600);
+  st = await t.status();
+  let vues = await t.images();
+  c = await t.card();
+  ok(
+    st.steps === 1 && vues.length === 1 && vues[0].image === 'A' && c?.title !== MISSED,
+    `application à page unique, lien de menu (appui de 120 ms) : étape gardée, image de la vue de départ, aucun avertissement (${st.steps} étape, ${JSON.stringify(vues)}, carte ${JSON.stringify(c?.title ?? null)})`,
+  );
+  await t.page.click('#m', { delay: 120 });
+  await t.page.waitForURL('**/clients');
+  await t.page.waitForTimeout(2600);
+  st = await t.status();
+  ok(st.steps === 2, `second lien de menu, depuis la vue suivante : étape gardée aussi (${st.steps} étapes)`);
+  await t.ctx.close();
+  spa.close();
 })();
