@@ -5,8 +5,8 @@
  * Une origine opaque interdit à la page son stockage, son historique et beaucoup de requêtes : la couche de
  * COMPATIBILITÉ ci-dessous la fait tourner quand même. Elle ne bloque aucun script.
  *  - réseau : une lecture (GET) enregistrée à la capture est rejouée (clé : méthode + adresse normalisée,
- *    paramètres triés) ; une lecture non enregistrée part vers le vrai site et, si elle échoue (CORS,
- *    réseau), la page reçoit un 404 vide et fait avec ; une ÉCRITURE (POST, PUT, PATCH, DELETE, sendBeacon,
+ *    paramètres triés) ; une lecture non enregistrée ne sort pas : la page reçoit un 404 vide et fait avec
+ *    (décision du 25/12 ; la coque le garantit aussi, liveShell.ts) ; une ÉCRITURE (POST, PUT, PATCH, DELETE, sendBeacon,
  *    WebSocket) reçoit un succès fictif et n'est jamais transmise au site du client (décision du 08/12) ;
  *    les détours (Worker, fetch d'un cadre enfant vierge) passent aussi par la couche ou restent inertes ;
  *  - stockage : localStorage, sessionStorage et document.cookie en mémoire, propres à la visite ;
@@ -119,7 +119,7 @@ export const LIVE_SHIM = `(function () {
   (D.responses || []).forEach(function (r) { table[key(r.method || 'GET', r.url)] = r; });
   // Scripts classiques à la demande : servis depuis la capture (liveChunks.ts)
   var chunkOf = (${LIVE_CHUNKS})(D.chunks, key);
-  /** Réponse de la couche : enregistrée, succès fictif d'une écriture, ou null (lecture à tenter sur le vrai site). */
+  /** Réponse de la couche : enregistrée, succès fictif d'une écriture, ou null (lecture non enregistrée). */
   function answer(method, u) {
     var m = String(method || 'GET').toUpperCase();
     if (m === 'GET' || m === 'HEAD') {
@@ -135,10 +135,10 @@ export const LIVE_SHIM = `(function () {
     return m === 'DELETE' ? { status: 204, type: 'text/plain', body: '' } : { status: 200, type: 'application/json', body: '{}' };
   }
   var MISSING = { status: 404, type: 'text/plain', body: '' };
-  /** Lecture non enregistrée : le vrai site ; en cas d'échec, un 404 vide (la page fait avec). */
+  /** Lecture non enregistrée : un 404 vide, rien ne sort. Seules les données de la page elle-même (blob:, data:) se lisent. */
   function live(u, m) {
     var x = abs(u);
-    if (!x) return Promise.resolve(MISSING);
+    if (!x || !/^(blob|data):$/.test(x.protocol)) return Promise.resolve(MISSING);
     return realFetch(x.href, { method: m, credentials: 'omit' }).then(function (res) {
       return res.text().then(function (t) { return { status: res.status, type: res.headers.get('content-type') || '', body: t }; });
     }).catch(function () { return MISSING; });
