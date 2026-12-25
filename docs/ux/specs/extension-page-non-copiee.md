@@ -51,3 +51,7 @@ Carte d’alerte, même forme que « La dernière étape n’a pas été captur�
 - **PNC-01 (P3), à corriger :** dans la carte de la barre, l’icône d’alerte est posée dans un bloc gris de 72 × 44 px, celui de la vignette. Sans vignette, ce bloc paraît vide et cassé.
   - Attendu : l’icône seule, 20 px, dans la couleur d’avertissement, alignée sur le titre, sans bloc gris. Le bloc reste réservé aux cartes qui ont une vraie vignette.
 - **Validation :** OK sous réserve de PNC-01. La validation finale attend que la CI de la branche soit verte.
+- **Case des scripts :**
+  - la forme du dev est acceptée : le nombre reste devant (« 10 scripts · gardés pour 3 pages sur 4 : les autres s’afficheront telles qu’à la capture ») ;
+  - **PNC-02 (P2) :** avec 0 script, le banc montre « gardés et rejoués : menus et onglets réagissent comme sur le site ». Ce texte est faux. Attendu : « les pages s’afficheront telles qu’à la capture », couvert par un test automatique ;
+  - **PNC-03 (P3) :** pendant le calcul (environ 0,3 s), aucun texte provisoire. Le sous-texte reste vide, à hauteur réservée, sans annonce aux lecteurs d’écran.
