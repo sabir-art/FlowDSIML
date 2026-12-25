@@ -68,6 +68,12 @@ const plain = (x) =>
     };
   };
   const axe = async (page, tag) => {
+    // Un bouton qui devient actif passe du rose pâle au rose plein (120 ms) : axe mesure la couleur d'arrivée
+    await page
+      .locator('dialog.gdpr-dialog[open]')
+      .evaluate((d) =>
+        Promise.all(d.getAnimations({ subtree: true }).map((x) => x.finished.catch(() => undefined))),
+      );
     const v = (
       await new AxeBuilder({ page })
         .include('dialog.gdpr-dialog[open]')
