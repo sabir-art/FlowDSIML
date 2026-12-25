@@ -13,7 +13,7 @@
   - Un espace restreint à un domaine garde son choix actuel, comme troisième carte.
 - **Le bilan, replié :** une ligne en `text-muted`, « Vérifications : 1 zone floutée · aucune détection oubliée », avec « Voir le détail », qui déplie les lignes actuelles (zones, détections, commentaires internes jamais publiés).
   - S’il reste une détection non floutée, la ligne passe en attention et se déplie d’elle-même.
-- **La confirmation :** une seule case, « J’ai relu la démo : elle ne montre aucune donnée personnelle réelle. » **Ce point est à valider par le chef**, car c’est une règle de conformité. Tant qu’il n’a pas décidé, on garde les deux cases actuelles, à la même place.
+- **La confirmation (décision du chef, 25/12) :** une seule case, qui garde les deux engagements d’aujourd’hui : « J’ai relu chaque étape, textes compris : les données visibles sont fictives ou floutées. » En base, rien ne change : la case vaut les deux confirmations enregistrées.
 - **Le bouton :** « Publier », désactivé tant que la case n’est pas cochée. La raison apparaît en info-bulle : « Cochez la confirmation pour publier. »
 - **À 390 px :** la fenêtre devient une feuille du bas. Les boutons « Publier » et « Annuler » font toute la largeur, « Publier » en haut. Le lien « Voir le détail » passe sous la ligne du bilan.
 - **Après « Publier » :** la fenêtre « Partager » s’ouvre sur l’état « publiée » (SH-01).
@@ -42,7 +42,7 @@
 - **1440 et 390 px, clair et sombre :** aucun débordement, et les contrastes sont d’au moins 4,5:1.
 - **PB-01 :**
   - le bouton « Publier » est visible sans défiler à 390 × 844 quand il n’y a rien à compléter ;
-  - la fenêtre a une seule case, ou deux si le chef les garde.
+  - la fenêtre a une seule case, avec le texte du chef.
 - **SH-01 :**
   - avant publication, aucun lien, champ ni paramètre n’est montré ;
   - après publication, « Copier le lien » est le premier bouton atteint au clavier.
