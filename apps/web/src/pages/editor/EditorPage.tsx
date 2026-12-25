@@ -112,6 +112,7 @@ function stepsClosedBefore() {
 import { PresentDialog } from '../present/PresentDialog';
 import { ONE_LANGUAGE } from '../../lib/uneLangue';
 import { closeRemoveToast } from './useRemoveStep';
+import { foldBelow } from './panelWidth';
 import { FindBar } from './FindBar';
 import { ShortcutsDialog, isMac } from '../../components/ShortcutsDialog';
 import type { Manifest } from '@flowdsiml/manifest';
@@ -412,7 +413,6 @@ export function EditorPage() {
    */
   const stepsCol = useColumn('fd.editor.stepscol', STEPS_BOUNDS, stepsClosedBefore());
   const [stepsDrag, setStepsDrag] = useState(false);
-  const stepsCollapsed = stepsCol.closed;
   /** P1-1 : « Lire depuis ici » : étape de départ de l'aperçu. */
   const [previewStart, setPreviewStart] = useState<number | undefined>(undefined);
   // L12 : rechercher-remplacer (pastilles du rail) et modale des raccourcis
@@ -565,6 +565,15 @@ export function EditorPage() {
     const i = list.findIndex((h) => h.id === selection.id);
     return i < 0 ? null : { n: i + 1 };
   })();
+  // ED-02 : panneau ouvert et fenêtre trop étroite pour laisser 560 px au canevas, la colonne des étapes se replie d'office.
+  // Rouverte à la main, elle le reste tant que le panneau est là ; le choix gardé dans le navigateur ne change pas.
+  const tight = useMediaQuery(
+    `(max-width: ${foldBelow(stepsCol.width, !selectedForm && panel === 'assistant') - 1}px)`,
+  );
+  const mustFold = panelOpen && tight;
+  const [stepsKept, setStepsKept] = useState(false);
+  if (stepsKept && !mustFold) setStepsKept(false);
+  const stepsCollapsed = stepsCol.closed || (mustFold && !stepsKept);
   useStageFlip(
     stageInner,
     `${panelOpen ? 1 : 0}|${dock.open ? 1 : 0}|${zoom.level}|${stepsCollapsed ? 1 : 0}`,
@@ -1375,8 +1384,14 @@ export function EditorPage() {
               expand: t('editor.expandSteps'),
               width: t('editor.stepsWidth'),
             }}
-            onWidth={stepsCol.setWidth}
-            onClosed={stepsCol.setClosed}
+            onWidth={(w) => {
+              setStepsKept(mustFold);
+              stepsCol.setWidth(w);
+            }}
+            onClosed={(closed) => {
+              setStepsKept(!closed && mustFold);
+              stepsCol.setClosed(closed);
+            }}
             onDragging={setStepsDrag}
           />
           {/* r013 : étape encore dans le navigateur, à regarder seulement (ni outil, ni panneau) */}

@@ -225,6 +225,9 @@ jobs:
       - name: 'Analytics, Leads et Visiteurs : exports nommés, tableau commun, fenêtres, cartes à 390 px'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/stats-listes.e2e.cjs && THEME=dark node e2e/stats-listes.e2e.cjs
+      - name: 'Éditeur de 1024 à 1279 px : le panneau pousse le canevas (ED-02)'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/panneau-pousse.e2e.cjs
       - name: e2e fenêtre Publier (accès choisi, mot de passe, règles de l'espace, bilan replié, 390 px)
         if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/publier-fenetre.e2e.cjs
