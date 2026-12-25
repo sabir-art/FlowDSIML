@@ -14,6 +14,16 @@ describe('gdprSummary', () => {
     ]);
     expect(s).toEqual({ blurred: 4, pending: 1, pendingSteps: [2], ignored: 0, imported: 0, aiText: 0 });
   });
+  it('noms que la capture n’avait pas repérés : ajoutés à leur étape, même sans liste de détections', () => {
+    const s = gdprSummary(
+      [
+        { blurs: [], element_meta: { pii: [{ blurred: false }] } },
+        { blurs: [], element_meta: {} },
+      ],
+      [1, 2],
+    );
+    expect([s.pending, s.pendingSteps]).toEqual([4, [1, 2]]);
+  });
   it('compte les éléments floutés des pages HTML, à la capture et dans l’éditeur, mais pas les autres masquages', () => {
     const op = (id: string, name: string) => ({ id, sel: `#${id}`, op: name, scope: 'step' });
     const s = gdprSummary([

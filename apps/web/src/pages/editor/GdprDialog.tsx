@@ -41,6 +41,8 @@ export function securityLine(t: TFunction, statuses: HtmlSecurityStatus[]): stri
 export function gdprSummary(
   steps: (Pick<StepRow, 'blurs' | 'element_meta'> &
     Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta' | 'before_blurs' | 'original'>>)[],
+  /** Noms lisibles que la capture n'avait pas repérés, par étape (missedNames.ts). */
+  missed: readonly number[] = [],
 ) {
   let blurred = 0;
   let pending = 0;
@@ -73,11 +75,10 @@ export function gdprSummary(
     // Capture « Avant » d'une étape Avant / Après
     if (Array.isArray(s.before_blurs)) blurred += s.before_blurs.length;
     const pii = (s.element_meta as { pii?: Array<{ blurred?: boolean }> } | null)?.pii;
-    if (!Array.isArray(pii)) return;
-    blurred += pii.filter((p) => p?.blurred).length;
+    if (Array.isArray(pii)) blurred += pii.filter((p) => p?.blurred).length;
     // ED-01 : une donnée couverte par une zone de l'éditeur, ou ignorée par l'auteur, n'est plus en attente
     ignored += ignoredDetections(s);
-    const off = openDetections(s).length;
+    const off = openDetections(s).length + (missed[i] ?? 0);
     if (off) {
       pending += off;
       pendingSteps.push(i + 1);
@@ -116,6 +117,7 @@ export function GdprDialog({
   onRestrict,
   onClose,
   branchWarnings = [],
+  missed,
   dataset = null,
   todo = [],
   onQuiz,
@@ -146,6 +148,8 @@ export function GdprDialog({
   onClose: () => void;
   /** L22-09 : avertissements de branchement (non bloquants), rappelés avant publication. */
   branchWarnings?: string[];
+  /** Noms lisibles que la capture n'avait pas repérés, par étape. */
+  missed?: readonly number[];
   /** L25-09 : jeu de données publié (lignes, colonnes reliées). */
   dataset?: { rows: number; columns: number } | null;
   /** L38-5 : contenu à compléter (avertissement, la publication reste possible). */
@@ -218,7 +222,7 @@ export function GdprDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- à l'ouverture seulement
   }, [open]);
 
-  const sum = gdprSummary(steps);
+  const sum = gdprSummary(steps, missed);
   // L49 §3 : pages HTML analysées (information, ne bloque pas la publication)
   const scanned = steps.flatMap((s) => {
     const r = s.kind === 'html' && s.html_meta ? stepSecurity({ html_meta: s.html_meta }) : null;

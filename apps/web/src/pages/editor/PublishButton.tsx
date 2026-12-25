@@ -24,6 +24,7 @@ import { GdprDialog, type PublishPlan } from './GdprDialog';
 import { atDomains, glued } from '../share/domains';
 import type { Audience } from './PublishAudience';
 import { publishTodo } from './publishTodo';
+import { missedByStep, readPages } from './missedNames';
 import { altPatches } from './fileTitle';
 import { publishBlocker } from './publishBlocker';
 import { publishDiff, type PublishDiff } from './publishDiff';
@@ -118,6 +119,8 @@ export function PublishButton({
       t,
     ],
   );
+  // Noms que la capture n'avait pas repérés : pages HTML relues à l'ouverture de la fenêtre
+  const [pages, setPages] = useState<ReadonlyMap<string, string>>(new Map());
   const navigate = useNavigate();
   // L25-09 : le bilan RGPD compte le jeu de données publié
   const { dataset } = useDataset(editor.demo?.id);
@@ -137,6 +140,10 @@ export function PublishButton({
   const rules = useShareRules(demo.workspace_id);
   const restricted = !canPublishWith(rules, current?.role);
   const [gdprOpen, setGdprOpen] = useState(false);
+  const missed = useMemo(
+    () => (gdprOpen ? missedByStep(editor.steps, editor.hotspots, pages) : []),
+    [gdprOpen, editor.steps, editor.hotspots, pages],
+  );
   const [diff, setDiff] = useState<PublishDiff | 'loading' | null>(null);
   // PLAN-01 §2 : limite de démos publiées lue à l'ouverture (le refus du serveur reste le filet de sécurité)
   const [limit, setLimit] = useState<number | null>(null);
@@ -198,7 +205,13 @@ export function PublishButton({
     // garde la fenêtre publique, le serveur restant juge.
     setLimit(null);
     setFirstPub(false);
-    const [acc, mail] = await Promise.all([publishAccess(demo.id), myMailIsPublic()]);
+    // Pages lentes : la fenêtre s'ouvre au bout de 2 s, son bilan se complète ensuite
+    const read = readPages(editor).then(setPages);
+    const [acc, mail] = await Promise.all([
+      publishAccess(demo.id),
+      myMailIsPublic(),
+      Promise.race([read, new Promise((r) => setTimeout(r, 2000))]),
+    ]);
     setAccess(acc.error ? null : acc.data);
     setInvites(acc.data?.mode === 'invite' ? await invitesOf(demo.id) : null);
     // La ligne « messagerie grand public » ne concerne qu'une démo encore sans accès choisi ni publication
@@ -310,6 +323,7 @@ export function PublishButton({
         steps={editor.steps}
         branchWarnings={branchWarnings}
         todo={todo}
+        missed={missed}
         diff={diff ?? undefined}
         limit={limit}
         fixedPages={

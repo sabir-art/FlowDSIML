@@ -4311,3 +4311,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   repérés, ou l'étaient à moitié. Le motif couvre maintenant toutes les lettres. La détection monte, elle ne baisse pas.
 - Même motif dans l'extension et l'éditeur (`packages/core`), et dans la copie des fonctions IA
   (`check-parite-regles.mjs`).
+
+## Publier : noms oubliés dans les démos d'avant (25/12, demande du chef)
+
+- Le bilan ne relisait que les repères posés à la capture. Il relit maintenant les pages HTML, le titre et les bulles de
+  chaque étape (`missedNames.ts`), et les boutons ou liens relevés dans les captures image (`detections.ts`).
+- Décidé seul : seuls les noms que l'ancienne détection ne voyait pas sont redits. Un nom déjà repéré, puis gardé exprès par
+  l'auteur, ne revient pas à chaque publication.
+- Limite : dans une capture image, un nom écrit hors d'un bouton ou d'un lien ne se retrouve pas (il n'y a que des pixels).
+- Limite : le bilan gardé par la base à la publication (`private.pii_open`) ne compte pas ces noms.
+- Tests : `missedNames.test.ts`, `detections.test.ts`, `e2e/donnees-reperees.e2e.cjs` (partie 4).

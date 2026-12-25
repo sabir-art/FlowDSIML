@@ -5,6 +5,8 @@
  *  - « Flouter » pose une zone, Ctrl Z la retire et la donnée est de nouveau signalée ;
  *  - « Ignorer » : plus signalée, dite dans le bilan de Publier ;
  *  - zone posée à la main sur la donnée : plus en attente ; au-delà de 3 données, étiquettes au survol et au focus.
+ *  - démo enregistrée avant le 25/12 : un nom à accent que la capture ne voyait pas est signalé dans Publier (bouton relevé,
+ *    bulle, page HTML), et ne l'est plus une fois masqué.
  * Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/donnees-reperees.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -29,15 +31,17 @@ const SHOTS = process.env.SHOTS_DIR;
     blurred: false,
     manual: false,
   };
-  const ouvre = async (pii1, pii2 = []) => {
+  const ouvre = async (pii1, pii2 = [], prepare = () => {}) => {
     const s = seed();
     const [e1, e2] = s.tables.steps;
     e1.element_meta = { pii: pii1 };
     e2.element_meta = { pii: pii2 };
+    prepare(s, e1, e2);
     const page = await (
       await themedContext(b, { viewport: { width: 1440, height: 900 }, locale: 'fr-FR' })
     ).newPage();
-    page.on('pageerror', (e) => errors.push(e.message));
+    // Aperçu d'une page HTML : cadre isolé, où le script de thème du test ne peut pas lire le stockage
+    page.on('pageerror', (e) => /document is sandboxed/.test(e.message) || errors.push(e.message));
     await install(page, s);
     await page.goto(`${APP}/#/demos/${s.tables.demos[0].id}/edit`);
     await page.getByRole('button', { name: 'Actions de l’étape 1' }).waitFor();
@@ -157,6 +161,50 @@ const SHOTS = process.env.SHOTS_DIR;
       'vignette : nombre de données au pluriel',
     );
     await shot(page, 'cinq');
+    await page.context().close();
+  }
+
+  // ───────────────────────── 4. Démo enregistrée avant le 25/12 ─────────────────────────
+  {
+    const NOM = 'Élodie LEFÈVRE';
+    const { page, e1, e2 } = await ouvre([], [], (s, e1, e2) => {
+      const rect = { x: 0.3, y: 0.4, w: 0.2, h: 0.05 };
+      e1.element_meta = { pii: [], targets: [{ id: 't1', role: 'link', label: NOM, rect }] };
+      const path = `${s.tables.workspaces[0].id}/${e2.demo_id}/fiche.html`;
+      s.htmlPages = {
+        [path]: `<!doctype html><html><body><h1>Fiche</h1><p id="nom">Suivi par ${NOM}</p></body></html>`,
+      };
+      Object.assign(e2, {
+        kind: 'html',
+        image_path: null,
+        html_path: path,
+        html_ops: [],
+        html_meta: { title: 'Fiche', viewport: { w: 1280, h: 720 } },
+      });
+    });
+    const label = page.getByRole('group', { name: 'Donnée non floutée : Nom' });
+    await label.waitFor();
+    ok(true, 'ancienne démo : le lien au nom de la personne est entouré');
+    let texte = await bilan(page);
+    ok(
+      /2 détections non floutées \(étapes 1, 2\)/.test(texte),
+      `Publier signale l’image et la page HTML : ${texte}`,
+    );
+    await label.getByRole('button', { name: 'Flouter' }).click();
+    await label.waitFor({ state: 'detached' });
+    texte = await bilan(page);
+    ok(
+      /1 détection non floutée/.test(texte) && /Revoir l’étape 2/.test(texte),
+      'image floutée : il reste la page',
+    );
+    e2.html_ops = [{ id: 'o-1', sel: '#nom', op: 'blur', scope: 'step' }];
+    await jusqua(() => e1.blurs.length === 1);
+    await page.reload();
+    await page.getByRole('button', { name: 'Actions de l’étape 1' }).waitFor();
+    ok(
+      /Aucune détection non floutée/.test(await bilan(page)),
+      'page masquée dans l’éditeur : plus rien à signaler',
+    );
     await page.context().close();
   }
 
