@@ -2378,6 +2378,7 @@ async function install(page, state = seed()) {
                 s.html_live_path && !ops.some((o) => kinds.includes(o.op))
                   ? { url: `assets/${s.id}-l-${md5(s.html_live_path)}.json` }
                   : null,
+              fixed: ops.some((o) => kinds.includes(o.op)) || s.html_meta?.liveSkip === 'masked',
             };
           };
           // Images ajoutées visibles ; la copie publiée change de nom avec elles (comme publish_demo)
@@ -2414,6 +2415,9 @@ async function install(page, state = seed()) {
               })),
             allowedEmbedOrigins: d.settings.allowedEmbedOrigins || [],
             trackUrl: null,
+            // Comme publish_demo : type de démo et réglages du Sandbox
+            kind: d.kind || 'guided',
+            sandbox: d.kind === 'sandbox' ? d.sandbox : null,
             steps: steps.map((s) => ({
               id: s.id,
               chapterId: null,

@@ -706,8 +706,8 @@ export function HtmlStep({
         ) : (
           <span class="p-html-title" />
         )}
-        {/* Spec vivant-repli §3 : la page vivante n'a pas démarré, la copie fixe ne réagit pas partout */}
-        {fellBack && (
+        {/* Spec vivant-repli §3 et §8 : page vivante qui n'a pas démarré, ou copie fixe imposée (contenu masqué) */}
+        {(fellBack || h.fixed || hasHtmlMask(h.ops)) && (
           <p class="p-html-asis" role="status">
             <span title={ht.asCapturedWhy}>
               <Info aria-hidden="true" />

@@ -1,7 +1,7 @@
 -- Tests pgTAP : masquages de l'éditeur appliqués au fichier publié (20261225100000_html_masquages_publies.sql).
 begin;
 set search_path = public, extensions;
-select plan(13);
+select plan(17);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000017a1', 'masques@acme.example');
 create function pg_temp.login(uid uuid) returns void language plpgsql as $$
@@ -58,6 +58,10 @@ select isnt((select r -> 'manifest' -> 'steps' -> 0 -> 'html' ->> 'url' from pub
   'page masquée : nom à part, l''ancien fichier n''est pas repris');
 select is(pg_temp.html(0) ->> 'url', (select r -> 'manifest' -> 'steps' -> 0 -> 'html' ->> 'url' from pub),
   'republiée sans changement : même nom');
+select is((select r -> 'manifest' -> 'steps' -> 0 -> 'html' -> 'fixed' from pub), 'true'::jsonb, 'page masquée : signalée en copie fixe');
+select is((select r -> 'manifest' -> 'steps' -> 1 -> 'html' -> 'fixed' from pub), 'false'::jsonb, 'page sans masquage : non');
+update public.steps set html_live_path = null, html_meta = html_meta || '{"liveSkip":"masked"}' where id = '00000000-0000-0000-0000-0000000017e2';
+select is(pg_temp.html(1) -> 'fixed', 'true'::jsonb, 'enregistrement non envoyé par l''extension : signalée aussi');
 update public.steps set html_ops = '[{"id":"o1","sel":"p.nom","op":"hide","scope":"step"}]' where id = '00000000-0000-0000-0000-0000000017e1';
 select isnt(pg_temp.html(0) ->> 'url', (select r -> 'manifest' -> 'steps' -> 0 -> 'html' ->> 'url' from pub),
   'masquage changé : nouveau nom');
@@ -68,6 +72,9 @@ select ok(not has_function_privilege('authenticated', 'private.html_ops_masked(j
       and not has_function_privilege('authenticated', 'private.html_baked_ops(jsonb)', 'execute'),
   'fonctions internes : aucun droit direct');
 select ok(not private.html_ops_masked(null) and private.html_baked_ops('{}') = '', 'opérations absentes ou illisibles : sans effet');
+
+select ok(public.html_meta_ok('{"liveSkip":"masked"}') and not public.html_meta_ok('{"liveSkip":"autre"}')
+      and not public.html_meta_ok('{"inconnu":1}'), 'liveSkip : une seule valeur ; clé inconnue toujours refusée');
 
 select * from finish();
 rollback;

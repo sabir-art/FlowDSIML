@@ -1,6 +1,5 @@
-import { hasHtmlMask } from '@flowdsiml/core';
 import { DEFAULT_FRAME, ORB_PLACES } from '@flowdsiml/manifest';
-import { asOps } from './html/htmlModel';
+import { asOps, htmlMasked } from './html/htmlModel';
 import type { StepRow } from './types';
 import { MANIFEST_SCHEMA_VERSION, manifestSchema, type Manifest } from '@flowdsiml/manifest';
 import type { DemoEditor } from './useDemoEditor';
@@ -112,9 +111,10 @@ export function buildDraftManifest(ed: DemoEditor, workspaceName = ''): Manifest
               links: resolveLinks(s, ed.steps),
               // D16 : toute page qui a son enregistrement est vivante (mêmes règles que la publication)
               live:
-                s.html_live_path && ed.imageUrls[s.html_live_path] && !hasHtmlMask(asOps(s.html_ops))
+                s.html_live_path && ed.imageUrls[s.html_live_path] && !htmlMasked(s)
                   ? { url: ed.imageUrls[s.html_live_path]!, keep: [] }
                   : null,
+              fixed: htmlMasked(s),
             }
           : null,
       // F7 : vidéo (URL signée du bucket videos) pour l'aperçu

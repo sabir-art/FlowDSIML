@@ -97,8 +97,27 @@ const vivant = (texte) => ({
     [`${ws}/${DEMO}/${LISTE}.json`]: vivant('Liste Deux salariés'),
   };
 
-  // ───────────────────────── Publication ─────────────────────────
+  // ───────────────────────── Éditeur ─────────────────────────
   await app.goto(`${APP}/#/demos/${DEMO}/edit`);
+  const bande = app.locator('.html-fixed-band');
+  await bande.waitFor();
+  ok(
+    (await bande.locator('p').allInnerTexts()).join('|') ===
+      'Un élément de cette page est flouté, masqué ou supprimé\u00a0: la page s’affiche en copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose.',
+    'éditeur : une seule bande, « Un élément de cette page est flouté, masqué ou supprimé… »',
+    await bande.locator('p').allInnerTexts(),
+  );
+  await bande.getByRole('button', { name: 'Pourquoi\u202f?' }).click();
+  ok(
+    /contient encore le contenu d’origine/.test(
+      await app.getByRole('dialog', { name: 'Pourquoi la copie fixe\u202f?' }).innerText(),
+    ),
+    'éditeur : « Pourquoi ? » l’explique',
+  );
+  if (process.env.SHOTS_DIR) await app.screenshot({ path: `${process.env.SHOTS_DIR}/masque-editeur.png` });
+  await app.keyboard.press('Escape');
+
+  // ───────────────────────── Publication ─────────────────────────
   await app
     .locator('.ed-bar')
     .getByRole('button', { name: /^Publier/ })
@@ -194,6 +213,19 @@ const vivant = (texte) => ({
       'lecteur : même affichage qu’avant (flou, masqués, titre, place de l’image)',
       vu,
     );
+    const ligne = p.locator('.p-html-asis');
+    ok(
+      (await ligne.innerText()) ===
+        'Cette page s’affiche telle qu’à la capture\u00a0: certains éléments ne réagissent pas.' &&
+        (await ligne.locator('[title]').getAttribute('title')) ===
+          'La version interactive de cette page n’est pas disponible dans cette démo.',
+      'lecteur : ligne neutre, qui ne dit pas qu’un contenu est masqué',
+    );
+    if (process.env.SHOTS_DIR) {
+      await p.setViewportSize({ width: 390, height: 800 });
+      await p.waitForTimeout(500);
+      await p.screenshot({ path: `${process.env.SHOTS_DIR}/lecteur-copie-fixe-390.png` });
+    }
     await p.close();
   }
 

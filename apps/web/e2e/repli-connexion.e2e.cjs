@@ -255,7 +255,7 @@ function prepare(state, code) {
         ? vue.join() ===
             'Cette page s’affiche telle qu’à la capture\u00a0: certains éléments ne réagissent pas.' &&
             (await ligne.locator('[title]').getAttribute('title')) ===
-              'La version interactive de cette page n’a pas pu démarrer.'
+              'La version interactive de cette page n’est pas disponible dans cette démo.'
         : vue.length === 0,
       `${k} : lecteur, ligne « telle qu’à la capture » ${fixedCase ? 'affichée' : 'absente'}`,
       vue,

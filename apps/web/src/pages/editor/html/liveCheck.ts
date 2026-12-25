@@ -1,5 +1,4 @@
-import { hasHtmlMask } from '@flowdsiml/core';
-import { asOps } from './htmlModel';
+import { htmlMasked } from './htmlModel';
 import { useEffect, useState } from 'react';
 import {
   FRAME_SANDBOX,
@@ -26,6 +25,8 @@ import type { StepRow } from '../types';
 /** Ce que montrera le lecteur : la copie fixe, ou la page vivante, ses contenus non affichés et ses vidéos à lire. */
 export interface LiveCheck {
   fixed: boolean;
+  /** Copie fixe imposée : un contenu de la page est masqué (spec vivant-repli §8). */
+  masked: boolean;
   /** Copie fixe : la page demande une connexion (partie ailleurs, ou champ de mot de passe). */
   login: boolean;
   /** Copie fixe : le site a redemandé des données absentes de l'enregistrement. */
@@ -33,7 +34,7 @@ export interface LiveCheck {
   notes: number;
   videos: number;
 }
-const FINE: LiveCheck = { fixed: false, login: false, data: false, notes: 0, videos: 0 };
+const FINE: LiveCheck = { fixed: false, masked: false, login: false, data: false, notes: 0, videos: 0 };
 
 /** Résultat par étape et par enregistrement, gardé pour la visite de l'éditeur. */
 const results = new Map<string, Promise<LiveCheck>>();
@@ -107,7 +108,7 @@ async function probe(liveUrl: string, fixedUrl: string, others: readonly string[
 export function useLiveCheck(editor: DemoEditor, step: StepRow | undefined): LiveCheck {
   // Un contenu masqué : la page reste en copie fixe, il n'y a rien à mesurer
   const live =
-    step?.kind === 'html' && step.html_live_path && !hasHtmlMask(asOps(step.html_ops))
+    step?.kind === 'html' && step.html_live_path && !htmlMasked(step)
       ? editor.imageUrls[step.html_live_path]
       : undefined;
   const fixedUrl = step?.kind === 'html' && step.html_path ? editor.imageUrls[step.html_path] : undefined;
@@ -120,9 +121,7 @@ export function useLiveCheck(editor: DemoEditor, step: StepRow | undefined): Liv
     let p = results.get(key);
     if (!p) {
       const others = editor.steps
-        .filter(
-          (s) => s.kind === 'html' && s.html_live_path && s.id !== step.id && !hasHtmlMask(asOps(s.html_ops)),
-        )
+        .filter((s) => s.kind === 'html' && s.html_live_path && s.id !== step.id && !htmlMasked(s))
         .map((s) => editor.imageUrls[s.html_live_path!])
         .filter((u): u is string => !!u);
       p = probe(live, fixedUrl, others);
@@ -136,5 +135,6 @@ export function useLiveCheck(editor: DemoEditor, step: StepRow | undefined): Liv
     // Les autres pages ne servent qu'aux réponses rejouées : la mesure ne dépend que de l'étape et de ses fichiers
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step?.id, step?.html_live_path, live, fixedUrl]);
-  return check;
+  // Passe avant toute autre raison
+  return step?.kind === 'html' && htmlMasked(step) ? { ...FINE, fixed: true, masked: true } : check;
 }

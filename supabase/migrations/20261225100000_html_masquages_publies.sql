@@ -2,8 +2,11 @@
 --  * publish_demo : redéfinie à l'identique de 20261213120000_premiere_demo_domaine.sql (dernière définition), sauf :
 --    - le nom du fichier publié dépend des opérations qui changent son contenu (masquages, textes, images) : une
 --      modification donne un nouveau fichier ; une page sans modification garde le nom qu'elle avait ;
---    - une page dont un contenu est masqué (flouter, masquer, supprimer) est publiée en copie fixe seulement ;
+--    - une page dont un contenu est masqué (flouter, masquer, supprimer) est publiée en copie fixe seulement, et le dit
+--      (« fixed ») ; de même quand l'extension n'a pas envoyé son enregistrement (html_meta.liveSkip) ;
 --    - les opérations publiées ne portent plus la valeur d'avant modification (« before »), utile à l'éditeur seul.
+--  * html_meta_ok : redéfinie à l'identique de 20261201350000_sandbox_v2_capture.sql (dernière définition), plus la clé
+--    « liveSkip », valeur « masked » seulement.
 -- Idempotent.
 
 -- ===== Opérations d'une page HTML (mêmes listes que packages/core/src/htmlBake.ts) =====
@@ -23,6 +26,32 @@ returns text language sql immutable set search_path = '' as $$
    where o.op ->> 'op' in ('blur', 'mask', 'hide', 'remove', 'text', 'image');
 $$;
 revoke all on function private.html_baked_ops(jsonb) from public, anon, authenticated;
+
+-- ===== Pourquoi une page n'a pas d'enregistrement =====
+create or replace function public.html_meta_ok(v jsonb)
+returns boolean language sql immutable set search_path = '' as $$
+  select jsonb_typeof(v) = 'object'
+    and not exists (select 1 from jsonb_object_keys(v) k
+                    where k not in ('title', 'url', 'bytes', 'viewport', 'links', 'blurred', 'canvases', 'security', 'live', 'liveSkip'))
+    and (v -> 'title' is null or (jsonb_typeof(v -> 'title') = 'string' and char_length(v ->> 'title') <= 200))
+    and (v -> 'url' is null or (jsonb_typeof(v -> 'url') = 'string' and char_length(v ->> 'url') <= 2000))
+    and (v -> 'bytes' is null or (jsonb_typeof(v -> 'bytes') = 'number' and (v ->> 'bytes')::numeric between 0 and 10485760))
+    and (v -> 'blurred' is null or jsonb_typeof(v -> 'blurred') = 'number')
+    and (v -> 'canvases' is null or jsonb_typeof(v -> 'canvases') = 'number')
+    and (v -> 'viewport' is null or (jsonb_typeof(v -> 'viewport') = 'object'
+         and jsonb_typeof(v -> 'viewport' -> 'w') = 'number' and jsonb_typeof(v -> 'viewport' -> 'h') = 'number'
+         and (v -> 'viewport') - 'w' - 'h' = '{}'::jsonb))
+    and (v -> 'links' is null or (jsonb_typeof(v -> 'links') = 'array' and jsonb_array_length(v -> 'links') <= 300
+         and not exists (select 1 from jsonb_array_elements(v -> 'links') l
+                         where jsonb_typeof(l) <> 'object'
+                            or exists (select 1 from jsonb_object_keys(l) k where k not in ('sel', 'href', 'label'))
+                            or jsonb_typeof(l -> 'sel') <> 'string' or char_length(l ->> 'sel') not between 1 and 500
+                            or coalesce(l ->> 'href', '') !~ '^https?://' or char_length(l ->> 'href') > 2000
+                            or (l -> 'label' is not null and (jsonb_typeof(l -> 'label') <> 'string' or char_length(l ->> 'label') > 120)))))
+    and (v -> 'security' is null or public.html_security_ok(v -> 'security'))
+    and (v -> 'live' is null or public.html_live_meta_ok(v -> 'live'))
+    and (v -> 'liveSkip' is null or v -> 'liveSkip' = '"masked"'::jsonb);
+$$;
 
 -- ===== Publication =====
 CREATE OR REPLACE FUNCTION public.publish_demo(p_demo uuid, p_ack jsonb DEFAULT NULL::jsonb)
@@ -281,7 +310,9 @@ begin
                                            and public.html_link_key(t.html_meta ->> 'url') = public.html_link_key(l ->> 'href')
                                          order by t.position, t.created_at limit 1) t on true), '[]'::jsonb),
         -- D16 : enregistrement rejouable ; tous ses scripts s'exécutent à la lecture
-        'live', case when s.live_pub_path is not null then jsonb_build_object('url', s.live_pub_path) end) end,
+        'live', case when s.live_pub_path is not null then jsonb_build_object('url', s.live_pub_path) end,
+        -- Page toujours montrée en copie fixe : le lecteur l'explique d'une ligne neutre
+        'fixed', private.html_ops_masked(s.html_ops) or coalesce(s.html_meta ->> 'liveSkip', '') = 'masked') end,
       'zoom', s.zoom,
       'cta', s.cta,
       -- L25-01 : le chemin de stockage de la page entière n'est jamais publié, seulement sa copie
