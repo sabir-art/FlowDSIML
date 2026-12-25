@@ -511,6 +511,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const [newOpen, setNewOpen] = useState(false);
   // Images déposées sur la page (voile plein contenu), passées à « Nouvelle démo »
   const [droppedFiles, setDroppedFiles] = useState<File[]>([]);
+  const [newImages, setNewImages] = useState(false);
   const [fileOver, setFileOver] = useState(false);
   const fileDepth = useRef(0);
   const canDropFiles = (e: DragEvent) =>
@@ -522,9 +523,13 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   // « Partir d'un modèle » arrive avec ?new=modeles et ouvre directement les modèles
   useEffect(() => {
     const v = params.get('new');
-    if (v !== '1' && v !== 'modeles') return;
+    if (v !== '1' && v !== 'modeles' && v !== 'images') return;
     if (v === 'modeles') setTplFolder(null);
-    else setNewOpen(true);
+    else {
+      // « Importer des images » de la page Extension : l'étape des sources, déjà sur les captures
+      setNewImages(v === 'images');
+      setNewOpen(true);
+    }
     const next = new URLSearchParams(params);
     next.delete('new');
     setParams(next, { replace: true });
@@ -1501,9 +1506,10 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   defaultFolder={folder !== 'all' && folder !== 'none' ? folder : null}
                   onClose={() => {
                     setNewOpen(false);
+                    setNewImages(false);
                     setDroppedFiles([]);
                   }}
-                  initialType={sandbox ? 'sandbox' : undefined}
+                  initialType={sandbox ? 'sandbox' : newImages ? 'captures' : undefined}
                   initialFiles={droppedFiles}
                   onEmpty={async (f) => {
                     setNewOpen(false);

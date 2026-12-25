@@ -10,10 +10,9 @@ const { sfx, themedContext } = require('./_theme.cjs');
 const { pick } = require('./_select.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
-// r109 C2 : sans lien d'installation, le texte dépend du rôle
-const ADMIN_TEXT =
-  'Le lien d’installation n’est pas encore disponible pour votre espace. Écrivez-nous pour le recevoir.';
-const MEMBER_TEXT = 'Votre administrateur vous donnera le lien d’installation.';
+// Lot B (25/12) : sans lien d'installation, même phrase pour tous
+const SANS_LIEN =
+  'L’extension TutoClick n’est pas encore disponible pour votre espace. En attendant, importez vos captures d’écran.';
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 
 (async () => {
@@ -136,15 +135,16 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     // ONB-02 §1 : import d'emblée, sans « Bientôt disponible », sans lien vers l'extension ni « Continuer »
     ok(
       (await page.getByRole('group', { name: 'Importer des images' }).count()) === 1 &&
+        (await page.getByRole('button', { name: 'Importer des images' }).count()) === 1 &&
         (await page.getByText('Bientôt disponible').count()) === 0 &&
         (await page.getByRole('button', { name: 'Capturer avec l’extension à la place' }).count()) === 0 &&
         (await page.getByRole('button', { name: 'Continuer', exact: true }).count()) === 0,
       'ONB-02 §1 : extension pas encore disponible, l’étape s’ouvre sur l’import',
     );
     ok(
-      (await page.getByText(ADMIN_TEXT, { exact: true }).count()) === 1 &&
+      (await page.getByText(SANS_LIEN, { exact: true }).count()) === 1 &&
         (await page.getByRole('button', { name: 'Continuer sans importer' }).count()) === 1,
-      'ONB-02 §1 (r110, r122) : ligne « Le lien d’installation n’est pas encore disponible… » et « Continuer sans importer »',
+      'ONB-02 §1 (r110, r122) : phrase « L’extension TutoClick n’est pas encore disponible… » et « Continuer sans importer »',
     );
     ok(
       (await page.getByText('Chrome, Edge, Brave et Arc').count()) === 0,
@@ -239,7 +239,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   );
   // L'avis est dans le flux, au-dessus de la liste des étapes : il ne couvre rien (un toast couvrait les commentaires)
   const avis = page.locator('.rail .rail-import__box.fd-alert--warning');
-  await avis.getByText(/2 images importées.: aucune détection automatique/).waitFor();
+  await avis.getByText(/2 images importées, sans détection automatique/).waitFor();
   const [bAvis, bListe] = [await avis.boundingBox(), await page.locator('.rail-list').boundingBox()];
   ok(
     (await page.locator('.toast').count()) === 0 && bAvis.y + bAvis.height <= bListe.y,
@@ -295,7 +295,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   ok(
     /Dans l’ordre des noms de fichiers\. PNG, JPEG ou WebP\./.test(await oz.innerText()) &&
       !/Une étape par image/.test(await oz.innerText()) &&
-      (await oz.getByRole('button', { name: 'Choisir des images…' }).count()) === 1,
+      // Lot B : l'import est l'action principale de l'écran
+      (await oz.getByRole('button', { name: 'Importer des images' }).count()) === 1,
     'onboarding : zone large, l’aide ne répète pas la phrase du titre',
   );
   ok((await page.locator('.obx-lines').count()) === 0, 'onboarding : la zone remplace le bloc extension');
@@ -449,10 +450,10 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 
   // ===== r109 C2 : étape de l'extension reprise dans un espace existant, selon le rôle et le lien de support =====
   for (const [role, contact, text, href] of [
-    ['owner', 'support@acme.example', ADMIN_TEXT, /^mailto:support@acme\.example\?subject=/],
-    ['admin', 'https://aide.acme.example/', ADMIN_TEXT, /^https:\/\/aide\.acme\.example\/$/],
-    ['owner', null, ADMIN_TEXT, null],
-    ['editor', 'support@acme.example', MEMBER_TEXT, null],
+    ['owner', 'support@acme.example', SANS_LIEN, /^mailto:support@acme\.example\?subject=/],
+    ['admin', 'https://aide.acme.example/', SANS_LIEN, /^https:\/\/aide\.acme\.example\/$/],
+    ['owner', null, SANS_LIEN, null],
+    ['editor', 'support@acme.example', SANS_LIEN, null],
   ]) {
     const p = await (await themedContext(b, { viewport: { width: 1440, height: 900 } })).newPage();
     p.on('pageerror', (e) => errors.push(e.message));
@@ -469,10 +470,10 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await p.locator('.obx-links').waitFor();
     // Extension publiée (adresse du store réglée) : la ligne n'existe pas
     if (await p.getByRole('link', { name: /Ajouter à Chrome/ }).count()) {
-      ok((await p.locator('.obx-foot').count()) === 0, `${role} : lien configuré, pas de ligne`);
+      ok((await p.getByText(text).count()) === 0, `${role} : lien configuré, pas de ligne`);
     } else {
-      await p.locator('.obx-foot', { hasText: text }).waitFor();
-      const link = p.locator('.obx-foot').getByRole('link', { name: 'Écrire au support' });
+      await p.locator('.obx-sub', { hasText: text }).waitFor();
+      const link = p.locator('.obx-links').getByRole('link', { name: 'Demander l’extension' });
       const got = (await link.count()) ? await link.getAttribute('href') : null;
       ok(href ? href.test(got ?? '') : got === null, `${role}, support ${contact} : ${text} (${got})`);
     }

@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Puzzle, X } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
-import { EXTENSION_ID } from '../lib/env';
+import { EXTENSION_ID, EXTENSION_URL } from '../lib/env';
 import { pingExtension } from '../lib/extensionLink';
 import { useMediaQuery } from '../lib/useMediaQuery';
 import { useWorkspace } from '../workspace/WorkspaceProvider';
@@ -73,6 +73,8 @@ export function useExtensionInvite(path: string) {
     };
   }, []);
   const show =
+    // Sans lien d'installation, rien à installer : pas d'invitation (arbitrage UX du 25/12, lot B)
+    !!EXTENSION_URL &&
     missing &&
     !gone &&
     !prefs.extensionCardDismissedAt &&

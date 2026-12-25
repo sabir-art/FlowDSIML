@@ -4096,3 +4096,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Règle UX : l'avis se place dans le flux, au-dessus de la liste des étapes. À 390 px, il est en tête de la page.
 - Décidé seul : même place pour une image remplacée ou ajoutée dans l'éditeur ; les imports à la suite s'additionnent.
 - L'avis reste jusqu'à sa croix. Colonne des étapes repliée (48 px) : il n'y tient pas, il reste un toast en bas.
+
+## Lot B : quand l'extension n'est pas disponible (25/12)
+
+- Règle UX : la phrase « L'extension TutoClick n'est pas encore disponible… », « Importer des images » en bouton
+  principal, plus de « Écrivez-nous ». « Demander l'extension » seulement si l'espace a un lien de support, pour ses
+  propriétaires et administrateurs. La carte de la barre latérale est cachée sans lien d'installation.
+- Sous 1 024 px, une seule phrase, sous le bouton d'import ; le bandeau « La capture se fait sur un ordinateur » ne
+  s'affiche plus avec l'import. Il reste quand l'extension est disponible et que l'import n'est pas à l'écran.
+- « Continuer sans importer » : l'étape 5 ne repropose pas l'import. « Partir d'une démo vide » vient en premier, avec
+  l'illustration des modèles. Texte écrit seul : « Deux façons de commencer. Vous pourrez ajouter vos images plus tard. ».
+- Décidé seul : un lecteur, qui ne peut pas importer, ne voit que la première phrase sur la page Extension.
+- Tests : `_lien-extension.cjs` donne un lien d'installation à un seul navigateur. La carte et la page Extension sont donc
+  testées avec et sans lien (en CI, le serveur tourne sans).

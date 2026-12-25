@@ -34,6 +34,7 @@ export function FileDropzone({
   title,
   note,
   pickLabel,
+  primary = false,
   className,
 }: {
   /** Nom du groupe pour les lecteurs d'écran (« Logo »). */
@@ -58,6 +59,8 @@ export function FileDropzone({
   readOnly?: boolean;
   describedBy?: string;
   inputId?: string;
+  /** Le choix de fichier est l'action principale de l'écran. */
+  primary?: boolean;
   onFiles: (files: File[]) => void;
   onLibrary?: () => void;
   /** Autre source, en bouton à la suite (ex. « Générer avec l'IA »). */
@@ -180,6 +183,7 @@ export function FileDropzone({
         <div ref={acts} className="fd-dz__acts">
           {!readOnly && (
             <Button
+              variant={primary && !file ? 'primary' : 'default'}
               icon={<Upload />}
               disabled={busy}
               aria-controls={id}
