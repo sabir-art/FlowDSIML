@@ -3987,3 +3987,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Carte d'une capture d'un autre compte : à l'ouverture, le focus va sur « Changer de compte », l'action la moins risquée, et
   plus sur « Supprimer » (validé par le chef).
 - « Changer de compte » passe par la déconnexion ordinaire du popup (la même que le menu) : une seule déconnexion dans le code.
+
+## 25/12 : page vivante sans appel de données à la relecture, et copie fixe imposée après un masquage (chef d'orchestre)
+
+- **Décision** : à la relecture, une page vivante ne lit plus de données sur le vrai site (règle `connect-src`
+  dans la coque, couche sans repli vers le site). Une lecture non enregistrée reçoit une réponse vide.
+- **Décision** : si l'auteur a masqué un texte ou flouté une image sur une page, et que la valeur se retrouve dans
+  le code ou les réponses enregistrés, cette page est montrée en copie fixe, jamais en vivant. L'extension pose
+  la marque à l'envoi ; les valeurs masquées ne quittent pas le navigateur.
+- **Pourquoi** : le banc du 25/12 a montré que des données masquées pouvaient réapparaître en vivant, venues du
+  code du site enregistré. La mesure sur 10 sites montre que le blocage des appels ne change aucun affichage.
+- **Lien avec D16** : D16 donnait la priorité au fonctionnement, et les lectures non enregistrées allaient au vrai
+  site. Ces décisions la durcissent pour la sécurité. **À confirmer par le propriétaire** ; `DECISIONS.md` n'est
+  pas modifié en attendant.
