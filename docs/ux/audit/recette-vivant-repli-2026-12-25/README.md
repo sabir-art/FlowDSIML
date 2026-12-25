@@ -52,3 +52,12 @@
 - **Limite :** ce test ne prend pas `THEME`. Ses captures « sombre » sont en clair, donc le sombre n’a pas été vu pour ces écrans. Le reste de l’éditeur et le lecteur sont vus en sombre dans les autres recettes.
 - **Capture :** `captures/copie-fixe-imposee.png`.
 - **Verdict :** OK, à valider avec la CI verte de c13e8d90.
+
+**§8 et §9 validés :** la CI de c13e8d90 est entièrement verte (15 contrôles réussis, 1 ignoré, vérifiés par l’UX).
+
+## Tête 70c0efdb : sombre, info-bulle et nombre de zones floutées
+
+- **Test :** `html-masquages-publies` donne 23 ok en clair et 23 ok en sombre.
+- **Fenêtre Publier en sombre :** lisible. L’avis « 3 pages… » et la liste sont conformes. Le bilan affiche « 1 zone floutée » : l’élément flouté de la page HTML est compté (b445b43e). Capture : `captures/publier-sombre.png`.
+- **Info-bulle « Pourquoi ? » en sombre :** opaque et lisible, prise après son apparition. Capture : `captures/pourquoi-sombre.png`.
+- **Verdict :** OK, à valider avec la CI verte de 70c0efdb.
