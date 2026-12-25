@@ -262,6 +262,59 @@ const until = async (fn, ms) => {
     carteHtml && !v.bar && !!v.puck && v.carte.b <= v.puck.t && v.carte.r <= v.vw && v.carte.l >= 0,
     `capture HTML réduite : la carte d’information s’affiche au-dessus de la pastille, dans la fenêtre (${JSON.stringify(v.carte)}, « ${v.nom} »)`,
   );
+  // CB-02 : dans la carte réduite, le bouton qui empêcherait le titre de tenir passe sous le texte, à gauche
+  const detail = () =>
+    page.evaluate(() => {
+      const r = [...document.querySelectorAll('[data-fd-ui]')].find((x) =>
+        x.shadowRoot?.querySelector('.bar'),
+      ).shadowRoot;
+      const c = r.querySelector('.card');
+      const t = r.querySelector('.toast');
+      const b = (e) => e.getBoundingClientRect();
+      const titre = c.querySelector('b');
+      const range = document.createRange();
+      range.selectNodeContents(titre);
+      return {
+        carte: !c.hidden,
+        bulle: !!t && !t.hidden,
+        lignesTitre: Math.round(
+          range.getBoundingClientRect().height / parseFloat(getComputedStyle(titre).lineHeight),
+        ),
+        boutonSous: b(c.querySelector('button.undo')).top >= b(c.querySelector('.tx')).bottom - 1,
+        boutonGauche: Math.round(b(c.querySelector('button.undo')).left - b(c).left),
+      };
+    });
+  let d = await detail();
+  ok(
+    d.carte && d.lignesTitre === 1 && d.boutonSous && d.boutonGauche <= 12,
+    `CB-02, barre réduite : le titre tient sur une ligne, le bouton est sous le texte, à gauche (${JSON.stringify(d)})`,
+  );
+  await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:cancel' }));
+
+  // CB-01 : une seule carte ou bulle à la fois. La carte « Ce clic n'a rien changé » arrive pendant que la bulle
+  // « Prête » (3 s) est encore là : la bulle s'en va
+  await page.waitForTimeout(800);
+  await popup.evaluate(
+    async (a) =>
+      chrome.runtime.sendMessage({
+        type: 'fd:start',
+        workspaceId: a.WS,
+        title: 'Une seule carte',
+        tabId: a.tabId,
+        mode: 'html',
+      }),
+    { WS, tabId },
+  );
+  await page.bringToFront();
+  await until(async () => ((await status()).steps ?? 0) >= 1, 15000);
+  const prete = await until(async () => (await detail().catch(() => null))?.bulle === true, 5000);
+  await page.locator('#a').click({ delay: 120 });
+  const vue1 = await until(async () => (await detail()).carte, 6000);
+  d = await detail();
+  ok(
+    prete && vue1 && d.carte && !d.bulle,
+    `CB-01 : la carte remplace la bulle « Prête », jamais les deux ensemble (${JSON.stringify({ prete, ...d })})`,
+  );
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:cancel' }));
   await ctx.close();
   site.close();

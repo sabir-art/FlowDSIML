@@ -472,7 +472,6 @@ export default defineContentScript({
               ms: 0,
               sticky: true,
               done: true,
-              primary: true,
               secondary: s.guideContinue,
             });
             void browser.runtime.sendMessage({ type: 'fd:guide-done-seen' }).catch(() => undefined);

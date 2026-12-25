@@ -101,6 +101,15 @@ export const BAR_CSS = `
   :host([data-fd-min]) :is(.card,.toast,.alert),[data-fd-min] :is(.card,.toast,.alert){left:auto;right:0;bottom:52px;
     transform:none;width:max-content;max-width:min(320px,calc(100vw - 32px));font-size:12px;white-space:normal}
   :host([data-fd-min]) .card .th,[data-fd-min] .card .th{width:48px;height:30px}
+  /* CB-02 : si le bouton empêche le titre de tenir sur une ligne, il passe sous le texte, à gauche */
+  :host([data-fd-min]) .card,[data-fd-min] .card{flex-wrap:wrap}
+  :host([data-fd-min]) .card button,[data-fd-min] .card button{margin-left:0}
+  /* Le texte reste à côté de l'icône ou de la vignette : seul le bouton passe à la ligne */
+  :host([data-fd-min]) .card .tx,[data-fd-min] .card .tx{max-width:calc(100% - 32px)}
+  :host([data-fd-min]) .card img.th~.tx,[data-fd-min] .card img.th~.tx{max-width:calc(100% - 60px)}
+  /* Même largeur réduite pour une carte d'information (sa limite de 520 px ne vaut que pour la barre entière) */
+  :host([data-fd-min]) .card[data-kind=info],[data-fd-min] .card[data-kind=info]{
+    max-width:min(320px,calc(100vw - 32px))}
   /* L60 §3 : Terminer, la barre devient le panneau d'envoi */
   .snd{box-sizing:border-box;width:min(380px,calc(100vw - 32px));display:grid;gap:8px;padding:14px 16px;
     border-radius:16px;background:var(--fdb-bg);color:var(--fdb-fg);font:500 13px/1.35 system-ui,sans-serif;
@@ -430,9 +439,8 @@ export const CARD_CSS = `
     margin-left:auto;border:0;border-radius:999px;background:var(--fdb-ctl);color:var(--fdb-fg);font:inherit;
     cursor:pointer}
   .card button:hover{background:var(--fdb-ctl-hover)}
-  /* Carte à deux boutons : le principal reprend « Terminer », le second suit sans marge automatique */
-  .card button.pri{background:var(--fdb-fin-bg);color:var(--fdb-fin-fg)}
-  .card button.pri:hover{background:var(--fdb-fin-hover)}
+  /* Carte à deux boutons : même style secondaire pour les deux (CB-03 : le seul bouton plein est le « Terminer »
+     de la barre) ; le second suit sans marge automatique */
   .card button.second{margin-left:0}
   /* Carte d'information : sa phrase n'est jamais coupée, elle passe à la ligne ; les boutons gardent leur largeur */
   .card[data-kind=info]{max-width:min(520px,calc(100vw - 32px))}
@@ -466,7 +474,14 @@ export function cardMarkup(): string {
 
 export type StepCard = { n: number; label: string; thumb?: string; id?: string; drafting?: boolean };
 
-export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise<unknown> }) {
+export function wireCard(
+  root: ShadowRoot,
+  o: {
+    onUndo: (c: StepCard) => Promise<unknown>;
+    /** CB-01 : une carte s'affiche ; l'appelant retire ce qu'il montrait au même endroit (une seule à la fois). */
+    onShow?: () => void;
+  },
+) {
   const card = root.querySelector<HTMLElement>('.card')!;
   const title = card.querySelector('b')!;
   const sub = card.querySelector('small')!;
@@ -541,10 +556,10 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
   });
   return {
     show(c: StepCard) {
+      o.onShow?.();
       cur = c;
       action = null;
       sticky = false;
-      undo.classList.remove('pri');
       second.hidden = true;
       card.dataset.kind = 'step';
       undoLabel();
@@ -585,8 +600,6 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       done?: boolean;
       /** Sans délai : la carte reste jusqu'à un bouton ou à la prochaine étape. */
       sticky?: boolean;
-      /** Le bouton de la carte est l'action principale (couleur de « Terminer »). */
-      primary?: boolean;
       /** Second bouton, secondaire : il ferme la carte (« Continuer »). */
       secondary?: string;
       /** Ligne de plus sous le texte, en couleur atténuée (une adresse). */
@@ -594,6 +607,7 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       /** Annoncée tout de suite aux lecteurs d'écran (role="alert") : un fait que la personne doit connaître. */
       assertive?: boolean;
     }) {
+      o.onShow?.();
       cur = null;
       action = i.onButton;
       card.dataset.kind = 'info';
@@ -612,7 +626,6 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       card.setAttribute('role', i.assertive ? 'alert' : 'status');
       paintDraft(null);
       undo.replaceChildren(i.button);
-      undo.classList.toggle('pri', !!i.primary);
       second.hidden = !i.secondary;
       second.textContent = i.secondary ?? '';
       card.hidden = false;
