@@ -34,7 +34,12 @@ export function SegmentedChoice<T extends string>({
   };
   if (narrow)
     return (
-      <Select aria-label={label} value={value} onChange={(e) => onChange(e.target.value as T)}>
+      <Select
+        className={className}
+        aria-label={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value as T)}
+      >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
