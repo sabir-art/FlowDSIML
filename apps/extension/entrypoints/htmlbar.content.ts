@@ -463,7 +463,6 @@ export default defineContentScript({
         ms: 0,
         alert: true,
         assertive: true,
-        bare: true,
       });
     let initial = false;
     /** Copie de départ pas encore prise (page tout juste arrivée, ou qui charge encore) : la prendre maintenant. */
