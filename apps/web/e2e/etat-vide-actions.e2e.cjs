@@ -76,7 +76,8 @@ const EMPTY = ['demos', 'steps', 'hotspots', 'api_keys', 'invitations', 'learnin
     if (route === '/') {
       // Disposition : centrées, 8 px entre elles, sur une ligne (elles tiennent à 390 px)
       await settle(page);
-      const box = await es.locator('.fd-es__action > *').evaluateAll((l) =>
+      // Le lien « Prise en main » (ON-01, sous 768 px) vient dessous : les deux boutons seuls
+      const box = await es.locator('.fd-es__action > :not(.onb-link)').evaluateAll((l) =>
         l.map((x) => {
           const r = x.getBoundingClientRect();
           return { l: r.left, r: r.right, t: Math.round(r.top) };

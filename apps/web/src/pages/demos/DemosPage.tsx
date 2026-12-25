@@ -85,6 +85,7 @@ import { publicDemoUrl } from '../../lib/embed';
 import { createDemoFromImages } from './importImages';
 import {
   OnboardingButton,
+  OnboardingLink,
   OnboardingPanel,
   onboardingProgress,
   useOnboarding,
@@ -795,7 +796,8 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
             {/* L'action de création reste dans l'en-tête, même liste vide ; r109 A1 la reprend dans l'état vide */}
             {editable && (
               <Button
-                variant="primary"
+                /* ON-01 : liste vide, le seul bouton plein est celui de l'état vide */
+                variant={noDemos && !sandbox ? 'default' : 'primary'}
                 icon={<Plus />}
                 /* Sous 768 px le libellé visible est court ; le nom accessible reste complet */
                 aria-label={sandbox ? t('sandboxPage.new') : t('demos.new')}
@@ -1408,6 +1410,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                       <Button variant="default" icon={<Play />} onClick={() => setExample(true)}>
                         {t('demos.empty.example')}
                       </Button>
+                      <OnboardingLink onb={onb} onOpen={() => setOnbOpen(true)} />
                     </>
                   }
                 />
