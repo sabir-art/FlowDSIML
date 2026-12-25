@@ -50,11 +50,37 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     await page.waitForFunction(() => /published=1/.test(location.hash), null, { timeout: 20000 });
   };
 
+  /** VE-01 : la ligne « Brouillon » de « Versions publiées » dit la même chose que le statut. */
+  const ligneBrouillon = async (attendue, label) => {
+    await page.getByRole('button', { name: 'Plus d’options' }).click();
+    await page.getByRole('menuitem', { name: 'Versions publiées' }).click();
+    const panneau = page.locator('[data-tool-panel="versions"]');
+    await panneau.locator('.vs-row').first().waitFor();
+    await page.calme();
+    const n = await panneau.getByRole('heading', { name: 'Brouillon · modifications non publiées' }).count();
+    ok(
+      n === (attendue ? 1 : 0),
+      `Versions publiées, ${label} : ligne « Brouillon » ${n ? 'affichée' : 'absente'}`,
+    );
+  };
+  /** Titres de la liste, triée par « Modifiées récemment » (tri par défaut). */
+  const ordre = async (n) => {
+    await page.calme();
+    await page.goto(`${APP}/?n=${n}#/`);
+    await page.getByText('Onboarding', { exact: true }).first().waitFor();
+    const texte = await page.locator('main').innerText();
+    return texte.indexOf(demo.title) < texte.indexOf('Onboarding') ? 'avant' : 'après';
+  };
+  const autre = s.tables.demos.find((d) => d.title === 'Onboarding');
+
   await ouvrir(1);
   await publier();
   vieillir();
   await ouvrir(2);
   await vaut('Publiée', 'publiée, sans changement');
+  await ligneBrouillon(false, 'après la publication');
+  await page.locator('.rail-name').first().click();
+  await page.locator('[data-tool="step"]').click();
 
   await page.locator('#st-notes').fill('Dire bonjour');
   await jusqua(() => s.tables.steps.find((x) => x.id === 's1').presenter_notes === 'Dire bonjour');
@@ -71,9 +97,24 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
 
   await ouvrir(4);
   await vaut('Modifiée', 'éditeur rechargé');
+  await ligneBrouillon(true, 'après un changement');
   await publier();
   await ouvrir(5);
   await vaut('Publiée', 'publiée de nouveau');
+  await ligneBrouillon(false, 'après la nouvelle publication');
+
+  // Tri : l'autre démo, changée depuis, reste en tête quand celle-ci est publiée ; un changement la remonte
+  const h = (n) => new Date(Date.now() - n * 60000).toISOString();
+  demo.updated_at = h(30);
+  autre.updated_at = h(20);
+  ok((await ordre(6)) === 'après', 'tri : la démo changée en dernier est en tête');
+  await ouvrir(7);
+  await publier();
+  ok((await ordre(8)) === 'après', 'tri : publier ne remonte pas la démo');
+  await ouvrir(9);
+  await page.getByLabel('Nom', { exact: true }).fill('Accueil bis');
+  await jusqua(() => s.tables.steps.find((x) => x.id === 's1').title === 'Accueil bis');
+  ok((await ordre(10)) === 'avant', 'tri : changer une étape la remonte');
   ok(!errors.length, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();
 })();
