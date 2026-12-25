@@ -1733,6 +1733,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-vivant-masque.e2e.cjs | tee /tmp/e2e-ext-html-vivant-masque.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-vivant-masque.log
+      - name: 'Vérification HTML : une seule ligne pour plus de 20 valeurs d’une même colonne de tableau, « Tout garder »'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-colonne.e2e.cjs | tee /tmp/e2e-ext-html-colonne.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-colonne.log
       - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
         if: always()
         env:

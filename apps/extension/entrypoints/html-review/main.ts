@@ -21,6 +21,7 @@ import {
   EyeOff,
   FileX,
   Shield,
+  Table,
   Files,
   Info,
   LoaderCircle,
@@ -51,6 +52,7 @@ import { applyWidgets } from '@/lib/htmlWidgets';
 import { sendHtml, type HtmlDemoKind, type SendPage } from '@/lib/htmlUpload';
 import { keptValues, pairsOf, readableText, redactLive } from '@/lib/liveCapture';
 import { blurredImage, maskedValues } from '@/lib/liveMasked';
+import { columnGroups } from '@/lib/piiColumns';
 import { fixedFrame } from '@/lib/liveFrames';
 import { rs } from '@/lib/reviewStrings';
 import { supabase } from '@/lib/supabase';
@@ -355,7 +357,62 @@ const itemsOf = (p: PendingHtmlPage, g: ReviewGroup) =>
 function rowsOf(g: GroupKey): Row[] {
   if (g === 'pages') return active().map(pageRow);
   if (g === 'responses') return responseRows();
+  if (g === 'pii') return piiRows();
   return active().flatMap((p) => itemsOf(p, g).map((it) => itemRow(p, it)));
+}
+
+// ---------- Données personnelles : une ligne par colonne de tableau (spec vivant-repli §6) ----------
+/**
+ * Au-delà de 20 valeurs d'une même colonne de tableau, une seule ligne les présente, avec « Tout garder » ou
+ * « Tout retirer » ; les autres données gardent leur ligne. Par défaut tout reste remplacé. La détection et
+ * l'envoi ne changent pas : la ligne agit sur les mêmes choix (`kept`) que les lignes une à une.
+ */
+function piiRows(): Row[] {
+  const all = active().flatMap((p) =>
+    itemsOf(p, 'pii').map((it) => ({
+      p,
+      it,
+      key: keyOf(p, it),
+      // Seules les valeurs qu'on peut garder (texte d'origine mis de côté) entrent dans une ligne de colonne
+      column: p.piiOriginals?.[it.id] ? p.piiColumns?.[it.id] : undefined,
+    })),
+  );
+  const groups = columnGroups(all);
+  const grouped = new Set([...groups.values()].flat());
+  const rows: Row[] = [];
+  for (const [column, keys] of groups) {
+    const key = `col:${column}`;
+    const name = fmt(s.columnRow, { n: nb(keys.length), column });
+    const keptN = keys.filter((k) => kept.has(k)).length;
+    const pagesN = new Set(keys.map((k) => k.split(':')[0])).size;
+    const every = keptN === keys.length;
+    rows.push({
+      key,
+      icon: Table,
+      name,
+      mono: false,
+      source: plural(s.columnPages_one, s.columnPages_other, pagesN),
+      status: every
+        ? s.columnKept
+        : keptN
+          ? fmt(s.columnPart, { k: nb(keptN), n: nb(keys.length) })
+          : s.columnReplaced,
+      tone: keptN ? 'kept' : 'plain',
+      why: s.columnWhy,
+      action: {
+        label: every ? s.columnRemoveAll : s.columnKeepAll,
+        aria: fmt(every ? s.columnRemoveAllOf : s.columnKeepAllOf, { name }),
+        run: () => {
+          for (const k of keys) {
+            if (every) kept.delete(k);
+            else kept.add(k);
+          }
+          refresh('pii', key);
+        },
+      },
+    });
+  }
+  return [...rows, ...all.filter((x) => !grouped.has(x.key)).map((x) => itemRow(x.p, x.it))];
 }
 /** r083 : grands nombres groupés par une espace fine insécable (« 1 204 »). */
 const nb = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
@@ -1040,7 +1097,7 @@ function toSend(): SendPage[] {
       const own = new Set(maskedValues([{ piiOriginals: p.piiOriginals, kept: pii }]));
       const guarded = new Set([...protect, ...own]);
       const pairs = allPairs.filter(([o]) => guarded.has(o.trim()));
-      const { piiOriginals: _local, live: raw, ...page } = p;
+      const { piiOriginals: _local, piiColumns: _columns, live: raw, ...page } = p;
       // Enregistrement vivant (D16 : toute capture, guidée comprise) : mêmes valeurs neutres que la copie, sauf
       // les données gardées ; tous les scripts gardés (le lecteur les exécute tous)
       const liveSend = raw

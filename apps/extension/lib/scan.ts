@@ -141,6 +141,8 @@ type Hit = (
   /** EXT-02 §4.4 : comment la donnée a été repérée (« Pourquoi masqué ? »), et le libellé qui a servi. */
   by: 'field' | 'label' | 'pattern' | 'zone';
   label?: string;
+  /** En-tête de la colonne de tableau d'où vient la valeur (vérification : une ligne pour toute la colonne). */
+  column?: string;
 };
 
 /**
@@ -235,6 +237,7 @@ function walk(root: ParentNode, visibleOnly: boolean, emit: (h: Hit) => void): v
         value: trimmed,
         by: 'label',
         label: clean(ctx).slice(0, 80) || undefined,
+        column: column ? clean(ctx).slice(0, 40) || undefined : undefined,
       });
       continue;
     }
@@ -249,6 +252,7 @@ function walk(root: ParentNode, visibleOnly: boolean, emit: (h: Hit) => void): v
         end: m.end,
         value: text.slice(m.start, m.end),
         by: 'pattern',
+        column: column ? clean(ctx).slice(0, 40) || undefined : undefined,
       });
   }
 }
@@ -306,11 +310,13 @@ export interface NodeDetection {
   value: string;
   by: 'field' | 'label' | 'pattern' | 'zone';
   label?: string;
+  /** En-tête de la colonne de tableau d'où vient la valeur, s'il y en a un. */
+  column?: string;
 }
 export function scanNodes(root: ParentNode = document.body): NodeDetection[] {
   const out: NodeDetection[] = [];
   walk(root, false, (h) => {
-    const more = { value: h.value, by: h.by, label: h.label };
+    const more = { value: h.value, by: h.by, label: h.label, ...(h.column ? { column: h.column } : {}) };
     if ('el' in h) out.push({ type: h.type, el: h.el, ...more });
     else if (h.node.parentElement)
       out.push({ type: h.type, el: h.node.parentElement, node: h.node, start: h.start, end: h.end, ...more });
