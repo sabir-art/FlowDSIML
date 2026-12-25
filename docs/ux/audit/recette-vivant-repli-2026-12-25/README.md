@@ -33,3 +33,22 @@
 - La page de connexion d’OrangeHRM reste en copie fixe. C’est accepté : une page de connexion n’a rien à faire en vivant dans une démo.
 
 **Validation finale :** c1550a68 contient f01ca20f et sa CI est entièrement verte (15 contrôles réussis, 1 ignoré, vérifiés par l’UX). Le repli de la page vivante est validé sans réserve.
+
+## Copie fixe imposée (§8) et avis de publication (§9) — tête c13e8d90
+
+- **Test :** `html-masquages-publies` donne 22 ok, lancé deux fois. Il couvre :
+  - les bandes de l’éditeur, dont celle qui nomme la page d’origine et non le texte ;
+  - l’avis de la fenêtre Publier, « 3 pages en copie fixe », avec la raison de chaque page ;
+  - aucun texte ni aucune image d’origine dans les fichiers publiés.
+- **§8, OK :**
+  - la bande dit « flouté, masqué, remplacé ou supprimé » ;
+  - à 390 px, la ligne du visiteur passe sous « Zones cliquables », sur deux lignes, sans débordement.
+- **§9, OK :**
+  - « 3 pages s’afficheront en copie fixe, sans menus ni onglets animés. », avec « Voir les pages » ;
+  - la liste est cliquable, avec la raison de chaque page ;
+  - « Son code contient encore un texte masqué ou remplacé sur la page « fiche ». » nomme la page, sans le texte.
+  - **Écart accepté :** la place de l’avis est réservée dès l’ouverture, plutôt qu’ajoutée au-dessus des boutons. C’est mieux : rien ne bouge.
+- **Changement de règle du chef, noté :** une valeur masquée ici mais lisible dans la copie fixe d’une autre page n’empêche plus cette autre page d’être vivante. La page où elle est masquée reste en copie fixe.
+- **Limite :** ce test ne prend pas `THEME`. Ses captures « sombre » sont en clair, donc le sombre n’a pas été vu pour ces écrans. Le reste de l’éditeur et le lecteur sont vus en sombre dans les autres recettes.
+- **Capture :** `captures/copie-fixe-imposee.png`.
+- **Verdict :** OK, à valider avec la CI verte de c13e8d90.
