@@ -48,3 +48,25 @@ Oui, avec une image par cas, en clair et en sombre :
 - **A4, envoi automatique en échec :** le bandeau « l'envoi a commencé » est retiré.
   - Il est remplacé par « L'envoi s'est arrêté. Rien d'autre n'a été envoyé après l'erreur. », puis l'erreur et « Réessayer ».
   - Si une partie est déjà envoyée, le texte devient « L'envoi s'est arrêté après 12 images sur 26. », puis l'erreur et « Réessayer ».
+
+## Recette de 7533355a (bancs : cartes 24 images, popup 112, envoi automatique 2)
+
+- **A1 : conforme.**
+  - La carte « La page a changé avant l'image. Revenez à la page précédente et refaites le clic. » s'affiche avec l'adresse.
+  - En barre réduite, le bouton passe sous le texte.
+  - C'est bon en clair et en sombre.
+  - L'image 3 garde bien « Refaites le clic. ».
+- **A2 : conforme.**
+  - La ligne « Espace : Acme » est présente, et un nom long est coupé.
+  - **A2-b (P3) :** la ligne ressemble à du texte simple. Ajouter l'icône Lucide `chevron-down` après le nom, pour montrer qu'elle s'ouvre.
+- **A3 : conforme.**
+  - Les noms sont sur une ligne, avec points de suspension.
+  - Le 5ᵉ espace est à moitié visible.
+  - L'espace sans droit de capture est grisé, avec sa raison.
+- **A4 : texte conforme.** Le bandeau dit « Aucune donnée personnelle repérée : l'envoi a commencé. », et le bouton « Envoi 0 sur 3… ».
+  - **A4-b (P2) :** pendant l'envoi, les outils restent actifs (« Tout flouter sur cette capture », « Glissez sur la capture pour ajouter une zone », les modes Page, Élément et Zone). L'auteur peut croire que sa modification sera envoyée.
+  - Attendu, dès le début de l'envoi automatique :
+    - ces outils sont inactifs, avec `aria-disabled` ;
+    - la ligne d'aide devient « L'envoi est en cours : les captures ne peuvent plus être modifiées ici. Vous pourrez les reprendre dans l'éditeur. » ;
+    - « Annuler la capture » devient « Arrêter l'envoi ».
+- **Validation :** A1, A2 et A3 sont OK quand la CI de 7533355a sera verte. A4 attend A4-b.
