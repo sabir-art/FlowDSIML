@@ -184,6 +184,8 @@ export async function collectLive(opts: {
   marks?: ReadonlyArray<{ id: string; src: string }>;
   /** 0.4.5 : garder les cadres écrits vers une vidéo ou une carte admise. Absent : ils sont retirés. */
   embeds?: boolean;
+  /** Vidéos de fond vues sur la page affichée (`backdropFrames`) : gardées avec l'adresse « de fond ». */
+  backdrops?: readonly string[];
 }): Promise<LiveRaw | null> {
   if (!opts.source) return null;
   const doc = new DOMParser().parseFromString(opts.source, 'text/html');
@@ -194,7 +196,7 @@ export async function collectLive(opts: {
   // L20 : les cadres gardés restent à leur place sous une marque ; tous les autres sont retirés
   markFrames(doc, base, opts.marks ?? []);
   // 0.4.5 : les cadres écrits vers une vidéo ou une carte admise restent aussi, adresse canonique
-  const embeds = opts.embeds ? keepEmbeds(doc, base) : new Set<Element>();
+  const embeds = opts.embeds ? keepEmbeds(doc, base, new Set(opts.backdrops ?? [])) : new Set<Element>();
   for (const el of [...doc.querySelectorAll('iframe')])
     if (!el.hasAttribute('data-fd-frame') && !embeds.has(el)) el.remove();
   doc.querySelectorAll('base, meta[http-equiv], frame, object, embed, noscript').forEach((e) => e.remove());

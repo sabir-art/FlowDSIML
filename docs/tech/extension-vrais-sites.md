@@ -629,8 +629,8 @@ Constats :
 
 Limites vues, à connaître avant d'allumer :
 
-1. **Vidéo utilisée comme fond d'écran** (UIkit) : l'encart « Lire la vidéo » remplace un décor et occupe tout le
-   bandeau. Ce n'est pas faux, mais c'est plus voyant que l'original. À regarder par la lead UX.
+1. **Vidéo utilisée comme fond d'écran** (UIkit) : l'encart « Lire la vidéo » remplaçait un décor et occupait tout
+   le bandeau (VV-02). **Corrigé le 25 décembre**, voir « Vidéos de fond » plus bas.
 2. **Lecteur créé par un script** (une vidéo de Foundation, posée par l'API de YouTube) : il n'est pas écrit dans
    la page, donc pas gardé par ce lot. **Il revient quand même à la lecture** : le script de la page le recrée, et le
    lecteur lui pose le même encart « Lire la vidéo » (quatre cadres rejoués, 769 × 433 pour celui-ci). Mais le
@@ -640,8 +640,7 @@ Limites vues, à connaître avant d'allumer :
    pas. C'était une erreur du banc, qui ne comptait que les cadres portant un attribut `src` écrit ; ce cadre-là n'en
    a pas, le lecteur rend son adresse à la lecture seulement.
 3. **Ancienne forme d'intégration de Google Maps** (`maps.google.com/maps?q=…&output=embed`, vue sur une autre page
-   de MDBootstrap) : elle n'est pas dans la liste commune, donc retirée. À ajouter ou non par le dev, dans
-   `packages/core`.
+   de MDBootstrap) : ajoutée depuis à la liste commune par le dev (`packages/core`), donc gardée.
 4. **OpenStreetMap** : aucune des pages publiques sondées n'en avait dans son code source. Ce service n'est couvert
    que par les tests (`lib/liveCapture.test.ts`, `e2e/html-cadres-admis.e2e.cjs`).
 5. Cadres non admis (publicité, contrôle anti-robot) : bien retirés.
@@ -649,3 +648,24 @@ Limites vues, à connaître avant d'allumer :
 Avis : **le réglage peut être allumé dans le prochain paquet.** Aucun défaut de l'extension sur ces cinq sites ; les
 points 1 à 3 relèvent du lecteur, de l'interface ou de la liste commune.
 
+### Vidéos de fond (vivant-video §9, VV-02), 25 décembre
+
+Une vidéo qui sert de décor ne doit pas devenir un grand encart « Lire la vidéo ». La décision est dans la liste
+commune (`packages/core` : `embedOfTag`, `isBackdrop`) ; l'extension ne fait que lui donner ce qu'elle voit.
+
+- **Sur la page affichée** (`backdropFrames`, `lib/liveFrames.ts`) : pour chaque vidéo admise, `isBackdrop` dit si
+  elle ne reçoit pas les clics, ou si son conteneur la coupe des deux côtés. La page du client n'est jamais modifiée.
+- **Enregistrement vivant** (`keepEmbeds`) : tous les attributs de la balise sont passés à `embedOfTag` ; une vidéo
+  vue en fond lui est signalée par `tabindex="-1"`. Le cadre gardé reçoit l'adresse « de fond » rendue, et toujours
+  les seuls attributs sûrs (ni `tabindex`, ni marque).
+- **Copie fixe** (`markBackdrops`, appelée par `lib/htmlCapture.ts` avant le nettoyage) : `tabindex="-1"` sur la
+  copie du cadre ; le nettoyage commun en fait la marque de fond.
+
+Tests : `lib/liveFrames.test.ts` (5 cas), `e2e/html-cadres-admis.e2e.cjs` (8 contrôles, dont 3 nouveaux).
+
+Banc relancé (`SITES=uikit,foundation`) :
+
+| Site | Cadre | Taille | Boutons | Ce qu'on voit |
+| --- | --- | --- | --- | --- |
+| UIkit | vidéo de fond, adresse « de fond » | 1 920 × 1 080 | 0 | Aucun encart, aucun texte |
+| Foundation | 3 vidéos écrites | 769 × 577, 433, 243 | 1 chacune | « Vidéo YouTube · Lire la vidéo », inchangé |

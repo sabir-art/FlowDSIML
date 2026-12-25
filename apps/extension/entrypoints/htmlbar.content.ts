@@ -13,7 +13,7 @@ import { fetchAsset } from '@/lib/assetFetch';
 import type { AssetKind } from '@/lib/assetPolicy';
 import { collectLive, earlierReads, listenLive } from '@/lib/liveCapture';
 import { laterScripts } from '@/lib/liveChunks';
-import { collectFrames, liveWeight, pickFrames, type CopiedFrame } from '@/lib/liveFrames';
+import { backdropFrames, collectFrames, liveWeight, pickFrames, type CopiedFrame } from '@/lib/liveFrames';
 import { isScreenChange, isVisible, mainHeading } from '@/lib/screenChange';
 import type { HtmlBarRequest } from '@/lib/messages';
 import { barCount, lang, strings } from '@/lib/i18n';
@@ -340,6 +340,8 @@ export default defineContentScript({
             marks: picked.flatMap((f) => (f.url && f.src ? [{ id: f.id, src: f.src }] : [])),
             // 0.4.5 : vidéos et cartes admises écrites dans la page (seulement si le service l'a demandé)
             embeds: liveEmbeds,
+            // Vidéos de fond (§9) : décidées ici, sur la page affichée ; le document source ne dit rien du rendu
+            backdrops: liveEmbeds ? backdropFrames(document, location.href).map((f) => f.key) : undefined,
             // Route d'une application à page unique : source du document chargé (D16)
             source: await pageSource(documentUrl()),
             pageUrl: location.href,

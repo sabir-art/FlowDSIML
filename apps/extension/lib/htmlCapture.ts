@@ -23,6 +23,7 @@ import { PII_ATTR, type PiiOriginal } from './htmlKeep';
 import { hideWidget, thirdPartyScriptSites, thirdPartyWidgets } from './htmlWidgets';
 import { scanNodes } from './scan';
 import { linkLabel } from './labelText';
+import { markBackdrops } from './liveFrames';
 
 /**
  * A8 (L20) : capture HTML de la page courante, dans la page (script de contenu). Copie du DOM
@@ -222,6 +223,8 @@ export async function captureHtml(
     clone = live.cloneNode(true) as HTMLElement;
     map = mapClone(live, clone);
   }
+  // Vidéos de fond (§9) : lues sur la page affichée, signalées sur la copie seulement, avant le nettoyage
+  markBackdrops(document, location.href, map);
   // Lot 17 : cadres du même site recopiés à plat dans la copie. Leur contenu rejoint la table des nœuds :
   // il passe par la même détection de données personnelles, les mêmes images et le même nettoyage.
   const flat = importFrames(document, map);

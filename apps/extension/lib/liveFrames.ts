@@ -1,4 +1,4 @@
-import { embedFrame } from '@flowdsiml/core';
+import { embedFrame, embedOfTag, isBackdrop } from '@flowdsiml/core';
 import type { LiveRaw } from './liveCapture';
 
 /**
@@ -137,17 +137,58 @@ export function markFrames(
 /** Attributs qu'un cadre admis garde, en plus de son adresse canonique. */
 const EMBED_ATTRS = ['id', 'title', 'class', 'style', 'width', 'height'];
 
+/** Repère d'une vidéo admise, le même sur la page affichée et dans son document source. */
+const embedKey = (e: { service: string; id: string }) => `${e.service}:${e.id}`;
+
+/** Attributs de la balise, noms en minuscules : ce que lit la décision commune (`embedOfTag`). */
+function tagAttrs(el: Element): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const name of el.getAttributeNames()) out[name.toLowerCase()] = el.getAttribute(name) ?? '';
+  return out;
+}
+
 /**
- * Dans le document source : un cadre écrit vers une vidéo ou une carte admise (`embedFrame`, liste commune de
+ * Sur la page AFFICHÉE : les vidéos admises qui servent de fond (`isBackdrop`, critères de rendu de la liste
+ * commune : sans clic, ou coupée des deux côtés par son conteneur). La page du client n'est jamais modifiée.
+ */
+export function backdropFrames(doc: Document, base: string): Array<{ el: Element; key: string }> {
+  const out: Array<{ el: Element; key: string }> = [];
+  for (const el of [...doc.querySelectorAll('iframe')]) {
+    const embed = embedFrame(el.getAttribute('src') ?? '', base);
+    if (embed?.kind === 'video' && embed.id && isBackdrop(el)) out.push({ el, key: embedKey(embed) });
+  }
+  return out;
+}
+
+/**
+ * Copie fixe : `tabindex="-1"` sur la copie de chaque vidéo de fond (`map` : nœud affiché → sa copie). Le service
+ * en fait sa marque de fond ; aucune marque n'est écrite ici.
+ */
+export function markBackdrops(doc: Document, base: string, map: ReadonlyMap<Node, Node>): void {
+  for (const { el } of backdropFrames(doc, base)) {
+    const copy = map.get(el);
+    if (copy instanceof Element) copy.setAttribute('tabindex', '-1');
+  }
+}
+
+/**
+ * Dans le document source : un cadre écrit vers une vidéo ou une carte admise (`embedOfTag`, liste commune de
  * `packages/core`) reste à sa place, avec son adresse canonique et ses attributs sûrs seulement. Rend les cadres
  * gardés ; l'appelant retire tous les autres. La décision n'est jamais prise ici : la liste n'existe qu'à un endroit.
+ * `backdrops` : vidéos vues en fond sur la page affichée (`backdropFrames`) ; elles sont signalées à la décision
+ * commune par `tabindex="-1"`, qui rend alors l'adresse « de fond ».
  */
-export function keepEmbeds(doc: Document, base: string): Set<Element> {
+export function keepEmbeds(doc: Document, base: string, backdrops?: ReadonlySet<string>): Set<Element> {
   const kept = new Set<Element>();
   for (const el of [...doc.querySelectorAll('iframe[src]')]) {
     if (el.hasAttribute('data-fd-frame')) continue;
-    const embed = embedFrame(el.getAttribute('src') ?? '', base);
-    if (!embed) continue;
+    const attrs = tagAttrs(el);
+    const plain = embedOfTag(attrs, base);
+    if (!plain) continue;
+    const embed =
+      backdrops?.has(embedKey(plain)) && plain.kind === 'video'
+        ? (embedOfTag({ ...attrs, tabindex: '-1' }, base) ?? plain)
+        : plain;
     const clean = doc.createElement('iframe');
     clean.setAttribute('src', embed.src);
     for (const name of EMBED_ATTRS) {
