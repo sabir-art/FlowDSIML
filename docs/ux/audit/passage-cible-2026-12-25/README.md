@@ -87,3 +87,22 @@ Il ne restait rien d’ouvert. Ce passage ciblé ajoute trois points nouveaux, d
 - **Pourquoi :** on touche les flèches au même endroit d’une étape à l’autre. Une barre qui monte et descend fait rater le geste.
 - La bulle suit la scène, à 12 px. La place restante va entre la bulle et la barre.
 - Avec le cadrage automatique, ce vide reste de 12 px ou moins, comme mesuré pour LM-02.
+
+## Recette de ED-01, LM-03 et du zoom de l’auteur — tête 9aac74fa
+
+- **Tests :** `lecteur-mobile` donne 98 ok en clair et en sombre ; `panneau-vide` donne 46 ok en clair et en sombre.
+- **LM-03, OK :**
+  - le fondu est visible en bas d’un texte long, à 667 × 375 ;
+  - **au doigt :** vérifié en émulation tactile, avec un vrai glissé (`touchStart`, `touchMove`, `touchEnd`). Le texte défile de 0 à 53 px, sur une hauteur de texte de 172 px et une zone de 69 px.
+  - Capture : `captures/lm03-fondu.png`.
+- **Zoom de l’auteur et barre fixe, OK :**
+  - la barre de navigation est au même endroit aux étapes 1 à 4 ;
+  - la bulle suit la scène, et la place restante est entre la bulle et la barre.
+  - Capture : `captures/zoom-auteur-barre-fixe.png`.
+- **ED-01, OK :**
+  - « Aucune étape » s’affiche avec « Ajouter une étape » en primaire au centre ;
+  - à droite, seulement « Les réglages de l’étape s’affichent ici. » ;
+  - en clair et en sombre.
+  - Capture : `captures/ed01-editeur-vide.png`.
+- **CI :** celle de 1dc245e7 était rouge sur le test du projecteur à 390 px. C’était le test qui cherchait l’ancienne place de l’élément, pas un défaut du lecteur ; il est corrigé dans 9aac74fa.
+- **Verdict :** LM-01, LM-02, LM-03, ED-01 et la barre fixe sont OK, à valider définitivement quand la CI de 9aac74fa sera verte.
