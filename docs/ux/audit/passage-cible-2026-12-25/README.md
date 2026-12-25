@@ -1,0 +1,58 @@
+# Liste des P2 et P3 d’interface encore ouverts — passage ciblé du 25/12/2026
+
+- **Demande :** le dev principal veut la liste triée des P2 et P3 d’interface encore ouverts (éditeur, Mes démos, partage, lecteur mobile), pour de petits lots.
+- **Base testée :** `main` à `0de4fe99`. Faux Supabase, démo d’essai des tests, données fictives (Acme).
+- **Largeurs :** 1440 px, 390 px en portrait et 844 × 390 en paysage, en clair et en sombre.
+
+## État de départ
+
+Tous les P2 et P3 de la recette r109 sont corrigés et validés, aux deux passages, ainsi que ceux des recettes suivantes :
+- R2-01, CNX-01, VC-01 ;
+- EXT-044-01 ;
+- VV-01, VV-02 et VV-03.
+
+Il ne restait rien d’ouvert. Ce passage ciblé ajoute trois points nouveaux, du plus visible au moins visible.
+
+## Liste, du plus visible au moins visible
+
+### LM-01 — P2 — Lecteur en paysage sur téléphone (844 × 390) : la bulle est coupée
+
+- **Ce qu’on voit :** la bulle déborde du bas de la scène et y est coupée. On ne voit plus le bouton « Suivant » ni le compteur « 1 / 6 », en clair comme en sombre. Il reste les flèches de la barre du bas.
+- **Ce qui est attendu :** la bulle reste entière dans la scène.
+  - Si la place manque sous la cible, la bulle se place au-dessus ou à côté de la cible (placement `auto`).
+  - Si la place manque partout, elle passe en bandeau collé au bas de la scène. Le bandeau va sur toute la largeur et fait 40 % de la hauteur au plus, avec défilement interne. C’est le même rendu que le portrait.
+- **Critère :** à 844 × 390 et 667 × 375, « Suivant » est entier et cliquable à chaque étape, et la cible reste visible.
+- **Captures :** `captures/lecteur-844-paysage.png`, `captures/lecteur-paysage-bulle-coupee.png`.
+
+### LM-02 — P2 — Lecteur en portrait sur téléphone (390 × 844) : la scène est petite, et un grand vide la sépare de la bulle
+
+- **Ce qu’on voit :**
+  - la scène fait environ 260 px de haut ;
+  - la bulle est collée en bas de l’écran ;
+  - entre les deux, environ 230 px restent vides.
+  - La capture est recadrée si serré que les libellés du haut sont coupés en pleine ligne (« Prospection », « Négociation »).
+- **Ce qui est attendu :**
+  - la scène prend la hauteur libre entre l’en-tête et la bulle, sans dépasser la taille naturelle de l’image ;
+  - le recadrage autour de la cible s’élargit d’autant, pour montrer plus de contexte ;
+  - la cible reste dans le tiers central ;
+  - « Voir tout l’écran » reste sous la scène.
+- **Critère :** à 390 × 844, il ne reste pas plus de 24 px de vide entre la scène et la bulle, et la cible est visible à chaque étape.
+- **Capture :** `captures/lecteur-390-portrait.png`.
+
+### ED-01 — P3 — Éditeur, démo sans étape (1440 px)
+
+- **Ce qu’on voit :** « Aucune étape. Capturez un parcours avec l’extension ou ajoutez une image. » est écrit deux fois, au centre et dans le panneau de droite. L’état vide central n’a aucune action ; « Ajouter une étape » n’est qu’à gauche.
+- **Ce qui est attendu :**
+  - **même règle que Z1-01 :** l’état vide central porte l’action principale « Ajouter une étape », la même que celle de gauche ;
+  - le panneau de droite ne répète pas la phrase. Il dit seulement « Les réglages de l’étape s’affichent ici. ».
+
+## Points qui attendent une décision ou une maquette : ne pas commencer
+
+- **r013, voie B** (étapes envoyées à chaque clic et vues par les collègues) : c’est au propriétaire de choisir. La voie A est faite.
+- **Aucun autre point** n’attend de maquette de ma part.
+
+## Ordre conseillé des lots
+
+1. LM-01 ;
+2. LM-02, car il touche la même mise en page du lecteur mobile et il vaut mieux le recetter juste après ;
+3. ED-01.
