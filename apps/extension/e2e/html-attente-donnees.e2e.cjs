@@ -11,7 +11,8 @@
  *     page d'avant ;
  *  6. une page encore vide à l'arrivée (application qui démarre plus tard, sans demande réseau) : la copie
  *     attend qu'elle affiche quelque chose ;
- *  7. une demande qui ne finit jamais (attente longue d'un fil de messages) ne bloque rien : la première page
+ *  7. une page quittée avant la fin de sa copie manque au parcours : la page suivante est copiée et le sait ;
+ *  8. une demande qui ne finit jamais (attente longue d'un fil de messages) ne bloque rien : la première page
  *     et les suivantes sont copiées quand même.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
@@ -91,6 +92,17 @@ const site = require('http').createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'application/json' });
     res.end(JSON.stringify(o));
   };
+  // Page longue à copier (son image met 4 s à arriver) : l'auteur la quitte avant la fin de la copie
+  if (u.pathname === '/img-lente.png')
+    return setTimeout(() => {
+      res.writeHead(200, { 'content-type': 'image/png' });
+      res.end(
+        Buffer.from(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+          'base64',
+        ),
+      );
+    }, 4000);
   if (u.pathname === '/api/fil') return undefined; // jamais de réponse
   if (u.pathname === '/api/fiche') return setTimeout(() => json({ poste: 'Comptable' }), LENT);
   if (u.pathname === '/api/liste') return setTimeout(() => json({ total: 3 }), LENT);
@@ -103,16 +115,29 @@ const site = require('http').createServer((req, res) => {
     }, LENT);
   if (u.pathname === '/api/conges') return setTimeout(() => json({ solde: '12 jours' }), LENT);
   res.writeHead(200, { 'content-type': 'text/html' });
-  if (u.pathname === '/fin')
+  if (u.pathname === '/galerie')
     return res.end(
-      '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Clôture</title></head><body><h1>Clôture</h1><p id="fin">Exercice clos.</p><a id="vers-bilan" href="/bilan">Bilan</a></body></html>',
+      '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Galerie</title></head><body><h1>Galerie</h1><p>Photos du séminaire de décembre.</p><a id="vers-sortie" href="/sortie">Sortie</a><img src="/img-lente.png" alt="" width="40" height="40"></body></html>',
+    );
+  if (u.pathname === '/sortie')
+    return res.end(
+      '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Sortie</title></head><body><h1>Sortie</h1><p id="sortie">À bientôt.</p></body></html>',
+    );
+  if (u.pathname === '/fin')
+    // Le serveur met 2 s à répondre : la page quittée reste affichée pendant ce temps, sa copie a le temps de finir
+    return setTimeout(
+      () =>
+        res.end(
+          '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Clôture</title></head><body><h1>Clôture</h1><p id="fin">Exercice clos.</p><a id="vers-bilan" href="/bilan">Bilan</a></body></html>',
+        ),
+      2000,
     );
   // Application qui démarre après un délai interne (ni demande réseau, ni fichier de code en route) : en attendant,
   // le corps n'a que son gabarit brut, sans aucun texte
   if (u.pathname === '/bilan')
     return res.end(
       '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Bilan</title></head><body><main id="vue"><gabarit-brut data-etat="attente"></gabarit-brut></main>' +
-        `<script>setTimeout(function () { document.getElementById("vue").innerHTML = '<h1>Bilan</h1><p id="lignes">Bilan : 12 lignes</p>'; }, ${LENT});</script></body></html>`,
+        `<script>setTimeout(function () { document.getElementById("vue").innerHTML = '<h1>Bilan</h1><p id="lignes">Bilan : 12 lignes</p><a id="vers-galerie" href="/galerie">Galerie</a>'; }, ${LENT});</script></body></html>`,
     );
   res.end(
     u.pathname === '/liste'
@@ -207,20 +232,45 @@ const journal = async () => (await fetch('http://localhost:54400/__log')).json()
   // Page encore vide à l'arrivée : l'application démarre plus tard, sans rien demander au réseau
   await page.click('#vers-bilan', { noWaitAfter: true });
   await page.locator('#lignes').waitFor({ timeout: 30000 });
-  const pages = await attendre(8, 20000);
+  await attendre(8, 20000);
+  // Page quittée trop vite pour être copiée (décision du chef : le clic n'est pas retenu) : elle manque au
+  // parcours, et cela doit se SAVOIR. La page suivante est copiée quand même, et marquée.
+  await page.click('#vers-galerie', { noWaitAfter: true });
+  await page.locator('#vers-sortie').waitFor({ timeout: 30000 });
+  await page.waitForTimeout(500);
+  await page.click('#vers-sortie', { noWaitAfter: true });
+  await page.locator('#sortie').waitFor({ timeout: 30000 });
+  const pages = await attendre(9, 20000);
   const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/html-review.html'), { timeout: 20000 });
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
   const review = await reviewP;
   await review.waitForSelector('#send:not([disabled])', { timeout: 30000 });
+  // Pages gardées par l'extension avant l'envoi : laquelle sait qu'une page manque avant elle ?
+  const gardees = await review.evaluate(
+    () =>
+      new Promise((res) => {
+        const q = indexedDB.open('fd-html', 1);
+        q.onsuccess = () => {
+          const g = q.result.transaction('pages').objectStore('pages').getAll();
+          g.onsuccess = () =>
+            res(
+              g.result.map((p) => ({
+                chemin: new URL(p.url).pathname,
+                manqueAvant: p.skippedBefore === true,
+              })),
+            );
+        };
+      }),
+  );
   await review.click('#send');
   const limite = Date.now() + 40000;
   let copies = [];
-  while (Date.now() < limite && copies.length < 8) {
+  while (Date.now() < limite && copies.length < 9) {
     copies = (await journal())
       .slice(debut)
       .filter((l) => l.u.startsWith('/functions/v1/html-ingest') && l.html)
       .map((l) => String(l.html));
-    if (copies.length < 8) await new Promise((r) => setTimeout(r, 300));
+    if (copies.length < 9) await new Promise((r) => setTimeout(r, 300));
   }
   // Étapes et bulles créées : à quelle page le clic « Clôture » est-il rattaché ?
   const journalFin = (await journal()).slice(debut);
@@ -235,8 +285,8 @@ const journal = async () => (await fetch('http://localhost:54400/__log')).json()
   );
   await ctx.close();
   ok(
-    pages === 8 && copies.length === 8,
-    `huit pages copiées et envoyées (${pages} étapes, ${copies.length} copies)`,
+    pages === 9 && copies.length === 9,
+    `neuf pages copiées et envoyées (${pages} étapes, ${copies.length} copies)`,
   );
   const fiche = copies.find((h) => h.includes('Poste') || h.includes('<h2>Fiche')) ?? copies[1] ?? '';
   const conges = copies.find((h) => h.includes('Solde') || h.includes('<h2>Congés')) ?? copies[2] ?? '';
@@ -267,6 +317,19 @@ const journal = async () => (await fetch('http://localhost:54400/__log')).json()
   ok(
     /Bilan : 12 lignes/.test(bilan) && !/gabarit-brut/.test(bilan),
     `page encore vide à l’arrivée (application qui démarre plus tard) : la copie attend qu’elle affiche quelque chose (page : ${/12 lignes/.test(bilan)}, gabarit : ${/gabarit-brut/.test(bilan)})`,
+  );
+  ok(
+    !gardees.some((g) => g.chemin === '/galerie') &&
+      gardees
+        .filter((g) => g.manqueAvant)
+        .map((g) => g.chemin)
+        .join() === '/sortie',
+    `page quittée avant la fin de sa copie : elle manque, la page suivante est copiée et le sait (marquées : ${
+      gardees
+        .filter((g) => g.manqueAvant)
+        .map((g) => g.chemin)
+        .join() || 'aucune'
+    } ; galerie copiée : ${gardees.some((g) => g.chemin === '/galerie')})`,
   );
   ok(
     copies.filter(attente).length === 0,

@@ -387,6 +387,10 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
     if (!(await barReady(req.tabId, 'video', req.fakeBar))) return abortStart();
     return state;
   }
+  // Rien ne reste d'une capture HTML précédente (clic en attente de sa page, page attendue)
+  htmlEarlyClick = null;
+  htmlDoc = null;
+  htmlSkippedBefore = null;
   if (mode === 'html') {
     await htmlStore.clear();
     await browser.storage.local.remove('fd.linkedSeries');
@@ -595,6 +599,23 @@ async function liveChunksOn(): Promise<boolean> {
 
 /** Fin de capture : ouvre l'écran de vérification (rien n'a encore été envoyé). */
 // ===== A8 : capture HTML =====
+/** Document en cours dans l'onglet capturé en HTML : son adresse, si sa copie est attendue, si elle est arrivée. */
+let htmlDoc: { url: string; awaited: boolean; stored: boolean } | null = null;
+/** Adresse de la page arrivée juste après une page jamais copiée : sa copie portera `skippedBefore`. */
+let htmlSkippedBefore: string | null = null;
+/**
+ * Nouveau document dans l'onglet capturé (début de chargement). Si le précédent était attendu et n'a jamais été
+ * copié, il manque au parcours : on ne retient pas le clic de l'auteur (décision du chef), mais on le saura à la
+ * page suivante. `awaited` : un clic a précédé cette arrivée, la page sera copiée.
+ */
+function htmlNav(url: string, awaited: boolean): void {
+  if (!url || (htmlDoc && htmlDoc.url === url)) return;
+  if (htmlDoc && htmlDoc.awaited && !htmlDoc.stored && !sameAddress(htmlDoc.url, url))
+    htmlSkippedBefore = url;
+  htmlDoc = { url, awaited: awaited || htmlSkippedBefore === url, stored: false };
+}
+/** Arrivées de documents traitées une par une, dans l'ordre. */
+let htmlNavWork: Promise<unknown> = Promise.resolve();
 type HtmlClick = Extract<HtmlBarRequest, { type: 'fd:html-click' }>;
 /** Clic de la capture HTML fait sur une page pas encore copiée : gardé jusqu'à la copie de cette page. */
 let htmlEarlyClick: {
@@ -628,7 +649,10 @@ async function onHtmlBar(
   sender?: { tab?: { id?: number; url?: string }; frameId?: number; url?: string },
 ): Promise<unknown> {
   // Page chargée ou page copiée : après le clic en cours d'enregistrement, et sur l'état qu'il laisse
-  if (m.type === 'fd:html-ready' || m.type === 'fd:html-page') await htmlClickWork;
+  if (m.type === 'fd:html-ready' || m.type === 'fd:html-page') {
+    await htmlClickWork;
+    await htmlNavWork;
+  }
   const s = await getState();
   if (!s.recording || s.mode !== 'html') return null;
   // Ressources : seulement pour l'onglet en cours de capture, depuis son cadre principal
@@ -648,8 +672,13 @@ async function onHtmlBar(
       return { capture: false, pages: s.steps, target: targetChip(s) };
     }
     if (s.htmlAwait) await setState({ htmlAwait: false });
+    // La page d'avant était attendue mais n'a jamais été copiée (quittée avant la fin de sa copie, voir htmlNav) :
+    // cette page-ci est copiée dans tous les cas, et portera le trou du parcours
+    const here = sender?.tab?.url ?? '';
+    const skipped = !!htmlSkippedBefore && !!here && sameAddress(htmlSkippedBefore, here);
+    const capture = !!s.htmlAwait || skipped;
     // EXT-02 §8 : la barre de capture HTML porte la même pastille de cible que celle des captures
-    return { capture: !!s.htmlAwait, pages: s.steps, target: targetChip(s) };
+    return { capture, pages: s.steps, target: targetChip(s), ...(skipped ? { skipped: true } : {}) };
   }
   if (m.type === 'fd:html-page') {
     if (s.paused) return { steps: s.steps };
@@ -670,7 +699,17 @@ async function onHtmlBar(
     const early = htmlEarlyClick && sameAddress(htmlEarlyClick.url, m.capture.url) ? htmlEarlyClick : null;
     htmlEarlyClick = null;
     const { url: _url, ...earlyClick } = early ?? { url: '' };
-    await htmlStore.put({ ...m.capture, ...earlyClick, order, stepId: crypto.randomUUID() });
+    // Une copie de ce document est arrivée : plus rien n'est attendu de lui
+    if (htmlDoc) htmlDoc.stored = true;
+    const skippedBefore = !!htmlSkippedBefore && sameAddress(htmlSkippedBefore, m.capture.url);
+    htmlSkippedBefore = null;
+    await htmlStore.put({
+      ...m.capture,
+      ...earlyClick,
+      ...(skippedBefore ? { skippedBefore: true } : {}),
+      order,
+      stepId: crypto.randomUUID(),
+    });
     // Un clic a déjà été fait sur cette page pendant sa copie : la page suivante reste attendue
     const done = await setState({ steps: order, htmlAwait: !!early });
     // Pages liées : la page attendue de la série est ajoutée ; la suivante s'ouvre
@@ -1236,6 +1275,16 @@ export default defineBackground(() => {
       // (un onglet suivi qui vient de s'ouvrir est d'abord préparé, à la fin de son premier chargement)
       if (info.status === 'loading') {
         if (t.n === 1 || s.debugged?.includes(tabId)) void barBackEarly(tabId);
+        // Copie HTML : suivi des documents de l'onglet, pour savoir si une page attendue a été quittée sans copie
+        // (le clic qui mène ici est peut-être encore en cours d'enregistrement : on l'attend avant de lire l'état)
+        if (s.mode === 'html' && t.n === 1 && tab.url) {
+          const url = tab.url;
+          htmlNavWork = htmlNavWork
+            .then(() => htmlClickWork)
+            .then(() => getState())
+            .then((now) => htmlNav(url, !!now.htmlAwait))
+            .catch(() => undefined);
+        }
         // L23 : la copie HTML n'arrive qu'à la fin du chargement ; la liste des scripts chargés, elle, doit
         // être agrandie dès le début (250 entrées par défaut), sinon ceux d'une grosse application manquent
         if (s.mode === 'html' && (await liveChunksOn())) void growTiming(tabId);
