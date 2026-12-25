@@ -31,3 +31,5 @@
 
 - Le lecteur à 390 px n’a pas été vu en capture par l’UX : le test fait ses captures à 1440 px. Le dev a mesuré à 390 px que la ligne passe sous la rangée et que la scène ne bouge pas.
 - La page de connexion d’OrangeHRM reste en copie fixe. C’est accepté : une page de connexion n’a rien à faire en vivant dans une démo.
+
+**Validation finale :** c1550a68 contient f01ca20f et sa CI est entièrement verte (15 contrôles réussis, 1 ignoré, vérifiés par l’UX). Le repli de la page vivante est validé sans réserve.
