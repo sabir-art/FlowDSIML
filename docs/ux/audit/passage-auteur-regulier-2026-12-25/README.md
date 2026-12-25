@@ -215,3 +215,17 @@ Ses corrections déjà faites seront recettées à la livraison. Ses deux textes
 - **R6-01 (P3) :** à 390 px, l'Aperçu reste blanc environ une seconde avant d'apparaître. Mettre le squelette de chargement du lecteur à la place du blanc.
 - **R6-02 (P3) :** à 390 px, l'Aperçu s'ouvre sur « Ordinateur » alors qu'il affiche la mise en page mobile. Sous 768 px, il s'ouvre sur « Mobile ».
 - **Validation :** quand la CI de 9d061276 sera verte. Elle vaudra aussi pour ED-01, F-01, l'étape 5 et les lots B, C, E et F (depuis 2a86f3f6).
+
+## Recette de VE-01 et des correctifs de CI (c5f4bd2a)
+
+- **Banc :** tous ces tests passent, en clair et en sombre : versions-publiees (15), agent-historique (20), demo-vues (35), a11y-clavier (80). Captures relues.
+- **VE-01 : conforme.**
+  - Le menu « ⋯ » propose « Versions publiées » et « Historique de l'assistant ».
+  - En tête du panneau : la ligne « Brouillon · modifications non publiées », avec l'encart des différences.
+  - Puis une ligne par version : « Version 2 · en ligne », la date, l'auteur (ou « Ancien membre »), le nombre d'étapes, l'accès, et « Voir ».
+  - « Voir » ouvre l'Aperçu avec le bandeau « Version 1 du 20 janv. · lecture seule ».
+  - L'en-tête de la démo dit « Modifiée » quand le brouillon diffère de la version en ligne.
+- **Correctifs de la CI :**
+  - le test de Visiteurs lit la liste déroulante, remontée à 44 px ;
+  - Démos compte 45 arrêts de focus, tous visibles, et aucun seuil n'a baissé.
+- **Actions de l'assistant :** elles sont dans Ctrl Z, une à une et nommées. Accepté.
