@@ -241,3 +241,17 @@ Sont validés et clos :
 Restent ouverts :
 - VE-02 (en cours) ;
 - le lot P3 : les points 4, 7 à 13, ED-05, AU-02, AU-03, R6-01 et R6-02.
+
+## Recette de VE-02 (ac6409d4)
+
+- **Banc :** tous ces tests passent, en clair et en sombre : revenir-version (19), versions-publiees (15), annuler-etapes (42), agent-structure (21).
+- **Conforme :**
+  - la fenêtre MODAL-01 « Revenir à la version 1 ? », avec le texte de la spec, « Annuler » et « Remplacer le brouillon » en primaire ;
+  - le toast « Brouillon remplacé par la version 1 · Annuler » ;
+  - la ligne « Brouillon » qui disparaît quand le brouillon redevient identique.
+  - Les 6 choix du dev sont acceptés (lignes, versions anciennes, vidéo ou voix off purgées, détections ignorées, lecteur).
+- **VE-02-a (P3) :** après le retour à la version en ligne, l'en-tête dit encore « Modifiée », alors que le brouillon est identique à cette version.
+  - Attendu : le statut suit l'état réel, ici « Publiée ».
+  - À vérifier : ce n'est peut-être qu'un défaut de mise à jour sur la capture.
+- **VE-02-b (P3) :** « Revenir à cette version » reste proposé sur la version identique au brouillon. Il devient inactif dans ce cas, avec la raison « Le brouillon est déjà identique à cette version. ».
+- **Validation :** quand la CI de ac6409d4 sera verte.
