@@ -86,3 +86,5 @@ Captures :
   - À vérifier : est-ce un doublon du même cadre, ou un texte lu avant le rendu ?
   - Ce n’est pas bloquant : le bouton y est.
 - **Verdict : VV-02 OK,** à confirmer quand la CI de a17f5345 sera verte. Elle tournait encore : 11 contrôles en cours.
+
+**VV-03 clos, sans défaut :** le 4ᵉ cadre de Foundation est une autre vidéo, le tutoriel créé par le script de la page. Une fois la page défilée, il est réduit à 201 × 113 et montre le bouton rond seul, conforme au §2. Le 769 × 243 était la mesure d’une autre vidéo, car les deux listes du banc ne suivent pas le même ordre.
