@@ -74,3 +74,10 @@ Carte d’alerte, même forme que « La dernière étape n’a pas été captur�
 - **CB-02 (P3), carte d'information en barre réduite (point b) :** dans 320 px, le titre et le texte se coupent en deux lignes chacun (« Ce clic n'a rien / changé »). Règle : en barre réduite, quand le bouton ne laisse pas une ligne au titre, il passe sous le texte, aligné à gauche. Le titre et le texte restent sur une ligne chacun s'ils tiennent.
 - **CB-03 (P3) :** la carte de réussite montre un « Terminer » plein juste au-dessus du « Terminer » plein de la barre. Un seul bouton plein à l'écran : dans la carte, « Terminer » passe en style secondaire, comme « Continuer ».
 - **Validation :** OK sur la règle, quand la CI de b4e61363 sera verte. CB-01 à CB-03 vont au prochain lot.
+- **Validé sur b4e61363 :** la CI est verte (15 succès), donc la règle des vignettes est close.
+- **Contrôle de 1159a03c avec le banc, 20 images :**
+  - **CB-01 :** une seule carte s'affiche, sans rien derrière ;
+  - **CB-02 :** en barre réduite, le bouton passe sous le texte, et le titre et le texte tiennent sur une ligne chacun. Seule la phrase de la carte de réussite prend 2 lignes ;
+  - **CB-03 :** dans la carte de réussite, « Terminer » est en style secondaire.
+  - Correction acceptée : les cartes de la barre réduite ne dépassent plus 320 px.
+  - Validation quand la CI de 1159a03c sera verte.
