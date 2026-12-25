@@ -392,6 +392,16 @@ quitté vide, montrait son erreur. Reproduit 7 fois sur 8 en cliquant dès l'app
 **Correctif (dev, 25/12).** `routeFocus.tsx` ne déplace plus le focus si la personne a déjà cliqué ou tapé sur le nouvel écran.
 Le test du quiz contient maintenant ce cas.
 
+## « Guide optionnel du Sandbox A8 (éditeur…) » : `NOT OK - axe plan avec le guide : color-contrast` (f524585c, 25/12)
+
+**Symptôme.** Une fois, part 5, sur la CI de branche. Les 27 autres contrôles passaient ; vert en local.
+
+**Cause.** Test seulement. Axe était lancé pendant que le message de confirmation s'effaçait (`fd-toast-out`). Mesuré
+sur une copie figée du message : aucune erreur de 100 à 60 % d'opacité, contraste de 2,7 à 40 % et de 1,56 à 20 %.
+Affiché, le message est conforme.
+
+**Correctif.** Le test attend la disparition du message avant axe. Aucune règle désactivée.
+
 ## Débusquer les tests qui lisent l'écran trop tôt : faux serveur ralenti (25/12)
 
 **Méthode.** `FAKE_LATENCY_MS=800 node e2e/<nom>.e2e.cjs` retarde chaque réponse du faux Supabase. Un test qui passe à vitesse

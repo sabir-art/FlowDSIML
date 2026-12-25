@@ -237,6 +237,8 @@ const U = 'https://logiciel.acme.example';
     saved().guideSteps[0].advance === 'next' && saved().guideSteps[1].advance === 'click',
     'avance «\u202fBouton Suivant\u202f» enregistrée sur la bonne étape',
   );
+  // Un message qui s'efface est à demi transparent : axe y lit un contraste trop faible
+  await p.locator('.toast').first().waitFor({ state: 'detached' });
   await new AxeBuilder({ page: p })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
     .analyze()
