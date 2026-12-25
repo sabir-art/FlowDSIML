@@ -94,3 +94,19 @@ Je recette chaque lot à la livraison : 1440 et 390 px, clair et sombre, avec la
 - **Non validé : la CI est rouge** (part 7). `parcours-focus.e2e.cjs:54` dépasse son délai en attendant `filechooser`.
   - En local, l'échec survient dans 4 essais sur 6, en clair comme en sombre, toujours à ce même endroit : le test lui-même est instable.
   - À corriger côté test, pas côté interface. Puis je valide quand la CI sera verte.
+
+## Recette des lots B, C, E et F (16da62ec..a3f3bf13)
+
+- **Banc :** tous les tests passent en clair et en sombre, avec captures : onb-02 (111 et 106), onboarding-import (64), carte-extension (19), extension (46), l48d-analytics (64), partager-publier (40).
+- **Lot B : OK.**
+  - La page « Extension TutoClick » montre le texte d'attente, « Importer des images » et « Demander l'extension ».
+  - La carte de la barre latérale est cachée.
+  - À 390 px, l'étape 4 est « Importez vos captures », avec la phrase sur le téléphone sous le bouton.
+  - A-01 est appliqué.
+- **Lot C, lot E : OK**, avec les choix du dev.
+- **Lot F : OK.**
+  - Analytics vide : « Pas encore de statistiques », avec « Voir mes démos ».
+  - « Modifier l'adresse » est en place.
+  - L'import n'a plus qu'un seul bouton principal.
+  - **F-01 (P3) :** à 390 px, l'ordre des boutons est « Créer la démo, Annuler, Retour ». L'ordre demandé est « Créer la démo, Retour, Annuler ».
+- **Validation :** OK, sauf F-01, quand la CI de a3f3bf13 sera verte.
