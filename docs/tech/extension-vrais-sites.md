@@ -795,3 +795,67 @@ démarre pas.
   le bas ; la relecture du banc la montre en haut. Non vérifié dans le lecteur réel.
 - **Geste du banc** : le sélecteur de période de Grafana n'a pas été trouvé (bouton absent de l'accueil). C'est le
   scénario, pas l'extension.
+
+### Banc du 25 décembre (soir) : tableau de bord, boutique, documentation (captures d'écran et HTML)
+
+Trois sites publics jamais essayés, riches et de familles différentes, sans compte ni saisie : un tableau de bord
+d'administration React (shadcn-admin), une boutique de démonstration (Saleor) et un site de documentation
+(Docusaurus). Cinq gestes par site, en captures d'écran puis en copie HTML. Sites et gestes :
+`apps/extension/e2e/banc/vrais-sites-lot26.cjs`. Aucune image n'est dans le dépôt ; ce qui suit vient du rapport
+du banc et des images regardées dans la session.
+
+**Défaut trouvé, grave, corrigé (0.4.8).** En captures d'écran, sur les trois sites, le clic sur un lien de menu
+qui change l'adresse sans recharger la page ne donnait pas d'étape : menu « Tasks » du tableau de bord, fiche
+produit de la boutique, menu « Installation » de la documentation. 3 clics de navigation sur 3 perdus.
+
+- Cause : une régression de la 0.4.7. Sur une page plus haute que la fenêtre, l'extension prend deux images :
+  celle de la fenêtre pendant l'appui, puis celle de la page entière 250 ms après. La vérification ajoutée en 0.4.7
+  (« l'onglet affiche-t-il encore la page du clic ? ») entourait les deux. L'adresse changeait pendant la
+  seconde, et toute l'étape était abandonnée, avec la carte « La page a changé avant l'image », à tort.
+- Les tests de la 0.4.7 ne l'ont pas vu : leurs pages tenaient dans la fenêtre, donc sans seconde image.
+- Correctif : la vérification ne porte que sur l'image de la fenêtre. L'image de la page entière peut manquer,
+  jamais l'étape (`lib/clickCapture.ts`, `shootView` et `shootFull` dans `lib/trackedTabs.ts`).
+- Test : `e2e/clic-navigation.e2e.cjs`, cas 7 (page longue, deux liens de menu), rouge avant, vert après.
+- Banc rejoué après le correctif : les trois clics sont capturés, chaque image montre la vue de départ.
+
+**Tableau site × mode, après le correctif.** « Gestes pris » : gestes qui ont donné une étape (captures
+d'écran) ou une page (HTML), sur les gestes que le banc a réussi à faire.
+
+| Site                          | Captures d'écran                                   | Copie HTML                                                                             |
+| ----------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Tableau de bord (shadcn)      | 3 gestes pris sur 3 faits ; envoi après vérification (3 zones à flouter) | 3 pages ; copie fixe fidèle à 99,3 % ; 10 données remplacées ; page vivante **vide** à la relecture |
+| Boutique (Saleor)             | 2 pris sur 2 faits ; envoi après vérification (1 zone) | 3 pages ; copie fixe fidèle à 100 % ; scripts gardés pour 2 pages sur 3 ; page vivante fidèle à 100 % |
+| Documentation (Docusaurus)    | 4 pris sur 4 faits ; aucune donnée, envoi automatique | 5 pages ; copie fixe fidèle à 100 % ; scripts gardés pour 3 pages sur 5 ; page vivante fidèle à 100 % |
+
+**Ce qui marche.**
+
+- Barre affichée sur les trois sites, dans les deux modes ; aucun message d'erreur ; tous les envois aboutissent.
+- Copies fixes : rendu identique au site (mise en page, images, graphiques SVG, bloc de code, menu latéral).
+- Copie HTML : un onglet ou un menu qui ne change pas d'écran n'ajoute pas de page (tri d'une colonne, catégorie
+  dépliée), un changement d'écran en ajoute une. Conforme à la règle « un nouvel écran = une étape ».
+- Documentation : l'essai de la pause passe (rien n'est capturé en pause, la capture reprend).
+
+**Ce qui casse ou gêne.**
+
+- **Page vivante vide sur le tableau de bord.** À la relecture, la version vivante de shadcn-admin n'affiche
+  rien : le site charge ses écrans par des fichiers de code demandés au moment du besoin, et le navigateur les
+  refuse depuis la démo (77 demandes sorties, erreurs de partage entre origines). C'est la limite connue des
+  scripts chargés à la demande (réglage L23, éteint dans le paquet). Le lecteur doit alors montrer la copie fixe
+  (règle de repli, `docs/ux/specs/vivant-repli.md`) ; ce banc ne joue pas le vrai lecteur, il ne le vérifie pas.
+- **Demandes vers le vrai site à la relecture vivante** : 48 pour la boutique, 234 pour la documentation (fichiers
+  de code du site). Les pages s'affichent bien, mais la démo dépend alors du site d'origine. Déjà relevé au
+  banc du 25 décembre (matin) ; rien de nouveau, rien de corrigé ici.
+- **Scripts gardés pour une partie des pages** (2 sur 3, 3 sur 5) : une donnée remplacée reste lisible dans le
+  code de la page, donc cette page s'affiche en copie fixe. C'est la règle de sécurité voulue. Sur la
+  documentation, 4 « données personnelles » sont repérées sur des pages qui n'en ont pas à première vue : je
+  n'ai pas regardé lesquelles ; de possibles fausses détections, à examiner.
+- **Captures d'écran, image prise pendant une animation** : sur le tableau de bord, l'image du clic sur l'onglet
+  montre un graphique encore vide (il se dessine à l'ouverture), et celle du menu de tri montre le menu à
+  moitié ouvert. L'image est prise à l'appui, par construction : pas un défaut de l'extension, mais l'auteur
+  doit laisser la page finir de s'animer avant de cliquer.
+
+**Limites de ce banc, à ne pas lire comme des défauts de l'extension.** Six gestes sur quinze n'ont pas pu être
+faits : le script n'a pas trouvé l'élément ou un menu ouvert le recouvrait (taille et ajout au panier de la
+boutique, catégorie de la boutique, « Users » et « Add User » du tableau de bord, « Configuration » de la
+documentation en captures d'écran). Le panier et la fenêtre de fiche ne sont donc pas essayés. Pas de mode
+Sandbox ni vidéo, pas de vrai lecteur, un seul passage par site.
