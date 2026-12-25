@@ -8,6 +8,11 @@
     transition: none;
   }
 }
+/* LM-02 : scène plus haute que la capture ; l'image entière en occupe le haut (voir player-onglets.css) */
+.p-stage.is-tall > .p-zoom {
+  bottom: auto;
+  aspect-ratio: var(--ratio, 1.6);
+}
 /* Fond « Capture floutée » d'une pop-up (spec a2 §2) */
 .p-stage.is-backdrop .p-zoom {
   filter: blur(6px);

@@ -1,6 +1,7 @@
 /**
  * Lecteur sur téléphone (passage UX du 25/12/2026).
  *  - LM-01 : en paysage, la bulle reste entière dans la scène et ne couvre pas l'élément montré.
+ *  - LM-02 : en portrait, la scène prend la hauteur libre jusqu'à la bulle, l'élément montré au centre.
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : SHOTS_DIR=dossier, THEME=dark.
  */
 const { chromium } = require('playwright');
@@ -40,7 +41,7 @@ const manifest = {
   })),
 };
 
-async function ouvre(b, width, height) {
+async function ouvre(b, width, height, theme = {}) {
   const p = await b.newPage({
     viewport: { width, height },
     colorScheme: process.env.THEME === 'dark' ? 'dark' : 'light',
@@ -48,7 +49,9 @@ async function ouvre(b, width, height) {
   });
   const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
   const json = (body) => ({ contentType: 'application/json', headers, body: JSON.stringify(body) });
-  await p.route('**/functions/v1/open-demo', (r) => r.fulfill(json({ status: 'ok', manifest })));
+  await p.route('**/functions/v1/open-demo', (r) =>
+    r.fulfill(json({ status: 'ok', manifest: { ...manifest, theme } })),
+  );
   await p.route('**/rest/v1/rpc/**', (r) => r.fulfill(json('ok')));
   await p.route('**/functions/v1/track', (r) => r.fulfill(json({})));
   await p.route('**/assets/a.webp', (r) =>
@@ -138,6 +141,46 @@ const suivant = (p) => p.locator('.p-tip .p-btn-primary, .p-sheet .p-btn-primary
       !m.bandeau && (await p.locator('.p-tip.p-tip-bottom').count()) === 1,
       'LM-01 : sur grand écran, la bulle garde sa place sous l’élément',
     );
+    await p.close();
+  }
+
+  // ───────────────────────── LM-02 : portrait ─────────────────────────
+  for (const [nom, theme] of [
+    ['sans cadre', {}],
+    ['cadre de navigateur', { frame: { style: 'light', addressBar: true, address: 'crm.example' } }],
+  ]) {
+    const p = await ouvre(b, 390, 844, theme);
+    for (let n = 1; n <= 6; n++) {
+      const m = await mesure(p, n);
+      // Le lien « Voir tout l'écran » est entre les deux : ce n'est pas du vide
+      const vide = m.lien.t - m.scene.b + (m.bulle.t - m.lien.b);
+      ok(
+        vide >= 0 && vide <= 24,
+        `LM-02 ${nom}, étape ${n} : 24 px de vide au plus (${Math.round(vide)} px, scène de ${Math.round(m.scene.b - m.scene.t)} px)`,
+      );
+      ok(m.touche && dedans(m.point, m.scene), `LM-02 ${nom}, étape ${n} : élément et bouton visibles`);
+      if (n === 1) {
+        const tiers = (c, d, f) => c > d + (f - d) / 3 && c < f - (f - d) / 3;
+        ok(
+          tiers((m.point.l + m.point.r) / 2, m.scene.l, m.scene.r) &&
+            tiers((m.point.t + m.point.b) / 2, m.scene.t, m.scene.b),
+          `LM-02 ${nom} : l'élément est dans le tiers central`,
+        );
+      }
+      const image = await p.evaluate(() => {
+        const b = document.querySelector('.p-img').getBoundingClientRect();
+        return { l: b.left, t: b.top, r: b.right, b: b.bottom };
+      });
+      ok(dedans(m.scene, image), `LM-02 ${nom}, étape ${n} : la capture couvre toute la scène`);
+      await photo(p, `portrait-${nom.replace(/ /g, '-')}-${n}`);
+      if (n < 6) await suivant(p);
+    }
+    await p.getByRole('button', { name: 'Voir tout l’écran' }).click();
+    const r = await p.evaluate(() => {
+      const f = (q) => document.querySelector(q).getBoundingClientRect();
+      return Math.abs(f('.p-img').height - f('.p-stage').height);
+    });
+    ok(r <= 1, `LM-02 ${nom} : « Voir tout l’écran » montre toujours la capture entière`);
     await p.close();
   }
 

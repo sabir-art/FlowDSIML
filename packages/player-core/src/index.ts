@@ -174,5 +174,6 @@ export { scrollZonesOf, type ScrollZone } from './liveScroll';
 export * from './animation';
 export * from './crop';
 export * from './tipFit';
+export * from './tallView';
 export * from './webcam';
 export * from './typeArt';

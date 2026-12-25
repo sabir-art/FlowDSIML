@@ -11,6 +11,13 @@
 .p-root.is-compact .p-stage-wrap:has(> .p-autozoom) > .p-stage {
   width: min(100cqw, (100cqh - 56px) * var(--ratio, 1.6));
 }
+/* LM-02 : cadrage automatique. La scène prend la hauteur libre, sans dépasser celle de l'image ; l'image entière en
+   occupe le haut, et le zoom la remplit (tallView). 44 px : le lien sous la capture. --bar : cadre de navigateur, s'il y en a un. */
+.p-stage.is-tall {
+  --free-h: calc(100cqh - 44px - var(--bar, 0px));
+  aspect-ratio: auto;
+  height: max(min(100cqw / var(--ratio, 1.6), var(--free-h)), min(var(--free-h), var(--shot-h)));
+}
 .p-stage-wrap:has(> .p-overlay) > .p-stage,
 .p-stage-wrap:has(> .p-scrim) > .p-stage {
   filter: brightness(0.52);

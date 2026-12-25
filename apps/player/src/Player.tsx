@@ -96,6 +96,8 @@ import {
   asCrop,
   cropImageStyle,
   croppedSize,
+  tallView,
+  toTall,
   scrollOffset,
   scrollPlan,
   stackWindowHint,
@@ -1904,26 +1906,27 @@ function ImageStep({
     return () => removeEventListener('online', again);
   }, [broken]);
   // L38-11 : sur petit écran, sans zoom réglé par l'auteur, la zone du premier hotspot est agrandie
-  // (×2) pour que les libellés du logiciel restent lisibles ; « Voir tout l'écran » (sous la capture,
-  // MOB-01 M5) revient à la capture entière. Sans animation si l'utilisateur réduit les animations.
+  // (×2 au moins) pour que les libellés du logiciel restent lisibles ; « Voir tout l'écran » (sous la
+  // capture, MOB-01 M5) revient à la capture entière. LM-02 : la scène prend alors la hauteur libre
+  // (tallK : hauteur de l'image entière sur celle de la scène, mesurée avant l'affichage). L'étape arrive
+  // déjà cadrée : une animation partirait d'une image plus petite que la scène.
   const reducedMotion = useMedia('(prefers-reduced-motion: reduce)');
   const h0 = step.hotspots[0];
+  const [tallK, setTallK] = useState(1);
   const auto = useMemo(
     () =>
       autoZoom && !step.zoom && !carry && h0
         ? {
-            x: h0.x + h0.w / 2,
-            y: h0.y + h0.h / 2,
-            scale: 2,
-            transition: reducedMotion ? ('instant' as const) : ('smooth' as const),
+            ...tallView(h0, tallK),
+            transition: 'instant' as const,
             keep: false,
           }
         : null,
-    [autoZoom, step.zoom, carry, h0, reducedMotion],
+    [autoZoom, step.zoom, carry, h0, tallK],
   );
   const zoom = step.zoom ?? carry ?? auto;
   // Zoom repris de l'étape précédente, ou transition « Directe » : pas d'animation d'entrée
-  const [zoomed, setZoomed] = useState((!step.zoom && !!carry) || (!!auto && reducedMotion));
+  const [zoomed, setZoomed] = useState((!step.zoom && !!carry) || !!auto);
   useEffect(() => {
     if (!zoom) return;
     const id = requestAnimationFrame(() => setZoomed(true));
@@ -1932,11 +1935,11 @@ function ImageStep({
   // PL2 : seule l'image (et ses zones floutées) est agrandie. Pastilles et bulle restent hors du calque
   // zoomé, à leur taille normale, positionnées en coordonnées écran ; l'origine est recalée pour que
   // le premier hotspot reste visible.
-  const o = zoom ? zoomOrigin(zoom, step.hotspots[0]) : { x: 0.5, y: 0.5 };
+  const o = auto ?? (zoom ? zoomOrigin(zoom, step.hotspots[0]) : { x: 0.5, y: 0.5 });
   const scale = zoom && zoomed ? zoom.scale : 1;
   const transform = scale !== 1 ? `scale(${scale})` : 'none';
   const origin = `${o.x * 100}% ${o.y * 100}%`;
-  const screen = <T extends Hotspot>(h: T): T => zoomBox(h, o, scale);
+  const screen = <T extends Hotspot>(h: T): T => toTall(zoomBox(h, o, scale), auto ? tallK : 1);
   // MOTION-01 §6 : quand le zoom change, pastilles et bulle rejoignent leur place par `translate`
   // (même durée et même courbe que le calque zoomé), jamais par une transition de left/top. La zone du
   // projecteur change aussi de taille : elle reste masquée pendant le zoom, puis apparaît en fondu.
@@ -2072,12 +2075,23 @@ function ImageStep({
         ? { x: target.x + target.w / 2, y: target.y + target.h / 2 }
         : null;
   const isSpot = (h: Hotspot) => !freeOn && h.style === 'spotlight';
+  const ratio = shown.width / shown.height;
+  const tall = !!auto;
+  useLayoutEffect(() => {
+    const el = stage.current;
+    if (!tall || !el) return;
+    const fit = () => el.clientHeight && setTallK(Math.min(1, el.clientWidth / ratio / el.clientHeight));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [tall, ratio]);
 
   return (
     <div
       ref={stage}
-      class={`p-stage${dimmed ? ' is-backdrop' : ''}${stepChange ? ' is-step-change' : ''}`}
-      style={{ '--ratio': String(shown.width / shown.height) }}
+      class={`p-stage${dimmed ? ' is-backdrop' : ''}${stepChange ? ' is-step-change' : ''}${tall ? ' is-tall' : ''}`}
+      style={{ '--ratio': String(ratio), '--shot-h': `${shown.height}px` }}
       onPointerMove={
         freeOn && !fixed
           ? (e) => {
