@@ -126,7 +126,7 @@ import { useNarrow } from '../../lib/useNarrow';
 import { useHelp } from '../../help/HelpProvider';
 import { duplicateDemo, rowById } from './api';
 import { DatasetDialog } from './data/DatasetDialog';
-import { BackButton } from '@flowdsiml/ui';
+import { BackButton, EmptyState } from '@flowdsiml/ui';
 import { ImagePanel } from './images/ImagePanel';
 import { asLayers, layerName } from '../../lib/layers';
 import { ShareDialog, useShareWindow } from '../share/ShareDialog';
@@ -171,6 +171,8 @@ export function EditorPage() {
   /** MEDIA-01 : « Remplacer la capture… » du menu de l'étape ouvre la médiathèque dans le panneau Image. */
   const [captureLibrary, setCaptureLibrary] = useState(false);
   const captureLibraryOpened = useCallback(() => setCaptureLibrary(false), []);
+  // ED-01 : emplacement de l'action de l'état vide, rempli par la colonne des étapes
+  const [emptySlot, setEmptySlot] = useState<HTMLElement | null>(null);
   // Retours client du 24/11 §1 : import d'une image ajoutée (outil Image ouvert), appelé par le dépôt
   const layerImport = useRef<((file: File) => void) | null>(null);
   const [stageDrop, setStageDrop] = useState(false);
@@ -889,7 +891,7 @@ export function EditorPage() {
           }}
         />
       );
-    if (!step || !panel) return <p className="help">{t('editor.empty')}</p>;
+    if (!step || !panel) return <p className="help">{t('editor.emptyPanel')}</p>;
     const reason = why[panel];
     if (reason) return <p className="help ed-tool__why">{reason}</p>;
     if (panel === 'hotspots')
@@ -1302,6 +1304,7 @@ export function EditorPage() {
             aria-label={t('editor.steps')}
           >
             <StepList
+              emptySlot={emptySlot}
               collapsed={stepsCollapsed}
               headerMenu={panelOpen && panel === 'step' && !selectedForm && !subHotspot}
               capture={readOnly ? undefined : capture}
@@ -1537,7 +1540,12 @@ export function EditorPage() {
                     {step.kind === 'video' && <div id="video-tl-slot" className="video-tl-slot" />}
                   </>
                 ) : (
-                  <div className="muted">{t('editor.empty')}</div>
+                  // ED-01 : la même action que la colonne des étapes, qui place son menu dans cet emplacement
+                  <EmptyState
+                    title={t('editor.emptyTitle')}
+                    body={readOnly ? undefined : t('editor.emptyBody')}
+                    action={!readOnly && <span ref={setEmptySlot} />}
+                  />
                 )}
                 {tool === 'blur' && panel === 'blur'
                   ? // r087 : pastille du mode tracé, sous la capture ; sur une étape HTML, la consigne est dans la

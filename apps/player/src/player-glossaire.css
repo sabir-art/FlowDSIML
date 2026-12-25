@@ -91,6 +91,10 @@
   font-size: 15px;
   line-height: 1.5;
 }
+/* Écart avec la barre : 12 px, comme sur les autres étapes (8 + 4) */
+.p-stage-wrap.is-fit ~ .p-sheet {
+  margin-bottom: 12px;
+}
 .is-mobile .p-sheet {
   position: absolute;
   left: 12px;

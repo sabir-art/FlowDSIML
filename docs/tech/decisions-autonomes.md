@@ -3942,6 +3942,25 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   ajouté (`packages/core/src/backdrop.ts`, prêt pour l'extension et utilisé par le lecteur). Le cadre doit dépasser son conteneur
   des **deux** côtés opposés, de 4 px au moins : une vraie vidéo trop large pour sa colonne ne dépasse que d'un côté.
 
+## 25 décembre 2026 : lecteur sur téléphone (LM-01, LM-02)
+
+- LM-01 : la règle vaut à toutes les tailles d'écran, pas seulement sur téléphone (une démo intégrée dans un petit cadre a le même
+  défaut). Le placement choisi par l'auteur est gardé tant que la bulle tient. Même règle pour le guide d'une démo Sandbox.
+- LM-01 : le bandeau passe en haut de la scène quand l'élément montré est dans sa moitié basse, sinon il le couvrirait. Le texte
+  est à gauche et défile ; le compteur et le bouton restent entiers à droite.
+- LM-02 : une étape dont l'auteur a réglé le zoom garde son échelle ; la scène grandit d'autant et la bulle la suit (décision de la
+  lead UX), sans bouger la barre, qui reste en bas de l'écran. Elle arrive elle aussi déjà cadrée. « Voir tout l'écran » garde les proportions de la capture.
+- LM-02 : l'étape arrive déjà cadrée, sans zoom animé : l'animation partirait d'une image plus petite que la scène.
+- LM-02 : l'agrandissement reste ×2 et ne monte que si l'image ne couvre pas la scène. Le lien sous la capture ne compte pas
+  comme du vide.
+- LM-03 : la zone de texte n'est un arrêt au clavier que si elle déborde ; un texte court n'en ajoute pas.
+
+## 25 décembre 2026 : éditeur sans étape (ED-01)
+
+- La phrase d'origine est gardée, en deux parties : « Aucune étape » en titre, la consigne en dessous. En lecture seule, le titre
+  seul : la personne ne peut rien ajouter.
+- Le bouton du centre ouvre le même menu que celui de gauche, produit au même endroit du code (`StepList`).
+
 ## 25 décembre 2026 : extension, vidéo de fond reconnue à la capture (VV-02)
 
 - L'extension ne décide rien : elle appelle `isBackdrop` (page affichée) et `embedOfTag` (balise, tous ses attributs) de
@@ -3953,3 +3972,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   dans l'enregistrement vivant (aucun encart « Lire la vidéo » pour le second). Cas jugé rare. La copie fixe n'a pas cette
   limite : chaque cadre y est relié à sa propre copie.
 
+## 25 décembre 2026 : quiz et formations (QZ-01, QZ-02, FO-01)
+
+- QZ-02 : le quiz s'enregistre tout seul, il n'y a pas de bouton « Enregistrer ». Les erreurs masquées s'affichent donc à la sortie du
+  champ, au passage à une autre question ou à « Tester le quiz ». Une question déjà enregistrée incomplète les montre dès
+  l'ouverture : c'est là qu'arrive une personne dont la publication est bloquée.
+- QZ-02 : la pastille « Question incomplète » de la liste reste dès l'ajout. Elle dit un état, pas une erreur de saisie.
+- FO-01 : l'onglet Structures n'avait aucun message à vide ; il en a un, qui cite son bouton « Ajouter ».

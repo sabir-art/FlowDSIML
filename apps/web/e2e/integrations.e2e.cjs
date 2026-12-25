@@ -235,8 +235,13 @@ const delivery = (hook, type, status, code, min, extra = {}) => ({
     ),
     'L23-06 : bandeau avec code et conseil',
   );
+  // Le bandeau vient de la réponse du test ; le journal se recharge ensuite : attendre la 5e ligne (10 s au plus)
+  await rows
+    .nth(4)
+    .waitFor({ timeout: 10000 })
+    .catch(() => undefined);
   ok(
-    /Test/.test(await page.locator('.l23-log tbody tr').first().locator('td').nth(1).textContent()),
+    (await rows.count()) === 5 && /Test/.test(await rows.first().locator('td').nth(1).textContent()),
     'L23-06 : ligne ping « Test » en tête',
   );
   ok(t.webhooks[0].failures === 0, 'L23-06 : le test ne compte pas dans les échecs');

@@ -125,7 +125,11 @@ const nb = (x) => (x || '').replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ')
   const tile = (name) => dlg.getByRole('radio', { name, exact: true });
   const tiles = dlg.locator('.md-pick__card');
 
-  // Vide
+  // Vide ; la phrase vient quand la liste des fichiers est chargée, un peu après la fenêtre (10 s au plus)
+  await dlg
+    .getByText('Aucun fichier pour le moment. Importez-en un ci-dessus.')
+    .waitFor({ timeout: 10000 })
+    .catch(() => undefined);
   ok(
     (await dlg.getByText('Importer un nouveau logo').first().isVisible()) &&
       (await dlg.getByText('Aucun fichier pour le moment. Importez-en un ci-dessus.').count()) === 1,
