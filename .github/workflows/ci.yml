@@ -32,7 +32,7 @@ jobs:
         timeout-minutes: 2
         continue-on-error: true
       - name: 'Dépôt : second essai'
-        if: ${{ steps.depot.outcome == 'failure' }}
+        if: ${{ steps.depot.outcome != 'success' }}
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         timeout-minutes: 2
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
@@ -103,7 +103,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: 'Dépôt : second essai'
-        if: ${{ steps.depot.outcome == 'failure' }}
+        if: ${{ steps.depot.outcome != 'success' }}
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         timeout-minutes: 4
         with:
@@ -128,7 +128,7 @@ jobs:
         timeout-minutes: 2
         continue-on-error: true
       - name: 'Dépôt : second essai'
-        if: ${{ steps.depot.outcome == 'failure' }}
+        if: ${{ steps.depot.outcome != 'success' }}
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         timeout-minutes: 2
       - name: Postgres 16 + pgTAP
@@ -170,7 +170,7 @@ jobs:
         timeout-minutes: 2
         continue-on-error: true
       - name: 'Dépôt : second essai'
-        if: ${{ steps.depot.outcome == 'failure' }}
+        if: ${{ steps.depot.outcome != 'success' }}
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         timeout-minutes: 2
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
@@ -928,7 +928,7 @@ jobs:
           # tout l'historique : il faut retrouver le point de départ de la branche sur main
           fetch-depth: 0
       - name: 'Dépôt : second essai'
-        if: ${{ steps.depot.outcome == 'failure' }}
+        if: ${{ steps.depot.outcome != 'success' }}
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         timeout-minutes: 4
         with:
@@ -983,7 +983,7 @@ jobs:
         timeout-minutes: 2
         continue-on-error: true
       - name: 'Dépôt : second essai'
-        if: ${{ steps.depot.outcome == 'failure' }}
+        if: ${{ steps.depot.outcome != 'success' }}
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         timeout-minutes: 2
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
@@ -1033,7 +1033,7 @@ jobs:
         timeout-minutes: 2
         continue-on-error: true
       - name: 'Dépôt : second essai'
-        if: ${{ steps.depot.outcome == 'failure' }}
+        if: ${{ steps.depot.outcome != 'success' }}
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         timeout-minutes: 2
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
@@ -1318,7 +1318,7 @@ jobs:
         timeout-minutes: 2
         continue-on-error: true
       - name: 'Dépôt : second essai'
-        if: ${{ steps.depot.outcome == 'failure' }}
+        if: ${{ steps.depot.outcome != 'success' }}
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         timeout-minutes: 2
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0

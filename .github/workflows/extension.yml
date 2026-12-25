@@ -20,6 +20,13 @@ jobs:
       WXT_LIVE_EMBEDS: '1'
     steps:
       - uses: actions/checkout@v4
+        id: depot
+        timeout-minutes: 2
+        continue-on-error: true
+      - name: 'Dépôt : second essai'
+        if: ${{ steps.depot.outcome != 'success' }}
+        uses: actions/checkout@v4
+        timeout-minutes: 2
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
