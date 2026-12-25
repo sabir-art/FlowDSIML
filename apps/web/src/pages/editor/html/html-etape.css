@@ -306,6 +306,12 @@
   flex: 1;
   margin: 0;
 }
+.html-fixed-band .html-fixed-band__text p {
+  margin: 0;
+}
+.html-fixed-band .html-fixed-band__reason {
+  color: var(--fd-color-text-muted);
+}
 .html-fixed-band .html-fixed-band__why {
   flex: none;
   padding: 0;

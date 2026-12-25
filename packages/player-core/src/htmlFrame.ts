@@ -9,6 +9,7 @@
  * (posés en textContent), des id d'étape et des URL d'image (https ou data:image).
  */
 
+import { LIVE_TEXT_MAX } from './liveHealth';
 import { LIVE_SCROLL, type ScrollZone } from './liveScroll';
 import { MARK_STYLE, MAX_VIDEOS, STAY_NOTES, isVideoId, withVideoNotes } from './liveVideo';
 
@@ -120,7 +121,16 @@ export type FromFrame =
    * 300 ms ; last : la dernière mesure (2,5 s) ; encarts visibles : notes, contenus non affichés ; videos, « Lire la
    * vidéo ».
    */
-  | { fd: 1; t: 'health'; away: boolean; text: string; last: boolean; notes?: number; videos?: number }
+  | {
+      fd: 1;
+      t: 'health';
+      away: boolean;
+      login?: boolean;
+      text: string;
+      last: boolean;
+      notes?: number;
+      videos?: number;
+    }
   /** Page vivante : clic sur « Lire la vidéo » d'un encart ; id : identifiant YouTube, jamais une adresse. */
   | { fd: 1; t: 'video'; id: string }
   /** Page vivante : vidéos visibles, dans l'ordre de la page, à chaque changement (bouton du lecteur, petit écran). */
@@ -218,11 +228,12 @@ export function parseFromFrame(data: unknown): FromFrame | null {
         ? { fd: 1, t: 'route', url: m.url as string }
         : null;
     case 'health':
-      return typeof m.away === 'boolean' && str(m.text, 20000)
+      return typeof m.away === 'boolean' && str(m.text, LIVE_TEXT_MAX)
         ? {
             fd: 1,
             t: 'health',
             away: m.away,
+            ...(m.login === true ? { login: true } : {}),
             text: m.text as string,
             last: m.last === true,
             ...(num(m.notes) && (m.notes as number) > 0 ? { notes: Math.floor(m.notes as number) } : {}),

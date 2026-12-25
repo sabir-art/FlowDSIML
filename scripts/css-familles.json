@@ -1494,7 +1494,8 @@
       "p-html-zones",
       "p-html-miss",
       "p-html-title",
-      "p-html-key"
+      "p-html-key",
+      "p-html-asis"
     ],
     "player-animations.css": [
       "p-type",

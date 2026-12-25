@@ -1486,7 +1486,7 @@ export function EditorPage() {
                       }
                     />
                     {/* r076 : page qui demande une connexion, le lecteur montrera sa copie fixe */}
-                    {liveCheck.fixed && <LiveFixedBand />}
+                    {liveCheck.fixed && <LiveFixedBand login={liveCheck.login} data={liveCheck.data} />}
                     <LiveNotesBand kind="externalNotes" count={liveCheck.notes} />
                     <LiveNotesBand kind="videoNotes" count={liveCheck.videos} />
                     <div className="frame fd-player-scope">

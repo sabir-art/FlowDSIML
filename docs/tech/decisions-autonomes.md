@@ -3979,3 +3979,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   l'ouverture : c'est là qu'arrive une personne dont la publication est bloquée.
 - QZ-02 : la pastille « Question incomplète » de la liste reste dès l'ajout. Elle dit un état, pas une erreur de saisie.
 - FO-01 : l'onglet Structures n'avait aucun message à vide ; il en a un, qui cite son bouton « Ajouter ».
+
+## 25 décembre 2026 : page vivante qui ne démarre pas (vivant-repli)
+
+- Seuil de ressemblance : 80 %, la valeur proposée par l'UX. Banc de dix vrais sites : 83 à 100 % quand la page est juste, 0 à
+  66 % quand elle montre une erreur ou un autre écran. Une page de connexion à 73 % (15 mots, dont un masqué) garde sa copie.
+- Les erreurs de script ne comptent pas à elles seules : trois sites justes en ont une à trois au démarrage. Le texte
+  retrouvé décide. L'écran de chargement qui recouvre la page n'est pas mesuré à part : aucun cas au banc.
+- Raison affichée à l'auteur : seulement « données non enregistrées », la seule que le lecteur connaît avec certitude.
+- Le « repli » n'est pas compté dans le suivi des visites : il faudrait un nouveau type d'événement en base.

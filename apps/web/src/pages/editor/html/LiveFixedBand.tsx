@@ -6,10 +6,11 @@ import { getPortal, usePopover } from '@flowdsiml/ui';
 
 /**
  * r076 (spec ext-038-retours §r076, captures r076-editeur-*) : bande d'information au-dessus du cadre de l'étape,
- * quand le lecteur montrera la copie fixe (page qui demande une connexion). Éditeur seulement, jamais le lecteur
- * public. Elle ne se ferme pas ; « Pourquoi ? » ouvre l'explication.
+ * quand le lecteur montrera la copie fixe. Deux textes (spec vivant-repli §7) : page qui demande une connexion, ou page
+ * qui ne fonctionne pas hors de son site ; dessous, la raison quand elle est connue. Éditeur seulement, jamais le
+ * lecteur public. Elle ne se ferme pas ; « Pourquoi ? » ouvre l'explication.
  */
-export function LiveFixedBand() {
+export function LiveFixedBand({ login, data }: { login: boolean; data: boolean }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const btn = useRef<HTMLButtonElement>(null);
@@ -23,7 +24,10 @@ export function LiveFixedBand() {
   return (
     <div className="html-fixed-band" role="status">
       <CircleAlert className="html-fixed-band__icon" aria-hidden="true" />
-      <p className="html-fixed-band__text">{t('editor.html.fixedBand')}</p>
+      <div className="html-fixed-band__text">
+        <p>{t(login ? 'editor.html.fixedBand' : 'editor.html.fixedBandSite')}</p>
+        {data && !login && <p className="html-fixed-band__reason">{t('editor.html.fixedReasonData')}</p>}
+      </div>
       <button
         ref={btn}
         type="button"
@@ -45,7 +49,7 @@ export function LiveFixedBand() {
             style={place.style}
             data-ready={place.ready ? '' : undefined}
           >
-            <p>{t('editor.html.fixedWhyBody')}</p>
+            <p>{t(login ? 'editor.html.fixedWhyBody' : 'editor.html.fixedWhyBodySite')}</p>
           </div>,
           getPortal(btn.current),
         )}

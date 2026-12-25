@@ -31,6 +31,15 @@ describe('r076 : la page vivante a-t-elle rendu l’écran capturé ?', () => {
     expect(liveFailed({ away: false, text: live }, htmlText(FIXED))).toBe(false);
   });
 
+  it('erreur du site ou autre page autour du menu commun (vrais sites du 25/12) : copie fixe', () => {
+    const menu =
+      'Accueil Rapports Clients Factures Réglages Aide Équipe Compte Tarifs Contact Conditions Mentions';
+    const fixe = `${menu} Visiteurs uniques durée moyenne rebond sources pays navigateurs`;
+    // Le menu fait plus de la moitié des mots : l'ancien seuil laissait passer l'erreur
+    expect(liveFailed({ away: false, text: `${menu} Oops! Something went wrong` }, fixe)).toBe(true);
+    expect(liveFailed({ away: false, text: fixe.replace('navigateurs', '') }, fixe)).toBe(false);
+  });
+
   it('copie fixe trop pauvre pour juger : la page vivante reste', () => {
     expect(liveFailed({ away: false, text: '' }, 'Accueil')).toBe(false);
   });

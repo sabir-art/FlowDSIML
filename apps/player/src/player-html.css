@@ -143,3 +143,32 @@
 .is-dark .p-html-key {
   color: color-mix(in srgb, var(--p-chrome-text) 78%, transparent);
 }
+/* Spec vivant-repli §3 : copie fixe gardée, ligne neutre à côté des pages clés */
+.p-html-asis {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--p-muted, #57534e);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.is-dark .p-html-asis {
+  color: color-mix(in srgb, var(--p-chrome-text) 78%, transparent);
+}
+.p-html-asis > span {
+  display: inline-flex;
+  flex: none;
+  padding-top: 3px;
+}
+.p-html-asis svg {
+  width: 14px;
+  height: 14px;
+}
+/* Petit écran : sous les pages clés, sur toute la largeur */
+@media (max-width: 640px) {
+  .p-html-asis {
+    order: 1;
+    flex-basis: 100%;
+  }
+}

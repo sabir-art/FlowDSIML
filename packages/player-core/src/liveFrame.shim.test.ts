@@ -52,14 +52,14 @@ beforeAll(() => {
   new Function(LIVE_SHIM)();
 });
 
-// CI du 18/12 (c7fc4bc3) : la mesure de santé tourne 2,5 s ; si le fichier finit avant, son minuteur lisait document
+// CI du 18/12 (c7fc4bc3) : la mesure de santé tourne 6 s ; si le fichier finit avant, son minuteur lisait document
 // après la fermeture de jsdom (« document is not defined »). On attend sa dernière mesure : plus rien ne reste en vol.
 afterAll(async () => {
   await vi.waitFor(
     () => {
       if (!healthDone) throw new Error('mesure de santé encore en cours');
     },
-    { timeout: 5000, interval: 50 },
+    { timeout: 8000, interval: 50 },
   );
 });
 
