@@ -85,3 +85,4 @@ Avec le banc des vrais sites (Grafana, Plausible, Sakai, Ant Design Pro, OrangeH
   - « Pourquoi ? » : « La version interactive contient encore le contenu d’origine. Pour le protéger, la démo montre seulement la page telle que vous l’avez capturée et modifiée. »
 - **Cas de l’extension** (un texte masqué à la capture se retrouve dans le code du site) : le même texte sert. Ce texte est bien masqué, et la phrase dit « flouté, masqué ou supprimé » sans dire qui l’a fait.
 - **Plusieurs causes sur une même page :** une seule bande, celle-ci, car la cause de sécurité passe avant le repli technique.
+- **Mise à jour du 25/12 :** un élément **remplacé** dans l’éditeur (texte, image, graphique) impose aussi la copie fixe, sur décision du chef. La bande devient : « Un élément de cette page est flouté, masqué, remplacé ou supprimé : la page s’affiche en copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose. » Le « Pourquoi ? » ne change pas.
