@@ -373,6 +373,16 @@ fois en retardant le journal de 800 ms.
 ralentissement a montré un défaut de la page : d'un webhook à l'autre, le journal de l'ancien restait un instant sous le nouveau.
 Le webhook et son journal sont maintenant chargés et affichés ensemble (`WebhookDetail.tsx`).
 
+## « Médiathèque (media) » : `NOT OK - fenêtre de sélection vide…` (branche dev 90109316, 25/12)
+
+**Cause.** La fenêtre de sélection s'ouvre, puis la liste des fichiers se charge ; « Aucun fichier pour le moment » n'apparaît
+qu'ensuite. Le test cherchait la phrase dès l'ouverture. Reproduit à chaque fois en retardant la liste de 800 ms.
+
+**Correctif (dev, 25/12).** Le test attend la phrase (10 s au plus), puis fait la même vérification. Rien n'a changé dans la page.
+
+**À retenir (troisième cas en deux jours).** `count()`, `textContent()` et `isVisible()` ne patientent pas. Après une action qui
+recharge des données, attendre d'abord l'élément attendu, puis vérifier.
+
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant
 qu'elles ne le sont pas, `main` reste rouge et le déploiement automatique ne part pas.
