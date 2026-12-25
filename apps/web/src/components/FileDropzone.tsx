@@ -74,6 +74,7 @@ export function FileDropzone({
   const auto = useId();
   const id = inputId ?? `${auto}-f`;
   const input = useRef<HTMLInputElement>(null);
+  const acts = useRef<HTMLDivElement>(null);
   const [over, setOver] = useState(false);
   const can = !readOnly && !busy;
   const drag = over && can;
@@ -176,7 +177,7 @@ export function FileDropzone({
         )}
       </div>
       {!drag && (
-        <div className="fd-dz__acts">
+        <div ref={acts} className="fd-dz__acts">
           {!readOnly && (
             <Button
               icon={<Upload />}
@@ -200,7 +201,11 @@ export function FileDropzone({
               className="fd-btn fd-btn--ghost fd-btn--icon fd-dz__rm"
               aria-label={removeLabel ?? t('dropzone.remove')}
               disabled={busy}
-              onClick={onRemove}
+              onClick={() => {
+                // Le bouton disparaît avec le fichier : le focus va au bouton de choix
+                acts.current?.querySelector('button')?.focus();
+                onRemove();
+              }}
             >
               <Trash2 aria-hidden="true" />
             </button>

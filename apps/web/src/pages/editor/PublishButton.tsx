@@ -13,12 +13,14 @@ import {
   myMailIsPublic,
   publishAccess,
   recheckHtml,
-  setLinkAccess,
+  setPublishAccess,
+  setPublishPassword,
   workspaceUsage,
 } from './api';
 import { errorMessage } from '../../lib/errors';
 import type { DemoEditor } from './useDemoEditor';
-import { atDomains, GdprDialog, type GdprAck } from './GdprDialog';
+import { atDomains, GdprDialog, type PublishPlan } from './GdprDialog';
+import type { Audience } from './PublishAudience';
 import { publishTodo } from './publishTodo';
 import { publishBlocker } from './publishBlocker';
 import { publishDiff, type PublishDiff } from './publishDiff';
@@ -130,17 +132,19 @@ export function PublishButton({
   }, [editor.steps]);
   const demo = editor.demo!;
   const { current } = useWorkspace();
-  const restricted = !canPublishWith(useShareRules(demo.workspace_id), current?.role);
+  const rules = useShareRules(demo.workspace_id);
+  const restricted = !canPublishWith(rules, current?.role);
   const [gdprOpen, setGdprOpen] = useState(false);
   const [diff, setDiff] = useState<PublishDiff | 'loading' | null>(null);
   // PLAN-01 §2 : limite de démos publiées lue à l'ouverture (le refus du serveur reste le filet de sécurité)
   const [limit, setLimit] = useState<number | null>(null);
-  // D20 : accès de la démo (mode domaine : fenêtre sans les cases) et messagerie grand public (première démo)
+  // D20 : accès de la démo (mode domaine : fenêtre sans la case) et messagerie grand public (première démo)
   const [access, setAccess] = useState<{
     mode: string;
     domains: string[] | null;
     ask_email: boolean;
     expires_at: string | null;
+    password_changed_at: string | null;
   } | null>(null);
   const [mailPublic, setMailPublic] = useState(false);
   // Aucune démo publiée dans l'espace (lu avec la limite) : la ligne « messagerie grand public » ne vaut que là
@@ -154,7 +158,7 @@ export function PublishButton({
   const report = (published: boolean) =>
     window.dispatchEvent(
       new CustomEvent('fd:publish-result', {
-        detail: published ? { published, label: t('editor.gdpr.publish') } : { published },
+        detail: published ? { published, label: t('publish.publish') } : { published },
       }),
     );
   const { current: ws } = useWorkspace();
@@ -186,7 +190,7 @@ export function PublishButton({
       stop(t(blocker.key, blocker.params), blocker.step);
       return;
     }
-    // F1 : avertissement RGPD à chaque publication publique ; D20 : en accès par domaine, fenêtre sans les cases.
+    // F1 : avertissement RGPD à chaque publication publique ; D20 : en accès par domaine, fenêtre sans la case.
     // L'accès est lu avant l'ouverture (pas de bascule visible d'une fenêtre à l'autre) ; une lecture en échec
     // garde la fenêtre publique, le serveur restant juge.
     setLimit(null);
@@ -225,7 +229,19 @@ export function PublishButton({
     }
   }
 
-  async function doPublish(ack: GdprAck | null, makePublic: boolean) {
+  /** PB-01 : l'accès choisi est posé AVANT la mise en ligne ; s'il est refusé, rien n'est publié. */
+  async function applyAccess({ audience, password }: PublishPlan) {
+    const now = access?.mode ?? 'link';
+    const { error: e } = password
+      ? await setPublishPassword(demo.id, password)
+      : audience !== now
+        ? await setPublishAccess(demo.id, audience, access)
+        : { error: null };
+    if (e) throw e;
+  }
+
+  async function doPublish(plan: PublishPlan) {
+    const { ack } = plan;
     publishing.current = true;
     setGdprOpen(false);
     setProgress('…');
@@ -257,11 +273,7 @@ export function PublishButton({
           return;
         }
       }
-      // D20 : « Rendre publique » depuis l'accès par domaine, l'accès passe sur le lien avant la publication
-      if (makePublic && access) {
-        const { error: e } = await setLinkAccess(demo.id, access.ask_email, access.expires_at);
-        if (e) throw e;
-      }
+      await applyAccess(plan);
       const res = await publishDemo(demo.id, ack, (d, total) =>
         setProgress(`${Math.round((d / total) * 100)}\u00a0%`),
       );
@@ -288,6 +300,7 @@ export function PublishButton({
     <>
       <GdprDialog
         open={gdprOpen}
+        title={demo.title}
         steps={editor.steps}
         branchWarnings={branchWarnings}
         todo={todo}
@@ -306,7 +319,10 @@ export function PublishButton({
             />
           )
         }
+        access={(access?.mode as Audience | undefined) ?? null}
         domains={domains}
+        passwordSet={!!access?.password_changed_at}
+        allowed={rules.modes}
         mailPublic={mailPublic && firstPub}
         onQuiz={() => {
           setGdprOpen(false);
@@ -328,7 +344,7 @@ export function PublishButton({
         }
         dataset={dataset ? { rows: dataset.rows.length, columns: publishedColumns(dataset).length } : null}
         publicEnabled={ws?.public_links_enabled !== false}
-        onConfirm={(ack, makePublic) => void doPublish(ack, makePublic)}
+        onConfirm={(plan) => void doPublish(plan)}
         onReview={(i) => {
           setGdprOpen(false);
           onReviewStep?.(i);

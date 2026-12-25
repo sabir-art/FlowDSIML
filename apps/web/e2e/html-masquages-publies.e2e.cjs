@@ -179,15 +179,14 @@ const vivant = (texte) => ({
     pages,
   );
   ok(
-    (await dlg.getByText(/^\d+ zones? floutées?$/).innerText()) === '1 zone floutée',
+    /Vérifications\s: 1 zone floutée · /.test(await dlg.locator('.gdpr-sum__line p').innerText()),
     'fenêtre Publier : l’élément flouté de la page HTML est compté, pas les éléments masqués ou supprimés',
   );
   if (process.env.SHOTS_DIR)
     await app.screenshot({ path: `${process.env.SHOTS_DIR}/publier-copie-fixe${sfx}.png` });
   await avis.getByRole('button', { name: 'Masquer les pages' }).click();
   await dlg.getByLabel(/J’ai relu|J'ai relu/).check();
-  await dlg.getByLabel(/fictives ou floutées/).check();
-  await dlg.getByRole('button', { name: 'Publier en public' }).click();
+  await dlg.getByRole('button', { name: 'Publier', exact: true }).click();
   await app.waitForFunction(() => /share=lien&published=1/.test(location.hash), null, { timeout: 20000 });
 
   // ───────────────────────── Fichiers publiés ─────────────────────────

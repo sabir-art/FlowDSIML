@@ -263,6 +263,10 @@
 }
 
 @media (max-width: 767px) {
+  /* Sans clavier : pas de raccourci affiché, comme dans la recherche de Démos */
+  .stg-search kbd {
+    display: none;
+  }
   .stg-search {
     width: 100%;
   }

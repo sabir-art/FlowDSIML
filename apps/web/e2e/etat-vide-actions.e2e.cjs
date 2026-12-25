@@ -28,7 +28,7 @@ const EMPTY = ['demos', 'steps', 'hotspots', 'api_keys', 'invitations', 'learnin
   });
   await ctx.addInitScript((th) => {
     localStorage.setItem('fd.theme', th);
-    // Panneau « Prise en main » fermé (il s'ouvre seul à la première visite d'un espace neuf, en tiroir à 390 px)
+    // Panneau « Prise en main » fermé (il s'ouvre seul à la première visite d'un espace neuf, dès 1 024 px)
     localStorage.setItem('fd.onb.open.ws-1', '0');
   }, THEME);
   const open = async (route, prepare) => {

@@ -106,8 +106,7 @@ function oldPublication(
   await dlg.waitFor();
   ok(true, '« Republier la démo » ouvre la fenêtre de publication');
   await dlg.getByLabel(/J’ai relu|J'ai relu/).check();
-  await dlg.getByLabel(/fictives ou floutées/).check();
-  await dlg.getByRole('button', { name: 'Publier en public' }).click();
+  await dlg.getByRole('button', { name: 'Publier', exact: true }).click();
   await page.waitForFunction(() => /published=1/.test(location.hash), null, { timeout: 15000 });
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
   await page.waitForSelector('.canvas-frame img');

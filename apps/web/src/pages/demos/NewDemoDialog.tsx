@@ -78,6 +78,8 @@ export function NewDemoDialog({
   const { user, profile } = useAuth();
   const extSoon = !EXTENSION_URL && !profile?.extension_seen_at;
   const cards = useRef<HTMLDivElement>(null);
+  const sources = useRef<HTMLUListElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
   const last = user?.user_metadata?.content_type as unknown;
   const remembered: ContentType = CONTENT_TYPES.includes(last as ContentType)
     ? (last as ContentType)
@@ -158,6 +160,20 @@ export function NewDemoDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- usable dépend seulement de htmlOff
   }, [htmlOff, type]);
 
+  // Changement d'étape : le focus va au premier choix (la source, ou le type gardé), jamais sur « Annuler », qui prend
+  // la place de « Continuer »
+  const shownStep = useRef(step);
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    if (!open) return;
+    const first =
+      step === 2
+        ? (sources.current?.querySelector<HTMLElement>('button:not([disabled])') ?? back.current)
+        : cards.current?.querySelector<HTMLElement>('input:checked');
+    first?.focus();
+  }, [step, open]);
+
   /** Garde le type choisi (défaut suivant, préremplissage de l'extension) ; échec sans conséquence. */
   const next = (k: ContentType = type) => {
     setType(k);
@@ -209,20 +225,26 @@ export function NewDemoDialog({
         footer={
           step === 1 ? (
             <>
-              <button type="button" className="fd-btn" onClick={onClose}>
+              <button key="cancel-1" type="button" className="fd-btn" onClick={onClose}>
                 {t('common.cancel')}
               </button>
-              <button type="button" className="fd-btn fd-btn--primary" onClick={() => next()}>
+              <button key="next" type="button" className="fd-btn fd-btn--primary" onClick={() => next()}>
                 {t('common.continue')}
               </button>
             </>
           ) : (
             <>
-              <button type="button" className="fd-btn nd-back" onClick={() => void leave(() => setStep(1))}>
+              <button
+                key="back"
+                ref={back}
+                type="button"
+                className="fd-btn nd-back"
+                onClick={() => void leave(() => setStep(1))}
+              >
                 <ArrowLeft aria-hidden="true" />
                 {t('common.back')}
               </button>
-              <button type="button" className="fd-btn" onClick={() => void leave(onClose)}>
+              <button key="cancel-2" type="button" className="fd-btn" onClick={() => void leave(onClose)}>
                 {t('common.cancel')}
               </button>
               {type === 'captures' && images.length > 0 && (
@@ -289,7 +311,7 @@ export function NewDemoDialog({
           </fieldset>
         ) : type === 'video' ? (
           <>
-            <ul className="nd-sources" aria-label={t('ctype.step2')}>
+            <ul ref={sources} className="nd-sources" aria-label={t('ctype.step2')}>
               {/* r113 : extension pas encore publiée, la source n'est pas rendue (plus de « Bientôt ») */}
               {(!extSoon || SHOW_SOON) && (
                 <li>
@@ -345,7 +367,7 @@ export function NewDemoDialog({
           </>
         ) : (
           <>
-            <ul className="nd-sources" aria-label={t('ctype.step2')}>
+            <ul ref={sources} className="nd-sources" aria-label={t('ctype.step2')}>
               {/* r113 : extension pas encore publiée, la source n'est pas rendue (plus de « Bientôt ») */}
               {(!extSoon || SHOW_SOON) && (
                 <li>

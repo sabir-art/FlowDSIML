@@ -1,5 +1,5 @@
 import { CircleAlert, Mail } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { authRedirect } from '../../lib/supabase';
@@ -31,6 +31,11 @@ export function Signup() {
   const [sentTo, setSentTo] = useState('');
   const { busy, error, run } = useAction();
   const resend = useAction({ inline: true });
+  // Le formulaire disparaît : le focus va au message qui le remplace
+  const sent = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (sentTo) sent.current?.focus();
+  }, [sentTo]);
   const [pwTouched, setPwTouched] = useState(false);
   const [pwFailed, setPwFailed] = useState(false);
   /** Refus du serveur (mot de passe trop courant…) : ce que la liste des règles ne dit pas. */
@@ -74,7 +79,7 @@ export function Signup() {
   return (
     <AuthLayout title={t('auth.signupTitle')} aside={<StepsAside />} compact>
       {sentTo ? (
-        <div className="alert alert-success auth-sent" role="status">
+        <div ref={sent} tabIndex={-1} className="alert alert-success auth-sent" role="status">
           <Mail aria-hidden="true" />
           <div>
             <b>{t('auth.sentTitle')}</b>
@@ -83,8 +88,9 @@ export function Signup() {
             <button
               type="button"
               className="mk-link"
-              disabled={resend.busy}
-              onClick={() =>
+              aria-disabled={resend.busy || undefined}
+              onClick={() => {
+                if (resend.busy) return;
                 void resend.run(
                   async () =>
                     check(
@@ -95,8 +101,8 @@ export function Signup() {
                       }),
                     ),
                   t('auth.resent'),
-                )
-              }
+                );
+              }}
             >
               {t('auth.resend')}
             </button>

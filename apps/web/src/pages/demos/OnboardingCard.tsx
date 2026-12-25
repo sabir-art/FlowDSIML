@@ -118,8 +118,9 @@ export function onboardingProgress(state: State | null, admin: boolean, editor: 
 /**
  * Préférence « panneau ouvert », gardée par personne et par espace. Sans choix encore fait, le panneau
  * s'ouvre si `defaultOpen` (première visite d'un espace tout neuf par son propriétaire ou un admin).
+ * ON-01 : en tiroir (`drawer`), il couvrirait la page. Il ne s'ouvre jamais seul, et son ouverture n'est pas gardée.
  */
-export function useOnboardingOpen(wsId: string, defaultOpen: boolean) {
+export function useOnboardingOpen(wsId: string, defaultOpen: boolean, drawer: boolean) {
   const key = `fd.onb.open.${wsId}`;
   const [choice, setOpenState] = useState<boolean | null>(() => {
     try {
@@ -129,19 +130,21 @@ export function useOnboardingOpen(wsId: string, defaultOpen: boolean) {
       return null;
     }
   });
-  const open = choice ?? defaultOpen;
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const open = drawer ? drawerOpen : (choice ?? defaultOpen);
   // La première ouverture par défaut devient le choix gardé
   useEffect(() => {
-    if (choice !== null || !defaultOpen) return;
+    if (drawer || choice !== null || !defaultOpen) return;
     setOpenState(true);
     try {
       localStorage.setItem(key, '1');
     } catch {
       /* préférence non gardée */
     }
-  }, [choice, defaultOpen, key]);
+  }, [choice, defaultOpen, drawer, key]);
   const setOpen = useCallback(
     (v: boolean) => {
+      if (drawer) return setDrawerOpen(v);
       setOpenState(v);
       try {
         localStorage.setItem(key, v ? '1' : '0');
@@ -149,7 +152,7 @@ export function useOnboardingOpen(wsId: string, defaultOpen: boolean) {
         /* préférence non gardée */
       }
     },
-    [key],
+    [drawer, key],
   );
   // « Reprendre la prise en main » depuis l'aide : le panneau s'ouvre (même quand tout est fait)
   const [resumed, setResumed] = useState(false);
@@ -229,6 +232,7 @@ export function OnboardingPanel({
   onCapture,
   latestDemoId,
   publishedDemoId,
+  createShown,
 }: {
   onb: Onboarding;
   /** Sous 1 024 px : tiroir modal par la droite. */
@@ -237,6 +241,8 @@ export function OnboardingPanel({
   onCapture: () => void;
   latestDemoId: string | null;
   publishedDemoId: string | null;
+  /** ON-01 : l'état vide de la page montre déjà « Nouvelle démo », à gauche du panneau. */
+  createShown: boolean;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -343,6 +349,8 @@ export function OnboardingPanel({
   const later = [...todo.slice(1), ...(SHOW_SOON ? p.visible.filter(soon) : [])];
   const NextIcon = next ? ICONS[next] : null;
   const nextAction = next ? action(next) : null;
+  // ON-01 : un seul bouton pour créer la première démo. En tiroir, l'état vide est caché : le bouton reste
+  const atLeft = next === 'capture' && createShown && !drawer;
 
   const showDone = doneChoice ?? p.complete;
   const content = (
@@ -401,15 +409,17 @@ export function OnboardingPanel({
           </span>
           <b>{t(`onb.s.${next}`)}</b>
           {/* r109 C3 : la première démo a la même phrase que l'état vide de Mes démos, avec ou sans extension */}
-          <span className="onb-next__h">{t(`onb.h.${next}`)}</span>
-          <button
-            type="button"
-            className="fd-btn fd-btn--primary"
-            onClick={(e) => nextAction.go(e.currentTarget)}
-          >
-            {nextAction.play && <Play aria-hidden="true" />}
-            {nextAction.label}
-          </button>
+          <span className="onb-next__h">{t(atLeft ? 'onb.captureLeft' : `onb.h.${next}`)}</span>
+          {!atLeft && (
+            <button
+              type="button"
+              className="fd-btn fd-btn--primary"
+              onClick={(e) => nextAction.go(e.currentTarget)}
+            >
+              {nextAction.play && <Play aria-hidden="true" />}
+              {nextAction.label}
+            </button>
+          )}
         </div>
       )}
 

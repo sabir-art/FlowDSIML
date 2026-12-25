@@ -58,8 +58,8 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     'bilan RGPD : « 1 image importée non vérifiée »',
   );
   ok(
-    /pourra voir cette démo/.test(sp(await gdpr.innerText())) && !/ce module/.test(await gdpr.innerText()),
-    'REV-09 : « cette démo » dans la modale RGPD',
+    /Qui pourra voir la démo/.test(sp(await gdpr.innerText())) && !/ce module/.test(await gdpr.innerText()),
+    'REV-09 : « la démo », jamais « ce module », dans la fenêtre Publier',
   );
   if (process.env.SHOTS_DIR) {
     await page.mouse.move(0, 0);
