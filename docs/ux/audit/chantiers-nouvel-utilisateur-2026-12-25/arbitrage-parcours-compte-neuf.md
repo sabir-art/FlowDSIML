@@ -84,3 +84,13 @@ Déjà corrigé dans b1a9f6b5 (focus, « Ctrl K » sous 768 px) : à recetter qu
 ## Recette
 
 Je recette chaque lot à la livraison : 1440 et 390 px, clair et sombre, avec la CI verte.
+
+## Recette de b1a9f6b5 (focus, « Ctrl K » sous 768 px)
+
+- **Comportement : OK.**
+  - J'ai lancé une sonde à part, 6 essais, en attendant que le focus soit posé. À chaque essai, le focus arrive sur « Choisir des images » et Entrée ouvre le choix des fichiers ; la fenêtre reste ouverte.
+  - Retour, inscription et renvoi : OK.
+  - « Ctrl K » est absent à 390 px et affiché à 1440 px.
+- **Non validé : la CI est rouge** (part 7). `parcours-focus.e2e.cjs:54` dépasse son délai en attendant `filechooser`.
+  - En local, l'échec survient dans 4 essais sur 6, en clair comme en sombre, toujours à ce même endroit : le test lui-même est instable.
+  - À corriger côté test, pas côté interface. Puis je valide quand la CI sera verte.
