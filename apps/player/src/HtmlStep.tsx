@@ -456,8 +456,8 @@ export function HtmlStep({
             setFailed(true);
           },
         );
-      } else if (m.t === 'blank') {
-        // Écran vide (morceau de l'application absent de la capture) : jamais un cadre blanc
+      } else if (m.t === 'blank' || m.t === 'stuck') {
+        // Écran vide, ou geste qui attend un script absent de la capture : jamais un cadre blanc ni figé
         if (phaseRef.current === 'live') fallBack();
       } else if (m.t === 'health') {
         // Page montrée trop tôt : l'application a remplacé l'écran capturé par une erreur avant tout geste du visiteur

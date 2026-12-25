@@ -6,7 +6,9 @@
  *  - la coque (buildLiveHost) : document intermédiaire, sans autre rôle, qui porte les règles « frame-src » et
  *    « object-src » (les navigateurs ne rangent pas tous les documents imbriqués sous la première), et
  *    « default-src » : données, styles, images, polices et médias viennent de la capture (blob:, data:), jamais du
- *    site d'origine (décisions du 25/12). Les scripts restent libres (D16) : un morceau absent se demande au site. Elle vaut pour la page vivante elle-même et, par héritage, pour les cadres qu'elle crée ;
+ *    site d'origine (décisions du 25/12). Tous les scripts de la capture s'exécutent (D16) ; un script absent n'est pas
+ *    demandé au site (à la suite d'un geste, la copie fixe prend la place : liveStuck.ts). Elle vaut pour la page
+ *    vivante elle-même et, par héritage, pour les cadres qu'elle crée ;
  *  - la garde (LIVE_FRAMES), exécutée dans la couche : un cadre dont la page écrit le contenu (srcdoc) reçoit la
  *    couche en tête ; un cadre vers une adresse non admise reste vide, sans message d'erreur du navigateur.
  */
@@ -33,9 +35,9 @@ const HOST_SCRIPT = `(function () {
   });
 })();`;
 
-/** Ressources permises à la page rejouée : celles de la capture, scripts exceptés (D16). Les cadres vidéo et cartes admis gardent leur règle. */
+/** Ressources permises à la page rejouée : celles de la capture, scripts compris. Les cadres vidéo et cartes admis gardent leur règle. */
 export const LIVE_CSP =
-  "default-src 'unsafe-inline' blob: data:; script-src * 'unsafe-inline' 'unsafe-eval' blob: data:; " +
+  "default-src 'unsafe-inline' blob: data:; script-src 'unsafe-inline' 'unsafe-eval' blob: data:; " +
   "connect-src blob: data:; object-src 'none'; " +
   `frame-src ${FRAME_SOURCES.join(' ')}`;
 

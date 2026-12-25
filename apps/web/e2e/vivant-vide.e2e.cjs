@@ -7,6 +7,11 @@
  *  4. écran de peu de mots (graphiques), page vide ;
  *  5. la page marche, puis se vide après un clic du visiteur ;
  *  7. une erreur remplace l'écran au démarrage ;
+ *  8. un clic attend un script du site absent de la capture : ni écran figé, ni blanc ;
+ * 10. l'application n'a pas démarré (script du site absent) : un bouton sans effet donne la copie fixe ; témoins : un
+ *     bouton qui réagit, ou une page à laquelle rien ne manque, restent vivants ;
+ *  9. témoins : un clic qui demande un script d'un tiers (mesure), un script lié (préchargement), ou qui mène à une autre
+ *     page capturée, garde la page vivante ;
  *  6. témoin : une page saine reste vivante, même si elle réagit et change après un clic.
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). BROWSER=firefox ou webkit (tâche « Pages vivantes » de la CI).
  */
@@ -146,6 +151,64 @@ const attend = async (p, voulu, ms) => {
     `setTimeout(function () { document.getElementById('app').innerHTML = '<h1>Something went wrong</h1><p>Reload the application</p>'; }, 1500);`,
     page(ECRAN),
     'copie fixe',
+  );
+  const demande = (u) =>
+    `var s = document.createElement('script'); s.src = '${u}'; document.head.appendChild(s);`;
+  for (const [nom, attente, avant] of [
+    ['import', `${MORCEAU}.then(function () {});`, ''],
+    ['balise', demande('/morceaux/menu-absent.js'), ''],
+    ['un autre manquait déjà', demande('/morceaux/menu-absent.js'), demande('/morceaux/avant.js')],
+  ])
+    await cas(
+      `8. clic qui attend un script absent (${nom})`,
+      `${avant} document.getElementById('b').onclick = function () { document.getElementById('b').textContent = 'Chargement…'; ${attente} };`,
+      page(ECRAN),
+      'copie fixe',
+      { clic: true },
+    );
+  // Application qui n'a pas démarré (script du site absent) : l'écran est là, ses boutons ne font rien
+  const DEMARRAGE = demande('/morceaux/demarrage.js');
+  await cas('10. bouton sans effet, application non démarrée', DEMARRAGE, page(ECRAN), 'copie fixe', {
+    clic: true,
+  });
+  const reste = async (p) => {
+    await p.waitForTimeout(3500);
+    ok((await vu(p)) === 'vivante', '9. toujours vivante trois secondes après');
+  };
+  await cas(
+    '9. clic qui demande un script d’un tiers',
+    `document.getElementById('b').onclick = function () { ${demande('https://mesure.example/m.js')} };`,
+    page(ECRAN),
+    'vivante',
+    { clic: true, apres: reste },
+  );
+  await cas(
+    '9. clic qui précharge un script du site',
+    `document.getElementById('b').onclick = function () { var l = document.createElement('link'); l.rel = 'modulepreload'; l.href = '/morceaux/plus-tard.js'; document.head.appendChild(l); };`,
+    page(ECRAN),
+    'vivante',
+    { clic: true, apres: reste },
+  );
+  await cas(
+    '10. témoin : même script absent, le bouton réagit dès l’appui',
+    `${DEMARRAGE} document.getElementById('b').onpointerdown = function () { document.getElementById('b').className = 'ouvert'; };`,
+    page(ECRAN),
+    'vivante',
+    { clic: true, apres: reste },
+  );
+  await cas('10. témoin : bouton sans effet, rien ne manque', 'void 0;', page(ECRAN), 'vivante', {
+    clic: true,
+    apres: reste,
+  });
+  await cas(
+    '9. clic vers une page capturée dont le morceau manque',
+    `document.getElementById('b').onclick = function () { var s = document.createElement('script'); s.src = '/morceaux/suite.js'; s.onerror = function () { location.href = '/suite'; }; document.head.appendChild(s); };`,
+    page(ECRAN),
+    'rien',
+    {
+      clic: true,
+      apres: async (p) => ok(await texte(p, 'Suite'), '9. la page suivante s’ouvre'),
+    },
   );
   await b.close();
 })().catch((e) => {

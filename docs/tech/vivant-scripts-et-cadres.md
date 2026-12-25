@@ -43,7 +43,7 @@ revient **pas** tout seul en vivant.
 3. Trouvée : le script reçoit une adresse `blob:` qui porte le code gardé, mis dans la même portée que les autres scripts
    (`window` et `location` virtuels). L'attribut `integrity` est retiré, car le code est enveloppé. Le `blob:` n'est
    créé qu'au moment de la demande. Le navigateur gère lui-même l'ordre et les évènements.
-4. Non trouvée : comportement actuel (le vrai site, sinon `error`).
+4. Non trouvée : `error`. Depuis le 25/12, le script n'est plus demandé au vrai site.
 5. `document.write('<script src=…>')` : l'adresse est remplacée dans le texte écrit.
 6. Chargeur qui lit le code par `fetch` ou XHR puis l'évalue : `chunks` répond aussi à ces lectures.
 7. Les scripts à la demande des autres pages de la démo servent aussi : un clic peut charger un morceau que seule la
@@ -98,7 +98,7 @@ message « Cette page demande une connexion » dans l'éditeur.
 | Écritures neutralisées | Chaque document rejoué porte la couche réseau, cadres enfants compris. |
 | Aucun script bloqué | Inchangé. |
 | Aucun appel de données vers l'extérieur (25/12) | Une lecture non enregistrée reçoit un 404 vide (couche) ; `connect-src blob: data:` dans la coque. |
-| Ressources de la capture seulement (25/12) | `default-src 'unsafe-inline' blob: data:` dans la coque : styles, images, polices et médias. Scripts libres (D16). |
+| Ressources de la capture seulement (25/12) | `default-src 'unsafe-inline' blob: data:` dans la coque : styles, images, polices, médias. Scripts : ceux de la capture, tous (D16) ; geste qui en attend un autre : copie fixe (`liveStuck.ts`). |
 
 **Ajout proposé : une coque.** La page vivante est placée dans un document intermédiaire qui porte deux règles :
 `frame-src`, limitée aux cartes déjà admises par `packages/core` (les vidéos : §8), et `object-src 'none'`. Un document du site qui n'est pas dans

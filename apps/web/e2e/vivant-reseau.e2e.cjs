@@ -1,7 +1,8 @@
 /**
- * Page vivante : elle ne demande au site d'origine ni donnée, ni style, image, police ou média (décisions du 25/12). Un
+ * Page vivante : elle ne demande rien au site d'origine : ni donnée, ni script, style, image, police ou média (25/12). Un
  * serveur témoin joue le vrai site et note ce qu'il reçoit, par tous les canaux, y compris depuis un cadre écrit par la
- * page. Seuls les scripts absents de la capture lui sont encore demandés (D16 : aucun script bloqué). Les réponses enregistrées et les données de la page
+ * page. Aucun script absent de la capture non plus ; ceux de la capture s'exécutent tous (D16). Les réponses
+ * enregistrées et les données de la page
  * (blob:, data:) se lisent et s'affichent.
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). BROWSER=firefox ou webkit (tâche « Pages vivantes » de la CI).
  */
@@ -60,7 +61,8 @@ const CODE = `
   essai(function () { fetch('/api/enregistree').then(function (r) { return r.text(); }).then(function (t) { dire(t); }); });
   essai(function () { fetch(URL.createObjectURL(new Blob(['lu dans un blob']))).then(function (r) { return r.text(); }).then(dire); });
   essai(function () { fetch('data:text/plain,lu%20en%20data').then(function (r) { return r.text(); }).then(dire); });
-  essai(function () { var s = document.createElement('script'); s.src = '/affichage/a.js'; document.head.appendChild(s); });
+  essai(function () { var s = document.createElement('script'); s.src = '/affichage/a.js'; s.onerror = function () { dire('script absent'); }; document.head.appendChild(s); });
+  essai(function () { var s = document.createElement('script'); s.src = '/affichage/garde.js'; document.head.appendChild(s); });
   essai(function () { lien('stylesheet', '/affichage/a.css'); });
   essai(function () { var i = new Image(); i.src = '/affichage/a.png'; document.body.appendChild(i); });
   essai(function () { var s = document.createElement('script'); s.type = 'module'; s.src = S + '/affichage/m.js'; document.head.appendChild(s); });
@@ -88,6 +90,7 @@ const CODE = `
     responses: [
       { url: `${SITE}/api/enregistree`, status: 200, type: 'text/plain', body: 'réponse enregistrée' },
     ],
+    chunks: [{ url: `${SITE}/affichage/garde.js`, code: "dire('script de la capture')" }],
   });
   ok(await texte(p, 'réponse enregistrée'), 'une réponse enregistrée est rejouée');
   ok(await texte(p, 'non enregistrée 404'), 'fetch non enregistré : 404 vide');
@@ -96,13 +99,14 @@ const CODE = `
   ok(await texte(p, 'lu en data'), 'données de la page : data: se lit');
   ok(await texte(p, 'image en data'), 'image de la page : data: s’affiche');
   ok(await texte(p, 'script en blob'), 'script de la page : blob: s’exécute');
-  ok(await texte(p, 'script du site'), 'un script du site se charge toujours (D16)');
+  ok(await texte(p, 'script de la capture'), 'un script à la demande gardé dans la capture s’exécute (D16)');
+  ok(await texte(p, 'import refusé'), 'un import absent de la capture échoue, la page le sait');
+  ok(await texte(p, 'script absent'), 'un script absent de la capture échoue, la page le sait');
   ok(await texte(p, 'rtc undefined'), 'pas de liaison directe vers un tiers (WebRTC)');
   await p.waitForTimeout(1500);
   const vus = [...recu].sort();
-  const scripts = ['a.js', 'dyn.js', 'm.js', 'pre-script'].map((f) => `GET /affichage/${f}`);
-  const autres = vus.filter((x) => !scripts.includes(x));
-  ok(autres.length === 0, `hors scripts, rien ne parvient au site (${autres.join(', ')})`);
+  ok(vus.length === 0, `rien ne parvient au site (${vus.join(', ')})`);
+  ok(!(await texte(p, 'script du site', 300)), 'aucun script du site ne s’exécute');
   ok(connexions === 0, `aucune connexion ouverte d’avance (${connexions})`);
   await ctx.close();
   await b.close();

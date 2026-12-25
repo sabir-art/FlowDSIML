@@ -1,7 +1,7 @@
 /**
  * Lecture vivante : scripts classiques chargés à la demande (chargeurs AMD, morceaux d'une application), servis
  * depuis la capture (L23, docs/tech/vivant-scripts-et-cadres.md §3.1). Aucun script n'est bloqué : un script absent de
- * la capture suit le chemin habituel (le vrai site).
+ * la capture échoue : il n'est pas demandé au site (liveShell.ts).
  */
 
 /** Script classique qu'un script de la page a ajouté, ou lu (fetch, XHR) pour l'évaluer. */

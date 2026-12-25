@@ -1,6 +1,6 @@
 /**
  * L23 : scripts classiques chargés à la demande (chargeur AMD, morceaux), servis depuis la capture à la lecture. Un
- * serveur témoin joue le vrai site : il ne reçoit que la demande du script absent de la capture.
+ * serveur témoin joue le vrai site : il ne reçoit rien, même pour un script absent de la capture (25/12).
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark, SHOTS_DIR=dossier.
  */
 const http = require('node:http');
@@ -86,7 +86,7 @@ const CHARGEUR = `
        fetch('/js/lu.js').then(function (r) { return r.text(); }).then(function (t) { (0, eval)(t); });
        var x = new XMLHttpRequest(); x.open('GET', '/js/lu2.js'); x.onload = function () { new Function(x.responseText)(); }; x.send();
        var v = document.createElement('script'); v.setAttribute('src', '/js/v.js?v=2'); document.head.appendChild(v);
-       var z = document.createElement('script'); z.src = '/js/absent.js'; document.head.appendChild(z);
+       var z = document.createElement('script'); z.src = '/js/absent.js'; z.onerror = function () { dire('absent en erreur'); }; document.head.appendChild(z);
        var y = document.createElement('script'); y.src = '/js/suite.js'; document.head.appendChild(y);`,
       {
         chunks: [
@@ -109,8 +109,8 @@ const CHARGEUR = `
       'même chemin, paramètre utile : le bon',
     );
     ok(await texte(p, 'relevé sur la page suivante'), 'script relevé sur une autre page de la démo');
-    ok(await texte(p, 'absent du site'), 'script absent de la capture : demandé au vrai site, comme avant');
-    ok(recu.join() === 'GET /js/absent.js', `le site ne reçoit que cette demande (${recu.join(', ')})`);
+    ok(await texte(p, 'absent en erreur'), 'script absent de la capture : en erreur, la page le sait');
+    ok(recu.length === 0, `le site ne reçoit rien (${recu.join(', ')})`);
     await ctx.close();
   }
 

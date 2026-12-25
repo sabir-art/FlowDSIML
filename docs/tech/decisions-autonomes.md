@@ -4284,7 +4284,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 - Les données ne sortaient déjà plus. Styles, images, polices, médias et préchargements non plus maintenant (`LIVE_CSP`,
   `liveShell.ts`). La copie fixe ne demandait déjà rien.
-- Les scripts absents de la capture se demandent toujours au site : D16, décision du propriétaire. Question posée au chef.
+- Les scripts : section suivante.
 - Coût mesuré sur neuf vrais sites, premier écran, dans le vrai lecteur : un seul passe de la version vivante à sa copie fixe.
 - Les liaisons directes entre navigateurs (WebRTC) sont retirées, comme les autres canaux d'envoi.
 - Test : `e2e/vivant-reseau.e2e.cjs`. Il attendait que styles et images soient demandés au site ; il vérifie maintenant l'inverse.
+
+## Page vivante : aucun script demandé au site (25/12, décision du chef)
+
+- **À confirmer par le propriétaire au retour (lien avec D16).** Tous les scripts de la capture s'exécutent toujours, dans
+  l'iframe isolée. Un script absent de la capture n'est plus cherché sur le site d'origine : une relecture ne demande rien.
+- Un geste qui attend un tel script ne laisse pas l'écran figé : la copie fixe de l'étape prend la place (`liveStuck.ts`).
+- Décidé seul : ne comptent que les scripts du site (même origine, ou dossier d'un script capturé), jamais ceux d'un tiers
+  (mesure d'audience). Si la page change d'adresse dans la seconde et demie, elle suit son chemin.
+- Décidé seul, après mesure : quand il manque un script du site, un bouton sans aucun effet donne aussi la copie fixe. Sans
+  cela, Docusaurus restait affiché avec des boutons morts.
+- Mesuré après un clic, dans le vrai lecteur : Saleor (menus, panier) et MDN (menus) répondent, sans rien demander au site ;
+  Docusaurus passe à la copie fixe.
+- Tests : `e2e/vivant-reseau.e2e.cjs`, `e2e/vivant-vide.e2e.cjs` (cas 8 à 10).

@@ -23,6 +23,7 @@ import { dataBlock } from './liveData';
 import { LIVE_CHUNKS, type LiveChunk } from './liveChunks';
 import { LIVE_FRAMES, type LiveFrameDoc } from './liveFrames';
 import { LIVE_IDB } from './liveIdb';
+import { LIVE_STUCK } from './liveStuck';
 import {
   LIVE_CHILD_DELAY,
   LIVE_HEALTH_DELAY,
@@ -217,7 +218,7 @@ export const LIVE_SHIM = `(function () {
   // Pages et fichiers demandés d'avance au site : sans objet ici, et les règles de la coque ne les couvrent pas
   if (typeof HTMLLinkElement !== 'undefined') {
     var LP = HTMLLinkElement.prototype, relD = Object.getOwnPropertyDescriptor(LP, 'rel'), lset = LP.setAttribute;
-    var calm = function (v) { return /\\b(preconnect|dns-prefetch|prefetch|prerender)\\b/i.test(String(v)) ? 'x-' + v : v; };
+    var calm = function (v) { return /\\b(preconnect|dns-prefetch|prefetch|prerender|modulepreload)\\b/i.test(String(v)) ? 'x-' + v : v; };
     if (relD && relD.set) Object.defineProperty(LP, 'rel', { configurable: true, enumerable: true, get: relD.get, set: function (v) { relD.set.call(this, calm(v)); } });
     LP.setAttribute = function (k, v) { return lset.call(this, k, String(k).toLowerCase() === 'rel' ? calm(v) : v); };
   }
@@ -277,7 +278,9 @@ export const LIVE_SHIM = `(function () {
   // lecteur montre alors la copie fixe. Mesure envoyée toutes les ${LIVE_HEALTH_EVERY} ms jusqu'à ${LIVE_HEALTH_DELAY} ms
   // après le chargement (last : la dernière) ; away : la page a quitté son adresse sans action du visiteur.
   var touched = false, away = false, startPath = here.pathname;
-  function touch() { touched = true; }
+  // Geste qui attend un script du site absent de la capture : le lecteur montre la copie fixe (liveStuck.ts)
+  var stuck = (${LIVE_STUCK})(abs, (D.chunks || []).concat(D.modules || []).map(function (c) { return c.url; }), here.origin, function () { post({ t: 'stuck' }); });
+  function touch() { touched = true; stuck.touch(); }
   W.addEventListener('pointerdown', touch, true);
   W.addEventListener('keydown', touch, true);
   function leaving(u) { if (touched) return; var x = abs(u); if (x && x.pathname !== startPath) away = true; }
@@ -310,6 +313,7 @@ export const LIVE_SHIM = `(function () {
   function go(u, method) {
     var x = abs(u);
     if (!x) return;
+    stuck.leave();
     // auto : sans action du visiteur (redirection au chargement), le lecteur n'affiche pas « Aucun lien »
     var auto = !touched;
     leaving(x.href);
@@ -375,6 +379,7 @@ export const LIVE_SHIM = `(function () {
   // s'exécute déjà : le navigateur ne recharge rien.
   W.__fdOwnSrc = function (u) {
     var el = document.currentScript, x = abs(u);
+    stuck.own(u);
     if (el && x) Element.prototype.setAttribute.call(el, 'src', x.origin === here.origin ? x.pathname + x.search : x.href);
   };
   // Fenêtre vue par les scripts de la page : la vraie, sauf location (virtuelle) ; ses méthodes natives restent

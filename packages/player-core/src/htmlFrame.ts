@@ -143,6 +143,8 @@ export type FromFrame =
   | { fd: 1; t: 'gone' }
   /** Page vivante dont l'écran reste vide : la copie fixe la remplace. */
   | { fd: 1; t: 'blank' }
+  /** Page vivante : un geste attend un script absent de la capture (liveStuck.ts). */
+  | { fd: 1; t: 'stuck' }
   /**
    * Clic hors d'une zone cliquable. ext : lien externe désactivé (« Ce lien mène hors de la démo. ») ;
    * empty : clic dans le vide (ni lien ni bouton de la page d'origine).
@@ -274,6 +276,8 @@ export function parseFromFrame(data: unknown): FromFrame | null {
       return { fd: 1, t: 'gone' };
     case 'blank':
       return { fd: 1, t: 'blank' };
+    case 'stuck':
+      return { fd: 1, t: 'stuck' };
     case 'zones-key':
       return { fd: 1, t: 'zones-key' };
     case 'zones':
