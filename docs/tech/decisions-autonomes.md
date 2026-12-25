@@ -3953,3 +3953,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   dans l'enregistrement vivant (aucun encart « Lire la vidéo » pour le second). Cas jugé rare. La copie fixe n'a pas cette
   limite : chaque cadre y est relié à sa propre copie.
 
+
+## 25 décembre 2026 : extension 0.4.6, carte « capture non envoyée » du popup
+
+- « Supprimer la capture » est le bouton de confirmation dans tous les cas, **vidéo comprise** (la recette UX dit « dans tous les
+  cas » ; avant : « Supprimer la vidéo »). La phrase au-dessus dit toujours ce qui est perdu.
+- Carte d'une capture d'un autre compte : à l'ouverture, le focus va sur « Changer de compte », l'action la moins risquée, et
+  plus sur « Supprimer » (validé par le chef).
+- « Changer de compte » passe par la déconnexion ordinaire du popup (la même que le menu) : une seule déconnexion dans le code.
