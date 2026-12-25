@@ -42,7 +42,10 @@ import { CircleCheck, Info, LoaderCircle } from 'lucide';
  */
 /** Après un clic : durée pendant laquelle un changement d'adresse sans rechargement est guetté. */
 const WATCH_MS = 8000;
-/** Affichage stable : aucune modification du DOM pendant ce délai (au plus SETTLE_MAX_MS d'attente). */
+/**
+ * Affichage stable : aucune modification du DOM pendant ce délai et aucune demande de la page en cours (au plus
+ * SETTLE_MAX_MS d'attente).
+ */
 const SETTLE_MS = 500;
 const SETTLE_MAX_MS = 5000;
 /** r077 : la bulle « Capture de la page… » reste au moins ce temps (pas de clignotement sur une page rapide). */
@@ -404,13 +407,19 @@ export default defineContentScript({
     // de contenu ne voit pas les appels de la page : l'adresse est relue après chaque clic.
     const settled = () =>
       new Promise<void>((resolve) => {
-        let quiet = setTimeout(done, SETTLE_MS);
+        // Page calme ET plus aucune demande en cours : une application qui charge ses données montre souvent un
+        // indicateur animé en CSS, sans rien changer au DOM. La fin de la demande relance l'attente du rendu.
+        const calm = () => {
+          if (live?.busy()) quiet = setTimeout(calm, 100);
+          else done();
+        };
+        let quiet = setTimeout(calm, SETTLE_MS);
         const max = setTimeout(done, SETTLE_MAX_MS);
         const mo = new MutationObserver((list) => {
           // Les changements de notre barre ne comptent pas
           if (list.every((m) => host.contains(m.target))) return;
           clearTimeout(quiet);
-          quiet = setTimeout(done, SETTLE_MS);
+          quiet = setTimeout(calm, SETTLE_MS);
         });
         function done() {
           clearTimeout(quiet);
@@ -669,8 +678,11 @@ export default defineContentScript({
         // Capture de départ en attente : un clic fait entre-temps ne doit pas produire un doublon
         initial = true;
         setTimeout(() => {
-          initial = false;
-          void capture();
+          // La page charge encore ses données (indicateur d'attente à l'écran) : la copie attend leur arrivée
+          void (live?.busy() ? settled() : Promise.resolve()).then(() => {
+            initial = false;
+            void capture();
+          });
         }, 600);
       }
     });

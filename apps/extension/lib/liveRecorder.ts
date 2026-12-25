@@ -6,7 +6,8 @@
  *  - corps texte seulement (JSON, texte, XML), 1 Mo au plus ;
  *  - la page n'est pas ralentie : la copie se fait sur un clone, après coup.
  * Chaque réponse est transmise au script de capture (monde isolé) par un évènement du document dont le nom
- * est tiré au hasard à l'injection ; le détail est une chaîne JSON (copiable entre les mondes).
+ * est tiré au hasard à l'injection ; le détail est une chaîne JSON (copiable entre les mondes). Un second
+ * évènement (`nom:busy`) donne le nombre de demandes en cours, rien d'autre.
  * Fonction autonome : elle est sérialisée par executeScript, elle ne peut rien importer.
  */
 export function liveRecorder(eventName: string, chunks = false): void {
@@ -42,12 +43,41 @@ export function liveRecorder(eventName: string, chunks = false): void {
     }
   };
 
+  // Demandes en cours (lectures et écritures) : la capture attend leur fin avant de copier la page, sinon elle
+  // copierait l'indicateur d'attente d'une application qui charge ses données. Seul le NOMBRE est transmis. Une
+  // demande qui dure (fil de messages, attente longue) cesse de compter après PENDING_MS.
+  const PENDING_MS = 3000;
+  let pending = 0;
+  const busy = (delta: number) => {
+    pending += delta;
+    try {
+      document.dispatchEvent(new CustomEvent(`${eventName}:busy`, { detail: String(pending) }));
+    } catch {
+      /* jamais d'erreur visible de la page */
+    }
+  };
+  // Le script de capture arrive après le début du chargement : il demande le nombre courant en s'installant
+  document.addEventListener(`${eventName}:ask`, () => busy(0));
+  const track = () => {
+    let open = true;
+    const end = () => {
+      if (!open) return;
+      open = false;
+      busy(-1);
+    };
+    busy(1);
+    setTimeout(end, PENDING_MS);
+    return end;
+  };
+
   const origFetch = window.fetch;
   window.fetch = function (this: unknown, input: RequestInfo | URL, init?: RequestInit) {
     const method = String(
       init?.method ?? (typeof input === 'object' && 'method' in input ? input.method : 'GET'),
     ).toUpperCase();
     const p = origFetch.call(this as typeof window, input, init);
+    const end = track();
+    p.then(end, end);
     if (method === 'GET') {
       p.then((res) => {
         const type = res.headers.get('content-type') ?? '';
@@ -94,6 +124,7 @@ export function liveRecorder(eventName: string, chunks = false): void {
         }
       });
     }
+    this.addEventListener('loadend', track());
     return origSend.call(this, body);
   };
 }

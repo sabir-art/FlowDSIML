@@ -1720,6 +1720,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-cadres-admis.e2e.cjs | tee /tmp/e2e-ext-html-cadres-admis.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-cadres-admis.log
+      - name: 'Copie HTML : attendre la fin des chargements de la page (fiche ou liste chargée après le clic), sans rester bloqué par une demande sans fin'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-attente-donnees.e2e.cjs | tee /tmp/e2e-ext-html-attente-donnees.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-attente-donnees.log
       - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
         if: always()
         env:

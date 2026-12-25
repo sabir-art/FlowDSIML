@@ -80,10 +80,18 @@ export function listenLive(eventName: string): {
   take: () => LiveResponse[];
   /** L23 : adresses du JavaScript lu par fetch ou XHR (jamais gardé comme une réponse). */
   takeScripts: () => string[];
+  /** Des demandes de la page sont en cours : elle charge encore ses données. */
+  busy: () => boolean;
 } {
   const byUrl = new Map<string, LiveResponse>();
   const jsRead = new Set<string>();
   let total = 0;
+  let pending = 0;
+  document.addEventListener(`${eventName}:busy`, (e) => {
+    pending = Number((e as CustomEvent).detail) || 0;
+  });
+  // Demandes parties avant l'installation de cette écoute : l'enregistreur redonne le nombre courant
+  document.dispatchEvent(new CustomEvent(`${eventName}:ask`));
   document.addEventListener(eventName, (e) => {
     try {
       const d = JSON.parse(String((e as CustomEvent).detail)) as Partial<LiveResponse>;
@@ -109,7 +117,7 @@ export function listenLive(eventName: string): {
       /* détail illisible : ignoré */
     }
   });
-  return { take: () => [...byUrl.values()], takeScripts: () => [...jsRead] };
+  return { take: () => [...byUrl.values()], takeScripts: () => [...jsRead], busy: () => pending > 0 };
 }
 
 const absUrl = (u: string, base: string) => {
