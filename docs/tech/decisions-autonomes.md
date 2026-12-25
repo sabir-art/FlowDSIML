@@ -3978,4 +3978,4 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   champ, au passage à une autre question ou à « Tester le quiz ». Une question déjà enregistrée incomplète les montre dès
   l'ouverture : c'est là qu'arrive une personne dont la publication est bloquée.
 - QZ-02 : la pastille « Question incomplète » de la liste reste dès l'ajout. Elle dit un état, pas une erreur de saisie.
-- FO-01 : l'onglet Structures n'avait aucun message à vide ; il en a un, qui cite son bouton (« Ajouter », et non « + »).
+- FO-01 : l'onglet Structures n'avait aucun message à vide ; il en a un, qui cite son bouton « Ajouter ».

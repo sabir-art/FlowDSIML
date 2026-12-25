@@ -4544,7 +4544,7 @@
       "steps_other": "{{count}} étapes",
       "quizThreshold": "quiz, seuil {{pct}}",
       "noModule": "Aucun module pour l'instant : ajoutez une démo ci-dessous.",
-      "noPath": "Aucune formation pour l’instant. Donnez-lui un nom, puis appuyez sur + .",
+      "noPath": "Aucune formation pour l’instant. Donnez-lui un nom, puis ajoutez-la.",
       "noStructure": "Aucune structure pour l’instant. Donnez-lui un nom, puis appuyez sur « Ajouter ».",
       "saved": "Modification enregistrée.",
       "created": "Formation « {{title}} » créée.",

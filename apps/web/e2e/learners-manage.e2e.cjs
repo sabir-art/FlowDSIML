@@ -155,7 +155,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   await page.getByRole('button', { name: 'Gérer les formations' }).first().click();
   await dlg.waitFor();
   const phrase = async () => (await dlg.locator('.gm-empty').innerText()).replace(/[\u00a0\u202f]/g, ' ');
-  const FO = 'Aucune formation pour l’instant. Donnez-lui un nom, puis appuyez sur + .';
+  const FO = 'Aucune formation pour l’instant. Donnez-lui un nom, puis ajoutez-la.';
   const ST = 'Aucune structure pour l’instant. Donnez-lui un nom, puis appuyez sur « Ajouter ».';
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 844 });
