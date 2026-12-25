@@ -19,17 +19,20 @@
   width: 14px;
   height: 14px;
 }
+/* Zone dépliée : fond doux et retrait de 16 px disent que ces lignes appartiennent à la colonne (pas de barre à
+   gauche) ; un filet de 1 px en haut la sépare de la ligne de la colonne */
 .rows .col-sub {
   list-style: none;
-  padding: 0 0 0 16px;
+  padding: 0;
+  border-top: 1px solid var(--fd-color-border);
+  background: var(--fd-color-surface-sunken);
 }
 .rows .col-rows {
   max-height: 320px;
   overflow-y: auto;
   margin: 0;
-  padding: 0;
+  padding: 0 0 0 16px;
   list-style: none;
-  border-left: 1px solid var(--fd-color-border);
 }
 /* VR-10a : colonne en partie gardée, deux boutons (« Tout retirer », « Tout garder ») : la dernière colonne s'élargit */
 .rows .gr-two {

@@ -300,6 +300,12 @@ require('./build-app-url.cjs')();
         erreur: document.querySelector('#error-text').textContent.trim().length > 0,
         bouton: document.querySelector('#send').textContent.trim(),
         actif: !document.querySelector('#send').disabled,
+        // Rien n'est parti : outils de nouveau actifs ; une image partie : ils restent inactifs
+        outils:
+          document.querySelector('#blur-all').getAttribute('aria-disabled') === 'true'
+            ? 'inactifs'
+            : 'actifs',
+        mention: document.querySelector('#privacy').getBoundingClientRect().height > 0,
       }));
       ok(
         arret.bandeau ===
@@ -308,6 +314,8 @@ require('./build-app-url.cjs')();
             : 'L’envoi s’est arrêté après 1 image sur 3.') &&
           arret.erreur &&
           arret.bouton === 'Réessayer' &&
+          arret.outils === (cas === 'echec' ? 'actifs' : 'inactifs') &&
+          arret.mention === (cas === 'echec') &&
           arret.actif,
         `A4, envoi automatique arrêté par une erreur (${cas === 'echec' ? 'dès la première image' : 'après une image'}) : le bandeau le dit, l’erreur suit, bouton « Réessayer » (${JSON.stringify(arret)})`,
       );
@@ -362,14 +370,16 @@ require('./build-app-url.cjs')();
       bouton: document.querySelector('#send').textContent.trim(),
       annuler: document.querySelector('#cancel').textContent.trim(),
       url: location.href.includes('/review.html'),
+      outils: document.querySelector('#blur-all').getAttribute('aria-disabled'),
     }));
     ok(
       /^Vous avez arrêté l’envoi après [12] images? sur 3\.$/.test(stop.bandeau) &&
         !stop.erreur &&
-        stop.bouton === 'Réessayer' &&
+        stop.bouton === 'Reprendre l’envoi' &&
         stop.annuler === 'Annuler la capture' &&
+        stop.outils === 'true' &&
         stop.url,
-      `A4-b, « Arrêter l’envoi » : l’envoi s’arrête après l’image en cours, sans erreur, « Réessayer » (${JSON.stringify(stop)})`,
+      `A4-b, « Arrêter l’envoi » : l’envoi s’arrête après l’image en cours, sans erreur, « Reprendre l’envoi », outils toujours inactifs (${JSON.stringify(stop)})`,
     );
     await ctx2.close();
   }

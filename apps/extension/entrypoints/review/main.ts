@@ -204,6 +204,26 @@ let autoSending = false;
  * inactifs : une modification faite ici ne partirait pas avec l'envoi. Ils le restent ensuite sur cet écran.
  */
 let locked = false;
+/** Rien n'est parti (erreur dès la première image) : outils et mentions d'avant l'envoi automatique. */
+function unlockTools() {
+  locked = false;
+  autoSending = false;
+  $('main').classList.remove('rv-locked');
+  for (const el of document.querySelectorAll<HTMLElement>(
+    '#blur-all, #caps-list [data-frame], #zones [data-toggle]',
+  ))
+    el.removeAttribute('aria-disabled');
+  $('add-hint').textContent = tr('addZone');
+  $('privacy').closest('p')!.hidden = false;
+  if (target)
+    $('subtitle').textContent = tr('subtitle', { demo: target.title ?? '', count: captures.length });
+  const text = $('send-text').textContent;
+  const banner = [...$('summary').childNodes];
+  render();
+  // Le bandeau et le bouton gardent ce qu'ils viennent de dire (l'arrêt, « Réessayer »)
+  $('summary').replaceChildren(...banner);
+  $('send-text').textContent = text;
+}
 /** A4-b : envoi en cours, et arrêt demandé par l'auteur (« Arrêter l'envoi »). */
 let sendingNow = false;
 let stopAsked = false;
@@ -763,7 +783,11 @@ $('send').addEventListener('click', async () => {
               : tr('autoStopped'),
         ),
       );
-      $('send-text').textContent = tr('autoRetry');
+      // « Réessayer » après une erreur, « Reprendre l'envoi » après un arrêt voulu
+      $('send-text').textContent = tr(byAuthor ? 'resumeSend' : 'autoRetry');
+      // Rien n'est parti : l'écran revient à son état normal (outils actifs, mentions d'avant l'envoi). Dès qu'une
+      // image est partie, les outils restent inactifs
+      if (arrived === 0) unlockTools();
     }
   }
 });

@@ -16,6 +16,7 @@ const fr = {
   sendLocked:
     'L’envoi est en cours\u00a0: les captures ne peuvent plus être modifiées ici. Vous pourrez les reprendre dans l’éditeur.',
   stopSend: 'Arrêter l’envoi',
+  resumeSend: 'Reprendre l’envoi',
   stoppedByYou: 'Vous avez arrêté l’envoi. Rien n’a été envoyé.',
   stoppedByYouAfter_one: 'Vous avez arrêté l’envoi après {{count}} image sur {{total}}.',
   stoppedByYouAfter_other: 'Vous avez arrêté l’envoi après {{count}} images sur {{total}}.',
