@@ -75,3 +75,14 @@ Captures :
 - **Critère 1 élargi :** `controls=0` avec au moins un de `loop=1`, `mute=1` ou `autoplay=1`.
 - **Critère 4, nouveau, recouvrement :** le cadre dépasse son parent en largeur ou en hauteur, et le parent le coupe (`overflow: hidden` ou `clip`). C’est la forme générique des fonds « cover », sans règle propre à un site.
 - **Critère de recette :** le banc UIkit donne `boutons: 0` et un fond uni pour la vidéo de « Cover ». Le test du dev reste vert, et la vidéo normale garde « Lire la vidéo ».
+
+## VV-02 corrigé — tête a17f5345
+
+- **Test du dev :** `vivant-video` donne 55 ok × 4 (1440 et 390 px, clair et sombre). Il couvre cinq décors, dont « couvre » (critère 4), et une vidéo normale qui garde « Lire la vidéo ».
+- **Vrai site, banc des cadres admis,** extension construite depuis a17f5345 (pas de capture de site tiers dans le dépôt) :
+  - **UIkit « Cover » :** l’adresse gardée est `…/embed/c2pz2mlSfXA?controls=0&loop=1`. Le cadre de 1 920 × 1 080 est un fond uni, `boutons: 0`. **OK.**
+  - **Foundation :** les trois vraies vidéos gardent « Lire la vidéo ». **OK.**
+- **Question au dev, P3 (VV-03) :** Foundation a 3 vidéos écrites et 4 cadres rejoués. Le 4ᵉ (769 × 243) a un bouton mais un texte vide, alors qu’à cette taille l’encart complet est attendu.
+  - À vérifier : est-ce un doublon du même cadre, ou un texte lu avant le rendu ?
+  - Ce n’est pas bloquant : le bouton y est.
+- **Verdict : VV-02 OK,** à confirmer quand la CI de a17f5345 sera verte. Elle tournait encore : 11 contrôles en cours.
