@@ -3,9 +3,11 @@ import { createPortal } from 'preact/compat';
 import { ChevronRight, Route } from 'lucide-preact';
 import type { ComponentChildren } from 'preact';
 import type { Rect } from '@flowdsiml/manifest';
-import { beaconCenter, tipClass } from '@flowdsiml/player-core';
+import { beaconCenter } from '@flowdsiml/player-core';
 import { fmt, type Dict } from './i18n';
 import type { GuidePoint, GuideView } from './guide';
+import { TipText } from './TipText';
+import { useTipFit } from './useTipFit';
 
 const ICON = { size: 16, strokeWidth: 2, 'aria-hidden': true } as const;
 
@@ -82,11 +84,13 @@ export function GuideBubble({
       window.removeEventListener('scroll', measure, true);
     };
   }, [sheet, box?.x, box?.y, box?.w, box?.h]);
+  const tip = useRef<HTMLDivElement>(null);
+  const fit = useTipFit(tip, anchored ? box : null, h?.placement ?? 'auto');
   const top = sheet && !!place?.top;
   const cls = sheet
     ? `p-gd p-gd--sheet${top ? ' p-gd--top' : ''}`
     : anchored
-      ? `p-gd ${tipClass(box!, h!.placement)}`
+      ? `p-gd ${fit.cls}`
       : 'p-gd p-gd--center';
   return (
     <>
@@ -94,10 +98,13 @@ export function GuideBubble({
       {sheet && <span ref={anchor} hidden />}
       {wrap(
         <div
+          ref={tip}
           class={cls}
           style={
             anchored
-              ? beaconCenter(box!)
+              ? fit.docked
+                ? undefined
+                : beaconCenter(box!)
               : sheet && place
                 ? top
                   ? { top: `${place.topPx}px` }
@@ -136,10 +143,12 @@ export function GuideBubble({
           ) : (
             h && (
               <>
-                <div id="p-gd-t" class="p-tip-title">
-                  {sub(h.title) || fmt(g as unknown as Record<string, string>, 'step', { k: k + 1, n })}
-                </div>
-                {h.body && <div class="p-rich" dangerouslySetInnerHTML={{ __html: html(h.body) }} />}
+                <TipText key={h.id} docked={fit.docked} label={t.tipText}>
+                  <div id="p-gd-t" class="p-tip-title">
+                    {sub(h.title) || fmt(g as unknown as Record<string, string>, 'step', { k: k + 1, n })}
+                  </div>
+                  {h.body && <div class="p-rich" dangerouslySetInnerHTML={{ __html: html(h.body) }} />}
+                </TipText>
                 <div class="p-actions">
                   <span class="p-gd-count">
                     {fmt(g as unknown as Record<string, string>, 'step', { k: k + 1, n })}

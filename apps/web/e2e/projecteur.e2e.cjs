@@ -268,7 +268,16 @@ const png = fs.readFileSync(path.join(__dirname, 'fixture.png'));
     await veil.waitFor();
     const stage = await pl.locator('.p-stage').boundingBox();
     const v = await read(pl);
-    ok(onTarget(v), `${tag} avant tout mouvement : halo sur l’élément de l’étape`);
+    // LM-02 : à 390 px, le cadrage automatique recentre l'élément ; sa place à l'écran est celle de sa pastille
+    const dot = await pl.locator('.p-beacon').first().boundingBox();
+    const place = {
+      x: ((dot.x + dot.width / 2 - stage.x) / stage.width) * 100,
+      y: ((dot.y + dot.height / 2 - stage.y) / stage.height) * 100,
+    };
+    ok(
+      Math.abs(v.fx - place.x) < 0.6 && Math.abs(v.fy - place.y) < 0.6 && (width < 640 || onTarget(v)),
+      `${tag} avant tout mouvement : halo sur l’élément de l’étape`,
+    );
     ok(
       Math.abs(v.fr - Math.max(32, 110 * (stage.width / 1280))) <= 1.5 && v.fr >= 32,
       `${tag} halo à l’échelle de la capture, 64 px au moins à l’écran (rayon ${v.fr} px)`,

@@ -147,6 +147,27 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   await page.waitForTimeout(200);
   ok((await dlg.count()) === 0, 'L13-07 : Échap ferme');
 
+  // FO-01 : espace sans formation ni structure, phrase sans direction (le champ est au-dessus à 390 px)
+  t.paths = [];
+  t.path_modules = [];
+  t.structures = [];
+  await page.reload();
+  await page.getByRole('button', { name: 'Gérer les formations' }).first().click();
+  await dlg.waitFor();
+  const phrase = async () => (await dlg.locator('.gm-empty').innerText()).replace(/[\u00a0\u202f]/g, ' ');
+  const FO = 'Aucune formation pour l’instant. Donnez-lui un nom, puis ajoutez-la.';
+  const ST = 'Aucune structure pour l’instant. Donnez-lui un nom, puis appuyez sur « Ajouter ».';
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await dlg.getByRole('tab', { name: 'Formations' }).click();
+    ok((await phrase()) === FO, `FO-01 : aucune formation (${width} px)`);
+    await dlg.getByRole('tab', { name: 'Structures' }).click();
+    ok((await phrase()) === ST, `FO-01 : aucune structure (${width} px)`);
+    if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/fo-01-${width}.png` });
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.keyboard.press('Escape');
+
   // Droits : un éditeur ne voit pas le bouton
   t.members[0].role = 'editor';
   await page.reload();

@@ -8,19 +8,19 @@ les correctifs sont à appliquer par la session dev.
 
 ## Résumé
 
-| Test | Où il échoue | Cause | Qui corrige |
-|---|---|---|---|
-| `bulle-precedent` | CI et nuit | Déjà corrigé par le dev | À intégrer sur `main` |
-| `presentateur-complet` | CI et nuit | Déjà corrigé par le dev | À intégrer sur `main` |
-| `onboarding-import` | CI et nuit | Déjà corrigé par le dev | À intégrer sur `main` |
-| `adresse-demo` | Nuit | Test en retard sur l'interface | Dev, correctif 1 |
-| `analytics-avance` | Nuit | Sélecteur ambigu dans le test | Dev, correctif 2 |
-| `formation-contenu` | Nuit | Mesure de contraste prise pendant une animation | Dev, correctif 3 |
-| `suggestions` | Nuit | Espace insécable non prévue par le test | Dev, correctif 4 |
-| `cloche-build` | Nuit | Le workflow de nuit ne sert pas le build de production | Lead, correctif 5 |
-| `espacements` | Nuit | Plafond de 900 s par test, le test dure environ 1 140 s | Lead, correctif 5 |
-| `temps_reel_espace.test.sql` (pgTAP) | CI, autour de minuit | Test sensible à l'heure | Dev, correctif 6 |
-| `mouvement` | CI, par moments | Course : contrôle pris pendant les micro-transitions du mouvement réduit | Dev, correctif 7 (fait, 7b57d8f8) |
+| Test                                 | Où il échoue         | Cause                                                                    | Qui corrige                       |
+| ------------------------------------ | -------------------- | ------------------------------------------------------------------------ | --------------------------------- |
+| `bulle-precedent`                    | CI et nuit           | Déjà corrigé par le dev                                                  | À intégrer sur `main`             |
+| `presentateur-complet`               | CI et nuit           | Déjà corrigé par le dev                                                  | À intégrer sur `main`             |
+| `onboarding-import`                  | CI et nuit           | Déjà corrigé par le dev                                                  | À intégrer sur `main`             |
+| `adresse-demo`                       | Nuit                 | Test en retard sur l'interface                                           | Dev, correctif 1                  |
+| `analytics-avance`                   | Nuit                 | Sélecteur ambigu dans le test                                            | Dev, correctif 2                  |
+| `formation-contenu`                  | Nuit                 | Mesure de contraste prise pendant une animation                          | Dev, correctif 3                  |
+| `suggestions`                        | Nuit                 | Espace insécable non prévue par le test                                  | Dev, correctif 4                  |
+| `cloche-build`                       | Nuit                 | Le workflow de nuit ne sert pas le build de production                   | Lead, correctif 5                 |
+| `espacements`                        | Nuit                 | Plafond de 900 s par test, le test dure environ 1 140 s                  | Lead, correctif 5                 |
+| `temps_reel_espace.test.sql` (pgTAP) | CI, autour de minuit | Test sensible à l'heure                                                  | Dev, correctif 6                  |
+| `mouvement`                          | CI, par moments      | Course : contrôle pris pendant les micro-transitions du mouvement réduit | Dev, correctif 7 (fait, 7b57d8f8) |
 
 Aucun de ces six derniers échecs ne révèle un défaut de l'app : quatre viennent des tests, deux du
 workflow de nuit. Les quatre correctifs de tests ont été vérifiés en local, sur des copies des
@@ -35,20 +35,20 @@ fenêtre Partager, l'adresse est une section toujours ouverte (`SharePage.tsx`, 
 **Correctif.** Supprimer les lignes 45 à 52 :
 
 ```js
-  // §1.3 : l'adresse personnalisée est une ligne repliable du mode Lien
-  const fold = page.getByRole('button', { name: 'Adresse personnalisée', exact: true });
-  await fold.waitFor();
-  ok(
-    (await fold.getAttribute('aria-expanded')) === 'false',
-    'ligne « Adresse personnalisée » repliée par défaut',
-  );
-  await fold.click();
+// §1.3 : l'adresse personnalisée est une ligne repliable du mode Lien
+const fold = page.getByRole('button', { name: 'Adresse personnalisée', exact: true });
+await fold.waitFor();
+ok(
+  (await fold.getAttribute('aria-expanded')) === 'false',
+  'ligne « Adresse personnalisée » repliée par défaut',
+);
+await fold.click();
 ```
 
 et supprimer la ligne 97 :
 
 ```js
-  await page.getByRole('button', { name: 'Adresse personnalisée', exact: true }).click();
+await page.getByRole('button', { name: 'Adresse personnalisée', exact: true }).click();
 ```
 
 Les lignes qui suivent (`#sh-slug`, puis `.sh-addr-ro` pour le rôle lecteur) attendent déjà le bon
@@ -80,10 +80,10 @@ mesurées sont des couleurs en cours de fondu (`#6c7783` au lieu du jeton `--fd-
 **Correctif.** Attendre la fin des animations de la fenêtre avant l'analyse :
 
 ```js
-  const dlg = page.locator('dialog.gdpr-dialog[open]');
-  await dlg.waitFor();
-  // Fin de l'animation d'entrée : axe mesure les couleurs finales, pas celles du fondu
-  await dlg.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+const dlg = page.locator('dialog.gdpr-dialog[open]');
+await dlg.waitFor();
+// Fin de l'animation d'entrée : axe mesure les couleurs finales, pas celles du fondu
+await dlg.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
 ```
 
 Résultat en local : 19 contrôles verts. Le même geste vaut pour tout test qui lance axe juste après
@@ -272,7 +272,6 @@ c895f618). Chaque étape « Navigateur Chromium (Playwright) » de `ci.yml` et d
 source apt Microsoft (`sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*`) : elle ne sert pas à Chromium, qui
 vient des dépôts Ubuntu et de Playwright.
 
-
 ## Nuit, job « Vidéo de 10 min réelles » : taille au-delà du budget (dette n°4)
 
 **Ce que vérifie l'étape.** `e2e-complet.yml`, job `video-reelle` : `DEBIT_REEL=1 node e2e/banc/debit-video.cjs`
@@ -281,6 +280,7 @@ tests. Le fichier doit tenir dans le budget de `lib/videoRate.ts` (95 % de 50 Mi
 référence (16/12, en local) : 45,47 Mio, 96 % du budget, marches 20, 15 et 10 i/s, image restée en 1 080 p.
 
 **Causes possibles d'un rouge.**
+
 - La marge est faible (environ 4 %). Un encodeur VP9 plus gourmand (nouvelle version de Chromium sur la machine de
   CI) ou une machine plus lente (images perdues, puis rattrapées) peut la consommer : lire dans le journal la ligne
   « temps réel : … Mio » (taille, débits visés, marches d'image).
@@ -362,6 +362,35 @@ ralentissant le faux serveur (suite des comptes : 6, 8, 2). La ligne « NOT OK �
 **Correctif (dev, 24/12).** Attente commune `e2e/_demos.cjs` (`demosPretes` : vraies cartes là, squelette parti), utilisée
 par les 16 tests qui ouvrent Mes démos. Les attentes ne changent pas. Les étapes de la CI affichent maintenant leurs
 lignes « NOT OK » en dernier.
+
+## « Intégrations : webhooks, journal et test » : `NOT OK - L23-06 : ligne ping « Test » en tête` (main 29a2489c, 25/12)
+
+**Cause.** Après « Envoyer un test », le bandeau d'échec s'affiche dès la réponse, puis le journal se recharge. Le test lisait la
+première ligne juste après le bandeau, parfois avant ce rechargement. Rien à voir avec l'ordre des lignes. Reproduit à chaque
+fois en retardant le journal de 800 ms.
+
+**Correctif (dev, 25/12).** Le test attend la 5e ligne du journal (10 s au plus), puis fait la même vérification. Le même
+ralentissement a montré un défaut de la page : d'un webhook à l'autre, le journal de l'ancien restait un instant sous le nouveau.
+Le webhook et son journal sont maintenant chargés et affichés ensemble (`WebhookDetail.tsx`).
+
+## « Médiathèque (media) » : `NOT OK - fenêtre de sélection vide…` (branche dev 90109316, 25/12)
+
+**Cause.** La fenêtre de sélection s'ouvre, puis la liste des fichiers se charge ; « Aucun fichier pour le moment » n'apparaît
+qu'ensuite. Le test cherchait la phrase dès l'ouverture. Reproduit à chaque fois en retardant la liste de 800 ms.
+
+**Correctif (dev, 25/12).** Le test attend la phrase (10 s au plus), puis fait la même vérification. Rien n'a changé dans la page.
+
+**À retenir (troisième cas en deux jours).** `count()`, `textContent()` et `isVisible()` ne patientent pas. Après une action qui
+recharge des données, attendre d'abord l'élément attendu, puis vérifier.
+
+## « Quiz : questions, erreurs à la sortie du champ… » : `NOT OK - QZ-02 : question ajoutée, champs neutres` (d1af71c3, 25/12)
+
+**Cause : un défaut de l'application.** Après un changement d'écran, `RouteFocus` met le focus sur le titre, au plus 100 ms après
+son affichage. Une personne (ou un test) qui avait déjà cliqué « Ajouter une question » se faisait reprendre le focus : le champ,
+quitté vide, montrait son erreur. Reproduit 7 fois sur 8 en cliquant dès l'apparition du bouton.
+
+**Correctif (dev, 25/12).** `routeFocus.tsx` ne déplace plus le focus si la personne a déjà cliqué ou tapé sur le nouvel écran.
+Le test du quiz contient maintenant ce cas.
 
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant
