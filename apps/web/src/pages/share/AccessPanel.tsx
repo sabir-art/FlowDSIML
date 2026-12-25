@@ -178,7 +178,7 @@ export function AccessPanel({
   const maxDate = maxDays ? new Date(Date.now() + maxDays * 86_400_000) : null;
   const [choice, setChoice] = useState<Mode>(access.mode as Mode);
   // L39 : nombre d'invités (le mode « Sur invitation » en exige au moins un)
-  const [invites, setInvites] = useState(0);
+  const [invites, setInvites] = useState<number | null>(null);
   useEffect(() => {
     void countInvites(demoId).then(({ count }) => setInvites(count ?? 0));
   }, [demoId]);
@@ -221,16 +221,19 @@ export function AccessPanel({
       : t('access.modeHelp.domain');
   };
   // Choix pas encore enregistré : la démo garderait l'accès précédent à la publication
-  const blocked =
-    choice === access.mode
-      ? null
-      : choice === 'password'
-        ? t('access.pwRequired')
-        : choice === 'invite'
-          ? t('access.inv.required')
-          : choice === 'domain'
-            ? t('access.dom.required')
-            : null;
+  const blocked = forbidden(choice)
+    ? t('rules.disabledByRules')
+    : (choice === 'invite' && invites === 0) || (choice === 'domain' && !access.domains.length)
+      ? t(choice === 'invite' ? 'access.inv.required' : 'access.dom.required')
+      : choice === access.mode
+        ? null
+        : choice === 'password'
+          ? t('access.pwRequired')
+          : choice === 'invite'
+            ? t('access.inv.required')
+            : choice === 'domain'
+              ? t('access.dom.required')
+              : null;
 
   const pick = (m: Mode) => {
     if (!editable || forbidden(m)) return;
@@ -240,7 +243,7 @@ export function AccessPanel({
     if (m === 'password' && access.mode !== 'password' && access.password_changed_at)
       void setRule({ mode: 'password' }, t('access.savedPassword'));
     // L39 : invitation et domaine s'appliquent dès qu'il y a un invité ou un domaine
-    if (m === 'invite' && access.mode !== 'invite' && invites > 0)
+    if (m === 'invite' && access.mode !== 'invite' && invites)
       void setRule({ mode: 'invite' }, t('access.savedInvite'));
     if (m === 'domain' && access.mode !== 'domain' && access.domains.length)
       void setRule({ mode: 'domain' }, t('access.savedDomain'));
@@ -426,7 +429,7 @@ export function AccessPanel({
                   <span className="t-caption muted">{help(m.id)}</span>
                   {forbidden(m.id) && (
                     <span className="t-caption l11-rule" id={`acc-${m.id}-rule`}>
-                      {choice === m.id ? t('rules.keptMode') : t('rules.disabledByRules')}
+                      {choice === m.id && !before ? t('rules.keptMode') : t('rules.disabledByRules')}
                     </span>
                   )}
                 </span>

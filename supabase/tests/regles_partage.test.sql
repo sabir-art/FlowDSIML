@@ -2,7 +2,7 @@
 -- liens non conformes et mise en conformité, démo bloquée).
 begin;
 set search_path = public, extensions;
-select plan(35);
+select plan(36);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000070a1', 'admin-regles@example.com'),
@@ -135,6 +135,10 @@ select throws_ok($$ select public.record_diffusion('00000000-0000-0000-0000-0000
   'P0001', 'RULE_EXPORTS', 'exports interdits : paquet SCORM refusé');
 select lives_ok($$ select public.record_diffusion('00000000-0000-0000-0000-0000000070d2', 'intranet', 'Intranet Acme') $$,
   'admin : intégration intranet acceptée');
+-- PB-03 (20261225130000) : une première publication respecte aussi les accès permis
+select throws_ok($$ select public.publish_demo('00000000-0000-0000-0000-0000000070d3', '{"reviewed": true, "fictional": true}') $$,
+  'P0001', 'RULE_MODE', 'admin : première publication sans le mot de passe exigé, refusée');
+select public.set_demo_password('00000000-0000-0000-0000-0000000070d3', 'motdepasse-fictif');
 select lives_ok($$ select public.publish_demo('00000000-0000-0000-0000-0000000070d3', '{"reviewed": true, "fictional": true}') $$, 'admin : publication acceptée');
 select is((select modes from public.share_rules where workspace_id = (select ws from ctx)), array['password'],
   'règles enregistrées');

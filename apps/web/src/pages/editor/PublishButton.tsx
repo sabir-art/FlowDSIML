@@ -11,6 +11,7 @@ import { publishDemo } from '../../lib/publish';
 import {
   liveVersion,
   myMailIsPublic,
+  invitesOf,
   publishAccess,
   recheckHtml,
   setPublishAccess,
@@ -149,6 +150,7 @@ export function PublishButton({
   const [mailPublic, setMailPublic] = useState(false);
   // Aucune démo publiée dans l'espace (lu avec la limite) : la ligne « messagerie grand public » ne vaut que là
   const [firstPub, setFirstPub] = useState(false);
+  const [invites, setInvites] = useState<number | null>(null);
   const domains = access?.mode === 'domain' ? (access.domains ?? []) : [];
   const toast = useToast();
   // AGENT-01 C2 : issue réelle du parcours, pour l'assistant qui l'a ouvert (publiée, ou non : contrôle bloquant,
@@ -197,6 +199,7 @@ export function PublishButton({
     setFirstPub(false);
     const [acc, mail] = await Promise.all([publishAccess(demo.id), myMailIsPublic()]);
     setAccess(acc.error ? null : acc.data);
+    setInvites(acc.data?.mode === 'invite' ? await invitesOf(demo.id) : null);
     // La ligne « messagerie grand public » ne concerne qu'une démo encore sans accès choisi ni publication
     setMailPublic(!mail.error && mail.data === true && !acc.data && demo.status !== 'published');
     setGdprOpen(true);
@@ -323,6 +326,8 @@ export function PublishButton({
         access={(access?.mode as Audience | undefined) ?? null}
         domains={domains}
         passwordSet={!!access?.password_changed_at}
+        invites={invites}
+        first={demo.status !== 'published' && !demo.current_version_id}
         allowed={rules.modes}
         mailPublic={mailPublic && firstPub}
         onQuiz={() => {

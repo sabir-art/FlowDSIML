@@ -4068,3 +4068,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Conséquence à 390 px : liste vide, « Nouvelle démo » de l'en-tête passe dans « ⋯ » (règle du 24/12 : sans bouton
   plein, aucune action dans la ligne). Celui de l'état vide est à l'écran.
 - Sandbox vide n'est pas touché : la règle vise Démos.
+
+## PB-02 à PB-04 : accès de départ d'une démo neuve (25/12)
+
+- Demande UX et chef (PB-03, D12) : quand les règles de l'espace interdisent le lien ouvert, une démo neuve naît en accès
+  permis et la fenêtre Publier coche cet accès. Migration 20261225130000.
+- Ordre décidé seul : par domaine (celui de l'auteur, hors messagerie grand public), sinon sur invitation. Si seul le mot
+  de passe est permis, rien n'est posé : il se choisit dans la fenêtre Publier.
+- Sans règle de l'espace, rien ne change : première démo par domaine (D20), les suivantes en lien.
+- Décidé seul : les brouillons jamais publiés suivent aussi quand les règles changent. Une démo publiée garde son accès.
+- Décidé seul : la base applique aussi ces règles à la première publication ; `regles_partage.test.sql` est aligné.
+- « Sur invitation » sans invité, ou « Par domaine » sans domaine : « Publier » attend, avec la raison.

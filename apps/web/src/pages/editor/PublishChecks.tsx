@@ -70,16 +70,24 @@ export function PublishChecks({
             <TriangleAlert aria-hidden="true" />
             {sum.pending ? (
               <span>
-                <Trans
-                  i18nKey="editor.gdpr.pending"
-                  count={sum.pending}
-                  values={{ count: sum.pending, steps: sum.pendingSteps.join(', ') }}
-                  components={{ strong: <strong /> }}
-                />{' '}
+                {/* PB-02 : une seule étape, son numéro est déjà dans le lien */}
+                {sum.pendingSteps.length > 1 ? (
+                  <Trans
+                    i18nKey="editor.gdpr.pending"
+                    count={sum.pending}
+                    values={{ count: sum.pending, steps: sum.pendingSteps.join(', ') }}
+                    components={{ strong: <strong /> }}
+                  />
+                ) : (
+                  t('editor.gdpr.pendingShort', { count: sum.pending })
+                )}
                 {first !== undefined && (
-                  <button type="button" className="mk-link-inline" onClick={() => onReview(first - 1)}>
-                    {t('editor.gdpr.review', { n: first })}
-                  </button>
+                  <>
+                    {' · '}
+                    <button type="button" className="mk-link-inline" onClick={() => onReview(first - 1)}>
+                      {t('editor.gdpr.review', { n: first })}
+                    </button>
+                  </>
                 )}
               </span>
             ) : (

@@ -85,6 +85,14 @@ export const publishAccess = (demoId: string) =>
     .select('mode, domains, ask_email, expires_at, password_changed_at')
     .eq('demo_id', demoId)
     .maybeSingle();
+/** Nombre de personnes invitées à une démo ; null si la lecture échoue (le serveur reste juge). */
+export const invitesOf = async (demoId: string): Promise<number | null> => {
+  const { count, error } = await supabase
+    .from('demo_access_invites')
+    .select('email', { count: 'exact', head: true })
+    .eq('demo_id', demoId);
+  return error ? null : (count ?? 0);
+};
 export const myMailIsPublic = () => supabase.rpc('my_mail_is_public');
 /** Accès choisi dans la fenêtre Publier ; le mot de passe et l'expiration déjà réglés sont gardés. */
 export const setPublishAccess = (

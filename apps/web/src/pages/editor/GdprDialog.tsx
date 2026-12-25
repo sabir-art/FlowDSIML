@@ -121,6 +121,8 @@ export function GdprDialog({
   access,
   domains = [],
   passwordSet = false,
+  invites = null,
+  first,
   allowed,
   mailPublic = false,
   fixedPages,
@@ -159,6 +161,10 @@ export function GdprDialog({
   domains?: string[];
   /** Un mot de passe est déjà enregistré pour cette démo. */
   passwordSet?: boolean;
+  /** Accès « Sur invitation » : nombre de personnes invitées ; null : pas lu. */
+  invites?: number | null;
+  /** Démo jamais publiée. */
+  first: boolean;
   /** L27-08 : accès permis par les règles de partage de l'espace. */
   allowed: readonly string[];
   /** D20 §3 cas B : adresse en messagerie grand public, la première démo n'a pas pu être réservée à un domaine. */
@@ -174,13 +180,20 @@ export function GdprDialog({
   const box = useRef<HTMLDivElement>(null);
   const check = useRef<HTMLInputElement>(null);
 
+  // Une démo déjà publiée garde son accès, même s'il n'est plus proposé ; une première publication suit les règles
+  const kept: Audience | null = first ? null : (access ?? 'link');
   const offReason = (a: Audience) => {
-    if (a === access) return null;
-    if (!publicEnabled && a !== 'domain') return t('editor.gdpr.disabledTitle');
-    return allowed.includes(a) ? null : t('rules.disabledByRules');
+    if (!publicEnabled && a !== 'domain' && a !== access) return t('editor.gdpr.disabledTitle');
+    return a === kept || allowed.includes(a) ? null : t('rules.disabledByRules');
   };
-  // À l'ouverture : l'accès actuel, sinon le premier permis
-  const preset: Audience = access ?? (offReason('link') && !offReason('password') ? 'password' : 'link');
+  // À l'ouverture : l'accès actuel (la base donne un accès permis à une démo neuve), sinon le premier permis
+  const now: Audience = access ?? 'link';
+  const preset: Audience =
+    offReason(now) && !offReason('link')
+      ? 'link'
+      : offReason(now) && !offReason('password')
+        ? 'password'
+        : now;
   const audience = choice ?? preset;
 
   useEffect(() => {
@@ -211,18 +224,28 @@ export function GdprDialog({
   const needsCheck = audience !== 'domain' && limit === null;
   const passwordOk =
     audience !== 'password' || password.length >= PASSWORD_MIN || (passwordSet && password.length === 0);
+  // Accès réservé, mais à personne pour l'instant : à compléter dans Partager › Accès
+  const nobody =
+    audience === 'domain' && !domains.length
+      ? t('access.dom.required')
+      : audience === 'invite' && invites === 0
+        ? t('access.inv.required')
+        : null;
   const why =
     limit !== null
       ? null
-      : !passwordOk
-        ? t('access.pwTooShort')
-        : needsCheck && !checked
-          ? t('editor.gdpr.why')
-          : null;
+      : nobody
+        ? nobody
+        : !passwordOk
+          ? t('access.pwTooShort')
+          : needsCheck && !checked
+            ? t('editor.gdpr.why')
+            : null;
   const ready = limit === null && !why && !offReason(audience);
   const submit = () => {
     if (!ready) {
-      if (limit === null) (passwordOk ? check.current : document.getElementById('acc-pw'))?.focus();
+      if (limit === null && !nobody)
+        (passwordOk ? check.current : document.getElementById('acc-pw'))?.focus();
       return;
     }
     onConfirm({
