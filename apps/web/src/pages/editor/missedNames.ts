@@ -7,7 +7,8 @@ import type { StepRow } from './types';
  * Démos enregistrées avant le 25/12 : la détection à la capture laissait passer les noms à accent ou à apostrophe
  * (« Élodie LEFÈVRE »). Le bilan de Publier relit donc les textes que l'éditeur a : titre et bulles de l'étape, copie
  * d'une page HTML. Le texte écrit dans une image ne se relit pas ; les boutons et liens relevés à la capture sont
- * traités avec leur boîte (detections.ts). Rien n'est envoyé ni enregistré.
+ * traités avec leur boîte (detections.ts). Aucun nom n'est envoyé ni
+ * enregistré : le bilan gardé à la publication ne reçoit que les numéros des étapes.
  */
 
 /**

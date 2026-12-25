@@ -96,6 +96,8 @@ export interface PublishPlan {
   /** null en accès par domaine (D20) : aucune case, le journal ne prétend pas qu'elle a été cochée. */
   ack: GdprAck | null;
   audience: Audience;
+  /** Étapes à revoir, telles que la fenêtre les montrait (numéros). */
+  pendingSteps: number[];
   /** Nouveau mot de passe ; null : celui déjà enregistré est gardé. */
   password: string | null;
 }
@@ -260,6 +262,7 @@ export function GdprDialog({
     onConfirm({
       ack: audience === 'domain' ? null : { reviewed: true, fictional: true },
       audience,
+      pendingSteps: sum.pendingSteps,
       password: audience === 'password' && password ? password : null,
     });
   };

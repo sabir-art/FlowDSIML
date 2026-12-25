@@ -45,7 +45,7 @@ const SHOTS = process.env.SHOTS_DIR;
     await install(page, s);
     await page.goto(`${APP}/#/demos/${s.tables.demos[0].id}/edit`);
     await page.getByRole('button', { name: 'Actions de l’étape 1' }).waitFor();
-    return { page, e1, e2 };
+    return { page, e1, e2, s };
   };
   const shot = async (page, nom) => {
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/donnees-${nom}${sfx}.png` });
@@ -204,6 +204,23 @@ const SHOTS = process.env.SHOTS_DIR;
     ok(
       /Aucune détection non floutée/.test(await bilan(page)),
       'page masquée dans l’éditeur : plus rien à signaler',
+    );
+    await page.context().close();
+  }
+
+  // ───────────────────────── 5. Le bilan gardé à la publication suit la fenêtre ─────────────────────────
+  {
+    const { page, s } = await ouvre([], [], (s, e1, e2) => {
+      e2.title = 'Fiche de Zoé D’ALMEIDA';
+    });
+    await page.locator('[data-ed-publish], .publish-wrap button').first().click();
+    const d = page.locator('dialog.gdpr-dialog[open]');
+    await d.getByRole('checkbox').check();
+    await d.getByRole('button', { name: 'Publier', exact: true }).click();
+    await jusqua(() => s.lastAck);
+    ok(
+      JSON.stringify(s.lastAck?.pendingSteps) === '[2]' && !JSON.stringify(s.lastAck).includes('ALMEIDA'),
+      `journal : le numéro de l’étape, jamais le nom (${JSON.stringify(s.lastAck)})`,
     );
     await page.context().close();
   }

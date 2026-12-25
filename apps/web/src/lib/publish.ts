@@ -247,9 +247,14 @@ export async function publishDemo(
    *  « Par domaine e-mail » (D20 : la démo ne sort pas du domaine, aucune case). */
   ack: { reviewed: true; fictional: true } | null,
   onProgress?: (done: number, total: number) => void,
+  /** Étapes signalées par la fenêtre Publier (numéros), ajoutées au bilan gardé par la base. */
+  pendingSteps: readonly number[] = [],
 ): Promise<PublishResult> {
   await ensureFrame(demoId);
-  const { data, error } = await supabase.rpc('publish_demo', { p_demo: demoId, p_ack: ack });
+  const { data, error } = await supabase.rpc('publish_demo', {
+    p_demo: demoId,
+    p_ack: pendingSteps.length ? { ...ack, pendingSteps: [...pendingSteps] } : ack,
+  });
   if (error) throw error;
   const res = data as unknown as PublishResult;
   // L28 035 : le manifeste enregistré porte les voix off (ajoutées par la base) ; pistes copiées en plus

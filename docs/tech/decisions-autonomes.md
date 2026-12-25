@@ -4319,8 +4319,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : seuls les noms que l'ancienne détection ne voyait pas sont redits. Un nom déjà repéré, puis gardé exprès par
   l'auteur, ne revient pas à chaque publication.
 - Limite : dans une capture image, un nom écrit hors d'un bouton ou d'un lien ne se retrouve pas (il n'y a que des pixels).
-- Limite : le bilan gardé par la base à la publication (`private.pii_open`) ne compte pas ces noms.
-- Tests : `missedNames.test.ts`, `detections.test.ts`, `e2e/donnees-reperees.e2e.cjs` (partie 4).
+- Le bilan gardé à la publication suit la fenêtre (accord du chef, migration `20261225190000`). La base n'a pas le texte des
+  pages : la fenêtre lui envoie les numéros des étapes à revoir, jamais un nom ; la base les ajoute aux siens.
+- Tests : `missedNames.test.ts`, `detections.test.ts`, `e2e/donnees-reperees.e2e.cjs` (partie 4),
+  `bilan_noms_oublies.test.sql`.
 
 ## Page vivante : passage à la copie fixe sans écran blanc (25/12, demande UX)
 

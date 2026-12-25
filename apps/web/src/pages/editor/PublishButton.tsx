@@ -293,8 +293,11 @@ export function PublishButton({
         }
       }
       await applyAccess(plan);
-      const res = await publishDemo(demo.id, ack, (d, total) =>
-        setProgress(`${Math.round((d / total) * 100)}\u00a0%`),
+      const res = await publishDemo(
+        demo.id,
+        ack,
+        (d, total) => setProgress(`${Math.round((d / total) * 100)}\u00a0%`),
+        plan.pendingSteps,
       );
       // Seule la ligne de la démo change (statut, version en ligne) : pas de rechargement de l'éditeur, qui
       // remonterait les panneaux (conversation de l'assistant comprise)
