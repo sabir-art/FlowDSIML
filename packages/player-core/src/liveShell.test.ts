@@ -38,7 +38,7 @@ describe('coque de la page vivante', () => {
   });
 
   it('chaque adresse admise l’est aussi dans la copie fixe', () => {
-    for (const u of FRAME_SOURCES) expect(allowedFrame(`${u}?x=1`), u).not.toBeNull();
+    for (const u of FRAME_SOURCES) expect(allowedFrame(`${u}?q=x&output=embed`), u).not.toBeNull();
   });
 
   it('la couche se recopie dans un document sans en casser la lecture (ni commentaire, ni fin de script)', () => {

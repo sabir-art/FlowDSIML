@@ -2,7 +2,7 @@
 // déjà assainie par l'extension ; on ne lui fait pas confiance : tout ce qui peut exécuter du code,
 // charger un contenu tiers ou garder une saisie est retiré à nouveau. Bibliothèque sanitize-html (MIT).
 import sanitizeHtml from 'npm:sanitize-html@2.18.1';
-import { VIDEO_MARK, videoMark } from './embedFrame.ts';
+import { DECOR_MARK, VIDEO_MARK, videoMark } from './embedFrame.ts';
 import { isExternal } from './security.ts';
 
 export const MAX_BYTES = 10 * 1024 * 1024;
@@ -149,7 +149,7 @@ export function sanitizePage(
 
 /** Marque vide d'une vidéo, telle que sanitizePage l'écrit : le seul cadre qui peut rester. */
 const EMPTY_MARK = new RegExp(
-  `<iframe ${VIDEO_MARK}(?:="")?(?: (?:class|style|width|height)="[^"<>]*")*></iframe>`,
+  `<iframe ${VIDEO_MARK}(?:="(?:${DECOR_MARK})?")?(?: (?:class|style|width|height)="[^"<>]*")*></iframe>`,
   'g',
 );
 /** Dernier garde-fou : rien d'exécutable ne doit rester. */

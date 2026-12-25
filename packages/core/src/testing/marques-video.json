@@ -73,5 +73,25 @@
     "nom": "frame et object : retirés",
     "html": "<object data=\"https://www.youtube.com/embed/aB3_-xYz012\" data-tc-video=\"\"></object><embed src=\"https://www.youtube.com/embed/aB3_-xYz012\" data-tc-video=\"\">",
     "attendu": ""
+  },
+  {
+    "nom": "vidéo de fond, par ses réglages",
+    "html": "<iframe src=\"https://www.youtube.com/embed/aB3_-xYz012?controls=0&amp;autoplay=1&amp;loop=1\" width=\"9\"></iframe>",
+    "attendu": "<iframe data-tc-video=\"fond\" width=\"9\"></iframe>"
+  },
+  {
+    "nom": "vidéo de fond, cachée par la page",
+    "html": "<iframe src=\"https://www.youtube.com/embed/aB3_-xYz012\" aria-hidden=\"true\"></iframe><iframe src=\"https://www.youtube.com/embed/aB3_-xYz012\" tabindex=\"-1\"></iframe>",
+    "attendu": "<iframe data-tc-video=\"fond\"></iframe><iframe data-tc-video=\"fond\"></iframe>"
+  },
+  {
+    "nom": "marque de fond seule",
+    "html": "<iframe data-tc-video=\"fond\" class=\"a\"></iframe>",
+    "attendu": "<iframe data-tc-video=\"fond\" class=\"a\"></iframe>"
+  },
+  {
+    "nom": "marque de valeur inconnue",
+    "html": "<iframe data-tc-video=\"x&quot; onload=&quot;fuite()\"></iframe>",
+    "attendu": "<iframe data-tc-video=\"\"></iframe>"
   }
 ]

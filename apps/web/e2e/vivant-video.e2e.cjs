@@ -485,6 +485,59 @@ const simule = (r) =>
     await ctx.close();
   });
 
+  // ───────────────────────── Vidéo de fond (spec §9) ─────────────────────────
+  await cas('vidéo de fond', async () => {
+    const Y = `https://www.youtube-nocookie.com/embed/${ID}`;
+    const taille = 'width="400" height="225"';
+    const html = `<!doctype html><html lang="fr"><head><title>Accueil</title><style>.fond iframe{pointer-events:none}.voile{pointer-events:none}</style></head><body><h1>Accueil</h1><p>Écran capturé de la page</p>
+      <div id="sous"><iframe id="reglages" ${taille} src="${Y}?playsinline=1&amp;rel=0&amp;controls=0&amp;loop=1"></iframe></div>
+      <div class="fond"><iframe id="css" ${taille} src="${Y}"></iframe></div>
+      <div class="voile"><iframe id="parent" ${taille} src="${Y}"></iframe></div>
+      <div style="position:relative;overflow:hidden;width:600px;height:150px"><iframe id="couvre" src="${Y}" style="position:absolute;top:50%;left:50%;width:600px;height:338px;transform:translate(-50%,-50%)"></iframe></div>
+      <div style="overflow:hidden;width:400px;height:225px"><iframe id="v0" ${taille} style="border:0" src="${Y}"></iframe></div>
+      <script data-fd-script="s1"></script></body></html>`;
+    const code = `var f = document.createElement('iframe'); f.id = 'script'; f.width = 400; f.height = 225; f.src = '${Y}'; f.tabIndex = -1; document.body.appendChild(f);`;
+    const { p, ctx, page } = await demarre(b, simule, code, { html });
+    await p.waitForTimeout(600);
+    const lu = await page.evaluate(() =>
+      ['reglages', 'css', 'parent', 'script', 'couvre', 'v0'].map((id) => {
+        const e = document.getElementById(id);
+        const g = (k) => Element.prototype.getAttribute.call(e, k);
+        return {
+          id,
+          uni:
+            /<title><\/title>/.test(g('srcdoc')) &&
+            /#1f2937/.test(g('srcdoc')) &&
+            /<body><\/body>/.test(g('srcdoc')),
+          cache: g('aria-hidden') === 'true' && g('tabindex') === '-1',
+          clic: getComputedStyle(e).pointerEvents,
+        };
+      }),
+    );
+    for (const x of lu.slice(0, 5))
+      ok(x.uni && x.cache && x.clic === 'none', `décor (${x.id}) : fond uni, caché, sans clic`);
+    ok(
+      !lu[5].uni && !lu[5].cache && lu[5].clic === 'auto',
+      'vidéo normale de la même page : « Lire la vidéo »',
+    );
+    ok(
+      await page.evaluate(() => {
+        const r = document.getElementById('reglages').getBoundingClientRect();
+        return document.elementFromPoint(r.x + 50, r.y + 50)?.id === 'sous';
+      }),
+      'le clic passe à travers le décor, vers la page',
+    );
+    await photo(p, 'video-fond');
+    await p.setViewportSize({ width: 390, height: 800 });
+    await p.locator('.p-vbtn-main').waitFor();
+    ok(
+      (await p.locator('.p-vbtn-main').innerText()).trim() === 'Lire la vidéo',
+      'bouton du lecteur : les décors ne comptent pas',
+    );
+    ok(p.video.length === 0, `aucune requête vers le service (${p.video.join(', ')})`);
+    await ctx.close();
+  });
+
   // ───────────────────────── Vidéo qui ne charge pas ─────────────────────────
   await cas('vidéo qui ne charge pas', async () => {
     const { p, ctx, cadre } = await demarre(b, () => undefined);

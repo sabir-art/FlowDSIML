@@ -264,6 +264,21 @@ Deno.test(
       'src="https://app.example.com/interne"',
     ])
       assertEquals(rendu(`<iframe ${x}></iframe>`), '', x);
+    assertEquals(
+      rendu(
+        '<iframe src="https://maps.google.com/maps?q=Lyon&amp;hl=fr&amp;z=9&amp;output=embed" width="9" name="n"></iframe>',
+      ),
+      '<iframe src="https://www.google.com/maps?q=Lyon&amp;z=9&amp;output=embed" width="9"></iframe>',
+      'ancienne forme de Google Maps',
+    );
+    assertEquals(rendu('<iframe src="https://maps.google.com/maps?q=Lyon"></iframe>'), '');
+    assertEquals(
+      rendu(
+        `<iframe src="https://www.youtube.com/embed/${ID}" aria-hidden="true" tabindex="-1" width="9"></iframe>`,
+      ),
+      `<iframe src="${YT}${ID}?controls=0&amp;loop=1" width="9"></iframe>`,
+      'vidéo de fond : dite par son adresse canonique',
+    );
     // Balise non fermée : retirée, même vers une adresse admise
     assert(!/<iframe/.test(rendu(`<iframe src="https://www.youtube.com/embed/${ID}">`)));
   },

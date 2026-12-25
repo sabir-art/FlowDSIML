@@ -1,8 +1,8 @@
 /**
  * Lecture vivante : cadres enfants de la page rejouée, adresses admises et garde (D16, lot A ; voir liveShell.ts).
  */
-import { EMBED_RULES, embedWith } from '@flowdsiml/core';
-import { MAX_VIDEOS, VIDEO_NOTE, VIDEO_OFF_NOTE } from './liveVideo';
+import { EMBED_RULES, embedWith, isBackdrop } from '@flowdsiml/core';
+import { MAX_VIDEOS, VIDEO_DECOR_NOTE, VIDEO_NOTE, VIDEO_OFF_NOTE } from './liveVideo';
 
 // ───────────────────────── Cadres capturés ─────────────────────────
 
@@ -75,7 +75,7 @@ const inScript = (v: string) => JSON.stringify(v).replace(/<\//g, '<\\/');
 export const LIVE_FRAMES = `function (abs, headOf, kept, key, up) {
   function none() { return { notes: 0, videos: 0 }; }
   if (typeof HTMLIFrameElement === 'undefined') return none;
-  var NOTE = ${JSON.stringify(FRAME_NOTE)}, VIDEO = ${inScript(VIDEO_NOTE)}, OFF = ${JSON.stringify(VIDEO_OFF_NOTE)};
+  var NOTE = ${JSON.stringify(FRAME_NOTE)}, VIDEO = ${inScript(VIDEO_NOTE)}, OFF = ${JSON.stringify(VIDEO_OFF_NOTE)}, DECOR = ${JSON.stringify(VIDEO_DECOR_NOTE)};
   var embed = ${embedWith.toString()}, RULES = ${JSON.stringify(EMBED_RULES)}, ids = new WeakMap(), written = [], asker = null, inner = new WeakMap(), told = '', planned = 0;
   // Un encart montré ou masqué par la page (onglet, menu) change de taille
   var sized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(function () { plan(); });
@@ -144,8 +144,24 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key, up) {
     // Carte : sous son adresse canonique, la seule que la coque admet
     var f1 = embed(RULES, href);
     if (f1 && f1.kind === 'map') { drop(el); a.map = f1.src; set0.call(el, 'src', f1.src); return; }
+    if (f1 && f1.decor) { decorate(el); return; }
     if (f1 && f1.service === 'youtube' && f1.id) { ids.set(el, f1.id); put(el, VIDEO); return; }
     put(el, f1 ? OFF : NOTE);
+  }
+  // Vidéo de fond (spec vivant-video §9) : un décor, hors de toute liste ; le clic va à la page
+  function decorate(el) {
+    set0.call(el, 'aria-hidden', 'true'); set0.call(el, 'tabindex', '-1');
+    el.style.setProperty('pointer-events', 'none', 'important');
+    put(el, DECOR);
+  }
+  /** Décor que son adresse ne dit pas : caché par la page, ou sans clic (hérité d'un parent, connu une fois affiché). */
+  var backdrop = ${isBackdrop.toString()};
+  function decors() {
+    written.forEach(function (el) {
+      var d = done.get(el);
+      if (!el.isConnected || (d !== VIDEO && d !== OFF)) return;
+      if (get0.call(el, 'aria-hidden') === 'true' || get0.call(el, 'tabindex') === '-1' || backdrop(el)) decorate(el);
+    });
   }
   /** Retire le contenu que la garde avait posé. */
   function drop(el) { if (done.has(el)) { done.delete(el); el.removeAttribute('srcdoc'); } }
@@ -199,6 +215,7 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key, up) {
   // Vidéos visibles, dans l'ordre de la page (cadres enfants compris), dites au lecteur dès qu'elles changent
   function plan() { clearTimeout(planned); planned = setTimeout(tell, 100); }
   function tell() {
+    decors();
     var l = [];
     written.filter(seen).sort(function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; }).forEach(function (el) {
       if (done.get(el) === VIDEO) l.push(ids.get(el)); else if (inner.has(el)) l = l.concat(inner.get(el));
@@ -209,7 +226,9 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key, up) {
     up.postMessage({ fd: 1, t: 'videos', ids: l }, '*');
   }
   /** Encarts qui se voient (mêmes seuils que l'encart) : contenus non affichés d'un côté, vidéos à lire de l'autre. */
+  addEventListener('load', function () { plan(); });
   return function () {
+    decors();
     var n = none();
     written.forEach(function (el) {
       if (!seen(el)) return;
