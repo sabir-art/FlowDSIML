@@ -4,6 +4,7 @@
  * filtres eq/is/in/ilike, embed members → workspaces, insert/update/delete, quelques RPC, Storage.
  * Ce n'est PAS un substitut aux tests pgTAP (RLS) : il valide l'interface.
  */
+const { installe } = require('./_calme.cjs');
 const fs = require('fs');
 /** r093 : colonnes lisibles par un membre connecté (grant select (…) dans supabase/migrations). */
 const COLUMN_GRANTS = {
@@ -473,7 +474,14 @@ function matches(row, key, op, val) {
   }
 }
 
+/**
+ * FAKE_LATENCY_MS=800 : chaque réponse attend ce délai, comme sur un réseau lent. Sert à débusquer les tests qui lisent
+ * l'écran avant la fin d'un chargement (méthode : docs/tech/ci-etapes-rouges.md). 0 par défaut.
+ */
+const LATENCY = Number(process.env.FAKE_LATENCY_MS) || 0;
+
 async function install(page, state = seed()) {
+  installe(page, HOST);
   const png = fs.readFileSync(path.join(__dirname, 'fixture.png'));
   const t = state.tables;
   currentUserId = state.user?.id ?? null;
@@ -527,6 +535,7 @@ async function install(page, state = seed()) {
           'access-control-allow-methods': '*',
         },
       });
+    if (LATENCY) await new Promise((r) => setTimeout(r, LATENCY));
     const body =
       req.postData() && (req.headers()['content-type'] || '').includes('json')
         ? JSON.parse(req.postData())
@@ -2353,6 +2362,25 @@ async function install(page, state = seed()) {
             return json(route, 400, { message: `BEFORE_AFTER_INCOMPLETE:${baBad + 1}`, code: 'P0001' });
           const versionId = crypto.randomUUID();
           const number = t.demo_versions.filter((v) => v.demo_id === d.id).length + 1;
+          // Page HTML, comme publish_demo : nom tiré des opérations, copie fixe seule si un contenu est masqué
+          const htmlPub = (s) => {
+            const ops = (s.html_ops || []).map(({ before: _avant, ...o }) => o);
+            const kinds = ['blur', 'mask', 'hide', 'remove', 'text', 'image', 'chart'];
+            const baked = ops.filter((o) => kinds.includes(o.op));
+            const md5 = (x) => require('crypto').createHash('md5').update(x).digest('hex');
+            return {
+              url: `assets/${s.id}-h-${md5(s.html_path + (baked.length ? JSON.stringify(baked) : ''))}.html`,
+              ops,
+              title: s.html_meta?.title || '',
+              viewport: s.html_meta?.viewport || null,
+              links: [],
+              live:
+                s.html_live_path && !ops.some((o) => kinds.includes(o.op))
+                  ? { url: `assets/${s.id}-l-${md5(s.html_live_path)}.json` }
+                  : null,
+              fixed: ops.some((o) => kinds.includes(o.op)) || s.html_meta?.liveSkip === 'masked',
+            };
+          };
           // Images ajoutées visibles ; la copie publiée change de nom avec elles (comme publish_demo)
           const visibleImages = (s) => (s.options?.images || []).filter((i) => !i.hidden);
           const pubName = (s) =>
@@ -2387,6 +2415,9 @@ async function install(page, state = seed()) {
               })),
             allowedEmbedOrigins: d.settings.allowedEmbedOrigins || [],
             trackUrl: null,
+            // Comme publish_demo : type de démo et réglages du Sandbox
+            kind: d.kind || 'guided',
+            sandbox: d.kind === 'sandbox' ? d.sandbox : null,
             steps: steps.map((s) => ({
               id: s.id,
               chapterId: null,
@@ -2394,6 +2425,7 @@ async function install(page, state = seed()) {
               image: s.image_path
                 ? { url: `assets/${pubName(s)}.webp`, width: s.image_width, height: s.image_height }
                 : null,
+              html: s.kind === 'html' && s.html_path ? htmlPub(s) : null,
               // Comme publish_demo : recadrage, et images ajoutées réduites à leur place et à leur
               // texte alternatif (elles sont incrustées par l'app, leur chemin n'est jamais publié)
               ...(s.options?.crop || visibleImages(s).length
@@ -2472,6 +2504,18 @@ async function install(page, state = seed()) {
               ...steps
                 .filter((s) => s.kind === 'before_after' && s.before_image_path)
                 .map((s) => ({ from: s.before_image_path, to: `${d.id}/assets/${s.id}-b.webp` })),
+              // A8 et Sandbox v2 : page HTML, et son enregistrement s'il est publié
+              ...steps
+                .filter((s) => s.kind === 'html' && s.html_path)
+                .flatMap((s) => {
+                  const h = htmlPub(s);
+                  return [
+                    { from: s.html_path, to: `${d.id}/${h.url}`, bucket: 'html' },
+                    ...(h.live
+                      ? [{ from: s.html_live_path, to: `${d.id}/${h.live.url}`, bucket: 'html_live' }]
+                      : []),
+                  ];
+                }),
             ],
           });
         }

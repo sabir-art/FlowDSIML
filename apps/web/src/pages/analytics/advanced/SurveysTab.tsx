@@ -128,12 +128,13 @@ export function SurveysTab({
       </p>
     </div>
   );
+  // Même enveloppe pendant le chargement : la liste ouverte ne se referme pas à l'arrivée des résultats
   if (!res)
     return (
-      <>
+      <div className="l19">
         {picker}
         <Loading />
-      </>
+      </div>
     );
   const stepNo = (id: string) => (res.steps.get(id)?.position ?? -1) + 1;
   const empty = !res.ab.length && !res.questions.length && !res.choices.length;

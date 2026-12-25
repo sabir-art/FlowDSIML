@@ -1,21 +1,29 @@
 /**
  * r076 (retours du propriétaire du 16/12) : la page vivante a-t-elle rendu l'écran capturé ? Une application
  * protégée (session gardée dans le navigateur de l'auteur, jamais publiée) rejouée sans session montre une page
- * blanche ou sa page de connexion. Le lecteur montre alors la copie fixe, en silence pour le visiteur.
- * La page envoie son état ({ t: 'health' }) toutes les 300 ms jusqu'à 2,5 s après son chargement : son texte, et si
- * elle a quitté son adresse sans action du visiteur. Une redirection seule ne suffit pas (une application peut aller
+ * blanche ou sa page de connexion. Le lecteur garde alors la copie fixe.
+ * La page envoie son état ({ t: 'health' }) toutes les 300 ms jusqu'à 6 s après son chargement : son texte, si elle
+ * montre un champ de mot de passe, et si elle a quitté son adresse sans action du visiteur. Une redirection seule ne suffit pas (une application peut aller
  * de /app à /app/home sans rien perdre) : ce sont les mots affichés qui décident.
  * Recette UX r076 (P2) : le lecteur montre d'abord la copie fixe ; la page vivante, chargée dessous et invisible,
- * prend sa place dès qu'elle a rendu l'écran, sinon elle est retirée à 2,5 s.
+ * prend sa place dès qu'elle a rendu l'écran, sinon elle est retirée à 6 s (spec UX vivant-repli §2).
  */
 
 /** Dernière mesure, en ms (la page a fini ses premiers appels et son rendu). */
-export const LIVE_HEALTH_DELAY = 2500;
+export const LIVE_HEALTH_DELAY = 6000;
+/** Temps laissé aux cadres d'une page vivante, en ms : un cadre capturé encore vide montre sa copie fixe. */
+export const LIVE_CHILD_DELAY = 2500;
 /** Intervalle des mesures, en ms. */
 export const LIVE_HEALTH_EVERY = 300;
 
-/** Part minimale des mots de la copie fixe que la page vivante doit montrer. */
-export const LIVE_MIN_SHARE = 0.5;
+/**
+ * Part minimale des mots de la copie fixe que la page vivante doit montrer. Banc de dix vrais sites (25/12) : 83 à 100 %
+ * quand la page est juste, 0 à 66 % quand elle montre une erreur ou un autre écran (le menu commun suffit à passer 50 %).
+ */
+export const LIVE_MIN_SHARE = 0.8;
+
+/** Texte comparé, au plus, en caractères : le même plafond des deux côtés, une longue page reste comparable. */
+export const LIVE_TEXT_MAX = 200000;
 
 /** En dessous de ce nombre de mots, la copie fixe est trop pauvre pour juger : la page vivante reste. */
 export const LIVE_MIN_WORDS = 10;
@@ -43,11 +51,11 @@ export function htmlText(html: string): string {
   const out: string[] = [];
   const walk = d.createTreeWalker(d.body, 4);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) out.push(n.nodeValue ?? '');
-  return out.join(' ');
+  return out.join(' ').slice(0, LIVE_TEXT_MAX);
 }
 
 /**
- * Faut-il montrer la copie fixe ? Oui si la page vivante montre moins de la moitié des mots de la copie fixe (page
+ * Faut-il montrer la copie fixe ? Oui si la page vivante ne montre pas assez des mots de la copie fixe (page
  * blanche, page de connexion, à la même adresse ou après une redirection). Copie fixe trop pauvre pour juger : la
  * redirection sans action du visiteur décide seule.
  */

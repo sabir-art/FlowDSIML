@@ -123,6 +123,7 @@ export function GdprDialog({
   limit = null,
   domains = [],
   mailPublic = false,
+  fixedPages,
 }: {
   open: boolean;
   steps: (Pick<StepRow, 'blurs' | 'element_meta'> &
@@ -156,6 +157,8 @@ export function GdprDialog({
   domains?: string[];
   /** D20 §3 cas B : adresse en messagerie grand public, la première démo n'a pas pu être réservée à un domaine. */
   mailPublic?: boolean;
+  /** Spec vivant-repli §9 : avis « n pages s'afficheront en copie fixe » (Sandbox), sous « À compléter ». */
+  fixedPages?: ReactNode;
 }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
@@ -299,6 +302,7 @@ export function GdprDialog({
           <div className="dialog-body stack">
             {headBox}
             {todoBox}
+            {fixedPages}
             <p>{t(one ? 'publish.domainBody' : 'publish.domainBodyMany', dom)}</p>
             <p className="gdpr-restrict gdpr-links">
               <button type="button" className="mk-link-inline" data-switch onClick={() => toggle(true)}>
@@ -359,6 +363,7 @@ export function GdprDialog({
             {/* PLAN-01 §2 : limite atteinte, l'alerte remplace l'encart de tête ; republier n'est pas concerné */}
             {headBox}
             {todoBox}
+            {fixedPages}
             <p>{t('editor.gdpr.body')}</p>
             <ul className="gdpr-summary">
               <li>

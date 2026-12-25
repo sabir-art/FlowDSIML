@@ -118,7 +118,7 @@ const sp = (s) => (s || '').replace(/[\u202f\u00a0]/g, ' ').trim();
     sim.delay = 800;
     await allow(page).click();
     const busy = page.getByRole('button', { name: 'Autoriser' });
-    await busy.waitFor();
+    await busy.attendreBrut();
     ok(
       (await busy.getAttribute('aria-busy')) === 'true' &&
         (await page
@@ -191,7 +191,7 @@ const sp = (s) => (s || '').replace(/[\u202f\u00a0]/g, ' ').trim();
     });
     await slow.page.goto(`${APP}/#/legal/terms`);
     await slow.page.goto(`${APP}/#${HERE}`);
-    await slow.page.getByText('Vérification de la demande…').waitFor();
+    await slow.page.getByText('Vérification de la demande…').attendreBrut();
     ok(true, 'état 1 : « Vérification de la demande… » quand elle dure');
     await shot(slow.page, '01-verification');
     await h1(slow.page, 'Extension introuvable dans ce navigateur');

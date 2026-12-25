@@ -385,7 +385,17 @@ const live = (n) => ({
   // ===== L19-03 : sondages et tests =====
   await page.locator('.an-more').click();
   await page.getByRole('menuitem', { name: 'Sondages et tests' }).click();
-  await pick(page.getByLabel('Sondages de la démo'), DEMO);
+  // La liste ouverte pendant le chargement reste ouverte quand les résultats arrivent
+  const sondages = page.getByLabel('Sondages de la démo');
+  await sondages.attendreBrut();
+  await sondages.click();
+  const liste = page.locator('.fd-sel-pop [role="listbox"]');
+  await liste.attendreBrut();
+  await page.waitForLoadState('networkidle');
+  await page.calme();
+  ok(await liste.isVisible(), 'liste des démos ouverte pendant le chargement : elle reste ouverte');
+  await page.keyboard.press('Escape');
+  await pick(sondages, DEMO);
   await page.getByRole('heading', { name: 'Test A/B · étape 3' }).waitFor();
   ok(new URL(page.url().replace('#/', '')).searchParams.get('tab') === 'tests', 'onglet gardé dans l’URL');
   // L19 : la signature filtrée est toujours appelée (p_source null : toutes les sources)
@@ -565,6 +575,7 @@ const live = (n) => ({
   await page.getByRole('button', { name: 'Nouvelle alerte' }).click();
   const dlg = page.getByRole('dialog', { name: 'Nouvelle alerte' });
   await pick(dlg.getByLabel('Quand'), 'completion_below');
+  await page.calme();
   ok((await dlg.getByLabel('Seuil (%)').count()) === 1, 'seuil en % pour la complétion');
   ok((await dlg.getByText('hooks.acme.example').count()) === 1, 'webhook abonné : domaine affiché');
   ok((await dlg.getByRole('checkbox', { name: /E-mail/ }).count()) === 0, 'e-mail absent (r113)');

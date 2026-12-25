@@ -9,6 +9,7 @@ export * from './brand';
 export * from './glossary';
 export * from './videoTimeline';
 export * from './htmlOps';
+export * from './htmlBake';
 export * from './htmlSanitize';
 export * from './htmlReview';
 export * from './embedFrame';

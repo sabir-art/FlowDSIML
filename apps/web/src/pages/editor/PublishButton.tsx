@@ -24,6 +24,8 @@ import { publishBlocker } from './publishBlocker';
 import { publishDiff, type PublishDiff } from './publishDiff';
 import { deadLinks } from './html/sandboxGraph';
 import { guideRows, guideStepsOf } from './html/sandboxGuide';
+import { FixedPagesNote } from './html/FixedPagesNote';
+import { useHeldPages } from './html/heldPages';
 import { buildDraftManifest, sandboxOf } from './draftManifest';
 import { asSettings } from './types';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
@@ -148,6 +150,7 @@ export function PublishButton({
   // AGENT-01 C2 : issue réelle du parcours, pour l'assistant qui l'a ouvert (publiée, ou non : contrôle bloquant,
   // dialogue fermé, échec). Sans écouteur, l'événement est sans effet.
   const publishing = useRef(false);
+  const heldState = useHeldPages(editor);
   const report = (published: boolean) =>
     window.dispatchEvent(
       new CustomEvent('fd:publish-result', {
@@ -290,6 +293,19 @@ export function PublishButton({
         todo={todo}
         diff={diff ?? undefined}
         limit={limit}
+        fixedPages={
+          gdprOpen &&
+          demo.kind === 'sandbox' && (
+            <FixedPagesNote
+              steps={editor.steps}
+              {...heldState}
+              onOpen={(i) => {
+                setGdprOpen(false);
+                onReviewStep?.(i);
+              }}
+            />
+          )
+        }
         domains={domains}
         mailPublic={mailPublic && firstPub}
         onQuiz={() => {

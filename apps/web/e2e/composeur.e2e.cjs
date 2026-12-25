@@ -314,7 +314,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
     await field.focus();
     await field.press('Enter');
     const stop = panel.getByRole('button', { name: 'Arrêter la réponse' });
-    await stop.waitFor();
+    await stop.attendreBrut();
     ok(!(await field.isDisabled()), 'assistant : champ modifiable pendant la réponse');
     ok(
       (await panel.locator('.ai-as-msg button', { hasText: 'Arrêter' }).count()) === 0,

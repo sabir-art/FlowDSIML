@@ -66,6 +66,7 @@ import { Canvas, type Tool } from './Canvas';
 import { PreviewSwitch, useVarText } from './vars/varPreview';
 import { LiveFixedBand, LiveNotesBand } from './html/LiveFixedBand';
 import { useLiveCheck } from './html/liveCheck';
+import { useHeldPages } from './html/heldPages';
 import { SandboxPlan } from './html/SandboxPlan';
 import { ChecklistPreview } from './ChecklistPreview';
 import { BrowserBar } from './capture/BrowserBar';
@@ -437,6 +438,9 @@ export function EditorPage() {
   // r076 : la page vivante de l'étape montre-t-elle l'écran capturé ? (bande « Cette page demande une connexion »).
   // Sandbox seulement : une démo HTML guidée montre toujours la copie fixe (spec html-guidee-copie-fixe)
   const liveCheck = useLiveCheck(editor, sandbox ? step : undefined);
+  // Spec vivant-repli §9 : page retenue parce que son code contient un texte masqué sur une autre page
+  const { held } = useHeldPages(editor);
+  const heldBy = step && held.has(step.id) ? editor.steps.findIndex((s) => s.id === held.get(step.id)) : null;
   // EXT-02 §6.3 : projecteur libre de la démo (aperçu dans le canevas quand l'outil est ouvert)
   const freeSpot = freeSpotlightOf(asSettings(editor.demo?.settings));
   // MEDIA-01 : remplacer la capture d'une étape (menu, bouton du panneau, dépôt sur la carte ou le canevas)
@@ -1486,7 +1490,16 @@ export function EditorPage() {
                       }
                     />
                     {/* r076 : page qui demande une connexion, le lecteur montrera sa copie fixe */}
-                    {liveCheck.fixed && <LiveFixedBand />}
+                    {(liveCheck.fixed || heldBy !== null) && (
+                      <LiveFixedBand
+                        why={liveCheck}
+                        other={
+                          heldBy === null
+                            ? undefined
+                            : { title: editor.steps[heldBy]?.title, open: () => setIndex(heldBy) }
+                        }
+                      />
+                    )}
                     <LiveNotesBand kind="externalNotes" count={liveCheck.notes} />
                     <LiveNotesBand kind="videoNotes" count={liveCheck.videos} />
                     <div className="frame fd-player-scope">

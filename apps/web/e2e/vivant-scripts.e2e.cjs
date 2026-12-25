@@ -133,6 +133,28 @@ const CHARGEUR = `
     await ctx.close();
   }
 
+  // ───────────────────────── Routeur et chargeur qui lisent leurs balises ─────────────────────────
+  // Vrais sites du 25/12 : un routeur (Vue) prend la <base> pour la racine du site ; un chargeur (Ant Design Pro) lit
+  // l'adresse de sa balise, et redemande un script dont il ne trouve pas la balise
+  recu.length = 0;
+  {
+    const code = `${CHARGEUR.split('var mods')[0]}
+       var racine = document.querySelector('base').getAttribute('href') || '/';
+       dire('racine ' + racine + ', page ' + location.pathname);
+       var moi = document.currentScript.getAttribute('src');
+       dire('balise ' + moi + ' ' + document.querySelectorAll('script[src="' + moi + '"]').length);`;
+    const { p, ctx } = await ouvre(b, SITE, code, {
+      scripts: [{ id: 's1', source: `${SITE}/js/principal.js`, category: 'page', code }],
+    });
+    ok(
+      await texte(p, 'racine /, page /accueil'),
+      'un routeur lit la racine du site, pas l’adresse de la page',
+    );
+    ok(await texte(p, 'balise /js/principal.js 1'), 'un script retrouve sa balise par son adresse d’origine');
+    ok(recu.length === 0, `aucune requête vers le site (${recu.join(', ')})`);
+    await ctx.close();
+  }
+
   await b.close();
   temoin.close();
 })().catch((e) => {

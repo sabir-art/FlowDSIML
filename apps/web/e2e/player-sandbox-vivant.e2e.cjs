@@ -5,11 +5,11 @@
  *  - page vivante sans CSP, adresse de base = adresse d'origine ; tous les scripts s'exécutent (D16) ;
  *  - application à page unique : liste chargée par fetch (réponse relevée sur l'AUTRE page de la démo :
  *    réponses de toute la démo), fiche par route interne ;
- *  - lecture non enregistrée : tentée sur le vrai site (D16) ;
+ *  - lecture non enregistrée : rien ne sort, la page reçoit un 404 vide (décision du 25/12) ;
  *  - lien vers une page capturée : le lecteur change d'étape ; formulaire : validation, envoi (succès
  *    fictif), retour : formulaire vide (page rechargée, stockage neuf) ;
  *  - enregistrement illisible : page inerte (repli) ;
- *  - aucune écriture (POST…) ne sort vers le site du client ; seule la lecture non enregistrée sort.
+ *  - aucune écriture (POST…) ni aucune lecture ne sort vers le site du client.
  * Données fictives. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/player-sandbox-vivant.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -49,8 +49,8 @@ const records = {
             const p = location.pathname;
             if (p === '/app') {
               vue.innerHTML = '<h1>Accueil</h1>';
-              // Lecture jamais enregistrée : tentée sur le vrai site ; en cas d'échec, la page continue
-              fetch('/api/compteur').then(r => r.json()).then(c => { vue.insertAdjacentHTML('beforeend', '<p>Clients actifs : ' + c.n + '</p>'); }).catch(() => {});
+              // Lecture jamais enregistrée : 404 vide, la page continue
+              fetch('/api/compteur').then(r => r.json()).then(c => { vue.insertAdjacentHTML('beforeend', '<p>Clients actifs : ' + c.n + '</p>'); }).catch(() => { vue.insertAdjacentHTML('beforeend', '<p>Compteur indisponible</p>'); });
             }
             else if (p === '/app/clients') {
               const l = await (await fetch('/api/clients')).json();
@@ -153,7 +153,7 @@ const ok = (c, l) => {
     if (/^(data|about|blob):/.test(r.url())) return;
     if (r.frame() !== r.frame().page().mainFrame()) sorties.push(r);
   });
-  // Le vrai site (fictif) : seule la lecture non enregistrée y est attendue
+  // Le vrai site (fictif) répondrait à la lecture non enregistrée : elle ne doit pas lui parvenir
   await ctx.route(`${SITE}/**`, (r) =>
     r.request().url() === `${SITE}/api/compteur` && r.request().method() === 'GET'
       ? r.fulfill({ contentType: 'application/json', headers: cors, body: '{"n":3}' })
@@ -186,8 +186,8 @@ const ok = (c, l) => {
     (await iframe.getAttribute('srcdoc')) ?? '',
   )?.[1];
   ok(
-    /^frame-src [^;]+; object-src 'none'$/.test(regle ?? ''),
-    'coque : deux règles, sur les documents imbriqués (aucune sur les scripts, D16)',
+    /^frame-src [^;]+; object-src 'none'; connect-src blob: data:$/.test(regle ?? ''),
+    'coque : trois règles, documents imbriqués et appels de données (aucune sur les scripts, D16)',
   );
   ok(
     (await iframe.getAttribute('sandbox')) === 'allow-scripts' &&
@@ -205,12 +205,13 @@ const ok = (c, l) => {
     'tous les scripts s’exécutent, tiers compris (D16)',
   );
   await f
-    .getByText('Clients actifs : 3')
+    .getByText('Compteur indisponible')
     .waitFor({ timeout: 4000 })
     .catch(() => null);
   ok(
-    (await f.getByText('Clients actifs : 3').count()) === 1,
-    'lecture non enregistrée : tentée sur le vrai site',
+    (await f.getByText('Compteur indisponible').count()) === 1 &&
+      (await f.getByText('Clients actifs').count()) === 0,
+    'lecture non enregistrée : réponse vide, la page fait avec',
   );
   // Recette UX de l'étape 3 : « Zones cliquables 0 » masqué sur une page vivante (elle réagit elle-même)
   ok((await p.locator('.p-html-zones').count()) === 0, 'page vivante : pas de bouton « Zones cliquables »');
@@ -463,8 +464,8 @@ const ok = (c, l) => {
 
   const ecritures = sorties.filter((r) => r.method() !== 'GET').map((r) => `${r.method()} ${r.url()}`);
   ok(ecritures.length === 0, `aucune écriture ne sort vers le site du client (${ecritures.join(', ')})`);
-  const autres = sorties.map((r) => r.url()).filter((u) => u !== `${SITE}/api/compteur`);
-  ok(autres.length === 0, `seule la lecture non enregistrée sort (${autres.join(', ')})`);
+  const autres = sorties.map((r) => r.url());
+  ok(autres.length === 0, `aucune demande ne sort vers le site du client (${autres.join(', ')})`);
   ok(errors.length === 0, `aucune erreur du lecteur (${errors.join(' | ')})`);
   await b.close();
 })();

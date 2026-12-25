@@ -3,8 +3,8 @@
  * Couche de compatibilité de la lecture vivante (LIVE_SHIM), exécutée pour de vrai dans une fenêtre jsdom.
  * Règle D16 (décision du 08/12) : aucune ÉCRITURE de la page capturée ne part vers le site du client. POST, PUT,
  * PATCH, DELETE (fetch et XMLHttpRequest), sendBeacon, WebSocket et envoi de formulaire reçoivent un succès
- * fictif ou deviennent une navigation dans le lecteur ; seules les lectures non enregistrées vont au vrai site,
- * sans cookies. Stockage et cookies restent en mémoire, location est virtuelle.
+ * fictif ou deviennent une navigation dans le lecteur ; une lecture non enregistrée reçoit un 404
+ * vide (décision du 25/12). Stockage et cookies restent en mémoire, location est virtuelle.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LIVE_SHIM, modulePrelude, wrapScript } from './liveFrame';
@@ -31,6 +31,9 @@ beforeAll(() => {
     ],
   });
   document.head.append(replay);
+  const base = document.createElement('base');
+  base.href = ORIGIN;
+  document.head.append(base);
   window.fetch = network as unknown as typeof fetch;
   window.WebSocket = class {
     constructor(u: string) {
@@ -49,14 +52,14 @@ beforeAll(() => {
   new Function(LIVE_SHIM)();
 });
 
-// CI du 18/12 (c7fc4bc3) : la mesure de santé tourne 2,5 s ; si le fichier finit avant, son minuteur lisait document
+// CI du 18/12 (c7fc4bc3) : la mesure de santé tourne 6 s ; si le fichier finit avant, son minuteur lisait document
 // après la fermeture de jsdom (« document is not defined »). On attend sa dernière mesure : plus rien ne reste en vol.
 afterAll(async () => {
   await vi.waitFor(
     () => {
       if (!healthDone) throw new Error('mesure de santé encore en cours');
     },
-    { timeout: 5000, interval: 50 },
+    { timeout: 8000, interval: 50 },
   );
 });
 
@@ -80,6 +83,26 @@ const lastStats = async () => {
 };
 
 describe('LIVE_SHIM : écritures jamais transmises au site (D16)', () => {
+  it('la <base> du lecteur est lue « / » par un routeur ; les adresses relatives partent toujours de la page', () => {
+    const base = document.querySelector('base')!;
+    expect(base.getAttribute('href')).toBe('/');
+    expect(base.href).toBe(ORIGIN);
+    expect(document.baseURI).toBe(ORIGIN);
+  });
+
+  it('un script écrit dans la page reprend son adresse : depuis la racine sur le même site, entière ailleurs', () => {
+    const ownSrc = (window as unknown as { __fdOwnSrc: (u: string) => void }).__fdOwnSrc;
+    const el = document.createElement('script');
+    Object.defineProperty(document, 'currentScript', { configurable: true, get: () => el });
+    ownSrc('https://site.example/js/app.js?v=1');
+    expect(el.getAttribute('src')).toBe('/js/app.js?v=1');
+    expect(el.src).toBe('https://site.example/js/app.js?v=1');
+    ownSrc('https://cdn.example/lib.js');
+    expect(el.getAttribute('src')).toBe('https://cdn.example/lib.js');
+    delete (document as unknown as { currentScript?: unknown }).currentScript;
+    expect(() => ownSrc('https://cdn.example/lib.js')).not.toThrow();
+  });
+
   it.each(['POST', 'PUT', 'PATCH'])(
     'fetch %s : succès fictif 200 « {} », rien sur le réseau',
     async (method) => {
@@ -184,20 +207,19 @@ describe('LIVE_SHIM : lectures', () => {
     expect(network).not.toHaveBeenCalled();
   });
 
-  it('GET non enregistré : part vers le vrai site, sans cookies (credentials « omit »)', async () => {
-    const res = await window.fetch('/api/inconnue');
-    expect(await res.text()).toBe('réel');
-    expect(network).toHaveBeenCalledWith('https://site.example/api/inconnue', {
-      method: 'GET',
-      credentials: 'omit',
-    });
+  it('GET non enregistré : rien ne sort, la page reçoit un 404 vide', async () => {
+    for (const u of ['/api/inconnue', 'https://autre.example/x', '//autre.example/x']) {
+      const res = await window.fetch(u);
+      expect(res.status).toBe(404);
+      expect(await res.text()).toBe('');
+    }
+    expect(network).not.toHaveBeenCalled();
   });
 
-  it('GET non enregistré en échec (CORS, réseau) : la page reçoit un 404 vide', async () => {
-    network.mockRejectedValueOnce(new TypeError('Failed to fetch'));
-    const res = await window.fetch('/api/bloquee');
-    expect(res.status).toBe(404);
-    expect(await res.text()).toBe('');
+  it('données de la page elle-même (blob:, data:) : lues', async () => {
+    const res = await window.fetch('data:text/plain,bonjour');
+    expect(await res.text()).toBe('réel');
+    expect(network).toHaveBeenCalledTimes(1);
   });
 
   it('XMLHttpRequest GET enregistré, réponse JSON décodée', async () => {

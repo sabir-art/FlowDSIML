@@ -131,6 +131,7 @@ const aiOn = () => ({
   await p.waitForSelector('.canvas-frame img');
   await p.getByRole('button', { name: 'Assistant' }).click();
   await p.locator('.aim-pill').click();
+  await p.calme();
   const items = (
     await p.locator('.aim-menu [role=group]:first-child [role=menuitemradio] .aim-tx b').allInnerTexts()
   ).map((x) => x.trim());
@@ -222,6 +223,8 @@ const aiOn = () => ({
   await pn.waitForSelector('.canvas-frame img');
   await pn.getByRole('button', { name: 'Assistant' }).click();
   await pn.locator('.aim-pill').click();
+  // Auto est là tout de suite ; les modèles de l'espace arrivent avec leur réponse
+  await pn.locator('.aim-menu [role=group]:first-child [role=menuitemradio]').nth(1).waitFor();
   const nItems = (
     await pn.locator('.aim-menu [role=group]:first-child [role=menuitemradio] .aim-tx b').allInnerTexts()
   ).map((x) => x.trim());

@@ -26,13 +26,13 @@ const ok = (c, l) => {
     });
     await page.goto(`${APP}/#/demos`);
     const btn = page.getByRole('button', { name: /Nouvelle démo/ }).first();
-    await btn.waitFor();
+    await btn.attendreBrut();
     // Le bouton est marqué pour vérifier que c'est le même élément après le chargement
     await btn.evaluate((e) => (e.dataset.e2eMark = '1'));
     const loading = (await page.getByText('Démo CRM', { exact: true }).count()) === 0;
     await btn.click();
     const dialog = page.locator('dialog.fd-modal[open]');
-    await dialog.waitFor();
+    await dialog.attendreBrut();
     // Le contenu arrive pendant que la fenêtre est ouverte
     await page.getByText('Démo CRM', { exact: true }).first().waitFor({ state: 'attached' });
     const same = (await page.locator('[data-e2e-mark="1"]').count()) === 1;

@@ -527,6 +527,8 @@ export const htmlStepSchema = z.object({
    * choix de l'auteur, ignoré à la lecture (tous les scripts s'exécutent). Absent : page inerte (défaut).
    */
   live: nullOrDrop(z.object({ url: z.string(), keep: z._default(maxArray(maxStr(8), 200), []) })),
+  /** Page toujours montrée en copie fixe : le lecteur dit que certains éléments ne réagissent pas. */
+  fixed: z.optional(z.catch(z.boolean(), false)),
 });
 export type HtmlStep = z.infer<typeof htmlStepSchema>;
 

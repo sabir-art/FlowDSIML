@@ -10,6 +10,7 @@ import {
 import type { Json } from '@flowdsiml/supabase-types';
 import { LAYER_RADIUS, LAYER_SHADOW } from './layers';
 import { bakeStepCrop, croppedUrl, stepCut } from './publishCrop';
+import { htmlEdits, type PublishedHtml } from './publishHtml';
 import { supabase } from './supabase';
 
 interface PublishResult {
@@ -25,9 +26,12 @@ interface PublishResult {
         ({ crop?: Frame | null; fullPage?: { url?: string } | null } & Record<string, unknown>) | null;
       /** L17 : capture « Avant » d'une étape Avant / Après (flous incrustés comme blurs). */
       beforeAfter?: { before: { url: string }; beforeBlurs: Mask[] } | null;
+      /** A8 : page HTML ; ses modifications sont appliquées au fichier publié. */
+      html?: PublishedHtml | null;
+      hotspots?: Array<{ sel?: string | null }>;
     }>;
   };
-  /** F7 / A8 : bucket source (captures par défaut ; videos ou html, copiés sans retouche). */
+  /** F7 / A8 : bucket source (captures par défaut ; videos, copiées sans retouche, ou html). */
   copies: Array<{
     from: string;
     to: string;
@@ -297,8 +301,10 @@ export async function publishDemo(
         crop: null,
         cut: null,
       });
+  // Page HTML modifiée : ce qui est masqué ou remplacé l'est dans le fichier publié (publishHtml.ts)
+  const html = await htmlEdits(demoId, res.manifest.steps, res.copies);
   const copies = res.copies
-    .filter((c) => c.bucket || !unused.has(c.to))
+    .filter((c) => (c.bucket || !unused.has(c.to)) && !html.held.has(c.to))
     .map((c) => {
       const cut = c.bucket ? null : (burnByPath.get(c.to)?.cut ?? null);
       return { ...c, key: c.to, to: cut ? croppedUrl(c.to) : c.to };
@@ -307,7 +313,9 @@ export async function publishDemo(
   let done = 0;
 
   for (const c of copies) {
-    if (!(await exists('published', c.to))) {
+    const edited = c.bucket === 'html' ? html.pages.get(c.to) : undefined;
+    // Une page modifiée est toujours réécrite : un onglet resté sur l'ancienne app a pu la déposer sans ses modifications
+    if (edited || !(await exists('published', c.to))) {
       const burn = c.bucket ? undefined : burnByPath.get(c.key);
       const blurs = burn?.blurs ?? [];
       const dl = await supabase.storage.from(c.bucket ?? 'captures').download(c.from);
@@ -323,7 +331,9 @@ export async function publishDemo(
       const burned = blurs.length > 0 || layers.length > 0 || !!cut;
       const blob = burned
         ? await burnStep(dl.data, { blurs, layers, crop: cut ?? burn?.crop ?? null, cut: !!cut })
-        : dl.data;
+        : edited
+          ? edited
+          : dl.data;
       const up = await supabase.storage.from('published').upload(c.to, blob, {
         contentType:
           c.bucket === 'videos'
@@ -348,12 +358,17 @@ export async function publishDemo(
     onProgress?.(++done, total);
   }
 
+  // Un enregistrement retenu (html.held) n'est retiré que du manifeste en ligne : la version enregistrée en base garde
+  // son adresse, qui ne mène à aucun fichier et n'est lue que par l'équipe.
   // Les flous sont déjà appliqués dans les pixels : inutile de les rejouer dans le player.
   const manifest = {
     ...res.manifest,
     steps: res.manifest.steps.map((s) => ({
       ...bakeStepCrop(s),
       blurs: [],
+      ...(s.html?.live && html.held.has(`${demoId}/${s.html.live.url}`)
+        ? { html: { ...s.html, live: null, fixed: true } }
+        : {}),
       ...(s.beforeAfter ? { beforeAfter: { ...s.beforeAfter, beforeBlurs: [] } } : {}),
     })),
   };

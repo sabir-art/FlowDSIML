@@ -3,6 +3,7 @@
  * e-mail. Aucun envoi réel : faux transport du faux Supabase (state.inviteEmails), adresses .example.
  */
 const { chromium } = require('playwright');
+const { jusqua } = require('./_calme.cjs');
 const { install, seed } = require('./fake-supabase.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
@@ -22,7 +23,10 @@ function admin(extra = {}) {
 
 async function invite(page, emails) {
   await page.goto(`${APP}/#/settings/members`);
-  await page.getByRole('button', { name: 'Inviter', exact: true }).click();
+  // Pendant le fondu du squelette, l'en-tête a deux boutons « Inviter »
+  const inviter = page.getByRole('button', { name: 'Inviter', exact: true });
+  await jusqua(async () => (await inviter.count()) === 1);
+  await inviter.click();
   await page.waitForSelector('dialog.fd-modal[open]');
   await page.fill('#inv-email', emails);
 }

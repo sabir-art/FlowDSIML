@@ -32,7 +32,7 @@ const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
   if (!c) process.exitCode = 1;
 };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { sleep } = require('./_calme.cjs');
 const usage = { input: 10, output: 5 };
 const RUN = 'jeton-fictif-e2e';
 const toolTurn = (body, uses, opts = {}) => [
@@ -379,6 +379,8 @@ function script(body) {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-lien-xn${sfx}.png` });
   await linkDlg.getByRole('button', { name: 'Annuler' }).click();
   await linkDlg.waitFor({ state: 'detached' });
+  // Le refus est rendu au serveur : la demande suivante ne part qu'une fois ce tour fini
+  await page.calme();
 
   // ===== 5. Liens Markdown dans un texte : une fenêtre par adresse, Annuler annule tout l'appel =====
   const textDlg = page.getByRole('dialog', { name: 'Ajouter ce lien au texte ?' });

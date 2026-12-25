@@ -3987,3 +3987,36 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Carte d'une capture d'un autre compte : à l'ouverture, le focus va sur « Changer de compte », l'action la moins risquée, et
   plus sur « Supprimer » (validé par le chef).
 - « Changer de compte » passe par la déconnexion ordinaire du popup (la même que le menu) : une seule déconnexion dans le code.
+
+## 25/12 : page vivante sans appel de données à la relecture, et copie fixe imposée après un masquage (chef d'orchestre)
+
+- **Décision** : à la relecture, une page vivante ne lit plus de données sur le vrai site (règle `connect-src`
+  dans la coque, couche sans repli vers le site). Une lecture non enregistrée reçoit une réponse vide.
+- **Décision** : si l'auteur a masqué un texte ou flouté une image sur une page, et que la valeur se retrouve dans
+  le code ou les réponses enregistrés, cette page est montrée en copie fixe, jamais en vivant. L'extension pose
+  la marque à l'envoi ; les valeurs masquées ne quittent pas le navigateur.
+- **Pourquoi** : le banc du 25/12 a montré que des données masquées pouvaient réapparaître en vivant, venues du
+  code du site enregistré. La mesure sur 10 sites montre que le blocage des appels ne change aucun affichage.
+- **Lien avec D16** : D16 donnait la priorité au fonctionnement, et les lectures non enregistrées allaient au vrai
+  site. Ces décisions la durcissent pour la sécurité. **À confirmer par le propriétaire** ; `DECISIONS.md` n'est
+  pas modifié en attendant.
+## 25 décembre 2026 : page vivante qui ne démarre pas (vivant-repli)
+
+- Seuil de ressemblance : 80 %, la valeur proposée par l'UX. Banc de dix vrais sites : 83 à 100 % quand la page est juste, 0 à
+  66 % quand elle montre une erreur ou un autre écran. Une page de connexion à 73 % (15 mots, dont un masqué) garde sa copie.
+- Les erreurs de script ne comptent pas à elles seules : trois sites justes en ont une à trois au démarrage. Le texte
+  retrouvé décide. L'écran de chargement qui recouvre la page n'est pas mesuré à part : aucun cas au banc.
+- Raison affichée à l'auteur : seulement « données non enregistrées », la seule que le lecteur connaît avec certitude.
+- Le « repli » n'est pas compté dans le suivi des visites : il faudrait un nouveau type d'événement en base.
+
+## 25 décembre 2026 : masquages de l'éditeur appliqués au fichier publié (décision du chef)
+
+- L'application se fait dans l'app, à la publication, comme pour les captures. L'élément est vidé sur place, jamais retiré :
+  les autres sélecteurs de la page (liens, points chauds) restent justes.
+- Un texte, une image ou un graphique remplacé suit la même règle : appliqué au fichier, et la page reste en copie fixe.
+- À la publication, les valeurs d'origine sont cherchées dans les enregistrements vivants de toute la démo (mot entier,
+  3 caractères au moins, échappements décodés). Une page dont l'enregistrement en contient une reste en copie fixe.
+  Une valeur lisible en clair dans une copie fixe publiée ne compte pas (décision du chef) ; la page où elle est masquée
+  reste toujours en copie fixe. Règle commune avec l'extension : `stillHidden`, `packages/core/src/htmlBake.ts`.
+- Dans un élément flouté, un dessin vectoriel de plus de 32 unités (graphique, signature) est vidé ; une petite icône reste.
+- Le nom du fichier publié dépend des modifications : une page sans modification garde son nom.

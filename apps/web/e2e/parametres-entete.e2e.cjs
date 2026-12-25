@@ -55,10 +55,15 @@ const PAGES = [
         const head = page.locator('.st-wrap > .stg-page');
         await head.waitFor();
         await page.locator('.st-wrap > .stg-page h1', { hasText: title }).waitFor();
-        // La première section est là (les listes se chargent) et plus rien ne bouge
+        // La première section est là, plus rien ne bouge et rien n'est en chargement : les actions d'une page
+        // (Sécurité) n'arrivent qu'avec ses réglages
         await page.waitForFunction(() => {
           const h = document.querySelector('.st-wrap > .stg-page');
-          return !!h?.nextElementSibling && !document.querySelector('.fd-modal__box[inert]');
+          return (
+            !!h?.nextElementSibling &&
+            !document.querySelector('.fd-modal__box[inert]') &&
+            !document.querySelector('.st-wrap :is([data-skeleton], [aria-busy="true"])')
+          );
         });
         const m = await page.evaluate(() => {
           const h = document.querySelector('.st-wrap > .stg-page');

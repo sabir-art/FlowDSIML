@@ -19,6 +19,7 @@ import {
   variablesFromForm,
   buildNeedles,
   escapeHtml,
+  hasHtmlMask,
   markTermsInHtml,
   richTextToHtml,
   richTextToPlain,
@@ -522,7 +523,12 @@ export function Player({
   // Pages vivantes de la démo (étape et enregistrement publié), Sandbox seulement : une démo HTML guidée montre la
   // copie fixe de chaque étape (spec html-guidee-copie-fixe, 20/12)
   const livePages = useMemo(
-    () => (sandbox ? m.steps.flatMap((x) => (x.html?.live ? [{ id: x.id, url: x.html.live.url }] : [])) : []),
+    () =>
+      sandbox
+        ? m.steps.flatMap((x) =>
+            x.html?.live && !hasHtmlMask(x.html.ops) ? [{ id: x.id, url: x.html.live.url }] : [],
+          )
+        : [],
     [m.steps, sandbox],
   );
   /** Pages clés : choisies dans l'éditeur, sinon toutes les pages reliées. */

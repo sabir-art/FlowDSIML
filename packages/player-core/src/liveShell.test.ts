@@ -16,11 +16,11 @@ const page = {
 };
 
 describe('coque de la page vivante', () => {
-  it('deux règles, sur les documents imbriqués ; aucune sur les scripts (D16)', async () => {
+  it('trois règles, documents imbriqués et appels de données ; aucune sur les scripts (D16)', async () => {
     const doc = await buildLiveHost(page);
     const csp = [...doc.matchAll(/Content-Security-Policy" content="([^"]*)"/g)].map((m) => m[1]!);
-    expect(csp).toEqual([`frame-src ${FRAME_SOURCES.join(' ')}; object-src 'none'`]);
-    expect(csp[0]).not.toMatch(/script|default|connect|style|img/);
+    expect(csp).toEqual([`frame-src ${FRAME_SOURCES.join(' ')}; object-src 'none'; connect-src blob: data:`]);
+    expect(csp[0]).not.toMatch(/script|default|style|img/);
   });
 
   it('la page garde son isolation : allow-scripts seul, à l’intérieur de la coque', async () => {

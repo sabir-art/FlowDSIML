@@ -30,10 +30,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Navigateur Chromium (Playwright)
-        # Source apt Microsoft retirée : elle répond parfois 403 et fait échouer l'installation (ci-etapes-rouges.md)
-        run: |
-          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
-          pnpm --filter @flowdsiml/web exec playwright install --with-deps chromium
+        run: bash scripts/ci-navigateur.sh chromium
       - name: App web et lecteur (serveurs de dev, faux Supabase dans les tests)
         env:
           VITE_SUPABASE_ANON_KEY: test
@@ -81,6 +78,48 @@ jobs:
           fi
           echo "## Tous les e2e passent ($total)" >> "$GITHUB_STEP_SUMMARY"
 
+  # Les mêmes e2e, avec un faux serveur qui répond 800 ms plus tard. Trouve les tests qui lisent
+  # l'écran avant l'arrivée des données, avant qu'ils ne fassent rougir main (docs/tech/ci-etapes-rouges.md).
+  # Ici et pas dans ci.yml : Deploy part à la fin de la CI, que cette tâche d'une heure retarderait.
+  e2e-lent:
+    name: e2e au ralenti (part ${{ matrix.part }} sur 4)
+    runs-on: ubuntu-24.04
+    # Plafond : au-delà, la part s'arrête
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Navigateur Chromium (Playwright)
+        run: bash scripts/ci-navigateur.sh chromium
+      - name: App web et lecteur (serveurs de dev, faux Supabase dans les tests)
+        env:
+          VITE_SUPABASE_ANON_KEY: test
+          # Hôtes fictifs : le faux Supabase et l'adresse publique du lecteur sont servis par les tests
+          VITE_SUPABASE_URL: https://api.tutoclick.example
+          VITE_PLAYER_URL: https://demos.tutoclick.example
+          VITE_APP_ORIGIN: http://localhost:5173
+          # EXT-CONNECT : identifiant fictif ; les e2e simulent chrome.runtime (aucune extension réelle)
+          VITE_EXTENSION_ID: abcdefghijklmnopabcdefghijklmnop
+        run: |
+          (cd apps/web && nohup pnpm exec vite --port 5173 --strictPort > /tmp/web.log 2>&1 &)
+          (cd apps/player && nohup pnpm exec vite --port 5174 --strictPort > /tmp/player.log 2>&1 &)
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:5173/ >/dev/null && curl -sf http://localhost:5174/ >/dev/null && exit 0
+            sleep 1
+          done
+          cat /tmp/web.log /tmp/player.log; exit 1
+      - name: e2e avec un faux serveur ralenti
+        run: bash scripts/e2e-lent.sh ${{ matrix.part }} 4
+
   # Dette n°4 (décision du chef du 16/12) : 10 min réelles d'enregistrement vidéo sur un contenu animé réaliste,
   # extension construite pour les tests. La taille finale doit tenir dans le budget de 50 Mo (95 %). Trop long
   # pour chaque push ; la CI garde le même banc en accéléré, sans contrôle de taille.
@@ -97,10 +136,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Navigateur Chromium (Playwright)
-        # Source apt Microsoft retirée : elle répond parfois 403 et fait échouer l'installation (ci-etapes-rouges.md)
-        run: |
-          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
-          pnpm --filter @flowdsiml/web exec playwright install --with-deps chromium
+        run: bash scripts/ci-navigateur.sh chromium
       - name: Extension construite pour les tests, faux Supabase et banc
         env:
           WXT_E2E: '1'

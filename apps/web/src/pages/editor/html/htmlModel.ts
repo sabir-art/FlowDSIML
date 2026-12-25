@@ -1,3 +1,4 @@
+import { hasHtmlMask } from '@flowdsiml/core';
 import { useSyncExternalStore } from 'react';
 import { STYLE_SELS_MAX, validHtmlOps, type HtmlOp, type HtmlStyle } from '@flowdsiml/core';
 import type { MultiEl, Selected } from '@flowdsiml/player-core';
@@ -9,6 +10,10 @@ import type { StepRow } from '../types';
 export function asOps(v: Json | null | undefined): HtmlOp[] {
   return validHtmlOps(v) ? v : [];
 }
+
+/** Page toujours montrée en copie fixe : contenu masqué dans l'éditeur, ou par l'extension à la capture (liveSkip). */
+export const htmlMasked = (s: StepRow) =>
+  hasHtmlMask(asOps(s.html_ops)) || (s.html_meta as { liveSkip?: string } | null)?.liveSkip === 'masked';
 
 export const newOpId = () => `o-${crypto.randomUUID().slice(0, 8)}`;
 

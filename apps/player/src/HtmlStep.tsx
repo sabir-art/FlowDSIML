@@ -3,6 +3,7 @@ import { mediaPublicUrl } from './config';
 import type { ComponentChildren } from 'preact';
 import { Info, MousePointerClick, Plus } from 'lucide-preact';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { hasHtmlMask } from '@flowdsiml/core';
 import type { Rect, SandboxSettings, Step } from '@flowdsiml/manifest';
 import {
   FRAME_SANDBOX,
@@ -125,7 +126,7 @@ export function HtmlStep({
   const frame = useRef<HTMLIFrameElement | null>(null);
   /**
    * Recette UX r076 (P2) : la copie fixe s'affiche tout de suite ; la page vivante se charge dessous, invisible et
-   * inerte (probe), et prend la place dès qu'elle a rendu l'écran ; sinon elle est retirée à 2,5 s.
+   * inerte (probe), et prend la place dès qu'elle a rendu l'écran ; sinon elle est retirée à 6 s (spec vivant-repli §2).
    */
   const probe = useRef<HTMLIFrameElement | null>(null);
   const [liveDoc, setLiveDoc] = useState<string | null>(null);
@@ -144,15 +145,18 @@ export function HtmlStep({
   const isLiveRef = useRef(false);
   /**
    * r076 : la page vivante n'a pas rendu l'écran capturé (page blanche, page de connexion : sa session n'est
-   * jamais publiée) ; la copie fixe la remplace, en silence pour le visiteur.
+   * jamais publiée ; erreur du site) ; la copie fixe reste, avec une ligne neutre sous la scène (vivant-repli §3).
    */
   const [fellBack, setFellBack] = useState(false);
   const fellBackRef = useRef(false);
   /** Copie fixe de l'étape, lue une seule fois (repli, ou page sans enregistrement vivant). */
   const fixedRef = useRef<Promise<string> | null>(null);
+  /** Texte de la copie fixe, comparé à chaque mesure de la page vivante : lu une seule fois. */
+  const fixedTextRef = useRef<Promise<string> | null>(null);
   // Seul le Sandbox lit l'enregistrement vivant (D16). Une démo HTML guidée montre la copie fixe de chaque étape,
   // celle de la capture, même si l'enregistrement existe : déjà publiées comprises (spec html-guidee-copie-fixe)
-  const live = sandbox ? (h.live ?? null) : null;
+  // Un contenu masqué dans l'éditeur l'est dans la copie fixe : la page garde sa copie fixe
+  const live = sandbox && !hasHtmlMask(h.ops) ? (h.live ?? null) : null;
   const liveKey = livePages.map((p) => `${p.id}:${p.url}`).join('|');
   const [toast, setToast] = useState<string | null>(null);
   /** EXT-02 §3 : nombre de zones cliquables de la page (null : pas encore compté), bascule, message. */
@@ -257,6 +261,7 @@ export function HtmlStep({
     fellBackRef.current = false;
     isLiveRef.current = false;
     fixedRef.current = null;
+    fixedTextRef.current = null;
     setLiveDoc(null);
     phaseRef.current = 'fixed';
     setPhase('fixed');
@@ -403,10 +408,10 @@ export function HtmlStep({
         else if (m?.t === 'videos') probeVideos.current = m.ids;
         else if (m?.t === 'gone') fallBack();
         else if (m?.t === 'health')
-          void fixedHtml()
-            .then((html) => {
+          void (fixedTextRef.current ??= fixedHtml().then(htmlText))
+            .then((text) => {
               if (phaseRef.current !== 'trial') return;
-              const v = liveVerdict(m, htmlText(html));
+              const v = liveVerdict(m, text);
               if (v === 'live') goLive();
               else if (v === 'fixed') fallBack();
             })
@@ -700,6 +705,15 @@ export function HtmlStep({
           </p>
         ) : (
           <span class="p-html-title" />
+        )}
+        {/* Spec vivant-repli §3 et §8 : page vivante qui n'a pas démarré, ou copie fixe imposée (contenu masqué) */}
+        {(fellBack || h.fixed || hasHtmlMask(h.ops)) && (
+          <p class="p-html-asis" role="status">
+            <span title={ht.asCapturedWhy}>
+              <Info aria-hidden="true" />
+            </span>
+            {ht.asCaptured}
+          </p>
         )}
         {isLive && videos.length > 0 && scale * NOTE_BUTTON < NOTE_BUTTON_MIN && (
           <VideoButton ids={videos} ht={ht} onOpen={openVideo} />
