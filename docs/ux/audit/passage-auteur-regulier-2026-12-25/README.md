@@ -274,3 +274,4 @@ Restent ouverts :
 - **Les 6 choix du dev sont acceptés.**
 - **P3-a (P3) :** à 1440 px, dans Clés d'accès, le bouton « Créer une clé » de l'en-tête est un aplat rose pâle. Il ressemble à un bouton primaire désactivé. Attendu : le même style secondaire en contour que « Nouvelle démo » de l'en-tête (ON-03), pour toutes les pages où l'état vide porte l'action pleine.
 - **Validation :** quand la CI de 0e0cdb3a sera verte.
+- **Validé sur 64a87bc7 :** CI verte (15 succès), vérifiée par l'UX le 25/12 à 22 h 05 UTC. Sont clos : le lot P3, P3-a (bouton en contour vu à 1440 px, en clair et en sombre), VE-02-a, VE-02-b, le statut « Modifiée » et le correctif de l'Aperçu. Le passage de l'auteur régulier est entièrement clos.
