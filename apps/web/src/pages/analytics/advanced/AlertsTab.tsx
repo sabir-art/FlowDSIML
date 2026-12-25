@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -11,7 +11,6 @@ import {
   Plus,
   TriangleAlert,
   UserPlus,
-  X,
 } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
 import {
@@ -31,7 +30,7 @@ import { emailDigestAvailable } from '../../../components/notifications/useNotif
 import { useConfirm } from '../../../components/ConfirmDialog';
 import { Loading } from '../../../components/guards';
 import type { Segment } from './SegmentsTab';
-import { EmptyState, Select, StatusBadge } from '@flowdsiml/ui';
+import { Button, EmptyState, Modal, Select, StatusBadge } from '@flowdsiml/ui';
 import { SHOW_SOON } from '../../../lib/bientot';
 
 export type Alert = Tables<'alerts'>;
@@ -237,7 +236,9 @@ function AlertDialog({
   const { t } = useTranslation();
   const toast = useToast();
   const id = useId();
-  const ref = useRef<HTMLDialogElement>(null);
+  // Fermer d'abord la fenêtre : le focus revient au bouton qui l'a ouverte, puis elle est retirée (onClose)
+  const [open, setOpen] = useState(true);
+  const close = () => setOpen(false);
   const [dialog, ask] = useConfirm();
   const [trigger, setTrigger] = useState<Trigger>((alert?.trigger as Trigger) ?? 'lead');
   const [threshold, setThreshold] = useState(String(alert?.threshold ?? 50));
@@ -275,8 +276,6 @@ function AlertDialog({
   const mail = channels.includes('email');
 
   useEffect(() => {
-    const d = ref.current;
-    if (d && !d.open) d.showModal();
     if (!isAdmin) return;
     void webhookTargets(wsId).then(({ data }) => {
       const w = ((data ?? []) as Array<{ url: string; events: string[]; state: string }>).find(
@@ -323,7 +322,7 @@ function AlertDialog({
     if (error) return setErr(t('analytics.adv.al.error'));
     toast(alert ? t('analytics.adv.al.updated') : t('analytics.adv.al.created'));
     await onSaved();
-    ref.current?.close();
+    close();
   }
 
   async function remove() {
@@ -337,33 +336,46 @@ function AlertDialog({
     if (!yes) return;
     await deleteAlert(alert.id);
     await onSaved();
-    ref.current?.close();
+    close();
   }
 
   const toggleCh = (c: string, on: boolean) =>
     setChannels((l) => (on ? [...new Set([...l, c])] : l.filter((x) => x !== c)));
 
   return (
-    <dialog ref={ref} className="mk l19-alert" aria-labelledby={`${id}-t`} onClose={onClose}>
+    <>
+      {/* La confirmation est une fenêtre à part, jamais imbriquée dans celle de l'alerte */}
       {dialog}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit();
-        }}
+      <Modal
+        open={open}
+        onClose={onClose}
+        size="md"
+        className="l19-alert"
+        icon={<BellRing />}
+        title={alert ? t('analytics.adv.al.editTitle') : t('analytics.adv.al.new')}
+        closeLabel={t('common.close')}
+        footer={
+          <>
+            {alert && (
+              <Button variant="ghost" className="l19-del" onClick={() => void remove()}>
+                {t('common.delete')}
+              </Button>
+            )}
+            <Button onClick={close}>{t('common.cancel')}</Button>
+            <Button variant="primary" type="submit" form={`${id}-f`}>
+              {alert ? t('common.save') : t('analytics.adv.al.create')}
+            </Button>
+          </>
+        }
       >
-        <div className="modal-head">
-          <h2 id={`${id}-t`}>{alert ? t('analytics.adv.al.editTitle') : t('analytics.adv.al.new')}</h2>
-          <button
-            type="button"
-            className="btn btn-ghost btn-icon btn-sm"
-            aria-label={t('common.close')}
-            onClick={() => ref.current?.close()}
-          >
-            <X aria-hidden="true" />
-          </button>
-        </div>
-        <div className="modal-body col l19-form">
+        <form
+          id={`${id}-f`}
+          className="col l19-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+        >
           <div className="field">
             <label htmlFor={`${id}-q`}>{t('analytics.adv.al.when')}</label>
             <Select id={`${id}-q`} value={trigger} onChange={(e) => setTrigger(e.target.value as Trigger)}>
@@ -541,21 +553,8 @@ function AlertDialog({
               {err}
             </p>
           )}
-        </div>
-        <div className="modal-foot">
-          {alert && (
-            <button type="button" className="btn btn-ghost l19-del" onClick={() => void remove()}>
-              {t('common.delete')}
-            </button>
-          )}
-          <button type="button" className="btn btn-secondary" onClick={() => ref.current?.close()}>
-            {t('common.cancel')}
-          </button>
-          <button type="submit" className="btn btn-primary">
-            {alert ? t('common.save') : t('analytics.adv.al.create')}
-          </button>
-        </div>
-      </form>
-    </dialog>
+        </form>
+      </Modal>
+    </>
   );
 }

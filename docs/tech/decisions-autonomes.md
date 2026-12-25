@@ -4183,3 +4183,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - « Voir l’étape » du bilan de Publier ouvre l'étape avec le focus sur ce bouton.
 - Le bilan de Publier s'ouvre déplié quand il reste un avertissement d'embranchement : replié, il passait inaperçu.
 - Tests : `e2e/etape-sans-bulle.e2e.cjs`, `panels/NoBubble.test.ts`.
+
+## Listes d'Analytics, de Leads et de Visiteurs (25/12, points 2, 3, 5, 6 et AU-01)
+
+- « Exporter » de l'onglet Sessions donnait les vues par jour : il donne les sessions, toutes pages comprises. Celui des
+  Leads s'arrêtait à 200 lignes : il va jusqu'au bout. Une page en échec n'exporte pas un fichier incomplet.
+- « Exporter » retiré de Sondages et de Segments, où il donnait les vues par jour. Alertes n'a plus de barre de filtres.
+- Leads : un seul tableau (`LeadsGrid`) pour l'espace et pour une démo. Décidé seul : les cases et la corbeille ne
+  s'affichent que pour qui peut supprimer. L'espace les montrait aux éditeurs, alors que la base refuse leur suppression.
+- Trois fenêtres passées au gabarit commun ; la mesure des visites relit la page après sa fermeture, sinon elle se rouvrait.
+- Visiteurs : état vide illustré. Décidé seul : avec un filtre posé et rien de plus ancien, « Aucune session ne correspond
+  à ces filtres », avec « Réinitialiser les filtres ».
+- Décidé seul : sous 768 px, chaque valeur d'une carte garde le nom de sa colonne.
+- `components/SegmentedChoice.tsx` : liste déroulante sous 480 px (point 10), déjà utilisée par Visiteurs.
+- Test : `e2e/stats-listes.e2e.cjs`.

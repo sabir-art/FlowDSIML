@@ -1,36 +1,29 @@
-import { ScrollX } from '../../components/ScrollX';
-import { formatDateTime } from '../../lib/format';
-import { useConfirm } from '../../components/ConfirmDialog';
-import { YesNo } from '../../components/YesNo';
-import { Download, Plus, Trash2 } from 'lucide-react';
+import { Download, Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toCsv } from '@flowdsiml/core';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { Alert, Button, EmptyState } from '@flowdsiml/ui';
+import { Button, EmptyState } from '@flowdsiml/ui';
 import { LoadError } from '../../components/Skeleton';
 import { NoMatch } from '../../components/empty/NoMatch';
-import { deleteLead, leadsOf } from './api';
-import { check, useAction } from '../../lib/useAction';
+import { leadsOf } from './api';
+import { LeadsGrid } from './LeadsGrid';
 import { downloadText } from '../../lib/download';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 
 type Lead = Tables<'leads'> & { demos: { title: string } | null };
 
-/** Liste des leads (d'une démo ou de tout le workspace), recherche, export CSV, suppression (RGPD). */
-export function LeadsTable({ demoId }: { demoId?: string }) {
+/** Leads d'une démo : recherche, export CSV et tableau commun `LeadsGrid`, avec les champs du formulaire. */
+export function LeadsTable({ demoId }: { demoId: string }) {
   const { t } = useTranslation();
-  const [dialog, ask] = useConfirm();
   const { current, can } = useWorkspace();
   const [leads, setLeads] = useState<Lead[]>([]);
   const [failed, setFailed] = useState(false);
   const [q, setQ] = useState('');
-  const { error, run } = useAction();
 
   const load = useCallback(async () => {
-    let query = leadsOf(current!.id);
-    if (demoId) query = query.eq('demo_id', demoId);
+    let query = leadsOf(current!.id).eq('demo_id', demoId);
     if (q.trim()) query = query.ilike('email', `%${q.trim()}%`);
     const { data, error: e } = await query;
     // ERR-01 §1.6 : une lecture en échec n'est pas « Aucun lead pour l'instant »
@@ -81,8 +74,6 @@ export function LeadsTable({ demoId }: { demoId?: string }) {
     );
   return (
     <div className="stack" style={{ gap: 8 }}>
-      {dialog}
-      {error && <Alert kind="error">{error}</Alert>}
       <div className="toolbar" style={{ marginBottom: 0 }}>
         <input
           className="fd-input"
@@ -94,8 +85,8 @@ export function LeadsTable({ demoId }: { demoId?: string }) {
           onChange={(e) => setQ(e.target.value)}
         />
         {leads.length > 0 && (
-          <Button icon={<Download />} onClick={exportCsv}>
-            {t('analytics.exportCsv')}
+          <Button icon={<Download />} aria-label={t('analytics.exportOf.leads')} onClick={exportCsv}>
+            {t('analytics.export')}
           </Button>
         )}
         <span className="fd-muted">{t('leads.count', { count: leads.length })}</span>
@@ -108,10 +99,10 @@ export function LeadsTable({ demoId }: { demoId?: string }) {
           level={3}
           illustration={3}
           title={t('leads.emptyTitle')}
-          body={t(demoId ? 'leads.emptyHintDemo' : 'leads.emptyHint')}
+          body={t('leads.emptyHintDemo')}
           action={
             can('demo.edit') ? (
-              <Link className="fd-btn" to={demoId ? `/demos/${demoId}/edit?tab=settings` : '/'}>
+              <Link className="fd-btn" to={`/demos/${demoId}/edit?tab=settings`}>
                 <span className="fd-btn__icon" aria-hidden="true">
                   <Plus />
                 </span>
@@ -121,62 +112,16 @@ export function LeadsTable({ demoId }: { demoId?: string }) {
           }
         />
       ) : (
-        <ScrollX label={t('leads.title')}>
-          <table className="fd-table">
-            <thead>
-              <tr>
-                <th>{t('leads.email')}</th>
-                {fieldKeys.map((k) => (
-                  <th key={k}>{fieldLabel(k)}</th>
-                ))}
-                {!demoId && <th>{t('leads.demo')}</th>}
-                <th>{t('leads.consent')}</th>
-                <th>{t('leads.date')}</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {leads.map((l) => (
-                <tr key={l.id}>
-                  <td>{l.email}</td>
-                  {fieldKeys.map((k) => (
-                    <td key={k}>{String((l.fields as Record<string, unknown>)?.[k] ?? '')}</td>
-                  ))}
-                  {!demoId && <td>{l.demos?.title ?? '—'}</td>}
-                  <td>
-                    <YesNo value={l.consent} />
-                  </td>
-                  <td>{formatDateTime(l.created_at)}</td>
-                  <td>
-                    {can('members.manage') && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="btn-danger-ghost"
-                        icon={<Trash2 />}
-                        aria-label={t('leads.delete', { email: l.email })}
-                        onClick={() =>
-                          void ask({
-                            title: t('leads.confirmDelete', { email: l.email }),
-                            confirmLabel: t('common.delete'),
-                            danger: true,
-                          }).then(
-                            (yes) =>
-                              yes &&
-                              void run(async () => {
-                                check(await deleteLead(l.id));
-                                await load();
-                              }),
-                          )
-                        }
-                      />
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </ScrollX>
+        <LeadsGrid<Lead>
+          rows={leads}
+          caption={t('leads.title')}
+          onDeleted={load}
+          columns={fieldKeys.map((k) => ({
+            key: k,
+            label: fieldLabel(k),
+            cell: (l) => String((l.fields as Record<string, unknown> | null)?.[k] ?? '') || null,
+          }))}
+        />
       )}
     </div>
   );

@@ -12,12 +12,13 @@ import {
   liveDemosOf,
   segmentsOf,
   workspaceAnalytics,
-  workspaceLeads,
   workspaceReturning,
 } from './api';
 import { loadDemoTypes } from '../../lib/demoTypes';
 import { TypeBadge } from '../../components/TypeBadge';
 import { downloadText } from '../../lib/download';
+import { exportLeads, exportSessions } from './analyticsExports';
+import { useAction } from '../../lib/useAction';
 import { formatRelativeShort } from '../../lib/format';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { Loading } from '../../components/guards';
@@ -137,6 +138,7 @@ export function AnalyticsPage() {
   const [ret, setRet] = useState<Returning | null>(null);
   const [measureOpen, setMeasureOpen] = useState(false);
   const [measureTick, setMeasureTick] = useState(0);
+  const exporting = useAction();
 
   useEffect(() => {
     setDemoState('loading');
@@ -213,39 +215,9 @@ export function AnalyticsPage() {
   const byDemo = series?.cur?.byDemo ?? [];
 
   const exportCsv = async () => {
-    // Onglet Leads : export des leads de la période (rôle editor et plus)
-    if (tab === 'leads' && canLeads) {
-      const { data: r } = await workspaceLeads({
-        p_workspace: ws.id,
-        p_from: new Date(Date.now() - days * 86400_000).toISOString(),
-        p_to: new Date().toISOString(),
-        p_demo: demo || null,
-        p_limit: 200,
-        p_segment: pSegment as never,
-      });
-      const rows = ((r as unknown as { rows?: Array<Record<string, unknown>> })?.rows ?? []) as Array<{
-        email: string;
-        fields: Record<string, unknown> | null;
-        demo_id: string | null;
-        completed: boolean;
-        consent: boolean;
-        created_at: string;
-      }>;
-      return downloadText(
-        `leads-${days}j.csv`,
-        toCsv(
-          ['email', 'company', 'demo', 'completed', 'consent', 'created_at'],
-          rows.map((x) => [
-            x.email,
-            typeof x.fields?.company === 'string' ? x.fields.company : '',
-            x.demo_id ? title(x.demo_id) : '',
-            x.completed ? 'oui' : 'non',
-            x.consent ? 'oui' : 'non',
-            x.created_at,
-          ]),
-        ),
-      );
-    }
+    const scope = { wsId: ws.id, days, demo, source, segment: pSegment, title };
+    if (tab === 'leads' && canLeads) return exportLeads(scope);
+    if (tab === 'sessions') return exportSessions(scope);
     // Onglet Démos : une ligne par démo de la période
     if (tab === 'demos') {
       return downloadText(
@@ -272,6 +244,8 @@ export function AnalyticsPage() {
   };
 
   const inMore = MORE.includes(tab);
+  // « Exporter » seulement là où il exporte ce qu'on voit (Temps réel a le sien)
+  const canExport = tab === 'overview' || tab === 'demos' || tab === 'sessions' || tab === 'leads';
   return (
     // PAGE-01 (COMP-01 §16.1) : barre « Analytics » avec la date de mise à jour ; les onglets sont la
     // première ligne du contenu
@@ -353,8 +327,9 @@ export function AnalyticsPage() {
       </div>
 
       {/* L48-D §2 : Démo, Source | période, Exporter. Temps réel (§5) : sa propre barre (filtre Démo avec
-          recherche, état du direct, pause, export), le direct ne dépend ni de la source ni de la période */}
-      {tab !== 'live' && !noDemo && (
+          recherche, état du direct, pause, export), le direct ne dépend ni de la source ni de la période.
+          Alertes : pas de barre, aucun filtre ne s'y applique */}
+      {tab !== 'live' && tab !== 'alerts' && !noDemo && (
         <ListToolbar
           className="an-toolbar"
           activeCount={(demo ? 1 : 0) + (source ? 1 : 0)}
@@ -447,15 +422,27 @@ export function AnalyticsPage() {
                   ))}
                 </div>
               }
-              <button type="button" className="btn btn-secondary" onClick={() => void exportCsv()}>
-                <Download aria-hidden="true" />
-                {t('analytics.export')}
-              </button>
+              {canExport && (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  aria-label={t(`analytics.exportOf.${tab}`)}
+                  onClick={() => void exporting.run(exportCsv)}
+                >
+                  <Download aria-hidden="true" />
+                  {t('analytics.export')}
+                </button>
+              )}
             </div>
           }
         />
       )}
 
+      {exporting.error && (
+        <div className="alert alert-danger" role="alert">
+          {exporting.error}
+        </div>
+      )}
       {FILTERED.includes(tab) && data?.segmentVisitors != null && data.segmentVisitors < 5 && (
         <p className="help l19-small" role="status">
           {t('analytics.adv.seg.tooSmall')}
@@ -530,7 +517,16 @@ export function AnalyticsPage() {
       )}
       {tab === 'sessions' && (
         <section role="tabpanel" id="an-panel-sessions" aria-labelledby="an-tab-sessions">
-          <Sessions wsId={ws.id} days={days} demo={demo} source={source} title={title} segment={pSegment} />
+          <Sessions
+            wsId={ws.id}
+            days={days}
+            onDays={setDays}
+            demo={demo}
+            source={source}
+            title={title}
+            segment={pSegment}
+            onClearFilters={clearFilters}
+          />
         </section>
       )}
       {tab === 'leads' && canLeads && (

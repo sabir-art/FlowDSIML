@@ -357,7 +357,7 @@ const live = (n) => ({
       (await page.evaluate(() => document.activeElement?.classList.contains('lv-filter__btn'))),
     'filtre : Échap ferme la liste, le focus revient au bouton',
   );
-  const exp = liveP.getByRole('button', { name: 'Exporter', exact: true });
+  const exp = liveP.getByRole('button', { name: 'Exporter les visites en cours (CSV)' });
   const eb = await exp.boundingBox();
   ok(
     (await exp.count()) === 1 &&
@@ -557,7 +557,7 @@ const live = (n) => ({
     .first()
     .waitFor();
   ok(state.lastSessionsSegment?.id === state.tables.segments[0].id, 'sessions : segment transmis');
-  ok((await page.locator('.table tbody tr').count()) === 1, 'moins de 5 visiteurs : aucune ligne');
+  ok((await page.locator('.table tbody tr').count()) === 0, 'moins de 5 visiteurs : aucune ligne');
   state.segmentVisitors = null;
   await page.getByRole('button', { name: 'Retirer le filtre Conseillers sur mobile' }).click();
 

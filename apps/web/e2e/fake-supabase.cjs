@@ -1811,7 +1811,9 @@ async function install(page, state = seed()) {
           // ne montre pas les sessions des autres
           const rows = t.leads
             .filter((l) => !a.p_demo || l.demo_id === a.p_demo)
-            .slice(0, 30)
+            // AU-01 : `sessionsAnciennes`, des visites de plus de 60 jours seulement
+            .filter(() => !state.sessionsAnciennes || Date.now() - Date.parse(a.p_from) > 60 * 86400000)
+            .slice(0, state.sessionsMax ?? 30)
             .map((l, i) => ({
               session_id: `s${i}`,
               demo_id: l.demo_id,

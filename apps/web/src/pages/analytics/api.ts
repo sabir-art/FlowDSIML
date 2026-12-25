@@ -62,9 +62,6 @@ export const leadsOf = (wsId: string) =>
     .eq('workspace_id', wsId)
     .order('created_at', { ascending: false })
     .limit(1000);
-export const countLeads = (wsId: string) =>
-  supabase.from('leads').select('id', { count: 'exact', head: true }).eq('workspace_id', wsId);
-export const deleteLead = (id: string) => supabase.from('leads').delete().eq('id', id);
 export const deleteLeads = (ids: string[]) => supabase.from('leads').delete().in('id', ids);
 
 // ----- Segments -----

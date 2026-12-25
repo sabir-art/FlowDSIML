@@ -188,8 +188,8 @@ export function DemoAnalyticsPage() {
         <button
           type="button"
           className="fd-btn fd-btn--icon"
-          aria-label={t('analytics.export')}
-          title={t('analytics.export')}
+          aria-label={t('analytics.exportOf.overview')}
+          title={t('analytics.exportOf.overview')}
           onClick={exportDaily}
           disabled={!data?.daily.length}
         >
@@ -235,8 +235,13 @@ export function DemoAnalyticsPage() {
                 <Route />
               </span>
               <h2 className="fd-card__title">{t('analytics.funnel')}</h2>
-              <Button icon={<Download />} size="sm" onClick={exportFunnel}>
-                {t('analytics.exportCsv')}
+              <Button
+                icon={<Download />}
+                size="sm"
+                aria-label={t('analytics.exportOf.funnel')}
+                onClick={exportFunnel}
+              >
+                {t('analytics.export')}
               </Button>
             </div>
             {data.visitors === 0 ? (

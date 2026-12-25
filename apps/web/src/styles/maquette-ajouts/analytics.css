@@ -22,9 +22,6 @@
   padding: 10px 16px;
   border-bottom: 1px solid var(--fd-color-border);
 }
-.mk .an-danger {
-  color: var(--fd-color-danger);
-}
 
 /* L26-06 à 08 : visiteurs récurrents */
 /* L26-06 : six indicateurs sur une ligne en grand écran */
@@ -35,12 +32,6 @@
   display: flex;
   margin-top: 4px;
   width: fit-content;
-}
-.mk .an-measure {
-  max-width: 560px;
-}
-.mk .an-measure .modal-body {
-  display: grid;
 }
 .mk .an-measure-gap {
   border: 0;

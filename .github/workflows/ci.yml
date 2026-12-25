@@ -222,6 +222,9 @@ jobs:
       - name: 'Éditeur : étape sans bulle, « Ajouter une bulle » en tête du panneau (ED-03)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/etape-sans-bulle.e2e.cjs && THEME=dark node e2e/etape-sans-bulle.e2e.cjs
+      - name: 'Analytics, Leads et Visiteurs : exports nommés, tableau commun, fenêtres, cartes à 390 px'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/stats-listes.e2e.cjs && THEME=dark node e2e/stats-listes.e2e.cjs
       - name: e2e fenêtre Publier (accès choisi, mot de passe, règles de l'espace, bilan replié, 390 px)
         if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/publier-fenetre.e2e.cjs
