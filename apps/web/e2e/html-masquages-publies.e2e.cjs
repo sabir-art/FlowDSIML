@@ -11,6 +11,8 @@ const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 const FICHE = '0b5c1f0e-0000-4000-8000-0000000008a1';
 const LISTE = '0b5c1f0e-0000-4000-8000-0000000008a2';
+const AUTRE = '0b5c1f0e-0000-4000-8000-0000000008a3';
+const TEXTE = '0b5c1f0e-0000-4000-8000-0000000008a4';
 const SECRETS = /Camille|Durand|4 200|Ancien titre|Note interne/;
 
 const ok = (c, l, extra) => {
@@ -89,12 +91,25 @@ const vivant = (texte) => ({
     html_ops: ops,
     html_meta: { title, url: `https://rh.exemple.test/${title}`, viewport: { w: 1280, h: 720 }, links: [] },
   });
-  t.steps.push(page(FICHE, 0, 'fiche', OPS), page(LISTE, 1, 'liste', []));
+  t.steps.push(
+    page(FICHE, 0, 'fiche', OPS),
+    page(LISTE, 1, 'liste', []),
+    page(AUTRE, 2, 'autre', []),
+    page(TEXTE, 3, 'texte', [op('o6', 'h1', 'text', { value: 'Effectif' })]),
+  );
   const liste = '<!doctype html><html><head></head><body><h1>Liste</h1><p>Deux salariés</p></body></html>';
-  state.htmlPages = { [`${ws}/${DEMO}/${FICHE}.html`]: fiche(pix), [`${ws}/${DEMO}/${LISTE}.html`]: liste };
+  state.htmlPages = {
+    [`${ws}/${DEMO}/${FICHE}.html`]: fiche(pix),
+    [`${ws}/${DEMO}/${LISTE}.html`]: liste,
+    [`${ws}/${DEMO}/${AUTRE}.html`]: liste,
+    [`${ws}/${DEMO}/${TEXTE}.html`]: liste.replace('Liste', 'Personnel'),
+  };
   state.livePages = {
     [`${ws}/${DEMO}/${FICHE}.json`]: vivant('Camille Durand en direct'),
     [`${ws}/${DEMO}/${LISTE}.json`]: vivant('Liste Deux salariés'),
+    // Valeur masquée sur la fiche, écrite autrement dans le code d'une autre page
+    [`${ws}/${DEMO}/${AUTRE}.json`]: vivant('Liste Deux salariés, dont Camille\\u0020Durand'),
+    [`${ws}/${DEMO}/${TEXTE}.json`]: vivant('Effectif Deux salariés'),
   };
 
   // ───────────────────────── Éditeur ─────────────────────────
@@ -149,6 +164,18 @@ const vivant = (texte) => ({
   ok(
     publies.some(([k]) => k.includes(`${LISTE}-l-`)),
     'page sans masquage : enregistrement vivant publié',
+  );
+  ok(!publies.some(([k]) => k.includes(`${TEXTE}-l-`)), 'texte remplacé : enregistrement vivant non publié');
+  ok(
+    !publies.some(([k]) => k.includes(`${AUTRE}-l-`)),
+    'valeur masquée retrouvée dans l’enregistrement d’une autre page : non publié',
+  );
+  const enLigne = JSON.parse(state.storage[`published/${DEMO}/latest.json`].data.toString()).steps;
+  ok(
+    JSON.stringify(enLigne.map((s) => [!!s.html.live, s.html.fixed])) ===
+      '[[false,true],[true,false],[false,true],[false,true]]',
+    'manifeste : une seule page vivante, les autres en copie fixe',
+    enLigne.map((s) => [!!s.html.live, s.html.fixed]),
   );
   const autre = publies.find(([k]) => k.includes(`${LISTE}-h-`));
   ok(!!autre && texteDe(autre) === liste, 'page sans modification : fichier publié à l’identique');

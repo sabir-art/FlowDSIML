@@ -1,7 +1,8 @@
--- Tests pgTAP : masquages de l'éditeur appliqués au fichier publié (20261225100000_html_masquages_publies.sql).
+-- Tests pgTAP : masquages de l'éditeur appliqués au fichier publié (20261225100000_html_masquages_publies.sql,
+-- 20261225110000_html_contenus_remplaces.sql).
 begin;
 set search_path = public, extensions;
-select plan(17);
+select plan(18);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000017a1', 'masques@acme.example');
 create function pg_temp.login(uid uuid) returns void language plpgsql as $$
@@ -66,7 +67,9 @@ update public.steps set html_ops = '[{"id":"o1","sel":"p.nom","op":"hide","scope
 select isnt(pg_temp.html(0) ->> 'url', (select r -> 'manifest' -> 'steps' -> 0 -> 'html' ->> 'url' from pub),
   'masquage changé : nouveau nom');
 update public.steps set html_ops = '[{"id":"o1","sel":"p.nom","op":"text","value":"Autre","scope":"step"}]' where id = '00000000-0000-0000-0000-0000000017e1';
-select ok(pg_temp.html(0) -> 'live' ->> 'url' like 'assets/%-l-%.json', 'texte remplacé seulement : page toujours vivante');
+select ok(pg_temp.html(0) -> 'live' = 'null'::jsonb and pg_temp.html(0) -> 'fixed' = 'true'::jsonb, 'texte remplacé : copie fixe seule');
+update public.steps set html_ops = '[]' where id = '00000000-0000-0000-0000-0000000017e1';
+select ok(pg_temp.html(0) -> 'live' ->> 'url' like 'assets/%-l-%.json', 'modification retirée : page de nouveau vivante');
 reset role;
 select ok(not has_function_privilege('authenticated', 'private.html_ops_masked(jsonb)', 'execute')
       and not has_function_privilege('authenticated', 'private.html_baked_ops(jsonb)', 'execute'),

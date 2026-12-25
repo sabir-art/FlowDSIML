@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { bakeHtmlOps, bakesHtml, hasHtmlMask } from './htmlBake';
+import { bakeHtmlOps, hasHtmlMask, liveHolds, maskedValues } from './htmlBake';
 import type { HtmlOp } from './htmlOps';
 
 const PIX = 'data:image/png;base64,ORIGINE';
@@ -13,11 +13,23 @@ const dom = (html: string) => new DOMParser().parseFromString(html, 'text/html')
 
 describe('fichier publié d’une page HTML', () => {
   it('quelles opérations comptent', () => {
-    expect(hasHtmlMask([{ op: 'text' }, { op: 'blur' }])).toBe(true);
-    expect(hasHtmlMask([{ op: 'text' }, { op: 'link' }])).toBe(false);
+    for (const o of ['blur', 'mask', 'hide', 'remove', 'text', 'image', 'chart'])
+      expect(hasHtmlMask([{ op: 'link' }, { op: o }]), o).toBe(true);
+    expect(hasHtmlMask([{ op: 'style' }, { op: 'link' }, { op: 'extlink' }])).toBe(false);
     expect(hasHtmlMask(undefined)).toBe(false);
-    expect(bakesHtml([{ op: 'text' }])).toBe(true);
-    expect(bakesHtml([{ op: 'style' }, { op: 'link' }])).toBe(false);
+  });
+
+  it('graphique redessiné : l’ancien est vidé, son cadre garde sa taille', async () => {
+    const out = await bake(
+      page(
+        `<div id="g"><svg width="400" height="200" viewBox="0 0 400 200"><text>4 200</text></svg><img src="${PIX}"><p>Total 4 200</p></div>`,
+      ),
+      op({ op: 'chart', sel: '#g', value: { type: 'bar', rows: [{ label: 'A', value: 1 }] } }),
+    );
+    expect(out).not.toMatch(/4 200|ORIGINE/);
+    const svg = dom(out).querySelector('#g svg')!;
+    expect([svg.getAttribute('width'), svg.children.length]).toEqual(['400', 0]);
+    expect(dom(out).querySelector('#g img')!.getAttribute('src')).toBe('data:image/webp;base64,blank');
   });
 
   it('flou : texte neutre, attributs vidés, images refaites, dessins vidés, structure gardée', async () => {
@@ -78,5 +90,40 @@ describe('fichier publié d’une page HTML', () => {
       op({ op: 'hide', sel: 'p[' }),
     );
     expect(out).toContain('<p>Texte</p>');
+  });
+});
+
+describe('valeurs d’origine dans un enregistrement vivant', () => {
+  const values = maskedValues(
+    page('<p id="a" title="Bureau 12">Zoé\u00a0Durand <b>Lyon</b> <i>–</i> ok</p><p>Paris</p>'),
+    [op({ op: 'blur', sel: '#a' }), op({ op: 'style', sel: 'p' })],
+  );
+  const rec = (o: object) => JSON.stringify({ url: 'x', html: '', scripts: [], responses: [], ...o });
+
+  it('relevées morceau par morceau, sans les trop courtes', () => {
+    expect([...values].sort()).toEqual(['Bureau 12', 'Lyon', 'Zoé Durand']);
+  });
+
+  it('trouvées dans le document, un script, un module, une réponse, sous toutes leurs formes', () => {
+    for (const s of [
+      'Zoé Durand',
+      'Zo\\u00e9 Durand',
+      'Zo\\xe9 Durand',
+      'Zo\\u{e9}\\nDurand',
+      'Zo&#233; Durand',
+      'Zo&eacute; Durand',
+      'Zo&#xE9;&nbsp;Durand',
+      '{\\"nom\\":\\"Zo\\\\u00e9 Durand\\"}',
+    ]) {
+      expect(liveHolds(rec({ scripts: [{ code: `x="${s}"` }] }), values), s).toBe(true);
+      expect(liveHolds(rec({ frames: [{ live: { html: s } }] }), values), s).toBe(true);
+    }
+    expect(liveHolds(rec({ responses: [{ body: '{"ville":"Lyon"}' }] }), values)).toBe(true);
+  });
+
+  it('absentes, ou seulement au milieu d’un mot : l’enregistrement reste ; illisible : suspect', () => {
+    expect(liveHolds(rec({ html: 'Lyonnais, Paris, zoé durand' }), values)).toBe(false);
+    expect(liveHolds(rec({ html: 'Lyon' }), new Set())).toBe(false);
+    expect(liveHolds('{cassé', values)).toBe(true);
   });
 });

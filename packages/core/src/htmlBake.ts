@@ -5,20 +5,19 @@ import { TRANSPARENT_GIF, neutralText, neutralizeText, type HtmlOp } from './htm
  * l'affichage. Les opérations restent dans le manifeste (le lecteur les rejoue : flou visible, texte et variables) ;
  * elles retrouvent leurs éléments, car aucun n'est retiré ni déplacé : il est vidé sur place.
  *
- * Sections : 1. masquages · 2. images · 3. éléments · 4. page.
+ * Sections : 1. contenus masqués ou remplacés · 2. images · 3. éléments · 4. page · 5. valeurs d'origine.
  */
 
-// ───────────────────────── 1. Masquages ─────────────────────────
+// ───────────────────────── 1. Contenus masqués ou remplacés ─────────────────────────
 
-/** Opérations qui cachent un contenu : la page qui en porte une est montrée en copie fixe, jamais en vivant. */
-const MASKS: readonly string[] = ['blur', 'mask', 'hide', 'remove'];
+/**
+ * Opérations après lesquelles un contenu d'origine ne doit plus se lire : appliquées au fichier publié, et la page est
+ * montrée en copie fixe, jamais en vivant (son enregistrement porte encore l'original). Même liste que publish_demo
+ * (private.html_ops_masked) et open-demo.
+ */
+const MASKS: readonly string[] = ['blur', 'mask', 'hide', 'remove', 'text', 'image', 'chart'];
 export const hasHtmlMask = (ops: ReadonlyArray<{ op: string }> | null | undefined) =>
   !!ops?.some((o) => MASKS.includes(o.op));
-
-/** Opérations dont le fichier publié dépend (même liste que publish_demo, qui en tire le nom du fichier). */
-const BAKED: readonly string[] = [...MASKS, 'text', 'image'];
-export const bakesHtml = (ops: ReadonlyArray<{ op: string }> | null | undefined) =>
-  !!ops?.some((o) => BAKED.includes(o.op));
 
 // ───────────────────────── 2. Images ─────────────────────────
 
@@ -75,18 +74,25 @@ function stripAttributes(el: Element, selectors: string) {
   if (style && /url\(/i.test(style)) el.setAttribute('style', noUrls(style));
 }
 
-/** Dessin vectoriel : une petite icône reste, un graphique ou une signature est vidé. */
-function emptyDrawing(svg: Element) {
+/** Dessin vectoriel : une petite icône reste (sauf `all`), un graphique ou une signature est vidé. */
+function emptyDrawing(svg: Element, all: boolean) {
+  if (all) return svg.replaceChildren();
   const [, , w = 0, h = 0] = (svg.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number);
   if (!(w > 0 && w <= 32 && h > 0 && h <= 32)) svg.replaceChildren();
 }
 
-async function blurElement(el: Element, selectors: string, make: RedrawImage) {
+/** Contenu illisible, à la même place. `how` : « blur » (flou), « blank » (graphique redessiné par le lecteur). */
+async function blurElement(
+  el: Element,
+  selectors: string,
+  make: RedrawImage,
+  how: 'blur' | 'blank' = 'blur',
+) {
   neutralizeText(el);
   for (const e of [el, ...el.querySelectorAll('*')]) {
     stripAttributes(e, selectors);
-    if (e.tagName === 'IMG') await redraw(e, 'blur', make);
-    else if (e.tagName.toLowerCase() === 'svg') emptyDrawing(e);
+    if (e.tagName === 'IMG') await redraw(e, how, make);
+    else if (e.tagName.toLowerCase() === 'svg') emptyDrawing(e, how === 'blank');
   }
 }
 
@@ -98,6 +104,18 @@ function emptyElement(el: Element, selectors: string) {
 }
 
 // ───────────────────────── 4. Page ─────────────────────────
+
+/** Éléments visés, trouvés avant toute modification : une opération n'empêche pas de retrouver la suivante. */
+function targets(doc: Document, ops: readonly HtmlOp[]) {
+  return ops.flatMap((o) => {
+    try {
+      const el = MASKS.includes(o.op) ? doc.querySelector(o.sel) : null;
+      return el ? [{ o, el }] : [];
+    } catch {
+      return [];
+    }
+  });
+}
 
 /**
  * Fichier publié d'une page HTML. `selectors` : les autres sélecteurs du manifeste (points chauds, liens), dont les
@@ -111,18 +129,9 @@ export async function bakeHtmlOps(
 ): Promise<string> {
   const doc = new DOMParser().parseFromString(html, 'text/html');
   const used = [...ops.flatMap((o) => [o.sel, ...(o.sels ?? [])]), ...selectors].join('\n');
-  // Éléments trouvés avant toute modification : une opération n'empêche pas de retrouver la suivante
-  const found = ops.flatMap((o) => {
-    try {
-      const el = BAKED.includes(o.op) ? doc.querySelector(o.sel) : null;
-      return el ? [{ o, el }] : [];
-    } catch {
-      return [];
-    }
-  });
+  const found = targets(doc, ops);
   const masked = new Set<Element>();
-  for (const { o, el } of found)
-    if (MASKS.includes(o.op)) for (const e of [el, ...el.querySelectorAll('*')]) masked.add(e);
+  for (const { el } of found) for (const e of [el, ...el.querySelectorAll('*')]) masked.add(e);
   dropBackgrounds(doc, masked);
   for (const { o, el } of found) {
     if (o.op === 'text') {
@@ -130,6 +139,7 @@ export async function bakeHtmlOps(
       const value = typeof o.value === 'string' ? o.value : '';
       el.textContent = value.includes('{{') ? '' : value;
     } else if (o.op === 'blur') await blurElement(el, used, make);
+    else if (o.op === 'chart') await blurElement(el, used, make, 'blank');
     else if (o.op === 'mask' || o.op === 'image') {
       if (el.tagName !== 'IMG') continue;
       await redraw(el, 'blank', make);
@@ -137,4 +147,84 @@ export async function bakeHtmlOps(
     } else emptyElement(el, used);
   }
   return `${doc.doctype ? '<!doctype html>' : ''}${doc.documentElement.outerHTML}`;
+}
+
+// ───────────────────────── 5. Valeurs d'origine ─────────────────────────
+
+/** En dessous, une valeur se trouverait partout par hasard (même règle que l'extension). */
+const MIN_VALUE = 3;
+const spaces = (s: string) => s.replace(/[\s\u00a0\u202f\u2060]+/g, ' ').trim();
+
+/** Textes d'origine des éléments masqués ou remplacés d'une page : chaque morceau de texte, et les attributs lus. */
+export function maskedValues(html: string, ops: readonly HtmlOp[]): Set<string> {
+  const out = new Set<string>();
+  const add = (v: string | null) => {
+    const t = spaces(v ?? '');
+    if (t.length >= MIN_VALUE && /[\p{L}\p{N}]/u.test(t)) out.add(t);
+  };
+  for (const { el } of targets(new DOMParser().parseFromString(html, 'text/html'), ops)) {
+    const walker = el.ownerDocument.createTreeWalker(el, 4 /* NodeFilter.SHOW_TEXT */);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) add(n.nodeValue);
+    for (const e of [el, ...el.querySelectorAll('*')])
+      for (const a of ['alt', 'title', 'aria-label', 'placeholder', 'value']) add(e.getAttribute(a));
+  }
+  return out;
+}
+
+const code = (n: number) => (n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '');
+const entities = new Map<string, string>();
+/** Entité nommée (&eacute;), lue par le navigateur ; un nom inconnu reste tel quel. */
+function entity(name: string): string {
+  let v = entities.get(name);
+  if (v === undefined) {
+    const box = document.createElement('textarea');
+    box.innerHTML = name;
+    entities.set(name, (v = box.value));
+  }
+  return v;
+}
+
+/** Texte d'un enregistrement, échappements de code (une ou plusieurs fois) et entités HTML décodés. */
+function decoded(s: string): string {
+  return spaces(
+    s
+      .replace(/\\+u\{([0-9a-f]{1,6})\}|\\+u([0-9a-f]{4})|\\+x([0-9a-f]{2})/gi, (_m, a, b, c) =>
+        code(parseInt(a ?? b ?? c, 16)),
+      )
+      .replace(/\\+[nrt]/g, ' ')
+      .replace(/\\+(["'`/])/g, '$1')
+      .replace(/&#x([0-9a-f]{1,6});|&#(\d{1,7});|&[a-z][a-z0-9]{1,30};/gi, (m, h, d) =>
+        h ? code(parseInt(h, 16)) : d ? code(Number(d)) : entity(m),
+      ),
+  );
+}
+
+/**
+ * L'enregistrement vivant (fichier JSON) contient-il l'une des valeurs ? Mot entier : « Nom » ne se trouve pas dans
+ * « Nombre ». Un enregistrement illisible est tenu pour suspect.
+ */
+export function liveHolds(record: string, values: ReadonlySet<string>): boolean {
+  if (!values.size) return false;
+  const texts: string[] = [];
+  const walk = (v: unknown) => {
+    if (typeof v === 'string') texts.push(v);
+    else if (v && typeof v === 'object') Object.values(v).forEach(walk);
+  };
+  try {
+    walk(JSON.parse(record));
+  } catch {
+    return true;
+  }
+  const word = /[\p{L}\p{N}]/u;
+  return texts.some((raw) => {
+    const text = decoded(raw);
+    for (const v of values)
+      for (let i = text.indexOf(v); i >= 0; i = text.indexOf(v, i + 1)) {
+        const before = text[i - 1] ?? ' ';
+        const after = text[i + v.length] ?? ' ';
+        if (!(word.test(before) && word.test(v[0]!)) && !(word.test(after) && word.test(v.at(-1)!)))
+          return true;
+      }
+    return false;
+  });
 }

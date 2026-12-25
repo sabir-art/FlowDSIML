@@ -2365,8 +2365,8 @@ async function install(page, state = seed()) {
           // Page HTML, comme publish_demo : nom tiré des opérations, copie fixe seule si un contenu est masqué
           const htmlPub = (s) => {
             const ops = (s.html_ops || []).map(({ before: _avant, ...o }) => o);
-            const kinds = ['blur', 'mask', 'hide', 'remove'];
-            const baked = ops.filter((o) => [...kinds, 'text', 'image'].includes(o.op));
+            const kinds = ['blur', 'mask', 'hide', 'remove', 'text', 'image', 'chart'];
+            const baked = ops.filter((o) => kinds.includes(o.op));
             const md5 = (x) => require('crypto').createHash('md5').update(x).digest('hex');
             return {
               url: `assets/${s.id}-h-${md5(s.html_path + (baked.length ? JSON.stringify(baked) : ''))}.html`,

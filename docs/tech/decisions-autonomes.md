@@ -3993,7 +3993,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 - L'application se fait dans l'app, à la publication, comme pour les captures. L'élément est vidé sur place, jamais retiré :
   les autres sélecteurs de la page (liens, points chauds) restent justes.
-- Les textes et les images remplacés sont appliqués aussi, dans la copie fixe. Eux seuls n'empêchent pas la page vivante.
+- Un texte, une image ou un graphique remplacé suit la même règle : appliqué au fichier, et la page reste en copie fixe.
+- À la publication, les valeurs d'origine sont cherchées dans les enregistrements vivants de toute la démo (mot entier,
+  3 caractères au moins, échappements décodés). Une page dont l'enregistrement en contient une reste en copie fixe.
 - Dans un élément flouté, un dessin vectoriel de plus de 32 unités (graphique, signature) est vidé ; une petite icône reste.
 - Le nom du fichier publié dépend des modifications : une page sans modification garde son nom.
-- Un graphique redessiné n'est pas encore appliqué au fichier : sa taille vient de l'affichage.

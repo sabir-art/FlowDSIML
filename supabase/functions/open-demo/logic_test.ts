@@ -184,7 +184,8 @@ Deno.test(
         page('masque', [{ op: 'mask', sel: 'img' }]),
         page('cache', [{ op: 'hide', sel: 'p' }]),
         page('retire', [{ op: 'remove', sel: 'p' }]),
-        page('libre', [{ op: 'text', sel: 'p', value: 'Nouveau', before: 'Texte' }]),
+        page('texte', [{ op: 'text', sel: 'p', value: 'Nouveau', before: 'Texte' }]),
+        page('libre', [{ op: 'link', sel: 'a', value: 'x', before: 'Texte' }]),
         { html: null },
         null,
       ],
@@ -195,7 +196,7 @@ Deno.test(
       log.signed[0].filter((p) => p.endsWith('.json')),
       [`${DEMO}/assets/libre.json`],
     );
-    assertEquals(log.signed[0].filter((p) => p.endsWith('.html')).length, 5);
+    assertEquals(log.signed[0].filter((p) => p.endsWith('.html')).length, 6);
     const texte = JSON.stringify(r.body);
     assertEquals([texte.includes('before'), texte.includes('Nouveau')], [false, true]);
   },

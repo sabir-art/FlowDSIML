@@ -59,11 +59,11 @@ function replaceAssets(v: unknown, signed: Map<string, string>): unknown {
   return v;
 }
 
-/** Opérations qui cachent un contenu d'une page HTML (même liste que packages/core/src/htmlBake.ts). */
-const MASKS = new Set(['blur', 'mask', 'hide', 'remove']);
+/** Opérations qui cachent ou remplacent un contenu d'une page HTML (même liste que packages/core/src/htmlBake.ts). */
+const MASKS = new Set(['blur', 'mask', 'hide', 'remove', 'text', 'image', 'chart']);
 
 /**
- * Démo publiée avant l'application des masquages au fichier : une page dont un contenu est masqué ne donne que sa
+ * Démo publiée avant l'application des masquages au fichier : une page dont un contenu est masqué ou remplacé ne donne que sa
  * copie fixe, et les opérations ne portent plus la valeur d'avant modification. Sans effet sur une publication récente.
  */
 export function fixedWhenMasked(manifest: Record<string, unknown>): void {
