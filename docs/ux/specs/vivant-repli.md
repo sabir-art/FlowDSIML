@@ -75,3 +75,13 @@ Avec le banc des vrais sites (Grafana, Plausible, Sakai, Ant Design Pro, OrangeH
   - « Pourquoi ? » : « Certains sites ont besoin de leur serveur pour s’afficher. Quand la page rejouée montre une erreur ou reste bloquée, la démo montre la page telle que vous l’avez capturée. »
   - Les raisons du §4 (données non enregistrées, autre page, chargement sans fin) restent en option, sous la bande, quand elles sont connues.
 - **Deux textes :** le texte actuel « Cette page demande une connexion… » reste seulement si la page est partie vers une autre adresse ou montre un champ de mot de passe. Dans tous les autres cas, c’est le texte ci-dessus.
+
+## 8. Page en copie fixe à cause d’un élément flouté, masqué ou supprimé (décision de sécurité du chef, 25/12)
+
+- **Visiteur :** la même ligne que le §3, « Cette page s’affiche telle qu’à la capture : certains éléments ne réagissent pas. »
+  - **Une seule info-bulle pour tous les cas** de copie fixe en Sandbox, repli compris : « La version interactive de cette page n’est pas disponible dans cette démo. »
+  - Elle remplace « …n’a pas pu démarrer. ». Elle est vraie dans tous les cas et ne dit pas au visiteur qu’un contenu est masqué.
+- **Auteur, bande :** « Un élément de cette page est flouté, masqué ou supprimé : la page s’affiche en copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose. »
+  - « Pourquoi ? » : « La version interactive contient encore le contenu d’origine. Pour le protéger, la démo montre seulement la page telle que vous l’avez capturée et modifiée. »
+- **Cas de l’extension** (un texte masqué à la capture se retrouve dans le code du site) : le même texte sert. Ce texte est bien masqué, et la phrase dit « flouté, masqué ou supprimé » sans dire qui l’a fait.
+- **Plusieurs causes sur une même page :** une seule bande, celle-ci, car la cause de sécurité passe avant le repli technique.
