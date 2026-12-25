@@ -459,6 +459,7 @@ export function PathsDialog({
               aria-labelledby="gm-tab-structures"
             >
               <p className="fd-help gm-help">{t('learners.paths.structuresHelp')}</p>
+              {!structures.length && <p className="fd-muted gm-empty">{t('learners.paths.noStructure')}</p>}
               {structures.map((s) => (
                 <div className="gm-st" key={s.id}>
                   <span>
