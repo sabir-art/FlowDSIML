@@ -1,12 +1,8 @@
 import type { KeyboardEvent } from 'react';
-import { Select } from '@flowdsiml/ui';
-import { useNarrow } from '../lib/useNarrow';
+import { ChoiceList } from './ChoiceList';
 import { useScrollFade } from './useScrollFade';
 
-/**
- * Choix d'une valeur parmi quelques-unes : boutons segmentés, ou liste déroulante du même nom sous 480 px (point 10 du
- * parcours d'un auteur régulier : une rangée qui défile cacherait des options sans le dire).
- */
+/** Choix d'une valeur parmi quelques-unes : boutons segmentés, ou liste déroulante du même nom sous 480 px (ChoiceList). */
 export function SegmentedChoice<T extends string>({
   label,
   value,
@@ -20,7 +16,6 @@ export function SegmentedChoice<T extends string>({
   onChange: (v: T) => void;
   className?: string;
 }) {
-  const narrow = useNarrow(480);
   const row = useScrollFade<HTMLDivElement>();
   /** Flèches : choix suivant ou précédent, le focus suit (un seul arrêt de tabulation pour le groupe). */
   const onArrow = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -32,41 +27,28 @@ export function SegmentedChoice<T extends string>({
     // `preventScroll` : la rangée défile elle-même jusqu'au choix, avec la place du fondu
     (e.currentTarget.children[i] as HTMLElement).focus({ preventScroll: true });
   };
-  if (narrow)
-    return (
-      <Select
-        className={className}
+  return (
+    <ChoiceList label={label} value={value} options={options} onChange={onChange} className={className}>
+      <div
+        ref={row}
+        className={`fd-segmented ${className}`.trim()}
+        role="radiogroup"
         aria-label={label}
-        value={value}
-        onChange={(e) => onChange(e.target.value as T)}
+        onKeyDown={onArrow}
       >
         {options.map((o) => (
-          <option key={o.value} value={o.value}>
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={value === o.value}
+            tabIndex={value === o.value ? 0 : -1}
+            onClick={() => onChange(o.value)}
+          >
             {o.label}
-          </option>
+          </button>
         ))}
-      </Select>
-    );
-  return (
-    <div
-      ref={row}
-      className={`fd-segmented ${className}`.trim()}
-      role="radiogroup"
-      aria-label={label}
-      onKeyDown={onArrow}
-    >
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          role="radio"
-          aria-checked={value === o.value}
-          tabIndex={value === o.value ? 0 : -1}
-          onClick={() => onChange(o.value)}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
+      </div>
+    </ChoiceList>
   );
 }

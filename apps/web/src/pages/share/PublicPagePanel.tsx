@@ -9,6 +9,7 @@ import { useToast } from '../../components/Toast';
 import { CopyField } from '../../components/CopyField';
 import { Fold } from './Fold';
 import { SHOW_SOON } from '../../lib/bientot';
+import { ChoiceList } from '../../components/ChoiceList';
 
 type Page = Tables<'demo_pages'>;
 type Style = 'demo' | 'light' | 'dark';
@@ -249,19 +250,29 @@ export function PublicPagePanel({
               <span className="t-label" id={`${id}-st`}>
                 {t('share.page.style')}
               </span>
-              <div className="segmented" role="radiogroup" aria-labelledby={`${id}-st`}>
-                {(['demo', 'light', 'dark'] as const).map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    role="radio"
-                    aria-checked={form.style === s}
-                    onClick={() => set('style', s)}
-                  >
-                    {t(`share.page.style_${s}`)}
-                  </button>
-                ))}
-              </div>
+              <ChoiceList
+                labelledBy={`${id}-st`}
+                value={form.style}
+                onChange={(s) => set('style', s)}
+                options={(['demo', 'light', 'dark'] as const).map((x) => ({
+                  value: x,
+                  label: t(`share.page.style_${x}`),
+                }))}
+              >
+                <div className="segmented" role="radiogroup" aria-labelledby={`${id}-st`}>
+                  {(['demo', 'light', 'dark'] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      role="radio"
+                      aria-checked={form.style === s}
+                      onClick={() => set('style', s)}
+                    >
+                      {t(`share.page.style_${s}`)}
+                    </button>
+                  ))}
+                </div>
+              </ChoiceList>
             </div>
             <div className="shd-folds">
               <Fold icon={<SlidersHorizontal aria-hidden="true" />} title={t('share.page.more')}>

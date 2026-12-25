@@ -13,6 +13,7 @@ import { RadioCards } from './RadioCards';
 import { useCopied } from '../../components/useCopied';
 import { useEmbedSize } from './embedSize';
 import { SHOW_SOON } from '../../lib/bientot';
+import { ChoiceList } from '../../components/ChoiceList';
 
 export function EmbedPanel({
   url,
@@ -95,24 +96,34 @@ export function EmbedPanel({
             <span className="t-label" id="she-size-l">
               {t('share.embedSize')}
             </span>
-            <div className="segmented" role="radiogroup" aria-labelledby="she-size-l">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={!size.fixed}
-                onClick={() => setSize({ ...size, fixed: false })}
-              >
-                {t('share.embedSizeAuto')}
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={size.fixed}
-                onClick={() => setSize({ ...size, fixed: true })}
-              >
-                {t('share.embedSizeFixed')}
-              </button>
-            </div>
+            <ChoiceList
+              labelledBy="she-size-l"
+              value={size.fixed ? 'fixed' : 'auto'}
+              onChange={(v) => setSize({ ...size, fixed: v === 'fixed' })}
+              options={[
+                { value: 'auto', label: t('share.embedSizeAuto') },
+                { value: 'fixed', label: t('share.embedSizeFixed') },
+              ]}
+            >
+              <div className="segmented" role="radiogroup" aria-labelledby="she-size-l">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={!size.fixed}
+                  onClick={() => setSize({ ...size, fixed: false })}
+                >
+                  {t('share.embedSizeAuto')}
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={size.fixed}
+                  onClick={() => setSize({ ...size, fixed: true })}
+                >
+                  {t('share.embedSizeFixed')}
+                </button>
+              </div>
+            </ChoiceList>
             {size.fixed && (
               <div className="she-size__px">
                 {(['width', 'height'] as const).map((k) => (

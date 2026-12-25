@@ -7,6 +7,7 @@ import { checkStyle, type StyleCheck } from '../../editor/styles/styleCheck';
 import { ratioText } from '../../../lib/contrast';
 import { STYLE_NAME_MAX, isHex, nameTaken } from './brand';
 import '../../editor/styles/styles.css';
+import { ChoiceList } from '../../../components/ChoiceList';
 
 type ColorKey = 'primary' | 'hotspot' | 'surface' | 'text' | 'background';
 
@@ -175,19 +176,26 @@ export function StyleDialog({
             <span className="fd-modal__label" id="br-sd-radius">
               {t('brand.radius')}
             </span>
-            <div className="segmented stg-seg" role="radiogroup" aria-labelledby="br-sd-radius">
-              {SHAPES.map((s) => (
-                <button
-                  key={s.key}
-                  type="button"
-                  role="radio"
-                  aria-checked={tokens.radius === s.radius}
-                  onClick={() => set({ radius: s.radius })}
-                >
-                  {t(`editor.design.shape_${s.key}`)}
-                </button>
-              ))}
-            </div>
+            <ChoiceList
+              labelledBy="br-sd-radius"
+              value={tokens.radius}
+              onChange={(radius) => set({ radius })}
+              options={SHAPES.map((s) => ({ value: s.radius, label: t(`editor.design.shape_${s.key}`) }))}
+            >
+              <div className="segmented stg-seg" role="radiogroup" aria-labelledby="br-sd-radius">
+                {SHAPES.map((s) => (
+                  <button
+                    key={s.key}
+                    type="button"
+                    role="radio"
+                    aria-checked={tokens.radius === s.radius}
+                    onClick={() => set({ radius: s.radius })}
+                  >
+                    {t(`editor.design.shape_${s.key}`)}
+                  </button>
+                ))}
+              </div>
+            </ChoiceList>
           </div>
           <div className="fd-modal__field">
             <label htmlFor="br-sd-font">{t('brand.font')}</label>

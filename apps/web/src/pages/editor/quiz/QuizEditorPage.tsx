@@ -30,6 +30,7 @@ import '../editor.css';
 import './quiz.css';
 import { SkipLink } from '../../../components/SkipLink';
 import { SHOW_SOON } from '../../../lib/bientot';
+import { ChoiceList } from '../../../components/ChoiceList';
 
 type QType = 'single' | 'multiple' | 'truefalse' | 'nps' | 'text';
 const TYPES: QType[] = ['single', 'multiple', 'truefalse'];
@@ -383,25 +384,36 @@ function QuestionForm({
     <div className="stack">
       <div className="quiz-question__head">
         <h2 className="fd-card__title">{t('editor.quiz.question', { n })}</h2>
-        <div className="fd-segmented" role="group" aria-label={t('editor.quiz.type')}>
-          {(mode === 'survey' || isOpenType(type) ? SURVEY_TYPES : TYPES).map((k) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={type === k}
-              disabled={readOnly}
-              onClick={() => setType(k)}
-            >
-              {t(`editor.quiz.${TYPE_KEY[k]}`)}
-            </button>
-          ))}
-          {/* A2-04 : étoiles de 1 à 5, pas encore disponibles ; r113 : non rendues (plus de « Bientôt ») */}
-          {SHOW_SOON && (mode === 'survey' || isOpenType(type)) && (
-            <button type="button" aria-pressed={false} disabled aria-disabled="true">
-              {t('editor.quiz.typeStars')} <span className="soon-text">{t('shell.soon')}</span>
-            </button>
-          )}
-        </div>
+        <ChoiceList
+          label={t('editor.quiz.type')}
+          value={type}
+          disabled={readOnly}
+          onChange={setType}
+          options={(mode === 'survey' || isOpenType(type) ? SURVEY_TYPES : TYPES).map((x) => ({
+            value: x,
+            label: t(`editor.quiz.${TYPE_KEY[x]}`),
+          }))}
+        >
+          <div className="fd-segmented" role="group" aria-label={t('editor.quiz.type')}>
+            {(mode === 'survey' || isOpenType(type) ? SURVEY_TYPES : TYPES).map((k) => (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={type === k}
+                disabled={readOnly}
+                onClick={() => setType(k)}
+              >
+                {t(`editor.quiz.${TYPE_KEY[k]}`)}
+              </button>
+            ))}
+            {/* A2-04 : étoiles de 1 à 5, pas encore disponibles ; r113 : non rendues (plus de « Bientôt ») */}
+            {SHOW_SOON && (mode === 'survey' || isOpenType(type)) && (
+              <button type="button" aria-pressed={false} disabled aria-disabled="true">
+                {t('editor.quiz.typeStars')} <span className="soon-text">{t('shell.soon')}</span>
+              </button>
+            )}
+          </div>
+        </ChoiceList>
       </div>
       <Field label={t('editor.quiz.questionLabel')} htmlFor="qz-prompt">
         <textarea
@@ -591,19 +603,30 @@ function QuizSettings({ editor, readOnly }: { editor: DemoEditor; readOnly: bool
       </div>
       {/* A2-04 : sondage = même moteur que le quiz, sans bonne réponse ni seuil */}
       <Field label={t('editor.quiz.modeLabel')}>
-        <div className="fd-segmented" role="group" aria-label={t('editor.quiz.modeLabel')}>
-          {(['quiz', 'survey'] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              aria-pressed={(quiz.mode ?? 'quiz') === m}
-              disabled={readOnly}
-              onClick={() => set({ mode: m })}
-            >
-              {t(m === 'quiz' ? 'editor.quiz.modeQuiz' : 'editor.quiz.modeSurvey')}
-            </button>
-          ))}
-        </div>
+        <ChoiceList
+          label={t('editor.quiz.modeLabel')}
+          value={quiz.mode ?? 'quiz'}
+          disabled={readOnly}
+          onChange={(m) => set({ mode: m })}
+          options={(['quiz', 'survey'] as const).map((x) => ({
+            value: x,
+            label: t(x === 'quiz' ? 'editor.quiz.modeQuiz' : 'editor.quiz.modeSurvey'),
+          }))}
+        >
+          <div className="fd-segmented" role="group" aria-label={t('editor.quiz.modeLabel')}>
+            {(['quiz', 'survey'] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={(quiz.mode ?? 'quiz') === m}
+                disabled={readOnly}
+                onClick={() => set({ mode: m })}
+              >
+                {t(m === 'quiz' ? 'editor.quiz.modeQuiz' : 'editor.quiz.modeSurvey')}
+              </button>
+            ))}
+          </div>
+        </ChoiceList>
         <span className="fd-help">
           {t(quiz.mode === 'survey' ? 'editor.quiz.modeSurveyHelp' : 'editor.quiz.modeQuizHelp')}
         </span>
@@ -641,19 +664,30 @@ function QuizSettings({ editor, readOnly }: { editor: DemoEditor; readOnly: bool
             </Select>
           </Field>
           <Field label={t('editor.quiz.showCorrection')}>
-            <div className="fd-segmented" role="group" aria-label={t('editor.quiz.showCorrection')}>
-              {(['each', 'end'] as const).map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  aria-pressed={quiz.feedback === f}
-                  disabled={readOnly}
-                  onClick={() => set({ feedback: f })}
-                >
-                  {t(f === 'each' ? 'editor.quiz.afterEach' : 'editor.quiz.atEnd')}
-                </button>
-              ))}
-            </div>
+            <ChoiceList
+              label={t('editor.quiz.showCorrection')}
+              value={quiz.feedback}
+              disabled={readOnly}
+              onChange={(f) => set({ feedback: f })}
+              options={(['each', 'end'] as const).map((x) => ({
+                value: x,
+                label: t(x === 'each' ? 'editor.quiz.afterEach' : 'editor.quiz.atEnd'),
+              }))}
+            >
+              <div className="fd-segmented" role="group" aria-label={t('editor.quiz.showCorrection')}>
+                {(['each', 'end'] as const).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    aria-pressed={quiz.feedback === f}
+                    disabled={readOnly}
+                    onClick={() => set({ feedback: f })}
+                  >
+                    {t(f === 'each' ? 'editor.quiz.afterEach' : 'editor.quiz.atEnd')}
+                  </button>
+                ))}
+              </div>
+            </ChoiceList>
           </Field>
         </>
       )}

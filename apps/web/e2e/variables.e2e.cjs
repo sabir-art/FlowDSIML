@@ -51,10 +51,11 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
     (await chip.innerText()).trim() === 'Prénom du visiteur',
     'pastille\u00a0: le nom seul, sans accolades ni repli (L46-01)',
   );
-  ok((await chip.getAttribute('data-tip')) === 'Si inconnu\u00a0: vous', 'repli dans l’infobulle');
+  ok((await chip.getAttribute('data-tip')) === 'Valeur par défaut\u00a0: vous', 'repli dans l’infobulle');
   ok(
-    (await chip.getAttribute('aria-label')) === 'Variable\u00a0: Prénom du visiteur, si inconnu\u00a0: vous',
-    'pastille lue « Variable : Prénom du visiteur, si inconnu : vous »',
+    (await chip.getAttribute('aria-label')) ===
+      'Variable\u00a0: Prénom du visiteur, valeur par défaut\u00a0: vous',
+    'pastille lue « Variable : Prénom du visiteur, valeur par défaut : vous »',
   );
   ok((await body.locator('strong').innerText()) === 'Pipeline', 'gras mis en forme');
 
@@ -127,12 +128,12 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   await body.locator('.var-chip').first().click();
   const set = p.getByRole('dialog', { name: 'Réglage de la variable' });
   await set.waitFor();
-  await set.getByLabel('Si inconnu, afficher').fill('à vous');
+  await set.getByLabel('Valeur par défaut').fill('à vous');
   await set.getByRole('button', { name: 'Appliquer' }).click();
   await p.waitForTimeout(1200);
   ok(/\{\{first_name\|à vous\}\}/.test(h1.body), 'repli réglé sur la pastille\u00a0: {{first_name|à vous}}');
   ok(
-    (await body.locator('.var-chip').first().getAttribute('data-tip')) === 'Si inconnu\u00a0: à vous',
+    (await body.locator('.var-chip').first().getAttribute('data-tip')) === 'Valeur par défaut\u00a0: à vous',
     'repli dans l’infobulle de la pastille',
   );
   ok(
@@ -171,7 +172,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   await dr.getByLabel(/^Nom/).fill('Nom du logiciel');
   await dr.getByLabel(/^Description/).fill('Le logiciel métier présenté.');
   await dr.getByLabel(/^Exemple/).fill('GestPro');
-  await dr.getByLabel(/^Si inconnu/).fill('le logiciel');
+  await dr.getByLabel(/^Valeur par défaut/).fill('le logiciel');
   await dr.getByRole('button', { name: 'Créer la variable' }).click();
   await dr.waitFor({ state: 'detached' });
   const row = state.tables.variables.find((v) => v.label === 'Nom du logiciel');

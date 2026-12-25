@@ -23,6 +23,7 @@ import {
 } from '../../components/kpi/KpiTabs';
 import { formatNumber } from '../../lib/format';
 import { Loading } from '../../components/guards';
+import { ChoiceList } from '../../components/ChoiceList';
 
 interface Analytics {
   views: number;
@@ -270,14 +271,21 @@ export function DemoAnalyticsPage() {
 export function PeriodPicker({ days, setDays }: { days: number; setDays: (d: number) => void }) {
   const { t } = useTranslation();
   return (
-    <div className="fd-segmented" role="group" aria-label={t('analytics.period')}>
-      {PERIODS.map((p) => (
-        <button key={p} type="button" aria-pressed={days === p} onClick={() => setDays(p)}>
-          {/* Texte court affiché, libellé complet pour les lecteurs d'écran (RGAA 11.2) */}
-          <span aria-hidden="true">{t('analytics.daysShort', { count: p })}</span>
-          <span className="sr-only">{t('analytics.lastDays', { count: p })}</span>
-        </button>
-      ))}
-    </div>
+    <ChoiceList
+      label={t('analytics.period')}
+      value={days}
+      onChange={setDays}
+      options={PERIODS.map((x) => ({ value: x, label: t('analytics.lastDays', { count: x }) }))}
+    >
+      <div className="fd-segmented" role="group" aria-label={t('analytics.period')}>
+        {PERIODS.map((p) => (
+          <button key={p} type="button" aria-pressed={days === p} onClick={() => setDays(p)}>
+            {/* Texte court affiché, libellé complet pour les lecteurs d'écran (RGAA 11.2) */}
+            <span aria-hidden="true">{t('analytics.daysShort', { count: p })}</span>
+            <span className="sr-only">{t('analytics.lastDays', { count: p })}</span>
+          </button>
+        ))}
+      </div>
+    </ChoiceList>
   );
 }

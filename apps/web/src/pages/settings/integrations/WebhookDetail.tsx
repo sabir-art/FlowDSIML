@@ -45,6 +45,7 @@ import { SecretDialog, resultText } from './WebhooksPage';
 import './integrations.css';
 import { Button } from '@flowdsiml/ui';
 import { intlLocale } from '@flowdsiml/core';
+import { ChoiceList } from '../../../components/ChoiceList';
 
 export function WebhookDetail() {
   const { id = '' } = useParams();
@@ -393,19 +394,29 @@ export function WebhookDetail() {
               <p>{t('integrations.schedule')}</p>
             </div>
             <div className="stg-sec__acts">
-              <div className="segmented stg-seg" role="radiogroup" aria-label={t('integrations.logFilter')}>
-                {(['all', 'failed'] as const).map((f) => (
-                  <button
-                    key={f}
-                    type="button"
-                    role="radio"
-                    aria-checked={filter === f}
-                    onClick={() => setFilter(f)}
-                  >
-                    {t(f === 'all' ? 'integrations.logAll' : 'integrations.logFailed')}
-                  </button>
-                ))}
-              </div>
+              <ChoiceList
+                label={t('integrations.logFilter')}
+                value={filter}
+                onChange={setFilter}
+                options={(['all', 'failed'] as const).map((x) => ({
+                  value: x,
+                  label: t(x === 'all' ? 'integrations.logAll' : 'integrations.logFailed'),
+                }))}
+              >
+                <div className="segmented stg-seg" role="radiogroup" aria-label={t('integrations.logFilter')}>
+                  {(['all', 'failed'] as const).map((f) => (
+                    <button
+                      key={f}
+                      type="button"
+                      role="radio"
+                      aria-checked={filter === f}
+                      onClick={() => setFilter(f)}
+                    >
+                      {t(f === 'all' ? 'integrations.logAll' : 'integrations.logFailed')}
+                    </button>
+                  ))}
+                </div>
+              </ChoiceList>
             </div>
           </div>
           {shown.length === 0 ? (

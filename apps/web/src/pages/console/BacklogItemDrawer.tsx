@@ -19,6 +19,7 @@ import {
   type Priority,
 } from './shared';
 import { Status, Select } from '@flowdsiml/ui';
+import { ChoiceList } from '../../components/ChoiceList';
 
 interface ItemDetail extends Item {
   announcedAt: string | null;
@@ -119,18 +120,26 @@ export function ItemDrawer({
           </div>
           <fieldset className="field">
             <legend>{t('console.bl.status')}</legend>
-            <div className="fd-segmented console-status-group">
-              {STATUSES.map((s) => (
-                <WriteButton
-                  key={s}
-                  className=""
-                  pressed={d.status === s}
-                  onClick={() => d.status !== s && onMove(d, s)}
-                >
-                  {t(`console.status.${s}`)}
-                </WriteButton>
-              ))}
-            </div>
+            <ChoiceList
+              label={t('console.bl.status')}
+              value={d.status}
+              disabled={!admin}
+              onChange={(s) => d.status !== s && onMove(d, s)}
+              options={STATUSES.map((x) => ({ value: x, label: t(`console.status.${x}`) }))}
+            >
+              <div className="fd-segmented console-status-group">
+                {STATUSES.map((s) => (
+                  <WriteButton
+                    key={s}
+                    className=""
+                    pressed={d.status === s}
+                    onClick={() => d.status !== s && onMove(d, s)}
+                  >
+                    {t(`console.status.${s}`)}
+                  </WriteButton>
+                ))}
+              </div>
+            </ChoiceList>
             {d.status === 'rejected' && d.rejectReason && (
               <p className="help">{t('console.bl.reason', { reason: d.rejectReason })}</p>
             )}

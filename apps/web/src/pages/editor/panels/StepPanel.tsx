@@ -525,9 +525,7 @@ export function StepPanel({
       {section === 'voice' && <VoiceFields chain editor={editor} step={step} readOnly={readOnly} />}
 
       {section === 'step' && step.kind === 'text' && (
-        <div className="sec">
-          <GuidedStepFields editor={editor} step={step} index={index} readOnly={readOnly} />
-        </div>
+        <GuidedStepFields editor={editor} step={step} index={index} readOnly={readOnly} />
       )}
 
       {/* L25-10 : « Suite de l'étape » (un menu de choix a ses propres règles, L22-09) */}

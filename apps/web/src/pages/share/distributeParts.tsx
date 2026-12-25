@@ -6,6 +6,7 @@ export const formatSize = (n: number, lang: string) => {
 
 /** Choix exclusif (radiogroup), comme les sélecteurs de la maquette. */
 import { intlLocale } from '@flowdsiml/core';
+import { ChoiceList } from '../../components/ChoiceList';
 
 export function Segmented<T extends string>({
   labelledBy,
@@ -19,20 +20,27 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div className="segmented" role="radiogroup" aria-labelledby={labelledBy}>
-      {options.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          role="radio"
-          aria-checked={value === o.id}
-          aria-disabled={o.disabledBy ? true : undefined}
-          aria-describedby={o.disabledBy}
-          onClick={() => !o.disabledBy && onChange(o.id)}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
+    <ChoiceList
+      labelledBy={labelledBy}
+      value={value}
+      onChange={onChange}
+      options={options.map((o) => ({ value: o.id, label: o.label, disabled: !!o.disabledBy }))}
+    >
+      <div className="segmented" role="radiogroup" aria-labelledby={labelledBy}>
+        {options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            role="radio"
+            aria-checked={value === o.id}
+            aria-disabled={o.disabledBy ? true : undefined}
+            aria-describedby={o.disabledBy}
+            onClick={() => !o.disabledBy && onChange(o.id)}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </ChoiceList>
   );
 }

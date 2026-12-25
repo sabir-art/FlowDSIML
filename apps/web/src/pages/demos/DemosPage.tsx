@@ -122,6 +122,7 @@ function colClosedByDefault(userId: string | undefined) {
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import { LazyNotificationBell } from '../../components/notifications/LazyNotificationBell';
 import { usePublicPageList } from '../share/usePublicPageList';
+import { ChoiceList } from '../../components/ChoiceList';
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 const CrumbLink = (p: { to: string; className?: string; title?: string; children?: ReactNode }) => (
@@ -734,7 +735,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   }}
                   onBlur={() => setSearchOpen(false)}
                 />
-                <kbd aria-hidden="true">{IS_MAC ? '⌘K' : 'Ctrl K'}</kbd>
+                <kbd aria-hidden="true">{IS_MAC ? '⌘ K' : 'Ctrl K'}</kbd>
               </label>
             )}
             {dir && can('workspace.settings') && (
@@ -907,7 +908,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
           {
             label: t('demos.duplicate'),
             icon: <Copy />,
-            end: <kbd className="menu-kbd">{mod}+D</kbd>,
+            end: <kbd className="menu-kbd">{mod} D</kbd>,
             onSelect: () => duplicate(d),
           },
           { label: t('tags.title'), icon: <Tag />, onSelect: () => setTagging(d) },
@@ -1188,18 +1189,28 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   status={t('demos.resultCount', { count: visible.length })}
                   lead={
                     <>
-                      <div className="fd-segmented" role="group" aria-label={t('demos.status')}>
-                        {(['all', 'published', 'draft'] as StatusFilter[]).map((k) => (
-                          <button
-                            key={k}
-                            type="button"
-                            aria-pressed={status === k}
-                            onClick={() => setStatus(k)}
-                          >
-                            {t(`demos.filter_${k}`)} · {counts[k]}
-                          </button>
-                        ))}
-                      </div>
+                      <ChoiceList
+                        label={t('demos.status')}
+                        value={status}
+                        onChange={setStatus}
+                        options={(['all', 'published', 'draft'] as StatusFilter[]).map((x) => ({
+                          value: x,
+                          label: `${t(`demos.filter_${x}`)} · ${counts[x]}`,
+                        }))}
+                      >
+                        <div className="fd-segmented" role="group" aria-label={t('demos.status')}>
+                          {(['all', 'published', 'draft'] as StatusFilter[]).map((k) => (
+                            <button
+                              key={k}
+                              type="button"
+                              aria-pressed={status === k}
+                              onClick={() => setStatus(k)}
+                            >
+                              {t(`demos.filter_${k}`)} · {counts[k]}
+                            </button>
+                          ))}
+                        </div>
+                      </ChoiceList>
                     </>
                   }
                   filters={

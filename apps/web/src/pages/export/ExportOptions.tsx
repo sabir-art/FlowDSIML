@@ -30,6 +30,7 @@ import { Select } from '@flowdsiml/ui';
 import { GifPreview } from './GifPreview';
 import { type Fmt } from './exportTypes';
 import { intlLocale } from '@flowdsiml/core';
+import { ChoiceList } from '../../components/ChoiceList';
 
 // -------------------------------------------------------------------------------------------------
 // L15-01 / L15-02 : options et aperçu
@@ -104,19 +105,26 @@ export function Options(p: {
     opts: Array<{ v: T; label: string }>,
     on: (v: T) => void,
   ) => (
-    <div className="fd-segmented" role="radiogroup" aria-label={label}>
-      {opts.map((o) => (
-        <button
-          key={String(o.v)}
-          type="button"
-          role="radio"
-          aria-checked={o.v === value}
-          onClick={() => on(o.v)}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
+    <ChoiceList
+      label={label}
+      value={value}
+      onChange={on}
+      options={opts.map((o) => ({ value: o.v, label: o.label }))}
+    >
+      <div className="fd-segmented" role="radiogroup" aria-label={label}>
+        {opts.map((o) => (
+          <button
+            key={String(o.v)}
+            type="button"
+            role="radio"
+            aria-checked={o.v === value}
+            onClick={() => on(o.v)}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </ChoiceList>
   );
   const range = p.gifOpts ? p.gifOpts.to - p.gifOpts.from + 1 : 0;
   return (

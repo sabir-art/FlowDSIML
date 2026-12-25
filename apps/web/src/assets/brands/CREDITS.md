@@ -12,4 +12,4 @@ appartiennent à leurs propriétaires ; leur présence n'implique aucun partenar
 | `matomo.svg`           | Matomo           | Simple Icons 16.38.0 (`matomo`), couleur #3152A0 ; source déclarée : matomo.org/media                                            | CC0-1.0 pour le tracé (Simple Icons) ; usage soumis à la charte Matomo (matomo.org/media).                                                            |
 | `microsoft-teams.svg`  | Microsoft Teams  | Icône produit officielle des Fluent UI brand icons de Microsoft (CDN Office, `brand-icons/product/svg/teams_48x1.svg`)           | Règles des marques Microsoft (Trademark and Brand Guidelines). Microsoft Teams ne figure plus dans Simple Icons à la demande de la marque.            |
 
-Les cartes CRM, Clés d'API, Pilotage du player et Outils d'e-mailing gardent les icônes génériques Lucide (ISC).
+Les cartes CRM, Clés d'accès, Pilotage du player et Outils d'e-mailing gardent les icônes génériques Lucide (ISC).
