@@ -166,3 +166,4 @@ Correction du §6 : ces valeurs sont **remplacées** par des données fictives, 
   - Tuiles : `triangle-alert` pour garder la colonne, `external-link` pour garder le lien, `trash-2` en danger pour supprimer.
   - La suppression a son bouton en danger, les deux autres leur bouton primaire.
   - Validation quand la CI de 139883e3 sera verte.
+- **VR-10c validé sur 17301b38 :** CI verte (15 succès), vérifiée par l'UX le 25/12 à 20 h 36 UTC. Le code de l'extension est identique à a9bd4bbb, avec main fusionné. La ligne de colonne (vivant-repli §10) est close.
