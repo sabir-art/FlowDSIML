@@ -85,6 +85,34 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000002';
       `${tab} : le fichier contient les 130 lignes, toutes pages comprises (${csv.length - 1})`,
     );
   }
+  // Gros export : l'écran reste utilisable, le bouton dit ce qui se passe et ne lance pas deux fichiers
+  {
+    await page.goto(`${APP}/#/analytics?tab=leads`);
+    const exp = page.locator('.an-toolbar').getByRole('button', { name: 'Exporter les leads (CSV)' });
+    await exp.waitFor();
+    await page.route('**/rpc/workspace_leads', async (r) => {
+      await new Promise((res) => setTimeout(res, 3000));
+      await r.fallback();
+    });
+    let files = 0;
+    page.on('download', () => files++);
+    const dl = page.waitForEvent('download');
+    await exp.click();
+    const busy = page.getByRole('button', { name: 'Export en cours…' });
+    await busy.attendreBrut();
+    // aria-disabled : le clic est envoyé quand même, il ne doit rien lancer
+    await busy.click({ force: true });
+    await page.getByRole('radio', { name: /^90/ }).click();
+    ok(
+      await page.getByRole('radio', { name: /^90/ }).isChecked(),
+      'export en cours : bouton « Export en cours… », la page répond encore',
+    );
+    await dl;
+    await exp.waitFor();
+    ok(files === 1, `un second clic ne lance pas un second fichier (${files})`);
+    await page.unroute('**/rpc/workspace_leads');
+    await page.getByRole('radio', { name: /^30/ }).click();
+  }
   for (const tab of ['tests', 'segments']) {
     await page.goto(`${APP}/#/analytics?tab=${tab}`);
     await page.locator(`#an-panel-${tab}`).waitFor();
@@ -169,6 +197,29 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000002';
     'leads de la démo : les champs du formulaire en colonnes, et « Exporter les leads (CSV) »',
   );
   await shot(page, 'leads-demo');
+  // Plus de 1 000 leads : l'écran en montre 1 000, le fichier les a tous
+  {
+    const s = many();
+    const [l] = s.tables.leads;
+    s.tables.leads = Array.from({ length: 1250 }, (_, i) => ({
+      ...l,
+      id: `g${i}`,
+      email: `gros${i}@globex.example`,
+    }));
+    const p = await open(s, 1440, `/demos/${DEMO}/leads`);
+    await p.locator('.dv-main table').waitFor();
+    const [dl] = await Promise.all([
+      p.waitForEvent('download'),
+      p.getByRole('button', { name: 'Exporter les leads (CSV)' }).click(),
+    ]);
+    const n =
+      fs
+        .readFileSync(await dl.path(), 'utf8')
+        .trim()
+        .split('\n').length - 1;
+    ok(n === 1250, `leads de la démo : le fichier contient les 1 250 lignes (${n})`);
+    await p.context().close();
+  }
   await page.getByRole('checkbox', { name: 'Sélectionner personne0@globex.example' }).check();
   await page.getByRole('checkbox', { name: 'Sélectionner personne1@globex.example' }).check();
   await page.getByRole('button', { name: 'Supprimer la sélection' }).click();

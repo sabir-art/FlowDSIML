@@ -4208,3 +4208,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : sélecteur et mention absents d'une démo sans variable ; en valeurs par défaut, le bandeau le dit aussi.
 - « Valeurs de repli » devient « Valeurs par défaut » dans l'éditeur (ED-06).
 - Tests : `e2e/panneau-pousse.e2e.cjs`, `e2e/apercu-valeurs.e2e.cjs`, `panelWidth.test.ts`.
+
+## Corbeille des étapes et exports de leads : vérifications du chef (25/12)
+
+- Une étape supprimée à la main prend le même chemin que celle de l'assistant (`soft_delete_steps`). Elle sort de l'éditeur,
+  de la version publiée, des copies et des exports, qui lisent la version publiée ; la purge de 30 jours la couvre
+  (`etapes_suppression_douce.test.sql`, garde `check-live-steps.mjs`).
+- L'export des leads garde les droits de lecture : la base refuse `workspace_leads` et la table `leads` sous le rôle éditeur.
+  Il lit page par page ; pendant ce temps le bouton dit « Export en cours… » et la page répond. 50 000 lignes : 60 ms de mise
+  en forme. Celui d'une démo s'arrêtait aussi, à 1 000 lignes : corrigé.

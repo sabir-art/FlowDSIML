@@ -426,11 +426,13 @@ export function AnalyticsPage() {
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  aria-label={t(`analytics.exportOf.${tab}`)}
-                  onClick={() => void exporting.run(exportCsv)}
+                  aria-label={exporting.busy ? undefined : t(`analytics.exportOf.${tab}`)}
+                  aria-disabled={exporting.busy || undefined}
+                  onClick={() => !exporting.busy && void exporting.run(exportCsv)}
                 >
                   <Download aria-hidden="true" />
-                  {t('analytics.export')}
+                  {/* Beaucoup de lignes : la page reste utilisable pendant la lecture */}
+                  {t(exporting.busy ? 'analytics.exporting' : 'analytics.export')}
                 </button>
               )}
             </div>

@@ -3421,6 +3421,7 @@
     "noVisitsTitle": "Aucune visite sur cette période",
     "noVisitsBody": "Partagez la démo : chaque visite s’affiche ici.",
     "noVisitsOlder": "Il y a des visites plus anciennes.",
+    "exporting": "Export en cours…",
     "exportOf": {
       "overview": "Exporter les vues par jour (CSV)",
       "demos": "Exporter les démos (CSV)",
