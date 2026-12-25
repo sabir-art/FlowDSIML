@@ -51,6 +51,9 @@
 ## Décisions après la maquette (2026-12-25, réponse au dev)
 
 - **« Accès » avant la première publication :** l’onglet reste cliquable, avec son contenu actuel, sans lien ni paramètre d’URL. Ainsi, l’auteur peut restreindre l’accès avant la mise en ligne : sur invitation, un autre domaine ou une date d’expiration. C’est une question de confidentialité, et elle passe avant la règle « onglets grisés » de SH-01. Les autres onglets restent grisés.
+  - Le chef l’a confirmé au nom de D12 (partage restreint par défaut).
+  - Maquette mise à jour (planche, section SH-01) : « Partager » s’ouvre sur « Accès ». En haut, l’encart « Votre démo n’est pas encore en ligne » dit « Choisissez qui pourra la voir, puis publiez-la. Le lien et l’adresse apparaîtront ici. ».
+  - Dessous viennent « Qui pourra voir la démo ? » (l’accès actuel est coché), le lien « Date d’expiration et autres réglages » et « Publier ».
 - **Dans Publier,** le lien « Autres réglages d’accès » reste sous les cartes.
 - **Carte cochée à l’ouverture :** c’est l’accès actuel. Une troisième carte apparaît si l’accès actuel est « Sur invitation » ou « Par domaine e‑mail ».
 - **Accès par domaine :**

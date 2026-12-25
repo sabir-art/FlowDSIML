@@ -51,7 +51,16 @@ ${state==='warn'?`<div class="box warn"><b>À compléter · 1 point</b><span>Ét
 <div class="sum"><span>Vérifications : 1 zone floutée · aucune détection oubliée</span><span class="lnk">Voir le détail</span></div>
 <div class="chk"><span class="cb"></span><span>J’ai relu chaque étape, textes compris : les données visibles sont fictives ou floutées.</span></div>
 </div><div class="ft"><span class="btn">Annuler</span><span class="btn p dis">Publier</span></div></div></div>`;
-const shareNot=(t,w)=>`<div class="scr ${w} ${t}"><div class="dlg" style="width:auto"><div class="hd"><span class="ico">⇪</span><b>Partager « Démo CRM »</b><span class="x">✕</span></div><div class="sh"><div class="nav">${w==='w390'?'':'<div class="on">Lien</div><div class="off">Intégrer</div><div class="off">Liens personnalisés</div><div class="off">Page de la démo</div><div class="off">Accès</div>'}</div><div class="bd"><div class="empty"><span class="ico">◌</span><b>Votre démo n’est pas encore en ligne</b><span class="t">Publiez-la pour obtenir son lien de partage.</span><span class="btn p">Publier</span></div></div></div></div></div>`;
+const shareNot=(t,w)=>`<div class="scr ${w} ${t}"><div class="dlg" style="width:auto"><div class="hd"><span class="ico">⇪</span><b>Partager « Démo CRM »</b><span class="x">✕</span></div><div class="sh"><div class="nav">${w==='w390'?'':'<div class="off">Lien</div><div class="off">Intégrer</div><div class="off">Liens personnalisés</div><div class="off">Page de la démo</div><div class="on">Accès</div>'}</div><div class="bd">
+<div class="box"><b>Votre démo n’est pas encore en ligne</b><span>Choisissez qui pourra la voir, puis publiez-la. Le lien et l’adresse apparaîtront ici.</span></div>
+<div class="lbl" style="color:var(--text);font:600 12.5px system-ui;margin-top:10px">Qui pourra voir la démo ?</div>
+<div class="seg"><div class="opt on"><span class="rad"></span><div><b>Par domaine e‑mail</b><span>Seules les adresses @agence.example peuvent l’ouvrir, après confirmation par e‑mail.</span></div></div>
+<div class="opt"><span class="rad"></span><div><b>Sur invitation</b><span>Seules les personnes que vous invitez.</span></div></div>
+<div class="opt"><span class="rad"></span><div><b>Avec un mot de passe</b><span>Vous le donnez à qui vous voulez.</span></div></div>
+<div class="opt"><span class="rad"></span><div><b>Toute personne avec le lien</b><span>Sans connexion.</span></div></div></div>
+<span class="lnk">Date d’expiration et autres réglages</span>
+<div style="margin-top:12px;display:flex;justify-content:flex-end"><span class="btn p"${w==='w390'?' style="width:100%;justify-content:center"':''}>Publier</span></div>
+</div></div></div></div>`;
 const shareOk=(t,w)=>`<div class="scr ${w} ${t}"><div class="dlg" style="width:auto"><div class="hd"><span class="ico">⇪</span><b>Partager « Démo CRM »</b><span class="x">✕</span></div><div class="sh"><div class="nav">${w==='w390'?'':'<div class="on">Lien</div><div>Intégrer</div><div>Liens personnalisés</div><div>Page de la démo</div><div>Accès</div>'}</div><div class="bd">
 <div class="box ok"><b>✓ Démo publiée !</b><span>Partagez le lien ou intégrez-la sur votre site.</span></div>
 <span class="fl">Lien de la démo</span><div class="link"><span class="fld">demos.exemple/d/0b5c1f…0001</span></div>
@@ -62,7 +71,7 @@ const shareOk=(t,w)=>`<div class="scr ${w} ${t}"><div class="dlg" style="width:a
 let o='';
 o+=`<h2>PB-01 · Fenêtre « Publier », 1440 (clair : sans point à compléter ; sombre : avec un point à compléter)</h2><div class="row">${publier('t-light','w1440')}${publier('t-dark','w1440','warn')}</div>`;
 o+=`<h2>PB-01 · 390 px (feuille du bas, boutons pleine largeur)</h2><div class="row">${publier('t-light','w390','warn')}${publier('t-dark','w390')}</div>`;
-o+=`<h2>SH-01 · « Partager » avant la première publication (1440 et 390)</h2><div class="row">${shareNot('t-light','w1440')}${shareNot('t-dark','w390')}</div>`;
+o+=`<h2>SH-01 · « Partager » avant la première publication : pas de lien, mais l’accès se règle avant la mise en ligne (D12) (1440 et 390)</h2><div class="row">${shareNot('t-light','w1440')}${shareNot('t-dark','w390')}</div>`;
 o+=`<h2>SH-01 et SH-02 · « Partager » après publication : lien raccourci, « Copier le lien » en tête, un seul champ pour l’adresse</h2><div class="row">${shareOk('t-dark','w1440')}${shareOk('t-light','w390')}</div>`;
 document.getElementById('out').innerHTML=o;
 </script></body></html>
