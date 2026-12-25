@@ -3,7 +3,8 @@
  * clair et en sombre, en captures d'écran et en copie HTML.
  *  - D1 : extension mise à jour pendant une capture (carte « La capture s'est arrêtée ») ;
  *  - D2 à D6 : envoi refusé (session expirée, puis « Vous êtes reconnecté. » ; droits retirés ; limite
- *    d'étapes ; envoi trop lourd ; panne du serveur).
+ *    d'étapes ; envoi trop lourd ; panne du serveur) ;
+ *  - D3 avec un autre espace possible : « Choisir un autre espace », la liste, l'espace choisi.
  * Site fictif servi par le banc (adresse en « .example »). Les refus sont ceux de e2e/refus-envoi.cjs.
  * Hors CI : ce sont des images à regarder. Les textes sont contrôlés par e2e/envoi-refus.e2e.cjs et
  * e2e/capture-extension-rechargee.e2e.cjs.
@@ -21,6 +22,8 @@ fs.mkdirSync(OUT, { recursive: true });
 const ext = path.resolve(__dirname, '../../.output/chrome-mv3');
 const WS = '11111111-1111-1111-1111-111111111111';
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const membres = (list) =>
+  fetch('http://localhost:54400/__members', { method: 'POST', body: JSON.stringify(list) });
 const until = async (fn, ms) => {
   const end = Date.now() + ms;
   while (Date.now() < end) {
@@ -101,6 +104,8 @@ async function capturer(SITE, theme, mode) {
       // D1 : l'extension est rechargée, la barre laisse la place à la carte
       {
         const { ctx, page, popup } = await capturer(SITE, theme, mode);
+        // La barre de la page d'arrivée (copie HTML) doit être posée avant le rechargement
+        await pause(1500);
         await popup.evaluate(() => chrome.runtime.reload()).catch(() => undefined);
         await pause(2500);
         await page.screenshot({ path: nom('d1-mise-a-jour') });
@@ -141,6 +146,35 @@ async function capturer(SITE, theme, mode) {
           await review.screenshot({ path: nom(`${cas}-reconnecte`) });
         }
         await ctx.close();
+      }
+      // D3 avec un autre espace possible : bouton « Choisir un autre espace », liste ouverte, espace choisi
+      {
+        await membres([
+          { id: WS, name: 'Acme', role: 'owner', count: 1 },
+          { id: '33333333-3333-4333-8333-333333333333', name: 'Formation interne', role: 'editor', count: 3 },
+          { id: '44444444-4444-4444-8444-444444444444', name: 'Support clients', role: 'admin', count: 12 },
+        ]);
+        const { ctx, popup } = await capturer(SITE, theme, mode);
+        const reviewP = ctx.waitForEvent('page', (p) => /review\.html/.test(p.url()));
+        await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
+        const review = await reviewP;
+        await review.setViewportSize({ width: 1280, height: 800 });
+        await review.waitForSelector('#send:not([disabled])');
+        await pause(600);
+        await REFUS.find((r) => /droits/.test(r.nom)).pose(ctx);
+        await review.click('#send');
+        const choisir = review.getByRole('button', { name: 'Choisir un autre espace' });
+        await choisir.waitFor({ state: 'visible', timeout: 10000 });
+        await pause(300);
+        await review.screenshot({ path: nom('d3-autre-espace-1-refus') });
+        await choisir.click();
+        await pause(300);
+        await review.screenshot({ path: nom('d3-autre-espace-2-liste') });
+        await review.getByRole('menuitemradio', { name: /Formation interne/ }).click();
+        await pause(1200);
+        await review.screenshot({ path: nom('d3-autre-espace-3-choisi') });
+        await ctx.close();
+        await membres(null);
       }
     }
   site.close();

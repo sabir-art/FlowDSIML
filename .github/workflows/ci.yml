@@ -1843,7 +1843,7 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/capture-extension-rechargee.e2e.cjs | tee /tmp/e2e-ext-capture-extension-rechargee.log
           ! grep '^NOT OK' /tmp/e2e-ext-capture-extension-rechargee.log
-      - name: 'Tout va mal : envoi refusé (session expirée, droits retirés, limite d’étapes, envoi trop lourd), cause dite et reprise'
+      - name: 'Tout va mal : envoi refusé (session expirée, droits retirés, limite d’étapes, envoi trop lourd, panne du serveur), cause dite et reprise'
         if: always()
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
@@ -1851,6 +1851,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/envoi-refus.e2e.cjs | tee /tmp/e2e-ext-envoi-refus.log
           ! grep '^NOT OK' /tmp/e2e-ext-envoi-refus.log
+      - name: 'Tout va mal : droits retirés sur l’espace, « Choisir un autre espace » et envoi dans l’espace choisi'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/envoi-autre-espace.e2e.cjs | tee /tmp/e2e-ext-envoi-autre-espace.log
+          ! grep '^NOT OK' /tmp/e2e-ext-envoi-autre-espace.log
       - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
         if: always()
         env:

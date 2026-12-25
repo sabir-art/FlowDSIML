@@ -94,6 +94,14 @@ export const fr = {
     'Vous ne pouvez plus créer de démo dans l’espace « {space} ». Rien n’a été envoyé : vos captures restent dans ce navigateur.',
   sendForbiddenUnnamed:
     'Vous ne pouvez plus créer de démo dans cet espace. Rien n’a été envoyé : vos captures restent dans ce navigateur.',
+  // D3 : changer d'espace à l'écran de vérification
+  sendPickSpace: 'Choisir un autre espace',
+  sendMoved: 'La démo sera créée dans « {space} ». Ses règles de partage s’appliqueront.',
+  sendInSpace: 'Envoyer dans « {space} »',
+  sendHtmlOffSpace:
+    'Les captures HTML sont désactivées dans l’espace « {space} ». Choisissez un autre espace.',
+  sendHtmlOffDomain:
+    'Les captures HTML de {domain} ne sont pas autorisées dans l’espace « {space} ». Choisissez un autre espace.',
   sendForbiddenAsk: 'Demandez l’accès à un administrateur de l’espace, puis renvoyez.',
   // Panne du serveur : réessayer peut marcher, on le propose
   sendServer: 'L’envoi a échoué. Vos captures restent dans ce navigateur : réessayez dans un instant.',

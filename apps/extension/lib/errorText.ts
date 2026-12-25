@@ -103,14 +103,15 @@ export function refusalKind(err: unknown): RefusalKind | null {
 
 /**
  * Phrase d'un refus : la cause, et que les captures restent dans le navigateur. `space` : nom de l'espace visé,
- * quand il est connu. Sans autre recours à l'écran, les droits retirés disent à qui demander l'accès.
+ * quand il est connu. Sans autre recours à l'écran (`ask`), les droits retirés disent à qui demander l'accès.
  */
-export function refusalText(kind: RefusalKind, space?: string | null): string {
+export function refusalText(kind: RefusalKind, space?: string | null, ask = true): string {
   if (kind === 'session') return strings.sendSession;
   if (kind === 'planSteps') return strings.sendPlanSteps;
   if (kind === 'tooBig') return strings.sendTooBig;
   const what = space ? strings.sendForbidden.replace('{space}', space) : strings.sendForbiddenUnnamed;
-  return `${what} ${strings.sendForbiddenAsk}`;
+  // `ask` faux : l'écran propose de choisir un autre espace, inutile de renvoyer vers un administrateur
+  return ask ? `${what} ${strings.sendForbiddenAsk}` : what;
 }
 
 /** Phrase du refus d'une erreur d'envoi, ou null si ce n'en est pas un. */

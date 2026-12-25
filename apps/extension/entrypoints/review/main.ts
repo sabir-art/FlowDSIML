@@ -38,7 +38,8 @@ import type { FillTarget } from '@/lib/messages';
 import { rs, tr } from '@/lib/reviewStrings';
 import { strings } from '@/lib/i18n';
 import { demoGone, errorText, refusalKind, refusalText } from '@/lib/errorText';
-import { openReconnect, spaceName, watchReconnect } from '@/lib/sendRecover';
+import { canMove, moveCapture, openReconnect, spaceName, watchReconnect } from '@/lib/sendRecover';
+import { openSpacePicker, otherSpaces } from '@/lib/spacePicker';
 import { defaultHotspotTitle } from '@/lib/geometry';
 import { frameFor, type FrameMode } from '@/lib/frame';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
@@ -117,14 +118,16 @@ const count = (one: string, other: string, n: number) =>
  * n étapes ». Ajout depuis l'éditeur (§8.4) : toujours « Ajouter n étapes ».
  */
 const sendLabel = (n: number) =>
-  target?.addTo
-    ? count(strings.addSend_one, strings.addSend_other, n)
-    : target?.appendTo
-      ? // « Ajouter à une démo » depuis le popup
-        willBlur()
-        ? count(strings.appendSend_one, strings.appendSend_other, n)
-        : count(strings.addSend_one, strings.addSend_other, n)
-      : tr(willBlur() ? 'send' : 'sendPlain', { count: n });
+  movedTo
+    ? strings.sendInSpace.replace('{space}', movedTo)
+    : target?.addTo
+      ? count(strings.addSend_one, strings.addSend_other, n)
+      : target?.appendTo
+        ? // « Ajouter à une démo » depuis le popup
+          willBlur()
+          ? count(strings.appendSend_one, strings.appendSend_other, n)
+          : count(strings.addSend_one, strings.addSend_other, n)
+        : tr(willBlur() ? 'send' : 'sendPlain', { count: n });
 const urls = new Map<string, string>();
 
 const detected = (c: PendingCapture) => c.zones.filter((z) => !z.manual);
@@ -229,6 +232,10 @@ function unlockTools() {
 let sendingNow = false;
 /** D2 : arrête l'attente du retour de la personne, après « Se reconnecter ». */
 let stopBack: () => void = () => undefined;
+/** Action du bouton du bandeau d'erreur : « Se reconnecter » (D2) ou « Choisir un autre espace » (D3). */
+let errorAct: () => void = () => undefined;
+/** D3 : nom de l'espace choisi après un refus ; le bouton d'envoi le dit. */
+let movedTo: string | null = null;
 let stopAsked = false;
 function lockTools() {
   locked = true;
@@ -669,8 +676,7 @@ $('confirm-yes').addEventListener('click', async () => {
   window.close();
 });
 
-$('error-act').textContent = strings.sendReconnect;
-$('error-act').addEventListener('click', () => void openReconnect());
+$('error-act').addEventListener('click', () => errorAct());
 
 $('send').addEventListener('click', async () => {
   if (!target) return;
@@ -762,7 +768,11 @@ $('send').addEventListener('click', async () => {
     // EXT-043-05 : sans réseau, on dit que les captures sont gardées
     const offline = navigator.onLine === false;
     const kind = offline ? null : refusalKind(err);
-    const refused = kind ? refusalText(kind, await spaceName(target.workspaceId)) : null;
+    // D3 : droits retirés sur l'espace d'une nouvelle démo pas encore créée : elle peut aller dans un autre
+    const movable =
+      kind === 'forbidden' && !target.addTo && !target.appendTo && !target.fill && (await canMove('clicks'));
+    const others = movable ? await otherSpaces(target.workspaceId) : [];
+    const refused = kind ? refusalText(kind, await spaceName(target.workspaceId), !others.length) : null;
     const said = offline
       ? { title: undefined, text: strings.sendOffline }
       : errorText((err as Error).message ?? String(err), 'send');
@@ -783,15 +793,40 @@ $('send').addEventListener('click', async () => {
     const retry = !offline && !kind && !gone;
     $('send-text').textContent = retry ? strings.sendRetry : sendLabel(ordered.length);
     // D2 : session expirée. « Se reconnecter » ouvre la connexion ; au retour, l'écran propose de reprendre
-    $('error-act').hidden = kind !== 'session';
+    const act = $('error-act');
+    act.hidden = kind !== 'session' && !others.length;
     stopBack();
-    if (kind === 'session')
+    if (kind === 'session') {
+      act.textContent = strings.sendReconnect;
+      errorAct = () => void openReconnect();
       stopBack = watchReconnect(() => {
         $('error').hidden = true;
         $('back').textContent = strings.sendReconnected;
         $('back').hidden = false;
         $('send-text').textContent = strings.sendResume;
       });
+    }
+    // D3 : « Envoyer » attend le choix d'un autre espace ; la raison est le texte du bandeau
+    if (others.length) {
+      act.textContent = strings.sendPickSpace;
+      send.disabled = true;
+      send.setAttribute('aria-describedby', 'error-text');
+      errorAct = () =>
+        openSpacePicker(act, others, (space) => {
+          void moveCapture('clicks', space.id).then(() => {
+            if (!target) return;
+            target.workspaceId = space.id;
+            target.folderId = null;
+            movedTo = space.name;
+            $('error').hidden = true;
+            $('back').textContent = strings.sendMoved.replace('{space}', space.name);
+            $('back').hidden = false;
+            send.disabled = false;
+            send.removeAttribute('aria-describedby');
+            $('send-text').textContent = sendLabel(captures.length);
+          });
+        });
+    }
     // A4 : l'envoi automatique s'est arrêté. « L'envoi a commencé » serait faux à son tour : le bandeau dit où il
     // s'est arrêté, l'erreur suit, et le bouton propose de réessayer
     if (autoSending) {
@@ -809,7 +844,8 @@ $('send').addEventListener('click', async () => {
         ),
       );
       // « Réessayer » après une erreur, « Reprendre l'envoi » après un arrêt voulu
-      $('send-text').textContent = tr(byAuthor ? 'resumeSend' : 'autoRetry');
+      // Un refus que réessayer ne règle pas garde le libellé du bouton (D2 à D5)
+      if (byAuthor || !kind) $('send-text').textContent = tr(byAuthor ? 'resumeSend' : 'autoRetry');
       // Rien n'est parti : l'écran revient à son état normal (outils actifs, mentions d'avant l'envoi). Dès qu'une
       // image est partie, les outils restent inactifs
       if (arrived === 0) unlockTools();

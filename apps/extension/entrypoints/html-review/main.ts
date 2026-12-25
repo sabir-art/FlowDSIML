@@ -6,8 +6,10 @@ import '@flowdsiml/ui/modal.css';
 import './style.css';
 import { browser } from 'wxt/browser';
 import { strings, tr } from '@/lib/i18n';
-import { refusalKind, sendFailure } from '@/lib/errorText';
-import { openReconnect, spaceName, watchReconnect } from '@/lib/sendRecover';
+import { refusalKind, refusalText, sendFailure } from '@/lib/errorText';
+import { canMove, moveCapture, openReconnect, spaceName, watchReconnect } from '@/lib/sendRecover';
+import { openSpacePicker, otherSpaces, type OtherSpace } from '@/lib/spacePicker';
+import { htmlCaptureSetting } from '@/lib/popupData';
 import { normUrl, reasonsOf, siteSummary } from '@/lib/linkedPages';
 import type { Series } from '@/lib/linkedSeries';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
@@ -47,6 +49,8 @@ import {
   intlLocale,
   liveHolds,
   stillHidden,
+  htmlCaptureVerdict,
+  parseHtmlCapture,
 } from '@flowdsiml/core';
 import { APP_URL } from '@/lib/config';
 import { htmlStore, type PendingHtmlPage } from '@/lib/htmlStore';
@@ -1010,7 +1014,7 @@ function renderAll() {
   const na = notAddedSection();
   if (na) kids.splice(kids.indexOf(views.get('pages')?.root as HTMLElement) + 1, 0, na);
   $('groups').replaceChildren(...kids);
-  $<HTMLButtonElement>('send').disabled = sent || !active().some((p) => !p.tooBig);
+  $<HTMLButtonElement>('send').disabled = sent || waitingSpace || !active().some((p) => !p.tooBig);
 }
 
 /** Après « Garder » ou « Retirer » : le groupe et le bilan, le focus reste sur le bouton de la ligne. */
@@ -1117,6 +1121,8 @@ function alertMsg(msg: string | null, o: { act?: { label: string; run: () => voi
 }
 /** D2 : arrête l'attente du retour de la personne, après « Se reconnecter ». */
 let stopBack: () => void = () => undefined;
+/** D3 : « Envoyer » attend le choix d'un autre espace (un nouveau rendu de la liste ne le réactive pas). */
+let waitingSpace = false;
 
 // ---------- Type ----------
 let kind: HtmlDemoKind = 'guided';
@@ -1315,6 +1321,48 @@ async function main() {
     $('sumbar').hidden = true;
     return;
   }
+
+  /**
+   * D3 : « Envoyer » attend le choix d'un autre espace. `text` : le refus, ou la règle « Captures HTML » de
+   * l'espace choisi quand elle interdit cette capture. L'espace choisi, l'écran dit où la démo sera créée.
+   */
+  const pickSpace = (text: string, others: OtherSpace[]) => {
+    waitingSpace = true;
+    send.disabled = true;
+    send.setAttribute('aria-describedby', 'alert');
+    alertMsg(text, {
+      act: {
+        label: strings.sendPickSpace,
+        run: () =>
+          openSpacePicker($('alert').querySelector('button')!, others, (space) => {
+            void (async () => {
+              // Règle « Captures HTML » de l'espace choisi, comme au popup : dite avant l'envoi
+              const rule = parseHtmlCapture(await htmlCaptureSetting(space.id));
+              const refused = pages
+                .map((p) => ({ host: hostOf(p.url), verdict: htmlCaptureVerdict(rule, hostOf(p.url)) }))
+                .find((v) => v.verdict !== 'ok');
+              if (refused) {
+                const rest = others.filter((w) => w.id !== space.id);
+                const why = (
+                  refused.verdict === 'disabled' ? strings.sendHtmlOffSpace : strings.sendHtmlOffDomain
+                )
+                  .replace('{space}', space.name)
+                  .replace('{domain}', refused.host);
+                return rest.length ? pickSpace(why, rest) : alertMsg(why);
+              }
+              await moveCapture('html', space.id);
+              target.workspaceId = space.id;
+              target.folderId = null;
+              alertMsg(strings.sendMoved.replace('{space}', space.name), { info: true });
+              send.textContent = strings.sendInSpace.replace('{space}', space.name);
+              waitingSpace = false;
+              send.removeAttribute('aria-describedby');
+              send.disabled = false;
+            })();
+          }),
+      },
+    });
+  };
 
   // Titre : celui donné au départ, sinon « Capture du 23 nov. 2026 »
   const given = target.title && target.title !== 'Nouvelle démo' ? target.title : '';
@@ -1520,21 +1568,22 @@ async function main() {
       // D6 : panne du serveur, réessayer peut marcher : le bouton le dit
       const offline = navigator.onLine === false;
       const kind = offline ? null : refusalKind(err);
-      const text = sendFailure(
-        err,
-        strings.sendServer,
-        !!target.appendTo,
-        await spaceName(target.workspaceId),
-      );
+      // D3 : droits retirés sur l'espace d'une nouvelle démo pas encore créée : elle peut aller dans un autre
+      const movable = kind === 'forbidden' && !target.appendTo && !target.addTo && (await canMove('html'));
+      const others = movable ? await otherSpaces(target.workspaceId) : [];
+      const space = await spaceName(target.workspaceId);
+      const text = others.length
+        ? refusalText('forbidden', space, false)
+        : sendFailure(err, strings.sendServer, !!target.appendTo, space);
       send.textContent = text === strings.sendServer ? strings.sendRetry : s.send;
-      if (kind !== 'session') alertMsg(text);
-      else {
+      if (kind === 'session') {
         alertMsg(text, { act: { label: strings.sendReconnect, run: () => void openReconnect() } });
         stopBack = watchReconnect(() => {
           alertMsg(strings.sendReconnected, { info: true });
           send.textContent = strings.sendResume;
         });
-      }
+      } else if (others.length) pickSpace(text, others);
+      else alertMsg(text);
     }
   });
 

@@ -4300,4 +4300,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Non corrigé, signalé : la barre vidéo n'a pas encore ce message. Lu dans le code, pas joué : un enregistrement
   vidéo en cours n'est gardé qu'en mémoire jusqu'à « Terminer », donc une mise à jour ou une fermeture de Chrome
   pendant l'enregistrement le perdrait.
-- Tests : `e2e/capture-extension-rechargee.e2e.cjs`, `e2e/envoi-refus.e2e.cjs`, `lib/errorText.test.ts`.
+- Textes et boutons alignés ensuite sur `docs/ux/specs/extension-echecs.md` (lead UX) : « Se reconnecter »,
+  « Vous êtes reconnecté. », « Réessayer », l'espace nommé. D3, « Choisir un autre espace » (accord du chef) : offert
+  seulement pour une nouvelle démo pas encore créée ; le dossier choisi au départ est oublié (il appartient à
+  l'ancien espace) ; la règle « Captures HTML » de l'espace choisi est relue avant l'envoi.
+- Décidé seul : pour un ajout à une démo existante, les textes déjà validés (« Cette démo n'existe plus, ou vous ne
+  pouvez plus la modifier ») restent ; le nom des espaces est gardé dans le navigateur à l'ouverture du popup, pour
+  le dire même quand la base ne le rend plus ; deux textes provisoires pour un espace qui refuse les captures HTML.
+- Reste à faire, en attente de la lead UX : retirer une capture à l'écran de vérification des captures d'écran
+  (n'existe pas), dont dépendent D4 (contrôle de la limite d'étapes avant l'envoi) et la fin de D5.
+- Tests : `e2e/capture-extension-rechargee.e2e.cjs`, `e2e/envoi-refus.e2e.cjs`, `e2e/envoi-autre-espace.e2e.cjs`,
+  `lib/errorText.test.ts`. Images : `e2e/banc/echecs-captures.cjs`.
