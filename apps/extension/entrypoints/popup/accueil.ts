@@ -76,6 +76,8 @@ export async function render() {
   await Promise.all([loadFills(), syncHtmlRule(), loadDest(), syncAi()]);
   await syncAttach();
   await checkPage();
+  // Fin du rendu de l'accueil : la carte « capture non envoyée » garde le focus, quel que soit l'ordre des rendus
+  unsent.keepFocus();
 }
 
 /** EXT-CONNECT : onglet ouvert depuis un Sandbox de l'app : capture HTML et espace du Sandbox présélectionnés. */

@@ -191,7 +191,17 @@ const carte = (popup) =>
   await popup.fill('#password', 'x');
   await popup.click('button[form=login]');
   await popup.waitForSelector('#setup:not([hidden])');
-  await popup.waitForTimeout(800);
+  // L'accueil se rend en plusieurs temps (espaces, carte, modes) : on attend la carte de ce compte et son focus,
+  // au plus 5 s, au lieu d'un délai fixe. Le contrôle plus bas reste le même : le focus doit y être.
+  await popup
+    .waitForFunction(
+      () =>
+        document.getElementById('unsent-t')?.textContent === 'Capture d’un autre compte' &&
+        document.activeElement?.id === 'unsent-switch',
+      null,
+      { timeout: 5000 },
+    )
+    .catch(() => undefined);
   const cB = await carte(popup);
   ok(
     cB.carte &&
@@ -254,6 +264,11 @@ const carte = (popup) =>
     };
   });
   issue.focus = cB.focus;
+  // Pour le diagnostic si le focus n'y est pas : où il est maintenant
+  issue.maintenant = await popup.evaluate(
+    () =>
+      `${document.activeElement?.tagName}#${document.activeElement?.id}.${document.activeElement?.className}`,
+  );
   ok(
     issue.neutre && issue.ordre === 'unsent-switch,unsent-delete' && issue.focus === 'unsent-switch',
     `compte B : « Changer de compte », neutre, avant « Supprimer », avec le focus à l’ouverture (${JSON.stringify(issue)})`,

@@ -25,14 +25,28 @@ export function createUnsentCard(opts: {
   /** « Changer de compte » : la déconnexion ordinaire du popup, qui ramène à l'écran de connexion. */
   onSwitch: () => void;
 }) {
+  /** Plus rien de visible n'a le focus (élément masqué ou retiré : le navigateur le rend au corps de la page). */
+  const focusLost = () => {
+    const a = document.activeElement;
+    return !(a instanceof HTMLElement) || a === document.body || a.getClientRects().length === 0;
+  };
+  /** Premier bouton de la carte : l'action principale, ou l'issue neutre pour la capture d'un autre compte. */
+  const first = () => ($('unsent-switch').hidden ? $('unsent-resume') : $('unsent-switch'));
+  /**
+   * Le focus de la carte est garanti : si elle est à l'écran et que plus rien de visible n'a le focus (un autre
+   * rendu de l'accueil a pu le faire perdre), il revient sur son premier bouton. Jamais pendant la confirmation.
+   */
+  function keepFocus() {
+    if ($('unsent').hidden || $('setup').hidden || !$('unsent-ask').hidden) return;
+    if (focusLost()) first().focus();
+  }
   const ask = (on: boolean) => {
     $('unsent-ask').hidden = !on;
     $('unsent-main').hidden = on;
   };
   function paint(u: Unsent | OtherUnsent | null) {
-    // Carte déjà à l'écran avec le focus quelque part : on ne le déplace pas. Après une reconnexion, elle n'a jamais
-    // été masquée mais plus rien n'a le focus : il revient sur son premier bouton.
-    const was = !$('unsent').hidden && document.activeElement !== document.body;
+    // Carte déjà à l'écran : le focus n'est pas déplacé s'il est sur un élément visible
+    const was = !$('unsent').hidden && !focusLost();
     $('unsent').hidden = !u;
     $('setup').classList.toggle('has-unsent', !!u);
     if (!u) return;
@@ -49,6 +63,7 @@ export function createUnsentCard(opts: {
       $('unsent-lost').textContent = strings.unsentOtherLost;
       // À l'ouverture : focus sur l'issue neutre, jamais sur « Supprimer »
       if (!was) $('unsent-switch').focus();
+      keepFocus();
       return;
     }
     const video = u.kind === 'video';
@@ -95,6 +110,7 @@ export function createUnsentCard(opts: {
         : fill(u.count === 1 ? strings.unsentLost_one : strings.unsentLost_other, { n: u.count });
     // À l'ouverture : focus sur le bouton principal (le titre est lu par aria-labelledby)
     if (!was) $('unsent-resume').focus();
+    keepFocus();
   }
   /** À appeler quand le popup montre l'accueil : vrai si une capture attend. */
   async function sync(): Promise<boolean> {
@@ -120,5 +136,5 @@ export function createUnsentCard(opts: {
     paint(null);
     opts.onGone();
   });
-  return { sync };
+  return { sync, keepFocus };
 }
