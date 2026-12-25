@@ -3949,7 +3949,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - LM-01 : le bandeau passe en haut de la scène quand l'élément montré est dans sa moitié basse, sinon il le couvrirait. Le texte
   est à gauche et défile ; le compteur et le bouton restent entiers à droite.
 - LM-02 : une étape dont l'auteur a réglé le zoom garde son échelle ; la scène grandit d'autant et la bulle la suit (décision de la
-  lead UX). Elle arrive elle aussi déjà cadrée. « Voir tout l'écran » garde les proportions de la capture.
+  lead UX), sans bouger la barre, qui reste en bas de l'écran. Elle arrive elle aussi déjà cadrée. « Voir tout l'écran » garde les proportions de la capture.
 - LM-02 : l'étape arrive déjà cadrée, sans zoom animé : l'animation partirait d'une image plus petite que la scène.
 - LM-02 : l'agrandissement reste ×2 et ne monte que si l'image ne couvre pas la scène. Le lien sous la capture ne compte pas
   comme du vide.

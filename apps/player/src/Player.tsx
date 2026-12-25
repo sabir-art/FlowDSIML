@@ -274,7 +274,7 @@ export function Player({
     !(index > 0 && m.steps[index - 1]?.zoom?.keep) &&
     step.hotspots.length > 0;
   // LM-02 : zoom réglé par l'auteur (ou gardé de l'étape précédente) : la scène grandit à la même échelle, et la
-  // bulle la suit ; la place restante passe sous la barre
+  // bulle la suit ; la barre reste en bas, la place restante est entre les deux
   const prevZoom = index > 0 ? m.steps[index - 1]!.zoom : null;
   const ownZoom =
     narrow && !mobile && step.kind === 'image' && step.hotspots.length > 0
@@ -1130,7 +1130,7 @@ export function Player({
         <main
           id="p-main"
           tabIndex={-1}
-          class={`p-stage-wrap${win ? (winClosed ? ' is-win-closed' : ' is-win-open') : ''}`}
+          class={`p-stage-wrap${win ? (winClosed ? ' is-win-closed' : ' is-win-open') : ''}${tallZoom && view === 'steps' ? ' is-fit' : ''}`}
           // Scène (largeur moins 16 px de chaque côté), barre du cadre, et 12 px dessus et dessous ;
           // elle seule se réduit si la place manque (999), pas l'en-tête
           style={

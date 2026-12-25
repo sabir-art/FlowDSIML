@@ -208,6 +208,7 @@ const suivant = (p) => p.locator('.p-tip .p-btn-primary, .p-sheet .p-btn-primary
     ];
     const steps = manifest.steps.map((s, i) => ({ ...s, zoom: ZOOMS[i] ?? undefined }));
     const p = await ouvre(b, 390, 844, {}, steps);
+    const barres = [];
     const echelles = [1.5, 1.6, 1.6, 2.5];
     for (let n = 1; n <= 4; n++) {
       const m = await mesure(p, n);
@@ -228,13 +229,18 @@ const suivant = (p) => p.locator('.p-tip .p-btn-primary, .p-sheet .p-btn-primary
         vide >= 0 && vide <= 24 && m.touche && Math.abs(m.scene.t - g.tete.b - 12) <= 1,
         `zoom de l'auteur, étape ${n} : la bulle suit la scène (${Math.round(vide)} px)`,
       );
-      ok(
-        g.barre.t - m.bulle.b <= 24 && g.barre.b <= 844,
-        `zoom de l'auteur, étape ${n} : la barre suit la bulle, le reste est dessous`,
-      );
+      barres.push(Math.round(g.barre.t));
+      ok(g.barre.t - m.bulle.b >= 11, `zoom de l'auteur, étape ${n} : la bulle ne touche pas la barre`);
       await photo(p, `portrait-zoom-auteur-${n}`);
-      if (n < 4) await suivant(p);
+      await suivant(p);
     }
+    // Étape 5, sans zoom réglé : la barre est au même endroit que sur les autres
+    await mesure(p, 5);
+    barres.push(Math.round(await p.locator('.p-controls').evaluate((el) => el.getBoundingClientRect().top)));
+    ok(
+      barres.every((y) => y === barres[0]),
+      `zoom de l'auteur : la barre ne bouge pas d'une étape à l'autre (${barres.join(', ')})`,
+    );
     await p.close();
   }
 
