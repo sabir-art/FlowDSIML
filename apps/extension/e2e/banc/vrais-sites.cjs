@@ -331,6 +331,8 @@ const SITES = [
   ...require('./vrais-sites-lot16.cjs')({ clic, pause }),
   // ── Lot 18 : logiciels métier avec démo publique (CRM, gestion, parc, agenda, tableurs) ──
   ...require('./vrais-sites-lot18.cjs')({ clic, pause }),
+  // ── Banc du 25/12 : tableaux de bord et applications de gestion riches (supervision, audience, administration) ──
+  ...require('./vrais-sites-lot24.cjs')({ clic, pause }),
 ];
 
 // ───────────────────────── 2. Navigateur et extension ─────────────────────────
