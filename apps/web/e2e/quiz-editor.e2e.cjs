@@ -7,6 +7,7 @@ const SHOTS = process.env.SHOTS_DIR;
 const { sfx, themedContext } = require('./_theme.cjs');
 const { pick } = require('./_select.cjs');
 const { slide } = require('./_slider.cjs');
+const { jusqua } = require('./_calme.cjs');
 
 (async () => {
   const b = await chromium.launch();
@@ -133,6 +134,19 @@ const { slide } = require('./_slider.cjs');
   await page.getByRole('button', { name: 'Ajouter une question' }).first().click();
   // La question 2 créée et ouverte : sinon « Vrai / Faux » s'appliquerait à la question 1
   await page.locator('.quiz-list li:nth-child(2) [aria-current="true"]').waitFor();
+  // Question sans texte : « Tester le quiz » est grisé et cite la question à compléter
+  {
+    const test = page.getByRole('button', { name: 'Tester le quiz' });
+    const why = 'Ajoutez le texte de la question 2 pour tester le quiz.';
+    await jusqua(async () => (await test.getAttribute('aria-disabled')) === 'true');
+    const said = await test.evaluate(
+      (el) => document.getElementById(el.getAttribute('aria-describedby'))?.textContent,
+    );
+    ok(said === why, `question vide : « Tester le quiz » grisé, avec la raison (${said})`);
+    await test.click({ force: true });
+    await page.waitForTimeout(300);
+    ok((await page.locator('iframe.preview-frame').count()) === 0, 'question vide : aucun aperçu ne s’ouvre');
+  }
   await page.getByRole('button', { name: 'Vrai / Faux' }).click();
   await page.waitForTimeout(700);
   await page.getByRole('link', { name: 'Retour à l’éditeur' }).click();

@@ -71,6 +71,9 @@ export function QuizEditorPage() {
   const qs = editor.questions;
   const cur = qs[Math.min(current, qs.length - 1)];
   const curIndex = cur ? qs.indexOf(cur) : -1;
+  // Une question sans texte ne se teste pas : le bouton est grisé et cite la première
+  const emptyAt = qs.findIndex((q) => !q.prompt.trim());
+  const testWhy = emptyAt < 0 ? undefined : t('editor.quiz.testEmpty', { n: emptyAt + 1 });
 
   async function add() {
     const answers = [
@@ -113,7 +116,11 @@ export function QuizEditorPage() {
           <Button
             icon={<Play />}
             disabled={!qs.length}
+            aria-disabled={testWhy ? true : undefined}
+            aria-describedby={testWhy ? 'qz-test-why' : undefined}
+            title={testWhy}
             onClick={async () => {
+              if (testWhy) return;
               fields.settleAll();
               await editor.flush();
               setPreviewManifest(buildDraftManifest(editor, ws?.name ?? ''));
@@ -121,6 +128,11 @@ export function QuizEditorPage() {
           >
             {t('editor.quiz.test')}
           </Button>
+          {testWhy && (
+            <span id="qz-test-why" className="sr-only">
+              {testWhy}
+            </span>
+          )}
         </div>
       </header>
       {editor.lastError != null && (

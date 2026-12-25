@@ -1007,6 +1007,7 @@
       "required": "Quiz obligatoire pour terminer le module",
       "position": "Position : après la dernière étape du module. Les résultats alimentent le suivi des apprenants.",
       "test": "Tester le quiz",
+      "testEmpty": "Ajoutez le texte de la question {{n}} pour tester le quiz.",
       "errNoCorrect": "Indiquez au moins une bonne réponse.",
       "errTwoAnswers": "Ajoutez au moins 2 réponses.",
       "errEmpty": "La question est vide.",
