@@ -55,3 +55,9 @@ Carte d’alerte, même forme que « La dernière étape n’a pas été captur�
   - la forme du dev est acceptée : le nombre reste devant (« 10 scripts · gardés pour 3 pages sur 4 : les autres s’afficheront telles qu’à la capture ») ;
   - **PNC-02 (P2) :** avec 0 script, le banc montre « gardés et rejoués : menus et onglets réagissent comme sur le site ». Ce texte est faux. Attendu : « les pages s’afficheront telles qu’à la capture », couvert par un test automatique ;
   - **PNC-03 (P3) :** pendant le calcul (environ 0,3 s), aucun texte provisoire. Le sous-texte reste vide, à hauteur réservée, sans annonce aux lecteurs d’écran.
+- **Contrôle sur eb116332, avec le banc :**
+  - **PNC-01 : corrigé.** L'icône est seule et alignée sur le titre, en clair comme en sombre.
+  - **PNC-02 : corrigé.** Avec 0 script, la case dit « les pages s'afficheront telles qu'à la capture ».
+  - **PNC-03 :** à confirmer par le test du dev.
+  - **Règle étendue :** une carte de la barre sans vraie vignette montre l'icône seule, jamais un bloc gris vide. Cela vaut pour « étape non capturée » et pour les autres cartes.
+  - **Validation finale :** quand la CI d'eb116332 sera verte.
