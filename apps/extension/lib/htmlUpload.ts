@@ -9,6 +9,7 @@ import { distinctNames } from './stepNames';
 import { normUrl } from './linkedPages';
 import { assertDemoAlive } from './demoAlive';
 import { clearHtmlPlan, contentSig, loadHtmlPlan, rowExists, saveHtmlPlan } from './sendPlan';
+import { markRefused } from './liveMasked';
 
 /**
  * A8 : envoi des pages HTML. Chaque page passe par la fonction html-ingest, qui l'assainit une
@@ -52,6 +53,8 @@ export type SendPage = PendingHtmlPage & {
   keepLinks?: Array<{ sel: string; href: string; label: string }>;
   /** Sandbox v2 : enregistrement vivant de la page. */
   liveSend?: LiveSend;
+  /** L'enregistrement vivant n'est pas envoyé : une valeur masquée y resterait lisible (lib/liveMasked.ts). */
+  liveSkip?: 'masked';
 };
 /** Lien gardé que le serveur a refusé (adresse signalée) : dit sur l'écran de fin d'envoi (§2.4). */
 export interface DroppedLink {
@@ -317,30 +320,36 @@ export async function sendHtml(
     for (const [k, l] of (p.keepLinks ?? []).entries())
       if (!blocked.includes(l.href))
         ops.push({ id: `x${i + 1}-${k + 1}`, sel: l.sel, op: 'extlink', value: l.href, scope: 'step' });
-    const ins = await supabase.from('steps').insert({
-      id: stepIds[i],
-      demo_id: demoId,
-      workspace_id: target.workspaceId,
-      position: first + i,
-      kind: 'html',
-      title: names[i]!.slice(0, 200),
-      page_url: safePageUrl(p.url).slice(0, 2000),
-      // Lot B (recette UX §3.4) : adresse du cadre préremplie (domaine et chemin), modifiable dans l'éditeur
-      options: { address: displayAddress(p.url) } as NonNullable<Json>,
-      html_path: path,
-      html_live_path: live?.livePath ?? null,
-      html_ops: ops as unknown as NonNullable<Json>,
-      html_meta: {
-        title: p.title,
-        url: safePageUrl(p.url),
-        bytes: p.bytes,
-        viewport: p.viewport,
-        links: p.links.slice(0, 300),
-        blurred: p.blurred,
-        canvases: p.canvases,
-        ...(live ? { live: live.live } : {}),
-      } as unknown as NonNullable<Json>,
-    });
+    const insert = (skip: SendPage['liveSkip']) =>
+      supabase.from('steps').insert({
+        id: stepIds[i],
+        demo_id: demoId,
+        workspace_id: target.workspaceId,
+        position: first + i,
+        kind: 'html',
+        title: names[i]!.slice(0, 200),
+        page_url: safePageUrl(p.url).slice(0, 2000),
+        // Lot B (recette UX §3.4) : adresse du cadre préremplie (domaine et chemin), modifiable dans l'éditeur
+        options: { address: displayAddress(p.url) } as NonNullable<Json>,
+        html_path: path,
+        html_live_path: live?.livePath ?? null,
+        html_ops: ops as unknown as NonNullable<Json>,
+        html_meta: {
+          title: p.title,
+          url: safePageUrl(p.url),
+          bytes: p.bytes,
+          viewport: p.viewport,
+          links: p.links.slice(0, 300),
+          blurred: p.blurred,
+          canvases: p.canvases,
+          ...(live ? { live: live.live } : {}),
+          // Dit seulement que la page n'a pas d'enregistrement vivant, et pourquoi : jamais la valeur ni son fichier
+          ...(skip ? { liveSkip: skip } : {}),
+        } as unknown as NonNullable<Json>,
+      });
+    let ins = await insert(p.liveSkip);
+    // Base pas encore à jour (elle refuse la marque) : la page part quand même, en copie fixe, sans la marque
+    if (p.liveSkip && markRefused(ins.error)) ins = await insert(undefined);
     // Second filet : étape insérée entre la lecture et maintenant (doublon reconnu par la base)
     if (ins.error && !rowExists(ins.error)) throw ins.error;
     await putHotspot(i, p);

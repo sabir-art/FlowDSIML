@@ -713,6 +713,52 @@ ne bloque rien. Test : `e2e/html-attente-donnees.e2e.cjs` (6 contrôles, rouge a
 
 Limite : une demande partie avant l'installation de l'enregistreur (tout début du chargement) n'est pas comptée.
 
+Suite, même jour (signalé par le dev sur OrangeHRM, Sandbox) : trois copies sur six étaient vides, prises avant le
+démarrage de l'application (corps réduit au gabarit brut, 4 à 19 Ko). Cause : le gros fichier de code d'une
+application peut être demandé après le chargement de la page ; ce n'est ni un `fetch` ni un `XMLHttpRequest`, donc il
+n'était pas compté. La copie attend maintenant aussi les fichiers de code en route (`lib/pendingScripts.ts`), 5 s
+au plus ; un fichier bloqué ou perdu ne la retient jamais plus longtemps. Contrôle ajouté au même test (7 contrôles).
+Rejoué sur OrangeHRM : 5 pages, 5 copies complètes (1,6 à 1,9 Mo).
+
+Troisième suite, même jour (signalé par le dev) : avec cette attente plus longue, le tableau de bord d'OrangeHRM
+manquait au parcours, et le clic « PIM » se rattachait à la page de connexion, où ce menu n'existe pas. Cause : un
+clic fait avant la fin de l'attente se rattachait à la dernière page copiée, quelle que soit son adresse, et la page
+quittée n'était jamais copiée. Corrections :
+
+- la barre dit « Capture de la page… Attendez la fin avant de cliquer » **dès l'arrivée** sur la page, et plus
+  seulement quand la copie commence ;
+- un clic de la personne fait avant la copie la déclenche tout de suite (seulement un vrai clic : OrangeHRM émet
+  lui-même des clics à son démarrage, et la copie partait alors vide) ;
+- un clic ne se rattache **jamais** à une page d'une autre adresse : il attend la copie de sa page, qui le porte ;
+- une page encore vide (aucun texte, presque aucun élément affiché) retient la copie, 5 s au plus : la copie
+  attend que l'application ait affiché quelque chose (`pageEmpty`, `lib/pendingScripts.ts`).
+
+Test : `e2e/html-attente-donnees.e2e.cjs`, 9 contrôles. Rejoué deux fois de suite sur OrangeHRM en Sandbox : 6 pages
+(connexion ×2, tableau de bord, liste, fiche, congés), toutes pleines (1,6 à 2,0 Mo), le tableau de bord porte le
+clic « PIM ». Le banc attend désormais, comme une personne qui suit la consigne, que la barre ait fini avant le
+geste suivant.
+
+Limite : si la personne clique sur un lien qui quitte la page avant la fin de la copie, sur un site réel la copie
+n'a pas toujours le temps de finir ; la page manque alors au parcours, mais le clic n'est plus rattaché à une
+mauvaise page.
+
+Décision du chef : on ne retient pas le clic et on ne le rejoue pas (on ne modifie pas le site capturé). En
+contrepartie, l'auteur le sait (textes UX : `docs/ux/specs/extension-page-non-copiee.md`) :
+
+- le service suit les documents de l'onglet capturé ; quand une page attendue est remplacée sans avoir été copiée,
+  la page suivante est copiée dans tous les cas et garde l'adresse courte de la page manquante (domaine et chemin,
+  sans paramètres, 48 caractères au plus) ;
+- la barre affiche à cette page une carte d'alerte, « La page précédente n'a pas été copiée », avec cette adresse,
+  jusqu'à « Compris » ;
+- l'écran de vérification le dit dans le bilan (« 1 page n'a pas été copiée ») et sur l'étape qui suit le manque
+  (« Une page manque juste avant », avec l'explication et l'adresse). Rien n'est bloqué.
+
+Test : `e2e/html-attente-donnees.e2e.cjs`, 13 contrôles.
+
+Faux positif corrigé au passage : sur la page de connexion d'OrangeHRM, « Forgot your password? » était flouté. Le
+bloc qui le précède ne contient que le bouton « Login », lu comme un libellé d'identifiant. Un bloc fait seulement
+de commandes n'est plus un libellé (`lib/scan.ts`).
+
 #### Écarts qui ne relèvent pas de l'extension (page vivante, côté lecteur)
 
 1. **Grafana** : au démarrage, l'application lit `/bootdata`. L'enregistrement contient bien cette réponse (386 Ko),

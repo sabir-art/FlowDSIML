@@ -57,11 +57,16 @@ const COMMAND =
 
 /**
  * L60 (faux positifs) : l'élément précédent n'est un libellé que s'il est affiché, s'il n'est pas une
- * commande, et s'il a la forme d'un libellé : pas une phrase (« Indiquez votre nom. »), pas un couple
+ * commande ni un bloc fait seulement de commandes, et s'il a la forme d'un libellé : pas une phrase (« Indiquez votre nom. »), pas un couple
  * « libellé : valeur » déjà complet (« Ville : Lyon »), quatre mots au plus.
  */
 function isLabelLike(el: Element, text: string): boolean {
   if (el.matches(COMMAND) || el.closest('[hidden],[aria-hidden="true"]')) return false;
+  // Un bloc qui ne contient que des commandes (« Login » dans son conteneur) n'est pas un libellé non plus : la
+  // phrase qui suit (« Forgot your password? ») n'est pas sa valeur (banc du 25 décembre)
+  const commands = [...el.querySelectorAll(COMMAND)];
+  if (commands.length && clean(commands.map((c) => c.textContent).join(' ')) === clean(el.textContent))
+    return false;
   if ((el as HTMLElement).getClientRects?.().length === 0) return false;
   if (/[.!?…]$/.test(text) || /:\s*\S/.test(text)) return false;
   return text.split(' ').length <= 4;

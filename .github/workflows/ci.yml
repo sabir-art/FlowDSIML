@@ -1722,6 +1722,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-attente-donnees.e2e.cjs | tee /tmp/e2e-ext-html-attente-donnees.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-attente-donnees.log
+      - name: 'Page vivante : pas d’enregistrement quand une valeur masquée y resterait lisible (code du site, autre page), étape marquée'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-vivant-masque.e2e.cjs | tee /tmp/e2e-ext-html-vivant-masque.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-vivant-masque.log
       - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
         if: always()
         env:

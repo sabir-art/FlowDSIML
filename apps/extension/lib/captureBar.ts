@@ -435,9 +435,12 @@ export const CARD_CSS = `
   .card button.pri:hover{background:var(--fdb-fin-hover)}
   .card button.second{margin-left:0}
   /* Carte d'information : sa phrase n'est jamais coupée, elle passe à la ligne ; les boutons gardent leur largeur */
-  .card[data-kind=info]{max-width:min(520px,calc(100vw - 32px))}
+  .card[data-kind=info]{width:max-content;max-width:min(520px,calc(100vw - 32px))}
   .card[data-kind=info] .tx{white-space:normal}
   .card[data-kind=info] small{overflow:visible}
+  /* PNC-01 : icône seule (20 px), sans bloc de vignette, à la hauteur du titre */
+  .card .th.bare{width:20px;height:20px;background:none;border-radius:0;align-self:flex-start}
+  .card .nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .card button{flex:none;white-space:nowrap}
   .card button[hidden]{display:none}
   ${shadowControlsCss('.card')}
@@ -471,6 +474,17 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
   card.dataset.kind = 'step';
   let cur: StepCard | null = null;
   const ai = card.querySelector<HTMLElement>('.ai')!;
+  /** Ligne d'adresse sous le texte d'une carte d'information (créée à la demande, retirée sinon). */
+  const paintNote = (text: string | null) => {
+    let note = card.querySelector<HTMLElement>('.nt');
+    if (!text) return note?.remove();
+    if (!note) {
+      note = document.createElement('small');
+      note.className = 'nt';
+      sub.after(note);
+    }
+    note.textContent = text;
+  };
   /** '' : en attente ; null : rien ; sinon le texte proposé. */
   const paintDraft = (text: string | null) => {
     ai.hidden = text === null;
@@ -547,6 +561,8 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       next.className = 'th';
       next.setAttribute('aria-hidden', 'true');
       card.querySelector('.th')!.replaceWith(next);
+      paintNote(null);
+      card.setAttribute('role', 'status');
       title.textContent = s.cardCaptured.replace('{{n}}', String(c.n));
       sub.textContent = c.label;
       sub.hidden = !c.label;
@@ -572,13 +588,19 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       primary?: boolean;
       /** Second bouton, secondaire : il ferme la carte (« Continuer »). */
       secondary?: string;
+      /** Ligne de plus sous le texte, en couleur atténuée (une adresse). */
+      note?: string;
+      /** Icône seule, sans le bloc de vignette, alignée sur le titre (PNC-01) : la carte n'a pas d'image. */
+      bare?: boolean;
+      /** Annoncée tout de suite aux lecteurs d'écran (role="alert") : un fait que la personne doit connaître. */
+      assertive?: boolean;
     }) {
       cur = null;
       action = i.onButton;
       card.dataset.kind = 'info';
       sticky = (!!i.alert && !i.ms) || !!i.sticky;
       const th = document.createElement('span');
-      th.className = i.alert ? 'th warn' : i.done ? 'th ok' : 'th';
+      th.className = (i.alert ? 'th warn' : i.done ? 'th ok' : 'th') + (i.bare ? ' bare' : '');
       th.setAttribute('aria-hidden', 'true');
       const mark = i.alert ? errorIcon(20) : barIcon(i.done ? CircleCheck : MousePointerClick, 20);
       if (i.done) mark.classList.add('lucide-circle-check');
@@ -587,6 +609,8 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       title.textContent = i.title;
       sub.textContent = i.sub;
       sub.hidden = false;
+      paintNote(i.note ?? null);
+      card.setAttribute('role', i.assertive ? 'alert' : 'status');
       paintDraft(null);
       undo.replaceChildren(i.button);
       undo.classList.toggle('pri', !!i.primary);
