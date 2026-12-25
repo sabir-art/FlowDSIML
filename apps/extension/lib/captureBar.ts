@@ -416,7 +416,7 @@ export async function togglePause(key = false): Promise<boolean> {
 export const CARD_CSS = `
   .card{box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;
     background:var(--fdb-bg);color:var(--fdb-fg);font:500 13px/1.3 system-ui,sans-serif;
-    max-width:min(440px,calc(100vw - 32px));box-shadow:var(--fdb-shadow);white-space:nowrap}
+    width:max-content;max-width:min(440px,calc(100vw - 32px));box-shadow:var(--fdb-shadow);white-space:nowrap}
   /* Carte d'alerte (étape non capturée) : icône en couleur d'avertissement, valeurs du jeton warning */
   .card .th.warn{color:var(--fdb-warn)}
   /* Carte de réussite (toutes les étapes capturées) : circle-check, valeurs du jeton success */
@@ -435,7 +435,7 @@ export const CARD_CSS = `
   .card button.pri:hover{background:var(--fdb-fin-hover)}
   .card button.second{margin-left:0}
   /* Carte d'information : sa phrase n'est jamais coupée, elle passe à la ligne ; les boutons gardent leur largeur */
-  .card[data-kind=info]{width:max-content;max-width:min(520px,calc(100vw - 32px))}
+  .card[data-kind=info]{max-width:min(520px,calc(100vw - 32px))}
   .card[data-kind=info] .tx{white-space:normal}
   .card[data-kind=info] small{overflow:visible}
   /* PNC-01 : sans vraie vignette (une image), l'icône est seule (20 px), sans bloc, à la hauteur du titre */
