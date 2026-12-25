@@ -454,6 +454,20 @@ connexion (rouge avant le correctif).
 
 **À retenir.** Un élément qui dépend du compte connecté se retire à la déconnexion, il ne s'attend pas au rendu suivant.
 
+## « Capture sur plusieurs onglets… (L25-01) » : `NOT OK - annonce de l'onglet pour les lecteurs d'écran` (main cf279c2b, 25/12)
+
+**Constat.** Dans le nouvel onglet, la puce « Onglet 2 · Aide » est bonne, mais la zone lue par les lecteurs d'écran ne contient
+pas « Capture dans l'onglet 2 : Aide ». Les deux sont pourtant écrits au même instant par la barre : l'annonce a donc été
+remplacée ensuite. **Non reproduit en local**, même en retardant de 2,5 s la capture du clic qui ouvre l'onglet.
+
+**Ce qui est établi.** La barre n'avait qu'une zone d'annonce, où chaque nouvelle annonce effaçait la précédente ; et les annonces
+passant par `say()` étaient posées à l'image d'affichage suivante, qu'un onglet pas encore au premier plan ne produit pas. Une
+seconde annonce rapprochée (étape, cadre, étape manquée) pouvait donc effacer celle de l'onglet avant qu'elle soit lue.
+
+**Correctif (dev extension, 25/12).** Dans la barre (`entrypoints/recorder.content.ts`) : les annonces rapprochées (3 s) sont
+dites ensemble, la seconde n'efface plus la première, et le texte est posé tout de suite. Le test n'attend rien de plus ; il écrit
+maintenant ce que la zone contient, pour savoir quelle annonce a pris la place si l'étape redevient rouge.
+
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant
 qu'elles ne le sont pas, `main` reste rouge et le déploiement automatique ne part pas.
