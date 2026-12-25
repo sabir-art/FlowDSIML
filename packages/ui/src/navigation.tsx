@@ -88,7 +88,7 @@ export function Breadcrumb({
     <nav className="fd-crumb" aria-label={label}>
       <ol>
         {crumbs.map((c) => (
-          <li key={c.to}>
+          <li key={`${c.to} ${c.label}`}>
             <L to={c.to} className="fd-crumb__link" title={c.label}>
               {c.label}
             </L>

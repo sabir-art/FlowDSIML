@@ -67,7 +67,13 @@ export function BulkDialogs({
         onConfirm={bulk.confirm.archive}
       />
       {bulk.dialog === 'move' && (
-        <MoveDialog n={n} folders={folders} hidden={hidden} onClose={bulk.close} onMove={bulk.confirm.move} />
+        <MoveDialog
+          demos={list}
+          folders={folders}
+          hidden={hidden}
+          onClose={bulk.close}
+          onMove={bulk.confirm.move}
+        />
       )}
       {bulk.dialog === 'tags' && (
         <TagsBulkDialog demos={list} store={tagStore} onClose={bulk.close} onApply={bulk.confirm.tags} />
@@ -79,25 +85,29 @@ export function BulkDialogs({
 // ===== Déplacer vers… =====
 
 function MoveDialog({
-  n,
+  demos,
   folders,
   hidden,
   onClose,
   onMove,
 }: {
-  n: number;
+  demos: Demo[];
   folders: FolderRow[];
   hidden: Record<string, number>;
   onClose: () => void;
   onMove: (folder: string | null) => Promise<void>;
 }) {
   const { t } = useTranslation();
-  const [target, setTarget] = useState('');
-  const lost = target ? (hidden[target] ?? 0) : 0;
+  const one = demos.length === 1 ? demos[0] : undefined;
+  const from = one?.folder_id ?? '';
+  const [target, setTarget] = useState(from);
+  const lost = target && target !== from ? (hidden[target] ?? 0) : 0;
   return (
     <ConfirmDialog
       open
-      title={t('demos.sel.moveTitle', { count: n })}
+      title={
+        one ? t('demos.moveOne', { title: one.title }) : t('demos.sel.moveTitle', { count: demos.length })
+      }
       body={
         <>
           <Select
@@ -118,7 +128,8 @@ function MoveDialog({
       }
       confirmLabel={t('demos.sel.moveConfirm')}
       onClose={onClose}
-      onConfirm={() => onMove(target || null)}
+      // Une seule démo, dossier inchangé : rien à déplacer
+      onConfirm={() => (one && target === from ? onClose() : onMove(target || null))}
     />
   );
 }

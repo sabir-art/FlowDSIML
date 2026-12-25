@@ -125,7 +125,7 @@ export function LeadsTable({ demoId }: { demoId?: string }) {
           <table className="fd-table">
             <thead>
               <tr>
-                <th>Email</th>
+                <th>{t('leads.email')}</th>
                 {fieldKeys.map((k) => (
                   <th key={k}>{fieldLabel(k)}</th>
                 ))}

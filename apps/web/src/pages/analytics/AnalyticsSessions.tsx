@@ -64,7 +64,7 @@ export function Sessions({
   const from = res.total ? page * PAGE + 1 : 0;
   const to = Math.min(res.total, (page + 1) * PAGE);
   return (
-    <div className="card">
+    <div className="card an-sessions">
       {/* Tableau large : la zone qui défile se parcourt aussi au clavier (RGAA 12.9) */}
       <div className="table-wrap" role="region" aria-label={t('analytics.tab.sessions')} tabIndex={0}>
         <table className="table">
@@ -103,7 +103,7 @@ export function Sessions({
               return (
                 <tr key={s.session_id}>
                   <td>
-                    <div className="row">
+                    <div className="row an-sessions__who">
                       <span
                         className={`avatar avatar-sm${s.lead_email ? '' : ' an-anon'}`}
                         aria-hidden="true"

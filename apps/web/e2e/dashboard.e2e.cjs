@@ -91,8 +91,16 @@ const SHOTS = process.env.SHOTS_DIR;
   ok((await page.locator('[role=menuitem]').count()) >= 5, 'menu d’actions de la carte');
   await page.getByRole('menuitem', { name: 'Déplacer vers…' }).click();
   await pick(page.locator('dialog[open] [role="combobox"]'), { label: 'Ventes' });
-  await page.waitForTimeout(300);
-  await page.locator('dialog[open] .fd-modal__foot').getByRole('button', { name: 'Fermer' }).click();
+  // Rien ne bouge avant « Déplacer » : « Annuler » annule vraiment
+  ok(
+    state.tables.demos.every((d) => !d.folder_id),
+    'dossier choisi : rien n’est déplacé avant « Déplacer »',
+  );
+  await page
+    .locator('dialog[open] .fd-modal__foot')
+    .getByRole('button', { name: 'Déplacer', exact: true })
+    .click();
+  await page.locator('dialog[open]').waitFor({ state: 'detached' });
   await col.getByRole('link', { name: /^Ventes/ }).click();
   await page.waitForTimeout(300);
   ok((await page.locator('.demo-card').count()) === 1, 'démo rangée dans le dossier');

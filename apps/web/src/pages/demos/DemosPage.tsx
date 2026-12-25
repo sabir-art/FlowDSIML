@@ -52,7 +52,7 @@ import {
   Play,
 } from 'lucide-react';
 import type { Tables } from '@flowdsiml/supabase-types';
-import { Alert, Button, EmptyState, PageHeader, Select } from '@flowdsiml/ui';
+import { Alert, Button, EmptyState, PageHeader } from '@flowdsiml/ui';
 import { TourDialog } from '../../help/TourDialog';
 import { NoMatch } from '../../components/empty/NoMatch';
 import { completionRate, contentType, countTrend, rateTrend, type ContentType } from '@flowdsiml/core';
@@ -100,7 +100,7 @@ import './demos.css';
 import { DEMO_DRAG, FolderColumn, type Scope } from './FolderColumn';
 import { DemoGrid, DemoTable, type DemoItemCtx } from './DemoList';
 import { useDemoSelection } from './useDemoSelection';
-import { useBulkDemoActions } from './useBulkDemoActions';
+import { focusListIfLost, useBulkDemoActions } from './useBulkDemoActions';
 import { SelectionBar } from './SelectionBar';
 import { BulkDialogs } from './BulkDialogs';
 import { useDemoCover } from './useDemoCover';
@@ -308,7 +308,6 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const [pendingMove, setPendingMove] = useState<{ demoId: string; folderId: string; n: number } | null>(
     null,
   );
-  const [moving, setMoving] = useState<Demo | null>(null);
   // L12-07 : étiquettes des démos (filtre, pastilles, menu de la carte)
   const tagStore = useWorkspaceTags(ws.id);
   // L52 §1 : filtre Étiquettes dans l'adresse (?etiquettes=id1,id2), combiné à ?dossier= et ?vue=
@@ -912,7 +911,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
             onSelect: () => duplicate(d),
           },
           { label: t('tags.title'), icon: <Tag />, onSelect: () => setTagging(d) },
-          { label: t('demos.moveTo'), icon: <FolderInput />, onSelect: () => setMoving(d) },
+          { label: t('demos.moveTo'), icon: <FolderInput />, onSelect: () => bulk.actions.moveOne(d) },
           // r108 : vignette choisie
           ...cover.itemsFor(d),
           // r113 (spec r107 §7) : Archiver une démo seule, même règle que le groupe ; « Désarchiver » si archivée
@@ -1162,7 +1161,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
             <section aria-labelledby="demos-list-title" className="demos-section" onKeyDown={onListKey}>
               {/* PAGE-01 (COMP-01 §16) : le contenu ne répète pas le titre de la page ; le titre de la liste reste
                 pour les lecteurs d'écran, le nombre est dans le segmenté (« Toutes · 4 ») */}
-              <h2 id="demos-list-title" className="sr-only">
+              <h2 id="demos-list-title" tabIndex={-1} className="sr-only">
                 {scopeName
                   ? t('demos.resultCount', { count: visible.length })
                   : sandbox
@@ -1595,7 +1594,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   await removePublished([`${d.id}/latest.json`]);
                   await load();
                   toast(t('toast.demoDeleted'));
-                }).then(() => undefined)
+                }).then(() => focusListIfLost())
               }
             />
             <ConfirmDialog
@@ -1639,38 +1638,6 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                 setPendingMove(null);
                 await moveDemo(m.demoId, m.folderId);
               }}
-            />
-            <ConfirmDialog
-              open={!!moving}
-              title={t('demos.moveTo')}
-              body={
-                moving && (
-                  <Select
-                    aria-label={t('demos.moveTo')}
-                    defaultValue={moving.folder_id ?? ''}
-                    onChange={(e) => {
-                      const target = e.target.value;
-                      // L27-09 : confirmation avant de déplacer une démo vers un dossier restreint
-                      if (target && (hidden[target] ?? 0) > 0) {
-                        setPendingMove({ demoId: moving.id, folderId: target, n: hidden[target]! });
-                        setMoving(null);
-                        return;
-                      }
-                      void moveDemo(moving.id, target);
-                    }}
-                  >
-                    <option value="">{t('demos.noFolder')}</option>
-                    {folders.map((f) => (
-                      <option key={f.id} value={f.id}>
-                        {f.name}
-                      </option>
-                    ))}
-                  </Select>
-                )
-              }
-              confirmLabel={t('common.close')}
-              onClose={() => setMoving(null)}
-              onConfirm={() => undefined}
             />
           </div>
           {onbShown && (

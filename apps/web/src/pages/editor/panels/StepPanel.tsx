@@ -582,6 +582,7 @@ export function StepPanel({
                 onClick={() => {
                   void ask({
                     title: t('editor.confirmDeleteStep'),
+                    body: t('editor.confirmDeleteStepBody'),
                     confirmLabel: t('common.delete'),
                     danger: true,
                   }).then((yes) => yes && void editor.deleteStep(step.id));

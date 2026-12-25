@@ -245,7 +245,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     });
     ok(
       pied.length === 3 &&
-        pied[0].nom === 'Créer la démo' &&
+        pied.map((x) => x.nom).join() === 'Créer la démo,Retour,Annuler' &&
         pied.every((x) => x.plein && x.h >= 44) &&
         new Set(pied.map((x) => x.y)).size === 3,
       `390 px : boutons empilés en pleine largeur, le principal en premier (${JSON.stringify(pied)})`,

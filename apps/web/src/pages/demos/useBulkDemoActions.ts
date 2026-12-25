@@ -29,6 +29,15 @@ const asBulk = (v: unknown): Bulk => {
   return { done: b.done ?? [], refused: b.refused ?? [] };
 };
 
+/** La carte archivée, supprimée ou déplacée emporte le focus avec elle : il va au titre de la liste. */
+export function focusListIfLost() {
+  requestAnimationFrame(() => {
+    const at = document.activeElement;
+    if (!at || at === document.body)
+      document.getElementById('demos-list-title')?.focus({ preventScroll: true });
+  });
+}
+
 export function useBulkDemoActions({
   demos,
   selection,
@@ -130,6 +139,7 @@ export function useBulkDemoActions({
       setBusy(false);
       single.current = null;
       await reload();
+      focusListIfLost();
     }
   };
 
@@ -256,6 +266,11 @@ export function useBulkDemoActions({
         single.current = d;
         if (d.status === 'published') setDialog('archive');
         else void doArchive();
+      },
+      /** Menu « ⋯ » d'une carte : même fenêtre que le groupe, ouverte sur le dossier de la démo. */
+      moveOne: (d: Demo) => {
+        single.current = d;
+        setDialog('move');
       },
       unarchiveOne: (d: Demo) => {
         single.current = d;

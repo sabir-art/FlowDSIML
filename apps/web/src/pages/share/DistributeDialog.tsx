@@ -316,7 +316,7 @@ export function DistributeDialog({
     >
       <div className="modal-head">
         <div>
-          <h2 id={`${id}-t`}>{t('distribute.title', { title })}</h2>
+          <h2 id={`${id}-t`}>{title ? t('distribute.title', { title }) : t('distribute.menu')}</h2>
           {info && (
             <p className="dif-sub">
               {published ? (

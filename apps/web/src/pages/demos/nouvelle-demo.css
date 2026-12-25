@@ -388,11 +388,14 @@ button.nd-src:focus-visible {
     border-radius: 0;
   }
 }
-/* Étape 2 sous 480 px : boutons empilés en pleine largeur, le principal en premier */
+/* Étape 2 sous 480 px : boutons empilés en pleine largeur : l'action, « Retour », puis « Annuler » */
 @media (max-width: 479px) {
   .new-demo-dialog .fd-modal__foot:has(> .nd-back) {
-    flex-flow: column-reverse nowrap;
+    flex-flow: column nowrap;
     align-items: stretch;
+  }
+  .new-demo-dialog .fd-modal__foot:has(> .nd-back) > .fd-btn--primary {
+    order: -1;
   }
   .new-demo-dialog .fd-modal__foot:has(> .nd-back) > .fd-btn {
     justify-content: center;

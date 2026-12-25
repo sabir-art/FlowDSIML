@@ -361,6 +361,10 @@ export function EditorPage() {
       return n;
     });
   const toggleDock = () => setDock((d) => ({ ...d, open: !d.open }));
+  /** Champ de l'Assistant ; désactivé, il ne prend pas le focus : le titre du panneau le reçoit. */
+  const assistantField = () =>
+    document.querySelector<HTMLElement>('[data-tool-panel="assistant"] textarea:not(:disabled)') ??
+    document.getElementById('ed-tool-title');
   const setPanel = (p: ToolId | null) => {
     setPanelState(p);
     if (p && p !== 'blur' && p !== 'assistant')
@@ -374,7 +378,7 @@ export function EditorPage() {
     if (p)
       requestAnimationFrame(() =>
         p === 'assistant'
-          ? document.querySelector<HTMLElement>('[data-tool-panel="assistant"] textarea')?.focus()
+          ? assistantField()?.focus()
           : document.getElementById('ed-tool-title')?.focus(NO_RING),
       );
   };

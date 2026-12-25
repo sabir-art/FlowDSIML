@@ -4139,3 +4139,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - « Modifier l'adresse » garde aussi le nom, le mot de passe et la case cochée.
 - Décidé seul : images choisies, la source « extension » disparaît comme les modèles et l'IA. Le bouton principal garde son
   nom, « Créer la démo ». « Retirer les images » ramène les autres sources.
+
+## Parcours d'un auteur régulier : accrocs corrigés (25/12)
+
+- « Déplacer vers… » d'une carte rangeait la démo dès le choix du dossier, et « Annuler » n'annulait rien. La carte ouvre
+  maintenant la même fenêtre que le groupe, sur le dossier de la démo : rien ne bouge avant « Déplacer ».
+- « Supprimer l'étape » du panneau ouvrait une fenêtre vide. Elle dit ce qui est perdu et que c'est définitif : cette
+  suppression ne passe pas par Ctrl Z. Le menu du rail, lui, supprime tout de suite avec « Annuler » pendant 6 s ; accorder
+  les deux est une question posée à l'UX.
+- Rechercher et remplacer tournait en boucle de rendu tant que la barre était ouverte : corrigé, et les deux champs disent à
+  quoi ils servent.
+- « Clés d'API » des Intégrations promettait de piloter les démos : une clé ne fait que lire. Texte corrigé.
+- Focus gardé après une invitation, un archivage, une suppression, et à l'ouverture de l'assistant désactivé.
+- Test : `e2e/auteur-regulier.e2e.cjs`.

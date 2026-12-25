@@ -3,6 +3,15 @@
   min-height: 100vh;
   background: var(--fd-color-bg);
 }
+.quiz-page__title {
+  min-width: 0;
+}
+/* Une ligne chacun : la barre a une hauteur fixe */
+.quiz-page__title :is(h1, p) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .quiz-page__title h1 {
   margin: 0;
   font-size: 20px;

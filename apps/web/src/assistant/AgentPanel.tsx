@@ -662,6 +662,13 @@ export function AgentPanel({
           ? 'userQuota'
           : null;
   const off = cut || !!lock;
+  // Le champ a pu prendre le focus avant la réponse sur le statut : désactivé, il le perd, et c'est le titre du panneau
+  // qui le reçoit (sans toucher au focus s'il est ailleurs dans la page)
+  useEffect(() => {
+    const at = document.activeElement;
+    if (off && (!at || at === document.body || at.closest('.ai-as-form')))
+      document.getElementById('ed-tool-title')?.focus({ focusVisible: false } as FocusOptions);
+  }, [off]);
   const submit = (text: string, target?: string) => {
     if (!text.trim() || view.busy || off) return;
     if (att.items.some((a) => a.state === 'checking')) return setWaiting({ text, target });
