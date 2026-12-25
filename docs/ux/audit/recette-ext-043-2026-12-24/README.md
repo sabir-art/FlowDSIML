@@ -97,3 +97,5 @@ L’anneau de focus visible sur 21 et 22 seulement n’est pas un défaut : il v
 - **Texte vu depuis l’app, mis à jour :** « Une capture d’un autre compte attend sur ce navigateur. Ouvrez l’extension pour changer de compte ou la supprimer avant d’en démarrer une. »
 - **Capture :** `captures/lot-046-cartes.png`.
 - **Verdict :** OK, à valider quand la CI de 31e286fc sera verte et le texte de l’app changé.
+
+**Validation finale du lot 0.4.6 :** tête 47d260a7, CI verte (15 contrôles réussis, 1 ignoré, vérifiés par l’UX). Le texte vu depuis l’app est dans `lib/frStrings.ts`. Le lot est validé sans réserve.
