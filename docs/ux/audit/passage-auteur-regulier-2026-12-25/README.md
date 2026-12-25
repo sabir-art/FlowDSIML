@@ -256,3 +256,21 @@ Restent ouverts :
 - **VE-02-b (P3) :** « Revenir à cette version » reste proposé sur la version identique au brouillon. Il devient inactif dans ce cas, avec la raison « Le brouillon est déjà identique à cette version. ».
 - **Validation :** quand la CI de ac6409d4 sera verte.
 - **Validé sur ac6409d4 :** CI verte (15 succès), vérifiée par l'UX le 25/12 à 20 h 17 UTC. VE-02 est clos. VE-02-a et VE-02-b passent au lot P3.
+
+## Recette du lot P3, de VE-02-a et de VE-02-b (0e0cdb3a)
+
+- **Banc :** tous ces tests passent, en clair et en sombre : finitions-p3 (20), revenir-version (22), statut-modifiee (7). Captures relues à 1440 et 390 px.
+- **Conforme :**
+  - **VE-02-a :** « Publiée » revient après un retour à la version en ligne. La correction du dev va plus loin : tout changement d'étape, de bulle, de chapitre, de formulaire ou de quiz passe la démo en « Modifiée ».
+  - **VE-02-b :** le bouton est inactif sur la version identique au brouillon.
+  - **Point 4 :** une section « Affichage » (Plein écran, Pop-up, Fenêtre), et « Question à choix » devient une section ordinaire.
+  - **Point 11 :** « +2 » est sur la ligne des icônes.
+  - **Point 7 :** sous 768 px, le titre n'apparaît plus que dans la barre.
+  - **Point 8 :** la phrase de Confidentialité n'apparaît plus qu'une fois.
+  - **Point 10 :** les listes déroulantes sous 480 px (filtre des Démos, Aperçu).
+  - **R6-01 :** le squelette du lecteur s'affiche pendant le chargement.
+  - **R6-02 :** l'Aperçu s'ouvre sur « Mobile », avec « Fermer » en haut à droite.
+  - **AU-02 :** à 390 px, le bouton de l'en-tête est secondaire quand l'état vide est affiché.
+- **Les 6 choix du dev sont acceptés.**
+- **P3-a (P3) :** à 1440 px, dans Clés d'accès, le bouton « Créer une clé » de l'en-tête est un aplat rose pâle. Il ressemble à un bouton primaire désactivé. Attendu : le même style secondaire en contour que « Nouvelle démo » de l'en-tête (ON-03), pour toutes les pages où l'état vide porte l'action pleine.
+- **Validation :** quand la CI de 0e0cdb3a sera verte.
