@@ -86,3 +86,24 @@ Avec le banc des vrais sites (Grafana, Plausible, Sakai, Ant Design Pro, OrangeH
 - **Cas de l’extension** (un texte masqué à la capture se retrouve dans le code du site) : le même texte sert. Ce texte est bien masqué, et la phrase dit « flouté, masqué ou supprimé » sans dire qui l’a fait.
 - **Plusieurs causes sur une même page :** une seule bande, celle-ci, car la cause de sécurité passe avant le repli technique.
 - **Mise à jour du 25/12 :** un élément **remplacé** dans l’éditeur (texte, image, graphique) impose aussi la copie fixe, sur décision du chef. La bande devient : « Un élément de cette page est flouté, masqué, remplacé ou supprimé : la page s’affiche en copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose. » Le « Pourquoi ? » ne change pas.
+
+## 9. Prévenir l’auteur à la publication (Sandbox), lot à part — décision UX du 25/12
+
+**Fenêtre « Publier », Sandbox seulement, si au moins une page sera en copie fixe pour une cause de contenu :**
+
+- **Ligne d’information** neutre, icône Lucide `info`, dans le bloc des vérifications de la fenêtre, sous « À compléter » s’il existe.
+  - « 3 pages s’afficheront en copie fixe, sans menus ni onglets animés. » Au singulier : « 1 page s’affichera en copie fixe, sans menus ni onglets animés. »
+  - Le lien « Voir les pages » ouvre la liste sur place.
+- **Le compte :** toutes les pages en copie fixe pour cause de contenu, qu’elles aient été retouchées ou non. Les pages en repli technique (§2) n’en font pas partie : on ne les connaît qu’à la lecture.
+- **La liste :** une ligne par page, son nom puis la raison.
+  - « Un élément de cette page est flouté, masqué, remplacé ou supprimé. »
+  - « Son code contient encore un texte masqué ou remplacé sur la page « Accueil ». » On nomme la page d’origine, **pas le texte** : il peut être sensible.
+  - Chaque nom de page est un lien qui ouvre la page dans l’éditeur.
+- **L’attente :** « Publier » n’est jamais bloqué. La ligne apparaît dès que la recherche est finie, en `role="status"`, sans faire bouger les boutons : elle se place au-dessus d’eux. Pendant la recherche, rien ne s’affiche. Si l’auteur publie avant la fin, la démo publiée reste correcte ; seul l’avis manque.
+
+**Éditeur, bande des pages touchées par un autre** (validée, avec le nom de la page d’origine) :
+
+- « Le code de cette page contient encore un texte masqué ou remplacé sur la page « Accueil » : la page s’affiche en copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose. »
+- Le « Pourquoi ? » est le même qu’au §8.
+- Le nom de la page est un lien vers elle.
+- Si une page a les deux causes, la bande du §8 passe en premier et celle-ci ne s’affiche pas.
