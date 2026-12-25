@@ -36,6 +36,8 @@ const focusSur = async (page, re, libelle) => {
     const ctx = await themedContext(b, { viewport: { width, height: 900 }, locale: 'fr-FR' });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
+    // Écoute posée dès l'ouverture : Playwright l'active sans l'attendre, et Entrée pouvait partir avant elle
+    page.on('filechooser', () => undefined);
     await install(page, state);
     return page;
   };
