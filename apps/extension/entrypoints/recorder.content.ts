@@ -506,12 +506,16 @@ export default defineContentScript({
     document.addEventListener('pointermove', onPointerMove, true);
 
     let last = 0;
+    let lastAt = { x: -99, y: -99 };
     /** `inFrame` : l'appui vient d'un cadre du même site (positions à décaler de la place du cadre). */
     function onPointerDown(ev: PointerEvent, inFrame?: HTMLIFrameElement) {
       // En pause, les clics ne sont pas capturés (L60 §2)
       if (!ev.isTrusted || ev.button !== 0 || tracing || ui.paused || ui.isSending) return;
       const now = Date.now();
-      if (now - last < 400) return; // anti double-clic
+      // Anti double-clic : un second appui au même endroit dans les 400 ms. Un appui ailleurs (un bouton puis,
+      // aussitôt, un lien) est une autre étape : il n'est pas écarté en silence
+      if (now - last < 400 && Math.hypot(ev.clientX - lastAt.x, ev.clientY - lastAt.y) < 12) return;
+      lastAt = { x: ev.clientX, y: ev.clientY };
       // Un élément d'un cadre vient d'une autre fenêtre : `instanceof Element` y est faux
       const target = (ev.target as Node | null)?.nodeType === 1 ? (ev.target as Element) : null;
       if (target?.closest('[data-fd-ui]')) return;

@@ -16,13 +16,22 @@ describe('enqueue : une capture qui ne répond jamais ne bloque pas les suivante
     await vi.advanceTimersByTimeAsync(600);
     await expect(next).resolves.toBe('image suivante');
   });
-  it('une capture ordinaire passe, dans l’ordre, espacée de 550 ms', async () => {
-    const order: number[] = [];
-    const a = enqueue(async () => order.push(1));
-    const b = enqueue(async () => order.push(2));
+  it('deux captures de suite partent sans attendre ; la troisième attend que la première ait plus de 1,1 s', async () => {
     // (l'horloge simulée repart de l'heure réelle : on dépasse l'attente laissée par le test précédent)
     await vi.advanceTimersByTimeAsync(15000);
-    await Promise.all([a, b]);
-    expect(order).toEqual([1, 2]);
+    const t0 = Date.now();
+    const at: number[] = [];
+    const take = () => enqueue(async () => at.push(Date.now() - t0));
+    const all = [take(), take(), take()];
+    await vi.advanceTimersByTimeAsync(50);
+    // Un clic suivi aussitôt d'un clic sur un lien : la seconde image est prise avant le changement de page
+    expect(at).toEqual([0, 0]);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(at.length).toBe(2);
+    await vi.advanceTimersByTimeAsync(100);
+    await Promise.all(all);
+    expect(at.length).toBe(3);
+    // Jamais plus de 2 prises d'image dans la même seconde (limite de Chrome)
+    expect(at[2]! - at[0]!).toBeGreaterThanOrEqual(1100);
   });
 });
