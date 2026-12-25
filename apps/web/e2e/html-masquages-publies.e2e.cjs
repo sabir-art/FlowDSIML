@@ -5,6 +5,7 @@
  * Données fictives. Serveurs attendus : app 5173, lecteur 5174 (e2e/README.md).
  */
 const { chromium } = require('playwright');
+const { sfx, themedContext } = require('./_theme.cjs');
 const { install, seed } = require('./fake-supabase.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
@@ -48,7 +49,7 @@ const vivant = (texte) => ({
 
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, locale: 'fr-FR' });
+  const ctx = await themedContext(b, { viewport: { width: 1280, height: 860 }, locale: 'fr-FR' });
   const state = seed();
   const t = state.tables;
   const errors = [];
@@ -129,7 +130,13 @@ const vivant = (texte) => ({
     ),
     'éditeur : « Pourquoi ? » l’explique',
   );
-  if (process.env.SHOTS_DIR) await app.screenshot({ path: `${process.env.SHOTS_DIR}/masque-editeur.png` });
+  if (process.env.SHOTS_DIR) {
+    // Info-bulle entièrement apparue
+    await app
+      .getByRole('dialog', { name: 'Pourquoi la copie fixe\u202f?' })
+      .evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).map((x) => x.finished)));
+    await app.screenshot({ path: `${process.env.SHOTS_DIR}/masque-editeur${sfx}.png` });
+  }
   await app.keyboard.press('Escape');
   // Page sans modification, dont le code contient un texte masqué sur la fiche (spec §9)
   await app.locator('[data-step-index="2"]').click();
@@ -171,8 +178,12 @@ const vivant = (texte) => ({
     'fenêtre Publier : 3 pages en copie fixe, chacune avec sa raison',
     pages,
   );
+  ok(
+    (await dlg.getByText(/^\d+ zones? floutées?$/).innerText()) === '1 zone floutée',
+    'fenêtre Publier : l’élément flouté de la page HTML est compté, pas les éléments masqués ou supprimés',
+  );
   if (process.env.SHOTS_DIR)
-    await app.screenshot({ path: `${process.env.SHOTS_DIR}/publier-copie-fixe.png` });
+    await app.screenshot({ path: `${process.env.SHOTS_DIR}/publier-copie-fixe${sfx}.png` });
   await avis.getByRole('button', { name: 'Masquer les pages' }).click();
   await dlg.getByLabel(/J’ai relu|J'ai relu/).check();
   await dlg.getByLabel(/fictives ou floutées/).check();
@@ -285,7 +296,7 @@ const vivant = (texte) => ({
     if (process.env.SHOTS_DIR) {
       await p.setViewportSize({ width: 390, height: 800 });
       await p.waitForTimeout(500);
-      await p.screenshot({ path: `${process.env.SHOTS_DIR}/lecteur-copie-fixe-390.png` });
+      await p.screenshot({ path: `${process.env.SHOTS_DIR}/lecteur-copie-fixe-390${sfx}.png` });
     }
     await p.close();
   }

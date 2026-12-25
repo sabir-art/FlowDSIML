@@ -17,6 +17,7 @@ import { Button } from '@flowdsiml/ui';
 import type { HtmlSecurityStatus } from '@flowdsiml/core';
 import type { TFunction } from 'i18next';
 import { pageSecurityStatus, stepSecurity } from './html/HtmlSecurity';
+import { asOps } from './html/htmlModel';
 import { asBeforeAfter, type StepRow } from './types';
 import { todoLines, type TodoItem } from './publishTodo';
 import { PublishDiffBox } from './PublishDiffBox';
@@ -41,10 +42,13 @@ export function securityLine(t: TFunction, statuses: HtmlSecurityStatus[]): stri
   return parts.length ? `${total} : ${parts.join(', ')}` : total;
 }
 
-/** Bilan RGPD d'une démo (même calcul que publish_demo côté serveur). Pur, testé. */
+/**
+ * Bilan RGPD d'une démo. Pur, testé. Le bilan gardé par publish_demo compte aussi les zones de la capture « Avant »,
+ * mais pas encore les éléments floutés d'une page HTML.
+ */
 export function gdprSummary(
   steps: (Pick<StepRow, 'blurs' | 'element_meta'> &
-    Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops'>>)[],
+    Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta'>>)[],
 ) {
   let blurred = 0;
   let pending = 0;
@@ -64,6 +68,13 @@ export function gdprSummary(
     // L28 051 : image remplacée dans une capture HTML (fichier importé, non vérifié)
     if (s.kind === 'html' && Array.isArray(s.html_ops))
       imported += (s.html_ops as Array<{ op?: string }>).filter((o) => o?.op === 'image').length;
+    // Page HTML : éléments floutés à la capture (déjà dans le fichier) et dans l'éditeur. Un élément masqué,
+    // remplacé ou supprimé n'est pas flouté : l'avis de copie fixe le couvre
+    if (s.kind === 'html') {
+      const atCapture = (s.html_meta as { blurred?: unknown } | null)?.blurred;
+      if (typeof atCapture === 'number') blurred += atCapture;
+      blurred += asOps(s.html_ops).filter((o) => o.op === 'blur').length;
+    }
     if (Array.isArray(s.blurs)) blurred += s.blurs.length;
     const pii = (s.element_meta as { pii?: Array<{ blurred?: boolean }> } | null)?.pii;
     if (!Array.isArray(pii)) return;

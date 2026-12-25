@@ -13,6 +13,21 @@ describe('gdprSummary', () => {
     ]);
     expect(s).toEqual({ blurred: 4, pending: 1, pendingSteps: [2], imported: 0, aiText: 0 });
   });
+  it('compte les éléments floutés des pages HTML, à la capture et dans l’éditeur, mais pas les autres masquages', () => {
+    const op = (id: string, name: string) => ({ id, sel: `#${id}`, op: name, scope: 'step' });
+    const s = gdprSummary([
+      { blurs: [{ x: 0, y: 0, w: 0.1, h: 0.1 }], element_meta: {} },
+      {
+        kind: 'html',
+        blurs: [],
+        element_meta: {},
+        html_meta: { blurred: 2 },
+        html_ops: [op('a', 'blur'), op('b', 'hide'), op('c', 'remove'), op('d', 'mask'), op('e', 'blur')],
+      },
+      { kind: 'html', blurs: [], element_meta: {}, html_meta: {}, html_ops: [] },
+    ]);
+    expect(s.blurred).toBe(5);
+  });
   it('compte les images importées des étapes Avant / Après (non vérifiées)', () => {
     const s = gdprSummary([
       {
