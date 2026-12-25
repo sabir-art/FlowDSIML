@@ -56,3 +56,29 @@ Il ne restait rien d’ouvert. Ce passage ciblé ajoute trois points nouveaux, d
 1. LM-01 ;
 2. LM-02, car il touche la même mise en page du lecteur mobile et il vaut mieux le recetter juste après ;
 3. ED-01.
+
+## Recette de LM-01 et LM-02 — tête 1dc245e7
+
+- **Test :** `lecteur-mobile` donne 79 ok en clair et 79 ok en sombre. J’ai regardé moi-même les captures du sombre.
+- **LM-01, OK :**
+  - à 844 × 390 et 667 × 375, « Suivant » est entier à chaque étape, et l’élément reste visible ;
+  - **choix validé :** le bandeau passe en haut quand l’élément est dans la moitié basse.
+  - Capture : `captures/lm01-paysage-apres.png`.
+- **LM-02, OK :**
+  - la scène passe d’environ 245 px à 417–484 px, et il reste 12 px de vide ;
+  - **choix validé :** l’étape arrive déjà cadrée, sans zoom animé. C’est plus calme, et c’est aussi juste pour le mouvement réduit.
+  - Capture : `captures/lm02-portrait-apres.png`.
+- **Zoom réglé par l’auteur (question du dev) :** on respecte l’échelle choisie par l’auteur, mais la scène grandit avec la même échelle tant que la capture a du contenu autour.
+  - Si la capture ne suffit pas à remplir la hauteur, la bulle suit la scène directement, sans vide entre elles. La place restante va sous la barre de navigation, pas entre la scène et la bulle.
+
+### LM-03 — P2 — Bandeau en paysage : un texte long est coupé sans signe
+
+- **Ce qu’on voit :** à 667 × 375, le texte long « Un texte bien plus long pour cette étape : il… » s’arrête après deux lignes. Rien ne montre qu’il continue ni qu’on peut le faire défiler. L’apprenant perd la consigne.
+- **Ce qui est attendu :**
+  - quand le texte dépasse, un fondu de 16 px en bas de la zone de texte, vers le fond de la bulle ;
+  - la zone de texte reçoit le focus au clavier (`tabindex="0"`, nom « Texte de l’étape ») et défile au doigt comme à la molette ;
+  - le fondu disparaît en bas du texte.
+- **Critère :** à 667 × 375, avec le texte long, le fondu est visible. Le texte se lit en entier par défilement, au doigt et au clavier.
+- **Capture :** `captures/lm03-texte-coupe.png`.
+
+**CI de 1dc245e7 :** en cours pendant cette recette (14 contrôles). LM-01 et LM-02 seront validés définitivement quand elle sera verte.
