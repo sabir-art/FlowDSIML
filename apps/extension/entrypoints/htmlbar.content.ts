@@ -5,7 +5,7 @@ import { browser } from 'wxt/browser';
 import { themeHost } from '@/lib/appearance';
 import { readPref } from '@/lib/pagePrefs';
 import { stableSelector } from '@flowdsiml/core';
-import { watchScripts } from '@/lib/pendingScripts';
+import { pageEmpty, watchScripts } from '@/lib/pendingScripts';
 import { defaultHotspotTitle, hotspotRect, type TypedKind } from '@/lib/geometry';
 import { clickKind } from '@/lib/labelText';
 import { clickedLabel, fieldName, textField, typedInfo } from '@/lib/typedField';
@@ -406,9 +406,10 @@ export default defineContentScript({
 
     // Application à page unique : l'adresse change sans rechargement (history.pushState, ancre). Le script
     // de contenu ne voit pas les appels de la page : l'adresse est relue après chaque clic.
-    // La page charge encore : des demandes sont en cours, ou un fichier de code n'est pas arrivé
+    // La page charge encore : des demandes sont en cours, un fichier de code n'est pas arrivé, ou elle n'affiche
+    // encore rien (son application n'a pas démarré)
     const scriptsLoading = watchScripts(document);
-    const loading = () => !!live?.busy() || scriptsLoading();
+    const loading = () => !!live?.busy() || scriptsLoading() || pageEmpty(document);
     const settled = () =>
       new Promise<void>((resolve) => {
         // Page calme ET plus rien en route (demande, fichier de code) : une application qui charge ses données
@@ -447,6 +448,8 @@ export default defineContentScript({
     }
 
     let initial = false;
+    /** Copie de départ pas encore prise (page tout juste arrivée, ou qui charge encore) : la prendre maintenant. */
+    let copyNow: (() => void) | null = null;
     let watch: ReturnType<typeof setInterval> | undefined;
     let clickNo = 0;
     function watchClick(el: Element) {
@@ -557,8 +560,14 @@ export default defineContentScript({
         t;
       // r080 : un champ de texte est nommé par son libellé, jamais par ce qu'on y a tapé
       const label = clickedLabel(el);
+      // Clic fait pendant que la copie de cette page attend la fin de son chargement : elle est prise tout de
+      // suite, avant que la page ne parte (elle se voit déjà assez pour qu'on y clique). Seulement pour un clic
+      // de la personne : une application émet parfois elle-même des clics à son démarrage (vu sur un vrai site),
+      // et la copie partait alors avant l'affichage.
+      if (e.isTrusted) copyNow?.();
       void send({
         type: 'fd:html-click',
+        url: location.href,
         sel: stableSelector(el),
         label,
         kind: clickKind(el),
@@ -681,12 +690,21 @@ export default defineContentScript({
       if (r?.capture) {
         // Capture de départ en attente : un clic fait entre-temps ne doit pas produire un doublon
         initial = true;
+        const go = () => {
+          if (!initial) return;
+          initial = false;
+          copyNow = null;
+          void capture();
+        };
+        // Dès l'arrivée : un clic de la personne avant la copie la déclenche tout de suite (voir onClick), et la
+        // barre dit sans attendre « Capture de la page… Attendez la fin avant de cliquer »
+        copyNow = go;
+        setBusy(true);
+        bubble('busy');
         setTimeout(() => {
           // La page charge encore son code ou ses données (gabarit brut, indicateur d'attente) : la copie attend
-          void (loading() ? settled() : Promise.resolve()).then(() => {
-            initial = false;
-            void capture();
-          });
+          if (!initial || !loading()) return go();
+          void settled().then(go);
         }, 600);
       }
     });

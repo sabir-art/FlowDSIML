@@ -428,8 +428,29 @@ async function jouer(s, site, attente = 9000, shots = null) {
     const compte = erreur
       ? false
       : await until(async () => ((await s.status())?.steps ?? 0) > avant, attente);
+    // Copie HTML : la barre dit « Capture de la page… Attendez la fin avant de cliquer ». Le banc fait comme une
+    // personne qui suit cette consigne : il attend que la barre ait fini (12 s au plus) avant le geste suivant.
+    const patiente = !(await until(
+      () =>
+        s.page
+          .evaluate(
+            () =>
+              ![...document.querySelectorAll('[data-fd-ui]')].some((h) =>
+                h.shadowRoot?.querySelector('.bar.is-busy'),
+              ),
+          )
+          .catch(() => true),
+      12000,
+    ));
     const st = await s.status();
-    faits.push({ geste: g.nom, erreur, compte, etapes: st?.steps ?? 0, manque: !!st?.missed });
+    faits.push({
+      geste: g.nom,
+      erreur,
+      compte,
+      etapes: st?.steps ?? 0,
+      manque: !!st?.missed,
+      ...(patiente ? { barreOccupee: true } : {}),
+    });
     // Une image après chaque geste : ce que la personne a sous les yeux à ce moment-là
     if (shots) await s.page.screenshot({ path: `${shots}-geste-${faits.length}.png` }).catch(() => undefined);
     await pause(600);

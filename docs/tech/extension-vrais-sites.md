@@ -720,6 +720,28 @@ n'était pas compté. La copie attend maintenant aussi les fichiers de code en r
 au plus ; un fichier bloqué ou perdu ne la retient jamais plus longtemps. Contrôle ajouté au même test (7 contrôles).
 Rejoué sur OrangeHRM : 5 pages, 5 copies complètes (1,6 à 1,9 Mo).
 
+Troisième suite, même jour (signalé par le dev) : avec cette attente plus longue, le tableau de bord d'OrangeHRM
+manquait au parcours, et le clic « PIM » se rattachait à la page de connexion, où ce menu n'existe pas. Cause : un
+clic fait avant la fin de l'attente se rattachait à la dernière page copiée, quelle que soit son adresse, et la page
+quittée n'était jamais copiée. Corrections :
+
+- la barre dit « Capture de la page… Attendez la fin avant de cliquer » **dès l'arrivée** sur la page, et plus
+  seulement quand la copie commence ;
+- un clic de la personne fait avant la copie la déclenche tout de suite (seulement un vrai clic : OrangeHRM émet
+  lui-même des clics à son démarrage, et la copie partait alors vide) ;
+- un clic ne se rattache **jamais** à une page d'une autre adresse : il attend la copie de sa page, qui le porte ;
+- une page encore vide (aucun texte, presque aucun élément affiché) retient la copie, 5 s au plus : la copie
+  attend que l'application ait affiché quelque chose (`pageEmpty`, `lib/pendingScripts.ts`).
+
+Test : `e2e/html-attente-donnees.e2e.cjs`, 9 contrôles. Rejoué deux fois de suite sur OrangeHRM en Sandbox : 6 pages
+(connexion ×2, tableau de bord, liste, fiche, congés), toutes pleines (1,6 à 2,0 Mo), le tableau de bord porte le
+clic « PIM ». Le banc attend désormais, comme une personne qui suit la consigne, que la barre ait fini avant le
+geste suivant.
+
+Limite : si la personne clique sur un lien qui quitte la page avant la fin de la copie, sur un site réel la copie
+n'a pas toujours le temps de finir ; la page manque alors au parcours, mais le clic n'est plus rattaché à une
+mauvaise page. Retenir le clic le temps de la copie changerait le comportement du site : non fait, à décider.
+
 Faux positif corrigé au passage : sur la page de connexion d'OrangeHRM, « Forgot your password? » était flouté. Le
 bloc qui le précède ne contient que le bouton « Login », lu comme un libellé d'identifiant. Un bloc fait seulement
 de commandes n'est plus un libellé (`lib/scan.ts`).

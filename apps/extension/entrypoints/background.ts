@@ -595,6 +595,17 @@ async function liveChunksOn(): Promise<boolean> {
 
 /** Fin de capture : ouvre l'écran de vérification (rien n'a encore été envoyé). */
 // ===== A8 : capture HTML =====
+type HtmlClick = Extract<HtmlBarRequest, { type: 'fd:html-click' }>;
+/** Clic de la capture HTML fait sur une page pas encore copiée : gardé jusqu'à la copie de cette page. */
+let htmlEarlyClick: {
+  url: string;
+  clickSel: string;
+  clickLabel: string;
+  clickKind?: HtmlClick['kind'];
+  clickTyped?: string;
+  clickTypedKind?: HtmlClick['typedKind'];
+  clickRect?: HtmlClick['rect'];
+} | null = null;
 /**
  * e2e seulement (build WXT_E2E=1) : retarde l'enregistrement d'un clic de la capture HTML, pour jouer le cas
  * d'un service lent face à une page suivante qui se charge vite (e2e/html-clic-page-rapide.e2e.cjs).
@@ -655,8 +666,13 @@ async function onHtmlBar(
     const typed = prev && !(menu && !prev.clickSel) ? prev.clickTyped : undefined;
     const typedKind = typed !== undefined ? prev?.clickTypedKind : undefined;
     // Identifiant de l'étape fixé à la capture (envoi rejouable, étapes montrées en direct)
-    await htmlStore.put({ ...m.capture, order, stepId: crypto.randomUUID() });
-    const done = await setState({ steps: order, htmlAwait: false });
+    // Clic fait sur cette page avant la fin de sa copie : il lui revient
+    const early = htmlEarlyClick && sameAddress(htmlEarlyClick.url, m.capture.url) ? htmlEarlyClick : null;
+    htmlEarlyClick = null;
+    const { url: _url, ...earlyClick } = early ?? { url: '' };
+    await htmlStore.put({ ...m.capture, ...earlyClick, order, stepId: crypto.randomUUID() });
+    // Un clic a déjà été fait sur cette page pendant sa copie : la page suivante reste attendue
+    const done = await setState({ steps: order, htmlAwait: !!early });
     // Pages liées : la page attendue de la série est ajoutée ; la suivante s'ouvre
     const cur = currentPage(s.series);
     if (cur && samePage(m.capture.url, cur.url)) void seriesGo(pageCaptured(s.series!));
@@ -667,18 +683,23 @@ async function onHtmlBar(
     const work = (async () => {
       await e2eClickDelay();
       const last = await htmlStore.last();
+      const click = {
+        clickSel: m.sel,
+        clickLabel: m.label,
+        clickKind: m.kind,
+        clickTyped: m.typed,
+        clickTypedKind: m.typedKind,
+        clickRect: m.rect,
+      };
+      // Clic fait sur une page qui n'est pas encore copiée (elle charge encore) : il ne se rattache jamais à la
+      // dernière page copiée, d'une autre adresse. Il attend la copie de sa page (fd:html-page).
+      if (last && m.url && !sameAddress(last.url, m.url)) htmlEarlyClick = { url: m.url, ...click };
       // Le dernier clic avant la page suivante est le lien proposé. Une entrée de menu apparue après la
       // copie n'existe pas dans la page copiée : le lien reste sur l'élément qui a ouvert le menu.
-      if (last && !(m.transient && last.clickSel))
-        await htmlStore.put({
-          ...last,
-          clickSel: m.sel,
-          clickLabel: m.label,
-          clickKind: m.kind,
-          clickTyped: m.typed,
-          clickTypedKind: m.typedKind,
-          clickRect: m.rect,
-        });
+      else if (last && !(m.transient && last.clickSel)) {
+        htmlEarlyClick = null;
+        await htmlStore.put({ ...last, ...click });
+      }
       // Une navigation suit peut-être : la page suivante sera capturée à son chargement
       return setState({ htmlAwait: true });
     })();

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { watchScripts } from './pendingScripts';
+import { pageEmpty, watchScripts } from './pendingScripts';
 
 const perf = (loaded: string[]) => ({
   getEntriesByName: (name: string) => (loaded.includes(name) ? [{} as PerformanceEntry] : []),
@@ -56,5 +56,20 @@ describe('fichiers de code encore en route', () => {
   it('un script sans adresse ou écrit dans la page ne compte pas', () => {
     document.head.innerHTML = '<script>var a = 1;</script><script src="data:text/javascript,1"></script>';
     expect(watchScripts(document, perf([]), () => 0)()).toBe(false);
+  });
+});
+
+describe('page encore vide', () => {
+  it('gabarit brut sans texte : vide ; du texte lisible : plus vide', () => {
+    document.body.innerHTML = '<main id="vue"><gabarit-brut data-etat="attente"></gabarit-brut></main>';
+    expect(pageEmpty(document)).toBe(true);
+    document.body.innerHTML = '<main><h1>Bilan</h1><p>Bilan : 12 lignes de compte</p></main>';
+    expect(pageEmpty(document)).toBe(false);
+  });
+  it('le texte d’un script, d’un style ou de l’interface de l’extension ne compte pas', () => {
+    document.body.innerHTML =
+      '<script>var texte = "une longue phrase dans un script";</script><style>.a{color:red}</style>' +
+      '<div data-fd-ui><p>Capture de la page… Attendez la fin avant de cliquer</p></div><div id="app"></div>';
+    expect(pageEmpty(document)).toBe(true);
   });
 });

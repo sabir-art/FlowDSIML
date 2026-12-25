@@ -39,3 +39,25 @@ export function watchScripts(
     return false;
   };
 }
+
+/**
+ * Page encore vide : son application n'a rien affiché (gabarit brut). Aucun texte lisible et presque aucun élément
+ * affiché, hors l'interface de l'extension. Une page vraiment vide retient la capture jusqu'au plafond d'attente,
+ * pas plus.
+ */
+export function pageEmpty(doc: Document): boolean {
+  const body = doc.body;
+  if (!body) return true;
+  let text = 0;
+  let boxes = 0;
+  const walker = doc.createTreeWalker(body, 1 /* NodeFilter.SHOW_ELEMENT */);
+  for (let el = walker.nextNode() as Element | null; el; el = walker.nextNode() as Element | null) {
+    if (el.closest('[data-fd-ui]') || /^(script|style|noscript|template|link|meta)$/.test(el.localName))
+      continue;
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) boxes++;
+    for (const n of el.childNodes) if (n.nodeType === 3) text += (n.nodeValue ?? '').trim().length;
+    if (text >= 20 || boxes >= 12) return false;
+  }
+  return true;
+}

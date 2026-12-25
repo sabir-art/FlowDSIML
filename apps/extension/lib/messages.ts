@@ -162,6 +162,8 @@ export type HtmlBarRequest =
       type: 'fd:html-click';
       sel: string;
       label: string;
+      /** Adresse de la page où le clic est fait : il ne se rattache qu'à la copie de cette page-là. */
+      url?: string;
       /** Lot 15 (P4) : genre de l'élément cliqué, pour la bulle d'un clic sans nom. */
       kind?: ClickKind;
       transient?: boolean;

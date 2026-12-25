@@ -7,7 +7,11 @@
  *  2. de même pour une liste chargée par XMLHttpRequest ;
  *  3. de même pour une page chargée en entier, qui affiche l'attente puis ses données ;
  *  4. de même pour une page dont le code met du temps à arriver : pas de copie du gabarit brut ;
- *  5. une demande qui ne finit jamais (attente longue d'un fil de messages) ne bloque rien : la première page
+ *  5. un clic fait avant la fin de cette attente : la page quittée est copiée et porte ce clic, jamais la
+ *     page d'avant ;
+ *  6. une page encore vide à l'arrivée (application qui démarre plus tard, sans demande réseau) : la copie
+ *     attend qu'elle affiche quelque chose ;
+ *  7. une demande qui ne finit jamais (attente longue d'un fil de messages) ne bloque rien : la première page
  *     et les suivantes sont copiées quand même.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
@@ -65,8 +69,11 @@ x.send();
 }, 250);
 </script></body></html>`;
 // Page dont le code met du temps à arriver : tant qu'il n'est pas là, le corps ne contient que le gabarit brut
-const TARD = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Planning</title></head>
-<body><h1>Planning</h1><main id="vue"><gabarit-brut data-etat="attente"></gabarit-brut></main>
+const tard = (
+  titre,
+  liens,
+) => `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${titre}</title></head>
+<body><h1>${titre}</h1>${liens}<main id="vue"><gabarit-brut data-etat="attente"></gabarit-brut></main>
 <script>
 // Comme un chargeur d'application : le gros fichier de code est demandé une fois la page chargée, il ne
 // retient donc pas son chargement
@@ -96,7 +103,26 @@ const site = require('http').createServer((req, res) => {
     }, LENT);
   if (u.pathname === '/api/conges') return setTimeout(() => json({ solde: '12 jours' }), LENT);
   res.writeHead(200, { 'content-type': 'text/html' });
-  res.end(u.pathname === '/liste' ? LISTE : u.pathname === '/planning' ? TARD : APP);
+  if (u.pathname === '/fin')
+    return res.end(
+      '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Clôture</title></head><body><h1>Clôture</h1><p id="fin">Exercice clos.</p><a id="vers-bilan" href="/bilan">Bilan</a></body></html>',
+    );
+  // Application qui démarre après un délai interne (ni demande réseau, ni fichier de code en route) : en attendant,
+  // le corps n'a que son gabarit brut, sans aucun texte
+  if (u.pathname === '/bilan')
+    return res.end(
+      '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Bilan</title></head><body><main id="vue"><gabarit-brut data-etat="attente"></gabarit-brut></main>' +
+        `<script>setTimeout(function () { document.getElementById("vue").innerHTML = '<h1>Bilan</h1><p id="lignes">Bilan : 12 lignes</p>'; }, ${LENT});</script></body></html>`,
+    );
+  res.end(
+    u.pathname === '/liste'
+      ? LISTE
+      : u.pathname === '/planning'
+        ? tard('Planning', '<a id="vers-agenda" href="/agenda">Agenda</a>')
+        : u.pathname === '/agenda'
+          ? tard('Agenda', '<a id="vers-fin" href="/fin">Clôture</a>')
+          : APP,
+  );
 });
 const journal = async () => (await fetch('http://localhost:54400/__log')).json();
 
@@ -168,7 +194,20 @@ const journal = async () => (await fetch('http://localhost:54400/__log')).json()
   // Page suivante dont le code arrive tard : avant lui, la page n'a que son gabarit brut
   await page.click('#planning');
   await page.locator('#semaine').waitFor({ timeout: 30000 });
-  const pages = await attendre(5);
+  await attendre(5);
+  // Auteur pressé : sur la page suivante, dont le code arrive tard aussi, il clique vers la suite AVANT la fin
+  // de l'attente. La page quittée doit être copiée quand même, et porter ce clic ; il ne doit jamais se
+  // rattacher à la page d'avant, d'une autre adresse (le visiteur y chercherait un lien qui n'existe pas).
+  await page.click('#vers-agenda');
+  await page.locator('#vers-fin').waitFor({ timeout: 30000 });
+  await page.waitForTimeout(700);
+  await page.click('#vers-fin');
+  await page.locator('#fin').waitFor({ timeout: 30000 });
+  await attendre(7, 20000);
+  // Page encore vide à l'arrivée : l'application démarre plus tard, sans rien demander au réseau
+  await page.click('#vers-bilan', { noWaitAfter: true });
+  await page.locator('#lignes').waitFor({ timeout: 30000 });
+  const pages = await attendre(8, 20000);
   const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/html-review.html'), { timeout: 20000 });
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
   const review = await reviewP;
@@ -176,17 +215,28 @@ const journal = async () => (await fetch('http://localhost:54400/__log')).json()
   await review.click('#send');
   const limite = Date.now() + 40000;
   let copies = [];
-  while (Date.now() < limite && copies.length < 5) {
+  while (Date.now() < limite && copies.length < 8) {
     copies = (await journal())
       .slice(debut)
       .filter((l) => l.u.startsWith('/functions/v1/html-ingest') && l.html)
       .map((l) => String(l.html));
-    if (copies.length < 5) await new Promise((r) => setTimeout(r, 300));
+    if (copies.length < 8) await new Promise((r) => setTimeout(r, 300));
   }
+  // Étapes et bulles créées : à quelle page le clic « Clôture » est-il rattaché ?
+  const journalFin = (await journal()).slice(debut);
+  const lignes = (u) =>
+    journalFin
+      .filter((l) => l.m === 'POST' && l.u.startsWith(u) && l.body)
+      .flatMap((l) => [].concat(JSON.parse(l.body)));
+  const etapes = lignes('/rest/v1/steps');
+  const cloture = lignes('/rest/v1/hotspots').filter((h) => /vers-fin/.test(h.sel ?? ''));
+  const porteuses = cloture.map(
+    (h) => new URL(etapes.find((e) => e.id === h.step_id)?.page_url ?? 'http://x/?').pathname,
+  );
   await ctx.close();
   ok(
-    pages === 5 && copies.length === 5,
-    `cinq pages copiées et envoyées (${pages} étapes, ${copies.length} copies)`,
+    pages === 8 && copies.length === 8,
+    `huit pages copiées et envoyées (${pages} étapes, ${copies.length} copies)`,
   );
   const fiche = copies.find((h) => h.includes('Poste') || h.includes('<h2>Fiche')) ?? copies[1] ?? '';
   const conges = copies.find((h) => h.includes('Solde') || h.includes('<h2>Congés')) ?? copies[2] ?? '';
@@ -208,6 +258,15 @@ const journal = async () => (await fetch('http://localhost:54400/__log')).json()
   ok(
     /Semaine 52 : 4 rendez-vous/.test(planning) && !/gabarit-brut/.test(planning),
     `page dont le code arrive tard : la copie montre la page démarrée, pas son gabarit brut (page : ${/Semaine 52/.test(planning)}, gabarit : ${/gabarit-brut/.test(planning)})`,
+  );
+  ok(
+    porteuses.length === 1 && porteuses[0] === '/agenda',
+    `clic fait avant la fin de l’attente : la page quittée est copiée et porte ce clic, pas la page d’avant (clic porté par : ${porteuses.join(', ') || 'aucune étape'})`,
+  );
+  const bilan = copies.find((h) => h.includes('<title>Bilan') || h.includes('Bilan : 12')) ?? copies[7] ?? '';
+  ok(
+    /Bilan : 12 lignes/.test(bilan) && !/gabarit-brut/.test(bilan),
+    `page encore vide à l’arrivée (application qui démarre plus tard) : la copie attend qu’elle affiche quelque chose (page : ${/12 lignes/.test(bilan)}, gabarit : ${/gabarit-brut/.test(bilan)})`,
   );
   ok(
     copies.filter(attente).length === 0,
