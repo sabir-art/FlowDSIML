@@ -435,10 +435,10 @@ export const CARD_CSS = `
   .card button.pri:hover{background:var(--fdb-fin-hover)}
   .card button.second{margin-left:0}
   /* Carte d'information : sa phrase n'est jamais coupée, elle passe à la ligne ; les boutons gardent leur largeur */
-  .card[data-kind=info]{max-width:min(520px,calc(100vw - 32px))}
+  .card[data-kind=info]{width:max-content;max-width:min(520px,calc(100vw - 32px))}
   .card[data-kind=info] .tx{white-space:normal}
   .card[data-kind=info] small{overflow:visible}
-  .card .nt{overflow-wrap:anywhere}
+  .card .nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .card button{flex:none;white-space:nowrap}
   .card button[hidden]{display:none}
   ${shadowControlsCss('.card')}

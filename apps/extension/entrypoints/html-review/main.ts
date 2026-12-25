@@ -617,7 +617,10 @@ function focusKey(key: string) {
 // ---------- Bilan ----------
 function renderSummary() {
   $('intro').textContent = liveOn() ? s.live.intro : s.intro;
-  if (liveOn()) return renderLiveSummary();
+  if (liveOn()) {
+    scheduleLiveKept();
+    return renderLiveSummary();
+  }
   // La tuile compte les scripts seuls ; les éléments ajoutés par un script sont nommés à part dans la note
   const pageOnly = countOf('pageScripts');
   const scripts = pageOnly + countOf('trackingScripts');
@@ -657,6 +660,29 @@ function renderSummary() {
  * r083 (spec ext-038-retours) : trois cases, chacune un chiffre, un nom simple et une ligne d'explication (pages
  * copiées, scripts gardés et rejoués, données personnelles remplacées dans les copies et les réponses). Pas de note.
  */
+/**
+ * Pages qui partiront avec leur version vivante, sur celles qui en ont une, et leurs scripts. Le calcul est celui
+ * de l'envoi (`toSend`), lourd sur une grosse capture : il est fait un instant après l'affichage et après chaque
+ * « Garder » ou « Retirer », jamais pendant.
+ */
+let liveKept: { pages: number; total: number; scripts: number } | null = null;
+let liveKeptTimer: ReturnType<typeof setTimeout> | undefined;
+function scheduleLiveKept() {
+  clearTimeout(liveKeptTimer);
+  liveKeptTimer = setTimeout(() => {
+    if (sent || !liveOn()) return;
+    const going = toSend().filter((p) => p.liveSend);
+    const next = {
+      pages: going.length,
+      total: livePages().length,
+      scripts: going.reduce((n, p) => n + p.liveSend!.scripts.length, 0),
+    };
+    const changed = JSON.stringify(next) !== JSON.stringify(liveKept);
+    liveKept = next;
+    if (changed) renderLiveSummary();
+  }, 300);
+}
+
 function renderLiveSummary() {
   // Décision UX du 20/12 : le chiffre ne compte que ce qui est visible dans les pages copiées. Les valeurs
   // remplacées dans les données chargées par la page (souvent des noms de catalogue) sont dites à part,
@@ -676,16 +702,28 @@ function renderLiveSummary() {
       ),
       h('dd', { class: 'xs-d' }, n === 1 ? dOne : dOther),
     );
+  // Version vivante gardée pour une partie des pages seulement, ou pour aucune : la ligne le dit
+  const partD = !liveKept?.pages
+    ? L.tileScriptsNoneD
+    : fmt(liveKept.pages === 1 ? L.tileScriptsPartD_one : L.tileScriptsPartD_other, {
+        kept: liveKept.scripts === 1 ? L.tileScriptsKept_one : L.tileScriptsKept_other,
+        k: liveKept.pages,
+        n: liveKept.total,
+      });
   $('sumbar').classList.add('sumbar--3');
   $('sumbar').replaceChildren(
     tile(active().length, L.tilePages_one, L.tilePages_other, L.tilePagesD_one, L.tilePagesD_other),
-    tile(
-      liveScriptsCount(),
-      L.tileScripts_one,
-      L.tileScripts_other,
-      L.tileScriptsD_one,
-      L.tileScriptsD_other,
-    ),
+    // Pages qui garderont vraiment leur version vivante à l'envoi (calcul différé : `liveKept`). Tant qu'il n'est
+    // pas fait, ou si toutes la gardent, le texte habituel.
+    liveKept && liveKept.pages < liveKept.total
+      ? tile(liveKept.scripts, L.tileScripts_one, L.tileScripts_other, partD, partD)
+      : tile(
+          liveScriptsCount(),
+          L.tileScripts_one,
+          L.tileScripts_other,
+          L.tileScriptsD_one,
+          L.tileScriptsD_other,
+        ),
     tile(replaced, L.tilePii_one, L.tilePii_other, L.tilePiiD_one, L.tilePiiD_other),
   );
   $('note').hidden = true;

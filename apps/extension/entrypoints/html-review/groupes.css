@@ -121,12 +121,13 @@
 }
 .gr {
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 100px 104px 96px;
+  /* Statut : 100 px pour l'alignement, plus large si son texte le demande (« Une page manque juste avant ») */
+  grid-template-columns: 36px minmax(0, 1fr) minmax(100px, max-content) 104px 96px;
   column-gap: 12px;
   align-items: center;
 }
 .pgr {
-  grid-template-columns: 64px minmax(0, 1fr) 100px 104px 96px;
+  grid-template-columns: 64px minmax(0, 1fr) minmax(100px, max-content) 104px 96px;
 }
 .gh2 {
   padding: 16px;
@@ -471,13 +472,13 @@
 @media (max-width: 767px) {
   /* Ligne 1 : icône, nom, statut ; ligne 2 : « Pourquoi ? » à gauche, action à droite */
   .gr {
-    grid-template-columns: 36px minmax(0, 1fr) 100px;
+    grid-template-columns: 36px minmax(0, 1fr) minmax(100px, max-content);
     row-gap: 8px;
   }
 }
 @media (max-width: 767px) {
   .pgr {
-    grid-template-columns: 64px minmax(0, 1fr) 100px;
+    grid-template-columns: 64px minmax(0, 1fr) minmax(100px, max-content);
   }
 }
 @media (max-width: 767px) {

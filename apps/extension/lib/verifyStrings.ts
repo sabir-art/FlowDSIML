@@ -54,6 +54,15 @@ const fr = {
     tileScripts_other: 'scripts',
     tileScriptsD_one: 'gardé et rejoué\u00a0: menus et onglets réagissent comme sur le site',
     tileScriptsD_other: 'gardés et rejoués\u00a0: menus et onglets réagissent comme sur le site',
+    // Certaines pages partent sans version vivante (valeur masquée qui y resterait lisible) : texte UX du 25/12
+    tileScriptsPartD_one:
+      '{{kept}} pour 1 page sur {{n}}\u00a0: les autres s’afficheront telles qu’à la capture',
+    tileScriptsPartD_other:
+      '{{kept}} pour {{k}} pages sur {{n}}\u00a0: les autres s’afficheront telles qu’à la capture',
+    // Accord avec le nombre de scripts : « 1 script gardé », « 3 scripts gardés »
+    tileScriptsKept_one: 'gardé',
+    tileScriptsKept_other: 'gardés',
+    tileScriptsNoneD: 'les pages s’afficheront telles qu’à la capture',
     tilePii_one: 'donnée personnelle',
     tilePii_other: 'données personnelles',
     tilePiiD_one: 'remplacée par une donnée fictive, pour ne pas la publier',

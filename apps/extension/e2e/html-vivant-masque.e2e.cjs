@@ -177,6 +177,28 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
       .click({ timeout: 10000 });
     await review.waitForTimeout(400);
   }
+  // Bilan : la case des scripts dit pour combien de pages ils seront rejoués (texte UX du 25/12)
+  const scripts = await review
+    .waitForFunction(
+      (attendu) => {
+        const t =
+          [...document.querySelectorAll('#sumbar .xs')].map((x) =>
+            x.innerText.replace(/\s+/g, ' ').trim(),
+          )[1] ?? '';
+        return attendu.test(t) ? t : null;
+      },
+      garder ? /gardés et rejoués/ : /sur \d|telles qu/,
+      { timeout: 15000 },
+    )
+    .then((h) => h.jsonValue())
+    .catch(async () =>
+      review.evaluate(
+        () =>
+          [...document.querySelectorAll('#sumbar .xs')].map((x) =>
+            x.innerText.replace(/\s+/g, ' ').trim(),
+          )[1] ?? '',
+      ),
+    );
   await review.click('#send');
   const limite = Date.now() + 40000;
   let envois = [];
@@ -211,6 +233,7 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
       .map((l) => l.live),
     tout: JSON.stringify(envois),
     refus,
+    scripts,
   };
 }
 
@@ -257,6 +280,13 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
     `phrase d’interface après un bouton : elle n’est pas prise pour une donnée personnelle (${(/<p[^>]*>[^<]*\?<\/p>/.exec(copieC) ?? ['absente'])[0]})`,
   );
 
+  ok(
+    /^(1 script gardé|\d+ scripts gardés) pour 1 page sur 3 : les autres s’afficheront telles qu’à la capture$/.test(
+      r.scripts,
+    ),
+    `bilan : les scripts ne sont annoncés que pour la page qui garde sa version vivante (${r.scripts})`,
+  );
+
   // ===== L'auteur garde le nom : les enregistrements partent =====
   const g = await capturer(true);
   ok(
@@ -297,6 +327,16 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
       !!v.c?.html_live_path &&
       v.vivants.length === 1,
     `base qui refuse la marque : les pages A et B repartent sans elle, en copie fixe, rien n’est perdu (${v.refus} refus, ${[v.a, v.b, v.c].filter(Boolean).length} étapes créées, ${v.vivants.length} enregistrement vivant)`,
+  );
+  ok(
+    /gardés et rejoués : menus et onglets réagissent comme sur le site$/.test(g.scripts),
+    `bilan, toutes les pages vivantes : le texte habituel (${g.scripts})`,
+  );
+  ok(
+    /^(1 script gardé|\d+ scripts gardés) pour 1 page sur 2 : les autres s’afficheront telles qu’à la capture$/.test(
+      m.scripts,
+    ),
+    `bilan, masqué ici et en clair ailleurs : une page sur deux (${m.scripts})`,
   );
   site.close();
 })().catch((e) => {
