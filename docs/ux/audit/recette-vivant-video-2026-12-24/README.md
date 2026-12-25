@@ -53,3 +53,25 @@ Captures :
 - **Verdict :** OK pour « Lire la vidéo », le §8 et VV-01, à valider définitivement quand la CI de 7adbb3cd sera verte.
 
 **Validation finale :** la CI de 7adbb3cd est entièrement verte, vérifiée par l’UX (15 contrôles réussis, 1 ignoré). « Lire la vidéo », le §8 et VV-01 sont validés sans réserve.
+
+## Vidéo de fond (§9) — tête e70a7b5a
+
+- **Test du dev :** `vivant-video`, cas « vidéo de fond », donne 54 ok × 4 (1440 et 390 px, clair et sombre).
+  - Les quatre décors (réglages, CSS, parent, script) ont un fond uni, caché et sans clic.
+  - La vidéo normale de la même page garde « Lire la vidéo », et les décors ne comptent pas dans le bouton du lecteur.
+  - Capture : `captures/video-fond-e2e.png`.
+- **Vrai site :** j’ai lancé le banc des cadres admis sur la page « Cover » d’UIkit, avec le code de e70a7b5a. Pas de capture de site tiers dans le dépôt.
+  - **KO : la vidéo de fond garde l’encart « Lire la vidéo »,** en 1 920 × 1 080 (rapport : `boutons: 1`). C’est le cas même qui a motivé la règle.
+
+### VV-02 — P2 — La règle ne reconnaît pas la vraie vidéo de fond d’UIkit
+
+**Causes, lues dans le rapport du banc :**
+1. L’adresse écrite par la page est `…/embed/…?playsinline=1&rel=0&controls=0&loop=1`. Il n’y a pas d’`autoplay=1`, car UIkit lance la lecture par l’API du lecteur, donc le critère 1 ne s’applique pas.
+2. L’adresse admise est nettoyée en `…/embed/c2pz2mlSfXA`. Les réglages sont perdus avant la relecture, donc même un critère juste ne pourrait pas être lu.
+3. Le cadre n’a pas `pointer-events: none` : UIkit le dimensionne pour couvrir son conteneur, qui le coupe.
+
+**Correction attendue :**
+- **Décider à la capture, pas à la relecture :** l’extension pose le repère « décoratif » sur le cadre avant de nettoyer l’adresse. Sinon, le nettoyage garde les réglages `controls`, `loop`, `mute`, `autoplay` et `background`.
+- **Critère 1 élargi :** `controls=0` avec au moins un de `loop=1`, `mute=1` ou `autoplay=1`.
+- **Critère 4, nouveau, recouvrement :** le cadre dépasse son parent en largeur ou en hauteur, et le parent le coupe (`overflow: hidden` ou `clip`). C’est la forme générique des fonds « cover », sans règle propre à un site.
+- **Critère de recette :** le banc UIkit donne `boutons: 0` et un fond uni pour la vidéo de « Cover ». Le test du dev reste vert, et la vidéo normale garde « Lire la vidéo ».
