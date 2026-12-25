@@ -84,3 +84,16 @@ Arbitrage des constats du dev extension, pour le lot 0.4.6 :
 | C5 | P3 | Accepté, côté tests seulement. Les états 20 à 23 entrent dans le contrôle d’accessibilité de la CI (axe), en clair et en sombre. Aucun défaut de contraste n’a été vu. |
 
 L’anneau de focus visible sur 21 et 22 seulement n’est pas un défaut : il vient de la saisie au clavier juste avant, dans le banc.
+
+## Recette du lot 0.4.6 — 31e286fc (claude/dev-extension)
+
+- **Banc :** j’ai relancé le banc du popup ; les états 20 à 23 sont conformes en clair et en sombre.
+- **Accessibilité :** les 4 états passent dans `a11y.e2e` (66 contrôles), d’après le dev.
+- **C1, OK :** « Supprimer la capture » dans tous les cas, vidéo comprise. C’est bien ce que voulait dire « dans tous les cas ». Le nombre d’étapes reste dans la phrase.
+- **C2, OK :** le titre « Capture d’un autre compte » tient sur une ligne, et l’aide sur deux.
+- **C3, OK :** « Changer de compte » (neutre), puis « Supprimer » (contour rouge).
+  - **Choix du dev validé :** le focus va sur « Changer de compte » à l’ouverture. L’action sans perte passe en premier.
+- **C5, OK :** les 4 états sont dans le contrôle d’accessibilité.
+- **Texte vu depuis l’app, mis à jour :** « Une capture d’un autre compte attend sur ce navigateur. Ouvrez l’extension pour changer de compte ou la supprimer avant d’en démarrer une. »
+- **Capture :** `captures/lot-046-cartes.png`.
+- **Verdict :** OK, à valider quand la CI de 31e286fc sera verte et le texte de l’app changé.
