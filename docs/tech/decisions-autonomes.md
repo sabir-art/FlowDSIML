@@ -4008,4 +4008,4 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : les éléments floutés par l'extension à la capture (`html_meta.blurred`) sont comptés aussi, car ils sont
   floutés pour le visiteur.
 - Pas fait : le bilan gardé avec chaque version (`publish_demo`) ne compte pas encore ces éléments. Aucun écran ne
-  l'affiche. Le corriger demande une nouvelle migration qui reprend toute la fonction.
+  l'affiche, mais l'export « Mes données » le contient. Le corriger demande une nouvelle migration qui reprend toute la fonction.
