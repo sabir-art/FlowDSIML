@@ -155,7 +155,7 @@ const AI = {
   });
   await panel.getByLabel('Message à l’assistant').fill('Combien d’étapes ?');
   await page.keyboard.press('Enter');
-  await small.waitFor();
+  await small.attendreBrut();
   const head = await page.evaluate(() => {
     const h = document.querySelector('#ed-tool-lead .fd-orb-host').getBoundingClientRect();
     const t = document.querySelector('#ed-tool-title').getBoundingClientRect();
@@ -165,7 +165,7 @@ const AI = {
     head.w === 24 && head.gap === 10 && (await big.count()) === 0 && (await orbs()) === 1,
     `dès le 1er message : 24 px dans l’en-tête (recette du lot 6), 10 px avant le titre, le grand orbe disparaît (${JSON.stringify(head)})`,
   );
-  await page.waitForFunction(
+  await page.brut.waitForFunction(
     () => document.querySelector('#ed-tool-lead .fd-orb-host')?.dataset.state === 'thinking',
     null,
     { timeout: 3000 },

@@ -428,7 +428,7 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
     );
     await p.getByLabel('Adresse de la page').fill('deja-prise');
     // r123 : pendant la vérification (300 ms), texte atténué avec une roue, ni rouge ni vert
-    await p
+    await p.brut
       .waitForFunction(
         () => document.querySelector('#c-slug-h')?.textContent?.startsWith('Vérification'),
         null,

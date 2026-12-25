@@ -36,9 +36,9 @@ const { slide } = require('./_slider.cjs');
   ok((await page.locator('.quiz-list__dot').count()) === 1, 'question incomplète signalée dans la liste');
   // QZ-02 : aucun champ en erreur à l'ajout ; l'erreur vient à la sortie d'un champ resté vide
   const erreurs = () => page.locator('.quiz-question .field-error').allTextContents();
-  /** Messages affichés, une fois leur nombre atteint (3 s au plus) ; en trop ou en moins, la comparaison échoue. */
+  /** Messages affichés, une fois leur nombre atteint (10 s au plus) ; en trop ou en moins, la comparaison échoue. */
   const attendues = async (n) => {
-    const fin = Date.now() + 3000;
+    const fin = Date.now() + 10000;
     while ((await erreurs()).length !== n && Date.now() < fin) await page.waitForTimeout(50);
     return erreurs();
   };
@@ -131,6 +131,8 @@ const { slide } = require('./_slider.cjs');
 
   // Seconde question incomplète → publication bloquée avec le numéro
   await page.getByRole('button', { name: 'Ajouter une question' }).first().click();
+  // La question 2 créée et ouverte : sinon « Vrai / Faux » s'appliquerait à la question 1
+  await page.locator('.quiz-list li:nth-child(2) [aria-current="true"]').waitFor();
   await page.getByRole('button', { name: 'Vrai / Faux' }).click();
   await page.waitForTimeout(700);
   await page.getByRole('link', { name: 'Retour à l’éditeur' }).click();

@@ -164,7 +164,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   state.aiDelay = 600;
   await page.getByRole('button', { name: 'Assistance IA' }).click();
   await page.getByRole('menuitem', { name: 'Raccourcir' }).click();
-  await page.getByText('Rédaction en cours…').waitFor();
+  await page.getByText('Rédaction en cours…').attendreBrut();
   ok((await page.locator('.ai-preview').getAttribute('aria-busy')) === 'true', 'En cours : aria-busy');
   ok((await page.getByRole('button', { name: 'Arrêter' }).count()) === 1, 'En cours : bouton Arrêter');
   await shot('l30-02-en-cours');

@@ -19,7 +19,7 @@ const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
   if (!c) process.exitCode = 1;
 };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { sleep } = require('./_calme.cjs');
 /** Fenêtre ouverte et fondu terminé (opacité 1) : pour une capture nette (recette UX). */
 const settled = (dlg) =>
   dlg.evaluate(async (el) => {

@@ -408,6 +408,36 @@ visible n'a le focus, il revient sur son premier bouton. Dans le test : le déla
 son focus (5 s au plus) ; le contrôle est le même, et il dit maintenant où se trouve le focus s'il manque.
 
 **À retenir.** Un focus posé « à l'ouverture » dans un écran qui se rend en plusieurs temps doit être revérifié à la fin du rendu.
+## « Guide optionnel du Sandbox A8 (éditeur…) » : `NOT OK - axe plan avec le guide : color-contrast` (f524585c, 25/12)
+
+**Symptôme.** Une fois, part 5, sur la CI de branche. Les 27 autres contrôles passaient ; vert en local.
+
+**Cause.** Test seulement. Axe était lancé pendant que le message de confirmation s'effaçait (`fd-toast-out`). Mesuré
+sur une copie figée du message : aucune erreur de 100 à 60 % d'opacité, contraste de 2,7 à 40 % et de 1,56 à 20 %.
+Affiché, le message est conforme.
+
+**Correctif.** Le test attend la disparition du message avant axe. Aucune règle désactivée.
+
+## Débusquer les tests qui lisent l'écran trop tôt : faux serveur ralenti (25/12)
+
+**Méthode.** `FAKE_LATENCY_MS=800 node e2e/<nom>.e2e.cjs` retarde chaque réponse du faux Supabase. Un test qui passe à vitesse
+normale et échoue ainsi lit l'écran avant l'arrivée des données : sur une machine de CI chargée, il échouera un jour. Avant de
+corriger, se demander si une vraie personne, sur un réseau lent, verrait le même défaut.
+
+Tous les tests au ralenti : `bash scripts/e2e-lent.sh` (ou `1 4` pour le premier quart). Chaque nuit, `e2e-complet.yml` les
+passe en quatre parts (tâche `e2e-lent`). Un échec n'y bloque pas la mise en ligne : il se corrige avant de devenir un rouge de `main`.
+
+**Ce que fait `e2e/_calme.cjs`** (installé par le faux Supabase sur chaque page) : `waitForTimeout`, `waitForFunction`,
+`waitForSelector` et `locator.waitFor()` attendent aussi la fin des demandes en cours. Les vérifications ne changent pas.
+
+**Règles pour un test nouveau.**
+
+- Après un clic suivi d'une lecture immédiate (`count()`, `textContent()`, `isVisible()`, état du faux serveur) :
+  `await page.calme()`, ou `ok(await jusqua(() => condition), …)` pour un enregistrement groupé.
+- Pour regarder un état de passage (« Rédaction en cours… », squelette, bouton occupé) : `locator.attendreBrut()`,
+  `page.brut.waitForFunction()`, `page.pause(ms)`. Les attentes ordinaires laisseraient passer cet état.
+- Le squelette d'une page porte souvent les mêmes classes que le contenu : attendre son départ avant de compter.
+- « Aucun élément » est vrai pendant un chargement : attendre le calme avant de vérifier une absence.
 
 ## « Sécurité : capture gardée… » : `NOT OK - compte A reconnecté : il retrouve sa capture (Capture d'un autre compte…)` (main d87dc054, 25/12)
 

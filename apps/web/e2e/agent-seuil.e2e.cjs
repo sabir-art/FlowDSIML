@@ -17,7 +17,7 @@ const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
   if (!c) process.exitCode = 1;
 };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { sleep, jusqua } = require('./_calme.cjs');
 const usage = { input: 10, output: 5 };
 let steps = [];
 const toolTurn = (body, u, confirm) => [
@@ -124,7 +124,7 @@ function script(body) {
   );
   await panel.locator('.ai-ag-act').last().getByRole('button', { name: 'Tout annuler' }).click();
   await sleep(800);
-  ok(now() === before, '25 éléments : « Tout annuler » rétablit tout');
+  ok(await jusqua(() => now() === before), '25 éléments : « Tout annuler » rétablit tout');
 
   // ===== 2. 26 éléments : fenêtre « Modifier 26 textes ? », rien avant le clic =====
   const calls0 = state.agentCalls.length;
@@ -168,7 +168,7 @@ function script(body) {
   ok(doneRow === 'Faite 26 textes réécrits', `ligne au participe : « ${doneRow} »`);
   await panel.locator('.ai-ag-act').last().getByRole('button', { name: 'Tout annuler' }).click();
   await sleep(800);
-  ok(now() === before, '26 éléments : « Tout annuler » rétablit tout');
+  ok(await jusqua(() => now() === before), '26 éléments : « Tout annuler » rétablit tout');
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();

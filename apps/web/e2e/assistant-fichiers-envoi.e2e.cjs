@@ -171,11 +171,11 @@ const ok = (c, l) => {
   // Envoyer pendant « Vérification… » : le message part quand la vérification est finie
   state.agentFileDelay = 1200;
   await pick([file('lent.txt', 'text/plain', Buffer.from('Contenu'))]);
-  await chip('lent.txt').getByText('Vérification…').waitFor();
+  await chip('lent.txt').getByText('Vérification…').attendreBrut();
   const n0 = (state.agentCalls || []).length;
   await field.fill('Lis ce fichier');
   await field.press('Enter');
-  await page.waitForTimeout(300);
+  await page.pause(300);
   ok((state.agentCalls || []).length === n0, 'pendant la vérification, le message attend');
   // Fin de la vérification (réponse retardée de 1,2 s) : attente active, 5 s au plus
   for (let t = 0; t < 50 && (state.agentCalls || []).length === n0; t++) await page.waitForTimeout(100);

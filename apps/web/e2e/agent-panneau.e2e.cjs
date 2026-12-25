@@ -333,7 +333,7 @@ const stateOf = () => {
   await p2.page.evaluate(() => (window.__announces = []));
   await ask(p2.field, 'Bonjour');
   const stopBtn = p2.panel.getByRole('button', { name: 'Arrêter' });
-  await stopBtn.waitFor();
+  await stopBtn.attendreBrut();
   await stopBtn.click();
   await p2.panel.getByText('Réponse arrêtée.').waitFor();
   const said2 = await p2.page.evaluate(() => window.__announces);

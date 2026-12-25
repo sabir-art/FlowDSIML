@@ -313,6 +313,7 @@ const SHOTS = process.env.SHOTS_DIR;
     pe.on('pageerror', (e) => errors.push(e.message));
     const st = await install(pe);
     await pe.goto(page.url());
+    await pe.locator('.rail-list .step').last().waitFor();
     await pe.locator('.rail-list .step').last().click();
     await pe.locator(`.ed-rail button[aria-label="Bouton d’action"]`).click();
     const sec = pe.locator('.sec', { hasText: 'Bouton secondaire' });

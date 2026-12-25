@@ -1,5 +1,5 @@
 import { CircleAlert, X } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { formatDate } from '../../lib/format';
@@ -50,6 +50,12 @@ export function NewLinkDialog({
   const [err, setErr] = useState<Record<string, string>>({});
   // L25-13 : activée par défaut si la page publique l'est
   const [pp, setPp] = useState<PersonalPageDraft>(() => emptyPersonalPage(publicPage.enabled));
+  // La page publique peut être lue après l'ouverture (réseau lent) : le défaut la suit, tant que la personne n'a
+  // pas choisi elle-même
+  const chosen = useRef(false);
+  useEffect(() => {
+    if (!chosen.current) setPp((d) => ({ ...d, enabled: publicPage.enabled }));
+  }, [publicPage.enabled]);
   const ppErr = personalPageErrors(pp);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -138,7 +144,10 @@ export function NewLinkDialog({
           <LinkVarFields variables={variables} values={values} errors={err} onChange={setValues} />
           <PersonalPageFields
             draft={pp}
-            onChange={setPp}
+            onChange={(d) => {
+              if (d.enabled !== pp.enabled) chosen.current = true;
+              setPp(d);
+            }}
             publicPage={publicPage}
             members={members}
             datasetRows={datasetRows}

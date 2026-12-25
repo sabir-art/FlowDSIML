@@ -192,7 +192,7 @@ function prepare() {
   state.next.push('ok-1.wav');
   delays['ok-1'] = 1500;
   await synth.getByRole('button', { name: /^Écouter un aperçu/ }).click();
-  await synth.locator('.pv .vo-wave[data-wave="wait"]').waitFor();
+  await synth.locator('.pv .vo-wave[data-wave="wait"]').attendreBrut();
   const wait = await read(pvWave);
   ok(
     wait.n === 32 && new Set(wait.hs).size > 5 && wait.anim === 'fd-wait' && wait.bg === wait.subtle,
@@ -250,7 +250,7 @@ function prepare() {
   state.next.push('bad-slow.wav');
   delays['bad-slow'] = 2500;
   await synth.getByRole('button', { name: /^Écouter un aperçu/ }).click();
-  await synth.locator('.pv .vo-wave[data-wave="wait"]').waitFor();
+  await synth.locator('.pv .vo-wave[data-wave="wait"]').attendreBrut();
   await retype(' Au revoir.');
   state.next.push('ok-2.wav');
   await synth.getByRole('button', { name: /^Écouter un aperçu/ }).click();

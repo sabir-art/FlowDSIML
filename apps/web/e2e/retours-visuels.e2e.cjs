@@ -77,7 +77,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000002';
     const before = await save.evaluate((e) => Math.round(e.getBoundingClientRect().width));
     await save.click();
     const busy = acts(page).locator('button[aria-busy="true"]');
-    await busy.waitFor({ timeout: 2000 });
+    await busy.attendreBrut({ timeout: 2000 });
     const m = await busy.evaluate((e) => ({
       text: e.textContent.trim(),
       disabled: e.disabled,

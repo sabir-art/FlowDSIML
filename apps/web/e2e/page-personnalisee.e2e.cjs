@@ -5,6 +5,7 @@
  * Usage : SHOTS_DIR=… [THEME=dark] node e2e/page-personnalisee.e2e.cjs
  */
 const { chromium } = require('playwright');
+const { jusqua } = require('./_calme.cjs');
 const { install, seed } = require('./fake-supabase.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const { pick, optionsOf } = require('./_select.cjs');
@@ -82,11 +83,21 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
       cta_url: 'https://www.acme.example/rdv',
     },
   ];
+  // Réglage de la page lu lentement : la fenêtre s'ouvre avant, le défaut suit quand il arrive
+  const lent = async (r) => {
+    await new Promise((x) => setTimeout(x, 1500));
+    await r.fallback();
+  };
+  await page.route('**/rest/v1/demo_pages*', lent);
   await page.reload();
   await page.locator('.shd-nav').getByRole('button', { name: 'Liens personnalisés', exact: true }).click();
   await page.getByRole('button', { name: 'Créer un lien' }).click();
-  await sw.waitFor();
-  ok(await sw.isChecked(), 'activée par défaut si la page publique l’est');
+  await sw.attendreBrut();
+  ok(
+    await jusqua(() => sw.isChecked()),
+    'activée par défaut si la page publique l’est, même lue après l’ouverture',
+  );
+  await page.unroute('**/rest/v1/demo_pages*', lent);
   await page.fill('#sh-ln', 'Globex — Marie');
   await page.fill('#sh-v-company', 'Globex');
   await page.fill('#sh-v-email', 'marie@globex.example');
@@ -168,7 +179,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   );
   await line.getByRole('button', { name: 'Actions pour Globex — Marie' }).click();
   await page.getByRole('menuitem', { name: 'Copier l’adresse de la page' }).click();
-  await page.locator('.shp-copied', { hasText: 'Adresse de la page copiée' }).waitFor();
+  await page.locator('.shp-copied', { hasText: 'Adresse de la page copiée' }).attendreBrut();
   ok(
     (await page.evaluate(() => navigator.clipboard.readText())).endsWith(`#/p/${DEMO}/${link.page_code}`) &&
       (await page.locator('.toast', { hasText: 'copiée' }).count()) === 0,
@@ -262,7 +273,11 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     (await p1.locator('meta[name="referrer"]').getAttribute('content')) === 'no-referrer',
     'pas de référent',
   );
-  ok((await p1.locator('meta[property="og:title"]').count()) === 0, 'pas d’Open Graph personnalisé');
+  // Le lecteur a une carte de partage commune à toutes les démos ; le contenu du lien n'y entre jamais
+  const og = await p1
+    .locator('meta[property^="og:"], meta[name^="twitter:"]')
+    .evaluateAll((l) => l.map((m) => m.content).join(' | '));
+  ok(!/Globex|Marie|Votre démo/.test(og), `pas d’Open Graph personnalisé (${og.slice(0, 80)})`);
   ok(
     sp(await p1.textContent('.pp-badge')).includes('Préparée pour Globex'),
     'badge « Préparée pour Globex »',

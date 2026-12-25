@@ -36,6 +36,12 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   // EMPTY-01 : état vide commun avec l'aperçu du résultat
   const empty = p.locator('.fd-es');
   await empty.waitFor();
+  // Le squelette (indicateurs et barre gris) s'efface en fondu après l'arrivée des données
+  await p
+    .waitForFunction(() => !document.querySelector('.kpi-short, .demos-section .list-toolbar'), null, {
+      timeout: 3000,
+    })
+    .catch(() => undefined);
   ok((await p.locator('.kpi-short').count()) === 0, 'pas d’indicateurs avant la première publication');
   ok((await p.locator('.demos-section .list-toolbar').count()) === 0, 'pas de barre de liste sans démo');
   ok(

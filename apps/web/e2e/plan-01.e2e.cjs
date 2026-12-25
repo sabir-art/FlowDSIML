@@ -348,6 +348,8 @@ async function open(b, route, prepare, viewport = { width: 1440, height: 900 }) 
       st.tables.members.push({ workspace_id: 'ws-1', user_id: 'u-bob', role: 'editor', created_at: '' });
       st.tables.leads = [{ id: 'l1', workspace_id: 'ws-1', email: 'x@globex.example' }];
     });
+    // Les nombres sont lus à l'arrivée sur la page ; avant, la fenêtre a une phrase générale
+    await page.calme();
     await page.getByRole('button', { name: /Supprimer l’espace/ }).click();
     const dlg = page.locator('dialog[open]');
     await dlg.waitFor();

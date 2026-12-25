@@ -565,6 +565,7 @@ const live = (n) => ({
   await page.getByRole('button', { name: 'Nouvelle alerte' }).click();
   const dlg = page.getByRole('dialog', { name: 'Nouvelle alerte' });
   await pick(dlg.getByLabel('Quand'), 'completion_below');
+  await page.calme();
   ok((await dlg.getByLabel('Seuil (%)').count()) === 1, 'seuil en % pour la complétion');
   ok((await dlg.getByText('hooks.acme.example').count()) === 1, 'webhook abonné : domaine affiché');
   ok((await dlg.getByRole('checkbox', { name: /E-mail/ }).count()) === 0, 'e-mail absent (r113)');

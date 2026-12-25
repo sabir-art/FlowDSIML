@@ -131,6 +131,7 @@ const aiOn = () => ({
   await p.waitForSelector('.canvas-frame img');
   await p.getByRole('button', { name: 'Assistant' }).click();
   await p.locator('.aim-pill').click();
+  await p.calme();
   const items = (
     await p.locator('.aim-menu [role=group]:first-child [role=menuitemradio] .aim-tx b').allInnerTexts()
   ).map((x) => x.trim());
