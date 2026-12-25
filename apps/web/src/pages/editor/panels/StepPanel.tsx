@@ -28,6 +28,7 @@ import { CaptureTabFields } from '../capture/CaptureFields';
 import { AnimationFields } from '../capture/AnimationFields';
 import { PanelEmpty, Select, Switch } from '@flowdsiml/ui';
 import { Preview, Row, Section, SectionTitle } from '../../../components/inspector/Inspector';
+import { NoBubble } from './NoBubble';
 import { StepBubble } from './StepBubble';
 import { BubbleButtonsFold } from './BubbleButtonsFold';
 import { PctField } from './RectFields';
@@ -126,6 +127,9 @@ export function StepPanel({
               catalog={catalog}
               readOnly={readOnly}
             />
+          )}
+          {!bubbleHs && step.kind === 'image' && !readOnly && !step.to_capture && (
+            <NoBubble editor={editor} step={step} />
           )}
           {bubbleHs && step.kind === 'image' && (
             <BubbleButtonsFold editor={editor} step={step} hotspot={bubbleHs} readOnly={readOnly} />

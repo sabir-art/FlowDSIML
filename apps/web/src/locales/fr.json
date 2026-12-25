@@ -2528,6 +2528,10 @@
       "grabbed": "Étape {{n}} saisie. Flèches pour la déplacer, Espace pour la poser.",
       "dropped": "Étape posée en position {{n}}."
     },
+    "noBubble": {
+      "body": "Cette étape n’a pas de bulle.",
+      "add": "Ajouter une bulle"
+    },
     "stepMenu": {
       "actions": "Actions de l’étape {{n}}",
       "playFrom": "Lire depuis l’étape {{n}}",

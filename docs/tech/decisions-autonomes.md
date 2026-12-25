@@ -4175,3 +4175,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : ajouter puis poser un formulaire reste deux actions ; seule sa pose se défait avec Ctrl Z. Les variables de
   l'espace, visibles dans les autres démos, et les actions de structure de l'assistant, qui ont leur propre « Annuler », n'y
   sont pas.
+
+## ED-03 : étape sans bulle (25/12)
+
+- La section « Bulle » reste en tête du panneau : une phrase et « Ajouter une bulle ». La bulle se pose là où le clic a été
+  capturé ; sans clic connu, au centre. Le focus va à son titre.
+- « Voir l’étape » du bilan de Publier ouvre l'étape avec le focus sur ce bouton.
+- Le bilan de Publier s'ouvre déplié quand il reste un avertissement d'embranchement : replié, il passait inaperçu.
+- Tests : `e2e/etape-sans-bulle.e2e.cjs`, `panels/NoBubble.test.ts`.

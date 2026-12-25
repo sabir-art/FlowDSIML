@@ -1272,6 +1272,10 @@ export function EditorPage() {
                     setIndex(i);
                     setSelection({ kind: 'step' });
                     setPanel('step');
+                    // ED-03 : étape sans bulle, le lien « Voir » mène au bouton qui l'ajoute
+                    requestAnimationFrame(() =>
+                      requestAnimationFrame(() => document.getElementById('st-add-bubble')?.focus()),
+                    );
                   }}
                   onRename={() =>
                     requestAnimationFrame(() => {
