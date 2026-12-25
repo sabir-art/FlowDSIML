@@ -4011,3 +4011,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   20261225120000, sur décision du chef. La fenêtre compte aussi les zones de la capture « Avant », comme ce bilan.
 - Les versions déjà publiées gardent leur bilan : il garde la trace de ce que l'auteur a vu en confirmant (accord du
   chef, 25/12).
+
+## Parcours d'un nouvel utilisateur : le focus suit l'action (25/12)
+
+- « Nouvelle démo », étape 2 : le focus va à la première source. Avant, il restait sur le bouton du bas, devenu
+  « Annuler » : un second appui sur Entrée fermait la fenêtre. « Retour » rend le focus au type gardé.
+- Fichier retiré d'une zone de dépôt : focus sur le bouton de choix (toutes les zones de l'app).
+- Inscription : focus sur « Vérifiez votre boîte mail » ; « Renvoyer l'e-mail » garde le focus pendant l'envoi, comme
+  dans la connexion.
+- Recherche des Paramètres sous 768 px : le raccourci clavier n'est plus affiché, comme dans Démos.

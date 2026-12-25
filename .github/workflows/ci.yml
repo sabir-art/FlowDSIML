@@ -176,6 +176,9 @@ jobs:
       - name: 'Page HTML : les masquages de l’éditeur sont appliqués au fichier publié'
         if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/html-masquages-publies.e2e.cjs
+      - name: 'Parcours d’un nouvel utilisateur : le focus suit l’action (nouvelle démo, inscription)'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/parcours-focus.e2e.cjs
       - name: Chevrons des listes déroulantes et menus à 12 px au moins du bord, sur toutes les pages
         if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/chevrons.e2e.cjs
