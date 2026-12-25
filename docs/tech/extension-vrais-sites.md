@@ -808,7 +808,7 @@ du banc et des images regardées dans la session.
 qui change l'adresse sans recharger la page ne donnait pas d'étape : menu « Tasks » du tableau de bord, fiche
 produit de la boutique, menu « Installation » de la documentation. 3 clics de navigation sur 3 perdus.
 
-- Cause : une régression de la 0.4.7. Sur une page plus haute que la fenêtre, l'extension prend deux images :
+- Cause : une régression de la 0.4.7 (construite, jamais transmise). Sur une page plus haute que la fenêtre, l'extension prend deux images :
   celle de la fenêtre pendant l'appui, puis celle de la page entière 250 ms après. La vérification ajoutée en 0.4.7
   (« l'onglet affiche-t-il encore la page du clic ? ») entourait les deux. L'adresse changeait pendant la
   seconde, et toute l'étape était abandonnée, avec la carte « La page a changé avant l'image », à tort.

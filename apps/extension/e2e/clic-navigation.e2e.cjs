@@ -14,7 +14,9 @@
  *     toujours l'image de la page où le clic a eu lieu, jamais celle de la page suivante ; une capture prise trop
  *     tard est abandonnée et signalée.
  *  6. Un clic sur un bouton puis, aussitôt, sur un lien : deux étapes (la seconde n'attend plus son tour).
- *  7. Application à page unique : un lien qui change l'adresse sans recharger la page garde son étape.
+ *  7. Application à page unique : un lien qui change l'adresse sans recharger la page garde son étape, même sur
+ *     une page plus haute que la fenêtre (régression de la 0.4.7).
+ * Dans les cas 5 et 7, aucun clic n'est perdu en silence : une étape, ou la carte « non capturée ».
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -230,13 +232,25 @@ const MISSED = 'La dernière étape n’a pas été capturée';
   await new Promise((r) => site.listen(0, r));
   const SITE = `http://localhost:${site.address().port}`;
   t = await open(`${SITE}/a`);
+  // Pour chaque clic : l'étape est gardée, ou la carte « non capturée » le dit sur la page d'arrivée
+  const suivi = [];
   for (const appui of [0, 30, 60, 90, 60, 30, 0, 90]) {
     const depart = t.page.url();
+    const avant = (await t.status()).steps;
     await t.page.click('#l', { delay: appui });
     await t.page.waitForURL((u) => u.href !== depart);
     await t.page.waitForSelector('[data-fd-ui]');
-    await t.page.waitForTimeout(1500);
+    await t.page.waitForTimeout(2600);
+    suivi.push({
+      appui,
+      prise: (await t.status()).steps > avant,
+      dite: (await t.card())?.title === MISSED,
+    });
   }
+  ok(
+    suivi.every((x) => x.prise || x.dite),
+    `appuis brefs en série : aucun clic perdu en silence, chaque clic donne une étape ou la carte « non capturée » (${suivi.map((x) => `${x.appui} ms : ${x.prise ? 'étape' : x.dite ? 'carte' : 'RIEN'}`).join(' ; ')})`,
+  );
   // Les captures en attente ont fini (ou ont été abandonnées)
   await t.page.waitForTimeout(9000);
   const images = await t.images();
@@ -298,6 +312,17 @@ const MISSED = 'La dernière étape n’a pas été capturée';
   await t.page.waitForTimeout(2600);
   st = await t.status();
   ok(st.steps === 2, `second lien de menu, depuis la vue suivante : étape gardée aussi (${st.steps} étapes)`);
+  // Appui instantané sur un lien de menu : l'image peut arriver trop tard. Étape gardée ou carte, jamais rien
+  await t.page.click('#l', { delay: 0 });
+  await t.page.waitForURL('**/taches');
+  await t.page.waitForTimeout(2600);
+  st = await t.status();
+  c = await t.card();
+  vues = await t.images();
+  ok(
+    (st.steps === 3 || c?.title === MISSED) && vues.every((v) => v.image !== '?'),
+    `application à page unique, appui instantané : étape gardée ou carte « non capturée », jamais perdu en silence (${st.steps} étapes, carte ${JSON.stringify(c?.title ?? null)})`,
+  );
   await t.ctx.close();
   spa.close();
 })();
