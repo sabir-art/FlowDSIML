@@ -276,7 +276,7 @@ Deno.test(
       rendu(
         `<iframe src="https://www.youtube.com/embed/${ID}" aria-hidden="true" tabindex="-1" width="9"></iframe>`,
       ),
-      `<iframe src="${YT}${ID}?autoplay=1&amp;controls=0&amp;mute=1" width="9"></iframe>`,
+      `<iframe src="${YT}${ID}?controls=0&amp;loop=1" width="9"></iframe>`,
       'vidéo de fond : dite par son adresse canonique',
     );
     // Balise non fermée : retirée, même vers une adresse admise

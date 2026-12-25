@@ -39,9 +39,12 @@ describe('vidéos et cartes gardées dans une page capturée', () => {
 
   it('vidéo de fond : reconnue à ses réglages, forme canonique stable', () => {
     const Y = `https://www.youtube.com/embed/${ID}`;
-    const fond = `${YT}${ID}?autoplay=1&controls=0&mute=1`;
+    const fond = `${YT}${ID}?controls=0&loop=1`;
     for (const q of [
       'controls=0&autoplay=1&mute=1',
+      'playsinline=1&rel=0&controls=0&loop=1',
+      'controls=0&mute=1',
+      'controls=0&autoplay=1',
       'autoplay=1&controls=0&showinfo=0&rel=0&loop=1&modestbranding=1&wmode=transparent',
     ]) {
       expect(embedFrame(`${Y}?${q}`), q).toMatchObject({ src: fond, id: ID, decor: true });
@@ -49,8 +52,8 @@ describe('vidéos et cartes gardées dans une page capturée', () => {
     }
     for (const q of [
       'controls=0',
+      'controls=0&loop=0&mute=0',
       'autoplay=1&mute=1',
-      'controls=0&autoplay=1',
       'controls=1&autoplay=1&loop=1',
     ])
       expect(embedFrame(`${Y}?${q}`), q).toMatchObject({ src: YT + ID, decor: false });
@@ -64,7 +67,7 @@ describe('vidéos et cartes gardées dans une page capturée', () => {
   it('vidéo de fond : reconnue aux attributs posés par la page', () => {
     const src = `https://www.youtube.com/embed/${ID}`;
     expect(embedOfTag({ src, 'aria-hidden': 'true' })?.decor).toBe(true);
-    expect(embedOfTag({ src, tabindex: '-1' })?.src).toBe(`${YT}${ID}?autoplay=1&controls=0&mute=1`);
+    expect(embedOfTag({ src, tabindex: '-1' })?.src).toBe(`${YT}${ID}?controls=0&loop=1`);
     expect(embedOfTag({ src: 'https://www.loom.com/embed/x', tabindex: '-1' })?.decor).toBe(true);
     const sans: Record<string, string>[] = [{}, { 'aria-hidden': 'false' }, { tabindex: '0' }];
     for (const a of sans) expect(embedOfTag({ src, ...a })?.decor).toBe(false);

@@ -41,7 +41,8 @@ export const EMBED_RULES: readonly EmbedRule[] = [
     path: '/embed/',
     // « videoseries » (liste) et « live_stream » (direct) ont 11 signes aussi, sans être des vidéos
     id: '^(?!videoseries$|live_stream$)[A-Za-z0-9_-]{11}$',
-    decor: ['autoplay=1&controls=0&mute=1', 'autoplay=1&controls=0&loop=1'],
+    // Sans commandes, et en boucle, muette ou lancée seule (VV-02 : UIkit la lance par l'API, sans « autoplay »)
+    decor: ['controls=0&loop=1', 'controls=0&mute=1', 'controls=0&autoplay=1'],
     out: 'https://www.youtube-nocookie.com/embed/',
   },
   {
@@ -161,8 +162,8 @@ export const embedFrame = (src: string, base?: string): EmbedFrame | null =>
 
 /**
  * Même décision, sur la balise : une vidéo que la page cache aux lecteurs d'écran ou au clavier est un décor aussi. Une
- * vidéo qui ne reçoit pas les clics (« pointer-events: none ») se voit au rendu seulement : l'extension la signale en
- * posant tabindex="-1" sur sa copie, et le lecteur la reconnaît lui-même.
+ * vidéo sans clic, ou qui couvre son conteneur, se voit au rendu seulement (backdrop.ts) : l'extension la signale en posant
+ * tabindex="-1" sur sa copie, et le lecteur la reconnaît lui-même.
  */
 export function embedOfTag(attrs: Readonly<Record<string, string>>, base?: string): EmbedFrame | null {
   const f = attrs.src === undefined ? null : embedFrame(attrs.src, base);

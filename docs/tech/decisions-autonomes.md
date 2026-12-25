@@ -3931,10 +3931,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 ## 25 décembre 2026 : vidéo de fond (vivant-video §9)
 
-- « C'est un décor » est écrit dans l'adresse canonique (`?autoplay=1&controls=0&mute=1`, ou `?background=1`), pas dans un attribut
+- « C'est un décor » est écrit dans l'adresse canonique (`?controls=0&loop=1`, ou `?background=1`), pas dans un attribut
   de plus : la liste d'attributs gardés, fixée par le chef, ne change pas. Le lecteur n'ouvre jamais cette adresse.
 - `pointer-events: none` : la valeur calculée sur le cadre décide. Elle est héritée d'un parent, sauf si le cadre la rétablit :
   il reçoit alors les clics, et reste une vidéo à lire.
 - Ce critère ne se voit qu'au rendu : le lecteur le lit dans la page vivante. Pour la copie fixe, l'extension pose `tabindex="-1"` sur
   sa copie du cadre avant le nettoyage.
 - Copie fixe : la marque vaut `fond` (`data-tc-video="fond"`), seule valeur admise en plus de la valeur vide.
+- VV-02 (UX, vraie page UIkit) : réglages élargis (`controls=0` avec `loop`, `mute` ou `autoplay`), et critère de recouvrement
+  ajouté (`packages/core/src/backdrop.ts`, prêt pour l'extension et utilisé par le lecteur). Le cadre doit dépasser son conteneur
+  des **deux** côtés opposés, de 4 px au moins : une vraie vidéo trop large pour sa colonne ne dépasse que d'un côté.

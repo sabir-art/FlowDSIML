@@ -1,7 +1,7 @@
 /**
  * Lecture vivante : cadres enfants de la page rejouée, adresses admises et garde (D16, lot A ; voir liveShell.ts).
  */
-import { EMBED_RULES, embedWith } from '@flowdsiml/core';
+import { EMBED_RULES, embedWith, isBackdrop } from '@flowdsiml/core';
 import { MAX_VIDEOS, VIDEO_DECOR_NOTE, VIDEO_NOTE, VIDEO_OFF_NOTE } from './liveVideo';
 
 // ───────────────────────── Cadres capturés ─────────────────────────
@@ -155,11 +155,12 @@ export const LIVE_FRAMES = `function (abs, headOf, kept, key, up) {
     put(el, DECOR);
   }
   /** Décor que son adresse ne dit pas : caché par la page, ou sans clic (hérité d'un parent, connu une fois affiché). */
+  var backdrop = ${isBackdrop.toString()};
   function decors() {
     written.forEach(function (el) {
       var d = done.get(el);
       if (!el.isConnected || (d !== VIDEO && d !== OFF)) return;
-      if (get0.call(el, 'aria-hidden') === 'true' || get0.call(el, 'tabindex') === '-1' || getComputedStyle(el).pointerEvents === 'none') decorate(el);
+      if (get0.call(el, 'aria-hidden') === 'true' || get0.call(el, 'tabindex') === '-1' || backdrop(el)) decorate(el);
     });
   }
   /** Retire le contenu que la garde avait posé. */

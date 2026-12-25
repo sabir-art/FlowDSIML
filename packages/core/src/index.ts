@@ -12,6 +12,7 @@ export * from './htmlOps';
 export * from './htmlSanitize';
 export * from './htmlReview';
 export * from './embedFrame';
+export * from './backdrop';
 export * from './pii';
 export * from './dataset';
 export * from './trend';
