@@ -416,7 +416,7 @@ export async function togglePause(key = false): Promise<boolean> {
 export const CARD_CSS = `
   .card{box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:8px;border-radius:12px;
     background:var(--fdb-bg);color:var(--fdb-fg);font:500 13px/1.3 system-ui,sans-serif;
-    max-width:min(440px,calc(100vw - 32px));box-shadow:var(--fdb-shadow);white-space:nowrap}
+    width:max-content;max-width:min(440px,calc(100vw - 32px));box-shadow:var(--fdb-shadow);white-space:nowrap}
   /* Carte d'alerte (étape non capturée) : icône en couleur d'avertissement, valeurs du jeton warning */
   .card .th.warn{color:var(--fdb-warn)}
   /* Carte de réussite (toutes les étapes capturées) : circle-check, valeurs du jeton success */
@@ -435,11 +435,12 @@ export const CARD_CSS = `
   .card button.pri:hover{background:var(--fdb-fin-hover)}
   .card button.second{margin-left:0}
   /* Carte d'information : sa phrase n'est jamais coupée, elle passe à la ligne ; les boutons gardent leur largeur */
-  .card[data-kind=info]{width:max-content;max-width:min(520px,calc(100vw - 32px))}
+  .card[data-kind=info]{max-width:min(520px,calc(100vw - 32px))}
   .card[data-kind=info] .tx{white-space:normal}
   .card[data-kind=info] small{overflow:visible}
-  /* PNC-01 : icône seule (20 px), sans bloc de vignette, à la hauteur du titre */
-  .card .th.bare{width:20px;height:20px;background:none;border-radius:0;align-self:flex-start}
+  /* PNC-01 : sans vraie vignette (une image), l'icône est seule (20 px), sans bloc, à la hauteur du titre */
+  .card span.th,:host([data-fd-min]) .card span.th,[data-fd-min] .card span.th{width:20px;height:20px;
+    background:none;border-radius:0;align-self:flex-start}
   .card .nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .card button{flex:none;white-space:nowrap}
   .card button[hidden]{display:none}
@@ -590,8 +591,6 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       secondary?: string;
       /** Ligne de plus sous le texte, en couleur atténuée (une adresse). */
       note?: string;
-      /** Icône seule, sans le bloc de vignette, alignée sur le titre (PNC-01) : la carte n'a pas d'image. */
-      bare?: boolean;
       /** Annoncée tout de suite aux lecteurs d'écran (role="alert") : un fait que la personne doit connaître. */
       assertive?: boolean;
     }) {
@@ -600,7 +599,7 @@ export function wireCard(root: ShadowRoot, o: { onUndo: (c: StepCard) => Promise
       card.dataset.kind = 'info';
       sticky = (!!i.alert && !i.ms) || !!i.sticky;
       const th = document.createElement('span');
-      th.className = (i.alert ? 'th warn' : i.done ? 'th ok' : 'th') + (i.bare ? ' bare' : '');
+      th.className = i.alert ? 'th warn' : i.done ? 'th ok' : 'th';
       th.setAttribute('aria-hidden', 'true');
       const mark = i.alert ? errorIcon(20) : barIcon(i.done ? CircleCheck : MousePointerClick, 20);
       if (i.done) mark.classList.add('lucide-circle-check');
