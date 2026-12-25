@@ -184,3 +184,14 @@ Ses corrections déjà faites seront recettées à la livraison. Ses deux textes
   - la ligne « Brouillon · modifications non publiées » s'affiche ensuite en tête du panneau, si le brouillon diffère de la version en ligne ;
   - à la prochaine publication, Publier refait tout son bilan, détections comprises, sans rien reprendre de l'ancienne validation.
 - **Ordre :** après les P2 en cours.
+
+## Recette de a3f3bf13..2a86f3f6 (ED-01, F-01, rouge de l'étape 5, accrocs de l'auteur)
+
+- **Banc :** tous les tests passent en clair et en sombre : donnees-reperees (16), auteur-regulier (15), onboarding-import (64), onb-02 (115 en clair, 147 en sombre). Captures relues.
+- **ED-01 : conforme à la spec et aux choix validés.**
+  - Le contour pointillé de la couleur d'avertissement entoure la donnée. L'étiquette « Adresse e‑mail · Flouter · Ignorer » est placée dessous.
+  - La vignette de l'étape porte un badge.
+  - Après « Flouter », la zone grise est posée, le badge disparaît, et l'étape 2 garde le sien.
+  - Avec 5 données, on ne voit que les contours, et l'étiquette s'ouvre sur la donnée active.
+- **F-01, étape 5, accrocs :** la base est couverte par les tests ci-dessus. Je les recette à l'écran à la prochaine passe.
+- **Validation :** quand la CI de 2a86f3f6 sera verte. Elle vaudra aussi pour les lots B, C, E et F, dont le rouge est corrigé.
