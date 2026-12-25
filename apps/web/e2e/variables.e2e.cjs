@@ -62,8 +62,8 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   const tip = p.locator('.canvas-tip .p-rich');
   ok(/Bienvenue Camille dans/.test(await tip.innerText()), 'canevas : « Bienvenue Camille » (exemple)');
   ok(!/\{\{/.test(await p.locator('.canvas-frame').innerText()), 'canevas : jamais de {{…}}');
-  await p.getByRole('radio', { name: 'Valeurs de repli' }).click();
-  ok(/Bienvenue vous dans/.test(await tip.innerText()), 'canevas : « Valeurs de repli » → « vous »');
+  await p.getByRole('radio', { name: 'Valeurs par défaut' }).click();
+  ok(/Bienvenue vous dans/.test(await tip.innerText()), 'canevas : « Valeurs par défaut » → « vous »');
   await p.getByRole('radio', { name: 'Exemples' }).click();
   if (SHOTS) await p.locator('.panel').screenshot({ path: `${SHOTS}/l46-champ${sfx}.png` });
 

@@ -1,9 +1,9 @@
 /**
  * L46 §7 : aperçu des variables dans le canevas de l'éditeur. Les pastilles sont remplacées par les
- * exemples du catalogue (« Bienvenue Camille ! ») ou par les valeurs de repli (visiteur inconnu) ;
+ * exemples du catalogue (« Bienvenue Camille ! ») ou par les valeurs par défaut (visiteur inconnu) ;
  * les valeurs insérées sont légèrement surlignées (éditeur seulement, jamais dans le lecteur).
  */
-import { useSyncExternalStore } from 'react';
+import { useId, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { applyVariables, escapeHtml, richTextToHtml } from '@flowdsiml/core';
 import type { Tables } from '@flowdsiml/supabase-types';
@@ -27,6 +27,12 @@ export const usePreviewMode = () =>
 
 const OPEN = '';
 const CLOSE = '';
+
+/** ED-04 : valeurs données au lecteur de l'Aperçu. Les valeurs calculées (titre, date…) y sont les vraies. */
+export const sampleValues = (catalog: CatalogItem[], m: PreviewMode): Record<string, string> =>
+  m === 'examples'
+    ? Object.fromEntries(catalog.filter((c) => !c.computed).map((c) => [c.key, c.example]))
+    : {};
 
 /** Fonctions d'aperçu pour le canevas (selon le mode choisi au-dessus du canevas). */
 export function varPreview(
@@ -53,7 +59,7 @@ export function varPreview(
 
 /**
  * Recette UX d17c1528 (P2) : titre d'étape (liste, fil, checklist) avec ses variables remplacées comme dans le
- * canevas (exemples ou valeurs de repli), jamais « {{company}} » en brut.
+ * canevas (exemples ou valeurs par défaut), jamais « {{company}} » en brut.
  */
 export function useVarText(
   rows: Array<Pick<Tables<'variables'>, 'key' | 'label' | 'default_value'> & { value?: string | null }>,
@@ -62,17 +68,18 @@ export function useVarText(
   return varPreview(catalog, rows, usePreviewMode()).text;
 }
 
-/** Commutateur « Aperçu avec : Exemples | Valeurs de repli », seulement si l'étape a une variable. */
+/** Commutateur « Aperçu avec : Exemples | Valeurs par défaut », seulement s'il y a une variable à remplacer. */
 export function PreviewSwitch({ visible }: { visible: boolean }) {
   const { t } = useTranslation();
   const m = usePreviewMode();
+  const id = useId();
   if (!visible) return null;
   return (
     <div className="var-prev-switch">
-      <span className="t-caption muted" id="var-prev-l">
+      <span className="t-caption muted" id={id}>
         {t('variables.previewWith')}
       </span>
-      <div className="segmented" role="radiogroup" aria-labelledby="var-prev-l">
+      <div className="segmented" role="radiogroup" aria-labelledby={id}>
         {(['examples', 'fallbacks'] as const).map((k) => (
           <button key={k} type="button" role="radio" aria-checked={m === k} onClick={() => setMode(k)}>
             {t(k === 'examples' ? 'variables.previewExamples' : 'variables.previewFallbacks')}

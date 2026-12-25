@@ -120,6 +120,8 @@ interface Props {
   datasetRowIndex?: number | null;
   tracker: TrackerLike;
   preview?: boolean;
+  /** ED-04 : valeurs montrées à la place des variables, dites dans le bandeau d'aperçu. */
+  previewWith?: 'examples' | 'fallbacks';
   /** F2 : aperçu « Tester le quiz » ouvert directement sur le quiz. */
   startQuiz?: boolean;
   /** L13 : reprise à une étape (« Bon retour »). */
@@ -179,6 +181,7 @@ export function Player({
   datasetRowIndex = null,
   tracker,
   preview,
+  previewWith,
   startQuiz,
   startStep,
   onLead,
@@ -1010,7 +1013,11 @@ export function Player({
             {t.paused}
           </div>
         )}
-        {preview && !present && <div class="p-preview">{t.preview}</div>}
+        {preview && !present && (
+          <div class="p-preview">
+            {t[previewWith === 'examples' ? 'previewExamples' : previewWith ? 'previewFallbacks' : 'preview']}
+          </div>
+        )}
         <header class="p-top" inert={!!gateForm}>
           {/* PY-1 : pastille du workspace (logo, sinon initiales), titre, méta */}
           <div class="p-id">

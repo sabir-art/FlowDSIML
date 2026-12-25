@@ -4197,3 +4197,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : sous 768 px, chaque valeur d'une carte garde le nom de sa colonne.
 - `components/SegmentedChoice.tsx` : liste déroulante sous 480 px (point 10), déjà utilisée par Visiteurs.
 - Test : `e2e/stats-listes.e2e.cjs`.
+
+## ED-02 et ED-04 : panneau de 1024 à 1279 px, valeurs de l'Aperçu (25/12)
+
+- Le panneau pousse toujours le canevas. Décidé seul : quand il lui laisserait moins de 560 px, la colonne des étapes se replie
+  à 48 px, le temps que le panneau reste ouvert (`foldBelow`). Rouverte à la main, elle le reste. Le repli d'office n'est pas
+  gardé comme un choix.
+- L'Aperçu reçoit les mêmes valeurs que le canevas, avec le même sélecteur ; en changer garde l'étape affichée. Décidé seul :
+  les valeurs calculées (titre de la démo, date) y sont les vraies, pas des exemples.
+- Décidé seul : sélecteur et mention absents d'une démo sans variable ; en valeurs par défaut, le bandeau le dit aussi.
+- « Valeurs de repli » devient « Valeurs par défaut » dans l'éditeur (ED-06).
+- Tests : `e2e/panneau-pousse.e2e.cjs`, `e2e/apercu-valeurs.e2e.cjs`, `panelWidth.test.ts`.

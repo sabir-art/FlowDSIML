@@ -2663,7 +2663,7 @@
     "bubble": {
       "title": "Bulle",
       "previewExamples": "Aperçu · valeurs d’exemple",
-      "previewFallbacks": "Aperçu · valeurs de repli",
+      "previewFallbacks": "Aperçu · valeurs par défaut",
       "titleShort": "Titre",
       "textShort": "Texte",
       "titleLabel": "Titre de la bulle",
@@ -6554,7 +6554,7 @@
     "settings": "Réglage de la variable",
     "ifUnknown": "Si inconnu, afficher",
     "ifUnknownHelp": "Laissé vide, le mot disparaît et les espaces autour sont corrigés.",
-    "computedHelp": "Toujours connue du lecteur : pas de valeur de repli.",
+    "computedHelp": "Toujours connue du lecteur : pas de valeur par défaut.",
     "source": "Dans un lien ou un fichier CSV",
     "sourceHelp": "Ajoutez à l’adresse de la démo ?{{param}}={{example}}, ou une colonne « {{key}} » à l’import CSV.",
     "remove": "Retirer",
@@ -6562,7 +6562,7 @@
     "close": "Fermer",
     "previewWith": "Aperçu avec",
     "previewExamples": "Exemples",
-    "previewFallbacks": "Valeurs de repli",
+    "previewFallbacks": "Valeurs par défaut",
     "pillTip": "Si inconnu : {{fallback}}",
     "urlHint": "Ajoutée à l’adresse, encodée"
   },

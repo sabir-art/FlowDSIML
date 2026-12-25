@@ -1684,6 +1684,7 @@ export function EditorPage() {
         </div>
         <PreviewDialog
           manifest={previewManifest}
+          variables={editor.variables}
           startStep={previewStart}
           onClose={() => {
             setPreviewManifest(null);

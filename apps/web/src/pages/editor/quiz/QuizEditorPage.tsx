@@ -210,7 +210,12 @@ export function QuizEditorPage() {
           )}
         </aside>
       </div>
-      <PreviewDialog manifest={previewManifest} startQuiz onClose={() => setPreviewManifest(null)} />
+      <PreviewDialog
+        manifest={previewManifest}
+        variables={editor.variables}
+        startQuiz
+        onClose={() => setPreviewManifest(null)}
+      />
     </main>
   );
 }

@@ -25,6 +25,11 @@
 .preview-bar strong {
   flex: 1;
 }
+@media (max-width: 767px) {
+  .preview-bar {
+    flex-wrap: wrap;
+  }
+}
 .preview-body {
   flex: 1;
   position: relative;

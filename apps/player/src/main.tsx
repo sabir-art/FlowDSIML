@@ -46,6 +46,8 @@ type State =
       /** L26-08 : mesure des visites de l'espace. */
       visitMeasure?: boolean;
       preview: boolean;
+      /** ED-04 : aperçu de l'éditeur, valeurs choisies pour les variables (Exemples ou Valeurs par défaut). */
+      samples?: Samples;
       startQuiz?: boolean;
       /** L13 : reprise proposée (« Bon retour ») tant que l'apprenant n'a pas choisi. */
       resume?: ResumeInfo;
@@ -85,6 +87,21 @@ const parentOrigin = (() => {
 })();
 
 const NETWORK = Symbol('network');
+
+/** ED-04 : valeurs d'aperçu envoyées par l'éditeur. */
+type Samples = { with: 'examples' | 'fallbacks'; values: VariableValues };
+function samplesOf(d: unknown): Samples | undefined {
+  const m = d as { previewWith?: unknown; values?: unknown };
+  if (m.previewWith !== 'examples' && m.previewWith !== 'fallbacks') return undefined;
+  return {
+    with: m.previewWith,
+    values: Object.fromEntries(
+      Object.entries((m.values ?? {}) as Record<string, unknown>).filter(
+        (e): e is [string, string] => typeof e[1] === 'string',
+      ),
+    ),
+  };
+}
 
 /** L36 : après quelques secondes sans réponse, on dit que la connexion est lente (le chargement continue). */
 function Loading({ text, slow }: { text: string; slow: string }) {
@@ -133,6 +150,9 @@ function App() {
             setState((st) => (st.status === 'ready' ? { ...st, present } : st));
             return;
           }
+          // ED-04 : autre choix de valeurs, sans quitter l'étape
+          if ((e.data as { type?: string })?.type === 'fd:preview-values')
+            return setState((st) => (st.status === 'ready' ? { ...st, samples: samplesOf(e.data) } : st));
           if ((e.data as { type?: string })?.type !== 'fd:preview') return;
           const parsed = manifestSchema.safeParse((e.data as { manifest: unknown }).manifest);
           if (parsed.success)
@@ -151,6 +171,7 @@ function App() {
               },
               linkToken: null,
               preview: true,
+              samples: samplesOf(e.data),
               // « Tester le quiz » (éditeur) : l'aperçu s'ouvre directement sur le quiz
               startQuiz: (e.data as { startQuiz?: boolean }).startQuiz === true,
               // « Lire depuis ici » (éditeur) : l'aperçu commence à l'étape choisie
@@ -304,6 +325,13 @@ function App() {
     [state.status === 'ready' ? state.manifest : null],
   );
 
+  // Les vraies valeurs (titre, date, adresse) passent avant les exemples
+  const values = useMemo(
+    () => (state.status === 'ready' ? { ...state.samples?.values, ...state.values } : {}),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [state.status === 'ready' && state.values, state.status === 'ready' && state.samples],
+  );
+
   if (state.status === 'loading') return <Loading text={t.loading} slow={t.slow} />;
   if (state.status === 'error')
     return (
@@ -353,10 +381,11 @@ function App() {
   return (
     <Player
       manifest={m}
-      values={state.values}
+      values={values}
       datasetRowIndex={state.datasetRow ?? null}
       tracker={tracker!}
       preview={state.preview}
+      previewWith={state.samples?.with}
       startQuiz={state.startQuiz}
       startStep={state.startStep}
       present={state.present}

@@ -278,13 +278,6 @@
   color: var(--fd-color-text-muted);
   font-size: 12.5px;
 }
-.var-prev-switch {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-bottom: 8px;
-}
 .var-val {
   background: color-mix(in srgb, var(--fd-color-primary) 10%, transparent);
   color: inherit;
