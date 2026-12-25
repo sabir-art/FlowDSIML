@@ -4121,3 +4121,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Une image ajoutée dans l'éditeur prend aussi le nom de son fichier ; une image remplacée garde le titre de l'étape.
 - « Point d'intérêt » et « points chauds » deviennent « hotspot » partout. Dans Publier : « aucun hotspot » quand l'étape
   n'en a pas, « bulle vide » quand le texte manque. Remplace la règle qui évitait « hotspot » dans le panneau vide.
+
+## Lot E : le domaine autorisé est nommé (25/12)
+
+- Règle UX : « Démo publiée ! Seules les adresses @agence.example peuvent l'ouvrir. » et, sur la carte d'accès, « Toute
+  adresse @agence.example » (trois domaines au plus, puis « et 2 autres »).
+- Décidé seul : la phrase est dans la boîte de réussite de Partager, plus en message bref par-dessus, pour ne la dire
+  qu'une fois. Depuis Diffuser, où Partager ne s'ouvre pas, le message bref reste.

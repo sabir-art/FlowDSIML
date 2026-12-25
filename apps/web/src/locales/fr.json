@@ -2751,7 +2751,7 @@
     "publishing": "Publication…",
     "otherAccess": "Autres réglages d’accès",
     "publicMailbox": "Votre adresse est une messagerie grand public : la démo ne peut pas être réservée à un domaine. Ajoutez le domaine de votre structure dans Partager › Accès, ou publiez en accès public.",
-    "doneDomain": "Démo publiée pour les adresses @{{domain}}."
+    "doneDomain": "Démo publiée. Seules les adresses @{{domain}} peuvent l’ouvrir."
   },
   "distribute": {
     "menu": "Diffuser",
@@ -2947,6 +2947,7 @@
     "backToEditor": "Éditeur",
     "justPublishedTitle": "Démo publiée !",
     "justPublishedText": "Partagez le lien ou intégrez-la sur votre site.",
+    "justPublishedDomain": "Seules les adresses @{{domains}} peuvent l’ouvrir.",
     "notPublished": "Cette démo n'est pas publiée. Publiez-la depuis l'éditeur pour obtenir un lien public.",
     "goPublish": "Ouvrir l'éditeur",
     "publicLink": "Lien public",
@@ -4104,6 +4105,9 @@
       "link": "Sans connexion."
     },
     "moreSettings": "Date d’expiration et autres réglages",
+    "bandDomain": "Toute adresse @{{domains}}",
+    "bandOthers_one": "et {{count}} autre",
+    "bandOthers_other": "et {{count}} autres",
     "bandHelp": {
       "link": "Accès libre, sans identification",
       "password": "Le visiteur saisit un mot de passe que vous lui communiquez",

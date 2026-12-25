@@ -62,6 +62,7 @@ import { AccessPanel, useDemoAccess } from './AccessPanel';
 import { useShareRules } from '../../lib/shareRules';
 import { PublicPagePanel } from './PublicPagePanel';
 import { AccessBand } from './AccessBand';
+import { atDomains, glued } from './domains';
 import { COPY_LINK_ID, DemoLink } from './DemoLink';
 import { PublishCta } from './PublishCta';
 import { AddressField } from './AddressField';
@@ -422,12 +423,16 @@ export function SharePanel({
               )}
             </div>
           )}
-          {justPublished && published && (
+          {justPublished && published && access.ready && (
             <div className="alert alert-success sh-alert shb-ok" role="status">
               <CircleCheck aria-hidden="true" />
               <span>
                 <b>{t('share.justPublishedTitle')}</b>
-                <span>{t('share.justPublishedText')}</span>
+                <span>
+                  {access.access.mode === 'domain' && access.access.domains.length
+                    ? t('share.justPublishedDomain', { domains: glued(atDomains(access.access.domains)) })
+                    : t('share.justPublishedText')}
+                </span>
               </span>
             </div>
           )}
@@ -486,6 +491,7 @@ export function SharePanel({
                   </div>
                   <AccessBand
                     mode={access.access.mode}
+                    domains={access.access.domains}
                     editable={editable}
                     onChange={() => onView('acces')}
                   />
@@ -520,7 +526,12 @@ export function SharePanel({
             {!before && tab === 'embed' && (
               <section id="sh-panel-embed" aria-labelledby="shd-mode">
                 {/* L65 §3 : l'accès en bandeau, première ligne du contenu (plus de pastille dans l'en-tête) */}
-                <AccessBand mode={access.access.mode} editable={editable} onChange={() => onView('acces')} />
+                <AccessBand
+                  mode={access.access.mode}
+                  domains={access.access.domains}
+                  editable={editable}
+                  onChange={() => onView('acces')}
+                />
                 <EmbedPanel
                   url={publicUrl}
                   demoId={demo.id}
@@ -551,7 +562,12 @@ export function SharePanel({
             {!before && tab === 'perso' && (
               <section id="sh-panel-perso" aria-labelledby="shd-mode">
                 {/* L65 §3 : l'accès en bandeau, première ligne du contenu (plus de pastille dans l'en-tête) */}
-                <AccessBand mode={access.access.mode} editable={editable} onChange={() => onView('acces')} />
+                <AccessBand
+                  mode={access.access.mode}
+                  domains={access.access.domains}
+                  editable={editable}
+                  onChange={() => onView('acces')}
+                />
                 {/* §1.3 : mode sobre. Recherche, liste (destinataire, date, vues) ; « Créer un lien » et
                     « Importer (CSV) » sous la liste. */}
                 {links.length > 0 && (
@@ -779,7 +795,12 @@ export function SharePanel({
             {!before && tab === 'page' && (
               <section id="sh-panel-page" aria-labelledby="shd-mode">
                 {/* L65 §3 : l'accès en bandeau, première ligne du contenu (plus de pastille dans l'en-tête) */}
-                <AccessBand mode={access.access.mode} editable={editable} onChange={() => onView('acces')} />
+                <AccessBand
+                  mode={access.access.mode}
+                  domains={access.access.domains}
+                  editable={editable}
+                  onChange={() => onView('acces')}
+                />
                 <PublicPagePanel
                   demoId={demo.id}
                   demoTitle={demo.title}
