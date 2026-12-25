@@ -398,6 +398,9 @@ Le test du quiz contient maintenant ce cas.
 normale et échoue ainsi lit l'écran avant l'arrivée des données : sur une machine de CI chargée, il échouera un jour. Avant de
 corriger, se demander si une vraie personne, sur un réseau lent, verrait le même défaut.
 
+Tous les tests au ralenti : `bash scripts/e2e-lent.sh` (ou `1 4` pour le premier quart). Chaque nuit, `e2e-complet.yml` les
+passe en quatre parts (tâche `e2e-lent`). Un échec n'y bloque pas la mise en ligne : il se corrige avant de devenir un rouge de `main`.
+
 **Ce que fait `e2e/_calme.cjs`** (installé par le faux Supabase sur chaque page) : `waitForTimeout`, `waitForFunction`,
 `waitForSelector` et `locator.waitFor()` attendent aussi la fin des demandes en cours. Les vérifications ne changent pas.
 

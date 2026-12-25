@@ -20,6 +20,10 @@ Les parts 3 et 4 sont les plus longues (18 min 20 et 19 min 50) : ce sont les pr
 
 La suite complète tourne à chaque push, sur toutes les branches, puis une fois chaque nuit.
 
+À part, `e2e-complet.yml` tourne chaque nuit et à la demande. Il ne compte pas pour la mise en ligne. Sa tâche
+`e2e-lent` passe les e2e de l'app avec un faux serveur retardé de 800 ms (`scripts/e2e-lent.sh`), en 4 parts de 80 min
+au plus.
+
 ## Les 8 parts de la tâche « Accessibilité et e2e de l'app »
 
 Avant, cette tâche enchaînait 116 étapes sur une seule machine : 1 h 50. Les mêmes étapes sont
