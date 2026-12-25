@@ -25,17 +25,27 @@ Le même texte sur les deux écrans (captures d'écran et copie HTML) :
 
 ## D3 — Espace supprimé ou droits retirés pendant la capture
 
-- **Texte :** « Vous ne pouvez plus créer de démo dans l'espace « Acme ». Rien n'a été envoyé : vos captures restent dans ce navigateur. Demandez l'accès à un administrateur de l'espace, puis renvoyez. »
+- **Texte :** « Vous ne pouvez plus créer de démo dans l'espace « Acme ». Rien n'a été envoyé : vos captures restent dans ce navigateur. »
 - **Pour l'ajout à une démo existante :** « Vous ne pouvez plus modifier la démo « Démo CRM ». Rien n'a été envoyé… », avec la même suite.
-- **Bouton d'envoi :** inactif tant que rien n'a changé. Il porte la raison en aria-describedby, et redevient actif au retour sur l'écran pour retenter.
-- **Changement d'espace à cet endroit :** oui, c'est la vraie solution. C'est une fonction nouvelle, à chiffrer à part et à faire décider par le chef. En attendant, le texte ci-dessus suffit.
+- **Changer d'espace (accord du chef du 25/12, si le chiffrage reste sous une demi-journée) :**
+  - un bouton principal « Choisir un autre espace » dans le bandeau ouvre la liste des espaces où l'auteur peut créer une démo, avec la même liste et le même rendu que le menu du popup. Les espaces sans droit n'apparaissent pas ;
+  - une fois l'espace choisi, le bandeau dit « La démo sera créée dans « Formation interne ». Ses règles de partage s'appliqueront. », et le bouton d'envoi dit « Envoyer dans « Formation interne » » ;
+  - les règles de partage et de capture de l'espace choisi s'appliquent. Si elles interdisent une partie de la capture (copie HTML refusée, par exemple), l'écran le dit avant l'envoi, avec la règle existante ;
+  - si aucun autre espace ne convient, le bouton n'apparaît pas, et le texte ajoute : « Demandez l'accès à un administrateur de l'espace, puis renvoyez. ».
+- **Bouton d'envoi :** inactif tant qu'aucun espace valable n'est choisi, avec la raison en aria-describedby.
 
-## D4 — Limite d'étapes de l'offre atteinte
+## D4 — Limite d'étapes de l'offre (décision du chef, 25/12)
 
-- **Texte :** « Limite d'étapes par démo atteinte : 40 étapes sur 52 sont dans la démo. Les 12 autres restent dans ce navigateur. »
-- **Bouton principal :** « Ouvrir la démo », qui ouvre la démo créée dans l'app.
-- **Bouton secondaire :** « Supprimer les 12 étapes restantes ». Il demande une confirmation MODAL-01, avec le texte « Elles seront effacées de ce navigateur. La démo ne change pas. ».
-- **Plus tard :** « Envoyer le reste dans une nouvelle démo » serait la suite naturelle. C'est une fonction nouvelle, à chiffrer et à faire décider par le chef.
+- **Décision :** on ne coupe pas une capture en deux démos. Ce serait contourner la limite de l'offre, et c'est une décision commerciale du propriétaire, en attente. La capture est gardée, et l'auteur retire des étapes à l'écran de vérification.
+- **Contrôle avant l'envoi,** si la limite est connue (cas attendu) :
+  - le bandeau dit : « Votre offre permet 40 étapes par démo, cette capture en a 52. Retirez 12 étapes, puis envoyez. Rien n'est perdu : la capture reste dans ce navigateur. » ;
+  - « Envoyer » est inactif, avec aria-describedby sur ce texte, jusqu'à ce que le compte soit bon ;
+  - le compteur se met à jour à chaque retrait : « Encore 3 étapes à retirer ».
+- **Refus par le serveur en cours d'envoi** (limite inconnue avant) :
+  - rien ne doit rester à moitié envoyé sans que l'auteur le sache ;
+  - si une démo partielle existe, le bandeau dit : « Limite d'étapes par démo atteinte : 40 étapes sur 52 sont dans la démo. Les 12 autres restent dans ce navigateur. », avec « Ouvrir la démo » ;
+  - « Supprimer les 12 étapes restantes » reste, avec sa confirmation MODAL-01 ;
+  - le dev dit à l'UX si ce cas peut encore arriver une fois le contrôle avant l'envoi en place.
 
 ## D5 — Envoi trop lourd
 
