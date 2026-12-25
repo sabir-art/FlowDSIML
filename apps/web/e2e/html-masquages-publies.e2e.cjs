@@ -118,8 +118,8 @@ const vivant = (texte) => ({
   await bande.waitFor();
   ok(
     (await bande.locator('p').allInnerTexts()).join('|') ===
-      'Un élément de cette page est flouté, masqué ou supprimé\u00a0: la page s’affiche en copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose.',
-    'éditeur : une seule bande, « Un élément de cette page est flouté, masqué ou supprimé… »',
+      'Un élément de cette page est flouté, masqué, remplacé ou supprimé\u00a0: la page s’affiche en copie fixe, sans menus ni onglets animés. Vos visiteurs verront la même chose.',
+    'éditeur : une seule bande, « Un élément de cette page est flouté, masqué, remplacé ou supprimé… »',
     await bande.locator('p').allInnerTexts(),
   );
   await bande.getByRole('button', { name: 'Pourquoi\u202f?' }).click();
