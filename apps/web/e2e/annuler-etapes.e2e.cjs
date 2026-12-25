@@ -104,7 +104,22 @@ const SHOTS = process.env.SHOTS_DIR;
     const avant = spots();
     await page.getByRole('button', { name: 'Actions de l’étape 4' }).locator('xpath=ancestor::li[1]').click();
     await page.locator('[data-tool="hotspots"]').click();
-    await page.getByRole('button', { name: 'Ajouter un hotspot' }).last().click();
+    // Serveur lent, Ctrl Z avant sa réponse : c'est l'ajout qui est défait, pas le déplacement d'avant
+    await page.route('**/rest/v1/hotspots*', async (r) => {
+      if (r.request().method() === 'POST') await new Promise((f) => setTimeout(f, 500));
+      await r.fallback();
+    });
+    const ajouter = page.getByRole('button', { name: 'Ajouter un hotspot' }).last();
+    const parti = page.waitForRequest((r) => r.method() === 'POST' && /\/hotspots/.test(r.url()));
+    await ajouter.click();
+    await parti;
+    await page.evaluate(() => document.activeElement?.blur());
+    await annule();
+    await dit('Annulé : ajout du hotspot');
+    ok(spots() === avant, 'Ctrl Z avant la réponse du serveur : le hotspot part');
+    await vaut(['Accueil', 'Nouvelle étape', 'Accueil', 'Écran 2', 'Merci !'], 'et l’ordre reste');
+    await page.unroute('**/rest/v1/hotspots*');
+    await ajouter.click();
     await jusqua(() => spots() === avant + 1);
     ok(spots() === avant + 1, 'hotspot ajouté');
     await page.keyboard.press('Escape');

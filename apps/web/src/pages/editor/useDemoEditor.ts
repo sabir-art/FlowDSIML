@@ -210,6 +210,8 @@ export function useDemoEditor(demoId: string) {
   const entrySeq = useRef(0);
   // Une action de structure s'écrit en plusieurs requêtes : Ctrl Z attend la précédente, et lit l'état à jour
   const structBusy = useRef<Promise<unknown> | null>(null);
+  // Actions en cours d'écriture : pas encore dans l'historique tant que le serveur n'a pas répondu
+  const running = useRef(new Set<Promise<unknown>>());
   const live = useRef({ steps, hotspots, chapters, forms, questions });
   live.current = { steps, hotspots, chapters, forms, questions };
   const syncHistory = () => setHistory({ undo: undoStack.current.length, redo: redoStack.current.length });
@@ -366,13 +368,18 @@ export function useDemoEditor(demoId: string) {
   }, [load]);
 
   const run = useCallback(async <T>(fn: () => Promise<T>): Promise<T | undefined> => {
-    try {
-      setLastError(null);
-      return await fn();
-    } catch (e) {
-      setLastError(e);
-      return undefined;
-    }
+    const p = (async () => {
+      try {
+        setLastError(null);
+        return await fn();
+      } catch (e) {
+        setLastError(e);
+        return undefined;
+      }
+    })();
+    running.current.add(p);
+    void p.finally(() => running.current.delete(p));
+    return p;
   }, []);
 
   const api = useMemo(() => {
@@ -539,6 +546,16 @@ export function useDemoEditor(demoId: string) {
       if (structBusy.current === p) structBusy.current = null;
       return !!done;
     };
+    /**
+     * Attend que l'action en cours soit dans l'historique : un Ctrl Z juste après un ajout défait cet ajout, pas l'action
+     * d'avant. Un long envoi de fichier ne bloque pas Ctrl Z : 2 s au plus (`until`). La boucle reste dans l'appelant :
+     * rien ne doit se glisser entre la dernière vérification et le début de son action.
+     */
+    const busy = (until: number): Promise<unknown> | null =>
+      structBusy.current ??
+      (running.current.size && Date.now() < until
+        ? Promise.race([...running.current, new Promise((r) => setTimeout(r, until - Date.now()))])
+        : null);
     const labelOf = (e: HistoryEntry) =>
       describeEntry(e, {
         stepNumber: (id) => live.current.steps.findIndex((x) => x.id === id) + 1,
@@ -546,7 +563,8 @@ export function useDemoEditor(demoId: string) {
       });
     /** Ctrl Z (`redo` faux) ou Ctrl Maj Z. Sans action de structure en cours, le champ change tout de suite. */
     const step = async (redo: boolean): Promise<UndoDone | null> => {
-      while (structBusy.current) await structBusy.current;
+      const until = Date.now() + 2000;
+      for (let w = busy(until); w; w = busy(until)) await w;
       const [from, to] = redo ? [redoStack, undoStack] : [undoStack, redoStack];
       const e = from.current.pop();
       if (!e) return null;
@@ -570,7 +588,8 @@ export function useDemoEditor(demoId: string) {
     };
     /** « Annuler » d'une notification : cette action-là, même si d'autres ont suivi. */
     const undoEntry = async (id: number | undefined): Promise<UndoDone | null> => {
-      while (structBusy.current) await structBusy.current;
+      const until = Date.now() + 2000;
+      for (let w = busy(until); w; w = busy(until)) await w;
       const at = undoStack.current.findIndex((x) => x.id === id);
       const e = undoStack.current[at];
       if (!e?.struct) return null;
@@ -596,7 +615,8 @@ export function useDemoEditor(demoId: string) {
        * l'action et le nombre de voix off dont le fichier n'existe plus ; undefined : refusé, rien n'a changé.
        */
       async revertTo(version: { id: string; number: number }) {
-        while (structBusy.current) await structBusy.current;
+        const until = Date.now() + 2000;
+        for (let w = busy(until); w; w = busy(until)) await w;
         const p = run(async () => {
           if (!(await flush())) throw new Error('NOT_SAVED');
           const { data, error } = await restoreVersion(version.id);
