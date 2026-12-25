@@ -82,3 +82,8 @@ Il ne restait rien d’ouvert. Ce passage ciblé ajoute trois points nouveaux, d
 - **Capture :** `captures/lm03-texte-coupe.png`.
 
 **CI de 1dc245e7 :** en cours pendant cette recette (14 contrôles). LM-01 et LM-02 seront validés définitivement quand elle sera verte.
+
+**Décision du 25/12, après le retour du dev (zoom de l’auteur en portrait) :** la barre de navigation (précédent, avancement, suivant) **reste fixe en bas de l’écran**, juste au-dessus de « Créé avec TutoClick ».
+- **Pourquoi :** on touche les flèches au même endroit d’une étape à l’autre. Une barre qui monte et descend fait rater le geste.
+- La bulle suit la scène, à 12 px. La place restante va entre la bulle et la barre.
+- Avec le cadrage automatique, ce vide reste de 12 px ou moins, comme mesuré pour LM-02.
