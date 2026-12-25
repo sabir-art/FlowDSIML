@@ -3960,3 +3960,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - La phrase d'origine est gardée, en deux parties : « Aucune étape » en titre, la consigne en dessous. En lecture seule, le titre
   seul : la personne ne peut rien ajouter.
 - Le bouton du centre ouvre le même menu que celui de gauche, produit au même endroit du code (`StepList`).
+
+## 25 décembre 2026 : extension, vidéo de fond reconnue à la capture (VV-02)
+
+- L'extension ne décide rien : elle appelle `isBackdrop` (page affichée) et `embedOfTag` (balise, tous ses attributs) de
+  `packages/core`. Une vidéo vue en fond est signalée à `embedOfTag` par `tabindex="-1"` ; le cadre gardé dans
+  l'enregistrement vivant ne reçoit que l'adresse « de fond » rendue et les attributs sûrs.
+- Le rendu se lit sur la page affichée, mais l'enregistrement vivant part du document **source** : pour relier les deux,
+  l'extension utilise le couple service + identifiant de la vidéo (`youtube:c2pz2mlSfXA`).
+- **Limite** : si une page contient deux cadres de la même vidéo, dont un seul sert de fond, les deux sont gardés en fond
+  dans l'enregistrement vivant (aucun encart « Lire la vidéo » pour le second). Cas jugé rare. La copie fixe n'a pas cette
+  limite : chaque cadre y est relié à sa propre copie.
+

@@ -1,4 +1,4 @@
-# Extension : vérifications à la main avant la 0.4.4
+# Extension : vérifications à la main avant la 0.4.5
 
 Cette page est pour le propriétaire. Elle liste ce que les tests automatiques **ne peuvent pas** vérifier,
 parce qu'ils tournent dans un navigateur sans écran : le vrai popup, les fenêtres de Chrome, la vraie
@@ -9,11 +9,11 @@ numéro et ce que vous avez vu (une capture d'écran aide beaucoup) et envoyez-l
 
 ## Installer la version à vérifier
 
-La version 0.4.4 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2 déjà
+La version 0.4.5 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2 et 0.4.4 déjà
 transmis (la 0.4.3 n'a pas été transmise) et contient tout ce qu'ils apportaient : vous l'installez à la main, à partir d'un fichier que
 le chef d'orchestre vous transmet. Comptez cinq minutes.
 
-1. Récupérez le fichier `flowdsimlextension-0.4.4-chrome.zip` transmis par le chef d'orchestre.
+1. Récupérez le fichier `flowdsimlextension-0.4.5-chrome.zip` transmis par le chef d'orchestre.
 2. Décompressez-le : double-cliquez dessus (Mac), ou clic droit puis « Extraire tout » (Windows). Vous
    obtenez un dossier. Gardez-le à un endroit stable (Documents, par exemple) : Chrome en a besoin tant que
    vous utilisez cette version.
@@ -22,18 +22,32 @@ le chef d'orchestre vous transmet. Comptez cinq minutes.
    interrupteur, le temps des essais. Deux versions actives en même temps se gênent.
 5. En haut à droite, activez « Mode développeur ».
 6. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier de l'étape 2.
-7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.4**.
+7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.5**.
 8. Cliquez sur l'icône en forme de pièce de puzzle, à droite de la barre d'adresse, puis sur l'épingle à
    côté de « TutoClick Capture » : l'icône reste visible.
 
 Après les essais : supprimez cette version depuis `chrome://extensions` et réactivez celle du Chrome Web
 Store. Vous pouvez alors désactiver « Mode développeur ».
 
+## Nouveau depuis la 0.4.4
+
+La 0.4.4 vous a été transmise mais vous n'avez pas eu à l'essayer : la 0.4.5 la remplace et contient tout ce
+qu'elle apportait. Ce qui s'ajoute, dans les copies HTML et les Sandbox :
+
+- **Vidéos et cartes intégrées gardées.** Une vidéo YouTube, Vimeo ou Loom, ou une carte Google Maps ou
+  OpenStreetMap, écrite dans la page reste à sa place dans la démo. Avant, sa place restait vide.
+- **Encart « Lire la vidéo ».** Dans la démo, la vidéo ne démarre pas seule : un encart gris la remplace, et un
+  clic sur « Lire la vidéo » l'ouvre par-dessus la page. Rien n'est envoyé au site de vidéo avant ce clic.
+- **Fond uni pour les vidéos de décor.** Une vidéo qui sert d'arrière-plan (sans commandes, derrière un titre)
+  devient un simple fond, sans encart ni bouton.
+
+À vérifier à la main : le point 5.6.
+
 ## Notes de version (pour la fiche du Chrome Web Store)
 
 Texte en français simple, à coller tel quel dans « Nouveautés » :
 
-> **Version 0.4.4**
+> **Version 0.4.5**
 >
 > Plus fiable sur les vrais sites :
 >
@@ -45,6 +59,8 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 > - Les copies HTML et les Sandbox sont plus fidèles : menus, boutons et réglages des sites modernes y
 >   apparaissent comme sur le site, cases cochées et listes comprises.
 > - Les cartes (plans à tuiles) sont copiées comme sur le site.
+> - Une vidéo (YouTube, Vimeo, Loom) ou une carte (Google Maps, OpenStreetMap) intégrée à la page reste à sa
+>   place dans la copie HTML. La vidéo se lance d'un clic sur « Lire la vidéo ».
 > - Ce qu'un site affiche dans un cadre de son propre site (éditeur de texte, graphique, formulaire) est
 >   maintenant dans la copie HTML.
 > - La copie HTML ne masque plus l'en-tête, les menus ou les boutons d'un site qui a une feuille de style
@@ -94,7 +110,7 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 >
 > Cette version ne demande aucune autorisation de plus.
 
-Ce qui est nouveau depuis la version de travail 0.4.3, pour mémoire : l'ajout à une démo supprimée, le nombre de membres
+Pour mémoire, la 0.4.4 avait ajouté à la version de travail 0.4.3 : l'ajout à une démo supprimée, le nombre de membres
 juste après la connexion, et les trois points de sécurité (revue du 24 décembre,
 `docs/tech/extension-securite.md`). Deux nouveautés sont dans le code mais **éteintes** dans ce paquet, parce
 qu'elles attendent leur partie du lecteur : les scripts chargés à la demande et les cadres du même site dans les
@@ -103,7 +119,7 @@ démos rejouées (`docs/tech/extension-vrais-sites.md`, L23 et L20).
 ## Avant de commencer
 
 - Un ordinateur avec Google Chrome, un micro et, si possible, une webcam.
-- L'extension TutoClick en version 0.4.4, installée et épinglée comme expliqué ci-dessus.
+- L'extension TutoClick en version 0.4.5, installée et épinglée comme expliqué ci-dessus.
 - Votre compte TutoClick, dans un espace réservé aux essais (créez un espace « Essais » si besoin).
   N'utilisez pas de données réelles de clients pendant ces essais.
 - Trois sites ouverts dans des onglets : une page de Wikipédia, un site d'actualité (avec publicités et
@@ -161,6 +177,7 @@ Le point 2.3 est le plus important : aucun test automatique ne peut le prouver.
 | 5.3 | Envoyez, puis ouvrez la démo dans l'éditeur et dans l'aperçu.                                                                                 | Les pages ressemblent au site : mise en page, images, menus. Rien ne se charge depuis Internet (coupez le réseau pour le vérifier si vous voulez).                                          |
 | 5.4 | Sur une page qui a des cases cochées ou une liste déroulante, faites une copie HTML.                                                          | Dans la copie, les cases et la liste sont dans le même état que sur le site. Aucun texte que vous avez tapé dans un champ n'y figure.                                                       |
 | 5.5 | Dans votre application de test, connectez-vous **pendant** une capture HTML, avec un identifiant d'essai, jamais le mot de passe d'un client. | Le mot de passe n'apparaît nulle part : ni dans l'écran de vérification, ni dans la démo.                                                                                                   |
+| 5.6 | Sur une page qui contient une vidéo YouTube et une carte Google Maps intégrées (une page « Contact » ou une page d'aide, par exemple), faites une copie HTML. Envoyez, puis ouvrez la démo dans l'aperçu. | La vidéo est à sa place, sous la forme d'un encart gris « Vidéo YouTube · Lire la vidéo » ; un clic l'ouvre par-dessus la page et elle se lit. La carte s'affiche à sa place. Une publicité ou un autre cadre d'un autre site reste absent. |
 
 ## 6. Vidéo
 
@@ -223,5 +240,8 @@ défauts corrigés aux lots 14 à 17 (`docs/tech/extension-vrais-sites.md`).
   pendant la capture (par exemple une tâche ajoutée). Un correctif est prévu côté lecteur.
 - Un clic dans un cadre d'un autre site n'est pas capturé (la barre le dit, point 7.1).
 - Dans une copie HTML, le contenu d'un cadre (une page dans la page) venant d'un **autre** site n'est pas
-  copié : sa place reste vide. Les captures d'écran et la vidéo le montrent bien. Un cadre du même site,
-  lui, est copié.
+  copié : sa place reste vide. Exceptions : les vidéos YouTube, Vimeo et Loom et les cartes Google Maps et
+  OpenStreetMap, qui sont gardées (point 5.6). Les captures d'écran et la vidéo montrent tous les cadres. Un
+  cadre du même site, lui, est copié.
+- Une carte ou une vidéo gardée se charge depuis son site quand on ouvre la démo : sans Internet, sa place
+  reste vide.
