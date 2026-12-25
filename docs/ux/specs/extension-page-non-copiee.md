@@ -36,3 +36,18 @@ Carte d’alerte, même forme que « La dernière étape n’a pas été captur�
   - Si toutes les pages ont leur version vivante : texte actuel.
   - Sinon : « Scripts gardés pour 3 pages sur 4 : les autres s’afficheront telles qu’à la capture. »
   - Si aucune page n’a de version vivante : « Les pages s’afficheront telles qu’à la capture. »
+
+## Recette du rendu — 0f98a917 (banc `e2e/banc/page-non-copiee-captures.cjs`, clair et sombre)
+
+- **Barre :**
+  - carte « La page précédente n’a pas été copiée » : texte conforme ;
+  - adresse sur une ligne, largeur adaptée au texte ;
+  - lisible dans les deux thèmes.
+- **Vérification :**
+  - « 1 page n’a pas été copiée » sous « Pages copiées » ;
+  - statut « Une page manque juste avant » non coupé ;
+  - « Pourquoi ? » ouvert, avec le texte et l’adresse de la page manquante ;
+  - contrastes corrects en clair et en sombre.
+- **PNC-01 (P3), à corriger :** dans la carte de la barre, l’icône d’alerte est posée dans un bloc gris de 72 × 44 px, celui de la vignette. Sans vignette, ce bloc paraît vide et cassé.
+  - Attendu : l’icône seule, 20 px, dans la couleur d’avertissement, alignée sur le titre, sans bloc gris. Le bloc reste réservé aux cartes qui ont une vraie vignette.
+- **Validation :** OK sous réserve de PNC-01. La validation finale attend que la CI de la branche soit verte.
