@@ -14,7 +14,7 @@
 //  * Une adresse signalée par Safe Browsing bloque le script (keep = false) ou retire la réponse.
 // Ce contrôle borne ce qui est stocké ; il ne bloque aucun script (D16 : aucune CSP à la lecture).
 
-import { embedFrame } from './embedFrame.ts';
+import { embedOfTag } from './embedFrame.ts';
 
 export const LIVE_MAX = {
   html: 10 * 1024 * 1024,
@@ -134,8 +134,11 @@ const EMBED_ATTRS = new Set(['id', 'title', 'class', 'style', 'width', 'height']
 export function embedTag(attrs: string, pageUrl: string): string {
   if (!TAG.test(attrs)) return '';
   const all = [...attrs.matchAll(TAG_ATTR)].map((m) => ({ name: m[1]!.toLowerCase(), value: m[2] ?? '' }));
-  const src = all.filter((a) => a.name === 'src');
-  const f = src.length === 1 ? embedFrame(src[0]!.value.replace(/&amp;/g, '&'), pageUrl) : null;
+  if (all.filter((a) => a.name === 'src').length !== 1) return '';
+  const f = embedOfTag(
+    Object.fromEntries(all.map((a) => [a.name, a.name === 'src' ? a.value.replace(/&amp;/g, '&') : a.value])),
+    pageUrl,
+  );
   if (!f) return '';
   const kept = all
     .filter((a) => EMBED_ATTRS.has(a.name))

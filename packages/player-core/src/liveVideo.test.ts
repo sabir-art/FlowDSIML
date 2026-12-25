@@ -8,6 +8,7 @@ import { buildSrcdoc, parseFromFrame, thumbSrcdoc } from './htmlFrame';
 import {
   MAX_VIDEOS,
   STAY_NOTES,
+  VIDEO_DECOR_NOTE,
   VIDEO_OFF_NOTE,
   VIDEO_WAIT_NOTE,
   isVideoId,
@@ -81,6 +82,7 @@ describe('adresses admises dans la page elle-même', () => {
     expect(FRAME_SOURCES).toEqual([
       'https://www.openstreetmap.org/export/embed.html',
       'https://www.google.com/maps/embed',
+      'https://www.google.com/maps',
     ]);
   });
 });
@@ -108,6 +110,17 @@ describe('copie fixe : encart à la place d’une vidéo marquée', () => {
     expect(VIDEO_WAIT_NOTE).not.toMatch(/<script|<button|non disponible|Lire/);
     expect(doc).toContain("data-tc-stay='<!doctype html>");
     expect(STAY_NOTES).toContain('data-tc-stay');
+  });
+
+  it('vidéo de fond : fond uni, cachée aux lecteurs d’écran, que la copie reste ou non', async () => {
+    const fond = MARQUE.replace('data-tc-video=""', 'data-tc-video="fond"');
+    for (const attente of [false, true]) {
+      const doc = await buildSrcdoc(fond, attente);
+      expect(contenu(doc)).toBe(VIDEO_DECOR_NOTE);
+      expect(doc).toContain('class="v" width="560" height="315" aria-hidden="true" tabindex="-1" sandbox=""');
+      expect(doc).not.toMatch(/data-tc-stay='</);
+    }
+    expect(VIDEO_DECOR_NOTE).toMatch(/<title><\/title>.*<body><\/body>/);
   });
 
   it('tout autre cadre reste tel quel, sans encart', () => {

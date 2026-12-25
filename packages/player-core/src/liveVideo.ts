@@ -4,7 +4,7 @@
  * De la page au lecteur ne passe qu'un identifiant, jamais une adresse : le lecteur reconstruit la sienne (videoSrc).
  * Essais avec les vrais services : docs/tech/vivant-scripts-et-cadres.md.
  */
-import { VIDEO_MARK, embedFrame } from '@flowdsiml/core';
+import { DECOR_MARK, VIDEO_MARK, embedFrame } from '@flowdsiml/core';
 
 // ───────────────────────── Identifiant et adresse ─────────────────────────
 
@@ -58,12 +58,20 @@ export const VIDEO_WAIT_NOTE = VIDEO_NOTE.replace(/<title>[^<]*/, '<title>Vidéo
   '',
 );
 
+/** Vidéo de fond (spec §9) : fond uni, sans contenu ni titre. Rien sous 120 × 60, comme les autres. */
+export const VIDEO_DECOR_NOTE =
+  '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title></title><style>html{background:#1f2937}@media (max-width:119px),(max-height:59px){html{background:transparent}}</style></head><body></body></html>';
+
 // ───────────────────────── Copie fixe ─────────────────────────
 
-const MARK = new RegExp(`<iframe ${VIDEO_MARK}(?:="")?((?: [a-z]+="[^"<>]*")*)></iframe>`, 'g');
+const MARK = new RegExp(
+  `<iframe ${VIDEO_MARK}(?:="(${DECOR_MARK})?")?((?: [a-z]+="[^"<>]*")*)></iframe>`,
+  'g',
+);
 const attr = (doc: string) => doc.replace(/&/g, '&amp;').replace(/'/g, '&#39;');
 const OFF = attr(VIDEO_OFF_NOTE);
 const WAIT = attr(VIDEO_WAIT_NOTE);
+const DECOR = `aria-hidden="true" tabindex="-1" sandbox="" srcdoc='${attr(VIDEO_DECOR_NOTE)}'`;
 const OFF_TITLE = 'Vidéo non disponible dans la démo';
 
 /**
@@ -75,7 +83,11 @@ export function withVideoNotes(html: string, waiting = false): string {
   const note = waiting
     ? `title="Vidéo" data-tc-stay='${OFF}' sandbox="" tabindex="-1" srcdoc='${WAIT}'`
     : `title="${OFF_TITLE}" sandbox="" tabindex="-1" srcdoc='${OFF}'`;
-  return html.replace(MARK, (_m, attrs: string) => `<iframe ${VIDEO_MARK}=""${attrs} ${note}></iframe>`);
+  return html.replace(
+    MARK,
+    (_m, decor: string | undefined, attrs: string) =>
+      `<iframe ${VIDEO_MARK}="${decor ?? ''}"${attrs} ${decor ? DECOR : note}></iframe>`,
+  );
 }
 /** Fonction (texte ES5, dans FRAME_RUNTIME) : la copie fixe reste, ses vidéos prennent l'encart gris. */
 export const STAY_NOTES = `function () {

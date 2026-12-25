@@ -147,7 +147,7 @@ Un service n'est affiché dans la page que si l'essai réel, avec `allow-scripts
 | Service | Dans la page isolée | Ce que montre la démo |
 |---|---|---|
 | OpenStreetMap | s'affiche | la carte |
-| Google Maps | s'affiche | la carte |
+| Google Maps, ancienne forme `maps?…&output=embed` comprise | s'affiche | la carte |
 | YouTube | reste noir | encart « Lire la vidéo », puis lecture par-dessus la page |
 | Vimeo | image floue, sans lecteur | encart « Vidéo non disponible dans la démo » |
 | Loom | reste blanc | encart « Vidéo non disponible dans la démo » |
@@ -155,7 +155,7 @@ Un service n'est affiché dans la page que si l'essai réel, avec `allow-scripts
 **Quels cadres sont gardés** : une seule liste et une seule règle, `packages/core/src/embedFrame.ts`, pour l'extension, la
 réception (copie comparée mot à mot par `check-parite-regles`) et le lecteur. `https` seulement, hôte exact, sans port ni
 identifiants. L'adresse est réécrite sous sa forme canonique : l'identifiant pour une vidéo, `bbox`, `layer`, `marker` ou
-`pb` pour une carte. La balise ne garde que `src`, `id`, `title`, `class`, `style`, `width` et `height`.
+`pb` pour une carte (`q`, `ll`, `z`, `t` pour l'ancienne forme de Google Maps). La balise ne garde que `src`, `id`, `title`, `class`, `style`, `width` et `height`.
 
 **Couche de lecture** (spec `docs/ux/specs/vivant-video.md`, code `liveVideo.ts` et `VideoLayer.tsx`) :
 
