@@ -23,7 +23,7 @@ const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
   if (!c) process.exitCode = 1;
 };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { sleep, jusqua } = require('./_calme.cjs');
 const plain = (x) => String(x ?? '').replace(/[  ]/g, ' ');
 const usage = { input: 10, output: 5 };
 let asked = 0;
@@ -154,8 +154,10 @@ function script(body) {
   state.aiDelay = 700;
   const calls0 = state.agentCalls.length;
   await gen.click();
-  await panel.locator('.ai-vo-prog').waitFor();
-  await page.waitForFunction(() => /1 sur\s2/.test(document.querySelector('.ai-vo-note')?.textContent || ''));
+  await panel.locator('.ai-vo-prog').attendreBrut();
+  await page.brut.waitForFunction(() =>
+    /1 sur\s2/.test(document.querySelector('.ai-vo-note')?.textContent || ''),
+  );
   const running = await lastRow();
   ok(
     /En cours 2 étapes · Génération de la voix off…/.test(running) && /1 sur 2 · environ \d+ s/.test(running),
@@ -193,7 +195,8 @@ function script(body) {
 
   // ===== 3. « Tout annuler » : l'ancien audio revient =====
   await panel.locator('.ai-ag-act').last().getByRole('button', { name: 'Tout annuler' }).click();
-  await sleep(800);
+  await jusqua(() => stepRow(1).voice_path === 'ws/ancien-audio.mp3');
+  await page.calme();
   ok(
     !stepRow(0).voice_path &&
       stepRow(1).voice_path === 'ws/ancien-audio.mp3' &&
@@ -307,7 +310,8 @@ function script(body) {
     const rows = document.querySelectorAll('.ai-ag-act');
     return /Faite/.test(rows[rows.length - 1]?.textContent || '');
   });
-  await sleep(400);
+  await jusqua(() => stepRow(1).voice_path === null);
+  await page.calme();
   const delDone = await lastRow();
   const delNext = state.agentCalls[calls1];
   ok(

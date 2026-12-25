@@ -134,7 +134,9 @@ const QID = (n) => `0b5c1f0e-0000-4000-8000-0000000000b${n}`;
   ok(await gdpr.getByRole('button', { name: 'Publier en public' }).isEnabled(), 'F1-02 : bouton actif');
   await shot('f1-02-rgpd-coche');
   await gdpr.getByRole('button', { name: 'Publier en public' }).click();
-  await page.waitForTimeout(1500);
+  // Fin de la publication : l'éditeur ouvre Partager lui-même (changer de page avant la couperait)
+  await page.waitForURL(/published=1/);
+  await page.calme();
   ok(
     state.tables.demo_versions.some((v) => v.public_ack?.by),
     'L17-01 : confirmation enregistrée',

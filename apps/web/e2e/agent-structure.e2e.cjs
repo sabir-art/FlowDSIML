@@ -20,7 +20,7 @@ const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
   if (!c) process.exitCode = 1;
 };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { sleep } = require('./_calme.cjs');
 const usage = { input: 10, output: 5 };
 const toolTurn = (body, u) => [
   ...(body.run
@@ -196,9 +196,7 @@ const stateOf = () => {
       `axe, fenêtre Tout annuler (${axe.violations.map((v) => v.id).join(', ')})`,
     );
     await dialog.getByRole('button', { name: 'Tout annuler' }).click();
-    await page.waitForFunction(() => document.querySelectorAll('.ai-ag-st.is-cancelled').length >= 3, null, {
-      timeout: 8000,
-    });
+    await page.waitForFunction(() => document.querySelectorAll('.ai-ag-st.is-cancelled').length >= 3);
     await sleep(500);
     ok(
       JSON.stringify(order(state)) === JSON.stringify(before) &&

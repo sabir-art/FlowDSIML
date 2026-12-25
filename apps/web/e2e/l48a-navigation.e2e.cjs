@@ -65,6 +65,7 @@ const MB = 1024 * 1024;
         'Extension|Centre d’aide|Paramètres|Thème sombre',
       'Utilitaires : Extension, Centre d’aide, Paramètres, Thème sombre (BAS-01 §1)',
     );
+    await page.calme();
     const side = await page.locator('#sidebar').innerText();
     ok(
       !/\bLeads\b|\bMembres\b|\bPlans\b|Workspace/.test(side),

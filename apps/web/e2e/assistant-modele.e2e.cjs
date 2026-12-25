@@ -312,6 +312,7 @@ const stateOf = (effort) => {
   await page.close();
   const again = await openEditor(ctx, state);
   await again.panel.getByRole('button', { name: /^Modèle et effort/ }).waitFor();
+  await again.page.calme();
   const saved = state.tables.profiles[0].prefs?.assistantChoice;
   ok(
     saved?.model === 'claude-haiku-5-5' &&

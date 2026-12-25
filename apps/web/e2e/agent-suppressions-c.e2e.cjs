@@ -20,7 +20,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 const plain = (x) => String(x ?? '').replace(/[\u00a0\u202f]/g, ' ');
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { sleep } = require('./_calme.cjs');
 const usage = { input: 10, output: 5 };
 // `confirm` : jeton de l'action C, émis par le serveur avec l'entrée de l'outil (§3.2)
 const toolTurn = (body, u, confirm) => [

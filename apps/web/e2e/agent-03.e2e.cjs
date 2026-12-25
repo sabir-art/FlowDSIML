@@ -29,7 +29,7 @@ const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
   if (!c) process.exitCode = 1;
 };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { sleep } = require('./_calme.cjs');
 const plain = (x) => String(x ?? '').replace(/[  ]/g, ' ');
 const usage = { input: 10, output: 5 };
 const toolTurn = (body, u, confirm) => [
@@ -234,8 +234,11 @@ const stepOf = (state, id) => state.tables.steps.find((x) => x.id === id);
     state.failTrashVoice = false;
     await sleep(300);
     ok(
+      // (la ligne de l'étape 2 peut s'écrire maintenant : son retrait, refusé plus haut, est retenté)
       stepOf(state, 's3').voice_path === 'ws-1/demo/voix-3.mp3' &&
-        state.tables.demo_agent_log.length === logsBefore &&
+        !state.tables.demo_agent_log
+          .slice(logsBefore)
+          .some((l) => /"s3"|[ÉEée]tape 3/.test(JSON.stringify(l))) &&
         /Échouée/.test(await lastRow()),
       `corbeille refusée : voix en place, ligne « Échouée », rien au journal (${(await lastRow()).slice(0, 80)})`,
     );
@@ -505,6 +508,7 @@ const stepOf = (state, id) => state.tables.steps.find((x) => x.id === id);
         s.tables.steps.filter((x) => x.demo_id === DEMO).length === 3,
       `étapes : « 2 étapes rétablies. », « Aller à l’étape 2 », revenues dans l’éditeur (${ts})`,
     );
+    await page.calme();
     ok(
       /Rétablies par vous le \d/.test(plain(await panel.innerText())),
       'étapes : « Rétablies par vous le … »',

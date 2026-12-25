@@ -33,6 +33,8 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   await install(p, state);
   await p.goto(`${APP}/#/`);
   await p.getByRole('button', { name: /^Menu du compte\s:\s/ }).click();
+  // Le rôle dans l'équipe arrive après le menu : sans attente, « aucune entrée » serait vrai trop tôt
+  await p.calme();
   ok(
     (await p.getByRole('menuitem', { name: 'Nouveautés' }).count()) === 1,
     'client : entrée «\u202fNouveautés\u202f»',
@@ -135,6 +137,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
   await install(o, os);
   await o.goto(`${APP}/#/`);
   await o.getByRole('button', { name: /^Menu du compte\s:\s/ }).click();
+  await o.calme();
   ok(
     (await o
       .getByRole('group', { name: 'Équipe TutoClick' })

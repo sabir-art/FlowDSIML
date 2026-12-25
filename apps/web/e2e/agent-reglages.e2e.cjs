@@ -21,7 +21,7 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const plain = (x) => String(x ?? '').replace(/[\u00a0\u202f]/g, ' ');
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const { sleep } = require('./_calme.cjs');
 const usage = { input: 10, output: 5 };
 // `confirm` : jeton d'une action passée en C par le serveur (§1 quater : variable utilisée ailleurs)
 const toolTurn = (body, u, confirm) => [

@@ -198,6 +198,7 @@ function withNotifications() {
   await page.locator('.nb-bell').click();
   await page.getByRole('button', { name: 'Tout marquer comme lu' }).click();
   ok((await page.locator('.nb-cnt').count()) === 0, 'L22-05 : tout marquer comme lu vide la pastille');
+  await page.calme();
   ok(
     state.tables.notifications.filter((x) => x.id !== 'n5').every((x) => x.read_at),
     'L22-05 : lues en base',

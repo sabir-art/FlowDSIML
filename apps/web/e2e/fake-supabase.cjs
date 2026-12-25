@@ -4,6 +4,7 @@
  * filtres eq/is/in/ilike, embed members → workspaces, insert/update/delete, quelques RPC, Storage.
  * Ce n'est PAS un substitut aux tests pgTAP (RLS) : il valide l'interface.
  */
+const { installe } = require('./_calme.cjs');
 const fs = require('fs');
 /** r093 : colonnes lisibles par un membre connecté (grant select (…) dans supabase/migrations). */
 const COLUMN_GRANTS = {
@@ -473,7 +474,14 @@ function matches(row, key, op, val) {
   }
 }
 
+/**
+ * FAKE_LATENCY_MS=800 : chaque réponse attend ce délai, comme sur un réseau lent. Sert à débusquer les tests qui lisent
+ * l'écran avant la fin d'un chargement (méthode : docs/tech/ci-etapes-rouges.md). 0 par défaut.
+ */
+const LATENCY = Number(process.env.FAKE_LATENCY_MS) || 0;
+
 async function install(page, state = seed()) {
+  installe(page, HOST);
   const png = fs.readFileSync(path.join(__dirname, 'fixture.png'));
   const t = state.tables;
   currentUserId = state.user?.id ?? null;
@@ -527,6 +535,7 @@ async function install(page, state = seed()) {
           'access-control-allow-methods': '*',
         },
       });
+    if (LATENCY) await new Promise((r) => setTimeout(r, LATENCY));
     const body =
       req.postData() && (req.headers()['content-type'] || '').includes('json')
         ? JSON.parse(req.postData())

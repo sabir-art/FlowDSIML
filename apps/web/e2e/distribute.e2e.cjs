@@ -7,6 +7,7 @@
 const fs = require('fs');
 const { chromium } = require('playwright');
 const { unzipSync, strFromU8 } = require('fflate');
+const { jusqua } = require('./_calme.cjs');
 const { install, seed } = require('./fake-supabase.cjs');
 const { seedExport } = require('./export-data.cjs');
 const { THEME, sfx, themedContext } = require('./_theme.cjs');
@@ -198,7 +199,7 @@ function seedDistribute(s, { published = true } = {}) {
   state.exportAssetDelayMs = 700;
   await dlg.getByRole('button', { name: 'Générer le paquet' }).click();
   const status = dlg.locator('.dif-block[role="status"]');
-  await status.waitFor();
+  await status.attendreBrut();
   ok(true, 'En cours : bloc « Génération en cours » pendant la fabrication par le serveur');
   ok(
     (await dlg.getByRole('progressbar').getAttribute('aria-valuenow')) !== null,
@@ -258,7 +259,7 @@ function seedDistribute(s, { published = true } = {}) {
     'Paquet : critère étapes, aucun envoi à TutoClick',
   );
   ok(
-    t.diffusions.some((d) => d.kind === 'scorm' && d.label === 'SCORM 1.2 · v3'),
+    await jusqua(() => t.diffusions.some((d) => d.kind === 'scorm' && d.label === 'SCORM 1.2 · v3')),
     'Diffusion SCORM enregistrée',
   );
   // Changer un réglage invalide le fichier
@@ -361,7 +362,7 @@ function seedDistribute(s, { published = true } = {}) {
   await stats.check();
   state.exportAssetDelayMs = 700;
   await dlg.getByRole('button', { name: 'Générer le paquet' }).click();
-  await status.waitFor();
+  await status.attendreBrut();
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.querySelector('dialog.dif-dialog[open]'));
   ok(true, 'Échap ferme la modale pendant la génération');
@@ -570,7 +571,9 @@ function seedDistribute(s, { published = true } = {}) {
   await dlg.getByRole('button', { name: 'Copier le code d’intégration' }).click();
   await page.locator('.toast', { hasText: 'Code copié' }).waitFor();
   ok(
-    t.diffusions.some((d) => d.kind === 'intranet' && d.label === 'intranet.acme.example'),
+    await jusqua(() =>
+      t.diffusions.some((d) => d.kind === 'intranet' && d.label === 'intranet.acme.example'),
+    ),
     'Copie : intranet déclaré',
   );
 

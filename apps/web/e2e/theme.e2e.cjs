@@ -77,6 +77,7 @@ function contrast(a, b) {
   await page.getByRole('menuitemradio', { name: 'Sombre' }).click();
   ok((await theme()) === 'dark', 'bascule en sombre depuis le menu du compte');
   ok((await bg()) !== lightBg, 'le fond change de couleur');
+  await page.calme();
   ok(state.user.user_metadata.theme === 'dark', 'choix enregistré sur le compte (user_metadata.theme)');
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);

@@ -392,6 +392,24 @@ quitté vide, montrait son erreur. Reproduit 7 fois sur 8 en cliquant dès l'app
 **Correctif (dev, 25/12).** `routeFocus.tsx` ne déplace plus le focus si la personne a déjà cliqué ou tapé sur le nouvel écran.
 Le test du quiz contient maintenant ce cas.
 
+## Débusquer les tests qui lisent l'écran trop tôt : faux serveur ralenti (25/12)
+
+**Méthode.** `FAKE_LATENCY_MS=800 node e2e/<nom>.e2e.cjs` retarde chaque réponse du faux Supabase. Un test qui passe à vitesse
+normale et échoue ainsi lit l'écran avant l'arrivée des données : sur une machine de CI chargée, il échouera un jour. Avant de
+corriger, se demander si une vraie personne, sur un réseau lent, verrait le même défaut.
+
+**Ce que fait `e2e/_calme.cjs`** (installé par le faux Supabase sur chaque page) : `waitForTimeout`, `waitForFunction`,
+`waitForSelector` et `locator.waitFor()` attendent aussi la fin des demandes en cours. Les vérifications ne changent pas.
+
+**Règles pour un test nouveau.**
+
+- Après un clic suivi d'une lecture immédiate (`count()`, `textContent()`, `isVisible()`, état du faux serveur) :
+  `await page.calme()`, ou `ok(await jusqua(() => condition), …)` pour un enregistrement groupé.
+- Pour regarder un état de passage (« Rédaction en cours… », squelette, bouton occupé) : `locator.attendreBrut()`,
+  `page.brut.waitForFunction()`, `page.pause(ms)`. Les attentes ordinaires laisseraient passer cet état.
+- Le squelette d'une page porte souvent les mêmes classes que le contenu : attendre son départ avant de compter.
+- « Aucun élément » est vrai pendant un chargement : attendre le calme avant de vérifier une absence.
+
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant
 qu'elles ne le sont pas, `main` reste rouge et le déploiement automatique ne part pas.

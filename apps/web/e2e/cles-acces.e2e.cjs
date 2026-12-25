@@ -184,6 +184,8 @@ const MOBILE = WIDTH < 768;
         !(await page.locator('main').innerHTML()).includes(key),
       'liste : « tc_ », des points et les 4 derniers caractères ; la clé entière n’est plus dans la page',
     );
+    // Le nom de l'auteur vient des membres, chargés à part
+    await page.calme();
     if (!MOBILE)
       ok(
         (await row.first().locator('.ak-chip').allTextContents()).join(',') === 'Démos,Statistiques' &&

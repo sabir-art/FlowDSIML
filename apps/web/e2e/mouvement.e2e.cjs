@@ -719,7 +719,7 @@ function act(target) {
     // Alt + flèche haut : l'étape 2 passe en tête, les deux étapes échangent leur place
     await page.locator('.rail-list .step').nth(1).focus();
     await page.keyboard.press('Alt+ArrowUp');
-    await page.waitForFunction(
+    await page.brut.waitForFunction(
       () => document.querySelector('.rail-list .step .meta b')?.textContent === 'Écran 2',
     );
     const steps = await moving('.rail-list [data-flip]');
