@@ -127,3 +127,21 @@ Correction du §6 : ces valeurs sont **remplacées** par des données fictives, 
   - Boutons : « Annuler » et « Garder les 503 valeurs ».
   - « Tout retirer » ne demande pas de confirmation, puisqu'il revient à l'état sûr.
 - **h. Seuil :** strictement plus de 20, donc à partir de 21 valeurs. En dessous, ce sont des lignes simples.
+
+### 10 bis. Recette de d1a5442d, réponses aux écarts (25/12)
+
+- **Conforme :**
+  - le nom de la ligne, « sur cette page », et les statuts « 1 gardée sur 25 » et « Remplacées » ;
+  - « Tout garder », la confirmation (titre, texte, boutons), et les valeurs masquées dans la liste (« C•••••• D••••• ») ;
+  - le dépliage en lignes simples, et le compteur 51 / 50 remplacées / 1 gardée cohérent.
+- **VR-10a (P2) :** en état partiel (« 1 gardée sur 25 »), seul « Tout garder » est proposé. Il faut aussi « Tout retirer ».
+  - Règle : « Tout garder » s'affiche s'il reste au moins une valeur remplacée.
+  - « Tout retirer » s'affiche s'il y a au moins une valeur gardée.
+  - En état partiel, les deux s'affichent, « Tout retirer » en premier (l'action sûre).
+- **Écart (1) :** une fois la ligne dépliée, le bouton devient « Masquer les 25 valeurs », avec le chevron vers le haut et `aria-expanded`.
+- **Écart (2) :** d'accord sur le principe. Il faut un test automatique pour le cas sans en-tête (P3).
+- **Écart (3), VR-10b (P3) :** le filtre cherche aussi dans les valeurs d'une colonne repliée. S'il en trouve, la ligne de colonne se déplie d'elle-même et ne montre que les valeurs trouvées : « 2 valeurs trouvées sur 25 ».
+- **Écart (4) :** d'accord, le compteur compte les valeurs.
+- **VR-10c (P3) :** la fenêtre de confirmation reprend le gabarit MODAL-01, avec son icône (Lucide `triangle-alert`, couleur d'avertissement).
+- **A4, échec :** les textes sont conformes. Il faut un test pour « L'envoi s'est arrêté après 12 images sur 26. ».
+- **Validation :** OK quand la CI de d1a5442d sera verte, sauf VR-10a, qui va dans le prochain lot.
