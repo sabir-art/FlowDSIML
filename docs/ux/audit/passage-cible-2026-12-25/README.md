@@ -106,3 +106,5 @@ Il ne restait rien d’ouvert. Ce passage ciblé ajoute trois points nouveaux, d
   - Capture : `captures/ed01-editeur-vide.png`.
 - **CI :** celle de 1dc245e7 était rouge sur le test du projecteur à 390 px. C’était le test qui cherchait l’ancienne place de l’élément, pas un défaut du lecteur ; il est corrigé dans 9aac74fa.
 - **Verdict :** LM-01, LM-02, LM-03, ED-01 et la barre fixe sont OK, à valider définitivement quand la CI de 9aac74fa sera verte.
+
+**Validation finale :** la CI de 9aac74fa est entièrement verte (15 contrôles réussis, 1 ignoré, vérifiés le 25/12). LM-01, LM-02, LM-03, ED-01, la barre fixe et le zoom de l’auteur sont clos sans réserve.
