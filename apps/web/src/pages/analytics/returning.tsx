@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CircleAlert, ShieldCheck, X } from 'lucide-react';
-import { Status } from '@flowdsiml/ui';
+import { CircleAlert, ShieldCheck } from 'lucide-react';
+import { Button, Modal, Status } from '@flowdsiml/ui';
 import { updateWorkspace } from './api';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useToast } from '../../components/Toast';
+import './mesure.css';
 
 /** L26-06 : agrégats « visiteurs récurrents » (workspace_returning). */
 export type Returning =
@@ -35,7 +35,7 @@ export function VisitBadge({ no }: { no: number | null | undefined }) {
 }
 
 /**
- * L26-08 : modale « Mesure des visites ». Réglage réservé aux propriétaires et administrateurs ;
+ * L26-08 : fenêtre « Mesure des visites » (gabarit MODAL-01). Réglage réservé aux propriétaires et administrateurs ;
  * les autres rôles lisent l'explication sans pouvoir modifier.
  */
 export function MeasureDialog({ onClose, onSaved }: { onClose: () => void; onSaved?: () => void }) {
@@ -48,11 +48,11 @@ export function MeasureDialog({ onClose, onSaved }: { onClose: () => void; onSav
   const [gap, setGap] = useState<30 | 1440>(ws.visit_gap_minutes === 1440 ? 1440 : 30);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(false);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  // Fermer d'abord la fenêtre : le focus revient au bouton qui l'a ouverte, puis elle est retirée (onClose)
+  const [open, setOpen] = useState(true);
+  const close = () => setOpen(false);
+  /** Enregistré : la page se relit après la fermeture (elle remplace son contenu, fenêtre comprise). */
+  const saved = useRef(false);
   const save = async () => {
     setBusy(true);
     const { error } = await updateWorkspace(ws.id, { visit_measure: on, visit_gap_minutes: gap });
@@ -60,84 +60,80 @@ export function MeasureDialog({ onClose, onSaved }: { onClose: () => void; onSav
     if (error) return setErr(true);
     await reload();
     toast(t('analytics.ret.saved'));
-    onSaved?.();
-    onClose();
+    saved.current = true;
+    close();
   };
-  return createPortal(
-    <div className="mk">
-      <div className="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-        <div className="modal an-measure" role="dialog" aria-modal="true" aria-labelledby="an-measure-t">
-          <div className="modal-head">
-            <h2 id="an-measure-t">{t('analytics.ret.measureTitle')}</h2>
-            <button
-              type="button"
-              className="btn btn-ghost btn-icon btn-sm"
-              aria-label={t('common.close')}
-              onClick={onClose}
-            >
-              <X aria-hidden="true" />
-            </button>
+  return (
+    <Modal
+      open={open}
+      onClose={() => {
+        onClose();
+        if (saved.current) onSaved?.();
+      }}
+      size="md"
+      className="an-measure"
+      icon={<ShieldCheck />}
+      title={t('analytics.ret.measureTitle')}
+      closeLabel={t('common.close')}
+      footer={
+        <>
+          <Button onClick={close}>{editable ? t('common.cancel') : t('common.close')}</Button>
+          {editable && (
+            <Button variant="primary" disabled={busy} onClick={() => void save()}>
+              {t('common.save')}
+            </Button>
+          )}
+        </>
+      }
+    >
+      {/* Aussi ouverte depuis Paramètres, hors de la zone `.mk` */}
+      <div className="mk an-measure__in">
+        <div className="setting">
+          <div>
+            <b id="an-measure-sw">{t('analytics.ret.switch')}</b>
+            <p className="t-caption muted" id="an-measure-help">
+              {t('analytics.ret.switchHelp')}
+            </p>
           </div>
-          <div className="modal-body">
-            <div className="setting">
-              <div>
-                <b id="an-measure-sw">{t('analytics.ret.switch')}</b>
-                <p className="t-caption muted" id="an-measure-help">
-                  {t('analytics.ret.switchHelp')}
-                </p>
-              </div>
-              <span className="switch">
-                <input
-                  type="checkbox"
-                  role="switch"
-                  aria-labelledby="an-measure-sw"
-                  aria-describedby="an-measure-help"
-                  checked={on}
-                  disabled={!editable}
-                  onChange={(e) => setOn(e.target.checked)}
-                />
-                <span />
-              </span>
-            </div>
-            <fieldset className="an-measure-gap" disabled={!editable || !on}>
-              <legend className="t-label">{t('analytics.ret.gapLabel')}</legend>
-              <label className="radio">
-                <input type="radio" name="an-gap" checked={gap === 30} onChange={() => setGap(30)} />
-                {t('analytics.ret.gap30Default')}
-              </label>
-              <label className="radio">
-                <input type="radio" name="an-gap" checked={gap === 1440} onChange={() => setGap(1440)} />
-                {t('analytics.ret.gap24h')}
-              </label>
-              <p className="help">{t('analytics.ret.gapHelp')}</p>
-            </fieldset>
-            <div className="alert">
-              <ShieldCheck aria-hidden="true" />
-              <span className="t-caption">{t('analytics.ret.cnil')}</span>
-            </div>
-            <p className="t-caption muted">{t('analytics.ret.playerNote')}</p>
-            <p className="t-caption muted">{t('analytics.ret.offNote')}</p>
-            {!editable && <p className="help">{t('analytics.ret.adminOnly')}</p>}
-            {err && (
-              <p className="error-msg" role="alert">
-                <CircleAlert aria-hidden="true" />
-                {t('analytics.ret.saveError')}
-              </p>
-            )}
-          </div>
-          <div className="modal-foot">
-            <button type="button" className="btn btn-secondary" onClick={onClose}>
-              {editable ? t('common.cancel') : t('common.close')}
-            </button>
-            {editable && (
-              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void save()}>
-                {t('common.save')}
-              </button>
-            )}
-          </div>
+          <span className="switch">
+            <input
+              type="checkbox"
+              role="switch"
+              aria-labelledby="an-measure-sw"
+              aria-describedby="an-measure-help"
+              checked={on}
+              disabled={!editable}
+              onChange={(e) => setOn(e.target.checked)}
+            />
+            <span />
+          </span>
         </div>
+        <fieldset className="an-measure-gap" disabled={!editable || !on}>
+          <legend className="t-label">{t('analytics.ret.gapLabel')}</legend>
+          <label className="radio">
+            <input type="radio" name="an-gap" checked={gap === 30} onChange={() => setGap(30)} />
+            {t('analytics.ret.gap30Default')}
+          </label>
+          <label className="radio">
+            <input type="radio" name="an-gap" checked={gap === 1440} onChange={() => setGap(1440)} />
+            {t('analytics.ret.gap24h')}
+          </label>
+          <p className="help">{t('analytics.ret.gapHelp')}</p>
+        </fieldset>
+        <div className="alert">
+          <ShieldCheck aria-hidden="true" />
+          <span className="t-caption">{t('analytics.ret.cnil')}</span>
+        </div>
+        <p className="t-caption muted">{t('analytics.ret.playerNote')}</p>
+        <p className="t-caption muted">{t('analytics.ret.offNote')}</p>
+        {!editable && <p className="help">{t('analytics.ret.adminOnly')}</p>}
+        {err && (
+          <p className="error-msg" role="alert">
+            <CircleAlert aria-hidden="true" />
+            {t('analytics.ret.saveError')}
+          </p>
+        )}
       </div>
-    </div>,
-    document.body,
+    </Modal>
   );
 }

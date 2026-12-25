@@ -149,7 +149,12 @@ export function LiveTab({
           >
             {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
           </button>
-          <button type="button" className="btn btn-secondary lv-export" onClick={exportCsv}>
+          <button
+            type="button"
+            className="btn btn-secondary lv-export"
+            aria-label={t('analytics.exportOf.live')}
+            onClick={exportCsv}
+          >
             <Download aria-hidden="true" />
             {t('analytics.export')}
           </button>

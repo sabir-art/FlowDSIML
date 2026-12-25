@@ -1,20 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { canWiden, clampWidth, keyWidth, maxWidth, snapWidth } from './panelWidth';
+import { canWiden, clampWidth, foldBelow, keyWidth, maxWidth, snapWidth } from './panelWidth';
 
 describe('AGENT-01 §6.1 : largeur du panneau de l’assistant', () => {
-  it('maximum : 560 px, et 560 px laissés au canevas (400 de canevas seul en superposition), jamais sous 360', () => {
+  it('maximum : 560 px, et 560 px laissés au canevas, jamais sous 360', () => {
     // 1 440 px : la place permet 560
-    expect(maxWidth(1440 - 48 - 264, false)).toBe(560);
+    expect(maxWidth(1440 - 48 - 264)).toBe(560);
     // 1 280 px : 1 280 − rail − étapes − 560 de canevas
-    expect(maxWidth(1280 - 48 - 264, false)).toBe(408);
-    // 1 024 px, superposé, colonne des étapes ouverte : 1 024 − rail − étapes − 400 < 360, donc 360
-    expect(maxWidth(1024 - 48 - 264, true)).toBe(360);
-    // Colonne des étapes repliée : la place revient
-    expect(maxWidth(1024 - 48 - 56, true)).toBe(520);
+    expect(maxWidth(1280 - 48 - 264)).toBe(408);
+    // 1 024 px, colonne des étapes ouverte ou repliée : moins de 360, donc 360
+    expect(maxWidth(1024 - 48 - 264)).toBe(360);
+    expect(maxWidth(1024 - 48 - 48)).toBe(368);
     // Jamais sous la largeur par défaut
-    expect(maxWidth(700, false)).toBe(360);
+    expect(maxWidth(700)).toBe(360);
     expect(canWiden(360)).toBe(false);
     expect(canWiden(408)).toBe(true);
+  });
+  it('ED-02 : la colonne des étapes se replie quand il ne reste plus 560 px au canevas', () => {
+    expect(foldBelow(264, false)).toBe(1192);
+    expect(foldBelow(264, true)).toBe(1232);
+    // Colonne élargie à la main : elle se replie plus tôt
+    expect(foldBelow(360, true)).toBe(1328);
   });
   it('bornes et aimant', () => {
     expect(clampWidth(600, 560)).toBe(560);

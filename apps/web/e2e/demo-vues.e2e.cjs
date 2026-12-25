@@ -8,6 +8,7 @@
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { optionsOf } = require('./_select.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
@@ -151,10 +152,25 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.waitForFunction(() => /^Visiteurs de/.test(document.querySelector('h1')?.textContent || ''));
   ok((await kept()) && (await noSidebar()), 'Visiteurs : même page, pas de barre latérale');
   ok(await focusOnH1(), 'Visiteurs : focus sur le h1 de la vue');
+  // Point 10 du 25/12 : sous 480 px, le choix segmenté est une liste déroulante du même nom
+  const NOMS = 'Tous|Lien|Intégration|Liens personnalisés|Page de la démo';
+  if (WIDTH < 480) {
+    const liste = page.getByRole('combobox', { name: 'Moyen de partage' });
+    ok(
+      (await optionsOf(liste)).join('|') === NOMS &&
+        (await page.getByRole('radiogroup', { name: 'Moyen de partage' }).count()) === 0,
+      'Visiteurs, téléphone : le filtre est une liste déroulante, mêmes noms',
+    );
+    ok((await liste.boundingBox()).height >= 44, 'Visiteurs, téléphone : cible de 44 px');
+    await shot('demo-visiteurs-liste');
+    // La suite regarde la rangée qui défile, entre 480 et 767 px
+    await page.setViewportSize({ width: 500, height: 844 });
+    await page.getByRole('radiogroup', { name: 'Moyen de partage' }).waitFor();
+  }
   ok(
     (
       await page.getByRole('radiogroup', { name: 'Moyen de partage' }).getByRole('radio').allTextContents()
-    ).join('|') === 'Tous|Lien|Intégration|Liens personnalisés|Page de la démo',
+    ).join('|') === NOMS,
     'Visiteurs : filtre par moyen de partage (mêmes noms que la fenêtre Partager)',
   );
   ok(
@@ -216,6 +232,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await page.keyboard.press('ArrowRight');
     ok((await look()).kids[0].on, 'Visiteurs : flèche droite, retour à « Tous »');
   }
+  if (WIDTH < 480) await page.setViewportSize({ width: WIDTH, height: 844 });
   ok(await noScroll(), 'Visiteurs : pas de défilement horizontal');
   await shot('demo-visiteurs');
   await axe('Visiteurs');

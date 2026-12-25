@@ -1811,7 +1811,9 @@ async function install(page, state = seed()) {
           // ne montre pas les sessions des autres
           const rows = t.leads
             .filter((l) => !a.p_demo || l.demo_id === a.p_demo)
-            .slice(0, 30)
+            // AU-01 : `sessionsAnciennes`, des visites de plus de 60 jours seulement
+            .filter(() => !state.sessionsAnciennes || Date.now() - Date.parse(a.p_from) > 60 * 86400000)
+            .slice(0, state.sessionsMax ?? 30)
             .map((l, i) => ({
               session_id: `s${i}`,
               demo_id: l.demo_id,
@@ -2494,9 +2496,11 @@ async function install(page, state = seed()) {
             manifest,
             published_by: state.user.id,
             published_at: new Date().toISOString(),
+            access_mode: acc?.mode ?? 'link',
             // F1 : confirmation RGPD (auteur, date) quand la publication est publique
             public_ack: a.p_ack ? { by: state.user.id, at: new Date().toISOString(), reviewed: true } : null,
           });
+          (state.drafts ??= {})[versionId] = draftOf(t, d.id);
           return json(route, 200, {
             versionId,
             number,
@@ -2568,6 +2572,50 @@ async function install(page, state = seed()) {
               hidden: unseen.length,
             });
           return json(route, 200, out);
+        }
+        // VE-01 : comme la base, une publication interrompue (jamais mise en ligne, sans fichier) n'est pas listée
+        case 'demo_versions_list': {
+          const d = t.demos.find((x) => x.id === a.p_demo);
+          return json(
+            route,
+            200,
+            t.demo_versions
+              .filter(
+                (v) =>
+                  v.demo_id === a.p_demo &&
+                  (v.id === d?.current_version_id ||
+                    state.storage[`published/${v.demo_id}/v${v.number}.json`]),
+              )
+              .sort((x, y) => y.number - x.number)
+              .map((v) => ({
+                id: v.id,
+                number: v.number,
+                published_at: v.published_at,
+                published_by: v.published_by,
+                steps: v.manifest?.steps?.length ?? 0,
+                access_mode: v.access_mode ?? null,
+                online: d.status === 'published' && d.current_version_id === v.id,
+                restorable: !!(state.drafts || {})[v.id],
+              })),
+          );
+        }
+        // VE-02 : comme la base, le brouillon remplacé est gardé et rendu (kept) ; étapes absentes à la corbeille
+        case 'restore_version':
+        case 'restore_draft': {
+          const wanted = (state.drafts || {})[a.p_version || a.p_kept];
+          if (!wanted) return json(route, 400, { message: 'VERSION_UNAVAILABLE', code: 'P0001' });
+          if (state.versionFail)
+            return json(route, 400, { message: `VERSION_FILES:${state.versionFail}`, code: 'P0001' });
+          const kept = crypto.randomUUID();
+          state.drafts[kept] = draftOf(t, wanted.demo.id);
+          const next = structuredClone(wanted);
+          const d = t.demos.find((x) => x.id === next.demo.id);
+          for (const k of ['title', 'settings', 'sandbox', 'device', 'viewport', 'cover_path', 'theme_id'])
+            d[k] = next.demo[k];
+          d.updated_at = new Date().toISOString();
+          for (const [table, rows] of Object.entries(next.rows))
+            t[table] = [...(t[table] || []).filter((r) => r.demo_id !== d.id), ...rows];
+          return json(route, 200, { kept, voices: state.versionVoices || 0 });
         }
         case 'finalize_publication': {
           const v = t.demo_versions.find((x) => x.id === a.p_version);
@@ -3761,6 +3809,9 @@ async function install(page, state = seed()) {
       if (method === 'DELETE') {
         const list = filtered();
         t[table] = rows.filter((r) => !list.includes(r));
+        // Comme la base (on delete set null) : les étapes reliées à la ligne en sont détachées
+        const lien = { chapters: 'chapter_id', forms: 'gate_form_id' }[table];
+        if (lien) for (const x of t.steps) if (list.some((r) => r.id === x[lien])) x[lien] = null;
         return respond(list);
       }
     }
@@ -3966,6 +4017,14 @@ async function install(page, state = seed()) {
     return json(route, 404, { message: 'not mocked ' + p });
   });
   return state;
+}
+
+/** VE-02 : copie du brouillon d'une démo (private.draft_of). */
+function draftOf(t, demoId) {
+  const rows = {};
+  for (const k of ['chapters', 'forms', 'steps', 'hotspots', 'quiz_questions'])
+    rows[k] = (t[k] || []).filter((r) => r.demo_id === demoId);
+  return structuredClone({ demo: t.demos.find((x) => x.id === demoId), rows });
 }
 
 /**

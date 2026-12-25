@@ -351,6 +351,15 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
         continue;
       }
     }
+    // Les autres pages aussi : sur une machine lente, la page est encore vide à 1,2 s (CI du 25/12, Démos)
+    else
+      await p.waitForFunction(
+        () =>
+          document.querySelectorAll('main :is(a[href], button)').length > 3 &&
+          !document.querySelector('[aria-busy="true"]'),
+        null,
+        { timeout: 15000, polling: 100 },
+      );
     const r = await tabWalk(p, 45);
     ok(
       r.seen > 10 && r.missing.length === 0,

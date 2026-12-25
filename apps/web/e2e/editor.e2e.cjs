@@ -1,6 +1,7 @@
 /** Test e2e de l'éditeur (faux Supabase). Usage : app web lancée sur :5173 avec VITE_SUPABASE_ANON_KEY défini. */
 const { chromium } = require('playwright');
 const { install } = require('./fake-supabase.cjs');
+const { jusqua } = require('./_calme.cjs');
 const { pick, picked } = require('./_select.cjs');
 const { openFolds, openHsFolds } = require('./editor-rail.cjs');
 const BASE = process.env.APP_URL || 'http://localhost:5173';
@@ -99,10 +100,10 @@ const SHOTS = process.env.SHOTS_DIR;
     'annonce aria-live du déplacement',
   );
 
-  // L48-E : ajout d'un hotspot depuis l'outil « Points d’intérêt » du rail
+  // L48-E : ajout d'un hotspot depuis l'outil « Hotspots » du rail
   await page.keyboard.press('Escape');
-  await tool('Points d’intérêt');
-  await page.getByRole('button', { name: 'Ajouter un point d’intérêt' }).click();
+  await tool('Hotspots');
+  await page.getByRole('button', { name: 'Ajouter un hotspot' }).click();
   const frame = await page.locator('.stage .canvas-frame').boundingBox();
   await page.mouse.click(frame.x + frame.width * 0.8, frame.y + frame.height * 0.2);
   await page.waitForTimeout(300);
@@ -201,7 +202,7 @@ const SHOTS = process.env.SHOTS_DIR;
   const delForm = page.getByRole('dialog', { name: 'Supprimer ce formulaire ?' });
   await delForm.waitFor();
   ok(
-    /Le formulaire et (son champ|ses \d+\schamps) sont retirés de la démo\. Les réponses déjà reçues restent dans Leads\. Vous pourrez annuler juste après, depuis la notification\./.test(
+    /Le formulaire et (son champ|ses \d+\schamps) sont retirés de la démo\. Les réponses déjà reçues restent dans Leads\. Vous pourrez annuler avec Ctrl Z\./.test(
       await delForm.innerText(),
     ) &&
       (await delForm.getByRole('button', { name: 'Supprimer le formulaire' }).count()) === 1 &&
@@ -216,13 +217,17 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.getByRole('menuitem', { name: 'Supprimer' }).click();
   await delForm.getByRole('button', { name: 'Supprimer le formulaire' }).click();
   await page.locator('.rail-li--form').waitFor({ state: 'detached' });
-  // (La base réelle détache l'étape par sa clé étrangère ; la fausse base ne rejoue pas cette règle.)
+  // L'étape en est détachée par la clé étrangère
   ok(
-    state.tables.forms.length === 0 && (await page.locator('.canvas-form-preview').count()) === 0,
+    state.tables.forms.length === 0 &&
+      state.tables.steps[1].gate_form_id === null &&
+      (await page.locator('.canvas-form-preview').count()) === 0,
     'formulaire supprimé : plus de carte dans la liste ni d’aperçu sur le canevas',
   );
   await page.locator('.toasts .toast').getByRole('button', { name: 'Annuler' }).click();
   await page.locator('.rail-li--form').waitFor();
+  // L'étape est rebranchée par la file d'enregistrement de l'éditeur
+  await jusqua(() => !!state.tables.steps[1].gate_form_id);
   ok(
     state.tables.forms.length === 1 && state.tables.steps[1].gate_form_id === state.tables.forms[0].id,
     'formulaire : « Annuler » le rétablit avant la même étape',

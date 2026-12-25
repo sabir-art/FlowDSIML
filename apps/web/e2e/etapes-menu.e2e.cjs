@@ -198,7 +198,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   await cards.nth(1).focus();
   await page.keyboard.press('Delete');
   await count(n0 + 1);
-  const toast = page.locator('.toast', { hasText: 'Étape supprimée' });
+  const toast = page.locator('.toast', { hasText: /Étape \d+ supprimée/ });
   await toast.waitFor();
   ok((await page.locator('dialog[open]').count()) === 0, 'Suppr : suppression sans confirmation');
   await toast.getByRole('button', { name: 'Annuler' }).click();

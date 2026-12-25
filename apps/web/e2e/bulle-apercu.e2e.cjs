@@ -113,11 +113,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   ok((await t.locator('p').count()) === 1, 'Entrée dans le Titre ne passe pas à la ligne');
 
   // Valeurs de repli : l'aperçu suit le choix du canevas
-  await p.getByRole('radio', { name: 'Valeurs de repli' }).click();
+  await p.getByRole('radio', { name: 'Valeurs par défaut' }).click();
   await p.waitForTimeout(200);
   ok(
-    (await sec.locator('.st-bubble__lbl').innerText()) === 'Aperçu · valeurs de repli',
-    'mention « valeurs de repli »',
+    (await sec.locator('.st-bubble__lbl').innerText()) === 'Aperçu · valeurs par défaut',
+    'mention « valeurs par défaut »',
   );
   ok(!(await title.innerText()).includes('Camille'), 'aperçu en valeurs de repli');
 

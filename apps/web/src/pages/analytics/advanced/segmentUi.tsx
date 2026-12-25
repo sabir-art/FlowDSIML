@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X } from 'lucide-react';
+import { Filter, X } from 'lucide-react';
 import {
   FIELDS,
   FIELD_ORDER,
@@ -12,7 +12,7 @@ import {
   type Field,
 } from './segmentModel';
 import { regionName } from './LiveTab';
-import { Select } from '@flowdsiml/ui';
+import { Button, Modal, Select } from '@flowdsiml/ui';
 import { SHOW_SOON } from '../../../lib/bientot';
 
 type Demos = Array<{ id: string; title: string }>;
@@ -235,47 +235,40 @@ export function AddFilterDialog({
 }) {
   const { t } = useTranslation();
   const id = useId();
-  const ref = useRef<HTMLDialogElement>(null);
+  // Fermer d'abord la fenêtre : le focus revient au bouton qui l'a ouverte, puis elle est retirée (onClose)
+  const [open, setOpen] = useState(true);
+  const close = () => setOpen(false);
   const [c, setC] = useState<Condition>(() => defaultCondition('device'));
-  useEffect(() => {
-    const d = ref.current;
-    if (d && !d.open) d.showModal();
-  }, []);
   const ok = conditionValid(c);
   return (
-    <dialog ref={ref} className="mk l19-filter" aria-labelledby={`${id}-t`} onClose={onClose}>
+    <Modal
+      open={open}
+      onClose={onClose}
+      size="lg"
+      className="l19-filter"
+      icon={<Filter />}
+      title={t('analytics.adv.seg.addFilter')}
+      closeLabel={t('common.close')}
+      footer={
+        <>
+          <Button onClick={close}>{t('common.cancel')}</Button>
+          <Button variant="primary" type="submit" form={`${id}-f`} aria-disabled={!ok || undefined}>
+            {t('analytics.adv.seg.apply')}
+          </Button>
+        </>
+      }
+    >
       <form
-        method="dialog"
+        id={`${id}-f`}
         onSubmit={(e) => {
           e.preventDefault();
           if (!ok) return;
           onAdd(c);
-          ref.current?.close();
+          close();
         }}
       >
-        <div className="modal-head">
-          <h2 id={`${id}-t`}>{t('analytics.adv.seg.addFilter')}</h2>
-          <button
-            type="button"
-            className="btn btn-ghost btn-icon btn-sm"
-            aria-label={t('common.close')}
-            onClick={() => ref.current?.close()}
-          >
-            <X aria-hidden="true" />
-          </button>
-        </div>
-        <div className="modal-body">
-          <ConditionRow c={c} i={0} connector={t('analytics.adv.seg.if')} demos={demos} onChange={setC} />
-        </div>
-        <div className="modal-foot">
-          <button type="button" className="btn btn-secondary" onClick={() => ref.current?.close()}>
-            {t('common.cancel')}
-          </button>
-          <button type="submit" className="btn btn-primary" aria-disabled={!ok || undefined}>
-            {t('analytics.adv.seg.apply')}
-          </button>
-        </div>
+        <ConditionRow c={c} i={0} connector={t('analytics.adv.seg.if')} demos={demos} onChange={setC} />
       </form>
-    </dialog>
+    </Modal>
   );
 }

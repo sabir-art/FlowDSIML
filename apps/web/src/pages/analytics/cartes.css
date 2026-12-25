@@ -1,0 +1,80 @@
+/* Petit écran (AU-01) : les lignes des tableaux Sessions et Leads deviennent des cartes. Première ligne : la personne,
+   avec la case et la corbeille ; dessous, chaque valeur avec son nom de colonne. */
+.mk .an-cartes__pick label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mk .an-cartes__all {
+  display: none;
+}
+@media (max-width: 767px) {
+  .mk .an-cartes,
+  .mk .an-cartes :is(thead, tbody) {
+    display: block;
+  }
+  /* En-tête : « Tout sélectionner » reste, le nom des colonnes est lu mais pas affiché */
+  .mk .an-cartes thead tr {
+    display: block;
+  }
+  .mk .an-cartes thead th:not(.an-cartes__pick) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .mk .an-cartes thead th.an-cartes__pick {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 16px;
+  }
+  .mk .an-cartes__all {
+    display: inline;
+  }
+  .mk .an-cartes tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--fd-color-border);
+  }
+  .mk .an-cartes tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .mk table.an-cartes tbody td {
+    order: 2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: auto;
+    padding: 0;
+    border: 0;
+    font-size: 13px;
+    text-align: left;
+  }
+  .mk table.an-cartes tbody td.is-vide {
+    display: none;
+  }
+  .mk .an-cartes tbody td[data-l]::before {
+    content: attr(data-l) '\a0:';
+    color: var(--fd-color-text-muted);
+  }
+  .mk table.an-cartes tbody td.an-cartes__pick {
+    order: 0;
+  }
+  /* La personne prend toute la ligne, moins la case (16 px) et la corbeille (32 px) quand elles sont là */
+  .mk table.an-cartes tbody td.an-cartes__main {
+    order: 0;
+    flex: 1 1 calc(100% - 96px);
+    min-width: 0;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .mk table.an-cartes tbody td.an-cartes__act {
+    order: 1;
+  }
+}

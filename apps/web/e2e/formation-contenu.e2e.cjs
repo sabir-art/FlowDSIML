@@ -1,7 +1,7 @@
 /**
  * Test e2e L38 paquet 3 (revue « parcours de formation », n° 5, 8 et 9). Données fictives.
  *  - n° 8 : après « Importer des images », l'éditeur s'ouvre sur l'étape 1, outil Hotspot actif, avec
- *    une aide ; une fois la bulle écrite, « Étape suivante sans bulle » ; « Ajouter un point d’intérêt » dans
+ *    une aide ; une fois la bulle écrite, « Étape suivante sans bulle » ; « Ajouter un hotspot » dans
  *    le panneau Étape.
  *  - n° 9 : la bulle est posée sans titre (« Cliquez ici » en placeholder) ; l'étape reprend le titre
  *    de la bulle.
@@ -91,9 +91,9 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   );
   await page.keyboard.press('Escape');
   ok(!(await placing()), 'Échap : mode « placer un point » quitté');
-  const add = page.getByRole('button', { name: 'Ajouter un point d’intérêt' }).first();
+  const add = page.getByRole('button', { name: 'Ajouter un hotspot' }).first();
   await add.click();
-  ok(await placing(), 'n° 8 : « Ajouter un point d’intérêt » active le mode « placer un point »');
+  ok(await placing(), 'n° 8 : « Ajouter un hotspot » active le mode « placer un point »');
   const axe = await new AxeBuilder({ page })
     .include('.guide-bar')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -113,11 +113,12 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   const items = await todo.locator('li > span').allTextContents();
   ok(
     items.some((x) => x.startsWith('Le titre de la démo est celui par défaut')) &&
-      items.includes('Étape 2\u00a0: sans titre, aucune bulle.') &&
-      items.includes('Étape 3\u00a0: sans titre, aucune bulle.') &&
+      // Lot C (25/12) : le nom du fichier sert de titre, « sans titre » n'est plus reproché
+      items.includes('Étape 2\u00a0: aucun hotspot.') &&
+      items.includes('Étape 3\u00a0: aucun hotspot.') &&
       items.length === 3 &&
       !items.some((x) => x.startsWith('Étape 1')),
-    `n° 5 : « À compléter » liste titre, étapes sans titre et sans bulle (${items.join(' | ')})`,
+    `n° 5 : « À compléter » liste le titre de la démo et les étapes sans hotspot (${items.join(' | ')})`,
   );
   const axe2 = await new AxeBuilder({ page })
     .include('dialog.gdpr-dialog')
@@ -152,6 +153,15 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   await dlg.getByRole('button', { name: 'Publier', exact: true }).click();
   await page.waitForFunction(() => /share=lien&published=1/.test(location.hash), null, { timeout: 15000 });
   ok(true, 'n° 5 : avertissement non bloquant, la démo se publie');
+  // Lot C : étapes encore au nom de leur fichier, texte alternatif au numéro de l'étape ; l'étape titrée garde le sien
+  ok(
+    steps()
+      .map((s) => s.alt_text ?? '')
+      .join('|') === '|Capture d’écran de l’étape 2|Capture d’écran de l’étape 3',
+    `texte alternatif posé à la publication, sans nom de fichier (${steps()
+      .map((s) => s.alt_text ?? '')
+      .join('|')})`,
+  );
 
   ok(errors.length === 0, `aucune erreur JavaScript (${errors.join(' | ')})`);
   await b.close();

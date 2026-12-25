@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../auth/AuthProvider';
-import { OVERLAY_BELOW, WIDTH, canWiden, clampWidth, keyWidth, maxWidth, snapWidth } from './panelWidth';
+import { WIDTH, canWiden, clampWidth, keyWidth, maxWidth, snapWidth } from './panelWidth';
 
 /**
  * AGENT-01 §6 : largeur du panneau de l'assistant, réglée par une poignée sur son bord gauche.
@@ -30,11 +30,8 @@ export function useAssistantWidth(panel: RefObject<HTMLElement | null>, on: bool
     const aside = panel.current;
     const body = aside?.parentElement;
     if (!aside || !body) return;
-    const overlay = window.innerWidth < OVERLAY_BELOW;
     const stage = body.querySelector<HTMLElement>(':scope > .stage')?.offsetWidth ?? 0;
-    // Superposé, le panneau couvre le canevas : la place est celle du canevas seul (colonne des étapes exclue)
-    const room = overlay ? stage : stage + aside.offsetWidth;
-    setMax(maxWidth(room, overlay));
+    setMax(maxWidth(stage + aside.offsetWidth));
   }, [panel]);
   // Fenêtre, colonne des étapes repliée ou glissée : le maximum suit la place réelle
   useLayoutEffect(() => {

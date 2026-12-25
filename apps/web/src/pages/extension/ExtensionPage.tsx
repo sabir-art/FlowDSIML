@@ -7,6 +7,7 @@ import {
   CircleCheck,
   Crosshair,
   EyeOff,
+  ImagePlus,
   MousePointerClick,
   Puzzle,
   ShieldCheck,
@@ -29,8 +30,8 @@ import './extension.css';
  *  - détection : l'extension répond sur ce navigateur (fd:ping), ou s'est déclarée pour le compte ; relue toutes les
  *    2 s tant qu'elle n'est pas là, comme au premier lancement ;
  *  - absente : « Pas encore installée sur ce navigateur », « Installer l'extension » (lien de la boutique pris dans la
- *    configuration) ; sans lien, selon le rôle (r109 C2) : un membre l'attend de son administrateur, un propriétaire
- *    ou un administrateur écrit au support, si l'espace en a renseigné le lien ; plus de « Bientôt » ;
+ *    configuration) ; sans lien : « Importer des images », et « Demander l'extension » pour un propriétaire ou un
+ *    administrateur, si l'espace a renseigné un lien de support (lot B du 25/12) ;
  *  - présente : « Installée sur ce navigateur · version … », « Démarrer une capture », puis l'aide.
  */
 export function ExtensionPage() {
@@ -87,7 +88,7 @@ export function ExtensionPage() {
 
 function Welcome() {
   const { t } = useTranslation();
-  const { current } = useWorkspace();
+  const { current, can } = useWorkspace();
   const admin = current?.role === 'owner' || current?.role === 'admin';
   const support = admin && current ? supportHref(current.settings, t('extension.askSubject')) : null;
   return (
@@ -97,11 +98,22 @@ function Welcome() {
           <Puzzle aria-hidden="true" />
           {t('onboarding.browsersShort')}
         </span>
-        <h2 id="xt-hero-t">{t('onboarding.extTitle')}</h2>
-        <p className="xt-sub">{t('onboarding.extSubtitle')}</p>
-        <p className="xt-state" role="status">
-          {t('extension.stateMissing')}
+        {/* Lot B (25/12) : sans lien d'installation, on ne demande pas d'installer ; l'import d'images prend le relais */}
+        <h2 id="xt-hero-t">{t(EXTENSION_URL ? 'onboarding.extTitle' : 'extension.name')}</h2>
+        <p className="xt-sub">
+          {t(
+            EXTENSION_URL
+              ? 'onboarding.extSubtitle'
+              : can('demo.edit')
+                ? 'extension.notYet'
+                : 'extension.notYetViewer',
+          )}
         </p>
+        {EXTENSION_URL && (
+          <p className="xt-state" role="status">
+            {t('extension.stateMissing')}
+          </p>
+        )}
         <h3 className="xt-what">{t('extension.whatTitle')}</h3>
         <ul className="xt-benefits">
           {(['b1', 'b2', 'b3'] as const).map((k) => (
@@ -128,21 +140,24 @@ function Welcome() {
             <p className="xt-help">{t('onboarding.pinHelp')}</p>
           </>
         ) : (
-          <>
-            <p className="xt-help">{t(admin ? 'extension.noLinkAdmin' : 'extension.noLink')}</p>
-            {support && (
-              <div className="xt-hero__act">
-                <a
-                  className="fd-btn fd-btn--primary"
-                  href={support}
-                  target={support.startsWith('https:') ? '_blank' : undefined}
-                  rel="noopener noreferrer"
-                >
-                  {t('extension.askSupport')}
-                </a>
-              </div>
+          <div className="xt-hero__act">
+            {can('demo.edit') && (
+              <Link className="fd-btn fd-btn--primary" to="/?new=images">
+                <ImagePlus aria-hidden="true" />
+                {t('onboarding.startImport')}
+              </Link>
             )}
-          </>
+            {support && (
+              <a
+                className="mk-link-inline"
+                href={support}
+                target={support.startsWith('https:') ? '_blank' : undefined}
+                rel="noopener noreferrer"
+              >
+                {t('extension.askIt')}
+              </a>
+            )}
+          </div>
         )}
       </div>
       {/* Illustration maison (aucune capture de la boutique) : une page, un clic, la fenêtre de l'extension */}

@@ -1,6 +1,7 @@
 import { displayAddress } from '@flowdsiml/core';
+import { autoAlt, isAutoAlt } from '../fileTitle';
 import { VoiceFields } from '../voice/VoiceFields';
-import { useConfirm } from '../../../components/ConfirmDialog';
+import { useRemoveStep } from '../useRemoveStep';
 import {
   ArrowUpRight,
   LocateFixed,
@@ -27,6 +28,7 @@ import { CaptureTabFields } from '../capture/CaptureFields';
 import { AnimationFields } from '../capture/AnimationFields';
 import { PanelEmpty, Select, Switch } from '@flowdsiml/ui';
 import { Preview, Row, Section, SectionTitle } from '../../../components/inspector/Inspector';
+import { NoBubble } from './NoBubble';
 import { StepBubble } from './StepBubble';
 import { BubbleButtonsFold } from './BubbleButtonsFold';
 import { PctField } from './RectFields';
@@ -59,7 +61,7 @@ export function StepPanel({
   section: 'step' | 'cta' | 'voice' | 'next' | 'zoom' | 'image';
 }) {
   const { t } = useTranslation();
-  const [dialog, ask] = useConfirm();
+  const removeStep = useRemoveStep(editor, (i) => onSelectStep?.(i));
   const zoom = asZoom(step.zoom);
   const zoomExtra = (step.zoom ?? {}) as { transition?: 'smooth' | 'instant'; keep?: boolean };
   const setZoom = (p: Record<string, unknown>) =>
@@ -113,7 +115,6 @@ export function StepPanel({
 
   return (
     <div className="sp-panel">
-      {dialog}
       {section === 'step' && (
         <>
           {/* INSPECTOR-01 v1.1 (Position sérielle, Pareto) : la bulle en tête, modifiable sur place */}
@@ -126,6 +127,9 @@ export function StepPanel({
               catalog={catalog}
               readOnly={readOnly}
             />
+          )}
+          {!bubbleHs && step.kind === 'image' && !readOnly && !step.to_capture && (
+            <NoBubble editor={editor} step={step} />
           )}
           {bubbleHs && step.kind === 'image' && (
             <BubbleButtonsFold editor={editor} step={step} hotspot={bubbleHs} readOnly={readOnly} />
@@ -380,8 +384,11 @@ export function StepPanel({
               className="input"
               maxLength={250}
               disabled={readOnly}
-              placeholder={t('editor.alt.default', { title: step.title || t('editor.untitled') })}
-              value={step.alt_text ?? ''}
+              placeholder={
+                autoAlt(step, index) ?? t('editor.alt.default', { title: step.title || t('editor.untitled') })
+              }
+              // Texte posé d'office : montré comme un exemple, pas comme une saisie
+              value={isAutoAlt(step.alt_text) ? '' : (step.alt_text ?? '')}
               onChange={(e) => editor.updateStep(step.id, { alt_text: e.target.value || null })}
             />
           </Row>
@@ -569,19 +576,13 @@ export function StepPanel({
               </span>
             </div>
           </Section>
-          {/* L48-E §3 : « Supprimer l'étape » en pied du panneau Étape, avec confirmation */}
+          {/* « Supprimer l'étape » en pied du panneau Étape : comme le menu de la liste, sans fenêtre, avec « Annuler » */}
           {!readOnly && (
             <div className="sp-foot">
               <button
                 type="button"
                 className="fd-btn fd-btn--ghost sp-delete"
-                onClick={() => {
-                  void ask({
-                    title: t('editor.confirmDeleteStep'),
-                    confirmLabel: t('common.delete'),
-                    danger: true,
-                  }).then((yes) => yes && void editor.deleteStep(step.id));
-                }}
+                onClick={() => void removeStep(step.id, index)}
               >
                 <Trash2 aria-hidden="true" />
                 {t('editor.deleteStep')}

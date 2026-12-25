@@ -1,3 +1,4 @@
+import { ignoredDetections, openDetections } from './detections';
 import { Info, ListTodo, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -39,10 +40,12 @@ export function securityLine(t: TFunction, statuses: HtmlSecurityStatus[]): stri
  */
 export function gdprSummary(
   steps: (Pick<StepRow, 'blurs' | 'element_meta'> &
-    Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta' | 'before_blurs'>>)[],
+    Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta' | 'before_blurs' | 'original'>>)[],
 ) {
   let blurred = 0;
   let pending = 0;
+  /** ED-01 : détections que l'auteur a choisi de laisser lisibles. */
+  let ignored = 0;
   /** L17-02 / L18-03 : images importées, sans détection automatique des données personnelles. */
   let imported = 0;
   const pendingSteps: number[] = [];
@@ -71,14 +74,16 @@ export function gdprSummary(
     if (Array.isArray(s.before_blurs)) blurred += s.before_blurs.length;
     const pii = (s.element_meta as { pii?: Array<{ blurred?: boolean }> } | null)?.pii;
     if (!Array.isArray(pii)) return;
-    const off = pii.filter((p) => !p.blurred).length;
-    blurred += pii.length - off;
+    blurred += pii.filter((p) => p?.blurred).length;
+    // ED-01 : une donnée couverte par une zone de l'éditeur, ou ignorée par l'auteur, n'est plus en attente
+    ignored += ignoredDetections(s);
+    const off = openDetections(s).length;
     if (off) {
       pending += off;
       pendingSteps.push(i + 1);
     }
   });
-  return { blurred, pending, pendingSteps, imported, aiText };
+  return { blurred, pending, pendingSteps, ignored, imported, aiText };
 }
 
 export type GdprSummary = ReturnType<typeof gdprSummary>;
@@ -131,7 +136,7 @@ export function GdprDialog({
   /** Titre de la démo. */
   title: string;
   steps: (Pick<StepRow, 'blurs' | 'element_meta'> &
-    Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta' | 'before_blurs'>>)[];
+    Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta' | 'before_blurs' | 'original'>>)[];
   publicEnabled: boolean;
   onConfirm: (plan: PublishPlan) => void;
   onReview: (stepIndex: number) => void;

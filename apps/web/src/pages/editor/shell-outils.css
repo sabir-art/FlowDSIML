@@ -147,17 +147,6 @@
   text-transform: none;
   letter-spacing: 0;
 }
-/* De 1024 à 1279 px : le panneau passe au-dessus du canevas */
-@media (max-width: 1279px) {
-  .mk .ed-body > .ed-tool {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    right: 56px;
-    z-index: 5;
-    box-shadow: 0 16px 48px rgb(8 10 14 / 0.16);
-  }
-}
 /* Sections d'un bord à l'autre, séparées par un filet ; titres de 12 px en majuscules */
 .mk .ed-tool .sec {
   margin: 0 -16px;
@@ -179,11 +168,6 @@
   font: 600 12px var(--fd-font-sans);
   letter-spacing: 0.05em;
   text-transform: uppercase;
-}
-@media (max-width: 1279px) {
-  .mk .ed-body > .ed-tool {
-    right: 48px;
-  }
 }
 .mk .ed-tool .sp-panel > .sec,
 .mk .ed-tool .sp-panel > :first-child:not(.sec) + .sec {
@@ -364,11 +348,9 @@
 }
 
 /* ---- AGENT-01 §6.2 : poignée de largeur du panneau de l'assistant (bord gauche) ---- */
-/* Panneau posé dans la colonne (1 280 px et plus) : repère de la poignée ; superposé, il l'est déjà */
-@media (min-width: 1280px) {
-  .mk .ed-tool:has(> .ed-tool__grip) {
-    position: relative;
-  }
+/* Repère de la poignée */
+.mk .ed-tool:has(> .ed-tool__grip) {
+  position: relative;
 }
 /* Zone active de 12 px centrée sur la bordure ; trait de 2 px au survol, pendant le glisser et au focus */
 .mk .ed-tool__grip {

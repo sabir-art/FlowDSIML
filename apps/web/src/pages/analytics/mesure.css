@@ -1,0 +1,5 @@
+/* Fenêtre « Mesure des visites » : ouverte depuis Analytics et depuis Paramètres › Confidentialité */
+.an-measure__in {
+  display: grid;
+  gap: 16px;
+}

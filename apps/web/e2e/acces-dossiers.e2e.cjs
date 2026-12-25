@@ -121,14 +121,17 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     .first()
     .click();
   await page.getByRole('menuitem', { name: /Déplacer/ }).click();
-  await pick(page.getByRole('combobox', { name: /Déplacer/ }), FOLDER);
-  const confirm = page.getByRole('dialog').filter({ hasText: 'ne sera plus visible' });
-  await confirm.waitFor();
+  // Une seule fenêtre depuis le 25/12 : le choix du dossier prévient, et « Déplacer » confirme
+  const confirm = page.getByRole('dialog', { name: /^Déplacer/ });
+  await pick(confirm.getByRole('combobox'), FOLDER);
+  const warn = confirm.locator('.fd-help');
+  await warn.waitFor();
   ok(
-    /Cette démo ne sera plus visible pour 1 membre\./.test(sp(await confirm.innerText())),
-    'confirmation avant déplacement',
+    /Cette démo ne sera plus visible pour 1 membre\./.test(sp(await warn.innerText())) &&
+      !t.demos.some((d) => d.folder_id === FOLDER),
+    `dossier restreint : l’alerte s’affiche avant tout déplacement (${sp(await warn.innerText())})`,
   );
-  await confirm.getByRole('button', { name: 'Déplacer' }).click();
+  await confirm.getByRole('button', { name: 'Déplacer', exact: true }).click();
   await page.waitForTimeout(400);
   ok(
     t.demos.some((d) => d.folder_id === FOLDER),

@@ -153,7 +153,7 @@ const stateOf = (rows) => {
     await page.waitForSelector('.canvas-frame img');
     await page.getByRole('button', { name: 'Plus d’options' }).first().click();
     if (menuShot && SHOTS) await page.screenshot({ path: `${SHOTS}/${menuShot}${sfx}.png` });
-    await page.getByRole('menuitem', { name: 'Historique' }).click();
+    await page.getByRole('menuitem', { name: 'Historique de l’assistant' }).click();
     // Le menu « … » est refermé avant toute capture
     await page.getByRole('menu').waitFor({ state: 'hidden' });
     const panel = page.locator('[data-tool-panel="history"]');

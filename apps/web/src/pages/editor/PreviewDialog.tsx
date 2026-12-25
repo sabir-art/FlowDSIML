@@ -1,24 +1,34 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, ExternalLink, Monitor, Smartphone, X } from 'lucide-react';
 import type { Manifest } from '@flowdsiml/manifest';
 import { Button } from '@flowdsiml/ui';
 import { PLAYER_URL } from '../../lib/env';
+import { useVarCatalog } from '../../lib/varCatalog';
+import { PreviewSwitch, sampleValues, usePreviewMode } from './vars/varPreview';
 
 /**
  * Aperçu intégré (ED12) : le player réel dans une iframe, alimenté par postMessage avec le
  * manifeste brouillon. Message d'erreur si le player ne répond pas en 8 s.
+ * ED-04 : mêmes valeurs de variables que le canevas (Exemples ou Valeurs par défaut), avec le même sélecteur ; en
+ * changer garde l'étape affichée.
  */
 export function PreviewDialog({
   manifest,
+  variables,
   onClose,
   startQuiz = false,
   startStep,
+  note,
   onAddZone,
 }: {
   /** P1-1 : « Lire depuis ici » ouvre l'aperçu à cette étape (index à partir de 0). */
   startStep?: number;
   manifest: Manifest | null;
+  /** VE-01 : version publiée en lecture seule ; ce texte remplace celui du bandeau. */
+  note?: string;
+  /** Variables de l'espace, pour les exemples. */
+  variables: Parameters<typeof useVarCatalog>[0];
   onClose: () => void;
   /** F2 : « Tester le quiz » ouvre l'aperçu directement sur le quiz (tentatives non comptées). */
   startQuiz?: boolean;
@@ -31,6 +41,16 @@ export function PreviewDialog({
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [status, setStatus] = useState<'loading' | 'ready' | 'timeout'>('loading');
   const origin = new URL(PLAYER_URL).origin;
+  const catalog = useVarCatalog(variables);
+  const mode = usePreviewMode();
+  // Sans variable dans la démo, ni sélecteur ni mention : il n'y a rien à choisir
+  const withVars = useMemo(() => !!manifest && JSON.stringify(manifest).includes('{{'), [manifest]);
+  const samples = useMemo(
+    () => (withVars ? { previewWith: mode, values: sampleValues(catalog, mode) } : {}),
+    [withVars, catalog, mode],
+  );
+  const sent = useRef(samples);
+  sent.current = samples;
 
   useEffect(() => {
     const d = ref.current;
@@ -46,14 +66,14 @@ export function PreviewDialog({
       if (e.origin !== origin || e.source !== frame.current?.contentWindow) return;
       if ((e.data as { type?: string })?.type === 'fd:preview-ready') {
         frame.current?.contentWindow?.postMessage(
-          { type: 'fd:preview', manifest, startQuiz, startStep },
+          { type: 'fd:preview', manifest, startQuiz, startStep, note, ...sent.current },
           origin,
         );
         setStatus('ready');
       }
       // EXT-02 §3.3 : « Ajouter une zone » depuis l'encart « Aucune zone cliquable » de l'aperçu
       const d = e.data as { type?: string; stepId?: unknown };
-      if (d?.type === 'fd:preview-add-zone' && typeof d.stepId === 'string') onAddZone?.(d.stepId);
+      if (d?.type === 'fd:preview-add-zone' && typeof d.stepId === 'string' && !note) onAddZone?.(d.stepId);
     };
     addEventListener('message', onMsg);
     const timer = setTimeout(() => setStatus((s) => (s === 'loading' ? 'timeout' : s)), 8000);
@@ -61,12 +81,20 @@ export function PreviewDialog({
       removeEventListener('message', onMsg);
       clearTimeout(timer);
     };
-  }, [manifest, origin, device, startQuiz, startStep, onAddZone]);
+  }, [manifest, origin, device, startQuiz, startStep, note, onAddZone]);
+
+  // Autre choix de valeurs, lecteur déjà ouvert : il reçoit les valeurs et reste sur son étape
+  useEffect(() => {
+    if (status === 'ready')
+      frame.current?.contentWindow?.postMessage({ type: 'fd:preview-values', ...samples }, origin);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [samples, origin]);
 
   return (
     <dialog ref={ref} className="preview-dialog" onClose={onClose} aria-label={t('editor.preview')}>
       <header className="preview-bar" data-tip-side="bottom">
         <strong>{t('editor.preview')}</strong>
+        <PreviewSwitch visible={withVars} />
         <div className="segmented" role="group" aria-label={t('editor.previewDevice')}>
           <button type="button" aria-pressed={device === 'desktop'} onClick={() => setDevice('desktop')}>
             <Monitor size={15} aria-hidden="true" />

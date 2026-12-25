@@ -132,16 +132,24 @@ async function openPublish(page, id) {
 
     // Publication en un clic
     await primary.click();
-    // Recette D20 (P3) : un gluon de mots (U+2060) suit le trait d'union, « @domaine » ne se coupe pas
-    const toast = page.locator('[role="status"]', {
-      hasText: 'Démo publiée pour les adresses @ml-\u2060exemple.example.',
-    });
-    // Message bref : lu dès qu'il paraît, sans attendre que la page Partager ait fini de charger
-    await toast.attendreBrut({ timeout: 30000 });
+    // Lot E (25/12) : la boîte de réussite de Partager dit qui peut ouvrir la démo. Un gluon de mots (U+2060) suit le
+    // trait d'union, « @domaine » ne se coupe pas (recette D20)
+    const fait = page.locator('.shb-ok');
+    await fait.waitFor({ timeout: 30000 });
+    ok(
+      (await fait.innerText()).replace(/\s+/g, ' ').trim() ===
+        'Démo publiée ! Seules les adresses @ml-\u2060exemple.example peuvent l’ouvrir.' &&
+        (await page.locator('.toast').count()) === 0,
+      `réussite : le domaine est nommé, une seule fois (${await fait.innerText()})`,
+    );
+    ok(
+      (await page.locator('.shl-access small').innerText()) === 'Toute adresse @ml-\u2060exemple.example',
+      'carte d’accès : le domaine est nommé',
+    );
     const demo = s.tables.demos.find((d) => d.id === FIRST);
     ok(
       demo.status === 'published' && s.lastAck?.mode === 'domain' && !('reviewed' in (s.lastAck || {})),
-      `publiée en un clic, toast, journal sans case (${JSON.stringify(s.lastAck)})`,
+      `publiée en un clic, journal sans case (${JSON.stringify(s.lastAck)})`,
     );
 
     // Deuxième démo : défaut actuel

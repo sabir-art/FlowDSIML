@@ -3,7 +3,7 @@ import { useCallback, useRef } from 'react';
 /** Largeur du fondu (spec r109 A4). */
 const FADE = 24;
 /** Élément actif de la rangée : onglet, lien de la page ouverte ou choix d'un groupe. */
-const ACTIVE = '[aria-selected="true"], [aria-current="page"], [aria-checked="true"]';
+const ACTIVE = '[aria-selected="true"], [aria-current="page"], [aria-checked="true"], .an-more.is-active';
 
 /** Masque de la rangée : fondu de 24 px au bord où il reste du contenu caché (aucun, droite, gauche ou les deux). */
 export function fadeMask(start: boolean, end: boolean): string {
@@ -65,7 +65,7 @@ export function useScrollFade<T extends HTMLElement>() {
     mo.observe(el, {
       subtree: true,
       attributes: true,
-      attributeFilter: ['aria-selected', 'aria-current', 'aria-checked'],
+      attributeFilter: ['aria-selected', 'aria-current', 'aria-checked', 'class'],
     });
     stop.current = () => {
       el.removeEventListener('scroll', sync);

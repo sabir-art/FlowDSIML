@@ -99,6 +99,7 @@ export function NewDemoDialog({
   const [busy, setBusy] = useState(false);
   // Images choisies ou déposées : la démo n'est créée qu'avec « Créer la démo »
   const [images, setImages] = useState<File[]>([]);
+  const picked = type === 'captures' && images.length > 0;
   const [imageError, setImageError] = useState<string | null>(null);
   const pickImages = (list: File[]) => {
     const kept = orderImages(list);
@@ -247,7 +248,7 @@ export function NewDemoDialog({
               <button key="cancel-2" type="button" className="fd-btn" onClick={() => void leave(onClose)}>
                 {t('common.cancel')}
               </button>
-              {type === 'captures' && images.length > 0 && (
+              {picked && (
                 <button
                   type="button"
                   className="fd-btn fd-btn--primary"
@@ -368,8 +369,9 @@ export function NewDemoDialog({
         ) : (
           <>
             <ul ref={sources} className="nd-sources" aria-label={t('ctype.step2')}>
+              {/* Images choisies : la source est décidée, les autres disparaissent (« Retirer les images » les ramène) */}
               {/* r113 : extension pas encore publiée, la source n'est pas rendue (plus de « Bientôt ») */}
-              {(!extSoon || SHOW_SOON) && (
+              {!picked && (!extSoon || SHOW_SOON) && (
                 <li>
                   {extSoon ? (
                     // §18.4 : extension pas encore publiée : source visible, désactivée, « Bientôt »
@@ -431,7 +433,7 @@ export function NewDemoDialog({
                 </li>
               )}
               {/* r113 : pas de modèle HTML ni Sandbox pour l'instant, la source n'est pas rendue (plus de « Bientôt ») */}
-              {(type === 'captures' || SHOW_SOON) && (
+              {!picked && (type === 'captures' || SHOW_SOON) && (
                 <li>
                   {type === 'captures' ? (
                     <button type="button" className="nd-src" onClick={() => onTemplate(folder || null)}>
@@ -459,7 +461,7 @@ export function NewDemoDialog({
                   )}
                 </li>
               )}
-              {type === 'captures' && (
+              {type === 'captures' && !picked && (
                 <li className="nd-ai">
                   <button
                     type="button"
@@ -492,7 +494,7 @@ export function NewDemoDialog({
                   )}
                 </li>
               )}
-              {type === 'captures' && !images.length && (
+              {type === 'captures' && !picked && (
                 // Retours client du 24/11 §7 : dernière ligne des sources, comme les autres choix
                 <li>
                   <button

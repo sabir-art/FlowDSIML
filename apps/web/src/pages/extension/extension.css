@@ -69,6 +69,10 @@
 }
 .mk .xt-hero__act {
   margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
 }
 /* r110 · r122 : textes de l'étape 4 du premier lancement, état de l'extension sur ce navigateur, « Ce qu'elle fait » */
 .mk .xt-sub {

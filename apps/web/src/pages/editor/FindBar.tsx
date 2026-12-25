@@ -111,9 +111,14 @@ export function FindBar({
   // Audit clavier n° 4 : Échap rend le focus à l'élément qui l'avait avant Ctrl F (retenu avant le focus du champ)
   useRestoreFocus();
   useEffect(() => input.current?.focus(), []);
+  // Le parent se redessine à chaque appel et refait la liste : on ne le prévient que si les nombres changent
+  const lastHits = useRef('{}');
   useEffect(() => {
     const hits: Record<number, number> = {};
     for (const m of matches) hits[m.stepIndex] = (hits[m.stepIndex] ?? 0) + 1;
+    const key = JSON.stringify(hits);
+    if (key === lastHits.current) return;
+    lastHits.current = key;
     onHits(hits);
   }, [matches]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => onHits({}), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -183,6 +188,7 @@ export function FindBar({
           className="input grow"
           value={q}
           aria-label={t('editor.find.query')}
+          placeholder={t('editor.find.query')}
           onChange={(e) => {
             setQ(e.target.value);
             setCur(0);
@@ -224,6 +230,7 @@ export function FindBar({
           value={by}
           disabled={readOnly}
           aria-label={t('editor.find.by')}
+          placeholder={t('editor.find.by')}
           onChange={(e) => setBy(e.target.value)}
         />
         <button

@@ -292,7 +292,6 @@ function VariableDrawer({
       icon={<Braces />}
       title={row ? t('vars.editTitle') : t('vars.new')}
       closeLabel={t('common.close')}
-      className="var-drawer"
       footer={
         <>
           <Button onClick={onClose}>{t('common.cancel')}</Button>

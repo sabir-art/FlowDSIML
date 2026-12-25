@@ -113,6 +113,9 @@ export function InviteDialog({
           : t('members.inviteStatus.failed');
 
   const sent = results.length > 0;
+  // Le bouton d'envoi disparaît avec le formulaire : le focus va au bilan qui le remplace
+  const [report, setReport] = useState<HTMLElement | null>(null);
+  useEffect(() => report?.focus(), [report]);
   return (
     <Modal
       open
@@ -145,7 +148,7 @@ export function InviteDialog({
       {sent ? (
         <>
           {undelivered.length ? (
-            <div className="fd-alert fd-alert--warning" role="alert">
+            <div ref={setReport} tabIndex={-1} className="fd-alert fd-alert--warning" role="alert">
               <Info aria-hidden="true" />
               <div className="fd-alert__body">
                 {undelivered.every((r) => r.status === 'rate_limit')
@@ -154,7 +157,9 @@ export function InviteDialog({
               </div>
             </div>
           ) : (
-            <p role="status">{t('members.sentBody', { count: results.length })}</p>
+            <p ref={setReport} tabIndex={-1} role="status">
+              {t('members.sentBody', { count: results.length })}
+            </p>
           )}
           {/* Retours client du 24/11 §4 : une rangée par adresse, puis son lien dans un CopyField */}
           <ul className="inv-results">

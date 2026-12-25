@@ -1,12 +1,13 @@
 /**
  * PB-01 : bilan de la fenêtre Publier, replié sur une ligne (« Vérifications : 1 zone floutée · aucune détection
- * oubliée ») avec « Voir le détail ». Ce que personne n'a contrôlé (détection non floutée, image importée) le déplie
+ * oubliée ») avec « Voir le détail ». Ce que personne n'a contrôlé (détection non floutée, image importée, branchement à vérifier) le déplie
  * d'office et passe la ligne en attention.
  */
 import { useId, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import {
   Database,
+  Eye,
   EyeOff,
   ImageUp,
   MessageSquareLock,
@@ -34,7 +35,7 @@ export function PublishChecks({
 }) {
   const { t } = useTranslation();
   const id = useId();
-  const attention = sum.pending > 0 || sum.imported > 0;
+  const attention = sum.pending > 0 || sum.imported > 0 || branchWarnings.length > 0;
   const [choice, setChoice] = useState<boolean | null>(null);
   const open = choice ?? attention;
   const parts = [
@@ -94,6 +95,12 @@ export function PublishChecks({
               t('editor.gdpr.none')
             )}
           </li>
+          {sum.ignored > 0 && (
+            <li>
+              <Eye aria-hidden="true" />
+              {t('editor.gdpr.ignored', { count: sum.ignored })}
+            </li>
+          )}
           {sum.imported > 0 && (
             <li className="is-warning">
               <ImageUp aria-hidden="true" />

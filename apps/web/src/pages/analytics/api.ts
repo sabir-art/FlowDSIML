@@ -55,16 +55,19 @@ export const pathTitles = (wsId: string) =>
   supabase.from('paths').select('id, title').eq('workspace_id', wsId);
 
 // ----- Leads -----
-export const leadsOf = (wsId: string) =>
-  supabase
+/** Au plus par lecture (plafond de l'API). */
+export const LEADS_PAGE = 1000;
+export const leadsOf = (wsId: string, demoId: string, search: string, from = 0) => {
+  const q = supabase
     .from('leads')
     .select('*, demos(title)')
     .eq('workspace_id', wsId)
+    .eq('demo_id', demoId)
     .order('created_at', { ascending: false })
-    .limit(1000);
-export const countLeads = (wsId: string) =>
-  supabase.from('leads').select('id', { count: 'exact', head: true }).eq('workspace_id', wsId);
-export const deleteLead = (id: string) => supabase.from('leads').delete().eq('id', id);
+    .order('id')
+    .range(from, from + LEADS_PAGE - 1);
+  return search ? q.ilike('email', `%${search}%`) : q;
+};
 export const deleteLeads = (ids: string[]) => supabase.from('leads').delete().in('id', ids);
 
 // ----- Segments -----

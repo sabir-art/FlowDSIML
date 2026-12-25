@@ -3,7 +3,8 @@
  * la détection et les textes de l'étape 4 du premier lancement).
  *  - extension absente : puce des navigateurs, « Installez l’extension », « Pas encore installée sur ce navigateur »,
  *    « Ce qu’elle fait » (3 lignes) ; « Installer l’extension » vers la boutique si un lien est configuré
- *    (VITE_EXTENSION_URL), sinon une phrase selon le rôle et « Écrire au support » (r109 C2) ; plus de « Bientôt » ;
+ *    (VITE_EXTENSION_URL), sinon « Extension TutoClick », « Importer des images » et, si l'espace a un lien de support,
+ *    « Demander l'extension » pour qui l'administre (lot B du 25/12) ; plus de « Bientôt » ;
  *    la page passe seule à l'état installé quand l'extension se déclare (relue toutes les 2 s) ;
  *  - extension présente : « Installée sur ce navigateur · version … », « Démarrer une capture », l'aide, trois faits
  *    (version, dernière capture, raccourci) et « Bien capturer ».
@@ -11,14 +12,15 @@
  */
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { avecLien } = require('./_lien-extension.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 const WIDTH = Number(process.env.WIDTH || 1440);
-// r109 C2 : sans lien d'installation, le texte dépend du rôle
-const ADMIN_TEXT =
-  'Le lien d’installation n’est pas encore disponible pour votre espace. Écrivez-nous pour le recevoir.';
-const MEMBER_TEXT = 'Votre administrateur vous donnera le lien d’installation.';
+// Lot B (25/12) : sans lien d'installation, la phrase et l'import d'images prennent le relais
+const SANS_LIEN =
+  'L’extension TutoClick n’est pas encore disponible pour votre espace. En attendant, importez vos captures d’écran.';
+const LECTEUR = 'L’extension TutoClick n’est pas encore disponible pour votre espace.';
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 
 (async () => {
@@ -28,8 +30,10 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
     if (!c) process.exitCode = 1;
   };
-  const open = async (prepare = () => {}) => {
-    const page = await (await themedContext(b, { viewport: { width: WIDTH, height: 900 } })).newPage();
+  const open = async (prepare = () => {}, lien = false) => {
+    const ctx = await themedContext(b, { viewport: { width: WIDTH, height: 900 } });
+    if (lien) await avecLien(ctx);
+    const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
     const state = seed();
     prepare(state);
@@ -44,9 +48,9 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   const noScroll = (page) =>
     page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
 
-  // ===== Extension absente =====
+  // ===== Extension absente, lien de la boutique réglé (cas du site en ligne) =====
   {
-    const { page, state } = await open();
+    const { page, state } = await open(undefined, true);
     const hero = page.locator('.xt-hero');
     await hero.waitFor();
     ok(
@@ -70,25 +74,16 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       'r110 : plus de « Bientôt disponible » ni de futur',
     );
     const install = hero.getByRole('link', { name: /Installer l’extension/ });
-    if (await install.count()) {
-      ok(
-        (await install.getAttribute('target')) === '_blank' &&
-          /noopener/.test((await install.getAttribute('rel')) || '') &&
-          (await hero.locator('.fd-btn--primary').count()) === 1 &&
-          (await install.evaluate((el) =>
-            [...el.querySelectorAll('svg')].map((x) => x.getAttribute('class')).join(' '),
-          )) === 'lucide lucide-arrow-up-right' &&
-          /^Épinglez-la/.test(await hero.locator('.xt-help').innerText()),
-        'lien configuré : « Installer l’extension », vers la boutique dans un nouvel onglet, puis « Épinglez-la… »',
-      );
-    } else {
-      ok(
-        (await page.getByRole('link', { name: /Installer/ }).count()) === 0 &&
-          (await hero.locator('.xt-help').innerText()) === ADMIN_TEXT &&
-          (await hero.locator('.fd-btn').count()) === 0,
-        'sans lien configuré, propriétaire sans support : la phrase, aucun bouton',
-      );
-    }
+    ok(
+      (await install.getAttribute('target')) === '_blank' &&
+        /noopener/.test((await install.getAttribute('rel')) || '') &&
+        (await hero.locator('.fd-btn--primary').count()) === 1 &&
+        (await install.evaluate((el) =>
+          [...el.querySelectorAll('svg')].map((x) => x.getAttribute('class')).join(' '),
+        )) === 'lucide lucide-arrow-up-right' &&
+        /^Épinglez-la/.test(await hero.locator('.xt-help').innerText()),
+      'lien configuré : « Installer l’extension », vers la boutique dans un nouvel onglet, puis « Épinglez-la… »',
+    );
     ok(
       (await hero.locator('.xt-ill img').count()) === 0,
       'illustration maison (aucune capture de la boutique)',
@@ -116,7 +111,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await page.context().close();
   }
 
-  // ===== r109 C2 : sans lien d'installation, selon le rôle, avec et sans lien de support =====
+  // ===== Lot B : sans lien d'installation, selon le rôle, avec et sans lien de support =====
   for (const role of ['owner', 'admin', 'editor', 'viewer'])
     for (const contact of ['support@acme.example', 'https://aide.acme.example/', null]) {
       const { page } = await open((s) => {
@@ -126,29 +121,29 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       const hero = page.locator('.xt-hero');
       await hero.waitFor();
       const label = `${role}, support ${contact ?? 'non renseigné'}`;
-      // Lien de la boutique configuré : rien ne change, quel que soit le rôle
-      if (await hero.getByRole('link', { name: /Installer l’extension/ }).count()) {
-        ok(
-          (await hero.getByRole('link', { name: 'Écrire au support' }).count()) === 0,
-          `${label} : lien configuré, pas de « Écrire au support »`,
-        );
-        await page.context().close();
-        continue;
-      }
       const admin = role === 'owner' || role === 'admin';
-      const text = await hero.locator('.xt-help').innerText();
-      const btn = hero.getByRole('link', { name: 'Écrire au support' });
-      const href = (await btn.count()) ? await btn.getAttribute('href') : null;
+      const ask = hero.getByRole('link', { name: 'Demander l’extension' });
+      const href = (await ask.count()) ? await ask.getAttribute('href') : null;
+      const imports = hero.getByRole('link', { name: 'Importer des images' });
       ok(
-        text === (admin ? ADMIN_TEXT : MEMBER_TEXT) &&
+        (await hero.getByRole('heading', { name: 'Extension TutoClick' }).count()) === 1 &&
+          (await hero.locator('.xt-sub').innerText()) === (role === 'viewer' ? LECTEUR : SANS_LIEN) &&
+          (await imports.count()) === (role === 'viewer' ? 0 : 1) &&
+          !/Écrivez-nous|Installez|Pas encore installée/.test(await hero.innerText()) &&
           (admin && contact
             ? href.startsWith(contact.startsWith('https:') ? contact : `mailto:${contact}`)
             : href === null),
-        `${label} : ${text} (bouton : ${href ?? 'aucun'})`,
+        `${label} : « Extension TutoClick », import ${role === 'viewer' ? 'absent' : 'proposé'}, demande ${href ?? 'absente'}`,
       );
       ok(await noScroll(page), `${label} : pas de défilement horizontal`);
       if (contact?.includes('@') && (role === 'owner' || role === 'editor'))
         await shot(page, `extension-sans-lien-${role}`);
+      if (role === 'owner' && contact === null) {
+        await imports.click();
+        const d = page.locator('dialog.new-demo-dialog[open]');
+        await d.getByRole('group', { name: 'Importer des images' }).waitFor();
+        ok(true, '« Importer des images » ouvre « Nouvelle démo » sur l’import');
+      }
       await page.context().close();
     }
 

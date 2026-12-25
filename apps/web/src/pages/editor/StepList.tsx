@@ -1,3 +1,5 @@
+import { useRemoveStep } from './useRemoveStep';
+import { openDetections } from './detections';
 import { ImportNotice, noteImport } from './ImportNotice';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useVarText } from './vars/varPreview';
@@ -190,23 +192,16 @@ export function StepList({
     if (c.step.html_live_path) toast(t('editor.import.inert', { count: 1 }));
   };
   const duplicateStep = async (s: StepRow, i: number) => {
-    const made = await editor.pasteStep(snapshot(s), i);
+    const made = await editor.pasteStep(snapshot(s), i, 'duplicate');
     if (!made) return;
     onSelect(i + 1);
     setAnnounce(t('editor.stepMenu.duplicated', { n: i + 2 }));
     if (s.html_live_path) toast(t('editor.import.inert', { count: 1 }));
   };
-  /** Suppression sans confirmation : elle s'annule depuis le toast pendant 6 s. */
+  /** Suppression sans confirmation : elle s'annule depuis la notification pendant 6 s, et avec Ctrl Z. */
+  const remove = useRemoveStep(editor, onSelect);
   const removeStep = async (s: StepRow, i: number) => {
-    const snap = snapshot(s);
-    await editor.deleteStep(s.id);
-    onSelect(Math.max(0, Math.min(i, editor.steps.length - 2)));
-    setAnnounce(t('editor.stepMenu.deleted', { n: i + 1 }));
-    toast(t('editor.stepMenu.deletedToast'), {
-      label: t('common.undo'),
-      durationMs: 6000,
-      onClick: () => void live.current.pasteStep(snap, i - 1).then((made) => made && onSelect(i)),
-    });
+    if (await remove(s.id, i)) onSelect(Math.max(0, Math.min(i, editor.steps.length - 2)));
   };
   const cutStep = (s: StepRow, i: number) => {
     copyStepToClipboard(snapshot(s));
@@ -801,6 +796,7 @@ export function StepList({
                       <ImageOff aria-hidden="true" className="th-missing" />
                     )}
                     <RailWho people={presence[s.id] ?? []} names={presenceNames} />
+                    <DetectBadge step={s} />
                     {!!findHits?.[i] && (
                       <span className="rail-hits">
                         <span aria-hidden="true">{findHits[i]}</span>
@@ -1004,6 +1000,19 @@ function StepBadges({
         </span>
       ))}
     </>
+  );
+}
+
+/** ED-01 : données repérées à la capture et encore lisibles, sur la vignette. */
+function DetectBadge({ step }: { step: StepRow }) {
+  const { t } = useTranslation();
+  const count = openDetections(step).length;
+  if (!count) return null;
+  const label = t('editor.detect.badge', { count });
+  return (
+    <span className="th-alert" role="img" aria-label={label} title={label}>
+      <TriangleAlert aria-hidden="true" />
+    </span>
   );
 }
 

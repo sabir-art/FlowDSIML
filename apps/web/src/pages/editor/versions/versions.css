@@ -1,0 +1,61 @@
+/* VE-01 : panneau « Versions publiées » (même gabarit que l'Historique de l'assistant) */
+.vs-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 13px;
+}
+.vs-draft {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-control-sm);
+  background: var(--fd-color-surface-sunken);
+}
+.vs-panel .vs-draft h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.vs-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--fd-color-border);
+}
+.vs-row:first-child {
+  border-top: 0;
+}
+/* « Revenir à cette version » : sous le texte et « Voir », son libellé reste entier */
+.vs-row__do {
+  flex-basis: 100%;
+}
+.vs-row__tx {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.vs-row__tx b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.vs-row__tx > span {
+  color: var(--fd-color-text-muted);
+}

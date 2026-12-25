@@ -1380,6 +1380,7 @@ export type Database = {
       };
       demo_versions: {
         Row: {
+          access_mode: string | null;
           demo_id: string;
           id: string;
           manifest: NonNullable<Json>;
@@ -1391,6 +1392,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          access_mode?: string | null;
           demo_id: string;
           id?: string;
           manifest: NonNullable<Json>;
@@ -1401,6 +1403,7 @@ export type Database = {
           workspace_id: string;
         };
         Update: {
+          access_mode?: string | null;
           demo_id?: string;
           id?: string;
           manifest?: NonNullable<Json>;
@@ -5213,6 +5216,19 @@ export type Database = {
       };
       demo_step_counts: { Args: { p_ws: string }; Returns: Json };
       demo_text: { Args: { p_demo: string }; Returns: string };
+      demo_versions_list: {
+        Args: { p_demo: string };
+        Returns: {
+          access_mode: string;
+          id: string;
+          number: number;
+          online: boolean;
+          published_at: string;
+          published_by: string;
+          restorable: boolean;
+          steps: number;
+        }[];
+      };
       demo_visible: { Args: { p_demo: string }; Returns: boolean };
       demo_visible_to: { Args: { p_demo: string; p_user: string }; Returns: boolean };
       demo_workspace: { Args: { p_demo: string }; Returns: string };
@@ -5479,6 +5495,7 @@ export type Database = {
       purge_console: { Args: Record<PropertyKey, never>; Returns: undefined };
       purge_deleted_steps: { Args: Record<PropertyKey, never>; Returns: number };
       purge_demo_access: { Args: Record<PropertyKey, never>; Returns: undefined };
+      purge_kept_drafts: { Args: Record<PropertyKey, never>; Returns: number };
       purge_learners: { Args: Record<PropertyKey, never>; Returns: number };
       purge_old_events: { Args: Record<PropertyKey, never>; Returns: number };
       purge_present: { Args: Record<PropertyKey, never>; Returns: undefined };
@@ -5500,8 +5517,10 @@ export type Database = {
       resolve_demo_address: { Args: { p_address: string }; Returns: string };
       resolve_share_link: { Args: { p_token: string }; Returns: Json };
       restore_agent_action: { Args: { p_log: number; p_replace?: boolean }; Returns: Json };
+      restore_draft: { Args: { p_kept: string }; Returns: Json };
       restore_original_sizes: { Args: { p_demo: string }; Returns: number };
       restore_step: { Args: { p_step: string }; Returns: boolean };
+      restore_version: { Args: { p_version: string }; Returns: Json };
       revoke_api_key: { Args: { p_id: string }; Returns: undefined };
       sandbox_live_allowed: { Args: { p_ws: string }; Returns: boolean };
       sandbox_ok: { Args: { v: Json }; Returns: boolean };

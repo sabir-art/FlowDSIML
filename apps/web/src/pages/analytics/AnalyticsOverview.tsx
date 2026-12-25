@@ -48,7 +48,8 @@ export function Overview({
   metric: KpiKey;
   onMetric: (k: KpiKey) => void;
   days: number;
-  onWiden: () => void;
+  /** Absent s'il n'existe pas de données plus anciennes. */
+  onWiden?: () => void;
   demo: string;
   demos: Array<{ id: string; title: string }>;
   ret: Returning | null;
