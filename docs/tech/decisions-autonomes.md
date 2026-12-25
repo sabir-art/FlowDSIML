@@ -3972,3 +3972,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   dans l'enregistrement vivant (aucun encart « Lire la vidéo » pour le second). Cas jugé rare. La copie fixe n'a pas cette
   limite : chaque cadre y est relié à sa propre copie.
 
+## 25 décembre 2026 : quiz et formations (QZ-01, QZ-02, FO-01)
+
+- QZ-02 : le quiz s'enregistre tout seul, il n'y a pas de bouton « Enregistrer ». Les erreurs masquées s'affichent donc à la sortie du
+  champ, au passage à une autre question ou à « Tester le quiz ». Une question déjà enregistrée incomplète les montre dès
+  l'ouverture : c'est là qu'arrive une personne dont la publication est bloquée.
+- QZ-02 : la pastille « Question incomplète » de la liste reste dès l'ajout. Elle dit un état, pas une erreur de saisie.
+- FO-01 : l'onglet Structures n'avait aucun message à vide ; il en a un, qui cite son bouton (« Ajouter », et non « + »).

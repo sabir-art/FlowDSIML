@@ -200,6 +200,30 @@
   height: 18px;
   accent-color: var(--fd-color-success);
 }
+/* QZ-01 : sur téléphone, le champ prend la ligne ; « Bonne réponse » et la corbeille passent dessous, à droite */
+@media (max-width: 479px) {
+  .quiz-answer {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .quiz-answer > .fd-input {
+    min-height: 44px;
+  }
+  .quiz-answer__grip ~ .fd-input {
+    flex-basis: calc(100% - 26px);
+  }
+  .quiz-answer > .fd-input:nth-child(2) {
+    flex-basis: 100%;
+  }
+  .quiz-answer__correct {
+    min-height: 44px;
+    margin-left: auto;
+  }
+  .quiz-answer > .fd-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
 .quiz-empty {
   display: grid;
   justify-items: center;

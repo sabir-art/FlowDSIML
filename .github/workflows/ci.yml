@@ -596,6 +596,12 @@ jobs:
       - name: 'Éditeur à 390 px : barre retour, titre, Partager ; avis en encart (LOT3-01)'
         if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/editeur-390.e2e.cjs
+      - name: 'Quiz : questions, erreurs à la sortie du champ, réponses à 390 px (F2, QZ-01, QZ-02) ; formations et structures (L13-07, FO-01)'
+        if: ${{ !cancelled() && matrix.shard == 5 }}
+        run: |
+          set -o pipefail
+          cd apps/web && (node e2e/quiz-editor.e2e.cjs && node e2e/learners-manage.e2e.cjs) | tee /tmp/e2e-quiz-formations.log
+          ! grep '^NOT OK' /tmp/e2e-quiz-formations.log
       - name: 'Page vivante qui demande une connexion : copie fixe à la place (r076)'
         if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/repli-connexion.e2e.cjs

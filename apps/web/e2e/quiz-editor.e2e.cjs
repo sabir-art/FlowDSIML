@@ -34,12 +34,32 @@ const { slide } = require('./_slider.cjs');
   await page.waitForSelector('#qz-prompt');
   ok(state.tables.quiz_questions.length === 1, 'question créée');
   ok((await page.locator('.quiz-list__dot').count()) === 1, 'question incomplète signalée dans la liste');
+  // QZ-02 : aucun champ en erreur à l'ajout ; l'erreur vient à la sortie d'un champ resté vide
+  const erreurs = () => page.locator('.quiz-question .field-error').allTextContents();
+  /** Messages affichés, une fois leur nombre atteint (3 s au plus) ; en trop ou en moins, la comparaison échoue. */
+  const attendues = async (n) => {
+    const fin = Date.now() + 3000;
+    while ((await erreurs()).length !== n && Date.now() < fin) await page.waitForTimeout(50);
+    return erreurs();
+  };
   ok(
-    (await page.locator('.field-error').first().textContent()) === 'La question est vide.',
-    'erreur « La question est vide. »',
+    (await erreurs()).length === 0 &&
+      (await page.locator('.quiz-question [aria-invalid="true"]').count()) === 0,
+    'QZ-02 : question ajoutée, champs neutres',
+  );
+  const answers = page.locator('.quiz-answer > .fd-input');
+  await answers.nth(0).click();
+  ok(
+    (await attendues(1)).join() === 'La question est vide.' &&
+      (await page.locator('#qz-prompt').getAttribute('aria-invalid')) === 'true',
+    'QZ-02 : question quittée vide, « La question est vide. » seulement',
+  );
+  await page.keyboard.press('Tab');
+  ok(
+    (await attendues(2)).join('|') === 'La question est vide.|Une réponse est vide.',
+    'QZ-02 : réponse quittée vide au clavier, « Une réponse est vide. »',
   );
   await page.fill('#qz-prompt', 'Où créer un rendez-vous ?');
-  const answers = page.locator('.quiz-answer > .fd-input');
   await answers.nth(0).fill('Dans l’agenda');
   await answers.nth(1).fill('Dans les paramètres');
   await page.waitForTimeout(900);
@@ -52,6 +72,15 @@ const { slide } = require('./_slider.cjs');
         c.body?.prompt === 'Où créer un rendez-vous ?',
     ),
     'énoncé enregistré',
+  );
+  // Réponse ajoutée : neutre, et le clic qui quitte le champ vide atteint son bouton malgré le message qui apparaît
+  await page.getByRole('button', { name: 'Ajouter une réponse' }).click();
+  ok((await erreurs()).length === 0, 'QZ-02 : réponse ajoutée, aucun message');
+  await answers.nth(2).click();
+  await page.getByRole('button', { name: 'Supprimer la réponse 3' }).click();
+  ok(
+    (await answers.count()) === 2 && (await erreurs()).length === 0,
+    'QZ-02 : le clic qui quitte le champ vide supprime bien la réponse',
   );
   // Choix multiples puis retour en choix unique : la première bonne réponse est gardée
   await page.getByRole('button', { name: 'Choix multiples' }).click();
@@ -110,6 +139,50 @@ const { slide } = require('./_slider.cjs');
   ok(
     (await page.locator('.publish-error').textContent()).includes('La question 2 du quiz est incomplète'),
     'publication bloquée : question 2',
+  );
+  // Retour sur le quiz : la question laissée incomplète montre son erreur tout de suite
+  await page.goto(`${APP}/#/demos/${DEMO}/quiz`);
+  await page.locator('.quiz-list__item').nth(1).click();
+  ok(
+    (await attendues(1)).join() === 'La question est vide.',
+    'QZ-02 : question enregistrée incomplète, erreur visible à l’ouverture',
+  );
+  await page.locator('.quiz-list__item').nth(0).click();
+
+  // ===== QZ-01 : réponses à 390 px (Choix unique, puis Vrai / Faux sans poignée) =====
+  await page.setViewportSize({ width: 390, height: 844 });
+  const lignes = () =>
+    page.locator('.quiz-answer').evaluateAll((els) =>
+      els.map((el) => {
+        const r = (q) => el.querySelector(q)?.getBoundingClientRect();
+        const champ = r(':scope > .fd-input');
+        const bonne = r('.quiz-answer__correct');
+        const corbeille = r(':scope > .fd-btn');
+        const droite = el.getBoundingClientRect().right - (corbeille ?? bonne).right;
+        return {
+          champ: Math.round(champ.width),
+          cibles: [champ, bonne, corbeille].filter(Boolean).map((x) => Math.round(x.height)),
+          dessous: bonne.top >= champ.bottom && (!corbeille || corbeille.top >= champ.bottom),
+          droite: Math.round(droite),
+        };
+      }),
+    );
+  for (const [nom, i] of [
+    ['Choix unique', 0],
+    ['Vrai / Faux', 1],
+  ]) {
+    await page.locator('.quiz-list__item').nth(i).click();
+    const l = await lignes();
+    ok(
+      l.length === 2 &&
+        l.every((x) => x.champ >= 240 && x.dessous && x.droite <= 16 && x.cibles.every((h) => h >= 44)),
+      `QZ-01 390 px, ${nom} : champ de 240 px au moins, le reste dessous à droite, cibles de 44 px (${JSON.stringify(l)})`,
+    );
+    if (SHOTS) await page.locator('.quiz-answers').screenshot({ path: `${SHOTS}/qz-01${sfx}-${i}.png` });
+  }
+  ok(
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    'QZ-01 : aucun débordement horizontal à 390 px',
   );
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();

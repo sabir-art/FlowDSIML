@@ -24,6 +24,7 @@ import { PreviewDialog } from '../PreviewDialog';
 import { asAnswers, asSettings, type DemoSettings, type QuestionRow, type QuizAnswer } from '../types';
 import { convertAnswers, isOpenType, newAnswerId, questionErrors } from '../quizValidation';
 import { QuizStats } from './QuizStats';
+import { useFreshFields, type FreshFields } from './useFreshFields';
 import { useToast } from '../../../components/Toast';
 import '../editor.css';
 import './quiz.css';
@@ -51,6 +52,7 @@ export function QuizEditorPage() {
   const { can, current: ws } = useWorkspace();
   const readOnly = !can('demo.edit');
   const [current, setCurrent] = useState(0);
+  const fields = useFreshFields();
   const [previewManifest, setPreviewManifest] = useState<Manifest | null>(null);
   const restoreQuiz = useRestoreNotice(
     editor,
@@ -71,14 +73,16 @@ export function QuizEditorPage() {
   const curIndex = cur ? qs.indexOf(cur) : -1;
 
   async function add() {
-    const row = await editor.addQuestion({
-      type: 'single',
-      answers: [
-        { id: newAnswerId(), label: '', correct: true },
-        { id: newAnswerId(), label: '', correct: false },
-      ],
-    });
-    if (row) setCurrent(qs.length);
+    const answers = [
+      { id: newAnswerId(), label: '', correct: true },
+      { id: newAnswerId(), label: '', correct: false },
+    ];
+    const row = await editor.addQuestion({ type: 'single', answers });
+    if (row) {
+      fields.settleAll();
+      fields.add(row.id, ...answers.map((a) => a.id));
+      setCurrent(qs.length);
+    }
     setTimeout(() => document.getElementById('qz-prompt')?.focus(), 0);
   }
 
@@ -110,6 +114,7 @@ export function QuizEditorPage() {
             icon={<Play />}
             disabled={!qs.length}
             onClick={async () => {
+              fields.settleAll();
               await editor.flush();
               setPreviewManifest(buildDraftManifest(editor, ws?.name ?? ''));
             }}
@@ -141,7 +146,10 @@ export function QuizEditorPage() {
         <QuestionList
           editor={editor}
           current={curIndex}
-          onSelect={setCurrent}
+          onSelect={(i) => {
+            if (i !== curIndex) fields.settleAll();
+            setCurrent(i);
+          }}
           onAdd={add}
           readOnly={readOnly}
         />
@@ -150,7 +158,14 @@ export function QuizEditorPage() {
           aria-label={cur ? t('editor.quiz.question', { n: curIndex + 1 }) : undefined}
         >
           {cur ? (
-            <QuestionForm key={cur.id} editor={editor} q={cur} n={curIndex + 1} readOnly={readOnly} />
+            <QuestionForm
+              key={cur.id}
+              editor={editor}
+              fields={fields}
+              q={cur}
+              n={curIndex + 1}
+              readOnly={readOnly}
+            />
           ) : (
             <div className="quiz-empty">
               <span className="fd-icon-chip" aria-hidden="true">
@@ -303,11 +318,13 @@ function QuestionList({
 
 function QuestionForm({
   editor,
+  fields,
   q,
   n,
   readOnly,
 }: {
   editor: DemoEditor;
+  fields: FreshFields;
   q: QuestionRow;
   n: number;
   readOnly: boolean;
@@ -318,6 +335,10 @@ function QuestionForm({
   const type = q.type as QType;
   const mode = asSettings(editor.demo!.settings).quiz?.mode === 'survey' ? 'survey' : 'quiz';
   const errs = questionErrors({ prompt: q.prompt, answers, type: q.type }, mode);
+  // QZ-02 : pas d'erreur « vide » sur un champ que la personne n'a pas encore quitté
+  if (fields.fresh.has(q.id)) delete errs.prompt;
+  if (errs.answers === 'errAnswerEmpty' && answers.every((a) => a.label.trim() || fields.fresh.has(a.id)))
+    delete errs.answers;
   const open = isOpenType(type);
   const toast = useToast();
   const set = (patch: Partial<QuestionRow>) => editor.updateQuestion(q.id, patch);
@@ -327,6 +348,7 @@ function QuestionForm({
   function setType(to: QType) {
     if (to === type) return;
     const r = convertAnswers(answers, to, { true: t('editor.quiz.true'), false: t('editor.quiz.false') });
+    fields.add(...r.answers.filter((a) => !a.label).map((a) => a.id));
     set({ type: to, answers: r.answers as unknown as QuestionRow['answers'] });
     // F2-01 : simple toast au passage de Choix multiples à Choix unique, pas de bandeau
     if (r.trimmed) toast(t('editor.quiz.typeTrimmed'));
@@ -375,6 +397,7 @@ function QuestionForm({
           aria-invalid={errs.prompt ? true : undefined}
           aria-describedby={errs.prompt ? `${id}-perr` : undefined}
           onChange={(e) => set({ prompt: e.target.value })}
+          onBlur={() => fields.leave(q.id)}
         />
         {errs.prompt && (
           <p id={`${id}-perr`} className="field-error">
@@ -416,6 +439,7 @@ function QuestionForm({
                 onChange={(e) =>
                   setAnswers(answers.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))
                 }
+                onBlur={() => fields.leave(a.id)}
               />
               {mode === 'quiz' && (
                 <label className="quiz-answer__correct">
@@ -452,7 +476,11 @@ function QuestionForm({
           <Button
             size="sm"
             icon={<Plus />}
-            onClick={() => setAnswers([...answers, { id: newAnswerId(), label: '', correct: false }])}
+            onClick={() => {
+              const a = { id: newAnswerId(), label: '', correct: false };
+              fields.add(a.id);
+              setAnswers([...answers, a]);
+            }}
           >
             {t('editor.quiz.addAnswer')}
           </Button>
