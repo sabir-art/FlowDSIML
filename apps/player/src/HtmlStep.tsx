@@ -2,7 +2,7 @@ import { openExternal } from './openExternal';
 import { mediaPublicUrl } from './config';
 import type { ComponentChildren } from 'preact';
 import { Info, MousePointerClick, Plus } from 'lucide-preact';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { hasHtmlMask } from '@flowdsiml/core';
 import type { Rect, SandboxSettings, Step } from '@flowdsiml/manifest';
 import {
@@ -68,6 +68,9 @@ const readZones = () => {
     return false;
   }
 };
+/** La ligne « telle qu'à la capture » a été annoncée : une fois par visite, pas à chaque page. */
+let asisSaid = false;
+
 export function HtmlStep({
   step,
   t,
@@ -149,6 +152,8 @@ export function HtmlStep({
    */
   const [fellBack, setFellBack] = useState(false);
   const fellBackRef = useRef(false);
+  /** Le visiteur était dans la page (clavier) quand sa copie fixe l'a remplacée : il y reste. */
+  const keepFocus = useRef(false);
   /** Copie fixe de l'étape, lue une seule fois (repli, ou page sans enregistrement vivant). */
   const fixedRef = useRef<Promise<string> | null>(null);
   /** Texte de la copie fixe, comparé à chaque mesure de la page vivante : lu une seule fois. */
@@ -225,6 +230,7 @@ export function HtmlStep({
   const fallBack = useCallback(() => {
     if (fellBackRef.current) return;
     fellBackRef.current = true;
+    keepFocus.current = phaseRef.current === 'live' && document.activeElement === frame.current;
     phaseRef.current = 'fixed';
     isLiveRef.current = false;
     setPhase('fixed');
@@ -235,6 +241,11 @@ export function HtmlStep({
     // Encarts vidéo de passage : gris, puisque la copie fixe reste
     frame.current?.contentWindow?.postMessage({ fd: 1, t: 'stay' } satisfies ToFrame, '*');
   }, []);
+  useLayoutEffect(() => {
+    if (phase !== 'fixed' || !keepFocus.current) return;
+    keepFocus.current = false;
+    frame.current?.focus({ preventScroll: true });
+  }, [phase]);
   /** r076 : la page vivante a rendu l'écran : elle prend la place de la copie fixe, sans recharger. */
   const goLive = useCallback(() => {
     if (phaseRef.current !== 'trial') return;
@@ -445,6 +456,15 @@ export function HtmlStep({
             setFailed(true);
           },
         );
+      } else if (m.t === 'blank') {
+        // Écran vide (morceau de l'application absent de la capture) : jamais un cadre blanc
+        if (phaseRef.current === 'live') fallBack();
+      } else if (m.t === 'health') {
+        // Page montrée trop tôt : l'application a remplacé l'écran capturé par une erreur avant tout geste du visiteur
+        if (phaseRef.current !== 'live' || !m.last || m.touched) return;
+        void fixedTextRef.current?.then((text) => {
+          if (phaseRef.current === 'live' && liveVerdict(m, text) === 'fixed') fallBack();
+        });
       } else if (m.t === 'video') {
         // Jamais sans geste : un clic dans un cadre active aussi le lecteur qui le contient, un script seul non
         if (isLiveRef.current && navigator.userActivation?.isActive) openVideo(m.id, null);
@@ -548,6 +568,13 @@ export function HtmlStep({
       : { fd: 1, t: 'target', clear: true };
     win.postMessage(msg, '*');
   }, [ready, targetKey, phase]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Spec vivant-repli §3 et §8 : page vivante qui n'a pas démarré, ou copie fixe imposée (contenu masqué)
+  const asis = !guided && (fellBack || !!h.fixed || hasHtmlMask(h.ops));
+  const asisRole = useRef(asisSaid ? undefined : ('status' as const));
+  useEffect(() => {
+    if (asis) asisSaid = true;
+  }, [asis]);
 
   const title = h.title || step.title || '';
   const frameStyle = {
@@ -706,9 +733,8 @@ export function HtmlStep({
         ) : (
           <span class="p-html-title" />
         )}
-        {/* Spec vivant-repli §3 et §8 : page vivante qui n'a pas démarré, ou copie fixe imposée (contenu masqué) */}
-        {(fellBack || h.fixed || hasHtmlMask(h.ops)) && (
-          <p class="p-html-asis" role="status">
+        {asis && (
+          <p class="p-html-asis" role={asisRole.current}>
             <span title={ht.asCapturedWhy}>
               <Info aria-hidden="true" />
             </span>

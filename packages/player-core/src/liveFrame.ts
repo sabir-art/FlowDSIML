@@ -23,7 +23,14 @@ import { dataBlock } from './liveData';
 import { LIVE_CHUNKS, type LiveChunk } from './liveChunks';
 import { LIVE_FRAMES, type LiveFrameDoc } from './liveFrames';
 import { LIVE_IDB } from './liveIdb';
-import { LIVE_CHILD_DELAY, LIVE_HEALTH_DELAY, LIVE_HEALTH_EVERY, LIVE_TEXT_MAX } from './liveHealth';
+import {
+  LIVE_CHILD_DELAY,
+  LIVE_HEALTH_DELAY,
+  LIVE_HEALTH_EVERY,
+  LIVE_TEXT_MAX,
+  LIVE_BLANK_EVERY,
+  LIVE_VISIBLE,
+} from './liveHealth';
 
 /** Script de la page. Dans le HTML, sa place est marquée par <script data-fd-script="id"></script>. */
 export interface LiveScript {
@@ -267,7 +274,7 @@ export const LIVE_SHIM = `(function () {
   W.addEventListener('pointerdown', touch, true);
   W.addEventListener('keydown', touch, true);
   function leaving(u) { if (touched) return; var x = abs(u); if (x && x.pathname !== startPath) away = true; }
-  var healthAt = 0;
+  var healthAt = 0, visible = ${LIVE_VISIBLE}, blanks = 0;
   function health() {
     healthAt += ${LIVE_HEALTH_EVERY};
     var last = healthAt >= ${LIVE_HEALTH_DELAY};
@@ -279,7 +286,7 @@ export const LIVE_SHIM = `(function () {
         if (!(n.parentNode && skip[n.parentNode.nodeName])) txt += ' ' + n.nodeValue;
     } catch (e) {}
     var n = notes();
-    post({ t: 'health', away: away, login: !!document.querySelector('input[type=password]'), text: txt.slice(0, ${LIVE_TEXT_MAX}), last: last, notes: n.notes, videos: n.videos });
+    post({ t: 'health', away: away, login: !!document.querySelector('input[type=password]'), text: txt.slice(0, ${LIVE_TEXT_MAX}), last: last, blank: !visible(), touched: touched, notes: n.notes, videos: n.videos });
     if (!last) setTimeout(health, ${LIVE_HEALTH_EVERY});
   }
   // Cadre capturé qui a une copie fixe : vide après le même délai, la page mère la montre (liveFrames.ts)
@@ -289,6 +296,8 @@ export const LIVE_SHIM = `(function () {
       P.postMessage({ fd: 1, t: 'empty' }, '*');
   }, ${LIVE_CHILD_DELAY});
   if (!D.child) setTimeout(health, ${LIVE_HEALTH_EVERY});
+  // Écran vide deux contrôles de suite, même après un clic du visiteur : le lecteur montre la copie fixe
+  if (!D.child) setInterval(function () { blanks = visible() ? 0 : blanks + 1; if (blanks === 2) post({ t: 'blank' }); }, ${LIVE_BLANK_EVERY});
 
   // ----- Navigation virtuelle -----
   function go(u, method) {

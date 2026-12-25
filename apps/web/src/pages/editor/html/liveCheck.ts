@@ -91,7 +91,8 @@ async function probe(liveUrl: string, fixedUrl: string, others: readonly string[
         const v = liveVerdict(m, fixedText);
         if (v === 'fixed') finish({ ...FINE, fixed: true, login: m.away || m.login === true, data });
         // Page vivante : on laisse le temps à un cadre d'arriver après le premier rendu
-        else if (v === 'live') rendered = true;
+        // Écran rendu puis perdu (morceau absent) : il ne compte plus
+        else rendered = v === 'live';
         if (rendered && (m.last || performance.now() - first >= LIVE_CHILD_DELAY))
           finish({ ...FINE, notes: m.notes ?? 0, videos: m.videos ?? 0 });
       }

@@ -128,6 +128,10 @@ export type FromFrame =
       login?: boolean;
       text: string;
       last: boolean;
+      /** Rien de visible à l'écran. */
+      blank?: boolean;
+      /** Le visiteur a déjà agi dans la page : son contenu peut avoir changé. */
+      touched?: boolean;
       notes?: number;
       videos?: number;
     }
@@ -137,6 +141,8 @@ export type FromFrame =
   | { fd: 1; t: 'videos'; ids: string[] }
   /** Page vivante arrêtée en quittant son document (coque, liveShell.ts) : la copie fixe la remplace. */
   | { fd: 1; t: 'gone' }
+  /** Page vivante dont l'écran reste vide : la copie fixe la remplace. */
+  | { fd: 1; t: 'blank' }
   /**
    * Clic hors d'une zone cliquable. ext : lien externe désactivé (« Ce lien mène hors de la démo. ») ;
    * empty : clic dans le vide (ni lien ni bouton de la page d'origine).
@@ -236,6 +242,8 @@ export function parseFromFrame(data: unknown): FromFrame | null {
             ...(m.login === true ? { login: true } : {}),
             text: m.text as string,
             last: m.last === true,
+            ...(m.blank === true ? { blank: true } : {}),
+            ...(m.touched === true ? { touched: true } : {}),
             ...(num(m.notes) && (m.notes as number) > 0 ? { notes: Math.floor(m.notes as number) } : {}),
             ...(num(m.videos) && (m.videos as number) > 0 ? { videos: Math.floor(m.videos as number) } : {}),
           }
@@ -264,6 +272,8 @@ export function parseFromFrame(data: unknown): FromFrame | null {
           : { fd: 1, t: 'unlinked' };
     case 'gone':
       return { fd: 1, t: 'gone' };
+    case 'blank':
+      return { fd: 1, t: 'blank' };
     case 'zones-key':
       return { fd: 1, t: 'zones-key' };
     case 'zones':

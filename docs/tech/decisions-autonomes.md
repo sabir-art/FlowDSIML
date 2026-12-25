@@ -4265,3 +4265,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - `security definer` : les membres n'ont pas le droit d'écrire `demos.updated_at`. Une seule écriture par transaction.
 - Pas de rattrapage des démos existantes : leur date reste celle d'avant.
 - Tests : `contenu_date_la_demo.test.sql`, `e2e/statut-modifiee.e2e.cjs`.
+
+## Page vivante vide ou cassée : retour à la copie fixe (25/12, demande du chef)
+
+- Avant, le lecteur jugeait une page vivante sur le texte présent dans son document, une fois. Quatre cas laissaient un écran
+  blanc : écran effacé quand un morceau de l'application manque, texte présent mais invisible, écran de peu de mots, page
+  vidée après un clic.
+- Maintenant, la page dit aussi si elle montre quelque chose (`LIVE_VISIBLE`). Vide, elle n'est pas montrée.
+- Décidé seul : une fois affichée, elle est surveillée chaque seconde. Vide deux fois de suite, même après un clic du visiteur,
+  la copie fixe la remplace, sans message (la ligne de `vivant-repli.md` §3 suffit). Le focus reste dans la page. La ligne
+  n'est annoncée aux lecteurs d'écran qu'une fois par visite (demande UX).
+- Décidé seul : une erreur qui remplace l'écran dans les 6 s, avant tout geste du visiteur, donne aussi la copie fixe. Après un
+  geste, un texte différent est normal : seul l'écran vide compte.
+- La vérification de l'éditeur (`liveCheck`) suit la même règle.
+- Tests : `e2e/vivant-vide.e2e.cjs` (aussi Firefox et WebKit en CI), `liveHealth.test.ts`.

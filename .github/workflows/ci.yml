@@ -1048,10 +1048,10 @@ jobs:
       - name: Page vivante (écritures, lectures, cadres, scripts à la demande, défilement)
         env:
           BROWSER: ${{ matrix.navigateur }}
-        # Les six tests tournent même si l'un échoue : le journal montre tout ce que ce moteur fait autrement
+        # Les sept tests tournent même si l'un échoue : le journal montre tout ce que ce moteur fait autrement
         run: |
           cd apps/web && rc=0
-          for t in vivant-cadres vivant-scripts vivant-cadres-captures vivant-defilement vivant-video vivant-reseau; do
+          for t in vivant-cadres vivant-scripts vivant-cadres-captures vivant-defilement vivant-video vivant-reseau vivant-vide; do
             echo "== $t"; node e2e/$t.e2e.cjs || rc=1
           done
           exit $rc
@@ -1115,6 +1115,11 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/vivant-reseau.e2e.cjs | tee /tmp/e2e-vivant-reseau.log
           ! grep '^NOT OK' /tmp/e2e-vivant-reseau.log
+      - name: 'Page vivante vide ou cassée : la copie fixe reste ou revient, jamais un écran blanc'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/vivant-vide.e2e.cjs | tee /tmp/e2e-vivant-vide.log
+          ! grep '^NOT OK' /tmp/e2e-vivant-vide.log
       - name: 'Page vivante : scripts chargés à la demande, servis depuis la capture (serveur témoin, L23)'
         run: |
           set -o pipefail
