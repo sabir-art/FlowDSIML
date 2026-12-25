@@ -130,6 +130,11 @@
   border: 0;
   border-top: 1px solid var(--fd-color-border);
 }
+/* Beaucoup d'espaces : la liste défile dans le menu, qui tient dans la fenêtre du popup (600 px au plus) */
+.menu #ws-items {
+  max-height: 240px;
+  overflow-y: auto;
+}
 .target {
   display: flex;
   gap: 10px;
