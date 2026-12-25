@@ -221,7 +221,7 @@ require('./build-app-url.cjs')();
   });
   await new Promise((r) => site.listen(0, r));
   const SITE = `http://localhost:${site.address().port}`;
-  for (const cas of ['envoi', 'echec']) {
+  for (const cas of ['envoi', 'echec', 'echec-apres']) {
     const ctx2 = await chromium.launchPersistentContext(
       require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'fd-ext-')),
       {
@@ -235,10 +235,15 @@ require('./build-app-url.cjs')();
       },
     );
     // L'envoi dure assez pour lire l'écran pendant qu'il a lieu
+    let envois = 0;
     await ctx2.route('**/rest/v1/steps**', async (route) => {
       await new Promise((r) => setTimeout(r, 2500));
       // Second cas : le serveur refuse l'étape, l'envoi automatique s'arrête
-      if (cas === 'echec' && route.request().method() === 'POST')
+      if (
+        route.request().method() === 'POST' &&
+        // « echec-apres » : la première image arrive, la deuxième est refusée
+        (cas === 'echec' || (cas === 'echec-apres' && ++envois > 1))
+      )
         return route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"panne"}' });
       return route.fallback();
     });
@@ -267,7 +272,7 @@ require('./build-app-url.cjs')();
     await page2.waitForSelector('[data-fd-ui]');
     await page2.waitForTimeout(800);
     // Trois captures quand l'envoi doit pouvoir être arrêté en route, une seule pour le cas d'erreur
-    for (let i = 0; i < (cas === 'envoi' ? 3 : 1); i++) {
+    for (let i = 0; i < (cas === 'echec' ? 1 : 3); i++) {
       await page2.click('#b', { delay: 100 });
       await page2.waitForTimeout(1800);
     }
@@ -285,7 +290,7 @@ require('./build-app-url.cjs')();
       mention: document.querySelector('#privacy').getBoundingClientRect().height === 0,
       bouton: document.querySelector('#send').textContent.trim(),
     }));
-    if (cas === 'echec') {
+    if (cas !== 'envoi') {
       await review2.waitForSelector('#error:not([hidden])', { timeout: 30000 });
       const arret = await review2.evaluate(() => ({
         bandeau: document
@@ -297,11 +302,14 @@ require('./build-app-url.cjs')();
         actif: !document.querySelector('#send').disabled,
       }));
       ok(
-        arret.bandeau === 'L’envoi s’est arrêté. Rien d’autre n’a été envoyé après l’erreur.' &&
+        arret.bandeau ===
+          (cas === 'echec'
+            ? 'L’envoi s’est arrêté. Rien d’autre n’a été envoyé après l’erreur.'
+            : 'L’envoi s’est arrêté après 1 image sur 3.') &&
           arret.erreur &&
           arret.bouton === 'Réessayer' &&
           arret.actif,
-        `A4, envoi automatique arrêté par une erreur : le bandeau le dit, l’erreur suit, bouton « Réessayer » (${JSON.stringify(arret)})`,
+        `A4, envoi automatique arrêté par une erreur (${cas === 'echec' ? 'dès la première image' : 'après une image'}) : le bandeau le dit, l’erreur suit, bouton « Réessayer » (${JSON.stringify(arret)})`,
       );
       await ctx2.close();
       continue;

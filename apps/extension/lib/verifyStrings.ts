@@ -142,6 +142,10 @@ const fr = {
   columnWhy:
     'Ces valeurs viennent de la même colonne d’un tableau. TutoClick les remplace par des données fictives, par précaution. Gardez-les seulement si ce sont des données d’exemple.',
   columnSee: 'Voir les {{n}} valeurs',
+  columnHide: 'Masquer les {{n}} valeurs',
+  // Le filtre a trouvé des valeurs dans une colonne : elle se déplie et ne montre qu'elles
+  columnFound_one: '{{k}} valeur trouvée sur {{n}}',
+  columnFound_other: '{{k}} valeurs trouvées sur {{n}}',
   columnAskTitle: 'Garder les {{n}} valeurs\u00a0?',
   columnAskBody:
     'Elles seront envoyées et publiées telles quelles. Vérifiez qu’il s’agit de données d’exemple.',

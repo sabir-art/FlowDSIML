@@ -135,8 +135,10 @@ interface Row {
   tone: 'plain' | 'done' | 'kept' | 'warn';
   why: string;
   action?: { label: string; aria: string; run: () => void };
+  /** Seconde action, affichée avant la première (colonne en partie gardée : « Tout retirer », « Tout garder »). */
+  before?: { label: string; aria: string; run: () => void };
   /** Ligne d'une colonne de tableau : ses valeurs une à une, dépliées par « Voir les n valeurs ». */
-  sub?: { label: string; rows: Row[] };
+  sub?: { see: string; hide: string; found: (k: number) => string; rows: Row[] };
 }
 
 const GROUP_ICON: Record<GroupKey, IconNode> = {
@@ -397,6 +399,20 @@ function piiRows(): Row[] {
       }
       refresh('pii', key);
     };
+    const removeAll = {
+      label: s.columnRemoveAll,
+      aria: fmt(s.columnRemoveAllOf, { name }),
+      run: () => setAll(false),
+    };
+    const keepAll = {
+      label: s.columnKeepAll,
+      aria: fmt(s.columnKeepAllOf, { name }),
+      // Des centaines de données possibles publiées d'un clic : confirmation (MODAL-01) ; retirer n'en demande pas
+      run: () =>
+        void ask(fmt(s.columnAskTitle, { n }), s.columnAskBody, fmt(s.columnAskOk, { n }), false, true).then(
+          (yes) => yes && setAll(true),
+        ),
+    };
     rows.push({
       key,
       icon: Table,
@@ -410,19 +426,14 @@ function piiRows(): Row[] {
           : s.columnReplaced,
       tone: keptN ? 'kept' : 'plain',
       why: s.columnWhy,
-      action: {
-        label: every ? s.columnRemoveAll : s.columnKeepAll,
-        aria: fmt(every ? s.columnRemoveAllOf : s.columnKeepAllOf, { name }),
-        run: () => {
-          if (every) return setAll(false);
-          // Des centaines de données possibles publiées d'un clic : confirmation (MODAL-01) ; retirer n'en demande pas
-          void ask(fmt(s.columnAskTitle, { n }), s.columnAskBody, fmt(s.columnAskOk, { n })).then(
-            (yes) => yes && setAll(true),
-          );
-        },
-      },
+      // VR-10a : « Tout garder » tant qu'il reste une valeur remplacée, « Tout retirer » dès qu'une valeur est
+      // gardée ; en partie gardée, les deux, « Tout retirer » d'abord
+      action: every ? removeAll : keepAll,
+      ...(keptN && !every ? { before: removeAll } : {}),
       sub: {
-        label: fmt(s.columnSee, { n }),
+        see: fmt(s.columnSee, { n }),
+        hide: fmt(s.columnHide, { n }),
+        found: (k) => fmt(k === 1 ? s.columnFound_one : s.columnFound_other, { k: nb(k), n }),
         rows: keys.map((k) => itemRow(byKey.get(k)!.p, byKey.get(k)!.it)),
       },
     });
@@ -515,7 +526,12 @@ function renderRows(v: GroupView) {
   if (!list || !foot) return;
   const all = rowsOf(v.key);
   const q = v.query.trim().toLowerCase();
-  const found = q ? all.filter((r) => `${r.name} ${r.source}`.toLowerCase().includes(q)) : all;
+  const hit = (r: Row) => `${r.name} ${r.source}`.toLowerCase().includes(q);
+  // VR-10b : le filtre cherche aussi dans les colonnes repliées ; une colonne où il trouve se déplie sur ses
+  // seules valeurs trouvées
+  const inside = new Map<string, Row[]>();
+  if (q) for (const r of all) if (r.sub) inside.set(r.key, r.sub.rows.filter(hit));
+  const found = q ? all.filter((r) => hit(r) || (inside.get(r.key)?.length ?? 0) > 0) : all;
   const shown = found.slice(0, v.limit);
   const kids: HTMLElement[] = [];
   /** Une ligne et, s'il est déplié, son « Pourquoi ? ». `nested` : valeur d'une colonne dépliée. */
@@ -546,8 +562,11 @@ function renderRows(v: GroupView) {
     const tx = h('div', { class: 'tx' }, name, h('span', { class: 'mu' }, row.source));
     // Ligne d'une colonne : « Voir les n valeurs » déplie ses valeurs une à une
     const subId = `sub-${row.key.replace(/\W/g, '-')}`;
-    const subOpen = !!row.sub && v.subRows.has(row.key);
-    if (row.sub) {
+    const matched = row.sub ? (inside.get(row.key) ?? []) : [];
+    const subOpen = !!row.sub && (matched.length > 0 || v.subRows.has(row.key));
+    if (row.sub && matched.length)
+      tx.append(h('span', { class: 'mu col-found' }, row.sub.found(matched.length)));
+    else if (row.sub) {
       const see = h(
         'button',
         {
@@ -558,7 +577,7 @@ function renderRows(v: GroupView) {
           'data-key': `sub:${row.key}`,
         },
         icon(subOpen ? ChevronUp : ChevronDown),
-        row.sub.label,
+        subOpen ? row.sub.hide : row.sub.see,
       );
       see.addEventListener('click', () => {
         if (subOpen) v.subRows.delete(row.key);
@@ -583,7 +602,16 @@ function renderRows(v: GroupView) {
         row.action.label,
       );
       act.addEventListener('click', row.action.run);
-      el.append(act);
+      if (row.before) {
+        const first = h(
+          'button',
+          { type: 'button', class: 'bt ac2', 'aria-label': row.before.aria, 'data-key': `act0:${row.key}` },
+          row.before.label,
+        );
+        first.addEventListener('click', row.before.run);
+        el.classList.add('gr-two');
+        el.append(h('span', { class: 'col-acts' }, first, act));
+      } else el.append(act);
     }
     out.push(el);
     if (open) out.push(h('li', { class: 'why row-why', id: whyId }, icon(Info), h('p', {}, row.why)));
@@ -592,7 +620,11 @@ function renderRows(v: GroupView) {
         h(
           'li',
           { class: 'col-sub', id: subId },
-          h('ul', { class: 'col-rows', role: 'list' }, ...row.sub.rows.flatMap((r) => build(r, true))),
+          h(
+            'ul',
+            { class: 'col-rows', role: 'list' },
+            ...(matched.length ? matched : row.sub.rows).flatMap((r) => build(r, true)),
+          ),
         ),
       );
     return out;
@@ -981,9 +1013,11 @@ function refresh(g: GroupKey, key: string) {
 }
 
 // ---------- Fenêtre de confirmation ----------
-function ask(title: string, body: string, ok: string, danger = false): Promise<boolean> {
+function ask(title: string, body: string, ok: string, danger = false, alert = false): Promise<boolean> {
   const dlg = $<HTMLDialogElement>('dlg');
-  $('dlg-t').textContent = title;
+  // VR-10c : une confirmation qui engage (garder des données d'un coup) porte l'icône d'alerte devant son titre
+  $('dlg-t').classList.toggle('dlg-alert', alert);
+  $('dlg-t').replaceChildren(...(alert ? [icon(TriangleAlert, 20)] : []), title);
   $('dlg-b').textContent = body;
   $('dlg-no').textContent = s.cancel;
   const yes = $('dlg-ok');

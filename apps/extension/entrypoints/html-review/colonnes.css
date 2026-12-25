@@ -1,0 +1,41 @@
+/* Écran « Vérifier avant l'envoi » : ligne d'une colonne de tableau (spec vivant-repli §6 et §10) */
+/* Ligne d'une colonne de tableau (vivant-repli §10) : « Voir les n valeurs », puis ses valeurs dans une zone qui défile */
+.rows .col-see {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--fd-color-text-muted);
+  text-decoration: underline;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.rows .col-see svg {
+  width: 14px;
+  height: 14px;
+}
+.rows .col-sub {
+  list-style: none;
+  padding: 0 0 0 16px;
+}
+.rows .col-rows {
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 2px solid var(--fd-color-border);
+}
+/* VR-10a : colonne en partie gardée, deux boutons (« Tout retirer », « Tout garder ») : la dernière colonne s'élargit */
+.rows .gr-two {
+  grid-template-columns: 36px minmax(0, 1fr) minmax(100px, max-content) 104px max-content;
+}
+.rows .col-acts {
+  display: flex;
+  gap: 8px;
+}

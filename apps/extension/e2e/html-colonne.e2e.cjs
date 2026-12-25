@@ -7,6 +7,8 @@
  *     puis : statut « Gardées », bouton « Tout retirer » (sans confirmation), bilan mis à jour.
  *  4. Envoi : les 25 noms sont dans la copie, les adresses e-mail y restent remplacées.
  *  5. Tableau de 20 lignes : pas de regroupement, une ligne par valeur.
+ *  6. Tableau sans en-tête : « 25 valeurs d'une même colonne de tableau ».
+ * Aussi : colonne en partie gardée (deux boutons), filtre dans les colonnes repliées, icône d'alerte de la confirmation.
  * Contre le faux Supabase. Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -33,7 +35,15 @@ const page = (n) =>
     .join('')}</tbody></table></body></html>`;
 const site = require('http').createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html' });
-  res.end(page(new URL(req.url, 'http://x').pathname === '/vingt' ? 20 : 25));
+  const chemin = new URL(req.url, 'http://x').pathname;
+  // Tableau sans ligne d'en-tête : seules les adresses e-mail y sont repérées (par leur forme)
+  if (chemin === '/sans')
+    return res.end(
+      `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Liste</title></head><body><h1>Liste</h1><table><tbody>${GENS.map(
+        (g, i) => `<tr><td>Ligne ${i + 1}</td><td>${g.mail}</td></tr>`,
+      ).join('')}</tbody></table></body></html>`,
+    );
+  res.end(page(chemin === '/vingt' ? 20 : 25));
 });
 const journal = async () => (await fetch('http://localhost:54400/__log')).json();
 
@@ -91,7 +101,7 @@ const lignes = (review) =>
     [...document.querySelectorAll('.rows > li.el2')].map((li) => ({
       nom: li.querySelector('.tx b, .tx code')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
       statut: li.querySelector('.st2')?.textContent.trim() ?? '',
-      bouton: li.querySelector('.ac2')?.textContent.trim() ?? '',
+      bouton: [...li.querySelectorAll('.ac2')].map((b) => b.textContent.trim()).join(' | '),
       nomBouton:
         li
           .querySelector('.ac2')
@@ -159,8 +169,13 @@ let SITE = '';
       valeurs: z?.querySelectorAll('li.el2').length ?? 0,
       defile: !!z && z.scrollHeight > z.clientHeight && z.getBoundingClientRect().height <= 321,
       ouvert: document.querySelector('.col-see')?.getAttribute('aria-expanded'),
+      libelle: document.querySelector('.col-see')?.textContent.trim(),
     };
   });
+  ok(
+    zone.libelle === 'Masquer les 25 valeurs',
+    `dépliée, le bouton dit « Masquer les 25 valeurs » (« ${zone.libelle} »)`,
+  );
   ok(
     zone.valeurs === 25 && zone.defile && zone.ouvert === 'true',
     `ligne dépliée : 25 valeurs dans une zone de 320 px au plus, qui défile (${JSON.stringify(zone)})`,
@@ -174,6 +189,30 @@ let SITE = '';
     l[0].statut === '1 gardée sur 25',
     `une valeur gardée dans la ligne dépliée : le statut de la colonne suit (« ${l[0].statut} »)`,
   );
+  // VR-10a : en partie gardée, les deux boutons, « Tout retirer » d'abord
+  ok(
+    l[0].bouton === 'Tout retirer | Tout garder',
+    `colonne en partie gardée : « Tout retirer » puis « Tout garder » (« ${l[0].bouton} »)`,
+  );
+  // VR-10b : le filtre cherche dans les colonnes, même repliées, et ne montre que les valeurs trouvées
+  await review.getByRole('button', { name: 'Masquer les 25 valeurs' }).click();
+  await review.fill('.fi input', 'C•');
+  await review.waitForTimeout(500);
+  const filtre = await review.evaluate(() => ({
+    lignes: document.querySelectorAll('.rows > li.el2').length,
+    trouvees: [...document.querySelectorAll('.col-found')].map((x) => x.textContent.trim()),
+    valeurs: [...document.querySelectorAll('.col-sub')].map((z) => z.querySelectorAll('li.el2').length),
+  }));
+  ok(
+    filtre.lignes === 2 &&
+      filtre.trouvees.join('|') === '5 valeurs trouvées sur 25|5 valeurs trouvées sur 25' &&
+      filtre.valeurs.join('|') === '5|5',
+    `filtre « C• » : les deux colonnes se déplient sur leurs 5 valeurs trouvées, la donnée hors tableau est écartée (${JSON.stringify(filtre)})`,
+  );
+  await review.fill('.fi input', '');
+  await review.waitForTimeout(400);
+  await review.getByRole('button', { name: 'Voir les 25 valeurs' }).first().click();
+  await review.waitForTimeout(300);
   await review.locator('.col-rows li.el2 .ac2').first().click();
   await review.waitForTimeout(400);
   const avant = await remplacees(review);
@@ -185,13 +224,16 @@ let SITE = '';
     titre: document.querySelector('#dlg-t').textContent.replace(/\u00a0/g, ' '),
     texte: document.querySelector('#dlg-b').textContent,
     boutons: [document.querySelector('#dlg-no').textContent, document.querySelector('#dlg-ok').textContent],
+    // VR-10c : icône d'alerte devant le titre
+    alerte: !!document.querySelector('#dlg-t svg'),
   }));
   ok(
     demande.ouverte &&
       demande.titre === 'Garder les 25 valeurs ?' &&
       demande.texte ===
         'Elles seront envoyées et publiées telles quelles. Vérifiez qu’il s’agit de données d’exemple.' &&
-      demande.boutons.join('|') === 'Annuler|Garder les 25 valeurs',
+      demande.boutons.join('|') === 'Annuler|Garder les 25 valeurs' &&
+      demande.alerte,
     `« Tout garder » : confirmation avant de garder (${JSON.stringify(demande)})`,
   );
   if (process.env.SHOTS_DIR)
@@ -246,6 +288,18 @@ let SITE = '';
   ok(
     l.every((x) => !/valeurs de la colonne/.test(x.nom)) && /sur 41/.test(total),
     `colonnes de 20 valeurs : une ligne par valeur, pas de regroupement (${l.length} lignes affichées, « ${total} »)`,
+  );
+  await ctx.close();
+
+  // ===== Tableau sans en-tête : la colonne n'a pas de nom =====
+  ({ ctx, review } = await capturer('/sans'));
+  l = await lignes(review);
+  ok(
+    l.length === 1 &&
+      l[0].nom === '25 valeurs d’une même colonne de tableau' &&
+      l[0].statut === 'Remplacées' &&
+      l[0].bouton === 'Tout garder',
+    `tableau sans en-tête : « 25 valeurs d’une même colonne de tableau » (${JSON.stringify(l)})`,
   );
   await ctx.close();
   site.close();
