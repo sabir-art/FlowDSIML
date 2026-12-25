@@ -48,6 +48,40 @@ describe('vidéos et cartes gardées dans une page capturée', () => {
     );
   });
 
+  it('ancienne forme de Google Maps : réécrite, avec q, ll, z et t seulement', () => {
+    const G = 'https://www.google.com/maps';
+    expect(
+      embedFrame(
+        'https://maps.google.com/maps?f=q&source=s_q&hl=fr&q=10+rue+Exemple,+Lyon&sll=1,2&z=14&t=k&key=secret&output=embed&iwloc=near',
+      )?.src,
+    ).toBe(`${G}?q=10%20rue%20Exemple%2C%20Lyon&z=14&t=k&output=embed`);
+    for (const h of ['maps.google.fr', 'www.google.fr', 'google.com'])
+      expect(embedFrame(`https://${h}/maps?ll=48.85,2.29&output=embed`), h).toEqual({
+        service: 'google-maps',
+        kind: 'map',
+        src: `${G}?ll=48.85%2C2.29&output=embed`,
+        id: '',
+      });
+    for (const u of [
+      // Page entière, itinéraire, aucun lieu, autre chemin, hôte voisin
+      `${G}?q=Lyon`,
+      `${G}?q=Lyon&output=classic`,
+      `${G}?q=Lyon&output=classic&output=embed`,
+      `${G}?saddr=Lyon&daddr=Paris&output=embed`,
+      `${G}?output=embed`,
+      `${G}?q=&output=embed`,
+      `${G}/place/Lyon?output=embed&q=x`,
+      `${G}/?q=Lyon&output=embed`,
+      'http://maps.google.com/maps?q=Lyon&output=embed',
+      'https://maps.google.com:444/maps?q=Lyon&output=embed',
+      'https://moi@maps.google.com/maps?q=Lyon&output=embed',
+      'https://maps.google.com.tiers.example/maps?q=Lyon&output=embed',
+      'https://www.maps.google.com/maps?q=Lyon&output=embed',
+      'https://maps.google.com/url?q=https://tiers.example&output=embed',
+    ])
+      expect(embedFrame(u), u).toBeNull();
+  });
+
   it('formes piégées : refusées', () => {
     for (const u of [
       '',
@@ -80,6 +114,7 @@ describe('vidéos et cartes gardées dans une page capturée', () => {
     for (const u of [
       `https://www.youtube.com/embed/${ID}`,
       'https://www.google.com/maps/embed?pb=" onload="x',
+      'https://maps.google.com/maps?q="><script>&output=embed',
       "https://www.openstreetmap.org/export/embed.html?bbox=1'<>&marker=%26",
     ]) {
       const src = embedFrame(u)!.src;

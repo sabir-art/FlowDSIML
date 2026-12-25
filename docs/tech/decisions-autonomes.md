@@ -3922,3 +3922,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   devient gris que si la copie fixe reste (VV-01, avis UX).
 - Dans la page vivante, les vidéos et cartes écrites dans le HTML perdent la bordure en relief du navigateur : la réception
   ne garde pas `frameborder`.
+
+## 25 décembre 2026 : ancienne forme de Google Maps
+
+- `maps.google.<pays>/maps?…&output=embed` est gardée, réécrite en `https://www.google.com/maps?…&output=embed` avec `q`, `ll`,
+  `z` et `t` seulement (demande du chef). Essai réel, cadre isolé : Google la redirige vers `/maps/embed`, la carte s'affiche.
+- `output=embed` est exigé, et `q` ou `ll` aussi : un itinéraire (`saddr`, `daddr`) n'aurait plus de lieu, il reste retiré.

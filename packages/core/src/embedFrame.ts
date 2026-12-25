@@ -16,6 +16,10 @@ export interface EmbedRule {
   id?: string;
   /** Carte : seuls réglages gardés. */
   params?: string[];
+  /** Carte : il en faut au moins un, sinon l'adresse ne désigne aucun lieu. */
+  oneOf?: string[];
+  /** Carte : réglage exigé tel quel, et réécrit (« output=embed » : la page Google Maps entière n'est pas admise). */
+  fixed?: string;
   /** Adresse canonique, à laquelle s'ajoute l'identifiant ou les réglages. */
   out: string;
 }
@@ -66,6 +70,17 @@ export const EMBED_RULES: readonly EmbedRule[] = [
     params: ['pb'],
     out: 'https://www.google.com/maps/embed',
   },
+  {
+    // Ancienne forme, « maps.google.com/maps?q=…&output=embed » : Google la redirige vers la précédente
+    service: 'google-maps',
+    kind: 'map',
+    hosts: GOOGLE.flatMap((d) => [...both(`google.${d}`), `maps.google.${d}`]),
+    path: '/maps',
+    params: ['q', 'll', 'z', 't'],
+    oneOf: ['q', 'll'],
+    fixed: 'output=embed',
+    out: 'https://www.google.com/maps',
+  },
 ];
 
 export interface EmbedFrame {
@@ -99,10 +114,16 @@ export function embedWith(rules: readonly EmbedRule[], src: string, base?: strin
     }
     if (u.pathname !== r.path) continue;
     const kept: string[] = [];
+    if (r.fixed) {
+      const f = r.fixed.split('=');
+      if (u.searchParams.get(f[0]!) !== f[1]) continue;
+    }
+    if (r.oneOf && !r.oneOf.some((k) => u.searchParams.get(k))) continue;
     for (const k of r.params || []) {
       const v = u.searchParams.get(k);
       if (v && v.length <= 1500) kept.push(k + '=' + encodeURIComponent(v));
     }
+    if (r.fixed) kept.push(r.fixed);
     return {
       service: r.service,
       kind: r.kind,

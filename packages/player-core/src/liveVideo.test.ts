@@ -81,6 +81,7 @@ describe('adresses admises dans la page elle-même', () => {
     expect(FRAME_SOURCES).toEqual([
       'https://www.openstreetmap.org/export/embed.html',
       'https://www.google.com/maps/embed',
+      'https://www.google.com/maps',
     ]);
   });
 });
