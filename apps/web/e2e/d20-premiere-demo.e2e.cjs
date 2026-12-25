@@ -150,7 +150,8 @@ async function openPublish(page, id) {
     const toast = page.locator('[role="status"]', {
       hasText: 'Démo publiée pour les adresses @ml-\u2060exemple.example.',
     });
-    await toast.waitFor({ timeout: 15000 });
+    // Message bref : lu dès qu'il paraît, sans attendre que la page Partager ait fini de charger
+    await toast.attendreBrut({ timeout: 30000 });
     const demo = s.tables.demos.find((d) => d.id === FIRST);
     ok(
       demo.status === 'published' && s.lastAck?.mode === 'domain' && !('reviewed' in (s.lastAck || {})),
