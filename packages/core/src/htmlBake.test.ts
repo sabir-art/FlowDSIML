@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { bakeHtmlOps, hasHtmlMask, liveHolds, maskedValues } from './htmlBake';
+import { bakeHtmlOps, hasHtmlMask, heldPages, liveHolds, maskedValues, stillHidden } from './htmlBake';
 import type { HtmlOp } from './htmlOps';
 
 const PIX = 'data:image/png;base64,ORIGINE';
@@ -115,15 +115,52 @@ describe('valeurs d’origine dans un enregistrement vivant', () => {
       'Zo&#xE9;&nbsp;Durand',
       '{\\"nom\\":\\"Zo\\\\u00e9 Durand\\"}',
     ]) {
-      expect(liveHolds(rec({ scripts: [{ code: `x="${s}"` }] }), values), s).toBe(true);
-      expect(liveHolds(rec({ frames: [{ live: { html: s } }] }), values), s).toBe(true);
+      expect(liveHolds(rec({ scripts: [{ code: `x="${s}"` }] }), values), s).toBe('Zoé Durand');
+      expect(liveHolds(rec({ frames: [{ live: { html: s } }] }), values), s).toBe('Zoé Durand');
     }
-    expect(liveHolds(rec({ responses: [{ body: '{"ville":"Lyon"}' }] }), values)).toBe(true);
+    expect(liveHolds(rec({ responses: [{ body: '{"ville":"Lyon"}' }] }), values)).toBe('Lyon');
   });
 
   it('absentes, ou seulement au milieu d’un mot : l’enregistrement reste ; illisible : suspect', () => {
-    expect(liveHolds(rec({ html: 'Lyonnais, Paris, zoé durand' }), values)).toBe(false);
-    expect(liveHolds(rec({ html: 'Lyon' }), new Set())).toBe(false);
-    expect(liveHolds('{cassé', values)).toBe(true);
+    expect(liveHolds(rec({ html: 'Lyonnais, Paris, zoé durand' }), values)).toBeNull();
+    expect(liveHolds(rec({ html: 'Lyon' }), new Set())).toBeNull();
+    expect(liveHolds('{cassé', values)).toBe('');
+  });
+});
+
+describe('masqué ici, en clair ailleurs', () => {
+  const live = (text: string) => async () => JSON.stringify({ html: '', scripts: [{ code: `t="${text}"` }] });
+  const blur = op({ op: 'blur', sel: 'h1' });
+
+  it('valeur lisible dans une copie fixe : elle ne compte plus ; ni dans un script, ni au milieu d’un mot', () => {
+    const v = ['Admin', 'Durand'];
+    expect([...stillHidden(v, [page('<nav>Admin</nav>'), page('<p>Administration</p>')])]).toEqual([
+      'Durand',
+    ]);
+    expect(stillHidden(v, [page('<script>Admin</script><p>Administration</p>', '.Admin{}')]).size).toBe(2);
+  });
+
+  it('masqué sur une page, en clair sur une autre : les autres pages restent vivantes', async () => {
+    const held = await heldPages([
+      { id: 'a', html: page('<h1>Admin</h1>'), ops: [blur], live: live('Admin') },
+      { id: 'b', html: page('<nav>Admin</nav>'), ops: [], live: live('Admin') },
+      { id: 'c', html: page('<p>Rien</p>'), ops: [], live: live('Admin') },
+    ]);
+    expect(held.size).toBe(0);
+  });
+
+  it('masqué partout où il se lit : les pages dont le code le contient sont retenues, avec la page d’origine', async () => {
+    const held = await heldPages([
+      { id: 'a', html: page('<h1>Durand</h1>'), ops: [blur], live: live('Durand') },
+      // Lisible à la capture, mais masqué ici aussi : jugé après tous les masquages
+      { id: 'b', html: page('<h1>Durand</h1>'), ops: [blur], live: null },
+      { id: 'c', html: page('<p>Rien</p>'), ops: [], live: live('Durand') },
+      { id: 'd', html: page('<p>Rien</p>'), ops: [], live: live('Lyon') },
+      { id: 'e', html: page('<p>Rien</p>'), ops: [], live: async () => '{cassé' },
+    ]);
+    expect([...held]).toEqual([
+      ['c', 'a'],
+      ['e', null],
+    ]);
   });
 });

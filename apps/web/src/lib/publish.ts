@@ -10,7 +10,7 @@ import {
 import type { Json } from '@flowdsiml/supabase-types';
 import { LAYER_RADIUS, LAYER_SHADOW } from './layers';
 import { bakeStepCrop, croppedUrl, stepCut } from './publishCrop';
-import { bakePage, htmlEdits, type PublishedHtml } from './publishHtml';
+import { htmlEdits, type PublishedHtml } from './publishHtml';
 import { supabase } from './supabase';
 
 interface PublishResult {
@@ -332,7 +332,7 @@ export async function publishDemo(
       const blob = burned
         ? await burnStep(dl.data, { blurs, layers, crop: cut ?? burn?.crop ?? null, cut: !!cut })
         : edited
-          ? await bakePage(dl.data, edited)
+          ? edited
           : dl.data;
       const up = await supabase.storage.from('published').upload(c.to, blob, {
         contentType:

@@ -2,9 +2,9 @@
  * Publication d'une page HTML : ce que l'auteur a masqué ou remplacé ne se lit plus dans les fichiers publiés.
  *  - copie fixe : ses opérations sont appliquées au fichier (packages/core, bakeHtmlOps) ;
  *  - enregistrements vivants de toute la démo : ceux qui contiennent encore une valeur d'origine ne sont pas publiés, et
- *    leur page reste en copie fixe (le lecteur réunit les données de toutes les pages).
+ *    leur page reste en copie fixe (packages/core, heldPages).
  */
-import { bakeHtmlOps, hasHtmlMask, liveHolds, maskedValues, type HtmlOp } from '@flowdsiml/core';
+import { bakeHtmlOps, hasHtmlMask, heldPages, type HtmlOp } from '@flowdsiml/core';
 import { supabase } from './supabase';
 
 export interface PublishedHtml {
@@ -14,15 +14,16 @@ export interface PublishedHtml {
   live?: { url: string } | null;
   fixed?: boolean;
 }
-interface Edited {
-  ops: HtmlOp[];
-  /** Sélecteurs du manifeste (liens, points chauds) : leurs attributs sont gardés. */
-  selectors: string[];
-}
 interface Copy {
   from: string;
   to: string;
   bucket?: string;
+}
+export interface HtmlEdits {
+  /** Pages modifiées : chemin publié → fichier prêt. */
+  pages: Map<string, Blob>;
+  /** Enregistrements vivants à ne pas publier (chemins publiés). */
+  held: Set<string>;
 }
 
 async function textOf(c: Copy): Promise<string> {
@@ -31,37 +32,39 @@ async function textOf(c: Copy): Promise<string> {
   return data.text();
 }
 
-/** Pages à réécrire (chemin publié → opérations) et enregistrements à ne pas publier (`held`, chemins publiés). */
+/** Fichiers des pages modifiées, et enregistrements à retenir. Rien n'est lu si aucune page n'est modifiée. */
 export async function htmlEdits(
   demoId: string,
-  steps: ReadonlyArray<{ html?: PublishedHtml | null; hotspots?: Array<{ sel?: string | null }> }>,
+  steps: ReadonlyArray<{
+    id: string;
+    html?: PublishedHtml | null;
+    hotspots?: Array<{ sel?: string | null }>;
+  }>,
   copies: readonly Copy[],
-): Promise<{ pages: Map<string, Edited>; held: Set<string> }> {
-  const pages = new Map<string, Edited>();
-  for (const s of steps)
-    if (s.html && hasHtmlMask(s.html.ops))
-      pages.set(`${demoId}/${s.html.url}`, {
-        ops: s.html.ops!,
-        selectors: [...(s.html.links ?? []), ...(s.hotspots ?? [])].flatMap((x) => (x.sel ? [x.sel] : [])),
-      });
+): Promise<HtmlEdits> {
+  const pages = new Map<string, Blob>();
   const held = new Set<string>();
-  const lives = copies.filter((c) => c.bucket === 'html_live');
-  if (!pages.size || !lives.length) return { pages, held };
-  const values = new Set<string>();
-  for (const c of copies) {
-    const page = c.bucket === 'html' ? pages.get(c.to) : undefined;
-    if (page) for (const v of maskedValues(await textOf(c), page.ops)) values.add(v);
+  const html = steps.flatMap((s) => (s.html ? [{ ...s, html: s.html }] : []));
+  if (!html.some((s) => hasHtmlMask(s.html.ops))) return { pages, held };
+  const copyTo = (url: string) => copies.find((c) => c.to === `${demoId}/${url}`);
+  const checked = [];
+  for (const s of html) {
+    const c = copyTo(s.html.url);
+    if (!c) continue;
+    const ops = s.html.ops ?? [];
+    const text = await textOf(c);
+    if (hasHtmlMask(ops)) {
+      // Attributs dont un lien ou un point chaud se sert : gardés
+      const sels = [...(s.html.links ?? []), ...(s.hotspots ?? [])].flatMap((x) => (x.sel ? [x.sel] : []));
+      pages.set(c.to, new Blob([await bakeHtmlOps(text, ops, redrawImage, sels)], { type: 'text/html' }));
+    }
+    const live = s.html.live ? copyTo(s.html.live.url) : undefined;
+    checked.push({ id: s.id, html: text, ops, live: live ? () => textOf(live) : null });
   }
-  // Un à la fois : un enregistrement peut peser 30 Mo
-  for (const c of lives) if (liveHolds(await textOf(c), values)) held.add(c.to);
+  const found = await heldPages(checked);
+  for (const s of html) if (s.html.live && found.has(s.id)) held.add(`${demoId}/${s.html.live.url}`);
   return { pages, held };
 }
-
-/** Fichier publié d'une page modifiée. */
-export const bakePage = async (file: Blob, page: Edited) =>
-  new Blob([await bakeHtmlOps(await file.text(), page.ops, redrawImage, page.selectors)], {
-    type: 'text/html',
-  });
 
 /** Image d'une page HTML refaite à la même taille : illisible (flou) ou vide (publication, bakeHtmlOps). */
 async function redrawImage(src: string, how: 'blur' | 'blank'): Promise<string | null> {
