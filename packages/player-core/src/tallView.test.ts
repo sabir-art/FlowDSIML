@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { zoomBox } from './index';
-import { tallView, toTall } from './tallView';
+import { tallView, toTall, viewCenter } from './tallView';
 
 const at = (x: number, y: number) => ({ x: x - 0.02, y: y - 0.02, w: 0.04, h: 0.04 });
 /** Centre de l'élément et bords de l'image, dans la scène. */
@@ -40,6 +40,18 @@ describe('scène plus haute que la capture', () => {
 
   it('scène très haute : agrandie juste assez pour la remplir', () => {
     expect(vue(0.5, 0.5, 0.4).scale).toBe(2.5);
+  });
+
+  it('zoom de l’auteur : même agrandissement, même cadrage si la scène ne grandit pas, contexte autour sinon', () => {
+    const o = { x: 0.3, y: 0.8 };
+    const pareil = tallView(viewCenter(o, 1.6), 1, 1.6);
+    expect(pareil.scale).toBe(1.6);
+    expect(pareil.x).toBeCloseTo(0.3);
+    expect(pareil.y).toBeCloseTo(0.8);
+    // Scène à la hauteur de l'image agrandie : elle la montre du haut en bas
+    const haute = tallView(viewCenter(o, 1.6), 1 / 1.6, 1.6);
+    expect(haute.x).toBeCloseTo(0.3);
+    expect(haute.y).toBeCloseTo(0);
   });
 
   it('pas encore mesurée, ou image plus haute que la scène : comme une scène ordinaire', () => {

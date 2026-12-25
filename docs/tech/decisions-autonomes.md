@@ -3948,11 +3948,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   défaut). Le placement choisi par l'auteur est gardé tant que la bulle tient. Même règle pour le guide d'une démo Sandbox.
 - LM-01 : le bandeau passe en haut de la scène quand l'élément montré est dans sa moitié basse, sinon il le couvrirait. Le texte
   est à gauche et défile ; le compteur et le bouton restent entiers à droite.
-- LM-02 : ne concerne que le cadrage automatique. Une étape dont l'auteur a réglé le zoom garde ce zoom, et sa scène garde les
-  proportions de la capture ; de même pour « Voir tout l'écran ».
+- LM-02 : une étape dont l'auteur a réglé le zoom garde son échelle ; la scène grandit d'autant et la bulle la suit (décision de la
+  lead UX). Elle arrive elle aussi déjà cadrée. « Voir tout l'écran » garde les proportions de la capture.
 - LM-02 : l'étape arrive déjà cadrée, sans zoom animé : l'animation partirait d'une image plus petite que la scène.
 - LM-02 : l'agrandissement reste ×2 et ne monte que si l'image ne couvre pas la scène. Le lien sous la capture ne compte pas
   comme du vide.
+- LM-03 : la zone de texte n'est un arrêt au clavier que si elle déborde ; un texte court n'en ajoute pas.
 
 ## 25 décembre 2026 : éditeur sans étape (ED-01)
 

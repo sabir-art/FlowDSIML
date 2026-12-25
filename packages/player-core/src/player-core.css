@@ -323,6 +323,10 @@
   align-self: stretch;
   overflow-y: auto;
 }
+/* LM-03 : le texte continue plus bas */
+.p-tip-dock > .p-tip-text.is-more {
+  mask-image: linear-gradient(to top, transparent, black 16px);
+}
 .p-tip-dock > .p-actions {
   flex: none;
   margin: 0;

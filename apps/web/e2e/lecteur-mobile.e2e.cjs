@@ -2,6 +2,8 @@
  * Lecteur sur téléphone (passage UX du 25/12/2026).
  *  - LM-01 : en paysage, la bulle reste entière dans la scène et ne couvre pas l'élément montré.
  *  - LM-02 : en portrait, la scène prend la hauteur libre jusqu'à la bulle, l'élément montré au centre.
+ *    Zoom réglé par l'auteur : son échelle est gardée, la scène grandit d'autant et la bulle la suit.
+ *  - LM-03 : dans le bandeau, un fondu dit que le texte continue ; la zone défile au clavier et porte un nom.
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : SHOTS_DIR=dossier, THEME=dark.
  */
 const { chromium } = require('playwright');
@@ -41,7 +43,7 @@ const manifest = {
   })),
 };
 
-async function ouvre(b, width, height, theme = {}) {
+async function ouvre(b, width, height, theme = {}, steps = manifest.steps) {
   const p = await b.newPage({
     viewport: { width, height },
     colorScheme: process.env.THEME === 'dark' ? 'dark' : 'light',
@@ -50,7 +52,7 @@ async function ouvre(b, width, height, theme = {}) {
   const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
   const json = (body) => ({ contentType: 'application/json', headers, body: JSON.stringify(body) });
   await p.route('**/functions/v1/open-demo', (r) =>
-    r.fulfill(json({ status: 'ok', manifest: { ...manifest, theme } })),
+    r.fulfill(json({ status: 'ok', manifest: { ...manifest, theme, steps } })),
   );
   await p.route('**/rest/v1/rpc/**', (r) => r.fulfill(json('ok')));
   await p.route('**/functions/v1/track', (r) => r.fulfill(json({})));
@@ -122,13 +124,25 @@ const suivant = (p) => p.locator('.p-tip .p-btn-primary, .p-sheet .p-btn-primary
           `LM-01 ${w} × ${h}, étape ${n} : bandeau pleine largeur, 40 % de la hauteur au plus`,
         );
       await photo(p, `paysage-${w}-${n}`);
-      if (n === 2)
+      if (n === 2) {
+        const zone = p.getByRole('group', { name: 'Texte de l’étape' });
+        const fondu = () => zone.evaluate((el) => getComputedStyle(el).maskImage !== 'none');
+        ok(await fondu(), `LM-03 ${w} × ${h} : fondu en bas du texte qui continue`);
+        await zone.focus();
+        await p.keyboard.press('End');
+        await p.waitForTimeout(400);
         ok(
-          await p.locator('.p-tip-text').evaluate((el) => {
-            el.scrollTop = 9999;
-            return el.scrollTop > 0 && el.tabIndex === 0;
-          }),
-          `LM-01 ${w} × ${h} : le texte long défile dans le bandeau, au clavier aussi`,
+          await zone.evaluate(
+            (el) => el.scrollTop > 0 && el.scrollHeight - el.clientHeight - el.scrollTop <= 1,
+          ),
+          `LM-03 ${w} × ${h} : le texte défile au clavier jusqu'en bas`,
+        );
+        ok(!(await fondu()), `LM-03 ${w} × ${h} : en bas du texte, plus de fondu`);
+      }
+      if (n === 3)
+        ok(
+          (await p.locator('.p-tip-text.is-more, .p-tip-text[tabindex]').count()) === 0,
+          `LM-03 ${w} × ${h} : texte court, ni fondu ni arrêt au clavier`,
         );
       if (n < 6) await suivant(p);
     }
@@ -181,6 +195,46 @@ const suivant = (p) => p.locator('.p-tip .p-btn-primary, .p-sheet .p-btn-primary
       return Math.abs(f('.p-img').height - f('.p-stage').height);
     });
     ok(r <= 1, `LM-02 ${nom} : « Voir tout l’écran » montre toujours la capture entière`);
+    await p.close();
+  }
+
+  // Zoom réglé par l'auteur : léger, gardé à l'étape suivante, puis fort (la scène s'arrête à la place libre)
+  {
+    const ZOOMS = [
+      { x: 0.5, y: 0.5, scale: 1.5, keep: false },
+      { x: 0.9, y: 0.9, scale: 1.6, keep: true },
+      null,
+      { x: 0.1, y: 0.9, scale: 2.5, keep: false },
+    ];
+    const steps = manifest.steps.map((s, i) => ({ ...s, zoom: ZOOMS[i] ?? undefined }));
+    const p = await ouvre(b, 390, 844, {}, steps);
+    const echelles = [1.5, 1.6, 1.6, 2.5];
+    for (let n = 1; n <= 4; n++) {
+      const m = await mesure(p, n);
+      const g = await p.evaluate(() => {
+        const r = (q) => {
+          const b = document.querySelector(q).getBoundingClientRect();
+          return { l: b.left, t: b.top, r: b.right, b: b.bottom };
+        };
+        return { image: r('.p-img'), barre: r('.p-controls'), tete: r('.p-top') };
+      });
+      const echelle = (g.image.r - g.image.l) / (m.scene.r - m.scene.l);
+      const vide = m.bulle.t - m.scene.b;
+      ok(
+        Math.abs(echelle - echelles[n - 1]) < 0.01 && dedans(m.scene, g.image) && dedans(m.point, m.scene),
+        `zoom de l'auteur, étape ${n} : échelle ${echelles[n - 1]} gardée, scène remplie, élément visible`,
+      );
+      ok(
+        vide >= 0 && vide <= 24 && m.touche && Math.abs(m.scene.t - g.tete.b - 12) <= 1,
+        `zoom de l'auteur, étape ${n} : la bulle suit la scène (${Math.round(vide)} px)`,
+      );
+      ok(
+        g.barre.t - m.bulle.b <= 24 && g.barre.b <= 844,
+        `zoom de l'auteur, étape ${n} : la barre suit la bulle, le reste est dessous`,
+      );
+      await photo(p, `portrait-zoom-auteur-${n}`);
+      if (n < 4) await suivant(p);
+    }
     await p.close();
   }
 

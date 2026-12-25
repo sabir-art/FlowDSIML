@@ -6,6 +6,7 @@ import type { Rect } from '@flowdsiml/manifest';
 import { beaconCenter } from '@flowdsiml/player-core';
 import { fmt, type Dict } from './i18n';
 import type { GuidePoint, GuideView } from './guide';
+import { TipText } from './TipText';
 import { useTipFit } from './useTipFit';
 
 const ICON = { size: 16, strokeWidth: 2, 'aria-hidden': true } as const;
@@ -142,12 +143,12 @@ export function GuideBubble({
           ) : (
             h && (
               <>
-                <div class="p-tip-text" tabIndex={fit.docked ? 0 : undefined}>
+                <TipText key={h.id} docked={fit.docked} label={t.tipText}>
                   <div id="p-gd-t" class="p-tip-title">
                     {sub(h.title) || fmt(g as unknown as Record<string, string>, 'step', { k: k + 1, n })}
                   </div>
                   {h.body && <div class="p-rich" dangerouslySetInnerHTML={{ __html: html(h.body) }} />}
-                </div>
+                </TipText>
                 <div class="p-actions">
                   <span class="p-gd-count">
                     {fmt(g as unknown as Record<string, string>, 'step', { k: k + 1, n })}

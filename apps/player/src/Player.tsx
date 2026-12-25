@@ -98,6 +98,7 @@ import {
   croppedSize,
   tallView,
   toTall,
+  viewCenter,
   scrollOffset,
   scrollPlan,
   stackWindowHint,
@@ -108,6 +109,7 @@ import { LeadForm } from './LeadForm';
 import { CenterNext, type FromCenter } from './CenterNext';
 import { contentLang, useDocLang } from './docLang';
 import { ONE_LANGUAGE } from './uneLangue';
+import { TipText } from './TipText';
 import { useTipFit } from './useTipFit';
 
 interface Props {
@@ -271,6 +273,14 @@ export function Player({
     !step.zoom &&
     !(index > 0 && m.steps[index - 1]?.zoom?.keep) &&
     step.hotspots.length > 0;
+  // LM-02 : zoom réglé par l'auteur (ou gardé de l'étape précédente) : la scène grandit à la même échelle, et la
+  // bulle la suit ; la place restante passe sous la barre
+  const prevZoom = index > 0 ? m.steps[index - 1]!.zoom : null;
+  const ownZoom =
+    narrow && !mobile && step.kind === 'image' && step.hotspots.length > 0
+      ? (step.zoom ?? (prevZoom?.keep ? prevZoom : null))
+      : null;
+  const tallZoom = !!ownZoom && ownZoom.scale > 1;
   const [fullShot, setFullShot] = useState(false);
   useEffect(() => setFullShot(false), [index]);
   // L28-03 : voix off. Son coupé au départ (règle des navigateurs) ; « Activer le son » vaut pour la session
@@ -1121,6 +1131,15 @@ export function Player({
           id="p-main"
           tabIndex={-1}
           class={`p-stage-wrap${win ? (winClosed ? ' is-win-closed' : ' is-win-open') : ''}`}
+          // Scène (largeur moins 16 px de chaque côté), barre du cadre, et 12 px dessus et dessous ;
+          // elle seule se réduit si la place manque (999), pas l'en-tête
+          style={
+            tallZoom && view === 'steps'
+              ? {
+                  flex: `0 999 calc((100vw - 32px) / ${shotRatio(step)} * ${ownZoom.scale} + ${chromeOf(tabs, theme.frame).bar + 24}px)`,
+                }
+              : undefined
+          }
           onTouchStart={(e) => (touchX.current = e.touches[0]?.clientX ?? null)}
           onTouchEnd={(e) => {
             const x0 = touchX.current;
@@ -1345,10 +1364,7 @@ export function Player({
                 changed={newTab}
                 frame={mobile ? { ...DEFAULT_FRAME, style: 'none' } : theme.frame}
                 title={m.title}
-                ratio={(() => {
-                  const c = croppedSize(step.image, asCrop(step.options.crop));
-                  return c.width / c.height;
-                })()}
+                ratio={shotRatio(step)}
               >
                 <ImageStep
                   key={step.id}
@@ -1363,6 +1379,7 @@ export function Player({
                   tapHere={t.mobile.tapHere}
                   missing={{ text: t.imgMissing, retry: t.retry }}
                   autoZoom={autoZoom && !fullShot}
+                  tallZoom={tallZoom}
                   free={spotOff ? null : m.spotlight}
                 />
               </TabWindow>
@@ -1868,6 +1885,7 @@ function ImageStep({
   tapHere,
   missing,
   autoZoom,
+  tallZoom = false,
   free = null,
 }: {
   step: Step;
@@ -1875,6 +1893,8 @@ function ImageStep({
   free?: FreeSpotlight | null;
   /** L38-11 : cadrage automatique autour du hotspot (petit écran) ; la bascule est sous la capture. */
   autoZoom?: boolean;
+  /** LM-02 : zoom de l'auteur dans une scène plus haute que la capture (petit écran). */
+  tallZoom?: boolean;
   /** L36 : capture introuvable (démo supprimée, réseau coupé) : message et bouton Réessayer. */
   missing?: { text: string; retry: string };
   /** F7 : verbe « Touchez » des démos mobiles (sinon le titre seul). */
@@ -1924,9 +1944,21 @@ function ImageStep({
         : null,
     [autoZoom, step.zoom, carry, h0, tallK],
   );
-  const zoom = step.zoom ?? carry ?? auto;
+  const authored = step.zoom ?? carry;
+  const own = useMemo(() => {
+    if (!tallZoom || !authored) return null;
+    const { scale } = authored;
+    return {
+      ...authored,
+      ...tallView(viewCenter(zoomOrigin(authored, h0), scale), tallK, scale),
+      transition: 'instant' as const,
+    };
+  }, [tallZoom, authored, h0, tallK]);
+  /** Scène plus haute que la capture : cadrage automatique, ou zoom de l'auteur. */
+  const high = auto ?? own;
+  const zoom = high ?? authored;
   // Zoom repris de l'étape précédente, ou transition « Directe » : pas d'animation d'entrée
-  const [zoomed, setZoomed] = useState((!step.zoom && !!carry) || !!auto);
+  const [zoomed, setZoomed] = useState((!step.zoom && !!carry) || !!high);
   useEffect(() => {
     if (!zoom) return;
     const id = requestAnimationFrame(() => setZoomed(true));
@@ -1935,11 +1967,11 @@ function ImageStep({
   // PL2 : seule l'image (et ses zones floutées) est agrandie. Pastilles et bulle restent hors du calque
   // zoomé, à leur taille normale, positionnées en coordonnées écran ; l'origine est recalée pour que
   // le premier hotspot reste visible.
-  const o = auto ?? (zoom ? zoomOrigin(zoom, step.hotspots[0]) : { x: 0.5, y: 0.5 });
+  const o = high ?? (zoom ? zoomOrigin(zoom, step.hotspots[0]) : { x: 0.5, y: 0.5 });
   const scale = zoom && zoomed ? zoom.scale : 1;
   const transform = scale !== 1 ? `scale(${scale})` : 'none';
   const origin = `${o.x * 100}% ${o.y * 100}%`;
-  const screen = <T extends Hotspot>(h: T): T => toTall(zoomBox(h, o, scale), auto ? tallK : 1);
+  const screen = <T extends Hotspot>(h: T): T => toTall(zoomBox(h, o, scale), high ? tallK : 1);
   // MOTION-01 §6 : quand le zoom change, pastilles et bulle rejoignent leur place par `translate`
   // (même durée et même courbe que le calque zoomé), jamais par une transition de left/top. La zone du
   // projecteur change aussi de taille : elle reste masquée pendant le zoom, puis apparaît en fondu.
@@ -2076,7 +2108,7 @@ function ImageStep({
         : null;
   const isSpot = (h: Hotspot) => !freeOn && h.style === 'spotlight';
   const ratio = shown.width / shown.height;
-  const tall = !!auto;
+  const tall = !!high;
   useLayoutEffect(() => {
     const el = stage.current;
     if (!tall || !el) return;
@@ -2091,7 +2123,10 @@ function ImageStep({
     <div
       ref={stage}
       class={`p-stage${dimmed ? ' is-backdrop' : ''}${stepChange ? ' is-step-change' : ''}${tall ? ' is-tall' : ''}`}
-      style={{ '--ratio': String(ratio), '--shot-h': `${shown.height}px` }}
+      style={{
+        '--ratio': String(ratio),
+        '--tall-h': own ? `calc(100cqw / ${ratio} * ${own.scale})` : `${shown.height}px`,
+      }}
       onPointerMove={
         freeOn && !fixed
           ? (e) => {
@@ -2289,6 +2324,22 @@ function ImageStep({
   );
 }
 
+/** Proportions de la capture affichée, recadrage compris. */
+function shotRatio(step: Step) {
+  const c = croppedSize(step.image!, asCrop(step.options.crop));
+  return c.width / c.height;
+}
+
+/** Cadre retenu, et hauteur de sa barre (0 sans cadre). */
+function chromeOf(tabs: { tabs: unknown[] }, frame?: Frame) {
+  const n = tabs.tabs.length;
+  const f = frame ?? (n ? { ...DEFAULT_FRAME, addressBar: false } : null);
+  if (!f || f.style === 'none') return { f: null, bar: 0 };
+  if (f.style === 'minimal') return { f, bar: 26 };
+  const withTabs = n > 0 || f.tabs;
+  return { f, bar: (withTabs ? 36 : 0) + (f.addressBar || !withTabs ? (withTabs ? 30 : 36) : 0) };
+}
+
 /**
  * L25-03 : cadre du navigateur autour de la capture (style, barre d'adresse, onglets, boutons de
  * fenêtre), réglé pour la démo. L25-06 : onglets de la capture, celui de l'étape actif ; au passage à
@@ -2310,8 +2361,8 @@ function TabWindow({
   title: string;
   children: ComponentChildren;
 }) {
-  const f = frame ?? (tabs.tabs.length ? { ...DEFAULT_FRAME, addressBar: false } : null);
-  if (!f || f.style === 'none') return <>{children}</>;
+  const { f, bar } = chromeOf(tabs, frame);
+  if (!f) return <>{children}</>;
   const minimal = f.style === 'minimal';
   const list = tabs.tabs.length ? tabs.tabs : f.tabs ? [{ n: 1, title: f.tabTitle || title }] : [];
   const active = tabs.tabs.length ? tabs.active : 1;
@@ -2325,7 +2376,6 @@ function TabWindow({
     </span>
   );
   const address = f.addressBar && <span class="p-addr">{f.address}</span>;
-  const bar = minimal ? 26 : (withTabs ? 36 : 0) + (f.addressBar || !withTabs ? (withTabs ? 30 : 36) : 0);
   return (
     <div
       class={`p-win p-win--${f.style}${changed ? ' is-switch' : ''}`}
@@ -2465,7 +2515,7 @@ function Tooltip({
       aria-label={sub(h.title)}
     >
       {/* Bandeau (LM-01) : seul le texte défile, au clavier aussi */}
-      <div class="p-tip-text" tabIndex={fit.docked ? 0 : undefined}>
+      <TipText key={h.id} docked={fit.docked} label={t.tipText}>
         {h.title && (
           <div class="p-tip-title" tabIndex={-1} lang={lang}>
             {sub(h.title)}
@@ -2474,7 +2524,7 @@ function Tooltip({
         {h.body && <div class="p-rich" lang={lang} dangerouslySetInnerHTML={{ __html: html(h.body) }} />}
         {/* EXT-02 §6.4 : lecteur de la voix dans la bulle, sous le texte */}
         <VoiceLine />
-      </div>
+      </TipText>
       {/* PY-4 : pied « n / N » + bouton ; « Précédent » est dans la barre */}
       <div class="p-actions">
         <span class="p-tip-count">
