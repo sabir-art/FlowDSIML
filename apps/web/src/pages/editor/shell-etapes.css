@@ -474,3 +474,20 @@
 .editor-narrow__body .rail-import__box {
   margin-bottom: 0;
 }
+/* ED-01 : donnée encore lisible sur l'étape, en haut à droite de la vignette */
+.mk .step .th-alert {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--fd-radius-tag);
+  background: var(--fd-color-warning-soft);
+  color: var(--fd-color-warning);
+}
+.mk .step .th-alert svg {
+  width: 12px;
+  height: 12px;
+}

@@ -4152,3 +4152,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - « Clés d'API » des Intégrations promettait de piloter les démos : une clé ne fait que lire. Texte corrigé.
 - Focus gardé après une invitation, un archivage, une suppression, et à l'ouverture de l'assistant désactivé.
 - Test : `e2e/auteur-regulier.e2e.cjs`.
+
+## ED-01 : donnée repérée et encore lisible (25/12)
+
+- « En attente » a maintenant une seule définition (`editor/detections.ts`, `private.pii_open` pour le bilan gardé) : ni
+  floutée à la capture, ni couverte en entier par une zone de l'éditeur, ni ignorée, ni sortie du cadre. Une ellipse ne couvre
+  pas : ses coins restent lisibles. Retirer la zone fait revenir l'alerte.
+- Avant, une zone posée à la main ne retirait jamais la donnée du bilan de Publier.
+- Décidé seul : au-delà de 3 données sur l'étape, les étiquettes s'ouvrent au survol ou au focus ; le contour reste.
+- Décidé seul : « Ignorer » s'annule avec Ctrl Z, et le bilan dit « 1 détection ignorée », aussi dans la version gardée.
+- Une image remplacée efface les données repérées sur l'ancienne ; elle compte déjà comme « image importée non vérifiée ».

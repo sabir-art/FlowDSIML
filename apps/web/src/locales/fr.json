@@ -926,6 +926,24 @@
       }
     },
     "checklistNoChapter": "Sans chapitre, la checklist liste les étapes.",
+    "detect": {
+      "type_name": "Nom",
+      "type_nir": "Numéro de sécurité sociale",
+      "type_phone": "Téléphone",
+      "type_email": "Adresse e‑mail",
+      "type_address": "Adresse postale",
+      "type_birthdate": "Date de naissance",
+      "type_iban": "IBAN",
+      "type_identifier": "Identifiant",
+      "type_zone": "Donnée à masquer",
+      "group": "Donnée non floutée : {{type}}",
+      "blur": "Flouter",
+      "ignore": "Ignorer",
+      "blurred": "Zone floutée : {{type}}",
+      "ignored": "Détection ignorée : {{type}}",
+      "badge_one": "{{count}} donnée à flouter",
+      "badge_other": "{{count}} données à flouter"
+    },
     "gdpr": {
       "title": "Publier « {{title}} »",
       "who": "Qui pourra voir la démo ?",
@@ -952,6 +970,8 @@
       "openSettings": "Ouvrir les paramètres",
       "close": "Fermer",
       "none": "Aucune détection non floutée",
+      "ignored_one": "{{count}} détection ignorée",
+      "ignored_other": "{{count}} détections ignorées",
       "imported_one": "{{count}} image importée non vérifiée",
       "imported_other": "{{count}} images importées non vérifiées",
       "dataset": "Jeu de données publié : {{rows}} lignes, {{columns}} colonnes reliées (données fictives ou agrégées uniquement).",

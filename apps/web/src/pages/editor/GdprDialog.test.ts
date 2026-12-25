@@ -12,7 +12,7 @@ describe('gdprSummary', () => {
       { blurs: [], element_meta: { pii: [{ blurred: false }, { blurred: true }] } },
       { blurs: [], element_meta: {} },
     ]);
-    expect(s).toEqual({ blurred: 4, pending: 1, pendingSteps: [2], imported: 0, aiText: 0 });
+    expect(s).toEqual({ blurred: 4, pending: 1, pendingSteps: [2], ignored: 0, imported: 0, aiText: 0 });
   });
   it('compte les éléments floutés des pages HTML, à la capture et dans l’éditeur, mais pas les autres masquages', () => {
     const op = (id: string, name: string) => ({ id, sel: `#${id}`, op: name, scope: 'step' });

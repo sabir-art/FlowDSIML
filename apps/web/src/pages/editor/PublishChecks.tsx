@@ -7,6 +7,7 @@ import { useId, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import {
   Database,
+  Eye,
   EyeOff,
   ImageUp,
   MessageSquareLock,
@@ -94,6 +95,12 @@ export function PublishChecks({
               t('editor.gdpr.none')
             )}
           </li>
+          {sum.ignored > 0 && (
+            <li>
+              <Eye aria-hidden="true" />
+              {t('editor.gdpr.ignored', { count: sum.ignored })}
+            </li>
+          )}
           {sum.imported > 0 && (
             <li className="is-warning">
               <ImageUp aria-hidden="true" />

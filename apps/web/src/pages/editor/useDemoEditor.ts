@@ -1079,6 +1079,8 @@ export function useDemoEditor(demoId: string) {
               to_capture: false,
               element_meta: {
                 ...((steps.find((s) => s.id === stepId)?.element_meta as object) ?? {}),
+                // Les données repérées étaient celles de l'image d'avant
+                pii: [],
                 imported: true,
                 fileName: file.name.slice(0, 120),
               },

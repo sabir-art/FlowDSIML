@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { ignoreDetection, ignoredDetections, openDetections, zoneOver } from './detections';
+
+/** Mêmes cas que supabase/tests/detections_couvertes.test.sql. */
+const mail = { type: 'email', rect: { x: 0.5, y: 0.1, w: 0.2, h: 0.04 }, blurred: false };
+type Args = Parameters<typeof openDetections>[0];
+const step = (pii: unknown, blurs: unknown = [], layout?: unknown): Args =>
+  ({ element_meta: { pii }, blurs, original: layout ? { layout } : null }) as Args;
+const n = (...a: Parameters<typeof step>) => openDetections(step(...a)).length;
+
+describe('ED-01 : données repérées et encore lisibles', () => {
+  it('rien dessus : lisible, avec son type et sa boîte', () => {
+    const [d] = openDetections(step([mail]));
+    expect(d).toMatchObject({ index: 0, type: 'email' });
+    expect(d!.rect!.x).toBeCloseTo(0.5);
+    expect(d!.rect!.w).toBeCloseTo(0.2);
+  });
+  it('floutée à la capture ou ignorée : plus signalée', () => {
+    expect(n([{ ...mail, blurred: true }])).toBe(0);
+    expect(n([{ ...mail, ignored: true }])).toBe(0);
+  });
+  it('couverte en entier par une zone, pas à moitié ni par une ellipse', () => {
+    const zone = { x: 0.49, y: 0.09, w: 0.22, h: 0.06 };
+    expect(n([mail], [zone])).toBe(0);
+    expect(n([mail], [{ ...zone, w: 0.1 }])).toBe(1);
+    expect(n([mail], [{ ...zone, shape: 'ellipse' }])).toBe(1);
+  });
+  it('changement de format : la boîte suit l’image, ou sort du cadre', () => {
+    expect(n([mail], [], { ox: -800, oy: 0, dw: 1000, dh: 500, tw: 500, th: 500 })).toBe(0);
+    const large = { ox: 0, oy: 0, dw: 1500, dh: 500, tw: 1000, th: 500 };
+    expect(n([mail], [{ x: 0.74, y: 0.09, w: 0.26, h: 0.06 }], large)).toBe(0);
+  });
+  it('boîte illisible : comptée, sans être montrée', () => {
+    const l = openDetections(step([{ type: 'nir' }, { rect: { x: 'a' } }, 7, null]));
+    expect(l).toHaveLength(4);
+    expect(l.every((d) => d.rect === null)).toBe(true);
+    expect(n(undefined)).toBe(0);
+    expect(n({})).toBe(0);
+  });
+  it('« Flouter » pose une zone qui couvre la donnée, même au bord', () => {
+    expect(n([mail], [zoneOver(mail.rect)])).toBe(0);
+    const bord = { x: 0.9, y: 0, w: 0.1, h: 0.03 };
+    const z = zoneOver(bord);
+    expect(z.x + z.w).toBeLessThanOrEqual(1);
+    expect(z.y).toBe(0);
+    expect(n([{ ...mail, rect: bord }], [z])).toBe(0);
+  });
+  it('« Ignorer » garde le reste de element_meta', () => {
+    const s = {
+      ...step([mail, mail]),
+      element_meta: { click: { x: 1 }, pii: [mail, mail] },
+    } as unknown as Args;
+    const meta = ignoreDetection(s, 1);
+    expect(meta).toMatchObject({ click: { x: 1 } });
+    const apres = { ...s, element_meta: meta } as Args;
+    expect(openDetections(apres).map((d) => d.index)).toEqual([0]);
+    expect(ignoredDetections(apres)).toBe(1);
+  });
+});

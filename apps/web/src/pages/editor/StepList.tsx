@@ -1,3 +1,4 @@
+import { openDetections } from './detections';
 import { ImportNotice, noteImport } from './ImportNotice';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useVarText } from './vars/varPreview';
@@ -801,6 +802,7 @@ export function StepList({
                       <ImageOff aria-hidden="true" className="th-missing" />
                     )}
                     <RailWho people={presence[s.id] ?? []} names={presenceNames} />
+                    <DetectBadge step={s} />
                     {!!findHits?.[i] && (
                       <span className="rail-hits">
                         <span aria-hidden="true">{findHits[i]}</span>
@@ -1004,6 +1006,19 @@ function StepBadges({
         </span>
       ))}
     </>
+  );
+}
+
+/** ED-01 : données repérées à la capture et encore lisibles, sur la vignette. */
+function DetectBadge({ step }: { step: StepRow }) {
+  const { t } = useTranslation();
+  const count = openDetections(step).length;
+  if (!count) return null;
+  const label = t('editor.detect.badge', { count });
+  return (
+    <span className="th-alert" role="img" aria-label={label} title={label}>
+      <TriangleAlert aria-hidden="true" />
+    </span>
   );
 }
 
