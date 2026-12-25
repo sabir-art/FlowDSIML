@@ -3979,3 +3979,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   l'ouverture : c'est là qu'arrive une personne dont la publication est bloquée.
 - QZ-02 : la pastille « Question incomplète » de la liste reste dès l'ajout. Elle dit un état, pas une erreur de saisie.
 - FO-01 : l'onglet Structures n'avait aucun message à vide ; il en a un, qui cite son bouton « Ajouter ».
+
+## 25 décembre 2026 : extension 0.4.6, carte « capture non envoyée » du popup
+
+- « Supprimer la capture » est le bouton de confirmation dans tous les cas, **vidéo comprise** (la recette UX dit « dans tous les
+  cas » ; avant : « Supprimer la vidéo »). La phrase au-dessus dit toujours ce qui est perdu.
+- Carte d'une capture d'un autre compte : à l'ouverture, le focus va sur « Changer de compte », l'action la moins risquée, et
+  plus sur « Supprimer » (validé par le chef).
+- « Changer de compte » passe par la déconnexion ordinaire du popup (la même que le menu) : une seule déconnexion dans le code.

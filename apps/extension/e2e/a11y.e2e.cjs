@@ -3,7 +3,7 @@
  * et en sombre, contre le faux Supabase :
  *  - popup : connexion, modes, vue de chaque mode, avertissement HTML, Réglages (liste « Cadre par défaut »
  *    ouverte), menu ⋯, Destination (Nouvelle démo, Ajouter à une démo), capture en cours et en pause,
- *    confirmation d'annulation ;
+ *    confirmation d'annulation, capture non envoyée et capture d'un autre compte, avec leur confirmation ;
  *  - barres de capture (captures d'écran, HTML, Sandbox, vidéo) : seule l'interface de l'extension est
  *    analysée, pas la page capturée ;
  *  - « Vérifier les données avant l'envoi » des captures d'écran, à 1 440 et 390 px.
@@ -23,6 +23,9 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
+// Compte rendu par le faux serveur (partagé : remis au compte de départ à la fin)
+const COMPTE_A = { id: '00000000-0000-0000-0000-0000000000aa', email: 'a@b.c' };
+const compte = (u) => fetch('http://localhost:54400/__user', { method: 'POST', body: JSON.stringify(u) });
 
 /** Violations sérieuses ou critiques, en une ligne lisible. */
 async function axe(page, where, only) {
@@ -192,6 +195,39 @@ async function axe(page, where, only) {
             await axe(review, `${t} · vérification des captures, ${w} px`);
           }
           await review.close();
+          // 0.4.6 (C5) : la capture gardée, sa confirmation, puis la même vue par un autre compte
+          await popup.bringToFront();
+          await popup.reload();
+          await popup.waitForSelector('#unsent:not([hidden])');
+          await axe(popup, `${t} · popup, capture non envoyée`);
+          await popup.click('#unsent-delete');
+          await popup.waitForSelector('#unsent-ask:not([hidden])');
+          await axe(popup, `${t} · popup, capture non envoyée, « Supprimer cette capture ? »`);
+          await popup.click('#unsent-keep');
+          await popup.click('#more');
+          await popup.click('#logout');
+          await popup.waitForSelector('#login:not([hidden])');
+          await compte({ id: '99999999-9999-4999-8999-999999999999', email: 'b@acme.example' });
+          await popup.fill('#email', 'b@acme.example');
+          await popup.fill('#password', 'x');
+          await popup.click('button[form=login]');
+          await popup.waitForSelector('#unsent-switch:not([hidden])');
+          await axe(popup, `${t} · popup, capture d’un autre compte`);
+          await popup.click('#unsent-delete');
+          await popup.waitForSelector('#unsent-ask:not([hidden])');
+          await axe(popup, `${t} · popup, capture d’un autre compte, « Supprimer cette capture ? »`);
+          await popup.click('#unsent-keep');
+          // Retour au compte de départ par « Changer de compte », puis la capture est supprimée
+          await popup.click('#unsent-switch');
+          await popup.waitForSelector('#login:not([hidden])');
+          await compte(COMPTE_A);
+          await popup.fill('#email', 'a@b.c');
+          await popup.fill('#password', 'x');
+          await popup.click('button[form=login]');
+          await popup.waitForSelector('#unsent-resume:not([hidden])');
+          await popup.click('#unsent-delete');
+          await popup.click('#unsent-yes');
+          await popup.waitForSelector('#unsent', { state: 'hidden' });
         }
       }
       await send(popup, { type: 'fd:cancel' });
@@ -200,4 +236,13 @@ async function axe(page, where, only) {
     }
     await ctx.close();
   }
-})();
+})()
+  .catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  })
+  .finally(() =>
+    compte(COMPTE_A)
+      .catch(() => undefined)
+      .then(() => process.exit(process.exitCode ?? 0)),
+  );

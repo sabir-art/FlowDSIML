@@ -9,7 +9,8 @@ import type { OtherUnsent, Unsent } from '@/lib/unsent';
  * vérification (« Reprendre l'envoi » si l'envoi a été coupé en cours) ; « Supprimer » demande une
  * confirmation dans la carte, puis efface. Jamais d'effacement silencieux.
  * Capture d'un autre compte (une seule place par navigateur) : la carte dit seulement qu'elle attend, sans
- * rien en montrer, et ne propose que « Supprimer ».
+ * rien en montrer. Elle propose « Changer de compte » (issue neutre : déconnecte et rouvre la connexion, pour
+ * envoyer la capture avec le compte qui l'a faite) puis « Supprimer ».
  */
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const send = <T>(type: string) => browser.runtime.sendMessage({ type }) as Promise<T>;
@@ -21,13 +22,17 @@ export function createUnsentCard(opts: {
   /** Nom d'un espace d'après son identifiant (le popup connaît les espaces de la personne). */
   spaceName: (id: string | null) => string;
   onGone: () => void;
+  /** « Changer de compte » : la déconnexion ordinaire du popup, qui ramène à l'écran de connexion. */
+  onSwitch: () => void;
 }) {
   const ask = (on: boolean) => {
     $('unsent-ask').hidden = !on;
     $('unsent-main').hidden = on;
   };
   function paint(u: Unsent | OtherUnsent | null) {
-    const was = !$('unsent').hidden;
+    // Carte déjà à l'écran avec le focus quelque part : on ne le déplace pas. Après une reconnexion, elle n'a jamais
+    // été masquée mais plus rien n'a le focus : il revient sur son premier bouton.
+    const was = !$('unsent').hidden && document.activeElement !== document.body;
     $('unsent').hidden = !u;
     $('setup').classList.toggle('has-unsent', !!u);
     if (!u) return;
@@ -36,12 +41,14 @@ export function createUnsentCard(opts: {
     const other = 'other' in u;
     $('unsent-l1').parentElement!.hidden = other;
     $('unsent-resume').hidden = other;
+    $('unsent-switch').hidden = !other;
+    $('unsent-yes').textContent = strings.unsentYes;
     if (other) {
       $('unsent-t').textContent = strings.unsentOther;
       $('unsent-hint').textContent = strings.unsentOtherHint;
       $('unsent-lost').textContent = strings.unsentOtherLost;
-      $('unsent-yes').textContent = strings.unsentOtherYes;
-      if (!was) $('unsent-delete').focus();
+      // À l'ouverture : focus sur l'issue neutre, jamais sur « Supprimer »
+      if (!was) $('unsent-switch').focus();
       return;
     }
     const video = u.kind === 'video';
@@ -86,9 +93,6 @@ export function createUnsentCard(opts: {
             { done: u.sent },
           )}`
         : fill(u.count === 1 ? strings.unsentLost_one : strings.unsentLost_other, { n: u.count });
-    $('unsent-yes').textContent = video
-      ? strings.unsentYesVideo
-      : fill(left === 1 ? strings.unsentYes_one : strings.unsentYes_other, { n: left });
     // À l'ouverture : focus sur le bouton principal (le titre est lu par aria-labelledby)
     if (!was) $('unsent-resume').focus();
   }
@@ -102,6 +106,7 @@ export function createUnsentCard(opts: {
     await send('fd:unsent-resume');
     window.close();
   });
+  $('unsent-switch').addEventListener('click', () => opts.onSwitch());
   $('unsent-delete').addEventListener('click', () => {
     ask(true);
     $('unsent-keep').focus();
