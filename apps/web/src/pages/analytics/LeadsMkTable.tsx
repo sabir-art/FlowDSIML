@@ -2,10 +2,11 @@ import { Plus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { workspaceLeads } from './api';
+import { leadsPage } from './api';
 import { formatNumber } from '../../lib/format';
 import { LeadsGrid } from './LeadsGrid';
 import { EmptyState, StatusBadge } from '@flowdsiml/ui';
+import { NoMatch } from '../../components/empty/NoMatch';
 import { LoadError } from '../../components/Skeleton';
 
 interface LeadRow {
@@ -33,6 +34,7 @@ export function LeadsMkTable({
   title,
   formDemo,
   segment,
+  search,
 }: {
   wsId: string;
   days: number;
@@ -42,6 +44,8 @@ export function LeadsMkTable({
   formDemo?: string;
   /** L19-04 : segment appliqué (sous 5 visiteurs, aucune ligne). */
   segment?: unknown;
+  /** RE-04 : partie d'adresse cherchée. */
+  search: string;
 }) {
   const { t } = useTranslation();
   const [page, setPage] = useState(0);
@@ -50,7 +54,8 @@ export function LeadsMkTable({
   const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
-    const { data, error: e } = await workspaceLeads({
+    const { data, error: e } = await leadsPage({
+      search,
       p_workspace: wsId,
       p_from: new Date(Date.now() - days * 86400_000).toISOString(),
       p_to: new Date().toISOString(),
@@ -63,9 +68,9 @@ export function LeadsMkTable({
     setFailed(false);
     setRes((data as unknown as { total: number; rows: LeadRow[] }) ?? { total: 0, rows: [] });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wsId, days, demo, page, JSON.stringify(segment ?? null)]);
+  }, [wsId, days, demo, search, page, JSON.stringify(segment ?? null)]);
 
-  useEffect(() => setPage(0), [days, demo]);
+  useEffect(() => setPage(0), [days, demo, search]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -81,6 +86,7 @@ export function LeadsMkTable({
       />
     );
   if (!res) return null;
+  if (res.total === 0 && search.trim()) return <NoMatch what="lead" query={search} filters={0} />;
   if (res.total === 0)
     return (
       <EmptyState

@@ -3491,6 +3491,15 @@
     "noVisitsTitle": "Aucune visite sur cette période",
     "noVisitsBody": "Partagez la démo : chaque visite s’affiche ici.",
     "noVisitsOlder": "Il y a des visites plus anciennes.",
+    "exported": {
+      "file": "Fichier téléchargé.",
+      "leads_one": "{{count}} lead exporté",
+      "leads_other": "{{count}} leads exportés",
+      "sessions_one": "{{count}} session exportée",
+      "sessions_other": "{{count}} sessions exportées",
+      "demos_one": "{{count}} démo exportée",
+      "demos_other": "{{count}} démos exportées"
+    },
     "exporting": "Export en cours…",
     "exportOf": {
       "overview": "Exporter les vues par jour (CSV)",
@@ -4013,6 +4022,15 @@
       }
     },
     "newTitle": "Nouvelle démo",
+    "comments": {
+      "open_one": "{{count}} commentaire ouvert",
+      "open_other": "{{count}} commentaires ouverts",
+      "goTo_one": "{{count}} commentaire ouvert sur {{title}}",
+      "goTo_other": "{{count}} commentaires ouverts sur {{title}}",
+      "filter": "Commentaires",
+      "all": "Toutes",
+      "withOpen": "Avec commentaires ouverts"
+    },
     "newDemoName": "Titre de la démo (facultatif)",
     "newExtension": "Capturer avec l’extension",
     "newExtensionBody": "Recommandé. Une étape par clic, avec la position du clic.",

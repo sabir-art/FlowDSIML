@@ -1,4 +1,4 @@
-import { Calendar, Check, ChevronDown, Download, Link2, Monitor, ShieldCheck } from 'lucide-react';
+import { Calendar, Check, ChevronDown, Download, Link2, Monitor, Search, ShieldCheck } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +20,7 @@ import { TypeBadge } from '../../components/TypeBadge';
 import { downloadText } from '../../lib/download';
 import { exportLeads, exportSessions } from './analyticsExports';
 import { useAction } from '../../lib/useAction';
+import { useToast } from '../../components/Toast';
 import { formatRelativeShort } from '../../lib/format';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { Loading } from '../../components/guards';
@@ -142,6 +143,14 @@ export function AnalyticsPage() {
   const [measureOpen, setMeasureOpen] = useState(false);
   const [measureTick, setMeasureTick] = useState(0);
   const exporting = useAction();
+  const toast = useToast();
+  // RE-04 : adresse cherchée dans l'onglet Leads, appliquée 250 ms après la dernière lettre
+  const [leadQ, setLeadQ] = useState('');
+  const [leadSearch, setLeadSearch] = useState('');
+  useEffect(() => {
+    const id = setTimeout(() => setLeadSearch(leadQ), 250);
+    return () => clearTimeout(id);
+  }, [leadQ]);
 
   useEffect(() => {
     setDemoState('loading');
@@ -219,13 +228,15 @@ export function AnalyticsPage() {
   const title = (id: string) => demos.find((d) => d.id === id)?.title ?? '—';
   const byDemo = series?.cur?.byDemo ?? [];
 
+  /** RE-05 : rend la confirmation à montrer, avec le nombre de lignes du fichier. */
   const exportCsv = async () => {
     const scope = { wsId: ws.id, days, demo, source, segment: pSegment, title };
-    if (tab === 'leads' && canLeads) return exportLeads(scope);
-    if (tab === 'sessions') return exportSessions(scope);
+    if (tab === 'leads' && canLeads)
+      return t('analytics.exported.leads', { count: await exportLeads({ ...scope, search: leadQ }) });
+    if (tab === 'sessions') return t('analytics.exported.sessions', { count: await exportSessions(scope) });
     // Onglet Démos : une ligne par démo de la période
     if (tab === 'demos') {
-      return downloadText(
+      downloadText(
         `demos-${days}j.csv`,
         toCsv(
           ['demo', 'views', 'visitors', 'completions', ...(canLeads ? ['leads'] : [])],
@@ -238,6 +249,7 @@ export function AnalyticsPage() {
           ]),
         ),
       );
+      return t('analytics.exported.demos', { count: byDemo.length });
     }
     downloadText(
       `analytics-${days}j.csv`,
@@ -246,6 +258,7 @@ export function AnalyticsPage() {
         (data?.daily ?? []).map((d) => [d.day, d.views, d.completions]),
       ),
     );
+    return t('analytics.exported.file');
   };
 
   const inMore = MORE.includes(tab);
@@ -337,8 +350,9 @@ export function AnalyticsPage() {
       {tab !== 'live' && tab !== 'alerts' && !noDemo && (
         <ListToolbar
           className="an-toolbar"
-          activeCount={(demo ? 1 : 0) + (source ? 1 : 0)}
+          activeCount={(demo ? 1 : 0) + (source ? 1 : 0) + (tab === 'leads' && leadQ ? 1 : 0)}
           onReset={() => {
+            setLeadQ('');
             setDemo('');
             setSource('');
           }}
@@ -346,6 +360,21 @@ export function AnalyticsPage() {
             demo: demo ? title(demo) : t('analytics.allDemos'),
             source: source ? t(`analytics.src.${source}`) : t('analytics.allSources'),
           })}
+          lead={
+            tab === 'leads' && canLeads ? (
+              <label className="fd-toolbar__search">
+                <span className="sr-only">{t('leads.search')}</span>
+                <Search aria-hidden="true" />
+                <input
+                  className="fd-input"
+                  type="search"
+                  placeholder={t('leads.search')}
+                  value={leadQ}
+                  onChange={(e) => setLeadQ(e.target.value)}
+                />
+              </label>
+            ) : undefined
+          }
           filters={
             <>
               <FilterMenu
@@ -440,7 +469,9 @@ export function AnalyticsPage() {
                   className="btn btn-secondary"
                   aria-label={exporting.busy ? undefined : t(`analytics.exportOf.${tab}`)}
                   aria-disabled={exporting.busy || undefined}
-                  onClick={() => !exporting.busy && void exporting.run(exportCsv)}
+                  onClick={() =>
+                    !exporting.busy && void exporting.run(exportCsv).then((done) => done && toast(done))
+                  }
                 >
                   <Download aria-hidden="true" />
                   {/* Beaucoup de lignes : la page reste utilisable pendant la lecture */}
@@ -553,6 +584,7 @@ export function AnalyticsPage() {
             title={title}
             formDemo={demo || demos[0]?.id}
             segment={pSegment}
+            search={leadSearch}
           />
         </section>
       )}

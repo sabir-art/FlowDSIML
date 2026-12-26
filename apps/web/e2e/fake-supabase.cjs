@@ -1791,9 +1791,14 @@ async function install(page, state = seed()) {
             ],
           });
         }
-        case 'workspace_leads': {
+        case 'workspace_leads':
+        case 'workspace_leads_search': {
+          const cherche = String(a.p_search ?? '')
+            .trim()
+            .toLowerCase();
           const rows = t.leads
             .filter((l) => !a.p_demo || l.demo_id === a.p_demo)
+            .filter((l) => !cherche || l.email.toLowerCase().includes(cherche))
             .map((l, i) => ({
               id: l.id,
               email: l.email,
@@ -2534,6 +2539,20 @@ async function install(page, state = seed()) {
           });
         }
         // Dette du 16/12 : comme la base, démos en ligne dont la version garde une étape recadrée (options.crop)
+        case 'open_comments': {
+          // RE-02 : comme la base, par démo, le nombre et le premier commentaire ouvert (étape, puis date)
+          const rang = (c) => (t.steps.find((x) => x.id === c.step_id) || {}).position ?? 0;
+          const ouverts = (t.step_comments || [])
+            .filter((c) => !c.resolved_at && t.demos.some((d) => d.id === c.demo_id && !d.deleted_at))
+            .sort((x, y) => rang(x) - rang(y) || x.created_at.localeCompare(y.created_at));
+          const par = new Map();
+          for (const c of ouverts) {
+            const r = par.get(c.demo_id);
+            if (r) r.open += 1;
+            else par.set(c.demo_id, { demo_id: c.demo_id, open: 1, step_id: c.step_id, comment_id: c.id });
+          }
+          return json(route, 200, [...par.values()]);
+        }
         case 'demos_crop_to_republish': {
           const rows = t.demos
             .filter((d) => d.workspace_id === a.p_ws && (!a.p_demo || d.id === a.p_demo))

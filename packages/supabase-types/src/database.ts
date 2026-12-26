@@ -5464,6 +5464,15 @@ export type Database = {
       news_unseen_count: { Args: Record<PropertyKey, never>; Returns: number };
       notification_prefs_valid: { Args: { p: Json }; Returns: boolean };
       notification_wanted: { Args: { p_kind: string; p_user: string }; Returns: boolean };
+      open_comments: {
+        Args: { p_ws: string };
+        Returns: {
+          comment_id: string;
+          demo_id: string;
+          open: number;
+          step_id: string;
+        }[];
+      };
       orphan_videos: {
         Args: { p_limit?: number };
         Returns: {
@@ -5756,6 +5765,19 @@ export type Database = {
           p_from: string;
           p_limit?: number;
           p_offset?: number;
+          p_segment?: Json;
+          p_to?: string;
+          p_workspace: string;
+        };
+        Returns: Json;
+      };
+      workspace_leads_search: {
+        Args: {
+          p_demo?: string;
+          p_from: string;
+          p_limit?: number;
+          p_offset?: number;
+          p_search: string;
           p_segment?: Json;
           p_to?: string;
           p_workspace: string;

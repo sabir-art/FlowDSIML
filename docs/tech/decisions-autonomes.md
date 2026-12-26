@@ -4562,3 +4562,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - RE-01 : sous 640 px, les en-têtes qui trient deviennent un menu « Trier par », comme dans l'onglet Démos d'Analytics. Une ligne sans score
   au quiz ne montre pas de tiret.
 - RE-01 : le tri par nom suit l'alphabet français (« Léa » avant « Louis »), aussi sur ordinateur.
+- RE-02 : « premier commentaire » = le plus ancien de la première étape qui en a un. Le filtre n'apparaît que s'il y a des commentaires
+  ouverts ; c'est un bouton à icône, pour que la barre reste sur une ligne colonne Dossiers ouverte.
+- RE-04 : le texte cherché est pris tel quel (« % » et « _ » ne sont pas des jokers). « Exporter » suit la recherche, comme pour une démo.
+- RE-05 : aucune confirmation n'existait dans Analytics. Elle est ajoutée aux quatre onglets qui exportent et aux leads d'une démo.

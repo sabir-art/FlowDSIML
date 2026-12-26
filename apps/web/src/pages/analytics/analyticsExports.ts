@@ -1,6 +1,6 @@
 /** Fichiers CSV d'Analytics : chaque onglet exporte ce qu'il montre, toutes pages comprises (point 3, 25/12). */
 import { toCsv } from '@flowdsiml/core';
-import { LEADS_PAGE, allLeadsOf, workspaceLeads, workspaceSessions } from './api';
+import { LEADS_PAGE, allLeadsOf, leadsPage, workspaceSessions } from './api';
 import { downloadText } from '../../lib/download';
 import type { Session, Source } from './analyticsShared';
 
@@ -11,6 +11,8 @@ export interface ExportScope {
   source: Source | '';
   segment: unknown;
   title: (id: string) => string;
+  /** RE-04 : adresse cherchée dans l'onglet Leads. */
+  search?: string;
 }
 const yes = (b: boolean) => (b ? 'oui' : 'non');
 const text = (f: Record<string, unknown> | null, k: string) =>
@@ -36,7 +38,8 @@ const period = (days: number) => ({
   p_to: new Date().toISOString(),
 });
 
-export async function exportLeads({ wsId, days, demo, segment, title }: ExportScope) {
+/** Rend le nombre de lignes exportées (RE-05). */
+export async function exportLeads({ wsId, days, demo, segment, title, search = '' }: ExportScope) {
   const p = period(days);
   const rows = await readAll<{
     email: string;
@@ -46,7 +49,8 @@ export async function exportLeads({ wsId, days, demo, segment, title }: ExportSc
     consent: boolean;
     created_at: string;
   }>(200, (p_offset) =>
-    workspaceLeads({
+    leadsPage({
+      search,
       p_workspace: wsId,
       ...p,
       p_demo: demo || null,
@@ -69,6 +73,7 @@ export async function exportLeads({ wsId, days, demo, segment, title }: ExportSc
       ]),
     ),
   );
+  return rows.length;
 }
 
 /**
@@ -151,4 +156,5 @@ export async function exportSessions({ wsId, days, demo, source, segment, title 
       ]),
     ),
   );
+  return rows.length;
 }

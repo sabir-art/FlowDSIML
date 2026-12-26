@@ -64,6 +64,7 @@ import {
   insertDemo,
   insertFolder,
   listMembers,
+  openComments,
   removePublished,
   signedCaptureUrls,
   unpublishDemo,
@@ -85,6 +86,7 @@ import { LiveCard } from '../../components/capture/LiveParts';
 import { useLiveCapture } from '../../lib/liveCapture';
 import { publicDemoUrl } from '../../lib/embed';
 import { createDemoFromImages } from './importImages';
+import { CommentsFilter } from './CommentsFilter';
 import { RepublishList } from './RepublishList';
 import { canPublishWith, useShareRules } from '../../lib/shareRules';
 import {
@@ -101,7 +103,7 @@ import { FilterMenu, ListToolbar } from '../../components/toolbar/ListToolbar';
 import { TagFilter, TagsDialog, useWorkspaceTags } from '../../components/Tags';
 import './demos.css';
 import { DEMO_DRAG, FolderColumn, type Scope } from './FolderColumn';
-import { DemoGrid, DemoTable, type DemoItemCtx } from './DemoList';
+import { DemoGrid, DemoTable, type DemoComments, type DemoItemCtx } from './DemoList';
 import { useDemoSelection } from './useDemoSelection';
 import { focusListIfLost, useBulkDemoActions } from './useBulkDemoActions';
 import { SelectionBar } from './SelectionBar';
@@ -186,6 +188,9 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   // L32 : erreur de la requête de démarrage (carte d'erreur, « Réessayer »)
   const [loadError, setLoadError] = useState(false);
   // L27-07 : démos bloquées par les règles (mot de passe exigé, aucun défini) : « Accès à régler »
+  const [comments, setComments] = useState<Record<string, DemoComments>>({});
+  /** RE-02 : seulement les démos qui ont des commentaires ouverts. */
+  const [withComments, setWithComments] = useState(false);
   const [lockedIds, setLockedIds] = useState<Set<string>>(new Set());
   const [folders, setFolders] = useState<FolderRow[]>([]);
   const [stats, setStats] = useState<Record<string, Stats>>({});
@@ -360,6 +365,10 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     // L48-G §4 : Démos sans les Sandbox ; Sandbox seulement les Sandbox
     const list = h.demos.filter((d) => (d.kind === 'sandbox') === sandbox);
     setDemos(list);
+    // RE-02 : lus après la liste ; lecture en échec : pas de pastille
+    void openComments(ws.id).then(({ data }) =>
+      setComments(Object.fromEntries((data ?? []).map((c) => [c.demo_id, c]))),
+    );
     // AD-06 : place prise dans l'offre, lue après la liste (rien sans démo publiée)
     if (h.demos.some((d) => d.status === 'published'))
       void workspaceUsage({ p_workspace: ws.id }).then(({ data }) => {
@@ -450,6 +459,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
         byAuthor(d) &&
         (status === 'all' || d.status === status) &&
         (ctype === 'all' || typeOf(d) === ctype) &&
+        (!withComments || !!comments[d.id]) &&
         (!needle || d.title.toLowerCase().includes(needle)) &&
         (tagFilter.length === 0 || matchTags(d.id)),
     );
@@ -477,6 +487,8 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     tagMode,
     tagStore.links,
     liveNew?.demoId,
+    withComments,
+    comments,
   ]);
 
   // ===== r107 : sélection multiple =====
@@ -984,6 +996,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     stepCounts,
     deadCounts,
     lockedIds,
+    comments,
     folders,
     tagStore,
     typeOf,
@@ -1210,13 +1223,15 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                     (status !== 'all' ? 1 : 0) +
                     (ctype !== 'all' ? 1 : 0) +
                     (author !== 'all' ? 1 : 0) +
-                    (tagFilter.length ? 1 : 0)
+                    (tagFilter.length ? 1 : 0) +
+                    (withComments ? 1 : 0)
                   }
                   onReset={() => {
                     setStatus('all');
                     setCtype('all');
                     setAuthor('all');
                     setTagFilter([]);
+                    setWithComments(false);
                   }}
                   status={t('demos.resultCount', { count: visible.length })}
                   lead={
@@ -1310,6 +1325,10 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                             })),
                         ]}
                       />
+                      {/* RE-02 : montré quand il y a de quoi filtrer */}
+                      {(withComments || demos.some((d) => comments[d.id])) && (
+                        <CommentsFilter on={withComments} onChange={setWithComments} />
+                      )}
                       <TagFilter
                         store={tagStore}
                         selected={tagFilter}

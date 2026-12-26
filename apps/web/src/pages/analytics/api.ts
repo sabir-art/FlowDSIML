@@ -25,6 +25,11 @@ export const surveyTexts = (args: Args<'survey_texts'>) => supabase.rpc('survey_
 export const workspaceAnalytics = (args: Args<'workspace_analytics'>) =>
   supabase.rpc('workspace_analytics', args);
 export const workspaceLeads = (args: Args<'workspace_leads'>) => supabase.rpc('workspace_leads', args);
+/** RE-04 : mêmes leads, dont l'adresse contient `search` ; sans recherche, la lecture d'avant. */
+export const leadsPage = ({ search, ...args }: Args<'workspace_leads'> & { search: string }) =>
+  search.trim()
+    ? supabase.rpc('workspace_leads_search', { ...args, p_search: search.trim() })
+    : workspaceLeads(args);
 export const workspaceReturning = (args: Args<'workspace_returning'>) =>
   supabase.rpc('workspace_returning', args);
 export const workspaceSessions = (args: Args<'workspace_sessions'>) =>

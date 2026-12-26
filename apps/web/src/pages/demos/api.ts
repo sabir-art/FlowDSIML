@@ -57,6 +57,9 @@ export const versionDates = (versionIds: string[]) =>
 /** Démos en ligne qui gardent des captures entières malgré un recadrage (lecture seule). */
 export const cropToRepublish = (wsId: string) => supabase.rpc('demos_crop_to_republish', { p_ws: wsId });
 
+/** RE-02 : commentaires non résolus, par démo, et le premier d'entre eux. */
+export const openComments = (wsId: string) => supabase.rpc('open_comments', { p_ws: wsId });
+
 // ----- Étapes -----
 export const stepThumbsOf = (demoIds: string[]) =>
   supabase
