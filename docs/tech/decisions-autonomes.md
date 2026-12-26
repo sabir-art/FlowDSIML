@@ -4643,3 +4643,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   `publish_demo`. La page entière d'une étape masquée reçoit les masques de l'étape, à leur place. Son nom vient de l'image de l'étape, pour
   changer avec les masques. Une page entière sans dimensions connues n'est pas publiée si l'étape est masquée.
 - Tests : `masques-publies.e2e.cjs`, `publishMasks.test.ts`, `rendu_des_masques.test.sql`.
+
+## Démos à revoir : masquage, vidéos, page entière (26/12)
+
+- `demos_to_review` (migration 20261226180000, lecture seule, pgTAP `demos_a_revoir`) remplace deux lectures par une. `demos_crop_to_republish` reste
+  pour les onglets ouverts avant la mise à jour.
+- Décidé seul : la page Démos ne compte que les démos en ligne ; l'encart d'une vidéo s'affiche aussi dans un brouillon. « J'ai vérifié cette
+  vidéo » réutilise la vérification des images importées : même journal, effacée si la vidéo change.
+- Décidé seul : la ligne « défilement » déplie les vérifications de Publier. Repliée, personne ne la verrait. Elle ne bloque pas.
+- Textes ajoutés : « Ouvrez ces démos pour vérifier leurs vidéos. » et les singuliers et variantes Sandbox.
+- Tests : `demos-a-republier`, `bandeau-recadrage`, `defilement-video-a-verifier`.

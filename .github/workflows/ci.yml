@@ -218,6 +218,9 @@ jobs:
       - name: Démos en ligne aux parties recadrées encore visibles (liste « Démos à republier »), clair et sombre
         if: ${{ !cancelled() && matrix.shard == 11 }}
         run: cd apps/web && node e2e/demos-a-republier.e2e.cjs && THEME=dark node e2e/demos-a-republier.e2e.cjs
+      - name: 'Défilement : page entière à vérifier ; vidéos à vérifier par l’équipe'
+        if: ${{ !cancelled() && matrix.shard == 11 }}
+        run: cd apps/web && node e2e/defilement-video-a-verifier.e2e.cjs
       - name: "Parcours d'un responsable d'équipe (apprenants à 390 px, commentaires ouverts, leads), clair et sombre"
         if: ${{ !cancelled() && matrix.shard == 10 }}
         run: cd apps/web && node e2e/responsable-equipe.e2e.cjs && THEME=dark node e2e/responsable-equipe.e2e.cjs
