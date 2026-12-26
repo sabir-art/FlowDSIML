@@ -96,6 +96,8 @@ const SKIP = [
 CHECKS.push(async (b, theme) => {
   for (const [name, target] of SKIP) {
     const r = await appPage(b, page(name), theme, async (p) => {
+      // Écran chargé : sous charge, il peut arriver après le délai de appPage
+      await p.locator(`#${target}`).waitFor({ state: 'attached', timeout: 30000 });
       // Premier Tab après le chargement, sans autre action (comme l'audit)
       await p.keyboard.press('Tab');
       const first = await p.evaluate(() => {

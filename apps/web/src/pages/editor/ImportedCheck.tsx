@@ -23,6 +23,34 @@ export function ImportedNote({ step }: { step: StepRow }) {
 const DAY: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
 const HOUR: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
 
+/** « Vérifiée par Alice Martin le 26 déc. à 15:10 » (vide : pas encore vérifiée). */
+export function VerifiedBy({
+  step,
+  names,
+  id,
+  className,
+}: {
+  step: StepRow;
+  names: Record<string, string>;
+  id?: string;
+  className: string;
+}) {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const seen = verification(step);
+  const year = seen && new Date(seen.at).getFullYear() !== new Date().getFullYear();
+  const when = seen && {
+    date: formatDate(seen.at, year ? { ...DAY, year: 'numeric' } : DAY).replace(/ /g, '\u00a0'),
+    time: formatDate(seen.at, HOUR),
+  };
+  const name = seen?.by ? (names[seen.by] ?? (seen.by === user?.id ? user?.email : undefined)) : undefined;
+  return (
+    <p className={className} id={id} role="status">
+      {when && (name ? t('editor.imported.by', { name, ...when }) : t('editor.imported.byNobody', when))}
+    </p>
+  );
+}
+
 /** CR-02 : « J'ai vérifié cette image », avec qui et quand. Poser un flou ne la coche pas. */
 export function ImportedCheck({
   editor,
@@ -40,12 +68,6 @@ export function ImportedCheck({
   const count = importedCount(step);
   if (!count) return null;
   const seen = verification(step);
-  const year = seen && new Date(seen.at).getFullYear() !== new Date().getFullYear();
-  const when = seen && {
-    date: formatDate(seen.at, year ? { ...DAY, year: 'numeric' } : DAY).replace(/ /g, '\u00a0'),
-    time: formatDate(seen.at, HOUR),
-  };
-  const name = seen?.by ? (names[seen.by] ?? (seen.by === user?.id ? user?.email : undefined)) : undefined;
   const label = step.kind === 'video' ? 'editor.imported.checkVideo' : 'editor.imported.check';
   return (
     <div className="flo-sec flo-verify">
@@ -65,9 +87,7 @@ export function ImportedCheck({
         />
         <span>{t(label, { count })}</span>
       </label>
-      <p className="flo-verify__by" id="flo-verify-by" role="status">
-        {when && (name ? t('editor.imported.by', { name, ...when }) : t('editor.imported.byNobody', when))}
-      </p>
+      <VerifiedBy step={step} names={names} id="flo-verify-by" className="flo-verify__by" />
     </div>
   );
 }

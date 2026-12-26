@@ -3,6 +3,41 @@
 .cap-anim .help + .help {
   margin-top: 6px;
 }
+/* Défilement : toute la page sera visible (spec bandeau-republier-recadrage §6) */
+.cap-page-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--fd-color-text-muted);
+}
+.cap-page-warn svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  color: var(--fd-color-warning);
+}
+.cap-page {
+  max-height: 60dvh;
+  overflow: auto;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-control);
+}
+.cap-page:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--fd-color-focus);
+}
+.cap-page__img {
+  position: relative;
+}
+.cap-page__img img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 /* Saisie animée : aide sous le champ à variables */
 .cap-anim .cap-typed-field > .help {
   display: block;

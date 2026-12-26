@@ -6,7 +6,7 @@ import { Select } from '@flowdsiml/ui';
 import type { Manifest } from '@flowdsiml/manifest';
 import { ImportNotice } from './ImportNotice';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
-import { RepublishCropBanner, useCropToRepublish } from './RepublishCropBanner';
+import { RepublishCropBanner, useDemoReview } from './RepublishCropBanner';
 import { canPublishWith, useShareRules } from '../../lib/shareRules';
 import { useAuth } from '../../auth/AuthProvider';
 import { useDemoEditor, type DemoEditor } from './useDemoEditor';
@@ -56,8 +56,8 @@ export function EditorNarrowView({
   const varText = useVarText(editor.variables);
   // PUB-02 §1 : la rangée d'actions suit l'état de la démo (brouillon, modifiée après publication, à jour)
   const unpublished = useUnpublished(editor.demo);
-  // Dette du 16/12 : version en ligne aux captures entières ; Publier reste proposé pour la republier
-  const cropStale = useCropToRepublish(
+  // Recadrage ou masquage à republier : Publier reste proposé pour la republier
+  const review = useDemoReview(
     ws?.id,
     editor.demo?.id,
     editor.demo?.status === 'published' ? editor.demo.current_version_id : null,
@@ -113,7 +113,7 @@ export function EditorNarrowView({
     );
   const draft = editor.demo.status !== 'published';
   const publishBtn =
-    can('demo.publish') && (unpublished || cropStale) ? (
+    can('demo.publish') && (unpublished || review.crops || review.masks) ? (
       <span className="ed-publish">
         <PublishButton
           editor={editor}
@@ -145,7 +145,7 @@ export function EditorNarrowView({
         </button>
       </header>
       <RepublishCropBanner
-        stale={cropStale}
+        review={review}
         canPublish={can('demo.publish') && canPublishWith(shareRules, ws?.role)}
         onRepublish={() => publishRef.current?.()}
       />

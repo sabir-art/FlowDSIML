@@ -129,6 +129,33 @@ function oldPublication(
   ok((await banner(page).count()) === 0, 'démo en brouillon : pas de bandeau');
   await page.context().close();
 
+  // Masquage d'avant la mise à jour, seul puis avec un recadrage
+  for (const [options, titre, phrase] of [
+    [
+      {},
+      'Le masquage de cette démo n’est pas à jour en ligne',
+      'Republiez la démo pour appliquer le masquage actuel à ses images publiées.',
+    ],
+    [
+      { crop: { x: 0.5, y: 0, w: 0.5, h: 1 } },
+      'Vos recadrages et votre masquage ne sont pas à jour en ligne',
+      'Republiez la démo pour les appliquer à ses images publiées.',
+    ],
+  ]) {
+    const st = seed();
+    oldPublication(st, [
+      { image: { url: 'assets/a.webp' }, blurs: [{ x: 0, y: 0, w: 0.1, h: 0.1 }], options },
+    ]);
+    page = await open(st);
+    await banner(page).waitFor();
+    ok(
+      (await banner(page).locator('.publish-crop__title').innerText()) === titre &&
+        (await banner(page).locator('.publish-crop__body').innerText()) === phrase,
+      `« ${titre} »`,
+    );
+    await page.context().close();
+  }
+
   // 5. Lecteur : bandeau sans boutons, autre phrase
   const viewer = seed();
   oldPublication(viewer);

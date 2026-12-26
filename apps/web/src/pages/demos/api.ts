@@ -54,8 +54,8 @@ export const lockedDemoIds = (wsId: string) =>
 export const versionDates = (versionIds: string[]) =>
   supabase.from('demo_versions').select('demo_id, published_at').in('id', versionIds);
 
-/** Démos en ligne qui gardent des captures entières malgré un recadrage (lecture seule). */
-export const cropToRepublish = (wsId: string) => supabase.rpc('demos_crop_to_republish', { p_ws: wsId });
+/** Démos à revoir : recadrage ou masquage à republier, vidéos à vérifier (lecture seule). */
+export const demosToReview = (wsId: string) => supabase.rpc('demos_to_review', { p_ws: wsId });
 
 /** RE-02 : commentaires non résolus, par démo, et le premier d'entre eux. */
 export const openComments = (wsId: string) => supabase.rpc('open_comments', { p_ws: wsId });

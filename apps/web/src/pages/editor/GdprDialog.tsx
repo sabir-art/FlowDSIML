@@ -8,7 +8,8 @@ import type { HtmlSecurityStatus } from '@flowdsiml/core';
 import type { TFunction } from 'i18next';
 import { pageSecurityStatus, stepSecurity } from './html/HtmlSecurity';
 import { asOps } from './html/htmlModel';
-import { type StepRow } from './types';
+import { showsFullPage } from '../../lib/publishMasks';
+import { asStepOptions, type StepRow } from './types';
 import { todoLines, type TodoItem } from './publishTodo';
 import { PublishDiffBox } from './PublishDiffBox';
 import { atDomains } from '../share/domains';
@@ -36,6 +37,12 @@ export function securityLine(t: TFunction, statuses: HtmlSecurityStatus[]): stri
   ].filter(Boolean);
   return parts.length ? `${total} : ${parts.join(', ')}` : total;
 }
+
+/** Le visiteur verra toute la page de l'étape (animation de défilement, capture non recadrée). */
+const scrollsWholePage = (s: Partial<Pick<StepRow, 'kind' | 'options'>>) => {
+  const o = asStepOptions(s.options);
+  return s.kind === 'image' && !!o.fullPage && showsFullPage(o as unknown as Record<string, unknown>);
+};
 
 /** Données dont la forme ne trompe pas : ignorées, elles restent à vérifier. */
 const SURE = ['email', 'phone', 'nir'];
@@ -65,8 +72,11 @@ export function gdprSummary(
   const pendingSteps: number[] = [];
   /** L30-05 : étapes dont un texte vient de l'Assistance IA et n'a pas été modifié depuis. */
   let aiText = 0;
+  /** Étapes dont l'animation de défilement montre toute la page (numéros). */
+  const scrollSteps: number[] = [];
   steps.forEach((s, i) => {
     if ((s.options as { aiText?: boolean } | null)?.aiText) aiText += 1;
+    if (scrollsWholePage(s)) scrollSteps.push(i + 1);
     const files = importedCount(s);
     if (files && verification(s)) importedOk += files;
     else if (files) {
@@ -107,6 +117,7 @@ export function gdprSummary(
     importedOk,
     importedStep,
     aiText,
+    scrollSteps,
   };
 }
 
@@ -159,6 +170,7 @@ export function GdprDialog({
   allowed,
   mailPublic = false,
   fixedPages,
+  onFullPage,
 }: {
   open: boolean;
   /** Titre de la démo. */
@@ -208,6 +220,8 @@ export function GdprDialog({
   mailPublic?: boolean;
   /** Spec vivant-repli §9 : avis « n pages s'afficheront en copie fixe » (Sandbox), sous « À compléter ». */
   fixedPages?: ReactNode;
+  /** « Voir » la page entière d'une étape avec défilement (index). */
+  onFullPage: (stepIndex: number) => void;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -457,6 +471,7 @@ export function GdprDialog({
             dataset={dataset}
             security={scanned.length ? securityLine(t, scanned) : ''}
             onReview={onReview}
+            onFullPage={onFullPage}
           />
         )}
         {needsCheck && (

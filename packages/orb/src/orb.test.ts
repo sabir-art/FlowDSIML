@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { lookOf, mountOrb, ORB_STATES, stageSize } from './index';
 
 describe('Orbe v4 : réglages', () => {
@@ -34,5 +34,17 @@ describe('Orbe v4 : montage sans WebGL', () => {
     expect(h.engine).toBeNull();
     h.destroy();
     expect(host.querySelector('.fd-orb')).toBeNull();
+  });
+  it('la présence de WebGL est demandée une seule fois par page, même si l’orbe est monté plusieurs fois', async () => {
+    vi.resetModules();
+    const fresh = await import('./orb');
+    const asked = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const opts = { state: 'stopped', look: 'aura', dark: false, size: 24 } as const;
+    fresh.mountOrb(document.createElement('div'), opts).destroy();
+    const first = asked.mock.calls.length;
+    fresh.mountOrb(document.createElement('div'), opts).destroy();
+    expect(first).toBeGreaterThan(0);
+    expect(asked.mock.calls.length).toBe(first);
+    asked.mockRestore();
   });
 });

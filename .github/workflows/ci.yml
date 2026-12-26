@@ -218,6 +218,9 @@ jobs:
       - name: Démos en ligne aux parties recadrées encore visibles (liste « Démos à republier »), clair et sombre
         if: ${{ !cancelled() && matrix.shard == 11 }}
         run: cd apps/web && node e2e/demos-a-republier.e2e.cjs && THEME=dark node e2e/demos-a-republier.e2e.cjs
+      - name: 'Défilement : page entière à vérifier ; vidéos à vérifier par l’équipe'
+        if: ${{ !cancelled() && matrix.shard == 11 }}
+        run: cd apps/web && node e2e/defilement-video-a-verifier.e2e.cjs
       - name: "Parcours d'un responsable d'équipe (apprenants à 390 px, commentaires ouverts, leads), clair et sombre"
         if: ${{ !cancelled() && matrix.shard == 10 }}
         run: cd apps/web && node e2e/responsable-equipe.e2e.cjs && THEME=dark node e2e/responsable-equipe.e2e.cjs
@@ -230,6 +233,9 @@ jobs:
       - name: 'Éditeur : Ctrl Z défait la dernière action, étapes et hotspots compris, et la nomme'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/annuler-etapes.e2e.cjs
+      - name: 'Éditeur sur réseau lent : ajouts coup sur coup, copie choisie tout de suite, ordre de Ctrl Z'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/ajouts-reseau-lent.e2e.cjs
       - name: 'Éditeur : étape sans bulle, « Ajouter une bulle » en tête du panneau (ED-03)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/etape-sans-bulle.e2e.cjs && THEME=dark node e2e/etape-sans-bulle.e2e.cjs
@@ -1364,6 +1370,9 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/publication-differences.e2e.cjs | tee /tmp/e2e-publication-differences.log
           ! grep '^NOT OK' /tmp/e2e-publication-differences.log
+      - name: 'Publication : quatre fichiers à la fois, un refus au milieu laisse la version en ligne'
+        if: ${{ !cancelled() }}
+        run: cd apps/web && node e2e/publier-echec.e2e.cjs
       - name: Banc d'injection de l'agent AGENT-01 (contenu piégé, faux modèle qui obéit, aucune C sans clic, signalement)
         if: always()
         run: |

@@ -2582,6 +2582,39 @@ async function install(page, state = seed()) {
             .filter((r) => r.steps > 0);
           return json(route, 200, rows);
         }
+        // Démos à revoir, comme la base : recadrage, masquage d'avant « -m3 », vidéos de l'extension pas encore vérifiées
+        case 'demos_to_review': {
+          const vieux = (blurs, url) => !!blurs?.length && !!url && !/-m3\.webp$/.test(url);
+          const rows = t.demos
+            .filter((d) => d.workspace_id === a.p_ws && (!a.p_demo || d.id === a.p_demo) && !d.deleted_at)
+            .map((d) => {
+              const v =
+                d.status === 'published' && t.demo_versions.find((x) => x.id === d.current_version_id);
+              const etapes = (v && v.manifest?.steps) || [];
+              return {
+                demo_id: d.id,
+                title: d.title,
+                online: !!v,
+                crops: etapes.filter((s) => s?.options?.crop && typeof s.options.crop === 'object').length,
+                masks: etapes.some(
+                  (s) =>
+                    vieux(s?.blurs, s?.image?.url) ||
+                    vieux(s?.beforeAfter?.beforeBlurs, s?.beforeAfter?.before?.url),
+                ),
+                videos: t.steps
+                  .filter((s) => s.demo_id === d.id && s.kind === 'video' && s.video_path && !s.deleted_at)
+                  // Version de l'extension absente, ou d'avant la 0.4.21
+                  .filter((s) => {
+                    const n = (s.element_meta?.capture?.ext || '0').split('.').map(Number);
+                    return (n[0] || 0) * 1e6 + (n[1] || 0) * 1e3 + (n[2] || 0) < 4021;
+                  })
+                  .filter((s) => !s.element_meta?.imported && !s.element_meta?.verifiedAt)
+                  .map((s) => s.id),
+              };
+            })
+            .filter((r) => r.crops || r.masks || r.videos.length);
+          return json(route, 200, rows);
+        }
         case 'variable_usage': {
           // Usages de {{clé}} dans les titres et textes des étapes et des bulles des démos actives
           if (!/^[a-z][a-z0-9_]{0,39}$/.test(a.p_key || '')) return json(route, 200, []);

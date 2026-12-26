@@ -304,6 +304,12 @@ export function PlayerOrb(p: PlayerOrbProps) {
     };
   }, [small, size, p.cc, p.hasCaptions, p.stepId, corner]);
   useEffect(() => setPos(readPos()), []);
+  // Premier affichage : l'orbe est à sa place d'emblée, sans traverser l'écran. Il ne glisse qu'ensuite
+  const [placed, setPlaced] = useState(false);
+  useEffect(() => {
+    let f = requestAnimationFrame(() => (f = requestAnimationFrame(() => setPlaced(true))));
+    return () => cancelAnimationFrame(f);
+  }, []);
   const base = pos
     ? {
         x: Math.min(Math.max(0, pos.x * innerWidth), innerWidth - size),
@@ -406,7 +412,7 @@ export function PlayerOrb(p: PlayerOrbProps) {
   return (
     <div
       ref={box}
-      class={`p-orb${small ? ' is-small' : ''}${dragAt ? ' is-dragging' : ''}${pillRight ? ' is-left' : ''}`}
+      class={`p-orb${small ? ' is-small' : ''}${dragAt ? ' is-dragging' : ''}${placed ? '' : ' is-placing'}${pillRight ? ' is-left' : ''}`}
       data-state={shown}
       style={{ '--orb': `${size}px`, '--orb-x': `${where.x}px`, '--orb-y': `${where.y}px` }}
     >
