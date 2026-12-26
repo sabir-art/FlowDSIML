@@ -1361,6 +1361,9 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/publication-differences.e2e.cjs | tee /tmp/e2e-publication-differences.log
           ! grep '^NOT OK' /tmp/e2e-publication-differences.log
+      - name: 'Publication : quatre fichiers à la fois, un refus au milieu laisse la version en ligne'
+        if: ${{ !cancelled() }}
+        run: cd apps/web && node e2e/publier-echec.e2e.cjs
       - name: Banc d'injection de l'agent AGENT-01 (contenu piégé, faux modèle qui obéit, aucune C sans clic, signalement)
         if: always()
         run: |

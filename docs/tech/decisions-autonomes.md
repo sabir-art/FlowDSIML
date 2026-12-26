@@ -4645,5 +4645,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   après lui pour Ctrl Z. Un choix fait pendant l'écriture n'est plus repris.
 - Publier copie quatre fichiers à la fois (`lib/parallel.ts`) au lieu d'un. À 800 ms par réponse : 23,5 s → 16,2 s, et 16,2 s → 11,4 s. Le
   manifeste ne part qu'une fois tous les fichiers déposés. Les délais des tests ne changent pas.
-- Tests : `ajouts-reseau-lent.e2e.cjs`, `parallel.test.ts`. `champs-focus` sort du passage lent (balayage de toutes les pages, comme
+- Vérifié (conditions du chef) : 85 fichiers publiés par six e2e, identiques un par un aux dates et identifiants aléatoires près ; un refus au
+  milieu laisse la version en ligne et ne dépose aucun manifeste, et un nouvel essai ne renvoie pas les fichiers déjà déposés. Supabase ne
+  documente pas de plafond de dépôts simultanés ; quatre à la fois, c'est moins qu'une page qui charge ses images.
+- Tests : `ajouts-reseau-lent.e2e.cjs`, `publier-echec.e2e.cjs`, `parallel.test.ts`. `champs-focus` sort du passage lent (balayage de toutes les pages, comme
   `espacements`) ; il reste dans la CI. ffmpeg est installé pour le passage lent.

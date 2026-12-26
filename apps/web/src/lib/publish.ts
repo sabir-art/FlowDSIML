@@ -312,8 +312,11 @@ export async function publishDemo(
       });
   // Page HTML modifiée : ce qui est masqué ou remplacé l'est dans le fichier publié (publishHtml.ts)
   const html = await htmlEdits(demoId, res.manifest.steps, res.copies);
+  // Un fichier publié deux fois sous le même nom : le premier compte, comme quand les copies se suivaient
+  const seen = new Set<string>();
   const copies = res.copies
     .filter((c) => (c.bucket || !unused.has(c.to)) && !html.held.has(c.to))
+    .filter((c) => !seen.has(c.to) && !!seen.add(c.to))
     .map((c) => {
       const cut = c.bucket ? null : (burnByPath.get(c.to)?.cut ?? null);
       return { ...c, key: c.to, to: cut ? croppedUrl(c.to) : c.to };
