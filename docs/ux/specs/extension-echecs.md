@@ -16,6 +16,20 @@ La barre ne peut plus rien ouvrir. Une carte d'erreur prend sa place :
 
 La carte n'est pas fermée automatiquement. Elle est annoncée avec role=alert.
 
+### D1 en vidéo (0.4.11, demande du chef, choix UX du 26/12 : proposition A)
+
+On reprend **la même carte** que D1 : même composant, même place, icône seule, role=alert, pas de fermeture automatique. La barre vidéo disparaît. On écarte la proposition B, le bandeau d'une ligne de la barre vidéo : les trois modes doivent montrer le même échec de la même façon.
+
+- **Titre :** « L'enregistrement s'est arrêté ».
+- **Texte, si quelque chose a été filmé :** « TutoClick vient d'être mis à jour. Ce qui a été filmé est gardé : pour le vérifier et l'envoyer, cliquez sur l'icône TutoClick dans la barre d'outils du navigateur. » L'action vient en dernier, comme on la lit.
+- **Texte, si rien n'a été filmé** (mise à jour pendant le décompte) : « TutoClick vient d'être mis à jour. Rien n'a encore été filmé : relancez l'enregistrement depuis l'icône TutoClick. » Il donne la suite à faire.
+- **Bouton :** « Fermer ».
+- Le décompte « 3, 2, 1 » est retiré s'il est à l'écran. La bulle de la caméra est retirée aussi, si elle est là.
+- On ne parle pas de la dernière seconde qui peut manquer. C'est trop fin pour cette carte, et la vérification montre la vidéo telle qu'elle est.
+- À la réouverture du popup, la vidéo retrouvée s'ouvre normalement. Le bandeau « Un enregistrement vidéo a été interrompu et n'a pas pu être récupéré » ne s'affiche que si elle n'a pas pu être retrouvée.
+
+Recette : banc echecs-captures, deux images en clair et deux en sombre (filmé, rien filmé), avec le même rendu que `*-d1-mise-a-jour`. Le test est écrit rouge d'abord.
+
 ## D2 — Session expirée à l'envoi
 
 Le même texte sur les deux écrans (captures d'écran et copie HTML) :
