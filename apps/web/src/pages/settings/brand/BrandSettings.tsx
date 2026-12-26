@@ -21,6 +21,7 @@ import {
 } from './api';
 import { check } from '../../../lib/useAction';
 import { contrastRatio, darkenToContrast, ratioText } from '../../../lib/contrast';
+import { plainFile } from '../../../lib/plainImage';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { useAuth } from '../../../auth/AuthProvider';
 import { useToast } from '../../../components/Toast';
@@ -123,9 +124,9 @@ function LogoSection({ ws, isAdmin }: { ws: Tables<'workspaces'>; isAdmin: boole
     setErr(null);
     setBusy(true);
     try {
-      const ext = file.type === 'image/svg+xml' ? 'svg' : file.type.split('/')[1]!.replace('jpeg', 'jpg');
-      const path = `${ws.id}/logo-${crypto.randomUUID()}.${ext}`;
-      check(await uploadBranding(path, file, file.type));
+      const plain = file.type === 'image/svg+xml' ? { file, ext: 'svg' } : await plainFile(file);
+      const path = `${ws.id}/logo-${crypto.randomUUID()}.${plain.ext}`;
+      check(await uploadBranding(path, plain.file, plain.file.type));
       const old = ws.logo_path;
       check(await updateWorkspace(ws.id, { logo_path: path }));
       if (old) void removeBranding(old);

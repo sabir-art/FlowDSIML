@@ -56,6 +56,8 @@ export const versionDates = (versionIds: string[]) =>
 
 /** Démos à revoir : recadrage ou masquage à republier, vidéos à vérifier (lecture seule). */
 export const demosToReview = (wsId: string) => supabase.rpc('demos_to_review', { p_ws: wsId });
+/** Démos en ligne dont le contenu publié est à mettre à jour (image importée, webcam, variables). */
+export const demosDataToUpdate = (wsId: string) => supabase.rpc('demos_data_to_update', { p_ws: wsId });
 
 /** DX-01 : paquets SCORM enregistrés pour ces démos, avec la version dont ils viennent. */
 export const scormPackagesOf = (demoIds: string[]) =>
@@ -107,7 +109,7 @@ export const updateTemplate = (id: string, patch: TablesUpdate<'demo_templates'>
 export const deleteTemplate = (id: string) => supabase.from('demo_templates').delete().eq('id', id);
 
 // ----- Fichiers (captures, vidéos, démos publiées) -----
-export const uploadCapture = (path: string, file: File) =>
+export const uploadCapture = (path: string, file: Blob) =>
   supabase.storage.from('captures').upload(path, file, { contentType: file.type });
 export const copyCapture = (from: string, to: string) => supabase.storage.from('captures').copy(from, to);
 /** Adresses signées (1 heure) de captures. */

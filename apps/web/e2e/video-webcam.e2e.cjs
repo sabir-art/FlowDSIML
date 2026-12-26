@@ -510,7 +510,7 @@ const manifest = (webcam) => ({
         m.sw === false &&
         m.dis.every((x) => x === 'true:0.45') &&
         m.note ===
-          'Masquée dans la vidéo. L’enregistrement est gardé : réactivez « Afficher » pour la retrouver.',
+          'Masquée\u00a0: elle n’est pas publiée. L’enregistrement reste dans votre espace\u00a0: réactivez «\u202fAfficher\u202f» pour la retrouver.',
       `masquée : plus de bulle, Position et Taille inactives à 45 %, note (${m.dis.join(', ')})`,
     );
     ok(

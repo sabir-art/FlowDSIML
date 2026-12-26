@@ -1,7 +1,14 @@
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Globe, Info, Layers, Link2, Package } from 'lucide-react';
-import { centerPublishedAt, countDirectViews, demoToReview, pathsOfDemo, profileNames } from './api';
+import {
+  centerPublishedAt,
+  countDirectViews,
+  demoDataToUpdate,
+  demoToReview,
+  pathsOfDemo,
+  profileNames,
+} from './api';
 import { publicDemoUrl } from '../../lib/embed';
 import { formatDate, formatNumber, formatRelativeShort } from '../../lib/format';
 import { embedViews, listDiffusions } from './distribute';
@@ -26,7 +33,7 @@ export type WhereRow = { key: string } & (
       n: number | null;
       old: boolean;
       /** DX-01 : paquet fait depuis la version en ligne, dont le recadrage ou le masquage est d'avant la mise à jour. */
-      stale: 'crops' | 'masks' | null;
+      stale: 'crops' | 'masks' | 'data' | null;
       /** La démo est à republier avant de refaire ce paquet. */
       republishFirst: boolean;
       /** Même format déjà refait depuis la version en ligne : plus rien à faire. */
@@ -41,17 +48,18 @@ export async function whereRows(
   expiresAt: string | null,
 ): Promise<WhereRow[]> {
   const { demo, version } = info;
-  const [diff, views, paths, center, direct, review] = await Promise.all([
+  const [diff, views, paths, center, direct, review, update] = await Promise.all([
     listDiffusions(demo.id),
     embedViews(demo.id),
     pathsOfDemo(demo.id),
     centerPublishedAt(demo.workspace_id),
     countDirectViews(demo.id),
     demoToReview(demo.workspace_id, demo.id),
+    demoDataToUpdate(demo.workspace_id, demo.id),
   ]);
   // Lecture en échec : pas de pastille, comme pour les bandeaux
   const online = review.data?.find((r) => r.demo_id === demo.id);
-  const staleOnline = online?.crops ? 'crops' : online?.masks ? 'masks' : null;
+  const staleOnline = online?.crops ? 'crops' : online?.masks ? 'masks' : update.data?.length ? 'data' : null;
   const authors = new Map<string, string>();
   const ids = [...new Set(diff.map((d) => d.created_by).filter((x): x is string => !!x))];
   if (ids.length) {

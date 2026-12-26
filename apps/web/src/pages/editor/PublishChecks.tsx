@@ -12,6 +12,7 @@ import {
   EyeOff,
   ImageUp,
   MessageSquareLock,
+  Scissors,
   ScrollText,
   ShieldCheck,
   Sparkles,
@@ -46,7 +47,8 @@ export function PublishChecks({
     sum.imported > 0 ||
     branchWarnings.length > 0 ||
     sum.ignoredSure.length > 0 ||
-    sum.scrollSteps.length > 0;
+    sum.scrollSteps.length > 0 ||
+    sum.cutSteps.length > 0;
   const [choice, setChoice] = useState<boolean | null>(null);
   const open = choice ?? attention;
   const parts = [
@@ -202,6 +204,28 @@ export function PublishChecks({
                       onClick={() => onFullPage(n - 1)}
                     >
                       {sum.scrollSteps.length > 1 ? t('editor.gdpr.scrollStep', { n }) : t('editor.todo.see')}
+                    </button>
+                  </Fragment>
+                ))}
+              </span>
+            </li>
+          )}
+          {/* Une coupe saute le passage à la lecture : il reste dans le fichier publié */}
+          {sum.cutSteps.length > 0 && (
+            <li className="is-warning">
+              <Scissors aria-hidden="true" />
+              <span>
+                {t('editor.gdpr.cuts', { count: sum.cutSteps.length })}
+                {sum.cutSteps.map((n) => (
+                  <Fragment key={n}>
+                    {' · '}
+                    <button
+                      type="button"
+                      className="mk-link-inline"
+                      aria-label={t('editor.gdpr.cutsSee', { n })}
+                      onClick={() => onReview(n - 1, 'cuts')}
+                    >
+                      {sum.cutSteps.length > 1 ? t('editor.gdpr.scrollStep', { n }) : t('editor.todo.see')}
                     </button>
                   </Fragment>
                 ))}

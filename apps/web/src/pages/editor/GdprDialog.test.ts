@@ -24,7 +24,17 @@ describe('gdprSummary', () => {
       importedStep: null,
       aiText: 0,
       scrollSteps: [],
+      cutSteps: [],
     });
+  });
+  it('vidéos avec des coupes : numéros des étapes', () => {
+    const cuts = [{ from: 1000, to: 2000 }];
+    const s = gdprSummary([
+      { blurs: [], element_meta: {}, kind: 'video', video: { durationMs: 5000, cuts } },
+      { blurs: [], element_meta: {}, kind: 'video', video: { durationMs: 5000, cuts: [] } },
+      { blurs: [], element_meta: {}, kind: 'image', video: { cuts } },
+    ]);
+    expect(s.cutSteps).toEqual([1]);
   });
   it('ED-07 : détections ignorées ; e-mail, téléphone et numéro de sécurité sociale listés à part', () => {
     const off = (type: string, more = {}) => ({ type, ignored: true, ...more });

@@ -5242,6 +5242,13 @@ export type Database = {
           title: string;
         }[];
       };
+      demos_data_to_update: {
+        Args: { p_demo?: string; p_ws: string };
+        Returns: {
+          demo_id: string;
+          title: string;
+        }[];
+      };
       demos_to_review: {
         Args: { p_demo?: string; p_ws: string };
         Returns: {

@@ -1011,6 +1011,9 @@
       "scroll_other": "{{count}} étapes avec défilement : toute la page est visible",
       "scrollStep": "Étape {{n}}",
       "scrollSee": "Voir la page entière de l’étape {{n}}",
+      "cuts_one": "{{count}} vidéo avec des coupes : les passages coupés restent dans le fichier",
+      "cuts_other": "{{count}} vidéos avec des coupes : les passages coupés restent dans le fichier",
+      "cutsSee": "Voir les coupes de l’étape {{n}}",
       "importedOk_one": "{{count}} image importée vérifiée à la main",
       "importedOk_other": "{{count}} images importées vérifiées à la main",
       "dataset": "Jeu de données publié : {{rows}} lignes, {{columns}} colonnes reliées (données fictives ou agrégées uniquement).",
@@ -1806,7 +1809,7 @@
         "sizeS": "Petite",
         "sizeM": "Moyenne",
         "sizeL": "Grande",
-        "hiddenNote": "Masquée dans la vidéo. L’enregistrement est gardé : réactivez « Afficher » pour la retrouver.",
+        "hiddenNote": "Masquée : elle n’est pas publiée. L’enregistrement reste dans votre espace : réactivez « Afficher » pour la retrouver.",
         "bar": "Webcam · {{pos}}, {{size}}",
         "barHidden": "Webcam masquée",
         "hidden": "Masquée",
@@ -1843,7 +1846,8 @@
       "noPause": "Aucune pause-étape. Placez la tête de lecture puis appuyez sur P.",
       "cutsTitle_one": "Coupe (1)",
       "cutsTitle_other": "Coupes ({{count}})",
-      "deleteCut": "Retirer la coupe de {{from}} à {{to}}",
+      "cutsHelp": "Une coupe saute le passage à la lecture, sans le retirer du fichier. Si ce passage montre une donnée à cacher, enregistrez une nouvelle vidéo.",
+      "deleteCut": "Supprimer la coupe de {{from}} à {{to}}",
       "captions": "Sous-titres",
       "editCaptions": "Modifier ({{count}})",
       "captionsDefault": "Afficher les sous-titres par défaut",
@@ -2807,6 +2811,9 @@
       "bothTitle": "Vos recadrages et votre masquage ne sont pas à jour en ligne",
       "bothBody": "Republiez la démo pour les appliquer à ses images publiées.",
       "bothBodyNoPublish": "Pour les appliquer à ses images publiées, demandez à une personne qui peut publier de republier la démo.",
+      "dataTitle": "Données publiées à mettre à jour",
+      "dataBody": "Republiez la démo pour mettre à jour son contenu publié.",
+      "dataBodyNoPublish": "Demandez à une personne qui peut publier de republier la démo.",
       "later": "Plus tard"
     },
     "saveRetry": "Réessayer",
@@ -3856,7 +3863,6 @@
     "gdpr": "Données personnelles : exportez-les ou supprimez-les sur demande de la personne concernée (RGPD). Seuls les éditeurs et plus y ont accès.",
     "addForm": "Ajouter un formulaire",
     "noExport": "Aucun lead à exporter",
-    "email": "E‑mail",
     "company": "Entreprise",
     "collected": "Collecté",
     "selectAll": "Tout sélectionner",
@@ -4029,6 +4035,8 @@
       "published": "publiée le {{date}}",
       "masksItem": "masquage à mettre à jour",
       "masksOnly": "Masquage à mettre à jour",
+      "dataItem": "données à mettre à jour",
+      "dataOnly": "Données à mettre à jour",
       "videosTitle": "Vidéos à vérifier",
       "videosItem_one": "{{count}} étape vidéo à vérifier",
       "videosItem_other": "{{count}} étapes vidéo à vérifier",
@@ -4049,6 +4057,18 @@
           "title_other": "{{count}} démos en ligne sont à republier",
           "do_one": "Republiez-la pour appliquer le recadrage et le masquage actuels à ses images publiées.",
           "do_other": "Republiez-les pour appliquer le recadrage et le masquage actuels à leurs images publiées."
+        },
+        "data": {
+          "title_one": "{{count}} démo en ligne a des données à mettre à jour",
+          "title_other": "{{count}} démos en ligne ont des données à mettre à jour",
+          "do_one": "Republiez cette démo pour mettre à jour son contenu publié.",
+          "do_other": "Republiez ces démos pour mettre à jour leur contenu publié."
+        },
+        "several": {
+          "title_one": "{{count}} démo en ligne est à revoir",
+          "title_other": "{{count}} démos en ligne sont à revoir",
+          "do_one": "Republiez-la pour mettre à jour ses images et ses données publiées.",
+          "do_other": "Republiez-les pour mettre à jour leurs images et leurs données publiées."
         },
         "videos": {
           "title_one": "{{count}} démo a une vidéo à vérifier",
@@ -4085,6 +4105,18 @@
           "title_other": "{{count}} Sandbox en ligne sont à republier",
           "do_one": "Republiez-le pour appliquer le recadrage et le masquage actuels à ses images publiées.",
           "do_other": "Republiez-les pour appliquer le recadrage et le masquage actuels à leurs images publiées."
+        },
+        "data": {
+          "title_one": "{{count}} Sandbox en ligne a des données à mettre à jour",
+          "title_other": "{{count}} Sandbox en ligne ont des données à mettre à jour",
+          "do_one": "Republiez ce Sandbox pour mettre à jour son contenu publié.",
+          "do_other": "Republiez ces Sandbox pour mettre à jour leur contenu publié."
+        },
+        "several": {
+          "title_one": "{{count}} Sandbox en ligne est à revoir",
+          "title_other": "{{count}} Sandbox en ligne sont à revoir",
+          "do_one": "Republiez-le pour mettre à jour ses images et ses données publiées.",
+          "do_other": "Republiez-les pour mettre à jour leurs images et leurs données publiées."
         },
         "videos": {
           "title_one": "{{count}} Sandbox a une vidéo à vérifier",
@@ -4639,7 +4671,11 @@
       "trendSummary": "Part des personnes formées, de {{from}} à {{to}} : de {{a}} % à {{b}} %. Objectif : {{goal}} %.",
       "noTrend": "Pas encore de données pour ce parcours.",
       "period": "Période",
-      "weeks": { "4": "4 sem.", "8": "8 sem.", "all": "Tout" },
+      "weeks": {
+        "4": "4 sem.",
+        "8": "8 sem.",
+        "all": "Tout"
+      },
       "week": "Semaine",
       "target": "Objectif {{value}} %",
       "definition": "« Formée » = a validé tous les modules obligatoires du parcours. Données agrégées : pas de nom à ce niveau.",

@@ -16,7 +16,7 @@ export const logoFromMedia = (fileId: string) =>
   supabase.functions.invoke('media', { body: { action: 'logo', id: fileId, target: 'workspace' } });
 
 // ----- Stockage « branding » -----
-export const uploadBranding = (path: string, file: File, contentType: string) =>
+export const uploadBranding = (path: string, file: Blob, contentType: string) =>
   supabase.storage.from('branding').upload(path, file, { contentType });
 export const removeBranding = (path: string) => supabase.storage.from('branding').remove([path]);
 export const brandingUrl = (path: string) =>

@@ -8,6 +8,7 @@ import type { HtmlSecurityStatus } from '@flowdsiml/core';
 import type { TFunction } from 'i18next';
 import { pageSecurityStatus, stepSecurity } from './html/HtmlSecurity';
 import { asOps } from './html/htmlModel';
+import { asVideo } from './video/videoModel';
 import { showsFullPage } from '../../lib/publishMasks';
 import { asStepOptions, type StepRow } from './types';
 import { todoLines, type TodoItem } from './publishTodo';
@@ -52,7 +53,9 @@ const SURE = ['email', 'phone', 'nir'];
  */
 export function gdprSummary(
   steps: (Pick<StepRow, 'blurs' | 'element_meta'> &
-    Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta' | 'before_blurs' | 'original'>>)[],
+    Partial<
+      Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta' | 'before_blurs' | 'original' | 'video'>
+    >)[],
   /** Noms lisibles que la capture n'avait pas repérés, par étape (missedNames.ts). */
   missed: readonly number[] = [],
 ) {
@@ -74,9 +77,12 @@ export function gdprSummary(
   let aiText = 0;
   /** Étapes dont l'animation de défilement montre toute la page (numéros). */
   const scrollSteps: number[] = [];
+  /** Étapes vidéo avec au moins une coupe (numéros) : le passage coupé reste dans le fichier. */
+  const cutSteps: number[] = [];
   steps.forEach((s, i) => {
     if ((s.options as { aiText?: boolean } | null)?.aiText) aiText += 1;
     if (scrollsWholePage(s)) scrollSteps.push(i + 1);
+    if (s.kind === 'video' && asVideo(s.video ?? null).cuts.length) cutSteps.push(i + 1);
     const files = importedCount(s);
     if (files && verification(s)) importedOk += files;
     else if (files) {
@@ -118,6 +124,7 @@ export function gdprSummary(
     importedStep,
     aiText,
     scrollSteps,
+    cutSteps,
   };
 }
 

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { bakeStepMasks, fullPageFrame, maskedUrl, olderMasked } from './publishMasks';
+import {
+  bakeStepMasks,
+  fullPageFrame,
+  maskedUrl,
+  olderMasked,
+  bakeStepPlain,
+  plainLogo,
+  plainUrl,
+} from './publishMasks';
 
 const animation = { type: 'scroll' };
 const zone = [{ x: 0.1, y: 0.1, w: 0.2, h: 0.2 }];
@@ -69,5 +77,33 @@ describe('images masquées à la publication', () => {
     expect(olderMasked('d/assets/s1-a-r-m3.webp')).toBe('d/assets/s1-a-r-m2.webp');
     expect(olderMasked('d/assets/s1-a-m3p.webp')).toBe('d/assets/s1-a-m2p.webp');
     expect(olderMasked('d/assets/s1-a.webp')).toBeNull();
+  });
+
+  it('logo de l’espace : nom de sa copie réduite', () => {
+    const base = 'https://x.example/storage/v1/object/public';
+    expect(plainLogo('d1', `${base}/branding/ws/logo-1.jpg`)).toEqual({
+      name: 'd1/assets/logo-logo-1-c1.webp',
+      url: `${base}/published/d1/assets/logo-logo-1-c1.webp`,
+    });
+    for (const u of [
+      `${base}/branding/ws/logo.svg`,
+      'https://cdn.example/logo.png',
+      `${base}/published/d1/a.png`,
+    ])
+      expect(plainLogo('d1', u)).toBeNull();
+  });
+
+  it('images réduites à leurs pixels : le nom à jour, pour celles qui ont été refaites seulement', () => {
+    const s = bakeStepPlain(
+      {
+        image: { url: 'assets/s1-a.webp', width: 10 },
+        beforeAfter: { before: { url: 'assets/s1-b.webp' }, beforeBlurs: [] },
+      },
+      new Set(['assets/s1-a.webp']),
+    );
+    expect(s.image).toEqual({ url: 'assets/s1-a-c1.webp', width: 10 });
+    expect(s.beforeAfter.before.url).toBe('assets/s1-b.webp');
+    expect(bakeStepPlain({ image: null }, new Set(['assets/s1-a.webp']))).toEqual({ image: null });
+    expect(plainUrl('assets/s1-b.webp')).toBe('assets/s1-b-c1.webp');
   });
 });

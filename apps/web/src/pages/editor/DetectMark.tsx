@@ -82,11 +82,12 @@ export function onReveal(f: () => void) {
 }
 
 /** Ce que Publier demande à revoir : une donnée encore lisible, une donnée ignorée, ou une image importée. */
-export type ReviewFocus = 'open' | 'ignored' | 'imported';
+export type ReviewFocus = 'open' | 'ignored' | 'imported' | 'cuts';
 const TARGET = {
   open: '.canvas-detect__blur',
   ignored: '[data-ignored-restore]',
   imported: '[data-imported-note]',
+  cuts: '[data-cuts]',
 } as const;
 
 /**

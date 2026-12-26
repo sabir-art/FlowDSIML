@@ -18,6 +18,9 @@ export const abUpdate = (args: Args<'ab_update'>) => supabase.rpc('ab_update', a
 export const duplicateDemo = (args: Args<'duplicate_demo'>) => supabase.rpc('duplicate_demo', args);
 /** Démos à revoir : recadrage ou masquage à republier, vidéos à vérifier. */
 export const demosToReview = (args: Args<'demos_to_review'>) => supabase.rpc('demos_to_review', args);
+/** Contenu publié à mettre à jour (0 ou 1 ligne pour une démo). */
+export const demosDataToUpdate = (args: Args<'demos_data_to_update'>) =>
+  supabase.rpc('demos_data_to_update', args);
 export const editorLoad = (args: Args<'editor_load'>) => supabase.rpc('editor_load', args);
 export const listMembers = (args: Args<'list_members'>) => supabase.rpc('list_members', args);
 export const quizStats = (args: Args<'quiz_stats'>) => supabase.rpc('quiz_stats', args);
