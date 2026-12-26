@@ -1041,6 +1041,13 @@ async function principal() {
               responses: l.responses,
             }));
             const pages = vivantes.map((p) => ({ ...p, responses: mergeResponses(p, vivantes) }));
+            // Ce que l'enregistrement embarque (noms de fichiers seuls) : pour savoir, quand la relecture demande
+            // encore un script au site, s'il manquait à la capture
+            r.embarque = vivantes.map((p) => ({
+              scripts: p.scripts.length,
+              modules: (p.modules ?? []).map((m) => String(m.url).split('/').pop().slice(0, 40)),
+              chunks: (p.chunks ?? []).map((c) => String(c.url).split('/').pop().slice(0, 40)),
+            }));
             const v = await relire(
               b,
               await Promise.all(pages.map((p) => buildLiveHost(p))),

@@ -902,6 +902,16 @@ l'application. Seuls les chiffres du rapport sont lus, les images de ce passage 
   sort** (tableau de bord : 10 demandes arrêtées ; boutique : 72 ; documentation : 40). Fidélité de la page vivante
   rejouée ainsi : 86,6 %, 100 % et 99,5 %. L'option `SORTIES=fichier.json` du banc garde le détail (adresse, type,
   initiateur, arrêtée ou non).
+- Tableau de bord, page vivante à 86,6 % : ce chiffre trompe, la page vivante rejouée est **blanche** (le fond
+  blanc ressemble à la page). Dans le lecteur, une page vivante vide est remplacée par la copie fixe (99,3 %) : le
+  visiteur voit donc la bonne page, mais figée. Cause : le site charge ses pages par des imports à la demande
+  écrits entre accents graves (`` import(`./route.js`) ``), que ni la capture de l'extension ni le lecteur ne
+  reconnaissent (ils n'acceptent que les guillemets). La capture n'embarque que 13 modules sur 80.
+- Essai fait, non livré : en reconnaissant ces imports à la capture, les 80 modules sont embarqués (2 Mo, aucun
+  manquant). Mais le lecteur ne sait pas encore les relier : l'application affiche alors sa propre page d'erreur
+  (« 500 »), ce qui est pire qu'une page blanche remplacée par la copie fixe. La correction de la capture attend
+  donc celle du lecteur (diagnostic transmis au dev principal). Sur ce site, de toute façon, les modules contiennent
+  les données d'exemple (noms, adresses) : la règle existante garde la copie fixe tant qu'elles sont remplacées.
 - À retenir pour les passages d'avant : leurs chiffres de pages vivantes étaient plus favorables que le lecteur
   quand un site laissait charger ses fichiers ; ceux-ci sont ceux d'un visiteur.
 - Les deux gestes que le script ne sait pas faire restent non faits (« Sneakers », « Configuration » en captures
