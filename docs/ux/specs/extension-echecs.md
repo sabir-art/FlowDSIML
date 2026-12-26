@@ -163,3 +163,17 @@ Vérifié sur le banc echecs-captures (46 images), le banc popup-captures (116 i
 Verdict UX : 0.4.10 conforme.
 
 **Validé sur 759e4eb1 :** CI verte (15 réussis, 1 ignoré ; le job webkit est passé à la relance après un incident d’installation). Vérifié par l’UX le 26/12 à 2 h 47 UTC. Feu vert final donné.
+
+## Recette de la 0.4.16 — 258c67e1 et a1d37842 (26/12)
+
+Tests video-revue (40 vérifications en clair et 40 en sombre) et masque-lisibilite (48) : tout passe. Captures de la revue vidéo relues, en clair et en sombre.
+
+- **Revue vidéo, conforme.**
+  - L'aperçu montre les masques comme des pavés gris, comme dans la vidéo envoyée.
+  - Le vocabulaire est cohérent : « Zones masquées », « Masqué » ou « Non masqué », « Démasquer », « Pourquoi masqué ? ».
+  - En mode direct : « En direct », et « ces masques sont définitifs ».
+- **Fiche de vérification à la main** (`docs/tech/extension-verif.md`) : conforme. Elle décrit le nouveau rendu (« grands pavés gris adoucis ») et dit quoi regarder.
+- **P3, texte.** L'introduction de la revue gagnerait à nommer le rendu. On remplace « Les masques sont appliqués à l'envoi, rien ne part sans eux. » par « Les masques sont appliqués à l'envoi, en pavés gris : rien ne part sans eux. » (`lib/videoReviewStrings.ts`, au singulier comme au pluriel).
+- **P3, ménage.** Dans `lib/frStrings.ts`, les clés `vrBlurred`, `vrBlurredNone`, `vrZones` et `vrZone` ne sont plus utilisées, et parlent encore de zones « floutées ». On les retire.
+
+Validation : à la CI verte de a1d37842.
