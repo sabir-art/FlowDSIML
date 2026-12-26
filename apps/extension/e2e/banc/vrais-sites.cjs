@@ -860,6 +860,14 @@ async function video(site, micro, shots) {
                 dureeMs: x.durationMs ?? x.duration ?? null,
                 reperes: (x.marks ?? []).map((m) => m.label),
                 audio: x.hasAudio ?? x.audio ?? null,
+                // Données repérées et suivies pour le flou : combien, et combien dès le début de la vidéo (une
+                // donnée déjà à l'écran quand l'enregistrement commence doit l'être tout de suite). Extraits masqués
+                aFlouter: (x.masks ?? []).length,
+                desLeDebut: (x.masks ?? []).filter((m) => {
+                  const t = m.frames.find((f) => f.rects.length)?.t;
+                  return t !== undefined && t <= 1500;
+                }).length,
+                exemples: (x.masks ?? []).slice(0, 4).map((m) => `${m.type} ${m.excerpt}`),
               });
             };
           };

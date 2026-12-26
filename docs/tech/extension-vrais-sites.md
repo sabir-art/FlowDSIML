@@ -918,3 +918,22 @@ l'application. Seuls les chiffres du rapport sont lus, les images de ce passage 
   d'écran) : limites du script, pas de l'extension.
 - Non joué sur de vrais sites : la vidéo, et les pannes du passage « tout va mal » (elles se jouent contre le faux
   serveur).
+
+**Suite du 26 décembre : gestes aboutis, vidéo au banc.** Aucun code de l'extension ne change (toujours 0.4.11).
+
+- Les deux gestes que le script ne savait pas faire aboutissent :
+  - boutique, « Sneakers » : le panier s'ouvre dans un volet qui recouvre le menu ; le script le referme d'abord
+    (Échap), comme une personne ;
+  - documentation, « Configuration » : déplier « Guides » replie la catégorie où se trouve ce lien dans le menu ;
+    le script suit le lien « Next » de bas de page, qui mène à la même page.
+- Rejoué sur ces deux sites : 5 étapes sur 5 gestes en captures d'écran, sur chacun ; aucun clic perdu, envois
+  aboutis. Copie HTML : 5 pages sur chacun, copie fixe fidèle à 100 %, page vivante à 100 % (boutique) et 99,5 %
+  (documentation), aucune requête vers le site d'origine.
+- Vidéo sur le tableau de bord (faux flux vidéo des tests, sans compte, sans micro) : l'enregistrement démarre, la
+  pause et la reprise marchent, les 5 gestes donnent 5 repères, la vidéo est gardée (6,7 s). **Flou des données
+  visibles dès le début : 6 données suivies dès le début de la vidéo**, ce qui correspond aux 6 adresses e-mail
+  affichées à l'ouverture de la page ; 48 données suivies en tout sur l'enregistrement (les tableaux ouverts
+  ensuite). Le banc rapporte maintenant ces deux nombres.
+- Limites : le faux flux n'est pas une vraie image de l'onglet, donc le flou lui-même n'est pas regardé à l'image
+  (seul le suivi des positions est mesuré) ; je n'ai pas vérifié une par une que les 48 données sont de vraies
+  données personnelles.
