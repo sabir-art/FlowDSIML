@@ -893,6 +893,25 @@ async function relire(b, docs, shots, suffixe) {
     if (!/^(data|about|blob):/.test(q.url())) sorties.push(q.url().slice(0, 100));
   });
   const page = await ctx.newPage();
+  // Détail des sorties (SORTIES=fichier.json) : adresse sans sa requête, type de ressource et initiateur, pour
+  // savoir ce qui demande encore quelque chose au site d'origine
+  const detail = [];
+  if (process.env.SORTIES) {
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Network.enable');
+    cdp.on('Network.requestWillBeSent', (e) => {
+      if (/^(data|about|blob):/.test(e.request.url)) return;
+      const pile = e.initiator.stack?.callFrames?.[0];
+      detail.push({
+        relecture: suffixe || '-fixe',
+        adresse: e.request.url.split(/[?#]/)[0].slice(0, 160),
+        type: e.type,
+        initiateur: e.initiator.type,
+        depuis: (e.initiator.url ?? pile?.url ?? '').split(/[?#]/)[0].slice(0, 120),
+        fonction: pile?.functionName ?? '',
+      });
+    });
+  }
   const erreurs = [];
   page.on('console', (m) => m.type() === 'error' && erreurs.push(m.text().slice(0, 140)));
   await page.setContent(HOTE);
@@ -913,6 +932,12 @@ async function relire(b, docs, shots, suffixe) {
     const png = await page.screenshot();
     images.push(png.toString('base64'));
     if (shots) fs.writeFileSync(`${shots}-relecture${suffixe}-${i + 1}.png`, png);
+  }
+  if (process.env.SORTIES && detail.length) {
+    const deja = fs.existsSync(process.env.SORTIES)
+      ? JSON.parse(fs.readFileSync(process.env.SORTIES, 'utf8'))
+      : [];
+    fs.writeFileSync(process.env.SORTIES, JSON.stringify([...deja, ...detail], null, 1));
   }
   await ctx.close();
   return {
