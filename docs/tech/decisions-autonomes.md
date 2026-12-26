@@ -4654,6 +4654,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Tests : `ajouts-reseau-lent.e2e.cjs`, `publier-echec.e2e.cjs`, `parallel.test.ts`. `champs-focus` sort du passage lent (balayage de toutes les pages, comme
   `espacements`) ; il reste dans la CI. ffmpeg est installé pour le passage lent.
 
+- « En cours » de l'assistant à 178 ms au lieu de 100 (`ia-statut-lent.e2e.cjs`, cas « Agent », CI chargée). Cause : à l'envoi, l'orbe d'accueil
+  part et celui de l'en-tête arrive ; chaque montage créait un contexte WebGL d'essai avant l'affichage. La présence de WebGL est maintenant
+  demandée une fois par page, et le moteur de l'orbe démarre après l'affichage. Mesuré ici : environ 31 ms avant, 20 ms après. Le reste est le
+  rendu du panneau. Le seuil de 100 ms ne change pas.
+
 ## Images masquées à la publication (26/12)
 
 - Accord du chef d'orchestre : la version du rendu des masques est dans le nom de l'image publiée ; le fichier du nom d'avant est réécrit.
