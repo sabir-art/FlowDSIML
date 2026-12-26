@@ -75,16 +75,23 @@
   font-size: 13px;
   font-weight: 700;
 }
+/* VT-05 : sur téléphone, le repère passe sous le libellé, aligné sur lui (case de 20 px et écart de 12 px) */
+@media (max-width: 479px) {
+  .p-quiz-option .p-quiz-mark {
+    flex: 0 0 calc(100% - 32px);
+    margin: -8px 0 0 32px;
+  }
+}
 .is-good .p-quiz-mark {
-  color: #2f6a06;
+  color: var(--p-good, #2f6a06);
 }
 .is-bad .p-quiz-mark {
-  color: #b0083f;
+  color: var(--p-bad, #b0083f);
 }
 .p-quiz-alert {
   margin: 12px 0 0;
   font-weight: 600;
-  color: #b0083f;
+  color: var(--p-bad, #b0083f);
 }
 .p-quiz-actions {
   margin-top: 20px;
@@ -181,7 +188,7 @@
   margin: 12px 0 0;
   font-size: 14px;
   font-weight: 600;
-  color: #2f6a06;
+  color: var(--p-good, #2f6a06);
 }
 .p-quiz-recap {
   list-style: none;
@@ -204,10 +211,10 @@
   min-width: 0;
 }
 .p-quiz-recap li.is-ok svg {
-  color: #2f6a06;
+  color: var(--p-good, #2f6a06);
 }
 .p-quiz-recap li.is-ko svg {
-  color: #b0083f;
+  color: var(--p-bad, #b0083f);
 }
 /* MOB-01 M7 : actions dans une barre collée en bas de la carte, toujours visible pendant le défilement */
 .p-quiz-bar {

@@ -106,16 +106,23 @@ function samplesOf(d: unknown): Samples | undefined {
 }
 
 /** L36 : après quelques secondes sans réponse, on dit que la connexion est lente (le chargement continue). */
-function Loading({ text, slow }: { text: string; slow: string }) {
+const ROOT = document.getElementById('root')!;
+/** Écran d'attente écrit dans index.html : repris tel quel, puis complété (VT-02). */
+const SKELETON = ROOT.querySelector('.sk')?.innerHTML ?? '';
+const SLOW_MS = 8000;
+
+/** VT-02 : la forme du lecteur, au thème du visiteur ; une ligne quand la connexion est lente. */
+function Loading({ text, slow, since }: { text: string; slow: string; since: number }) {
   const [late, setLate] = useState(false);
   useEffect(() => {
-    const id = setTimeout(() => setLate(true), 5000);
+    const id = setTimeout(() => setLate(true), Math.max(0, SLOW_MS - since));
     return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mesuré une fois, à l'affichage
   }, []);
   return (
-    <div class="p-center" role="status">
-      <p>{text}</p>
-      {late && <p class="p-sub">{slow}</p>}
+    <div class="sk">
+      <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: SKELETON }} />
+      <p role="status">{late ? slow : <span class="sr-only">{text}</span>}</p>
     </div>
   );
 }
@@ -338,7 +345,8 @@ function App() {
     [state.status === 'ready' && state.values, state.status === 'ready' && state.samples],
   );
 
-  if (state.status === 'loading') return <Loading text={t.loading} slow={t.slow} />;
+  if (state.status === 'loading')
+    return <Loading text={t.loading} slow={t.slow} since={attempt ? 0 : performance.now()} />;
   if (state.status === 'error')
     return (
       <SysScreen
@@ -428,6 +436,8 @@ addEventListener('hashchange', () => {
 installTooltips();
 // LECT-01 §1 : langue de l'interface dès le chargement (chaque écran la précise ensuite)
 document.documentElement.lang = uiLang(browserLocale());
+// L'écran d'attente du HTML laisse sa place dans la même image
+ROOT.replaceChildren();
 render(
   first.kind === 'center' ? (
     <CenterApp route={first} />
@@ -436,5 +446,5 @@ render(
   ) : (
     <App />
   ),
-  document.getElementById('root')!,
+  ROOT,
 );

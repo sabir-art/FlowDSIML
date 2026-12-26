@@ -73,6 +73,7 @@ import {
 import type { ComponentChildren } from 'preact';
 import { Checklist } from './Checklist';
 import { BeforeAfterStep } from './BeforeAfter';
+import { useMedia } from './useMedia';
 import { VideoStep } from './VideoStep';
 import { LazyHtmlStep, loadHtmlStep } from './LazyHtmlStep';
 import { GuideBubble, GuidePill, ring } from './SandboxGuide';
@@ -157,21 +158,11 @@ const GATE_KEY = (demoId: string) => `fd.gate.${demoId}`;
 const ICON = { size: 18, strokeWidth: 2, 'aria-hidden': true } as const;
 
 /** Vrai sous 640 px : la bulle devient une feuille ancrée en bas (P3). */
-export function useMedia(q: string) {
-  const [match, setMatch] = useState(() => matchMedia(q).matches);
-  useEffect(() => {
-    const mq = matchMedia(q);
-    const on = () => setMatch(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, [q]);
-  return match;
-}
 const useCompact = () => useMedia('(max-width: 639px)');
 
 /** Couleurs du thème par défaut : seules celles-ci passent en sombre (une démo à la charte du client garde ses couleurs). */
 const DEFAULT_THEME = themeSchema.parse({});
-// Seul le cadre passe en sombre ; bulle, formulaire et cartes gardent la surface claire du thème (maquette)
+// Le cadre, le formulaire, le quiz et la fin passent en sombre (VT-03) ; la bulle garde la surface de l'auteur
 const DARK = { '--p-bg': '#0B0D10', '--p-chrome': '#15191F', '--p-chrome-text': '#F3F5F8' };
 
 /** L22 : nombre maximal de sauts par règle dans une session (protection contre les boucles). */
@@ -1126,7 +1117,7 @@ export function Player({
             )}
             {m.cta && (
               <button
-                class="p-btn p-btn-primary p-btn-sm p-top-cta"
+                class={`p-btn p-btn-primary p-btn-sm p-top-cta${sandbox ? ' is-kept' : ''}`}
                 title={sub(m.cta.label)}
                 onClick={() => onCta(m.cta!.url, m.cta!.label)}
               >
@@ -2139,6 +2130,9 @@ function ImageStep({
       : target
         ? { x: target.x + target.w / 2, y: target.y + target.h / 2 }
         : null;
+  /** VT-02 : capture pas encore arrivée : cadre grisé, ni point ni contour (ils montreraient un endroit absent). */
+  const [arrived, setArrived] = useState('');
+  const waiting = !broken && arrived !== img.url;
   const isSpot = (h: Hotspot) => !freeOn && h.style === 'spotlight';
   const ratio = shown.width / shown.height;
   const tall = !!high;
@@ -2155,7 +2149,7 @@ function ImageStep({
   return (
     <div
       ref={stage}
-      class={`p-stage${dimmed ? ' is-backdrop' : ''}${stepChange ? ' is-step-change' : ''}${tall ? ' is-tall' : ''}`}
+      class={`p-stage${dimmed ? ' is-backdrop' : ''}${stepChange ? ' is-step-change' : ''}${tall ? ' is-tall' : ''}${waiting ? ' is-waiting' : ''}`}
       style={{
         '--ratio': String(ratio),
         '--tall-h': own ? `calc(100cqw / ${ratio} * ${own.scale})` : `${shown.height}px`,
@@ -2210,7 +2204,10 @@ function ImageStep({
             alt={alt}
             draggable={false}
             style={cropImageStyle(crop)}
-            onLoad={() => setLeaving((l) => (l ? { ...l, go: true } : l))}
+            onLoad={() => {
+              setArrived(img.url);
+              setLeaving((l) => (l ? { ...l, go: true } : l));
+            }}
             onError={() => {
               setBroken(true);
               setLeaving(null);

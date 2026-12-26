@@ -4443,3 +4443,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   lieu d'attendre 6 s.
 - Vérifié sur un tableau de bord public (Vite et TanStack Router) : écran blanc avant, 100 % des mots et trois écrans ouverts au clic après.
 - Poids : les commentaires d'une ligne `/** */` des scripts posés dans la page sont retirés comme les `//`. Plafond inchangé.
+
+## Visiteur sur téléphone, suite (26/12, VT-02 à VT-09)
+
+- VT-02 : le squelette est écrit dans `index.html` ; `main.tsx` reprend ce même texte, il n'y en a qu'une version. Centre et page publique
+  n'en montrent que le fond. Le point et le contour attendent aussi l'image au changement d'étape.
+- VT-03 : l'étape de texte, la liste des étapes et la barre de la vidéo suivent aussi le thème sombre. Comme avant, une démo aux couleurs
+  du client garde ses couleurs partout.
+- VT-04 : il n'existe pas de réglage « toujours visible ». Un Sandbox n'a pas d'écran de fin : il garde l'appel dans l'en-tête, avec son texte.
+- VT-06 : le caractère U+202F manque à la police, les navigateurs l'inventaient à 0,087 em. Les textes ne changent pas : une police de ce
+  seul caractère (0,2 em, 304 octets) est ajoutée dans l'app et le lecteur.
+- VT-08 : une question (« Combien êtes-vous ? ») n'entre pas dans « Indiquez votre… » : le message est « Complétez ce champ. » Le
+  consentement non coché a aussi son message et compte dans le nombre annoncé.
+- VT-09 : « Nom » sans « Prénom » dans le formulaire propose le nom complet.

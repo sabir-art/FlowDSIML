@@ -1132,6 +1132,18 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/visiteur-telephone.e2e.cjs | tee /tmp/e2e-visiteur-telephone.log
           ! grep '^NOT OK' /tmp/e2e-visiteur-telephone.log
+      - name: 'Visiteur sur téléphone : connexion lente, squelette au thème du visiteur, point avec son image (VT-02)'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/visiteur-attente.e2e.cjs | tee /tmp/e2e-visiteur-attente.log
+          THEME=dark node e2e/visiteur-attente.e2e.cjs | tee -a /tmp/e2e-visiteur-attente.log
+          ! grep '^NOT OK' /tmp/e2e-visiteur-attente.log
+      - name: 'Visiteur sur téléphone : formulaire, quiz, fin et vidéo, en clair puis en sombre (VT-03 à VT-09)'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/visiteur-surfaces.e2e.cjs | tee /tmp/e2e-visiteur-surfaces.log
+          THEME=dark node e2e/visiteur-surfaces.e2e.cjs | tee -a /tmp/e2e-visiteur-surfaces.log
+          ! grep '^NOT OK' /tmp/e2e-visiteur-surfaces.log
       - name: 'Administrateur d’espace : supprimer l’espace, retirer un membre, rôles à 390 px, transfert de propriété (AD-01 à AD-09)'
         run: |
           set -o pipefail

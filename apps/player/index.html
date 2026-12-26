@@ -10,9 +10,126 @@
     <!-- P2 : police servie par le lecteur (src/fonts.css), latin préchargé au build -->
     <meta name="robots" content="noindex" />
     <title>Démo interactive</title>
+    <!-- VT-02 : écran d'attente dessiné avant tout script, au thème du visiteur (main.tsx le garde jusqu'à la démo) -->
+    <style>
+      html,
+      body,
+      #root {
+        height: 100%;
+        margin: 0;
+      }
+      .sk {
+        --sk: #dbe1e9;
+        --sk-card: #ffffff;
+        box-sizing: border-box;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+        padding: 16px;
+        overflow: hidden;
+        background: #eef2f6;
+        color: #4f5966;
+        color-scheme: light dark;
+        font:
+          500 15px/1.45 'Plus Jakarta Sans',
+          system-ui,
+          sans-serif;
+      }
+      .sk-top {
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .sk i {
+        display: block;
+        height: 12px;
+        border-radius: 6px;
+        background: var(--sk);
+      }
+      .sk .sk-logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+      }
+      .sk-stage {
+        position: relative;
+        width: min(1100px, 100%, 160vh - 260px);
+        aspect-ratio: 1.6;
+        border-radius: 16px;
+        background: var(--sk);
+      }
+      .sk-tip {
+        position: absolute;
+        left: 50%;
+        top: 45%;
+        width: min(280px, 60%);
+        padding: 16px;
+        border-radius: 16px;
+        background: var(--sk-card);
+      }
+      .sk-tip i + i {
+        margin-top: 12px;
+      }
+      .sk p {
+        margin: 0;
+        text-align: center;
+      }
+      .sk-top,
+      .sk-stage {
+        animation: sk 1.6s ease-in-out infinite alternate;
+      }
+      @keyframes sk {
+        to {
+          opacity: 0.55;
+        }
+      }
+      @media (max-width: 639px) {
+        .sk-stage {
+          position: static;
+        }
+        .sk-tip {
+          left: 12px;
+          right: 12px;
+          top: auto;
+          bottom: 96px;
+          width: auto;
+        }
+      }
+      @media (prefers-color-scheme: dark) {
+        .sk {
+          --sk: #1e242c;
+          --sk-card: #2b323c;
+          background: #0b0d10;
+          color: #a9b3bf;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sk-top,
+        .sk-stage {
+          animation: none;
+        }
+      }
+      /* Centre de formation et page publique : le fond seul, leur mise en page est autre */
+      .sk.is-page > * {
+        visibility: hidden;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="sk">
+        <div class="sk-top" aria-hidden="true"><i class="sk-logo"></i><i style="width: 140px"></i></div>
+        <div class="sk-stage" aria-hidden="true">
+          <div class="sk-tip"><i style="width: 60%"></i><i></i></div>
+        </div>
+      </div>
+    </div>
+    <script>
+      if (/^#\/[cp]\//.test(location.hash)) document.querySelector('.sk').classList.add('is-page');
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

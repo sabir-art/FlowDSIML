@@ -40,12 +40,12 @@
   border-radius: 14px;
 }
 .p-quiz-status.is-ok {
-  background: #eef7e2;
-  color: #2f6a06;
+  background: var(--p-good-bg, #eef7e2);
+  color: var(--p-good, #2f6a06);
 }
 .p-quiz-status.is-ko {
-  background: #fdecf2;
-  color: #b0083f;
+  background: var(--p-bad-bg, #fdecf2);
+  color: var(--p-bad, #b0083f);
 }
 .p-quiz-status h3 {
   margin: 0;
@@ -163,12 +163,16 @@
 .p-field input {
   height: 40px;
   padding: 0 12px;
-  border: 1px solid #8793a3;
+  border: 1px solid var(--p-field-line, #8793a3);
   border-radius: 8px;
   font: inherit;
   font-weight: 400;
   color: inherit;
   background: var(--p-surface);
+}
+.p-field input[aria-invalid='true'],
+.p-consent input[aria-invalid='true'] {
+  border-color: var(--p-bad, #c42b1c);
 }
 .p-gate .p-field {
   margin: 0;
@@ -190,7 +194,7 @@
   width: 20px;
   height: 20px;
   margin: 0;
-  border: 1.5px solid #8793a3;
+  border: 1.5px solid var(--p-field-line, #8793a3);
   border-radius: 5px;
   background: var(--p-surface) center / 14px 14px no-repeat;
   cursor: pointer;

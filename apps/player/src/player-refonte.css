@@ -125,22 +125,17 @@
     min-width: 0;
   }
 }
+/* VT-04 : sur téléphone, plus d'icône seule. L'appel est sur l'écran de fin ; un Sandbox n'en a pas : il garde le sien,
+   libellé coupé sur une ligne et icône à la suite */
 @media (max-width: 479px) {
   .p-top-cta {
-    min-width: 40px;
-    padding-inline: 10px;
+    display: none;
   }
-  .p-top-cta-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .p-top-cta .p-top-cta-icon {
+  .p-top-cta.is-kept {
     display: inline-flex;
+    max-width: 150px;
+    padding-inline: 10px;
+    text-align: left;
   }
 }
 .p-id {
@@ -208,8 +203,8 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #e8f5ec;
-  color: #1e7b34;
+  background: var(--p-good-bg, #e8f5ec);
+  color: var(--p-good, #1e7b34);
 }
 .p-card-acts {
   display: flex;
