@@ -151,3 +151,31 @@ Sur téléphone, la vidéo ne fait que 180 px de haut. La carte « Pause 1 sur 1
 - **Bouton d'envoi.** Avec le clavier ouvert, « Continuer » reste dans la feuille, sous le dernier champ. C'est accepté avec « Entrée » ci-dessus. Pas de barre fixe au-dessus du clavier : elle masquerait le champ sur les petits écrans.
 
 Rappel : en sombre, la feuille du formulaire reste blanche (VT-03).
+
+## Recette de VT-01 à VT-09 — a699c2a0 (26/12)
+
+Tests visiteur-telephone, visiteur-attente et visiteur-surfaces : tous verts en clair et en sombre. Captures relues : 19 en clair, 19 en sombre.
+
+- **VT-01 et VT-01-b, conformes.**
+  - Démo HTML : l'élément visé est lisible et entier (« Exporter », « Nouveau rendez-vous »). Le cadre prend la hauteur libre, avec « Voir tout l'écran » et « Agrandir autour du point ».
+  - Sandbox : il s'ouvre au zoom 0,5, et le menu est touchable.
+  - Choix du dev acceptés :
+    - le seuil est 639 px, celui des captures sur téléphone ;
+    - un élément au bord de la page reste au bord ;
+    - un élément plus large que l'écran garde le zoom 0,5 et montre son début.
+- **VT-02, conforme.**
+  - Le squelette du lecteur est dans le thème dès la première image (pas d'éclair clair en sombre). « La connexion est lente. La démo arrive. » s'affiche après 8 s.
+  - L'image en cours de chargement est grisée, sans point ni contour. Le point et le contour attendent aussi l'image au changement d'étape : c'est bien.
+  - Le Centre et la page publique montrent seulement le fond : accepté.
+- **VT-03, conforme.** Le formulaire, le quiz, la fin, l'étape de texte, la liste des étapes et la barre de la vidéo passent en sombre. La bulle et la carte de pause gardent le thème de l'auteur. Une démo aux couleurs du client garde ses couleurs partout : accepté.
+- **VT-04, conforme, avec une décision.** À 390 px, l'en-tête n'a plus l'appel à l'action pendant les étapes. Le Sandbox, qui n'a pas d'écran de fin, le garde avec son texte coupé sur une ligne : accepté.
+  - Le bouton Glossaire reste une icône seule à 390 px, comme dans la spec §6. La recette de VT-04 se lit donc ainsi : « aucun bouton qui mène hors de la démo sans texte visible ; (i) et Glossaire, qui restent dans la démo, portent un nom accessible ».
+- **VT-05, conforme.** Le repère « Bonne réponse » ou « Votre réponse » est sous le libellé.
+- **VT-06, conforme.** On lit « Créer une fiche » avec une espace fine visible. La police d'un seul caractère (304 octets) est acceptée. L'espace élargie devant ; ! et ? suit la règle typographique.
+- **VT-07, conforme.** La carte de pause est sous la vidéo, et la vidéo reste visible.
+- **VT-08, conforme.**
+  - Les messages s'affichent sous chaque champ : « Indiquez votre prénom. », « Cette adresse e‑mail n'est pas valide. », « Cochez cette case pour continuer. ».
+  - Choix du dev acceptés : « Complétez ce champ. » pour un libellé en forme de question, et le consentement compté dans le nombre de champs à compléter.
+- **VT-09, accepté.** « Entrée » passe au champ suivant, aussi sur ordinateur. « Nom » seul propose le nom complet.
+
+Validation : à la CI verte de a699c2a0.
