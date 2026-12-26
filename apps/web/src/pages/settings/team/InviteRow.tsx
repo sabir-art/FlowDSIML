@@ -97,7 +97,8 @@ export function InviteRow({
           <span className="avatar st-pending-av" aria-hidden="true">
             {i.email.slice(0, 1).toUpperCase()}
           </span>
-          <span className="st-invite-who">
+          {/* Exempt : adresse et détail, deux lignes d'un même texte (typographie, pas un écart de blocs) */}
+          <span className="st-invite-who" data-gap-exempt="">
             <span className="stg-who__name stg-muted st-inv-pending">{t('members.inv.pending')}</span>
             <span className="stg-who__name st-inv-mail" title={i.email}>
               {i.email}
@@ -115,7 +116,7 @@ export function InviteRow({
                 <span className="st-inv-date"> · {day(i.resent_at ?? i.created_at)}</span>
               </span>
             ) : (
-              <span className="stg-table__sub" title={`${t(`roles.${i.role}`)} · ${detail}`}>
+              <span className="stg-table__sub" title={`${t(`roles.${i.role}`)} · ${lower(detail)}`}>
                 {/* AD-04 : sous 768 px, « Lecteur · expire le 5 janv. » ; au-dessus, le rôle a sa colonne */}
                 <span className="st-m-role">
                   {t(`roles.${i.role}`)} · {lower(detail)}

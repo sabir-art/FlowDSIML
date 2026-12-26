@@ -173,24 +173,33 @@ const rows = (p) =>
       ok(r.length === 6, `${tag} : 6 invitations`);
       for (const x of r) {
         const e = EXPECT[x.email];
+        // AD-04 (26/12) : à 390, la colonne Rôle est masquée, le détail commence par le rôle (« Éditeur · expire… »)
+        const role = x.email === 'marc@acme.example' ? 'Lecteur' : 'Éditeur';
+        const [avant, ...suite] = norm(x.detail).split(' · ');
+        const etat =
+          width === 1440 ? norm(x.detail) : suite.join(' · ').replace(/^./, (c) => c.toUpperCase());
+        ok(
+          width === 1440 ? !norm(x.detail).includes(role) : avant === role && /^[a-z]/.test(suite[0] || ''),
+          `${tag} ${x.email} : rôle ${width === 1440 ? 'dans sa colonne' : 'en tête du détail'}`,
+        );
         ok(x.state === e.state && x.tone === e.tone, `${tag} ${x.email} : « ${x.state} » (${x.tone})`);
         ok(
           x.pillRadius === '6px' && x.pillHeight === 22 && x.pillContrast >= 4.5,
           `${tag} ${x.email} : pastille BADGE-01 (rayon ${x.pillRadius}, ${x.pillHeight} px, contraste ${x.pillContrast})`,
         );
         if (width === 1440 || x.email !== 'sofia@acme.example')
-          ok(e.detail.test(norm(x.detail)), `${tag} ${x.email} : détail « ${norm(x.detail)} »`);
+          ok(e.detail.test(etat), `${tag} ${x.email} : détail « ${norm(x.detail)} »`);
         ok(x.oneLine, `${tag} ${x.email} : détail sur une ligne`);
         // Entier à 1440 ; à 390, un détail trop long se coupe par « … » et reste complet en infobulle
         if (width === 1440) ok(x.whole, `${tag} ${x.email} : détail entier`);
         else if (x.email === 'sofia@acme.example') {
           // Sous 768 px, « Pas envoyée » : la raison seule, la date dans l'infobulle avec la phrase complète
           ok(
-            norm(x.detail) === 'Service indisponible' && x.whole,
+            etat === 'Service indisponible' && x.whole,
             `${tag} : raison seule, sans date (${norm(x.detail)})`,
           );
           ok(
-            /^Le service d’e‑mail était indisponible : l’invitation n’est pas partie\. Le \d+ \S+\.$/.test(
+            /^Éditeur · Le service d’e‑mail était indisponible : l’invitation n’est pas partie\. Le \d+ \S+\.$/.test(
               norm(x.subTitle || ''),
             ),
             `${tag} : date et phrase complète en infobulle (« ${norm(x.subTitle || '')} »)`,

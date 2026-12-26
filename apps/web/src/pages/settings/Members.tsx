@@ -339,7 +339,8 @@ export function Members() {
                             {initials(label)}
                             <AvatarPhoto userId={m.user_id} />
                           </span>
-                          <span className="st-member">
+                          {/* Exempt : nom et rôle, deux lignes d'un même texte (typographie, pas un écart de blocs) */}
+                          <span className="st-member" data-gap-exempt="">
                             <span className="st-member__name">
                               <span className="stg-who__name">{label}</span>
                               {me && <span className="stg-muted">{t('members.you')}</span>}

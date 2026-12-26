@@ -391,7 +391,7 @@
     "transferTitle": "Transférer la propriété à {{name}} ?",
     "transferNew": "{{name}} devient propriétaire de l’espace « {{ws}} ».",
     "transferYou": "Vous devenez administrateur : vous gardez l’accès, mais vous ne pourrez plus supprimer l’espace ni le transférer.",
-    "transferPlan": "L’offre de l’espace et sa facturation suivent le nouveau propriétaire.",
+    "transferPlan": "L’offre de l’espace suit le nouveau propriétaire.",
     "transferBusy": "Transfert…",
     "transferDone": "{{name}} est maintenant propriétaire de l’espace.",
     "transferFailed": "Le transfert n’a pas abouti. Réessayez.",

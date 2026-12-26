@@ -287,7 +287,7 @@ const plain = (x) =>
     ok(
       plain(await dlg.getByRole('heading').innerText()) === 'Transférer la propriété à Chloé Roux ?' &&
         plain(await dlg.locator('.dialog-body').innerText()) ===
-          `Chloé Roux devient propriétaire de l’espace « ${espace} ». Vous devenez administrateur : vous gardez l’accès, mais vous ne pourrez plus supprimer l’espace ni le transférer. L’offre de l’espace et sa facturation suivent le nouveau propriétaire.`,
+          `Chloé Roux devient propriétaire de l’espace « ${espace} ». Vous devenez administrateur : vous gardez l’accès, mais vous ne pourrez plus supprimer l’espace ni le transférer. L’offre de l’espace suit le nouveau propriétaire.`,
       `${width} px : titre et trois phrases`,
     );
     const champ = dlg.getByRole('textbox');
