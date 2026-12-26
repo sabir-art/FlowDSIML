@@ -200,7 +200,7 @@ const nom = ({ r, h }) =>
   await dlg.getByRole('button', { name: 'Publier', exact: true }).click();
   await p.waitForFunction(() => /share=lien&published=1/.test(location.hash), null, { timeout: 30000 });
   for (const [id, zones] of Object.entries(ETAPES)) {
-    const f = state.storage[`published/${DEMO}/assets/${id}-m2.webp`];
+    const f = state.storage[`published/${DEMO}/assets/${id}-m3.webp`];
     if (SHOTS) fs.writeFileSync(path.join(SHOTS, `masques-publies-${id}.webp`), f.data);
     const m = await mesure(f.data, 'image/webp', zones);
     verdict('image publiée', zones, m);
@@ -252,7 +252,9 @@ const nom = ({ r, h }) =>
     's1-p.webp': page,
     'cover-s1-abc123.webp': capture,
   };
-  for (const k of Object.keys(state.storage)) if (/-m2p?\.webp$/.test(k)) delete state.storage[k];
+  for (const k of Object.keys(state.storage)) if (/-m3p?\.webp$/.test(k)) delete state.storage[k];
+  // Et une image de la version 2 du rendu, sous son nom
+  vieilles['s1-m2.webp'] = capture;
   for (const [f, data] of Object.entries(vieilles)) state.storage[dans(f)] = { data, type: 'image/webp' };
   state.storage[`captures/${ancienne}`] = { data: capture, type: 'image/webp' };
   state.storage[`captures/${demo.workspace_id}/${DEMO}/s1-page.webp`] = { data: page, type: 'image/png' };
@@ -264,15 +266,15 @@ const nom = ({ r, h }) =>
   await p.waitForFunction(() => /published=1/.test(location.hash), null, { timeout: 30000 });
   // Chaque image a un nouveau nom, et le fichier d'avant est réécrit
   for (const [avant, apres] of [
-    ['s1.webp', 's1-m2.webp'],
-    ['s2.webp', 's2-m2.webp'],
-    ['s1-p.webp', 's1-m2p.webp'],
-    ['cover-s1-abc123.webp', 'cover-s1-abc123-m2.webp'],
+    ['s1.webp', 's1-m3.webp'],
+    ['s2.webp', 's2-m3.webp'],
+    ['s1-p.webp', 's1-m3p.webp'],
+    ['cover-s1-abc123.webp', 'cover-s1-abc123-m3.webp'],
   ]) {
     const zones = (avant === 's2.webp' ? ETAPES.s2 : ETAPES.s1).map((z) =>
       avant === 's1-p.webp' ? { ...z, y: z.y + HAUT } : z,
     );
-    for (const f of [avant, apres]) {
+    for (const f of avant === 's1.webp' ? [avant, 's1-m2.webp', apres] : [avant, apres]) {
       const m = state.storage[dans(f)]
         ? await mesure(state.storage[dans(f)].data, 'image/webp', zones)
         : null;
@@ -289,7 +291,7 @@ const nom = ({ r, h }) =>
     const [a, b2] = ['s1', 's2'].map((id) => m.steps.find((s) => s.id === id));
     ok(
       [a.image.url, b2.image.url, a.options.fullPage.url, m.cover].join() ===
-        'assets/s1-m2.webp,assets/s2-m2.webp,assets/s1-m2p.webp,assets/cover-s1-abc123-m2.webp',
+        'assets/s1-m3.webp,assets/s2-m3.webp,assets/s1-m3p.webp,assets/cover-s1-abc123-m3.webp',
       `${ou} : il cite les nouveaux noms`,
     );
   }
@@ -302,10 +304,10 @@ const nom = ({ r, h }) =>
     await dlg.getByRole('button', { name: /^(Publier|Republier)$/ }).click();
     await p.waitForFunction(() => /published=1/.test(location.hash), null, { timeout: 30000 });
   };
-  const pages = () => Object.keys(state.storage).filter((k) => /assets\/s\d(-p|-m2p)\.webp$/.test(k));
+  const pages = () => Object.keys(state.storage).filter((k) => /assets\/s\d(-p|-m3p)\.webp$/.test(k));
   const cite = () => /fullPage/.test(state.storage[`published/${DEMO}/latest.json`].data.toString());
   delete steps.find((s) => s.id === 's1').options.animation;
-  delete state.storage[dans('s1-m2p.webp')];
+  delete state.storage[dans('s1-m3p.webp')];
   state.storage[dans('s1-p.webp')] = { data: page, type: 'image/webp' };
   await publie();
   const m = await mesure(

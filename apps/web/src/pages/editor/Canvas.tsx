@@ -27,7 +27,8 @@ import { writeTitleAfter } from './focusTitle';
 import type { DemoEditor } from './useDemoEditor';
 import { useVarCatalog } from '../../lib/varCatalog';
 import { usePreviewMode, varPreview } from './vars/varPreview';
-import { textOn } from '../../lib/publish';
+import { textOn } from '@flowdsiml/player-core';
+import { MaskPreview } from './MaskPreview';
 import { BeforeAfterCanvas } from './BeforeAfterEditor';
 import { VideoCanvas } from './video/VideoCanvas';
 import { HtmlCanvas } from './html/HtmlCanvas';
@@ -120,6 +121,8 @@ export function Canvas({
   const [drag, setDrag] = useState<Drag | null>(null);
   const hotspots = hideHotspots ? [] : editor.hotspots.filter((h) => h.step_id === step.id);
   const blurs = asMasks(step.blurs);
+  /** Les masques sont dessinés comme à la publication (MaskPreview) : les zones n'ont plus leur filtre. */
+  const [masksDrawn, setMasksDrawn] = useState(false);
   const zoom = asZoom(step.zoom);
   // Champs du zoom au-delà de x, y, scale (transition, garder) conservés à chaque modification
   const zoomRaw = (step.zoom ?? {}) as Record<string, unknown>;
@@ -556,10 +559,20 @@ export function Canvas({
         />
       )}
 
+      {url && blurs.length > 0 && (
+        <MaskPreview
+          url={url}
+          masks={blurs}
+          options={step.options}
+          urls={editor.imageUrls}
+          onDrawn={setMasksDrawn}
+        />
+      )}
+
       {blurs.map((b, i) => (
         <div
           key={`b${i}`}
-          className={`canvas-blur${b.style === 'solid' ? ' canvas-blur--solid' : b.style === 'pixels' ? ' canvas-blur--pixels' : ''} ${selection.kind === 'blur' && selection.index === i ? 'selected' : ''}`}
+          className={`canvas-blur${masksDrawn ? ' is-drawn' : ''}${b.style === 'solid' ? ' canvas-blur--solid' : b.style === 'pixels' ? ' canvas-blur--pixels' : ''} ${selection.kind === 'blur' && selection.index === i ? 'selected' : ''}`}
           role="button"
           tabIndex={0}
           data-canvas-item=""
@@ -578,10 +591,14 @@ export function Canvas({
             top: `${b.y * 100}%`,
             width: `${b.w * 100}%`,
             height: `${b.h * 100}%`,
-            ...maskCss(b, (step.image_width ?? 16) / (step.image_height ?? 10)),
-            ...(b.style === 'solid'
-              ? { background: b.color ?? '#2A2F3A', color: textOn(b.color ?? '#2A2F3A') }
-              : {}),
+            ...(masksDrawn
+              ? { borderRadius: maskCss(b, shown.width / shown.height).borderRadius }
+              : {
+                  ...maskCss(b, shown.width / shown.height),
+                  ...(b.style === 'solid'
+                    ? { background: b.color ?? '#2A2F3A', color: textOn(b.color ?? '#2A2F3A') }
+                    : {}),
+                }),
           }}
           onPointerDown={(e) => {
             if (readOnly || tool !== 'select') return;
@@ -592,7 +609,9 @@ export function Canvas({
             setDrag({ kind: 'blur-move', index: i, dx: p.x - b.x, dy: p.y - b.y });
           }}
         >
-          {b.style === 'solid' && b.text ? <span className="canvas-mask-text">{b.text}</span> : null}
+          {!masksDrawn && b.style === 'solid' && b.text ? (
+            <span className="canvas-mask-text">{b.text}</span>
+          ) : null}
           {selection.kind === 'blur' && selection.index === i && (
             <>
               {/* Recette r087 (a), P3 : « Zone 1 · Flou », sous le coin droit de la zone, comme dans le panneau */}

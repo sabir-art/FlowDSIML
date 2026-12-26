@@ -157,7 +157,13 @@ const manifest = {
     'L17-03 : capture « Avant » désaturée',
   );
   ok(
-    (await page.locator('.p-ba-frame.is-old .p-blur').count()) === 1,
+    await page
+      .locator('.p-ba-frame.is-old .p-masks')
+      .waitFor({ timeout: 10000 })
+      .then(
+        () => true,
+        () => false,
+      ),
     'L17-03 : flou de la capture « Avant »',
   );
   ok((await page.locator('.p-ba-notes').textContent()).includes('Avant : Rapports'), 'L17-03 : notes');

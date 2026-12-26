@@ -33,8 +33,8 @@ export function coverStepId(path: string | null | undefined): string | null {
   return m?.[1] ?? null;
 }
 
-/** Aléa d'un nom de vignette : 8 caractères, 6 au plus avant le rendu actuel des masques (voir `redrawCover`). */
-const rand = () => `m2${Math.random().toString(36).slice(2, 8).padEnd(6, '0')}`;
+/** Aléa d'un nom de vignette : 8 caractères, version du rendu des masques en tête (voir `redrawCover`). */
+const rand = () => `m3${Math.random().toString(36).slice(2, 8).padEnd(6, '0')}`;
 
 /** Enregistre l'image d'une vignette dans les captures de la démo et rend son chemin (sans la poser). */
 export async function uploadCover(
@@ -81,7 +81,7 @@ export async function stepCoverBlob(step: CoverSource): Promise<Blob> {
  */
 export async function redrawCover(path: string): Promise<Blob | null> {
   const id = coverStepId(path);
-  if (!id || /-m2[a-z0-9]{6}\.webp$/.test(path)) return null;
+  if (!id || /-m3[a-z0-9]{6}\.webp$/.test(path)) return null;
   const { data, error } = await supabase
     .from('steps')
     .select('id, image_path, blurs, options')
