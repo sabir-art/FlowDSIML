@@ -4465,3 +4465,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Les scripts posés dans les pages HTML sont réduits à la compilation, et le script de cadre y perd les outils de l'éditeur. Le source
   partagé avec l'éditeur ne change pas ; si son réglage de mode change, la compilation du lecteur s'arrête.
 - Preuve : `styles-instantane.cjs` a un mode lecteur (`LECTEUR=1`). 56 écrans (clair, sombre, 1 440 et 390 px), 0 différence.
+
+## Créateur débutant, première démo de A à Z (26/12, CR-01 à CR-04)
+
+- CR-01 : la pose au clavier ne change pas (le focus reste sur le hotspot). Avec un serveur lent, les lettres tapées avant l'arrivée du
+  champ sont gardées et écrites dans le titre.
+- CR-02 : le nom et l'heure de la vérification sont posés par la base, pas par le navigateur. Une étape dupliquée et une version
+  restaurée gardent leur vérification : l'image est la même. Annuler un remplacement d'image ne la rend pas, il faut revérifier.
+- CR-02 : une vidéo importée et une étape « avant / après » n'ont pas l'outil « Flou ou masque » ; leur case est dans le panneau Étape.
+- CR-02 : cocher et décocher passent par Ctrl Z, comme le reste, et sont écrits au journal de l'espace.

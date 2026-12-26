@@ -113,6 +113,25 @@
 .flo-note svg {
   color: var(--fd-color-info);
 }
+/* CR-02 : image importée, à vérifier à la main */
+.flo .flo-imported {
+  color: var(--fd-color-text);
+}
+.flo-imported svg {
+  color: var(--fd-color-warning);
+}
+.flo-imported:focus {
+  outline: none;
+}
+.flo-verify__by {
+  margin: 0;
+  padding-left: 28px;
+  color: var(--fd-color-text-muted);
+  font-size: 12.5px;
+}
+.flo-verify__by:empty {
+  display: none;
+}
 /* .flo et .mk devant : passent avant .mk p (marge nulle) */
 .flo .flo-foot {
   margin: auto 0 0;

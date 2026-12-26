@@ -961,6 +961,15 @@
       "badge_one": "{{count}} donnée à flouter",
       "badge_other": "{{count}} données à flouter"
     },
+    "imported": {
+      "note": "Image importée : aucune détection automatique. Regardez toute l’image et masquez ce qui ne doit pas être publié.",
+      "noteVideo": "Vidéo importée : aucune détection automatique. Regardez toute la vidéo avant de publier.",
+      "check_one": "J’ai vérifié cette image",
+      "check_other": "J’ai vérifié ces {{count}} images",
+      "checkVideo": "J’ai vérifié cette vidéo",
+      "by": "Vérifiée par {{name}} le {{date}} à {{time}}",
+      "byNobody": "Vérifiée le {{date}} à {{time}}"
+    },
     "gdpr": {
       "title": "Publier « {{title}} »",
       "who": "Qui pourra voir la démo ?",
@@ -992,6 +1001,8 @@
       "ignoredSure": "Données ignorées à vérifier",
       "imported_one": "{{count}} image importée non vérifiée",
       "imported_other": "{{count}} images importées non vérifiées",
+      "importedOk_one": "{{count}} image importée vérifiée à la main",
+      "importedOk_other": "{{count}} images importées vérifiées à la main",
       "dataset": "Jeu de données publié : {{rows}} lignes, {{columns}} colonnes reliées (données fictives ou agrégées uniquement).",
       "seePublished": "Voir mes démos publiées",
       "limitReached_one": "Limite de {{count}} démo publiée atteinte. Dépubliez une démo, ou demandez plus à la DSI.",
@@ -1110,6 +1121,7 @@
       "stepBlur": "flou de l’étape {{n}}",
       "stepPage": "page de l’étape {{n}}",
       "stepDetection": "donnée ignorée, étape {{n}}",
+      "stepVerified": "vérification de l’étape {{n}}",
       "stepZoom": "zoom de l’étape {{n}}",
       "stepCta": "bouton de l’étape {{n}}",
       "stepImage": "image de l’étape {{n}}",
@@ -2483,8 +2495,8 @@
     },
     "railQuiz_one": "Quiz · {{count}} question",
     "railQuiz_other": "Quiz · {{count}} questions",
-    "importWarnMany_one": "Image importée, sans détection automatique. Vérifiez-la et floutez si besoin.",
-    "importWarnMany_other": "{{count}} images importées, sans détection automatique. Vérifiez-les et floutez si besoin.",
+    "importWarnMany_one": "Image importée, sans détection automatique. Vérifiez-la.",
+    "importWarnMany_other": "{{count}} images importées, sans détection automatique. Vérifiez chaque image.",
     "alt": {
       "section": "Accessibilité",
       "label": "Texte alternatif de la capture",

@@ -8,13 +8,14 @@ import type { HtmlSecurityStatus } from '@flowdsiml/core';
 import type { TFunction } from 'i18next';
 import { pageSecurityStatus, stepSecurity } from './html/HtmlSecurity';
 import { asOps } from './html/htmlModel';
-import { asBeforeAfter, type StepRow } from './types';
+import { type StepRow } from './types';
 import { todoLines, type TodoItem } from './publishTodo';
 import { PublishDiffBox } from './PublishDiffBox';
 import { atDomains } from '../share/domains';
 import { PASSWORD_MIN, PublishAudience, type Audience } from './PublishAudience';
 import { PublishChecks } from './PublishChecks';
 import type { ReviewFocus } from './DetectMark';
+import { importedCount, verification } from './importedImages';
 import type { PublishDiff } from './publishDiff';
 
 /**
@@ -58,20 +59,20 @@ export function gdprSummary(
   const ignoredSure: Array<{ type: string; step: number }> = [];
   /** L17-02 / L18-03 : images importées, sans détection automatique des données personnelles. */
   let imported = 0;
+  /** CR-02 : vérifiées à la main, et première étape qui reste à vérifier. */
+  let importedOk = 0;
+  let importedStep: number | null = null;
   const pendingSteps: number[] = [];
   /** L30-05 : étapes dont un texte vient de l'Assistance IA et n'a pas été modifié depuis. */
   let aiText = 0;
   steps.forEach((s, i) => {
     if ((s.options as { aiText?: boolean } | null)?.aiText) aiText += 1;
-    if (s.kind === 'before_after') {
-      const src = asBeforeAfter(s.options).sources;
-      imported += [src.before, src.after].filter((x) => x?.kind === 'upload').length;
+    const files = importedCount(s);
+    if (files && verification(s)) importedOk += files;
+    else if (files) {
+      imported += files;
+      importedStep ??= i + 1;
     }
-    // REV-07 : image importée (« Importer une image », image ajoutée au rail)
-    else if ((s.element_meta as { imported?: boolean } | null)?.imported) imported += 1;
-    // L28 051 : image remplacée dans une capture HTML (fichier importé, non vérifié)
-    if (s.kind === 'html' && Array.isArray(s.html_ops))
-      imported += (s.html_ops as Array<{ op?: string }>).filter((o) => o?.op === 'image').length;
     // Page HTML : éléments floutés à la capture (déjà dans le fichier) et dans l'éditeur. Un élément masqué,
     // remplacé ou supprimé n'est pas flouté : l'avis de copie fixe le couvre
     if (s.kind === 'html') {
@@ -95,7 +96,18 @@ export function gdprSummary(
       pendingSteps.push(i + 1);
     }
   });
-  return { blurred, pending, pendingSteps, ignored, ignoredStep, ignoredSure, imported, aiText };
+  return {
+    blurred,
+    pending,
+    pendingSteps,
+    ignored,
+    ignoredStep,
+    ignoredSure,
+    imported,
+    importedOk,
+    importedStep,
+    aiText,
+  };
 }
 
 export type GdprSummary = ReturnType<typeof gdprSummary>;

@@ -6,6 +6,7 @@
 import { useId, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import {
+  Check,
   Database,
   Eye,
   EyeOff,
@@ -44,7 +45,11 @@ export function PublishChecks({
   const parts = [
     t('editor.gdpr.blurred', { count: sum.blurred }),
     sum.pending ? t('editor.gdpr.pendingShort', { count: sum.pending }) : t('editor.gdpr.noneShort'),
-    sum.imported ? t('editor.gdpr.imported', { count: sum.imported }) : '',
+    sum.imported
+      ? t('editor.gdpr.imported', { count: sum.imported })
+      : sum.importedOk
+        ? t('editor.gdpr.importedOk', { count: sum.importedOk })
+        : '',
   ].filter(Boolean);
   const first = sum.pendingSteps[0];
   return (
@@ -150,7 +155,28 @@ export function PublishChecks({
           {sum.imported > 0 && (
             <li className="is-warning">
               <ImageUp aria-hidden="true" />
-              {t('editor.gdpr.imported', { count: sum.imported })}
+              <span>
+                {t('editor.gdpr.imported', { count: sum.imported })}
+                {sum.importedStep !== null && (
+                  <>
+                    {' · '}
+                    <button
+                      type="button"
+                      className="mk-link-inline"
+                      aria-label={t('editor.todo.seeStep', { n: sum.importedStep })}
+                      onClick={() => onReview(sum.importedStep! - 1, 'imported')}
+                    >
+                      {t('editor.todo.see')}
+                    </button>
+                  </>
+                )}
+              </span>
+            </li>
+          )}
+          {sum.imported === 0 && sum.importedOk > 0 && (
+            <li>
+              <Check aria-hidden="true" />
+              {t('editor.gdpr.importedOk', { count: sum.importedOk })}
             </li>
           )}
           {branchWarnings.length > 0 && (

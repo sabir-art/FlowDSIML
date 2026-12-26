@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { DemoEditor } from '../useDemoEditor';
 import type { StepRow } from '../types';
 import { IgnoredDetections } from '../IgnoredDetections';
+import { ImportedCheck, ImportedNote } from '../ImportedCheck';
 import { isIgnored, setIgnored, usePageNames } from '../missedNames';
 import { asOps, changeOp, frameSend, removeOp, shortTrail, useHtmlEdit } from './htmlModel';
 
@@ -37,10 +38,13 @@ export function HtmlBlurPanel({
   editor,
   step,
   readOnly,
+  names,
 }: {
   editor: DemoEditor;
   step: StepRow;
   readOnly: boolean;
+  /** Nom des membres, par identifiant. */
+  names: Record<string, string>;
 }) {
   const { t } = useTranslation();
   const ed = useHtmlEdit(step.id);
@@ -62,6 +66,7 @@ export function HtmlBlurPanel({
   };
   return (
     <div className="flo">
+      <ImportedNote step={step} />
       <div className="flo-sec">
         <p className="flo-help">
           <MousePointerClick aria-hidden="true" />
@@ -165,6 +170,7 @@ export function HtmlBlurPanel({
           <span>{t('editor.blurTool.htmlNote')}</span>
         </div>
       </div>
+      <ImportedCheck editor={editor} step={step} names={names} readOnly={readOnly} />
       {!readOnly && <p className="flo-foot">{t('editor.blurTool.htmlFoot')}</p>}
     </div>
   );

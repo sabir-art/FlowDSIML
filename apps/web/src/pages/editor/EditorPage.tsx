@@ -399,6 +399,17 @@ export function EditorPage() {
     const what = t(`editor.undoWhat.${done.what.key}`, done.what.params);
     toast(t(redo ? 'editor.redone' : 'editor.undone', { what }));
   };
+  /** CR-02 : ouvre une image importée là où elle se vérifie (« Voir » de Publier et de l'avis d'import). */
+  const reviewImported = (i: number) => {
+    const kind = editor.steps[i]?.kind;
+    setIndex(i);
+    setSelection({ kind: 'step' });
+    const masks = kind === 'image' || kind === 'html';
+    setPanel(masks ? 'blur' : 'step');
+    // Prêt à tracer, comme depuis le rail ; la bulle ne cache pas l'image à relire
+    setTool(masks && !readOnly ? 'blur' : 'select');
+    focusReview('imported');
+  };
   // L26-02 : les articles « Sur cette page » de l'aide suivent l'outil ouvert
   const help = useHelp();
   const setHelpTab = help?.setEditorTab;
@@ -905,7 +916,7 @@ export function EditorPage() {
     if (panel === 'design') return <ThemePanel editor={editor} readOnly={readOnly} />;
     if (panel === 'spotlight') return <SpotlightPanel editor={editor} step={step} readOnly={readOnly} />;
     if (panel === 'blur' && step?.kind === 'html')
-      return <HtmlBlurPanel editor={editor} step={step} readOnly={readOnly} />;
+      return <HtmlBlurPanel editor={editor} step={step} readOnly={readOnly} names={names} />;
     if (panel === 'blur' && step?.kind === 'image')
       return (
         <BlurToolPanel
@@ -914,6 +925,7 @@ export function EditorPage() {
           readOnly={readOnly}
           selection={selection}
           setSelection={setSelection}
+          names={names}
         />
       );
     if (panel === 'assistant')
@@ -999,6 +1011,7 @@ export function EditorPage() {
         ab={ab}
         section={section}
         ctaHotspot={ctaHotspot}
+        names={names}
         onSelectStep={(i) => {
           setIndex(i);
           setSelection({ kind: 'step' });
@@ -1302,6 +1315,7 @@ export function EditorPage() {
                   register={registerPublish}
                   republishLabel={t('publish.publish')}
                   onReviewStep={(i, what) => {
+                    if (what === 'imported') return reviewImported(i);
                     setIndex(i);
                     setSelection({ kind: 'step' });
                     // ED-07-b : une donnée ignorée se rétablit dans « Flou ou masque »
@@ -1375,6 +1389,7 @@ export function EditorPage() {
               }}
               readOnly={readOnly}
               onPlayFrom={(i) => preview(i)}
+              onSeeImported={reviewImported}
               onReplaceImage={(i, file) => {
                 const s = editor.steps[i];
                 if (!s) return;

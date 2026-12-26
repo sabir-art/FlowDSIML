@@ -65,6 +65,7 @@ import {
   type StructOp,
   type UndoLabel,
 } from './history/undoHistory';
+import { dropVerification, setVerified } from './importedImages';
 
 type Table = 'demos' | 'steps' | 'hotspots' | 'chapters' | 'forms' | 'variables' | 'quiz_questions';
 /** Modification de l'assistant : mêmes lignes qu'une saisie manuelle (docs/tech/assistant-agent.md §1.5). */
@@ -668,7 +669,11 @@ export function useDemoEditor(demoId: string) {
         edit('demos', demoId, demo as Patch | undefined, patch as Patch);
       },
       updateStep(id: string, patch: Partial<StepRow>) {
-        edit('steps', id, steps.find((s) => s.id === id) as Patch | undefined, patch as Patch);
+        const next = dropVerification(
+          steps.find((s) => s.id === id),
+          patch,
+        );
+        edit('steps', id, next.row as Patch | undefined, next.patch as Patch);
       },
       updateHotspot(id: string, patch: Partial<HotspotRow>) {
         edit('hotspots', id, hotspots.find((h) => h.id === id) as Patch | undefined, patch as Patch);
@@ -1380,7 +1385,7 @@ export function useDemoEditor(demoId: string) {
             to_capture: false,
             // REV-07 : image importée (aucune détection automatique des données personnelles), comptée au bilan RGPD
             element_meta: {
-              ...((target.element_meta as object | null) ?? {}),
+              ...(setVerified(target, null) as object),
               // Les données repérées étaient celles de l'image d'avant
               pii: [],
               imported: true,
@@ -1389,7 +1394,7 @@ export function useDemoEditor(demoId: string) {
           };
           const { data, error } = await updateStepReturning(stepId, patch);
           if (error) throw error;
-          record('steps', stepId, target as unknown as Patch, patch);
+          record('steps', stepId, dropVerification(target, patch).row as unknown as Patch, patch);
           await signImages([data]);
           setSteps((list) => list.map((s) => (s.id === stepId ? data : s)));
           return data;

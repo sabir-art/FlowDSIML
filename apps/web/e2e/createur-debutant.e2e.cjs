@@ -1,16 +1,25 @@
 /**
  * Passage « créateur débutant » (docs/ux/audit/passage-createur-debutant-2026-12-26). Données fictives, 1440 px.
  *  CR-01 : après la pose d'un hotspot à la souris, ce que l'on tape est le titre de sa bulle, même si le serveur est lent.
+ *  CR-02 : images importées : « Voir », la phrase d'en-tête, « J'ai vérifié cette image » avec qui et quand, effacée si l'image change.
  * Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/createur-debutant.e2e.cjs
  */
 require('./_delai.cjs');
 const { chromium } = require('playwright');
+const { AxeBuilder } = require('@axe-core/playwright');
+const fs = require('node:fs');
+const path = require('node:path');
 const { install, seed } = require('./fake-supabase.cjs');
 const { themedContext, sfx } = require('./_theme.cjs');
 const { jusqua } = require('./_calme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 
+/** Espaces insécables ramenées à des espaces ordinaires. */
+const plat = (s) =>
+  String(s ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
 const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
   if (!c) process.exitCode = 1;
@@ -45,7 +54,8 @@ const ok = (c, l) => {
     await p.locator('[data-tool="hotspots"]').click();
     await p.getByRole('button', { name: 'Ajouter un hotspot' }).last().click();
     const avant = s.tables.hotspots.length;
-    const outil = () => p.locator('[data-tool][aria-pressed="true"], [data-tool][aria-selected="true"]').count();
+    const outil = () =>
+      p.locator('[data-tool][aria-pressed="true"], [data-tool][aria-selected="true"]').count();
     const outils = await outil();
     const c = await cadre.boundingBox();
     await p.mouse.click(c.x + c.width * 0.7, c.y + c.height * 0.7);
@@ -53,7 +63,10 @@ const ok = (c, l) => {
     await p.keyboard.type(PHRASE, { delay: 40 });
     const pose = () => s.tables.hotspots[avant];
     await jusqua(() => pose()?.title === PHRASE);
-    ok(pose()?.title === PHRASE, `CR-01, ${nom} : la phrase tapée est le titre de la bulle (${pose()?.title})`);
+    ok(
+      pose()?.title === PHRASE,
+      `CR-01, ${nom} : la phrase tapée est le titre de la bulle (${pose()?.title})`,
+    );
     ok((await outil()) === outils, `CR-01, ${nom} : aucun outil ouvert par la frappe`);
     await photo(p, `hotspot-${lent}`);
     await p.keyboard.press('Escape');
@@ -61,6 +74,127 @@ const ok = (c, l) => {
       await p.evaluate((id) => document.activeElement?.dataset.hotspot === id, pose()?.id),
       `CR-01, ${nom} : « Échap » rend le focus au hotspot`,
     );
+    await p.context().close();
+  }
+
+  // ───────────────────────── CR-02 ─────────────────────────
+  {
+    const { p, s, demo } = await ouvre();
+    s.tables.profiles[0].full_name = 'Alice Martin';
+    const image = {
+      name: 'capture.png',
+      mimeType: 'image/png',
+      buffer: fs.readFileSync(path.join(__dirname, 'fixture.png')),
+    };
+    const etapes = s.tables.steps
+      .filter((x) => x.demo_id === demo.id)
+      .sort((x, y) => x.position - y.position)
+      .filter((x) => x.kind === 'image');
+    for (const e of etapes) e.element_meta = { imported: true, file_name: 'capture.png' };
+    const total = etapes.length;
+    const axe = async (quoi) => {
+      const r = await new AxeBuilder({ page: p })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      ok(
+        r.violations.length === 0,
+        `CR-02, ${quoi} : axe à 0 (${r.violations.map((v) => `${v.id} ${v.nodes[0].target}`)})`,
+      );
+    };
+    await p.goto(`${APP}/#/demos/${demo.id}/edit`);
+    await p.locator('.canvas-frame img').first().waitFor();
+    const publier = p.getByRole('dialog', { name: /Publier/ });
+    const bilan = async () => {
+      await p.getByRole('button', { name: 'Publier', exact: true }).click();
+      await publier.locator('.gdpr-sum').waitFor();
+      const voir = publier.getByRole('button', { name: 'Voir le détail' });
+      if (await voir.count()) await voir.click();
+      return plat(await publier.locator('.gdpr-summary').innerText());
+    };
+    const ferme = async () => {
+      await p.keyboard.press('Escape');
+      await publier.waitFor({ state: 'detached' });
+    };
+    ok(
+      (await bilan()).includes(`${total} images importées non vérifiées · Voir`),
+      `CR-02 : Publier compte ${total} images non vérifiées, avec « Voir »`,
+    );
+    await photo(p, 'publier-a-verifier');
+    await axe('fenêtre Publier');
+    await publier.locator('li', { hasText: 'non vérifiées' }).getByRole('button').click();
+    const note = p.locator('.flo-imported');
+    await note.waitFor();
+    ok(
+      plat(await note.innerText()) ===
+        'Image importée : aucune détection automatique. Regardez toute l’image et masquez ce qui ne doit pas être publié.',
+      'CR-02 : « Voir » ouvre « Flou ou masque » avec la phrase d’en-tête',
+    );
+    await jusqua(() => note.evaluate((e) => e === document.activeElement));
+    ok(
+      await note.evaluate((e) => e === document.activeElement),
+      'CR-02 : la phrase reçoit le focus, elle est lue',
+    );
+    const meta = () => s.tables.steps.find((x) => x.id === etapes[0].id).element_meta;
+    const coche = p.getByRole('checkbox', { name: 'J’ai vérifié cette image' });
+    // Un flou ne coche pas
+    const c = await p.locator('.canvas-frame').boundingBox();
+    await p.mouse.move(c.x + 60, c.y + 60);
+    await p.mouse.down();
+    await p.mouse.move(c.x + 200, c.y + 140, { steps: 5 });
+    await p.mouse.up();
+    await p.locator('.flo-row').first().waitFor();
+    ok(!(await coche.isChecked()), 'CR-02 : poser un flou ne coche pas la vérification');
+    await coche.check();
+    const par = p.locator('.flo-verify__by');
+    await jusqua(() => meta()?.verifiedAt);
+    ok(
+      /^Vérifiée par Alice Martin le \d{1,2}(er)? \S+ à \d{2}:\d{2}$/.test(plat(await par.innerText())),
+      `CR-02 : qui et quand (${plat(await par.innerText())})`,
+    );
+    ok(
+      meta().verifiedBy === s.user.id && meta().imported === true,
+      'CR-02 : enregistré sur l’étape, avec le reste',
+    );
+    await photo(p, 'verifiee');
+    await axe('panneau « Flou ou masque »');
+    ok((await bilan()).includes(`${total - 1} image`), `CR-02 : Publier en compte ${total - 1}`);
+    await ferme();
+    // Ctrl Z, puis Ctrl Maj Z
+    await p.evaluate(() => document.activeElement?.blur());
+    await p.keyboard.press('Control+z');
+    await p.locator('.toast', { hasText: 'vérification de l’étape 1' }).waitFor();
+    ok(!(await coche.isChecked()), 'CR-02 : Ctrl Z décoche, et le dit');
+    await coche.check();
+    await jusqua(() => meta()?.verifiedAt);
+    // Image remplacée
+    await p.getByRole('button', { name: 'Actions de l’étape 1' }).click();
+    await p.getByRole('menuitem', { name: 'Remplacer la capture…' }).click();
+    const medias = p.getByRole('dialog', { name: 'Choisir une image' });
+    const choix = p.waitForEvent('filechooser');
+    await medias.getByRole('button', { name: /^Importer/ }).click();
+    await (await choix).setFiles({ ...image, name: 'autre-ecran.png' });
+    await medias.getByRole('radio', { name: 'autre-ecran.png', exact: true }).waitFor();
+    await medias.getByRole('button', { name: 'Utiliser cette image' }).click();
+    await jusqua(() => !meta()?.verifiedAt);
+    ok(!meta().verifiedAt && !meta().verifiedBy, 'CR-02 : image remplacée, la vérification est effacée');
+    // Toutes vérifiées
+    for (const [i] of etapes.entries()) {
+      await bilan();
+      await publier
+        .locator('li', { hasText: /non vérifiée/ })
+        .getByRole('button')
+        .click();
+      await coche.waitFor();
+      await jusqua(async () => !(await coche.isChecked()));
+      await coche.check();
+      await jusqua(() => s.tables.steps.filter((x) => x.element_meta?.verifiedAt).length === i + 1);
+    }
+    const fin = await bilan();
+    ok(
+      fin.includes(`${total} images importées vérifiées à la main`) && !fin.includes('non vérifiée'),
+      'CR-02 : toutes vérifiées, la ligne le dit',
+    );
+    await photo(p, 'publier-verifie');
     await p.context().close();
   }
 
