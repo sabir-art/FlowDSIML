@@ -131,6 +131,8 @@ jobs:
             sleep 1
           done
           cat /tmp/web.log /tmp/player.log; exit 1
+      - name: ffmpeg (images extraites des vidéos exportées)
+        run: command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: e2e avec un faux serveur ralenti
         run: bash scripts/e2e-lent.sh ${{ matrix.part }} 4
 

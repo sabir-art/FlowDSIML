@@ -84,7 +84,8 @@ const SHOTS = process.env.SHOTS_DIR;
     });
     await va(`/demos/${s.tables.demos[0].id}/edit`);
     await page.getByRole('button', { name: 'Voir la démo' }).click();
-    await page.locator('.preview-wait').waitFor();
+    // État de passage : une attente ordinaire laisserait finir le chargement
+    await page.locator('.preview-wait').attendreBrut();
     await jusqua(() =>
       page.locator('dialog.preview-dialog').evaluate((e) => getComputedStyle(e).opacity === '1'),
     );
