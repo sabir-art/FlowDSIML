@@ -1,4 +1,4 @@
-import { blockSize } from './burn';
+import { COVER_VEIL, blockSize } from './burn';
 import { AUDIO_BPS, pickMime } from './video';
 import { knownDurationBps } from './videoRate';
 import { maskBox, rectsAt, type MaskRect, type VideoMask } from './videoMasks';
@@ -12,10 +12,10 @@ import { maskBox, rectsAt, type MaskRect, type VideoMask } from './videoMasks';
  */
 
 /**
- * Couvre une zone de l'image déjà dessinée dans `ctx` : fond gris opaque, mosaïque de pavés proportionnels à la
- * zone (comme les captures d'écran, lib/burn.ts) adoucie par un flou, puis voile gris neutre (aucune couleur de
- * marque). Le fond opaque vient en premier : la zone est couverte en entier, quel que soit le rendu du flou.
- * Les pavés suivent la taille de la zone : un grand texte n'y reste pas plus lisible qu'un petit (contrôlé par
+ * Couvre une zone de l'image déjà dessinée dans `ctx` : fond gris opaque, mosaïque de pavés nets proportionnels à
+ * la zone (comme les captures d'écran, lib/burn.ts), puis voile gris neutre (aucune couleur de marque). Le fond
+ * opaque vient en premier : la zone est couverte en entier, quoi qu'il arrive au dessin des pavés. Les pavés
+ * suivent la taille de la zone : un grand texte n'y reste pas plus lisible qu'un petit (contrôlé par
  * e2e/masque-trace.e2e.cjs et e2e/masque-lisibilite.e2e.cjs).
  */
 export function coverRect(
@@ -41,11 +41,10 @@ export function coverRect(
   ctx.clip();
   ctx.fillStyle = 'rgb(143,143,143)';
   ctx.fillRect(b.x, b.y, b.w, b.h);
+  // Pavés nets, sans flou pour les adoucir : mesuré, ce flou redonnait la forme d'un très grand texte
   ctx.imageSmoothingEnabled = false;
-  ctx.filter = `blur(${Math.max(4, Math.round(size / 2))}px)`;
   ctx.drawImage(small, 0, 0, sw, sh, b.x, b.y, b.w, b.h);
-  ctx.filter = 'none';
-  ctx.fillStyle = 'rgba(143,143,143,0.55)';
+  ctx.fillStyle = COVER_VEIL;
   ctx.fillRect(b.x, b.y, b.w, b.h);
   ctx.restore();
 }

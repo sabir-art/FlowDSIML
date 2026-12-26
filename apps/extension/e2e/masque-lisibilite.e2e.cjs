@@ -114,7 +114,7 @@ const OUTILS = () => {
 
   // ===== 1. Masques incrustés : vidéo (lib/videoBurn.ts), puis captures d'écran (lib/burn.ts) =====
   /** Joué dans la page : mesure un masque incrusté (`quoi` : 'video' ou 'image') sur des textes de `tailles`. */
-  const incruste = async ([quoi, tailles, nMax]) => {
+  const incruste = async ([quoi, tailles, nMin]) => {
     const { GLYPHS, texte, gris, correlation, lecture } = window.M;
     const W = 1240;
     const H = 340;
@@ -167,44 +167,53 @@ const OUTILS = () => {
     };
     const out = [];
     for (const px of tailles) {
-      const n = Math.min(nMax, Math.floor(900 / (px * 0.62)));
-      const str = texte(n, px);
-      const net = image(str, px);
-      const bt = net.boite;
-      const zones = {
+      // Plusieurs lignes de texte par taille, pour lire au moins `nMin` caractères (un grand texte tient peu
+      // de caractères sur une ligne)
+      const parLigne = Math.min(24, Math.floor(900 / (px * 0.62)));
+      const lignes = [];
+      for (let k = 0; lignes.join('').length < nMin; k++) lignes.push(texte(parLigne, px * 31 + k));
+      const zonesDe = (bt) => ({
         'au plus juste': bt,
         'plus haute': { x: bt.x, y: bt.y - px, w: bt.w, h: bt.h + 2 * px },
         'plus large': { x: bt.x - px, y: bt.y, w: bt.w + 2 * px, h: bt.h },
-      };
-      for (const [nom, z] of Object.entries(zones)) {
-        const rel = { x: z.x / W, y: z.y / H, w: z.w / W, h: z.h / H };
-        const masque = await masquer(net.c, rel);
-        const sansTexte = await masquer(image('', px).c, rel);
-        const largeur = Math.round(net.avance);
-        const caseDe = (c, i) =>
-          gris(c, { x: Math.round(bt.x + i * net.avance), y: bt.y, w: largeur, h: bt.h });
-        // Lecture : chaque caractère seul, à la place de la case lue, passé par le même masque (les pavés ne
-        // tombent pas au même endroit d'une case à l'autre)
+      });
+      for (const nom of ['au plus juste', 'plus haute', 'plus large']) {
         let lus = 0;
-        for (let i = 0; i < str.length; i++) {
-          const gabarits = {};
-          for (const ch of GLYPHS)
-            gabarits[ch] = caseDe(await masquer(image(ch, px, i * net.avance).c, rel), i);
-          lus += lecture([caseDe(masque, i)], gabarits, str[i]);
-        }
-        // Ressemblance : ce que le texte change dans l'image masquée. On retire le rendu du masque sur une
-        // page sans texte (bords plus sombres d'un pavé, sans rapport avec le contenu).
-        const avec = gris(masque, bt);
-        const sans = gris(sansTexte, bt);
-        out.push({
-          px,
-          nom,
-          ressemblance: correlation(
+        let total = 0;
+        let ressemblance = 0;
+        for (const str of lignes) {
+          const net = image(str, px);
+          const bt = net.boite;
+          const z = zonesDe(bt)[nom];
+          const rel = { x: z.x / W, y: z.y / H, w: z.w / W, h: z.h / H };
+          const masque = await masquer(net.c, rel);
+          const sansTexte = await masquer(image('', px).c, rel);
+          const largeur = Math.round(net.avance);
+          const caseDe = (c, i) =>
+            gris(c, { x: Math.round(bt.x + i * net.avance), y: bt.y, w: largeur, h: bt.h });
+          // Lecture : chaque caractère seul, à la place de la case lue, passé par le même masque (les pavés ne
+          // tombent pas au même endroit d'une case à l'autre). Pour la durée du test : la zone plus haute, aux
+          // pavés plus gros, n'est lue que sur sa première ligne ; une capture d'écran (chaque essai encode une
+          // image) n'est lue que sur la zone au plus juste, la plus exposée.
+          if (quoi === 'image' ? nom === 'au plus juste' : nom !== 'plus haute' || str === lignes[0])
+            for (let i = 0; i < str.length; i++) {
+              const gabarits = {};
+              for (const ch of GLYPHS)
+                gabarits[ch] = caseDe(await masquer(image(ch, px, i * net.avance).c, rel), i);
+              lus += lecture([caseDe(masque, i)], gabarits, str[i]);
+              total++;
+            }
+          // Ressemblance : ce que le texte change dans l'image masquée. On retire le rendu du masque sur une
+          // page sans texte (bords plus sombres d'un pavé, sans rapport avec le contenu). La pire ligne compte.
+          const avec = gris(masque, bt);
+          const sans = gris(sansTexte, bt);
+          const r = correlation(
             gris(net.c, bt),
             avec.map((v, k) => v - sans[k]),
-          ),
-          lecture: lus / str.length,
-        });
+          );
+          if (Math.abs(r) > Math.abs(ressemblance)) ressemblance = r;
+        }
+        out.push({ px, nom, ressemblance, lecture: total ? lus / total : null, lus, total });
       }
     }
     return out;
@@ -213,9 +222,9 @@ const OUTILS = () => {
   const temoin = await p.evaluate(incruste, ['net', TAILLES, 16]);
   // QUOI=captures ou QUOI=video limite le test à une partie (deux étapes en CI, pour la durée)
   const QUOI = process.env.QUOI || 'tout';
-  const video = QUOI === 'captures' ? [] : await p.evaluate(incruste, ['video', TAILLES, 16]);
+  const video = QUOI === 'captures' ? [] : await p.evaluate(incruste, ['video', TAILLES, 48]);
   // Captures d'écran : chaque essai encode une image, d'où moins de tailles
-  const captures = QUOI === 'video' ? [] : await p.evaluate(incruste, ['image', [14, 40, 96], 16]);
+  const captures = QUOI === 'video' ? [] : await p.evaluate(incruste, ['image', [14, 40, 96], 24]);
 
   // ===== 2. Masquage en direct : un vrai élément de page, la règle CSS de lib/liveCover.ts =====
   const direct = [];
@@ -317,10 +326,11 @@ const OUTILS = () => {
       Math.abs(m.ressemblance) <= RESSEMBLANCE,
       `capture d’écran, texte de ${m.px} px, zone ${m.nom} : ressemblance ${r2(m.ressemblance)}`,
     );
-    ok(
-      m.lecture <= LECTURE,
-      `capture d’écran, texte de ${m.px} px, zone ${m.nom} : ${pct(m.lecture)} des caractères retrouvés`,
-    );
+    if (m.lecture !== null)
+      ok(
+        m.lecture <= LECTURE,
+        `capture d’écran, texte de ${m.px} px, zone ${m.nom} : ${pct(m.lecture)} des caractères retrouvés (${m.lus} sur ${m.total})`,
+      );
   }
   for (const m of video) {
     ok(
@@ -329,7 +339,7 @@ const OUTILS = () => {
     );
     ok(
       m.lecture <= LECTURE,
-      `vidéo, masque incrusté, texte de ${m.px} px, zone ${m.nom} : ${pct(m.lecture)} des caractères retrouvés`,
+      `vidéo, masque incrusté, texte de ${m.px} px, zone ${m.nom} : ${pct(m.lecture)} des caractères retrouvés (${m.lus} sur ${m.total})`,
     );
   }
   for (const m of direct) {

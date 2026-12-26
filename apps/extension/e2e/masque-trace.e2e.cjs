@@ -5,6 +5,7 @@
  * sur 255.
  *  1. Vidéo : zones aux quatre bords, aux coins, fines (6 px), grandes, image entière ; deux tailles d'image.
  *  2. Captures d'écran : les mêmes zones.
+ *  3. Teinte : sur une page blanche, noire, ou un grand texte, la zone masquée reste dans le gris des masques.
  * Seuil : 1 niveau sur 255. Repères de la mesure : 255 sur le témoin sans masque, 57 sur le code d'avant la 0.4.14.
  * Usage : node e2e/masque-trace.e2e.cjs
  */
@@ -160,6 +161,68 @@ const lib = (fichier, nom) =>
         out.image.push({ taille: `${w} × ${h}`, nom, ...t });
       }
     }
+    // ===== 3. Teinte : la zone masquée se voit masquée, quelle que soit la page =====
+    // Page blanche, page noire, grand texte noir sur blanc (96 px) : aucun pixel de la zone n'est blanc ni
+    // noir, tous restent dans le gris des masques.
+    {
+      const w = 900;
+      const h = 300;
+      const pages = {
+        'page blanche': (g) => {
+          g.fillStyle = '#fff';
+          g.fillRect(0, 0, w, h);
+        },
+        'page noire': (g) => {
+          g.fillStyle = '#000';
+          g.fillRect(0, 0, w, h);
+        },
+        'grand texte noir sur blanc (96 px)': (g) => {
+          g.fillStyle = '#fff';
+          g.fillRect(0, 0, w, h);
+          g.fillStyle = '#111';
+          g.font = '600 96px sans-serif';
+          g.textBaseline = 'top';
+          g.fillText('Dupont 0612', 60, 90);
+        },
+      };
+      const r = { x: 50 / w, y: 80 / h, w: 760 / w, h: 130 / h };
+      const bornes = (c, box) => {
+        const d = c
+          .getContext('2d', { willReadFrequently: true })
+          .getImageData(box.x, box.y, box.w, box.h).data;
+        let clair = 0;
+        let sombre = 255;
+        for (let i = 0; i < d.length; i += 4)
+          for (let k = 0; k < 3; k++) {
+            clair = Math.max(clair, d[i + k]);
+            sombre = Math.min(sombre, d[i + k]);
+          }
+        return { clair, sombre };
+      };
+      out.teinte = [];
+      for (const [nom, peindre] of Object.entries(pages)) {
+        const src = document.createElement('canvas');
+        src.width = w;
+        src.height = h;
+        peindre(src.getContext('2d'));
+        // Vidéo
+        const v = document.createElement('canvas');
+        v.width = w;
+        v.height = h;
+        const vg = v.getContext('2d', { willReadFrequently: true });
+        vg.drawImage(src, 0, 0);
+        window.Video.coverRect(vg, r, w, h);
+        out.teinte.push({ quoi: 'vidéo', nom, ...bornes(v, window.Masks.maskBox(r, w, h)) });
+        // Capture d'écran
+        const png = await new Promise((res) => src.toBlob(res, 'image/png'));
+        const { blob } = await window.Image.burnBlurs(png, [r], 1);
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        c.getContext('2d', { willReadFrequently: true }).drawImage(await createImageBitmap(blob), 0, 0);
+        out.teinte.push({ quoi: 'capture d’écran', nom, ...bornes(c, window.Image.burnBox(r, w, h)) });
+      }
+    }
     return out;
   });
   await b.close();
@@ -177,4 +240,11 @@ const lib = (fichier, nom) =>
         m.niveaux <= SEUIL,
         `${titre}, ${m.taille}, zone ${m.nom} : reste de l’original ${m.niveaux} / 255${m.niveaux > SEUIL ? ` (pire : ${m.ou})` : ''}`,
       );
+  // Avec un voile à 55 % de gris 143, toute couleur d'origine finit entre 79 et 193 ; un pixel hors de 70 à 205
+  // voudrait dire une zone restée blanche ou noire
+  for (const m of mesures.teinte)
+    ok(
+      m.sombre >= 70 && m.clair <= 205,
+      `${m.quoi}, ${m.nom} : zone masquée ni blanche ni noire, dans le gris des masques (de ${m.sombre} à ${m.clair})`,
+    );
 })();

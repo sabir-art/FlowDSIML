@@ -4715,3 +4715,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - `e2e/masque-lisibilite.e2e.cjs` : témoin sans masque (le lecteur doit retrouver au moins 90 % des caractères).
 - Décidé seul : le réglage de test `slowClear` ; garder dans `demarrage-sans-barre` le message qui dit ce que le
   popup affiche si le mode n'est pas cliquable.
+
+## Extension 0.4.21 : masques incrustés toujours gris, pavés nets (26/12, demandes du chef et de l'UX)
+
+- Captures d'écran (`lib/burn.ts`) : chaque pavé prend la moyenne de sa part de l'image, et la zone reçoit le
+  voile gris de la vidéo. Avant, sur une page blanche ou un très grand texte, la zone masquée restait blanche.
+- Vidéo (`lib/videoBurn.ts`) : pavés nets. Mesuré sur 48 caractères et plus par taille : le flou qui adoucissait
+  les pavés redonnait la forme d'un très grand texte (ressemblance 0,32 à 96 px sur une police, seuil 0,30) ;
+  sans lui, 0,08 au pire.
+- Tests : `e2e/masque-trace.e2e.cjs` (teinte : page blanche, page noire, grand texte ; rouge avant sur les
+  captures d'écran), `e2e/masque-lisibilite.e2e.cjs` (vidéo lue sur 48 caractères au moins par taille).
+- Décidé seul : retirer le flou d'adoucissement de la vidéo plutôt que toucher au seuil ; pour la durée du test,
+  une capture d'écran n'est lue que sur la zone au plus juste (24 caractères), la plus exposée.
