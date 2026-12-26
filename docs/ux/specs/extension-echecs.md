@@ -142,4 +142,6 @@ Vérifié sur le banc echecs-captures (46 images), le banc popup-captures (116 i
 - **Banc du popup, conforme.** Il y a un nouvel état « accueil-video-perdue » en clair et en sombre, avec le texte validé le 26/12.
   - P3, sans bloquer : sur un écran de 640 px de haut, le bandeau repousse la ligne « Dans Acme · Nouvelle démo » sous le pied du popup, et il faut défiler pour la voir. On garde ainsi, parce que le bandeau est rare. À revoir seulement si un autre bandeau vient s'y ajouter.
 
-Verdict UX : 0.4.10 conforme. Le feu vert final attend la CI verte sur 759e4eb1.
+Verdict UX : 0.4.10 conforme.
+
+**Validé sur 759e4eb1 :** CI verte (15 réussis, 1 ignoré ; le job webkit est passé à la relance après un incident d’installation). Vérifié par l’UX le 26/12 à 2 h 47 UTC. Feu vert final donné.
