@@ -15,7 +15,11 @@ An HTML capture copies the structure of your software’s pages instead of a sim
 
 ## What is removed from each page
 
-Each page is cleaned twice, in your browser and then on the server: scripts, embedded frames, click actions and form submission addresses are removed. Detected personal data is replaced and blurred. Nothing from the captured page can run in the demo.
+An **HTML demo** shows a fixed copy of each page. Scripts, embedded frames, click actions and form submission addresses are removed: nothing from the captured page runs in it.
+
+A **Sandbox** keeps the page’s scripts, so that it reacts as in your software. The page is isolated: it has no access to the viewer’s TutoClick account, and it changes nothing in your software.
+
+In both cases, detected personal data is replaced and blurred.
 
 ## Workspace setting
 

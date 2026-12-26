@@ -4566,3 +4566,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   ouverts ; c'est un bouton à icône, pour que la barre reste sur une ligne colonne Dossiers ouverte.
 - RE-04 : le texte cherché est pris tel quel (« % » et « _ » ne sont pas des jokers). « Exporter » suit la recherche, comme pour une démo.
 - RE-05 : aucune confirmation n'existait dans Analytics. Elle est ajoutée aux quatre onglets qui exportent et aux leads d'une démo.
+
+## Aide intégrée à jour (26/12, demande du chef)
+
+- Ajouté : démos à republier, commentaires ouverts, transfert de propriété, images importées à vérifier, recherche des leads, démo récente,
+  lecture sur téléphone, titre facultatif d'une nouvelle démo.
+- Corrigé, car faux : « Paramètres > Membres » (Équipe), « taux d'achèvement » (complétion), menu « + » (Ajouter une étape), « page Partager »
+  (fenêtre), et la fiche « Capturer en HTML » : la copie fixe perd ses scripts, un Sandbox les garde dans son cadre isolé (D16).
+- Éditeur, note de l'outil « Flou ou masque » : elle disait que le lecteur pose le flou par-dessus l'image d'origine. La publication
+  l'incruste dans l'image ; le texte le dit.
+- Espaces insécables des fiches alignées sur `microcopy.md` (U+00A0 avant « : »). Fiches anglaises non complétées (D5), sauf la phrase fausse
+  sur les scripts.

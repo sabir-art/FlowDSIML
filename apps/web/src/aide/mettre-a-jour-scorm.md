@@ -4,7 +4,7 @@ section: Diffusion
 summary: Générer la nouvelle version
 ---
 
-Un paquet SCORM contient la version publiée au moment où il a été généré. Après une modification :
+Un paquet SCORM contient la version publiée au moment où il a été généré. Après une modification :
 
 1. publiez la démo ;
 2. générez un nouveau paquet depuis **Diffuser** ;

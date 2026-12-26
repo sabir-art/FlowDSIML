@@ -1473,7 +1473,7 @@
       "thisStep": "Cette étape seulement",
       "allSteps": "Appliquer à toutes les étapes",
       "allStepsShort": "Toutes les étapes",
-      "info": "Le lecteur applique ce flou par-dessus la capture d’origine. Pour une donnée sensible, floutez-la dès la capture : l’extension l’incruste dans l’image avant l’envoi.",
+      "info": "Le flou est incrusté dans l’image publiée : les visiteurs ne reçoivent pas l’original. Votre équipe le voit encore dans l’éditeur. Pour une donnée sensible, floutez-la dès la capture.",
       "maskTitle": "Zone masquée",
       "help_blur": "Flou : la zone est floutée et pixellisée dans l’image publiée.",
       "help_pixels": "Pixels : la zone est remplacée par de gros pixels.",
