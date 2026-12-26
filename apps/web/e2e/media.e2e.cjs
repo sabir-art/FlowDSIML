@@ -74,7 +74,8 @@ const nb = (x) => (x || '').replace(/[\u00a0\u202f]/g, ' ').replace(/\s+/g, ' ')
     buffer: Buffer.from('x'),
   });
   ok(
-    (await block.getByRole('alert').textContent()) === 'Format non accepté\u00a0: PNG, JPEG, WebP ou SVG.',
+    (await block.getByRole('alert').textContent()) ===
+      'Ce format n’est pas accepté. Choisissez un fichier PNG, JPEG, WebP ou SVG.',
     'logo : format refusé, erreur dans le bloc',
   );
   await block.locator('input[type=file]').setInputFiles(logo);

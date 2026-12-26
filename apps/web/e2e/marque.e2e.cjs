@@ -6,6 +6,7 @@
  */
 const path = require('path');
 const { chromium } = require('playwright');
+const { jusqua } = require('./_calme.cjs');
 const { install, seed } = require('./fake-supabase.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
@@ -161,6 +162,19 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     (await logo.getByRole('alert').innerText()) ===
       'Ce format n’est pas accepté. Choisissez un fichier PNG, JPEG, WebP ou SVG.',
     'logo : format refusé',
+  );
+  await file.setInputFiles({
+    name: 'abime.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('pas une image'),
+  });
+  ok(
+    await jusqua(
+      async () =>
+        (await logo.getByRole('alert').innerText()) ===
+        'Cette image ne peut pas être lue. Choisissez un fichier PNG, JPEG, WebP ou SVG.',
+    ),
+    'logo : fichier abîmé, dit autrement qu’un mauvais format',
   );
   await file.setInputFiles({
     name: 'gros.png',
