@@ -4553,3 +4553,5 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : deux passes à la capture des modules (ceux du démarrage d'abord, ceux chargés à la demande
   ensuite), pour que la limite de 200 scripts n'écarte jamais le démarrage.
 - Test : `lib/liveCapture.test.ts`. Mesure : `docs/tech/extension-vrais-sites.md`.
+- Règle « aucun champ de moins de 120 px » (r109 B2) : elle vise les champs de saisie. Les cases à cocher n'entrent pas dans la mesure de
+  `formation-editor.e2e.cjs` (accord du chef d'orchestre, 26/12).

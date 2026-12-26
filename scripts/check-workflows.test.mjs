@@ -40,3 +40,23 @@ test('workflow sans tâche : échec', () => {
   assert.equal(r.status, 1);
   assert.match(r.stderr, /« on » et « jobs »/);
 });
+
+test('étape dans une part absente de la matrice : échec, étape nommée', () => {
+  const parts = (n) => `name: ci
+on: push
+jobs:
+  t:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        shard: [1, 2]
+    steps:
+      - name: Mon test
+        if: \${{ !cancelled() && matrix.shard == ${n} }}
+        run: echo ok
+`;
+  assert.equal(run({ 'ci.yml': parts(2) }).status, 0);
+  const r = run({ 'ci.yml': parts(3) });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /« Mon test » : la part 3 n'existe pas/);
+});
