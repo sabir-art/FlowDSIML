@@ -22,6 +22,28 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { realpathSync } = require('node:fs');
+// Lecteur de WebM de l'extension (lib/webmJoin.ts), chargé ici comme module Node. esbuild : celui de vite
+// (dépendance de wxt), sans dépendance de plus.
+const { buildSync } = require(
+  require.resolve('esbuild', {
+    paths: [realpathSync(path.join(realpathSync(path.join(__dirname, '../../node_modules/wxt')), '../vite'))],
+  }),
+);
+const webmModule = { exports: {} };
+new Function(
+  'module',
+  'exports',
+  buildSync({
+    entryPoints: [path.join(__dirname, '../../lib/webmJoin.ts')],
+    bundle: true,
+    write: false,
+    format: 'cjs',
+  }).outputFiles[0].text,
+)(webmModule, webmModule.exports);
+const { webmKeyframes } = webmModule.exports;
+/** Plus grand écart admis entre deux images clés : KEYFRAME_MS de lib/video.ts (2 s), plus une marge. */
+const KEY_GAP_MAX = 2500;
 const BANC = 'http://localhost:54410';
 const ext = path.resolve(__dirname, '../../.output/chrome-mv3');
 const SCALE = 20;
@@ -255,6 +277,13 @@ function playable(tag, v, height = 1080) {
   ok(
     parsed.ebml === 1 && parsed.tracks === 1 && tcs.length > 5,
     `${tag} : un seul fichier : 1 en-tête EBML, 1 en-tête de pistes, ${tcs.length} clusters`,
+  );
+  // 0.4.23 : une image clé toutes les 2 s, pour que l'app coupe un passage sans réencoder
+  const keys = webmKeyframes(new Uint8Array(Buffer.from(b64, 'base64'))).keys;
+  const keyGaps = keys.slice(1).map((t, i) => t - keys[i]);
+  ok(
+    keys.length >= 3 && keyGaps.every((g) => g <= KEY_GAP_MAX),
+    `${tag} : une image clé toutes les 2 s environ (${keys.length} images clés, plus grand écart ${Math.max(0, ...keyGaps)} ms)`,
   );
   ok(
     gaps.every((g) => g > 0 && g <= 1500),

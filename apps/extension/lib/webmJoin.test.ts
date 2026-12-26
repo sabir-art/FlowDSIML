@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { joinWebm, webmTimeline } from './webmJoin';
+import { joinWebm, webmKeyframes, webmTimeline } from './webmJoin';
 
 // Petit écrivain EBML pour fabriquer des fichiers WebM de test (même forme que ceux de MediaRecorder)
 const id = (n: number) => {
@@ -118,5 +118,70 @@ describe('assemblage des morceaux WebM (VIDEO-ZOOM-01 §4)', () => {
   });
   it('refuse ce qui n’est pas un WebM', () => {
     expect(() => joinWebm([Uint8Array.of(1, 2, 3), b], [0, 1000])).toThrow();
+  });
+});
+
+describe('images clés d’un WebM', () => {
+  it('rend les instants des images de la piste vidéo, et ceux des images clés', () => {
+    // Le premier bloc de chaque cluster est une image clé (voir `webm`) ; la piste 2 est le son
+    const f = webm([
+      {
+        tc: 0,
+        blocks: [
+          [1, 0],
+          [2, 0],
+          [1, 33],
+          [1, 66],
+        ],
+      },
+      {
+        tc: 1000,
+        blocks: [
+          [1, 0],
+          [1, 33],
+        ],
+      },
+    ]);
+    expect(webmKeyframes(f)).toEqual({ frames: [0, 33, 66, 1000, 1033], keys: [0, 1000] });
+  });
+  it('clusters de taille inconnue : même lecture', () => {
+    const f = webm(
+      [
+        {
+          tc: 0,
+          blocks: [
+            [1, 0],
+            [1, 33],
+          ],
+        },
+      ],
+      { unknownClusters: true },
+    );
+    expect(webmKeyframes(f).keys).toEqual([0]);
+  });
+  it('groupes de blocs : image clé quand elle ne renvoie à aucune autre', () => {
+    const groupe = (rel: number, ref: boolean) =>
+      el(0xa0, [
+        ...el(0xa1, [0x81, (rel >> 8) & 0xff, rel & 0xff, 0, 0xaa]),
+        ...(ref ? el(0xfb, [0xdf]) : []),
+      ]);
+    const f = Uint8Array.from([
+      ...header(),
+      ...el(
+        0x18538067,
+        [
+          ...head('A_OPUS'),
+          ...el(0x1f43b675, [
+            ...uint(0xe7, 0),
+            ...groupe(0, false),
+            ...groupe(33, true),
+            ...groupe(66, true),
+          ]),
+          ...el(0x1f43b675, [...uint(0xe7, 1000), ...groupe(0, false), ...groupe(33, true)]),
+        ],
+        true,
+      ),
+    ]);
+    expect(webmKeyframes(f)).toEqual({ frames: [0, 33, 66, 1000, 1033], keys: [0, 1000] });
   });
 });
