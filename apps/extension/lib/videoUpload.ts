@@ -1,3 +1,4 @@
+import { captureMark } from './captureMark';
 import { sendFailure } from './errorText';
 import {
   blobSig,
@@ -55,7 +56,12 @@ export async function sendVideo(
   v: PendingVideo,
   onProgress: (ratio: number) => void,
   /** L21-01 : durée réelle lue dans la vidéo ; images clés avec les zones floutées incrustées. */
-  opts: { durationMs?: number; keptFrames?: Array<Blob | null> } = {},
+  opts: {
+    durationMs?: number;
+    keptFrames?: Array<Blob | null>;
+    /** Nombre de masques incrustés dans le fichier envoyé (repère d'envoi, lib/captureMark.ts). */
+    burned?: number;
+  } = {},
 ): Promise<string> {
   if (v.blob.size > MAX_BYTES || (v.webcam?.size ?? 0) > MAX_BYTES) throw new Error('TOO_BIG');
   const { data: s } = await supabase.auth.getSession();
@@ -160,12 +166,15 @@ export async function sendVideo(
     }
     onProgress(0.9 + (0.08 * (i + 1)) / Math.max(1, kept.length));
   }
+  // Repère d'envoi : version de l'extension et nombre de masques incrustés, deux nombres seulement
+  const mark = captureMark(browser.runtime.getManifest().version, opts.burned ?? 0);
   const ins = await supabase.from('steps').insert({
     id: stepId,
     demo_id: demoId,
     workspace_id: v.workspaceId,
     position: 0,
     kind: 'video',
+    ...(mark ? { element_meta: { capture: mark } as unknown as NonNullable<Json> } : {}),
     title: (v.title || 'Vidéo').slice(0, 200),
     page_url: safePageUrl(v.url).slice(0, 2000),
     video_path: videoPath,

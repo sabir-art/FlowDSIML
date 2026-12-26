@@ -6,9 +6,10 @@ import { clickedLabel } from '@/lib/typedField';
 import { INTERACTIVE } from '@/lib/labelText';
 import { maskExcerpt } from '@flowdsiml/core';
 import { scanNodes } from '@/lib/scan';
+import { COVER_ATTR, coverCss } from '@/lib/liveCover';
 import type { RecordingStatus, VideoBarRequest } from '@/lib/messages';
 import { MAX_MS, WARN_MS, elapsed, timer } from '@/lib/video';
-import { barCount, lang, strings } from '@/lib/i18n';
+import { barCount, lang, strings, tr } from '@/lib/i18n';
 import {
   BAR_CSS,
   CARD_CSS,
@@ -30,7 +31,7 @@ import { Info, Mic, MicOff, Volume2, VolumeX } from 'lucide';
  * Données personnelles (EXT-02 §4) : tout le document est analysé et chaque donnée repérée est suivie dans
  * le temps (positions à l'écran), pour la revue « Vérifier la vidéo ».
  *  - « Masquer en direct » activé : les données sont en plus masquées DANS LA PAGE avant d'être filmées
- *    (flou porté par l'élément, ou surlignage de la portion de texte). Ce masque est définitif.
+ *    (aplat gris porté par l'élément, ou surlignage de la portion de texte). Ce masque est définitif.
  *  - Désactivé (par défaut) : la page n'est pas touchée, l'image est brute ; les masques sont choisis à la
  *    revue et incrustés à l'envoi.
  * Les clics sont horodatés (pauses-étapes proposées).
@@ -51,15 +52,15 @@ export default defineContentScript({
     // Les données ne sont plus recouvertes par des rectangles posés au-dessus de la fenêtre : ceux-ci
     // suivaient le défilement avec une image de retard (la donnée apparaissait un instant) et
     // recouvraient tout panneau ouvert par-dessus. Le masque est porté par le contenu : l'élément est
-    // flouté par un attribut, ou la portion de texte est couverte par un surlignage CSS. Il défile donc
+    // couvert par un attribut, ou la portion de texte est couverte par un surlignage CSS. Il défile donc
     // avec son contenu, sans retard, et passe sous ce qui s'ouvre au-dessus. Tout le document est
     // analysé, pas seulement la fenêtre : ce qui arrive à l'écran en défilant est déjà masqué.
-    const MASK = 'data-fd-masked';
+    const MASK = COVER_ATTR;
     const maskStyle = document.createElement('style');
     maskStyle.setAttribute('data-fd-ui', '');
+    // Aplat gris uni (lib/liveCover.ts). Le service de fond pose la même règle comme feuille de l'utilisateur
     maskStyle.textContent =
-      `[${MASK}]{filter:blur(8px)!important}` +
-      '::highlight(fd-mask){color:transparent;background-color:#8f8f8f;text-shadow:none}';
+      coverCss(MASK) + '::highlight(fd-mask){color:transparent;background-color:#8f8f8f;text-shadow:none}';
     document.documentElement.appendChild(maskStyle);
     const highlight =
       typeof Highlight !== 'undefined' && typeof CSS !== 'undefined' && CSS.highlights
@@ -151,6 +152,9 @@ export default defineContentScript({
     sampling = requestAnimationFrame(loop);
     const flushTimer = setInterval(flush, 400);
 
+    /** Pastille « n masquées » de la barre (posée plus bas, quand la barre existe). */
+    let paintMasked: (n: number) => void = () => undefined;
+
     function maskNow() {
       const next = new Set<Element>();
       const ranges: Range[] = [];
@@ -210,6 +214,7 @@ export default defineContentScript({
       }
       sample();
       const count = found.size;
+      if (LIVE) paintMasked(count);
       if (count > maxZones) {
         maxZones = count;
         void send({ type: 'fd:video-blurs', count: maxZones });
@@ -257,6 +262,8 @@ export default defineContentScript({
         /* Erreur : classe commune .fdb-err (BAR_CSS), avec son icône */
         .alert-allow{margin-left:8px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
         .alert-allow:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+        /* Fenêtre étroite : la pastille « n masquées » s'efface avec les libellés secondaires */
+        .bar.fit-1 .msk{display:none}
         [hidden]{display:none!important}
       </style>
       <div class="toast" role="status" hidden></div>
@@ -267,6 +274,7 @@ export default defineContentScript({
         paused: { long: s.barPausedVideo, short: s.barPausedVideoShort },
         name: s.barVideo,
         middle: `<span class="note clk"></span>
+          <span class="note msk" role="img" hidden></span>
           <button type="button" class="mic" aria-pressed="true" hidden></button>
           <button type="button" class="tab-audio" aria-pressed="true" hidden></button>
           ${CAM_BUTTON}`,
@@ -293,6 +301,21 @@ export default defineContentScript({
     timeEl.setAttribute('aria-label', s.timerLabel.replace('{{t}}', timer(0)));
     const clk = $<HTMLSpanElement>('.clk');
     clk.textContent = barCount('clicks', 0);
+    // « Masquer en direct » : nombre de données masquées dans la page. Le repère est dans la barre, jamais dans
+    // la page (elle est filmée) ; absent tant que rien n'est masqué.
+    const msk = $<HTMLSpanElement>('.msk');
+    let maskedShown = -1;
+    paintMasked = (n) => {
+      if (n === maskedShown) return;
+      maskedShown = n;
+      msk.hidden = n < 1;
+      msk.textContent = tr('barMasked', { n }, n);
+      // Infobulle et nom accessible : le nombre vaut pour toute la page ; pas d'annonce à chaque changement
+      const label = tr('barMaskedLabel', { n }, n);
+      msk.title = label;
+      msk.setAttribute('aria-label', label);
+    };
+    if (LIVE) paintMasked(tracked.size);
     const micBtn = $<HTMLButtonElement>('.mic');
     const paintMic = (on: boolean) => {
       micBtn.setAttribute('aria-pressed', String(on));

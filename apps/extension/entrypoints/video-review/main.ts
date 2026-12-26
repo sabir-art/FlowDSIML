@@ -634,7 +634,7 @@ async function main() {
       const ctx = c.getContext('2d')!;
       ctx.drawImage(reader, 0, 0, c.width, c.height);
       if (!burned)
-        for (const m of toCover) for (const r of rectsAt(m, t)) coverRect(ctx, reader, r, c.width, c.height);
+        for (const m of toCover) for (const r of rectsAt(m, t)) coverRect(ctx, r, c.width, c.height);
       out.push(await new Promise<Blob | null>((res) => c.toBlob(res, 'image/webp', 0.86)));
     }
     URL.revokeObjectURL(reader.src);
@@ -674,6 +674,7 @@ async function main() {
       const demoId = await sendVideo({ ...v, blob }, (r) => progress(s.sending, r), {
         durationMs,
         keptFrames,
+        burned: burnList.length,
       });
       await videoStore.clear();
       removeEventListener('beforeunload', guard);

@@ -322,7 +322,7 @@ export const fr = {
   optCheck: 'Vérifier les données avant l’envoi (toujours actif)',
   optLiveMask: 'Masquer en direct',
   liveMaskHelp:
-    'Floute les données pendant l’enregistrement. Ces masques ne pourront plus être retirés. Désactivé, vous décidez de chaque zone avant l’envoi.',
+    'Masque les données pendant l’enregistrement par un rectangle gris. Ces masques ne pourront plus être retirés. Désactivé, vous décidez de chaque zone avant l’envoi.',
   videoHelp: '10 minutes au plus. Seul cet onglet est enregistré, jamais l’écran entier.',
   startVideo: 'Démarrer l’enregistrement',
   startMobile: 'Redimensionner et capturer',
@@ -412,8 +412,6 @@ export const fr = {
   vrFrames: 'Images clés',
   vrFramesHelp:
     'Une image par clic ou étape marquée. Elles deviendront les pauses-étapes, modifiables dans l’éditeur.',
-  vrBlurred: '{{n}} zones de données personnelles ont été floutées pendant l’enregistrement.',
-  vrBlurredNone: 'Aucune donnée personnelle repérée pendant l’enregistrement.',
   vrFrameAlt: 'Image clé {{n}}, à {{t}}',
   vrPause: 'Pause {{n}}',
   vrNoFrames: 'Aucun clic ni étape marquée\u202f: vous ajouterez les pauses dans l’éditeur.',
@@ -426,9 +424,6 @@ export const fr = {
   vrSending: 'Envoi… {{p}}\u202f%',
   vrSent: 'Envoyé. Ouverture de l’éditeur…',
   vrError: 'L’envoi a échoué. Réessayez.',
-  vrZones:
-    '{{n}} zones floutées repérées sur les images clés. Déplacez ou redimensionnez une zone, ou ajoutez-en une\u00a0: elles sont incrustées dans les images envoyées.',
-  vrZone: 'Zone floutée {{z}} de l’image {{n}}',
   vrZoneHelp: 'Flèches\u00a0: déplacer. Maj + flèches\u00a0: redimensionner. Suppr\u00a0: retirer.',
   vrAddZone: 'Ajouter une zone',
   vrRemoveZone: 'Retirer la zone {{z}} de l’image {{n}}',
@@ -579,6 +574,11 @@ export const fr = {
   barAddPage: 'Ajouter cette page',
   barClicksSeen_one: '{{n}} clic repéré',
   barClicksSeen_other: '{{n}} clics repérés',
+  // Barre vidéo, « Masquer en direct » : données masquées dans la page (pastille, puis son infobulle et son nom accessible)
+  barMasked_one: '{{n}} masquée',
+  barMasked_other: '{{n}} masquées',
+  barMaskedLabel_one: '{{n}} donnée masquée sur la page',
+  barMaskedLabel_other: '{{n}} données masquées sur la page',
   // L64 §4 : apparence
   lookLabel: 'Apparence',
   lookHelp: 'Popup, barre de capture et écrans de vérification.',
@@ -635,7 +635,7 @@ export const fr = {
   // Retours 0.3.3 §2 : vue du mode (nom accessible d’un mode, aides sans le nom du mode)
   modeLabel: '{{mode}}, {{desc}}',
   micHelpMode: 'Se coupe aussi dans la barre.',
-  blurHelpMode: 'Les données détectées sont floutées pendant l’enregistrement.',
+  blurHelpMode: 'Les données détectées sont masquées par un rectangle gris pendant l’enregistrement.',
   destIn: 'Dans',
   destChange: 'Changer',
   destChangeLabel: 'Changer la destination',
@@ -673,8 +673,8 @@ export const fr = {
   camSizeM: 'Moyenne',
   camSizeL: 'Grande',
   camFoot: 'Modifiable aussi dans l’éditeur, après la capture.',
-  blurLabel: 'Flouter en direct',
-  blurHelp: 'Vidéo. Les données détectées sont floutées pendant l’enregistrement.',
+  blurLabel: 'Masquer en direct',
+  blurHelp: 'Vidéo. Les données détectées sont masquées par un rectangle gris pendant l’enregistrement.',
   webcamHelp: 'Vidéo.',
   offSpace: 'Désactivé par l’espace',
   offDomain: 'Non autorisé sur {{domain}}',

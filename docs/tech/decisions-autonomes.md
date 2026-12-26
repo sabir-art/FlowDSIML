@@ -4666,3 +4666,94 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Déjà en place, vérifié par `detections.test.ts` et `detections_couvertes.test.sql` : une ellipse posée sur une donnée détectée ne la compte
   pas comme masquée. La zone posée par la détection est un rectangle.
 - Test : `flou-style.e2e.cjs`.
+## Extension 0.4.14 : couverture des masques incrustés (26/12, lot du chef)
+
+- Vidéo : la zone d'un masque reçoit un fond gris opaque avant le flou (`lib/videoBurn.ts`). Captures d'écran :
+  rien à changer (`lib/burn.ts`), mesuré par le même test.
+- Test : `e2e/masque-trace.e2e.cjs`, en CI (part 2). Il exécute le vrai code dans un navigateur et mesure la
+  couverture sur une image de mesure (damier d'un pixel), seuil de 1 niveau sur 255.
+- Décidé seul : la mesure par un damier, lue ligne par ligne et colonne par colonne ; l'extension n'a qu'un style
+  de masque vidéo (flou et voile gris), il n'y a donc pas d'intensité à faire varier.
+
+## Extension 0.4.15 : repère d'envoi d'une vidéo (26/12, lot du chef)
+
+- L'étape vidéo porte `element_meta.capture = { ext, masks }` : version de l'extension et nombre de masques
+  incrustés à l'envoi (0 : aucun). Contrat fixé avec le dev principal : dans `element_meta` et non dans `video`,
+  que l'éditeur réécrit en entier ; non publié, non lu par le lecteur ; clé absente : information inconnue.
+- Décidé seul : une version hors forme donne une étape sans repère plutôt qu'un repère faux (`lib/captureMark.ts`).
+- Tests : `lib/captureMark.test.ts`, `e2e/video.e2e.cjs` (0 masque), `e2e/video-revue.e2e.cjs` (masques incrustés).
+
+## Extension 0.4.16 : masques vidéo adaptés à la taille du texte (26/12, lot du chef)
+
+- Masque incrusté à l'envoi (`lib/videoBurn.ts`) : pavés proportionnels à la zone (même règle que les captures
+  d'écran, `blockSize` de `lib/burn.ts`), adoucis par un flou, sous le voile gris. Masquage en direct
+  (`lib/liveBlur.ts`) : force du flou au moins égale à la taille du texte de l'élément, par paliers de 8 à 128 px,
+  portée par la valeur de l'attribut de masquage (rien n'est écrit dans le style de la page).
+- Test : `e2e/masque-lisibilite.e2e.cjs`, en CI (part 2) ; `e2e/video-masque.e2e.cjs` contrôle le branchement.
+- Décidé seul : les deux mesures (ressemblance avec le texte net, part des caractères retrouvés par comparaison
+  aux 33 caractères passés par le même masque) et leurs seuils (0,30 et 15 %) ; tailles de 14 à 96 px ; pour le
+  direct, la taille retenue est la plus grande police de l'élément et de ses 60 premiers descendants.
+- Changement visible : le masque incrusté a l'aspect de pavés adoucis au lieu d'un flou continu.
+
+## Extension 0.4.17 : masquage en direct par un aplat gris (26/12, accord du chef)
+
+- L'élément masqué en direct devient un aplat gris uni (`lib/liveCover.ts` : fond gris imposé et contraste à
+  zéro), à la place du flou de la 0.4.16 (`lib/liveBlur.ts`, retiré). Toujours porté par l'attribut et la feuille
+  de style de l'extension : rien n'est écrit dans le style des éléments de la page.
+- La règle est aussi posée par le service de fond comme feuille de l'utilisateur (`scripting.insertCSS`, origine
+  « USER », permission `scripting` déjà présente) : une règle « !important » de la page ne l'emporte plus. La
+  règle posée par la barre reste, en secours.
+- Tests : `e2e/video-masque-page-forte.e2e.cjs` (parcours réel, cinq cas), `e2e/masque-lisibilite.e2e.cjs` (aplat
+  uni exigé), `e2e/video-masque.e2e.cjs` (ses contrôles attendaient un flou : ils attendent l'aplat),
+  `lib/liveCover.test.ts`.
+- Décidé seul : garder la règle de secours de la barre ; ne pas retirer la feuille de l'utilisateur à l'arrêt
+  (elle ne vise que l'attribut, retiré à l'arrêt).
+
+## Extension 0.4.18 : demandes de l'UX sur le masquage en direct (26/12, lot du chef)
+
+- Rectangle au gris des autres masques (#8f8f8f, mesuré dans l'image de l'onglet), coins droits, débord de 2 px
+  (`lib/liveCover.ts`). Pastille « n masquées » dans la barre vidéo (infobulle et nom accessible
+  « n données masquées sur la page », validés par l'UX). Textes de l'UX repris mot pour mot ; quatre clés de texte mortes retirées.
+- Décidé seul : la pastille compte toutes les données masquées de la page, pas seulement celles à l'écran ; elle
+  s'efface au premier cran de repli de la barre en fenêtre étroite ; le gris exact s'obtient par un facteur de
+  luminosité après le contraste à zéro.
+- Tests alignés sur les nouveaux textes : `e2e/popup.e2e.cjs`, `e2e/video.e2e.cjs`, `e2e/video-revue.e2e.cjs`.
+
+## Extension 0.4.19 : pavés d'une ligne sur les masques incrustés (26/12)
+
+- Constat : la CI de la 0.4.18 était rouge sur `e2e/masque-lisibilite.e2e.cjs` (police de la machine différente).
+  La mesure a été précisée : la ressemblance ne compte plus que ce que le texte change dans l'image masquée, et
+  la lecture compare chaque case aux caractères passés par le même masque à la même place. Avec cette mesure,
+  des pavés d'une demi-ligne gardaient trop la forme d'un grand texte sur la vidéo.
+- Correction : un pavé par hauteur de zone, pour la vidéo et les captures d'écran (`blockSize`, `lib/burn.ts`) ;
+  chaque pavé prend la moyenne de sa part de l'image (`lib/videoBurn.ts`).
+- Décidé seul : appliquer la même règle aux captures d'écran ; le test unitaire de `blockSize` suit la nouvelle
+  règle ; le test de lisibilité couvre les captures d'écran et se lance en deux étapes en CI (`QUOI`), pour la
+  durée ; vérifié sur trois polices à chasse fixe.
+- Fiche : deux lignes du tableau reprises (demande de l'UX).
+
+## Extension 0.4.20 : vidéo abandonnée sans reste (26/12, demande du chef)
+
+- Constat : `e2e/demarrage-sans-barre.e2e.cjs` échouait au hasard en local (1 fois sur 14). Cause : à l'abandon
+  d'une vidéo, le service fermait l'enregistreur avant la fin de l'effacement des morceaux gardés au fil de l'eau
+  (`lib/videoDraft.ts`, depuis la 0.4.9) ; le popup les prenait ensuite pour une vidéo interrompue et proposait
+  « Une capture n'a pas été envoyée ».
+- Correction : l'enregistreur ne répond à l'abandon qu'après l'effacement ; le service efface aussi de son côté ;
+  l'état en attente d'un enregistrement précédent n'est plus rangé dans le suivant.
+- Test, rouge avant la correction : `e2e/video-abandon-sans-reste.e2e.cjs`, en CI (part 2). Il ralentit
+  l'effacement par un réglage réservé aux tests (`slowClear`, construction WXT_E2E seulement).
+- `e2e/masque-lisibilite.e2e.cjs` : témoin sans masque (le lecteur doit retrouver au moins 90 % des caractères).
+- Décidé seul : le réglage de test `slowClear` ; garder dans `demarrage-sans-barre` le message qui dit ce que le
+  popup affiche si le mode n'est pas cliquable.
+
+## Extension 0.4.21 : masques incrustés toujours gris, pavés nets (26/12, demandes du chef et de l'UX)
+
+- Captures d'écran (`lib/burn.ts`) : chaque pavé prend la moyenne de sa part de l'image, et la zone reçoit le
+  voile gris de la vidéo. Avant, sur une page blanche ou un très grand texte, la zone masquée restait blanche.
+- Vidéo (`lib/videoBurn.ts`) : pavés nets. Mesuré sur 48 caractères et plus par taille : le flou qui adoucissait
+  les pavés redonnait la forme d'un très grand texte (ressemblance 0,32 à 96 px sur une police, seuil 0,30) ;
+  sans lui, 0,08 au pire.
+- Tests : `e2e/masque-trace.e2e.cjs` (teinte : page blanche, page noire, grand texte ; rouge avant sur les
+  captures d'écran), `e2e/masque-lisibilite.e2e.cjs` (vidéo lue sur 48 caractères au moins par taille).
+- Décidé seul : retirer le flou d'adoucissement de la vidéo plutôt que toucher au seuil ; pour la durée du test,
+  une capture d'écran n'est lue que sur la zone au plus juste (24 caractères), la plus exposée.

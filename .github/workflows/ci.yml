@@ -1648,6 +1648,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/demarrage-sans-barre.e2e.cjs | tee /tmp/e2e-ext-sans-barre.log
           ! grep '^NOT OK' /tmp/e2e-ext-sans-barre.log
+      - name: '0.4.19 : lisibilité d’un texte masqué sur une capture d’écran (pavés), de 14 à 96 px'
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && QUOI=captures node e2e/masque-lisibilite.e2e.cjs | tee /tmp/e2e-ext-masque-lisibilite-captures.log
+          ! grep '^NOT OK' /tmp/e2e-ext-masque-lisibilite-captures.log
       - name: '« Ajouter à une démo » depuis le popup : la vérification rappelle la démo visée (« Destination : ajout à … », « Flouter et ajouter n étapes »)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
@@ -1964,6 +1972,38 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/deconnexion-rendu-en-cours.e2e.cjs | tee /tmp/e2e-ext-deconnexion-rendu.log
           ! grep '^NOT OK' /tmp/e2e-ext-deconnexion-rendu.log
+      - name: '0.4.14 : couverture des masques incrustés, vidéo et captures d’écran (zones aux bords, fines, grandes)'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/masque-trace.e2e.cjs | tee /tmp/e2e-ext-masque-trace.log
+          ! grep '^NOT OK' /tmp/e2e-ext-masque-trace.log
+      - name: '0.4.16 : lisibilité d’un texte masqué en vidéo (masque incrusté et masquage en direct), de 14 à 96 px'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && QUOI=video node e2e/masque-lisibilite.e2e.cjs | tee /tmp/e2e-ext-masque-lisibilite.log
+          ! grep '^NOT OK' /tmp/e2e-ext-masque-lisibilite.log
+      - name: '0.4.17 : masquage en direct sur une page qui impose ses styles (règles « !important », couche CSS, champ, grand texte), aplat uni'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/video-masque-page-forte.e2e.cjs | tee /tmp/e2e-ext-masque-page-forte.log
+          ! grep '^NOT OK' /tmp/e2e-ext-masque-page-forte.log
+      - name: '0.4.20 : vidéo abandonnée, plus aucun morceau gardé ni carte « capture non envoyée » (effacement lent)'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/video-abandon-sans-reste.e2e.cjs | tee /tmp/e2e-ext-video-abandon.log
+          ! grep '^NOT OK' /tmp/e2e-ext-video-abandon.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
