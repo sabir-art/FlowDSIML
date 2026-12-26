@@ -178,4 +178,4 @@ Tests visiteur-telephone, visiteur-attente et visiteur-surfaces : tous verts en 
   - Choix du dev acceptés : « Complétez ce champ. » pour un libellé en forme de question, et le consentement compté dans le nombre de champs à compléter.
 - **VT-09, accepté.** « Entrée » passe au champ suivant, aussi sur ordinateur. « Nom » seul propose le nom complet.
 
-Validation : à la CI verte de a699c2a0.
+**Validé sur 81b7cea8 :** CI verte (15 réussis, 1 ignoré), vérifiée par l'UX le 26/12 à 9 h 33 UTC. Le rouge de a699c2a0 et de 4bc3e8a9 venait d'un test d'extension instable, corrigé entre-temps. VT-01 à VT-09 sont clos.

@@ -138,4 +138,4 @@ Test createur-debutant : tout passe en clair et en sombre, axe à 0 sur les écr
   - Pas de champ pour une démo HTML.
   - « Retour » garde le titre, fermer l'efface.
 
-Validation : à la CI verte de 81b7cea8.
+**Validé sur 81b7cea8 :** CI verte (15 réussis, 1 ignoré), vérifiée par l'UX le 26/12 à 9 h 33 UTC. CR-01 à CR-04 sont clos.
