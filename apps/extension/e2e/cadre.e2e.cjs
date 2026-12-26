@@ -416,7 +416,7 @@ const WS = '11111111-1111-1111-1111-111111111111';
     '390 px : icônes seules, nom accessible conservé',
   );
   // Pied : à 480 px, deux boutons à 50 % sur une ligne ; sous 420 px (recette du lot 6), empilés en pleine
-  // largeur, « Flouter et envoyer » d'abord et sur une seule ligne, puis « Annuler la capture »
+  // largeur, « Masquer et envoyer » d'abord et sur une seule ligne, puis « Annuler la capture »
   const footAt = () =>
     review.evaluate(() => {
       const r = (el) => el.getBoundingClientRect();
@@ -459,7 +459,7 @@ const WS = '11111111-1111-1111-1111-111111111111';
       foot.sendFirst &&
       foot.full &&
       foot.sendLines === 1,
-    `390 px : pied fixé en bas, phrase au-dessus, boutons empilés en pleine largeur, « Flouter et envoyer » d’abord sur une ligne (${JSON.stringify(foot)})`,
+    `390 px : pied fixé en bas, phrase au-dessus, boutons empilés en pleine largeur, « Masquer et envoyer » d’abord sur une ligne (${JSON.stringify(foot)})`,
   );
   ok(foot.clear, '390 px : en bas de page, le pied ne recouvre pas la section « Captures »');
   // Haut de l'écran à 390 px : une colonne (titre sur toute la largeur, état dessous, captures puis image)

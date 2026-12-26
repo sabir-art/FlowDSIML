@@ -1,4 +1,4 @@
-# Extension : vérifications à la main avant la 0.4.21
+# Extension : vérifications à la main avant la 0.4.22
 
 Cette page est pour le propriétaire. Elle liste ce que les tests automatiques **ne peuvent pas** vérifier,
 parce qu'ils tournent dans un navigateur sans écran : le vrai popup, les fenêtres de Chrome, la vraie
@@ -9,11 +9,11 @@ numéro et ce que vous avez vu (une capture d'écran aide beaucoup) et envoyez-l
 
 ## Installer la version à vérifier
 
-La version 0.4.21 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2, 0.4.4 à 0.4.6 et
-0.4.8 à 0.4.13 déjà transmis (les 0.4.14 à 0.4.20 n'ont pas été transmises) (les 0.4.3 et 0.4.7 n'ont pas été transmises) et contient tout ce qu'ils apportaient : vous l'installez à la main, à partir d'un fichier que
+La version 0.4.22 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2, 0.4.4 à 0.4.6 et
+0.4.8 à 0.4.13 et 0.4.21 déjà transmis (les 0.4.14 à 0.4.20 n'ont pas été transmises) (les 0.4.3 et 0.4.7 n'ont pas été transmises) et contient tout ce qu'ils apportaient : vous l'installez à la main, à partir d'un fichier que
 le chef d'orchestre vous transmet. Comptez cinq minutes.
 
-1. Récupérez le fichier `flowdsimlextension-0.4.21-chrome.zip` transmis par le chef d'orchestre.
+1. Récupérez le fichier `flowdsimlextension-0.4.22-chrome.zip` transmis par le chef d'orchestre.
 2. Décompressez-le : double-cliquez dessus (Mac), ou clic droit puis « Extraire tout » (Windows). Vous
    obtenez un dossier. Gardez-le à un endroit stable (Documents, par exemple) : Chrome en a besoin tant que
    vous utilisez cette version.
@@ -22,12 +22,21 @@ le chef d'orchestre vous transmet. Comptez cinq minutes.
    interrupteur, le temps des essais. Deux versions actives en même temps se gênent.
 5. En haut à droite, activez « Mode développeur ».
 6. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier de l'étape 2.
-7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.21**.
+7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.22**.
 8. Cliquez sur l'icône en forme de pièce de puzzle, à droite de la barre d'adresse, puis sur l'épingle à
    côté de « TutoClick Capture » : l'icône reste visible.
 
 Après les essais : supprimez cette version depuis `chrome://extensions` et réactivez celle du Chrome Web
 Store. Vous pouvez alors désactiver « Mode développeur ».
+
+## Nouveau depuis la 0.4.21
+
+- **Un seul mot : « masquer ».** La vérification des captures d'écran ne parle plus de « flouter » : « Masquer et
+  envoyer 2 captures », « Sera masquée », « Détectée, non masquée », « 2 zones masquées », « Tout masquer sur
+  cette capture ». Deux aides du popup suivent. Rien d'autre ne change : ce qui part est toujours un pavé gris.
+
+À regarder à la main : faites deux captures d'écran d'une page qui montre un e-mail d'essai, terminez. L'écran de
+vérification dit « Masquer et envoyer 2 captures », sur une seule ligne.
 
 ## Nouveau depuis la 0.4.20
 
@@ -225,7 +234,7 @@ Points à vérifier à la main pour ces ajouts : 5.7, 5.8, 5.9, 7.7, 7.12 et 7.1
 
 Texte en français simple, à coller tel quel dans « Nouveautés » :
 
-> **Version 0.4.21**
+> **Version 0.4.22**
 >
 > Rien ne se perd en silence :
 >
@@ -292,9 +301,9 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 >   n'a rien ajouté.
 > - Les étapes et les repères vidéo ont toujours un nom lisible (« Sign in », « Cliquez sur ce bouton »,
 >   « Clic 3 »).
-> - Le bouton d'envoi dit « Envoyer » quand rien n'est à flouter, « Flouter et envoyer » sinon.
+> - Le bouton d'envoi dit « Envoyer » quand rien n'est à masquer, « Masquer et envoyer » sinon.
 >
-> Vos données restent protégées : les données personnelles repérées sont remplacées ou floutées avant
+> Vos données restent protégées : les données personnelles repérées sont remplacées ou masquées avant
 > tout envoi, et le texte tapé dans un champ n'est jamais copié. Un mot de passe ou une adresse e-mail
 > qu'un site écrit dans l'adresse de la page n'est plus enregistré avec l'étape.
 >
@@ -318,7 +327,7 @@ démos rejouées (`docs/tech/extension-vrais-sites.md`, L23 et L20).
 ## Avant de commencer
 
 - Un ordinateur avec Google Chrome, un micro et, si possible, une webcam.
-- L'extension TutoClick en version 0.4.21, installée et épinglée comme expliqué ci-dessus.
+- L'extension TutoClick en version 0.4.22, installée et épinglée comme expliqué ci-dessus.
 - Votre compte TutoClick, dans un espace réservé aux essais (créez un espace « Essais » si besoin).
   N'utilisez pas de données réelles de clients pendant ces essais.
 - Trois sites ouverts dans des onglets : une page de Wikipédia, un site d'actualité (avec publicités et
@@ -364,7 +373,7 @@ Le point 2.3 est le plus important : aucun test automatique ne peut le prouver.
 
 | N°  | À faire                                                                                                                       | Résultat attendu                                                                                                                                                           |
 | --- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 4.1 | Dans le popup, cliquez sur « Changer », choisissez « Ajouter à une démo » et une démo existante. Faites 2 captures, terminez. | La vérification dit « Destination : ajout à « … », à la fin » et le bouton « Flouter et ajouter 2 étapes ». Dans l'éditeur, les 2 étapes sont à la fin de la démo choisie. |
+| 4.1 | Dans le popup, cliquez sur « Changer », choisissez « Ajouter à une démo » et une démo existante. Faites 2 captures, terminez. | La vérification dit « Destination : ajout à « … », à la fin » et le bouton « Masquer et ajouter 2 étapes ». Dans l'éditeur, les 2 étapes sont à la fin de la démo choisie. |
 | 4.2 | Choisissez une démo qui a des étapes « À capturer ». Démarrez.                                                                | La barre affiche « 1 / n · titre de l'étape ». Après la dernière, une carte verte dit « Toutes les étapes sont capturées ».                                                |
 
 ## 5. HTML et Sandbox

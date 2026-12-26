@@ -4834,3 +4834,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : dans l'éditeur, avec un recadrage ou un masquage à republier, le bandeau garde le texte de cette raison (une republication
   règle tout). Nom accessible « Supprimer la coupe de … à … » : il ne contenait pas le texte visible du bouton (axe).
 - Tests : `publication-reduite.e2e.cjs`, `coupes-publiees.e2e.cjs`, `manifeste_reduit.test.sql`.
+
+## Extension 0.4.22 : un seul mot, « masquer » (26/12, lot du chef, textes de l'UX)
+
+- Textes affichés de la vérification des captures d'écran et de deux aides : « flouter » devient « masquer »,
+  mot pour mot selon `docs/ux/specs/extension-echecs.md` (section « Vocabulaire « masquer » dans l'extension »).
+  Les noms de clés et les commentaires gardent « blur ».
+- Tests alignés sur les nouveaux textes (libellés attendus seulement), fiche de vérification mise à jour.
+- Banc hors CI `e2e/banc/direct-vrais-sites.cjs` : « Masquer en direct » mesuré sur huit pages publiques
+  (chiffres dans `docs/tech/extension-vrais-sites.md`).

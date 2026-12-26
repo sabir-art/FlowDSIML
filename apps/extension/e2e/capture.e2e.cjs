@@ -157,12 +157,12 @@ require('./build-app-url.cjs')();
   );
   ok(!/06 12|camille\.martin|DURAND|123 456/.test(excerpts), 'extraits masqués, jamais en clair');
   ok(
-    unticked === 'false' && /ne sera pas floutée|ne seront pas floutées|will not be blurred/.test(warn),
+    unticked === 'false' && /ne sera pas masquée|ne seront pas masquées/.test(warn),
     'faux positif décoché avec avertissement',
   );
   ok(
     !logBeforeSend.some((l) => l.u.startsWith('/storage/')),
-    'rien n’est envoyé avant « Flouter et envoyer »',
+    'rien n’est envoyé avant « Masquer et envoyer »',
   );
   ok(
     /demos(\/|%2F)22222222-2222-2222-2222-222222222222(\/|%2F)edit/.test(finalUrl),

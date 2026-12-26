@@ -228,6 +228,8 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
   // 1. Lien d'évitement
   {
     const { p, ctx } = await app('/#/');
+    // Premier chargement lent (machine chargée) : la touche attend la page
+    await p.locator('.skip-link').first().waitFor({ state: 'attached' });
     await p.keyboard.press('Tab');
     ok(
       await p.evaluate(() => document.activeElement?.classList.contains('skip-link')),
