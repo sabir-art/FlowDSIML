@@ -1,4 +1,4 @@
-import { recoverVideo } from '@/lib/videoDraft';
+import { recoverVideo, videoDraft } from '@/lib/videoDraft';
 import { isLive } from '@/lib/live';
 import { receiveLive } from '@/lib/liveFlow';
 import { clearHtmlPlan, clearPlan, clearVideoPlan } from '@/lib/sendPlan';
@@ -13,6 +13,7 @@ import {
 } from '@/lib/unsent';
 import { externalOrigin, fromExtensionPage } from '@/lib/sender';
 import { TIMING_BUFFER } from '@/lib/liveChunks';
+import { coverCss } from '@/lib/liveCover';
 import { prefChanges, servePref } from '@/lib/pagePrefs';
 import { isConnect } from '@/lib/appConnect';
 import { receiveConnect } from '@/lib/appConnectFlow';
@@ -93,6 +94,12 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): 
         },
         args: [live],
       });
+      // Aplat des données masquées en direct, comme feuille de l'utilisateur : une règle « !important » de la
+      // page ne peut pas l'emporter (lib/liveCover.ts). Échec ignoré : la barre pose la même règle en secours.
+      if (live)
+        await browser.scripting
+          .insertCSS({ target: { tabId }, css: coverCss(), origin: 'USER' })
+          .catch(() => undefined);
     }
     if (mode === 'html') {
       // D16 : toute capture HTML est vivante (guidée comprise). L'enregistreur des réponses GET va dans le monde de la page, la barre l'écoute
@@ -349,6 +356,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
       // Banc seulement : débit adaptatif en accéléré (ignoré hors du build des e2e)
       ...(import.meta.env.WXT_E2E === '1' && req.rateScale ? { rateScale: req.rateScale } : {}),
       ...(import.meta.env.WXT_E2E === '1' && req.fakeContent ? { fakeContent: req.fakeContent } : {}),
+      ...(import.meta.env.WXT_E2E === '1' && req.slowClear ? { slowClear: req.slowClear } : {}),
       meta: {
         workspaceId: req.workspaceId,
         title: req.title,
@@ -1092,6 +1100,9 @@ async function cancel(): Promise<RecordingStatus> {
     await browser.runtime.sendMessage({ type: 'fd:rec-cancel' }).catch(() => undefined);
     await closeOffscreen();
     await videoStore.clear();
+    // Abandon : les morceaux gardés au fil de l'eau sont effacés ici aussi, au cas où l'enregistreur n'a pas
+    // répondu (sinon le popup proposerait de reprendre une vidéo abandonnée)
+    await videoDraft.clear().catch(() => undefined);
   }
   await pending.clear();
   // EXT-02 §8 : la cible ne vaut que pour une capture, elle est effacée à l'annulation

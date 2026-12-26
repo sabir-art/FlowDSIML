@@ -2604,10 +2604,10 @@ async function install(page, state = seed()) {
                 ),
                 videos: t.steps
                   .filter((s) => s.demo_id === d.id && s.kind === 'video' && s.video_path && !s.deleted_at)
-                  // Version de l'extension absente, ou d'avant la 0.4.20
+                  // Version de l'extension absente, ou d'avant la 0.4.21
                   .filter((s) => {
                     const n = (s.element_meta?.capture?.ext || '0').split('.').map(Number);
-                    return (n[0] || 0) * 1e6 + (n[1] || 0) * 1e3 + (n[2] || 0) < 4020;
+                    return (n[0] || 0) * 1e6 + (n[1] || 0) * 1e3 + (n[2] || 0) < 4021;
                   })
                   .filter((s) => !s.element_meta?.imported && !s.element_meta?.verifiedAt)
                   .map((s) => s.id),
