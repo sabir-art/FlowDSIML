@@ -36,6 +36,15 @@ const mesurer = () => {
   const doc = document.scrollingElement;
   const tous = [...document.querySelectorAll('body *')].filter(visible);
   return {
+    // En-tête et pied affichés : entièrement dans la fenêtre ?
+    entete: [...document.querySelectorAll('.pph')].filter(visible).every((e) => {
+      const r = e.getBoundingClientRect();
+      return r.top >= -1 && r.bottom <= vh + 1;
+    }),
+    pied: [...document.querySelectorAll('.ppf')].filter(visible).every((e) => {
+      const r = e.getBoundingClientRect();
+      return r.top >= -1 && r.bottom <= vh + 1;
+    }),
     pageDefileX: doc.scrollWidth > doc.clientWidth,
     pageDefileY: doc.scrollHeight > doc.clientHeight ? doc.scrollHeight - doc.clientHeight : 0,
     // Zones qui défilent à l'intérieur de la page (une seconde barre de défilement dans le popup)
@@ -74,7 +83,15 @@ const mesurer = () => {
         const r = e.getBoundingClientRect();
         return r.width < 24 || r.height < 24;
       })
-      .map(nom)
+      // Un lien au milieu d'une phrase n'est pas une cible isolée (exception de la règle)
+      .filter((e) => {
+        const p = e.parentElement;
+        const autour = [...(p?.childNodes ?? [])].some(
+          (n) => n !== e && n.nodeType === 3 && (n.textContent || '').trim().length > 0,
+        );
+        return !(e.matches('a') && autour);
+      })
+      .map((e) => `${nom(e)} (${Math.round(e.getBoundingClientRect().height * 10) / 10} px)`)
       .slice(0, 6),
   };
 };

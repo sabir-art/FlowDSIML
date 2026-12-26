@@ -1,4 +1,5 @@
-/* Popup de l'extension, variante B (EXT-02 §1.2) : 360 px, 600 px au plus, en-tête et pied fixes. */
+/* Popup de l'extension, variante B (EXT-02 §1.2) : 360 px, 600 px au plus, en-tête et pied fixes.
+   La hauteur suit celle que Chrome laisse au popup (zoom) : --pp-max, posée par hauteur.ts. */
 /* Un display de classe (flex, grid) ne doit jamais l'emporter sur l'attribut hidden */
 [hidden] {
   display: none !important;
@@ -60,7 +61,7 @@ a {
 .pp {
   display: flex;
   flex-direction: column;
-  max-height: 600px;
+  max-height: var(--pp-max, 600px);
   min-height: inherit;
   position: relative;
 }
@@ -86,10 +87,17 @@ a {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  /* Un élément qui reçoit le focus au clavier se montre en entier, avec un peu d'air */
+  scroll-padding-block: 16px;
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+/* Il reste du contenu caché sous le milieu : fondu de 24 px au-dessus du pied (motif des rangées de l'app) */
+.ppb[data-more] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
 }
 .ppb > section,
 .ppb > form {
@@ -218,4 +226,11 @@ a {
 }
 .has-unsent > :not(.ux-card) {
   display: none;
+}
+/* Liens isolés de la connexion : cible d'au moins 24 px de haut (WCAG 2.5.8), sans rien déplacer */
+#forgot-link,
+#signup-link {
+  display: inline-block;
+  padding-block: 3px;
+  margin-block: -3px;
 }

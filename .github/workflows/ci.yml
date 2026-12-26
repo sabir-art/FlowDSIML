@@ -1410,7 +1410,7 @@ jobs:
   # pour les tests (faux Supabase local, accès aux sites accordé : Playwright ne répond pas aux fenêtres
   # d'autorisation) et chargée dans Chromium.
   extension-e2e:
-    name: E2E extension (part ${{ matrix.shard }} sur 2)
+    name: E2E extension (part ${{ matrix.shard }} sur 3)
     runs-on: ubuntu-24.04
     # Plafond : une part dure moins de 20 min ; au-delà, un test est bloqué
     timeout-minutes: 45
@@ -1418,9 +1418,9 @@ jobs:
       # Une part en échec n'arrête pas l'autre : la CI donne la liste complète des échecs
       fail-fast: false
       matrix:
-        # Deux parts équilibrées d'après les durées mesurées (docs/tech/ci.md). Chaque étape de test porte le
-        # numéro de sa part ; l'installation et la construction des tests tournent dans les deux.
-        shard: [1, 2]
+        # Trois parts équilibrées d'après les durées mesurées (docs/tech/ci.md). Chaque étape de test porte le
+        # numéro de sa part ; l'installation et la construction des tests tournent dans les trois.
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         id: depot
@@ -1642,7 +1642,7 @@ jobs:
           cd apps/extension && node e2e/erreurs-francais.e2e.cjs | tee /tmp/e2e-ext-erreurs.log
           ! grep '^NOT OK' /tmp/e2e-ext-erreurs.log
       - name: 'Accessibilité de l’extension : axe sans violation sérieuse (popup, barres des 4 modes, vérification des captures ; clair et sombre)'
-        if: ${{ !cancelled() && matrix.shard == 1 }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1666,7 +1666,7 @@ jobs:
           cd apps/extension && node e2e/demarrage-sans-barre.e2e.cjs | tee /tmp/e2e-ext-sans-barre.log
           ! grep '^NOT OK' /tmp/e2e-ext-sans-barre.log
       - name: '0.4.19 : lisibilité d’un texte masqué sur une capture d’écran (pavés), de 14 à 96 px'
-        if: ${{ !cancelled() && matrix.shard == 1 }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1998,7 +1998,7 @@ jobs:
           cd apps/extension && node e2e/masque-trace.e2e.cjs | tee /tmp/e2e-ext-masque-trace.log
           ! grep '^NOT OK' /tmp/e2e-ext-masque-trace.log
       - name: '0.4.16 : lisibilité d’un texte masqué en vidéo (masque incrusté et masquage en direct), de 14 à 96 px'
-        if: ${{ !cancelled() && matrix.shard == 2 }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -2006,7 +2006,7 @@ jobs:
           cd apps/extension && QUOI=video node e2e/masque-lisibilite.e2e.cjs | tee /tmp/e2e-ext-masque-lisibilite.log
           ! grep '^NOT OK' /tmp/e2e-ext-masque-lisibilite.log
       - name: '0.4.17 : masquage en direct sur une page qui impose ses styles (règles « !important », couche CSS, champ, grand texte), aplat uni'
-        if: ${{ !cancelled() && matrix.shard == 2 }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -2014,7 +2014,7 @@ jobs:
           cd apps/extension && node e2e/video-masque-page-forte.e2e.cjs | tee /tmp/e2e-ext-masque-page-forte.log
           ! grep '^NOT OK' /tmp/e2e-ext-masque-page-forte.log
       - name: '0.4.20 : vidéo abandonnée, plus aucun morceau gardé ni carte « capture non envoyée » (effacement lent)'
-        if: ${{ !cancelled() && matrix.shard == 2 }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -2022,13 +2022,21 @@ jobs:
           cd apps/extension && node e2e/video-abandon-sans-reste.e2e.cjs | tee /tmp/e2e-ext-video-abandon.log
           ! grep '^NOT OK' /tmp/e2e-ext-video-abandon.log
       - name: '0.4.23 : une image clé toutes les 2 s dans la vidéo aux masques incrustés (coupe sans réencoder)'
-        if: ${{ !cancelled() && matrix.shard == 2 }}
+        if: ${{ !cancelled() && matrix.shard == 3 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
           set -o pipefail
           cd apps/extension && node e2e/video-images-cles.e2e.cjs | tee /tmp/e2e-ext-video-images-cles.log
           ! grep '^NOT OK' /tmp/e2e-ext-video-images-cles.log
+      - name: '0.4.24 : popup à 100, 125 et 150 % de zoom (fenêtre de 600, 480 et 400 px) : en-tête et pied visibles, un seul défilement, cibles d’au moins 24 px, clair et sombre'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/popup-hauteur.e2e.cjs | tee /tmp/e2e-ext-popup-hauteur.log
+          ! grep '^NOT OK' /tmp/e2e-ext-popup-hauteur.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:

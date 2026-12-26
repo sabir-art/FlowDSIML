@@ -90,8 +90,10 @@
 .cancel-link:hover {
   text-decoration: underline;
 }
+/* Cible d'au moins 24 px de haut (WCAG 2.5.8) : marge intérieure, compensée pour ne rien déplacer */
 .link-button {
-  padding: 0;
+  padding: 3px 0;
+  margin-block: -3px;
   border: 0;
   background: none;
   font-weight: 600;
