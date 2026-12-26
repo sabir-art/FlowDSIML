@@ -577,8 +577,8 @@
           "surface": "app",
           "route": "editor",
           "target": {
-            "role": "button",
-            "name": "Hotspots"
+            "role": "region",
+            "name": "Canevas"
           },
           "text": "Déplacez le point pour qu’il tombe sur l’élément à cliquer.",
           "placement": "auto"

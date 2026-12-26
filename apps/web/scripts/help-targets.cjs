@@ -34,7 +34,7 @@ module.exports = {
   'page:center#3': { role: 'region', name: 'Sections' },
   // ===== Modules « Apprendre TutoClick » =====
   'learn:edit#1': LIST,
-  'learn:edit#2': { name: 'Hotspot 1 : Créez une opportunité' },
+  'learn:edit#2': { role: 'button', name: 'Hotspot 1 : Créez une opportunité' },
   'learn:edit#3': { ...TEXT, reload: true },
   // Le deuxième : celui du texte de la bulle (le premier est celui du titre)
   'learn:edit#4': { name: 'Insérer une variable', nth: 1 },

@@ -121,7 +121,7 @@ Le nombre d'étapes affiché dans l'aide est lu dans le manifeste (écran de fin
 
 ### M2 · Modifier une étape · clé `learn:edit` · 6 étapes
 1. editor, liste « Étapes » : « Choisissez une étape dans la liste. »
-2. editor, bouton « Hotspots » : « Déplacez le point pour qu’il tombe sur l’élément à cliquer. »
+2. editor, zone « Canevas » (le hotspot posé) : « Déplacez le point pour qu’il tombe sur l’élément à cliquer. »
 3. editor, champ « Texte » : « Réécrivez la bulle. Une phrase, le verbe en tête. »
 4. editor, bouton « Variable » : « Insérez une variable pour saluer le visiteur par son prénom. »
 5. editor, groupe « Position de la bulle » : « La bulle se place seule. Vous pouvez la fixer d’un côté. »
@@ -161,7 +161,7 @@ Le nombre d'étapes affiché dans l'aide est lu dans le manifeste (écran de fin
 4. analytics, rubrique « Leads » : « Les leads arrivent ici, et dans vos webhooks. »
 5. Fin : « C’est à vous ».
 
-> **Mise à jour du 26/12** : textes alignés sur l'interface actuelle (outils « Hotspots », « Flou ou masque » et « Design », fenêtre Partager à rubriques, onglet « SCORM », Paramètres > Équipe, « Lien du support », « Étape par étape »), apostrophes ’ et espaces insécables. Les cibles (`target`) sont indicatives : le développeur les confirme sur l'app au moment des captures.
+> **Mise à jour du 26/12** : textes alignés sur l'interface actuelle (outils « Hotspots », « Flou ou masque » et « Design », fenêtre Partager à rubriques, onglet « SCORM », Paramètres > Équipe, « Lien du support », « Étape par étape »), apostrophes ’ et espaces insécables. Aucune variable `{{…}}` dans une bulle : le lecteur l'effacerait (un test le refuse). Les cibles (`target`) sont indicatives : le développeur les confirme sur l'app au moment des captures.
 
 ## 3. Articles de l'aide (§3.2)
 
