@@ -1,3 +1,4 @@
+import { COVER_VEIL, blockSize } from './burn';
 import { AUDIO_BPS, pickMime } from './video';
 import { knownDurationBps } from './videoRate';
 import { maskBox, rectsAt, type MaskRect, type VideoMask } from './videoMasks';
@@ -10,24 +11,40 @@ import { maskBox, rectsAt, type MaskRect, type VideoMask } from './videoMasks';
  * fin : la vidéo envoyée porte ses masques.
  */
 
-/** Couvre une zone de l'image : flou fort du contenu, puis voile gris neutre (aucune couleur de marque). */
+/**
+ * Couvre une zone de l'image déjà dessinée dans `ctx` : fond gris opaque, mosaïque de pavés nets proportionnels à
+ * la zone (comme les captures d'écran, lib/burn.ts), puis voile gris neutre (aucune couleur de marque). Le fond
+ * opaque vient en premier : la zone est couverte en entier, quoi qu'il arrive au dessin des pavés. Les pavés
+ * suivent la taille de la zone : un grand texte n'y reste pas plus lisible qu'un petit (contrôlé par
+ * e2e/masque-trace.e2e.cjs et e2e/masque-lisibilite.e2e.cjs).
+ */
 export function coverRect(
   ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
-  source: CanvasImageSource,
   r: MaskRect,
   width: number,
   height: number,
 ) {
   const b = maskBox(r, width, height);
   if (!b.w || !b.h) return;
+  const size = blockSize(b.w, b.h);
+  const sw = Math.max(1, Math.round(b.w / size));
+  const sh = Math.max(1, Math.round(b.h / size));
+  const small = new OffscreenCanvas(sw, sh);
+  const sctx = small.getContext('2d');
+  if (!sctx) return;
+  // Chaque pavé prend la moyenne de sa part de l'image, et non la couleur de quelques points
+  sctx.imageSmoothingQuality = 'high';
+  sctx.drawImage(ctx.canvas, b.x, b.y, b.w, b.h, 0, 0, sw, sh);
   ctx.save();
   ctx.beginPath();
   ctx.rect(b.x, b.y, b.w, b.h);
   ctx.clip();
-  ctx.filter = 'blur(14px)';
-  ctx.drawImage(source, 0, 0, width, height);
-  ctx.filter = 'none';
-  ctx.fillStyle = 'rgba(143,143,143,0.55)';
+  ctx.fillStyle = 'rgb(143,143,143)';
+  ctx.fillRect(b.x, b.y, b.w, b.h);
+  // Pavés nets, sans flou pour les adoucir : mesuré, ce flou redonnait la forme d'un très grand texte
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(small, 0, 0, sw, sh, b.x, b.y, b.w, b.h);
+  ctx.fillStyle = COVER_VEIL;
   ctx.fillRect(b.x, b.y, b.w, b.h);
   ctx.restore();
 }
@@ -42,7 +59,7 @@ export function drawMasked(
   height: number,
 ) {
   ctx.drawImage(video, 0, 0, width, height);
-  for (const m of masks) for (const r of rectsAt(m, t)) coverRect(ctx, video, r, width, height);
+  for (const m of masks) for (const r of rectsAt(m, t)) coverRect(ctx, r, width, height);
 }
 
 /** Graphe audio démarré (état « running »), ou null s'il ne démarre pas en `waitMs`. */

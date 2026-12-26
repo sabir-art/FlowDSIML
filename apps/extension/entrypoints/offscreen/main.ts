@@ -40,6 +40,8 @@ type Start = {
   rateScale?: number;
   /** Banc seulement : image du faux flux accéléré (bruit par défaut). */
   fakeContent?: 'noise' | 'motion';
+  /** e2e seulement (build WXT_E2E=1) : effacement des morceaux gardés retardé d'autant (ms). */
+  slowClear?: number;
   meta: Omit<
     PendingVideo,
     | 'id'
@@ -106,18 +108,28 @@ const recClock = () => clockAcc + (clockSince === null ? 0 : performance.now() -
 let draftWork: Promise<unknown> = Promise.resolve();
 /** Faux dès « Terminer » ou l'abandon : les derniers morceaux de l'enregistreur ne sont plus rangés. */
 let draftOn = false;
+/** Numéro de l'enregistrement en cours : l'état en attente d'un enregistrement précédent n'est pas rangé. */
+let draftRun = 0;
+/** e2e seulement : retard de l'effacement des morceaux gardés (un disque lent), posé au démarrage. */
+let clearDelay = 0;
+/** Efface les morceaux gardés et leur état. */
+async function clearDraft() {
+  if (clearDelay) await new Promise((r) => setTimeout(r, clearDelay));
+  await videoDraft.clear();
+}
 /** Délai avant de ranger l'état d'un morceau : les données à flouter de la page arrivent toutes les 400 ms. */
 const DRAFT_STATE_DELAY_MS = 600;
 /** Range un morceau, puis, un peu après, l'état qui le couvre (repères, données à flouter, durée). */
 function keepChunk(seg: number, cam: boolean, blob: Blob) {
   if (!draftOn) return;
+  const run = draftRun;
   const durationMs = Math.round(recClock());
   draftWork = draftWork
     .then(() => videoDraft.addChunk({ seg, cam, blob }))
     .then((seq) => {
       if (cam) return;
       setTimeout(() => {
-        if (!draftOn || !meta) return;
+        if (!draftOn || run !== draftRun || !meta) return;
         const state: DraftState = {
           id: 'current',
           mime,
@@ -352,6 +364,8 @@ async function start(m: Start) {
   // Un nouvel enregistrement repart de rien (les morceaux d'un enregistrement interrompu ont déjà été repris)
   draftWork = draftWork.then(() => videoDraft.clear()).catch(() => undefined);
   draftOn = true;
+  draftRun++;
+  clearDelay = import.meta.env.WXT_E2E === '1' ? (m.slowClear ?? 0) : 0;
   segments = [];
   switching = null;
   clearInterval(rateTimer);
@@ -608,7 +622,7 @@ browser.runtime.onMessage.addListener((msg: unknown) => {
     clearInterval(rateTimer);
     // Abandon : rien n'est gardé
     draftOn = false;
-    draftWork = draftWork.then(() => videoDraft.clear()).catch(() => undefined);
+    draftWork = draftWork.then(clearDraft).catch(() => undefined);
     segments = [];
     recorder?.stop();
     recorder = null;
@@ -618,7 +632,9 @@ browser.runtime.onMessage.addListener((msg: unknown) => {
     tracks.forEach((t) => t.stop());
     mix?.close();
     mix = null;
-    return Promise.resolve(true);
+    // La réponse attend la fin de l'effacement : le service ferme ce document juste après, et un effacement
+    // coupé laisserait des morceaux que le popup prendrait pour une vidéo interrompue à reprendre
+    return draftWork.then(() => true);
   }
   return undefined;
 });

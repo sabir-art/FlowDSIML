@@ -162,7 +162,23 @@ const SAID = 'La capture n’a pas démarré. Rechargez la page à capturer, pui
     await popup.reload();
     await popup.waitForSelector('#modes .mode');
     await popup.evaluate(() => sessionStorage.setItem('fd.e2e.fakeBar', 'silent'));
-    await popup.click('#modes .mode[data-mode="clicks"]');
+    // Échec isolé (26/12) : le mode reste invisible. Si cela revient, le test dit ce que le popup affiche.
+    await popup.click('#modes .mode[data-mode="clicks"]', { timeout: 8000 }).catch(async (e) => {
+      const vu = await popup.evaluate(async () => ({
+        visibles: [
+          ...document.querySelectorAll('section, #error, .card, [role=dialog], [role=alert], [role=status]'),
+        ]
+          .filter((x) => x.getClientRects().length)
+          .map(
+            (x) =>
+              `${x.id || x.className}: ${(x.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 90)}`,
+          ),
+        etat: await chrome.runtime.sendMessage({ type: 'fd:status' }),
+        session: Object.keys(await chrome.storage.session.get(null)),
+      }));
+      console.log(`NOT OK - le mode « Captures d’écran » n’est pas cliquable : ${JSON.stringify(vu)}`);
+      throw e;
+    });
     await popup.waitForSelector('#mv-start', { state: 'visible' });
     const seen = () =>
       popup.evaluate(() => {

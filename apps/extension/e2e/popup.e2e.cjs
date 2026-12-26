@@ -310,13 +310,13 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
       (await popup.locator('#settings .ai-box .pr-k b, #settings .prefs .pr-k b').allInnerTexts()).join(
         ' | ',
       ) ===
-        'Rédaction automatique | Apparence | Taille de l’onglet | Suivre les nouveaux onglets | Micro | Son de l’onglet | Flouter en direct | Webcam dans un coin' &&
+        'Rédaction automatique | Apparence | Taille de l’onglet | Suivre les nouveaux onglets | Micro | Son de l’onglet | Masquer en direct | Webcam dans un coin' &&
         // Recette UX 0.4.3 (EXT-043-06) : le cadre ne se règle plus ici, les Réglages renvoient à la vue du mode
         (await popup.locator('#frame').isHidden()) &&
         (await popup.locator('#settings').innerText()).includes(
           'Le cadre se règle dans la vue Captures d’écran.',
         ),
-      `${tag} · réglages : rédaction automatique, apparence, taille, nouveaux onglets, micro, son de l’onglet, flouter, webcam ; le cadre renvoie à la vue du mode`,
+      `${tag} · réglages : rédaction automatique, apparence, taille, nouveaux onglets, micro, son de l’onglet, masquer en direct, webcam ; le cadre renvoie à la vue du mode`,
     );
     const col = await popup.evaluate(() =>
       ['#size'].map((sel) => {
@@ -575,14 +575,14 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
       (await popup.locator('#mv-t').innerText()) === 'Vidéo' &&
         (await popup.locator('#mv-ai .ai-box').count()) === 0 &&
         (await popup.locator('#mv-prefs .pr .pr-k b').allInnerTexts()).join(' | ') ===
-          'Taille de l’onglet | Micro | Webcam dans un coin | Flouter en direct' &&
+          'Taille de l’onglet | Micro | Webcam dans un coin | Masquer en direct' &&
         (await popup.locator('#mic-h').innerText()) === 'Se coupe aussi dans la barre.' &&
         (await popup.locator('#webcam-h').isHidden()) &&
         (await popup.locator('#mv-start').innerText()).replace(/\s+/g, ' ').trim() ===
           'Démarrer l’enregistrement Entrée' &&
         (await popup.locator('#mv-start .mv-dot').isVisible()) &&
         (await popup.locator('#mv-start .mv-play').isHidden()),
-      `${tag} · vue « Vidéo » : taille, micro, webcam, flouter ; aides sans « Vidéo. » ; « Démarrer l’enregistrement » avec un point`,
+      `${tag} · vue « Vidéo » : taille, micro, webcam, masquer en direct ; aides sans « Vidéo. » ; « Démarrer l’enregistrement » avec un point`,
     );
     await shot(popup, 'vue-video');
     await popup.keyboard.press('Escape');
