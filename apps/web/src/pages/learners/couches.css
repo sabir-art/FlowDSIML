@@ -565,6 +565,9 @@
 }
 /* À 390 px : 96 px au moins par module, la carte défile en largeur */
 @media (max-width: 600px) {
+  .l13-sel .grow {
+    flex: 1 0 100%;
+  }
   .l13-structures .heat {
     min-width: calc(9rem + var(--l13-cols, 4) * 96px);
   }

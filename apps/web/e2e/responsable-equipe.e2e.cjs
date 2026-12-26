@@ -78,7 +78,7 @@ const ok = (c, l) => {
       noms = await p.locator('.l13-name').allTextContents();
       return noms.join() === [...noms].sort((x, y) => x.localeCompare(y, 'fr')).join();
     });
-    ok(triees, `RE-01 : « Trier par » remplace les en-têtes du tableau (${noms.slice(0, 3)})`);
+    ok(triees, `RE-01 : « Trier par » remplace les en-têtes du tableau (${noms})`);
     await cartes.first().getByRole('checkbox').check();
     ok(await p.locator('.l13-sel').isVisible(), 'RE-01 : la case garde les actions groupées');
     await p.locator('.l13-sort').evaluate((e) => e.scrollIntoView({ block: 'center' }));

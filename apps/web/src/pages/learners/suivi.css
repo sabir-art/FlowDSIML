@@ -74,10 +74,10 @@
   background: var(--fd-color-primary-soft);
 }
 /* RE-03 : la pastille tient sur une ligne ; avec un détail (tentatives du quiz), elle prend le focus */
-.l13-table .st-badge {
+.l13-table .l13-c-status > span {
   white-space: nowrap;
 }
-.l13-table .st-badge:focus-visible {
+.l13-table .l13-c-status > span:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px var(--fd-color-focus);
 }
@@ -154,7 +154,7 @@
       'pick main status act'
       'pick mail mail mail'
       'pick paths paths paths'
-      'pick prog prog score'
+      'pick prog prog prog'
       'pick last last last';
     gap: 8px 12px;
     align-items: center;
@@ -214,8 +214,13 @@
   .l13 .l13-c-prog {
     grid-area: prog;
   }
+  /* Même ligne que la progression, à droite, sans élargir les colonnes du statut et du menu */
+  .l13 .l13-table tr:has(.l13-c-score:not(.is-vide)) .lp {
+    margin-right: 136px;
+  }
   .l13 .l13-c-score {
-    grid-area: score;
+    grid-area: prog;
+    justify-self: end;
   }
   .l13 .l13-c-last {
     grid-area: last;
