@@ -196,11 +196,23 @@ const until = async (fn, ms) => {
         h.shadowRoot?.querySelector('.msk'),
       );
       const m = hote?.shadowRoot.querySelector('.msk');
-      return m ? { texte: m.textContent.trim(), nom: m.getAttribute('aria-label'), cache: m.hidden } : null;
+      return m
+        ? {
+            texte: m.textContent.trim(),
+            nom: m.getAttribute('aria-label'),
+            bulle: m.title,
+            cache: m.hidden,
+            annonce: m.hasAttribute('aria-live') || m.getAttribute('role') === 'status',
+          }
+        : null;
     });
     ok(
-      pastille?.texte === '5 masquées' && pastille.nom === '5 zones masquées en direct' && !pastille.cache,
-      `barre vidéo : pastille « 5 masquées », nom accessible « 5 zones masquées en direct » (${JSON.stringify(pastille)})`,
+      pastille?.texte === '5 masquées' &&
+        pastille.nom === '5 données masquées sur la page' &&
+        pastille.bulle === pastille.nom &&
+        !pastille.cache &&
+        !pastille.annonce,
+      `barre vidéo : pastille « 5 masquées », infobulle et nom accessible « 5 données masquées sur la page », sans annonce (${JSON.stringify(pastille)})`,
     );
 
     // Fin de l'enregistrement : la page retrouve ses propres styles

@@ -574,11 +574,11 @@ export const fr = {
   barAddPage: 'Ajouter cette page',
   barClicksSeen_one: '{{n}} clic repéré',
   barClicksSeen_other: '{{n}} clics repérés',
-  // Barre vidéo, « Masquer en direct » : données masquées dans la page (pastille, puis son nom accessible)
+  // Barre vidéo, « Masquer en direct » : données masquées dans la page (pastille, puis son infobulle et son nom accessible)
   barMasked_one: '{{n}} masquée',
   barMasked_other: '{{n}} masquées',
-  barMaskedLabel_one: '{{n}} zone masquée en direct',
-  barMaskedLabel_other: '{{n}} zones masquées en direct',
+  barMaskedLabel_one: '{{n}} donnée masquée sur la page',
+  barMaskedLabel_other: '{{n}} données masquées sur la page',
   // L64 §4 : apparence
   lookLabel: 'Apparence',
   lookHelp: 'Popup, barre de capture et écrans de vérification.',

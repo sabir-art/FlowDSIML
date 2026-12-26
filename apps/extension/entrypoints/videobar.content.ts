@@ -310,7 +310,10 @@ export default defineContentScript({
       maskedShown = n;
       msk.hidden = n < 1;
       msk.textContent = tr('barMasked', { n }, n);
-      msk.setAttribute('aria-label', tr('barMaskedLabel', { n }, n));
+      // Infobulle et nom accessible : le nombre vaut pour toute la page ; pas d'annonce à chaque changement
+      const label = tr('barMaskedLabel', { n }, n);
+      msk.title = label;
+      msk.setAttribute('aria-label', label);
     };
     if (LIVE) paintMasked(tracked.size);
     const micBtn = $<HTMLButtonElement>('.mic');
