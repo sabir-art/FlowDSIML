@@ -4,6 +4,7 @@
  * une démo dont le manifeste dit « en » s'affiche aussi en français.
  * Données fictives (player-maquette, center-data). Usage : node e2e/langue-publique.e2e.cjs (serveurs lancés)
  */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

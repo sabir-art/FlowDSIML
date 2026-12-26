@@ -4,6 +4,7 @@
  * page capturée et sa coque gardent « allow-scripts » seul ; ce cadre n'existe qu'après le clic du visiteur.
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark, SHOTS_DIR=dossier.
  */
+require('./_delai.cjs');
 const { moteur, ouvre, texte } = require('./vivant-demo.cjs');
 
 const ID = 'aB3_-xYz012';

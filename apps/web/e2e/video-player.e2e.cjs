@@ -3,6 +3,7 @@
  * (cadre de téléphone, feuille du bas, feuille en haut si le hotspot est bas). Données fictives.
  * Usage : SHOTS_DIR=… [THEME=dark] node e2e/video-player.e2e.cjs
  */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

@@ -10,6 +10,7 @@
  * Les exceptions sont listées ici, chacune avec sa raison.
  * Usage : node e2e/mouvement-regles.e2e.cjs (aucun serveur nécessaire)
  */
+require('./_delai.cjs');
 const fs = require('fs');
 const path = require('path');
 

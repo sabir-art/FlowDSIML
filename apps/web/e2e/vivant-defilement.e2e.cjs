@@ -3,6 +3,7 @@
  * qu'elle remplace. L'application du test dessine son agenda après coup, puis le redessine une fois.
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark.
  */
+require('./_delai.cjs');
 const { moteur, ouvre } = require('./vivant-demo.cjs');
 
 const SITE = 'http://127.0.0.1:9';

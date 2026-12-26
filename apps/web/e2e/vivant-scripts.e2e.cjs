@@ -3,6 +3,7 @@
  * serveur témoin joue le vrai site : il ne reçoit rien, même pour un script absent de la capture (25/12).
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark, SHOTS_DIR=dossier.
  */
+require('./_delai.cjs');
 const http = require('node:http');
 const { moteur, ouvre, texte, cors } = require('./vivant-demo.cjs');
 

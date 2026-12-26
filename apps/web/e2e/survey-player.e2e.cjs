@@ -1,4 +1,5 @@
 /** Test e2e L19 (lecteur) : sondage avec note de 0 à 10 et réponse écrite (facultative, 500 caractères). */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const SHOTS = process.env.SHOTS_DIR;

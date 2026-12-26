@@ -11,6 +11,7 @@
  *  7. la zone cliquable de l'étape passe sous l'orbe : il glisse seul en bas à gauche (Mouvement).
  * Données fictives. Usage : [SHOTS_DIR=…] [THEME=dark] node e2e/orbe-lecteur.e2e.cjs
  */
+require('./_delai.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');

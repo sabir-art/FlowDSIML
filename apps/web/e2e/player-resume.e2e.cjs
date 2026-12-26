@@ -1,4 +1,5 @@
 /** L13 : reprise « Bon retour » dans le lecteur (lien personnalisé, learner_resume). */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

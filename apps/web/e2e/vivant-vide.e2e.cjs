@@ -15,6 +15,7 @@
  *  6. témoin : une page saine reste vivante, même si elle réagit et change après un clic.
  * SHOTS_DIR=dossier : captures. Serveur attendu : lecteur sur 5174 (e2e/README.md). BROWSER=firefox ou webkit (tâche « Pages vivantes » de la CI).
  */
+require('./_delai.cjs');
 const fs = require('node:fs');
 const { sfx } = require('./_theme.cjs');
 const { moteur, ouvre, texte } = require('./vivant-demo.cjs');

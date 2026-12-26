@@ -4382,3 +4382,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : la ligne du membre devenu propriétaire perd son menu, donc le focus va au menu de ma propre ligne.
 - Décidé seul : le nom à saisir ignore les espaces de début et de fin dans toutes les fenêtres de confirmation, suppression comprise.
 - Le rôle s'affiche « Admin », comme partout dans l'application, et non « Administrateur ».
+
+## Passage administrateur d'espace, AD-06 à AD-08 (26/12, spec UX)
+
+- AD-06. « 3 sur 3 » s'affiche quand la liste montre toutes les démos publiées de l'espace. Dans un dossier, avec un filtre
+  d'auteur, ou si un Sandbox publié est ailleurs, le nombre seul reste : il compte la liste, pas l'offre.
+- AD-07. « Filtres », la période et « Exporter » tiennent sur une ligne à 390 px. À 320 px, « Exporter » passe dessous, à droite.
+  Le fondu des onglets existait déjà (r109 A4) ; il est maintenant vérifié sur l'onglet Leads.
+- AD-08. La base donne bien le 1er du mois suivant. La page Utilisation, elle, lisait ce jour dans le fuseau du navigateur : à
+  l'ouest de Greenwich, elle affichait le mois en cours. Corrigé avec `quotaRenewal`, déjà utilisée par l'assistance IA.
+
+## Lecteur allégé et durée des tests (26/12)
+
+- Le second essai du rendu des pages HTML change d'adresse (`?essai=2`). Avec la même adresse, la page restait sur l'erreur dans Chrome 153
+  (CI), alors que Chrome 159 la redemande. Le nom du fichier est écrit au build ; s'il manque, le build s'arrête.
+- `onb-02` durait 26 min en CI : une demande de la page quittée restait comptée « en cours », et chaque pause attendait 8 s de plus.
+  `_calme.cjs` l'oublie au changement de document. Aucune vérification ne change (164 avant, 164 après).
+- Chaque test e2e s'arrête seul au bout de 8 min, 20 pour ceux qui parcourent toutes les pages (`_delai.cjs`).

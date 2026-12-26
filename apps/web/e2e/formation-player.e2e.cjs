@@ -3,6 +3,7 @@
  * termes du glossaire soulignés (info-bulle, Échap) et tiroir « Glossaire ».
  * Données fictives. Usage : SHOTS_DIR=… [THEME=dark] node e2e/formation-player.e2e.cjs
  */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
