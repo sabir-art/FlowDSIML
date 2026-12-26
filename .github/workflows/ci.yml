@@ -621,6 +621,9 @@ jobs:
       - name: 'Publication : masques incrustés, tous réglages et toutes tailles'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/masques-publies.e2e.cjs
+      - name: 'Publication : texte illisible sous un masque, aperçu identique à l’image publiée'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        run: cd apps/web && node e2e/masques-texte.e2e.cjs && CORPS=1.3 node e2e/masques-texte.e2e.cjs
       - name: 'Exports : PDF, GIF et version accessible'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/exports.e2e.cjs

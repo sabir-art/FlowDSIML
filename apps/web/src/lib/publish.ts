@@ -1,16 +1,17 @@
-import {
-  DEFAULT_FRAME,
-  MASK_RADIUS,
-  MASK_TINT_ALPHA,
-  maskIntensity,
-  maskPixelBlock,
-  maskTintColor,
-  type Mask,
-} from '@flowdsiml/manifest';
+import { DEFAULT_FRAME, type Mask } from '@flowdsiml/manifest';
+import { drawLayer, drawMask } from '@flowdsiml/player-core';
 import type { Json } from '@flowdsiml/supabase-types';
-import { LAYER_RADIUS, LAYER_SHADOW } from './layers';
 import { bakeStepCrop, croppedUrl, stepCut } from './publishCrop';
 import { htmlEdits, type PublishedHtml } from './publishHtml';
+import {
+  bakeStepMasks,
+  fullPageFrame,
+  maskedFullPageUrl,
+  maskedUrl,
+  olderMasked,
+  showsFullPage,
+} from './publishMasks';
+import { redrawCover } from './cover';
 import { supabase } from './supabase';
 
 interface PublishResult {
@@ -98,96 +99,9 @@ export async function burnStep(
   const fy = (crop?.y ?? 0) * bmp.height;
   const fw = (crop?.w ?? 1) * bmp.width;
   const fh = (crop?.h ?? 1) * bmp.height;
-  // EXT-02 §6.2 : les réglages sont donnés à l'échelle d'un cadre de 1 280 px de large
-  const scale = fw / 1280;
-  for (const l of layers) {
-    const w = Math.max(1, Math.round(l.w * fw));
-    const h = Math.max(1, Math.round(l.h * fh));
-    const tile = document.createElement('canvas');
-    tile.width = w;
-    tile.height = h;
-    const tctx = tile.getContext('2d')!;
-    if (l.rounded) {
-      tctx.beginPath();
-      tctx.roundRect(0, 0, w, h, Math.min(LAYER_RADIUS * scale, w / 2, h / 2));
-      tctx.clip();
-    }
-    tctx.drawImage(l.image, 0, 0, w, h);
-    ctx.save();
-    // Rien hors du cadre de l'étape
-    ctx.beginPath();
-    ctx.rect(fx, fy, fw, fh);
-    ctx.clip();
-    ctx.globalAlpha = Math.min(100, Math.max(10, l.opacity ?? 100)) / 100;
-    if (l.shadow) {
-      ctx.shadowColor = LAYER_SHADOW.canvas;
-      ctx.shadowBlur = LAYER_SHADOW.blur * scale;
-      ctx.shadowOffsetY = LAYER_SHADOW.y * scale;
-    }
-    ctx.drawImage(tile, Math.round(fx + l.x * fw), Math.round(fy + l.y * fh));
-    ctx.restore();
-  }
-  for (const b of blurs) {
-    const x = Math.floor(fx + b.x * fw);
-    const y = Math.floor(fy + b.y * fh);
-    // Jusqu'au dernier pixel de la zone, arrondis compris
-    const w = Math.max(1, Math.ceil(fx + (b.x + b.w) * fw) - x);
-    const h = Math.max(1, Math.ceil(fy + (b.y + b.h) * fh) - y);
-    const style = b.style ?? 'blur';
-    const tuned = typeof b.intensity === 'number';
-    ctx.save();
-    // Forme : tout ce qui suit est limité à la zone (arrondi, ellipse inscrite, ou rectangle d'une zone
-    // réglée). Une zone d'avant ce réglage est rendue comme avant, sans découpe.
-    if (b.shape === 'ellipse' || b.shape === 'rounded' || tuned) {
-      ctx.beginPath();
-      if (b.shape === 'ellipse') ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
-      else if (b.shape === 'rounded') ctx.roundRect(x, y, w, h, Math.min(MASK_RADIUS * scale, w / 2, h / 2));
-      else ctx.rect(x, y, w, h);
-      ctx.clip();
-    }
-    if (style === 'solid') {
-      ctx.fillStyle = /^#[0-9a-fA-F]{6}$/.test(b.color ?? '') ? b.color! : '#2A2F3A';
-      ctx.fillRect(x, y, w, h);
-      if (b.text) {
-        const size = Math.max(10, Math.min(h * 0.45, 28 * scale));
-        ctx.font = `600 ${size}px system-ui, sans-serif`;
-        ctx.fillStyle = textOn(ctx.fillStyle as string);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(b.text, x + w / 2, y + h / 2, w - 8);
-      }
-      ctx.restore();
-      continue;
-    }
-    // Réduction puis agrandissement : c'est elle qui rend le texte illisible, quel que soit le réglage.
-    // Pavés : agrandissement sans lissage. Flou : agrandissement lissé, puis flou de l'intensité choisie.
-    // Une zone sans réglage garde le rendu d'origine (pavés de 12 px, réduction par 16 et flou de 6 px).
-    const factor = style === 'pixels' ? (tuned ? Math.max(8, maskPixelBlock(b) * scale) : 12) : 16;
-    const small = document.createElement('canvas');
-    small.width = Math.max(1, Math.round(w / factor));
-    small.height = Math.max(1, Math.round(h / factor));
-    const sctx = small.getContext('2d')!;
-    // Vraie moyenne de chaque bloc, comme dans l'aperçu de l'éditeur
-    sctx.imageSmoothingQuality = 'high';
-    sctx.drawImage(canvas, x, y, w, h, 0, 0, small.width, small.height);
-    if (style === 'pixels') {
-      ctx.imageSmoothingEnabled = false;
-    } else {
-      ctx.imageSmoothingEnabled = true;
-      // Zone remplacée d'abord, puis adoucie par le flou
-      ctx.drawImage(small, 0, 0, small.width, small.height, x, y, w, h);
-      ctx.filter = tuned ? `blur(${Math.max(1, maskIntensity(b) * scale)}px)` : 'blur(6px)';
-    }
-    ctx.drawImage(small, 0, 0, small.width, small.height, x, y, w, h);
-    ctx.filter = 'none';
-    const tint = maskTintColor({ ...b, style });
-    if (tint) {
-      ctx.globalAlpha = MASK_TINT_ALPHA;
-      ctx.fillStyle = tint;
-      ctx.fillRect(x, y, w, h);
-    }
-    ctx.restore();
-  }
+  const frame = { x: fx, y: fy, w: fw, h: fh };
+  for (const l of layers) drawLayer(ctx, l, frame);
+  for (const b of blurs) drawMask(ctx, b, frame);
   bmp.close();
   const out = cut && crop ? cutFrame(canvas, fx, fy, crop) : canvas;
   return new Promise((resolve, reject) =>
@@ -204,13 +118,6 @@ function cutFrame(src: HTMLCanvasElement, fx: number, fy: number, crop: Frame): 
     .getContext('2d')!
     .drawImage(src, Math.round(fx), Math.round(fy), out.width, out.height, 0, 0, out.width, out.height);
   return out;
-}
-
-/** Texte lisible (noir ou blanc) sur une couleur de masque. */
-export function textOn(hex: string): string {
-  const n = parseInt(hex.replace('#', ''), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#080808' : '#FFFFFF';
 }
 
 async function exists(bucket: string, path: string): Promise<boolean> {
@@ -279,17 +186,24 @@ export async function publishDemo(
   }
   // r108 : vignette choisie, déjà faite comme l'image publiée (masques incrustés) : copiée telle quelle. La base
   // ne la met dans le manifeste que si le chemin est dans l'espace (migration 20261224110000).
+  const coverBlobs = new Map<string, Blob>();
   const cover = typeof res.manifest.cover === 'string' ? res.manifest.cover : null;
   if (cover) {
     const d = await supabase.from('demos').select('cover_path').eq('id', demoId).single();
     if (d.error) throw d.error;
     // Changée entre-temps : la vignette de cette version n'est plus là, on ne copie pas un autre fichier
-    if (d.data.cover_path?.endsWith(`/${cover.slice('assets/'.length)}`))
+    if (d.data.cover_path?.endsWith(`/${cover.slice('assets/'.length)}`)) {
       res.copies.push({ from: d.data.cover_path, to: `${demoId}/${cover}` });
+      const blob = await redrawCover(d.data.cover_path);
+      if (blob) coverBlobs.set(`${demoId}/${cover}`, blob);
+    }
   }
   // Masques et recadrage par chemin publié (<demo>/assets/…), pour les appliquer dans les pixels.
   // Dette 1 : une capture recadrée est découpée au cadre (cut) et publiée sous son nom « …-r.webp ».
-  const burnByPath = new Map<string, { blurs: Mask[]; crop: Frame | null; cut: Frame | null }>(
+  const burnByPath = new Map<
+    string,
+    { blurs: Mask[]; crop: Frame | null; cut: Frame | null; masked?: string }
+  >(
     res.manifest.steps
       .filter((s) => s.image)
       .map((s) => [
@@ -297,12 +211,22 @@ export async function publishDemo(
         { blurs: s.blurs ?? [], crop: s.options?.crop ?? null, cut: stepCut(s) },
       ]),
   );
-  // La page entière d'une étape recadrée n'est pas publiée (le lecteur l'ignore déjà sur une étape recadrée)
-  const unused = new Set(
-    res.manifest.steps
-      .filter((s) => stepCut(s) && s.options?.fullPage?.url)
-      .map((s) => `${demoId}/${s.options!.fullPage!.url!}`),
-  );
+  // Page entière : publiée seulement si l'étape la montre (défilement, sans recadrage), avec les masques de l'étape à la
+  // place qu'ils ont dans la page. Sinon elle reste dans l'espace ; un fichier déjà publié est mis à jour, pas ajouté.
+  const unused = new Set<string>();
+  const refresh = new Set<string>();
+  for (const s of res.manifest.steps) {
+    const url = s.options?.fullPage?.url;
+    if (!s.image || !url) continue;
+    const path = `${demoId}/${url}`;
+    const crop = fullPageFrame(s.options!.fullPage, stepCut(s));
+    const shown = showsFullPage(s.options);
+    if (s.blurs?.length && crop) {
+      const masked = shown ? `${demoId}/${maskedFullPageUrl(s.image.url)}` : path;
+      burnByPath.set(path, { blurs: s.blurs, crop, cut: null, masked });
+      if (!shown) refresh.add(path);
+    } else if (s.blurs?.length || !shown) unused.add(path);
+  }
   // L17 : flous de la capture « Avant » incrustés de la même façon
   for (const s of res.manifest.steps)
     if (s.beforeAfter)
@@ -316,18 +240,24 @@ export async function publishDemo(
   const copies = res.copies
     .filter((c) => (c.bucket || !unused.has(c.to)) && !html.held.has(c.to))
     .map((c) => {
-      const cut = c.bucket ? null : (burnByPath.get(c.to)?.cut ?? null);
-      return { ...c, key: c.to, to: cut ? croppedUrl(c.to) : c.to };
+      const burn = c.bucket ? undefined : burnByPath.get(c.to);
+      const to = burn?.cut ? croppedUrl(c.to) : c.to;
+      // Image masquée ou vignette refaite : son nom à jour, en dernier, après le nom d'avant (publishMasks.ts)
+      const masked = burn?.blurs.length ? (burn.masked ?? maskedUrl(to)) : null;
+      const cover = !c.bucket && coverBlobs.has(c.to) ? maskedUrl(to) : null;
+      return { ...c, key: c.to, names: [...new Set([to, masked ?? cover])].filter((n): n is string => !!n) };
     });
   const total = copies.length + 1;
   let done = 0;
 
   for (const c of copies) {
-    const edited = c.bucket === 'html' ? html.pages.get(c.to) : undefined;
+    const edited = c.bucket === 'html' ? html.pages.get(c.key) : undefined;
+    const burn = c.bucket ? undefined : burnByPath.get(c.key);
+    const blurs = burn?.blurs ?? [];
+    const redrawn = c.bucket ? undefined : coverBlobs.get(c.key);
     // Une page modifiée est toujours réécrite : un onglet resté sur l'ancienne app a pu la déposer sans ses modifications
-    if (edited || !(await exists('published', c.to))) {
-      const burn = c.bucket ? undefined : burnByPath.get(c.key);
-      const blurs = burn?.blurs ?? [];
+    const there = !edited && (await exists('published', c.names.at(-1)!));
+    if (edited || (!c.bucket && refresh.has(c.key) ? there : !there)) {
       const dl = await supabase.storage.from(c.bucket ?? 'captures').download(c.from);
       if (dl.error) throw dl.error;
       // Images ajoutées : lues dans les captures de la démo, dessinées sous les masques
@@ -341,13 +271,11 @@ export async function publishDemo(
       const burned = blurs.length > 0 || layers.length > 0 || !!cut;
       const blob = burned
         ? await burnStep(dl.data, { blurs, layers, crop: cut ?? burn?.crop ?? null, cut: !!cut })
-        : edited
-          ? edited
-          : dl.data;
-      const up = await supabase.storage.from('published').upload(c.to, blob, {
+        : (edited ?? redrawn ?? dl.data);
+      const options = {
         contentType:
           c.bucket === 'videos'
-            ? c.to.endsWith('.mp4')
+            ? c.key.endsWith('.mp4')
               ? 'video/mp4'
               : 'video/webm'
             : c.bucket === 'voices'
@@ -362,8 +290,14 @@ export async function publishDemo(
                     : dl.data.type || 'image/webp',
         cacheControl: '31536000',
         upsert: true,
-      });
-      if (up.error) throw up.error;
+      };
+      // Image déjà publiée sous le nom d'une version précédente du rendu : mise à jour aussi
+      const older = olderMasked(c.names.at(-1)!);
+      const names = older && (await exists('published', older)) ? [...c.names, older] : c.names;
+      for (const name of names) {
+        const up = await supabase.storage.from('published').upload(name, blob, options);
+        if (up.error) throw up.error;
+      }
     }
     onProgress?.(++done, total);
   }
@@ -373,14 +307,18 @@ export async function publishDemo(
   // Les flous sont déjà appliqués dans les pixels : inutile de les rejouer dans le player.
   const manifest = {
     ...res.manifest,
-    steps: res.manifest.steps.map((s) => ({
-      ...bakeStepCrop(s),
-      blurs: [],
-      ...(s.html?.live && html.held.has(`${demoId}/${s.html.live.url}`)
-        ? { html: { ...s.html, live: null, fixed: true } }
-        : {}),
-      ...(s.beforeAfter ? { beforeAfter: { ...s.beforeAfter, beforeBlurs: [] } } : {}),
-    })),
+    ...(cover && coverBlobs.size ? { cover: maskedUrl(cover) } : {}),
+    steps: res.manifest.steps
+      .map(bakeStepCrop)
+      .map(bakeStepMasks)
+      .map((s) => ({
+        ...s,
+        blurs: [],
+        ...(s.html?.live && html.held.has(`${demoId}/${s.html.live.url}`)
+          ? { html: { ...s.html, live: null, fixed: true } }
+          : {}),
+        ...(s.beforeAfter ? { beforeAfter: { ...s.beforeAfter, beforeBlurs: [] } } : {}),
+      })),
   };
   const body = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
   for (const [path, cache] of [

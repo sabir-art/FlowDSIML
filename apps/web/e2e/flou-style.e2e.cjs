@@ -100,10 +100,34 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       (await panel.getByRole('radio', { name: 'Aucune' }).getAttribute('aria-checked')) === 'true',
     'par défaut : Rectangle, Flou, aucune teinte',
   );
-  ok(/blur\(12px\)/.test(await css(2, 'backdropFilter')), 'aperçu : flou de 12 px');
+  // Aperçu dessiné par le code de la publication (égalité mesurée à toutes les intensités : masques-texte.e2e.cjs)
+  const dessine = async () =>
+    (await page.locator('.stage .canvas-masks').count()) === 1 &&
+    /is-drawn/.test(await zone(2).getAttribute('class')) &&
+    (await css(2, 'backdropFilter')) === 'none';
+  ok(await until(dessine), 'aperçu : zone dessinée comme à la publication, sans filtre CSS');
 
-  // Forme
+  // Forme. Hors du rectangle : coins hachurés sur la capture, aide sous « Forme », gardée quand la rubrique est repliée
+  const coins = zone(2).locator('.canvas-mask-corners');
+  const alerte = panel.getByText('Les coins hors de la forme ne sont pas masqués.');
+  const toujours = panel.getByText('Dans la forme, le texte est toujours caché');
+  ok(
+    (await coins.count()) === 0 && (await alerte.count()) === 0 && (await toujours.isVisible()),
+    'rectangle : ni coins hachurés ni aide sur les coins',
+  );
+  const aide = await panel.getByRole('slider', { name: /Intensité/ }).getAttribute('aria-describedby');
+  ok(
+    ((await page.locator(`#${aide}`).textContent()) || '').replace(/\s/g, ' ') ===
+      'Dans la forme, le texte est toujours caché : l’intensité règle l’aspect du masque.' &&
+      (await page.locator(`#${aide}`).evaluate((el) => getComputedStyle(el).fontSize)) === '12px',
+    `aide sous le curseur, liée au curseur (${aide}, ${await page.locator(`#${aide}`).evaluate((el) => `${el.textContent} · ${getComputedStyle(el).fontSize}`)})`,
+  );
   await panel.getByRole('radio', { name: 'Arrondi' }).click();
+  ok(
+    (await until(async () => (await coins.count()) === 1 && (await alerte.isVisible()))) &&
+      (await toujours.isVisible()),
+    'arrondi : coins hachurés, « Les coins hors de la forme ne sont pas masqués. », l’aide de l’intensité reste',
+  );
   ok(await until(() => last().shape === 'rounded'), '« Arrondi » enregistré');
   // Le navigateur rend le rayon en pourcentages de la zone : on le ramène en pixels
   const rr = await zone(2).evaluate(
@@ -122,6 +146,51 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     'flèche droite : « Ellipse », le focus suit, l’étape ne change pas',
   );
   ok((await css(2, 'borderTopLeftRadius')) === '50%', 'aperçu : ellipse inscrite');
+  const cadre = await coins.evaluate((el) => {
+    const [a, z] = [el.getBoundingClientRect(), el.parentElement.getBoundingClientRect()];
+    const trou = el.querySelector('mask rect:last-child');
+    return {
+      ecart: Math.abs(a.width - z.width) + Math.abs(a.height - z.height),
+      rx: trou.getAttribute('rx'),
+    };
+  });
+  ok(
+    cadre.ecart < 1 && cadre.rx === '50%' && (await alerte.isVisible()),
+    'ellipse : hachures sur tout le rectangle de la zone, sauf l’ellipse, et aide sous « Forme »',
+  );
+  const formes = panel.getByRole('radiogroup', { name: 'Forme' });
+  ok(
+    (await formes.getAttribute('aria-describedby')) === (await alerte.locator('..').getAttribute('id')),
+    'l’aide est reliée au choix de la forme',
+  );
+  // Poignées au-dessus des hachures : l'élément sous le centre de chaque coin est la poignée
+  ok(
+    await zone(2).evaluate((el) =>
+      [...el.querySelectorAll('.canvas-blur-handle')].every((h) => {
+        const r = h.getBoundingClientRect();
+        return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === h;
+      }),
+    ),
+    'les poignées restent au-dessus des hachures',
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/flou-coins${sfx}.png` });
+  // Rubrique repliée : l'aide reste lisible, une seule fois
+  const rubrique = panel.locator('.insp-fold');
+  await rubrique.click();
+  ok(
+    (await until(async () => (await alerte.filter({ visible: true }).count()) === 1)) &&
+      (await formes.isHidden()),
+    'rubrique repliée : l’aide sur les coins reste visible',
+  );
+  await rubrique.click();
+  // Au survol, sans sélection
+  const vu = () => coins.evaluate((el) => getComputedStyle(el).opacity);
+  await pick(0);
+  await page.mouse.move(5, 5);
+  ok(await until(async () => (await vu()) === '0'), 'zone non sélectionnée : coins sans repère');
+  await zone(2).hover();
+  ok(await until(async () => (await vu()) === '1'), 'au survol : coins hachurés sans sélection');
+  await pick(2);
   ok(
     (await zone(2).locator('.canvas-handle, [class*="handle"]').count()) >= 0 &&
       Math.abs((await zone(2).boundingBox()).width - box.width * 0.25) < 4,
@@ -139,10 +208,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await slider.focus();
   await page.keyboard.press('End');
   ok(await until(() => last().intensity === 24), 'Fin : 24 px');
-  ok(
-    /24\spx$/.test(await label()) && /blur\(24px\)/.test(await css(2, 'backdropFilter')),
-    'libellé et aperçu à 24 px',
-  );
+  ok(/24\spx$/.test(await label()) && (await until(dessine)), 'libellé et aperçu à 24 px');
   await page.keyboard.press('Home');
   ok(await until(() => last().intensity === 2), 'Début : 2 px');
   await page.keyboard.press('ArrowRight');
@@ -171,7 +237,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   );
   await panel.getByRole('radio', { name: 'Prune' }).click();
   ok(await until(() => last().tint === 'plum'), '« Prune » enregistrée');
-  ok(/rgba\(163, 25, 91, 0\.3\d*\)/.test(await css(2, 'backgroundColor')), 'aperçu : teinte à 30 %');
+  // Teinte dessinée dans l'aperçu avec le masque (couleur mesurée plus bas dans l'image publiée)
+  ok(await until(dessine), 'aperçu : teinte dessinée avec le masque');
   ok(
     // NUM-01 : « 30 % » insécable, comparé espaces ramenées à des espaces ordinaires
     (await panel.locator('#mk-tint-h').textContent()).replace(/\s/g, ' ') ===
