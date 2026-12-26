@@ -152,7 +152,6 @@ const ok = (c, l) => {
         video_duration_ms: 4000,
         video: { cuts: [], pauses: [], captions: [], frames: {} },
         element_meta: meta,
-        created_at: '2026-12-20T10:00:00Z',
       });
       if (role) s.tables.members[0].role = role;
     };
@@ -162,7 +161,7 @@ const ok = (c, l) => {
     await encart(p).waitFor();
     ok(
       plat(await encart(p).innerText()) ===
-        'Vérifiez cette vidéo Vidéo envoyée avant le 26/12 : si vous y aviez masqué une zone au bord de l’image, renvoyez-la avec l’extension à jour. J’ai vérifié cette vidéo',
+        'Vérifiez cette vidéo Vidéo envoyée avec une ancienne version de l’extension : si vous y aviez masqué une zone au bord de l’image, renvoyez-la avec l’extension à jour. J’ai vérifié cette vidéo',
       `vidéo : encart (${plat(await encart(p).innerText())})`,
     );
     await axe(p, '.vid-check', 'encart vidéo');
@@ -195,10 +194,14 @@ const ok = (c, l) => {
     );
     await p.context().close();
   }
-  {
-    const { p } = await ouvre(video({ imported: true }), 's1');
+  for (const [meta, quoi, vu] of [
+    [{ imported: true }, 'vidéo importée depuis un fichier : pas concernée', false],
+    [{ capture: { ext: '0.4.15', masks: 2 } }, 'extension à jour : pas concernée', false],
+    [{ capture: { ext: '0.4.9', masks: 2 } }, 'ancienne extension : à vérifier', true],
+  ]) {
+    const { p } = await ouvre(video(meta), 's1');
     await p.waitForTimeout(800);
-    ok((await encart(p).count()) === 0, 'vidéo importée depuis un fichier : pas concernée');
+    ok(((await encart(p).count()) === 1) === vu, quoi);
     await p.context().close();
   }
 

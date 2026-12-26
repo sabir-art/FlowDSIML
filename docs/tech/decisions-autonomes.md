@@ -4651,5 +4651,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : la page Démos ne compte que les démos en ligne ; l'encart d'une vidéo s'affiche aussi dans un brouillon. « J'ai vérifié cette
   vidéo » réutilise la vérification des images importées : même journal, effacée si la vidéo change.
 - Décidé seul : la ligne « défilement » déplie les vérifications de Publier. Repliée, personne ne la verrait. Elle ne bloque pas.
+- Vidéos (décision du chef d'orchestre) : pas de date. Le repère est `element_meta.capture.ext`, noté par l'extension à partir de la 0.4.15 ;
+  absent ou d'avant la 0.4.14, la vidéo est à vérifier. Une vidéo envoyée avec la 0.4.14 est donc signalée aussi.
 - Textes ajoutés : « Ouvrez ces démos pour vérifier leurs vidéos. » et les singuliers et variantes Sandbox.
 - Tests : `demos-a-republier`, `bandeau-recadrage`, `defilement-video-a-verifier`.

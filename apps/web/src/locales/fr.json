@@ -972,8 +972,8 @@
     },
     "videoCheck": {
       "title": "Vérifiez cette vidéo",
-      "body": "Vidéo envoyée avant le 26/12 : si vous y aviez masqué une zone au bord de l’image, renvoyez-la avec l’extension à jour.",
-      "bodyReadOnly": "Vidéo envoyée avant le 26/12 : si une zone y avait été masquée au bord de l’image, demandez à une personne qui peut modifier la démo de la vérifier.",
+      "body": "Vidéo envoyée avec une ancienne version de l’extension : si vous y aviez masqué une zone au bord de l’image, renvoyez-la avec l’extension à jour.",
+      "bodyReadOnly": "Vidéo envoyée avec une ancienne version de l’extension : si une zone y avait été masquée au bord de l’image, demandez à une personne qui peut modifier la démo de la vérifier.",
       "done": "J’ai vérifié cette vidéo"
     },
     "gdpr": {

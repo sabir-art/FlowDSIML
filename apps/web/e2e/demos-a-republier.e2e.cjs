@@ -185,7 +185,6 @@ const CADRE = { x: 0.5, y: 0, w: 0.5, h: 1 };
             demo_id: id('a', n),
             kind: 'video',
             video_path: 'x/y/z.webm',
-            created_at: '2026-12-20T10:00:00Z',
             element_meta: {},
           });
         for (const n of [1, 2]) for (const st of v(n)) st.options = {};

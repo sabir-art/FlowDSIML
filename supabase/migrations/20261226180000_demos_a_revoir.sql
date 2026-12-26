@@ -1,17 +1,24 @@
 -- Démos à revoir (spec bandeau-republier-recadrage §5 et §7) : ce que la page Démos et l'éditeur signalent à l'équipe.
 --  * crops, masks : version en ligne dont une étape garde un recadrage, ou une image masquée sous un nom d'avant la version
 --    actuelle du rendu (20261226170000). Republier la démo suffit.
---  * videos : étapes vidéo envoyées par l'extension avant la date ci-dessous et pas encore vérifiées par l'équipe
+--  * videos : étapes vidéo envoyées par une ancienne version de l'extension, pas encore vérifiées par l'équipe
 --    (element_meta.verifiedAt, 20261226130000). Une vidéo importée depuis un fichier n'est pas concernée.
 -- Lecture seule, pour tout membre de l'espace ; dossiers restreints respectés. demos_crop_to_republish reste pour les
 -- onglets ouverts avant la mise à jour. Idempotente : create or replace.
 
-/** Les vidéos envoyées par l'extension avant cette date sont à vérifier. À avancer par une nouvelle migration. */
-create or replace function private.video_check_before()
-returns timestamptz language sql immutable set search_path = '' as $$
-  select '2026-12-27T00:00:00Z'::timestamptz
+/**
+ * Vidéo envoyée par l'extension à vérifier : sans la version de l'extension (element_meta.capture.ext, notée à partir de la
+ * 0.4.15), ou avec une version d'avant la 0.4.14. Une version illisible compte comme absente.
+ */
+create or replace function private.video_to_check(p_meta jsonb)
+returns boolean language sql immutable set search_path = '' as $$
+  select coalesce(p_meta ->> 'imported', '') <> 'true'
+     and p_meta -> 'verifiedAt' is null
+     and case when p_meta #>> '{capture,ext}' ~ '^\d{1,3}(\.\d{1,3}){1,2}$'
+              then string_to_array(p_meta #>> '{capture,ext}', '.')::int[] < array[0, 4, 14]
+              else true end
 $$;
-revoke all on function private.video_check_before() from public, anon, authenticated;
+revoke all on function private.video_to_check(jsonb) from public, anon, authenticated;
 
 /** Image masquée publiée sous un nom d'avant la version actuelle du rendu. */
 create or replace function private.mask_outdated(p_blurs jsonb, p_url text)
@@ -30,9 +37,7 @@ language sql stable security definer set search_path = '' as $$
              coalesce((select array_agg(s.id order by s.position, s.created_at)
                          from public.live_steps() s
                         where s.demo_id = d.id and s.kind::text = 'video' and s.video_path is not null
-                          and s.created_at < private.video_check_before()
-                          and coalesce(s.element_meta ->> 'imported', '') <> 'true'
-                          and s.element_meta -> 'verifiedAt' is null), '{}'::uuid[]) as videos
+                          and private.video_to_check(s.element_meta)), '{}'::uuid[]) as videos
         from public.demos d
         left join public.demo_versions v on v.id = d.current_version_id and d.status = 'published'
         left join lateral (
