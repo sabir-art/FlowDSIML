@@ -4664,3 +4664,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   aux 33 caractères passés par le même masque) et leurs seuils (0,30 et 15 %) ; tailles de 14 à 96 px ; pour le
   direct, la taille retenue est la plus grande police de l'élément et de ses 60 premiers descendants.
 - Changement visible : le masque incrusté a l'aspect de pavés adoucis au lieu d'un flou continu.
+
+## Extension 0.4.17 : masquage en direct par un aplat gris (26/12, accord du chef)
+
+- L'élément masqué en direct devient un aplat gris uni (`lib/liveCover.ts` : fond gris imposé et contraste à
+  zéro), à la place du flou de la 0.4.16 (`lib/liveBlur.ts`, retiré). Toujours porté par l'attribut et la feuille
+  de style de l'extension : rien n'est écrit dans le style des éléments de la page.
+- La règle est aussi posée par le service de fond comme feuille de l'utilisateur (`scripting.insertCSS`, origine
+  « USER », permission `scripting` déjà présente) : une règle « !important » de la page ne l'emporte plus. La
+  règle posée par la barre reste, en secours.
+- Tests : `e2e/video-masque-page-forte.e2e.cjs` (parcours réel, cinq cas), `e2e/masque-lisibilite.e2e.cjs` (aplat
+  uni exigé), `e2e/video-masque.e2e.cjs` (ses contrôles attendaient un flou : ils attendent l'aplat),
+  `lib/liveCover.test.ts`.
+- Décidé seul : garder la règle de secours de la barre ; ne pas retirer la feuille de l'utilisateur à l'arrêt
+  (elle ne vise que l'attribut, retiré à l'arrêt).

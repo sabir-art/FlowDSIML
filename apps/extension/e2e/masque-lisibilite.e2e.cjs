@@ -2,7 +2,8 @@
  * Lisibilité d'un texte sous un masque, du petit au très grand (14 à 96 px), avec du vrai texte (police du
  * système, chiffres et lettres). Le vrai code est exécuté dans un vrai navigateur.
  *  1. Vidéo, masque incrusté à l'envoi (lib/videoBurn.ts) : zone au plus juste, zone plus haute, zone plus large.
- *  2. Vidéo, masquage en direct (lib/liveBlur.ts) : la règle CSS et le palier choisis pour un vrai élément de page.
+ *  2. Vidéo, masquage en direct (lib/liveCover.ts) : la règle CSS posée sur un vrai élément de page. L'élément
+ *     doit être un aplat uni (aucun écart entre ses pixels).
  * Deux mesures par cas :
  *  - ressemblance avec le texte d'origine (corrélation de l'image masquée avec l'image nette, de -1 à 1) ;
  *  - lecture : chaque caractère masqué est comparé aux 33 caractères possibles passés par le même masque, et on
@@ -105,7 +106,7 @@ const OUTILS = () => {
   await p.setContent('<!doctype html><title>banc</title><body style="margin:0;background:#fff"></body>');
   await p.addScriptTag({ content: lib('videoBurn.ts', 'Video') });
   await p.addScriptTag({ content: lib('videoMasks.ts', 'Masks') });
-  await p.addScriptTag({ content: lib('liveBlur.ts', 'Live') });
+  await p.addScriptTag({ content: lib('liveCover.ts', 'Live') });
   await p.evaluate(OUTILS);
 
   // ===== 1. Vidéo, masque incrusté =====
@@ -184,7 +185,7 @@ const OUTILS = () => {
     return out;
   }, TAILLES);
 
-  // ===== 2. Masquage en direct : un vrai élément de page, la règle CSS et le palier de lib/liveBlur.ts =====
+  // ===== 2. Masquage en direct : un vrai élément de page, la règle CSS de lib/liveCover.ts =====
   const direct = [];
   for (const px of TAILLES) {
     const n = Math.min(20, Math.floor(1000 / (px * 0.62)));
@@ -194,15 +195,14 @@ const OUTILS = () => {
         const str = texte(n, px + 1);
         const marge = 3 * px + 24;
         document.body.innerHTML =
-          `<style>${window.Live.blurCss('data-masque')}` +
+          `<style>${window.Live.coverCss('data-masque')}` +
           `.l{font:600 ${px}px monospace;color:#111;white-space:pre;line-height:1.2;display:block;margin:${marge}px;width:max-content}` +
           `.g{display:inline-block;margin-right:${marge}px}</style>` +
           `<span class="l" id="net">${str}</span>` +
           `<span class="l" id="masque"><b style="font-weight:600">${str}</b></span>` +
           // Gabarits : chaque caractère masqué seul, sur deux lignes
           `<div class="l" id="gab">${[...GLYPHS].map((ch, i) => `<span class="g" data-g="${ch}">${ch}</span>${i === 16 ? '<br><br>' : ''}`).join('')}</div>`;
-        const poser = (el) =>
-          el.setAttribute('data-masque', String(window.Live.blurStep(window.Live.largestFontPx(el))));
+        const poser = (el) => el.setAttribute('data-masque', '');
         const cible = document.getElementById('masque');
         poser(cible);
         document.querySelectorAll('.g').forEach(poser);
@@ -244,7 +244,21 @@ const OUTILS = () => {
         for (const [ch, g] of Object.entries(geo.gabarits))
           gabarits[ch] = gris(c, { x: g.x, y: g.y, w: largeur, h: geo.masque.h });
         const taille = { w: geo.net.w, h: geo.net.h };
+        // Aplat : écart entre le pixel le plus clair et le plus sombre de l'élément masqué (bord d'un pixel exclu)
+        const dedans = gris(c, {
+          x: geo.masque.x + 1,
+          y: geo.masque.y + 1,
+          w: geo.masque.w - 2,
+          h: geo.masque.h - 2,
+        });
+        let clair = 0;
+        let sombre = 255;
+        for (const v of dedans) {
+          clair = Math.max(clair, v);
+          sombre = Math.min(sombre, v);
+        }
         return {
+          ecart: clair - sombre,
           ressemblance: correlation(
             gris(c, { ...geo.net, ...taille }),
             gris(c, { ...geo.masque, ...taille }),
@@ -271,6 +285,10 @@ const OUTILS = () => {
     );
   }
   for (const m of direct) {
+    ok(
+      m.ecart === 0,
+      `masquage en direct, texte de ${m.px} px : aplat uni (écart entre pixels : ${m.ecart})`,
+    );
     ok(
       Math.abs(m.ressemblance) <= RESSEMBLANCE,
       `masquage en direct, texte de ${m.px} px (${m.force}) : ressemblance ${r2(m.ressemblance)}`,

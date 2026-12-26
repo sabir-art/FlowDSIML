@@ -13,6 +13,7 @@ import {
 } from '@/lib/unsent';
 import { externalOrigin, fromExtensionPage } from '@/lib/sender';
 import { TIMING_BUFFER } from '@/lib/liveChunks';
+import { coverCss } from '@/lib/liveCover';
 import { prefChanges, servePref } from '@/lib/pagePrefs';
 import { isConnect } from '@/lib/appConnect';
 import { receiveConnect } from '@/lib/appConnectFlow';
@@ -93,6 +94,12 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): 
         },
         args: [live],
       });
+      // Aplat des données masquées en direct, comme feuille de l'utilisateur : une règle « !important » de la
+      // page ne peut pas l'emporter (lib/liveCover.ts). Échec ignoré : la barre pose la même règle en secours.
+      if (live)
+        await browser.scripting
+          .insertCSS({ target: { tabId }, css: coverCss(), origin: 'USER' })
+          .catch(() => undefined);
     }
     if (mode === 'html') {
       // D16 : toute capture HTML est vivante (guidée comprise). L'enregistreur des réponses GET va dans le monde de la page, la barre l'écoute

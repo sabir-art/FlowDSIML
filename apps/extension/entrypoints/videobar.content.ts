@@ -6,7 +6,7 @@ import { clickedLabel } from '@/lib/typedField';
 import { INTERACTIVE } from '@/lib/labelText';
 import { maskExcerpt } from '@flowdsiml/core';
 import { scanNodes } from '@/lib/scan';
-import { blurCss, blurStep, largestFontPx } from '@/lib/liveBlur';
+import { COVER_ATTR, coverCss } from '@/lib/liveCover';
 import type { RecordingStatus, VideoBarRequest } from '@/lib/messages';
 import { MAX_MS, WARN_MS, elapsed, timer } from '@/lib/video';
 import { barCount, lang, strings } from '@/lib/i18n';
@@ -31,7 +31,7 @@ import { Info, Mic, MicOff, Volume2, VolumeX } from 'lucide';
  * Données personnelles (EXT-02 §4) : tout le document est analysé et chaque donnée repérée est suivie dans
  * le temps (positions à l'écran), pour la revue « Vérifier la vidéo ».
  *  - « Masquer en direct » activé : les données sont en plus masquées DANS LA PAGE avant d'être filmées
- *    (flou porté par l'élément, ou surlignage de la portion de texte). Ce masque est définitif.
+ *    (aplat gris porté par l'élément, ou surlignage de la portion de texte). Ce masque est définitif.
  *  - Désactivé (par défaut) : la page n'est pas touchée, l'image est brute ; les masques sont choisis à la
  *    revue et incrustés à l'envoi.
  * Les clics sont horodatés (pauses-étapes proposées).
@@ -52,15 +52,15 @@ export default defineContentScript({
     // Les données ne sont plus recouvertes par des rectangles posés au-dessus de la fenêtre : ceux-ci
     // suivaient le défilement avec une image de retard (la donnée apparaissait un instant) et
     // recouvraient tout panneau ouvert par-dessus. Le masque est porté par le contenu : l'élément est
-    // flouté par un attribut, ou la portion de texte est couverte par un surlignage CSS. Il défile donc
+    // couvert par un attribut, ou la portion de texte est couverte par un surlignage CSS. Il défile donc
     // avec son contenu, sans retard, et passe sous ce qui s'ouvre au-dessus. Tout le document est
     // analysé, pas seulement la fenêtre : ce qui arrive à l'écran en défilant est déjà masqué.
-    const MASK = 'data-fd-masked';
+    const MASK = COVER_ATTR;
     const maskStyle = document.createElement('style');
     maskStyle.setAttribute('data-fd-ui', '');
-    // La force du flou suit la taille du texte de l'élément (lib/liveBlur.ts) : valeur de l'attribut, par paliers
+    // Aplat gris uni (lib/liveCover.ts). Le service de fond pose la même règle comme feuille de l'utilisateur
     maskStyle.textContent =
-      blurCss(MASK) + '::highlight(fd-mask){color:transparent;background-color:#8f8f8f;text-shadow:none}';
+      coverCss(MASK) + '::highlight(fd-mask){color:transparent;background-color:#8f8f8f;text-shadow:none}';
     document.documentElement.appendChild(maskStyle);
     const highlight =
       typeof Highlight !== 'undefined' && typeof CSS !== 'undefined' && CSS.highlights
@@ -197,10 +197,7 @@ export default defineContentScript({
       tracked = found;
       if (LIVE) {
         for (const el of masked) if (!next.has(el)) el.removeAttribute(MASK);
-        for (const el of next) {
-          const step = String(blurStep(largestFontPx(el)));
-          if (el.getAttribute(MASK) !== step) el.setAttribute(MASK, step);
-        }
+        for (const el of next) if (!el.hasAttribute(MASK)) el.setAttribute(MASK, '');
         masked = next;
         if (highlight) {
           highlight.clear();
