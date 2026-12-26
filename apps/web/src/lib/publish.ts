@@ -130,8 +130,9 @@ export async function burnStep(
   for (const b of blurs) {
     const x = Math.floor(fx + b.x * fw);
     const y = Math.floor(fy + b.y * fh);
-    const w = Math.max(1, Math.ceil(b.w * fw));
-    const h = Math.max(1, Math.ceil(b.h * fh));
+    // Jusqu'au dernier pixel de la zone, arrondis compris
+    const w = Math.max(1, Math.ceil(fx + (b.x + b.w) * fw) - x);
+    const h = Math.max(1, Math.ceil(fy + (b.y + b.h) * fh) - y);
     const style = b.style ?? 'blur';
     const tuned = typeof b.intensity === 'number';
     ctx.save();
@@ -166,11 +167,15 @@ export async function burnStep(
     small.width = Math.max(1, Math.round(w / factor));
     small.height = Math.max(1, Math.round(h / factor));
     const sctx = small.getContext('2d')!;
+    // Vraie moyenne de chaque bloc, comme dans l'aperçu de l'éditeur
+    sctx.imageSmoothingQuality = 'high';
     sctx.drawImage(canvas, x, y, w, h, 0, 0, small.width, small.height);
     if (style === 'pixels') {
       ctx.imageSmoothingEnabled = false;
     } else {
       ctx.imageSmoothingEnabled = true;
+      // Zone remplacée d'abord, puis adoucie par le flou
+      ctx.drawImage(small, 0, 0, small.width, small.height, x, y, w, h);
       ctx.filter = tuned ? `blur(${Math.max(1, maskIntensity(b) * scale)}px)` : 'blur(6px)';
     }
     ctx.drawImage(small, 0, 0, small.width, small.height, x, y, w, h);
