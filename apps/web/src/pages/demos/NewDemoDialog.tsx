@@ -212,7 +212,7 @@ export function NewDemoDialog({
   };
   // CR-04 : au-dessus de « Dossier ». Démo HTML et Sandbox : l'extension crée la démo, le titre n'y arriverait pas
   const titleField = (
-    <label className="fd-field nd-folder">
+    <label className="fd-field nd-name">
       <span className="fd-label">{t('demos.newDemoName')}</span>
       <input
         className="fd-input"
