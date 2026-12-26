@@ -77,7 +77,8 @@ export function useMedia(wsId: string | undefined) {
       const fd = new FormData();
       fd.append(
         'file',
-        /^image\/(png|jpeg|webp)$/.test(file.type) ? await plainImage(file) : file,
+        // Fichier illisible : envoyé tel quel, la fonction media le refuse avec son message
+        /^image\/(png|jpeg|webp)$/.test(file.type) ? await plainImage(file).catch(() => file) : file,
         file.name,
       );
       fd.append('ws', wsId);
