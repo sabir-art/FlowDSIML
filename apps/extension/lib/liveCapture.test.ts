@@ -93,6 +93,26 @@ describe('Sandbox v2 : enregistrement vivant (extension)', () => {
     expect(raw.modules!.find((m) => m.url.endsWith('c.js'))!.code).toBe('export {};');
   });
 
+  it('modules : un import à la demande écrit entre accents graves est suivi (minifieurs récents), pas un gabarit', async () => {
+    // Constaté sur un tableau de bord public : `import(\`./route-x.js\`)`. Non suivi, le morceau manquait à
+    // l'enregistrement et la page vivante restait blanche à la relecture
+    const codes: Record<string, string> = {
+      'https://app.exemple.test/assets/main.js':
+        'const a=()=>import(`./route-a.js`);const b=(n)=>import(`./lang/${n}.js`);const c=()=>import(`/assets/c.js`);',
+      'https://app.exemple.test/assets/route-a.js': 'export default 1;',
+      'https://app.exemple.test/assets/c.js': 'export default 3;',
+    };
+    const getM: LiveFetch = async (url, kind) => (kind === 'js' ? (codes[url] ?? null) : get(url, kind));
+    const source = `<!doctype html><html><head><script type="module" src="/assets/main.js"></script></head><body></body></html>`;
+    const raw = (await collectLive({ source, pageUrl: PAGE, recorded: [], get: getM }))!;
+    // L'adresse calculée (`./lang/${n}.js`) n'est pas une adresse : elle n'est ni suivie ni comptée manquante
+    expect(raw.modules!.map((m) => m.url).sort()).toEqual([
+      'https://app.exemple.test/assets/c.js',
+      'https://app.exemple.test/assets/route-a.js',
+    ]);
+    expect(raw.missing ?? 0).toBe(0);
+  });
+
   it('réponses : relevées, puis lues avant l’enregistreur (sans doublon)', async () => {
     const raw = (await collectLive({
       source: SOURCE,

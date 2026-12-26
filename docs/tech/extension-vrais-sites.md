@@ -937,3 +937,21 @@ l'application. Seuls les chiffres du rapport sont lus, les images de ce passage 
 - Limites : le faux flux n'est pas une vraie image de l'onglet, donc le flou lui-même n'est pas regardé à l'image
   (seul le suivi des positions est mesuré) ; je n'ai pas vérifié une par une que les 48 données sont de vraies
   données personnelles.
+
+**0.4.12 : imports à la demande écrits entre accents graves (26 décembre).** Le dev principal a fait la part du
+lecteur (branche `claude/dev-mvp`, pas encore sur `main` au moment de cet essai). Essayé avec son lecteur en local
+et une capture de l'extension corrigée, sur le tableau de bord :
+
+- la capture embarque 80 modules au lieu de 13 (2 Mo, aucun manquant) ;
+- l'enregistrement brut, rejoué dans la coque du lecteur, affiche le tableau de bord vivant (image regardée : menu,
+  cartes de chiffres, graphique, liste des ventes), sans page d'erreur ; les seules demandes refusées sont les
+  images d'avatar du site, arrêtées par la règle de la coque ;
+- mais l'extension n'envoie pas cette page vivante : les 5 étapes partent avec la marque « page vivante non
+  envoyée », parce que le code du site contient ses données d'exemple (noms, adresses), qui sont remplacées. C'est
+  la règle existante (`lib/liveMasked.ts`), non modifiée : le visiteur voit la copie fixe, sauf si l'auteur choisit
+  de garder ces données à l'écran de vérification.
+
+Le gain de la 0.4.12 est donc pour les sites récents dont le code ne contient pas de données personnelles. À
+intégrer avec ou après la part du lecteur : seule, la capture corrigée ferait démarrer l'application sur sa page
+d'erreur. Non rejoué : les deux autres sites (ils n'utilisent pas cette écriture), et un site récent sans données
+personnelles dans son code.

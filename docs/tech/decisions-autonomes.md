@@ -4402,3 +4402,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Tests : `e2e/capture-extension-rechargee.e2e.cjs`, `e2e/envoi-refus.e2e.cjs`, `e2e/envoi-autre-espace.e2e.cjs`,
   `e2e/video-interrompue.e2e.cjs`, `e2e/verif-retirer.e2e.cjs`, `e2e/envoi-limite-etapes.e2e.cjs`,
   `lib/errorText.test.ts`, `lib/stepLimit.test.ts`. Images : `e2e/banc/echecs-captures.cjs`.
+
+## Extension 0.4.12 : imports à la demande entre accents graves (26/12)
+
+- La capture HTML suit aussi les imports écrits `` import(`./route.js`) `` (minifieurs récents), pas un gabarit
+  à compléter (`${…}`). Constaté sur un tableau de bord public : 13 modules embarqués sur 80, page vivante blanche.
+- Décidé seul : ne pas livrer cette correction avant la part du lecteur (seule, elle faisait démarrer
+  l'application sur sa page d'erreur) ; ne pas toucher à la règle qui garde la copie fixe quand le code du site
+  contient des données personnelles remplacées.
+- Test : `lib/liveCapture.test.ts`. Mesure : `docs/tech/extension-vrais-sites.md`.

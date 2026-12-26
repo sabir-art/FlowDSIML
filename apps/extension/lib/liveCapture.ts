@@ -54,14 +54,23 @@ export interface LiveRaw {
   missing: number;
 }
 
-/** Imports d'un module (statiques, à la demande, effets de bord) dont l'adresse est relative ou depuis la racine. */
+/**
+ * Imports d'un module (statiques, à la demande, effets de bord) dont l'adresse est relative ou depuis la racine.
+ * Les minifieurs récents écrivent l'import à la demande entre accents graves (`import(\`./route.js\`)`) : accepté
+ * quand c'est une adresse entière, pas un gabarit à compléter (`\${…}`).
+ */
 const IMPORT_SPEC = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)(["'])((?:\.{1,2})?\/[^"'\n]+)\1/g;
+const IMPORT_SPEC_TICK = /\bimport\s*\(\s*`((?:\.{1,2})?\/[^`\n$]+)`/g;
 
 /** Adresses absolues des modules qu'un module importe. */
 export function moduleImports(code: string, base: string): string[] {
   const out = new Set<string>();
-  for (const m of code.matchAll(IMPORT_SPEC)) {
-    const u = absUrl(m[2]!, base);
+  const specs = [
+    ...[...code.matchAll(IMPORT_SPEC)].map((m) => m[2]!),
+    ...[...code.matchAll(IMPORT_SPEC_TICK)].map((m) => m[1]!),
+  ];
+  for (const spec of specs) {
+    const u = absUrl(spec, base);
     if (/^https?:/.test(u)) out.add(u);
   }
   return [...out];
