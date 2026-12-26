@@ -1,3 +1,4 @@
+import { matchText } from '@flowdsiml/core';
 import type { Json } from '@flowdsiml/supabase-types';
 import { clipRect, mapRect, type Layout, type Rect } from './format/format';
 import { asMasks, type StepRow } from './types';
@@ -8,9 +9,11 @@ import { asMasks, type StepRow } from './types';
  *  - floutée à la capture : les pixels sont déjà remplacés ;
  *  - couverte par une zone de l'éditeur, en entier : retirer la zone la fait réapparaître ;
  *  - ignorée par l'auteur, ou sortie du cadre par un changement de format.
+ * S'y ajoutent, dans l'éditeur seulement, les boutons et liens relevés à la capture (`element_meta.targets`) dont le
+ * libellé est un nom que la détection d'alors ne voyait pas (« Élodie LEFÈVRE »).
  */
 export interface Detection {
-  /** Rang dans `element_meta.pii`. */
+  /** Rang dans `element_meta.pii` ; au-delà de la liste : rang d'un bouton ou lien relevé (`missedTargets`). */
   index: number;
   type: string;
   /** Boîte relative au cadre actuel ; null : boîte absente ou illisible, comptée mais pas montrée. */
@@ -54,11 +57,24 @@ const covers = (zone: Rect & { shape?: string }, r: Rect) =>
   zone.x + zone.w >= r.x + r.w - TOLERANCE &&
   zone.y + zone.h >= r.y + r.h - TOLERANCE;
 
+/** Boutons et liens relevés dont le libellé est un nom, hors des boîtes déjà repérées. */
+function missedTargets(step: Step): PiiEntry[] {
+  const targets = (step.element_meta as { targets?: unknown } | null)?.targets;
+  if (!Array.isArray(targets)) return [];
+  const known = entries(step).flatMap((p) => asRect(p?.rect) ?? []);
+  return (targets as Array<{ label?: unknown; rect?: unknown } | null>).flatMap((t): PiiEntry[] => {
+    const r = asRect(t?.rect);
+    if (!r || typeof t?.label !== 'string' || !matchText(t.label).some((m) => m.type === 'name')) return [];
+    const over = known.some((k) => k.x < r.x + r.w && r.x < k.x + k.w && k.y < r.y + r.h && r.y < k.y + k.h);
+    return over ? [] : [{ type: 'name', rect: r }];
+  });
+}
+
 /** Données repérées et encore lisibles sur l'étape. */
 export function openDetections(step: Step): Detection[] {
   const zones = asMasks(step.blurs);
   const layout = asLayout(step.original);
-  return entries(step).flatMap((p, index): Detection[] => {
+  return [...entries(step), ...missedTargets(step)].flatMap((p, index): Detection[] => {
     if (p?.blurred === true || p?.ignored === true) return [];
     const type = typeof p?.type === 'string' ? p.type : 'zone';
     const raw = asRect(p?.rect);
@@ -69,15 +85,20 @@ export function openDetections(step: Step): Detection[] {
   });
 }
 
-/** Détections ignorées par l'auteur : dites dans le bilan de Publier. */
-export const ignoredDetections = (step: Step) =>
-  entries(step).filter((p) => p?.blurred !== true && p?.ignored === true).length;
+/** Détections ignorées par l'auteur (leur type) : dites dans le bilan de Publier. */
+export const ignoredDetections = (step: Step): string[] =>
+  entries(step)
+    .filter((p) => p?.blurred !== true && p?.ignored === true)
+    .map((p) => (typeof p.type === 'string' ? p.type : 'zone'));
 
 /** `element_meta` avec une détection ignorée. */
 export function ignoreDetection(step: Step, index: number): Json {
   return {
     ...((step.element_meta as Record<string, unknown> | null) ?? {}),
-    pii: entries(step).map((p, i) => (i === index ? { ...p, ignored: true } : p)),
+    // Un bouton relevé rejoint la liste une fois ignoré : la base ne le compte pas non plus
+    pii: [...entries(step), ...missedTargets(step)].flatMap((p, i) =>
+      i === index ? [{ ...p, ignored: true }] : i < entries(step).length ? [p] : [],
+    ),
   } as unknown as Json;
 }
 

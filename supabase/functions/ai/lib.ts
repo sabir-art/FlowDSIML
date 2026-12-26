@@ -62,7 +62,8 @@ const STREET =
   /\b\d{1,4}(?:[ ]?(?:bis|ter))?,?[ ]+(?:rue|avenue|av\.|bd|boulevard|chemin|allée|impasse|place|route|quai|cours|square|résidence|lotissement)\b[^\n,;]{2,60}/gi;
 const POSTCODE_CITY = /\b(?:0[1-9]|[1-8]\d|9[0-8])\d{3}[ ]+[A-ZÉÈ][A-Za-zÀ-ÿ'’ -]{1,40}\b/g;
 const DATE = /\b(?:0?[1-9]|[12]\d|3[01])[/.-](?:0?[1-9]|1[0-2])[/.-](?:19|20)\d{2}\b/g;
-const FIRST_LAST = /\b[A-ZÉÈ][a-zà-ÿ]+(?:-[A-ZÉÈ][a-zà-ÿ]+)?[ ]+[A-ZÉÈ]{2,}(?:[- ][A-ZÉÈ]{2,})*\b/g;
+const FIRST_LAST =
+  /(?<![\p{L}\p{N}_])\p{Lu}\p{Ll}+(?:[-‑]\p{Lu}\p{Ll}+)*[ ]+(?:\p{Lu}['’])?\p{Lu}{2,}(?:[- ‑](?:\p{Lu}['’])?\p{Lu}{2,})*(?![\p{L}\p{N}_])/gu;
 
 const RULES: Array<[RegExp, string, ((m: RegExpExecArray) => boolean)?]> = [
   [EMAIL, 'email'],

@@ -35,17 +35,26 @@ export function securityLine(t: TFunction, statuses: HtmlSecurityStatus[]): stri
   return parts.length ? `${total} : ${parts.join(', ')}` : total;
 }
 
+/** Données dont la forme ne trompe pas : ignorées, elles restent à vérifier. */
+const SURE = ['email', 'phone', 'nir'];
+
 /**
  * Bilan RGPD d'une démo (même nombre de zones floutées que publish_demo côté serveur). Pur, testé.
  */
 export function gdprSummary(
   steps: (Pick<StepRow, 'blurs' | 'element_meta'> &
     Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta' | 'before_blurs' | 'original'>>)[],
+  /** Noms lisibles que la capture n'avait pas repérés, par étape (missedNames.ts). */
+  missed: readonly number[] = [],
 ) {
   let blurred = 0;
   let pending = 0;
   /** ED-01 : détections que l'auteur a choisi de laisser lisibles. */
   let ignored = 0;
+  /** ED-07 : première étape à revoir pour les détections ignorées. */
+  let ignoredStep: number | null = null;
+  /** ED-07 : données de forme sûre (e-mail, téléphone, numéro de sécurité sociale) ignorées : listées à part. */
+  const ignoredSure: Array<{ type: string; step: number }> = [];
   /** L17-02 / L18-03 : images importées, sans détection automatique des données personnelles. */
   let imported = 0;
   const pendingSteps: number[] = [];
@@ -73,17 +82,19 @@ export function gdprSummary(
     // Capture « Avant » d'une étape Avant / Après
     if (Array.isArray(s.before_blurs)) blurred += s.before_blurs.length;
     const pii = (s.element_meta as { pii?: Array<{ blurred?: boolean }> } | null)?.pii;
-    if (!Array.isArray(pii)) return;
-    blurred += pii.filter((p) => p?.blurred).length;
+    if (Array.isArray(pii)) blurred += pii.filter((p) => p?.blurred).length;
     // ED-01 : une donnée couverte par une zone de l'éditeur, ou ignorée par l'auteur, n'est plus en attente
-    ignored += ignoredDetections(s);
-    const off = openDetections(s).length;
+    const left = ignoredDetections(s);
+    ignored += left.length;
+    if (left.length) ignoredStep ??= i + 1;
+    for (const type of left) if (SURE.includes(type)) ignoredSure.push({ type, step: i + 1 });
+    const off = openDetections(s).length + (missed[i] ?? 0);
     if (off) {
       pending += off;
       pendingSteps.push(i + 1);
     }
   });
-  return { blurred, pending, pendingSteps, ignored, imported, aiText };
+  return { blurred, pending, pendingSteps, ignored, ignoredStep, ignoredSure, imported, aiText };
 }
 
 export type GdprSummary = ReturnType<typeof gdprSummary>;
@@ -95,6 +106,8 @@ export interface PublishPlan {
   /** null en accès par domaine (D20) : aucune case, le journal ne prétend pas qu'elle a été cochée. */
   ack: GdprAck | null;
   audience: Audience;
+  /** Étapes à revoir, telles que la fenêtre les montrait (numéros). */
+  pendingSteps: number[];
   /** Nouveau mot de passe ; null : celui déjà enregistré est gardé. */
   password: string | null;
 }
@@ -116,6 +129,7 @@ export function GdprDialog({
   onRestrict,
   onClose,
   branchWarnings = [],
+  missed,
   dataset = null,
   todo = [],
   onQuiz,
@@ -146,6 +160,8 @@ export function GdprDialog({
   onClose: () => void;
   /** L22-09 : avertissements de branchement (non bloquants), rappelés avant publication. */
   branchWarnings?: string[];
+  /** Noms lisibles que la capture n'avait pas repérés, par étape. */
+  missed?: readonly number[];
   /** L25-09 : jeu de données publié (lignes, colonnes reliées). */
   dataset?: { rows: number; columns: number } | null;
   /** L38-5 : contenu à compléter (avertissement, la publication reste possible). */
@@ -218,7 +234,7 @@ export function GdprDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- à l'ouverture seulement
   }, [open]);
 
-  const sum = gdprSummary(steps);
+  const sum = gdprSummary(steps, missed);
   // L49 §3 : pages HTML analysées (information, ne bloque pas la publication)
   const scanned = steps.flatMap((s) => {
     const r = s.kind === 'html' && s.html_meta ? stepSecurity({ html_meta: s.html_meta }) : null;
@@ -256,6 +272,7 @@ export function GdprDialog({
     onConfirm({
       ack: audience === 'domain' ? null : { reviewed: true, fictional: true },
       audience,
+      pendingSteps: sum.pendingSteps,
       password: audience === 'password' && password ? password : null,
     });
   };

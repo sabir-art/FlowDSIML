@@ -4285,3 +4285,78 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - `security definer` : les membres n'ont pas le droit d'écrire `demos.updated_at`. Une seule écriture par transaction.
 - Pas de rattrapage des démos existantes : leur date reste celle d'avant.
 - Tests : `contenu_date_la_demo.test.sql`, `e2e/statut-modifiee.e2e.cjs`.
+
+## Page vivante vide ou cassée : retour à la copie fixe (25/12, demande du chef)
+
+- Avant, le lecteur jugeait une page vivante sur le texte présent dans son document, une fois. Quatre cas laissaient un écran
+  blanc : écran effacé quand un morceau de l'application manque, texte présent mais invisible, écran de peu de mots, page
+  vidée après un clic.
+- Maintenant, la page dit aussi si elle montre quelque chose (`LIVE_VISIBLE`). Vide, elle n'est pas montrée.
+- Décidé seul : une fois affichée, elle est surveillée chaque seconde. Vide deux fois de suite, même après un clic du visiteur,
+  la copie fixe la remplace, sans message (la ligne de `vivant-repli.md` §3 suffit). Le focus reste dans la page. La ligne
+  n'est annoncée aux lecteurs d'écran qu'une fois par visite (demande UX).
+- Décidé seul : une erreur qui remplace l'écran dans les 6 s, avant tout geste du visiteur, donne aussi la copie fixe. Après un
+  geste, un texte différent est normal : seul l'écran vide compte.
+- La vérification de l'éditeur (`liveCheck`) suit la même règle.
+- Tests : `e2e/vivant-vide.e2e.cjs` (aussi Firefox et WebKit en CI), `liveHealth.test.ts`.
+
+## Page vivante : ses ressources viennent de la capture (25/12, demande du chef)
+
+- Les données ne sortaient déjà plus. Styles, images, polices, médias et préchargements non plus maintenant (`LIVE_CSP`,
+  `liveShell.ts`). La copie fixe ne demandait déjà rien.
+- Les scripts : section suivante.
+- Coût mesuré sur neuf vrais sites, premier écran, dans le vrai lecteur : un seul passe de la version vivante à sa copie fixe.
+- Les liaisons directes entre navigateurs (WebRTC) sont retirées, comme les autres canaux d'envoi.
+- Test : `e2e/vivant-reseau.e2e.cjs`. Il attendait que styles et images soient demandés au site ; il vérifie maintenant l'inverse.
+
+## Page vivante : aucun script demandé au site (25/12, décision du chef)
+
+- **À confirmer par le propriétaire au retour (lien avec D16).** Tous les scripts de la capture s'exécutent toujours, dans
+  l'iframe isolée. Un script absent de la capture n'est plus cherché sur le site d'origine : une relecture ne demande rien.
+- Un geste qui attend un tel script ne laisse pas l'écran figé : la copie fixe de l'étape prend la place (`liveStuck.ts`).
+- Décidé seul : ne comptent que les scripts du site (même origine, ou dossier d'un script capturé), jamais ceux d'un tiers
+  (mesure d'audience). Si la page change d'adresse dans la seconde et demie, elle suit son chemin.
+- Décidé seul, après mesure : quand il manque un script du site, un bouton sans aucun effet donne aussi la copie fixe. Sans
+  cela, Docusaurus restait affiché avec des boutons morts.
+- Mesuré après un clic, dans le vrai lecteur : Saleor (menus, panier) et MDN (menus) répondent, sans rien demander au site ;
+  Docusaurus passe à la copie fixe.
+- Tests : `e2e/vivant-reseau.e2e.cjs`, `e2e/vivant-vide.e2e.cjs` (cas 8 à 10).
+
+## Détection des noms : faux noms techniques, noms accentués (25/12, demande du chef)
+
+- « Any JSX », « Using ESM » ne sont plus pris pour des noms : sigles ajoutés (second mot), courte liste de mots courants
+  anglais et français (premier mot). La liste ne touche que la forme « Prénom NOM » ; sous un libellé « Nom », rien ne change.
+- Décidé seul : aucun mot qui soit aussi un prénom (An, My, Can, Will, May, Son).
+- Trouvé en écrivant le test : les noms accentués ou à apostrophe (« Élodie LEFÈVRE », « Zoé D’ALMEIDA ») n'étaient pas
+  repérés, ou l'étaient à moitié. Le motif couvre maintenant toutes les lettres. La détection monte, elle ne baisse pas.
+- Même motif dans l'extension et l'éditeur (`packages/core`), et dans la copie des fonctions IA
+  (`check-parite-regles.mjs`).
+
+## Publier : noms oubliés dans les démos d'avant (25/12, demande du chef)
+
+- Le bilan ne relisait que les repères posés à la capture. Il relit maintenant les pages HTML, le titre et les bulles de
+  chaque étape (`missedNames.ts`), et les boutons ou liens relevés dans les captures image (`detections.ts`).
+- Décidé seul : seuls les noms que l'ancienne détection ne voyait pas sont redits. Un nom déjà repéré, puis gardé exprès par
+  l'auteur, ne revient pas à chaque publication.
+- Limite : dans une capture image, un nom écrit hors d'un bouton ou d'un lien ne se retrouve pas (il n'y a que des pixels).
+- Le bilan gardé à la publication suit la fenêtre (accord du chef, migration `20261225190000`). La base n'a pas le texte des
+  pages : la fenêtre lui envoie les numéros des étapes à revoir, jamais un nom ; la base les ajoute aux siens.
+- Tests : `missedNames.test.ts`, `detections.test.ts`, `e2e/donnees-reperees.e2e.cjs` (partie 4),
+  `bilan_noms_oublies.test.sql`.
+
+## Page vivante : passage à la copie fixe sans écran blanc (25/12, demande UX)
+
+- La page vivante reste affichée le temps que la copie fixe se charge (3 s au plus) ; la ligne arrive en même temps qu'elle.
+- Test : `e2e/vivant-vide.e2e.cjs`, « aucun instant sans page affichée ». `SHOTS_DIR` : une capture par cas.
+
+## ED-07 : « Ignorer » un nom d'une page HTML (25/12, demande UX)
+
+- La page dit où sont les noms (`frameNames.ts`) ; l'éditeur pose le contour et l'étiquette par-dessus (`HtmlDetections.tsx`,
+  même composant que les captures : `DetectMark.tsx`).
+- Décidé seul : un nom ignoré est rangé avec les détections de l'étape (`element_meta.pii`), par une empreinte, jamais le nom.
+  La base le compte donc déjà dans son bilan, sans migration. Un texte modifié donne une autre empreinte : il redevient à vérifier.
+- Décidé seul : « Ignorer » vaut pour toutes les places du même nom dans l'étape.
+- Décidé seul : après « Masquer » ou « Ignorer », le focus va à l'étiquette suivante ou au panneau, jamais dans la page : Ctrl Z n'y
+  atteint pas l'éditeur.
+- Limite : une empreinte dont le texte a changé reste comptée comme ignorée dans le nombre du bilan.
+- Tests : `e2e/donnees-reperees.e2e.cjs` (parties 6 et 7), `missedNames.test.ts`, `GdprDialog.test.ts`.

@@ -46,6 +46,12 @@ insert into public.variables (workspace_id, key, label, default_value) values
 insert into public.quiz_questions (workspace_id, demo_id, prompt) values
   ((select ws from ctx), '00000000-0000-0000-0000-0000000090d2', 'Question ?');
 
+-- Ajouter une étape date la démo (20261225180000) : « Paie » avait la même date qu'« Accueil », ordre au hasard. Sa date revient
+-- à une heure plus tôt.
+select set_config('tutoclick.updated_at', (now() - interval '1 hour')::text, true);
+update public.demos set title = title where id = '00000000-0000-0000-0000-0000000090d1';
+select set_config('tutoclick.updated_at', '', true);
+
 -- ===== Administrateur, avant restriction : même contenu que les lectures directes =====
 select pg_temp.login('00000000-0000-0000-0000-0000000090a1');
 create temp table h1 as select public.dashboard_home((select ws from ctx)) as j;

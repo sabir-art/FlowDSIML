@@ -23,7 +23,15 @@ import { dataBlock } from './liveData';
 import { LIVE_CHUNKS, type LiveChunk } from './liveChunks';
 import { LIVE_FRAMES, type LiveFrameDoc } from './liveFrames';
 import { LIVE_IDB } from './liveIdb';
-import { LIVE_CHILD_DELAY, LIVE_HEALTH_DELAY, LIVE_HEALTH_EVERY, LIVE_TEXT_MAX } from './liveHealth';
+import { LIVE_STUCK } from './liveStuck';
+import {
+  LIVE_CHILD_DELAY,
+  LIVE_HEALTH_DELAY,
+  LIVE_HEALTH_EVERY,
+  LIVE_TEXT_MAX,
+  LIVE_BLANK_EVERY,
+  LIVE_VISIBLE,
+} from './liveHealth';
 
 /** Script de la page. Dans le HTML, sa place est marquée par <script data-fd-script="id"></script>. */
 export interface LiveScript {
@@ -206,7 +214,14 @@ export const LIVE_SHIM = `(function () {
   Inert.prototype.close = function () { this.readyState = 3; var ev = new Event('close'); if (typeof this.onclose === 'function') this.onclose(ev); this.dispatchEvent(ev); };
   W.WebSocket = Inert;
   // Autres canaux d'envoi du navigateur : retirés, une page qui les teste prend son repli
-  try { delete W.WebTransport; delete W.fetchLater; } catch (e) {}
+  try { delete W.WebTransport; delete W.fetchLater; delete W.RTCPeerConnection; delete W.webkitRTCPeerConnection; } catch (e) {}
+  // Pages et fichiers demandés d'avance au site : sans objet ici, et les règles de la coque ne les couvrent pas
+  if (typeof HTMLLinkElement !== 'undefined') {
+    var LP = HTMLLinkElement.prototype, relD = Object.getOwnPropertyDescriptor(LP, 'rel'), lset = LP.setAttribute;
+    var calm = function (v) { return /\\b(preconnect|dns-prefetch|prefetch|prerender|modulepreload)\\b/i.test(String(v)) ? 'x-' + v : v; };
+    if (relD && relD.set) Object.defineProperty(LP, 'rel', { configurable: true, enumerable: true, get: relD.get, set: function (v) { relD.set.call(this, calm(v)); } });
+    LP.setAttribute = function (k, v) { return lset.call(this, k, String(k).toLowerCase() === 'rel' ? calm(v) : v); };
+  }
   function beacon() { stats.writes++; report(); return true; }
   try { Object.defineProperty(Navigator.prototype, 'sendBeacon', { configurable: true, value: beacon }); } catch (e) {}
   // Worker : son réseau est hors de la couche (une écriture y passerait) ; inerte, il ne répond jamais
@@ -263,11 +278,13 @@ export const LIVE_SHIM = `(function () {
   // lecteur montre alors la copie fixe. Mesure envoyée toutes les ${LIVE_HEALTH_EVERY} ms jusqu'à ${LIVE_HEALTH_DELAY} ms
   // après le chargement (last : la dernière) ; away : la page a quitté son adresse sans action du visiteur.
   var touched = false, away = false, startPath = here.pathname;
-  function touch() { touched = true; }
+  // Geste qui attend un script du site absent de la capture : le lecteur montre la copie fixe (liveStuck.ts)
+  var stuck = (${LIVE_STUCK})(abs, (D.chunks || []).concat(D.modules || []).map(function (c) { return c.url; }), here.origin, function () { post({ t: 'stuck' }); });
+  function touch() { touched = true; stuck.touch(); }
   W.addEventListener('pointerdown', touch, true);
   W.addEventListener('keydown', touch, true);
   function leaving(u) { if (touched) return; var x = abs(u); if (x && x.pathname !== startPath) away = true; }
-  var healthAt = 0;
+  var healthAt = 0, visible = ${LIVE_VISIBLE}, blanks = 0;
   function health() {
     healthAt += ${LIVE_HEALTH_EVERY};
     var last = healthAt >= ${LIVE_HEALTH_DELAY};
@@ -279,7 +296,7 @@ export const LIVE_SHIM = `(function () {
         if (!(n.parentNode && skip[n.parentNode.nodeName])) txt += ' ' + n.nodeValue;
     } catch (e) {}
     var n = notes();
-    post({ t: 'health', away: away, login: !!document.querySelector('input[type=password]'), text: txt.slice(0, ${LIVE_TEXT_MAX}), last: last, notes: n.notes, videos: n.videos });
+    post({ t: 'health', away: away, login: !!document.querySelector('input[type=password]'), text: txt.slice(0, ${LIVE_TEXT_MAX}), last: last, blank: !visible(), touched: touched, notes: n.notes, videos: n.videos });
     if (!last) setTimeout(health, ${LIVE_HEALTH_EVERY});
   }
   // Cadre capturé qui a une copie fixe : vide après le même délai, la page mère la montre (liveFrames.ts)
@@ -289,11 +306,14 @@ export const LIVE_SHIM = `(function () {
       P.postMessage({ fd: 1, t: 'empty' }, '*');
   }, ${LIVE_CHILD_DELAY});
   if (!D.child) setTimeout(health, ${LIVE_HEALTH_EVERY});
+  // Écran vide deux contrôles de suite, même après un clic du visiteur : le lecteur montre la copie fixe
+  if (!D.child) setInterval(function () { blanks = visible() ? 0 : blanks + 1; if (blanks === 2) post({ t: 'blank' }); }, ${LIVE_BLANK_EVERY});
 
   // ----- Navigation virtuelle -----
   function go(u, method) {
     var x = abs(u);
     if (!x) return;
+    stuck.leave();
     // auto : sans action du visiteur (redirection au chargement), le lecteur n'affiche pas « Aucun lien »
     var auto = !touched;
     leaving(x.href);
@@ -359,6 +379,7 @@ export const LIVE_SHIM = `(function () {
   // s'exécute déjà : le navigateur ne recharge rien.
   W.__fdOwnSrc = function (u) {
     var el = document.currentScript, x = abs(u);
+    stuck.own(u);
     if (el && x) Element.prototype.setAttribute.call(el, 'src', x.origin === here.origin ? x.pathname + x.search : x.href);
   };
   // Fenêtre vue par les scripts de la page : la vraie, sauf location (virtuelle) ; ses méthodes natives restent

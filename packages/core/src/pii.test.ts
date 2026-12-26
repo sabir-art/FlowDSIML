@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { autocompleteType, inlineLabelValue, labelType, maskExcerpt, matchText } from './pii';
+import { autocompleteType, inlineLabelValue, labelType, maskExcerpt, matchText, plausibleValue } from './pii';
 
 /** Données entièrement fictives. */
 const types = (t: string, ctx = '') => matchText(t, ctx).map((m) => [m.type, t.slice(m.start, m.end)]);
@@ -57,6 +57,57 @@ describe('détection de données personnelles', () => {
     expect(types('Contact : Lucie MARTIN')).toEqual([['name', 'Lucie MARTIN']]);
     // Un nom de famille qui ressemble à un sigle connu reste écarté seulement s'il en est un exactement
     expect(types('Paul DOMINGO')).toEqual([['name', 'Paul DOMINGO']]);
+  });
+  it('faux noms : mot courant ou sigle d’outil de développement (« Any JSX », « Using ESM »)', () => {
+    for (const t of [
+      ...['Any JSX', 'Using ESM', 'Using TSX', 'Avec MDX', 'Virtual JSX', 'Rendu SSR'],
+      ...[
+        'All FILES',
+        'New RELEASE',
+        'The GUIDE',
+        'Le GUIDE',
+        'La LISTE',
+        'Les PAGES',
+        'Ces PAGES',
+        'Your ACCOUNT',
+      ],
+    ])
+      expect(types(t), t).toEqual([]);
+    // Le mot courant n'écarte que lui : le nom qui suit reste repéré
+    expect(types('Using ESM, par Camille DURAND')).toEqual([['name', 'Camille DURAND']]);
+    expect(types('Any JSX Marie DUPONT')).toEqual([['name', 'Marie DUPONT']]);
+    // Libellé explicite : la valeur reste un nom, même si son premier mot est courant
+    expect(plausibleValue('name', 'Any Dupont')).toBe(true);
+  });
+  it('vrais noms (fictifs) : tous repérés, en entier, composés et accents compris', () => {
+    for (const n of [
+      ...[
+        'Marie DUPONT',
+        'Jean MARTIN',
+        'Paul DOMINGO',
+        'Minh LE',
+        'My TRAN',
+        'An NGUYEN',
+        'Will SMITH',
+        'Can YILMAZ',
+      ],
+      ...['Jean-Pierre LE GOFF', 'Anne-Laure DE LA TOUR', 'Lucie MARTIN-PETIT', 'Marie-Anne-Lise ROY'],
+      ...[
+        'Élodie LEFÈVRE',
+        'Marie ANDRÉ',
+        'Noël GARÇON',
+        'Éric ÇELIK',
+        'François MÜLLER',
+        'Hélène BENOÎT-ROY',
+      ],
+      ...['Zoé D’ALMEIDA', "Paul O'BRIEN", 'Aïcha BEN-SAÏD', 'Ömer ŞAHIN'],
+    ])
+      for (const [avant, apres] of [
+        ['', ''],
+        ['Suivi par ', ', le lundi'],
+        ['(', ')'],
+      ])
+        expect(types(`${avant}${n}${apres}`), n).toEqual([['name', n]]);
   });
   it('nom : Prénom + NOM', () => {
     expect(types('Suivi par Camille DURAND')).toEqual([['name', 'Camille DURAND']]);

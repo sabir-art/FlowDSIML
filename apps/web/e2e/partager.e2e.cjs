@@ -9,6 +9,7 @@
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { jusqua } = require('./_calme.cjs');
 const { choisi, choisir, choixDe } = require('./_select.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
@@ -388,7 +389,11 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
         );
         await on.check({ force: true });
         await pg.getByLabel('Titre', { exact: true }).waitFor();
-        ok(state.tables.demo_pages?.[0]?.enabled === true, 'Page de la démo : activation enregistrée');
+        // Les champs s'ouvrent dès l'appui, avant que l'enregistrement parte
+        ok(
+          await jusqua(() => state.tables.demo_pages?.[0]?.enabled === true),
+          'Page de la démo : activation enregistrée',
+        );
         const addr = await pg.getByRole('textbox', { name: 'Adresse de la page' }).inputValue();
         ok(
           /#\/p\//.test(addr) &&
