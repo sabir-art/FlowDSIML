@@ -87,3 +87,17 @@ Le même texte sur les deux écrans (captures d'écran et copie HTML) :
   2. « Choisir un autre espace » n'est proposé que pour une démo pas encore créée ;
   3. les deux textes sur les captures HTML refusées par l'espace choisi sont validés. « Choisissez un autre espace. » n'apparaît que s'il en existe un autre ; sinon, le texte finit par « Demandez l'accès à un administrateur de l'espace. ».
 - **Validation :** quand la CI de f76ed65d8 sera verte. D4 et D5 suivront avec le lot (c).
+
+## Recette UX de la 0.4.9 jusqu'à d057f555 (26/12, priorité du chef)
+
+- **D1, D2, D3 (avec « Choisir un autre espace ») et D6 : validés côté UX.**
+  - EC-01 est corrigé : « Envoyer » reste inactif tant que la session n'est pas rétablie, puis devient « Reprendre l'envoi ». Vu en clair, à l'écran de vérification HTML.
+  - La fin du texte « captures HTML refusées » dépend bien des autres espaces disponibles.
+- **D4 et D5 :** textes provisoires, en attente du lot (c). Ils ne bloquent pas la 0.4.9 : un message existe et rien n'est perdu.
+- **Vidéo interrompue :**
+  - la carte « Une capture n'a pas été envoyée · Vidéo » est conforme ;
+  - le texte du bandeau est validé tel quel : « Un enregistrement vidéo a été interrompu et n'a pas pu être récupéré. Relancez l'enregistrement. » (ambre, role=status, affiché une fois) ;
+  - aucun banc ne montre encore ce bandeau en image. Une image est demandée, mais ce n'est pas bloquant.
+- **Capture guidée :** pas de bouton « Retirer », car les étapes suivantes seraient décalées. Accepté.
+  - Pour D5 en capture guidée, le texte devient : « L'étape 3 est trop lourde pour être envoyée (12 Mo, 10 Mo au plus). Refaites sa capture : les autres étapes restent dans ce navigateur. », avec « Refaire la capture de l'étape 3 » si c'est possible. Sinon, le dev le dit.
+- **Validation finale :** quand la CI de d057f555 sera verte.
