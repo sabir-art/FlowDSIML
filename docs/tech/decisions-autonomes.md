@@ -4663,7 +4663,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Zone dont la forme n'est pas le rectangle, sélectionnée ou survolée : son rectangle en pointillé et des hachures sur les coins, dans
   l'éditeur seulement (`MaskCorners.tsx`). Aide grise « Les coins hors de la forme ne sont pas masqués. » sous le choix de la forme, et sous la
   rubrique quand elle est repliée (texte et présentation de l'UX).
-- Décidé seul : « Le texte est toujours caché… » ne s'affiche que pour le rectangle, seul cas où c'est vrai de toute la zone.
 - Déjà en place, vérifié par `detections.test.ts` et `detections_couvertes.test.sql` : une ellipse posée sur une donnée détectée ne la compte
   pas comme masquée. La zone posée par la détection est un rectangle.
 - Test : `flou-style.e2e.cjs`.

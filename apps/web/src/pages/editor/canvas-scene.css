@@ -42,7 +42,12 @@
 .canvas-mask-corners__under {
   fill: var(--fd-color-surface);
 }
+/* Autour de la zone, pas dessus : une zone de quelques pixels de haut garde ses coins visibles */
 .canvas-mask-corners__box {
+  x: -2px;
+  y: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
   fill: none;
   stroke: var(--fd-color-text-muted);
   stroke-width: 4;

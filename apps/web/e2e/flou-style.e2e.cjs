@@ -110,7 +110,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   // Forme. Hors du rectangle : coins hachurés sur la capture, aide sous « Forme », gardée quand la rubrique est repliée
   const coins = zone(2).locator('.canvas-mask-corners');
   const alerte = panel.getByText('Les coins hors de la forme ne sont pas masqués.');
-  const toujours = panel.getByText('Le texte est toujours caché');
+  const toujours = panel.getByText('Dans la forme, le texte est toujours caché');
   ok(
     (await coins.count()) === 0 && (await alerte.count()) === 0 && (await toujours.isVisible()),
     'rectangle : ni coins hachurés ni aide sur les coins',
@@ -118,15 +118,15 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   const aide = await panel.getByRole('slider', { name: /Intensité/ }).getAttribute('aria-describedby');
   ok(
     ((await page.locator(`#${aide}`).textContent()) || '').replace(/\s/g, ' ') ===
-      'Le texte est toujours caché : l’intensité règle l’aspect du masque.' &&
+      'Dans la forme, le texte est toujours caché : l’intensité règle l’aspect du masque.' &&
       (await page.locator(`#${aide}`).evaluate((el) => getComputedStyle(el).fontSize)) === '12px',
     `aide sous le curseur, liée au curseur (${aide}, ${await page.locator(`#${aide}`).evaluate((el) => `${el.textContent} · ${getComputedStyle(el).fontSize}`)})`,
   );
   await panel.getByRole('radio', { name: 'Arrondi' }).click();
   ok(
     (await until(async () => (await coins.count()) === 1 && (await alerte.isVisible()))) &&
-      (await toujours.count()) === 0,
-    'arrondi : coins hachurés, « Les coins hors de la forme ne sont pas masqués. », plus « toujours caché »',
+      (await toujours.isVisible()),
+    'arrondi : coins hachurés, « Les coins hors de la forme ne sont pas masqués. », l’aide de l’intensité reste',
   );
   ok(await until(() => last().shape === 'rounded'), '« Arrondi » enregistré');
   // Le navigateur rend le rayon en pourcentages de la zone : on le ramène en pixels

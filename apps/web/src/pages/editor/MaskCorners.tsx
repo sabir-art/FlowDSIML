@@ -27,9 +27,9 @@ export function MaskCorners({ radius }: { radius: string }) {
         </mask>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${id}h)`} mask={`url(#${id}m)`} />
-      <rect className="canvas-mask-corners__box" width="100%" height="100%" />
-      <rect className="canvas-mask-corners__box" width="100%" height="100%" />
-      <rect className="canvas-mask-corners__box" width="100%" height="100%" />
+      <rect className="canvas-mask-corners__box" />
+      <rect className="canvas-mask-corners__box" />
+      <rect className="canvas-mask-corners__box" />
     </svg>
   );
 }

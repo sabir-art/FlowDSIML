@@ -1468,7 +1468,7 @@
       "pixels": "Pixels",
       "solid": "Masque",
       "intensity": "Intensité",
-      "intensityHelp": "Le texte est toujours caché : l’intensité règle l’aspect du masque.",
+      "intensityHelp": "Dans la forme, le texte est toujours caché : l’intensité règle l’aspect du masque.",
       "cornersHelp": "Les coins hors de la forme ne sont pas masqués.",
       "intensityValue": "Intensité, valeur",
       "applyTo": "Appliquer à",

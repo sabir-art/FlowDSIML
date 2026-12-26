@@ -214,7 +214,7 @@ export function BlurPanel({
               </span>
               <Slider
                 aria-labelledby="mk-int"
-                aria-describedby={shape === 'rect' ? 'mk-int-h' : undefined}
+                aria-describedby="mk-int-h"
                 min={MASK_INTENSITY.min}
                 max={MASK_INTENSITY.max}
                 value={intensity}
@@ -226,12 +226,9 @@ export function BlurPanel({
                 {unit(intensity, 'px')}
               </span>
             </div>
-            {/* Vrai du rectangle seulement : les autres formes laissent voir leurs coins (aide sous « Forme ») */}
-            {shape === 'rect' && (
-              <p className="insp-slide-help" id="mk-int-h">
-                {t('editor.blur.intensityHelp')}
-              </p>
-            )}
+            <p className="insp-slide-help" id="mk-int-h">
+              {t('editor.blur.intensityHelp')}
+            </p>
           </>
         )}
         {style === 'solid' && (
