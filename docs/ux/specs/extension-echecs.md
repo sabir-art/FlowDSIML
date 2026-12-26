@@ -101,3 +101,17 @@ Le même texte sur les deux écrans (captures d'écran et copie HTML) :
 - **Capture guidée :** pas de bouton « Retirer », car les étapes suivantes seraient décalées. Accepté.
   - Pour D5 en capture guidée, le texte devient : « L'étape 3 est trop lourde pour être envoyée (12 Mo, 10 Mo au plus). Refaites sa capture : les autres étapes restent dans ce navigateur. », avec « Refaire la capture de l'étape 3 » si c'est possible. Sinon, le dev le dit.
 - **Validation finale :** quand la CI de d057f555 sera verte.
+
+## Recette du lot (c) — 2625c7ae / 596cf401 (26/12, priorité du chef)
+
+- **Banc :** verif-retirer (12) et envoi-limite-etapes (12) passent. J'ai relu le banc echecs-captures (D4 avant l'envoi, D4 en cours d'envoi, D5, « Retirer »), en clair et en sombre.
+- **« Retirer » : conforme.**
+  - Le bouton est dans la liste, le toast dit « Capture 2 retirée · Annuler », et les captures sont renumérotées.
+  - Le bouton est inactif sur la dernière capture.
+- **D4 : conforme.**
+  - Avant l'envoi : « Votre offre permet 1 étape par démo, cette capture en a 2. Retirez 1 étape, puis envoyez… » ;
+  - « Encore 1 étape à retirer » s'affiche à côté des boutons, et l'envoi reste inactif.
+- **D5 : conforme**, avec le lien « Aller à l'étape 1 ». La taille n'est pas affichée quand elle n'est pas connue, comme prévu.
+- **Ne bloquent pas la 0.4.9, à faire dans le lot suivant (P3) :**
+  - **EC-02 :** D5 dit « Supprimez-la », mais le bouton s'appelle « Retirer ». Le texte devient « Retirez-la, puis renvoyez : les autres étapes restent dans ce navigateur. ».
+  - **EC-03 :** avec une étape trop lourde, « Flouter et envoyer » reste actif, alors que l'envoi échouera de nouveau. Il doit être inactif, avec la raison en aria-describedby, jusqu'à ce que l'étape soit retirée, si la taille est connue côté extension.
