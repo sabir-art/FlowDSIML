@@ -4555,3 +4555,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : deux passes à la capture des modules (ceux du démarrage d'abord, ceux chargés à la demande
   ensuite), pour que la limite de 200 scripts n'écarte jamais le démarrage.
 - Test : `lib/liveCapture.test.ts`. Mesure : `docs/tech/extension-vrais-sites.md`.
+
+## Démos à republier et responsable d'équipe (26/12)
+
+- Démos à republier : une lecture en échec n'affiche rien (pas de bandeau d'erreur) ; le bandeau de l'éditeur reste.
+- RE-01 : sous 640 px, les en-têtes qui trient deviennent un menu « Trier par », comme dans l'onglet Démos d'Analytics. Une ligne sans score
+  au quiz ne montre pas de tiret.
+- RE-01 : le tri par nom suit l'alphabet français (« Léa » avant « Louis »), aussi sur ordinateur.

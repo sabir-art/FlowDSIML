@@ -1,0 +1,238 @@
+/**
+ * Démos en ligne qui montrent encore des parties recadrées (spec bandeau-republier-recadrage §5) : bandeau et fenêtre
+ * « Démos à republier » de la page Démos, « Republier », « Plus tard », sans le droit de publier, page Sandbox, 390 px.
+ * Données fictives. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/demos-a-republier.e2e.cjs
+ */
+require('./_delai.cjs');
+const { chromium } = require('playwright');
+const { AxeBuilder } = require('@axe-core/playwright');
+const { install, seed } = require('./fake-supabase.cjs');
+const { themedContext, sfx } = require('./_theme.cjs');
+const { demosPretes } = require('./_demos.cjs');
+const { jusqua } = require('./_calme.cjs');
+const APP = process.env.APP_URL || 'http://localhost:5173';
+const SHOTS = process.env.SHOTS_DIR;
+
+const plat = (s) =>
+  String(s ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
+const ok = (c, l) => {
+  console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
+  if (!c) process.exitCode = 1;
+};
+const CADRE = { x: 0.5, y: 0, w: 0.5, h: 1 };
+
+(async () => {
+  const b = await chromium.launch();
+  const errors = [];
+  /** Deux démos et un Sandbox concernés, une démo publiée sans recadrage, une démo recadrée jamais publiée. */
+  const ouvre = async (width, prepare) => {
+    const s = seed();
+    const t = s.tables;
+    const base = t.demos[0];
+    const publiee = (n, title, recadrees, kind = 'guided', extra = {}) => {
+      const id = `0b5c1f0e-0000-4000-8000-0000000000a${n}`;
+      const version = `0b5c1f0e-0000-4000-8000-0000000000b${n}`;
+      t.demos.push({ ...base, id, title, kind, status: 'published', current_version_id: version, ...extra });
+      t.demo_versions.push({
+        id: version,
+        demo_id: id,
+        workspace_id: base.workspace_id,
+        number: 1,
+        published_at: '2026-12-12T10:00:00Z',
+        manifest: {
+          steps: Array.from({ length: 3 }, (_, i) => ({
+            id: `e${i}`,
+            title: `Écran ${i + 1}`,
+            options: i < recadrees ? { crop: CADRE } : {},
+          })),
+        },
+      });
+      for (const st of t.steps.filter((x) => x.demo_id === base.id))
+        t.steps.push({ ...st, id: st.id.replace(/.$/, `${n}`).replace(/^./, 'c'), demo_id: id });
+    };
+    publiee(1, 'Accueil des usagers', 2);
+    publiee(2, 'Agenda partagé', 1);
+    publiee(3, 'Démo sans recadrage', 0);
+    publiee(4, 'Bac à sable métier', 1, 'sandbox');
+    prepare?.(s);
+    const ctx = await themedContext(b, { viewport: { width, height: 900 }, locale: 'fr-FR' });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    await install(p, s);
+    await p.goto(`${APP}/#/`);
+    await demosPretes(p);
+    return { p, s };
+  };
+  const photo = async (p, nom) => {
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/republier-${nom}${sfx}.png` });
+  };
+  const axe = async (p, quoi) => {
+    const r = await new AxeBuilder({ page: p })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    ok(
+      !r.violations.length,
+      `${quoi} : axe à 0 (${r.violations.map((v) => `${v.id} ${v.nodes[0]?.target}`)})`,
+    );
+  };
+  const bandeau = (p) => p.locator('.rep-band');
+  const fenetre = (p) => p.getByRole('dialog', { name: 'Démos à republier' });
+
+  // ===== 1 et 2 : bandeau, fenêtre, republier =====
+  {
+    const { p, s } = await ouvre(1440);
+    await bandeau(p).waitFor();
+    const texte = plat(await bandeau(p).innerText());
+    ok(
+      texte.includes('2 démos en ligne montrent encore des parties recadrées') &&
+        texte.includes('peut voir ce que vous avez coupé. Republiez ces démos') &&
+        (await bandeau(p).getAttribute('role')) === 'status',
+      `bandeau : 2 démos, le risque et quoi faire (${texte})`,
+    );
+    await axe(p, 'page Démos, bandeau');
+    await photo(p, 'bandeau');
+    await p
+      .locator('.list-toolbar')
+      .getByRole('button', { name: /^Brouillons/ })
+      .click();
+    ok(
+      plat(await bandeau(p).innerText()).startsWith('2 démos'),
+      'filtre « Brouillons » : le compte ne change pas',
+    );
+    await bandeau(p).getByRole('button', { name: 'Voir les 2 démos' }).click();
+    await fenetre(p).waitFor();
+    const lignes = (await fenetre(p).locator('li').allInnerTexts()).map(plat);
+    ok(
+      lignes.length === 2 &&
+        lignes.some((l) =>
+          /^Accueil des usagers 2 étapes recadrées · publiée le 12 déc\. Republier$/.test(l),
+        ) &&
+        lignes.some((l) => /^Agenda partagé 1 étape recadrée · publiée le 12 déc\. Republier$/.test(l)),
+      `fenêtre : une ligne par démo (${lignes.join(' | ')})`,
+    );
+    ok(
+      plat(await fenetre(p).innerText()).includes(
+        'Republier met aussi en ligne les modifications de la démo qui ne sont pas encore publiées.',
+      ),
+      'fenêtre : la note sur les modifications non publiées',
+    );
+    ok(
+      await p.evaluate(() => document.activeElement === document.querySelector('.rep-list button')),
+      'fenêtre : focus sur le premier « Republier »',
+    );
+    await axe(p, 'fenêtre « Démos à republier »');
+    await photo(p, 'fenetre');
+    await fenetre(p).getByRole('button', { name: 'Republier Accueil des usagers' }).click();
+    await p.waitForURL(/\/demos\/0b5c1f0e-0000-4000-8000-0000000000a1\/edit/);
+    const publier = p.getByRole('dialog', { name: /^Publier/ });
+    await publier.waitFor();
+    ok(true, '« Republier » : l’éditeur s’ouvre avec la fenêtre Publier, rien n’est encore parti');
+    ok(s.tables.demo_versions.length === 4, 'aucune version créée avant la confirmation');
+    // Publication faite : la version en ligne n'a plus de recadrage (couvert par recadrage-publie.e2e.cjs)
+    for (const st of s.tables.demo_versions[0].manifest.steps) st.options = {};
+    await p.goto(`${APP}/#/`);
+    await demosPretes(p);
+    await bandeau(p).waitFor();
+    ok(
+      await jusqua(async () => {
+        const x = plat(await bandeau(p).innerText());
+        return x.startsWith('1 démo en ligne montre encore') && x.includes('Voir la démo');
+      }),
+      'au retour, republiée : « 1 démo en ligne montre… » et « Voir la démo »',
+    );
+    // ===== 3 : « Plus tard » =====
+    await bandeau(p).getByRole('button', { name: 'Plus tard' }).click();
+    ok((await bandeau(p).count()) === 0, '« Plus tard » masque le bandeau');
+    await p.reload();
+    await demosPretes(p);
+    await bandeau(p).waitFor();
+    ok(true, '« Plus tard » : le bandeau revient au rechargement');
+    // ===== 5 : page Sandbox =====
+    await p.goto(`${APP}/#/sandbox`);
+    await jusqua(async () =>
+      plat(
+        await bandeau(p)
+          .innerText()
+          .catch(() => ''),
+      ).includes('Sandbox'),
+    );
+    ok(
+      plat(await bandeau(p).innerText()).startsWith('1 Sandbox en ligne montre encore'),
+      'page Sandbox : seuls les Sandbox sont comptés',
+    );
+    // Tout republié : plus de bandeau
+    for (const v of s.tables.demo_versions) for (const st of v.manifest.steps ?? []) st.options = {};
+    await p.goto(`${APP}/#/`);
+    await demosPretes(p);
+    await p.waitForTimeout(500);
+    ok((await bandeau(p).count()) === 0, 'plus rien à republier : pas de bandeau');
+    await p.context().close();
+  }
+
+  // ===== 4 : sans le droit de publier =====
+  {
+    const { p } = await ouvre(1440, (s) => {
+      s.tables.members[0].role = 'viewer';
+    });
+    await bandeau(p).waitFor();
+    ok(
+      plat(await bandeau(p).innerText()).includes(
+        'Demandez à une personne qui peut publier de republier ces démos.',
+      ),
+      'sans le droit de publier : la phrase dit à qui demander',
+    );
+    await bandeau(p).getByRole('button', { name: 'Voir les 2 démos' }).click();
+    await fenetre(p).waitFor();
+    ok(
+      (await fenetre(p).locator('li').count()) === 2 &&
+        !(await fenetre(p)
+          .getByRole('button', { name: /^Republier/ })
+          .count()) &&
+        !(await fenetre(p).locator('.rep-note').count()),
+      'sans le droit de publier : la liste, sans « Republier »',
+    );
+    ok(
+      await p.evaluate(() => document.activeElement === document.querySelector('.rep-item b')),
+      'sans le droit de publier : focus sur le premier titre',
+    );
+    await p.context().close();
+  }
+
+  // ===== 6 : 390 px =====
+  {
+    const { p } = await ouvre(390);
+    await bandeau(p).waitFor();
+    const [tx, acts] = [
+      await p.locator('.rep-band__tx').boundingBox(),
+      await p.locator('.rep-band__acts').boundingBox(),
+    ];
+    ok(acts.y >= tx.y + tx.height, '390 px : les boutons sont sous le texte');
+    await photo(p, 'bandeau-390');
+    await bandeau(p).getByRole('button', { name: 'Voir les 2 démos' }).click();
+    await fenetre(p).waitFor();
+    await p.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+    const f = await fenetre(p).boundingBox();
+    ok(
+      Math.abs(f.y + f.height - 900) <= 1 && f.height < 520 && f.width === 390,
+      `390 px : la fenêtre est une feuille basse, à la hauteur de son contenu (${JSON.stringify(f)})`,
+    );
+    const li = fenetre(p).locator('li').first();
+    const [t2, b2] = [
+      await li.locator('.rep-item__tx').boundingBox(),
+      await li.getByRole('button').boundingBox(),
+    ];
+    ok(b2.y >= t2.y + t2.height && b2.x > 195, '390 px : « Republier » dessous, à droite');
+    ok((await p.evaluate(() => document.documentElement.scrollWidth)) === 390, '390 px : rien ne déborde');
+    await axe(p, '390 px, feuille basse');
+    await photo(p, 'fenetre-390');
+    await p.context().close();
+  }
+
+  ok(errors.length === 0, `aucune erreur JS (${errors.join(', ')})`);
+  await b.close();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

@@ -85,6 +85,8 @@ import { LiveCard } from '../../components/capture/LiveParts';
 import { useLiveCapture } from '../../lib/liveCapture';
 import { publicDemoUrl } from '../../lib/embed';
 import { createDemoFromImages } from './importImages';
+import { RepublishList } from './RepublishList';
+import { canPublishWith, useShareRules } from '../../lib/shareRules';
 import {
   OnboardingButton,
   OnboardingLink,
@@ -547,6 +549,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     next.delete('new');
     setParams(next, { replace: true });
   }, [params, setParams]);
+  const shareRules = useShareRules(ws.id);
   const newMounted = useMountedOnce(newOpen);
   const tplMounted = useMountedOnce(tplFolder !== undefined);
   // L33 : code des boîtes « Nouvelle démo » et « Modèles » demandé une fois la page affichée
@@ -1190,6 +1193,14 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                     ? t('sandboxPage.all')
                     : t('demos.allDemos')}
               </h2>
+              {/* Toutes les démos de la page, sans filtre ni dossier : le risque ne dépend pas de ce qui est affiché */}
+              <RepublishList
+                ws={ws.id}
+                sandbox={sandbox}
+                demos={demos}
+                publishedAt={publishedAt}
+                canPublish={canPublishWith(shareRules, ws.role)}
+              />
               {/* L40 : Statut, Dossier, Étiquettes et Réinitialiser à gauche ; tri et affichage à droite */}
               {/* L48-B §4 : pas de barre de liste tant qu'il n'y a aucune démo */}
               {demos.length > 0 && (

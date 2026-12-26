@@ -33,7 +33,8 @@
     "acces-dossier.css": ["fa"],
     "dossiers.css": ["fcol"],
     "selection.css": ["sel"],
-    "vignette.css": ["cov"]
+    "vignette.css": ["cov"],
+    "republier.css": ["rep"]
   },
   "packages/ui/src/base.css": {
     "base-socle.css": ["mk", "fd-btn", "*"],
@@ -322,8 +323,8 @@
   "apps/web/src/pages/learners/learners.css": {
     "suivi.css": [
       "l13-pane",
-      "l13-status",
-      "l13-quizleft",
+      "l13-sort",
+      "l13-c",
       "lp",
       "fm",
       "l13-table",
