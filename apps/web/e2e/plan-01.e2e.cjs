@@ -369,7 +369,7 @@ async function open(b, route, prepare, viewport = { width: 1440, height: 900 }) 
     const phrase = plain(await dlg.locator('.dialog-body p').first().innerText());
     ok(
       phrase ===
-        'Cette action est définitive : 2 démos, leurs statistiques et 1 lead seront supprimés. Les 2 membres perdent l’accès.',
+        'Cette action est définitive et supprime 2 démos, leurs statistiques et 1 lead. Les 2 membres perdent l’accès.',
       `Supprimer l’espace : une phrase, seulement ce qui existe (${phrase})`,
     );
     errors.push(...e);

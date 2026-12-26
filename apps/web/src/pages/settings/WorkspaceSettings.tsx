@@ -134,13 +134,11 @@ export function WorkspaceSettings() {
       ...(c.learners ? [t('workspace.deleteLearners', { count: c.learners })] : []),
       ...(c.media ? [t('workspace.deleteMedia', { count: c.media })] : []),
     ];
-    const total = c.demos + (c.demos ? 1 : 0) + c.leads + c.learners + c.media;
     return (
       <>
         <p>
           {what.length
             ? t('workspace.deleteBodyCounts', {
-                count: total,
                 what: new Intl.ListFormat('fr', { type: 'conjunction' }).format(what),
               })
             : t('workspace.deleteBodyEmpty')}{' '}

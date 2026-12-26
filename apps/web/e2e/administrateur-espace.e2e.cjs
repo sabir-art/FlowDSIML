@@ -96,7 +96,7 @@ const plain = (x) =>
     ]);
     const texte = plain(await dlg.locator('.dialog-body').innerText());
     ok(
-      /^Cette action est définitive : 2 démos, leurs statistiques et 2 leads seront supprimés\. Les 2 membres perdent l’accès\./.test(
+      /^Cette action est définitive et supprime 2 démos, leurs statistiques et 2 leads\. Les 2 membres perdent l’accès\./.test(
         texte,
       ) && /Gardez une copie : Exporter les leads \(CSV\)$/.test(texte),
       `une phrase, puis « Exporter les leads » (${texte})`,
@@ -131,7 +131,7 @@ const plain = (x) =>
     const texte = plain(await dlg.locator('.dialog-body').innerText());
     ok(
       texte ===
-        'Cette action est définitive : 2 démos et leurs statistiques seront supprimés. Les 2 membres perdent l’accès.',
+        'Cette action est définitive et supprime 2 démos et leurs statistiques. Les 2 membres perdent l’accès.',
       `sans lead : pas d’export (${texte})`,
     );
     await ctx.close();
