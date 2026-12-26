@@ -4856,7 +4856,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Onglets de capture : l'onglet d'origine n'est plus publié ; un titre jamais montré est vidé, son numéro reste.
 - Sites autorisés à intégrer une démo : publiés en empreintes, propres à chaque démo (`private.embed_site_key`, `embedAllowed`). Une démo déjà
   en ligne garde l'ancienne forme, que le lecteur lit toujours. Contrôle côté navigateur, comme avant.
-- Décidé seul : ces démos ne sont pas ajoutées à « Données à mettre à jour ». Presque toute démo HTML y serait : au chef de dire.
+- « Données à mettre à jour » signale les démos en ligne dont le manifeste porte encore l'un de ces champs, et elles seules (décision du chef).
 - Tests : `publication_sobre.test.sql`, `publication-reduite.e2e.cjs` (démo intégrée sur trois sites fictifs), `logic.test.ts`.
 
 ## Extension 0.4.22 : un seul mot, « masquer » (26/12, lot du chef, textes de l'UX)

@@ -297,7 +297,7 @@ export async function publishDemo(
       if (c.bucket === 'html') {
         const page = plainPageUrl(c.to);
         renamed.set(c.to.slice(demoId.length + 1), page.slice(demoId.length + 1));
-        return { ...c, key: c.to, names: [page] };
+        return { ...c, key: c.to, names: [page], replaces: c.to };
       }
       const burn = c.bucket ? undefined : burnByPath.get(c.to);
       const to = burn?.cut ? croppedUrl(c.to) : c.to;

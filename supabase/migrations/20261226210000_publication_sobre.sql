@@ -3,12 +3,14 @@
 --  * private.manifest_quiet : onglet d'origine d'une capture et titres d'onglets jamais montrés ; titre d'origine d'une page
 --    HTML ; sites autorisés à intégrer la démo, sous forme d'empreintes. Appliquée à l'enregistrement d'une version.
 --  * private.manifest_bake_pages : page HTML sous son nom à jour, appelée par finalize_publication.
+--  * demos_data_to_update : signale aussi les démos en ligne dont le manifeste porte l'un de ces champs.
 
 -- ===== Sites autorisés =====
-/** Empreinte d'un site pour une démo : même règle que le lecteur (embedAllowed, logic.ts). Un nom illisible reste tel quel. */
+/** Empreinte d'un site pour une démo : même règle que le lecteur (embedAllowed, logic.ts). Un nom illisible, ou déjà une
+    empreinte, reste tel quel. */
 create or replace function private.embed_site_key(p_demo text, p_site text)
 returns text language sql immutable set search_path = '' as $$
-  select case when h.host ~ '^(\*\.)?[a-z0-9]([a-z0-9.-]*[a-z0-9])?$'
+  select case when p_site not like 'sha256:%' and h.host ~ '^(\*\.)?[a-z0-9]([a-z0-9.-]*[a-z0-9])?$'
               then 'sha256:' || encode(sha256(convert_to(p_demo || '|' || h.host, 'UTF8')), 'hex')
               else p_site end
     from (select lower(regexp_replace(regexp_replace(btrim(p_site), '^[a-zA-Z][a-zA-Z0-9+.-]*://', ''), '[:/?#].*$', '')) as host) h
@@ -34,7 +36,7 @@ returns jsonb language sql immutable set search_path = '' as $$
                   || case when jsonb_typeof(s.st #> '{options,tab}') = 'object' and not coalesce(s.tabs, false)
                           then jsonb_build_object('tab', (s.st #> '{options,tab}') || '{"title": ""}'::jsonb) else '{}'::jsonb end)
                 else '{}'::jsonb end
-             || case when jsonb_typeof(s.st -> 'html') = 'object' then jsonb_build_object('html', (s.st -> 'html') || '{"title": ""}'::jsonb)
+             || case when jsonb_typeof(s.st -> 'html') = 'object' and s.st -> 'html' ? 'title' then jsonb_build_object('html', (s.st -> 'html') || '{"title": ""}'::jsonb)
                 else '{}'::jsonb end
              order by s.o) from s), '[]'::jsonb)) else '{}'::jsonb end
     || case when jsonb_typeof(p_manifest -> 'allowedEmbedOrigins') = 'array' then jsonb_build_object('allowedEmbedOrigins', coalesce((
@@ -97,3 +99,22 @@ begin
 end $$;
 revoke all on function public.finalize_publication(uuid) from public, anon;
 grant execute on function public.finalize_publication(uuid) to authenticated;
+
+-- ===== Démos en ligne publiées avant =====
+create or replace function public.demos_data_to_update(p_ws uuid, p_demo uuid default null)
+returns table (demo_id uuid, title text) language sql stable security definer set search_path = '' as $$
+  select d.id, d.title
+    from public.demos d
+    join public.demo_versions v on v.id = d.current_version_id
+   where public.has_role(p_ws, 'viewer')
+     and d.workspace_id = p_ws and d.status = 'published'
+     and (p_demo is null or d.id = p_demo)
+     and d.deleted_at is null
+     and public.folder_visible(d.workspace_id, d.folder_id)
+     and (private.manifest_data_outdated(v.manifest) or private.manifest_videos_outdated(v.manifest)
+          -- Onglet, titre de page ou site autorisé que le manifeste porte encore
+          or private.manifest_quiet(v.manifest) is distinct from v.manifest)
+   order by d.title, d.id;
+$$;
+revoke all on function public.demos_data_to_update(uuid, uuid) from public, anon;
+grant execute on function public.demos_data_to_update(uuid, uuid) to authenticated;

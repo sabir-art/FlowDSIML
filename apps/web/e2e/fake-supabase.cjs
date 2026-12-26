@@ -2675,7 +2675,7 @@ async function install(page, state = seed()) {
             .filter((d) => d.status === 'published' && !d.deleted_at)
             .filter((d) => {
               const m = t.demo_versions.find((x) => x.id === d.current_version_id)?.manifest;
-              return !!m && (dataOutdated(m, t.steps) || videosOutdated(m, t.steps));
+              return !!m && (dataOutdated(m, t.steps) || videosOutdated(m, t.steps) || quietOutdated(m));
             })
             .map((d) => ({ demo_id: d.id, title: d.title }));
           return json(route, 200, rows);
@@ -5249,6 +5249,14 @@ function bakePage(state, demoId, s) {
   const url = s.html?.url?.replace(/\.html$/, '-c1.html');
   return url && state.storage[`published/${demoId}/${url}`] ? { ...s, html: { ...s.html, url } } : s;
 }
+/** Démo en ligne dont le manifeste porte encore l'un des champs que `quiet` retire. */
+const quietOutdated = (m) => {
+  const q = quiet(m);
+  return (
+    JSON.stringify([q.steps, q.allowedEmbedOrigins]) !==
+    JSON.stringify([m.steps || [], m.allowedEmbedOrigins || []])
+  );
+};
 /** private.manifest_quiet : onglets jamais montrés, titre d'origine d'une page, sites autorisés en empreintes. */
 function quiet(m) {
   const steps = (m.steps || []).map((s, i, all) => {
@@ -5260,7 +5268,7 @@ function quiet(m) {
         .some((x) => x.kind === 'image' && x.options?.tab && x.options.showTabs !== false);
       out.options = options.tab && !vu ? { ...options, tab: { ...options.tab, title: '' } } : options;
     }
-    if (s.html) out.html = { ...s.html, title: '' };
+    if (s.html && 'title' in s.html) out.html = { ...s.html, title: '' };
     return out;
   });
   const cle = (site) => {
@@ -5269,7 +5277,7 @@ function quiet(m) {
       .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
       .replace(/[:/?#].*$/, '')
       .toLowerCase();
-    return /^(\*\.)?[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(h)
+    return !site.startsWith('sha256:') && /^(\*\.)?[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(h)
       ? `sha256:${require('crypto').createHash('sha256').update(`${m.demoId}|${h}`).digest('hex')}`
       : site;
   };
