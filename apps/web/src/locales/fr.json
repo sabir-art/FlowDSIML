@@ -1468,6 +1468,7 @@
       "pixels": "Pixels",
       "solid": "Masque",
       "intensity": "Intensité",
+      "intensityHelp": "Le texte est toujours caché : l’intensité règle l’aspect du masque.",
       "intensityValue": "Intensité, valeur",
       "applyTo": "Appliquer à",
       "thisStep": "Cette étape seulement",

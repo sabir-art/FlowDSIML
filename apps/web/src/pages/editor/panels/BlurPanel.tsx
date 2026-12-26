@@ -192,29 +192,35 @@ export function BlurPanel({
           </div>
         </div>
         {style !== 'solid' && (
-          <div
-            className="insp-slide"
-            // Les touches du curseur règlent l'intensité, pas l'étape (raccourcis de l'éditeur)
-            onKeyDown={(e) => {
-              if (/^(Arrow|Home$|End$|Page)/.test(e.key)) e.stopPropagation();
-            }}
-          >
-            <span className="insp-slide__k" id="mk-int">
-              {t('editor.blur.intensity')}
-            </span>
-            <Slider
-              aria-labelledby="mk-int"
-              min={MASK_INTENSITY.min}
-              max={MASK_INTENSITY.max}
-              value={intensity}
-              valueText={unit(intensity, 'px')}
-              disabled={readOnly}
-              onChange={(v) => patch({ intensity: v })}
-            />
-            <span className="insp-slide__v" aria-hidden="true">
-              {unit(intensity, 'px')}
-            </span>
-          </div>
+          <>
+            <div
+              className="insp-slide"
+              // Les touches du curseur règlent l'intensité, pas l'étape (raccourcis de l'éditeur)
+              onKeyDown={(e) => {
+                if (/^(Arrow|Home$|End$|Page)/.test(e.key)) e.stopPropagation();
+              }}
+            >
+              <span className="insp-slide__k" id="mk-int">
+                {t('editor.blur.intensity')}
+              </span>
+              <Slider
+                aria-labelledby="mk-int"
+                aria-describedby="mk-int-h"
+                min={MASK_INTENSITY.min}
+                max={MASK_INTENSITY.max}
+                value={intensity}
+                valueText={unit(intensity, 'px')}
+                disabled={readOnly}
+                onChange={(v) => patch({ intensity: v })}
+              />
+              <span className="insp-slide__v" aria-hidden="true">
+                {unit(intensity, 'px')}
+              </span>
+            </div>
+            <p className="help" id="mk-int-h">
+              {t('editor.blur.intensityHelp')}
+            </p>
+          </>
         )}
         {style === 'solid' && (
           <>

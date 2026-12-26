@@ -141,6 +141,13 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       (await slider.getAttribute('aria-valuenow')) === '12',
     'curseur : 2 à 24, valeur 12',
   );
+  const aide = await slider.getAttribute('aria-describedby');
+  ok(
+    ((await page.locator(`#${aide}`).textContent()) || '').replace(/\s/g, ' ') ===
+      'Le texte est toujours caché : l’intensité règle l’aspect du masque.' &&
+      (await page.locator(`#${aide}`).evaluate((el) => getComputedStyle(el).fontSize)) === '12px',
+    'aide sous le curseur, liée au curseur',
+  );
   await slider.focus();
   await page.keyboard.press('End');
   ok(await until(() => last().intensity === 24), 'Fin : 24 px');
