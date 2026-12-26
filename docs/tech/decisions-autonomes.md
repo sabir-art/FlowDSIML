@@ -4652,3 +4652,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   que l'éditeur réécrit en entier ; non publié, non lu par le lecteur ; clé absente : information inconnue.
 - Décidé seul : une version hors forme donne une étape sans repère plutôt qu'un repère faux (`lib/captureMark.ts`).
 - Tests : `lib/captureMark.test.ts`, `e2e/video.e2e.cjs` (0 masque), `e2e/video-revue.e2e.cjs` (masques incrustés).
+
+## Extension 0.4.16 : masques vidéo adaptés à la taille du texte (26/12, lot du chef)
+
+- Masque incrusté à l'envoi (`lib/videoBurn.ts`) : pavés proportionnels à la zone (même règle que les captures
+  d'écran, `blockSize` de `lib/burn.ts`), adoucis par un flou, sous le voile gris. Masquage en direct
+  (`lib/liveBlur.ts`) : force du flou au moins égale à la taille du texte de l'élément, par paliers de 8 à 128 px,
+  portée par la valeur de l'attribut de masquage (rien n'est écrit dans le style de la page).
+- Test : `e2e/masque-lisibilite.e2e.cjs`, en CI (part 2) ; `e2e/video-masque.e2e.cjs` contrôle le branchement.
+- Décidé seul : les deux mesures (ressemblance avec le texte net, part des caractères retrouvés par comparaison
+  aux 33 caractères passés par le même masque) et leurs seuils (0,30 et 15 %) ; tailles de 14 à 96 px ; pour le
+  direct, la taille retenue est la plus grande police de l'élément et de ses 60 premiers descendants.
+- Changement visible : le masque incrusté a l'aspect de pavés adoucis au lieu d'un flou continu.

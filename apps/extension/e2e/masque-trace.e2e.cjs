@@ -59,32 +59,39 @@ const lib = (fichier, nom) =>
     };
     /**
      * Amplitude du damier dans la zone `b` (pixels), en niveaux sur 255 : 255 = original intact, 0 = aucun
-     * reste. Mesurée ligne par ligne et colonne par colonne ; on garde la pire. Une mosaïque ou un flou, sans
-     * damier, donnent 0.
+     * reste. Mesurée ligne par ligne et colonne par colonne ; on garde la pire. Seul le détail au pixel compte :
+     * chaque pixel est comparé à la moyenne de ses deux voisins, ce qui écarte les dégradés d'un flou ou d'une
+     * mosaïque (ils ne viennent pas de l'original).
      */
     const trace = (data, w, b) => {
       const at = (x, y) => data[(y * w + x) * 4];
       let pire = 0;
       let ou = '';
-      const voir = (somme, n, nom) => {
-        const t = (Math.abs(somme) / n) * 2;
-        if (n >= 4 && t > pire) {
+      /** `lire(i)` : valeur du pixel de rang i de la bande ; `signe(i)` : sa case du damier. */
+      const bande = (n, lire, signe, nom) => {
+        if (n < 6) return;
+        let s = 0;
+        for (let i = 1; i < n - 1; i++) s += (lire(i) - (lire(i - 1) + lire(i + 1)) / 2) * signe(i);
+        const t = Math.abs(s) / (n - 2);
+        if (t > pire) {
           pire = t;
           ou = nom;
         }
       };
-      for (let y = b.y; y < b.y + b.h; y++) {
-        let s = 0;
-        const n = b.w - (b.w % 2);
-        for (let x = b.x; x < b.x + n; x++) s += at(x, y) * ((x + y) % 2 ? 1 : -1);
-        voir(s, n, `ligne ${y}`);
-      }
-      for (let x = b.x; x < b.x + b.w; x++) {
-        let s = 0;
-        const n = b.h - (b.h % 2);
-        for (let y = b.y; y < b.y + n; y++) s += at(x, y) * ((x + y) % 2 ? 1 : -1);
-        voir(s, n, `colonne ${x}`);
-      }
+      for (let y = b.y; y < b.y + b.h; y++)
+        bande(
+          b.w,
+          (i) => at(b.x + i, y),
+          (i) => ((b.x + i + y) % 2 ? 1 : -1),
+          `ligne ${y}`,
+        );
+      for (let x = b.x; x < b.x + b.w; x++)
+        bande(
+          b.h,
+          (i) => at(x, b.y + i),
+          (i) => ((x + b.y + i) % 2 ? 1 : -1),
+          `colonne ${x}`,
+        );
       return { niveaux: Math.round(pire * 10) / 10, ou };
     };
     // ===== Zones (fractions de l'image), pour une image w × h =====
@@ -129,7 +136,7 @@ const lib = (fichier, nom) =>
         c.height = h;
         const g = c.getContext('2d', { willReadFrequently: true });
         g.drawImage(src, 0, 0, w, h);
-        window.Video.coverRect(g, src, r, w, h);
+        window.Video.coverRect(g, r, w, h);
         const box = window.Masks.maskBox(r, w, h);
         const t = trace(g.getImageData(0, 0, w, h).data, w, box);
         out.video.push({ taille: `${w} × ${h}`, nom, ...t });

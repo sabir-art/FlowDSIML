@@ -6,6 +6,7 @@ import { clickedLabel } from '@/lib/typedField';
 import { INTERACTIVE } from '@/lib/labelText';
 import { maskExcerpt } from '@flowdsiml/core';
 import { scanNodes } from '@/lib/scan';
+import { blurCss, blurStep, largestFontPx } from '@/lib/liveBlur';
 import type { RecordingStatus, VideoBarRequest } from '@/lib/messages';
 import { MAX_MS, WARN_MS, elapsed, timer } from '@/lib/video';
 import { barCount, lang, strings } from '@/lib/i18n';
@@ -57,9 +58,9 @@ export default defineContentScript({
     const MASK = 'data-fd-masked';
     const maskStyle = document.createElement('style');
     maskStyle.setAttribute('data-fd-ui', '');
+    // La force du flou suit la taille du texte de l'élément (lib/liveBlur.ts) : valeur de l'attribut, par paliers
     maskStyle.textContent =
-      `[${MASK}]{filter:blur(8px)!important}` +
-      '::highlight(fd-mask){color:transparent;background-color:#8f8f8f;text-shadow:none}';
+      blurCss(MASK) + '::highlight(fd-mask){color:transparent;background-color:#8f8f8f;text-shadow:none}';
     document.documentElement.appendChild(maskStyle);
     const highlight =
       typeof Highlight !== 'undefined' && typeof CSS !== 'undefined' && CSS.highlights
@@ -196,7 +197,10 @@ export default defineContentScript({
       tracked = found;
       if (LIVE) {
         for (const el of masked) if (!next.has(el)) el.removeAttribute(MASK);
-        for (const el of next) if (!el.hasAttribute(MASK)) el.setAttribute(MASK, '');
+        for (const el of next) {
+          const step = String(blurStep(largestFontPx(el)));
+          if (el.getAttribute(MASK) !== step) el.setAttribute(MASK, step);
+        }
         masked = next;
         if (highlight) {
           highlight.clear();

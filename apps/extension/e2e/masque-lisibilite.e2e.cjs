@@ -1,0 +1,283 @@
+/**
+ * Lisibilité d'un texte sous un masque, du petit au très grand (14 à 96 px), avec du vrai texte (police du
+ * système, chiffres et lettres). Le vrai code est exécuté dans un vrai navigateur.
+ *  1. Vidéo, masque incrusté à l'envoi (lib/videoBurn.ts) : zone au plus juste, zone plus haute, zone plus large.
+ *  2. Vidéo, masquage en direct (lib/liveBlur.ts) : la règle CSS et le palier choisis pour un vrai élément de page.
+ * Deux mesures par cas :
+ *  - ressemblance avec le texte d'origine (corrélation de l'image masquée avec l'image nette, de -1 à 1) ;
+ *  - lecture : chaque caractère masqué est comparé aux 33 caractères possibles passés par le même masque, et on
+ *    compte ceux qui sont retrouvés (au hasard : 3 %).
+ * Seuils : ressemblance 0,30 au plus, lecture 15 % au plus.
+ * Usage : node e2e/masque-lisibilite.e2e.cjs
+ */
+const { chromium } = require('playwright');
+const { join } = require('node:path');
+const { realpathSync } = require('node:fs');
+// esbuild : celui de vite (dépendance de wxt), sans dépendance de plus
+const { buildSync } = require(
+  require.resolve('esbuild', {
+    paths: [realpathSync(join(realpathSync(join(__dirname, '../node_modules/wxt')), '../vite'))],
+  }),
+);
+
+const ok = (c, l) => {
+  console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
+  if (!c) process.exitCode = 1;
+};
+const RESSEMBLANCE = 0.3;
+const LECTURE = 0.15;
+const TAILLES = [14, 20, 28, 40, 64, 96];
+const lib = (fichier, nom) =>
+  buildSync({
+    entryPoints: [join(__dirname, '../lib', fichier)],
+    bundle: true,
+    write: false,
+    format: 'iife',
+    globalName: nom,
+    target: 'chrome120',
+  }).outputFiles[0].text;
+
+/** Outils de mesure, joués dans la page. */
+const OUTILS = () => {
+  const GLYPHS = '0123456789ABCDEFGHJKLMNPRSTUVWXYZ';
+  /** Suite de caractères fixée par `graine` (pas de hasard : le test rend toujours la même chose). */
+  const texte = (n, graine) => {
+    let s = '';
+    let x = graine;
+    for (let i = 0; i < n; i++) {
+      x = (x * 1103515245 + 12345) & 0x7fffffff;
+      s += GLYPHS[(x >> 8) % GLYPHS.length];
+    }
+    return s;
+  };
+  /** Niveaux de gris de la boîte `b` d'un canvas. */
+  const gris = (c, b) => {
+    const d = c.getContext('2d', { willReadFrequently: true }).getImageData(b.x, b.y, b.w, b.h).data;
+    const o = new Float32Array(b.w * b.h);
+    for (let i = 0; i < o.length; i++) o[i] = d[i * 4];
+    return o;
+  };
+  /** Corrélation de deux images de même taille, moyennes retirées. */
+  const correlation = (a, b) => {
+    let ma = 0;
+    let mb = 0;
+    for (let i = 0; i < a.length; i++) {
+      ma += a[i];
+      mb += b[i];
+    }
+    ma /= a.length;
+    mb /= a.length;
+    let sab = 0;
+    let saa = 0;
+    let sbb = 0;
+    for (let i = 0; i < a.length; i++) {
+      const x = a[i] - ma;
+      const y = b[i] - mb;
+      sab += x * y;
+      saa += x * x;
+      sbb += y * y;
+    }
+    return saa && sbb ? sab / Math.sqrt(saa * sbb) : 0;
+  };
+  /** Part des cases retrouvées : chaque case est attribuée au gabarit qui lui ressemble le plus. */
+  const lecture = (cases, gabarits, attendu) => {
+    let bons = 0;
+    cases.forEach((cell, i) => {
+      let best = '';
+      let score = -2;
+      for (const ch of GLYPHS) {
+        const s = correlation(cell, gabarits[ch]);
+        if (s > score) {
+          score = s;
+          best = ch;
+        }
+      }
+      if (best === attendu[i]) bons++;
+    });
+    return bons / cases.length;
+  };
+  window.M = { GLYPHS, texte, gris, correlation, lecture };
+};
+
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
+  await p.setContent('<!doctype html><title>banc</title><body style="margin:0;background:#fff"></body>');
+  await p.addScriptTag({ content: lib('videoBurn.ts', 'Video') });
+  await p.addScriptTag({ content: lib('videoMasks.ts', 'Masks') });
+  await p.addScriptTag({ content: lib('liveBlur.ts', 'Live') });
+  await p.evaluate(OUTILS);
+
+  // ===== 1. Vidéo, masque incrusté =====
+  const video = await p.evaluate((TAILLES) => {
+    const { GLYPHS, texte, gris, correlation, lecture } = window.M;
+    const W = 1280;
+    const H = 720;
+    const X0 = 160;
+    const Y0 = 300;
+    /** Image de la vidéo : `str` en noir sur blanc ; avance d'un caractère et boîte du texte. */
+    const image = (str, px) => {
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, W, H);
+      g.fillStyle = '#111';
+      g.font = `600 ${px}px monospace`;
+      g.textBaseline = 'top';
+      g.fillText(str, X0, Y0);
+      const avance = g.measureText('0').width;
+      return {
+        c,
+        avance,
+        boite: {
+          x: X0,
+          y: Y0 - Math.round(px * 0.1),
+          w: Math.ceil(avance * str.length),
+          h: Math.round(px * 1.2),
+        },
+      };
+    };
+    const out = [];
+    for (const px of TAILLES) {
+      const n = Math.min(24, Math.floor(900 / (px * 0.62)));
+      const str = texte(n, px);
+      const net = image(str, px);
+      const bt = net.boite;
+      const zones = {
+        'au plus juste': bt,
+        'plus haute': { x: bt.x, y: bt.y - px, w: bt.w, h: bt.h + 2 * px },
+        'plus large': { x: bt.x - 3 * px, y: bt.y, w: bt.w + 6 * px, h: bt.h },
+      };
+      for (const [nom, z] of Object.entries(zones)) {
+        const rel = { x: z.x / W, y: z.y / H, w: z.w / W, h: z.h / H };
+        /** L'image puis son masque, comme à l'envoi. */
+        const masquer = (src) => {
+          const c = document.createElement('canvas');
+          c.width = W;
+          c.height = H;
+          const g = c.getContext('2d', { willReadFrequently: true });
+          g.drawImage(src, 0, 0);
+          window.Video.coverRect(g, rel, W, H);
+          return c;
+        };
+        const masque = masquer(net.c);
+        const largeur = Math.round(net.avance);
+        const caseDe = (c, i) =>
+          gris(c, { x: Math.round(bt.x + i * net.avance), y: bt.y, w: largeur, h: bt.h });
+        // Gabarits : chaque caractère seul, à la première place, passé par le même masque
+        const gabarits = {};
+        for (const ch of GLYPHS) gabarits[ch] = caseDe(masquer(image(ch, px).c), 0);
+        out.push({
+          px,
+          nom,
+          ressemblance: correlation(gris(net.c, bt), gris(masque, bt)),
+          lecture: lecture(
+            [...str].map((_, i) => caseDe(masque, i)),
+            gabarits,
+            str,
+          ),
+        });
+      }
+    }
+    return out;
+  }, TAILLES);
+
+  // ===== 2. Masquage en direct : un vrai élément de page, la règle CSS et le palier de lib/liveBlur.ts =====
+  const direct = [];
+  for (const px of TAILLES) {
+    const n = Math.min(20, Math.floor(1000 / (px * 0.62)));
+    const geo = await p.evaluate(
+      ([px, n]) => {
+        const { GLYPHS, texte } = window.M;
+        const str = texte(n, px + 1);
+        const marge = 3 * px + 24;
+        document.body.innerHTML =
+          `<style>${window.Live.blurCss('data-masque')}` +
+          `.l{font:600 ${px}px monospace;color:#111;white-space:pre;line-height:1.2;display:block;margin:${marge}px;width:max-content}` +
+          `.g{display:inline-block;margin-right:${marge}px}</style>` +
+          `<span class="l" id="net">${str}</span>` +
+          `<span class="l" id="masque"><b style="font-weight:600">${str}</b></span>` +
+          // Gabarits : chaque caractère masqué seul, sur deux lignes
+          `<div class="l" id="gab">${[...GLYPHS].map((ch, i) => `<span class="g" data-g="${ch}">${ch}</span>${i === 16 ? '<br><br>' : ''}`).join('')}</div>`;
+        const poser = (el) =>
+          el.setAttribute('data-masque', String(window.Live.blurStep(window.Live.largestFontPx(el))));
+        const cible = document.getElementById('masque');
+        poser(cible);
+        document.querySelectorAll('.g').forEach(poser);
+        const boite = (el) => {
+          const r = el.getBoundingClientRect();
+          return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+        };
+        return {
+          str,
+          force: getComputedStyle(cible).filter,
+          net: boite(document.getElementById('net')),
+          masque: boite(cible),
+          gabarits: Object.fromEntries(
+            [...document.querySelectorAll('.g')].map((g) => [g.dataset.g, boite(g)]),
+          ),
+          hauteur: document.documentElement.scrollHeight,
+          largeur: document.documentElement.scrollWidth,
+        };
+      },
+      [px, n],
+    );
+    await p.setViewportSize({ width: Math.max(1400, geo.largeur), height: Math.max(900, geo.hauteur) });
+    const png = (await p.screenshot({ fullPage: true })).toString('base64');
+    const m = await p.evaluate(
+      async ([png, geo]) => {
+        const { gris, correlation, lecture } = window.M;
+        const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+        const c = document.createElement('canvas');
+        c.width = bmp.width;
+        c.height = bmp.height;
+        c.getContext('2d', { willReadFrequently: true }).drawImage(bmp, 0, 0);
+        const n = geo.str.length;
+        const avance = geo.masque.w / n;
+        const largeur = Math.round(avance);
+        const cases = [...geo.str].map((_, i) =>
+          gris(c, { x: Math.round(geo.masque.x + i * avance), y: geo.masque.y, w: largeur, h: geo.masque.h }),
+        );
+        const gabarits = {};
+        for (const [ch, g] of Object.entries(geo.gabarits))
+          gabarits[ch] = gris(c, { x: g.x, y: g.y, w: largeur, h: geo.masque.h });
+        const taille = { w: geo.net.w, h: geo.net.h };
+        return {
+          ressemblance: correlation(
+            gris(c, { ...geo.net, ...taille }),
+            gris(c, { ...geo.masque, ...taille }),
+          ),
+          lecture: lecture(cases, gabarits, geo.str),
+        };
+      },
+      [png, geo],
+    );
+    direct.push({ px, force: geo.force, ...m });
+  }
+  await b.close();
+
+  const pct = (x) => `${Math.round(x * 100)} %`;
+  const r2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
+  for (const m of video) {
+    ok(
+      Math.abs(m.ressemblance) <= RESSEMBLANCE,
+      `vidéo, masque incrusté, texte de ${m.px} px, zone ${m.nom} : ressemblance ${r2(m.ressemblance)}`,
+    );
+    ok(
+      m.lecture <= LECTURE,
+      `vidéo, masque incrusté, texte de ${m.px} px, zone ${m.nom} : ${pct(m.lecture)} des caractères retrouvés`,
+    );
+  }
+  for (const m of direct) {
+    ok(
+      Math.abs(m.ressemblance) <= RESSEMBLANCE,
+      `masquage en direct, texte de ${m.px} px (${m.force}) : ressemblance ${r2(m.ressemblance)}`,
+    );
+    ok(
+      m.lecture <= LECTURE,
+      `masquage en direct, texte de ${m.px} px : ${pct(m.lecture)} des caractères retrouvés`,
+    );
+  }
+})();

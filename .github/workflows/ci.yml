@@ -1969,6 +1969,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/masque-trace.e2e.cjs | tee /tmp/e2e-ext-masque-trace.log
           ! grep '^NOT OK' /tmp/e2e-ext-masque-trace.log
+      - name: '0.4.16 : lisibilité d’un texte masqué en vidéo (masque incrusté et masquage en direct), de 14 à 96 px'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/masque-lisibilite.e2e.cjs | tee /tmp/e2e-ext-masque-lisibilite.log
+          ! grep '^NOT OK' /tmp/e2e-ext-masque-lisibilite.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:

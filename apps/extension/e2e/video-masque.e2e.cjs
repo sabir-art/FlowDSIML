@@ -55,6 +55,18 @@ const os = require('os');
 
   // 1. Défilement : ce qui est hors de la fenêtre est déjà masqué
   ok(await blurred('#haut'), 'donnée visible : masquée dans la page (flou porté par l’élément)');
+  // 0.4.16 : la force du flou suit la taille du texte (au moins sa taille de police, lib/liveBlur.ts)
+  const force = await page.evaluate(() => {
+    const cs = getComputedStyle(document.querySelector('#haut'));
+    return {
+      flou: parseFloat(/blur\(([\d.]+)px\)/.exec(cs.filter)?.[1] ?? '0'),
+      police: parseFloat(cs.fontSize),
+    };
+  });
+  ok(
+    force.flou >= force.police && force.flou >= 8,
+    `force du flou au moins égale à la taille du texte (flou ${force.flou} px, texte ${force.police} px)`,
+  );
   ok(
     (await page.evaluate(() => document.querySelector('#fin').getBoundingClientRect().top > innerHeight)) &&
       (await blurred('#bas')) &&
