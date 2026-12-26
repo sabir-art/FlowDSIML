@@ -35,8 +35,8 @@ Trois retouches de l'écran de vérification des captures d'écran :
 
 - **Capture guidée.** Les captures qui remplissent une étape « À capturer » de la démo n'ont pas de bouton
   « Retirer » (leur rang compte). Celles prises en plus, après la dernière étape à remplir, en ont un.
-- **Étape trop lourde.** Le message dit « Retirez-la » (le bouton s'appelle « Retirer ») ; en capture guidée, il dit
-  de refaire sa capture.
+- **Étape trop lourde.** Le message dit « Retirez-la » (le bouton s'appelle « Retirer »), et « Envoyer » attend
+  qu'elle soit retirée ; en capture guidée, il dit de refaire sa capture.
 - Rien d'autre ne change : tout ce qu'apportait la 0.4.9 est rappelé ci-dessous.
 
 À vérifier à la main : le point 7.25.

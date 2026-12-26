@@ -292,6 +292,9 @@ const remover = createRemover({
     if (tooBigId && !captures.some((c) => c.id === tooBigId)) {
       tooBigId = null;
       $('error').hidden = true;
+      const send = $('send') as HTMLButtonElement;
+      send.disabled = false;
+      send.removeAttribute('aria-describedby');
     }
     current = Math.max(
       0,
@@ -893,6 +896,9 @@ $('send').addEventListener('click', async () => {
     act.hidden = kind !== 'session' && !others.length && !partial;
     if (heavy && tooBigId) {
       const id = tooBigId;
+      // EC-03 : l'envoi échouerait de nouveau sur cette étape ; inactif, avec la raison, tant qu'elle est là
+      send.disabled = true;
+      send.setAttribute('aria-describedby', 'error-text');
       act.hidden = false;
       act.textContent = strings.sendGoToStep.replace('{n}', String(heavy.step));
       errorAct = () => {
