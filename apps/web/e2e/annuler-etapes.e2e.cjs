@@ -171,6 +171,24 @@ const SHOTS = process.env.SHOTS_DIR;
     await refait();
     await refait();
     await vaut(['Écran 1', 'Bienvenue', 'Écran 2', 'Merci !'], 'deux Ctrl Maj Z : l’étape, puis son titre');
+    await annule();
+    await vaut(['Écran 1', 'Nouvelle étape', 'Écran 2', 'Merci !'], 'Ctrl Z ensuite : le titre d’abord');
+    // Serveur lent : refaire demandé pendant que l'annulation s'écrit encore. Aucune touche n'est perdue
+    await page.route('**/rpc/soft_delete_steps', async (r) => {
+      await new Promise((f) => setTimeout(f, 600));
+      await r.fallback();
+    });
+    const retrait = page.waitForRequest('**/rpc/soft_delete_steps');
+    const retour = page.waitForRequest('**/rpc/restore_step', { timeout: 10000 }).then(
+      () => true,
+      () => false,
+    );
+    await annule();
+    await retrait;
+    await refait();
+    await refait();
+    ok(await retour, 'Ctrl Maj Z pendant l’annulation : l’étape est redemandée');
+    await vaut(['Écran 1', 'Bienvenue', 'Écran 2', 'Merci !'], 'l’étape et son titre reviennent');
     await page.context().close();
   }
 

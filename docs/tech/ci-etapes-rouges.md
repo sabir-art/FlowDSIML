@@ -437,6 +437,7 @@ Rouges sans changement de code (même commit vert à la relance), par cause :
 | Le squelette de chargement pris pour la page        | `demos-selection`, `l48a-dossiers`                         | `_calme.cjs` : un élément du squelette ne termine plus une attente      |
 | Demande de la page quittée comptée « en cours »     | `onb-02` (26 min), part 8 coupée à 45 min                  | `_calme.cjs`, et un délai par test (`_delai.cjs`)                       |
 | Miroir apt lent                                     | installation de webkit (3 fois)                            | `ci-navigateur.sh` : autre miroir dès le deuxième essai                 |
+| Défaut du produit : « refaire » tapé pendant qu'une annulation s'écrit était perdu | `annuler-etapes` | `useDemoEditor.ts` : une touche à la fois, la suivante trouve les piles à jour |
 | Ordre d'arrivée, données pas encore chargées        | `assistant-fichiers-envoi`, `integrations`, `parametres-entete` | corrigés un par un le 25/12                                        |
 
 Pour un nouveau test : attendre un élément qui n'existe que sur la page chargée, jamais une durée. Pour regarder exprès un état de
