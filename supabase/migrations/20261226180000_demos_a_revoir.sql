@@ -1,6 +1,6 @@
 -- Démos à revoir (spec bandeau-republier-recadrage §5 et §7) : ce que la page Démos et l'éditeur signalent à l'équipe.
 --  * crops, masks : version en ligne dont une étape garde un recadrage, ou une image masquée sous un nom d'avant la version
---    actuelle du rendu (20261226170000). Republier la démo suffit.
+--    actuelle du rendu (20261226171000). Republier la démo suffit.
 --  * videos : étapes vidéo envoyées par une ancienne version de l'extension, pas encore vérifiées par l'équipe
 --    (element_meta.verifiedAt, 20261226130000). Une vidéo importée depuis un fichier n'est pas concernée.
 -- Lecture seule, pour tout membre de l'espace ; dossiers restreints respectés. demos_crop_to_republish reste pour les
@@ -8,14 +8,14 @@
 
 /**
  * Vidéo envoyée par l'extension à vérifier : sans la version de l'extension (element_meta.capture.ext, notée à partir de la
- * 0.4.15), ou avec une version d'avant la 0.4.14. Une version illisible compte comme absente.
+ * 0.4.15), ou avec une version d'avant la 0.4.17 (seul endroit où cette version est écrite). Une version illisible compte comme absente.
  */
 create or replace function private.video_to_check(p_meta jsonb)
 returns boolean language sql immutable set search_path = '' as $$
   select coalesce(p_meta ->> 'imported', '') <> 'true'
      and p_meta -> 'verifiedAt' is null
      and case when p_meta #>> '{capture,ext}' ~ '^\d{1,3}(\.\d{1,3}){1,2}$'
-              then string_to_array(p_meta #>> '{capture,ext}', '.')::int[] < array[0, 4, 14]
+              then string_to_array(p_meta #>> '{capture,ext}', '.')::int[] < array[0, 4, 17]
               else true end
 $$;
 revoke all on function private.video_to_check(jsonb) from public, anon, authenticated;
@@ -23,7 +23,7 @@ revoke all on function private.video_to_check(jsonb) from public, anon, authenti
 /** Image masquée publiée sous un nom d'avant la version actuelle du rendu. */
 create or replace function private.mask_outdated(p_blurs jsonb, p_url text)
 returns boolean language sql immutable set search_path = '' as $$
-  select coalesce(jsonb_typeof(p_blurs) = 'array' and p_blurs <> '[]'::jsonb and p_url not like '%-m2.webp', false)
+  select coalesce(jsonb_typeof(p_blurs) = 'array' and p_blurs <> '[]'::jsonb and p_url not like '%-m3.webp', false)
 $$;
 revoke all on function private.mask_outdated(jsonb, text) from public, anon, authenticated;
 

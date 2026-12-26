@@ -33,7 +33,7 @@ insert into public.demo_versions (id, demo_id, workspace_id, number, manifest)
          (select ws from ctx), 1, m::jsonb
     from (values
       (1, '{"steps":[{"image":{"url":"assets/a.webp"},"blurs":[{"x":0,"y":0,"w":0.1,"h":0.1}],"options":{}},{"image":null}]}'),
-      (2, '{"steps":[{"image":{"url":"assets/a-r-m2.webp"},"blurs":[{"x":0,"y":0,"w":0.1,"h":0.1}],"options":{}},{"image":{"url":"assets/b.webp"},"blurs":[]}]}'),
+      (2, '{"steps":[{"image":{"url":"assets/a-r-m3.webp"},"blurs":[{"x":0,"y":0,"w":0.1,"h":0.1}],"options":{}},{"image":{"url":"assets/b.webp"},"blurs":[]}]}'),
       (3, '{"steps":[{"image":{"url":"assets/a.webp"},"blurs":[],"options":{"crop":{"x":0,"y":0,"w":0.5,"h":0.5}}}]}'),
       (4, '{"steps":[{"image":{"url":"assets/a.webp"},"blurs":[],"beforeAfter":{"before":{"url":"assets/b.webp"},"beforeBlurs":[{"x":0,"y":0,"w":0.1,"h":0.1}]}}]}'),
       (5, '{"steps":[{"image":{"url":"assets/a.webp"},"blurs":[{"x":0,"y":0,"w":0.1,"h":0.1}]}]}'),
@@ -49,8 +49,8 @@ insert into public.steps (id, demo_id, workspace_id, position, kind, video_path,
   select ('00000000-0000-0000-0000-0000000c6b0' || n)::uuid, '00000000-0000-0000-0000-0000000c6d07', (select ws from ctx), n,
          'video', (select path from vid), 1000, meta::jsonb, del
     from (values (1, '{}', null::timestamptz), (2, '{"imported": true}', null),
-                 (3, '{"capture": {"ext": "0.4.15", "masks": 2}}', null), (4, '{}', now()),
-                 (5, '{"capture": {"ext": "0.4.9", "masks": 1}}', null), (6, '{"capture": {"ext": "dernière"}}', null)) v(n, meta, del);
+                 (3, '{"capture": {"ext": "0.4.17", "masks": 2}}', null), (4, '{}', now()),
+                 (5, '{"capture": {"ext": "0.4.16", "masks": 1}}', null), (6, '{"capture": {"ext": "dernière"}}', null)) v(n, meta, del);
 
 select pg_temp.login('00000000-0000-0000-0000-0000000c6a01');
 create temp table r as select * from public.demos_to_review((select ws from ctx));
@@ -84,7 +84,7 @@ select is((select count(*)::int from public.demos_to_review((select ws from ctx2
 reset role;
 select ok(not has_function_privilege('anon', 'public.demos_to_review(uuid, uuid)', 'execute'), 'fermée à anon');
 select ok(not has_function_privilege('authenticated', 'private.video_to_check(jsonb)', 'execute'), 'fonctions internes : fermées');
-select ok(not private.video_to_check('{"capture": {"ext": "0.4.14"}}') and not private.video_to_check('{"capture": {"ext": "0.5"}}')
+select ok(not private.video_to_check('{"capture": {"ext": "0.4.17"}}') and not private.video_to_check('{"capture": {"ext": "0.5"}}')
   and not private.video_to_check('{"capture": {"ext": "1.0.0"}}') and private.video_to_check('{"capture": {"ext": "0.4"}}'),
   'versions comparées nombre par nombre');
 select * from finish();

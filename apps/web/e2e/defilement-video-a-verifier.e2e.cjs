@@ -33,11 +33,11 @@ const ok = (c, l) => {
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(e.message));
     await install(p, s);
-    // Page entière à sa vraie taille : bandes de couleur, sans donnée
+    // Page entière à sa vraie taille : rayures, sans donnée
     await p.route(/s1-page\.webp/, (r) =>
       r.fulfill({
         contentType: 'image/svg+xml',
-        body: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${PAGE}"><rect width="100%" height="100%" fill="#e2e8f0"/>${[0, 1, 2, 3].map((i) => `<rect y="${i * 600}" width="100%" height="300" fill="#94a3b8"/>`).join('')}</svg>`,
+        body: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${PAGE}"><defs><pattern id="r" width="32" height="8" patternUnits="userSpaceOnUse"><rect width="32" height="8" fill="#e2e8f0"/><rect width="16" height="8" fill="#334155"/></pattern></defs><rect width="100%" height="100%" fill="url(#r)"/></svg>`,
       }),
     );
     await p.goto(`${APP}/#/demos/${DEMO}/edit?step=${step}`);
@@ -62,7 +62,7 @@ const ok = (c, l) => {
       Object.assign(s1, {
         image_width: W,
         image_height: H,
-        blurs: [{ x: 0.25, y: 0.5, w: 0.5, h: 0.1, intensity: 12 }],
+        blurs: [{ x: 0.25, y: 0.3, w: 0.5, h: 0.1, intensity: 12 }],
         options: {
           fullPage: {
             path: `${s1.workspace_id}/${DEMO}/s1-page.webp`,
@@ -94,21 +94,32 @@ const ok = (c, l) => {
     const f = p.getByRole('dialog', { name: 'Page entière' });
     await f.waitFor();
     await f.locator('img').evaluate((el) => el.decode().catch(() => null));
-    const place = await f.locator('.cap-page__img').evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      const m = el.querySelector('.canvas-blur').getBoundingClientRect();
-      return [
-        (m.left - r.left) / r.width,
-        (m.top - r.top) / r.height,
-        m.width / r.width,
-        m.height / r.height,
-      ];
-    });
-    const attendu = [0.25, (HAUT + 0.5 * H) / PAGE, 0.5, (0.1 * H) / PAGE];
+    // Rayures nettes partout, sauf sous le flou de l'étape, à sa place dans la page
+    await f.locator('.canvas-masks').waitFor();
+    const contraste = async (part) => {
+      const r = await f.locator('.cap-page__img').boundingBox();
+      const y = r.y + (part * r.height) / PAGE - 4;
+      const png = await p.screenshot({
+        clip: { x: r.x + r.width * 0.3, y, width: r.width * 0.4, height: 8 },
+      });
+      return p.evaluate(async (b64) => {
+        const bmp = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+        const c = document.createElement('canvas');
+        c.width = bmp.width;
+        c.height = 1;
+        const x = c.getContext('2d');
+        x.drawImage(bmp, 0, -4);
+        const v = [...x.getImageData(0, 0, c.width, 1).data].filter((_, k) => k % 4 === 1);
+        return Math.max(...v) - Math.min(...v);
+      }, png.toString('base64'));
+    };
+    const milieu = HAUT + 0.35 * H;
     ok(
-      place.every((v, i) => Math.abs(v - attendu[i]) < 0.005),
-      `page entière : le flou de l’étape est à sa place (${place.map((v) => v.toFixed(3))})`,
+      await jusqua(async () => (await contraste(milieu)) < 60),
+      `page entière : le flou de l’étape est à sa place (contraste ${await contraste(milieu)})`,
     );
+    const autour = [await contraste(milieu - 0.1 * H), await contraste(milieu + 0.1 * H)];
+    ok(Math.min(...autour) > 90, `page entière : nette autour (contraste ${autour.join(', ')})`);
     const zone = f.getByRole('region', { name: 'Page entière de l’étape 1' });
     await zone.focus();
     await p.keyboard.press('End');
@@ -196,8 +207,8 @@ const ok = (c, l) => {
   }
   for (const [meta, quoi, vu] of [
     [{ imported: true }, 'vidéo importée depuis un fichier : pas concernée', false],
-    [{ capture: { ext: '0.4.15', masks: 2 } }, 'extension à jour : pas concernée', false],
-    [{ capture: { ext: '0.4.9', masks: 2 } }, 'ancienne extension : à vérifier', true],
+    [{ capture: { ext: '0.4.17', masks: 2 } }, 'extension à jour : pas concernée', false],
+    [{ capture: { ext: '0.4.16', masks: 2 } }, 'ancienne extension : à vérifier', true],
   ]) {
     const { p } = await ouvre(video(meta), 's1');
     await p.waitForTimeout(800);

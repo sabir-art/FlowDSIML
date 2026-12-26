@@ -174,6 +174,7 @@ export type { NameSpot } from './frameNames';
 export { scrollZonesOf, type ScrollZone } from './liveScroll';
 export * from './animation';
 export * from './crop';
+export * from './maskDraw';
 export * from './tipFit';
 export * from './tallView';
 export * from './webcam';

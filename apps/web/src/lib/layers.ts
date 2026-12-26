@@ -36,7 +36,6 @@ export const LAYER_SHADOW = {
   y: 4,
   blur: 12,
   color: 'rgb(16 24 40 / 0.18)',
-  canvas: 'rgba(16, 24, 40, 0.18)',
 } as const;
 const MIN = 0.01;
 

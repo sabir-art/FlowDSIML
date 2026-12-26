@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollText } from 'lucide-react';
 import { Button, Modal } from '@flowdsiml/ui';
 import { fullPageFrame } from '../../../lib/publishMasks';
-import { Masks } from '../BeforeAfterEditor';
+import { MaskPreview } from '../MaskPreview';
 import { asMasks, asStepOptions, type StepRow } from '../types';
 
 /**
@@ -56,7 +56,7 @@ export function FullPageDialog({
         >
           <div className="cap-page__img">
             <img src={url} width={fp.width} height={fp.height} alt={t('editor.capture.fullPageAlt', { n })} />
-            <Masks list={masks} ratio={fp.width / fp.height} />
+            {masks.length > 0 && <MaskPreview url={url} masks={masks} />}
           </div>
         </div>
       ) : (

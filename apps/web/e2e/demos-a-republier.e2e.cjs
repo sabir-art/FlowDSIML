@@ -213,7 +213,7 @@ const CADRE = { x: 0.5, y: 0, w: 0.5, h: 1 };
       'masquage',
       ({ masque }) => {
         masque(1, 'assets/a.webp');
-        masque(2, 'assets/b-m2.webp');
+        masque(2, 'assets/b-m3.webp');
       },
       {
         titre: '1 démo en ligne utilise une ancienne version du masquage',

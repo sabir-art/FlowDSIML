@@ -2582,9 +2582,9 @@ async function install(page, state = seed()) {
             .filter((r) => r.steps > 0);
           return json(route, 200, rows);
         }
-        // Démos à revoir, comme la base : recadrage, masquage d'avant « -m2 », vidéos de l'extension pas encore vérifiées
+        // Démos à revoir, comme la base : recadrage, masquage d'avant « -m3 », vidéos de l'extension pas encore vérifiées
         case 'demos_to_review': {
-          const vieux = (blurs, url) => !!blurs?.length && !!url && !/-m2\.webp$/.test(url);
+          const vieux = (blurs, url) => !!blurs?.length && !!url && !/-m3\.webp$/.test(url);
           const rows = t.demos
             .filter((d) => d.workspace_id === a.p_ws && (!a.p_demo || d.id === a.p_demo) && !d.deleted_at)
             .map((d) => {
@@ -2603,10 +2603,10 @@ async function install(page, state = seed()) {
                 ),
                 videos: t.steps
                   .filter((s) => s.demo_id === d.id && s.kind === 'video' && s.video_path && !s.deleted_at)
-                  // Version de l'extension absente, ou d'avant la 0.4.14
+                  // Version de l'extension absente, ou d'avant la 0.4.17
                   .filter((s) => {
                     const n = (s.element_meta?.capture?.ext || '0').split('.').map(Number);
-                    return (n[0] || 0) * 1e6 + (n[1] || 0) * 1e3 + (n[2] || 0) < 4014;
+                    return (n[0] || 0) * 1e6 + (n[1] || 0) * 1e3 + (n[2] || 0) < 4017;
                   })
                   .filter((s) => !s.element_meta?.imported && !s.element_meta?.verifiedAt)
                   .map((s) => s.id),
@@ -2710,7 +2710,7 @@ async function install(page, state = seed()) {
           const d = t.demos.find((x) => x.id === v.demo_id);
           // Dette 1 : comme la base (manifest_bake_crops), le manifeste enregistré suit les captures découpées
           // Puis les images masquées, sous leur nom à jour (manifest_bake_masks)
-          const cover = v.manifest.cover?.replace(/\.webp$/, '-m2.webp');
+          const cover = v.manifest.cover?.replace(/\.webp$/, '-m3.webp');
           v.manifest = {
             ...v.manifest,
             ...(cover && state.storage[`published/${d.id}/${cover}`] ? { cover } : {}),
@@ -5084,12 +5084,12 @@ function bakeMasks(state, demoId, s) {
     const { fullPage: _f, ...options } = s.options;
     out.options = options;
   }
-  const base = s.blurs?.length ? s.image?.url.replace(/\.webp$/, '') : null;
-  if (base && has(`${base}-m2.webp`)) out.image = { ...s.image, url: `${base}-m2.webp` };
-  if (base && out.options?.fullPage?.url && has(`${base}-m2p.webp`))
-    out.options = { ...s.options, fullPage: { ...s.options.fullPage, url: `${base}-m2p.webp` } };
+  const base = s.blurs?.length ? s.image?.url.replace(/(-m\d)?\.webp$/, '') : null;
+  if (base && has(`${base}-m3.webp`)) out.image = { ...s.image, url: `${base}-m3.webp` };
+  if (base && out.options?.fullPage?.url && has(`${base}-m3p.webp`))
+    out.options = { ...s.options, fullPage: { ...s.options.fullPage, url: `${base}-m3p.webp` } };
   const before = s.beforeAfter?.beforeBlurs?.length
-    ? s.beforeAfter.before.url.replace(/\.webp$/, '-m2.webp')
+    ? s.beforeAfter.before.url.replace(/\.webp$/, '-m3.webp')
     : null;
   if (before && has(before))
     out.beforeAfter = { ...s.beforeAfter, before: { ...s.beforeAfter.before, url: before } };
