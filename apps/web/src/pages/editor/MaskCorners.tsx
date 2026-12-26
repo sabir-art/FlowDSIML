@@ -1,8 +1,8 @@
 import { useId } from 'react';
 
 /**
- * Zone sélectionnée dont la forme n'est pas le rectangle : son rectangle en pointillé, et des hachures sur les coins restés
- * visibles. Repère de l'éditeur seulement, jamais dans l'image publiée. `radius` : arrondi CSS de la zone (« 50% » ou
+ * Zone dont la forme n'est pas le rectangle : son rectangle en pointillé, et des hachures sur les coins restés
+ * visibles ; montré au survol, au focus et sur la zone sélectionnée. Repère de l'éditeur seulement, jamais dans l'image publiée. `radius` : arrondi CSS de la zone (« 50% » ou
  * « 4% / 9% »), en parts de la zone.
  */
 export function MaskCorners({ radius }: { radius: string }) {
@@ -18,8 +18,8 @@ export function MaskCorners({ radius }: { radius: string }) {
           patternUnits="userSpaceOnUse"
           patternTransform="rotate(45)"
         >
-          <rect className="canvas-mask-corners__light" width="8" height="8" />
-          <rect className="canvas-mask-corners__dark" width="1.5" height="8" />
+          <rect className="canvas-mask-corners__line" width="1.25" height="8" />
+          <rect className="canvas-mask-corners__under" x="1.25" width="1.25" height="8" />
         </pattern>
         <mask id={`${id}m`}>
           <rect width="100%" height="100%" fill="#fff" />
@@ -27,6 +27,8 @@ export function MaskCorners({ radius }: { radius: string }) {
         </mask>
       </defs>
       <rect width="100%" height="100%" fill={`url(#${id}h)`} mask={`url(#${id}m)`} />
+      <rect className="canvas-mask-corners__box" width="100%" height="100%" />
+      <rect className="canvas-mask-corners__box" width="100%" height="100%" />
       <rect className="canvas-mask-corners__box" width="100%" height="100%" />
     </svg>
   );

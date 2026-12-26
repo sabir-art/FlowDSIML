@@ -181,7 +181,18 @@
 .flo-f > span {
   color: var(--fd-color-text-muted);
 }
-/* Avertissement des formes qui laissent leurs coins visibles : 8 px sous le réglage, avec la marge de l'avertissement */
-.flo-corners:not(:empty) {
-  padding-top: 4px;
+/* Coins laissés visibles par la forme : aide grise, sous le choix de la forme ou sous la rubrique repliée */
+.flo .flo-corners {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--fd-color-text-muted);
+}
+.flo-corners > svg {
+  flex: none;
+  margin-top: 1.5px;
 }

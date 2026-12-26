@@ -610,14 +610,14 @@ export function Canvas({
             setDrag({ kind: 'blur-move', index: i, dx: p.x - b.x, dy: p.y - b.y });
           }}
         >
+          {(b.shape ?? 'rect') !== 'rect' && (
+            <MaskCorners radius={maskCss(b, shown.width / shown.height).borderRadius ?? '0%'} />
+          )}
           {!masksDrawn && b.style === 'solid' && b.text ? (
             <span className="canvas-mask-text">{b.text}</span>
           ) : null}
           {selection.kind === 'blur' && selection.index === i && (
             <>
-              {(b.shape ?? 'rect') !== 'rect' && (
-                <MaskCorners radius={maskCss(b, shown.width / shown.height).borderRadius ?? '0%'} />
-              )}
               {/* Recette r087 (a), P3 : « Zone 1 · Flou », sous le coin droit de la zone, comme dans le panneau */}
               <span className="canvas-blur-tag">
                 {t('editor.blurN', { n: i + 1 })} · {t(`editor.blur.${b.style ?? 'blur'}`)}

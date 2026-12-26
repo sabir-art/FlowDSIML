@@ -1,8 +1,8 @@
 import { useEffect, useState, type KeyboardEvent } from 'react';
 import { MASK_INTENSITY, MASK_SHAPES, MASK_TINTS, maskIntensity, type MaskTint } from '@flowdsiml/manifest';
 import { Slider, Switch } from '@flowdsiml/ui';
-import { Ban, Layers } from 'lucide-react';
-import { Fold, Help, Section, Warning } from '../../../components/inspector/Inspector';
+import { Ban, Info, Layers } from 'lucide-react';
+import { Fold, Help, Section } from '../../../components/inspector/Inspector';
 import { useTranslation } from 'react-i18next';
 import { RectFields } from './RectFields';
 import type { DemoEditor } from '../useDemoEditor';
@@ -161,6 +161,15 @@ export function BlurPanel({
       }
     });
 
+  /** Propriété de la forme, pas une erreur : aide grise, sous le choix de la forme et sous la rubrique repliée. */
+  const cornersNote = (id?: string) =>
+    shape === 'rect' ? null : (
+      <p className="flo-corners" id={id}>
+        <Info size={14} aria-hidden="true" />
+        <span>{t('editor.blur.cornersHelp')}</span>
+      </p>
+    );
+
   const styles: Style[] = ['blur', 'pixels', 'solid'];
   return (
     <div className="hs-panel blur-panel">
@@ -205,7 +214,7 @@ export function BlurPanel({
               </span>
               <Slider
                 aria-labelledby="mk-int"
-                aria-describedby={shape === 'rect' ? 'mk-int-h' : 'mk-corners'}
+                aria-describedby={shape === 'rect' ? 'mk-int-h' : undefined}
                 min={MASK_INTENSITY.min}
                 max={MASK_INTENSITY.max}
                 value={intensity}
@@ -217,7 +226,7 @@ export function BlurPanel({
                 {unit(intensity, 'px')}
               </span>
             </div>
-            {/* Vrai du rectangle seulement : les autres formes laissent voir leurs coins (avertissement plus bas) */}
+            {/* Vrai du rectangle seulement : les autres formes laissent voir leurs coins (aide sous « Forme ») */}
             {shape === 'rect' && (
               <p className="insp-slide-help" id="mk-int-h">
                 {t('editor.blur.intensityHelp')}
@@ -289,15 +298,12 @@ export function BlurPanel({
             </div>
           </>
         )}
-        {/* Même replié, le choix de la forme est rappelé : ce qui dépasse dans un coin reste lisible */}
-        <div className="flo-corners" role="status">
-          {shape !== 'rect' && <Warning id="mk-corners">{t('editor.blur.cornersWarn')}</Warning>}
-        </div>
       </Section>
 
       {/* Pareto : Forme, Teinte, Position et taille et la portée, repliés (aucune fonction retirée) */}
       <Fold
         title={t('editor.blur.moreFold')}
+        closedNote={cornersNote()}
         // Recette r087 (a), P3 : le résumé annonce aussi la copie sur toutes les étapes
         summary={`${t(`editor.blur.shape_${shape}`)}${style !== 'solid' ? ` · ${t(`editor.blur.tint_${tint}`)}` : ''}${grouped ? ` · ${t('editor.blur.allStepsShort')}` : ''}`}
       >
@@ -305,7 +311,12 @@ export function BlurPanel({
           <span className="label" id="mk-shape">
             {t('editor.blur.shape')}
           </span>
-          <div className="fd-segmented blur-seg" role="radiogroup" aria-labelledby="mk-shape">
+          <div
+            className="fd-segmented blur-seg"
+            role="radiogroup"
+            aria-labelledby="mk-shape"
+            aria-describedby={shape === 'rect' ? undefined : 'mk-corners'}
+          >
             {MASK_SHAPES.map((sh, i) => (
               <button
                 key={sh}
@@ -321,6 +332,7 @@ export function BlurPanel({
               </button>
             ))}
           </div>
+          {cornersNote('mk-corners')}
         </div>
         {style !== 'solid' && (
           <div className="blur-field">

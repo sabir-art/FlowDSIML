@@ -1469,7 +1469,7 @@
       "solid": "Masque",
       "intensity": "Intensité",
       "intensityHelp": "Le texte est toujours caché : l’intensité règle l’aspect du masque.",
-      "cornersWarn": "Les coins hors de la forme ne sont pas masqués.",
+      "cornersHelp": "Les coins hors de la forme ne sont pas masqués.",
       "intensityValue": "Intensité, valeur",
       "applyTo": "Appliquer à",
       "thisStep": "Cette étape seulement",

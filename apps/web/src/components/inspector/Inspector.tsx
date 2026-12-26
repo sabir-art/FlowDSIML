@@ -135,11 +135,14 @@ export function Fold({
   title,
   summary,
   icon,
+  closedNote,
   defaultOpen = false,
   children,
 }: {
   title: string;
   summary?: ReactNode;
+  /** Ce qui doit se lire même replié, sous le titre. */
+  closedNote?: ReactNode;
   /** Icône de 14 px avant le titre (comme le rail). */
   icon?: ReactNode;
   defaultOpen?: boolean;
@@ -169,6 +172,7 @@ export function Fold({
         )}
         <ChevronRight size={14} aria-hidden="true" />
       </button>
+      {!open && closedNote}
       <div id={id} hidden={!open} className="insp-fold__body">
         {children}
       </div>
