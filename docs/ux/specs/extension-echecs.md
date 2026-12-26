@@ -124,3 +124,22 @@ Le même texte sur les deux écrans (captures d'écran et copie HTML) :
   - D5 : « Refaites sa capture », sans bouton. Refaire une seule étape depuis cet écran n'existe pas ; ce n'est pas à chiffrer maintenant ;
   - D4 : « Retirer » est offert seulement sur les captures en plus, après la dernière étape « À capturer ». Accepté.
 - EC-02 reste à faire : « Retirez-la » à la place de « Supprimez-la ».
+
+## Recette de la 0.4.10 — 759e4eb1 (26/12)
+
+Vérifié sur le banc echecs-captures (46 images), le banc popup-captures (116 images), le code et les tests e2e.
+
+- **EC-02, conforme.** D5 dit « Retirez-la, puis renvoyez : les autres étapes restent dans ce navigateur. ». La clé est `sendTooBigStep`, et le test d'unité est à jour.
+- **EC-03, réduit au cas où l'étape est connue (demande du chef), conforme.**
+  - Après le refus, « Flouter et envoyer » est inactif, avec la raison en aria-describedby (`error-text`).
+  - Quand l'étape est retirée, le bandeau part et le bouton redevient actif. Le test envoi-refus le vérifie.
+  - Le rendu réapplique ensuite la limite d'étapes (`syncLimit`) : si l'espace est aussi au-delà de sa limite, le bouton reste inactif pour cette raison-là.
+  - Rien n'est bloqué avant l'envoi.
+  - Dans la démo HTML, où l'étape n'est pas connue, le bouton Envoyer reste actif, comme convenu au lot (c).
+- **Capture guidée, conforme.**
+  - Pas de « Retirer » sur les captures qui remplissent une étape de la démo. « Retirer » apparaît sur les captures en plus. Le test guided le vérifie (« Retirer la capture 3 » seulement).
+  - D5 guidée dit « … Refaites sa capture : les autres étapes restent dans ce navigateur. », sans bouton.
+- **Banc du popup, conforme.** Il y a un nouvel état « accueil-video-perdue » en clair et en sombre, avec le texte validé le 26/12.
+  - P3, sans bloquer : sur un écran de 640 px de haut, le bandeau repousse la ligne « Dans Acme · Nouvelle démo » sous le pied du popup, et il faut défiler pour la voir. On garde ainsi, parce que le bandeau est rare. À revoir seulement si un autre bandeau vient s'y ajouter.
+
+Verdict UX : 0.4.10 conforme. Le feu vert final attend la CI verte sur 759e4eb1.
