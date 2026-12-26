@@ -1,0 +1,61 @@
+/**
+ * Images masquées à la publication (pur, testé).
+ * Une image masquée est publiée sous un nom qui porte la version du rendu des masques (« …-m2.webp ») : la page à jour
+ * montre tout de suite ce rendu, quel que soit le cache. Le nom d'avant est réécrit avec la même image, pour les versions
+ * qui le citent encore. finalize_publication applique la même règle au manifeste enregistré (migration
+ * 20261226170000) : les deux restent identiques. Changer le rendu : monter la version ici et dans une migration.
+ */
+
+/** Nom publié d'une image masquée. */
+export const maskedUrl = (url: string) => url.replace(/\.webp$/, '-m2.webp');
+/** Nom publié de la page entière d'une étape masquée, tiré de l'image de l'étape (son nom change avec les masques). */
+export const maskedFullPageUrl = (imageUrl: string) => imageUrl.replace(/\.webp$/, '-m2p.webp');
+
+type ManifestStep = {
+  image?: { url: string } | null;
+  blurs?: unknown[] | null;
+  options?: ({ fullPage?: { url?: string } | null } & Record<string, unknown>) | null;
+  beforeAfter?: { before: { url: string }; beforeBlurs?: unknown[] | null } | null;
+};
+
+type Frame = { x: number; y: number; w: number; h: number };
+
+/** La page entière n'est publiée que si l'étape la montre : animation de défilement, sans recadrage. */
+export const showsFullPage = (options: ManifestStep['options']) =>
+  (options?.animation as { type?: string } | null | undefined)?.type === 'scroll' && !options?.crop;
+
+/**
+ * Partie d'une page entière que montre l'étape (cadre du recadrage compris) : ses masques y sont incrustés à la même
+ * place. Null : inconnue.
+ */
+export function fullPageFrame(fp: unknown, crop: Frame | null = null): Frame | null {
+  const { height, top, viewportHeight } = (fp ?? {}) as Record<string, unknown>;
+  if (typeof height !== 'number' || typeof top !== 'number' || typeof viewportHeight !== 'number')
+    return null;
+  if (!(height > 0) || !(top >= 0) || !(viewportHeight > 0)) return null;
+  const c = crop ?? { x: 0, y: 0, w: 1, h: 1 };
+  return { x: c.x, y: (top + c.y * viewportHeight) / height, w: c.w, h: (c.h * viewportHeight) / height };
+}
+
+/** Étape publiée (recadrage déjà appliqué) : images masquées sous leur nom à jour, page entière si elle sert. */
+export function bakeStepMasks<T extends ManifestStep>(step: T): T {
+  const out = { ...step };
+  if (step.options?.fullPage && !showsFullPage(step.options)) {
+    const { fullPage: _fullPage, ...options } = step.options;
+    out.options = options;
+  }
+  if (step.blurs?.length && step.image) {
+    out.image = { ...step.image, url: maskedUrl(step.image.url) };
+    if (step.options?.fullPage?.url && showsFullPage(step.options))
+      out.options = {
+        ...step.options,
+        fullPage: { ...step.options.fullPage, url: maskedFullPageUrl(step.image.url) },
+      };
+  }
+  if (step.beforeAfter?.beforeBlurs?.length)
+    out.beforeAfter = {
+      ...step.beforeAfter,
+      before: { ...step.beforeAfter.before, url: maskedUrl(step.beforeAfter.before.url) },
+    };
+  return out;
+}

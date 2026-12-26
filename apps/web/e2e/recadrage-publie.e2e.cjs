@@ -109,7 +109,10 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     'manifeste enregistré (lu par les exports) : même image, sans recadrage',
   );
   const s2 = published.steps.find((s) => s.id === 's2');
-  ok(s2.image.url === 'assets/s2.webp' && !s2.options?.crop, 'étape sans recadrage : inchangée');
+  ok(
+    s2.image.url === 'assets/s2-m2.webp' && !s2.options?.crop,
+    'étape masquée, sans recadrage : seul le nom de son image masquée change',
+  );
   ok(s1.options?.crop?.x === 0.5, 'le brouillon garde l’original et son recadrage');
 
   // ===== Lecteur : image affichée entière dans le cadre, sans décalage =====

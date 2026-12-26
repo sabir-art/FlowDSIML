@@ -11,6 +11,8 @@ import type { Json } from '@flowdsiml/supabase-types';
 import { LAYER_RADIUS, LAYER_SHADOW } from './layers';
 import { bakeStepCrop, croppedUrl, stepCut } from './publishCrop';
 import { htmlEdits, type PublishedHtml } from './publishHtml';
+import { bakeStepMasks, fullPageFrame, maskedFullPageUrl, maskedUrl, showsFullPage } from './publishMasks';
+import { redrawCover } from './cover';
 import { supabase } from './supabase';
 
 interface PublishResult {
@@ -279,17 +281,24 @@ export async function publishDemo(
   }
   // r108 : vignette choisie, déjà faite comme l'image publiée (masques incrustés) : copiée telle quelle. La base
   // ne la met dans le manifeste que si le chemin est dans l'espace (migration 20261224110000).
+  const coverBlobs = new Map<string, Blob>();
   const cover = typeof res.manifest.cover === 'string' ? res.manifest.cover : null;
   if (cover) {
     const d = await supabase.from('demos').select('cover_path').eq('id', demoId).single();
     if (d.error) throw d.error;
     // Changée entre-temps : la vignette de cette version n'est plus là, on ne copie pas un autre fichier
-    if (d.data.cover_path?.endsWith(`/${cover.slice('assets/'.length)}`))
+    if (d.data.cover_path?.endsWith(`/${cover.slice('assets/'.length)}`)) {
       res.copies.push({ from: d.data.cover_path, to: `${demoId}/${cover}` });
+      const blob = await redrawCover(d.data.cover_path);
+      if (blob) coverBlobs.set(`${demoId}/${cover}`, blob);
+    }
   }
   // Masques et recadrage par chemin publié (<demo>/assets/…), pour les appliquer dans les pixels.
   // Dette 1 : une capture recadrée est découpée au cadre (cut) et publiée sous son nom « …-r.webp ».
-  const burnByPath = new Map<string, { blurs: Mask[]; crop: Frame | null; cut: Frame | null }>(
+  const burnByPath = new Map<
+    string,
+    { blurs: Mask[]; crop: Frame | null; cut: Frame | null; masked?: string }
+  >(
     res.manifest.steps
       .filter((s) => s.image)
       .map((s) => [
@@ -297,12 +306,22 @@ export async function publishDemo(
         { blurs: s.blurs ?? [], crop: s.options?.crop ?? null, cut: stepCut(s) },
       ]),
   );
-  // La page entière d'une étape recadrée n'est pas publiée (le lecteur l'ignore déjà sur une étape recadrée)
-  const unused = new Set(
-    res.manifest.steps
-      .filter((s) => stepCut(s) && s.options?.fullPage?.url)
-      .map((s) => `${demoId}/${s.options!.fullPage!.url!}`),
-  );
+  // Page entière : publiée seulement si l'étape la montre (défilement, sans recadrage), avec les masques de l'étape à la
+  // place qu'ils ont dans la page. Sinon elle reste dans l'espace ; un fichier déjà publié est mis à jour, pas ajouté.
+  const unused = new Set<string>();
+  const refresh = new Set<string>();
+  for (const s of res.manifest.steps) {
+    const url = s.options?.fullPage?.url;
+    if (!s.image || !url) continue;
+    const path = `${demoId}/${url}`;
+    const crop = fullPageFrame(s.options!.fullPage, stepCut(s));
+    const shown = showsFullPage(s.options);
+    if (s.blurs?.length && crop) {
+      const masked = shown ? `${demoId}/${maskedFullPageUrl(s.image.url)}` : path;
+      burnByPath.set(path, { blurs: s.blurs, crop, cut: null, masked });
+      if (!shown) refresh.add(path);
+    } else if (s.blurs?.length || !shown) unused.add(path);
+  }
   // L17 : flous de la capture « Avant » incrustés de la même façon
   for (const s of res.manifest.steps)
     if (s.beforeAfter)
@@ -316,18 +335,24 @@ export async function publishDemo(
   const copies = res.copies
     .filter((c) => (c.bucket || !unused.has(c.to)) && !html.held.has(c.to))
     .map((c) => {
-      const cut = c.bucket ? null : (burnByPath.get(c.to)?.cut ?? null);
-      return { ...c, key: c.to, to: cut ? croppedUrl(c.to) : c.to };
+      const burn = c.bucket ? undefined : burnByPath.get(c.to);
+      const to = burn?.cut ? croppedUrl(c.to) : c.to;
+      // Image masquée ou vignette refaite : son nom à jour, en dernier, après le nom d'avant (publishMasks.ts)
+      const masked = burn?.blurs.length ? (burn.masked ?? maskedUrl(to)) : null;
+      const cover = !c.bucket && coverBlobs.has(c.to) ? maskedUrl(to) : null;
+      return { ...c, key: c.to, names: [...new Set([to, masked ?? cover])].filter((n): n is string => !!n) };
     });
   const total = copies.length + 1;
   let done = 0;
 
   for (const c of copies) {
-    const edited = c.bucket === 'html' ? html.pages.get(c.to) : undefined;
+    const edited = c.bucket === 'html' ? html.pages.get(c.key) : undefined;
+    const burn = c.bucket ? undefined : burnByPath.get(c.key);
+    const blurs = burn?.blurs ?? [];
+    const redrawn = c.bucket ? undefined : coverBlobs.get(c.key);
     // Une page modifiée est toujours réécrite : un onglet resté sur l'ancienne app a pu la déposer sans ses modifications
-    if (edited || !(await exists('published', c.to))) {
-      const burn = c.bucket ? undefined : burnByPath.get(c.key);
-      const blurs = burn?.blurs ?? [];
+    const there = !edited && (await exists('published', c.names.at(-1)!));
+    if (edited || (!c.bucket && refresh.has(c.key) ? there : !there)) {
       const dl = await supabase.storage.from(c.bucket ?? 'captures').download(c.from);
       if (dl.error) throw dl.error;
       // Images ajoutées : lues dans les captures de la démo, dessinées sous les masques
@@ -341,13 +366,11 @@ export async function publishDemo(
       const burned = blurs.length > 0 || layers.length > 0 || !!cut;
       const blob = burned
         ? await burnStep(dl.data, { blurs, layers, crop: cut ?? burn?.crop ?? null, cut: !!cut })
-        : edited
-          ? edited
-          : dl.data;
-      const up = await supabase.storage.from('published').upload(c.to, blob, {
+        : (edited ?? redrawn ?? dl.data);
+      const options = {
         contentType:
           c.bucket === 'videos'
-            ? c.to.endsWith('.mp4')
+            ? c.key.endsWith('.mp4')
               ? 'video/mp4'
               : 'video/webm'
             : c.bucket === 'voices'
@@ -362,8 +385,11 @@ export async function publishDemo(
                     : dl.data.type || 'image/webp',
         cacheControl: '31536000',
         upsert: true,
-      });
-      if (up.error) throw up.error;
+      };
+      for (const name of c.names) {
+        const up = await supabase.storage.from('published').upload(name, blob, options);
+        if (up.error) throw up.error;
+      }
     }
     onProgress?.(++done, total);
   }
@@ -373,14 +399,18 @@ export async function publishDemo(
   // Les flous sont déjà appliqués dans les pixels : inutile de les rejouer dans le player.
   const manifest = {
     ...res.manifest,
-    steps: res.manifest.steps.map((s) => ({
-      ...bakeStepCrop(s),
-      blurs: [],
-      ...(s.html?.live && html.held.has(`${demoId}/${s.html.live.url}`)
-        ? { html: { ...s.html, live: null, fixed: true } }
-        : {}),
-      ...(s.beforeAfter ? { beforeAfter: { ...s.beforeAfter, beforeBlurs: [] } } : {}),
-    })),
+    ...(cover && coverBlobs.size ? { cover: maskedUrl(cover) } : {}),
+    steps: res.manifest.steps
+      .map(bakeStepCrop)
+      .map(bakeStepMasks)
+      .map((s) => ({
+        ...s,
+        blurs: [],
+        ...(s.html?.live && html.held.has(`${demoId}/${s.html.live.url}`)
+          ? { html: { ...s.html, live: null, fixed: true } }
+          : {}),
+        ...(s.beforeAfter ? { beforeAfter: { ...s.beforeAfter, beforeBlurs: [] } } : {}),
+      })),
   };
   const body = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
   for (const [path, cache] of [

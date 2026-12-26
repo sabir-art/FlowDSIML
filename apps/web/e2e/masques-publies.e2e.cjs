@@ -200,7 +200,7 @@ const nom = ({ r, h }) =>
   await dlg.getByRole('button', { name: 'Publier', exact: true }).click();
   await p.waitForFunction(() => /share=lien&published=1/.test(location.hash), null, { timeout: 30000 });
   for (const [id, zones] of Object.entries(ETAPES)) {
-    const f = state.storage[`published/${DEMO}/assets/${id}.webp`];
+    const f = state.storage[`published/${DEMO}/assets/${id}-m2.webp`];
     if (SHOTS) fs.writeFileSync(path.join(SHOTS, `masques-publies-${id}.webp`), f.data);
     const m = await mesure(f.data, 'image/webp', zones);
     verdict('image publiée', zones, m);
@@ -210,6 +210,118 @@ const nom = ({ r, h }) =>
       .filter(({ z, e }) => !z.r.style && z.h >= 24 && e > 25);
     ok(!loin.length, `étape ${id} : teinte moyenne gardée (${loin.map(({ z, e }) => `${nom(z)} : ${e}`)})`);
   }
+
+  // ===== Republiée sans aucun changement : les images masquées d'une ancienne publication sont remplacées =====
+  const { demos, steps } = state.tables;
+  const demo = demos.find((d) => d.id === DEMO);
+  const ancienne = `${demo.workspace_id}/${DEMO}/cover-s1-abc123.webp`;
+  demo.cover_path = ancienne;
+  // Page entière de l'étape 1 : la même capture, posée à 300 px du haut d'une page de 1 500 px
+  const [PAGE, HAUT] = [1500, 300];
+  const page = Buffer.from(
+    await p.evaluate(
+      async ({ b64, W, H, PAGE, HAUT }) => {
+        const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+        const c = document.createElement('canvas');
+        c.width = W;
+        c.height = PAGE;
+        const x = c.getContext('2d');
+        x.fillStyle = '#ffffff';
+        x.fillRect(0, 0, W, PAGE);
+        x.drawImage(await createImageBitmap(new Blob([bin])), 0, HAUT, W, H);
+        return c.toDataURL('image/png').split(',')[1];
+      },
+      { b64: capture.toString('base64'), W, H, PAGE, HAUT },
+    ),
+    'base64',
+  );
+  steps.find((s) => s.id === 's1').options = {
+    animation: { type: 'scroll', direction: 'down', distance: 300, duration: 1.2 },
+    fullPage: {
+      path: `${demo.workspace_id}/${DEMO}/s1-page.webp`,
+      width: W,
+      height: PAGE,
+      top: HAUT,
+      viewportHeight: H,
+    },
+  };
+  const dans = (f) => `published/${DEMO}/assets/${f}`;
+  const vieilles = {
+    's1.webp': capture,
+    's2.webp': capture,
+    's1-p.webp': page,
+    'cover-s1-abc123.webp': capture,
+  };
+  for (const k of Object.keys(state.storage)) if (/-m2p?\.webp$/.test(k)) delete state.storage[k];
+  for (const [f, data] of Object.entries(vieilles)) state.storage[dans(f)] = { data, type: 'image/webp' };
+  state.storage[`captures/${ancienne}`] = { data: capture, type: 'image/webp' };
+  state.storage[`captures/${demo.workspace_id}/${DEMO}/s1-page.webp`] = { data: page, type: 'image/png' };
+  await p.goto(`${APP}/#/demos/${DEMO}/edit?publier=1`);
+  await p.reload();
+  await dlg.waitFor();
+  await dlg.getByLabel(/J’ai relu|J'ai relu/).check();
+  await dlg.getByRole('button', { name: /^(Publier|Republier)$/ }).click();
+  await p.waitForFunction(() => /published=1/.test(location.hash), null, { timeout: 30000 });
+  // Chaque image a un nouveau nom, et le fichier d'avant est réécrit
+  for (const [avant, apres] of [
+    ['s1.webp', 's1-m2.webp'],
+    ['s2.webp', 's2-m2.webp'],
+    ['s1-p.webp', 's1-m2p.webp'],
+    ['cover-s1-abc123.webp', 'cover-s1-abc123-m2.webp'],
+  ]) {
+    const zones = (avant === 's2.webp' ? ETAPES.s2 : ETAPES.s1).map((z) =>
+      avant === 's1-p.webp' ? { ...z, y: z.y + HAUT } : z,
+    );
+    for (const f of [avant, apres]) {
+      const m = state.storage[dans(f)]
+        ? await mesure(state.storage[dans(f)].data, 'image/webp', zones)
+        : null;
+      const pire = m ? Math.max(...m.map((x) => x.trace)) : null;
+      ok(pire !== null && pire < 4, `republiée sans changement, ${f} : rendu actuel des masques (${pire})`);
+    }
+  }
+  const enLigne = JSON.parse(state.storage[`published/${DEMO}/latest.json`].data.toString());
+  const enBase = state.tables.demo_versions.find((v) => v.id === demo.current_version_id).manifest;
+  for (const [ou, m] of [
+    ['fichier publié', enLigne],
+    ['manifeste enregistré', enBase],
+  ]) {
+    const [a, b2] = ['s1', 's2'].map((id) => m.steps.find((s) => s.id === id));
+    ok(
+      [a.image.url, b2.image.url, a.options.fullPage.url, m.cover].join() ===
+        'assets/s1-m2.webp,assets/s2-m2.webp,assets/s1-m2p.webp,assets/cover-s1-abc123-m2.webp',
+      `${ou} : il cite les nouveaux noms`,
+    );
+  }
+  // ===== Sans animation de défilement : la page entière reste dans l'espace =====
+  const publie = async () => {
+    await p.goto(`${APP}/#/demos/${DEMO}/edit?publier=1`);
+    await p.reload();
+    await dlg.waitFor();
+    await dlg.getByLabel(/J’ai relu|J'ai relu/).check();
+    await dlg.getByRole('button', { name: /^(Publier|Republier)$/ }).click();
+    await p.waitForFunction(() => /published=1/.test(location.hash), null, { timeout: 30000 });
+  };
+  const pages = () => Object.keys(state.storage).filter((k) => /assets\/s\d(-p|-m2p)\.webp$/.test(k));
+  const cite = () => /fullPage/.test(state.storage[`published/${DEMO}/latest.json`].data.toString());
+  delete steps.find((s) => s.id === 's1').options.animation;
+  delete state.storage[dans('s1-m2p.webp')];
+  state.storage[dans('s1-p.webp')] = { data: page, type: 'image/webp' };
+  await publie();
+  const m = await mesure(
+    state.storage[dans('s1-p.webp')].data,
+    'image/webp',
+    ETAPES.s1.map((z) => ({ ...z, y: z.y + HAUT })),
+  );
+  ok(
+    Math.max(...m.map((x) => x.trace)) < 4 && !cite() && pages().length === 1,
+    'sans défilement, déjà publiée : le manifeste ne la cite plus, le fichier d’avant est mis à jour',
+  );
+  delete state.storage[dans('s1-p.webp')];
+  await publie();
+  ok(!cite() && !pages().length, `sans défilement : aucune page entière publiée (${pages().join(', ')})`);
+
+  ok(steps.find((s) => s.id === 's1').blurs.length === ETAPES.s1.length, 'le brouillon garde ses masques');
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();

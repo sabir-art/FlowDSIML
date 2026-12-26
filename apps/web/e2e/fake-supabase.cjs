@@ -2416,6 +2416,8 @@ async function install(page, state = seed()) {
             title: d.title,
             locale: 'fr',
             publishedAt: new Date().toISOString(),
+            // r108 : vignette choisie, comme le déclencheur demo_versions_cover
+            ...(d.cover_path ? { cover: `assets/${d.cover_path.split('/')[2]}` } : {}),
             theme: { ...(d.settings.theme || {}) },
             variables: t.variables.map((v) => ({ key: v.key, label: v.label, default: v.default_value })),
             chapters: [],
@@ -2445,10 +2447,19 @@ async function install(page, state = seed()) {
               html: s.kind === 'html' && s.html_path ? htmlPub(s) : null,
               // Comme publish_demo : recadrage, et images ajoutées réduites à leur place et à leur
               // texte alternatif (elles sont incrustées par l'app, leur chemin n'est jamais publié)
-              ...(s.options?.crop || visibleImages(s).length
+              ...(s.options?.crop || s.options?.fullPage?.path || visibleImages(s).length
                 ? {
                     options: {
                       ...(s.options?.crop ? { crop: s.options.crop } : {}),
+                      ...(s.options?.fullPage?.path
+                        ? {
+                            fullPage: {
+                              ...(({ path: _p, ...rest }) => rest)(s.options.fullPage),
+                              url: `assets/${s.id}-p.webp`,
+                            },
+                            ...(s.options.animation ? { animation: s.options.animation } : {}),
+                          }
+                        : {}),
                       ...(visibleImages(s).length
                         ? {
                             images: visibleImages(s)
@@ -2523,6 +2534,10 @@ async function install(page, state = seed()) {
               ...steps
                 .filter((s) => s.kind === 'before_after' && s.before_image_path)
                 .map((s) => ({ from: s.before_image_path, to: `${d.id}/assets/${s.id}-b.webp` })),
+              // L25-01 : page entière (animation de défilement)
+              ...steps
+                .filter((s) => s.image_path && s.options?.fullPage?.path)
+                .map((s) => ({ from: s.options.fullPage.path, to: `${d.id}/assets/${s.id}-p.webp` })),
               // A8 et Sandbox v2 : page HTML, et son enregistrement s'il est publié
               ...steps
                 .filter((s) => s.kind === 'html' && s.html_path)
@@ -2661,9 +2676,12 @@ async function install(page, state = seed()) {
           const v = t.demo_versions.find((x) => x.id === a.p_version);
           const d = t.demos.find((x) => x.id === v.demo_id);
           // Dette 1 : comme la base (manifest_bake_crops), le manifeste enregistré suit les captures découpées
+          // Puis les images masquées, sous leur nom à jour (manifest_bake_masks)
+          const cover = v.manifest.cover?.replace(/\.webp$/, '-m2.webp');
           v.manifest = {
             ...v.manifest,
-            steps: (v.manifest.steps || []).map((s) => bakeCrop(state, d.id, s)),
+            ...(cover && state.storage[`published/${d.id}/${cover}`] ? { cover } : {}),
+            steps: (v.manifest.steps || []).map((s) => bakeMasks(state, d.id, bakeCrop(state, d.id, s))),
           };
           d.status = 'published';
           d.current_version_id = v.id;
@@ -5023,3 +5041,24 @@ function consoleRpc(state, fn, a, route, json) {
 }
 
 module.exports = { install, seed, HOST, PUBLIC_PLAYER };
+
+/** Images masquées d'une étape sous leur nom à jour, si la copie est publiée (règle de manifest_bake_masks). */
+function bakeMasks(state, demoId, s) {
+  const has = (url) => !!state.storage[`published/${demoId}/${url}`];
+  const out = { ...s };
+  // Page entière d'une étape sans défilement : retirée
+  if (s.options?.fullPage && s.options.animation?.type !== 'scroll') {
+    const { fullPage: _f, ...options } = s.options;
+    out.options = options;
+  }
+  const base = s.blurs?.length ? s.image?.url.replace(/\.webp$/, '') : null;
+  if (base && has(`${base}-m2.webp`)) out.image = { ...s.image, url: `${base}-m2.webp` };
+  if (base && out.options?.fullPage?.url && has(`${base}-m2p.webp`))
+    out.options = { ...s.options, fullPage: { ...s.options.fullPage, url: `${base}-m2p.webp` } };
+  const before = s.beforeAfter?.beforeBlurs?.length
+    ? s.beforeAfter.before.url.replace(/\.webp$/, '-m2.webp')
+    : null;
+  if (before && has(before))
+    out.beforeAfter = { ...s.beforeAfter, before: { ...s.beforeAfter.before, url: before } };
+  return out;
+}

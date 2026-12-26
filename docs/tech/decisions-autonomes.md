@@ -4635,3 +4635,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   « Enregistrer comme segment » ouvre le constructeur, même sur téléphone. Après l'enregistrement, il se replie.
 - SG-03 : la carte change dès 1 100 px, là où ses champs s'empilent. « Supprimer la condition » devient « Retirer la condition ».
 - Visite « Flouter les données » : la zone couvre maintenant l'adresse e-mail fictive.
+
+## Images masquées à la publication (26/12)
+
+- Accord du chef d'orchestre : la version du rendu des masques est dans le nom de l'image publiée ; le fichier du nom d'avant est réécrit.
+- Décidé seul : même mécanisme que les recadrages (l'app publie, `finalize_publication` fait suivre le manifeste enregistré), sans reprendre
+  `publish_demo`. La page entière d'une étape masquée reçoit les masques de l'étape, à leur place. Son nom vient de l'image de l'étape, pour
+  changer avec les masques. Une page entière sans dimensions connues n'est pas publiée si l'étape est masquée.
+- Tests : `masques-publies.e2e.cjs`, `publishMasks.test.ts`, `rendu_des_masques.test.sql`.
