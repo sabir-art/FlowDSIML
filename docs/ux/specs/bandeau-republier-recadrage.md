@@ -135,3 +135,34 @@ Flouter toute la page viendra plus tard. C'est noté dans les dettes du dev.
 Seuls les paquets SCORM sont enregistrés comme diffusions. Ils peuvent donc porter la pastille du §DX-01. Un paquet fait depuis une version encore plus ancienne garde « Version ancienne ».
 
 Les PDF, GIF, MP4 et archives hors ligne ne sont pas suivis. La fenêtre « Démos à republier » ajoute donc, sous la liste : « Si vous aviez téléchargé un PDF, un GIF, une vidéo ou une archive hors ligne de ces démos, refaites-les après la republication. »
+
+### Recette des §6 à §8 — 0c0e8cb6c puis 9aa1a199c (26/12)
+
+Tests lancés en clair et en sombre : demos-a-republier (41 vérifications), defilement-video-a-verifier (23) et bandeau-recadrage (17). Captures relues en 1440 px et en 390 px.
+
+Conforme :
+- **Bandeau de Démos.** « 2 démos en ligne sont à revoir » quand les deux raisons existent, avec « Republiez ou vérifiez-les pour que leurs images et vidéos publiées soient à jour. ». S'il n'y a que des vidéos : « 1 démo a une vidéo à vérifier », avec « Ouvrez cette démo pour vérifier sa vidéo. ». Ajout du dev accepté : « Ouvrez ces démos pour vérifier leurs vidéos. » et ses variantes.
+- **Fenêtre « Démos à republier ».**
+  - Section « Vidéos à vérifier » : « 1 étape vidéo à vérifier » et « Ouvrir ».
+  - La note du §8 (PDF, GIF, vidéo, archive hors ligne) est sous la liste.
+  - Le pied n'a que « Fermer ».
+  - Icône neutre, la même pour toutes les raisons.
+  - En 390 px : feuille basse, sans débordement.
+- **Encart « Vérifiez cette vidéo ».**
+  - « J'ai vérifié cette vidéo » vaut pour toute l'équipe et ne revient pas à la réouverture.
+  - Ensuite : « Vérifiée par … le … à … », avec l'icône Check, annoncée par la zone de statut.
+  - Au clavier, le focus passe sur cette ligne.
+  - Sans le droit de modifier : la phrase « demandez à une personne… », sans bouton.
+- **Défilement.**
+  - La ligne d'aide et « Voir la page entière » sont en place.
+  - La fenêtre « Page entière » défile au clavier, avec le flou à sa place.
+  - Dans Publier, la ligne « 1 étape avec défilement : toute la page est visible · Voir » ne bloque pas.
+  - À la fermeture de la fenêtre, le focus revient sur « Voir ».
+- **Choix du dev acceptés.**
+  - Seules les démos en ligne sont comptées.
+  - L'encart vidéo s'affiche aussi dans un brouillon.
+  - La note est masquée sans le droit de publier.
+
+Corrigé entre les deux SHA : le focus après « J'ai vérifié cette vidéo » (P2), l'espacement de la ligne « Vérifiée par… », l'icône de la fenêtre et l'attente de l'animation dans le test (P3).
+
+**Validé sur 9aa1a199c :** CI verte (19 réussis, 1 ignoré), vérifiée par l'UX le 26/12 à 20 h 27 UTC. Les §6, §7 et §8 sont clos.
