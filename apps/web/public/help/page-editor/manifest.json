@@ -3,7 +3,7 @@
   "demoId": "00000000-0000-4000-8000-000000000002",
   "versionId": "00000000-0000-4000-8000-000000000102",
   "workspaceId": "00000000-0000-4000-8000-000000000000",
-  "title": "Visite de l'éditeur",
+  "title": "Visite de l’éditeur",
   "locale": "fr",
   "publishedAt": "2026-11-20T00:00:00.000Z",
   "theme": {},
@@ -34,9 +34,9 @@
         {
           "id": "page-editor-1-h",
           "x": 0,
-          "y": 0.1111111111111111,
-          "w": 0.17708333333333334,
-          "h": 0.83,
+          "y": 0.16444444444444445,
+          "w": 0.18819444444444444,
+          "h": 0.7733333333333333,
           "title": "Les étapes",
           "body": "Glissez une étape pour la déplacer. Les chapitres regroupent les étapes.",
           "placement": "auto",
@@ -68,12 +68,12 @@
       "hotspots": [
         {
           "id": "page-editor-2-h",
-          "x": 0.39618055555555554,
-          "y": 0.8577777777777778,
-          "w": 0.03333333333333333,
-          "h": 0.05333333333333334,
+          "x": 0.9684027777777777,
+          "y": 0.15555555555555556,
+          "w": 0.030555555555555555,
+          "h": 0.04888888888888889,
           "title": "",
-          "body": "Cliquez sur le canevas pour placer le point que le visiteur devra cliquer.",
+          "body": "Avec l’outil Hotspots, placez le point que le visiteur devra cliquer.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -103,12 +103,12 @@
       "hotspots": [
         {
           "id": "page-editor-3-h",
-          "x": 0.7875,
-          "y": 0.5419791666666667,
-          "w": 0.20347222222222222,
-          "h": 0.12444444444444444,
+          "x": 0.7597222222222222,
+          "y": 0.33111111111111113,
+          "w": 0.19236111111111112,
+          "h": 0.062378472222222224,
           "title": "",
-          "body": "Saisissez le texte de la bulle. {{first_name}} se remplace par le prénom du visiteur.",
+          "body": "Saisissez le texte de la bulle. Une variable peut y afficher le prénom du visiteur.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -138,12 +138,12 @@
       "hotspots": [
         {
           "id": "page-editor-4-h",
-          "x": 0.4253472222222222,
-          "y": 0.8577777777777778,
-          "w": 0.03333333333333333,
-          "h": 0.05333333333333334,
+          "x": 0.9684027777777777,
+          "y": 0.30333333333333334,
+          "w": 0.030555555555555555,
+          "h": 0.04888888888888889,
           "title": "",
-          "body": "L'outil Flou masque une zone sensible, sur cette étape ou sur toutes.",
+          "body": "L’outil Flou ou masque cache une zone sensible : flou, pixels ou masque.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -173,12 +173,12 @@
       "hotspots": [
         {
           "id": "page-editor-5-h",
-          "x": 0.8265407986111111,
-          "y": 0.05333333333333334,
-          "w": 0.035731336805555555,
-          "h": 0.05333333333333334,
+          "x": 0.9684027777777777,
+          "y": 0.54,
+          "w": 0.030555555555555555,
+          "h": 0.04888888888888889,
           "title": "",
-          "body": "L'onglet Design règle le style, le cadre du navigateur et le mode de lecture.",
+          "body": "L’outil Design règle le style, le cadre du navigateur et le mode de lecture.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -208,9 +208,9 @@
       "hotspots": [
         {
           "id": "page-editor-6-h",
-          "x": 0.6503580729166667,
-          "y": 0.007222222222222222,
-          "w": 0.053721788194444446,
+          "x": 0.3948025173611111,
+          "y": 0.009444444444444445,
+          "w": 0.06899956597222222,
           "h": 0.042222222222222223,
           "title": "",
           "body": "Aperçu montre la démo comme un visiteur la verra.",
@@ -243,10 +243,10 @@
       "hotspots": [
         {
           "id": "page-editor-7-h",
-          "x": 0.9223741319444444,
+          "x": 0.9209852430555555,
           "y": 0.006111111111111111,
-          "w": 0.0720703125,
-          "h": 0.044444444444444446,
+          "w": 0.0734592013888889,
+          "h": 0.04888888888888889,
           "title": "",
           "body": "Publiez pour rendre vos modifications visibles. Le brouillon reste modifiable.",
           "placement": "auto",
@@ -265,8 +265,8 @@
       "image": null,
       "snapshotUrl": null,
       "beforeAfter": null,
-      "title": "C'est à vous",
-      "body": "Retrouvez cette visite dans l'aide (touche F1).",
+      "title": "C’est à vous",
+      "body": "Retrouvez cette visite dans l’aide (touche F1).",
       "blurs": [],
       "zoom": null,
       "cta": null,

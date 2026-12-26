@@ -33,12 +33,12 @@
       "hotspots": [
         {
           "id": "page-share-1-h",
-          "x": 0.21458333333333332,
-          "y": 0.11866319444444444,
-          "w": 0.02345920138888889,
+          "x": 0.17291666666666666,
+          "y": 0.24088541666666666,
+          "w": 0.14930555555555555,
           "h": 0.05333333333333334,
           "title": "Le lien",
-          "body": "Copiez le lien public de la démo.",
+          "body": "Copiez le lien de la démo, ou envoyez-le par e-mail.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -68,9 +68,9 @@
       "hotspots": [
         {
           "id": "page-share-2-h",
-          "x": 0.4008029513888889,
-          "y": 0.11866319444444444,
-          "w": 0.032486979166666666,
+          "x": 0.17291666666666666,
+          "y": 0.42755208333333333,
+          "w": 0.14930555555555555,
           "h": 0.05333333333333334,
           "title": "",
           "body": "Protégez la démo par mot de passe, par expiration ou par domaine e-mail.",
@@ -103,9 +103,9 @@
       "hotspots": [
         {
           "id": "page-share-3-h",
-          "x": 0.3002387152777778,
-          "y": 0.11866319444444444,
-          "w": 0.089453125,
+          "x": 0.17291666666666666,
+          "y": 0.33421875,
+          "w": 0.14930555555555555,
           "h": 0.05333333333333334,
           "title": "",
           "body": "Créez un lien par destinataire, avec ses variables et sa page personnalisée.",
@@ -138,12 +138,12 @@
       "hotspots": [
         {
           "id": "page-share-4-h",
-          "x": 0.44440104166666666,
-          "y": 0.11866319444444444,
-          "w": 0.06770833333333333,
+          "x": 0.17291666666666666,
+          "y": 0.38088541666666664,
+          "w": 0.14930555555555555,
           "h": 0.05333333333333334,
           "title": "",
-          "body": "Activez une page publique pour présenter la démo avec un titre et un bouton d'action.",
+          "body": "Dans Page de la démo, présentez la démo avec un titre et un bouton d’action.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -160,8 +160,8 @@
       "image": null,
       "snapshotUrl": null,
       "beforeAfter": null,
-      "title": "C'est à vous",
-      "body": "Retrouvez cette visite dans l'aide (touche F1).",
+      "title": "C’est à vous",
+      "body": "Retrouvez cette visite dans l’aide (touche F1).",
       "blurs": [],
       "zoom": null,
       "cta": null,

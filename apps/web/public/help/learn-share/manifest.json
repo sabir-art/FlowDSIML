@@ -33,10 +33,10 @@
       "hotspots": [
         {
           "id": "learn-share-1-h",
-          "x": 0.9223741319444444,
+          "x": 0.9209852430555555,
           "y": 0.006111111111111111,
-          "w": 0.0720703125,
-          "h": 0.044444444444444446,
+          "w": 0.0734592013888889,
+          "h": 0.04888888888888889,
           "title": "",
           "body": "Publiez la démo. Les visiteurs voient la version publiée.",
           "placement": "auto",
@@ -68,12 +68,12 @@
       "hotspots": [
         {
           "id": "learn-share-2-h",
-          "x": 0.8444552951388888,
+          "x": 0.8416775173611111,
           "y": 0.006111111111111111,
-          "w": 0.07791883680555556,
-          "h": 0.044444444444444446,
+          "w": 0.08069661458333334,
+          "h": 0.04888888888888889,
           "title": "",
-          "body": "Ouvrez Partager.",
+          "body": "Ouvrez la fenêtre Partager.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -103,9 +103,9 @@
       "hotspots": [
         {
           "id": "learn-share-3-h",
-          "x": 0.5916449652777778,
-          "y": 0.30541666666666667,
-          "w": 0.07710503472222222,
+          "x": 0.33958333333333335,
+          "y": 0.33,
+          "w": 0.11174045138888888,
           "h": 0.05333333333333334,
           "title": "",
           "body": "Copiez le lien et envoyez-le.",
@@ -138,9 +138,9 @@
       "hotspots": [
         {
           "id": "learn-share-4-h",
-          "x": 0.4008029513888889,
-          "y": 0.11866319444444444,
-          "w": 0.032486979166666666,
+          "x": 0.17291666666666666,
+          "y": 0.42755208333333333,
+          "w": 0.14930555555555555,
           "h": 0.05333333333333334,
           "title": "",
           "body": "Ajoutez un mot de passe si la démo est interne.",
@@ -173,9 +173,9 @@
       "hotspots": [
         {
           "id": "learn-share-5-h",
-          "x": 0.3002387152777778,
-          "y": 0.11866319444444444,
-          "w": 0.089453125,
+          "x": 0.17291666666666666,
+          "y": 0.33421875,
+          "w": 0.14930555555555555,
           "h": 0.05333333333333334,
           "title": "",
           "body": "Créez un lien par destinataire pour suivre ses visites.",
@@ -195,8 +195,8 @@
       "image": null,
       "snapshotUrl": null,
       "beforeAfter": null,
-      "title": "C'est à vous",
-      "body": "Retrouvez cette visite dans l'aide (touche F1).",
+      "title": "C’est à vous",
+      "body": "Retrouvez cette visite dans l’aide (touche F1).",
       "blurs": [],
       "zoom": null,
       "cta": null,

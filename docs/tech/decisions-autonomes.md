@@ -4587,3 +4587,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - La fiche a sa feuille `learners/fiche.css` (déplacement dans un commit à part) : `couches.css` était à 599 lignes sur 600.
 - FA-03 : rien à corriger dans l'app. La base renvoie bien les entrées de la dernière heure (testé en pgTAP) ; c'est le faux Supabase qui
   renvoyait toujours un fil vide. Il le remplit maintenant, et un e2e le vérifie.
+
+## Visites guidées refaites (26/12, demande du chef)
+
+- Les 13 visites de l'aide montraient l'interface de novembre. Captures refaites avec `apps/web/scripts/help-capture.cjs`, textes de la
+  Lead UX (`docs/ux/aide/help-tours.json`, 88037cd4). `learn:capture` reste absente : le script ne capture pas l'extension.
+- Le script : chaque capture repart du haut de la page, et une cible recouverte est refusée. Avant, deux visites montraient un
+  élément caché. Toutes les cibles à corriger sortent en une passe ; `HELP_OUT` écrit dans un dossier d'essai.
+- Décidé seul : deux bulles citaient `{{first_name}}`, que le lecteur effaçait. Elles parlent maintenant d'« une variable », et un test
+  refuse toute variable dans une visite.
+- Trouvé en refaisant les captures : dans Diffuser, la barre d'onglets était écrasée à 5 px dès que l'onglet dépassait la fenêtre (écran de
+  900 px de haut ou moins). Corrigé, avec un e2e (`distribute.e2e.cjs`).

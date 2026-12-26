@@ -15,7 +15,8 @@ const { learnersFixture } = require('../e2e/learners-data.cjs');
 const BASE = process.env.APP_URL || 'http://localhost:5173';
 const ROOT = path.resolve(__dirname, '../../..');
 const SRC = path.join(ROOT, 'docs/ux/aide/help-tours.json');
-const OUT = path.resolve(__dirname, '../public/help');
+/** HELP_OUT : dossier d'essai, pour relire les captures avant de remplacer celles de l'app. */
+const OUT = process.env.HELP_OUT || path.resolve(__dirname, '../public/help');
 const spec = JSON.parse(fs.readFileSync(SRC, 'utf8'));
 const DEMO_CRM = '0b5c1f0e-0000-4000-8000-000000000001';
 const DEMO_RAPPORT = '0b5c1f0e-0000-4000-8000-000000000002';
@@ -53,6 +54,25 @@ function routeFor(route, demo) {
     default:
       return null;
   }
+}
+
+// ===== Cible visible sur la capture (fonctions exécutées dans la page) =====
+/** Remonte tout en haut, puis ne défile que si la cible ne commence pas dans l'écran. */
+function bringIntoView(el) {
+  window.scrollTo(0, 0);
+  for (let p = el.parentElement; p; p = p.parentElement) p.scrollTop = 0;
+  const r = el.getBoundingClientRect();
+  const tall = r.height > innerHeight / 2;
+  if (tall ? r.top > innerHeight / 2 : r.bottom > innerHeight)
+    el.scrollIntoView({ block: tall ? 'start' : 'center' });
+  // Un grand bloc aligné en haut passerait sous l'en-tête collant de la page
+  if (tall && el.getBoundingClientRect().top < 1) window.scrollBy(0, -80);
+}
+/** Vrai si un autre élément (en-tête collant, fenêtre) recouvre le haut de la cible. */
+function isCovered(el) {
+  const r = el.getBoundingClientRect();
+  const hit = document.elementFromPoint(r.x + r.width / 2, r.y + Math.min(r.height / 2, 20));
+  return !hit || !(el.contains(hit) || hit.contains(el));
 }
 
 async function toWebp(page, png) {
@@ -166,7 +186,7 @@ async function toWebp(page, png) {
           await (
             act.selector
               ? page.locator(act.selector).first()
-              : page.getByRole(act.role, { name: act.name, exact: true }).first()
+              : page.getByRole(act.role, { name: act.name, exact: act.exact !== false }).first()
           )
             .click({ timeout: 3000, force: !!act.selector })
             .catch(() => report.push(`${key} : préparation « ${act.name || act.selector} » impossible`));
@@ -175,17 +195,23 @@ async function toWebp(page, png) {
       }
       const loc = tgt.selector
         ? page.locator(tgt.selector).first()
-        : page.getByRole(tgt.role, { name: tgt.name, exact: tgt.exact !== false }).first();
+        : page.getByRole(tgt.role, { name: tgt.name, exact: tgt.exact !== false }).nth(tgt.nth ?? 0);
       const box = await loc
         .waitFor({ state: 'visible', timeout: 4000 })
-        .then(() => loc.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => undefined))
+        .then(() => loc.evaluate(bringIntoView))
         .then(() => page.waitForTimeout(200))
         .then(() => loc.boundingBox())
         .catch(() => null);
       if (!box) {
         report.push(`${key} : cible introuvable ${tgt.role} « ${tgt.name} »`);
         ok = false;
-        break;
+        // On continue : toutes les cibles à corriger sortent en une seule passe
+        continue;
+      }
+      if (await loc.evaluate(isCovered)) {
+        report.push(`${key} : cible recouverte ${tgt.role} « ${tgt.name} »`);
+        ok = false;
+        continue;
       }
       await page.mouse.move(0, 0);
       await page.evaluate(() => {
