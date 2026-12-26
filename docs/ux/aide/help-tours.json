@@ -131,9 +131,9 @@
           "route": "editor",
           "target": {
             "role": "button",
-            "name": "Flou ou masque"
+            "name": "Masquer des zones"
           },
-          "text": "L’outil Flou ou masque cache une zone sensible : flou, pixels ou masque.",
+          "text": "L’outil Masquer des zones cache une zone sensible : flou, pixels ou aplat.",
           "placement": "auto"
         },
         {
@@ -530,7 +530,7 @@
             "role": "region",
             "name": "Images clés"
           },
-          "text": "Vérifiez les zones floutées avant l’envoi. Ajoutez-en si besoin.",
+          "text": "Vérifiez les zones masquées avant l’envoi. Ajoutez-en si besoin.",
           "placement": "auto"
         },
         {
@@ -634,16 +634,16 @@
       "key": "learn:blur",
       "kind": "module",
       "order": 3,
-      "title": "Flouter les données",
+      "title": "Masquer les données",
       "steps": [
         {
           "surface": "app",
           "route": "editor",
           "target": {
             "role": "button",
-            "name": "Flou ou masque"
+            "name": "Masquer des zones"
           },
-          "text": "Choisissez l’outil Flou ou masque dans la barre de droite.",
+          "text": "Choisissez l’outil Masquer des zones dans la barre de droite.",
           "placement": "auto",
           "setup": {
             "demo": "Démo CRM",
@@ -670,7 +670,7 @@
             "role": "radiogroup",
             "name": "Type de masque"
           },
-          "text": "Choisissez flou, pixels ou masque. Le masque ne laisse rien deviner.",
+          "text": "Choisissez flou, pixels ou aplat. L’aplat ne laisse rien deviner.",
           "placement": "auto"
         },
         {

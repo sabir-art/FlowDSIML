@@ -143,7 +143,7 @@
           "w": 0.030555555555555555,
           "h": 0.04888888888888889,
           "title": "",
-          "body": "L’outil Flou ou masque cache une zone sensible : flou, pixels ou masque.",
+          "body": "L’outil Masquer des zones cache une zone sensible : flou, pixels ou aplat.",
           "placement": "auto",
           "action": {
             "type": "next"

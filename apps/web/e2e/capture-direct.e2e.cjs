@@ -329,7 +329,7 @@ function fakeExtension() {
       ],
       [
         add(3, { state: 'review' }),
-        'Vérification en cours · 3 étapes Relisez les zones floutées dans l’onglet de vérification, puis envoyez. Ouvrir la vérification',
+        'Vérification en cours · 3 étapes Relisez les zones masquées dans l’onglet de vérification, puis envoyez. Ouvrir la vérification',
       ],
       [add(3, { state: 'sending', done: 2 }), 'Envoi… 2 sur 3 Gardez ce navigateur ouvert jusqu’à la fin.'],
       [

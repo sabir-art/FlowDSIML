@@ -29,7 +29,7 @@ Une **démo HTML** montre une copie fixe de chaque page. Scripts, cadres intégr
 
 Un **Sandbox** garde les scripts de la page, pour qu’elle réagisse comme dans votre logiciel. Elle est isolée : elle n’a pas accès au compte TutoClick de la personne qui regarde et ne demande rien au site d’origine. Si elle ne fonctionne pas, ou si son code contient encore une donnée masquée que vous n’avez pas choisi de garder, le visiteur voit la copie fixe de la page.
 
-Dans les deux cas, les données personnelles repérées sont remplacées et floutées.
+Dans les deux cas, les données personnelles repérées sont remplacées et masquées.
 
 ## Réglage de l’espace
 

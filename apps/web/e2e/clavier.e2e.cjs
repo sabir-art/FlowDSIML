@@ -220,7 +220,7 @@ CHECKS.push(async (b, theme) => {
   );
   ok(tr.back, `D23 (${theme}) : Échap ferme le menu et rend le focus à « Plus d’options » (${tr.after})`);
 
-  // r087 : Flou ou masque (panneau) : Échap sort du tracé, puis ferme et rend l'outil du rail
+  // r087 : Masquer des zones (panneau) : Échap sort du tracé, puis ferme et rend l'outil du rail
   const blur = await appPage(b, { name: 'Flouter', route: `/#/demos/${DEMO}/edit` }, theme, async (p) => {
     await p.locator('.ed-rail [data-tool="blur"]').focus();
     await p.keyboard.press('Enter');
@@ -230,7 +230,7 @@ CHECKS.push(async (b, theme) => {
     await p.waitForTimeout(400);
     return { back: await isOn(p, '.ed-rail [data-tool="blur"]'), after: await focused(p) };
   });
-  ok(blur.back, `n° 4 Flou ou masque (${theme}) : Échap rend le focus à l’outil du rail (${blur.after})`);
+  ok(blur.back, `n° 4 Masquer des zones (${theme}) : Échap rend le focus à l’outil du rail (${blur.after})`);
 
   // Ctrl F : Échap rend l'élément d'origine
   const find = await appPage(b, { name: 'Ctrl F', route: `/#/demos/${DEMO}/edit` }, theme, async (p) => {

@@ -37,17 +37,17 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   const panel = p.locator('[data-tool-panel="blur"]');
   await panel.waitFor();
   ok(
-    (await panel.locator('#ed-tool-title').innerText()) === 'Flou ou masque' &&
+    (await panel.locator('#ed-tool-title').innerText()) === 'Masquer des zones' &&
       (await rail.locator('[data-tool="blur"]').getAttribute('aria-pressed')) === 'true' &&
       (await p.locator('dialog[open]').count()) === 0,
-    'panneau « Flou ou masque » à droite, outil actif au rail, pas de fenêtre',
+    'panneau « Masquer des zones » à droite, outil actif au rail, pas de fenêtre',
   );
   const pill = p.locator('.flo-pill');
   ok(
     (await pill.innerText()).replace(/\s+/g, ' ').trim() ===
       'Tracez un rectangle pour ajouter une zone Échap pour terminer' &&
       (await panel.locator('.flo-help').innerText()) ===
-        'Tracez un rectangle sur la capture pour flouter ou masquer une zone.',
+        'Tracez un rectangle sur la capture pour masquer une zone.',
     'mode tracé : pastille sous la capture et aide du panneau',
   );
   // Styles de la planche malgré les règles communes .mk h3 / .mk p : titre en 13 px, pied en bas du panneau,

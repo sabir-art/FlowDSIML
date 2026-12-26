@@ -125,7 +125,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/l26-03-recherche${sfx}.png` });
   await drawer.getByRole('searchbox').fill('DONNEES personnelles');
   ok(
-    /Données personnelles et floutage/.test(await res.innerText()),
+    /Masquer les données personnelles/.test(await res.innerText()),
     'recherche insensible aux accents et à la casse',
   );
   await drawer.getByRole('searchbox').fill('zzzz');

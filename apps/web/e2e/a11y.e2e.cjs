@@ -587,7 +587,7 @@ const APP_PAGES = [
     },
   },
   {
-    name: 'Éditeur · Flou ou masque',
+    name: 'Éditeur · Masquer des zones',
     route: `/#/demos/${DEMO}/edit`,
     open: async (p) => {
       await p.locator('.ed-rail [data-tool="blur"]').click();
