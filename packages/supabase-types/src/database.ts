@@ -5678,6 +5678,14 @@ export type Database = {
         Returns: string;
       };
       submit_quiz_attempt: { Args: { p_batch: Json }; Returns: Json };
+      survey_overview: {
+        Args: { p_from?: string; p_to?: string; p_workspace: string };
+        Returns: {
+          demo_id: string;
+          items: number;
+          responses: number;
+        }[];
+      };
       survey_results:
         | { Args: { p_demo: string; p_from?: string; p_to?: string }; Returns: Json }
         | { Args: { p_demo: string; p_from?: string; p_source: string; p_to?: string }; Returns: Json }

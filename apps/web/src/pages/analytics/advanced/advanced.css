@@ -42,6 +42,11 @@
 .mk .l19-pick-help {
   margin: 0;
 }
+/* SG-01 : démos qui ont des sondages, sous l'état vide */
+.mk .l19-others {
+  margin: 0;
+  color: var(--fd-color-text-muted);
+}
 .mk .l19-save {
   height: var(--fd-layout-control-height-md);
 }
@@ -253,9 +258,26 @@
   .mk .two-1 {
     grid-template-columns: 1fr;
   }
+  /* SG-03 : le bouton de retrait en haut à droite de la carte, sur la ligne de « SI » ou « ET » */
   .mk .cond {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) 32px;
   }
+  .mk .cond > * {
+    grid-column: 1 / -1;
+  }
+  .mk .cond > .cn {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .mk .cond > .cond-x {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+/* SG-02 : « Nouveau segment » pleine largeur sous la liste (téléphone) */
+.mk .l19-new {
+  width: 100%;
+  justify-content: center;
 }
 .mk .l19-actions {
   justify-content: flex-end;

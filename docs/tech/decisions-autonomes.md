@@ -4612,3 +4612,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : `!cancelled()` remplace `always()` sur les étapes de test, comme pour l'app : une CI annulée s'arrête
   tout de suite, une étape en échec n'empêche toujours pas les suivantes.
 - Hors périmètre : `docs/tech/ci.md` (description de la tâche et nombre de machines).
+
+## Segments et Sondages (passage UX du 26/12, SG-01 à SG-03)
+
+- SG-01 : `survey_overview` (migration `20261226160000`, lecture seule, pgTAP `sondages_par_demo`) rend les démos qui ont des sondages, tests ou
+  menus de choix. Le nombre est celui des cartes de l'onglet ; il suit la période, pas les filtres « Source » et « Ajouter un filtre ».
+- Décidé seul : la dernière démo choisie est gardée par espace, sur l'appareil. Une démo ouverte d'office ne change plus quand on change de
+  période. L'état vide nomme 5 démos au plus, puis « et n autres » : le menu les liste toutes.
+- SG-02 : l'ordre est celui de la page, pas un effet de style : le clavier et le lecteur d'écran suivent ce qu'on voit. Venir de
+  « Enregistrer comme segment » ouvre le constructeur, même sur téléphone. Après l'enregistrement, il se replie.
+- SG-03 : la carte change dès 1 100 px, là où ses champs s'empilent. « Supprimer la condition » devient « Retirer la condition ».
+- Visite « Flouter les données » : la zone couvre maintenant l'adresse e-mail fictive.

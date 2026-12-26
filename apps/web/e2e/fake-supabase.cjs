@@ -3250,6 +3250,25 @@ async function install(page, state = seed()) {
             },
           );
         // Lot 3 (L19 §1) : appels gardés ; `surveysFn` / `choicesFn` répondent selon les filtres reçus
+        // SG-01 : démos qui ont des sondages, tests ou menus de choix (mêmes données que les cartes de l'onglet)
+        case 'survey_overview': {
+          const rows = t.demos
+            .filter((d) => d.workspace_id === a.p_workspace && !d.deleted_at)
+            .map((d) => {
+              const args = { ...a, p_demo: d.id };
+              const qs = (state.surveysFn ? state.surveysFn(args) : state.surveys || {})[d.id] || [];
+              const cs = (state.choicesFn ? state.choicesFn(args) : state.choices || {})[d.id] || [];
+              const ab = (t.ab_tests || []).filter((x) => x.demo_id === d.id).length;
+              const votes = cs.flatMap((c) => c.choices).reduce((n, c) => n + c.visitors, 0);
+              return {
+                demo_id: d.id,
+                items: qs.length + cs.length + ab,
+                responses: qs.reduce((n, q) => n + q.responses, 0) + votes,
+              };
+            })
+            .filter((r) => r.items > 0);
+          return json(route, 200, rows);
+        }
         case 'survey_results':
           (state.surveyCalls ||= []).push(a);
           return json(
