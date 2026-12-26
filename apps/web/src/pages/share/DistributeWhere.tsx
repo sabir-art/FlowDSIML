@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Globe, Info, Layers, Link2, Package } from 'lucide-react';
-import { centerPublishedAt, countDirectViews, pathsOfDemo, profileNames } from './api';
+import { centerPublishedAt, countDirectViews, demoToReview, pathsOfDemo, profileNames } from './api';
 import { publicDemoUrl } from '../../lib/embed';
 import { formatDate, formatNumber, formatRelativeShort } from '../../lib/format';
 import { embedViews, listDiffusions } from './distribute';
@@ -25,6 +25,12 @@ export type WhereRow = { key: string } & (
       author: string | null;
       n: number | null;
       old: boolean;
+      /** DX-01 : paquet fait depuis la version en ligne, dont le recadrage ou le masquage est d'avant la mise à jour. */
+      stale: 'crops' | 'masks' | null;
+      /** La démo est à republier avant de refaire ce paquet. */
+      republishFirst: boolean;
+      /** Même format déjà refait depuis la version en ligne : plus rien à faire. */
+      redone: boolean;
       regenerate: { n: number; settings: Partial<ScormSettings> } | null;
     }
 );
@@ -35,13 +41,17 @@ export async function whereRows(
   expiresAt: string | null,
 ): Promise<WhereRow[]> {
   const { demo, version } = info;
-  const [diff, views, paths, center, direct] = await Promise.all([
+  const [diff, views, paths, center, direct, review] = await Promise.all([
     listDiffusions(demo.id),
     embedViews(demo.id),
     pathsOfDemo(demo.id),
     centerPublishedAt(demo.workspace_id),
     countDirectViews(demo.id),
+    demoToReview(demo.workspace_id, demo.id),
   ]);
+  // Lecture en échec : pas de pastille, comme pour les bandeaux
+  const online = review.data?.find((r) => r.demo_id === demo.id);
+  const staleOnline = online?.crops ? 'crops' : online?.masks ? 'masks' : null;
   const authors = new Map<string, string>();
   const ids = [...new Set(diff.map((d) => d.created_by).filter((x): x is string => !!x))];
   if (ids.length) {
@@ -82,7 +92,8 @@ export async function whereRows(
   }
   for (const d of diff.filter((x) => x.kind === 'intranet' && !seen.has(x.label)))
     out.push({ key: d.id, kind: 'declared', host: d.label, date: d.last_at });
-  for (const d of diff.filter((x) => x.kind === 'scorm').slice(0, 5)) {
+  const scorm = diff.filter((x) => x.kind === 'scorm');
+  for (const d of scorm.slice(0, 5)) {
     const st = d.settings as {
       version?: ScormVersion;
       pass?: PassCriterion;
@@ -90,6 +101,16 @@ export async function whereRows(
       number?: number;
     };
     const old = !!version && d.version_id !== version.id;
+    const stale = old ? null : staleOnline;
+    // Même format refait depuis une version en ligne à jour : l'ancien paquet n'est plus à régénérer
+    const redone =
+      old &&
+      !staleOnline &&
+      scorm.some(
+        (x) =>
+          x.version_id === version.id &&
+          ((x.settings as { version?: ScormVersion }).version ?? '1.2') === (st.version ?? '1.2'),
+      );
     out.push({
       key: d.id,
       kind: 'scorm',
@@ -98,8 +119,12 @@ export async function whereRows(
       author: (d.created_by && authors.get(d.created_by)) || null,
       n: st.number ?? null,
       old,
+      stale,
+      republishFirst: !!staleOnline,
+      redone,
       regenerate:
-        old && version
+        // Rien à générer depuis une version elle-même à republier
+        old && version && !redone && !staleOnline
           ? {
               n: version.number,
               settings: {
@@ -130,7 +155,7 @@ export function WherePanel({
   );
   const line = (
     r: WhereRow,
-  ): { icon: ReactNode; title: string; mono?: string; detail?: string; act: ReactNode } => {
+  ): { icon: ReactNode; title: string; mono?: string; detail?: string; todo?: string; act: ReactNode } => {
     switch (r.kind) {
       case 'direct':
         return {
@@ -181,12 +206,20 @@ export function WherePanel({
             author: r.author ?? '',
             n: r.n ?? '—',
           }),
+          todo: r.republishFirst ? t('distribute.where.redoTodo') : undefined,
           act: (
             <>
-              {badge(
-                t(r.old ? 'distribute.where.old' : 'distribute.where.upToDate'),
-                r.old ? 'attention' : 'neutral',
-              )}
+              {r.redone
+                ? null
+                : r.stale
+                  ? badge(
+                      t(r.stale === 'crops' ? 'distribute.where.cropped' : 'distribute.where.toRedo'),
+                      'attention',
+                    )
+                  : badge(
+                      t(r.old ? 'distribute.where.old' : 'distribute.where.upToDate'),
+                      r.old ? 'attention' : 'neutral',
+                    )}
               {r.regenerate && (
                 <button
                   type="button"
@@ -225,6 +258,7 @@ export function WherePanel({
                       {l.detail}
                     </small>
                   )}
+                  {l.todo && <small className="dif-todo">{l.todo}</small>}
                 </span>
                 <span className="act">{l.act}</span>
               </li>

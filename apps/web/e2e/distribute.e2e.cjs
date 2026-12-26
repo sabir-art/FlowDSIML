@@ -621,7 +621,7 @@ function seedDistribute(s, { published = true } = {}) {
   const frame = host.frameLocator('dialog.tcp-dlg iframe');
   await frame.getByRole('button', { name: 'Lancer la démo' }).click();
   await frame.locator('.p-stage').waitFor();
-  ok(true, 'Lecteur : couverture « Launch the demo » puis démarrage');
+  ok(true, 'Lecteur : couverture « Lancer la démo » puis démarrage');
   await host.keyboard.press('Escape');
   await host.waitForFunction(() => !document.querySelector('dialog.tcp-dlg[open]'));
   ok(

@@ -73,7 +73,8 @@ const crypto = require('crypto');
 // Hôtes fictifs (captures) : l'app et le lecteur sont lancés avec VITE_SUPABASE_URL=HOST et
 // VITE_PLAYER_URL=PUBLIC_PLAYER ; PUBLIC_PLAYER est servi par le lecteur local (LOCAL_PLAYER).
 const HOST = process.env.FAKE_SUPABASE_HOST || 'https://api.tutoclick.example';
-const PUBLIC_PLAYER = process.env.PUBLIC_PLAYER_URL || 'https://demos.tutoclick.example';
+const PUBLIC_PLAYER =
+  process.env.PUBLIC_PLAYER_URL || process.env.VITE_PLAYER_URL || 'https://demos.tutoclick.example';
 const LOCAL_PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const STORAGE_KEY = `sb-${new URL(HOST).hostname.split('.')[0]}-auth-token`;
 /** Messageries grand public refusées comme domaine (extrait de mail_domain_ok, migration 20261125090000). */

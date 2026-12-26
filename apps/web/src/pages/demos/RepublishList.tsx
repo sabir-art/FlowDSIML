@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Crop, TriangleAlert, Video } from 'lucide-react';
 import { Button, Modal } from '@flowdsiml/ui';
 import { formatDate } from '../../lib/format';
-import { demosToReview } from './api';
+import { demosToReview, scormPackagesOf } from './api';
 
 /**
  * Démos en ligne à revoir (spec bandeau-republier-recadrage §5, §7 et §8) : un recadrage ou un masquage d'avant la mise à
@@ -21,6 +21,8 @@ interface Item {
   /** Étapes vidéo à vérifier. */
   videos: string[];
   publishedAt?: string;
+  /** DX-01 : paquets SCORM faits depuis la version en ligne, à régénérer après la republication. */
+  files: number;
 }
 type Row = Pick<Item, 'crops' | 'masks' | 'videos'>;
 
@@ -30,25 +32,34 @@ export function RepublishList({
   demos,
   publishedAt,
   canPublish,
+  onFiles,
 }: {
   ws: string;
   sandbox: boolean;
   /** Démos de la page (Démos ou Sandbox), sans filtre : la page ne compte que les siennes. */
-  demos: Array<{ id: string; title: string }>;
+  demos: Array<{ id: string; title: string; current_version_id: string | null }>;
   publishedAt: Record<string, string>;
   canPublish: boolean;
+  /** Ouvre « Où elle est diffusée » ; absent sans le droit d'ouvrir Diffuser. */
+  onFiles?: (demoId: string) => void;
 }) {
   const { t } = useTranslation();
   const [rows, setRows] = useState<Record<string, Row>>({});
+  const [packages, setPackages] = useState<Array<{ demo_id: string; version_id: string | null }>>([]);
   const [later, setLater] = useState(false);
   const [open, setOpen] = useState(false);
   // Relu à chaque lecture de la page (publishedAt change alors). Lecture en échec : pas de bandeau
   useEffect(() => {
     let live = true;
-    void demosToReview(ws).then(
-      ({ data }) =>
-        live && setRows(Object.fromEntries((data ?? []).filter((r) => r.online).map((r) => [r.demo_id, r]))),
-    );
+    void demosToReview(ws).then(async ({ data }) => {
+      if (!live) return;
+      const online = (data ?? []).filter((r) => r.online);
+      setRows(Object.fromEntries(online.map((r) => [r.demo_id, r])));
+      const stale = online.filter((r) => r.crops > 0 || r.masks).map((r) => r.demo_id);
+      if (!stale.length) return;
+      const files = await scormPackagesOf(stale);
+      if (live) setPackages(files.data ?? []);
+    });
     return () => {
       live = false;
     };
@@ -57,7 +68,10 @@ export function RepublishList({
     .filter((d) => rows[d.id])
     .map((d) => {
       const { crops, masks, videos } = rows[d.id]!;
-      return { id: d.id, title: d.title, crops, masks, videos, publishedAt: publishedAt[d.id] };
+      const files = packages.filter(
+        (x) => x.demo_id === d.id && x.version_id === d.current_version_id,
+      ).length;
+      return { id: d.id, title: d.title, crops, masks, videos, files, publishedAt: publishedAt[d.id] };
     });
   if (!items.length || later) return null;
   const crops = items.some((d) => d.crops > 0);
@@ -104,6 +118,13 @@ export function RepublishList({
           note={canPublish ? t(`${k}.note`) : undefined}
           items={items}
           canPublish={canPublish}
+          onFiles={
+            onFiles &&
+            ((id) => {
+              setOpen(false);
+              onFiles(id);
+            })
+          }
           onClose={() => setOpen(false)}
         />
       )}
@@ -116,12 +137,14 @@ function RepublishDialog({
   note,
   items,
   canPublish,
+  onFiles,
   onClose,
 }: {
   title: string;
   note?: string;
   items: Item[];
   canPublish: boolean;
+  onFiles?: (demoId: string) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -143,11 +166,23 @@ function RepublishDialog({
     ]
       .filter(Boolean)
       .join(' · ');
-  const line = (d: Item, detail: string, button: ReactNode) => (
+  const files = (d: Item) => {
+    if (!d.files) return null;
+    const text = t('demos.republish.files', { count: d.files });
+    return onFiles ? (
+      <button type="button" className="rep-files" onClick={() => onFiles(d.id)}>
+        {text}
+      </button>
+    ) : (
+      <span>{text}</span>
+    );
+  };
+  const line = (d: Item, detail: string, button: ReactNode, more?: ReactNode) => (
     <li key={d.id} className="rep-item">
       <div className="rep-item__tx">
         <b tabIndex={button ? undefined : -1}>{d.title}</b>
         <span>{detail}</span>
+        {more}
       </div>
       {button}
     </li>
@@ -179,6 +214,7 @@ function RepublishDialog({
                     {t('demos.republish.go')}
                   </Button>
                 ),
+                files(d),
               ),
             )}
           </ul>

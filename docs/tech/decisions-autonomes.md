@@ -4698,3 +4698,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Déjà en place, vérifié par `detections.test.ts` et `detections_couvertes.test.sql` : une ellipse posée sur une donnée détectée ne la compte
   pas comme masquée. La zone posée par la détection est un rectangle.
 - Test : `flou-style.e2e.cjs`.
+
+## Fichiers diffusés à régénérer et masques dans les exports (26/12, DX-01 à DX-03)
+
+- « Où elle est diffusée » et la fenêtre « Démos à republier » s'appuient sur `demos_to_review`, comme les bandeaux : même règle partout, sans
+  migration. Seuls les paquets SCORM sont enregistrés, donc comptés. Recadrage : « Contient des parties recadrées » ; masquage : « À régénérer ».
+- Décidé seul : tant que la démo est à republier, « Générer la version N » n'est pas proposé, car le paquet aurait le même défaut. Une fois un
+  format refait depuis la version à jour, la pastille des anciens paquets de ce format disparaît.
+- Tests : `fichiers-a-regenerer.e2e.cjs`, `exports-masques.e2e.cjs` (PDF, GIF, MP4, SCORM, hors ligne).
