@@ -1993,6 +1993,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/video-masque-page-forte.e2e.cjs | tee /tmp/e2e-ext-masque-page-forte.log
           ! grep '^NOT OK' /tmp/e2e-ext-masque-page-forte.log
+      - name: '0.4.20 : vidéo abandonnée, plus aucun morceau gardé ni carte « capture non envoyée » (effacement lent)'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/video-abandon-sans-reste.e2e.cjs | tee /tmp/e2e-ext-video-abandon.log
+          ! grep '^NOT OK' /tmp/e2e-ext-video-abandon.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:

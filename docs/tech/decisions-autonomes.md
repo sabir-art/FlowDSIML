@@ -4701,3 +4701,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   règle ; le test de lisibilité couvre les captures d'écran et se lance en deux étapes en CI (`QUOI`), pour la
   durée ; vérifié sur trois polices à chasse fixe.
 - Fiche : deux lignes du tableau reprises (demande de l'UX).
+
+## Extension 0.4.20 : vidéo abandonnée sans reste (26/12, demande du chef)
+
+- Constat : `e2e/demarrage-sans-barre.e2e.cjs` échouait au hasard en local (1 fois sur 14). Cause : à l'abandon
+  d'une vidéo, le service fermait l'enregistreur avant la fin de l'effacement des morceaux gardés au fil de l'eau
+  (`lib/videoDraft.ts`, depuis la 0.4.9) ; le popup les prenait ensuite pour une vidéo interrompue et proposait
+  « Une capture n'a pas été envoyée ».
+- Correction : l'enregistreur ne répond à l'abandon qu'après l'effacement ; le service efface aussi de son côté ;
+  l'état en attente d'un enregistrement précédent n'est plus rangé dans le suivant.
+- Test, rouge avant la correction : `e2e/video-abandon-sans-reste.e2e.cjs`, en CI (part 2). Il ralentit
+  l'effacement par un réglage réservé aux tests (`slowClear`, construction WXT_E2E seulement).
+- `e2e/masque-lisibilite.e2e.cjs` : témoin sans masque (le lecteur doit retrouver au moins 90 % des caractères).
+- Décidé seul : le réglage de test `slowClear` ; garder dans `demarrage-sans-barre` le message qui dit ce que le
+  popup affiche si le mode n'est pas cliquable.

@@ -10,7 +10,8 @@
  *    masquée, de -1 à 1) ;
  *  - lecture : chaque caractère masqué est comparé aux 33 caractères possibles passés par le même masque, à la
  *    même place, et on compte ceux qui sont retrouvés (au hasard : 3 %).
- * Seuils : ressemblance 0,30 au plus, lecture 15 % au plus.
+ * Seuils : ressemblance 0,30 au plus, lecture 15 % au plus. Témoin : sans masque, le même lecteur doit retrouver
+ * au moins 90 % des caractères.
  * Usage : node e2e/masque-lisibilite.e2e.cjs (QUOI=captures ou QUOI=video pour une seule partie)
  */
 const { chromium } = require('playwright');
@@ -149,6 +150,11 @@ const OUTILS = () => {
       c.width = W;
       c.height = H;
       const g = c.getContext('2d', { willReadFrequently: true });
+      if (quoi === 'net') {
+        // Témoin : aucun masque
+        g.drawImage(src, 0, 0);
+        return c;
+      }
       if (quoi === 'video') {
         g.drawImage(src, 0, 0);
         window.Video.coverRect(g, rel, W, H);
@@ -203,6 +209,8 @@ const OUTILS = () => {
     }
     return out;
   };
+  // Témoin : sans masque, le même lecteur doit retrouver le texte (sinon ses 0 % ne prouveraient rien)
+  const temoin = await p.evaluate(incruste, ['net', TAILLES, 16]);
   // QUOI=captures ou QUOI=video limite le test à une partie (deux étapes en CI, pour la durée)
   const QUOI = process.env.QUOI || 'tout';
   const video = QUOI === 'captures' ? [] : await p.evaluate(incruste, ['video', TAILLES, 16]);
@@ -299,6 +307,11 @@ const OUTILS = () => {
 
   const pct = (x) => `${Math.round(x * 100)} %`;
   const r2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
+  for (const m of temoin.filter((x) => x.nom === 'au plus juste'))
+    ok(
+      m.lecture >= 0.9 && m.ressemblance >= 0.9,
+      `témoin sans masque, texte de ${m.px} px : le lecteur retrouve ${pct(m.lecture)} des caractères (ressemblance ${r2(m.ressemblance)})`,
+    );
   for (const m of captures) {
     ok(
       Math.abs(m.ressemblance) <= RESSEMBLANCE,
