@@ -4635,3 +4635,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   « Enregistrer comme segment » ouvre le constructeur, même sur téléphone. Après l'enregistrement, il se replie.
 - SG-03 : la carte change dès 1 100 px, là où ses champs s'empilent. « Supprimer la condition » devient « Retirer la condition ».
 - Visite « Flouter les données » : la zone couvre maintenant l'adresse e-mail fictive.
+
+## Éditeur et publication sur réseau lent (26/12, tests de nuit)
+
+- Deux ajouts d'étape rapprochés partaient chacun de la liste du clic : le premier disparaissait de l'écran jusqu'au rechargement, et deux
+  étapes avaient le même rang en base. Maintenant, une étape se place dans la liste du moment, après l'étape suivie par son identifiant, et
+  les rangs s'écrivent un ordre à la fois (`placeSteps`, `persistOrder`). L'ajout d'étape de l'assistant suit la même règle.
+- Décidé seul : l'étape neuve est choisie dès qu'elle s'affiche, et son ajout entre aussitôt dans l'historique. Ce qu'on y écrit vient donc
+  après lui pour Ctrl Z. Un choix fait pendant l'écriture n'est plus repris.
+- Publier copie quatre fichiers à la fois (`lib/parallel.ts`) au lieu d'un. À 800 ms par réponse : 23,5 s → 16,2 s, et 16,2 s → 11,4 s. Le
+  manifeste ne part qu'une fois tous les fichiers déposés. Les délais des tests ne changent pas.
+- Tests : `ajouts-reseau-lent.e2e.cjs`, `parallel.test.ts`. `champs-focus` sort du passage lent (balayage de toutes les pages, comme
+  `espacements`) ; il reste dans la CI. ffmpeg est installé pour le passage lent.

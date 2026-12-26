@@ -1,3 +1,4 @@
+import { inParallel } from './parallel';
 import {
   DEFAULT_FRAME,
   MASK_RADIUS,
@@ -208,6 +209,9 @@ export function textOn(hex: string): string {
   return 0.299 * r + 0.587 * g + 0.114 * b > 150 ? '#080808' : '#FFFFFF';
 }
 
+/** Fichiers copiés en même temps : assez pour ne plus attendre le réseau, assez peu pour la mémoire (images décodées). */
+const COPIES_AT_ONCE = 4;
+
 async function exists(bucket: string, path: string): Promise<boolean> {
   const dir = path.slice(0, path.lastIndexOf('/'));
   const name = path.slice(path.lastIndexOf('/') + 1);
@@ -317,7 +321,9 @@ export async function publishDemo(
   const total = copies.length + 1;
   let done = 0;
 
-  for (const c of copies) {
+  // Plusieurs fichiers à la fois : un par un, une démo de vingt étapes attendait soixante allers-retours. Le manifeste
+  // ne part qu'une fois tous les fichiers déposés ; un échec arrête la publication, la version en ligne reste.
+  await inParallel(copies, COPIES_AT_ONCE, async (c) => {
     const edited = c.bucket === 'html' ? html.pages.get(c.to) : undefined;
     // Une page modifiée est toujours réécrite : un onglet resté sur l'ancienne app a pu la déposer sans ses modifications
     if (edited || !(await exists('published', c.to))) {
@@ -361,7 +367,7 @@ export async function publishDemo(
       if (up.error) throw up.error;
     }
     onProgress?.(++done, total);
-  }
+  });
 
   // Un enregistrement retenu (html.held) n'est retiré que du manifeste en ligne : la version enregistrée en base garde
   // son adresse, qui ne mène à aucun fichier et n'est lue que par l'équipe.
