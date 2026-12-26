@@ -64,7 +64,10 @@ const REFUS = [
       );
       await ctx.route('**/functions/v1/html-ingest**', (r) => json(r, 413, { error: 'TOO_BIG' }));
     },
-    dit: /trop lourde pour être envoyée\./,
+    dit: /trop lourde pour être envoyée/,
+    // Captures d'écran : l'étape est nommée (D5), un bouton y mène, et la retirer lève le refus
+    etape:
+      /^L’étape 1 est trop lourde pour être envoyée( \([\d,]+\sMo\))?\. Supprimez-la, puis renvoyez\s: les autres étapes restent dans ce navigateur\./,
   },
   {
     nom: 'panne du serveur',

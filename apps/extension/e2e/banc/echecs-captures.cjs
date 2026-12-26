@@ -4,7 +4,8 @@
  *  - D1 : extension mise à jour pendant une capture (carte « La capture s'est arrêtée ») ;
  *  - D2 à D6 : envoi refusé (session expirée, puis « Vous êtes reconnecté. » ; droits retirés ; limite
  *    d'étapes ; envoi trop lourd ; panne du serveur) ;
- *  - D3 avec un autre espace possible : « Choisir un autre espace », la liste, l'espace choisi.
+ *  - D3 avec un autre espace possible : « Choisir un autre espace », la liste, l'espace choisi ;
+ *  - D4 avant l'envoi (limite d'étapes dépassée), et « Retirer » une capture (message, dernière capture inactive).
  * Site fictif servi par le banc (adresse en « .example »). Les refus sont ceux de e2e/refus-envoi.cjs.
  * Hors CI : ce sont des images à regarder. Les textes sont contrôlés par e2e/envoi-refus.e2e.cjs et
  * e2e/capture-extension-rechargee.e2e.cjs.
@@ -144,6 +145,36 @@ async function capturer(SITE, theme, mode) {
           );
           await pause(300);
           await review.screenshot({ path: nom(`${cas}-reconnecte`) });
+        }
+        await ctx.close();
+      }
+      // D4 avant l'envoi : la limite d'étapes de l'offre est dépassée ; puis une étape retirée (message, compteur)
+      {
+        const { ctx, popup } = await capturer(SITE, theme, mode);
+        await ctx.route('**/rest/v1/workspaces**', (r) =>
+          /plan_code/.test(r.request().url())
+            ? r.fulfill({ status: 200, contentType: 'application/json', body: '{"plan_code":"free"}' })
+            : r.continue(),
+        );
+        await ctx.route('**/rest/v1/plans**', (r) =>
+          r.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: '{"limits":{"steps_per_demo":1}}',
+          }),
+        );
+        const reviewP = ctx.waitForEvent('page', (p) => /review\.html/.test(p.url()));
+        await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
+        const review = await reviewP;
+        await review.setViewportSize({ width: 1280, height: 800 });
+        await review.waitForSelector('#limit:not([hidden])', { timeout: 10000 });
+        await pause(500);
+        await review.screenshot({ path: nom('d4-limite-avant-envoi') });
+        if (mode !== 'html') {
+          await review.getByRole('button', { name: 'Retirer la capture 2' }).click();
+          await pause(500);
+          await review.locator('#caps').scrollIntoViewIfNeeded();
+          await review.screenshot({ path: nom('retirer-capture-message') });
         }
         await ctx.close();
       }

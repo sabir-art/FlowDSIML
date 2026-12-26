@@ -1859,6 +1859,22 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/envoi-autre-espace.e2e.cjs | tee /tmp/e2e-ext-envoi-autre-espace.log
           ! grep '^NOT OK' /tmp/e2e-ext-envoi-autre-espace.log
+      - name: 'Vérification des captures : « Retirer » une capture, « Annuler », dernière capture gardée'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/verif-retirer.e2e.cjs | tee /tmp/e2e-ext-verif-retirer.log
+          ! grep '^NOT OK' /tmp/e2e-ext-verif-retirer.log
+      - name: 'Tout va mal : limite d’étapes de l’offre connue avant l’envoi, compteur, refus en cours d’envoi'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/envoi-limite-etapes.e2e.cjs | tee /tmp/e2e-ext-envoi-limite-etapes.log
+          ! grep '^NOT OK' /tmp/e2e-ext-envoi-limite-etapes.log
       - name: 'Tout va mal : vidéo interrompue (navigateur fermé en plein enregistrement), retrouvée et proposée au retour'
         if: always()
         env:

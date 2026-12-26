@@ -10,6 +10,8 @@ import { refusalKind, refusalText, sendFailure } from '@/lib/errorText';
 import { canMove, moveCapture, openReconnect, spaceName, watchReconnect } from '@/lib/sendRecover';
 import { openSpacePicker, otherSpaces, type OtherSpace } from '@/lib/spacePicker';
 import { htmlCaptureSetting } from '@/lib/popupData';
+import { loadHtmlPlan } from '@/lib/sendPlan';
+import { limitLeft, limitReached, limitText, stepLimit, stepsInDemo, stepsOver } from '@/lib/stepLimit';
 import { normUrl, reasonsOf, siteSummary } from '@/lib/linkedPages';
 import type { Series } from '@/lib/linkedSeries';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
@@ -1014,7 +1016,9 @@ function renderAll() {
   const na = notAddedSection();
   if (na) kids.splice(kids.indexOf(views.get('pages')?.root as HTMLElement) + 1, 0, na);
   $('groups').replaceChildren(...kids);
-  $<HTMLButtonElement>('send').disabled = sent || waitingSpace || !active().some((p) => !p.tooBig);
+  syncLimit();
+  $<HTMLButtonElement>('send').disabled =
+    sent || waitingSpace || overLimit || !active().some((p) => !p.tooBig);
 }
 
 /** Après « Garder » ou « Retirer » : le groupe et le bilan, le focus reste sur le bouton de la ligne. */
@@ -1121,6 +1125,24 @@ function alertMsg(msg: string | null, o: { act?: { label: string; run: () => voi
 }
 /** D2 : arrête l'attente du retour de la personne, après « Se reconnecter ». */
 let stopBack: () => void = () => undefined;
+// ===== D4 : limite d'étapes par démo de l'offre, connue avant l'envoi (lib/stepLimit.ts) =====
+let limitMax: number | null = null;
+/** Étapes déjà dans la démo visée par un ajout. */
+let limitExisting = 0;
+let overLimit = false;
+/** Bandeau et compteur selon le dépassement ; à chaque page retirée ou remise, le compte se met à jour. */
+function syncLimit() {
+  const adding = active().length;
+  const over = stepsOver(limitMax, limitExisting, adding);
+  overLimit = over > 0;
+  $('limit').hidden = !over;
+  $('limit').textContent = over && limitMax !== null ? limitText(limitMax, limitExisting, adding) : '';
+  $('limit-left').textContent = over ? limitLeft(over) : '';
+  if (over) $('send').setAttribute('aria-describedby', 'limit');
+  else if ($('send').getAttribute('aria-describedby') === 'limit')
+    $('send').removeAttribute('aria-describedby');
+}
+
 /**
  * D3 et EC-01 : « Envoyer » attend le choix d'un autre espace, ou le retour de la connexion (un nouveau rendu de
  * la liste ne le réactive pas).
@@ -1325,6 +1347,15 @@ async function main() {
     return;
   }
 
+  /** D4 : limite de l'espace visé, et étapes de la démo complétée. Illisible : aucun contrôle ici. */
+  const loadLimit = async () => {
+    limitMax = await stepLimit(target.workspaceId);
+    const demo = target.addTo?.demoId ?? target.appendTo ?? null;
+    limitExisting = limitMax !== null && demo ? await stepsInDemo(demo) : 0;
+    renderAll();
+  };
+  void loadLimit();
+
   /**
    * D3 : « Envoyer » attend le choix d'un autre espace. `text` : le refus, ou la règle « Captures HTML » de
    * l'espace choisi quand elle interdit cette capture. L'espace choisi, l'écran dit où la démo sera créée.
@@ -1358,6 +1389,7 @@ async function main() {
               await moveCapture('html', space.id);
               target.workspaceId = space.id;
               target.folderId = null;
+              void loadLimit();
               alertMsg(strings.sendMoved.replace('{space}', space.name), { info: true });
               send.textContent = strings.sendInSpace.replace('{space}', space.name);
               waitingSpace = false;
@@ -1577,9 +1609,14 @@ async function main() {
       const movable = kind === 'forbidden' && !target.appendTo && !target.addTo && (await canMove('html'));
       const others = movable ? await otherSpaces(target.workspaceId) : [];
       const space = await spaceName(target.workspaceId);
+      // D4, refus en cours d'envoi : ce qui est déjà dans la démo, ce qui reste ici, et « Ouvrir la démo »
+      const plan = kind === 'planSteps' ? await loadHtmlPlan(batch.map((p) => p.order)) : null;
+      const arrived = plan?.done.length ?? 0;
       const text = others.length
         ? refusalText('forbidden', space, false)
-        : sendFailure(err, strings.sendServer, !!target.appendTo, space);
+        : arrived > 0
+          ? limitReached(arrived, batch.length)
+          : sendFailure(err, strings.sendServer, !!target.appendTo, space);
       send.textContent = text === strings.sendServer ? strings.sendRetry : s.send;
       if (kind === 'session') {
         alertMsg(text, { act: { label: strings.sendReconnect, run: () => void openReconnect() } });
@@ -1595,6 +1632,14 @@ async function main() {
           send.disabled = false;
         });
       } else if (others.length) pickSpace(text, others);
+      else if (arrived > 0 && plan)
+        alertMsg(text, {
+          act: {
+            label: strings.limitOpenDemo,
+            run: () =>
+              void browser.tabs.create({ url: `${APP_URL.replace(/\/$/, '')}/#/demos/${plan.demoId}/edit` }),
+          },
+        });
       else alertMsg(text);
     }
   });

@@ -4316,7 +4316,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   apparue pendant une pause) n'était pas suivie tant que la page ne bougeait pas, donc pas proposée au flou. La
   page ne tient maintenant un relevé pour transmis que si le service l'a gardé. Test :
   `e2e/video-donnee-des-le-debut.e2e.cjs`.
-- Reste à faire, en attente de la lead UX : retirer une capture à l'écran de vérification des captures d'écran
-  (n'existe pas), dont dépendent D4 (contrôle de la limite d'étapes avant l'envoi) et la fin de D5.
+- Lot (c), selon la spec : « Retirer » une capture (`entrypoints/review/retirer.ts`), limite d'étapes connue avant
+  l'envoi (`lib/stepLimit.ts`, lue dans l'offre de l'espace ; illisible : aucun contrôle, le serveur garde le dernier
+  mot), étape trop lourde nommée. Décidé seul : pas de « Retirer » en capture guidée (chaque capture remplit l'étape
+  de son rang) ni pour une étape déjà dans la démo ; le poids n'est dit qu'à partir de 1 Mo, sans la limite du
+  serveur (inconnue d'ici) ; en copie HTML, une page trop lourde est déjà écartée avant l'envoi, le texte nommé ne
+  vaut donc que pour les captures d'écran ; un envoi automatique ne part pas au-delà de la limite.
 - Tests : `e2e/capture-extension-rechargee.e2e.cjs`, `e2e/envoi-refus.e2e.cjs`, `e2e/envoi-autre-espace.e2e.cjs`,
-  `lib/errorText.test.ts`. Images : `e2e/banc/echecs-captures.cjs`.
+  `e2e/video-interrompue.e2e.cjs`, `e2e/verif-retirer.e2e.cjs`, `e2e/envoi-limite-etapes.e2e.cjs`,
+  `lib/errorText.test.ts`, `lib/stepLimit.test.ts`. Images : `e2e/banc/echecs-captures.cjs`.

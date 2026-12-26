@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { demoGone, errorText, sendFailure, sendRefusal } from './errorText';
+import { demoGone, errorText, sendFailure, sendRefusal, tooBigStep } from './errorText';
 import { strings } from './i18n';
 
 /** Un texte affiché ne garde aucun mot technique anglais. */
@@ -141,6 +141,21 @@ describe('sendRefusal : refus du serveur que réessayer ne règle pas', () => {
     const big = { statusCode: '413', message: 'The object exceeded the maximum allowed size' };
     expect(sendRefusal(big)).toBe(strings.sendTooBig);
     expect(sendRefusal(new Error('TOO_BIG'))).toBe(strings.sendTooBig);
+  });
+  it('étape trop lourde nommée par l’envoi : son numéro, et son poids quand il est connu (D5)', () => {
+    const big = { statusCode: '413', message: 'The object exceeded the maximum allowed size' };
+    expect(tooBigStep({ ...big, step: 3, bytes: 12.4 * 1024 * 1024 })).toEqual({
+      step: 3,
+      text: 'L’étape 3 est trop lourde pour être envoyée (12\u00a0Mo). Supprimez-la, puis renvoyez\u00a0: les autres étapes restent dans ce navigateur.',
+    });
+    expect(tooBigStep({ ...big, step: 1 })?.text).toContain(
+      'L’étape 1 est trop lourde pour être envoyée. Supprimez-la',
+    );
+    expect(tooBigStep({ ...big, step: 2, bytes: 4000 })?.text).toContain(
+      'L’étape 2 est trop lourde pour être envoyée. Supprimez-la',
+    );
+    expect(tooBigStep(big)).toBeNull();
+    expect(tooBigStep({ message: 'Internal Server Error', step: 2 })).toBeNull();
   });
   it('coupure de réseau ou panne du serveur : pas un refus, réessayer a un sens', () => {
     expect(sendRefusal(new TypeError('Failed to fetch'))).toBeNull();

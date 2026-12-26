@@ -9,7 +9,8 @@
  *  4. la cause levée, le même bouton envoie (aucune étape à refaire).
  * Refus joués : session expirée (avec « Se reconnecter », puis « Vous êtes reconnecté. » et « Reprendre
  * l'envoi ») ; droits retirés ou espace supprimé (l'espace est nommé) ; limite d'étapes de l'offre ; envoi trop
- * lourd. Et la panne du serveur (500), où réessayer peut marcher : le message et le bouton disent « Réessayer ».
+ * lourd (en captures d'écran, l'étape est nommée, « Aller à l'étape 1 » y mène, et la retirer lève le refus).
+ * Et la panne du serveur (500), où réessayer peut marcher : le message et le bouton disent « Réessayer ».
  * Textes : docs/ux/specs/extension-echecs.md. Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build
  * WXT_E2E=1, WXT_APP_URL=http://localhost:54400).
  */
@@ -151,6 +152,21 @@ async function jouer(mode, refus) {
     `${nom} : « Se reconnecter » ${refus.session ? 'est proposé' : 'n’est pas proposé'}`,
   );
 
+  if (refus.etape && mode !== 'html') {
+    ok(refus.etape.test(vu), `${nom} : l’étape trop lourde est nommée — vu : « ${vu} »`);
+    await review
+      .getByRole('button', { name: 'Aller à l’étape 1' })
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
+    const focus = await review.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? '');
+    ok(
+      focus === 'Retirer la capture 1',
+      `${nom} : « Aller à l’étape 1 » mène à sa ligne — focus : « ${focus} »`,
+    );
+    await review.keyboard.press('Enter');
+    await review.waitForTimeout(500);
+    ok((await alerte()) === '', `${nom} : l’étape retirée, le bandeau disparaît`);
+  }
   if (refus.session) {
     // D2 : « Se reconnecter » ouvre la connexion de l'extension dans un onglet ; la session y est reconnue finie
     const loginP = ctx.waitForEvent('page', { predicate: (p) => /popup\.html/.test(p.url()), timeout: 8000 });

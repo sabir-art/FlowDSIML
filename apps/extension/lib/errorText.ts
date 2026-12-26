@@ -114,6 +114,22 @@ export function refusalText(kind: RefusalKind, space?: string | null, ask = true
   return ask ? `${what} ${strings.sendForbiddenAsk}` : what;
 }
 
+/**
+ * D5 : étape refusée pour son poids, quand l'envoi sait laquelle (captures d'écran). Le poids est dit s'il est
+ * connu ; la limite du serveur ne l'est pas d'ici. Null si l'erreur ne nomme pas d'étape.
+ */
+export function tooBigStep(err: unknown): { step: number; text: string } | null {
+  const e = (err ?? {}) as { step?: unknown; bytes?: unknown };
+  if (refusalKind(err) !== 'tooBig' || typeof e.step !== 'number') return null;
+  const mb = typeof e.bytes === 'number' ? e.bytes / (1024 * 1024) : 0;
+  // En dessous de 1 Mo, le poids n'explique rien (le refus vient d'ailleurs) : il n'est pas dit
+  const size = mb >= 1 ? ` (${mb < 10 ? mb.toFixed(1).replace('.', ',') : Math.round(mb)}\u00a0Mo)` : '';
+  return {
+    step: e.step,
+    text: strings.sendTooBigStep.replace('{n}', String(e.step)).replace('{size}', size),
+  };
+}
+
 /** Phrase du refus d'une erreur d'envoi, ou null si ce n'en est pas un. */
 export function sendRefusal(err: unknown, space?: string | null): string | null {
   const kind = refusalKind(err);

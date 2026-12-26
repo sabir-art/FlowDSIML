@@ -81,6 +81,11 @@ p {
   align-items: center;
   gap: 12px;
 }
+/* Un avertissement à traiter avant l'envoi (limite d'étapes de l'offre) */
+.alert.is-warn {
+  border-color: var(--fd-color-warning);
+  background: var(--fd-color-warning-soft);
+}
 /* Un fait, pas une erreur (« Vous êtes reconnecté. ») */
 .alert.is-info {
   border-color: var(--fd-color-border);

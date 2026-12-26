@@ -37,6 +37,30 @@ export const fr = {
     'Zone à garder, {{w}} × {{h}}\u00a0px. Flèches : déplacer. Maj + flèches : redimensionner. Entrée : valider. Échap : annuler.',
   zoneSaid: 'Zone gardée, {{w}} × {{h}}\u00a0px',
   capsTitle: 'Captures · {{n}}',
+  // D4 : limite d'étapes par démo de l'offre, connue avant l'envoi
+  limitStep_one: 'étape',
+  limitStep_other: 'étapes',
+  limitOver:
+    'Votre offre permet {max} par démo, cette capture en a {n}. Retirez {over}, puis envoyez. Rien n’est perdu : la capture reste dans ce navigateur.',
+  limitOverAdd:
+    'Votre offre permet {max} par démo ; avec cette capture, la démo en aurait {n}. Retirez {over}, puis envoyez. Rien n’est perdu : la capture reste dans ce navigateur.',
+  limitLeft_one: 'Encore {n} étape à retirer',
+  limitLeft_other: 'Encore {n} étapes à retirer',
+  limitReached:
+    'Limite d’étapes par démo atteinte : {sent} sur {total} {are} dans la démo. {rest} dans ce navigateur.',
+  limitAre_one: 'est',
+  limitAre_other: 'sont',
+  limitRest_one: 'L’autre reste',
+  limitRest_other: 'Les {left} autres restent',
+  limitOpenDemo: 'Ouvrir la démo',
+  // « Retirer » une capture à l'écran de vérification
+  capRemove: 'Retirer',
+  capRemoveLabel: 'Retirer la capture {{n}}',
+  capRemoved: 'Capture {{n}} retirée',
+  capUndo: 'Annuler',
+  capLastReason: 'Une démo garde au moins une étape. Pour tout effacer, utilisez « Annuler la capture ».',
+  capSentReason: 'Cette étape est déjà dans la démo.',
+  capBusyReason: 'L’envoi est en cours.',
   capsHelp: 'Cadre de chaque capture. L’outil Recadrage de l’éditeur permet aussi de l’ajuster.',
   capsLead: 'Chaque capture garde l’image entière : changez le cadre si besoin, rien n’est perdu.',
   frameOf: 'Cadre de la capture {{n}}',
@@ -112,6 +136,10 @@ export const fr = {
   sendResume: 'Reprendre l’envoi',
   sendPlanSteps:
     'Limite d’étapes par démo atteinte. Les étapes qui ne sont pas parties restent dans ce navigateur.',
+  // D5 : l'étape trop lourde est nommée, avec son poids quand il est connu
+  sendTooBigStep:
+    'L’étape {n} est trop lourde pour être envoyée{size}. Supprimez-la, puis renvoyez : les autres étapes restent dans ce navigateur.',
+  sendGoToStep: 'Aller à l’étape {n}',
   sendTooBig: 'Une étape est trop lourde pour être envoyée. Vos captures restent dans ce navigateur.',
   errTooMany: 'Trop d’essais. Patientez une minute, puis réessayez.',
   errEmailUnconfirmed:

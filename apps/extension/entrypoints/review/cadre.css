@@ -101,6 +101,10 @@ dialog::backdrop {
 .rv-alert p {
   margin: 0;
 }
+/* Un bandeau masqué le reste, quelle que soit sa variante (certaines posent display) */
+.rv-alert[hidden] {
+  display: none;
+}
 .rv-alert--warning {
   background: var(--fd-color-warning-soft, #fff4dc);
 }
