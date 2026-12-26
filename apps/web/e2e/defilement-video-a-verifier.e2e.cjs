@@ -1,0 +1,210 @@
+/**
+ * Spec bandeau-republier-recadrage §6 et §7. Défilement : avertissement sous le choix, « Voir la page entière » avec les flous
+ * de l'étape à leur place, ligne non bloquante dans Publier. Vidéo à vérifier : encart en tête du panneau, « J'ai vérifié cette
+ * vidéo » pour toute l'équipe, sans bouton pour un Lecteur. Données fictives.
+ * Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/defilement-video-a-verifier.e2e.cjs
+ */
+const { chromium } = require('playwright');
+const { AxeBuilder } = require('@axe-core/playwright');
+const { install, seed } = require('./fake-supabase.cjs');
+const { themedContext, sfx } = require('./_theme.cjs');
+const { jusqua } = require('./_calme.cjs');
+const APP = process.env.APP_URL || 'http://localhost:5173';
+const SHOTS = process.env.SHOTS_DIR;
+const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
+const [W, H, PAGE, HAUT] = [1280, 720, 2400, 600];
+
+const plat = (s) =>
+  String(s ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
+const ok = (c, l) => {
+  console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
+  if (!c) process.exitCode = 1;
+};
+
+(async () => {
+  const b = await chromium.launch();
+  const errors = [];
+  const ouvre = async (prepare, step) => {
+    const s = seed();
+    prepare(s);
+    const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    await install(p, s);
+    // Page entière à sa vraie taille : bandes de couleur, sans donnée
+    await p.route(/s1-page\.webp/, (r) =>
+      r.fulfill({
+        contentType: 'image/svg+xml',
+        body: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${PAGE}"><rect width="100%" height="100%" fill="#e2e8f0"/>${[0, 1, 2, 3].map((i) => `<rect y="${i * 600}" width="100%" height="300" fill="#94a3b8"/>`).join('')}</svg>`,
+      }),
+    );
+    await p.goto(`${APP}/#/demos/${DEMO}/edit?step=${step}`);
+    await p.locator('.sp-panel').first().waitFor();
+    return { p, s };
+  };
+  const photo = async (p, nom) => {
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/${nom}${sfx}.png` });
+  };
+  const axe = async (p, zone, quoi) => {
+    const r = await new AxeBuilder({ page: p })
+      .include(zone)
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    ok(!r.violations.length, `${quoi} : axe à 0 (${r.violations.map((v) => v.id)})`);
+  };
+
+  // ===== Défilement =====
+  {
+    const { p } = await ouvre((s) => {
+      const s1 = s.tables.steps.find((x) => x.id === 's1');
+      Object.assign(s1, {
+        image_width: W,
+        image_height: H,
+        blurs: [{ x: 0.25, y: 0.5, w: 0.5, h: 0.1, intensity: 12 }],
+        options: {
+          fullPage: {
+            path: `${s1.workspace_id}/${DEMO}/s1-page.webp`,
+            width: W,
+            height: PAGE,
+            top: HAUT,
+            viewportHeight: H,
+          },
+        },
+      });
+    }, 's1');
+    const avis = p.locator('.cap-page-warn');
+    ok((await avis.count()) === 0, 'sans défilement : pas d’avertissement');
+    const defil = p.getByRole('radio', { name: 'Défilement', exact: true });
+    await defil.click();
+    await avis.waitFor();
+    ok(
+      plat(await avis.innerText()) ===
+        'Toute la page sera visible pendant le défilement, pas seulement l’écran capturé : vérifiez-la. Voir la page entière',
+      `avertissement (${plat(await avis.innerText())})`,
+    );
+    ok(
+      (await defil.getAttribute('aria-describedby')) === (await avis.getAttribute('id')),
+      '« Défil. » renvoie à l’avertissement',
+    );
+    await axe(p, '.cap-anim', 'panneau');
+    await photo(p, 'defilement-avis');
+    await avis.getByRole('button', { name: 'Voir la page entière' }).click();
+    const f = p.getByRole('dialog', { name: 'Page entière' });
+    await f.waitFor();
+    await f.locator('img').evaluate((el) => el.decode().catch(() => null));
+    const place = await f.locator('.cap-page__img').evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const m = el.querySelector('.canvas-blur').getBoundingClientRect();
+      return [
+        (m.left - r.left) / r.width,
+        (m.top - r.top) / r.height,
+        m.width / r.width,
+        m.height / r.height,
+      ];
+    });
+    const attendu = [0.25, (HAUT + 0.5 * H) / PAGE, 0.5, (0.1 * H) / PAGE];
+    ok(
+      place.every((v, i) => Math.abs(v - attendu[i]) < 0.005),
+      `page entière : le flou de l’étape est à sa place (${place.map((v) => v.toFixed(3))})`,
+    );
+    const zone = f.getByRole('region', { name: 'Page entière de l’étape 1' });
+    await zone.focus();
+    await p.keyboard.press('End');
+    ok(await jusqua(() => zone.evaluate((el) => el.scrollTop > 0)), 'page entière : défile au clavier');
+    await axe(p, '.fd-modal[open]', 'fenêtre « Page entière »');
+    await photo(p, 'defilement-page');
+    await f.getByRole('button', { name: 'Fermer' }).last().click();
+    await f.waitFor({ state: 'hidden' });
+
+    await p.getByRole('button', { name: 'Publier', exact: true }).first().click();
+    const pub = p.locator('dialog.gdpr-dialog[open]');
+    await pub.waitFor();
+    const ligne = pub.locator('.gdpr-summary li', { hasText: 'défilement' });
+    ok(
+      plat(await ligne.innerText()) === '1 étape avec défilement : toute la page est visible · Voir',
+      `Publier : ligne de vérification (${plat(await ligne.innerText())})`,
+    );
+    await ligne.getByRole('button', { name: 'Voir la page entière de l’étape 1' }).click();
+    await f.waitFor();
+    await photo(p, 'defilement-publier');
+    await f.getByRole('button', { name: 'Fermer' }).last().click();
+    await f.waitFor({ state: 'hidden' });
+    await pub.getByLabel(/J’ai relu/).check();
+    ok(
+      (await pub.getByRole('button', { name: 'Publier', exact: true }).getAttribute('aria-disabled')) !==
+        'true',
+      'Publier : la ligne ne bloque pas',
+    );
+    await p.context().close();
+  }
+
+  // ===== Vidéo à vérifier =====
+  const video =
+    (meta = {}, role) =>
+    (s) => {
+      const s1 = s.tables.steps.find((x) => x.id === 's1');
+      Object.assign(s1, {
+        kind: 'video',
+        image_path: null,
+        video_path: `${s1.workspace_id}/${DEMO}/v.webm`,
+        video_duration_ms: 4000,
+        video: { cuts: [], pauses: [], captions: [], frames: {} },
+        element_meta: meta,
+        created_at: '2026-12-20T10:00:00Z',
+      });
+      if (role) s.tables.members[0].role = role;
+    };
+  const encart = (p) => p.locator('.vid-check');
+  {
+    const { p, s } = await ouvre(video(), 's1');
+    await encart(p).waitFor();
+    ok(
+      plat(await encart(p).innerText()) ===
+        'Vérifiez cette vidéo Vidéo envoyée avant le 26/12 : si vous y aviez masqué une zone au bord de l’image, renvoyez-la avec l’extension à jour. J’ai vérifié cette vidéo',
+      `vidéo : encart (${plat(await encart(p).innerText())})`,
+    );
+    await axe(p, '.vid-check', 'encart vidéo');
+    await photo(p, 'video-a-verifier');
+    await encart(p).getByRole('button', { name: 'J’ai vérifié cette vidéo' }).click();
+    await p.locator('.vid-checked').waitFor();
+    ok(
+      (await encart(p).count()) === 0 &&
+        /^Vérifiée par .+ le \d+ \S+ à \d\d:\d\d$/.test(plat(await p.locator('.vid-checked').innerText())),
+      `vidéo vérifiée : qui et quand (${plat(await p.locator('.vid-checked').innerText())})`,
+    );
+    await photo(p, 'video-verifiee');
+    ok(
+      await jusqua(() => !!s.tables.steps.find((x) => x.id === 's1').element_meta?.verifiedAt),
+      'vérification enregistrée pour l’équipe',
+    );
+    await p.reload();
+    await p.locator('.vid-checked').waitFor();
+    ok((await encart(p).count()) === 0, 'à la réouverture : le signalement ne revient pas');
+    await p.context().close();
+  }
+  {
+    const { p } = await ouvre(video({}, 'viewer'), 's1');
+    await encart(p).waitFor();
+    ok(
+      /demandez à une personne qui peut modifier la démo de la vérifier\.$/.test(
+        plat(await encart(p).innerText()),
+      ) && (await encart(p).getByRole('button').count()) === 0,
+      'Lecteur : à qui demander, sans bouton',
+    );
+    await p.context().close();
+  }
+  {
+    const { p } = await ouvre(video({ imported: true }), 's1');
+    await p.waitForTimeout(800);
+    ok((await encart(p).count()) === 0, 'vidéo importée depuis un fichier : pas concernée');
+    await p.context().close();
+  }
+
+  ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
+  await b.close();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

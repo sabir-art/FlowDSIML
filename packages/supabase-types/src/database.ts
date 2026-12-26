@@ -5242,6 +5242,17 @@ export type Database = {
           title: string;
         }[];
       };
+      demos_to_review: {
+        Args: { p_demo?: string; p_ws: string };
+        Returns: {
+          crops: number;
+          demo_id: string;
+          masks: boolean;
+          online: boolean;
+          title: string;
+          videos: string[];
+        }[];
+      };
       demos_status_restore: { Args: { p_items: Json }; Returns: Json };
       digest_claim: { Args: { p_limit?: number }; Returns: Json };
       digest_undo: { Args: { p_ids: string[]; p_previous: string; p_user: string }; Returns: undefined };

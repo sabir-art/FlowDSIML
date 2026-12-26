@@ -94,7 +94,7 @@ import { ThemePanel } from './panels/ThemePanel';
 import { buildDraftManifest, sandboxOf } from './draftManifest';
 import type { Selection } from './types';
 import { PublishButton } from './PublishButton';
-import { RepublishCropBanner, useCropToRepublish } from './RepublishCropBanner';
+import { RepublishCropBanner, useDemoReview } from './RepublishCropBanner';
 import { canPublishWith, useShareRules } from '../../lib/shareRules';
 import { PublishRequestContext } from './publishRequest';
 import { useUnpublished } from './useUnpublished';
@@ -320,7 +320,7 @@ export function EditorPage() {
   }, []);
   const requestPublish = useCallback(() => publishRef.current?.(), []);
   const shareRules = useShareRules(ws?.id);
-  const cropStale = useCropToRepublish(
+  const review = useDemoReview(
     ws?.id,
     editor.demo?.id,
     editor.demo?.status === 'published' ? editor.demo.current_version_id : null,
@@ -1012,6 +1012,7 @@ export function EditorPage() {
         section={section}
         ctaHotspot={ctaHotspot}
         names={names}
+        videosToCheck={review.videos}
         onSelectStep={(i) => {
           setIndex(i);
           setSelection({ kind: 'step' });
@@ -1470,9 +1471,9 @@ export function EditorPage() {
                 {t(panel === 'image' ? 'editor.image.dropAdd' : 'editor.image.dropReplace')}
               </span>
             )}
-            {/* Dette du 16/12 : version en ligne aux captures entières (recadrage à republier) */}
+            {/* Version en ligne au recadrage ou au masquage d'avant la mise à jour */}
             <RepublishCropBanner
-              stale={cropStale}
+              review={review}
               canPublish={canPublishWith(shareRules, ws?.role)}
               onRepublish={requestPublish}
             />

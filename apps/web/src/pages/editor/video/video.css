@@ -494,3 +494,39 @@ dialog.vd-dialog .modal-body {
   box-shadow: inset 0 0 0 1px var(--fd-color-border-strong);
   color: var(--fd-color-text-muted);
 }
+
+/* ===== Vidéo à vérifier (spec bandeau-republier-recadrage §7) ===== */
+.vid-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-color-warning-soft);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--fd-color-text);
+}
+.vid-check > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--fd-color-warning);
+}
+.vid-check p {
+  margin: 0;
+}
+.vid-check .vid-check__title {
+  font-weight: 600;
+}
+.vid-check .btn {
+  margin-top: 8px;
+}
+.vid-checked {
+  margin: 16px 0 0;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Play, TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { maxScroll } from '@flowdsiml/player-core';
@@ -6,7 +7,9 @@ import type { DemoEditor } from '../useDemoEditor';
 import { asStepOptions, type StepRow } from '../types';
 import type { CatalogItem } from '../../../lib/varCatalog';
 import { VarTextField } from '../vars/VarTextField';
+import { showsFullPage } from '../../../lib/publishMasks';
 import { defaultAnimation, typedPii } from './animation';
+import { FullPageDialog } from './FullPageDialog';
 import { intlLocale } from '@flowdsiml/core';
 
 /** Demande au canevas de rejouer l'animation de l'étape (« Prévisualiser l'animation »). */
@@ -47,6 +50,9 @@ export function AnimationFields({
   const patch = (p: Partial<StepAnimation>) => anim && write({ ...anim, ...p } as StepAnimation);
   const type = anim?.type ?? 'none';
   const pii = anim?.type === 'typing' ? typedPii(anim.text) : [];
+  /** Spec bandeau-republier-recadrage §6 : le visiteur verra toute la page (pas sur une capture recadrée). */
+  const wholePage = !!fp && showsFullPage(raw);
+  const [seeing, setSeeing] = useState(false);
   const nf = (n: number) => n.toLocaleString(intlLocale(i18n.language));
 
   const seg = (
@@ -64,7 +70,9 @@ export function AnimationFields({
             role="radio"
             aria-checked={type === k}
             disabled={readOnly || off}
-            aria-describedby={off ? 'cap-anim-recap' : undefined}
+            aria-describedby={
+              off ? 'cap-anim-recap' : k === 'scroll' && wholePage ? 'cap-anim-page' : undefined
+            }
             data-tip={row && off ? t('editor.capture.scrollRecapture') : undefined}
             // Libellé court « Défil. » à l'écran, nom complet pour le lecteur d'écran
             aria-label={row && k === 'scroll' ? t('editor.capture.anim_scroll') : undefined}
@@ -99,6 +107,26 @@ export function AnimationFields({
               {t('editor.capture.scrollRecapture')}
             </p>
           )}
+        </>
+      )}
+
+      {wholePage && (
+        <>
+          <p className="cap-page-warn" id="cap-anim-page">
+            <TriangleAlert aria-hidden="true" />
+            <span>
+              {t('editor.capture.scrollWarn')}{' '}
+              <button type="button" className="mk-link-inline" onClick={() => setSeeing(true)}>
+                {t('editor.capture.fullPage')}
+              </button>
+            </span>
+          </p>
+          <FullPageDialog
+            step={seeing ? step : null}
+            n={editor.steps.indexOf(step) + 1}
+            urls={editor.imageUrls}
+            onClose={() => setSeeing(false)}
+          />
         </>
       )}
 

@@ -31,6 +31,7 @@ import { Preview, Row, Section, SectionTitle } from '../../../components/inspect
 import { NoBubble } from './NoBubble';
 import { StepBubble } from './StepBubble';
 import { ImportedCheck, ImportedNote } from '../ImportedCheck';
+import { VideoCheck } from '../video/VideoCheck';
 import { BubbleButtonsFold } from './BubbleButtonsFold';
 import { PctField } from './RectFields';
 
@@ -44,7 +45,10 @@ export function StepPanel({
   ctaHotspot,
   onSelectStep,
   names = {},
+  videosToCheck = [],
 }: {
+  /** Étapes vidéo de la démo à vérifier (VideoCheck). */
+  videosToCheck?: string[];
   /** Nom des membres, par identifiant (« Vérifiée par … »). */
   names?: Record<string, string>;
   /** P1-4 : « Ajouter une pop-up de fin » ouvre l'étape ajoutée. */
@@ -126,6 +130,13 @@ export function StepPanel({
             <>
               <ImportedNote step={step} />
               <ImportedCheck editor={editor} step={step} names={names} readOnly={readOnly} />
+              <VideoCheck
+                editor={editor}
+                step={step}
+                toCheck={videosToCheck}
+                names={names}
+                readOnly={readOnly}
+              />
             </>
           )}
           {/* INSPECTOR-01 v1.1 (Position sérielle, Pareto) : la bulle en tête, modifiable sur place */}

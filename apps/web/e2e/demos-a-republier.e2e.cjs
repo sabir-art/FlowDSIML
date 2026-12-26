@@ -171,6 +171,107 @@ const CADRE = { x: 0.5, y: 0, w: 0.5, h: 1 };
     await p.context().close();
   }
 
+  // ===== Autres raisons (§5 et §7) : masquage, vidéos à vérifier, et leurs combinaisons =====
+  {
+    const ZONE = [{ x: 0.1, y: 0.1, w: 0.2, h: 0.1 }];
+    const id = (l, n) => `0b5c1f0e-0000-4000-8000-0000000000${l}${n}`;
+    const cas = async (nom, prepare, attendu) => {
+      const { p } = await ouvre(1440, (s) => {
+        const v = (n) => s.tables.demo_versions.find((x) => x.id === id('b', n)).manifest.steps;
+        const video = (n) =>
+          s.tables.steps.push({
+            ...s.tables.steps[0],
+            id: id('d', n),
+            demo_id: id('a', n),
+            kind: 'video',
+            video_path: 'x/y/z.webm',
+            created_at: '2026-12-20T10:00:00Z',
+            element_meta: {},
+          });
+        for (const n of [1, 2]) for (const st of v(n)) st.options = {};
+        const masque = (n, url) => Object.assign(v(n)[0], { blurs: ZONE, image: { url } });
+        prepare({ v, video, masque });
+      });
+      await bandeau(p).waitFor();
+      const lu = plat(await bandeau(p).innerText());
+      ok(lu.includes(attendu.titre) && lu.includes(attendu.phrase), `${nom} : bandeau (${lu})`);
+      await bandeau(p)
+        .getByRole('button', { name: /^Voir (la|les \d) démos?$/ })
+        .click();
+      const f = p.getByRole('dialog', { name: attendu.fenetre });
+      await f.waitFor();
+      const lignes = (await f.locator('li').allInnerTexts()).map(plat);
+      ok(lignes.join(' | ') === attendu.lignes, `${nom} : lignes (${lignes.join(' | ')})`);
+      ok(
+        /refaites-les après la republication/.test(await f.innerText()) === !attendu.sansExport,
+        `${nom} : fichiers téléchargés ${attendu.sansExport ? 'sans objet' : 'à refaire'}`,
+      );
+      await axe(p, nom);
+      await photo(p, nom.replace(/\W+/g, '-'));
+      return { p, f };
+    };
+    const a = await cas(
+      'masquage',
+      ({ masque }) => {
+        masque(1, 'assets/a.webp');
+        masque(2, 'assets/b-m2.webp');
+      },
+      {
+        titre: '1 démo en ligne utilise une ancienne version du masquage',
+        phrase: 'Republiez cette démo pour appliquer le masquage actuel à ses images publiées.',
+        fenetre: 'Démos à republier',
+        lignes: 'Accueil des usagers Masquage à mettre à jour · publiée le 12 déc. Republier',
+      },
+    );
+    await a.p.context().close();
+    const b2 = await cas(
+      'recadrage et masquage',
+      ({ v, masque }) => {
+        masque(1, 'assets/a.webp');
+        v(1)[0].options = { crop: CADRE };
+        masque(2, 'assets/b.webp');
+      },
+      {
+        titre: '2 démos en ligne sont à republier',
+        phrase: 'Republiez-les pour appliquer le recadrage et le masquage actuels à leurs images publiées.',
+        fenetre: 'Démos à republier',
+        lignes:
+          'Accueil des usagers 1 étape recadrée · masquage à mettre à jour · publiée le 12 déc. Republier | Agenda partagé Masquage à mettre à jour · publiée le 12 déc. Republier',
+      },
+    );
+    await b2.p.context().close();
+    const c = await cas('vidéos', ({ video }) => video(1), {
+      titre: '1 démo a une vidéo à vérifier',
+      phrase: 'Ouvrez cette démo pour vérifier sa vidéo.',
+      fenetre: 'Vidéos à vérifier',
+      lignes: 'Accueil des usagers 1 étape vidéo à vérifier Ouvrir',
+      sansExport: true,
+    });
+    await c.f.getByRole('button', { name: 'Ouvrir Accueil des usagers' }).click();
+    await c.p.waitForURL(new RegExp(`/demos/${id('a', 1)}/edit\\?step=${id('d', 1)}`));
+    ok(true, 'vidéos : « Ouvrir » mène à l’étape vidéo');
+    await c.p.context().close();
+    const d = await cas(
+      'republier et vérifier',
+      ({ video, masque }) => {
+        masque(1, 'assets/a.webp');
+        video(2);
+      },
+      {
+        titre: '2 démos en ligne sont à revoir',
+        phrase: 'Republiez ou vérifiez-les pour que leurs images et vidéos publiées soient à jour.',
+        fenetre: 'Démos à republier',
+        lignes:
+          'Accueil des usagers Masquage à mettre à jour · publiée le 12 déc. Republier | Agenda partagé 1 étape vidéo à vérifier Ouvrir',
+      },
+    );
+    ok(
+      (await d.f.getByRole('heading', { name: 'Vidéos à vérifier' }).count()) === 1,
+      'deux sections dans la fenêtre',
+    );
+    await d.p.context().close();
+  }
+
   // ===== 4 : sans le droit de publier =====
   {
     const { p } = await ouvre(1440, (s) => {

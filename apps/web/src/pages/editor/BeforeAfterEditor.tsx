@@ -22,7 +22,8 @@ import {
 const MAX_BYTES = 10 * 1024 * 1024;
 const TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
-function Masks({ list, ratio }: { list: MaskRect[]; ratio: number }) {
+/** Aperçu des masques, en parts de l'image qui les porte. */
+export function Masks({ list, ratio }: { list: MaskRect[]; ratio: number }) {
   return (
     <>
       {list.map((b, i) => (
