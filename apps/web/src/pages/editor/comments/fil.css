@@ -141,6 +141,11 @@
   background: var(--fd-color-chart-5);
   color: #ffffff;
 }
+/* Ancien membre : initiales grises */
+.cm-avatar--former {
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+}
 .cm-item__main {
   min-width: 0;
 }
