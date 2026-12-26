@@ -1,6 +1,9 @@
 import { Droplet, Grid3x3, Info, Square, SquareDashed, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BlurPanel } from './BlurPanel';
+import { ignoredEntries, restoreDetection, typeKey } from '../detections';
+import { IgnoredDetections } from '../IgnoredDetections';
+import { ImportedCheck, ImportedNote } from '../ImportedCheck';
 import { asMasks, type Selection, type StepRow } from '../types';
 import type { DemoEditor } from '../useDemoEditor';
 
@@ -17,12 +20,15 @@ export function BlurToolPanel({
   readOnly,
   selection,
   setSelection,
+  names,
 }: {
   editor: DemoEditor;
   step: StepRow;
   readOnly: boolean;
   selection: Selection;
   setSelection: (s: Selection) => void;
+  /** Nom des membres, par identifiant. */
+  names: Record<string, string>;
 }) {
   const { t } = useTranslation();
   const masks = asMasks(step.blurs);
@@ -30,6 +36,7 @@ export function BlurToolPanel({
   const styleName = (i: number) => t(`editor.blur.${masks[i]?.style ?? 'blur'}`);
   return (
     <div className="flo">
+      <ImportedNote step={step} />
       <div className="flo-sec">
         <p className="flo-help">
           <SquareDashed aria-hidden="true" />
@@ -78,6 +85,19 @@ export function BlurToolPanel({
           })}
         </ul>
       </section>
+      <IgnoredDetections
+        readOnly={readOnly}
+        items={ignoredEntries(step).map((d) => ({
+          key: String(d.index),
+          label: t(`editor.detect.${typeKey(d.type)}`),
+          restore: () =>
+            editor.batch(() =>
+              editor.updateStep(step.id, {
+                element_meta: restoreDetection(step, d.index) as StepRow['element_meta'],
+              }),
+            ),
+        }))}
+      />
       {sel >= 0 && (
         <div className="flo-sec flo-zone">
           <BlurPanel editor={editor} step={step} index={sel} readOnly={readOnly} />
@@ -91,6 +111,7 @@ export function BlurToolPanel({
           </span>
         </div>
       </div>
+      <ImportedCheck editor={editor} step={step} names={names} readOnly={readOnly} />
       {!readOnly && <p className="flo-foot">{t('editor.blurTool.foot')}</p>}
     </div>
   );

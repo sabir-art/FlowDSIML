@@ -7,9 +7,9 @@
  *  2. fenêtre d'invitation : « Il reste 1 place. », 2 adresses : alerte et envoi désactivé ; course entre deux
  *     administrateurs : refus du serveur, alerte, rien n'est envoyé ; aide du rôle qui suit le choix ;
  *  3. personne invitée, espace complet : « Cet espace est complet pour l’instant… » ;
- *  4. publication 3 sur 3 d'un brouillon : alerte en tête, pas de cases, bouton désactivé avec la raison ;
+ *  4. publication 3 sur 3 d'un brouillon : alerte en tête, pas de cases, « Voir mes démos publiées » (AD-05) ;
  *  5. Utilisation : stockage plein et voix épuisée, phrases d'effet avec la date longue ;
- *  6. « Supprimer l’espace » : seules les lignes non nulles ; « Retirer un membre » : nouvelle phrase ;
+ *  6. « Supprimer l’espace » : une phrase, seulement ce qui existe ; « Retirer un membre » : nouvelle phrase ;
  *  7. axe sur Équipe, la fenêtre d'invitation, la publication et Utilisation.
  * Usage : serveurs lancés (e2e/README.md), puis [THEME=dark] node e2e/plan-01.e2e.cjs
  */
@@ -293,24 +293,31 @@ async function open(b, route, prepare, viewport = { width: 1440, height: 900 }) 
     await gdpr.waitFor();
     const alert = gdpr.locator('.fd-alert--warning');
     await alert.waitFor({ timeout: 5000 });
-    const primary = gdpr.getByRole('button', { name: /Publier/ }).last();
-    const alertId = await alert.getAttribute('id');
     ok(
       plain(await alert.innerText()).startsWith(
         'Limite de 3 démos publiées atteinte. Dépubliez une démo, ou demandez plus à la DSI.',
       ) &&
         (await alert.getByRole('link', { name: 'Voir l’utilisation' }).count()) === 1 &&
         (await gdpr.getByRole('checkbox').count()) === 0 &&
-        (await primary.getAttribute('aria-disabled')) === 'true' &&
-        (await primary.getAttribute('aria-describedby')) === alertId,
-      'publication 3 sur 3 : alerte en tête, cases masquées, bouton désactivé avec la raison',
+        // AD-05 (26/12) : ni choix d'accès ni « À compléter », et plus de « Publier » inactif
+        (await gdpr.getByRole('radio').count()) === 0 &&
+        (await gdpr.locator('.publish-todo').count()) === 0 &&
+        (await gdpr.getByRole('button', { name: 'Publier', exact: true }).count()) === 0 &&
+        (await gdpr
+          .getByRole('button', { name: 'Voir mes démos publiées' })
+          .evaluate((x) => x === document.activeElement)),
+      'publication 3 sur 3 : alerte en tête, ni accès ni cases, « Voir mes démos publiées » a le focus',
     );
     // Contraste mesuré fenêtre posée : on attend la fin du fondu d'ouverture (MOTION-01, 200 ms)
     await gdpr.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((x) => x.finished)));
     await axe(page, 'dialog.gdpr-dialog[open]', 'publication, limite atteinte');
-    await primary.click({ force: true });
-    await page.waitForTimeout(300);
-    ok(s.tables.demos[0].status !== 'published', 'limite atteinte : rien n’est publié');
+    await gdpr.getByRole('button', { name: 'Voir mes démos publiées' }).click();
+    await page.getByRole('button', { name: /^Publiées · / }).waitFor();
+    ok(
+      s.tables.demos[0].status !== 'published' &&
+        (await page.getByRole('button', { name: /^Publiées · / }).getAttribute('aria-pressed')) === 'true',
+      'limite atteinte : rien n’est publié, la liste s’ouvre sur les démos publiées',
+    );
     errors.push(...e);
     await ctx.close();
   }
@@ -327,10 +334,15 @@ async function open(b, route, prepare, viewport = { width: 1440, height: 900 }) 
     });
     await page.waitForSelector('main table, main .usage, main [role="meter"]');
     await page.waitForTimeout(500);
+    // AD-08 (26/12) : la date de l'état est passée, la page annonce donc le 1er du mois suivant
+    const auj = new Date();
+    const remise = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+      .format(new Date(auj.getFullYear(), auj.getMonth() + 1, 1))
+      .replace(/^1 /, '1er ');
     const body = plain(await page.locator('main').innerText());
     ok(
       body.includes('Nouveaux imports bloqués : libérez de la place dans la médiathèque.') &&
-        body.includes('Génération de voix bloquée jusqu’au 1er décembre 2026.'),
+        body.includes(`Génération de voix bloquée jusqu’au ${remise}.`),
       'Utilisation : stockage plein et voix épuisée, phrases d’effet, date longue',
     );
     await axe(page, 'main', 'Utilisation');
@@ -353,13 +365,12 @@ async function open(b, route, prepare, viewport = { width: 1440, height: 900 }) 
     await page.getByRole('button', { name: /Supprimer l’espace/ }).click();
     const dlg = page.locator('dialog[open]');
     await dlg.waitFor();
-    const items = (await dlg.locator('.ws-delete-list li').allInnerTexts()).map(plain);
+    // AD-02 (26/12) : une phrase au lieu d'une liste
+    const phrase = plain(await dlg.locator('.dialog-body p').first().innerText());
     ok(
-      items.length === 2 &&
-        /leurs statistiques et/.test(items[0]) &&
-        items[1] === '1 membre perdra l’accès' &&
-        plain(await dlg.innerText()).includes('Cette action est définitive.'),
-      `Supprimer l’espace : seules les lignes non nulles (${JSON.stringify(items)})`,
+      phrase ===
+        'Cette action est définitive et supprime 2 démos, leurs statistiques et 1 lead. Les 2 membres perdent l’accès.',
+      `Supprimer l’espace : une phrase, seulement ce qui existe (${phrase})`,
     );
     errors.push(...e);
     await ctx.close();
@@ -384,8 +395,7 @@ async function open(b, route, prepare, viewport = { width: 1440, height: 900 }) 
       const dlg = page.locator('dialog[open] .dialog-body');
       await dlg.waitFor();
       ok(
-        plain(await dlg.innerText()) ===
-          'Bob perdra l’accès à l’espace. Les démos qu’il ou elle a créées restent dans l’espace, sans changement.',
+        plain(await dlg.innerText()) === 'Bob perdra l’accès à l’espace.',
         `Retirer un membre : « ${plain(await dlg.innerText())} »`,
       );
     } else ok(false, 'Retirer un membre : ligne de Bob affichée');

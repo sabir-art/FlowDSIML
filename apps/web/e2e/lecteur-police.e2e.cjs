@@ -6,6 +6,7 @@
  *  - sur un build de production (BUILD=1) : la police latine est préchargée dès le HTML.
  * Faux serveur par interception, données fictives. Usage : [PLAYER_URL=…] [BUILD=1] node e2e/lecteur-police.e2e.cjs
  */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

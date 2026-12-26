@@ -264,9 +264,20 @@ body {
   text-align: center;
   box-shadow: var(--p-shadow);
 }
-/* Surfaces de la démo restées claires : contrôles natifs (cases, boutons radio) en clair */
-.is-dark :is(.p-quiz-card, .p-form, .p-checklist-card, .p-text-step) {
-  color-scheme: light;
+/* VT-03 : formulaire, quiz, fin, étape de texte, liste des étapes et barre de la vidéo suivent le thème sombre, aux couleurs
+   du cadre du lecteur (comme la feuille d'erreur). La bulle garde les couleurs de l'auteur. */
+.is-dark
+  :is(.p-quiz-card, .p-form, .p-checklist-card, .p-checklist-pill, .p-text-step, .p-card, .p-video__bar) {
+  --p-surface: var(--p-chrome);
+  --p-text: var(--p-chrome-text);
+  --p-accent: color-mix(in srgb, var(--p-primary) 45%, #ffffff);
+  --p-field-line: #8c9097;
+  --p-good: #8fd6a8;
+  --p-good-bg: rgb(46 160 90 / 0.18);
+  --p-bad: #ff9db5;
+  --p-bad-bg: rgb(255 77 120 / 0.14);
+  --p-ring-pass: var(--p-accent);
+  --p-ring-fail: #a9b3bf;
 }
 .p-progress {
   flex: 1;
@@ -341,6 +352,10 @@ body {
 }
 .p-error {
   /* FIELD-01 §11.5 : rouge d'erreur (5,7:1) */
-  color: #c42b1c;
+  color: var(--p-bad, #c42b1c);
   font-size: 13px;
+}
+/* VT-08 : message collé à son champ (6 px, comme le libellé) */
+.p-form > .p-error {
+  margin: -8px 0 0;
 }

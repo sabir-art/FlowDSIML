@@ -3,11 +3,9 @@ import { Droplet } from 'lucide-react';
 import { MASK_INTENSITY } from '@flowdsiml/manifest';
 import { useToast } from '../../components/Toast';
 import { DetectMark, LABELS_SHOWN, focusNextMark } from './DetectMark';
-import { ignoreDetection, openDetections, zoneOver, type Detection } from './detections';
+import { ignoreDetection, openDetections, typeKey, zoneOver, type Detection } from './detections';
 import type { DemoEditor } from './useDemoEditor';
 import { asMasks, type StepRow } from './types';
-
-const TYPES = ['name', 'nir', 'phone', 'email', 'address', 'birthdate', 'iban', 'identifier'];
 
 /**
  * ED-01 : données personnelles repérées à la capture et encore lisibles, sur le canevas. Contour pointillé et étiquette
@@ -31,7 +29,7 @@ export function CanvasDetections({
     Boolean(d.rect),
   );
   if (!list.length) return null;
-  const nameOf = (type: string) => t(`editor.detect.type_${TYPES.includes(type) ? type : 'zone'}`);
+  const nameOf = (type: string) => t(`editor.detect.${typeKey(type)}`);
   const keepFocus = () =>
     focusNextMark(() => {
       const zones = document.querySelectorAll<HTMLElement>('.canvas-blur');

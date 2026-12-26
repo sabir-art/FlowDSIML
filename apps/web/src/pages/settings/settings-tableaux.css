@@ -153,11 +153,20 @@
 .st-invite-who .stg-table__sub {
   font-weight: 400;
 }
-/* Le détail d'une invitation tient sur une ligne, à 1440 comme à 390 (retouche UX du lot C) */
+/* Le détail d'une invitation tient sur une ligne (retouche UX du lot C) ; sous 768 px il se lit en entier, sur deux au plus */
 .st-invite-who .stg-table__sub {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+@media (max-width: 767px) {
+  .st-invite-who {
+    padding-block: 8px;
+  }
+  .st-invite-who .stg-table__sub {
+    white-space: normal;
+    overflow: visible;
+  }
 }
 /* Contre-recette du lot C : sous 768 px, la colonne Nom cède la place, les lignes gardent la gouttière de
    16 px à droite ; l'adresse et le détail se coupent alors par « … » (texte complet en infobulle) */

@@ -1,4 +1,5 @@
 /** Test e2e F2 (player) : quiz après la dernière étape, correction, revoir l'étape, résultat, tentatives. */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

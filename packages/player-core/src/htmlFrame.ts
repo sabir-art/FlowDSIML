@@ -59,6 +59,8 @@ export type ToFrame =
       /** Liens automatiques du Sandbox (même href capturé → même page). */
       autoLinks?: Array<{ sel: string; step: string }>;
       unlinked?: 'toast' | 'none' | 'highlight';
+      /** VT-01, téléphone : deux doigts règlent le zoom du lecteur (message « pinch »). */
+      pan?: boolean;
       /** Page vivante : zones internes à reposer là où elles étaient à la capture (liveScroll.ts). */
       scroll?: ScrollZone[];
     }
@@ -73,12 +75,19 @@ export type ToFrame =
    * A8 guide du Sandbox : zone visée par la bulle courante (null : aucune). Le sélecteur unique prime ;
    * sinon le rect (0..1 de la fenêtre capturée, au défilement 0) sert de secours.
    */
-  | { fd: 1; t: 'target'; sel: string | null; rect: { x: number; y: number; w: number; h: number } | null }
+  /** vh : hauteur de la fenêtre capturée, quand celle de la page affichée n'est pas la même (VT-01). */
+  | {
+      fd: 1;
+      t: 'target';
+      sel: string | null;
+      rect: { x: number; y: number; w: number; h: number } | null;
+      vh?: number;
+    }
   | { fd: 1; t: 'target'; clear: true }
   /** A8 guide, éditeur : vérifie le sélecteur d'une bulle et sélectionne l'élément s'il est unique. */
   | { fd: 1; t: 'probe'; sel: string }
-  /** Éditeur : noms repérés à situer dans la page (frameNames.ts). */
-  | { fd: 1; t: 'names'; names: string[] }
+  /** Éditeur : noms repérés à situer dans la page (frameNames.ts) ; reveal : le premier est amené à l'écran. */
+  | { fd: 1; t: 'names'; names: string[]; reveal?: true }
   /**
    * EXT-02 §3 : zones cliquables de la page (liens vers une étape, liens externes autorisés). show : cadres
    * affichés ou non ; flash : affichés 1,2 s (clic à côté d'une zone) ; dark : couleurs du thème sombre.
@@ -166,7 +175,16 @@ export type FromFrame =
   | { fd: 1; t: 'key'; key: 'edit' | 'hide' | 'esc' }
   | { fd: 1; t: 'scroll' }
   /** A8 guide : position de l'élément visé, en px de la fenêtre de la page ; found : sélecteur trouvé. */
-  | { fd: 1; t: 'target'; rect: { x: number; y: number; w: number; h: number }; found: boolean }
+  | {
+      fd: 1;
+      t: 'target';
+      rect: { x: number; y: number; w: number; h: number };
+      found: boolean;
+      /** Taille du texte de l'élément, en px de la page. */
+      font?: number;
+    }
+  /** VT-01 : deux doigts sur la page ; k : écart depuis le début du geste ; x, y : point entre eux, en px de la page. */
+  | { fd: 1; t: 'pinch'; k: number; x: number; y: number; start: boolean }
   /** A8 guide : clic du visiteur dans la zone visée. */
   | { fd: 1; t: 'hit' }
   /** A8 guide, éditeur : le sélecteur d'une bulle désigne-t-il un seul élément de la page ? */
@@ -303,8 +321,20 @@ export function parseFromFrame(data: unknown): FromFrame | null {
         t: 'target',
         rect: { x: r.x as number, y: r.y as number, w: r.w as number, h: r.h as number },
         found: m.found,
+        ...(num(m.font) && (m.font as number) > 0 ? { font: m.font as number } : {}),
       };
     }
+    case 'pinch':
+      return num(m.k) && (m.k as number) > 0 && num(m.x) && num(m.y)
+        ? {
+            fd: 1,
+            t: 'pinch',
+            k: m.k as number,
+            x: m.x as number,
+            y: m.y as number,
+            start: m.start === true,
+          }
+        : null;
     case 'hit':
       return { fd: 1, t: 'hit' };
     case 'probe':
@@ -320,6 +350,7 @@ export function parseFromFrame(data: unknown): FromFrame | null {
         items.push({
           name: e.name as string,
           sel: e.sel as string,
+          ...(str(e.text, 5000) ? { text: e.text as string } : {}),
           rect: { x: r.x as number, y: r.y as number, w: r.w as number, h: r.h as number },
         });
       }
@@ -960,12 +991,12 @@ export const FRAME_RUNTIME = `(function () {
   function targetEl() { return target && target.sel && unique(target.sel) ? q(target.sel) : null; }
   function targetBox() {
     var el = targetEl();
-    if (el) { var b = el.getBoundingClientRect(); return { r: { x: b.left, y: b.top, w: b.width, h: b.height }, found: true }; }
+    if (el) { var b = el.getBoundingClientRect(); return { r: { x: b.left, y: b.top, w: b.width, h: b.height }, found: true, font: parseFloat(getComputedStyle(el).fontSize) || 0 }; }
     if (!target || !target.rect) return null;
-    var W = document.documentElement.clientWidth, H = innerHeight, k = target.rect;
+    var W = document.documentElement.clientWidth, H = target.vh || innerHeight, k = target.rect;
     return { r: { x: k.x * W - scrollX, y: k.y * H - scrollY, w: k.w * W, h: k.h * H }, found: false };
   }
-  function postTarget() { var t = mode === 'player' && targetBox(); if (t) post({ t: 'target', rect: t.r, found: t.found }); }
+  function postTarget() { var t = mode === 'player' && targetBox(); if (t) post({ t: 'target', rect: t.r, found: t.found, font: t.font }); }
   function inTarget(e) {
     var el = targetEl();
     if (el) return el.contains(e.target);
@@ -975,6 +1006,28 @@ export const FRAME_RUNTIME = `(function () {
   // En capture : le défilement d'une zone interne (L21) ne remonte pas jusqu'à la fenêtre
   addEventListener('scroll', function () { if (target) postTarget(); }, { passive: true, capture: true });
   addEventListener('resize', function () { if (target) postTarget(); drawZones(); });
+
+  // VT-01 : deux doigts sur la page règlent le zoom du lecteur, pas celui du navigateur. Un doigt défile, comme d'habitude.
+  // Écart mesuré à l'écran (screenX) : la page change d'échelle sous les doigts
+  var pinching = false;
+  function setupPinch() {
+    if (pinching) return;
+    pinching = true;
+    document.documentElement.style.setProperty('touch-action', 'pan-x pan-y', 'important');
+    var d0 = 0;
+    function read(e, start) {
+      var a = e.touches[0], b = e.touches[1], d = Math.hypot(a.screenX - b.screenX, a.screenY - b.screenY) || 1;
+      if (start) d0 = d;
+      post({ t: 'pinch', k: d / d0, x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, start: start });
+    }
+    addEventListener('touchstart', function (e) { if (e.touches.length === 2) read(e, true); else d0 = 0; }, { passive: true, capture: true });
+    addEventListener('touchmove', function (e) {
+      if (e.touches.length !== 2 || !d0) return;
+      if (e.cancelable) e.preventDefault();
+      read(e, false);
+    }, { passive: false, capture: true });
+    addEventListener('touchend', function () { d0 = 0; }, { passive: true, capture: true });
+  }
 
   var names = (${FRAME_NAMES})(post, selectorOf);
   addEventListener('message', function (e) {
@@ -987,6 +1040,7 @@ export const FRAME_RUNTIME = `(function () {
       autoLinks = Array.isArray(m.autoLinks) ? m.autoLinks : [];
       unlinked = m.unlinked === 'none' || m.unlinked === 'highlight' ? m.unlinked : 'toast';
       if (mode === 'editor' && !hoverBox) setupEditor();
+      if (m.pan === true) setupPinch();
       if (mode === 'player') {
         var hs = document.createElement('style');
         hs.textContent = '[data-fd-highlight] [data-fd-link]{outline:2px solid ' + BLUE + '!important;outline-offset:2px}';
@@ -1013,7 +1067,7 @@ export const FRAME_RUNTIME = `(function () {
       multi = []; postMulti(); select(keep);
     } else if (m.t === 'target' && mode === 'player') {
       var okRect = m.rect && ['x', 'y', 'w', 'h'].every(function (k) { return typeof m.rect[k] === 'number' && isFinite(m.rect[k]); });
-      target = m.clear || (!m.sel && !okRect) ? null : { sel: typeof m.sel === 'string' ? m.sel.slice(0, 500) : null, rect: okRect ? m.rect : null };
+      target = m.clear || (!m.sel && !okRect) ? null : { sel: typeof m.sel === 'string' ? m.sel.slice(0, 500) : null, rect: okRect ? m.rect : null, vh: typeof m.vh === 'number' && m.vh > 0 ? m.vh : 0 };
       var te = targetEl();
       if (te) {
         var tb = te.getBoundingClientRect();
@@ -1022,7 +1076,7 @@ export const FRAME_RUNTIME = `(function () {
       }
       postTarget();
     } else if (m.t === 'names') {
-      names.set(m.names);
+      names.set(m.names, m.reveal);
     } else if (m.t === 'probe' && mode === 'editor') {
       var ps = typeof m.sel === 'string' ? m.sel.slice(0, 500) : '';
       var found = !!ps && unique(ps);

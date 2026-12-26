@@ -192,6 +192,7 @@ button.nd-src:focus-visible {
   font-size: 13px;
   color: var(--fd-color-text-muted);
 }
+.nd-name,
 .nd-folder {
   margin: 0;
 }

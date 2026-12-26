@@ -69,6 +69,7 @@ import {
   unpublishDemo,
   updateDemo,
   updateFolder,
+  workspaceUsage,
 } from './api';
 import type { StepRow } from '../editor/types';
 import { check, useAction } from '../../lib/useAction';
@@ -279,7 +280,10 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const foldersBtn = useRef<HTMLButtonElement>(null);
   const [newFolderParent, setNewFolderParent] = useState<string | null>(null);
   const [q, setQ] = useState('');
-  const [status, setStatus] = useState<StatusFilter>('all');
+  const [status, setStatus] = useState<StatusFilter>(() =>
+    // AD-05 : « Voir mes démos publiées » (Publier, limite de l'offre atteinte)
+    params.get('statut') === 'publiees' ? 'published' : 'all',
+  );
   const [sort, setSort] = useState<Sort>('updated');
   // DSH-02 : affichage grille / liste, mémorisé dans ce navigateur
   const [view, setView] = useState<'grid' | 'list'>(() => {
@@ -327,6 +331,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const [tagging, setTagging] = useState<Demo | null>(null);
   const { error, run } = useAction();
   const editable = can('demo.edit');
+  const [planUse, setPlanUse] = useState<{ used: number; limit: number | null } | null>(null);
   const [kpis, setKpis] = useState<{ cur: Kpis; prev: Kpis | null } | null>(null);
 
   const load = useCallback(async () => {
@@ -353,6 +358,12 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     // L48-G §4 : Démos sans les Sandbox ; Sandbox seulement les Sandbox
     const list = h.demos.filter((d) => (d.kind === 'sandbox') === sandbox);
     setDemos(list);
+    // AD-06 : place prise dans l'offre, lue après la liste (rien sans démo publiée)
+    if (h.demos.some((d) => d.status === 'published'))
+      void workspaceUsage({ p_workspace: ws.id }).then(({ data }) => {
+        const u = data as { published_demos: number; limits: { published_demos: number | null } } | null;
+        setPlanUse(u?.limits ? { used: u.published_demos, limit: u.limits.published_demos } : null);
+      });
     if (sandbox && list.length)
       void htmlStepsOf(list.map((d) => d.id)).then(async ({ data }) => {
         // Calcul du plan chargé à la demande (page Sandbox seulement)
@@ -516,9 +527,11 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const fileDepth = useRef(0);
   const canDropFiles = (e: DragEvent) =>
     editable && !sandbox && !newOpen && [...e.dataTransfer.types].includes('Files');
-  const [generating, setGenerating] = useState<{ folder: string | null } | null>(null);
+  const [generating, setGenerating] = useState<{ folder: string | null; title: string } | null>(null);
   // L26-04 : bibliothèque de modèles (dossier choisi dans « Nouvelle démo »)
   const [tplFolder, setTplFolder] = useState<string | null | undefined>(undefined);
+  /** CR-04 : titre écrit dans « Nouvelle démo », gardé jusqu'au choix du modèle. */
+  const [tplTitle, setTplTitle] = useState('');
   // REV-04 : « Démarrer » de l'onboarding arrive ici avec ?new=1 et ouvre « Nouvelle démo » ; ONB-02 §2 :
   // « Partir d'un modèle » arrive avec ?new=modeles et ouvre directement les modèles
   useEffect(() => {
@@ -599,13 +612,13 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   };
 
   /** REV-06 : une démo à partir d'images (une étape par image), depuis « Nouvelle démo » ou la tuile. */
-  async function importImages(files: File[], folderId: string | null) {
+  async function importImages(files: File[], folderId: string | null, title: string) {
     const id = await run(async () =>
       createDemoFromImages({
         workspaceId: ws.id,
         userId: user!.id,
         folderId,
-        title: t('demos.untitled'),
+        title: title || t('demos.untitled'),
         files,
       }),
     );
@@ -616,12 +629,12 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     navigate(`/demos/${id}/edit?guide=1`);
   }
 
-  async function createDemo(folderId: string | null = folder !== 'all' && folder !== 'none' ? folder : null) {
+  async function createDemo(folderId: string | null, title: string) {
     const d = await run(async () =>
       check(
         await insertDemo({
           workspace_id: ws.id,
-          title: t('demos.untitled'),
+          title: title || t('demos.untitled'),
           created_by: user!.id,
           folder_id: folderId,
         }),
@@ -936,6 +949,14 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     published: inView.filter((d) => d.status === 'published').length,
     draft: inView.filter((d) => d.status === 'draft').length,
   };
+  /**
+   * AD-06 : « 3 sur 3 » quand l'offre limite les démos publiées, et seulement si la liste les montre toutes (ni
+   * dossier, ni auteur, ni Sandbox publiés ailleurs) : le nombre reste celui de la liste.
+   */
+  const countLabel = (k: StatusFilter) =>
+    k === 'published' && planUse?.limit != null && counts.published > 0 && planUse.used === counts.published
+      ? t('demos.publishedOf', { n: counts.published, limit: planUse.limit })
+      : String(counts[k]);
   /** Compteur d'une entrée de la colonne : suit le filtre de statut (sauf Archivées). */
   const colCount = (s: Scope) =>
     demos.filter((d) => inScope(d, s) && (s === 'archived' || status === 'all' || d.status === status))
@@ -1195,7 +1216,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                         onChange={setStatus}
                         options={(['all', 'published', 'draft'] as StatusFilter[]).map((x) => ({
                           value: x,
-                          label: `${t(`demos.filter_${x}`)} · ${counts[x]}`,
+                          label: `${t(`demos.filter_${x}`)} · ${countLabel(x)}`,
                         }))}
                       >
                         <div className="fd-segmented" role="group" aria-label={t('demos.status')}>
@@ -1206,7 +1227,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                               aria-pressed={status === k}
                               onClick={() => setStatus(k)}
                             >
-                              {t(`demos.filter_${k}`)} · {counts[k]}
+                              {t(`demos.filter_${k}`)} · {countLabel(k)}
                             </button>
                           ))}
                         </div>
@@ -1498,6 +1519,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   ws={ws.id}
                   userId={user!.id}
                   folderId={generating.folder}
+                  title={generating.title}
                   lang={i18n.language.startsWith('en') ? 'en' : 'fr'}
                   onClose={() => {
                     setGenerating(null);
@@ -1521,9 +1543,9 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   }}
                   initialType={sandbox ? 'sandbox' : newImages ? 'captures' : undefined}
                   initialFiles={droppedFiles}
-                  onEmpty={async (f) => {
+                  onEmpty={async (f, title) => {
                     setNewOpen(false);
-                    await createDemo(f);
+                    await createDemo(f, title);
                   }}
                   onImport={importImages}
                   onVideo={(id) => {
@@ -1532,12 +1554,13 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                     navigate(`/demos/${id}/edit`);
                   }}
                   ws={ws.id}
-                  onGenerate={(f) => {
+                  onGenerate={(f, title) => {
                     setNewOpen(false);
-                    setGenerating({ folder: f });
+                    setGenerating({ folder: f, title });
                   }}
-                  onTemplate={(f) => {
+                  onTemplate={(f, title) => {
                     setNewOpen(false);
+                    setTplTitle(title);
                     setTplFolder(f);
                   }}
                   onExtension={() => {
@@ -1552,8 +1575,12 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   open={tplFolder !== undefined}
                   workspaceId={ws.id}
                   folderId={tplFolder ?? null}
+                  title={tplTitle}
                   canManage={can('demo.edit')}
-                  onClose={() => setTplFolder(undefined)}
+                  onClose={() => {
+                    setTplFolder(undefined);
+                    setTplTitle('');
+                  }}
                   onCreated={(id) => {
                     setTplFolder(undefined);
                     toast(t('templates.created'));

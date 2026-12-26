@@ -4403,6 +4403,146 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   `e2e/video-interrompue.e2e.cjs`, `e2e/verif-retirer.e2e.cjs`, `e2e/envoi-limite-etapes.e2e.cjs`,
   `lib/errorText.test.ts`, `lib/stepLimit.test.ts`. Images : `e2e/banc/echecs-captures.cjs`.
 
+## ED-07-a, b et c : suites (26/12, lot du chef)
+
+- a. « Masquer » remplace le nom seul par un nom fictif (« Camille Exemple »), toujours le même pour un même nom. C'est une
+  modification de texte ordinaire : le fichier publié la porte déjà. Décidé seul : si l'élément contient autre chose que du
+  texte (un lien, du gras), il est masqué en entier comme avant, pour ne rien perdre de sa mise en forme.
+- b. « Revoir l'étape » met le focus sur l'étiquette, et fait défiler la page HTML jusqu'au nom. « Voir » une détection ignorée
+  ouvre « Flou ou masque », sur « Ne plus ignorer ».
+- c. « Ne plus ignorer » existe aussi pour les captures image. La nature de la donnée y est dite, jamais son texte : il n'est pas gardé.
+- Tests : `e2e/donnees-reperees.e2e.cjs` (parties 6 et 6 bis), `missedNames.test.ts`, `detections.test.ts`.
+
+## Poids et vitesse du lecteur public (26/12, demande du chef)
+
+- Mesuré, code compressé : 124,5 Ko le 24/12 au soir, 127,4 après les lots de la journée du 25, 130,0 après ceux du soir.
+- Le rendu des pages HTML est passé dans un fichier à part (`LazyHtmlStep.tsx`), lu seulement par une démo qui en a une. Démarrage :
+  92,6 Ko pour toutes les démos, plus 34,6 Ko pour une page HTML, demandés en même temps que la page.
+- Les commentaires des scripts posés dans les pages ne partent plus chez le visiteur (`apps/player/vite.scripts.ts`).
+- Première étape sur un téléphone moyen simulé (processeur ralenti 4 fois, 1,6 Mbit/s, 150 ms), médiane de 7 :
+  démo image 3,03 s le 24, 3,06 s avant ce lot, 2,83 s après ; démo HTML 2,96 s, 3,00 s, 2,97 s. À refaire avec `apps/web/e2e/mesure-lecteur.cjs`. Ce n'est pas un test de CI : le temps dépend de la machine.
+- Garde : `scripts/check-poids-lecteur.mjs`, après la compilation. Plafonds : mesure plus 5 %.
+- Reste le plus gros poste, sans lien avec ces lots : le contrôle du manifeste (zod, environ 27 Ko compressés).
+
+## Passage administrateur d'espace, AD-01 à AD-05 (26/12, spec UX)
+
+- AD-01. L'onglet Leads n'exporte pas les leads des démos en corbeille, alors que supprimer l'espace les efface aussi. Décidé seul :
+  « Exporter les leads (CSV) » de la fenêtre lit tous les leads de l'espace, corbeille comprise, avec une colonne par champ
+  rempli. Fichier `leads.csv`.
+- AD-02. La phrase cite aussi les apprenants et les fichiers de la médiathèque, comme la liste qu'elle remplace.
+- AD-03. Le nombre de démos vient d'un simple compte, au clic sur « Retirer ». Non lu : « Les démos créées par Bruno… ».
+- AD-05. Adresse nouvelle : `/?statut=publiees` ouvre la liste des démos sur « Publiées ». Les vérifications restent visibles.
+- Tests : `e2e/administrateur-espace.e2e.cjs`, `e2e/plan-01.e2e.cjs` et `e2e/pub-02.e2e.cjs` (attentes mises à jour avec la spec).
+
+## AD-09 : transfert de propriété (26/12, décision du chef, spec UX)
+
+- `transfer_ownership` (migration 20261226100000) : seul le propriétaire l'appelle, vers un administrateur, en une transaction. Une
+  personne extérieure et un espace inconnu reçoivent le même refus. Tests : `supabase/tests/transfert_propriete.test.sql`.
+- Offre et abonnement sont rattachés à l'espace : le transfert ne les touche pas, et le test le vérifie champ par champ. Aucun payeur
+  n'est enregistré aujourd'hui. Quand un paiement en ligne existera, le moyen de paiement de l'ancien propriétaire sera à traiter
+  ici (décision du propriétaire).
+- Décidé seul : la ligne du membre devenu propriétaire perd son menu, donc le focus va au menu de ma propre ligne.
+- Décidé seul : le nom à saisir ignore les espaces de début et de fin dans toutes les fenêtres de confirmation, suppression comprise.
+- Le rôle s'affiche « Admin », comme partout dans l'application, et non « Administrateur ».
+
+## Passage administrateur d'espace, AD-06 à AD-08 (26/12, spec UX)
+
+- AD-06. « 3 sur 3 » s'affiche quand la liste montre toutes les démos publiées de l'espace. Dans un dossier, avec un filtre
+  d'auteur, ou si un Sandbox publié est ailleurs, le nombre seul reste : il compte la liste, pas l'offre.
+- AD-07. « Filtres », la période et « Exporter » tiennent sur une ligne à 390 px. À 320 px, « Exporter » passe dessous, à droite.
+  Le fondu des onglets existait déjà (r109 A4) ; il est maintenant vérifié sur l'onglet Leads.
+- AD-08. La base donne bien le 1er du mois suivant. La page Utilisation, elle, lisait ce jour dans le fuseau du navigateur : à
+  l'ouest de Greenwich, elle affichait le mois en cours. Corrigé avec `quotaRenewal`, déjà utilisée par l'assistance IA.
+
+## Lecteur allégé et durée des tests (26/12)
+
+- Le second essai du rendu des pages HTML change d'adresse (`?essai=2`). Avec la même adresse, la page restait sur l'erreur dans Chrome 153
+  (CI), alors que Chrome 159 la redemande. Le nom du fichier est écrit au build ; s'il manque, le build s'arrête.
+- `onb-02` durait 26 min en CI : une demande de la page quittée restait comptée « en cours », et chaque pause attendait 8 s de plus.
+  `_calme.cjs` l'oublie au changement de document. Aucune vérification ne change (164 avant, 164 après).
+- Chaque test e2e s'arrête seul au bout de 8 min, 20 pour ceux qui parcourent toutes les pages (`_delai.cjs`).
+
+## Un seul propriétaire par espace (26/12, décision du chef)
+
+- Migration 20261226110000 : la base refuse un second propriétaire et refuse d'en laisser zéro, quel que soit l'appelant. Seul
+  `transfer_ownership` donne ce rôle. Aucun écran ni aucune fonction Edge ne passait par l'appel direct.
+- Une invitation ne peut plus porter le rôle Propriétaire : la base refusait déjà de l'accepter, le lien envoyé ne servait à rien.
+- `analytics_alertes.test.sql` retirait la seule propriétaire de l'espace : elle transfère maintenant la propriété avant.
+- Migration 20261226120000 : supprimer un espace échouait s'il restait une invitation en attente (trace écrite pour un espace
+  déjà supprimé). La trace n'est plus écrite dans ce cas.
+- Données existantes inchangées. Un espace qui aurait déjà deux propriétaires les garde ; l'un doit passer administrateur avant un
+  transfert. Une ancienne invitation Propriétaire en attente est refusée tant que son rôle n'est pas changé dans Équipe.
+
+## Recette du lot administrateur (26/12)
+
+- AD-04, décision UX : sous 768 px, le détail d'une invitation passe à la ligne (2 au plus) au lieu d'être coupé.
+- AD-09, décision UX : « L'offre de l'espace suit le nouveau propriétaire. » Le mot « facturation » reste interdit (L48-A).
+
+## Lecteur sans zod : essai arrêté (26/12, seuil du chef : 15 Ko)
+
+- Remplacer zod dans le seul lecteur par les fonctions utilisées fait passer le démarrage de 92,5 à 83,5 Ko compressés : −9 Ko. Sous le
+  seuil fixé, l'essai n'est pas intégré.
+- L'équivalence était prouvée (corpus de 19 371 cas et tirages au hasard) ; la limite est le gain, pas la sûreté.
+
+## Démo HTML et Sandbox sur téléphone (26/12, VT-01 et VT-01-b)
+
+- Seuil : 639 px, celui des captures sur téléphone (feuille du bas, zoom automatique), pour un seul comportement par écran.
+- Zoom sur l'élément montré : 40 % de la largeur de l'écran au moins et un texte de 12 px, jamais plus grand que la page réelle. Un
+  élément plus large que l'écran garde le zoom 0,5 et montre son début. Un élément au bord de la page reste au bord : la page ne
+  se décolle pas du cadre pour le centrer.
+- Zoom à deux doigts : la page garde son isolement et n'envoie que l'écart et la position des doigts. Le lecteur calcule le zoom.
+- Dézoomée jusqu'à être plus petite que le cadre, la page est agrandie en hauteur : pas de vide sous elle.
+- Au-dessus de 639 px, la bulle et le cadre de l'élément restent à la même place dans la page qu'avant.
+
+## Page vivante : imports à la demande des applications récentes (26/12)
+
+- Les imports écrits entre accents graves, calculés, ou passés par `import.meta.resolve` retrouvent l'adresse d'origine du module.
+- Un module de la page que d'autres modules importent aussi n'existe qu'en un exemplaire : en double, l'application perdait son contexte.
+- Une feuille de style demandée par un chargeur ne part toujours pas vers le site ; le chargeur reçoit « chargée » au lieu d'une erreur.
+- Repli : la page d'erreur de l'application est reconnue à ses phrases courantes, si l'écran capturé ne les contient pas et si la page a
+  60 mots au plus. Elle ne remplace plus une copie fixe de peu de mots ; affichée après coup, elle est retirée à la mesure suivante au
+  lieu d'attendre 6 s.
+- Vérifié sur un tableau de bord public (Vite et TanStack Router) : écran blanc avant, 100 % des mots et trois écrans ouverts au clic après.
+- Poids : les commentaires d'une ligne `/** */` des scripts posés dans la page sont retirés comme les `//`. Plafond inchangé.
+
+## Visiteur sur téléphone, suite (26/12, VT-02 à VT-09)
+
+- VT-02 : le squelette est écrit dans `index.html` ; `main.tsx` reprend ce même texte, il n'y en a qu'une version. Centre et page publique
+  n'en montrent que le fond. Le point et le contour attendent aussi l'image au changement d'étape.
+- VT-03 : l'étape de texte, la liste des étapes et la barre de la vidéo suivent aussi le thème sombre. Comme avant, une démo aux couleurs
+  du client garde ses couleurs partout.
+- VT-04 : il n'existe pas de réglage « toujours visible ». Un Sandbox n'a pas d'écran de fin : il garde l'appel dans l'en-tête, avec son texte.
+- VT-06 : le caractère U+202F manque à la police, les navigateurs l'inventaient à 0,087 em. Les textes ne changent pas : une police de ce
+  seul caractère (0,2 em, 304 octets) est ajoutée dans l'app et le lecteur.
+- VT-08 : une question (« Combien êtes-vous ? ») n'entre pas dans « Indiquez votre… » : le message est « Complétez ce champ. » Le
+  consentement non coché a aussi son message et compte dans le nombre annoncé.
+- VT-09 : « Nom » sans « Prénom » dans le formulaire propose le nom complet.
+
+## Marge de poids du lecteur (26/12, demande du chef)
+
+- Démarrage 93,8 → 86,0 Ko, styles 19,2 → 15,4 Ko, pages HTML 35,9 → 31,2 Ko. Plafonds inchangés.
+- Le garde ne trouvait déjà aucune classe morte : le gain vient de ce qu'une démo téléchargeait pour rien. Le Centre et la page publique
+  ont leur fichier de code et de styles. En échange, ces deux écrans demandent un fichier de plus à l'ouverture.
+- Les scripts posés dans les pages HTML sont réduits à la compilation, et le script de cadre y perd les outils de l'éditeur. Le source
+  partagé avec l'éditeur ne change pas ; si son réglage de mode change, la compilation du lecteur s'arrête.
+- Preuve : `styles-instantane.cjs` a un mode lecteur (`LECTEUR=1`). 56 écrans (clair, sombre, 1 440 et 390 px), 0 différence.
+
+## Créateur débutant, première démo de A à Z (26/12, CR-01 à CR-04)
+
+- CR-01 : la pose au clavier ne change pas (le focus reste sur le hotspot). Avec un serveur lent, les lettres tapées avant l'arrivée du
+  champ sont gardées et écrites dans le titre.
+- CR-02 : le nom et l'heure de la vérification sont posés par la base, pas par le navigateur. Une étape dupliquée et une version
+  restaurée gardent leur vérification : l'image est la même. Annuler un remplacement d'image ne la rend pas, il faut revérifier.
+- CR-02 : une vidéo importée et une étape « avant / après » n'ont pas l'outil « Flou ou masque » ; leur case est dans le panneau Étape.
+- CR-02 : cocher et décocher passent par Ctrl Z, comme le reste, et sont écrits au journal de l'espace.
+- CR-03 : la date est celle de la première publication, toutes versions comprises. Le graphique garde sa période entière et porte une ligne
+  verticale « Publication », au lieu de commencer ce jour-là : une démo d'un jour n'aurait qu'un point.
+- CR-03 : l'état vide s'affiche quand il n'y a de vue ni sur la période, ni sur la précédente. Une démo qui avait des vues et n'en a
+  plus garde ses chiffres : le recul est une information. Une démo jamais publiée est dans le premier cas.
+- CR-04 : le titre écrit vaut pour la démo vide, les images, le modèle, la vidéo et l'IA (il y reste modifiable dans l'aperçu). Le champ
+  n'est pas montré pour une Démo HTML ni un Sandbox : l'extension crée ces démos et a son propre titre. « Retour » garde le titre écrit,
+  fermer la fenêtre l'efface.
+- CR-03 : même règle dans Analytics de l'espace quand une seule démo est choisie (accord UX). « Toutes les démos » garde l'écart.
 ## Extension 0.4.12 : imports à la demande entre accents graves (26/12)
 
 - La capture HTML suit aussi les imports écrits `` import(`./route.js`) `` (minifieurs récents), pas un gabarit
@@ -4413,3 +4553,5 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : deux passes à la capture des modules (ceux du démarrage d'abord, ceux chargés à la demande
   ensuite), pour que la limite de 200 scripts n'écarte jamais le démarrage.
 - Test : `lib/liveCapture.test.ts`. Mesure : `docs/tech/extension-vrais-sites.md`.
+- Règle « aucun champ de moins de 120 px » (r109 B2) : elle vise les champs de saisie. Les cases à cocher n'entrent pas dans la mesure de
+  `formation-editor.e2e.cjs` (accord du chef d'orchestre, 26/12).

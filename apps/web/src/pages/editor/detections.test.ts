@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ignoreDetection, ignoredDetections, openDetections, zoneOver } from './detections';
+import {
+  ignoreDetection,
+  ignoredDetections,
+  ignoredEntries,
+  openDetections,
+  restoreDetection,
+  zoneOver,
+} from './detections';
 
 /** Mêmes cas que supabase/tests/detections_couvertes.test.sql. */
 const mail = { type: 'email', rect: { x: 0.5, y: 0.1, w: 0.2, h: 0.04 }, blurred: false };
@@ -56,6 +63,20 @@ describe('ED-01 : données repérées et encore lisibles', () => {
     // Ignorer une autre donnée ne change pas la liste enregistrée des boutons
     expect((ignoreDetection(s, 0) as { pii: unknown[] }).pii).toHaveLength(1);
     expect(openDetections(meta('Enregistrer'))).toHaveLength(0);
+  });
+  it('ED-07-c : « Ne plus ignorer » signale de nouveau la donnée, les autres ne bougent pas', () => {
+    const s = step([
+      mail,
+      { ...mail, type: 'name', ignored: true },
+      { ...mail, type: 'phone', ignored: true },
+    ]);
+    expect(ignoredEntries(s)).toEqual([
+      { index: 1, type: 'name' },
+      { index: 2, type: 'phone' },
+    ]);
+    const apres = { ...s, element_meta: restoreDetection(s, 1) } as Args;
+    expect(openDetections(apres).map((d) => d.type)).toEqual(['email', 'name']);
+    expect(ignoredDetections(apres)).toEqual(['phone']);
   });
   it('« Flouter » pose une zone qui couvre la donnée, même au bord', () => {
     expect(n([mail], [zoneOver(mail.rect)])).toBe(0);

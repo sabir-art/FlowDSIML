@@ -65,6 +65,7 @@ import {
   type StructOp,
   type UndoLabel,
 } from './history/undoHistory';
+import { dropVerification, setVerified } from './importedImages';
 
 type Table = 'demos' | 'steps' | 'hotspots' | 'chapters' | 'forms' | 'variables' | 'quiz_questions';
 /** Modification de l'assistant : mêmes lignes qu'une saisie manuelle (docs/tech/assistant-agent.md §1.5). */
@@ -210,6 +211,8 @@ export function useDemoEditor(demoId: string) {
   const entrySeq = useRef(0);
   // Une action de structure s'écrit en plusieurs requêtes : Ctrl Z attend la précédente, et lit l'état à jour
   const structBusy = useRef<Promise<unknown> | null>(null);
+  /** Ctrl Z ou Ctrl Maj Z en cours, jusqu'à ce que l'action soit rangée dans l'autre pile. */
+  const stepBusy = useRef<Promise<unknown> | null>(null);
   // Actions en cours d'écriture : pas encore dans l'historique tant que le serveur n'a pas répondu
   const running = useRef(new Set<Promise<unknown>>());
   const live = useRef({ steps, hotspots, chapters, forms, questions });
@@ -566,6 +569,7 @@ export function useDemoEditor(demoId: string) {
      * rien ne doit se glisser entre la dernière vérification et le début de son action.
      */
     const busy = (until: number): Promise<unknown> | null =>
+      stepBusy.current ??
       structBusy.current ??
       (running.current.size && Date.now() < until
         ? Promise.race([...running.current, new Promise((r) => setTimeout(r, until - Date.now()))])
@@ -575,10 +579,23 @@ export function useDemoEditor(demoId: string) {
         stepNumber: (id) => live.current.steps.findIndex((x) => x.id === id) + 1,
         stepOfHotspot: (id) => live.current.hotspots.find((h) => h.id === id)?.step_id,
       });
+    /** Une touche à la fois : la suivante trouve les deux piles à jour (sinon « refaire » tapé trop tôt était perdu). */
+    const oneStep = async <T>(play: () => Promise<T>): Promise<T> => {
+      const p = play();
+      stepBusy.current = p;
+      try {
+        return await p;
+      } finally {
+        if (stepBusy.current === p) stepBusy.current = null;
+      }
+    };
     /** Ctrl Z (`redo` faux) ou Ctrl Maj Z. Sans action de structure en cours, le champ change tout de suite. */
     const step = async (redo: boolean): Promise<UndoDone | null> => {
       const until = Date.now() + 2000;
       for (let w = busy(until); w; w = busy(until)) await w;
+      return oneStep(() => playStep(redo));
+    };
+    const playStep = async (redo: boolean): Promise<UndoDone | null> => {
       const [from, to] = redo ? [redoStack, undoStack] : [undoStack, redoStack];
       const e = from.current.pop();
       if (!e) return null;
@@ -615,12 +632,15 @@ export function useDemoEditor(demoId: string) {
           if (!done || done.id === id) return done;
         }
       }
-      undoStack.current.splice(at, 1);
-      const what = labelOf(e);
-      const done = await lockStruct(e.struct, false);
-      if (!done) undoStack.current.splice(at, 0, e);
-      syncHistory();
-      return done ? { what, struct: true, index: null } : null;
+      const { struct } = e;
+      return oneStep(async () => {
+        undoStack.current.splice(at, 1);
+        const what = labelOf(e);
+        const done = await lockStruct(struct, false);
+        if (!done) undoStack.current.splice(at, 0, e);
+        syncHistory();
+        return done ? { what, struct: true, index: null } : null;
+      });
     };
     return {
       undoEntry,
@@ -649,7 +669,11 @@ export function useDemoEditor(demoId: string) {
         edit('demos', demoId, demo as Patch | undefined, patch as Patch);
       },
       updateStep(id: string, patch: Partial<StepRow>) {
-        edit('steps', id, steps.find((s) => s.id === id) as Patch | undefined, patch as Patch);
+        const next = dropVerification(
+          steps.find((s) => s.id === id),
+          patch,
+        );
+        edit('steps', id, next.row as Patch | undefined, next.patch as Patch);
       },
       updateHotspot(id: string, patch: Partial<HotspotRow>) {
         edit('hotspots', id, hotspots.find((h) => h.id === id) as Patch | undefined, patch as Patch);
@@ -1361,7 +1385,7 @@ export function useDemoEditor(demoId: string) {
             to_capture: false,
             // REV-07 : image importée (aucune détection automatique des données personnelles), comptée au bilan RGPD
             element_meta: {
-              ...((target.element_meta as object | null) ?? {}),
+              ...(setVerified(target, null) as object),
               // Les données repérées étaient celles de l'image d'avant
               pii: [],
               imported: true,
@@ -1370,7 +1394,7 @@ export function useDemoEditor(demoId: string) {
           };
           const { data, error } = await updateStepReturning(stepId, patch);
           if (error) throw error;
-          record('steps', stepId, target as unknown as Patch, patch);
+          record('steps', stepId, dropVerification(target, patch).row as unknown as Patch, patch);
           await signImages([data]);
           setSteps((list) => list.map((s) => (s.id === stepId ? data : s)));
           return data;

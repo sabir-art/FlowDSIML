@@ -323,8 +323,20 @@
   .mk .an-demos__t .an-demos__opt {
     display: none;
   }
+  /* AD-07 : « Filtres », période et « Exporter » sur une ligne, « Exporter » au bord droit */
+  .mk .an-toolbar > .fd-toolbar__group--end {
+    flex: 1 1 0;
+    min-width: 0;
+    margin-left: 0;
+  }
   .mk .an-toolbar__end {
     width: 100%;
+    justify-content: flex-end;
+  }
+  .mk .an-toolbar__end > .fd-sel {
+    flex: 1 1 96px;
+    width: auto;
+    min-width: 96px;
   }
   /* Indicateurs en grille 2 × 2 (au lieu du carrousel L47) ; le soulignement reste sous la cellule */
   .mk.an .kpi-tabs {

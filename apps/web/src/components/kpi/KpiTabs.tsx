@@ -133,6 +133,8 @@ export interface KpiItem {
   label: string;
   value: string;
   trend: Trend;
+  /** CR-03 : dit à la place de l'évolution quand il n'y a pas de période à comparer (« Publiée le 26 déc. »). */
+  note?: string;
 }
 
 export function KpiTabs({
@@ -200,7 +202,11 @@ export function KpiTabs({
           >
             <span className="kpi-tab__l">{it.label}</span>
             <span className="kpi-tab__v">{it.value}</span>
-            <TrendBadge trend={it.trend} days={days} />
+            {it.note ? (
+              <span className="kpi-trend">{it.note}</span>
+            ) : (
+              <TrendBadge trend={it.trend} days={days} />
+            )}
           </button>
         ))}
       </div>
@@ -245,6 +251,7 @@ export function TrendChart({
   rate = false,
   loading = false,
   unitLabel,
+  published,
 }: {
   title: string;
   cur: Array<{ day: string; v: number }> | null;
@@ -254,6 +261,8 @@ export function TrendChart({
   loading?: boolean;
   /** Valeur du jour avec son unité (« 26 vues ») ; sans lui, le nombre seul. */
   unitLabel?: (v: number) => string;
+  /** CR-03 : jour de la première publication (AAAA-MM-JJ, UTC comme les séries) ; ligne verticale s'il est affiché. */
+  published?: string;
 }) {
   const { t } = useTranslation();
   const H = 240;
@@ -291,6 +300,9 @@ export function TrendChart({
         value: valueText(day.v),
       })
     : '';
+  // CR-03 : ligne « Publication », au jour où la démo a été mise en ligne pour la première fois
+  const pubAt = published && cur ? cur.findIndex((d) => d.day === published) : -1;
+  const pub = pubAt < 0 ? null : n > 1 ? (pubAt / (n - 1)) * 100 : 50;
   const left = day && n > 1 ? ((at ?? 0) / (n - 1)) * 100 : 50;
   return (
     <div className="kpi-chart">
@@ -303,10 +315,12 @@ export function TrendChart({
             <i />
             {t('kpi.lastDays', { count: days })}
           </span>
-          <span>
-            <i className="is-prev" />
-            {t('kpi.previous')}
-          </span>
+          {prev && (
+            <span>
+              <i className="is-prev" />
+              {t('kpi.previous')}
+            </span>
+          )}
         </span>
       </header>
       {loading ? (
@@ -357,7 +371,7 @@ export function TrendChart({
               viewBox={`0 0 ${W} ${H}`}
               preserveAspectRatio="none"
               role="img"
-              aria-label={t('kpi.chartLabel', { metric: title, count: days })}
+              aria-label={t(prev ? 'kpi.chartLabel' : 'kpi.chartLabelAlone', { metric: title, count: days })}
             >
               <line
                 x1="0"
@@ -380,6 +394,11 @@ export function TrendChart({
               )}
               <polyline points={pts(cur)} className="kpi-chart__cur" vectorEffect="non-scaling-stroke" />
             </svg>
+            {pub !== null && (
+              <span className="kpi-chart__pub" style={{ left: `${pub}%` }}>
+                <span className={pub > 50 ? 'is-end' : undefined}>{t('kpi.publication')}</span>
+              </span>
+            )}
             {day && (
               <>
                 <span
@@ -413,7 +432,7 @@ export function TrendChart({
               <tr>
                 <th scope="col">{t('kpi.day')}</th>
                 <th scope="col">{t('kpi.lastDays', { count: days })}</th>
-                <th scope="col">{t('kpi.previous')}</th>
+                {prev && <th scope="col">{t('kpi.previous')}</th>}
               </tr>
             </thead>
             <tbody>
@@ -421,7 +440,7 @@ export function TrendChart({
                 <tr key={d.day}>
                   <th scope="row">{formatDate(d.day)}</th>
                   <td>{fmt(d.v)}</td>
-                  <td>{prev?.[i] ? fmt(prev[i]!.v) : '—'}</td>
+                  {prev && <td>{prev[i] ? fmt(prev[i]!.v) : '—'}</td>}
                 </tr>
               ))}
             </tbody>

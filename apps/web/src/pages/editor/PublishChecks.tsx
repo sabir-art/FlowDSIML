@@ -6,6 +6,7 @@
 import { useId, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import {
+  Check,
   Database,
   Eye,
   EyeOff,
@@ -16,6 +17,7 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import type { GdprSummary } from './GdprDialog';
+import type { ReviewFocus } from './DetectMark';
 
 export function PublishChecks({
   sum,
@@ -31,7 +33,8 @@ export function PublishChecks({
   dataset: { rows: number; columns: number } | null;
   /** L49 §3 : pages HTML analysées, en une phrase (vide : aucune). */
   security: string;
-  onReview: (stepIndex: number) => void;
+  /** what : ce que l'étape doit montrer (ED-07-b). */
+  onReview: (stepIndex: number, what: ReviewFocus) => void;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -42,7 +45,11 @@ export function PublishChecks({
   const parts = [
     t('editor.gdpr.blurred', { count: sum.blurred }),
     sum.pending ? t('editor.gdpr.pendingShort', { count: sum.pending }) : t('editor.gdpr.noneShort'),
-    sum.imported ? t('editor.gdpr.imported', { count: sum.imported }) : '',
+    sum.imported
+      ? t('editor.gdpr.imported', { count: sum.imported })
+      : sum.importedOk
+        ? t('editor.gdpr.importedOk', { count: sum.importedOk })
+        : '',
   ].filter(Boolean);
   const first = sum.pendingSteps[0];
   return (
@@ -86,7 +93,11 @@ export function PublishChecks({
                 {first !== undefined && (
                   <>
                     {' · '}
-                    <button type="button" className="mk-link-inline" onClick={() => onReview(first - 1)}>
+                    <button
+                      type="button"
+                      className="mk-link-inline"
+                      onClick={() => onReview(first - 1, 'open')}
+                    >
                       {t('editor.gdpr.review', { n: first })}
                     </button>
                   </>
@@ -108,7 +119,7 @@ export function PublishChecks({
                       type="button"
                       className="mk-link-inline"
                       aria-label={t('editor.todo.seeStep', { n: sum.ignoredStep })}
-                      onClick={() => onReview(sum.ignoredStep! - 1)}
+                      onClick={() => onReview(sum.ignoredStep! - 1, 'ignored')}
                     >
                       {t('editor.todo.see')}
                     </button>
@@ -128,7 +139,11 @@ export function PublishChecks({
                     <li key={i}>
                       {t(`editor.detect.type_${d.type}`)}
                       {' · '}
-                      <button type="button" className="mk-link-inline" onClick={() => onReview(d.step - 1)}>
+                      <button
+                        type="button"
+                        className="mk-link-inline"
+                        onClick={() => onReview(d.step - 1, 'ignored')}
+                      >
                         {t('editor.gdpr.review', { n: d.step })}
                       </button>
                     </li>
@@ -140,7 +155,28 @@ export function PublishChecks({
           {sum.imported > 0 && (
             <li className="is-warning">
               <ImageUp aria-hidden="true" />
-              {t('editor.gdpr.imported', { count: sum.imported })}
+              <span>
+                {t('editor.gdpr.imported', { count: sum.imported })}
+                {sum.importedStep !== null && (
+                  <>
+                    {' · '}
+                    <button
+                      type="button"
+                      className="mk-link-inline"
+                      aria-label={t('editor.todo.seeStep', { n: sum.importedStep })}
+                      onClick={() => onReview(sum.importedStep! - 1, 'imported')}
+                    >
+                      {t('editor.todo.see')}
+                    </button>
+                  </>
+                )}
+              </span>
+            </li>
+          )}
+          {sum.imported === 0 && sum.importedOk > 0 && (
+            <li>
+              <Check aria-hidden="true" />
+              {t('editor.gdpr.importedOk', { count: sum.importedOk })}
             </li>
           )}
           {branchWarnings.length > 0 && (

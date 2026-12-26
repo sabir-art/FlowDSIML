@@ -20,6 +20,8 @@ describe('gdprSummary', () => {
       ignoredStep: null,
       ignoredSure: [],
       imported: 0,
+      importedOk: 0,
+      importedStep: null,
       aiText: 0,
     });
   });
@@ -90,6 +92,14 @@ describe('gdprSummary', () => {
       { kind: 'image', blurs: [], element_meta: {} },
     ]);
     expect(s.imported).toBe(2);
+  });
+  it('CR-02 : une image vérifiée à la main n’est plus comptée ; la première qui reste est donnée', () => {
+    const seen = { imported: true, verifiedBy: 'u1', verifiedAt: '2026-12-26T14:05:00Z' };
+    const s = gdprSummary([
+      { kind: 'image', blurs: [], element_meta: seen },
+      { kind: 'image', blurs: [], element_meta: { imported: true } },
+    ]);
+    expect([s.imported, s.importedOk, s.importedStep]).toEqual([1, 1, 2]);
   });
   it('L28 051 : image remplacée dans une capture HTML comptée comme importée', () => {
     const s = gdprSummary([

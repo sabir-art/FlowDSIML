@@ -6,17 +6,16 @@ Fichier : `.github/workflows/ci.yml`. Mesures et raisons : `docs/tech/audit-arch
 
 | Tâche | Contenu | Durée mesurée |
 |---|---|---|
-| Lint, types, tests, build | Prettier, scripts de garde, `turbo run lint typecheck test build`, tests Deno | environ 2 min 30 |
+| Lint, types, tests, build | Prettier, scripts de garde, `turbo run lint typecheck test build`, poids du lecteur (`check-poids-lecteur.mjs`), tests Deno | environ 2 min 30 |
 | Secrets | gitleaks sur tout l'historique | 30 s |
 | Migrations SQL + pgTAP | migrations rejouées deux fois, puis tests, puis `database.ts` comparé au schéma obtenu (`scripts/check-db-types.mjs` : noms, types des colonnes de Row, Insert, arguments des fonctions) | 1 min 30 |
-| Accessibilité et e2e de l'app | 8 parts en parallèle (voir plus bas) | 14 min 30 à 19 min 50 par part |
+| Accessibilité et e2e de l'app | 11 parts en parallèle (voir plus bas) | environ 17 min 30 par part (calculé le 26 décembre) |
 | E2E publication | éditeur vers lecteur | 2 à 4 min |
 | Pages vivantes | les six e2e `vivant-*` sur Firefox et sur WebKit (moteur de Safari), une machine chacun ; ces navigateurs ne sont installés que là | environ 3 min |
 | Instantané des styles | branches `claude/chantier*` et `claude/rangement*` seulement : styles calculés du build de la branche comparés à ceux de son point de départ sur `main` (`e2e/styles-instantane.cjs`) | 12 min 30 (mesuré le 2 décembre) |
 | E2E extension | manifeste figé, banc de capture | 6 min |
 
 Durée totale mesurée sur la CI `46765430009` du 1ᵉʳ décembre 2026 : 20 minutes, contre 1 h 50 avant.
-Les parts 3 et 4 sont les plus longues (18 min 20 et 19 min 50) : ce sont les premières à alléger.
 
 La suite complète tourne à chaque push, sur toutes les branches, puis une fois chaque nuit.
 
@@ -24,10 +23,10 @@ La suite complète tourne à chaque push, sur toutes les branches, puis une fois
 `e2e-lent` passe les e2e de l'app avec un faux serveur retardé de 800 ms (`scripts/e2e-lent.sh`), en 4 parts de 80 min
 au plus.
 
-## Les 8 parts de la tâche « Accessibilité et e2e de l'app »
+## Les 11 parts de la tâche « Accessibilité et e2e de l'app »
 
 Avant, cette tâche enchaînait 116 étapes sur une seule machine : 1 h 50. Les mêmes étapes sont
-maintenant réparties sur 8 machines (matrice `shard: [1..8]`). Chaque étape porte le numéro de sa
+maintenant réparties sur 11 machines (matrice `shard: [1..11]`). Chaque étape porte le numéro de sa
 part dans sa condition :
 
 ```yaml
@@ -36,8 +35,11 @@ part dans sa condition :
   run: cd apps/web && node e2e/mon-test.e2e.cjs
 ```
 
-- La répartition équilibre les durées mesurées sur la CI verte du 1ᵉʳ décembre 2026 : environ
-  820 secondes de tests par part, plus 2 minutes d'installation.
+- La répartition équilibre les durées mesurées sur la CI verte `51925538661` du 26 décembre 2026 : environ
+  990 secondes de tests par part, plus 1 minute d'installation. Avec 8 parts, la même charge (3 h de tests) ferait
+  au mieux 24 minutes par part : d'où 11 parts depuis cette date.
+- Une CI demande 18 machines en même temps. L'offre gratuite de GitHub en donne 20 : deux CI lancées ensemble s'attendent en
+  partie. C'est la raison de ne pas ajouter d'autres parts sans besoin.
 - Le test des espacements (19 minutes à lui seul) est lancé en deux étapes, `WIDTHS=1440` et
   `WIDTHS=390`. Les deux réunies contrôlent exactement ce que l'étape unique contrôlait.
 - `!cancelled()` remplace `always()` : une étape en échec n'empêche pas les suivantes, mais une CI
@@ -52,7 +54,8 @@ part dans sa condition :
    Actions).
 3. Lancer `pnpm check:workflows` et `pnpm format:check`.
 
-Une étape sans numéro de part tournerait sur les 8 machines : ne jamais l'oublier.
+Une étape sans numéro de part tournerait sur les 11 machines : ne jamais l'oublier. Un numéro absent de la matrice est refusé
+par `pnpm check:workflows` : l'étape ne tournerait jamais.
 
 ### Installer un navigateur
 
@@ -63,7 +66,7 @@ Un téléchargement bloqué usait sinon la limite de la tâche.
 
 Si une part dépasse 20 minutes, déplacer une ou deux de ses étapes vers la part la plus courte en
 changeant leur numéro. Si un seul test dépasse 10 minutes, le lancer en plusieurs étapes (par thème
-ou par largeur) plutôt que d'ajouter des machines.
+ou par largeur). N'ajouter une part que si la charge totale, divisée par le nombre de parts, dépasse elle-même 18 minutes.
 
 ## Annulation des CI dépassées
 

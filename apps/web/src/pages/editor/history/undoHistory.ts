@@ -110,6 +110,14 @@ export function describeEntry(
   const mixed = e.changes.some((x) => x.table !== c.table);
   if (c.table === 'steps') {
     // Une image remplacée change aussi sa taille : le champ qui a un nom décide
+    // CR-02 : même champ que les données ignorées, mais c'est la vérification qui change
+    const at0 = (v: unknown) => (v as { verifiedAt?: string } | null)?.verifiedAt;
+    if (
+      e.changes.length === 1 &&
+      at0(c.before.element_meta) !== at0(c.after.element_meta) &&
+      fields.size === 1
+    )
+      return step('stepVerified', c.id);
     const named = mixed ? [] : [...new Set([...fields].map((f) => STEP_FIELDS[f]).filter(Boolean))];
     return step(named.length === 1 || named.includes('stepImage') ? pickName(named) : 'step', c.id);
   }

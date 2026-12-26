@@ -6,6 +6,7 @@
  * (blob:, data:) se lisent et s'affichent.
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). BROWSER=firefox ou webkit (tâche « Pages vivantes » de la CI).
  */
+require('./_delai.cjs');
 const http = require('node:http');
 const { moteur, ouvre, texte, cors } = require('./vivant-demo.cjs');
 

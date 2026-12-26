@@ -30,6 +30,7 @@ import { PanelEmpty, Select, Switch } from '@flowdsiml/ui';
 import { Preview, Row, Section, SectionTitle } from '../../../components/inspector/Inspector';
 import { NoBubble } from './NoBubble';
 import { StepBubble } from './StepBubble';
+import { ImportedCheck, ImportedNote } from '../ImportedCheck';
 import { BubbleButtonsFold } from './BubbleButtonsFold';
 import { PctField } from './RectFields';
 
@@ -42,7 +43,10 @@ export function StepPanel({
   section,
   ctaHotspot,
   onSelectStep,
+  names = {},
 }: {
+  /** Nom des membres, par identifiant (« Vérifiée par … »). */
+  names?: Record<string, string>;
   /** P1-4 : « Ajouter une pop-up de fin » ouvre l'étape ajoutée. */
   onSelectStep?: (index: number) => void;
   /** Recette du 01/12 : hotspot sélectionné dont le panneau Bouton d'action règle le bouton (« Sur : Hotspot N »). */
@@ -117,6 +121,13 @@ export function StepPanel({
     <div className="sp-panel">
       {section === 'step' && (
         <>
+          {/* CR-02 : ces étapes n'ont pas « Flou ou masque », la vérification se fait ici */}
+          {(step.kind === 'video' || step.kind === 'before_after') && (
+            <>
+              <ImportedNote step={step} />
+              <ImportedCheck editor={editor} step={step} names={names} readOnly={readOnly} />
+            </>
+          )}
           {/* INSPECTOR-01 v1.1 (Position sérielle, Pareto) : la bulle en tête, modifiable sur place */}
           {bubbleHs && step.kind === 'image' && (
             <StepBubble

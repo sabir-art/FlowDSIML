@@ -3,6 +3,7 @@
  * serveur témoin joue le vrai site : il ne reçoit rien, même pour un script absent de la capture (25/12).
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : WIDTH=390, THEME=dark, SHOTS_DIR=dossier.
  */
+require('./_delai.cjs');
 const http = require('node:http');
 const { moteur, ouvre, texte, cors } = require('./vivant-demo.cjs');
 
@@ -151,6 +152,51 @@ const CHARGEUR = `
       'un routeur lit la racine du site, pas l’adresse de la page',
     );
     ok(await texte(p, 'balise /js/principal.js 1'), 'un script retrouve sa balise par son adresse d’origine');
+    ok(recu.length === 0, `aucune requête vers le site (${recu.join(', ')})`);
+    await ctx.close();
+  }
+
+  // ───────────────────────── Application Vite récente ─────────────────────────
+  // Tableau de bord public du 26/12 : imports à la demande entre accents graves, chargeur qui passe par
+  // import.meta.resolve, morceau qui importe le module d'entrée (une seconde copie n'aurait pas son contexte), styles
+  recu.length = 0;
+  {
+    const entree = `
+      export const contexte = { nom: '' };
+      const dire = (t) => { const p = document.createElement('p'); p.textContent = t; document.body.append(p); };
+      const charger = (suite, deps) => Promise.all(deps.map((d) => {
+        const u = import.meta.resolve ? import.meta.resolve('/' + d) : new URL('/' + d, import.meta.url).href;
+        const css = u.endsWith('.css'), l = document.createElement('link');
+        l.rel = css ? 'stylesheet' : 'modulepreload'; l.href = u;
+        document.head.append(l);
+        if (css) return new Promise((oui, non) => { l.onload = oui; l.addEventListener('error', () => non(Error('Unable to preload CSS'))); });
+      })).then(suite);
+      contexte.nom = 'partagé';
+      const nom = 'calcul';
+      charger(() => import(\`./ecran.js\`), ['assets/ecran.js', 'assets/ecran.css'])
+        .then((m) => dire(m.ecran()))
+        .then(() => import(\`./${'${nom}'}.js\`))
+        .then((m) => dire(m.lieu))
+        .catch((e) => dire('500 ' + e.message));`;
+    const { p, ctx } = await ouvre(b, SITE, '', {
+      html: '<!doctype html><html lang="fr"><head><title>Accueil</title><script data-fd-script="s1"></script></head><body><h1>Accueil</h1><p>Écran capturé de la page</p></body></html>',
+      scripts: [
+        { id: 's1', source: `${SITE}/assets/index.js`, category: 'page', module: true, code: entree },
+      ],
+      modules: [
+        {
+          url: `${SITE}/assets/ecran.js`,
+          code: "import{contexte as c}from'./index.js';export const ecran=()=>'écran '+c.nom+', '+document.querySelectorAll('p').length+' ligne';",
+        },
+        { url: `${SITE}/assets/calcul.js`, code: 'export const lieu=new URL(import.meta.url).pathname;' },
+      ],
+    });
+    ok(
+      await texte(p, 'écran partagé, 1 ligne'),
+      'Vite : écran chargé à la demande, module d’entrée exécuté une seule fois',
+    );
+    ok(await texte(p, '/assets/calcul.js'), 'Vite : adresse calculée, import.meta.url du site');
+    ok(!(await texte(p, '500 ', 300)), 'Vite : aucune page d’erreur');
     ok(recu.length === 0, `aucune requête vers le site (${recu.join(', ')})`);
     await ctx.close();
   }

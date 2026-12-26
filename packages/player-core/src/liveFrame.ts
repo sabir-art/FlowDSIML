@@ -222,6 +222,14 @@ export const LIVE_SHIM = `(function () {
     if (relD && relD.set) Object.defineProperty(LP, 'rel', { configurable: true, enumerable: true, get: relD.get, set: function (v) { relD.set.call(this, calm(v)); } });
     LP.setAttribute = function (k, v) { return lset.call(this, k, String(k).toLowerCase() === 'rel' ? calm(v) : v); };
   }
+  // Feuille de style demandée au site par un chargeur : elle ne part pas (coque) et il refuserait l'écran. Les styles de
+  // la page sont déjà dans la capture : il reçoit « load »
+  W.addEventListener('error', function (e) {
+    var t = e.target;
+    if (!t || t.nodeName !== 'LINK' || !/stylesheet/i.test(t.rel)) return;
+    e.stopImmediatePropagation();
+    t.dispatchEvent(new Event('load'));
+  }, true);
   function beacon() { stats.writes++; report(); return true; }
   try { Object.defineProperty(Navigator.prototype, 'sendBeacon', { configurable: true, value: beacon }); } catch (e) {}
   // Worker : son réseau est hors de la couche (une écriture y passerait) ; inerte, il ne répond jamais
@@ -520,9 +528,15 @@ export function virtualDocLocation(code: string): string {
   return code.replace(/(?<![\w$.])document\.location\b/g, '__fdScope.location');
 }
 
+/** Adresse à résoudre depuis le module (texte d'une expression, écrite dans le code servi). */
+const RELATIVE = '/^\\.{0,2}\\//';
+/** Import à la demande dont l'adresse est calculée : import(e), import(`./${nom}.js`). Une méthode nommée « import » n'en est pas un. */
+const COMPUTED_IMPORT = /(?<![\w$.])import\s*\((?!\s*["')])(?![\w$,\s]*\)\s*\{)/g;
+
 /**
  * Adresses des imports d'un module rendues absolues (base : l'adresse d'origine du module). Un module servi par
  * une adresse blob: ne sait pas résoudre « ./morceau.js » ; une fois absolue, la carte d'imports la trouve.
+ * Une adresse calculée l'est au moment de l'import ; import.meta redonne l'adresse d'origine.
  */
 export function absoluteImports(code: string, base: string): string {
   const abs = (spec: string) => {
@@ -532,10 +546,28 @@ export function absoluteImports(code: string, base: string): string {
       return spec;
     }
   };
-  return code.replace(
-    /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)(["'])((?:\.{1,2})?\/[^"'\n]+)\2/g,
-    (_m, pre: string, q: string, spec: string) => `${pre}${q}${abs(spec)}${q}`,
-  );
+  const out = code
+    .replace(
+      /(\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)(["'])((?:\.{1,2})?\/[^"'\n]+)\2/g,
+      (_m, pre: string, _q: string, spec: string) => `${pre}"${abs(spec)}"`,
+    )
+    // Accents graves sans partie calculée (outils de compilation récents) : une adresse comme une autre
+    .replace(
+      /(\bimport\s*\(\s*)`((?:\.{1,2})?\/[^`\n$\\]+)`/g,
+      (_m, pre: string, spec: string) => `${pre}"${abs(spec)}"`,
+    )
+    .replace(/\bimport\.meta\.url\b/g, () => JSON.stringify(base));
+  const from = JSON.stringify(base);
+  let head = '';
+  let body = out.replace(COMPUTED_IMPORT, '__fdImport(');
+  if (body !== out)
+    head += `const __fdImport = (s) => import(${RELATIVE}.test(s) ? new URL(s, ${from}).href : s);\n`;
+  if (/\bimport\.meta\.resolve\b/.test(body)) {
+    // Chargeurs récents (Vite) : le navigateur ne résout rien depuis une adresse blob:
+    body = body.replace(/\bimport\.meta\.resolve\b/g, '__fdResolve');
+    head += `const __fdResolve = (s) => ${RELATIVE}.test(s) ? new URL(s, ${from}).href : import.meta.resolve(s);\n`;
+  }
+  return head + body;
 }
 
 const jsonInScript = (v: unknown) =>
@@ -560,6 +592,19 @@ export async function buildLiveSrcdoc(page: LivePage, child?: { fallback: boolea
     url: m.url,
     code: modulePrelude(m.code) + virtualDocLocation(absoluteImports(m.code, m.url)),
   }));
+  // Module de la page que d'autres modules importent aussi : une seule copie, sinon l'application tourne en double
+  const shared = new Set<string>();
+  for (const { source, code, module } of page.scripts) {
+    if (!module || !source || !/^https?:/.test(source)) continue;
+    const quoted = JSON.stringify(source);
+    if (!modules.some((m) => m.url === source || m.code.includes(quoted))) continue;
+    shared.add(source);
+    if (!modules.some((m) => m.url === source))
+      modules.push({
+        url: source,
+        code: modulePrelude(code) + virtualDocLocation(absoluteImports(code, source)),
+      });
+  }
   const chunks = (page.chunks ?? []).map((c) => ({ url: c.url, code: wrapScript({ id: '', code: c.code }) }));
   const frames = await Promise.all(
     (child ? [] : (page.frames ?? [])).map(async ({ id, url, el, live, fixed }) => ({
@@ -584,6 +629,8 @@ export async function buildLiveSrcdoc(page: LivePage, child?: { fallback: boolea
     const id = /\bdata-fd-script="([^"]+)"/.exec(attrs)?.[1];
     const s = id ? byId.get(id) : undefined;
     if (!s) return dataBlock(attrs, text);
+    if (s.module && s.source && shared.has(s.source))
+      return `<script type="module">import ${jsonInScript(s.source)};</script>`;
     const body = wrapScript(
       s.module && /^https?:/.test(s.source ?? '') ? { ...s, code: absoluteImports(s.code, s.source!) } : s,
     );

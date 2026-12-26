@@ -37,6 +37,7 @@ import {
 import { HotspotsTool } from './panels/HotspotsTool';
 import { BlurToolPanel } from './panels/BlurToolPanel';
 import { HtmlBlurPanel } from './html/HtmlBlurPanel';
+import { focusReview } from './DetectMark';
 import { SpotlightPanel } from './panels/SpotlightPanel';
 import { AgentPanel } from '../../assistant/AgentPanel';
 import { SuggestionsPanel } from '../../assistant/SuggestionsPanel';
@@ -397,6 +398,17 @@ export function EditorPage() {
     if (done.index !== null) setIndex(done.index);
     const what = t(`editor.undoWhat.${done.what.key}`, done.what.params);
     toast(t(redo ? 'editor.redone' : 'editor.undone', { what }));
+  };
+  /** CR-02 : ouvre une image importée là où elle se vérifie (« Voir » de Publier et de l'avis d'import). */
+  const reviewImported = (i: number) => {
+    const kind = editor.steps[i]?.kind;
+    setIndex(i);
+    setSelection({ kind: 'step' });
+    const masks = kind === 'image' || kind === 'html';
+    setPanel(masks ? 'blur' : 'step');
+    // Prêt à tracer, comme depuis le rail ; la bulle ne cache pas l'image à relire
+    setTool(masks && !readOnly ? 'blur' : 'select');
+    focusReview('imported');
   };
   // L26-02 : les articles « Sur cette page » de l'aide suivent l'outil ouvert
   const help = useHelp();
@@ -904,7 +916,7 @@ export function EditorPage() {
     if (panel === 'design') return <ThemePanel editor={editor} readOnly={readOnly} />;
     if (panel === 'spotlight') return <SpotlightPanel editor={editor} step={step} readOnly={readOnly} />;
     if (panel === 'blur' && step?.kind === 'html')
-      return <HtmlBlurPanel editor={editor} step={step} readOnly={readOnly} />;
+      return <HtmlBlurPanel editor={editor} step={step} readOnly={readOnly} names={names} />;
     if (panel === 'blur' && step?.kind === 'image')
       return (
         <BlurToolPanel
@@ -913,6 +925,7 @@ export function EditorPage() {
           readOnly={readOnly}
           selection={selection}
           setSelection={setSelection}
+          names={names}
         />
       );
     if (panel === 'assistant')
@@ -998,6 +1011,7 @@ export function EditorPage() {
         ab={ab}
         section={section}
         ctaHotspot={ctaHotspot}
+        names={names}
         onSelectStep={(i) => {
           setIndex(i);
           setSelection({ kind: 'step' });
@@ -1300,10 +1314,13 @@ export function EditorPage() {
                   autoOpen={autoPublish}
                   register={registerPublish}
                   republishLabel={t('publish.publish')}
-                  onReviewStep={(i) => {
+                  onReviewStep={(i, what) => {
+                    if (what === 'imported') return reviewImported(i);
                     setIndex(i);
                     setSelection({ kind: 'step' });
-                    setPanel('step');
+                    // ED-07-b : une donnée ignorée se rétablit dans « Flou ou masque »
+                    setPanel(what === 'ignored' ? 'blur' : 'step');
+                    if (what) return focusReview(what);
                     // ED-03 : étape sans bulle, le lien « Voir » mène au bouton qui l'ajoute
                     requestAnimationFrame(() =>
                       requestAnimationFrame(() => document.getElementById('st-add-bubble')?.focus()),
@@ -1372,6 +1389,7 @@ export function EditorPage() {
               }}
               readOnly={readOnly}
               onPlayFrom={(i) => preview(i)}
+              onSeeImported={reviewImported}
               onReplaceImage={(i, file) => {
                 const s = editor.steps[i];
                 if (!s) return;

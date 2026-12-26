@@ -324,6 +324,15 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     if ((await p.locator(`[data-tool-panel="${tool}"]`).count()) === 0)
       await rail.locator(`[data-tool="${tool}"]`).click();
     await p.waitForTimeout(300);
+    // Le panneau entre en fondu : à mi-course, axe mesure un texte pâle. On attend la fin des animations (hors boucles)
+    await p.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((x) => Number.isFinite(x.effect.getComputedTiming().endTime))
+          .map((x) => x.finished.catch(() => undefined)),
+      ),
+    );
     const r = await new AxeBuilder({ page: p }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     const bad = r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
     ok(bad.length === 0, `axe ${tool} : ${bad.map((v) => v.id).join(', ') || '0 violation grave'}`);

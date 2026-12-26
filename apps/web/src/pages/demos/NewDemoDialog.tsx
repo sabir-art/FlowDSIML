@@ -56,13 +56,14 @@ export function NewDemoDialog({
   open: boolean;
   folders: Tables<'folders'>[];
   defaultFolder: string | null;
-  onEmpty: (folderId: string | null) => Promise<void> | void;
+  /** CR-04 : chaque source reçoit le titre écrit à l'étape 2 ; vide : titre par défaut de la source. */
+  onEmpty: (folderId: string | null, title: string) => Promise<void> | void;
   /** L26-04 : « Partir d'un modèle ». */
-  onTemplate: (folderId: string | null) => void;
+  onTemplate: (folderId: string | null, title: string) => void;
   /** REV-06 : images choisies (au moins une). */
-  onImport: (files: File[], folderId: string | null) => Promise<void> | void;
+  onImport: (files: File[], folderId: string | null, title: string) => Promise<void> | void;
   /** L30-05 : « Générer avec l'IA ». */
-  onGenerate: (folderId: string | null) => void;
+  onGenerate: (folderId: string | null, title: string) => void;
   /** L48-G §3 : « Capturer avec l'extension » ouvre la fenêtre de l'extension (installation, lancement). */
   onExtension: () => void;
   /** EXT-02 §4.1 bis : vidéo importée, démo créée. */
@@ -96,6 +97,8 @@ export function NewDemoDialog({
   const [type, setType] = useState<ContentType>(initialType ?? remembered);
   const [step, setStep] = useState<1 | 2>(initialType ? 2 : 1);
   const [folder, setFolder] = useState<string>(defaultFolder ?? '');
+  const [name, setName] = useState('');
+  const title = name.trim();
   const [busy, setBusy] = useState(false);
   // Images choisies ou déposées : la démo n'est créée qu'avec « Créer la démo »
   const [images, setImages] = useState<File[]>([]);
@@ -109,7 +112,7 @@ export function NewDemoDialog({
   const createFromImages = async () => {
     setBusy(true);
     try {
-      await onImport(images, folder || null);
+      await onImport(images, folder || null, title);
     } finally {
       setBusy(false);
     }
@@ -144,6 +147,7 @@ export function NewDemoDialog({
   useEffect(() => {
     if (!open) return;
     setFolder(defaultFolder ?? '');
+    setName('');
     const dropped = orderImages(initialFiles ?? []);
     setImages(dropped);
     setImageError(null);
@@ -201,11 +205,25 @@ export function NewDemoDialog({
   const createEmpty = async () => {
     setBusy(true);
     try {
-      await onEmpty(folder || null);
+      await onEmpty(folder || null, title);
     } finally {
       setBusy(false);
     }
   };
+  // CR-04 : au-dessus de « Dossier ». Démo HTML et Sandbox : l'extension crée la démo, le titre n'y arriverait pas
+  const titleField = (
+    <label className="fd-field nd-name">
+      <span className="fd-label">{t('demos.newDemoName')}</span>
+      <input
+        className="fd-input"
+        maxLength={160}
+        autoComplete="off"
+        value={name}
+        disabled={sending}
+        onChange={(e) => setName(e.target.value)}
+      />
+    </label>
+  );
   return (
     <>
       <Modal
@@ -349,11 +367,13 @@ export function NewDemoDialog({
               ws={ws}
               userId={user?.id ?? ''}
               folderId={folder || null}
+              title={title}
               onBusy={setSending}
               onStopRequest={() => void leave(() => undefined)}
               onCreated={onVideo}
               handle={video}
             />
+            {titleField}
             <label className="fd-field nd-folder">
               <span className="fd-label">{t('demos.colFolder')}</span>
               <Select value={folder} disabled={sending} onChange={(e) => setFolder(e.target.value)}>
@@ -436,7 +456,11 @@ export function NewDemoDialog({
               {!picked && (type === 'captures' || SHOW_SOON) && (
                 <li>
                   {type === 'captures' ? (
-                    <button type="button" className="nd-src" onClick={() => onTemplate(folder || null)}>
+                    <button
+                      type="button"
+                      className="nd-src"
+                      onClick={() => onTemplate(folder || null, title)}
+                    >
                       <span className="nd-src__tile" aria-hidden="true">
                         <LayoutTemplate />
                       </span>
@@ -468,7 +492,7 @@ export function NewDemoDialog({
                     className="nd-src ai-entry"
                     aria-disabled={aiDisabled || undefined}
                     aria-describedby={aiDisabled ? 'nd-ai-why' : undefined}
-                    onClick={() => !aiDisabled && onGenerate(folder || null)}
+                    onClick={() => !aiDisabled && onGenerate(folder || null, title)}
                   >
                     <span className="nd-src__tile" aria-hidden="true">
                       <WandSparkles />
@@ -517,6 +541,7 @@ export function NewDemoDialog({
             </ul>
             {/* L49 §6 : mention d'autorisation pour les types HTML et Sandbox */}
             {type !== 'captures' && <HtmlCaptureNotice className="nd-notice" />}
+            {type === 'captures' && titleField}
             <label className="fd-field nd-folder">
               <span className="fd-label">{t('demos.colFolder')}</span>
               <Select value={folder} onChange={(e) => setFolder(e.target.value)}>

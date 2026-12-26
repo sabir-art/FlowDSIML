@@ -312,8 +312,13 @@ const MB = 1024 * 1024;
       'Assistance IA : 2 %, sans pastille',
     );
     // Décision UX du 22/11 : la remise à zéro est dite une fois, sous «\u202fRessources du mois\u202f»
+    // AD-08 (26/12) : la date fictive (1er décembre) est passée, la page annonce le mois suivant
+    const auj = new Date();
+    const mois = new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(
+      new Date(auj.getFullYear(), auj.getMonth() + 1, 1),
+    );
     ok(
-      /Remise à zéro le 1er décembre\./.test(
+      new RegExp(`Remise à zéro le 1er ${mois}\\.`).test(
         await page.getByRole('region', { name: 'Ressources du mois' }).locator('.stg-sec__head').innerText(),
       ) &&
         (await page.locator('.stg-sec__head h2').allTextContents()).join('|') ===

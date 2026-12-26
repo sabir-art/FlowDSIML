@@ -240,7 +240,8 @@ const N = ' ';
     const panel = document.querySelector('.ed-tool');
     const r = (e) => e.getBoundingClientRect();
     const ctrls = [
-      ...panel.querySelectorAll('input:not([type=file]):not(.sr-only), textarea, select'),
+      // CR-02 : la case « J'ai vérifié ces images » n'est pas un champ de saisie, sa taille est celle d'une case
+      ...panel.querySelectorAll('input:not([type=file], [type=checkbox], .sr-only), textarea, select'),
     ].filter((e) => r(e).width > 0);
     const narrow = ctrls.filter((e) => r(e).width < 120).map((e) => e.id || e.className);
     const over = [];

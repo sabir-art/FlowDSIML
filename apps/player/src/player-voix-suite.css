@@ -27,7 +27,7 @@ a.p-btn:hover {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--p-primary);
+  color: var(--p-accent, var(--p-primary));
   font: inherit;
   font-weight: 700;
   text-decoration: underline;

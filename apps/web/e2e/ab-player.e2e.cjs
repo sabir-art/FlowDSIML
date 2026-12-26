@@ -3,6 +3,7 @@
  * texte de B, événements marqués (props.abt, props.abv) ; variante A pour un autre visiteur.
  * Données fictives. Usage : node e2e/ab-player.e2e.cjs
  */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

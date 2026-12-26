@@ -222,6 +222,14 @@
 .p-video.is-nosound {
   --p-video-chrome: 84px;
 }
+/* VT-07 : carte de pause sous la vidéo (player-glossaire-suite.css) : la vidéo prend la hauteur qui reste */
+.p-video.has-below {
+  --p-video-chrome: calc(68px + var(--p-video-below, 0px));
+  min-height: 100cqh;
+}
+.p-video.has-below.is-nosound {
+  --p-video-chrome: calc(92px + var(--p-video-below, 0px));
+}
 .p-video__stage {
   position: relative;
   /* VIDEO-ZOOM-01 §4 : centré quand sa largeur suit le rapport de la vidéo */

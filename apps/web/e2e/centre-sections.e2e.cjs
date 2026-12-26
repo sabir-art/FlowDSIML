@@ -6,6 +6,7 @@
  *  - centre sans sections : page inchangée (un seul titre « Formations ») ;
  *  - 390 px sans défilement horizontal ; style sombre ; axe.
  */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { centerFixture } = require('./center-data.cjs');
