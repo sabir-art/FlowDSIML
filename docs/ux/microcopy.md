@@ -73,7 +73,9 @@ Le ton s'adapte au moment :
 | Intégration iframe | intégrer · code d'intégration | embed · embed code | embedder |
 | Lien par prospect | lien personnalisé | custom link | lien tracké |
 | Champ dynamique | variable | variable | token, merge tag (sauf pour parler de l'outil d'emailing) |
-| Masquage de données | flou | blur | pixellisation (c'est un style de flou) |
+| Cacher une donnée sur une capture ou une vidéo (geste général) | masquer · zone masquée | mask · masked area | flouter, flouté (sauf pour l'effet Flou ou l'éditeur HTML) |
+| Effets d'une zone masquée | Flou · Pixels · Aplat | Blur · Pixelate · Solid | Masque (réservé au geste général) |
+| Éditeur HTML : rendre un élément illisible / le retirer de la page | flouter / masquer | blur / hide | — (les deux mots restent distincts dans l'éditeur HTML) |
 | Rôles (D8) | Propriétaire · Admin · Éditeur · Lecteur | Owner · Admin · Editor · Viewer | Manager, Guest |
 | Fin de parcours atteinte | démo terminée · complétion | completed · completion | conversion (réservé au CTA ou au formulaire) |
 | Quitter avant la fin | abandon | drop-off | churn |
