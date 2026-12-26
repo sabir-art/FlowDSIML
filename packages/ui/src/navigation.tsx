@@ -270,29 +270,37 @@ export function PageHeader({
     if (focus) moreBtn.current?.focus();
   }, []);
   const { style, ready } = usePopover(open, moreBtn, pop, close, 'bottom-end');
+  // Le menu peut être refait pendant qu'il est ouvert : la barre est remesurée (`fold` retombe puis revient), ou une action
+  // arrive avec sa donnée. Ses entrées sont donc remises en état à chaque changement, pas seulement à l'ouverture
   useLayoutEffect(() => {
     const m = pop.current;
     const a = acts.current;
-    if (!open || !m || !a) return;
-    // Même ordre que la ligne 2 (le bouton « Plus d'actions » en moins) : le primaire n'est pas répété
-    // La recherche (data-ph-keep) n'est pas reprise dans le menu (voir `menuActions`)
-    const orig = [...a.children].filter((c) => !c.matches('.fd-page-header__more, [data-ph-keep]'));
-    [...m.children].forEach((c, i) => {
-      const o = orig[i];
-      if (o?.matches('[data-ph-primary], .fd-page-header__sep, .fd-page-header__tools'))
+    if (!open || !fold || !m || !a) return;
+    const arrange = () => {
+      // Même ordre que la ligne 2 (le bouton « Plus d'actions » en moins) : le primaire n'est pas répété
+      // La recherche (data-ph-keep) n'est pas reprise dans le menu (voir `menuActions`)
+      const orig = [...a.children].filter((c) => !c.matches('.fd-page-header__more, [data-ph-keep]'));
+      [...m.children].forEach((c, i) => {
+        const off = orig[i]?.matches('[data-ph-primary], .fd-page-header__sep, .fd-page-header__tools');
         // `hidden` ne suffit pas : l'affichage des boutons (.fd-btn) l'emporterait
-        (c as HTMLElement).style.display = 'none';
-    });
-    // Copies des actions : leurs id resteraient en double avec les originaux (masqués) de la barre
-    for (const e of m.querySelectorAll('[id]')) e.removeAttribute('id');
-    // Menu commun (COMP-01) : des entrées de menu, atteintes aux flèches
-    for (const e of menuItems(m)) {
-      e.setAttribute('role', 'menuitem');
-      e.tabIndex = -1;
-    }
-    // Focus sur la première entrée du menu
-    if (ready) menuItems(m)[0]?.focus();
-  }, [open, ready]);
+        (c as HTMLElement).style.display = off ? 'none' : '';
+      });
+      // Copies des actions : leurs id resteraient en double avec les originaux (masqués) de la barre
+      for (const e of m.querySelectorAll('[id]')) e.removeAttribute('id');
+      // Menu commun (COMP-01) : des entrées de menu, atteintes aux flèches
+      for (const e of menuItems(m)) {
+        e.setAttribute('role', 'menuitem');
+        e.tabIndex = -1;
+      }
+      // Focus sur la première entrée, à l'ouverture ou si l'entrée qui l'avait a été refaite
+      const now = document.activeElement;
+      if (ready && (!now || now === document.body || now === moreBtn.current)) menuItems(m)[0]?.focus();
+    };
+    arrange();
+    const watch = new MutationObserver(arrange);
+    watch.observe(m, { childList: true, subtree: true });
+    return () => watch.disconnect();
+  }, [open, fold, tick, ready]);
 
   // « Plus d'actions » : dans la ligne 2 (deux lignes), ou dans la barre mobile de l'app (barre compacte, B5)
   const moreButton = (
