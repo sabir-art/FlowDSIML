@@ -2,7 +2,7 @@ import { useEffect, useState, type KeyboardEvent } from 'react';
 import { MASK_INTENSITY, MASK_SHAPES, MASK_TINTS, maskIntensity, type MaskTint } from '@flowdsiml/manifest';
 import { Slider, Switch } from '@flowdsiml/ui';
 import { Ban, Layers } from 'lucide-react';
-import { Fold, Help, Section } from '../../../components/inspector/Inspector';
+import { Fold, Help, Section, Warning } from '../../../components/inspector/Inspector';
 import { useTranslation } from 'react-i18next';
 import { RectFields } from './RectFields';
 import type { DemoEditor } from '../useDemoEditor';
@@ -205,7 +205,7 @@ export function BlurPanel({
               </span>
               <Slider
                 aria-labelledby="mk-int"
-                aria-describedby="mk-int-h"
+                aria-describedby={shape === 'rect' ? 'mk-int-h' : 'mk-corners'}
                 min={MASK_INTENSITY.min}
                 max={MASK_INTENSITY.max}
                 value={intensity}
@@ -217,9 +217,12 @@ export function BlurPanel({
                 {unit(intensity, 'px')}
               </span>
             </div>
-            <p className="insp-slide-help" id="mk-int-h">
-              {t('editor.blur.intensityHelp')}
-            </p>
+            {/* Vrai du rectangle seulement : les autres formes laissent voir leurs coins (avertissement plus bas) */}
+            {shape === 'rect' && (
+              <p className="insp-slide-help" id="mk-int-h">
+                {t('editor.blur.intensityHelp')}
+              </p>
+            )}
           </>
         )}
         {style === 'solid' && (
@@ -286,6 +289,10 @@ export function BlurPanel({
             </div>
           </>
         )}
+        {/* Même replié, le choix de la forme est rappelé : ce qui dépasse dans un coin reste lisible */}
+        <div className="flo-corners" role="status">
+          {shape !== 'rect' && <Warning id="mk-corners">{t('editor.blur.cornersWarn')}</Warning>}
+        </div>
       </Section>
 
       {/* Pareto : Forme, Teinte, Position et taille et la portée, repliés (aucune fonction retirée) */}

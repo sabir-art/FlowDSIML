@@ -181,3 +181,7 @@
 .flo-f > span {
   color: var(--fd-color-text-muted);
 }
+/* Avertissement des formes qui laissent leurs coins visibles : 8 px sous le réglage, avec la marge de l'avertissement */
+.flo-corners:not(:empty) {
+  padding-top: 4px;
+}

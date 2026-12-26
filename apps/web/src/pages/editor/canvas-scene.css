@@ -22,6 +22,27 @@
   height: 100%;
   pointer-events: none;
 }
+/* Coins hors de la forme d'une zone (MaskCorners) : rectangle en pointillé et hachures légères, le contenu reste visible dessous */
+.canvas-mask-corners {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.canvas-mask-corners__light {
+  fill: rgb(255 255 255 / 30%);
+}
+.canvas-mask-corners__dark {
+  fill: color-mix(in srgb, var(--fd-color-primary) 60%, transparent);
+}
+.canvas-mask-corners__box {
+  fill: none;
+  stroke: var(--fd-color-primary);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
 .mk .canvas-zoom.is-live {
   pointer-events: auto;
   cursor: move;

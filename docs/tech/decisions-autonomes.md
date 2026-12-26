@@ -4657,3 +4657,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Le rendu passe en version 3 (« …-m3.webp ») ; les fichiers des versions précédentes sont réécrits à la publication.
 - Lecteur : le dessin est dans un fichier à part, lu seulement par un aperçu. Une démo publiée ne le charge pas.
 - Tests : `masques-texte.e2e.cjs` (lisibilité sur du vrai texte), `masques-publies.e2e.cjs`, `maskDraw.test.ts`.
+
+## Masques : coins des formes ellipse et arrondie (26/12, demande UX et chef d'orchestre)
+
+- Zone sélectionnée dont la forme n'est pas le rectangle : son rectangle en pointillé et des hachures sur les coins, dans l'éditeur seulement
+  (`MaskCorners.tsx`). Le panneau affiche « Les coins hors de la forme ne sont pas masqués. », rubrique « Forme » repliée ou non.
+- Décidé seul : l'avertissement ne dépend pas d'un texte détecté, car la détection ne connaît que les données personnelles. Il remplace
+  « Le texte est toujours caché… », qui n'est vrai que du rectangle.
+- Déjà en place, vérifié par `detections.test.ts` et `detections_couvertes.test.sql` : une ellipse posée sur une donnée détectée ne la compte
+  pas comme masquée. La zone posée par la détection est un rectangle.
+- Test : `flou-style.e2e.cjs`.
