@@ -1,0 +1,61 @@
+/* Liste « Choisir un autre espace » des écrans de vérification (docs/ux/specs/extension-echecs.md, D3).
+   Même rendu que les espaces du menu du popup : tuile à l'initiale, nom sur une ligne, membres et rôle dessous. */
+.spk {
+  position: absolute;
+  z-index: 30;
+  width: 280px;
+  max-height: 218px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 16px;
+  background: var(--fd-color-surface);
+  box-shadow: var(--fd-shadow-md);
+  font-weight: 400;
+}
+.spk-item {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--fd-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.spk-item:hover,
+.spk-item:focus-visible {
+  background: var(--fd-color-surface-hover);
+}
+.spk-tile {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+  font-weight: 600;
+  font-size: 13px;
+}
+.spk-two {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.spk-two > span,
+.spk-two > small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spk-two > small {
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}

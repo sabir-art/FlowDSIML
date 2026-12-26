@@ -2,6 +2,7 @@ import { watchFrames } from '@/lib/frames';
 import { SAME_SCREEN_KEY, captureFlag, setCaptureFlag } from '@/lib/captureFlags';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
+import { GONE_CSS, goneText, showGone, watchExtension } from '@/lib/barGone';
 import { themeHost } from '@/lib/appearance';
 import { readPref } from '@/lib/pagePrefs';
 import { stableSelector } from '@flowdsiml/core';
@@ -92,6 +93,7 @@ export default defineContentScript({
       <style>
         ${BAR_CSS}
         ${CARD_CSS}
+        ${GONE_CSS}
         ${LINKED_CSS}
         .card{position:absolute;bottom:56px;left:50%;transform:translateX(-50%)}
         .cap:disabled{opacity:.6;cursor:progress}
@@ -685,18 +687,28 @@ export default defineContentScript({
       if (type === 'fd:html-capture') void capture(true);
       if (type === 'fd:paused') ui.setPaused(!!(msg as { paused?: boolean }).paused);
       if (type === 'fd:recorder-stop') {
-        document.removeEventListener('click', onClick, true);
-        document.removeEventListener('input', onInput, true);
-        document.removeEventListener('pointerdown', onDown, true);
-        document.removeEventListener('focusout', onLeave, true);
-        document.removeEventListener('keydown', onKey, true);
-        clearInterval(watch);
+        detach();
         browser.runtime.onMessage.removeListener(onMsg);
         host.remove();
         w.__fdHtmlBar = false;
       }
     };
     browser.runtime.onMessage.addListener(onMsg);
+    /** Plus rien n'est écouté dans la page (fin de la capture, ou lien perdu avec l'extension). */
+    const detach = () => {
+      document.removeEventListener('click', onClick, true);
+      document.removeEventListener('input', onInput, true);
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('focusout', onLeave, true);
+      document.removeEventListener('keydown', onKey, true);
+      clearInterval(watch);
+      stopGone();
+    };
+    // Extension mise à jour pendant la capture : la barre, devenue sans effet, laisse la place à une carte
+    const stopGone = watchExtension(() => {
+      detach();
+      showGone(host, card, goneText(pages));
+    });
 
     // Au chargement : capture si la page suit un clic (ou au démarrage)
     // Code HTTP de la page (pages liées : une page introuvable de la série n'est pas capturée)

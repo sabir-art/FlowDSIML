@@ -1,3 +1,4 @@
+import { VIDEO_LOST_KEY } from '@/lib/videoDraft';
 import { browser } from 'wxt/browser';
 import { createIcons } from 'lucide';
 import type { RecordingStatus } from '@/lib/messages';
@@ -6,7 +7,7 @@ import { hasSession, sessionAlive } from '@/lib/popupData';
 import { ADD_KEY, attachFor, liveTarget, type AddTarget, type PendingAttach } from '@/lib/external';
 import { $, ICONS, send, show } from './base';
 import { createUnsentCard } from './nonEnvoye';
-import { checkPage, error } from './bandeau';
+import { checkPage, error, problem } from './bandeau';
 import { htmlVerdict, renderModes, setPreferred, syncHtmlRule } from './modes';
 import { syncAi } from './reglagesCapture';
 import { loadWorkspaces, spaces, workspace } from './espaces';
@@ -82,6 +83,11 @@ export async function render() {
   await Promise.all([loadFills(), syncHtmlRule(), loadDest(), syncAi()]);
   await syncAttach();
   await checkPage();
+  // Vidéo interrompue qui n'a pas pu être retrouvée : dit une fois, après les autres bandeaux (jamais de silence)
+  if ((await browser.storage.local.get(VIDEO_LOST_KEY))[VIDEO_LOST_KEY]) {
+    await browser.storage.local.remove(VIDEO_LOST_KEY);
+    problem({ text: strings.videoLost, tone: 'warn' });
+  }
   // Fin du rendu de l'accueil : la carte « capture non envoyée » garde le focus, quel que soit l'ordre des rendus
   unsent.keepFocus();
 }

@@ -132,7 +132,8 @@ export async function sendCaptures(
     const up = await supabase.storage
       .from('captures')
       .upload(path, blob, { contentType: 'image/webp', upsert: true });
-    if (up.error) throw up.error;
+    // Refus du stockage : l'écran dit de quelle étape il s'agit et son poids (D5, étape trop lourde)
+    if (up.error) throw Object.assign(up.error, { step: position + 1, bytes: blob.size });
     // L25-01 : page entière (animation de défilement), floutée par défaut sur tout le document
     let fullPage: Record<string, unknown> | null = null;
     if (c.full) {
@@ -141,7 +142,7 @@ export async function sendCaptures(
       const fu = await supabase.storage
         .from('captures')
         .upload(fpath, f.blob, { contentType: 'image/webp', upsert: true });
-      if (fu.error) throw fu.error;
+      if (fu.error) throw Object.assign(fu.error, { step: position + 1, bytes: f.blob.size });
       const scale = f.height / fullHeight(c.full.page);
       fullPage = {
         path: fpath,

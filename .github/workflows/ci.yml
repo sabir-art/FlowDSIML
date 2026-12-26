@@ -1840,6 +1840,30 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-colonne.e2e.cjs | tee /tmp/e2e-ext-html-colonne.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-colonne.log
+      - name: 'Tout va mal : extension mise à jour pendant une capture, la barre le dit et les étapes sont gardées'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/capture-extension-rechargee.e2e.cjs | tee /tmp/e2e-ext-capture-extension-rechargee.log
+          ! grep '^NOT OK' /tmp/e2e-ext-capture-extension-rechargee.log
+      - name: 'Tout va mal : vidéo interrompue (navigateur fermé en plein enregistrement), retrouvée et proposée au retour'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/video-interrompue.e2e.cjs | tee /tmp/e2e-ext-video-interrompue.log
+          ! grep '^NOT OK' /tmp/e2e-ext-video-interrompue.log
+      - name: 'Vidéo : une donnée personnelle visible avant le début, ou apparue pendant une pause, est suivie pour être floutée'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/video-donnee-des-le-debut.e2e.cjs | tee /tmp/e2e-ext-video-donnee-des-le-debut.log
+          ! grep '^NOT OK' /tmp/e2e-ext-video-donnee-des-le-debut.log
       - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
         if: always()
         env:
@@ -1986,6 +2010,40 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/listes-ancrage.e2e.cjs | tee /tmp/e2e-ext-listes.log
           ! grep '^NOT OK' /tmp/e2e-ext-listes.log
+      # Tout va mal : ces quatre e2e ouvrent l'éditeur sur le faux serveur après l'envoi (WXT_APP_URL, voir
+      # e2e/build-app-url.cjs) : ils tournent sur la construction reconstruite plus haut, avant celle de la boutique
+      - name: 'Tout va mal : envoi refusé (session expirée, droits retirés, limite d’étapes, envoi trop lourd, panne du serveur), cause dite et reprise'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/envoi-refus.e2e.cjs | tee /tmp/e2e-ext-envoi-refus.log
+          ! grep '^NOT OK' /tmp/e2e-ext-envoi-refus.log
+      - name: 'Tout va mal : droits retirés sur l’espace, « Choisir un autre espace » et envoi dans l’espace choisi'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/envoi-autre-espace.e2e.cjs | tee /tmp/e2e-ext-envoi-autre-espace.log
+          ! grep '^NOT OK' /tmp/e2e-ext-envoi-autre-espace.log
+      - name: 'Vérification des captures : « Retirer » une capture, « Annuler », dernière capture gardée'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/verif-retirer.e2e.cjs | tee /tmp/e2e-ext-verif-retirer.log
+          ! grep '^NOT OK' /tmp/e2e-ext-verif-retirer.log
+      - name: 'Tout va mal : limite d’étapes de l’offre connue avant l’envoi, compteur, refus en cours d’envoi'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/envoi-limite-etapes.e2e.cjs | tee /tmp/e2e-ext-envoi-limite-etapes.log
+          ! grep '^NOT OK' /tmp/e2e-ext-envoi-limite-etapes.log
       - name: 'Autorisations à la demande, construction de la boutique (r078 : un seul encart, accord, refus, « Capturer seulement cette page »)'
         if: always()
         env:

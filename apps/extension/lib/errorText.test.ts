@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { demoGone, errorText, sendFailure } from './errorText';
+import { demoGone, errorText, sendFailure, sendRefusal, tooBigStep } from './errorText';
 import { strings } from './i18n';
 
 /** Un texte affiché ne garde aucun mot technique anglais. */
@@ -46,7 +46,7 @@ describe('errorText (D5 : jamais un message technique tel quel)', () => {
     expect(errorText(raw, 'load').text).toBe(strings.errLoad);
     expect(errorText(raw, 'start').text).toBe(strings.errStart);
     expect(errorText(raw, 'capture').text).toBe(strings.errCapture);
-    expect(errorText('new row violates row-level security policy', 'send').text).toBe(strings.vrError);
+    expect(errorText('new row violates row-level security policy', 'send').text).toBe(strings.sendServer);
     for (const m of ['login', 'load', 'start', 'capture', 'send'] as const) {
       const e = errorText(raw, m);
       expect(french(`${e.title ?? ''} ${e.text}`)).toBe(true);
@@ -64,7 +64,7 @@ describe('recette UX 0.4.3', () => {
   it('envoi échoué faute de réseau : les captures sont gardées, on le dit (EXT-043-05)', () => {
     expect(errorText('Failed to fetch', 'send')).toEqual({ text: strings.sendOffline });
     expect(errorText('Failed to fetch', 'login').title).toBe(strings.errNetworkTitle);
-    expect(errorText('500 internal', 'send').text).toBe(strings.vrError);
+    expect(errorText('500 internal', 'send').text).toBe(strings.sendServer);
   });
   it('sendFailure : réseau ou serveur, pour les écrans à une phrase', () => {
     expect(sendFailure(new TypeError('Failed to fetch'), 'serveur')).toBe(strings.sendOffline);
@@ -114,5 +114,60 @@ describe('lot 23 : rien de technique dans la console d’une construction de la 
     expect(log).not.toHaveBeenCalled();
     debug.mockRestore();
     log.mockRestore();
+  });
+});
+
+describe('sendRefusal : refus du serveur que réessayer ne règle pas', () => {
+  it('session expirée : dit où se reconnecter, à la base, au stockage et à la fonction', () => {
+    expect(sendRefusal({ code: 'PGRST301', message: 'JWT expired' })).toBe(strings.sendSession);
+    expect(sendRefusal({ statusCode: '403', message: 'jwt expired' })).toBe(strings.sendSession);
+    expect(sendRefusal(new Error('Non connecté'))).toBe(strings.sendSession);
+    expect(errorText('JWT expired', 'send').text).toBe(strings.sendSession);
+  });
+  it('droits retirés ou espace supprimé', () => {
+    const rls = { code: '42501', message: 'new row violates row-level security policy for table "demos"' };
+    expect(sendRefusal(rls, 'Acme')).toBe(
+      `${strings.sendForbidden.replace('{space}', 'Acme')} ${strings.sendForbiddenAsk}`,
+    );
+    // Nom de l'espace inconnu sur ce navigateur : « cet espace »
+    expect(sendRefusal(new Error('FORBIDDEN'))).toBe(
+      `${strings.sendForbiddenUnnamed} ${strings.sendForbiddenAsk}`,
+    );
+  });
+  it('limite d’étapes de l’offre (P0001, comme une démo introuvable : le message tranche)', () => {
+    expect(sendRefusal({ code: 'P0001', message: 'PLAN_LIMIT:steps_per_demo' })).toBe(strings.sendPlanSteps);
+  });
+  it('envoi trop lourd : stockage (413) ou page refusée par le serveur', () => {
+    const big = { statusCode: '413', message: 'The object exceeded the maximum allowed size' };
+    expect(sendRefusal(big)).toBe(strings.sendTooBig);
+    expect(sendRefusal(new Error('TOO_BIG'))).toBe(strings.sendTooBig);
+  });
+  it('étape trop lourde nommée par l’envoi : son numéro, et son poids quand il est connu (D5)', () => {
+    const big = { statusCode: '413', message: 'The object exceeded the maximum allowed size' };
+    expect(tooBigStep({ ...big, step: 3, bytes: 12.4 * 1024 * 1024 })).toEqual({
+      step: 3,
+      text: 'L’étape 3 est trop lourde pour être envoyée (12\u00a0Mo). Supprimez-la, puis renvoyez\u00a0: les autres étapes restent dans ce navigateur.',
+    });
+    expect(tooBigStep({ ...big, step: 1 })?.text).toContain(
+      'L’étape 1 est trop lourde pour être envoyée. Supprimez-la',
+    );
+    expect(tooBigStep({ ...big, step: 2, bytes: 4000 })?.text).toContain(
+      'L’étape 2 est trop lourde pour être envoyée. Supprimez-la',
+    );
+    expect(tooBigStep(big)).toBeNull();
+    expect(tooBigStep({ message: 'Internal Server Error', step: 2 })).toBeNull();
+  });
+  it('coupure de réseau ou panne du serveur : pas un refus, réessayer a un sens', () => {
+    expect(sendRefusal(new TypeError('Failed to fetch'))).toBeNull();
+    expect(sendRefusal({ message: 'Internal Server Error' })).toBeNull();
+    expect(sendFailure({ message: 'Internal Server Error' }, 'serveur')).toBe('serveur');
+  });
+  it('sendFailure rend la cause du refus, même pour un ajout quand la session a expiré', () => {
+    expect(sendFailure({ code: 'P0001', message: 'PLAN_LIMIT:steps_per_demo' }, 'serveur')).toBe(
+      strings.sendPlanSteps,
+    );
+    expect(sendFailure({ statusCode: '403', message: 'jwt expired' }, 'serveur', true)).toBe(
+      strings.sendSession,
+    );
   });
 });

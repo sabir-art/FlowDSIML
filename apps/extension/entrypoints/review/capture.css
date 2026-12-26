@@ -16,6 +16,33 @@
 .rv-cap:last-child {
   border-bottom: 0;
 }
+/* « Retirer » : à droite de la ligne, après le choix du cadre */
+.rv-cap__rm {
+  flex: none;
+}
+.rv-cap__rm[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* « Capture 3 retirée · Annuler » : au-dessus du pied, au centre */
+.rv-cap-toast {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: 88px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 12px;
+  background: var(--fd-color-text);
+  color: var(--fd-color-surface);
+  box-shadow: var(--fd-shadow-lg);
+}
+.rv-cap-toast[hidden] {
+  display: none;
+}
 .rv-cap__n {
   width: 24px;
   flex: none;

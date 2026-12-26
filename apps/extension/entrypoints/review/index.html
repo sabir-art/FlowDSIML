@@ -20,7 +20,11 @@
       <div id="summary" class="rv-alert" role="alert" hidden></div>
       <div id="error" class="rv-alert rv-alert--error" role="alert" hidden>
         <i data-lucide="circle-alert"></i><span id="error-text"></span>
+        <button id="error-act" class="btn btn-sm" type="button" hidden></button>
       </div>
+      <div id="back" class="rv-alert rv-alert--info" role="status" hidden></div>
+      <!-- D4 : la capture dépasse la limite d'étapes de l'offre ; « Envoyer » attend le bon compte -->
+      <div id="limit" class="rv-alert rv-alert--warning" role="alert" hidden></div>
       <main id="main" class="rv-main" aria-busy="true">
         <nav class="rv-rail" id="rail-wrap">
           <h2 class="sr-only" id="rail-title"></h2>
@@ -52,8 +56,13 @@
         </div>
         <ol id="caps-list"></ol>
       </section>
+      <!-- « Capture 3 retirée · Annuler » : 6 s, puis le retrait est acquis -->
+      <div id="rm-toast" class="rv-cap-toast" role="status" hidden>
+        <span></span><button class="btn btn-sm" type="button"></button>
+      </div>
       <footer class="rv-foot">
         <p class="rv-privacy"><i data-lucide="lock"></i><span id="privacy"></span></p>
+        <span id="limit-left" class="muted" role="status"></span>
         <button id="cancel" class="btn" type="button"></button>
         <button id="send" class="btn btn-primary" type="button">
           <i data-lucide="send"></i><span id="send-text"></span>

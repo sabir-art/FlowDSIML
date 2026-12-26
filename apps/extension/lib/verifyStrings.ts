@@ -245,7 +245,6 @@ const fr = {
   preparing: 'Préparation…',
   preparingSend: 'Préparation de l’envoi…',
   sent: 'Envoyé. Ouverture de l’éditeur…',
-  sendError: 'L’envoi a échoué. Réessayez.',
   nothing: 'Aucune page à vérifier.',
   noPageLeft: 'Il ne reste aucune page à envoyer.',
   cancel: 'Annuler',

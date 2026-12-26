@@ -117,9 +117,21 @@ export default defineContentScript({
     }
     function flush() {
       if (!metas.length && !samples.length) return;
-      void send({ type: 'fd:video-track', live: LIVE, metas, samples });
+      const sentMetas = metas;
+      const sentSamples = samples;
       metas = [];
       samples = [];
+      void send({ type: 'fd:video-track', live: LIVE, metas: sentMetas, samples: sentSamples }).then(
+        (kept) => {
+          // Relevé refusé (décompte, pause) ou perdu : rien n'est tenu pour transmis. Sinon une donnée qui ne
+          // bouge plus ne serait jamais renvoyée, et la vidéo partirait sans son flou. Le prochain passage la
+          // renvoie, datée de ce moment-là
+          if (kept === true) return;
+          // Les descriptions repartent avec le prochain relevé (une position sans sa description serait ignorée)
+          metas = [...sentMetas, ...metas];
+          for (const x of sentSamples) lastSent.delete(x.id);
+        },
+      );
     }
     let sampling = 0;
     const loop = () => {

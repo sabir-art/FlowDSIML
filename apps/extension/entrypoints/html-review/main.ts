@@ -6,7 +6,12 @@ import '@flowdsiml/ui/modal.css';
 import './style.css';
 import { browser } from 'wxt/browser';
 import { strings, tr } from '@/lib/i18n';
-import { sendFailure } from '@/lib/errorText';
+import { refusalKind, refusalText, sendFailure } from '@/lib/errorText';
+import { canMove, moveCapture, openReconnect, spaceName, watchReconnect } from '@/lib/sendRecover';
+import { openSpacePicker, otherSpaces, type OtherSpace } from '@/lib/spacePicker';
+import { htmlCaptureSetting } from '@/lib/popupData';
+import { loadHtmlPlan } from '@/lib/sendPlan';
+import { limitLeft, limitReached, limitText, stepLimit, stepsInDemo, stepsOver } from '@/lib/stepLimit';
 import { normUrl, reasonsOf, siteSummary } from '@/lib/linkedPages';
 import type { Series } from '@/lib/linkedSeries';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
@@ -46,6 +51,8 @@ import {
   intlLocale,
   liveHolds,
   stillHidden,
+  htmlCaptureVerdict,
+  parseHtmlCapture,
 } from '@flowdsiml/core';
 import { APP_URL } from '@/lib/config';
 import { htmlStore, type PendingHtmlPage } from '@/lib/htmlStore';
@@ -1009,7 +1016,9 @@ function renderAll() {
   const na = notAddedSection();
   if (na) kids.splice(kids.indexOf(views.get('pages')?.root as HTMLElement) + 1, 0, na);
   $('groups').replaceChildren(...kids);
-  $<HTMLButtonElement>('send').disabled = sent || !active().some((p) => !p.tooBig);
+  syncLimit();
+  $<HTMLButtonElement>('send').disabled =
+    sent || waitingSpace || overLimit || !active().some((p) => !p.tooBig);
 }
 
 /** Après « Garder » ou « Retirer » : le groupe et le bilan, le focus reste sur le bouton de la ligne. */
@@ -1098,10 +1107,47 @@ function removePage(p: PendingHtmlPage) {
   else $('main').focus();
 }
 
-function alertMsg(msg: string | null) {
-  $('alert').textContent = msg ?? '';
-  $('alert').hidden = !msg;
+/**
+ * Bandeau du haut. `act` : bouton d'action à la suite du texte (« Se reconnecter ») ; `info` : un fait, pas une
+ * erreur (« Vous êtes reconnecté. »), annoncé sans urgence.
+ */
+function alertMsg(msg: string | null, o: { act?: { label: string; run: () => void }; info?: boolean } = {}) {
+  const box = $('alert');
+  box.replaceChildren(msg ?? '');
+  if (msg && o.act) {
+    const b = h('button', { type: 'button', class: 'bt' }, o.act.label);
+    b.addEventListener('click', o.act.run);
+    box.append(b);
+  }
+  box.classList.toggle('is-info', !!o.info);
+  box.setAttribute('role', o.info ? 'status' : 'alert');
+  box.hidden = !msg;
 }
+/** D2 : arrête l'attente du retour de la personne, après « Se reconnecter ». */
+let stopBack: () => void = () => undefined;
+// ===== D4 : limite d'étapes par démo de l'offre, connue avant l'envoi (lib/stepLimit.ts) =====
+let limitMax: number | null = null;
+/** Étapes déjà dans la démo visée par un ajout. */
+let limitExisting = 0;
+let overLimit = false;
+/** Bandeau et compteur selon le dépassement ; à chaque page retirée ou remise, le compte se met à jour. */
+function syncLimit() {
+  const adding = active().length;
+  const over = stepsOver(limitMax, limitExisting, adding);
+  overLimit = over > 0;
+  $('limit').hidden = !over;
+  $('limit').textContent = over && limitMax !== null ? limitText(limitMax, limitExisting, adding) : '';
+  $('limit-left').textContent = over ? limitLeft(over) : '';
+  if (over) $('send').setAttribute('aria-describedby', 'limit');
+  else if ($('send').getAttribute('aria-describedby') === 'limit')
+    $('send').removeAttribute('aria-describedby');
+}
+
+/**
+ * D3 et EC-01 : « Envoyer » attend le choix d'un autre espace, ou le retour de la connexion (un nouveau rendu de
+ * la liste ne le réactive pas).
+ */
+let waitingSpace = false;
 
 // ---------- Type ----------
 let kind: HtmlDemoKind = 'guided';
@@ -1301,6 +1347,60 @@ async function main() {
     return;
   }
 
+  /** D4 : limite de l'espace visé, et étapes de la démo complétée. Illisible : aucun contrôle ici. */
+  const loadLimit = async () => {
+    limitMax = await stepLimit(target.workspaceId);
+    const demo = target.addTo?.demoId ?? target.appendTo ?? null;
+    limitExisting = limitMax !== null && demo ? await stepsInDemo(demo) : 0;
+    renderAll();
+  };
+  void loadLimit();
+
+  /**
+   * D3 : « Envoyer » attend le choix d'un autre espace. `text` : le refus, ou la règle « Captures HTML » de
+   * l'espace choisi quand elle interdit cette capture. L'espace choisi, l'écran dit où la démo sera créée.
+   */
+  const pickSpace = (text: string, others: OtherSpace[]) => {
+    waitingSpace = true;
+    send.disabled = true;
+    send.setAttribute('aria-describedby', 'alert');
+    alertMsg(text, {
+      act: {
+        label: strings.sendPickSpace,
+        run: () =>
+          openSpacePicker($('alert').querySelector('button')!, others, (space) => {
+            void (async () => {
+              // Règle « Captures HTML » de l'espace choisi, comme au popup : dite avant l'envoi
+              const rule = parseHtmlCapture(await htmlCaptureSetting(space.id));
+              const refused = pages
+                .map((p) => ({ host: hostOf(p.url), verdict: htmlCaptureVerdict(rule, hostOf(p.url)) }))
+                .find((v) => v.verdict !== 'ok');
+              if (refused) {
+                const rest = others.filter((w) => w.id !== space.id);
+                const what = (
+                  refused.verdict === 'disabled' ? strings.sendHtmlOffSpace : strings.sendHtmlOffDomain
+                )
+                  .replace('{space}', space.name)
+                  .replace('{domain}', refused.host);
+                // « Choisissez un autre espace. » seulement s'il en existe un autre
+                const why = `${what} ${rest.length ? strings.sendHtmlOffPick : strings.sendHtmlOffAsk}`;
+                return rest.length ? pickSpace(why, rest) : alertMsg(why);
+              }
+              await moveCapture('html', space.id);
+              target.workspaceId = space.id;
+              target.folderId = null;
+              void loadLimit();
+              alertMsg(strings.sendMoved.replace('{space}', space.name), { info: true });
+              send.textContent = strings.sendInSpace.replace('{space}', space.name);
+              waitingSpace = false;
+              send.removeAttribute('aria-describedby');
+              send.disabled = false;
+            })();
+          }),
+      },
+    });
+  };
+
   // Titre : celui donné au départ, sinon « Capture du 23 nov. 2026 »
   const given = target.title && target.title !== 'Nouvelle démo' ? target.title : '';
   const date = new Date().toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -1423,6 +1523,7 @@ async function main() {
     busy(true);
     hideToast();
     alertMsg(null);
+    stopBack();
     try {
       // r013 : l'app qui montre la capture sait que l'envoi est en cours, coupé, ou fini
       await markSending();
@@ -1499,7 +1600,47 @@ async function main() {
       await markStopped();
       busy(false);
       $('progress').textContent = '';
-      alertMsg(sendFailure(err, s.sendError, !!target.appendTo));
+      // Refus que réessayer ne règle pas (session, droits, limite, poids) : sa cause, les captures restent.
+      // D2 : session expirée, « Se reconnecter » ouvre la connexion ; au retour, l'écran propose de reprendre.
+      // D6 : panne du serveur, réessayer peut marcher : le bouton le dit
+      const offline = navigator.onLine === false;
+      const kind = offline ? null : refusalKind(err);
+      // D3 : droits retirés sur l'espace d'une nouvelle démo pas encore créée : elle peut aller dans un autre
+      const movable = kind === 'forbidden' && !target.appendTo && !target.addTo && (await canMove('html'));
+      const others = movable ? await otherSpaces(target.workspaceId) : [];
+      const space = await spaceName(target.workspaceId);
+      // D4, refus en cours d'envoi : ce qui est déjà dans la démo, ce qui reste ici, et « Ouvrir la démo »
+      const plan = kind === 'planSteps' ? await loadHtmlPlan(batch.map((p) => p.order)) : null;
+      const arrived = plan?.done.length ?? 0;
+      const text = others.length
+        ? refusalText('forbidden', space, false)
+        : arrived > 0
+          ? limitReached(arrived, batch.length)
+          : sendFailure(err, strings.sendServer, !!target.appendTo, space);
+      send.textContent = text === strings.sendServer ? strings.sendRetry : s.send;
+      if (kind === 'session') {
+        alertMsg(text, { act: { label: strings.sendReconnect, run: () => void openReconnect() } });
+        // EC-01 : l'envoi échouerait à coup sûr ; inactif, avec la raison, jusqu'au retour de la connexion
+        waitingSpace = true;
+        send.disabled = true;
+        send.setAttribute('aria-describedby', 'alert');
+        stopBack = watchReconnect(() => {
+          alertMsg(strings.sendReconnected, { info: true });
+          send.textContent = strings.sendResume;
+          waitingSpace = false;
+          send.removeAttribute('aria-describedby');
+          send.disabled = false;
+        });
+      } else if (others.length) pickSpace(text, others);
+      else if (arrived > 0 && plan)
+        alertMsg(text, {
+          act: {
+            label: strings.limitOpenDemo,
+            run: () =>
+              void browser.tabs.create({ url: `${APP_URL.replace(/\/$/, '')}/#/demos/${plan.demoId}/edit` }),
+          },
+        });
+      else alertMsg(text);
     }
   });
 

@@ -16,6 +16,8 @@
     <main id="main" class="vw" tabindex="-1">
       <div id="srv" class="srv" role="status" hidden></div>
       <div id="alert" class="alert" role="alert" hidden></div>
+      <!-- D4 : la capture dépasse la limite d'étapes de l'offre ; « Envoyer » attend le bon compte -->
+      <div id="limit" class="alert is-warn" role="alert" hidden></div>
       <div>
         <h1 id="h1"></h1>
         <p class="mu intro" id="intro"></p>
@@ -41,6 +43,7 @@
       <div>
         <button type="button" class="bt dg" id="delete"></button>
         <span class="sp"></span>
+        <span id="limit-left" class="mu" role="status"></span>
         <span id="progress" class="mu" role="status"></span>
         <button type="button" class="bt pr send" id="send" disabled></button>
       </div>

@@ -2,6 +2,7 @@ import { browser } from 'wxt/browser';
 import { Building2, Check } from 'lucide';
 import { strings } from '@/lib/i18n';
 import { currentUser, memberWorkspaces, memberships, reportExtension } from '@/lib/popupData';
+import { rememberSpaces } from '@/lib/sendRecover';
 import { $, show } from './base';
 import { createSelect, icon, type Option } from './ui';
 import { error, problem } from './bandeau';
@@ -36,6 +37,8 @@ export async function loadWorkspaces() {
     }
   }
   spaces = next;
+  // D3 : nom des espaces gardé pour les écrans de vérification (droits retirés : la base ne le rend plus)
+  void rememberSpaces(next);
   const opts: Option[] = spaces
     .filter((w) => canCapture(w.role))
     .map((w) => ({ value: w.id, label: w.name }));

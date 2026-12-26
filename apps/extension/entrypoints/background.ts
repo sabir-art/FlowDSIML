@@ -1,3 +1,4 @@
+import { recoverVideo } from '@/lib/videoDraft';
 import { isLive } from '@/lib/live';
 import { receiveLive } from '@/lib/liveFlow';
 import { clearHtmlPlan, clearPlan, clearVideoPlan } from '@/lib/sendPlan';
@@ -1253,9 +1254,12 @@ export default defineBackground(() => {
     if (m.type === 'fd:cancel') return cancel();
     // Capture gardée, pas encore envoyée : la retrouver, rouvrir sa vérification, la supprimer
     if (p.type === 'fd:unsent')
-      return getState().then(async (s) =>
-        s.recording ? null : ((await findUnsent()) ?? ((await otherUnsent()) ? { other: true } : null)),
-      );
+      return getState().then(async (s) => {
+        if (s.recording) return null;
+        // Vidéo interrompue avant « Terminer » (navigateur fermé, extension mise à jour) : retrouvée ici
+        await recoverVideo().catch(() => undefined);
+        return (await findUnsent()) ?? ((await otherUnsent()) ? { other: true } : null);
+      });
     if (p.type === 'fd:unsent-resume') return resumeUnsent();
     if (p.type === 'fd:unsent-discard') return discardUnsent().then(() => true);
     return undefined;

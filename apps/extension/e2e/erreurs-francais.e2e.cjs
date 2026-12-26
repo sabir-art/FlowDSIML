@@ -9,8 +9,10 @@
  *  5. démarrage refusé par Chrome (message « activeTab » en anglais) : bandeau « Cette page ne peut pas être
  *     capturée », role=alert ;
  *  6. dernière erreur du service en anglais, lue à l'ouverture du popup : phrase française ;
- *  7. vérification des captures : le serveur refuse l'envoi (message en anglais) : « L'envoi a échoué.
- *     Réessayez. », icône circle-alert, role=alert, « Flouter et envoyer » redevient disponible, les captures restent.
+ *  7. vérification des captures : le serveur refuse l'envoi faute de droits (message en anglais) : la phrase
+ *     française dit la cause (docs/ux/specs/extension-echecs.md, D3 ; avant : « L'envoi a échoué. Réessayez. »,
+ *     faux puisque réessayer n'y change rien), icône circle-alert, role=alert, « Flouter et envoyer » redevient
+ *     disponible, les captures restent.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -206,7 +208,9 @@ const ENGLISH =
   await review.waitForSelector('#error:not([hidden])', { timeout: 30000 });
   const said = (await review.locator('#error').innerText()).trim();
   ok(
-    said === 'L’envoi a échoué. Réessayez.' &&
+    /^Vous ne pouvez plus créer de démo dans l’espace «\sAcme\s»\. Rien n’a été envoyé\s: vos captures restent dans ce navigateur\. Demandez l’accès à un administrateur de l’espace, puis renvoyez\.$/.test(
+      said,
+    ) &&
       !ENGLISH.test(said) &&
       !/row-level|policy/i.test(said) &&
       (await review.locator('#error').getAttribute('role')) === 'alert' &&
