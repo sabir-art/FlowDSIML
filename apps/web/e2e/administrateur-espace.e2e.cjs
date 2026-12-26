@@ -397,7 +397,8 @@ const plain = (x) =>
     ['un Sandbox publié ailleurs', 3, true, 'Publiées · 2'],
   ]) {
     const { ctx, page } = await ouvre('/', publiees(limite, ailleurs));
-    const pastille = page.locator('.list-toolbar .fd-segmented button', { hasText: 'Publiées' });
+    // Le squelette a la même barre, boutons désactivés : c'est celle de la page chargée qui est lue
+    const pastille = page.locator('.list-toolbar .fd-segmented button:enabled', { hasText: 'Publiées' });
     await pastille.waitFor();
     const lu = await page
       .waitForFunction(

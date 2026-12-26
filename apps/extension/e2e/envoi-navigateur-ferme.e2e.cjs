@@ -76,6 +76,9 @@ async function capturer(s, clics, terminer) {
   const { ctx, popup } = s;
   const page = await ctx.newPage();
   await page.goto(`${SITE}/catalogue`);
+  // Le popup choisit son écran après une lecture asynchrone de la session : on attend qu'il en montre un
+  // (connexion ou accueil) avant de regarder lequel, sinon une lecture trop tôt saute la connexion
+  await popup.waitForSelector('#login:not([hidden]), #setup:not([hidden])');
   if (await popup.locator('#login').isVisible()) {
     await popup.fill('#email', 'a@b.c');
     await popup.fill('#password', 'x');

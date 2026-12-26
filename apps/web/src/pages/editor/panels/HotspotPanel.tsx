@@ -6,6 +6,7 @@ import { asSettings, type HotspotRow, type Selection, freeSpotlightOf } from '..
 import { useVarCatalog } from '../../../lib/varCatalog';
 import { Switch } from '@flowdsiml/ui';
 import { Section, SectionTitle } from '../../../components/inspector/Inspector';
+import { backToHotspot } from '../focusTitle';
 import { BubblePreview, BubbleRows } from './StepBubble';
 import { SHOW_SOON } from '../../../lib/bientot';
 
@@ -39,7 +40,7 @@ export function HotspotPanel({
   const index = step ? editor.steps.indexOf(step) : 0;
 
   return (
-    <div className="hs-panel">
+    <div className="hs-panel" onKeyDown={(e) => backToHotspot(e, hotspot.id)}>
       {/* INSPECTOR-01 v1.1 (Position sérielle) : l'aperçu de la bulle en tête, modifiable sur place */}
       {step && (
         <Section title={t('editor.bubble.title')} className="st-bubble-sec">

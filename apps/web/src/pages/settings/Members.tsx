@@ -78,6 +78,14 @@ export function Members() {
   );
   // AD-09 : membre à qui la propriété va être transférée (fenêtre ouverte)
   const [heir, setHeir] = useState<{ user_id: string; name: string } | null>(null);
+  // Transfert fait et fenêtre refermée : le menu de cette ligne n'existe plus, le focus va à celui de la mienne
+  // (« Quitter »). Avant la fermeture, la page est inerte et le focus serait perdu.
+  const transferred = useRef(false);
+  useEffect(() => {
+    if (heir || !transferred.current) return;
+    transferred.current = false;
+    document.querySelector<HTMLElement>('.st-team tr[data-me] .menu-trigger')?.focus();
+  }, [heir]);
   const toast = useToast();
   const { error, run } = useAction();
   const ws = current!;
@@ -453,10 +461,7 @@ export function Members() {
             await reloadWs();
             await load();
             toast(t('members.transferDone', { name: heir.name }));
-            // Le menu de cette ligne n'existe plus : le focus va à celui de la mienne (« Quitter »)
-            requestAnimationFrame(() =>
-              document.querySelector<HTMLElement>('.st-team tr[data-me] .menu-trigger')?.focus(),
-            );
+            transferred.current = true;
           }}
         />
       )}

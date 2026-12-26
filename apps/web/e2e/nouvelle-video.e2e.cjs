@@ -322,6 +322,8 @@ const SHOTS = process.env.SHOTS_DIR;
     state.tus = null;
     state.tusGate = new Promise(() => {});
     const n = state.tables.demos.length;
+    const titre2 = win2.getByLabel('Titre de la démo (facultatif)');
+    await titre2.fill('Accueil des usagers');
     await win2.locator('.nd-vz input[type=file]').setInputFiles({
       name: 'essai.mp4',
       mimeType: 'video/mp4',
@@ -329,6 +331,10 @@ const SHOTS = process.env.SHOTS_DIR;
     });
     await win2.getByRole('progressbar').waitFor();
     await until(() => state.tables.demos.length === n + 1);
+    ok(
+      state.tables.demos.at(-1).title === 'Accueil des usagers' && (await titre2.isDisabled()),
+      `${tag} CR-04 : le titre écrit remplace le nom du fichier, figé pendant l’envoi`,
+    );
     await win2.getByRole('button', { name: 'Retour' }).click();
     const stop2 = page.getByRole('dialog', { name: 'Arrêter l’envoi ?' });
     await stop2.waitFor();
@@ -389,6 +395,10 @@ const SHOTS = process.env.SHOTS_DIR;
       await win3.getByRole('button', { name: 'Continuer' }).click();
     }
     await win3.getByRole('heading', { name: 'Nouvelle démo vidéo' }).waitFor();
+    // Même fenêtre : le titre écrit plus haut est gardé après « Arrêter » ; vidé, le nom du fichier reprend
+    const titre3 = win3.getByLabel('Titre de la démo (facultatif)');
+    ok((await titre3.inputValue()) === 'Accueil des usagers', `${tag} CR-04 : titre gardé après « Arrêter »`);
+    await titre3.fill('');
     await win3.locator('.nd-vz input[type=file]').setInputFiles({
       name: 'accueil-son.webm',
       mimeType: 'video/webm',

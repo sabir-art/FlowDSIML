@@ -64,3 +64,13 @@
     U+0020-007E, U+00A0-00FF, U+0152-0153, U+0178, U+2011, U+2013-2014, U+2018-201A, U+201C-201E, U+2022,
     U+2026, U+2039-203A, U+202F, U+20AC, U+2122, U+2190-2193, U+2212, U+221E;
 }
+/* VT-06 : l'espace fine insécable (U+202F, dans les « » et devant ; ! ?) manque à la police : le navigateur mettait 0,087 em, invisible.
+   Police de ce seul caractère, 0,2 em, faite pour TutoClick (304 octets, dans la feuille : aucune requête). Mêmes graisses que les autres : sinon le navigateur ne garderait qu'elle. */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 200 800;
+  src: url('data:font/woff2;base64,d09GMgABAAAAAAEwAAoAAAAAAnAAAADpAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAoYNgE2AiQDBgsGAAQgBWwHIBvVAQAuBpyyD7WKnfvk5P5Gv+mEonj++ft+a997/jDWzA+zYdIowEATztJm5C9UWGJPNyeYipi6oRiKiAwRzjk/T16ekyKrz2Bp+KfHLaQo4QATbYsSKbC2gDTS70Anu95wtRanyOXg9Ipul1cTxeUzcJ8M52q1HZWM+QFwoA0dx9vgWBlQShjOxxEX/yYAGigEhQmgQKjVarK8AoIgvL8s9j7v/R/+Hnu2u8J3g66BMEPZuaL+FiLdkwiaEtAAAFDuBMQKAc3MSpdaiFOH9Wi2zh5utq2Vv436deY5UgHxZGzgoH1LulgAAA==')
+    format('woff2');
+  unicode-range: U+202F;
+}

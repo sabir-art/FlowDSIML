@@ -32,6 +32,7 @@ export function VideoImportZone({
   ws,
   userId,
   folderId,
+  title,
   onBusy,
   onStopRequest,
   onCreated,
@@ -40,6 +41,8 @@ export function VideoImportZone({
   ws: string;
   userId: string;
   folderId: string | null;
+  /** CR-04 : titre choisi dans « Nouvelle démo » ; vide : le nom du fichier. */
+  title: string;
   /** Vrai pendant l'envoi : la fenêtre demande confirmation avant de se fermer. */
   onBusy: (busy: boolean) => void;
   /** « Arrêter l'envoi » dans la zone : même confirmation que pour quitter la fenêtre. */
@@ -123,6 +126,7 @@ export function VideoImportZone({
         workspaceId: ws,
         userId,
         folderId,
+        title,
         file,
         durationMs: meta!.durationMs,
         onProgress: (sent, total) =>

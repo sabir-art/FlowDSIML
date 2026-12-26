@@ -13,6 +13,10 @@ for essai in 1 2 3; do
   # Une installation coupée peut laisser apt en route et son verrou posé
   sudo pkill -x apt-get || true
   sudo dpkg --configure -a || true
+  # Miroir Azure lent (26/12 : quelques dizaines de Ko/s, trois essais perdus) : les essais suivants passent par Ubuntu
+  if [ -f /etc/apt/apt-mirrors.txt ] && grep -v azure /etc/apt/apt-mirrors.txt | grep -q '^http'; then
+    sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt
+  fi
 done
 echo "::error::Installation de $navigateur : trois essais sans résultat"
 exit 1

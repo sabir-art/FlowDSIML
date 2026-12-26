@@ -7,6 +7,7 @@
  *  4. écran de peu de mots (graphiques), page vide ;
  *  5. la page marche, puis se vide après un clic du visiteur ;
  *  7. une erreur remplace l'écran au démarrage ;
+ * 11. l'application démarre sur sa propre page d'erreur, copie fixe de peu de mots comprise ;
  *  8. un clic attend un script du site absent de la capture : ni écran figé, ni blanc ;
  * 10. l'application n'a pas démarré (script du site absent) : un bouton sans effet donne la copie fixe ; témoins : un
  *     bouton qui réagit, ou une page à laquelle rien ne manque, restent vivants ;
@@ -196,6 +197,22 @@ const attend = async (p, voulu, ms) => {
     `setTimeout(function () { document.getElementById('app').innerHTML = '<h1>Something went wrong</h1><p>Reload the application</p>'; }, 1500);`,
     page(ECRAN),
     'copie fixe',
+  );
+  const ERREUR = `document.getElementById('app').innerHTML = '<h1>500</h1><p>Oops! Something went wrong</p><button>Go back</button>';`;
+  await cas(
+    '11. page d’erreur de l’application au démarrage',
+    ERREUR,
+    page('<div id="app"></div>'),
+    'copie fixe',
+  );
+  await cas(
+    '11. page d’erreur, copie fixe de peu de mots',
+    ERREUR,
+    page('<div id="app"></div>'),
+    'copie fixe',
+    {
+      fixe: '<!doctype html><html><body><div id="app"><p id="texte">Ventes 2026</p><svg width="400" height="200"><rect width="400" height="200"/></svg></div><i id="fixe"></i></body></html>',
+    },
   );
   const demande = (u) =>
     `var s = document.createElement('script'); s.src = '${u}'; document.head.appendChild(s);`;

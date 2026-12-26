@@ -5,7 +5,15 @@ import { useTranslation } from 'react-i18next';
 import { completionRate, computeFunnel, countTrend, rateTrend, toCsv } from '@flowdsiml/core';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { Alert, Button, Card, EmptyState } from '@flowdsiml/ui';
-import { analyticsSeries, demoAnalytics, demoById, stepTitles, versionManifest } from './api';
+import {
+  analyticsSeries,
+  demoAnalytics,
+  demoById,
+  firstPublication,
+  stepTitles,
+  versionManifest,
+} from './api';
+import { publicationDay, tooNewToCompare } from './firstPub';
 import { errorMessage } from '../../lib/errors';
 import { downloadText } from '../../lib/download';
 import { Funnel } from '../../components/charts';
@@ -21,7 +29,7 @@ import {
   type KpiItem,
   type Series,
 } from '../../components/kpi/KpiTabs';
-import { formatNumber } from '../../lib/format';
+import { formatDate, formatNumber } from '../../lib/format';
 import { Loading } from '../../components/guards';
 import { ChoiceList } from '../../components/ChoiceList';
 
@@ -47,6 +55,8 @@ export function DemoAnalyticsPage() {
   const [steps, setSteps] = useState<Pick<Tables<'steps'>, 'id' | 'title'>[]>([]);
   const [data, setData] = useState<Analytics | null>(null);
   const [prev, setPrev] = useState<Analytics | null>(null);
+  // CR-03 : première publication (date ISO) ; null : jamais publiée, ou inconnue
+  const [firstPub, setFirstPub] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   // L47 : l'indicateur actif est gardé dans l'adresse (?indicateur=)
   const [params, setParams] = useSearchParams();
@@ -99,15 +109,22 @@ export function DemoAnalyticsPage() {
     const from = new Date(Date.now() - days * 86400_000).toISOString();
     // A1 : même durée, période précédente, pour les variations
     const prevFrom = new Date(Date.now() - 2 * days * 86400_000).toISOString();
-    void demoAnalytics({ p_demo: demoId, p_from: prevFrom, p_to: from }).then(({ data: r }) =>
-      setPrev((r as unknown as Analytics) ?? null),
-    );
-    void demoAnalytics({ p_demo: demoId, p_from: from, p_to: new Date().toISOString() }).then(
-      ({ data: r, error: e }) => {
-        if (e) setError(errorMessage(t, e));
-        else setData(r as unknown as Analytics);
-      },
-    );
+    // Les trois réponses arrivent ensemble à l'écran : un écart ne se montre pas pour disparaître ensuite (CR-03)
+    let live = true;
+    void Promise.all([
+      demoAnalytics({ p_demo: demoId, p_from: from, p_to: new Date().toISOString() }),
+      demoAnalytics({ p_demo: demoId, p_from: prevFrom, p_to: from }),
+      firstPublication(demoId),
+    ]).then(([cur, before, first]) => {
+      if (!live) return;
+      setPrev((before.data as unknown as Analytics) ?? null);
+      setFirstPub(first.data?.published_at ?? null);
+      if (cur.error) setError(errorMessage(t, cur.error));
+      else setData(cur.data as unknown as Analytics);
+    });
+    return () => {
+      live = false;
+    };
   }, [demoId, days, t]);
 
   if (!demo) return <Loading />;
@@ -120,7 +137,14 @@ export function DemoAnalyticsPage() {
   );
   const none = { kind: 'none' } as const;
   const rate = data ? completionRate(data.visitors, data.completions) : 0;
-  const items: KpiItem[] = data
+  // CR-03 : pas de comparaison avec une période où la démo n'était pas encore en ligne du premier au dernier jour
+  const tooNew = tooNewToCompare(firstPub, days);
+  const note = tooNew
+    ? t('kpi.publishedOn', { date: formatDate(firstPub, { day: 'numeric', month: 'short' }) })
+    : undefined;
+  // Aucune vue, ni avant : l'état vide remplace quatre zéros et une courbe plate
+  const empty = !!data && data.views === 0 && data.leads === 0 && (tooNew || !prev?.views);
+  const raw: KpiItem[] = data
     ? [
         {
           key: 'views',
@@ -150,6 +174,7 @@ export function DemoAnalyticsPage() {
         },
       ]
     : [];
+  const items = raw.map((i) => ({ ...i, note }));
   const pick = (d: Parameters<typeof dayValue>[0]) => dayValue(d, metric);
   // Moyens de partage, dans l'ordre et sous les noms de la fenêtre Partager (« direct » est le lien
   // public, « link » les liens personnalisés)
@@ -200,6 +225,15 @@ export function DemoAnalyticsPage() {
       {error && <Alert kind="error">{error}</Alert>}
       {!data ? (
         <Loading />
+      ) : empty ? (
+        <Card>
+          <EmptyState
+            level={2}
+            illustration={2}
+            title={t('empty.analyticsTitle')}
+            body={t('empty.analyticsBody')}
+          />
+        </Card>
       ) : (
         <>
           <KpiTabs items={items} active={metric} onSelect={setMetric} days={days}>
@@ -212,8 +246,11 @@ export function DemoAnalyticsPage() {
               loading={!series}
               cur={series?.cur ? alignDays(series.cur.daily, days, series.end, pick) : null}
               prev={
-                series?.prev ? alignDays(series.prev.daily, days, series.end - days * 86400_000, pick) : null
+                series?.prev && !tooNew
+                  ? alignDays(series.prev.daily, days, series.end - days * 86400_000, pick)
+                  : null
               }
+              published={publicationDay(firstPub)}
             />
           </KpiTabs>
           <MetricTable

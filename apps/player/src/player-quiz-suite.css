@@ -8,7 +8,7 @@
 .p-quiz-progress > div {
   height: 100%;
   border-radius: 999px;
-  background: var(--p-primary);
+  background: var(--p-accent, var(--p-primary));
   transition: transform var(--p-motion-duration-slow) var(--p-motion-ease-standard);
 }
 .p-quiz-option {
@@ -28,14 +28,14 @@
   width: 20px;
   height: 20px;
   margin: 0;
-  accent-color: var(--p-primary);
+  accent-color: var(--p-accent, var(--p-primary));
 }
 .p-quiz-option__label {
   flex: 1;
   min-width: 0;
 }
 .p-quiz-option.is-selected {
-  border: 2px solid var(--p-primary);
+  border: 2px solid var(--p-accent, var(--p-primary));
   padding: 9px 13px;
   background: color-mix(in srgb, var(--p-primary) 8%, var(--p-surface));
 }
@@ -51,14 +51,14 @@
   cursor: default;
 }
 .p-quiz-option.is-good {
-  border: 2px solid #2f6a06;
+  border: 2px solid var(--p-good, #2f6a06);
   padding: 9px 13px;
-  background: #eef7e2;
+  background: var(--p-good-bg, #eef7e2);
 }
 .p-quiz-option.is-bad {
-  border: 2px solid #b0083f;
+  border: 2px solid var(--p-bad, #b0083f);
   padding: 9px 13px;
-  background: #fdecf2;
+  background: var(--p-bad-bg, #fdecf2);
 }
 .p-quiz-review {
   font-weight: 600;

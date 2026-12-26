@@ -7,6 +7,16 @@
   background: #fff;
   overflow: hidden;
 }
+/* VT-02 : capture pas encore arrivée */
+.p-stage.is-waiting {
+  background: #dbe1e9;
+}
+.is-dark .p-stage.is-waiting {
+  background: #1e242c;
+}
+.p-stage.is-waiting > :is(.p-beacon, .p-spotlight, .p-veil, .p-freespot) {
+  visibility: hidden;
+}
 /* Place réservée au lien sous la capture (44 px) */
 .p-root.is-compact .p-stage-wrap:has(> .p-autozoom) > .p-stage {
   width: min(100cqw, (100cqh - 56px) * var(--ratio, 1.6));
@@ -53,6 +63,30 @@
   border: 0;
   transform-origin: 0 0;
   background: #fff;
+}
+/* VT-01 : sur téléphone, le cadre défile et la page y est agrandie (htmlPan.ts) ; ailleurs, ces deux boîtes n'existent pas */
+.p-html-pan,
+.p-html-page {
+  display: contents;
+}
+.p-html-frame.is-pan > .p-html-pan {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.p-html-frame.is-pan > .p-html-pan::-webkit-scrollbar {
+  display: none;
+}
+.is-pan > .p-html-pan > .p-html-page {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.p-html-page.is-placing {
+  visibility: hidden;
 }
 /* Démo guidée : la page HTML prend la scène des captures (mêmes proportions, largeur et cadre) */
 .p-stage.p-html-frame {

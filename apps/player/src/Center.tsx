@@ -42,7 +42,8 @@ import {
 import { brandingUrl, mediaPublicUrl } from './config';
 import { fmt, strings, type Dict } from './i18n';
 import { PasswordGate, SysScreen } from './Gate';
-import { initials, useMedia } from './Player';
+import { initials } from './Player';
+import { useMedia } from './useMedia';
 import './center.css';
 import { intlLocale } from '@flowdsiml/core';
 import { uiLang, useDocLang } from './docLang';

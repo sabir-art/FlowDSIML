@@ -27,8 +27,11 @@ export function noteImport(demoId: string, count = 1) {
 export function ImportNotice({
   demoId,
   asToast = false,
+  onSee,
 }: {
   demoId: string | undefined;
+  /** CR-02 : première image à vérifier (son numéro d'étape). Absent sur téléphone : l'éditeur s'utilise sur ordinateur. */
+  onSee?: { n: number; open: () => void };
   /** Colonne des étapes repliée (48 px) : l'avis n'y tient pas, il passe en toast. */
   asToast?: boolean;
 }) {
@@ -39,15 +42,34 @@ export function ImportNotice({
   useEffect(() => {
     if (!shown || !asToast) return;
     set(null);
-    toast(t('editor.importWarnMany', { count: shown.count }), undefined, { tone: 'warning' });
-  }, [shown, asToast, toast, t]);
+    toast(
+      t('editor.importWarnMany', { count: shown.count }),
+      onSee && { label: t('editor.todo.see'), onClick: onSee.open, durationMs: 10000 },
+      { tone: 'warning' },
+    );
+  }, [shown, asToast, toast, t, onSee]);
   return (
     // Région toujours présente : l'avis est annoncé quand il arrive
     <div className="rail-import" role="status">
       {shown && !asToast && (
         <div className="fd-alert fd-alert--warning rail-import__box">
           <TriangleAlert aria-hidden="true" />
-          <div className="fd-alert__body">{t('editor.importWarnMany', { count: shown.count })}</div>
+          <div className="fd-alert__body">
+            {t('editor.importWarnMany', { count: shown.count })}
+            {onSee && (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  className="mk-link-inline"
+                  aria-label={t('editor.todo.seeStep', { n: onSee.n })}
+                  onClick={onSee.open}
+                >
+                  {t('editor.todo.see')}
+                </button>
+              </>
+            )}
+          </div>
           <button
             type="button"
             className="fd-btn fd-btn--ghost fd-btn--icon fd-btn--sm"

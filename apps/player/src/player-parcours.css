@@ -207,5 +207,5 @@
   color: color-mix(in srgb, var(--p-text) 35%, transparent);
 }
 .p-check.is-on {
-  color: var(--p-primary);
+  color: var(--p-accent, var(--p-primary));
 }

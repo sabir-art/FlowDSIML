@@ -1,6 +1,7 @@
 import { useRemoveStep } from './useRemoveStep';
 import { openDetections } from './detections';
 import { ImportNotice, noteImport } from './ImportNotice';
+import { importedCount, verification } from './importedImages';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useVarText } from './vars/varPreview';
 import { branchOf } from './branch';
@@ -81,6 +82,7 @@ export function StepList({
   presence = {},
   presenceNames = {},
   onPlayFrom,
+  onSeeImported,
   onReplaceImage,
   onEdit,
   emptySlot = null,
@@ -101,6 +103,8 @@ export function StepList({
   collapsed?: boolean;
   /** P1-1 : « Lire depuis ici » ouvre l'aperçu à cette étape. */
   onPlayFrom?: (i: number) => void;
+  /** CR-02 : « Voir » de l'avis d'import : première image à vérifier. */
+  onSeeImported?: (i: number) => void;
   /** MEDIA-01 : remplacer la capture d'une étape image (sans fichier : ouvrir le choix de fichier). */
   onReplaceImage?: (i: number, file?: File) => void;
   /** P1-1 : « Modifier » choisit l'étape et ouvre le panneau Étape. */
@@ -436,6 +440,8 @@ export function StepList({
   const [grabbed, setGrabbed] = useState<number | null>(null);
   const [announce, setAnnounce] = useState('');
   const listRef = useRef<HTMLOListElement>(null);
+  /** CR-02 : première étape dont une image importée n'est pas vérifiée. */
+  const toVerify = editor.steps.findIndex((s) => importedCount(s) > 0 && !verification(s));
   // MOTION-01 : réordonnancement, ajout ou retrait d'une étape : les autres glissent à leur place (FLIP)
   useFlip(listRef, editor.steps.map((x) => x.id).join());
   const focusStep = (i: number) =>
@@ -609,7 +615,15 @@ export function StepList({
           }}
         />
       )}
-      <ImportNotice demoId={editor.demo?.id} asToast={collapsed} />
+      <ImportNotice
+        demoId={editor.demo?.id}
+        asToast={collapsed}
+        onSee={
+          toVerify >= 0 && onSeeImported && !readOnly
+            ? { n: toVerify + 1, open: () => onSeeImported(toVerify) }
+            : undefined
+        }
+      />
       <ol className="rail-list" aria-label={t('editor.railLabel')} ref={listRef}>
         {capture?.pending && capture.at < 0 && <CaptureProvisional capture={capture} />}
         {editor.steps.map((s, i) => {

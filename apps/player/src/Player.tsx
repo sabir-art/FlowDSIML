@@ -73,6 +73,7 @@ import {
 import type { ComponentChildren } from 'preact';
 import { Checklist } from './Checklist';
 import { BeforeAfterStep } from './BeforeAfter';
+import { useMedia } from './useMedia';
 import { VideoStep } from './VideoStep';
 import { LazyHtmlStep, loadHtmlStep } from './LazyHtmlStep';
 import { GuideBubble, GuidePill, ring } from './SandboxGuide';
@@ -157,21 +158,11 @@ const GATE_KEY = (demoId: string) => `fd.gate.${demoId}`;
 const ICON = { size: 18, strokeWidth: 2, 'aria-hidden': true } as const;
 
 /** Vrai sous 640 px : la bulle devient une feuille ancrée en bas (P3). */
-export function useMedia(q: string) {
-  const [match, setMatch] = useState(() => matchMedia(q).matches);
-  useEffect(() => {
-    const mq = matchMedia(q);
-    const on = () => setMatch(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, [q]);
-  return match;
-}
 const useCompact = () => useMedia('(max-width: 639px)');
 
 /** Couleurs du thème par défaut : seules celles-ci passent en sombre (une démo à la charte du client garde ses couleurs). */
 const DEFAULT_THEME = themeSchema.parse({});
-// Seul le cadre passe en sombre ; bulle, formulaire et cartes gardent la surface claire du thème (maquette)
+// Le cadre, le formulaire, le quiz et la fin passent en sombre (VT-03) ; la bulle garde la surface de l'auteur
 const DARK = { '--p-bg': '#0B0D10', '--p-chrome': '#15191F', '--p-chrome-text': '#F3F5F8' };
 
 /** L22 : nombre maximal de sauts par règle dans une session (protection contre les boucles). */
@@ -288,6 +279,8 @@ export function Player({
       ? (step.zoom ?? (prevZoom?.keep ? prevZoom : null))
       : null;
   const tallZoom = !!ownZoom && ownZoom.scale > 1;
+  /** VT-01 : page HTML agrandie autour de l'élément montré, comme une capture (démo guidée). */
+  const htmlZoom = narrow && !mobile && step.kind === 'html' && m.kind !== 'sandbox';
   const [fullShot, setFullShot] = useState(false);
   useEffect(() => setFullShot(false), [index]);
   // L28-03 : voix off. Son coupé au départ (règle des navigateurs) ; « Activer le son » vaut pour la session
@@ -525,6 +518,12 @@ export function Player({
   }
 
   // ===== A8 : Sandbox (navigation libre entre pages HTML reliées) =====
+  const zoomLink = (
+    <button type="button" class="p-autozoom" onClick={() => setFullShot((f) => !f)}>
+      {fullShot ? <ZoomIn {...ICON} size={16} /> : <Expand {...ICON} size={16} />}
+      {fullShot ? t.zoomOnSpot : t.seeFullScreen}
+    </button>
+  );
   const sandbox = m.kind === 'sandbox' ? m.sandbox : null;
   // Pages vivantes de la démo (étape et enregistrement publié), Sandbox seulement : une démo HTML guidée montre la
   // copie fixe de chaque étape (spec html-guidee-copie-fixe, 20/12)
@@ -1118,7 +1117,7 @@ export function Player({
             )}
             {m.cta && (
               <button
-                class="p-btn p-btn-primary p-btn-sm p-top-cta"
+                class={`p-btn p-btn-primary p-btn-sm p-top-cta${sandbox ? ' is-kept' : ''}`}
                 title={sub(m.cta.label)}
                 onClick={() => onCta(m.cta!.url, m.cta!.label)}
               >
@@ -1276,111 +1275,117 @@ export function Player({
               }
             />
           ) : step.kind === 'html' && step.html ? (
-            <HtmlWindow
-              on={!sandbox}
-              // Gêne lot B : « Barre d'adresse » par défaut des démos HTML et Sandbox (manifeste sans cadre)
-              frame={mobile ? { ...DEFAULT_FRAME, style: 'none' } : htmlFrame}
-              address={step.options.address}
-              title={m.title}
-              ratio={(step.html.viewport?.w ?? 1280) / (step.html.viewport?.h ?? 800)}
-            >
-              <LazyHtmlStep
-                key={step.id}
-                step={withDataset(step, m.dataset, dsRow)}
-                t={t}
-                sub={sub}
-                sandbox={sandbox}
-                onGo={goStep}
-                livePages={livePages}
-                chrome={
-                  // Lot B : le Sandbox prend le même cadre, avec l'adresse de la page courante
-                  sandbox && !mobile && htmlFrame.style !== 'none'
-                    ? {
-                        style: htmlFrame.style,
-                        dots: htmlFrame.windowButtons,
-                        address: htmlFrame.addressBar ? (step.options.address ?? htmlFrame.address) : null,
-                      }
-                    : undefined
-                }
-                target={
-                  point
-                    ? {
-                        sel: point.hotspot.sel,
-                        rect: {
-                          x: point.hotspot.x,
-                          y: point.hotspot.y,
-                          w: point.hotspot.w,
-                          h: point.hotspot.h,
-                        },
-                      }
-                    : null
-                }
-                onAddZone={
-                  // Gêne lot B : la dernière étape d'une démo guidée est la fin, pas une impasse
-                  preview && (sandbox || !last)
-                    ? () =>
-                        // Aperçu en onglet (opener) ou intégré dans l'éditeur (parent) : l'éditeur ouvre l'étape
-                        (window.opener ?? (window.parent !== window ? window.parent : null))?.postMessage(
-                          { type: 'fd:preview-add-zone', stepId: step.id },
-                          APP_ORIGIN,
-                        )
-                    : undefined
-                }
-                onMiss={htmlBubble ? nudgeTip : undefined}
-                onHit={() => {
-                  if (gBubble?.advance === 'click') guideNext();
-                  // L30-05 : démo guidée, clic sur l'élément visé : étape suivante
-                  else if (htmlBubble) (last ? (m.quiz ? openQuiz : finish) : next)();
-                }}
-                overlay={
-                  gv.kind === 'guide' && (gv.bubble || gv.startsOn || gv.done)
-                    ? (box, found) => (
-                        <GuideBubble
-                          t={t}
-                          sub={sub}
-                          html={html}
-                          point={gv.bubble}
-                          box={gv.bubble ? box : null}
-                          found={found}
-                          k={gs.k}
-                          n={gn}
-                          sheet={compact}
-                          startsOn={
-                            gv.startsOn ? sub(m.steps.find((s) => s.id === gv.startsOn)?.title ?? '') : null
-                          }
-                          done={gv.done}
-                          onNext={guideNext}
-                          onSkip={() => guideSkip('skip')}
-                          onGo={() => goGuidePage(guide[0]!.page)}
-                          onClose={() => {
-                            setGs({ k: gs.k, mode: 'closed' });
-                          }}
-                        />
-                      )
-                    : htmlBubble
-                      ? // Démo guidée : l'élément visé est entouré, et la bulle est celle des captures
-                        // (titre, texte, « n / N », « Suivant ») ; sur petit écran, la feuille du bas
-                        (box) =>
-                          box && (
-                            <>
-                              <div class="p-gd-ring" style={ring(box)} aria-hidden="true" />
-                              {!compact && tipProps && !gateForm && !ended && (
-                                <Tooltip {...tipProps} h={{ ...tipProps.h, ...box }} />
-                              )}
-                            </>
+            <>
+              <HtmlWindow
+                on={!sandbox}
+                // Gêne lot B : « Barre d'adresse » par défaut des démos HTML et Sandbox (manifeste sans cadre)
+                frame={mobile ? { ...DEFAULT_FRAME, style: 'none' } : htmlFrame}
+                address={step.options.address}
+                title={m.title}
+                ratio={(step.html.viewport?.w ?? 1280) / (step.html.viewport?.h ?? 800)}
+              >
+                <LazyHtmlStep
+                  key={step.id}
+                  step={withDataset(step, m.dataset, dsRow)}
+                  t={t}
+                  sub={sub}
+                  sandbox={sandbox}
+                  onGo={goStep}
+                  livePages={livePages}
+                  phone={narrow && !mobile}
+                  full={htmlZoom && fullShot}
+                  onUnfull={() => setFullShot(false)}
+                  chrome={
+                    // Lot B : le Sandbox prend le même cadre, avec l'adresse de la page courante
+                    sandbox && !mobile && htmlFrame.style !== 'none'
+                      ? {
+                          style: htmlFrame.style,
+                          dots: htmlFrame.windowButtons,
+                          address: htmlFrame.addressBar ? (step.options.address ?? htmlFrame.address) : null,
+                        }
+                      : undefined
+                  }
+                  target={
+                    point
+                      ? {
+                          sel: point.hotspot.sel,
+                          rect: {
+                            x: point.hotspot.x,
+                            y: point.hotspot.y,
+                            w: point.hotspot.w,
+                            h: point.hotspot.h,
+                          },
+                        }
+                      : null
+                  }
+                  onAddZone={
+                    // Gêne lot B : la dernière étape d'une démo guidée est la fin, pas une impasse
+                    preview && (sandbox || !last)
+                      ? () =>
+                          // Aperçu en onglet (opener) ou intégré dans l'éditeur (parent) : l'éditeur ouvre l'étape
+                          (window.opener ?? (window.parent !== window ? window.parent : null))?.postMessage(
+                            { type: 'fd:preview-add-zone', stepId: step.id },
+                            APP_ORIGIN,
                           )
                       : undefined
-                }
-                status={
-                  sandbox && keyPages.length > 0
-                    ? fmt(t.html as unknown as Record<string, string>, 'keyPages', {
-                        seen: keyPages.filter((id) => seenPages.has(id)).length,
-                        total: keyPages.length,
-                      })
-                    : undefined
-                }
-              />
-            </HtmlWindow>
+                  }
+                  onMiss={htmlBubble ? nudgeTip : undefined}
+                  onHit={() => {
+                    if (gBubble?.advance === 'click') guideNext();
+                    // L30-05 : démo guidée, clic sur l'élément visé : étape suivante
+                    else if (htmlBubble) (last ? (m.quiz ? openQuiz : finish) : next)();
+                  }}
+                  overlay={
+                    gv.kind === 'guide' && (gv.bubble || gv.startsOn || gv.done)
+                      ? (box, found) => (
+                          <GuideBubble
+                            t={t}
+                            sub={sub}
+                            html={html}
+                            point={gv.bubble}
+                            box={gv.bubble ? box : null}
+                            found={found}
+                            k={gs.k}
+                            n={gn}
+                            sheet={compact}
+                            startsOn={
+                              gv.startsOn ? sub(m.steps.find((s) => s.id === gv.startsOn)?.title ?? '') : null
+                            }
+                            done={gv.done}
+                            onNext={guideNext}
+                            onSkip={() => guideSkip('skip')}
+                            onGo={() => goGuidePage(guide[0]!.page)}
+                            onClose={() => {
+                              setGs({ k: gs.k, mode: 'closed' });
+                            }}
+                          />
+                        )
+                      : htmlBubble
+                        ? // Démo guidée : l'élément visé est entouré, et la bulle est celle des captures
+                          // (titre, texte, « n / N », « Suivant ») ; sur petit écran, la feuille du bas
+                          (box) =>
+                            box && (
+                              <>
+                                <div class="p-gd-ring" style={ring(box)} aria-hidden="true" />
+                                {!compact && tipProps && !gateForm && !ended && (
+                                  <Tooltip {...tipProps} h={{ ...tipProps.h, ...box }} />
+                                )}
+                              </>
+                            )
+                        : undefined
+                  }
+                  status={
+                    sandbox && keyPages.length > 0
+                      ? fmt(t.html as unknown as Record<string, string>, 'keyPages', {
+                          seen: keyPages.filter((id) => seenPages.has(id)).length,
+                          total: keyPages.length,
+                        })
+                      : undefined
+                  }
+                />
+              </HtmlWindow>
+              {htmlZoom && zoomLink}
+            </>
           ) : step.kind === 'image' && step.image ? (
             <>
               <TabWindow
@@ -1407,12 +1412,7 @@ export function Player({
                   free={spotOff ? null : m.spotlight}
                 />
               </TabWindow>
-              {autoZoom && (
-                <button type="button" class="p-autozoom" onClick={() => setFullShot((f) => !f)}>
-                  {fullShot ? <ZoomIn {...ICON} size={16} /> : <Expand {...ICON} size={16} />}
-                  {fullShot ? t.zoomOnSpot : t.seeFullScreen}
-                </button>
-              )}
+              {autoZoom && zoomLink}
             </>
           ) : win ? (
             <>
@@ -2130,6 +2130,9 @@ function ImageStep({
       : target
         ? { x: target.x + target.w / 2, y: target.y + target.h / 2 }
         : null;
+  /** VT-02 : capture pas encore arrivée : cadre grisé, ni point ni contour (ils montreraient un endroit absent). */
+  const [arrived, setArrived] = useState('');
+  const waiting = !broken && arrived !== img.url;
   const isSpot = (h: Hotspot) => !freeOn && h.style === 'spotlight';
   const ratio = shown.width / shown.height;
   const tall = !!high;
@@ -2146,7 +2149,7 @@ function ImageStep({
   return (
     <div
       ref={stage}
-      class={`p-stage${dimmed ? ' is-backdrop' : ''}${stepChange ? ' is-step-change' : ''}${tall ? ' is-tall' : ''}`}
+      class={`p-stage${dimmed ? ' is-backdrop' : ''}${stepChange ? ' is-step-change' : ''}${tall ? ' is-tall' : ''}${waiting ? ' is-waiting' : ''}`}
       style={{
         '--ratio': String(ratio),
         '--tall-h': own ? `calc(100cqw / ${ratio} * ${own.scale})` : `${shown.height}px`,
@@ -2201,7 +2204,10 @@ function ImageStep({
             alt={alt}
             draggable={false}
             style={cropImageStyle(crop)}
-            onLoad={() => setLeaving((l) => (l ? { ...l, go: true } : l))}
+            onLoad={() => {
+              setArrived(img.url);
+              setLeaving((l) => (l ? { ...l, go: true } : l));
+            }}
             onError={() => {
               setBroken(true);
               setLeaving(null);

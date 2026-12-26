@@ -81,9 +81,13 @@ export function onReveal(f: () => void) {
   return () => void reveals.delete(f);
 }
 
-/** Ce que Publier demande à revoir : une donnée encore lisible, ou une donnée ignorée. */
-export type ReviewFocus = 'open' | 'ignored';
-const TARGET = { open: '.canvas-detect__blur', ignored: '[data-ignored-restore]' } as const;
+/** Ce que Publier demande à revoir : une donnée encore lisible, une donnée ignorée, ou une image importée. */
+export type ReviewFocus = 'open' | 'ignored' | 'imported';
+const TARGET = {
+  open: '.canvas-detect__blur',
+  ignored: '[data-ignored-restore]',
+  imported: '[data-imported-note]',
+} as const;
 
 /**
  * Focus sur l'étiquette de la donnée (ou sur « Ne plus ignorer ») une fois l'étape affichée : une page HTML se charge. 3 s au

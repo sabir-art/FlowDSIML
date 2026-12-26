@@ -89,6 +89,8 @@ export async function createDemoFromVideo(opts: {
   workspaceId: string;
   userId: string;
   folderId: string | null;
+  /** Titre de la démo ; vide : le nom du fichier. L'étape garde toujours le nom du fichier. */
+  title?: string;
   file: File;
   durationMs: number;
   onProgress: (sent: number, total: number) => void;
@@ -101,7 +103,7 @@ export async function createDemoFromVideo(opts: {
   const title = titleFromFile(opts.file.name);
   const { data: demo, error } = await insertDemoId({
     workspace_id: opts.workspaceId,
-    title: title || 'Vidéo',
+    title: opts.title || title || 'Vidéo',
     created_by: opts.userId,
     folder_id: opts.folderId,
   });

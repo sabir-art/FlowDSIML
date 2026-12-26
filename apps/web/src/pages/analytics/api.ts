@@ -45,6 +45,15 @@ export const foldersOf = (wsId: string) =>
 export const demoById = (demoId: string) => supabase.from('demos').select('*').eq('id', demoId).maybeSingle();
 export const versionManifest = (versionId: string) =>
   supabase.from('demo_versions').select('manifest').eq('id', versionId).maybeSingle();
+/** Première publication de la démo, toutes versions comprises (CR-03). */
+export const firstPublication = (demoId: string) =>
+  supabase
+    .from('demo_versions')
+    .select('published_at')
+    .eq('demo_id', demoId)
+    .order('published_at')
+    .limit(1)
+    .maybeSingle();
 export const stepTitles = (demoId: string) =>
   supabase.from('steps').select('id, title').eq('demo_id', demoId).order('position');
 export const stepTitlesByPosition = (demoId: string) =>

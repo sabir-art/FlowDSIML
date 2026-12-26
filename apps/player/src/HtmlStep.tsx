@@ -9,6 +9,7 @@ import {
   FRAME_SANDBOX,
   buildLiveHost,
   htmlText,
+  liveErrorPage,
   liveVerdict,
   buildSrcdoc,
   mergeChunks,
@@ -23,6 +24,7 @@ import {
 } from '@flowdsiml/player-core';
 import { fmt, type Dict } from './i18n';
 import { VideoButton } from './VideoButton';
+import { useHtmlPan } from './htmlPan';
 import { VideoLayer } from './VideoLayer';
 
 /** Hauteur du bouton d'un encart vidéo dans la page, et la plus petite acceptée à l'écran (spec vivant-video §7). */
@@ -85,6 +87,9 @@ export function HtmlStep({
   chrome,
   livePages = [],
   onMiss,
+  phone = false,
+  full = false,
+  onUnfull,
 }: {
   step: Step;
   t: Dict;
@@ -123,6 +128,12 @@ export function HtmlStep({
    * rappelle la bulle de l'étape.
    */
   onMiss?: () => void;
+  /** VT-01 : petit écran, la page est agrandie et se déplace au doigt. */
+  phone?: boolean;
+  /** « Voir tout l'écran » : la page entière, réduite à la largeur (démo guidée). */
+  full?: boolean;
+  /** Deux doigts sur la page entière : elle s'agrandit, « Voir tout l'écran » revient. */
+  onUnfull?: () => void;
 }) {
   const h = step.html!;
   const ht = t.html;
@@ -210,12 +221,31 @@ export function HtmlStep({
   const [scale, setScale] = useState(1);
   const [ready, setReady] = useState(false);
   /** A8 guide : zone visée, en px de la page (avant mise à l'échelle) ; found : élément trouvé. */
-  const [spot, setSpot] = useState<{ rect: Rect; found: boolean } | null>(null);
+  const [spot, setSpot] = useState<{ rect: Rect; found: boolean; font?: number } | null>(null);
   const [boxW, setBoxW] = useState(0);
   const vw = h.viewport?.w ?? 1280;
   const vh = h.viewport?.h ?? 800;
   /** Démo guidée : la page tient dans la scène des captures (taille donnée par la feuille de style). */
   const guided = !sandbox;
+  /** VT-01 : page agrandie dans un cadre de hauteur libre (sinon, réduite pour tenir dans la scène). */
+  const zoomed = phone && !(guided && full);
+  const [view, setView] = useState({ w: 0, h: 0 });
+  const targetKey = target ? JSON.stringify(target) : '';
+  const pan = useHtmlPan({
+    on: zoomed,
+    view,
+    spot,
+    free: !guided,
+    fit: scale,
+    page: { w: vw, h: vh },
+    key: `${step.id}|${targetKey}`,
+  });
+  const { pinch, reset: resetPan } = pan;
+  const fullRef = useRef(onUnfull);
+  fullRef.current = zoomed ? undefined : onUnfull;
+  useEffect(() => {
+    if (full) resetPan();
+  }, [full, resetPan]);
   /** Dernier rappel de bulle reçu (l'écouteur des messages n'est pas recréé à chaque rendu). */
   const onMissRef = useRef(onMiss);
   onMissRef.current = onMiss;
@@ -357,6 +387,7 @@ export function HtmlStep({
         if (!w) return;
         setScale(w / vw);
         setBoxW(w);
+        setView({ w, h: el.clientHeight });
       });
       fit.observe(el);
       return () => fit.disconnect();
@@ -374,6 +405,7 @@ export function HtmlStep({
           parseFloat(cs.paddingBottom) -
           (step.offsetHeight - el.offsetHeight);
       }
+      if (phone) setView({ w: full, h: Number.isFinite(availH) ? Math.max(200, Math.floor(availH)) : vh });
       const s = Math.min(1, full / vw, availH > 0 ? availH / vh : 1);
       setScale(s);
       setBoxW(Math.min(full, Math.floor(vw * s)));
@@ -381,7 +413,7 @@ export function HtmlStep({
     ro.observe(step);
     if (wrap) ro.observe(wrap);
     return () => ro.disconnect();
-  }, [vw, vh, guided]);
+  }, [vw, vh, guided, phone, zoomed]);
 
   /** Opérations envoyées à la page : variables résolues, images https ou data:image seulement. */
   const ops = useMemo<FrameOp[]>(
@@ -418,6 +450,7 @@ export function HtmlStep({
       ops,
       autoLinks: sandbox?.autoLink ? h.links : [],
       unlinked: sandbox ? sandbox.unlinked : 'toast',
+      ...(phone ? { pan: true } : {}),
     });
     function onMessage(e: MessageEvent) {
       // r076 (P2) : page vivante à l'essai, invisible : seuls comptent son départ, ses zones et ses mesures
@@ -476,16 +509,21 @@ export function HtmlStep({
         if (phaseRef.current === 'live') fallBack(true);
       } else if (m.t === 'health') {
         // Page montrée trop tôt : l'application a remplacé l'écran capturé par une erreur avant tout geste du visiteur
-        if (phaseRef.current !== 'live' || !m.last || m.touched) return;
+        // (sa page d'erreur : tout de suite ; un autre écran : à la dernière mesure, il peut être de passage)
+        if (phaseRef.current !== 'live' || m.touched) return;
         void fixedTextRef.current?.then((text) => {
-          if (phaseRef.current === 'live' && liveVerdict(m, text) === 'fixed') fallBack(true);
+          const last = m.last || liveErrorPage(m.text, text);
+          if (phaseRef.current === 'live' && liveVerdict({ ...m, last }, text) === 'fixed') fallBack(true);
         });
       } else if (m.t === 'video') {
         // Jamais sans geste : un clic dans un cadre active aussi le lecteur qui le contient, un script seul non
         if (isLiveRef.current && navigator.userActivation?.isActive) openVideo(m.id, null);
       } else if (m.t === 'videos') setVideos(m.ids);
-      else if (m.t === 'target') setSpot({ rect: m.rect, found: m.found });
-      else if (m.t === 'hit') onHit?.();
+      else if (m.t === 'target') setSpot({ rect: m.rect, found: m.found, font: m.font });
+      else if (m.t === 'pinch') {
+        pinch(m);
+        if (!m.start) fullRef.current?.();
+      } else if (m.t === 'hit') onHit?.();
       else if (m.t === 'go') onGo(m.step);
       else if (m.t === 'nav') {
         // r076 : la page est remplacée par sa copie fixe, sa redirection (vers la connexion) ne mène nulle part
@@ -540,6 +578,8 @@ export function HtmlStep({
     fixedHtml,
     goLive,
     openVideo,
+    phone,
+    pinch,
   ]);
 
   // EXT-02 §3.1 : cadres des zones, aux couleurs du thème du lecteur
@@ -573,13 +613,12 @@ export function HtmlStep({
   useEffect(() => () => window.clearTimeout(missTimer.current), []);
 
   // A8 guide : la page suit la zone visée et renvoie sa position (défilement, taille)
-  const targetKey = target ? JSON.stringify(target) : '';
   useEffect(() => {
     const win = frame.current?.contentWindow;
     setSpot(null);
     if (!win || !ready) return;
     const msg: ToFrame = target
-      ? { fd: 1, t: 'target', sel: target.sel, rect: target.rect }
+      ? { fd: 1, t: 'target', sel: target.sel, rect: target.rect, ...(phone ? { vh } : {}) }
       : { fd: 1, t: 'target', clear: true };
     win.postMessage(msg, '*');
   }, [ready, targetKey, phase]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -592,81 +631,106 @@ export function HtmlStep({
   }, [asis]);
 
   const title = h.title || step.title || '';
-  const frameStyle = {
-    width: `${Math.max(vw, boxW / scale)}px`,
-    height: `${vh}px`,
-    transform: `scale(${scale})`,
-  };
+  /** Taille de la page (avant mise à l'échelle) et échelle affichées. */
+  const shown = zoomed ? pan.page : { w: Math.max(vw, boxW / scale), h: vh };
+  const k = zoomed ? pan.scale : scale;
+  const frameStyle = { width: `${shown.w}px`, height: `${shown.h}px`, transform: `scale(${k})` };
+  // Page agrandie : cachée le temps de trouver l'élément à montrer, pour ne pas la voir se déplacer
+  const placing = zoomed && guided && !!target && ready && !spot;
+  /** Cadre de l'élément et bulle : ils suivent la page agrandie ; sinon ils sont posés sur la scène, comme pour une capture. */
+  const marks = overlay?.(
+    spot && boxW > 0
+      ? {
+          x: spot.rect.x / shown.w,
+          y: spot.rect.y / shown.h,
+          w: spot.rect.w / shown.w,
+          h: spot.rect.h / shown.h,
+        }
+      : null,
+    spot?.found ?? true,
+  );
   const page = (
     <>
       <div
-        class={guided ? 'p-stage p-html-frame' : 'p-html-frame'}
+        class={`${guided ? 'p-stage ' : ''}p-html-frame${zoomed ? ' is-pan' : ''}${zoomed && guided ? ' is-tall' : ''}`}
         ref={box}
         // r076 : copie fixe montrée à la place de la page vivante (repère des tests et de l'aperçu de l'éditeur)
         data-fd-fixed={fellBack ? '' : undefined}
         style={
           guided
-            ? { '--ratio': String(vw / vh) }
-            : { height: `${Math.round(vh * scale)}px`, width: boxW ? `${boxW}px` : '100%' }
+            ? { '--ratio': String(vw / vh), ...(zoomed ? { '--tall-h': '9999px' } : {}) }
+            : zoomed
+              ? { height: `${view.h}px`, width: view.w ? `${view.w}px` : '100%' }
+              : { height: `${Math.round(vh * scale)}px`, width: boxW ? `${boxW}px` : '100%' }
         }
       >
-        {doc ? (
-          <>
-            {/* r076 (P2) : copie fixe (ou page seule), retirée quand la page vivante prend sa place */}
-            {!(phase === 'live' && liveDoc) && (
-              <iframe
-                ref={(el) => {
-                  if (el) frame.current = el;
-                }}
-                key={`${step.id}:${reload}`}
-                srcdoc={doc}
-                class={swap ? 'p-html-probe' : undefined}
-                onLoad={swap ? endSwap : undefined}
-                sandbox={FRAME_SANDBOX}
-                referrerpolicy="no-referrer"
-                title={fmt(ht as unknown as Record<string, string>, 'frame', { title })}
-                // Plus large que la capture : la page occupe toute la largeur (elle se réorganise)
-                style={frameStyle}
-              />
-            )}
-            {/* r076 (P2) : page vivante à l'essai, invisible et inerte, puis à la place de la copie fixe */}
-            {liveDoc && (
-              <iframe
-                ref={(el) => {
-                  if (!el) return;
-                  if (phase === 'live') frame.current = el;
-                  else probe.current = el;
-                }}
-                key={`live:${step.id}:${reload}`}
-                srcdoc={liveDoc}
-                sandbox={FRAME_SANDBOX}
-                referrerpolicy="no-referrer"
-                title={fmt(ht as unknown as Record<string, string>, 'frame', { title })}
-                class={phase === 'trial' ? 'p-html-probe' : undefined}
-                data-fd-probe={phase === 'trial' ? '' : undefined}
-                aria-hidden={phase === 'trial' ? 'true' : undefined}
-                tabIndex={phase === 'trial' ? -1 : undefined}
-                inert={phase === 'trial'}
-                style={frameStyle}
-              />
-            )}
-          </>
-        ) : (
-          <p class="p-html-state" role={failed ? 'alert' : 'status'}>
-            {failed ? ht.error : ht.loading}
-          </p>
-        )}
-        {overlay?.(
-          spot && boxW > 0
+        {/* VT-01 : cadre qui défile et page à sa taille affichée ; sans effet hors du téléphone (display: contents) */}
+        <div
+          class="p-html-pan"
+          ref={pan.box}
+          // Zone qui défile : au clavier aussi
+          {...(zoomed
             ? {
-                x: (spot.rect.x * scale) / boxW,
-                y: spot.rect.y / vh,
-                w: (spot.rect.w * scale) / boxW,
-                h: spot.rect.h / vh,
+                tabIndex: 0,
+                role: 'group',
+                'aria-label': fmt(ht as unknown as Record<string, string>, 'frame', { title }),
               }
-            : null,
-          spot?.found ?? true,
-        )}
+            : {})}
+        >
+          <div
+            class={`p-html-page${placing ? ' is-placing' : ''}`}
+            style={zoomed ? { width: `${shown.w * k}px`, height: `${shown.h * k}px` } : undefined}
+          >
+            {doc ? (
+              <>
+                {/* r076 (P2) : copie fixe (ou page seule), retirée quand la page vivante prend sa place */}
+                {!(phase === 'live' && liveDoc) && (
+                  <iframe
+                    ref={(el) => {
+                      if (el) frame.current = el;
+                    }}
+                    key={`${step.id}:${reload}`}
+                    srcdoc={doc}
+                    class={swap ? 'p-html-probe' : undefined}
+                    onLoad={swap ? endSwap : undefined}
+                    sandbox={FRAME_SANDBOX}
+                    referrerpolicy="no-referrer"
+                    title={fmt(ht as unknown as Record<string, string>, 'frame', { title })}
+                    // Plus large que la capture : la page occupe toute la largeur (elle se réorganise)
+                    style={frameStyle}
+                  />
+                )}
+                {/* r076 (P2) : page vivante à l'essai, invisible et inerte, puis à la place de la copie fixe */}
+                {liveDoc && (
+                  <iframe
+                    ref={(el) => {
+                      if (!el) return;
+                      if (phase === 'live') frame.current = el;
+                      else probe.current = el;
+                    }}
+                    key={`live:${step.id}:${reload}`}
+                    srcdoc={liveDoc}
+                    sandbox={FRAME_SANDBOX}
+                    referrerpolicy="no-referrer"
+                    title={fmt(ht as unknown as Record<string, string>, 'frame', { title })}
+                    class={phase === 'trial' ? 'p-html-probe' : undefined}
+                    data-fd-probe={phase === 'trial' ? '' : undefined}
+                    aria-hidden={phase === 'trial' ? 'true' : undefined}
+                    tabIndex={phase === 'trial' ? -1 : undefined}
+                    inert={phase === 'trial'}
+                    style={frameStyle}
+                  />
+                )}
+              </>
+            ) : (
+              <p class="p-html-state" role={failed ? 'alert' : 'status'}>
+                {failed ? ht.error : ht.loading}
+              </p>
+            )}
+            {zoomed && marks}
+          </div>
+        </div>
+        {!zoomed && marks}
         <div class="p-html-toast" role="status" aria-live="polite">
           {toast ?? ''}
         </div>

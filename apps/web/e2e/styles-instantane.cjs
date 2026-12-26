@@ -11,6 +11,8 @@
  *
  * Usage : deux builds servis (vite preview), le lecteur sur :5174, puis
  *   BASE_URL=http://localhost:5183 node e2e/styles-instantane.cjs [filtre…]
+ * LECTEUR=1 : écrans du lecteur public (démo, porte, page publique, Centre) au lieu de l'app ; PLAYER_URL et BASE_URL sont alors
+ *   deux builds du lecteur servis, faits avec « vite build --assetsDir code » (les tests répondent à la place de /assets/).
  * Variables : THEMES=light,dark  WIDTHS=1440,390  CONC=3 (écrans en parallèle)  ESSAIS=3
  *   PARCOURS=liste        la version à vérifier arrive sur l'écran depuis la liste des démos (ordre de
  *   PARCOURS_BASE=liste   chargement des feuilles différent d'une arrivée directe) ; idem pour la base.
@@ -18,9 +20,12 @@
  * fin, seul, ESSAIS fois au plus : seule une différence qui se répète est un échec.
  */
 const { chromium } = require('playwright');
-const { APP_PAGES, appPage } = require('./a11y.e2e.cjs');
+const { APP_PAGES, PLAYER_PAGES, appPage, playerPage } = require('./a11y.e2e.cjs');
 
-const APP = process.env.APP_URL || 'http://localhost:5173';
+const LECTEUR = !!process.env.LECTEUR;
+const APP = LECTEUR
+  ? process.env.PLAYER_URL || 'http://localhost:5174'
+  : process.env.APP_URL || 'http://localhost:5173';
 const BASE = process.env.BASE_URL || '';
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 const THEMES = (process.env.THEMES || 'light,dark').split(',');
@@ -160,10 +165,10 @@ async function compareOnce(pa, pb) {
  * Un « navigateur » pour appPage : même API, mais le contexte créé sert la base (requêtes de l'app
  * redirigées vers BASE_URL) ou arrive sur l'écran depuis la liste des démos (parcours « liste »).
  */
-function side(b, baseUrl, parcours) {
+function side(b, baseUrl, parcours, viewport) {
   return {
     newContext: async (opts) => {
-      const ctx = await b.newContext(opts);
+      const ctx = await b.newContext({ ...opts, ...(LECTEUR && viewport ? { viewport } : {}) });
       if (baseUrl)
         await ctx.route(`${APP}/**`, async (r) => {
           try {
@@ -200,7 +205,7 @@ function side(b, baseUrl, parcours) {
 function hold(b, s, theme) {
   let release;
   return new Promise((resolve, reject) => {
-    const done = appPage(
+    const done = (LECTEUR ? playerPage : appPage)(
       b,
       s,
       theme,
@@ -232,12 +237,14 @@ const editorTools = (p) =>
  */
 async function compareScreen(b, s, theme) {
   const sides = [
-    side(b, BASE, s.signedOut ? '' : process.env.PARCOURS_BASE),
-    side(b, '', s.signedOut ? '' : process.env.PARCOURS),
+    side(b, BASE, s.signedOut ? '' : process.env.PARCOURS_BASE, s.viewport),
+    side(b, '', s.signedOut ? '' : process.env.PARCOURS, s.viewport),
   ];
   const [a, c] = await Promise.all(sides.map((x) => hold(x, s, theme).catch((e) => ({ error: e }))));
   try {
     if (a.error || c.error) throw a.error || c.error;
+    // Écran d'attente du lecteur : son code n'est pas arrivé, il n'y a rien à comparer
+    if (LECTEUR && (await c.page.locator('.sk').count())) throw new Error('le lecteur n’a pas démarré');
     if (!s.tools) return [{ label: '', ...(await comparePages(a.page, c.page)) }];
     const out = [];
     for (const tool of await editorTools(c.page)) {
@@ -265,9 +272,10 @@ async function compareScreen(b, s, theme) {
   const jobs = [];
   for (const theme of THEMES)
     for (const width of WIDTHS) {
-      for (const s of APP_PAGES) {
+      for (const s of LECTEUR ? PLAYER_PAGES : APP_PAGES) {
         // Mêmes exclusions que defilement-horizontal : sous 1 024 px l'éditeur passe en écran étroit
         if (
+          !LECTEUR &&
           width === 390 &&
           ((s.open && (/\/demos\/[^/]+\/(edit|distribute)\b/.test(s.route) || DESKTOP_ONLY.has(s.name))) ||
             s.viewport)
@@ -280,7 +288,7 @@ async function compareScreen(b, s, theme) {
           viewport: width === 390 ? { width: 390, height: 844 } : s.viewport,
         });
       }
-      if (width !== 390)
+      if (width !== 390 && !LECTEUR)
         jobs.push({
           name: 'Éditeur · outils du rail',
           route: `/#/demos/${DEMO}/edit`,

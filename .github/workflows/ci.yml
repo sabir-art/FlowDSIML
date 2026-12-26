@@ -215,6 +215,9 @@ jobs:
       - name: "Parcours d'un auteur régulier (déplacer, rechercher, supprimer une étape, inviter, 390 px), clair et sombre"
         if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/auteur-regulier.e2e.cjs && THEME=dark node e2e/auteur-regulier.e2e.cjs
+      - name: "Parcours d'un créateur débutant (titre de bulle, images à vérifier, premières statistiques, titre de la démo), clair et sombre"
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: cd apps/web && node e2e/createur-debutant.e2e.cjs && THEME=dark node e2e/createur-debutant.e2e.cjs
       - name: 'Donnée repérée et non floutée, visible dans l’éditeur (ED-01), clair et sombre'
         if: ${{ !cancelled() && matrix.shard == 1 }}
         run: cd apps/web && node e2e/donnees-reperees.e2e.cjs && THEME=dark node e2e/donnees-reperees.e2e.cjs
@@ -1127,6 +1130,23 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/lecteur-leger.e2e.cjs | tee /tmp/e2e-lecteur-leger.log
           ! grep '^NOT OK' /tmp/e2e-lecteur-leger.log
+      - name: 'Visiteur sur téléphone : démo HTML et Sandbox lisibles à 390 px, page déplacée au doigt (VT-01)'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/visiteur-telephone.e2e.cjs | tee /tmp/e2e-visiteur-telephone.log
+          ! grep '^NOT OK' /tmp/e2e-visiteur-telephone.log
+      - name: 'Visiteur sur téléphone : connexion lente, squelette au thème du visiteur, point avec son image (VT-02)'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/visiteur-attente.e2e.cjs | tee /tmp/e2e-visiteur-attente.log
+          THEME=dark node e2e/visiteur-attente.e2e.cjs | tee -a /tmp/e2e-visiteur-attente.log
+          ! grep '^NOT OK' /tmp/e2e-visiteur-attente.log
+      - name: 'Visiteur sur téléphone : formulaire, quiz, fin et vidéo, en clair puis en sombre (VT-03 à VT-09)'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/visiteur-surfaces.e2e.cjs | tee /tmp/e2e-visiteur-surfaces.log
+          THEME=dark node e2e/visiteur-surfaces.e2e.cjs | tee -a /tmp/e2e-visiteur-surfaces.log
+          ! grep '^NOT OK' /tmp/e2e-visiteur-surfaces.log
       - name: 'Administrateur d’espace : supprimer l’espace, retirer un membre, rôles à 390 px, transfert de propriété (AD-01 à AD-09)'
         run: |
           set -o pipefail

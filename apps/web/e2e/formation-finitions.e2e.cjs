@@ -2,7 +2,7 @@
  * Test e2e L38 paquet 5 (revue « parcours de formation », n° 13 à 15). Données fictives.
  *  - n° 13 : « Nouvelle démo », Assistance IA désactivée : « Ouvrir le réglage » ne recouvre plus l'aide.
  *  - n° 14 : quiz réussi en 390 px : « Repasser le quiz » en lien sous « Terminer », espaces insécables.
- *  - n° 15 : lecteur en 390 px : le bouton d'action de l'en-tête tient dans l'écran (icône, nom lu).
+ *  - n° 15 : lecteur en 390 px : pas de bouton d'action dans l'en-tête (VT-04), rien ne déborde.
  * Usage : node e2e/formation-finitions.e2e.cjs
  */
 const fs = require('fs');
@@ -119,17 +119,12 @@ const DEMO = '0b5c1f0e-0000-4000-8000-0000000000e1';
   );
   await page.goto(`${PLAYER}/#/d/${DEMO}`);
 
-  // n° 15 : en-tête
-  const cta = page.locator('.p-top-cta');
-  await cta.waitFor();
-  const r = await cta.boundingBox();
+  // n° 15 : en-tête. Depuis VT-04 (26/12), l'appel n'y est plus sur téléphone : il est sur l'écran de fin
+  await page.locator('.p-top').waitFor();
+  await page.locator('.p-controls').waitFor();
   ok(
-    r.x >= 0 && r.x + r.width <= 390,
-    `n° 15 : bouton d’action dans l’écran (${Math.round(r.x + r.width)} / 390)`,
-  );
-  ok(
-    (await page.getByRole('button', { name: 'Réserver une démo' }).count()) === 1,
-    'n° 15 : nom accessible « Réserver une démo » gardé',
+    (await page.locator('.p-top-cta').count()) === 1 && !(await page.locator('.p-top-cta').isVisible()),
+    'n° 15 (VT-04) : pas de bouton d’action dans l’en-tête à 390 px',
   );
   ok(
     await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),

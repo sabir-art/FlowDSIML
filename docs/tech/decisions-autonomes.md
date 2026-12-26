@@ -4477,3 +4477,69 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 - AD-04, décision UX : sous 768 px, le détail d'une invitation passe à la ligne (2 au plus) au lieu d'être coupé.
 - AD-09, décision UX : « L'offre de l'espace suit le nouveau propriétaire. » Le mot « facturation » reste interdit (L48-A).
+
+## Lecteur sans zod : essai arrêté (26/12, seuil du chef : 15 Ko)
+
+- Remplacer zod dans le seul lecteur par les fonctions utilisées fait passer le démarrage de 92,5 à 83,5 Ko compressés : −9 Ko. Sous le
+  seuil fixé, l'essai n'est pas intégré.
+- L'équivalence était prouvée (corpus de 19 371 cas et tirages au hasard) ; la limite est le gain, pas la sûreté.
+
+## Démo HTML et Sandbox sur téléphone (26/12, VT-01 et VT-01-b)
+
+- Seuil : 639 px, celui des captures sur téléphone (feuille du bas, zoom automatique), pour un seul comportement par écran.
+- Zoom sur l'élément montré : 40 % de la largeur de l'écran au moins et un texte de 12 px, jamais plus grand que la page réelle. Un
+  élément plus large que l'écran garde le zoom 0,5 et montre son début. Un élément au bord de la page reste au bord : la page ne
+  se décolle pas du cadre pour le centrer.
+- Zoom à deux doigts : la page garde son isolement et n'envoie que l'écart et la position des doigts. Le lecteur calcule le zoom.
+- Dézoomée jusqu'à être plus petite que le cadre, la page est agrandie en hauteur : pas de vide sous elle.
+- Au-dessus de 639 px, la bulle et le cadre de l'élément restent à la même place dans la page qu'avant.
+
+## Page vivante : imports à la demande des applications récentes (26/12)
+
+- Les imports écrits entre accents graves, calculés, ou passés par `import.meta.resolve` retrouvent l'adresse d'origine du module.
+- Un module de la page que d'autres modules importent aussi n'existe qu'en un exemplaire : en double, l'application perdait son contexte.
+- Une feuille de style demandée par un chargeur ne part toujours pas vers le site ; le chargeur reçoit « chargée » au lieu d'une erreur.
+- Repli : la page d'erreur de l'application est reconnue à ses phrases courantes, si l'écran capturé ne les contient pas et si la page a
+  60 mots au plus. Elle ne remplace plus une copie fixe de peu de mots ; affichée après coup, elle est retirée à la mesure suivante au
+  lieu d'attendre 6 s.
+- Vérifié sur un tableau de bord public (Vite et TanStack Router) : écran blanc avant, 100 % des mots et trois écrans ouverts au clic après.
+- Poids : les commentaires d'une ligne `/** */` des scripts posés dans la page sont retirés comme les `//`. Plafond inchangé.
+
+## Visiteur sur téléphone, suite (26/12, VT-02 à VT-09)
+
+- VT-02 : le squelette est écrit dans `index.html` ; `main.tsx` reprend ce même texte, il n'y en a qu'une version. Centre et page publique
+  n'en montrent que le fond. Le point et le contour attendent aussi l'image au changement d'étape.
+- VT-03 : l'étape de texte, la liste des étapes et la barre de la vidéo suivent aussi le thème sombre. Comme avant, une démo aux couleurs
+  du client garde ses couleurs partout.
+- VT-04 : il n'existe pas de réglage « toujours visible ». Un Sandbox n'a pas d'écran de fin : il garde l'appel dans l'en-tête, avec son texte.
+- VT-06 : le caractère U+202F manque à la police, les navigateurs l'inventaient à 0,087 em. Les textes ne changent pas : une police de ce
+  seul caractère (0,2 em, 304 octets) est ajoutée dans l'app et le lecteur.
+- VT-08 : une question (« Combien êtes-vous ? ») n'entre pas dans « Indiquez votre… » : le message est « Complétez ce champ. » Le
+  consentement non coché a aussi son message et compte dans le nombre annoncé.
+- VT-09 : « Nom » sans « Prénom » dans le formulaire propose le nom complet.
+
+## Marge de poids du lecteur (26/12, demande du chef)
+
+- Démarrage 93,8 → 86,0 Ko, styles 19,2 → 15,4 Ko, pages HTML 35,9 → 31,2 Ko. Plafonds inchangés.
+- Le garde ne trouvait déjà aucune classe morte : le gain vient de ce qu'une démo téléchargeait pour rien. Le Centre et la page publique
+  ont leur fichier de code et de styles. En échange, ces deux écrans demandent un fichier de plus à l'ouverture.
+- Les scripts posés dans les pages HTML sont réduits à la compilation, et le script de cadre y perd les outils de l'éditeur. Le source
+  partagé avec l'éditeur ne change pas ; si son réglage de mode change, la compilation du lecteur s'arrête.
+- Preuve : `styles-instantane.cjs` a un mode lecteur (`LECTEUR=1`). 56 écrans (clair, sombre, 1 440 et 390 px), 0 différence.
+
+## Créateur débutant, première démo de A à Z (26/12, CR-01 à CR-04)
+
+- CR-01 : la pose au clavier ne change pas (le focus reste sur le hotspot). Avec un serveur lent, les lettres tapées avant l'arrivée du
+  champ sont gardées et écrites dans le titre.
+- CR-02 : le nom et l'heure de la vérification sont posés par la base, pas par le navigateur. Une étape dupliquée et une version
+  restaurée gardent leur vérification : l'image est la même. Annuler un remplacement d'image ne la rend pas, il faut revérifier.
+- CR-02 : une vidéo importée et une étape « avant / après » n'ont pas l'outil « Flou ou masque » ; leur case est dans le panneau Étape.
+- CR-02 : cocher et décocher passent par Ctrl Z, comme le reste, et sont écrits au journal de l'espace.
+- CR-03 : la date est celle de la première publication, toutes versions comprises. Le graphique garde sa période entière et porte une ligne
+  verticale « Publication », au lieu de commencer ce jour-là : une démo d'un jour n'aurait qu'un point.
+- CR-03 : l'état vide s'affiche quand il n'y a de vue ni sur la période, ni sur la précédente. Une démo qui avait des vues et n'en a
+  plus garde ses chiffres : le recul est une information. Une démo jamais publiée est dans le premier cas.
+- CR-04 : le titre écrit vaut pour la démo vide, les images, le modèle, la vidéo et l'IA (il y reste modifiable dans l'aperçu). Le champ
+  n'est pas montré pour une Démo HTML ni un Sandbox : l'extension crée ces démos et a son propre titre. « Retour » garde le titre écrit,
+  fermer la fenêtre l'efface.
+- CR-03 : même règle dans Analytics de l'espace quand une seule démo est choisie (accord UX). « Toutes les démos » garde l'écart.

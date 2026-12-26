@@ -17,7 +17,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
-import { allTemplates, createDemoFromTemplate, deleteTemplate, updateTemplate } from './api';
+import { allTemplates, createDemoFromTemplate, deleteTemplate, updateDemo, updateTemplate } from './api';
 import { useAuth } from '../../auth/AuthProvider';
 import { check, useAction } from '../../lib/useAction';
 import { Alert, Modal } from '@flowdsiml/ui';
@@ -44,6 +44,7 @@ export function TemplatesDialog({
   open,
   workspaceId,
   folderId,
+  title,
   canManage,
   onCreated,
   onClose,
@@ -51,6 +52,8 @@ export function TemplatesDialog({
   open: boolean;
   workspaceId: string;
   folderId: string | null;
+  /** CR-04 : titre choisi dans « Nouvelle démo » ; vide : le titre du modèle. */
+  title: string;
   canManage: boolean;
   onCreated: (demoId: string) => void;
   onClose: () => void;
@@ -103,6 +106,8 @@ export function TemplatesDialog({
           p_folder: folderId,
         }),
       );
+      // Sans conséquence en cas d'échec : la démo garde le titre du modèle, modifiable dans l'éditeur
+      if (title) await updateDemo(demoId, { title });
       // Modèle avec captures : copie des images dans le dossier de la nouvelle démo
       if (tp.with_captures) await copyTemplateImages(workspaceId, demoId);
       return demoId;

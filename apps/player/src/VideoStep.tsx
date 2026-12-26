@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Step } from '@flowdsiml/manifest';
 import { Captions, Maximize, Pause, Play, RotateCw, Volume2, VolumeX, VideoOff } from 'lucide-preact';
 import { fmt, type Dict } from './i18n';
 import { Slider } from './Slider';
+import { useMedia } from './useMedia';
 import { VideoWebcam } from './VideoWebcam';
 import {
   captionAt,
@@ -69,6 +70,16 @@ export function VideoStep({
     setFailed(false);
     ref.current?.load();
   };
+  const narrow = useMedia('(max-width: 767px)');
+  /** Hauteur de la feuille basse : la vidéo prend ce qui reste au-dessus. */
+  const [below, setBelow] = useState(0);
+  useLayoutEffect(() => {
+    const el = bubble.current;
+    if (!narrow || paused === null || !el) return;
+    const ro = new ResizeObserver(() => setBelow(el.offsetHeight));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [narrow, paused]);
   useEffect(() => {
     if (!failed) return;
     addEventListener('online', reload);
@@ -143,13 +154,38 @@ export function VideoStep({
   const edited = toEdited(now, cuts);
   const caption = cc ? captionAt(now, v.captions) : null;
   const p = paused !== null ? pauses[paused] : null;
+  /** VT-07 : sur la vidéo ; sur téléphone, sous elle, en feuille basse. */
+  const card = p && (
+    <div
+      class={`p-video__bubble${narrow ? ' is-below' : ''}`}
+      role="dialog"
+      aria-labelledby={`pv-b-${p.id}`}
+      tabIndex={-1}
+      ref={bubble}
+    >
+      <span class="p-video__count">{fmt(vt, 'pauseOf', { n: (paused ?? 0) + 1, total: pauses.length })}</span>
+      {p.title && <h2 id={`pv-b-${p.id}`}>{sub(p.title)}</h2>}
+      {!p.title && (
+        <h2 id={`pv-b-${p.id}`} class="sr-only">
+          {fmt(vt, 'pauseOf', { n: (paused ?? 0) + 1, total: pauses.length })}
+        </h2>
+      )}
+      {p.body && <p>{sub(p.body)}</p>}
+      <button type="button" class="p-btn p-btn-primary" onClick={play}>
+        {vt.continue}
+      </button>
+    </div>
+  );
   return (
     <div
-      class={`p-video${sound ? '' : ' is-nosound'}`}
+      class={`p-video${sound ? '' : ' is-nosound'}${narrow && p ? ' has-below' : ''}`}
       ref={box}
       onKeyDown={onKey}
       // §4 (retouche UX) : la barre prend la largeur de la vidéo, 480 px au moins
-      style={ratio ? { width: `min(1100px, 100%, max(480px, ${videoW(ratio)}))` } : undefined}
+      style={{
+        ...(ratio ? { width: `min(1100px, 100%, max(480px, ${videoW(ratio)}))` } : {}),
+        ...(narrow && p ? { '--p-video-below': `${below}px` } : {}),
+      }}
     >
       <div
         class={`p-video__stage${ratio ? ' is-sized' : ''}`}
@@ -195,29 +231,7 @@ export function VideoStep({
             {sub(caption)}
           </p>
         )}
-        {p && (
-          <div
-            class="p-video__bubble"
-            role="dialog"
-            aria-labelledby={`pv-b-${p.id}`}
-            tabIndex={-1}
-            ref={bubble}
-          >
-            <span class="p-video__count">
-              {fmt(vt, 'pauseOf', { n: (paused ?? 0) + 1, total: pauses.length })}
-            </span>
-            {p.title && <h2 id={`pv-b-${p.id}`}>{sub(p.title)}</h2>}
-            {!p.title && (
-              <h2 id={`pv-b-${p.id}`} class="sr-only">
-                {fmt(vt, 'pauseOf', { n: (paused ?? 0) + 1, total: pauses.length })}
-              </h2>
-            )}
-            {p.body && <p>{sub(p.body)}</p>}
-            <button type="button" class="p-btn p-btn-primary" onClick={play}>
-              {vt.continue}
-            </button>
-          </div>
-        )}
+        {!narrow && card}
         {failed && (
           <div class="p-video__end p-video__error" role="alert">
             <VideoOff {...ICON} />
@@ -303,6 +317,7 @@ export function VideoStep({
           {vt.noSound}
         </p>
       )}
+      {narrow && card}
     </div>
   );
 }

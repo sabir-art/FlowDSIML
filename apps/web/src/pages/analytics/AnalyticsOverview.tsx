@@ -11,7 +11,8 @@ import {
   type Series,
   type SeriesDay,
 } from '../../components/kpi/KpiTabs';
-import { formatNumber } from '../../lib/format';
+import { publicationDay, tooNewToCompare } from './firstPub';
+import { formatDate, formatNumber } from '../../lib/format';
 import { DevicesWidget, ReturningWidget, SourcesWidget, StepsWidget } from './widgets';
 import { type WsAnalytics } from './analyticsShared';
 
@@ -30,6 +31,7 @@ export function emptyAnalytics(): WsAnalytics {
 export function Overview({
   data,
   prev,
+  firstPub,
   series,
   keys,
   metric,
@@ -43,6 +45,8 @@ export function Overview({
 }: {
   data: WsAnalytics;
   prev: WsAnalytics | null;
+  /** CR-03 : première publication de la démo choisie ; null : toutes les démos, jamais publiée ou inconnue. */
+  firstPub: string | null;
   series: { cur: Series | null; prev: Series | null; end: number } | null;
   keys: KpiKey[];
   metric: KpiKey;
@@ -84,7 +88,11 @@ export function Overview({
       trend: prev ? countTrend(data.leads, prev.leads) : none,
     },
   ];
-  const items = all.filter((i) => keys.includes(i.key as KpiKey));
+  const tooNew = tooNewToCompare(firstPub, days);
+  const note = tooNew
+    ? t('kpi.publishedOn', { date: formatDate(firstPub, { day: 'numeric', month: 'short' }) })
+    : undefined;
+  const items = all.filter((i) => keys.includes(i.key as KpiKey)).map((i) => ({ ...i, note }));
   const pick = (d: SeriesDay) => dayValue(d, metric);
   // Étape par étape : démo filtrée, sinon la plus vue de la période, sinon la première
   const top = [...(series?.cur?.byDemo ?? [])].sort((a, b) => b.views - a.views)[0]?.demo_id;
@@ -102,7 +110,12 @@ export function Overview({
           unitLabel={(v) => t(`kpi.unit.${metric}`, { count: v, value: formatNumber(v) })}
           loading={!series}
           cur={series?.cur ? alignDays(series.cur.daily, days, series.end, pick) : null}
-          prev={series?.prev ? alignDays(series.prev.daily, days, series.end - days * 86400_000, pick) : null}
+          prev={
+            series?.prev && !tooNew
+              ? alignDays(series.prev.daily, days, series.end - days * 86400_000, pick)
+              : null
+          }
+          published={publicationDay(firstPub)}
         />
       </KpiTabs>
       <div className="an-grid">
