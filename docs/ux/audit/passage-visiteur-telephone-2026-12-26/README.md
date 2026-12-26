@@ -105,3 +105,49 @@ Dans « Vous avez parcouru les 2 étapes de «Découvrir le tableau de bord» »
 - Formulaire avec plusieurs champs et clavier ouvert.
 
 À faire dans un prochain passage si le chef le souhaite.
+
+## Suite du passage : vidéo, Sandbox, formulaire à plusieurs champs (26/12, demande du chef)
+
+Même méthode : 390 × 844, tactile, en clair et en sombre. Pour simuler le clavier ouvert, la fenêtre passe à 500 px de haut une fois le champ sélectionné. Planche : `planche-video-sandbox-formulaire.png`.
+
+### Ce qui est conforme
+
+- **Vidéo.** Les commandes sont lisibles et à portée : lecture, temps, barre, sous-titres, son, plein écran.
+- **Sandbox.** « Pages clés vues : 1 sur 2 » et « Zones cliquables » sont lisibles.
+- **Formulaire à 5 champs.**
+  - La feuille tient sur l'écran, avec « Passer » et « Continuer » en bas.
+  - Avec le clavier ouvert, la feuille passe en plein écran et le champ actif reste visible.
+  - Les types sont justes (`email`, `tel`), avec l'autocomplétion de l'e-mail, du téléphone et de l'entreprise.
+
+### À ajouter à la liste
+
+**VT-01-b (P1, avec VT-01) — Sandbox sur téléphone : rien n'est touchable.**
+La page de 1280 px est réduite à environ 0,28, comme la démo HTML. Les liens du menu font 2 à 3 px de haut : le visiteur ne peut pas explorer.
+À faire sous 768 px :
+- **Zoom.** La page s'ouvre au zoom 0,5, cadrée en haut à gauche, sur toute la hauteur libre.
+- **Gestes.** On la déplace dans les deux sens au doigt, et on peut la zoomer avec deux doigts entre 0,3 et 1.
+- **Zones cliquables.** Le bouton « Zones cliquables » les entoure à ce zoom.
+- **Recette.** Un lien du menu fait au moins 24 px de haut à l'écran, et un toucher dessus change de page.
+
+**VT-07 (P2) — Vidéo : la pause d'étape cache toute la vidéo.**
+Sur téléphone, la vidéo ne fait que 180 px de haut. La carte « Pause 1 sur 1 · Le formulaire » se pose dessus et la couvre entièrement, sous-titres et « Activer le son » compris. Le reste de l'écran est vide.
+À faire sous 768 px :
+- **La carte de pause.** Elle passe sous la vidéo, en feuille basse, comme la bulle des étapes d'images : titre, texte, « Continuer ».
+- **La vidéo.** Elle reste visible, arrêtée sur l'image de la pause, et prend la hauteur libre au-dessus de la feuille.
+- **Recette.** À la pause, la vidéo et la carte sont visibles en entier, sans se chevaucher. « Continuer » reprend la lecture.
+
+**VT-08 (P2) — Formulaire : erreurs du navigateur, en anglais ici, et une à la fois.**
+À l'envoi, le formulaire laisse le navigateur afficher sa bulle (« Please fill out this field. » dans notre navigateur de test). La bulle ne vise qu'un seul champ, ne suit pas le thème et disparaît seule.
+À faire :
+- **Validation.** `noValidate` sur le formulaire, puis nos propres messages sous chaque champ en faute, en rouge d'erreur, liés par `aria-describedby`, avec `aria-invalid`.
+- **Textes.** Champ obligatoire vide : « Indiquez votre prénom. » (le libellé du champ en minuscules : « Indiquez votre entreprise. »). E-mail mal formé : « Cette adresse e‑mail n'est pas valide. »
+- **Focus.** Le focus va au premier champ en faute. Un message court annonce le nombre d'erreurs : « 2 champs à compléter ».
+- **Effacement.** Le message d'un champ s'efface dès qu'il est corrigé.
+- **Recette.** En 390 px, en clair et en sombre : envoyer vide, puis avec une adresse mal formée. Axe à 0.
+
+**VT-09 (P3) — Formulaire avec le clavier ouvert.**
+- **Touche du clavier.** `enterkeyhint="next"` sur chaque champ, et `"send"` sur le dernier. « Entrée » passe au champ suivant ; sur le dernier, elle envoie.
+- **Autocomplétion.** `autocomplete="given-name"` pour Prénom et `"organization-title"` pour Poste. Aujourd'hui c'est `on` : le téléphone ne propose rien. Le choix se fait par le libellé (Prénom, Nom, Poste, Fonction), sinon on garde `on`.
+- **Bouton d'envoi.** Avec le clavier ouvert, « Continuer » reste dans la feuille, sous le dernier champ. C'est accepté avec « Entrée » ci-dessus. Pas de barre fixe au-dessus du clavier : elle masquerait le champ sur les petits écrans.
+
+Rappel : en sombre, la feuille du formulaire reste blanche (VT-03).
