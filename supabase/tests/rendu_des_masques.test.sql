@@ -2,7 +2,7 @@
 -- manifeste enregistré aux copies « …-m2.webp » publiées par l'app. Données fictives.
 begin;
 set search_path = public, extensions;
-select plan(14);
+select plan(15);
 
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000c5a1', 'editrice-masques@acme.example');
 create function pg_temp.login(uid uuid) returns void language plpgsql as $$
@@ -25,10 +25,10 @@ insert into public.steps (id, demo_id, workspace_id, position, image_path) value
 insert into public.demo_versions (id, demo_id, workspace_id, number, manifest) values
   ('00000000-0000-0000-0000-00000000c5e1', '00000000-0000-0000-0000-00000000c5d1', (select ws from ctx), 1, '{"title": "Masquée", "steps": [
      {"id": "s1", "image": {"url": "assets/s1-a.webp", "width": 1280, "height": 720}, "blurs": [{"x": 0, "y": 0, "w": 0.1, "h": 0.1}],
-      "options": {"tabs": [], "fullPage": {"url": "assets/s1-p.webp", "height": 3000}}},
+      "options": {"tabs": [], "animation": {"type": "scroll"}, "fullPage": {"url": "assets/s1-p.webp", "height": 3000}}},
      {"id": "s2", "image": {"url": "assets/s2-a.webp", "width": 1000, "height": 500}, "blurs": [{"x": 0, "y": 0, "w": 0.1, "h": 0.1}],
       "options": {"crop": {"x": 0.5, "y": 0, "w": 0.5, "h": 1}}},
-     {"id": "s3", "image": {"url": "assets/s3-a.webp", "width": 800, "height": 600}, "blurs": [], "options": {}},
+     {"id": "s3", "image": {"url": "assets/s3-a.webp", "width": 800, "height": 600}, "blurs": [], "options": {"tabs": [], "fullPage": {"url": "assets/s3-p.webp"}}},
      {"id": "s4", "image": {"url": "assets/s4-a.webp", "width": 800, "height": 600}, "blurs": [{"x": 0, "y": 0, "w": 0.1, "h": 0.1}], "options": {}},
      {"id": "s5", "image": {"url": "assets/s5-a.webp", "width": 800, "height": 600}, "blurs": [], "options": {},
       "beforeAfter": {"before": {"url": "assets/s5-b.webp", "width": 800}, "beforeBlurs": [{"x": 0, "y": 0, "w": 0.1, "h": 0.1}]}},
@@ -51,11 +51,13 @@ reset role;
 select is((select st -> 'image' from st where id = 's1'),
   '{"url": "assets/s1-a-m2.webp", "width": 1280, "height": 720}'::jsonb, 'étape masquée : nom à jour, taille gardée');
 select is((select st -> 'options' from st where id = 's1'),
-  '{"tabs": [], "fullPage": {"url": "assets/s1-a-m2p.webp", "height": 3000}}'::jsonb,
+  '{"tabs": [], "animation": {"type": "scroll"}, "fullPage": {"url": "assets/s1-a-m2p.webp", "height": 3000}}'::jsonb,
   'étape masquée : page entière sous son nom à jour, autres réglages gardés');
 select is((select st -> 'image' from st where id = 's2'),
   '{"url": "assets/s2-a-r-m2.webp", "width": 500, "height": 500}'::jsonb, 'étape masquée et recadrée : les deux règles');
 select is((select st #>> '{image,url}' from st where id = 's3'), 'assets/s3-a.webp', 'étape sans masque : inchangée');
+select is((select st -> 'options' from st where id = 's3'), '{"tabs": []}'::jsonb,
+  'sans défilement : la page entière n''est plus citée');
 select is((select st #>> '{image,url}' from st where id = 's4'), 'assets/s4-a.webp',
   'sans copie à jour : l''adresse d''avant est gardée');
 select is((select st #>> '{image,url}' from st where id = 's5'), 'assets/s5-a.webp', 'Avant / Après : « Après » sans masque, inchangée');

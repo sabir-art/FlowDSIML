@@ -142,3 +142,10 @@ nom d'avant est réécrit. Il reste deux cas :
   cite. Le retirer est une suppression : décision du propriétaire.
 - Une vignette choisie dont l'étape a été supprimée, ou n'a plus de masque, est copiée telle quelle. Il faut en choisir
   une autre.
+
+## Flouter toute la page d'une animation de défilement (2026-12-26)
+
+Les flous de l'éditeur se posent sur l'écran capturé. Pendant l'animation de défilement, le visiteur voit la page entière :
+le reste de la page n'a que les flous posés à la capture. En attendant, l'éditeur invite à vérifier la page (texte demandé à
+l'UX). À faire : ouvrir la page entière dans l'éditeur et y poser des zones. Une page entière n'est publiée que si l'étape
+utilise ce défilement.

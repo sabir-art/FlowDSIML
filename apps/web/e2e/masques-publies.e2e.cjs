@@ -236,6 +236,7 @@ const nom = ({ r, h }) =>
     'base64',
   );
   steps.find((s) => s.id === 's1').options = {
+    animation: { type: 'scroll', direction: 'down', distance: 300, duration: 1.2 },
     fullPage: {
       path: `${demo.workspace_id}/${DEMO}/s1-page.webp`,
       width: W,
@@ -292,6 +293,34 @@ const nom = ({ r, h }) =>
       `${ou} : il cite les nouveaux noms`,
     );
   }
+  // ===== Sans animation de défilement : la page entière reste dans l'espace =====
+  const publie = async () => {
+    await p.goto(`${APP}/#/demos/${DEMO}/edit?publier=1`);
+    await p.reload();
+    await dlg.waitFor();
+    await dlg.getByLabel(/J’ai relu|J'ai relu/).check();
+    await dlg.getByRole('button', { name: /^(Publier|Republier)$/ }).click();
+    await p.waitForFunction(() => /published=1/.test(location.hash), null, { timeout: 30000 });
+  };
+  const pages = () => Object.keys(state.storage).filter((k) => /assets\/s\d(-p|-m2p)\.webp$/.test(k));
+  const cite = () => /fullPage/.test(state.storage[`published/${DEMO}/latest.json`].data.toString());
+  delete steps.find((s) => s.id === 's1').options.animation;
+  delete state.storage[dans('s1-m2p.webp')];
+  state.storage[dans('s1-p.webp')] = { data: page, type: 'image/webp' };
+  await publie();
+  const m = await mesure(
+    state.storage[dans('s1-p.webp')].data,
+    'image/webp',
+    ETAPES.s1.map((z) => ({ ...z, y: z.y + HAUT })),
+  );
+  ok(
+    Math.max(...m.map((x) => x.trace)) < 4 && !cite() && pages().length === 1,
+    'sans défilement, déjà publiée : le manifeste ne la cite plus, le fichier d’avant est mis à jour',
+  );
+  delete state.storage[dans('s1-p.webp')];
+  await publie();
+  ok(!cite() && !pages().length, `sans défilement : aucune page entière publiée (${pages().join(', ')})`);
+
   ok(steps.find((s) => s.id === 's1').blurs.length === ETAPES.s1.length, 'le brouillon garde ses masques');
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);

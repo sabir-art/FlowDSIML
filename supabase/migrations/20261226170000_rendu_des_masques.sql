@@ -3,6 +3,8 @@
 -- version suit, comme pour les recadrages (20261216150000) : pour chaque image dont la copie « …-m2.webp » existe dans le
 -- bucket « published », l'adresse pointe vers elle. Même règle pour la page entière d'une étape masquée
 -- (« <image>-m2p.webp »), la capture « Avant » et la vignette choisie.
+-- * Page entière d'une étape qui ne la montre pas (sans animation de défilement) : retirée du manifeste, l'app ne la
+--   publie pas.
 -- * Sans cette copie (version publiée par une ancienne app), l'adresse reste celle d'avant.
 -- * Rejouer la mise en ligne ne change plus rien. Aucune version déjà en ligne n'est réécrite.
 -- Nouveau fichier ; idempotent ; aucune suppression.
@@ -24,7 +26,9 @@ returns jsonb language sql stable security definer set search_path = '' as $$
         e.st
           || case when u.image is not null then
                jsonb_build_object('image', (e.st -> 'image') || jsonb_build_object('url', u.image)) else '{}'::jsonb end
-          || case when u.full_page is not null then
+          || case when jsonb_typeof(e.st -> 'options') = 'object' and e.st #>> '{options,animation,type}' is distinct from 'scroll'
+               then jsonb_build_object('options', (e.st -> 'options') - 'fullPage')
+             when u.full_page is not null then
                jsonb_build_object('options', jsonb_set(e.st -> 'options', '{fullPage,url}', to_jsonb(u.full_page)))
              else '{}'::jsonb end
           || case when u.before is not null then

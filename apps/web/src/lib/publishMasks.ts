@@ -18,21 +18,35 @@ type ManifestStep = {
   beforeAfter?: { before: { url: string }; beforeBlurs?: unknown[] | null } | null;
 };
 
-/** Partie d'une page entière que montre l'étape : ses masques y sont incrustés à la même place. Null : inconnue. */
-export function fullPageFrame(fp: unknown): { x: number; y: number; w: number; h: number } | null {
+type Frame = { x: number; y: number; w: number; h: number };
+
+/** La page entière n'est publiée que si l'étape la montre : animation de défilement, sans recadrage. */
+export const showsFullPage = (options: ManifestStep['options']) =>
+  (options?.animation as { type?: string } | null | undefined)?.type === 'scroll' && !options?.crop;
+
+/**
+ * Partie d'une page entière que montre l'étape (cadre du recadrage compris) : ses masques y sont incrustés à la même
+ * place. Null : inconnue.
+ */
+export function fullPageFrame(fp: unknown, crop: Frame | null = null): Frame | null {
   const { height, top, viewportHeight } = (fp ?? {}) as Record<string, unknown>;
   if (typeof height !== 'number' || typeof top !== 'number' || typeof viewportHeight !== 'number')
     return null;
   if (!(height > 0) || !(top >= 0) || !(viewportHeight > 0)) return null;
-  return { x: 0, y: top / height, w: 1, h: viewportHeight / height };
+  const c = crop ?? { x: 0, y: 0, w: 1, h: 1 };
+  return { x: c.x, y: (top + c.y * viewportHeight) / height, w: c.w, h: (c.h * viewportHeight) / height };
 }
 
-/** Étape publiée (recadrage déjà appliqué) : ses images masquées sous leur nom à jour. */
+/** Étape publiée (recadrage déjà appliqué) : images masquées sous leur nom à jour, page entière si elle sert. */
 export function bakeStepMasks<T extends ManifestStep>(step: T): T {
   const out = { ...step };
+  if (step.options?.fullPage && !showsFullPage(step.options)) {
+    const { fullPage: _fullPage, ...options } = step.options;
+    out.options = options;
+  }
   if (step.blurs?.length && step.image) {
     out.image = { ...step.image, url: maskedUrl(step.image.url) };
-    if (step.options?.fullPage?.url)
+    if (step.options?.fullPage?.url && showsFullPage(step.options))
       out.options = {
         ...step.options,
         fullPage: { ...step.options.fullPage, url: maskedFullPageUrl(step.image.url) },

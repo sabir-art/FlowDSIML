@@ -11,7 +11,7 @@ import type { Json } from '@flowdsiml/supabase-types';
 import { LAYER_RADIUS, LAYER_SHADOW } from './layers';
 import { bakeStepCrop, croppedUrl, stepCut } from './publishCrop';
 import { htmlEdits, type PublishedHtml } from './publishHtml';
-import { bakeStepMasks, fullPageFrame, maskedFullPageUrl, maskedUrl } from './publishMasks';
+import { bakeStepMasks, fullPageFrame, maskedFullPageUrl, maskedUrl, showsFullPage } from './publishMasks';
 import { redrawCover } from './cover';
 import { supabase } from './supabase';
 
@@ -306,24 +306,22 @@ export async function publishDemo(
         { blurs: s.blurs ?? [], crop: s.options?.crop ?? null, cut: stepCut(s) },
       ]),
   );
-  // La page entière d'une étape recadrée n'est pas publiée (le lecteur l'ignore déjà sur une étape recadrée)
-  const unused = new Set(
-    res.manifest.steps
-      .filter(
-        (s) =>
-          s.options?.fullPage?.url && (stepCut(s) || (s.blurs?.length && !fullPageFrame(s.options.fullPage))),
-      )
-      .map((s) => `${demoId}/${s.options!.fullPage!.url!}`),
-  );
-  // Page entière d'une étape masquée : les masques de l'étape, à la place qu'ils ont dans la page
-  for (const s of res.manifest.steps)
-    if (s.image && s.blurs?.length && s.options?.fullPage?.url)
-      burnByPath.set(`${demoId}/${s.options.fullPage.url}`, {
-        blurs: s.blurs,
-        crop: fullPageFrame(s.options.fullPage),
-        cut: null,
-        masked: `${demoId}/${maskedFullPageUrl(s.image.url)}`,
-      });
+  // Page entière : publiée seulement si l'étape la montre (défilement, sans recadrage), avec les masques de l'étape à la
+  // place qu'ils ont dans la page. Sinon elle reste dans l'espace ; un fichier déjà publié est mis à jour, pas ajouté.
+  const unused = new Set<string>();
+  const refresh = new Set<string>();
+  for (const s of res.manifest.steps) {
+    const url = s.options?.fullPage?.url;
+    if (!s.image || !url) continue;
+    const path = `${demoId}/${url}`;
+    const crop = fullPageFrame(s.options!.fullPage, stepCut(s));
+    const shown = showsFullPage(s.options);
+    if (s.blurs?.length && crop) {
+      const masked = shown ? `${demoId}/${maskedFullPageUrl(s.image.url)}` : path;
+      burnByPath.set(path, { blurs: s.blurs, crop, cut: null, masked });
+      if (!shown) refresh.add(path);
+    } else if (s.blurs?.length || !shown) unused.add(path);
+  }
   // L17 : flous de la capture « Avant » incrustés de la même façon
   for (const s of res.manifest.steps)
     if (s.beforeAfter)
@@ -342,7 +340,7 @@ export async function publishDemo(
       // Image masquée ou vignette refaite : son nom à jour, en dernier, après le nom d'avant (publishMasks.ts)
       const masked = burn?.blurs.length ? (burn.masked ?? maskedUrl(to)) : null;
       const cover = !c.bucket && coverBlobs.has(c.to) ? maskedUrl(to) : null;
-      return { ...c, key: c.to, names: [to, masked ?? cover].filter((n): n is string => !!n) };
+      return { ...c, key: c.to, names: [...new Set([to, masked ?? cover])].filter((n): n is string => !!n) };
     });
   const total = copies.length + 1;
   let done = 0;
@@ -353,7 +351,8 @@ export async function publishDemo(
     const blurs = burn?.blurs ?? [];
     const redrawn = c.bucket ? undefined : coverBlobs.get(c.key);
     // Une page modifiée est toujours réécrite : un onglet resté sur l'ancienne app a pu la déposer sans ses modifications
-    if (edited || !(await exists('published', c.names.at(-1)!))) {
+    const there = !edited && (await exists('published', c.names.at(-1)!));
+    if (edited || (!c.bucket && refresh.has(c.key) ? there : !there)) {
       const dl = await supabase.storage.from(c.bucket ?? 'captures').download(c.from);
       if (dl.error) throw dl.error;
       // Images ajoutées : lues dans les captures de la démo, dessinées sous les masques

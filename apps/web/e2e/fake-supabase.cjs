@@ -2457,6 +2457,7 @@ async function install(page, state = seed()) {
                               ...(({ path: _p, ...rest }) => rest)(s.options.fullPage),
                               url: `assets/${s.id}-p.webp`,
                             },
+                            ...(s.options.animation ? { animation: s.options.animation } : {}),
                           }
                         : {}),
                       ...(visibleImages(s).length
@@ -5045,9 +5046,14 @@ module.exports = { install, seed, HOST, PUBLIC_PLAYER };
 function bakeMasks(state, demoId, s) {
   const has = (url) => !!state.storage[`published/${demoId}/${url}`];
   const out = { ...s };
+  // Page entière d'une étape sans défilement : retirée
+  if (s.options?.fullPage && s.options.animation?.type !== 'scroll') {
+    const { fullPage: _f, ...options } = s.options;
+    out.options = options;
+  }
   const base = s.blurs?.length ? s.image?.url.replace(/\.webp$/, '') : null;
   if (base && has(`${base}-m2.webp`)) out.image = { ...s.image, url: `${base}-m2.webp` };
-  if (base && s.options?.fullPage?.url && has(`${base}-m2p.webp`))
+  if (base && out.options?.fullPage?.url && has(`${base}-m2p.webp`))
     out.options = { ...s.options, fullPage: { ...s.options.fullPage, url: `${base}-m2p.webp` } };
   const before = s.beforeAfter?.beforeBlurs?.length
     ? s.beforeAfter.before.url.replace(/\.webp$/, '-m2.webp')

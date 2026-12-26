@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { bakeStepMasks, fullPageFrame, maskedUrl } from './publishMasks';
 
+const animation = { type: 'scroll' };
 const zone = [{ x: 0.1, y: 0.1, w: 0.2, h: 0.2 }];
 
 describe('images masquées à la publication', () => {
@@ -10,12 +11,12 @@ describe('images masquées à la publication', () => {
       bakeStepMasks({
         image: { url: 'assets/s1-a.webp', width: 1280 },
         blurs: zone,
-        options: { fullPage, tabs: 1 },
+        options: { fullPage, animation },
       }),
     ).toEqual({
       image: { url: 'assets/s1-a-m2.webp', width: 1280 },
       blurs: zone,
-      options: { fullPage: { ...fullPage, url: 'assets/s1-a-m2p.webp' }, tabs: 1 },
+      options: { fullPage: { ...fullPage, url: 'assets/s1-a-m2p.webp' }, animation },
     });
   });
 
@@ -23,9 +24,20 @@ describe('images masquées à la publication', () => {
     const s = {
       image: { url: 'assets/s1-a.webp' },
       blurs: [],
-      options: { fullPage: { url: 'assets/p.webp' } },
+      options: { animation, fullPage: { url: 'assets/p.webp' } },
     };
     expect(bakeStepMasks(s)).toEqual(s);
+  });
+
+  it('étape sans défilement : la page entière ne part pas, masquée ou non', () => {
+    for (const blurs of [[], zone]) {
+      const s = {
+        image: { url: 'assets/s1-a.webp' },
+        blurs,
+        options: { tabs: 1, fullPage: { url: 'assets/p.webp' } },
+      };
+      expect(bakeStepMasks(s).options).toEqual({ tabs: 1 });
+    }
   });
 
   it('Avant / Après : chaque capture suit ses propres masques', () => {
@@ -47,5 +59,9 @@ describe('images masquées à la publication', () => {
     });
     expect(fullPageFrame({ height: 3000, top: 600 })).toBeNull();
     expect(fullPageFrame(null)).toBeNull();
+    // Étape recadrée : les masques sont relatifs au cadre gardé
+    expect(
+      fullPageFrame({ height: 3000, top: 600, viewportHeight: 750 }, { x: 0.5, y: 0.2, w: 0.5, h: 0.4 }),
+    ).toEqual({ x: 0.5, y: 0.25, w: 0.5, h: 0.1 });
   });
 });
