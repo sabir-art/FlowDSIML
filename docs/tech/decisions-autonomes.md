@@ -4543,3 +4543,5 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   n'est pas montré pour une Démo HTML ni un Sandbox : l'extension crée ces démos et a son propre titre. « Retour » garde le titre écrit,
   fermer la fenêtre l'efface.
 - CR-03 : même règle dans Analytics de l'espace quand une seule démo est choisie (accord UX). « Toutes les démos » garde l'écart.
+- Règle « aucun champ de moins de 120 px » (r109 B2) : elle vise les champs de saisie. Les cases à cocher n'entrent pas dans la mesure de
+  `formation-editor.e2e.cjs` (accord du chef d'orchestre, 26/12).
