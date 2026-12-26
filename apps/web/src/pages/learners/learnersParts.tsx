@@ -50,10 +50,9 @@ export function LearnerBadge({
     <StatusBadge
       tone={STATUS_TONE[status]}
       className={`st-badge ${STATUS_CLASS[status]}`}
-      {...(detail ? { tabIndex: 0, 'data-tip': detail } : {})}
+      {...(detail ? { tabIndex: 0, 'data-tip': detail, 'aria-description': detail } : {})}
     >
       {children ?? t(`learners.status.${status}`)}
-      {detail && <span className="sr-only"> · {detail}</span>}
     </StatusBadge>
   );
 }
