@@ -4,18 +4,6 @@
   gap: var(--fd-space-5);
 }
 
-/* Statut et tentatives du quiz : 8 px entre la pastille et la ligne dessous, portés par le conteneur (§18.6) */
-.l13-status {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--fd-space-2);
-}
-.l13-quizleft {
-  display: block;
-  font-size: var(--fd-text-caption-size);
-  color: var(--fd-color-text-muted);
-}
 .lp {
   display: grid;
   grid-template-columns: minmax(80px, 1fr) 44px;
@@ -85,6 +73,18 @@
 .l13-table tr[aria-selected='true'] td {
   background: var(--fd-color-primary-soft);
 }
+/* RE-03 : la pastille tient sur une ligne ; avec un détail (tentatives du quiz), elle prend le focus */
+.l13-table .st-badge {
+  white-space: nowrap;
+}
+.l13-table .st-badge:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--fd-color-focus);
+}
+.l13-sort,
+.l13-c-lab {
+  display: none;
+}
 .l13-name {
   all: unset;
   cursor: pointer;
@@ -110,4 +110,116 @@
 .l13-pager .row {
   display: flex;
   gap: 8px;
+}
+
+/* RE-01 : sous 640 px, une carte par apprenant (case, nom et adresse, statut, menu ; formations ; progression et score ;
+   dernière activité). Rien ne défile de côté. */
+@media (max-width: 639px) {
+  .l13-sort {
+    display: block;
+    margin-bottom: 8px;
+  }
+  .l13 .l13-table,
+  .l13 .l13-table :is(thead, tbody) {
+    display: block;
+  }
+  /* En-tête : « Tout sélectionner » reste ; les colonnes se trient par le menu au-dessus */
+  .l13 .l13-c-lab {
+    display: inline;
+    font-weight: 400;
+    font-size: var(--fd-text-caption-size);
+    color: var(--fd-color-text-muted);
+  }
+  .l13 .l13-c-pick label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .l13 .l13-table thead tr {
+    display: block;
+  }
+  .l13 .l13-table thead th {
+    display: none;
+  }
+  .l13 .l13-table thead th.l13-c-pick {
+    display: flex;
+    align-items: center;
+    height: 44px;
+    padding: 0 12px;
+  }
+  .l13 .l13-table tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'pick main status act'
+      'pick mail mail mail'
+      'pick paths paths paths'
+      'pick prog prog score'
+      'pick last last last';
+    gap: 8px 12px;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid var(--fd-color-border);
+  }
+  .l13 .l13-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .l13 .l13-table tbody tr[aria-selected='true'] {
+    background: var(--fd-color-primary-soft);
+  }
+  .l13 .l13-table tbody td:nth-child(n) {
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: left;
+  }
+  .l13 .l13-table tbody td.l13-c-pick {
+    grid-area: pick;
+    align-self: start;
+    margin-top: 7px;
+  }
+  /* Le nom partage sa ligne avec le statut et le menu ; l'adresse a la sienne, coupée au bout */
+  .l13 .l13-c-main {
+    display: contents;
+  }
+  .l13 .l13-c-main :is(.l13-name, .fd-help) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .l13 .l13-c-main .l13-name {
+    grid-area: main;
+  }
+  .l13 .l13-c-main .fd-help {
+    grid-area: mail;
+    margin-top: -8px;
+  }
+  .l13 .l13-c-main br {
+    display: none;
+  }
+  .l13 .l13-table tbody td.l13-c-score.is-vide {
+    display: none;
+  }
+  .l13 .l13-c-status {
+    grid-area: status;
+  }
+  .l13 .l13-c-act {
+    grid-area: act;
+  }
+  .l13 .l13-c-paths {
+    grid-area: paths;
+  }
+  .l13 .l13-c-prog {
+    grid-area: prog;
+  }
+  .l13 .l13-c-score {
+    grid-area: score;
+  }
+  .l13 .l13-c-last {
+    grid-area: last;
+    font-size: var(--fd-text-caption-size);
+    color: var(--fd-color-text-muted);
+  }
 }

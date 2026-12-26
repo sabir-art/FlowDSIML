@@ -27,8 +27,15 @@ import {
   type SortKey,
 } from './progress';
 import { ICON, PAGE, NNBSP, pct, LearnerBadge, ProgressBar } from './learnersParts';
-import { QuizLeft } from './QuizLeft';
 import { ScopeFilters } from './ScopeFilters';
+
+/** Colonnes triables et leur nom. */
+const COLS: Record<SortKey, string> = {
+  name: 'learners.col.learner',
+  progress: 'learners.col.progress',
+  score: 'learners.col.score',
+  last: 'learners.col.last',
+};
 
 export function ListView(props: {
   data: ProgressData;
@@ -45,7 +52,6 @@ export function ListView(props: {
   setSelected: (s: Set<string>) => void;
   onOpen: (id: string) => void;
   onRemind: (ids: string[]) => void;
-  onGrant: (r: LearnerRow) => void;
   onExport: () => void;
   actions: (r: LearnerRow) => MenuItem[];
 }) {
@@ -73,15 +79,14 @@ export function ListView(props: {
     else n.add(id);
     setSelected(n);
   };
-  const th = (key: SortKey, label: string) => {
+  const sortBy = (key: SortKey) =>
+    props.setSort(key, props.sort === key ? !props.asc : key !== 'progress' && key !== 'score');
+  const th = (key: SortKey) => {
     const on = props.sort === key;
     return (
       <th scope="col" aria-sort={on ? (props.asc ? 'ascending' : 'descending') : undefined}>
-        <button
-          type="button"
-          onClick={() => props.setSort(key, on ? !props.asc : key !== 'progress' && key !== 'score')}
-        >
-          {label}
+        <button type="button" onClick={() => sortBy(key)}>
+          {t(COLS[key])}
           {on && (props.asc ? <ArrowUp {...ICON} /> : <ArrowDown {...ICON} />)}
         </button>
       </th>
@@ -221,30 +226,48 @@ export function ListView(props: {
           />
         ) : (
           <ScrollX label={t('learners.title')}>
+            {/* RE-01 : sous 640 px, une carte par apprenant ; les en-têtes qui trient deviennent un menu */}
+            <div className="l13-sort">
+              <Menu
+                label={t('analytics.sortBy')}
+                align="start"
+                trigger={{ text: `${t('analytics.sortBy')} : ${t(COLS[props.sort])}`, chevron: true }}
+                items={(Object.keys(COLS) as SortKey[]).map((key) => ({
+                  label: t(COLS[key]),
+                  current: key === props.sort,
+                  onSelect: () => sortBy(key),
+                }))}
+              />
+            </div>
             <table className="fd-table l13-table">
               <caption className="sr-only">{t('learners.caption')}</caption>
               <thead>
                 <tr>
-                  <th scope="col">
-                    <input
-                      type="checkbox"
-                      aria-label={t('learners.selectAll')}
-                      checked={allShown}
-                      onChange={() => {
-                        const n = new Set(selected);
-                        for (const r of shown) {
-                          if (allShown) n.delete(r.raw.id);
-                          else n.add(r.raw.id);
-                        }
-                        setSelected(n);
-                      }}
-                    />
+                  <th scope="col" className="l13-c-pick">
+                    <label>
+                      <input
+                        type="checkbox"
+                        aria-label={t('learners.selectAll')}
+                        checked={allShown}
+                        onChange={() => {
+                          const n = new Set(selected);
+                          for (const r of shown) {
+                            if (allShown) n.delete(r.raw.id);
+                            else n.add(r.raw.id);
+                          }
+                          setSelected(n);
+                        }}
+                      />
+                      <span className="l13-c-lab" aria-hidden="true">
+                        {t('leads.selectAll')}
+                      </span>
+                    </label>
                   </th>
-                  {th('name', t('learners.col.learner'))}
+                  {th('name')}
                   <th scope="col">{t('learners.col.paths')}</th>
-                  {th('progress', t('learners.col.progress'))}
-                  {th('score', t('learners.col.score'))}
-                  {th('last', t('learners.col.last'))}
+                  {th('progress')}
+                  {th('score')}
+                  {th('last')}
                   <th scope="col">{t('learners.col.status')}</th>
                   <th scope="col">
                     <span className="sr-only">{t('learners.col.actions')}</span>
@@ -256,7 +279,7 @@ export function ListView(props: {
                   const scope = f.path ? r.paths.find((s) => s.path.id === f.path) : null;
                   return (
                     <tr key={r.raw.id} aria-selected={selected.has(r.raw.id)} data-learner={r.raw.id}>
-                      <td>
+                      <td className="l13-c-pick">
                         <input
                           type="checkbox"
                           aria-label={t('learners.select', { name: r.label })}
@@ -264,7 +287,7 @@ export function ListView(props: {
                           onChange={() => toggle(r.raw.id)}
                         />
                       </td>
-                      <td>
+                      <td className="l13-c-main">
                         <button type="button" className="l13-name" onClick={() => props.onOpen(r.raw.id)}>
                           <b>{r.raw.name.trim() || r.raw.email || t('learners.anonymousLink')}</b>
                         </button>
@@ -275,7 +298,7 @@ export function ListView(props: {
                           </>
                         )}
                       </td>
-                      <td>
+                      <td className="l13-c-paths">
                         <span className="fm-list">
                           {r.paths.slice(0, 2).map((s) => (
                             <span className="fm" key={s.path.id}>
@@ -298,30 +321,30 @@ export function ListView(props: {
                           )}
                         </span>
                       </td>
-                      <td>
+                      <td className="l13-c-prog">
                         <ProgressBar value={scope ? scope.pct : r.pct} />
                       </td>
-                      <td className="num">{r.best === null ? '—' : `${r.best}${NNBSP}%`}</td>
-                      <td>
+                      <td className={`num l13-c-score${r.best === null ? ' is-vide' : ''}`}>
+                        <span className="l13-c-lab" aria-hidden="true">
+                          {t('learners.col.score')}
+                          {'\u00a0: '}
+                        </span>
+                        {r.best === null ? '—' : `${r.best}${NNBSP}%`}
+                      </td>
+                      <td className="l13-c-last">
                         <span title={formatDateTime(r.lastActivity)}>
                           {r.inactiveDays >= 2
                             ? t('learners.daysAgo', { count: r.inactiveDays })
                             : formatRelativeShort(r.lastActivity)}
                         </span>
                       </td>
-                      <td>
-                        <span className="l13-status">
-                          <LearnerBadge status={scope ? scope.status : r.status} />
-                          {/* L38-12 : tentatives restantes, ou « Accorder une tentative » si épuisées */}
-                          {(scope ? scope.quiz : r.quiz) && (
-                            <QuizLeft
-                              issue={(scope ? scope.quiz : r.quiz)!}
-                              onGrant={() => props.onGrant(r)}
-                            />
-                          )}
-                        </span>
+                      <td className="l13-c-status">
+                        <LearnerBadge
+                          status={scope ? scope.status : r.status}
+                          quiz={scope ? scope.quiz : r.quiz}
+                        />
                       </td>
-                      <td>
+                      <td className="l13-c-act">
                         <Menu
                           label={t('learners.actions.menu', { name: r.label })}
                           items={props.actions(r)}
