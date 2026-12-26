@@ -3,6 +3,7 @@
  * pendant la lecture (captures et statistiques en erreur), vidéo absente, démo de 200 étapes.
  * Données fictives. Usage : node e2e/player-robustesse.e2e.cjs
  */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

@@ -5,6 +5,7 @@
  * gardé pour la session, feuille du bas à 390 px, guide qui commence sur une autre page. Données fictives.
  * Usage : SHOTS_DIR=… [THEME=dark] node e2e/guide-sandbox.e2e.cjs
  */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const SHOTS = process.env.SHOTS_DIR;

@@ -4,6 +4,7 @@
  * automatique, lien vers une étape, « non disponible », pages clés). Données fictives.
  * Usage : SHOTS_DIR=… [THEME=dark] node e2e/html-player.e2e.cjs
  */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const SHOTS = process.env.SHOTS_DIR;

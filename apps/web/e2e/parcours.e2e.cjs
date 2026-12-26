@@ -1,4 +1,5 @@
 /** Test e2e F1 (parcours guidés) : Spotlight, étape pop-up, menu de choix, checklist, autoplay. */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

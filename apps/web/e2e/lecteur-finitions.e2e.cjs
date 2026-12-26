@@ -9,6 +9,7 @@
  *  §9 annonce d'étape dans main. Sans débordement horizontal à 390 px.
  * Faux serveur par interception, données fictives. Usage : node e2e/lecteur-finitions.e2e.cjs
  */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const fs = require('fs');

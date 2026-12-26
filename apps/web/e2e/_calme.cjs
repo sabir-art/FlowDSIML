@@ -11,6 +11,8 @@
  *  - `page.pause(ms)`, `page.brut.waitForFunction(…)`, `page.brut.waitForSelector(…)`,
  *    `locator.attendreBrut(…)` : les attentes d'origine, pour regarder un état d'attente (squelette, « Enregistrement… », tâche en cours).
  */
+require('./_delai.cjs');
+
 const LIMITE = 8000;
 const SUITE = 60;
 const pages = new Set();
@@ -31,6 +33,15 @@ function equipeLocator(page) {
   };
 }
 
+/** Demande de la page elle-même, pas d'une iframe (un cadre pas encore créé fait échouer `frame()`). */
+function dansLaPage(page, r) {
+  try {
+    return r.frame() === page.mainFrame();
+  } catch {
+    return false;
+  }
+}
+
 function installe(page, hote) {
   if (page.calme) return;
   equipeLocator(page);
@@ -39,6 +50,18 @@ function installe(page, hote) {
   page.on('request', (r) => r.url().startsWith(hote) && enCours.add(r));
   page.on('requestfinished', fini);
   page.on('requestfailed', fini);
+  // Nouveau document : les demandes de la page quittée n'auront pas toujours de fin annoncée (réponse reçue pendant le
+  // changement de page). Gardées, elles feraient durer chaque pause suivante jusqu'à LIMITE (onb-02 : 26 min en CI)
+  let nouveauDocument = false;
+  page.on('request', (r) => {
+    if (r.isNavigationRequest() && r.resourceType() === 'document' && dansLaPage(page, r))
+      nouveauDocument = true;
+  });
+  page.on('framenavigated', (f) => {
+    if (f !== page.mainFrame() || !nouveauDocument) return;
+    nouveauDocument = false;
+    enCours.clear();
+  });
   pages.add(page);
   page.on('close', () => pages.delete(page));
   page.pause = page.waitForTimeout.bind(page);

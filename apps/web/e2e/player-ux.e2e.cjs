@@ -1,4 +1,5 @@
 /** Test e2e du player (PL2, PL3, PL4, PL6, PL7) sur un manifeste construit pour l'occasion. */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

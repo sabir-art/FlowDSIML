@@ -4,6 +4,7 @@
  * elle est en http, https ou mailto ; l'adresse d'un lien n'est jamais retouchée par la mise en forme.
  * Données fictives. Usage : node e2e/liens-variables.e2e.cjs
  */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };

@@ -4,6 +4,7 @@
  * affichage ni en mouvement réduit. Manifeste construit pour l'occasion (deux captures différentes).
  * Usage : node e2e/player-mouvement.e2e.cjs
  */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

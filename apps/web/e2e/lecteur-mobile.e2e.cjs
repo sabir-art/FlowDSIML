@@ -6,6 +6,7 @@
  *  - LM-03 : dans le bandeau, un fondu dit que le texte continue ; la zone défile au clavier et porte un nom.
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). Relance locale : SHOTS_DIR=dossier, THEME=dark.
  */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');

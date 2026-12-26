@@ -1,4 +1,5 @@
 /** Lecteur refait d'après refonte/player.html (PLY-01, écarts PY-1 à PY-7). */
+require('./_delai.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
