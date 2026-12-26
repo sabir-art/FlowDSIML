@@ -4542,3 +4542,4 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - CR-04 : le titre écrit vaut pour la démo vide, les images, le modèle, la vidéo et l'IA (il y reste modifiable dans l'aperçu). Le champ
   n'est pas montré pour une Démo HTML ni un Sandbox : l'extension crée ces démos et a son propre titre. « Retour » garde le titre écrit,
   fermer la fenêtre l'efface.
+- CR-03 : même règle dans Analytics de l'espace quand une seule démo est choisie (accord UX). « Toutes les démos » garde l'écart.

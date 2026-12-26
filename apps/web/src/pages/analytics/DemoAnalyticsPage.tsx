@@ -13,6 +13,7 @@ import {
   stepTitles,
   versionManifest,
 } from './api';
+import { publicationDay, tooNewToCompare } from './firstPub';
 import { errorMessage } from '../../lib/errors';
 import { downloadText } from '../../lib/download';
 import { Funnel } from '../../components/charts';
@@ -137,7 +138,7 @@ export function DemoAnalyticsPage() {
   const none = { kind: 'none' } as const;
   const rate = data ? completionRate(data.visitors, data.completions) : 0;
   // CR-03 : pas de comparaison avec une période où la démo n'était pas encore en ligne du premier au dernier jour
-  const tooNew = !!firstPub && Date.parse(firstPub) > Date.now() - 2 * days * 86400_000;
+  const tooNew = tooNewToCompare(firstPub, days);
   const note = tooNew
     ? t('kpi.publishedOn', { date: formatDate(firstPub, { day: 'numeric', month: 'short' }) })
     : undefined;
@@ -249,7 +250,7 @@ export function DemoAnalyticsPage() {
                   ? alignDays(series.prev.daily, days, series.end - days * 86400_000, pick)
                   : null
               }
-              published={firstPub ? new Date(firstPub).toISOString().slice(0, 10) : undefined}
+              published={publicationDay(firstPub)}
             />
           </KpiTabs>
           <MetricTable

@@ -8,6 +8,7 @@ import { MeasureDialog, type Returning } from './returning';
 import { KPI_KEYS, kpiFromParam, type Series } from '../../components/kpi/KpiTabs';
 import {
   analyticsSeries,
+  firstPublication,
   foldersOf,
   liveDemosOf,
   segmentsOf,
@@ -132,6 +133,7 @@ export function AnalyticsPage() {
   const failedRef = useRef(false);
   failedRef.current = failed;
   const [prev, setPrev] = useState<WsAnalytics | null>(null);
+  const [firstPub, setFirstPub] = useState<string | null>(null);
   // L47 : séries quotidiennes et détail par démo de chaque indicateur (période et précédente)
   const [series, setSeries] = useState<{ cur: Series | null; prev: Series | null; end: number } | null>(null);
   const [loadedAt, setLoadedAt] = useState<string>('');
@@ -181,7 +183,8 @@ export function AnalyticsPage() {
       workspaceAnalytics({ ...args, p_from: iso(2 * days), p_to: iso(days) }),
       analyticsSeries({ ...args, p_from: iso(days), p_to: new Date(now).toISOString() }),
       analyticsSeries({ ...args, p_from: iso(2 * days), p_to: iso(days) }),
-    ]).then(([c, p, sc, sp]) => {
+      demo ? firstPublication(demo) : null,
+    ]).then(([c, p, sc, sp, first]) => {
       setSeries({
         cur: sc.error ? null : ((sc.data as unknown as Series) ?? null),
         prev: sp.error ? null : ((sp.data as unknown as Series) ?? null),
@@ -191,6 +194,7 @@ export function AnalyticsPage() {
       setFailed(!!c.error || !!sc.error);
       setData((c.data as unknown as WsAnalytics) ?? emptyAnalytics());
       setPrev((p.data as unknown as WsAnalytics) ?? null);
+      setFirstPub(first?.data?.published_at ?? null);
       setLoadedAt(new Date().toISOString());
       if (stale || days >= 90 || c.error) return;
       const views = (r: { data: unknown }) => (r.data as WsAnalytics | null)?.views ?? 0;
@@ -493,6 +497,7 @@ export function AnalyticsPage() {
           <Overview
             data={data}
             prev={prev}
+            firstPub={demo ? firstPub : null}
             series={series}
             keys={canLeads ? KPI_KEYS : KPI_KEYS.filter((k) => k !== 'leads')}
             metric={kpiFromParam(

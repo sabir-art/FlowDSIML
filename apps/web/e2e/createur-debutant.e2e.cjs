@@ -263,6 +263,39 @@ const ok = (c, l) => {
     }
     await p.context().close();
   }
+  // Analytics de l'espace : même règle quand une seule démo est choisie ; « Toutes les démos » garde l'écart
+  {
+    const { p, s, demo } = await ouvre();
+    demo.status = 'published';
+    s.tables.demo_versions.push({
+      id: '0b5c1f0e-0000-4000-8000-00000000f030',
+      demo_id: demo.id,
+      workspace_id: demo.workspace_id,
+      number: 1,
+      manifest: {},
+      published_at: new Date(Date.now() - 3 * JOUR).toISOString(),
+    });
+    await p.goto(`${APP}/#/analytics`);
+    const compare = p.locator('.kpi-tab', { hasText: /vs 30/ });
+    const date = p.locator('.kpi-tab', { hasText: 'Publiée le' });
+    const pointille = p.locator('.kpi-chart__prev');
+    await pointille.waitFor();
+    ok(
+      (await compare.count()) > 0 && !(await date.count()) && !(await p.locator('.kpi-chart__pub').count()),
+      'CR-03, espace, toutes les démos : l’écart reste',
+    );
+    await p.getByRole('button', { name: 'Démo : Toutes les démos' }).click();
+    await p.getByRole('menuitem', { name: new RegExp(demo.title) }).click();
+    await p.locator('.kpi-chart__pub').waitFor();
+    ok(
+      (await date.count()) === (await p.locator('.kpi-tab').count()) &&
+        !(await compare.count()) &&
+        !(await pointille.count()),
+      'CR-03, espace, une démo récente : date, ligne « Publication », ni écart ni pointillé',
+    );
+    await photo(p, 'stats-espace');
+    await p.context().close();
+  }
   {
     const { p, demo } = await ouvre();
     const zero = { views: 0, visitors: 0, completions: 0, ctaClicks: 0, leads: 0, steps: [], daily: [] };
