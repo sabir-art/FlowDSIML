@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Crop, TriangleAlert, Video } from 'lucide-react';
+import { RefreshCw, TriangleAlert } from 'lucide-react';
 import { Button, Modal } from '@flowdsiml/ui';
 import { formatDate } from '../../lib/format';
 import { demosToReview } from './api';
@@ -157,7 +157,7 @@ function RepublishDialog({
       open
       size="md"
       className="rep-dlg"
-      icon={toPublish.length ? <Crop /> : <Video />}
+      icon={<RefreshCw />}
       title={title}
       closeLabel={t('common.close')}
       onClose={onClose}

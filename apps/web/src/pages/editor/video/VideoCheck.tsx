@@ -1,5 +1,6 @@
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TriangleAlert } from 'lucide-react';
+import { Check, TriangleAlert } from 'lucide-react';
 import { useAuth } from '../../../auth/AuthProvider';
 import { VerifiedBy } from '../ImportedCheck';
 import { importedCount, setVerified, verification } from '../importedImages';
@@ -26,8 +27,22 @@ export function VideoCheck({
 }) {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const seen = !!verification(step);
+  // Le bouton pressé disparaît : le focus passe sur la ligne qui le remplace, jamais sur la page
+  const line = useRef<HTMLDivElement>(null);
+  const pressed = useRef(false);
+  useEffect(() => {
+    if (seen && pressed.current) line.current?.focus();
+    pressed.current = false;
+  }, [seen]);
   if (step.kind !== 'video' || importedCount(step)) return null;
-  if (verification(step)) return <VerifiedBy step={step} names={names} className="vid-checked" />;
+  if (seen)
+    return (
+      <div className="vid-checked" ref={line} tabIndex={-1}>
+        <Check aria-hidden="true" />
+        <VerifiedBy step={step} names={names} className="vid-checked__by" />
+      </div>
+    );
   if (!toCheck.includes(step.id)) return null;
   return (
     <div className="vid-check" role="status">
@@ -39,11 +54,12 @@ export function VideoCheck({
           <button
             type="button"
             className="btn btn-secondary btn-sm"
-            onClick={() =>
+            onClick={() => {
+              pressed.current = true;
               editor.batch(() =>
                 editor.updateStep(step.id, { element_meta: setVerified(step, user?.id ?? null) }),
-              )
-            }
+              );
+            }}
           >
             {t('editor.videoCheck.done')}
           </button>
