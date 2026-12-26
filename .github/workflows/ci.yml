@@ -618,6 +618,9 @@ jobs:
       - name: 'Diffuser : SCORM, LMS, intranet, où elle est diffusée'
         if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/distribute.e2e.cjs
+      - name: 'Publication : masques incrustés, tous réglages et toutes tailles'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        run: cd apps/web && node e2e/masques-publies.e2e.cjs
       - name: 'Exports : PDF, GIF et version accessible'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/exports.e2e.cjs
