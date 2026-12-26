@@ -322,7 +322,8 @@
   },
   "apps/web/src/pages/learners/learners.css": {
     "suivi.css": ["l13-pane", "l13-sort", "l13-c", "lp", "fm", "l13-table", "l13-name", "l13-pager", "*"],
-    "couches.css": ["l13", "l13-quiz"],
+    "couches.css": ["l13"],
+    "fiche.css": ["l13-drawer", "l13-structure", "l13-mods", "l13-timeline", "l13-foot-hint", "l13-quiz"],
     "formations.css": ["fo"],
     "gerer.css": ["gm"]
   },

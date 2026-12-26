@@ -2,10 +2,12 @@
    L'ordre des imports est l'ordre prouvé des règles : ne pas le changer sans preuve.
    Une règle nouvelle va dans la feuille de sa famille (docs/tech/css-ou-ranger.md) :
    - suivi.css : page Suivi des apprenants : tableau, statut, pagination
-   - couches.css : cadre de la page, tiroir de l'apprenant et modales (l13-*)
+   - couches.css : cadre de la page et modales (l13-*)
+   - fiche.css : fiche d'un apprenant (l13-drawer, l13-mods, l13-quiz, l13-timeline)
    - formations.css : vue par formation (fo-*)
    - gerer.css : gérer les formations et les structures (gm-*) */
 @import './suivi.css';
 @import './couches.css';
+@import './fiche.css';
 @import './formations.css';
 @import './gerer.css';
