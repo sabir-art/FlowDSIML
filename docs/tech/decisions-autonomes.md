@@ -4410,3 +4410,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   déjà supprimé). La trace n'est plus écrite dans ce cas.
 - Données existantes inchangées. Un espace qui aurait déjà deux propriétaires les garde ; l'un doit passer administrateur avant un
   transfert. Une ancienne invitation Propriétaire en attente est refusée tant que son rôle n'est pas changé dans Équipe.
+
+## Recette du lot administrateur (26/12)
+
+- AD-04, décision UX : sous 768 px, le détail d'une invitation passe à la ligne (2 au plus) au lieu d'être coupé.
+- AD-09, décision UX : « L'offre de l'espace suit le nouveau propriétaire. » Le mot « facturation » reste interdit (L48-A).

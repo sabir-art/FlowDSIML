@@ -114,6 +114,13 @@ const rows = (p) =>
           const sub = tr.querySelector('.stg-table__sub');
           return sub.scrollWidth <= sub.clientWidth + 1;
         })(),
+        // AD-04 : à 390, le texte entier, sur deux lignes au plus
+        lines: (() => {
+          const sub = tr.querySelector('.stg-table__sub');
+          return Math.round(
+            sub.getBoundingClientRect().height / parseFloat(getComputedStyle(sub).lineHeight),
+          );
+        })(),
         subTitle: tr.querySelector('.stg-table__sub').getAttribute('title'),
         // Contre-recette : gouttière de 16 px à droite (ligne et bouton ⋯)
         right: Math.round(tr.getBoundingClientRect().right),
@@ -171,6 +178,10 @@ const rows = (p) =>
       const r = await rows(p);
       const tag = `${width} ${theme}`;
       ok(r.length === 6, `${tag} : 6 invitations`);
+      ok(
+        await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        `${tag} : pas de défilement horizontal`,
+      );
       for (const x of r) {
         const e = EXPECT[x.email];
         // AD-04 (26/12) : à 390, la colonne Rôle est masquée, le détail commence par le rôle (« Éditeur · expire… »)
@@ -189,8 +200,13 @@ const rows = (p) =>
         );
         if (width === 1440 || x.email !== 'sofia@acme.example')
           ok(e.detail.test(etat), `${tag} ${x.email} : détail « ${norm(x.detail)} »`);
-        ok(x.oneLine, `${tag} ${x.email} : détail sur une ligne`);
-        // Entier à 1440 ; à 390, un détail trop long se coupe par « … » et reste complet en infobulle
+        // Décision UX du 26/12 : une ligne à 1440 ; à 390, le détail passe à la ligne au lieu d'être coupé
+        if (width === 1440) ok(x.oneLine, `${tag} ${x.email} : détail sur une ligne`);
+        else
+          ok(
+            x.whole && (x.lines === 1 || x.lines === 2),
+            `${tag} ${x.email} : détail entier, 2 lignes au plus (${x.lines})`,
+          );
         if (width === 1440) ok(x.whole, `${tag} ${x.email} : détail entier`);
         else if (x.email === 'sofia@acme.example') {
           // Sous 768 px, « Pas envoyée » : la raison seule, la date dans l'infobulle avec la phrase complète
@@ -204,8 +220,7 @@ const rows = (p) =>
             ),
             `${tag} : date et phrase complète en infobulle (« ${norm(x.subTitle || '')} »)`,
           );
-        } else
-          ok(x.whole || x.subTitle === x.detail, `${tag} ${x.email} : détail entier ou complet en infobulle`);
+        }
         const vw = width;
         ok(
           x.right <= vw - 16 && x.menuRight <= vw - 16,
