@@ -2416,6 +2416,8 @@ async function install(page, state = seed()) {
             title: d.title,
             locale: 'fr',
             publishedAt: new Date().toISOString(),
+            // r108 : vignette choisie, comme le déclencheur demo_versions_cover
+            ...(d.cover_path ? { cover: `assets/${d.cover_path.split('/')[2]}` } : {}),
             theme: { ...(d.settings.theme || {}) },
             variables: t.variables.map((v) => ({ key: v.key, label: v.label, default: v.default_value })),
             chapters: [],

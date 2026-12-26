@@ -211,6 +211,27 @@ const nom = ({ r, h }) =>
     ok(!loin.length, `étape ${id} : teinte moyenne gardée (${loin.map(({ z, e }) => `${nom(z)} : ${e}`)})`);
   }
 
+  // ===== Republiée sans aucun changement : les images masquées d'une ancienne publication sont remplacées =====
+  const { demos, steps } = state.tables;
+  const demo = demos.find((d) => d.id === DEMO);
+  const ancienne = `${demo.workspace_id}/${DEMO}/cover-s1-abc123.webp`;
+  demo.cover_path = ancienne;
+  const cles = ['s1.webp', 's2.webp', 'cover-s1-abc123.webp'].map((f) => `published/${DEMO}/assets/${f}`);
+  for (const k of [...cles, `captures/${ancienne}`]) state.storage[k] = { data: capture, type: 'image/webp' };
+  await p.goto(`${APP}/#/demos/${DEMO}/edit?publier=1`);
+  await p.reload();
+  await dlg.waitFor();
+  await dlg.getByLabel(/J’ai relu|J'ai relu/).check();
+  await dlg.getByRole('button', { name: /^(Publier|Republier)$/ }).click();
+  await p.waitForFunction(() => /published=1/.test(location.hash), null, { timeout: 30000 });
+  for (const [i, k] of cles.entries()) {
+    const zones = i === 1 ? ETAPES.s2 : ETAPES.s1;
+    const m = await mesure(state.storage[k].data, 'image/webp', zones);
+    const pire = Math.max(...m.map((x) => x.trace));
+    ok(pire < 4, `republiée sans changement, ${path.basename(k)} : rendu actuel des masques (${pire})`);
+  }
+  ok(steps.find((s) => s.id === 's1').blurs.length === ETAPES.s1.length, 'le brouillon garde ses masques');
+
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();
 })().catch((e) => {

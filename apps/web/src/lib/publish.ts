@@ -11,6 +11,7 @@ import type { Json } from '@flowdsiml/supabase-types';
 import { LAYER_RADIUS, LAYER_SHADOW } from './layers';
 import { bakeStepCrop, croppedUrl, stepCut } from './publishCrop';
 import { htmlEdits, type PublishedHtml } from './publishHtml';
+import { redrawCover } from './cover';
 import { supabase } from './supabase';
 
 interface PublishResult {
@@ -279,13 +280,17 @@ export async function publishDemo(
   }
   // r108 : vignette choisie, déjà faite comme l'image publiée (masques incrustés) : copiée telle quelle. La base
   // ne la met dans le manifeste que si le chemin est dans l'espace (migration 20261224110000).
+  const coverBlobs = new Map<string, Blob>();
   const cover = typeof res.manifest.cover === 'string' ? res.manifest.cover : null;
   if (cover) {
     const d = await supabase.from('demos').select('cover_path').eq('id', demoId).single();
     if (d.error) throw d.error;
     // Changée entre-temps : la vignette de cette version n'est plus là, on ne copie pas un autre fichier
-    if (d.data.cover_path?.endsWith(`/${cover.slice('assets/'.length)}`))
+    if (d.data.cover_path?.endsWith(`/${cover.slice('assets/'.length)}`)) {
       res.copies.push({ from: d.data.cover_path, to: `${demoId}/${cover}` });
+      const blob = await redrawCover(d.data.cover_path);
+      if (blob) coverBlobs.set(`${demoId}/${cover}`, blob);
+    }
   }
   // Masques et recadrage par chemin publié (<demo>/assets/…), pour les appliquer dans les pixels.
   // Dette 1 : une capture recadrée est découpée au cadre (cut) et publiée sous son nom « …-r.webp ».
@@ -324,10 +329,12 @@ export async function publishDemo(
 
   for (const c of copies) {
     const edited = c.bucket === 'html' ? html.pages.get(c.to) : undefined;
-    // Une page modifiée est toujours réécrite : un onglet resté sur l'ancienne app a pu la déposer sans ses modifications
-    if (edited || !(await exists('published', c.to))) {
-      const burn = c.bucket ? undefined : burnByPath.get(c.key);
-      const blurs = burn?.blurs ?? [];
+    const burn = c.bucket ? undefined : burnByPath.get(c.key);
+    const blurs = burn?.blurs ?? [];
+    const redrawn = c.bucket ? undefined : coverBlobs.get(c.to);
+    // Une page modifiée ou une image masquée est toujours réécrite, même si un fichier porte déjà ce nom : le rendu en
+    // ligne est celui de l'app actuelle
+    if (edited || blurs.length || redrawn || !(await exists('published', c.to))) {
       const dl = await supabase.storage.from(c.bucket ?? 'captures').download(c.from);
       if (dl.error) throw dl.error;
       // Images ajoutées : lues dans les captures de la démo, dessinées sous les masques
@@ -341,9 +348,7 @@ export async function publishDemo(
       const burned = blurs.length > 0 || layers.length > 0 || !!cut;
       const blob = burned
         ? await burnStep(dl.data, { blurs, layers, crop: cut ?? burn?.crop ?? null, cut: !!cut })
-        : edited
-          ? edited
-          : dl.data;
+        : (edited ?? redrawn ?? dl.data);
       const up = await supabase.storage.from('published').upload(c.to, blob, {
         contentType:
           c.bucket === 'videos'
