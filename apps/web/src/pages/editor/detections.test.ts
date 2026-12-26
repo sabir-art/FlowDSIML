@@ -52,7 +52,7 @@ describe('ED-01 : données repérées et encore lisibles', () => {
     expect(openDetections({ ...s, blurs: [zoneOver(rect)] } as unknown as Args)).toHaveLength(1);
     const ignored = { ...s, element_meta: ignoreDetection(s, 1) } as Args;
     expect(openDetections(ignored).map((d) => d.type)).toEqual(['email']);
-    expect(ignoredDetections(ignored)).toBe(1);
+    expect(ignoredDetections(ignored)).toHaveLength(1);
     // Ignorer une autre donnée ne change pas la liste enregistrée des boutons
     expect((ignoreDetection(s, 0) as { pii: unknown[] }).pii).toHaveLength(1);
     expect(openDetections(meta('Enregistrer'))).toHaveLength(0);
@@ -74,6 +74,6 @@ describe('ED-01 : données repérées et encore lisibles', () => {
     expect(meta).toMatchObject({ click: { x: 1 } });
     const apres = { ...s, element_meta: meta } as Args;
     expect(openDetections(apres).map((d) => d.index)).toEqual([0]);
-    expect(ignoredDetections(apres)).toBe(1);
+    expect(ignoredDetections(apres)).toHaveLength(1);
   });
 });

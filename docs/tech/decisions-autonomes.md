@@ -4328,3 +4328,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 - La page vivante reste affichée le temps que la copie fixe se charge (3 s au plus) ; la ligne arrive en même temps qu'elle.
 - Test : `e2e/vivant-vide.e2e.cjs`, « aucun instant sans page affichée ». `SHOTS_DIR` : une capture par cas.
+
+## ED-07 : « Ignorer » un nom d'une page HTML (25/12, demande UX)
+
+- La page dit où sont les noms (`frameNames.ts`) ; l'éditeur pose le contour et l'étiquette par-dessus (`HtmlDetections.tsx`,
+  même composant que les captures : `DetectMark.tsx`).
+- Décidé seul : un nom ignoré est rangé avec les détections de l'étape (`element_meta.pii`), par une empreinte, jamais le nom.
+  La base le compte donc déjà dans son bilan, sans migration. Un texte modifié donne une autre empreinte : il redevient à vérifier.
+- Décidé seul : « Ignorer » vaut pour toutes les places du même nom dans l'étape.
+- Décidé seul : après « Masquer » ou « Ignorer », le focus va à l'étiquette suivante ou au panneau, jamais dans la page : Ctrl Z n'y
+  atteint pas l'éditeur.
+- Limite : une empreinte dont le texte a changé reste comptée comme ignorée dans le nombre du bilan.
+- Tests : `e2e/donnees-reperees.e2e.cjs` (parties 6 et 7), `missedNames.test.ts`, `GdprDialog.test.ts`.

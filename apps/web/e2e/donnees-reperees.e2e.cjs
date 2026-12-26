@@ -7,6 +7,7 @@
  *  - zone posée à la main sur la donnée : plus en attente ; au-delà de 3 données, étiquettes au survol et au focus.
  *  - démo enregistrée avant le 25/12 : un nom à accent que la capture ne voyait pas est signalé dans Publier (bouton relevé,
  *    bulle, page HTML), et ne l'est plus une fois masqué.
+ *  - ED-07, page HTML : « Masquer » et « Ignorer » sur le nom, Ctrl Z, « Ne plus ignorer », texte modifié, bilan de Publier.
  * Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/donnees-reperees.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -222,6 +223,129 @@ const SHOTS = process.env.SHOTS_DIR;
       JSON.stringify(s.lastAck?.pendingSteps) === '[2]' && !JSON.stringify(s.lastAck).includes('ALMEIDA'),
       `journal : le numéro de l’étape, jamais le nom (${JSON.stringify(s.lastAck)})`,
     );
+    await page.context().close();
+  }
+
+  // ───────────────────────── 6. ED-07 : « Ignorer » un nom d'une page HTML ─────────────────────────
+  {
+    const { page, e1 } = await ouvre([], [], (s, e1) => {
+      const path = `${s.tables.workspaces[0].id}/${e1.demo_id}/fiche.html`;
+      s.htmlPages = {
+        [path]:
+          '<!doctype html><html><body style="margin:0"><h1>Fiche</h1><p id="nom">Suivi par Élodie LEFÈVRE</p><p id="bas" style="margin-top:900px">Vu par Marie ANDRÉ</p></body></html>',
+      };
+      Object.assign(e1, {
+        kind: 'html',
+        image_path: null,
+        html_path: path,
+        html_ops: [],
+        html_meta: { title: 'Fiche', viewport: { w: 1280, h: 720 } },
+      });
+    });
+    const label = page.getByRole('group', { name: 'Donnée non floutée : Nom' });
+    await label.waitFor();
+    ok(
+      (await label.count()) === 1,
+      'page HTML : le nom visible est entouré, pas celui plus bas dans la page',
+    );
+    const cadre = page.frameLocator('.html-stage iframe');
+    const place = await page.evaluate(() => {
+      const r = document.querySelector('.canvas-detect').getBoundingClientRect();
+      const f = document.querySelector('.html-stage iframe').getBoundingClientRect();
+      return { x: r.left - f.left, y: r.top - f.top, w: r.width, k: f.width / 1280 };
+    });
+    const vrai = await cadre.locator('#nom').evaluate((p) => {
+      const r = document.createRange();
+      r.setStart(p.firstChild, 'Suivi par '.length);
+      r.setEnd(p.firstChild, p.firstChild.length);
+      const b = r.getBoundingClientRect();
+      return { x: b.left, y: b.top, w: b.width };
+    });
+    ok(
+      ['x', 'y', 'w'].every((c) => Math.abs(place[c] - vrai[c] * place.k) < 1.5),
+      `contour sur le nom seul (${JSON.stringify({ place, vrai })})`,
+    );
+    await shot(page, 'html-nom');
+    const axe = await new AxeBuilder({ page })
+      .include('.canvas-detect')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    ok(!axe.violations.length, `axe : ${axe.violations.map((v) => v.id).join(', ') || '0 violation'}`);
+
+    await label.getByRole('button', { name: 'Ignorer' }).click();
+    await page.getByText('Détection ignorée : Nom').waitFor();
+    await label.waitFor({ state: 'detached' });
+    await jusqua(() => e1.element_meta.pii.length === 1);
+    ok(
+      e1.element_meta.pii[0].ignored === true && !JSON.stringify(e1.element_meta).includes('LEFÈVRE'),
+      '« Ignorer » : enregistré, sans écrire le nom',
+    );
+    let texte = await bilan(page);
+    ok(
+      /1 détection non floutée/.test(texte) && /1 détection ignorée · Voir/.test(texte),
+      `Publier : l’autre nom reste à vérifier, celui-ci est dit ignoré : ${texte}`,
+    );
+    await page.keyboard.press('Control+z');
+    await label.waitFor();
+    ok(true, 'Ctrl Z : le nom est signalé de nouveau');
+    await label.getByRole('button', { name: 'Ignorer' }).click();
+    await label.waitFor({ state: 'detached' });
+    await jusqua(() => e1.element_meta.pii.length === 1);
+    await page.reload();
+    await page.getByRole('button', { name: 'Actions de l’étape 1' }).waitFor();
+    await cadre.locator('#nom').waitFor();
+    await page.waitForTimeout(500);
+    ok((await label.count()) === 0, 'rechargée : toujours ignoré');
+
+    // Panneau « Flou ou masque » : « Ne plus ignorer »
+    await page.keyboard.press('b');
+    const retablir = page.getByRole('button', { name: /^Ne plus ignorer/ });
+    await retablir.waitFor();
+    await shot(page, 'html-ignores');
+    await retablir.click();
+    await label.waitFor();
+    await jusqua(() => e1.element_meta.pii.length === 0);
+    ok((await retablir.count()) === 0, '« Ne plus ignorer » : signalé de nouveau, sorti de la liste');
+
+    // « Masquer » : l'élément qui porte le nom ; Ctrl Z le rend
+    await label.getByRole('button', { name: 'Masquer' }).click();
+    await label.waitFor({ state: 'detached' });
+    await jusqua(() => e1.html_ops.length === 1);
+    ok(e1.html_ops[0].op === 'hide' && e1.html_ops[0].sel === '#nom', '« Masquer » : l’élément du nom');
+    await page.keyboard.press('Control+z');
+    await label.waitFor();
+    await jusqua(() => e1.html_ops.length === 0);
+
+    // Le contour suit le défilement de la page
+    await cadre.locator('body').evaluate(() => window.scrollTo(0, 10000));
+    await jusqua(async () => (await label.count()) === 1);
+    const suit = await cadre.locator('#bas').evaluate((p) => p.getBoundingClientRect().top);
+    await page.waitForTimeout(300);
+    const y = await page.evaluate(
+      () =>
+        document.querySelector('.canvas-detect').getBoundingClientRect().top -
+        document.querySelector('.html-stage iframe').getBoundingClientRect().top,
+    );
+    ok(
+      Math.abs(y - suit * place.k) < 4,
+      `défilement : le contour est sur l’autre nom (${y} pour ${suit * place.k})`,
+    );
+    await page.context().close();
+  }
+
+  // ───────────────────────── 7. ED-07 : données de forme sûre ignorées ─────────────────────────
+  {
+    const { page } = await ouvre([{ ...mail, ignored: true }], [{ ...mail, type: 'name', ignored: true }]);
+    await page.locator('[data-ed-publish], .publish-wrap button').first().click();
+    const d = page.locator('dialog.gdpr-dialog[open]');
+    await d.locator('.gdpr-sure').waitFor();
+    const lignes = await d.locator('.gdpr-sure li').allInnerTexts();
+    ok(
+      lignes.length === 1 && lignes[0].startsWith('Adresse e‑mail · Revoir l’étape 1'),
+      `« Données ignorées à vérifier » dépliées d’office, sans les noms (${lignes.join(' | ')})`,
+    );
+    ok((await d.getByText('Données ignorées à vérifier').count()) === 1, 'titre de la liste');
+    await shot(page, 'ignorees-a-verifier');
     await page.context().close();
   }
 

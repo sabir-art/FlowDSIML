@@ -184,6 +184,17 @@
 .gdpr-summary li.is-warning svg {
   color: var(--fd-color-warning);
 }
+/* ED-07 : « Données ignorées à vérifier », une ligne par donnée */
+.gdpr-sure {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.gdpr-summary .gdpr-sure li {
+  display: block;
+}
 .gdpr-check {
   display: flex;
   align-items: flex-start;

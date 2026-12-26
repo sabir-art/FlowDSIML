@@ -30,6 +30,7 @@ import {
   useHtmlEdit,
 } from './htmlModel';
 import { crumbLevels, nomDepuisSelecteur, nomElement, nomSelection, elType } from './elementName';
+import { HtmlDetections } from './HtmlDetections';
 import './html.css';
 
 const ICON = { size: 16, 'aria-hidden': true } as const;
@@ -317,6 +318,17 @@ export function HtmlCanvas({
               </>
             )}
           </p>
+        )}
+        {doc && (
+          <HtmlDetections
+            editor={editor}
+            step={step}
+            frame={frame}
+            scale={scale}
+            size={{ w: vw, h: vh }}
+            readOnly={readOnly}
+            onDone={setNotice}
+          />
         )}
         {sel && !readOnly && !blurMode && (
           <div

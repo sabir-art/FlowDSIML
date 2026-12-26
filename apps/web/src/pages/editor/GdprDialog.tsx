@@ -35,6 +35,9 @@ export function securityLine(t: TFunction, statuses: HtmlSecurityStatus[]): stri
   return parts.length ? `${total} : ${parts.join(', ')}` : total;
 }
 
+/** Données dont la forme ne trompe pas : ignorées, elles restent à vérifier. */
+const SURE = ['email', 'phone', 'nir'];
+
 /**
  * Bilan RGPD d'une démo (même nombre de zones floutées que publish_demo côté serveur). Pur, testé.
  */
@@ -48,6 +51,10 @@ export function gdprSummary(
   let pending = 0;
   /** ED-01 : détections que l'auteur a choisi de laisser lisibles. */
   let ignored = 0;
+  /** ED-07 : première étape à revoir pour les détections ignorées. */
+  let ignoredStep: number | null = null;
+  /** ED-07 : données de forme sûre (e-mail, téléphone, numéro de sécurité sociale) ignorées : listées à part. */
+  const ignoredSure: Array<{ type: string; step: number }> = [];
   /** L17-02 / L18-03 : images importées, sans détection automatique des données personnelles. */
   let imported = 0;
   const pendingSteps: number[] = [];
@@ -77,14 +84,17 @@ export function gdprSummary(
     const pii = (s.element_meta as { pii?: Array<{ blurred?: boolean }> } | null)?.pii;
     if (Array.isArray(pii)) blurred += pii.filter((p) => p?.blurred).length;
     // ED-01 : une donnée couverte par une zone de l'éditeur, ou ignorée par l'auteur, n'est plus en attente
-    ignored += ignoredDetections(s);
+    const left = ignoredDetections(s);
+    ignored += left.length;
+    if (left.length) ignoredStep ??= i + 1;
+    for (const type of left) if (SURE.includes(type)) ignoredSure.push({ type, step: i + 1 });
     const off = openDetections(s).length + (missed[i] ?? 0);
     if (off) {
       pending += off;
       pendingSteps.push(i + 1);
     }
   });
-  return { blurred, pending, pendingSteps, ignored, imported, aiText };
+  return { blurred, pending, pendingSteps, ignored, ignoredStep, ignoredSure, imported, aiText };
 }
 
 export type GdprSummary = ReturnType<typeof gdprSummary>;

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { missedByStep, missedNames, namesInPage } from './missedNames';
+import { isIgnored, missedByStep, missedNames, namesInPage, setIgnored } from './missedNames';
 
 /** Noms fictifs. */
 const op = (kind: string, sel: string, value?: string) =>
@@ -30,6 +30,7 @@ describe('noms oubliés par la détection d’avant', () => {
       kind: html_path ? ('html' as const) : ('image' as const),
       html_path,
       html_ops: [],
+      element_meta: {},
     });
     expect(
       missedByStep(
@@ -41,5 +42,25 @@ describe('noms oubliés par la détection d’avant', () => {
         new Map([['p', '<p>Élodie LEFÈVRE</p><p>Marie ANDRÉ</p>']]),
       ),
     ).toEqual([1, 2, 0]);
+  });
+  it('ED-07 : un nom ignoré le reste tant que son texte ne change pas, et peut revenir ; le nom n’est pas écrit', () => {
+    const step = {
+      id: '1',
+      title: '',
+      kind: 'html' as const,
+      html_path: 'p',
+      html_ops: [],
+      element_meta: { pii: [{ type: 'email', blurred: true }] },
+    };
+    const page = (nom: string) => new Map([['p', `<p>${nom}</p><p>Marie ANDRÉ</p>`]]);
+    const off = { ...step, element_meta: setIgnored(step, 'Élodie LEFÈVRE', true) };
+    expect(JSON.stringify(off.element_meta)).not.toContain('LEFÈVRE');
+    expect((off.element_meta as { pii: unknown[] }).pii).toHaveLength(2);
+    expect(isIgnored(off, 'Élodie LEFÈVRE')).toBe(true);
+    expect(missedByStep([step], [], page('Élodie LEFÈVRE'))).toEqual([2]);
+    expect(missedByStep([off], [], page('Élodie LEFÈVRE'))).toEqual([1]);
+    expect(missedByStep([off], [], page('Élodie LEFÈBVRE'))).toEqual([2]);
+    expect(setIgnored(off, 'Élodie LEFÈVRE', true)).toEqual(off.element_meta);
+    expect(setIgnored(off, 'Élodie LEFÈVRE', false)).toEqual(step.element_meta);
   });
 });

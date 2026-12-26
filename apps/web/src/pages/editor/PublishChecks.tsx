@@ -35,7 +35,8 @@ export function PublishChecks({
 }) {
   const { t } = useTranslation();
   const id = useId();
-  const attention = sum.pending > 0 || sum.imported > 0 || branchWarnings.length > 0;
+  const attention =
+    sum.pending > 0 || sum.imported > 0 || branchWarnings.length > 0 || sum.ignoredSure.length > 0;
   const [choice, setChoice] = useState<boolean | null>(null);
   const open = choice ?? attention;
   const parts = [
@@ -98,7 +99,42 @@ export function PublishChecks({
           {sum.ignored > 0 && (
             <li>
               <Eye aria-hidden="true" />
-              {t('editor.gdpr.ignored', { count: sum.ignored })}
+              <span>
+                {t('editor.gdpr.ignored', { count: sum.ignored })}
+                {sum.ignoredStep !== null && (
+                  <>
+                    {' · '}
+                    <button
+                      type="button"
+                      className="mk-link-inline"
+                      aria-label={t('editor.todo.seeStep', { n: sum.ignoredStep })}
+                      onClick={() => onReview(sum.ignoredStep! - 1)}
+                    >
+                      {t('editor.todo.see')}
+                    </button>
+                  </>
+                )}
+              </span>
+            </li>
+          )}
+          {/* ED-07 : une adresse ou un numéro ignoré se relit une dernière fois avant la mise en ligne */}
+          {sum.ignoredSure.length > 0 && (
+            <li className="is-warning">
+              <TriangleAlert aria-hidden="true" />
+              <div>
+                {t('editor.gdpr.ignoredSure')}
+                <ul className="gdpr-sure">
+                  {sum.ignoredSure.map((d, i) => (
+                    <li key={i}>
+                      {t(`editor.detect.type_${d.type}`)}
+                      {' · '}
+                      <button type="button" className="mk-link-inline" onClick={() => onReview(d.step - 1)}>
+                        {t('editor.gdpr.review', { n: d.step })}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </li>
           )}
           {sum.imported > 0 && (

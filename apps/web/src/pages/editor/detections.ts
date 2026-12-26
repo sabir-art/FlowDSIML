@@ -85,9 +85,11 @@ export function openDetections(step: Step): Detection[] {
   });
 }
 
-/** Détections ignorées par l'auteur : dites dans le bilan de Publier. */
-export const ignoredDetections = (step: Step) =>
-  entries(step).filter((p) => p?.blurred !== true && p?.ignored === true).length;
+/** Détections ignorées par l'auteur (leur type) : dites dans le bilan de Publier. */
+export const ignoredDetections = (step: Step): string[] =>
+  entries(step)
+    .filter((p) => p?.blurred !== true && p?.ignored === true)
+    .map((p) => (typeof p.type === 'string' ? p.type : 'zone'));
 
 /** `element_meta` avec une détection ignorée. */
 export function ignoreDetection(step: Step, index: number): Json {
