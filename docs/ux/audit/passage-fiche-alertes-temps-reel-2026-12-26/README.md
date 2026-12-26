@@ -59,3 +59,5 @@ Avec 7 visiteurs en ce moment, le fil dit « Rien dans la dernière heure ». C'
 ## Non couvert
 
 Les Segments et les Sondages et tests, dans le menu « Plus ».
+
+**FA-03, réponse du dev (26/12) :** c'était bien les données fictives. La base remplit le fil (test pgTAP), et le faux Supabase est complété. Le point est clos.

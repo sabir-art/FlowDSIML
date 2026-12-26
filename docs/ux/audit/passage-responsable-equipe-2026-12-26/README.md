@@ -115,4 +115,4 @@ Test responsable-equipe : 28 vérifications en clair et 28 en sombre, axe à 0 e
 
 Conforme. Une personne retirée de l'espace, dont le compte existe toujours, s'affiche « Ancien membre », avec les initiales « AM » sur fond neutre. Il n'y a plus de rouge ni de tiret. C'est vrai dans l'éditeur, en 1440 px comme en 390 px, en clair comme en sombre.
 
-Validation : à la CI verte de b6b93da8.
+**Validé sur b6b93da8 :** CI verte (18 réussis, 1 ignoré), vérifiée par l'UX le 26/12 à 11 h 46 UTC. « Ancien membre » est clos.
