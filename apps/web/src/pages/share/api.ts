@@ -12,6 +12,9 @@ type Args<F extends keyof Database['public']['Functions']> = Database['public'][
 // ----- Fonctions de la base (une par RPC, objet d'arguments de la base) -----
 export const addDemoInvites = (args: Args<'add_demo_invites'>) => supabase.rpc('add_demo_invites', args);
 export const demoEmbedViews = (args: Args<'demo_embed_views'>) => supabase.rpc('demo_embed_views', args);
+/** Recadrage ou masquage de la version en ligne d'avant la mise à jour (0 ou 1 ligne). */
+export const demoToReview = (wsId: string, demoId: string) =>
+  supabase.rpc('demos_to_review', { p_ws: wsId, p_demo: demoId });
 export const listMembers = (args: Args<'list_members'>) => supabase.rpc('list_members', args);
 export const saveDiffusion = (args: Args<'record_diffusion'>) => supabase.rpc('record_diffusion', args);
 export const removeDemoInvite = (args: Args<'remove_demo_invite'>) =>

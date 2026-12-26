@@ -522,6 +522,11 @@
   color: var(--fd-color-text-muted);
   font-size: 12px;
 }
+/* DX-01 : quoi faire d'un paquet qui contient des parties recadrées, sur sa propre ligne */
+.dif-list .dif-todo {
+  display: block;
+  color: var(--fd-color-text);
+}
 .dif-list .act {
   display: flex;
   gap: 8px;

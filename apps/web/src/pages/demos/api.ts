@@ -57,6 +57,10 @@ export const versionDates = (versionIds: string[]) =>
 /** Démos à revoir : recadrage ou masquage à republier, vidéos à vérifier (lecture seule). */
 export const demosToReview = (wsId: string) => supabase.rpc('demos_to_review', { p_ws: wsId });
 
+/** DX-01 : paquets SCORM enregistrés pour ces démos, avec la version dont ils viennent. */
+export const scormPackagesOf = (demoIds: string[]) =>
+  supabase.from('diffusions').select('demo_id, version_id').eq('kind', 'scorm').in('demo_id', demoIds);
+
 /** RE-02 : commentaires non résolus, par démo, et le premier d'entre eux. */
 export const openComments = (wsId: string) => supabase.rpc('open_comments', { p_ws: wsId });
 

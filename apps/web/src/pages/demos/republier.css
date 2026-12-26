@@ -94,6 +94,23 @@
   border-radius: var(--fd-radius-detail);
   box-shadow: 0 0 0 2px var(--fd-color-focus);
 }
+.rep-files {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fd-radius-detail);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  text-decoration: underline;
+  color: var(--fd-color-text);
+  cursor: pointer;
+}
+.rep-files:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--fd-color-focus);
+}
 .rep-note {
   margin: 0;
   font-size: 13px;

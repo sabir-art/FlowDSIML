@@ -3074,6 +3074,9 @@
       "scormBy": "Généré le {{date}} par {{author}} · version {{n}}",
       "old": "Version ancienne",
       "upToDate": "À jour",
+      "cropped": "Contient des parties recadrées",
+      "toRedo": "À régénérer",
+      "redoTodo": "Republiez la démo, puis régénérez ce fichier et remplacez-le là où il est déposé.",
       "regenerate": "Générer la version {{n}}",
       "note": "Un paquet SCORM est une copie : après chaque publication, générez-le à nouveau et remplacez-le dans le LMS. Les envois par e‑mail ne sont pas suivis ici : ils partent de votre messagerie.",
       "empty": "Cette démo n’est encore diffusée nulle part. Choisissez un canal dans les onglets SCORM, Intranet ou E‑mail."
@@ -4032,6 +4035,8 @@
       "open": "Ouvrir",
       "openOf": "Ouvrir {{title}}",
       "exported": "Si vous aviez téléchargé un PDF, un GIF, une vidéo ou une archive hors ligne de ces démos, refaites-les après la republication.",
+      "files_one": "et {{count}} fichier diffusé à régénérer",
+      "files_other": "et {{count}} fichiers diffusés à régénérer",
       "demo": {
         "masks": {
           "title_one": "{{count}} démo en ligne utilise une ancienne version du masquage",
