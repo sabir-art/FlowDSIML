@@ -983,3 +983,33 @@ principal. Chiffres seuls, rien de ces sites n'est gardé.
 - Limites de la mesure : une seule page par site, sans clic dans la page rejouée ; le nombre de mots du site est
   peu fiable sur une application qui s'affiche après coup ; le lecteur utilisé est celui de la branche du dev
   principal, pas encore sur `main`.
+
+**« Masquer en direct » sur de vrais sites (26 décembre, extension 0.4.21).** Demande du chef : vérifier sur des
+pages réelles que chaque donnée masquée pendant un enregistrement vidéo est bien un rectangle gris uni. Huit pages
+publiques (un article d'encyclopédie, une documentation, une boutique de démonstration, un média avec bandeau de
+cookies, quatre pages « contact » ou « aide » d'organismes). Banc : `e2e/banc/direct-vrais-sites.cjs`. Parcours
+réel : vidéo démarrée avec « Masquer en direct », puis chaque élément masqué et chaque portion de texte surlignée
+sont amenés à l'écran et mesurés dans l'image de l'onglet. Chiffres seuls, rien de ces sites n'est gardé.
+
+| Page (famille)                    | Éléments masqués | Portions de texte | Mesurés | Aplats unis au gris des masques |
+| --------------------------------- | ---------------- | ----------------- | ------- | ------------------------------- |
+| Article d'encyclopédie            | 0                | 2                 | 2       | 2                               |
+| Documentation                     | 12               | 11                | 22      | 22                              |
+| Boutique de démonstration         | 1                | 0                 | 1       | 1                               |
+| Média avec bandeau de cookies     | 1                | 5                 | 0       | non mesurable (bandeau devant)  |
+| Page « contact » d'un organisme   | 11               | 1                 | 11      | 11                              |
+| Page « contact » d'un organisme   | 12               | 4                 | 13      | 13                              |
+| Fiche d'un service public         | 2                | 0                 | 0       | éléments sans surface à l'écran |
+| Page « aide » d'un projet         | 3                | 0                 | 3       | 3                               |
+
+- **52 mesures, 52 aplats unis** (écart nul entre pixels, gris 143 exact) : 34 éléments et 18 portions de texte.
+  La règle du masque est celle qui s'applique sur les 36 éléments visibles (filtre et fond lus dans la page).
+- **À l'arrêt, les huit pages retrouvent leurs styles** : plus aucun masque.
+- La pastille de la barre suit bien le nombre de données (une donnée présente deux fois compte une fois).
+- Non mesuré : le média, dont le bandeau de cookies recouvre la page (les masques sont posés dessous, comme
+  attendu) ; un élément recouvert par un autre bloc ; deux éléments sans surface visible.
+- Mise au point du banc, à connaître : deux écarts apparents (154 et 204 niveaux) venaient de la mesure, la page
+  finissant de défiler au moment de l'image. Vérifié sur l'image (rectangles gris pleins), puis corrigé dans le
+  banc : défilement instantané, boîte relue jusqu'à ce qu'elle ne bouge plus.
+- Limites : une seule page par site, sans se connecter ; le masquage en direct ne couvre que ce que la détection
+  repère (ce passage ne mesure pas les oublis de détection) ; les cadres d'un autre site ne sont pas couverts.
