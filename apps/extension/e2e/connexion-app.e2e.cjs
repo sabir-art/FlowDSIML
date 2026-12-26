@@ -262,7 +262,10 @@ const CODE = 'code-fictif-0123456789abcdef0123456789';
     sorties.length === 1 && !/scope=local/.test(sorties[0].u),
     `« Se déconnecter » ferme toutes les sessions de la personne, app comprise (${sorties.map((l) => l.u).join(', ')})`,
   );
-  ok(await popup.locator('#error').isHidden(), 'déconnexion voulue : aucun bandeau');
+  // Échec isolé en CI le 26/12 (non reproduit) : le texte du bandeau est dit, pour savoir lequel s'affiche
+  const sansBandeau = await popup.locator('#error').isHidden();
+  const vu = sansBandeau ? '' : ` (« ${((await popup.locator('#error-text').textContent()) ?? '').trim()} »)`;
+  ok(sansBandeau, `déconnexion voulue : aucun bandeau${vu}`);
 
   // 7. Demande expirée
   const vieux = 'c'.repeat(32);
