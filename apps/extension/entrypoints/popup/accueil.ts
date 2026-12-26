@@ -13,7 +13,7 @@ import { syncAi } from './reglagesCapture';
 import { loadWorkspaces, spaces, workspace } from './espaces';
 import { loadDest, loadFills, setAddingTitle, syncDest } from './destination';
 import { view } from './vues';
-import { SIGNED_IN_KEY, connect, signedOut } from './session';
+import { SIGNED_IN_KEY, connect, isLeaving, signedOut } from './session';
 
 /**
  * Rendu du popup d'après l'état du service : capture en cours, ou accueil (espaces, capture non envoyée,
@@ -74,6 +74,8 @@ export async function render() {
       return signedOut();
     }
   }
+  // Déconnexion voulue en cours : cet affichage de l'accueil est dépassé, l'écran de connexion arrive
+  if (isLeaving()) return;
   connect.hide();
   void browser.storage.local.set({ [SIGNED_IN_KEY]: true });
   if ($('settings').hidden && $('dest').hidden) view('setup');

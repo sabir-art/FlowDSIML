@@ -4566,6 +4566,29 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   ouverts ; c'est un bouton à icône, pour que la barre reste sur une ligne colonne Dossiers ouverte.
 - RE-04 : le texte cherché est pris tel quel (« % » et « _ » ne sont pas des jokers). « Exporter » suit la recherche, comme pour une démo.
 - RE-05 : aucune confirmation n'existait dans Analytics. Elle est ajoutée aux quatre onglets qui exportent et aux leads d'une démo.
+- Règle « aucun champ de moins de 120 px » (r109 B2) : elle vise les champs de saisie. Les cases à cocher n'entrent pas dans la mesure de
+  `formation-editor.e2e.cjs` (accord du chef d'orchestre, 26/12).
+
+## CI : tâche « E2E extension » en 2 parts (26/12, lot du chef)
+
+- Les 82 étapes sont inchangées (nom, commandes, variables, ordre), comparées par script avant et après : seule la
+  condition de chaque étape de test porte maintenant le numéro de sa part.
+- Décidé seul : 2 parts et non 3 (environ 14 min chacune ; 3 parts demanderaient 20 machines, la limite de l'offre).
+- Décidé seul : la construction de l'extension est refaite dans chaque part (6 secondes) plutôt que partagée par un
+  fichier déposé, qui ferait attendre les deux parts derrière une tâche de plus.
+- Décidé seul : `!cancelled()` remplace `always()` sur les étapes de test, comme pour l'app : une CI annulée s'arrête
+  tout de suite, une étape en échec n'empêche toujours pas les suivantes.
+- Hors périmètre : `docs/tech/ci.md` (description de la tâche et nombre de machines).
+
+## Extension 0.4.13 : « Se déconnecter » pendant un affichage du popup (26/12, lot du chef)
+
+- Constat : un contrôle de `connexion-app` échouait parfois en CI. Reproduit : si la session est réécrite
+  (jeton rafraîchi) pendant que le serveur traite la déconnexion, le popup relance un affichage de l'accueil, qui
+  repose le repère « connecté » ; l'écran de connexion dit alors « Votre session TutoClick a été fermée ».
+- Correction : pendant une déconnexion voulue, un affichage de l'accueil encore en cours s'arrête
+  (`entrypoints/popup/session.ts`, `accueil.ts`). Les deux boutons de déconnexion passent par la même fonction.
+- Test, rouge avant la correction : `e2e/deconnexion-rendu-en-cours.e2e.cjs`, en CI (part 2).
+- Décidé seul : le test retient 800 ms la réponse du serveur à la déconnexion, pour que le cas soit certain.
 
 ## Aide intégrée à jour (26/12, demande du chef)
 
@@ -4601,17 +4624,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 - Règle « aucun champ de moins de 120 px » (r109 B2) : elle vise les champs de saisie. Les cases à cocher n'entrent pas dans la mesure de
   `formation-editor.e2e.cjs` (accord du chef d'orchestre, 26/12).
-
-## CI : tâche « E2E extension » en 2 parts (26/12, lot du chef)
-
-- Les 82 étapes sont inchangées (nom, commandes, variables, ordre), comparées par script avant et après : seule la
-  condition de chaque étape de test porte maintenant le numéro de sa part.
-- Décidé seul : 2 parts et non 3 (environ 14 min chacune ; 3 parts demanderaient 20 machines, la limite de l'offre).
-- Décidé seul : la construction de l'extension est refaite dans chaque part (6 secondes) plutôt que partagée par un
-  fichier déposé, qui ferait attendre les deux parts derrière une tâche de plus.
-- Décidé seul : `!cancelled()` remplace `always()` sur les étapes de test, comme pour l'app : une CI annulée s'arrête
-  tout de suite, une étape en échec n'empêche toujours pas les suivantes.
-- Hors périmètre : `docs/tech/ci.md` (description de la tâche et nombre de machines).
 
 ## Segments et Sondages (passage UX du 26/12, SG-01 à SG-03)
 
