@@ -1,5 +1,5 @@
--- Tests pgTAP : images masquées sous leur nom à jour (migration 20261226170000). finalize_publication fait suivre le
--- manifeste enregistré aux copies « …-m2.webp » publiées par l'app. Données fictives.
+-- Tests pgTAP : images masquées sous leur nom à jour (migrations 20261226170000 et 20261226171000). finalize_publication fait suivre le
+-- manifeste enregistré aux copies « …-m3.webp » publiées par l'app. Données fictives.
 begin;
 set search_path = public, extensions;
 select plan(15);
@@ -38,8 +38,8 @@ update public.demo_versions set manifest = manifest || '{"cover": "assets/cover-
 insert into storage.buckets (id, name) values ('published', 'published') on conflict do nothing;
 insert into storage.objects (bucket_id, name)
   select 'published', '00000000-0000-0000-0000-00000000c5d1/assets/' || f from unnest(array[
-    's1-a.webp', 's1-a-m2.webp', 's1-p.webp', 's1-a-m2p.webp', 's2-a-r.webp', 's2-a-r-m2.webp', 's3-a.webp', 's3-a-m2.webp',
-    's4-a.webp', 's5-a.webp', 's5-b.webp', 's5-b-m2.webp', 'cover-s1-abc123.webp', 'cover-s1-abc123-m2.webp']) f;
+    's1-a.webp', 's1-a-m3.webp', 's1-p.webp', 's1-a-m3p.webp', 's2-a-r.webp', 's2-a-r-m3.webp', 's3-a.webp', 's3-a-m3.webp',
+    's4-a.webp', 's5-a.webp', 's5-b.webp', 's5-b-m3.webp', 'cover-s1-abc123.webp', 'cover-s1-abc123-m3.webp']) f;
 create temp view st as
   select e.st ->> 'id' as id, e.st
     from public.demo_versions v, jsonb_array_elements(v.manifest -> 'steps') e(st)
@@ -49,23 +49,23 @@ select pg_temp.login('00000000-0000-0000-0000-00000000c5a1');
 select lives_ok($$ select public.finalize_publication('00000000-0000-0000-0000-00000000c5e1') $$, 'mise en ligne');
 reset role;
 select is((select st -> 'image' from st where id = 's1'),
-  '{"url": "assets/s1-a-m2.webp", "width": 1280, "height": 720}'::jsonb, 'étape masquée : nom à jour, taille gardée');
+  '{"url": "assets/s1-a-m3.webp", "width": 1280, "height": 720}'::jsonb, 'étape masquée : nom à jour, taille gardée');
 select is((select st -> 'options' from st where id = 's1'),
-  '{"tabs": [], "animation": {"type": "scroll"}, "fullPage": {"url": "assets/s1-a-m2p.webp", "height": 3000}}'::jsonb,
+  '{"tabs": [], "animation": {"type": "scroll"}, "fullPage": {"url": "assets/s1-a-m3p.webp", "height": 3000}}'::jsonb,
   'étape masquée : page entière sous son nom à jour, autres réglages gardés');
 select is((select st -> 'image' from st where id = 's2'),
-  '{"url": "assets/s2-a-r-m2.webp", "width": 500, "height": 500}'::jsonb, 'étape masquée et recadrée : les deux règles');
+  '{"url": "assets/s2-a-r-m3.webp", "width": 500, "height": 500}'::jsonb, 'étape masquée et recadrée : les deux règles');
 select is((select st #>> '{image,url}' from st where id = 's3'), 'assets/s3-a.webp', 'étape sans masque : inchangée');
 select is((select st -> 'options' from st where id = 's3'), '{"tabs": []}'::jsonb,
   'sans défilement : la page entière n''est plus citée');
 select is((select st #>> '{image,url}' from st where id = 's4'), 'assets/s4-a.webp',
   'sans copie à jour : l''adresse d''avant est gardée');
 select is((select st #>> '{image,url}' from st where id = 's5'), 'assets/s5-a.webp', 'Avant / Après : « Après » sans masque, inchangée');
-select is((select st #> '{beforeAfter,before}' from st where id = 's5'), '{"url": "assets/s5-b-m2.webp", "width": 800}'::jsonb,
+select is((select st #> '{beforeAfter,before}' from st where id = 's5'), '{"url": "assets/s5-b-m3.webp", "width": 800}'::jsonb,
   'Avant / Après : « Avant » masquée, nom à jour');
 select is((select st from st where id = 's6'), '{"id": "s6", "image": null, "options": {}}'::jsonb, 'étape sans image : inchangée');
 select is((select manifest ->> 'cover' from public.demo_versions where id = '00000000-0000-0000-0000-00000000c5e1'),
-  'assets/cover-s1-abc123-m2.webp', 'vignette refaite : nom à jour');
+  'assets/cover-s1-abc123-m3.webp', 'vignette refaite : nom à jour');
 create temp table avant as select manifest from public.demo_versions where id = '00000000-0000-0000-0000-00000000c5e1';
 select pg_temp.login('00000000-0000-0000-0000-00000000c5a1');
 select lives_ok($$ select public.finalize_publication('00000000-0000-0000-0000-00000000c5e1') $$, 'mise en ligne rejouée');

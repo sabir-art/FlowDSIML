@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import { ChevronRight, MoveHorizontal } from 'lucide-preact';
 import type { ImageRef, Mask, Step } from '@flowdsiml/manifest';
-import { maskStyle } from './logic';
+import { Masks } from './Masks';
 import type { Dict } from './i18n';
 import { Slider } from './Slider';
 
@@ -11,22 +11,7 @@ function Shot({ img, blurs, alt }: { img: ImageRef; blurs: Mask[]; alt: string }
   return (
     <div class="p-ba-shot" style={{ '--ratio': String(img.width / img.height) }}>
       <img src={img.url} alt={alt} draggable={false} />
-      {blurs.map((b, i) => (
-        <div
-          key={i}
-          class={`p-blur${b.style === 'solid' ? ' p-blur--solid' : b.style === 'pixels' ? ' p-blur--pixels' : ''}`}
-          style={{
-            left: `${b.x * 100}%`,
-            top: `${b.y * 100}%`,
-            width: `${b.w * 100}%`,
-            height: `${b.h * 100}%`,
-            ...maskStyle(b, img.width / img.height),
-            ...(b.style === 'solid' ? { background: b.color } : {}),
-          }}
-        >
-          {b.style === 'solid' && b.text ? <span>{b.text}</span> : null}
-        </div>
-      ))}
+      <Masks url={img.url} masks={blurs} ratio={img.width / img.height} />
     </div>
   );
 }

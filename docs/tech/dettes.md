@@ -135,7 +135,7 @@ pour un coût de chaque côté (extension et lecteur). À rouvrir si un client c
 
 ## Images masquées publiées avant le 26/12 : ce que la republication ne met pas à jour (2026-12-26)
 
-Depuis le 26/12, une image masquée est publiée sous un nom qui porte la version du rendu (« …-m2.webp »), et le fichier du
+Depuis le 26/12, une image masquée est publiée sous un nom qui porte la version du rendu (« …-m3.webp »), et le fichier du
 nom d'avant est réécrit. Il reste deux cas :
 
 - Une image dont les masques ont été changés entre deux publications garde un ancien fichier, qu'aucune page en ligne ne

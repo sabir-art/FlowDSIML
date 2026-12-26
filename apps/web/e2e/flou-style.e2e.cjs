@@ -100,7 +100,12 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       (await panel.getByRole('radio', { name: 'Aucune' }).getAttribute('aria-checked')) === 'true',
     'par défaut : Rectangle, Flou, aucune teinte',
   );
-  ok(/blur\(12px\)/.test(await css(2, 'backdropFilter')), 'aperçu : flou de 12 px');
+  // Aperçu dessiné par le code de la publication (égalité mesurée à toutes les intensités : masques-texte.e2e.cjs)
+  const dessine = async () =>
+    (await page.locator('.stage .canvas-masks').count()) === 1 &&
+    /is-drawn/.test(await zone(2).getAttribute('class')) &&
+    (await css(2, 'backdropFilter')) === 'none';
+  ok(await until(dessine), 'aperçu : zone dessinée comme à la publication, sans filtre CSS');
 
   // Forme
   await panel.getByRole('radio', { name: 'Arrondi' }).click();
@@ -139,10 +144,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await slider.focus();
   await page.keyboard.press('End');
   ok(await until(() => last().intensity === 24), 'Fin : 24 px');
-  ok(
-    /24\spx$/.test(await label()) && /blur\(24px\)/.test(await css(2, 'backdropFilter')),
-    'libellé et aperçu à 24 px',
-  );
+  ok(/24\spx$/.test(await label()) && (await until(dessine)), 'libellé et aperçu à 24 px');
   await page.keyboard.press('Home');
   ok(await until(() => last().intensity === 2), 'Début : 2 px');
   await page.keyboard.press('ArrowRight');

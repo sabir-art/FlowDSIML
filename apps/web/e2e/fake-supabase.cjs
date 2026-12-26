@@ -2677,7 +2677,7 @@ async function install(page, state = seed()) {
           const d = t.demos.find((x) => x.id === v.demo_id);
           // Dette 1 : comme la base (manifest_bake_crops), le manifeste enregistré suit les captures découpées
           // Puis les images masquées, sous leur nom à jour (manifest_bake_masks)
-          const cover = v.manifest.cover?.replace(/\.webp$/, '-m2.webp');
+          const cover = v.manifest.cover?.replace(/\.webp$/, '-m3.webp');
           v.manifest = {
             ...v.manifest,
             ...(cover && state.storage[`published/${d.id}/${cover}`] ? { cover } : {}),
@@ -5051,12 +5051,12 @@ function bakeMasks(state, demoId, s) {
     const { fullPage: _f, ...options } = s.options;
     out.options = options;
   }
-  const base = s.blurs?.length ? s.image?.url.replace(/\.webp$/, '') : null;
-  if (base && has(`${base}-m2.webp`)) out.image = { ...s.image, url: `${base}-m2.webp` };
-  if (base && out.options?.fullPage?.url && has(`${base}-m2p.webp`))
-    out.options = { ...s.options, fullPage: { ...s.options.fullPage, url: `${base}-m2p.webp` } };
+  const base = s.blurs?.length ? s.image?.url.replace(/(-m\d)?\.webp$/, '') : null;
+  if (base && has(`${base}-m3.webp`)) out.image = { ...s.image, url: `${base}-m3.webp` };
+  if (base && out.options?.fullPage?.url && has(`${base}-m3p.webp`))
+    out.options = { ...s.options, fullPage: { ...s.options.fullPage, url: `${base}-m3p.webp` } };
   const before = s.beforeAfter?.beforeBlurs?.length
-    ? s.beforeAfter.before.url.replace(/\.webp$/, '-m2.webp')
+    ? s.beforeAfter.before.url.replace(/\.webp$/, '-m3.webp')
     : null;
   if (before && has(before))
     out.beforeAfter = { ...s.beforeAfter, before: { ...s.beforeAfter.before, url: before } };

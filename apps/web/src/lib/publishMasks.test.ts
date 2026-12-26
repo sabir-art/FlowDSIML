@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bakeStepMasks, fullPageFrame, maskedUrl } from './publishMasks';
+import { bakeStepMasks, fullPageFrame, maskedUrl, olderMasked } from './publishMasks';
 
 const animation = { type: 'scroll' };
 const zone = [{ x: 0.1, y: 0.1, w: 0.2, h: 0.2 }];
@@ -14,9 +14,9 @@ describe('images masquées à la publication', () => {
         options: { fullPage, animation },
       }),
     ).toEqual({
-      image: { url: 'assets/s1-a-m2.webp', width: 1280 },
+      image: { url: 'assets/s1-a-m3.webp', width: 1280 },
       blurs: zone,
-      options: { fullPage: { ...fullPage, url: 'assets/s1-a-m2p.webp' }, animation },
+      options: { fullPage: { ...fullPage, url: 'assets/s1-a-m3p.webp' }, animation },
     });
   });
 
@@ -46,8 +46,8 @@ describe('images masquées à la publication', () => {
       blurs: [],
       beforeAfter: { before: { url: 'assets/s1-b.webp' }, beforeBlurs: zone },
     });
-    expect([s.image.url, s.beforeAfter.before.url]).toEqual(['assets/s1-a.webp', 'assets/s1-b-m2.webp']);
-    expect(maskedUrl('assets/s1-a-r.webp')).toBe('assets/s1-a-r-m2.webp');
+    expect([s.image.url, s.beforeAfter.before.url]).toEqual(['assets/s1-a.webp', 'assets/s1-b-m3.webp']);
+    expect(maskedUrl('assets/s1-a-r.webp')).toBe('assets/s1-a-r-m3.webp');
   });
 
   it('page entière : la partie montrée par l’étape', () => {
@@ -63,5 +63,11 @@ describe('images masquées à la publication', () => {
     expect(
       fullPageFrame({ height: 3000, top: 600, viewportHeight: 750 }, { x: 0.5, y: 0.2, w: 0.5, h: 0.4 }),
     ).toEqual({ x: 0.5, y: 0.25, w: 0.5, h: 0.1 });
+  });
+
+  it('nom de la version précédente du rendu', () => {
+    expect(olderMasked('d/assets/s1-a-r-m3.webp')).toBe('d/assets/s1-a-r-m2.webp');
+    expect(olderMasked('d/assets/s1-a-m3p.webp')).toBe('d/assets/s1-a-m2p.webp');
+    expect(olderMasked('d/assets/s1-a.webp')).toBeNull();
   });
 });

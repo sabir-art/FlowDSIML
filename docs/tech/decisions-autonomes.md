@@ -4000,6 +4000,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Lien avec D16** : D16 donnait la priorité au fonctionnement, et les lectures non enregistrées allaient au vrai
   site. Ces décisions la durcissent pour la sécurité. **À confirmer par le propriétaire** ; `DECISIONS.md` n'est
   pas modifié en attendant.
+
 ## 25 décembre 2026 : page vivante qui ne démarre pas (vivant-repli)
 
 - Seuil de ressemblance : 80 %, la valeur proposée par l'UX. Banc de dix vrais sites : 83 à 100 % quand la page est juste, 0 à
@@ -4360,6 +4361,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   atteint pas l'éditeur.
 - Limite : une empreinte dont le texte a changé reste comptée comme ignorée dans le nombre du bilan.
 - Tests : `e2e/donnees-reperees.e2e.cjs` (parties 6 et 7), `missedNames.test.ts`, `GdprDialog.test.ts`.
+
 ## Extension 0.4.9 : passage « tout va mal » (25/12, demande du chef)
 
 - Huit pannes jouées en captures d'écran et en copie HTML. Sans défaut : onglet capturé fermé, service arrêté puis
@@ -4545,9 +4547,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - CR-03 : même règle dans Analytics de l'espace quand une seule démo est choisie (accord UX). « Toutes les démos » garde l'écart.
 - Règle « aucun champ de moins de 120 px » (r109 B2) : elle vise les champs de saisie. Les cases à cocher n'entrent pas dans la mesure de
   `formation-editor.e2e.cjs` (accord du chef d'orchestre, 26/12).
+
 ## Extension 0.4.12 : imports à la demande entre accents graves (26/12)
 
-- La capture HTML suit aussi les imports écrits `` import(`./route.js`) `` (minifieurs récents), pas un gabarit
+- La capture HTML suit aussi les imports écrits ``import(`./route.js`)`` (minifieurs récents), pas un gabarit
   à compléter (`${…}`). Constaté sur un tableau de bord public : 13 modules embarqués sur 80, page vivante blanche.
 - Décidé seul : ne pas livrer cette correction avant la part du lecteur (seule, elle faisait démarrer
   l'application sur sa page d'erreur) ; ne pas toucher à la règle qui garde la copie fixe quand le code du site
@@ -4643,3 +4646,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   `publish_demo`. La page entière d'une étape masquée reçoit les masques de l'étape, à leur place. Son nom vient de l'image de l'étape, pour
   changer avec les masques. Une page entière sans dimensions connues n'est pas publiée si l'étape est masquée.
 - Tests : `masques-publies.e2e.cjs`, `publishMasks.test.ts`, `rendu_des_masques.test.sql`.
+
+## Masques : force selon la taille de la zone, aperçu identique (26/12, recette UX)
+
+- Un seul code de dessin (`packages/player-core/src/maskDraw.ts`) pour l'image publiée, l'éditeur et l'aperçu du lecteur. L'aperçu de l'éditeur
+  est l'image publiée, à 1 près sur 255.
+- Décidé seul : un bloc fait au moins la moitié du petit côté de la zone (l'UX proposait un tiers). Le petit côté, et non la hauteur : une colonne
+  haute et étroite garde un rendu fin.
+- Sans réglage, le flou ne déborde plus de la zone.
+- Le rendu passe en version 3 (« …-m3.webp ») ; les fichiers des versions précédentes sont réécrits à la publication.
+- Lecteur : le dessin est dans un fichier à part, lu seulement par un aperçu. Une démo publiée ne le charge pas.
+- Tests : `masques-texte.e2e.cjs` (lisibilité sur du vrai texte), `masques-publies.e2e.cjs`, `maskDraw.test.ts`.
