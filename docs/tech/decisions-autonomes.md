@@ -4820,3 +4820,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   « Flouter » et « Masquer », deux gestes distincts. Règle : `docs/ux/microcopy.md`. Gardée par `vocabulaire-masquer.test.ts`.
 - Décidé seul : la visite « Masquer les données » est refaite (captures et textes), et `docs/ux/aide/help-tours.json`, sa source, suit.
 - Pas touché : les textes légaux (accord du propriétaire) et les noms techniques (`blur`, fichiers et adresses d'aide `flouter-donnees`).
+
+## Extension 0.4.22 : un seul mot, « masquer » (26/12, lot du chef, textes de l'UX)
+
+- Textes affichés de la vérification des captures d'écran et de deux aides : « flouter » devient « masquer »,
+  mot pour mot selon `docs/ux/specs/extension-echecs.md` (section « Vocabulaire « masquer » dans l'extension »).
+  Les noms de clés et les commentaires gardent « blur ».
+- Tests alignés sur les nouveaux textes (libellés attendus seulement), fiche de vérification mise à jour.
+- Banc hors CI `e2e/banc/direct-vrais-sites.cjs` : « Masquer en direct » mesuré sur huit pages publiques
+  (chiffres dans `docs/tech/extension-vrais-sites.md`).

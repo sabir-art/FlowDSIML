@@ -1,11 +1,11 @@
 /**
  * Lot 15 (spec UX P1 et P7) : vérification des captures, le bouton dit ce qui va se passer.
- *  1. Une donnée détectée (cochée d'office) : « Flouter et envoyer 2 captures », et chaque vignette porte une
- *     pastille « 1 », nommée « 1 zone floutée ».
- *  2. Toutes les détections décochées : le bouton dit « Envoyer 2 captures » (plus « Flouter et envoyer »),
+ *  1. Une donnée détectée (cochée d'office) : « Masquer et envoyer 2 captures », et chaque vignette porte une
+ *     pastille « 1 », nommée « 1 zone masquée ».
+ *  2. Toutes les détections décochées : le bouton dit « Envoyer 2 captures » (plus « Masquer et envoyer »),
  *     et aucune pastille « 0 » ne reste sur les vignettes.
- *  3. Une zone tracée à la main : le bouton redevient « Flouter et envoyer 2 captures », pastille « 1 ».
- *  4. Le bandeau du haut suit le même état : « 2 détections · 1 sera floutée », « aucune ne sera floutée ».
+ *  3. Une zone tracée à la main : le bouton redevient « Masquer et envoyer 2 captures », pastille « 1 ».
+ *  4. Le bandeau du haut suit le même état : « 2 détections · 1 sera masquée », « aucune ne sera masquée ».
  * (Sans aucune détection, une nouvelle démo part sans écran de vérification : L60 §3.)
  * Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
@@ -100,17 +100,17 @@ const until = async (fn, ms) => {
   let v = await vue();
   if (SHOTS) await review.screenshot({ path: `${SHOTS}/verif-bouton-detection.png` });
   ok(
-    v.vignettes === 2 && v.bouton === 'Flouter et envoyer 2 captures',
-    `une donnée détectée : le bouton dit « Flouter et envoyer 2 captures » (« ${v.bouton} »)`,
+    v.vignettes === 2 && v.bouton === 'Masquer et envoyer 2 captures',
+    `une donnée détectée : le bouton dit « Masquer et envoyer 2 captures » (« ${v.bouton} »)`,
   );
   ok(
-    /^2 détections · 2 seront floutées /.test(v.bandeau),
+    /^2 détections · 2 seront masquées /.test(v.bandeau),
     `le bandeau dit ce qui sera flouté (« ${v.bandeau.slice(0, 60)}… »)`,
   );
   ok(
     v.pastilles.length === 2 &&
-      v.pastilles.every((p) => p.texte === '1' && p.nom === '1 zone floutée' && p.titre === '1 zone floutée'),
-    `chaque vignette porte une pastille « 1 », nommée « 1 zone floutée » (${JSON.stringify(v.pastilles)})`,
+      v.pastilles.every((p) => p.texte === '1' && p.nom === '1 zone masquée' && p.titre === '1 zone masquée'),
+    `chaque vignette porte une pastille « 1 », nommée « 1 zone masquée » (${JSON.stringify(v.pastilles)})`,
   );
   // Les détections décochées une à une, sur chaque capture : plus rien ne sera flouté
   for (let i = 0; i < 2; i++) {
@@ -120,11 +120,11 @@ const until = async (fn, ms) => {
     if (i === 0) {
       v = await vue();
       ok(
-        v.bouton === 'Flouter et envoyer 2 captures' && v.pastilles.length === 1,
+        v.bouton === 'Masquer et envoyer 2 captures' && v.pastilles.length === 1,
         `une zone encore cochée : le bouton ne change pas, une seule pastille (« ${v.bouton} », ${v.pastilles.length})`,
       );
       ok(
-        /^2 détections · 1 sera floutée /.test(v.bandeau),
+        /^2 détections · 1 sera masquée /.test(v.bandeau),
         `le bandeau suit la case décochée (« ${v.bandeau.slice(0, 60)}… »)`,
       );
     }
@@ -137,10 +137,10 @@ const until = async (fn, ms) => {
   );
   ok(v.pastilles.length === 0, `aucune pastille « 0 » sur les vignettes (${JSON.stringify(v.pastilles)})`);
   ok(
-    /^2 détections · aucune ne sera floutée Vérifiez qu’il s’agit bien de données fictives\.$/.test(
+    /^2 détections · aucune ne sera masquée Vérifiez qu’il s’agit bien de données fictives\.$/.test(
       v.bandeau,
     ),
-    `tout décoché : le bandeau dit « aucune ne sera floutée » (« ${v.bandeau} »)`,
+    `tout décoché : le bandeau dit « aucune ne sera masquée » (« ${v.bandeau} »)`,
   );
 
   // Une zone tracée à la main sur la capture affichée
@@ -152,8 +152,8 @@ const until = async (fn, ms) => {
   await review.waitForTimeout(300);
   v = await vue();
   ok(
-    v.bouton === 'Flouter et envoyer 2 captures' && v.pastilles.length === 1 && v.pastilles[0].texte === '1',
-    `une zone tracée à la main : le bouton redevient « Flouter et envoyer 2 captures », pastille « 1 » (« ${v.bouton} », ${JSON.stringify(v.pastilles)})`,
+    v.bouton === 'Masquer et envoyer 2 captures' && v.pastilles.length === 1 && v.pastilles[0].texte === '1',
+    `une zone tracée à la main : le bouton redevient « Masquer et envoyer 2 captures », pastille « 1 » (« ${v.bouton} », ${JSON.stringify(v.pastilles)})`,
   );
   await ctx.close();
   site.close();
