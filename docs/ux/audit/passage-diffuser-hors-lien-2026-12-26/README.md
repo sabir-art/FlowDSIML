@@ -83,3 +83,19 @@ Pas de P1.
 
 - Diffuser en 390 px : l'éditeur ne s'utilise que sur ordinateur. Partager, lui, a été vu en 390 px dans les passages précédents.
 - Ouverture des fichiers PDF et GIF eux-mêmes : les tests vérifient leur génération et leur aperçu, pas leur rendu page par page.
+
+## Recette de DX-01 à DX-03 — ae17c6e78 (26/12)
+
+Tests lancés en local : fichiers-a-regenerer (10 vérifications en clair, 10 en sombre), exports-masques (27) et distribute (77). Captures relues.
+
+- **DX-01, conforme.**
+  - Dans « Où elle est diffusée », chaque paquet SCORM fait depuis une version à republier porte une pastille, « Contient des parties recadrées » ou « À régénérer » selon la raison. Sa ligne dit : « Republiez la démo, puis régénérez ce fichier et remplacez-le là où il est déposé. »
+  - La fenêtre « Démos à republier » ajoute « et 2 fichiers diffusés à régénérer », avec un lien vers « Où elle est diffusée ». En lecture seule, le nombre s'affiche sans lien.
+  - Après la republication : « Version ancienne », avec « Générer la version N ». La pastille disparaît quand le fichier est régénéré.
+  - **Choix du dev validés :**
+    - pas de « Générer la version N » tant que la démo est à republier ;
+    - plus de pastille sur les anciens paquets d'un format déjà refait, puisque la note « Un paquet SCORM est une copie… » rappelle de remplacer chaque dépôt.
+- **DX-02, conforme.** Le test exports-masques vérifie le PDF, le GIF, le MP4 et le SCORM : chacun part de l'image publiée, la partie coupée est absente et la zone masquée est illisible.
+- **DX-03, conforme.** Le libellé dit « Lancer la démo », et le test distribute passe aussi en local.
+
+**Validé sur ae17c6e78 :** CI verte (19 réussis, 1 ignoré), vérifiée par l'UX le 26/12 à 20 h 37 UTC. DX-01 à DX-03 sont clos.
