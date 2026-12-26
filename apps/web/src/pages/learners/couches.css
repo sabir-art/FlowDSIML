@@ -112,11 +112,11 @@
 .l13-layer .l13-scrim {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: var(--fd-z-overlay);
   background: color-mix(in srgb, #0c0f14 45%, transparent);
 }
 .l13-layer--top .l13-scrim {
-  z-index: 65;
+  z-index: var(--fd-z-modal);
 }
 .l13-layer .btn-danger-ghost {
   color: var(--fd-color-danger);
@@ -124,7 +124,7 @@
 
 .l13-modal {
   position: fixed;
-  z-index: 70;
+  z-index: var(--fd-z-modal);
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);

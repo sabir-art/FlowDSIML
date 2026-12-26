@@ -1,7 +1,7 @@
 /* Fiche d'un apprenant (tiroir) : en-tête, formations suivies, quiz, activité, pied. */
 .l13-drawer {
   position: fixed;
-  z-index: 60;
+  z-index: var(--fd-z-overlay);
   top: 0;
   right: 0;
   bottom: 0;
@@ -160,4 +160,47 @@
 .l13-quiz ol {
   margin: 6px 0 0;
   padding-left: 18px;
+}
+
+/* En-tête : le nom et « Fermer » restent visibles quand la fiche défile (FA-01). Le retrait de défilement évite
+   qu'un champ atteint au clavier se place dessous. Sur un écran très bas, l'en-tête défile avec le reste. */
+@media (min-height: 481px) {
+  .l13-drawer {
+    scroll-padding-top: 160px;
+  }
+  .l13-drawer header {
+    position: sticky;
+    top: 0;
+    z-index: var(--fd-z-raised);
+    background: var(--fd-color-surface);
+  }
+}
+
+/* Activité : une icône à la place du point quand le type compte (FA-02) */
+.l13-timeline .l13-ev::before {
+  content: none;
+}
+.l13-ev > svg {
+  position: absolute;
+  left: -25px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  color: var(--fd-color-primary);
+  background: var(--fd-color-surface);
+  box-shadow: 0 0 0 3px var(--fd-color-surface);
+}
+.l13-ev--done > svg {
+  color: var(--fd-color-success);
+}
+.l13-ev--failed > svg {
+  color: var(--fd-color-danger);
+}
+
+/* En pleine page (écran plus étroit que le tiroir), pas de coins arrondis */
+@media (max-width: 520px) {
+  .l13-drawer {
+    border-radius: 0;
+  }
 }

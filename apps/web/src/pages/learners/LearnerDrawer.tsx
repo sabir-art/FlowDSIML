@@ -1,7 +1,17 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { BellRing, Download, RefreshCw, Trash2, X } from 'lucide-react';
+import {
+  BellRing,
+  CircleCheck,
+  CircleX,
+  Download,
+  RefreshCw,
+  Trash2,
+  UserCheck,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { Button, Select } from '@flowdsiml/ui';
 import { learnerDetail, setLearnerStructure, setShareLinkCohort } from './api';
 import { formatDate, formatDateTime } from '../../lib/format';
@@ -14,6 +24,14 @@ import { useOverlayFocus } from './useOverlayFocus';
 // ---------------------------------------------------------------------------
 // L13-02 : fiche d'un apprenant
 // ---------------------------------------------------------------------------
+/** Icône d'un événement de l'activité ; sans icône (module ouvert, formulaire, relance), le point de la frise reste. */
+type EventIcon = 'done' | 'failed' | 'identified';
+const EVENT_ICONS: Record<EventIcon, LucideIcon> = {
+  done: CircleCheck,
+  failed: CircleX,
+  identified: UserCheck,
+};
+
 interface Detail {
   events: Array<{ type: string; demoId: string; stepIndex: number | null; at: string }>;
   attempts: Array<{
@@ -67,10 +85,11 @@ export function LearnerDrawer({
     data.paths.flatMap((p) => p.modules).find((m) => m.demoId === demoId)?.title ?? '';
   const structure = data.structures.find((s) => s.id === l.structureId)?.name;
   const display = l.name.trim() || l.email || t('learners.anonymousLink');
-  const timeline = [
+  const timeline: Array<{ at: string; text: string; icon?: EventIcon }> = [
     ...(detail?.events ?? []).map((e) => ({
       at: e.at,
       text: t(`learners.fiche.ev.${e.type}`, { title: title(e.demoId) }),
+      icon: e.type === 'demo_complete' ? ('done' as const) : undefined,
     })),
     ...(detail?.reminders ?? []).map((at) => ({ at, text: t('learners.fiche.ev.reminder') })),
     ...(detail?.attempts ?? []).map((a) => ({
@@ -79,8 +98,9 @@ export function LearnerDrawer({
         title: title(a.demoId),
         score: `${a.score}${NNBSP}%`,
       }),
+      icon: a.passed ? ('done' as const) : ('failed' as const),
     })),
-    { at: l.createdAt, text: t(`learners.fiche.ev.identified_${l.source}`) },
+    { at: l.createdAt, text: t(`learners.fiche.ev.identified_${l.source}`), icon: 'identified' as const },
   ]
     .sort((a, b) => (a.at < b.at ? 1 : -1))
     .slice(0, 30);
@@ -212,7 +232,7 @@ export function LearnerDrawer({
                           <b>
                             {t('learners.fiche.quizBest', {
                               score: `${x.best ?? 0}${NNBSP}%`,
-                              used: x.used,
+                              count: x.used,
                               max: x.max ?? '∞',
                             })}
                           </b>
@@ -248,12 +268,16 @@ export function LearnerDrawer({
               <p className="fd-muted">{t('common.loading')}</p>
             ) : (
               <ol className="l13-timeline">
-                {timeline.map((e, i) => (
-                  <li key={i}>
-                    {e.text}
-                    <small>{formatDateTime(e.at)}</small>
-                  </li>
-                ))}
+                {timeline.map((e, i) => {
+                  const Icon = e.icon && EVENT_ICONS[e.icon];
+                  return (
+                    <li key={i} className={e.icon && `l13-ev l13-ev--${e.icon}`}>
+                      {Icon && <Icon aria-hidden="true" />}
+                      {e.text}
+                      <small>{formatDateTime(e.at)}</small>
+                    </li>
+                  );
+                })}
               </ol>
             )}
           </section>

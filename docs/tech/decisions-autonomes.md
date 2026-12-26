@@ -4577,3 +4577,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   l'incruste dans l'image ; le texte le dit.
 - Espaces insécables des fiches alignées sur `microcopy.md` (U+00A0 avant « : »). Fiches anglaises non complétées (D5), sauf la phrase fausse
   sur les scripts.
+
+## Fiche d'un apprenant et Temps réel (passage UX du 26/12)
+
+- Toutes les fenêtres du suivi des apprenants (fiche, relances, export, suppression, formations) prennent les couches communes
+  (`--fd-z-overlay`, `--fd-z-modal`) : elles étaient toutes sous la barre de l'application en 390 px, pas seulement la fiche.
+- L'en-tête de la fiche est fixe, sauf sur un écran de moins de 480 px de haut (il prendrait la moitié de la place).
+- Activité : les trois icônes demandées ; un module ouvert, un formulaire et une relance gardent le point.
+- La fiche a sa feuille `learners/fiche.css` (déplacement dans un commit à part) : `couches.css` était à 599 lignes sur 600.
+- FA-03 : rien à corriger dans l'app. La base renvoie bien les entrées de la dernière heure (testé en pgTAP) ; c'est le faux Supabase qui
+  renvoyait toujours un fil vide. Il le remplit maintenant, et un e2e le vérifie.
