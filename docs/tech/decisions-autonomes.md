@@ -4688,3 +4688,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   s'efface au premier cran de repli de la barre en fenêtre étroite ; le gris exact s'obtient par un facteur de
   luminosité après le contraste à zéro.
 - Tests alignés sur les nouveaux textes : `e2e/popup.e2e.cjs`, `e2e/video.e2e.cjs`, `e2e/video-revue.e2e.cjs`.
+
+## Extension 0.4.19 : pavés d'une ligne sur les masques incrustés (26/12)
+
+- Constat : la CI de la 0.4.18 était rouge sur `e2e/masque-lisibilite.e2e.cjs` (police de la machine différente).
+  La mesure a été précisée : la ressemblance ne compte plus que ce que le texte change dans l'image masquée, et
+  la lecture compare chaque case aux caractères passés par le même masque à la même place. Avec cette mesure,
+  des pavés d'une demi-ligne gardaient trop la forme d'un grand texte sur la vidéo.
+- Correction : un pavé par hauteur de zone, pour la vidéo et les captures d'écran (`blockSize`, `lib/burn.ts`) ;
+  chaque pavé prend la moyenne de sa part de l'image (`lib/videoBurn.ts`).
+- Décidé seul : appliquer la même règle aux captures d'écran ; le test unitaire de `blockSize` suit la nouvelle
+  règle ; le test de lisibilité couvre les captures d'écran et se lance en deux étapes en CI (`QUOI`), pour la
+  durée ; vérifié sur trois polices à chasse fixe.
+- Fiche : deux lignes du tableau reprises (demande de l'UX).

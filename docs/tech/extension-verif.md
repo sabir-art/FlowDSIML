@@ -1,4 +1,4 @@
-# Extension : vérifications à la main avant la 0.4.18
+# Extension : vérifications à la main avant la 0.4.19
 
 Cette page est pour le propriétaire. Elle liste ce que les tests automatiques **ne peuvent pas** vérifier,
 parce qu'ils tournent dans un navigateur sans écran : le vrai popup, les fenêtres de Chrome, la vraie
@@ -9,11 +9,11 @@ numéro et ce que vous avez vu (une capture d'écran aide beaucoup) et envoyez-l
 
 ## Installer la version à vérifier
 
-La version 0.4.18 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2, 0.4.4 à 0.4.6 et
-0.4.8 à 0.4.13 déjà transmis (les 0.4.14 à 0.4.17 n'ont pas été transmises) (les 0.4.3 et 0.4.7 n'ont pas été transmises) et contient tout ce qu'ils apportaient : vous l'installez à la main, à partir d'un fichier que
+La version 0.4.19 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2, 0.4.4 à 0.4.6 et
+0.4.8 à 0.4.13 déjà transmis (les 0.4.14 à 0.4.18 n'ont pas été transmises) (les 0.4.3 et 0.4.7 n'ont pas été transmises) et contient tout ce qu'ils apportaient : vous l'installez à la main, à partir d'un fichier que
 le chef d'orchestre vous transmet. Comptez cinq minutes.
 
-1. Récupérez le fichier `flowdsimlextension-0.4.18-chrome.zip` transmis par le chef d'orchestre.
+1. Récupérez le fichier `flowdsimlextension-0.4.19-chrome.zip` transmis par le chef d'orchestre.
 2. Décompressez-le : double-cliquez dessus (Mac), ou clic droit puis « Extraire tout » (Windows). Vous
    obtenez un dossier. Gardez-le à un endroit stable (Documents, par exemple) : Chrome en a besoin tant que
    vous utilisez cette version.
@@ -22,12 +22,20 @@ le chef d'orchestre vous transmet. Comptez cinq minutes.
    interrupteur, le temps des essais. Deux versions actives en même temps se gênent.
 5. En haut à droite, activez « Mode développeur ».
 6. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier de l'étape 2.
-7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.18**.
+7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.19**.
 8. Cliquez sur l'icône en forme de pièce de puzzle, à droite de la barre d'adresse, puis sur l'épingle à
    côté de « TutoClick Capture » : l'icône reste visible.
 
 Après les essais : supprimez cette version depuis `chrome://extensions` et réactivez celle du Chrome Web
 Store. Vous pouvez alors désactiver « Mode développeur ».
+
+## Nouveau depuis la 0.4.18
+
+- **Pavés plus gros sur les masques incrustés.** Sur la vidéo envoyée comme sur les captures d'écran, un masque
+  fait maintenant une rangée de pavés par ligne de texte (deux auparavant). Le test de lisibilité couvre aussi
+  les captures d'écran.
+
+Rien de nouveau à vérifier à la main : l'aspect est le même, avec des pavés deux fois plus gros.
 
 ## Nouveau depuis la 0.4.17
 
@@ -198,7 +206,7 @@ Points à vérifier à la main pour ces ajouts : 5.7, 5.8, 5.9, 7.7, 7.12 et 7.1
 
 Texte en français simple, à coller tel quel dans « Nouveautés » :
 
-> **Version 0.4.18**
+> **Version 0.4.19**
 >
 > Rien ne se perd en silence :
 >
@@ -291,7 +299,7 @@ démos rejouées (`docs/tech/extension-vrais-sites.md`, L23 et L20).
 ## Avant de commencer
 
 - Un ordinateur avec Google Chrome, un micro et, si possible, une webcam.
-- L'extension TutoClick en version 0.4.18, installée et épinglée comme expliqué ci-dessus.
+- L'extension TutoClick en version 0.4.19, installée et épinglée comme expliqué ci-dessus.
 - Votre compte TutoClick, dans un espace réservé aux essais (créez un espace « Essais » si besoin).
   N'utilisez pas de données réelles de clients pendant ces essais.
 - Trois sites ouverts dans des onglets : une page de Wikipédia, un site d'actualité (avec publicités et
@@ -363,7 +371,7 @@ Le point 2.3 est le plus important : aucun test automatique ne peut le prouver.
 | 6.3 | Sur l'écran « Vérifier la vidéo », lisez la vidéo.                                                                   | L'image est **celle de l'onglet** (pas un écran noir), à la bonne taille, sans la barre TutoClick. On entend votre voix. La pause n'y est pas. |
 | 6.4 | Recommencez avec la webcam et « Son de l'onglet » sur une page qui joue du son.                                      | La pastille de la webcam est dans la vidéo ; le son de la page s'entend avec votre voix.                                                       |
 | 6.5 | Refusez le micro dans la fenêtre de Chrome.                                                                          | Un message clair propose de continuer sans micro ou de l'autoriser. Rien ne reste bloqué.                                                      |
-| 6.6 | Ouvrez une page qui affiche un nom et une adresse fictifs (par exemple jean.dupont@exemple.example), puis filmez-la. | Le nom et l'adresse sont listés dans « Zones masquées » et floutés dans la vidéo.                                                              |
+| 6.6 | Ouvrez une page qui affiche un nom et une adresse fictifs (par exemple jean.dupont@exemple.example), puis filmez-la. | Le nom et l'adresse sont listés dans « Zones masquées » et couverts d'un pavé gris dans la vidéo.                                                              |
 
 Le point 6.3 est important : les tests automatiques utilisent une fausse image, jamais la vraie vidéo
 d'un onglet.
@@ -392,7 +400,7 @@ d'un onglet.
 | 7.16 | Avec un compte membre de plusieurs espaces, ouvrez le popup. Cliquez sur la ligne « Espace : … », choisissez un autre espace. | L'accueil montre « Espace : » suivi du nom de l'espace actif, avec un chevron. Le clic ouvre le menu sur l'espace actif. Après le choix, la ligne et la destination (« Dans … ») portent le nouvel espace. Avec plus de quatre espaces, la liste défile et « Se déconnecter » reste visible. |
 | 7.17 | En captures d'écran, sur une page sans nom ni adresse e-mail, faites cinq ou six clics, puis « Terminer ». Ouvrez tout de suite l'onglet « Vérifier les données avant l'envoi » et cliquez sur « Arrêter l'envoi ». Puis « Reprendre l'envoi ». | Pendant l'envoi, l'onglet dit « Aucune donnée personnelle repérée : l'envoi a commencé. », ses outils sont grisés. Après l'arrêt : « Vous avez arrêté l'envoi après … sur … ». Après la reprise, l'éditeur s'ouvre avec toutes les étapes, sans doublon. Si l'envoi est déjà fini quand vous arrivez, c'est normal : recommencez avec plus de clics. |
 | 7.18 | En « HTML », sur une page avec un tableau d'au moins 21 lignes qui a une colonne de noms ou d'adresses e-mail d'essai. À l'écran de vérification, ouvrez « Données personnelles remplacées ». Cliquez sur « Voir les … valeurs », puis sur « Tout garder ». | Une seule ligne pour la colonne (« 25 valeurs de la colonne « Nom » »), « Remplacées ». « Voir les 25 valeurs » les montre une à une. « Tout garder » demande une confirmation, puis la ligne dit « Gardées ». Après l'envoi, la démo montre ces valeurs ; sans « Tout garder », elles restent remplacées. |
-| 7.19 | En « Vidéo », sur une page fixe qui montre une adresse e-mail d'essai : démarrez, attendez la fin du décompte, ne touchez à rien pendant 5 secondes, puis « Terminer ». | À la vérification, l'adresse a sa ligne dans les données à flouter, dès le début de la vidéo. |
+| 7.19 | En « Vidéo », sur une page fixe qui montre une adresse e-mail d'essai : démarrez, attendez la fin du décompte, ne touchez à rien pendant 5 secondes, puis « Terminer ». | À la vérification, l'adresse a sa ligne dans « Zones masquées », dès le début de la vidéo. |
 | 7.20 | En « Vidéo », enregistrez 10 secondes, puis quittez Chrome sans « Terminer » (menu de Chrome, « Quitter »). Rouvrez Chrome et le popup. | Le popup propose « Une capture n'a pas été envoyée · Vidéo ». « Vérifier et envoyer » ouvre la vidéo, qui se lit. |
 | 7.21 | En captures d'écran, faites trois clics, « Terminer ». À la vérification, dans « Captures · 3 », cliquez sur « Retirer » de la deuxième, puis sur « Annuler » dans le message. Retirez-la de nouveau et envoyez. | La capture part tout de suite, les suivantes sont renumérotées ; « Annuler » la remet à sa place ; la démo créée a deux étapes. |
 | 7.22 | Faites une capture, laissez l'écran de vérification ouvert. Dans TutoClick (l'application), déconnectez-vous. Revenez à l'écran de vérification et envoyez. | Le bandeau dit « Votre session a expiré… » avec « Se reconnecter ». Après la connexion, il dit « Vous êtes reconnecté. » et le bouton « Reprendre l'envoi » envoie tout. |

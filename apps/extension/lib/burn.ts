@@ -9,8 +9,12 @@ export function burnBox(r: RelRect, width: number, height: number, pad = 4) {
   return { x, y, w: Math.max(0, x2 - x), h: Math.max(0, y2 - y) };
 }
 
-/** Taille des pavés de la mosaïque : assez gros pour qu'aucun caractère ne reste lisible. */
-export const blockSize = (w: number, h: number) => Math.max(8, Math.round(Math.min(w, h) / 2));
+/**
+ * Taille des pavés de la mosaïque : un pavé par hauteur de zone (une ligne de texte donne une rangée de pavés),
+ * jamais moins de 8 px. Assez gros pour qu'aucun caractère ne reste lisible, même en très grand texte (mesuré
+ * par e2e/masque-lisibilite.e2e.cjs).
+ */
+export const blockSize = (w: number, h: number) => Math.max(8, Math.min(w, h));
 
 /**
  * Flou incrusté dans les pixels (spec f1-formation §1) : mosaïque puis flou gaussien sur chaque

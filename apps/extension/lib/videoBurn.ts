@@ -32,6 +32,8 @@ export function coverRect(
   const small = new OffscreenCanvas(sw, sh);
   const sctx = small.getContext('2d');
   if (!sctx) return;
+  // Chaque pavé prend la moyenne de sa part de l'image, et non la couleur de quelques points
+  sctx.imageSmoothingQuality = 'high';
   sctx.drawImage(ctx.canvas, b.x, b.y, b.w, b.h, 0, 0, sw, sh);
   ctx.save();
   ctx.beginPath();

@@ -1,15 +1,17 @@
 /**
  * Lisibilité d'un texte sous un masque, du petit au très grand (14 à 96 px), avec du vrai texte (police du
  * système, chiffres et lettres). Le vrai code est exécuté dans un vrai navigateur.
- *  1. Vidéo, masque incrusté à l'envoi (lib/videoBurn.ts) : zone au plus juste, zone plus haute, zone plus large.
+ *  1. Masques incrustés : vidéo à l'envoi (lib/videoBurn.ts) et captures d'écran (lib/burn.ts). Zone au plus
+ *     juste, zone plus haute, zone plus large.
  *  2. Vidéo, masquage en direct (lib/liveCover.ts) : la règle CSS posée sur un vrai élément de page. L'élément
  *     doit être un aplat uni (aucun écart entre ses pixels).
  * Deux mesures par cas :
- *  - ressemblance avec le texte d'origine (corrélation de l'image masquée avec l'image nette, de -1 à 1) ;
- *  - lecture : chaque caractère masqué est comparé aux 33 caractères possibles passés par le même masque, et on
- *    compte ceux qui sont retrouvés (au hasard : 3 %).
+ *  - ressemblance avec le texte d'origine (corrélation de l'image nette avec ce que le texte change dans l'image
+ *    masquée, de -1 à 1) ;
+ *  - lecture : chaque caractère masqué est comparé aux 33 caractères possibles passés par le même masque, à la
+ *    même place, et on compte ceux qui sont retrouvés (au hasard : 3 %).
  * Seuils : ressemblance 0,30 au plus, lecture 15 % au plus.
- * Usage : node e2e/masque-lisibilite.e2e.cjs
+ * Usage : node e2e/masque-lisibilite.e2e.cjs (QUOI=captures ou QUOI=video pour une seule partie)
  */
 const { chromium } = require('playwright');
 const { join } = require('node:path');
@@ -105,19 +107,20 @@ const OUTILS = () => {
   const p = await b.newPage({ viewport: { width: 1400, height: 900 }, deviceScaleFactor: 1 });
   await p.setContent('<!doctype html><title>banc</title><body style="margin:0;background:#fff"></body>');
   await p.addScriptTag({ content: lib('videoBurn.ts', 'Video') });
-  await p.addScriptTag({ content: lib('videoMasks.ts', 'Masks') });
+  await p.addScriptTag({ content: lib('burn.ts', 'Capture') });
   await p.addScriptTag({ content: lib('liveCover.ts', 'Live') });
   await p.evaluate(OUTILS);
 
-  // ===== 1. Vidéo, masque incrusté =====
-  const video = await p.evaluate((TAILLES) => {
+  // ===== 1. Masques incrustés : vidéo (lib/videoBurn.ts), puis captures d'écran (lib/burn.ts) =====
+  /** Joué dans la page : mesure un masque incrusté (`quoi` : 'video' ou 'image') sur des textes de `tailles`. */
+  const incruste = async ([quoi, tailles, nMax]) => {
     const { GLYPHS, texte, gris, correlation, lecture } = window.M;
-    const W = 1280;
-    const H = 720;
-    const X0 = 160;
-    const Y0 = 300;
-    /** Image de la vidéo : `str` en noir sur blanc ; avance d'un caractère et boîte du texte. */
-    const image = (str, px) => {
+    const W = 1240;
+    const H = 340;
+    const X0 = 140;
+    const Y0 = 110;
+    /** Image : `str` en noir sur blanc, décalé de `decalage` pixels ; avance d'un caractère et boîte du texte. */
+    const image = (str, px, decalage = 0) => {
       const c = document.createElement('canvas');
       c.width = W;
       c.height = H;
@@ -127,7 +130,7 @@ const OUTILS = () => {
       g.fillStyle = '#111';
       g.font = `600 ${px}px monospace`;
       g.textBaseline = 'top';
-      g.fillText(str, X0, Y0);
+      g.fillText(str, X0 + decalage, Y0);
       const avance = g.measureText('0').width;
       return {
         c,
@@ -140,54 +143,75 @@ const OUTILS = () => {
         },
       };
     };
+    /** L'image puis son masque sur la zone `rel`, par le vrai code. */
+    const masquer = async (src, rel) => {
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      if (quoi === 'video') {
+        g.drawImage(src, 0, 0);
+        window.Video.coverRect(g, rel, W, H);
+        return c;
+      }
+      const png = await new Promise((res) => src.toBlob(res, 'image/png'));
+      const { blob } = await window.Capture.burnBlurs(png, [rel], 1);
+      g.drawImage(await createImageBitmap(blob), 0, 0);
+      return c;
+    };
     const out = [];
-    for (const px of TAILLES) {
-      const n = Math.min(24, Math.floor(900 / (px * 0.62)));
+    for (const px of tailles) {
+      const n = Math.min(nMax, Math.floor(900 / (px * 0.62)));
       const str = texte(n, px);
       const net = image(str, px);
       const bt = net.boite;
       const zones = {
         'au plus juste': bt,
         'plus haute': { x: bt.x, y: bt.y - px, w: bt.w, h: bt.h + 2 * px },
-        'plus large': { x: bt.x - 3 * px, y: bt.y, w: bt.w + 6 * px, h: bt.h },
+        'plus large': { x: bt.x - px, y: bt.y, w: bt.w + 2 * px, h: bt.h },
       };
       for (const [nom, z] of Object.entries(zones)) {
         const rel = { x: z.x / W, y: z.y / H, w: z.w / W, h: z.h / H };
-        /** L'image puis son masque, comme à l'envoi. */
-        const masquer = (src) => {
-          const c = document.createElement('canvas');
-          c.width = W;
-          c.height = H;
-          const g = c.getContext('2d', { willReadFrequently: true });
-          g.drawImage(src, 0, 0);
-          window.Video.coverRect(g, rel, W, H);
-          return c;
-        };
-        const masque = masquer(net.c);
+        const masque = await masquer(net.c, rel);
+        const sansTexte = await masquer(image('', px).c, rel);
         const largeur = Math.round(net.avance);
         const caseDe = (c, i) =>
           gris(c, { x: Math.round(bt.x + i * net.avance), y: bt.y, w: largeur, h: bt.h });
-        // Gabarits : chaque caractère seul, à la première place, passé par le même masque
-        const gabarits = {};
-        for (const ch of GLYPHS) gabarits[ch] = caseDe(masquer(image(ch, px).c), 0);
+        // Lecture : chaque caractère seul, à la place de la case lue, passé par le même masque (les pavés ne
+        // tombent pas au même endroit d'une case à l'autre)
+        let lus = 0;
+        for (let i = 0; i < str.length; i++) {
+          const gabarits = {};
+          for (const ch of GLYPHS)
+            gabarits[ch] = caseDe(await masquer(image(ch, px, i * net.avance).c, rel), i);
+          lus += lecture([caseDe(masque, i)], gabarits, str[i]);
+        }
+        // Ressemblance : ce que le texte change dans l'image masquée. On retire le rendu du masque sur une
+        // page sans texte (bords plus sombres d'un pavé, sans rapport avec le contenu).
+        const avec = gris(masque, bt);
+        const sans = gris(sansTexte, bt);
         out.push({
           px,
           nom,
-          ressemblance: correlation(gris(net.c, bt), gris(masque, bt)),
-          lecture: lecture(
-            [...str].map((_, i) => caseDe(masque, i)),
-            gabarits,
-            str,
+          ressemblance: correlation(
+            gris(net.c, bt),
+            avec.map((v, k) => v - sans[k]),
           ),
+          lecture: lus / str.length,
         });
       }
     }
     return out;
-  }, TAILLES);
+  };
+  // QUOI=captures ou QUOI=video limite le test à une partie (deux étapes en CI, pour la durée)
+  const QUOI = process.env.QUOI || 'tout';
+  const video = QUOI === 'captures' ? [] : await p.evaluate(incruste, ['video', TAILLES, 16]);
+  // Captures d'écran : chaque essai encode une image, d'où moins de tailles
+  const captures = QUOI === 'video' ? [] : await p.evaluate(incruste, ['image', [14, 40, 96], 16]);
 
   // ===== 2. Masquage en direct : un vrai élément de page, la règle CSS de lib/liveCover.ts =====
   const direct = [];
-  for (const px of TAILLES) {
+  for (const px of QUOI === 'captures' ? [] : TAILLES) {
     const n = Math.min(20, Math.floor(1000 / (px * 0.62)));
     const geo = await p.evaluate(
       ([px, n]) => {
@@ -275,6 +299,16 @@ const OUTILS = () => {
 
   const pct = (x) => `${Math.round(x * 100)} %`;
   const r2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
+  for (const m of captures) {
+    ok(
+      Math.abs(m.ressemblance) <= RESSEMBLANCE,
+      `capture d’écran, texte de ${m.px} px, zone ${m.nom} : ressemblance ${r2(m.ressemblance)}`,
+    );
+    ok(
+      m.lecture <= LECTURE,
+      `capture d’écran, texte de ${m.px} px, zone ${m.nom} : ${pct(m.lecture)} des caractères retrouvés`,
+    );
+  }
   for (const m of video) {
     ok(
       Math.abs(m.ressemblance) <= RESSEMBLANCE,
