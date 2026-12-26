@@ -21,6 +21,8 @@ export const EXCEPTIONS = {
   'public.demo_versions_alt': 'contrôle d’une version publiée (instantané)',
   'public.demo_versions_check_capture': 'contrôle d’une version publiée (instantané)',
   'public.demo_versions_voice': 'contrôle d’une version publiée (instantané)',
+  'private.manifest_data_outdated':
+    'démo en ligne : origine d’une étape publiée, encore montrée même si le brouillon l’a mise à la corbeille',
   'public.media_usage': 'médias encore utilisés par une étape restaurable : ne pas les dire libres',
   'public.media_file_demos': 'médias encore utilisés par une étape restaurable',
   'public.orphan_videos': 'vidéos d’une étape restaurable : pas orphelines avant la purge',
