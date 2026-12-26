@@ -10,7 +10,7 @@
  *  5. Reprise impossible (morceaux perdus) : le popup le dit, jamais de silence ; rien ne reste ensuite.
  *  6. « Terminer » : la vidéo est rangée comme avant, les morceaux gardés au fil de l'eau sont effacés.
  *  7. Abandon : rien n'est gardé.
- * La donnée personnelle repérée pendant l'enregistrement est retrouvée avec la vidéo (elle sera floutée).
+ * La donnée personnelle repérée pendant l'enregistrement est retrouvée avec la vidéo (elle sera masquée).
  * Rien ne quitte le navigateur avant l'envoi : aucune requête de dépôt pendant tout le test.
  * Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
