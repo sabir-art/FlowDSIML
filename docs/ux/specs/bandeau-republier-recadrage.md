@@ -82,3 +82,14 @@ Le bandeau de l'éditeur ne s'affiche qu'à l'ouverture de chaque démo. La list
 4. Sans le droit de publier : la phrase « Demandez… » et une liste sans « Republier ».
 5. Page Sandbox : seuls les Sandbox sont comptés.
 6. À 390 px : le bandeau a le texte au-dessus et les boutons dessous, la fenêtre est une feuille basse, et rien ne déborde.
+
+### Recette du §5 — 591a9ecb (26/12)
+
+Test demos-a-republier : 23 vérifications en clair et 23 en sombre. Captures relues en 1440 px et en 390 px.
+
+Conforme :
+- **Bandeau** : « 2 démos en ligne montrent encore des parties recadrées », avec la phrase, « Voir les 2 démos » et « Plus tard ». Il compte les démos sans tenir compte des filtres.
+- **Fenêtre** : « Démos à republier », avec pour chaque ligne « 2 étapes recadrées · publiée le 12 déc. » et « Republier ». La note « Republier met aussi en ligne… » est sous la liste, et le pied n'a que « Fermer ». En 390 px, c'est une feuille basse.
+- **Ajouts du dev, acceptés** : les singuliers et les variantes Sandbox (« Republiez ce Sandbox… », « Voir le Sandbox », « Sandbox à republier »).
+
+Validation : à la CI verte de 591a9ecb.

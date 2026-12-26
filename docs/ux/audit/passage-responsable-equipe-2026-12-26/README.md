@@ -88,3 +88,23 @@ Le texte « Fichier téléchargé. Il n'est pas conservé sur nos serveurs. » e
 
 - **Fiche détaillée d'un apprenant.** Mon clic a visé la case de la ligne : la fiche n'a pas été vue. Elle a des tests à elle (`learners.e2e.cjs`).
 - **Alertes et Temps réel**, dans le menu « Plus ».
+
+## Recette de RE-01 à RE-05 — 591a9ecb (26/12)
+
+Test responsable-equipe : 25 vérifications en clair et 25 en sombre. Les captures sont relues en 1440 px et en 390 px.
+
+- **RE-01, conforme.**
+  - En 390 px, les apprenants sont en cartes : nom, adresse sur sa ligne, formation, barre et %, « Score au quiz : 90 % », « il y a 10 j ». Le statut est en haut à droite, avec ⋯, et la case à gauche.
+  - Les actions groupées (Relancer, Exporter, Désélectionner) sont en tête.
+  - « Trier par : Apprenant » remplace les en-têtes : accepté. Le tri suit l'alphabet français : bien.
+- **RE-02, conforme.**
+  - La pastille `message-square` « 3 » s'affiche sur la carte et sur la ligne de la démo.
+  - Le filtre est un bouton à icône avec infobulle « Avec commentaires ouverts » en 1440 px, et du texte dans « Filtres » en 390 px. Il n'apparaît que s'il y a des commentaires ouverts : accepté.
+  - Le clic ouvre l'éditeur sur le plus ancien commentaire de la première étape qui en a : accepté.
+- **RE-03, conforme.** Les tentatives restantes ou épuisées s'affichent au survol et au focus de la pastille, et sont lues par les lecteurs d'écran.
+- **RE-04, accepté.** « Rechercher un e‑mail » est là, et le fichier des leads suit la recherche. En 1440 px, « Ajouter un filtre » passe sur une deuxième ligne : accepté tel quel. La barre reste lisible, et la recherche passe avant.
+- **RE-05, conforme.** « 2 leads exportés » s'affiche, avec l'équivalent pour Sessions et Démos, et « Fichier téléchargé. » pour la Vue d'ensemble.
+
+Observation hors lot, P3 : dans l'éditeur en 390 px, un commentaire dont l'auteur n'est plus dans l'espace montre un tiret, et un avatar rouge avec un signe moins. Il faudrait « Ancien membre » et un avatar neutre (initiales grises). Le rouge laisse croire à une erreur. C'est peut-être dû aux données fictives : à vérifier.
+
+Validation : à la CI verte de 591a9ecb.
