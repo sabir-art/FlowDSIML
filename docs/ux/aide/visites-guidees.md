@@ -47,7 +47,7 @@
 | 1 | editor | liste « Étapes » | **Les étapes** · Glissez une étape pour la déplacer. Les chapitres regroupent les étapes. |
 | 2 | editor | bouton « Hotspots » | Avec l’outil Hotspots, placez le point que le visiteur devra cliquer. |
 | 3 | editor | champ « Texte » | Saisissez le texte de la bulle. Une variable peut y afficher le prénom du visiteur. |
-| 4 | editor | bouton « Flou ou masque » | L’outil Flou ou masque cache une zone sensible : flou, pixels ou masque. |
+| 4 | editor | bouton « Masquer des zones » | L’outil Masquer des zones cache une zone sensible : flou, pixels ou aplat. |
 | 5 | editor | bouton « Design » | L’outil Design règle le style, le cadre du navigateur et le mode de lecture. |
 | 6 | editor | option « Aperçu » | Aperçu montre la démo comme un visiteur la verra. |
 | 7 | editor | bouton « Publier » | Publiez pour rendre vos modifications visibles. Le brouillon reste modifiable. |
@@ -115,7 +115,7 @@ Le nombre d'étapes affiché dans l'aide est lu dans le manifeste (écran de fin
 2. popup, bouton « Démarrer la capture » : « Démarrez. Chaque clic dans la page devient une étape. »
 3. demo-app, bouton « + Nouvelle opportunité » : « Faites le geste à montrer, comme d’habitude. »
 4. demo-app, bouton « Terminer » : « Cliquez sur « Terminer » quand le geste est fini. »
-5. review, zone « Images clés » : « Vérifiez les zones floutées avant l’envoi. Ajoutez-en si besoin. »
+5. review, zone « Images clés » : « Vérifiez les zones masquées avant l’envoi. Ajoutez-en si besoin. »
 6. editor, liste « Étapes » : « Votre démo s’ouvre dans l’éditeur. »
 7. Fin : « C’est à vous ».
 
@@ -128,10 +128,10 @@ Le nombre d'étapes affiché dans l'aide est lu dans le manifeste (écran de fin
 6. editor, bouton « Ajouter une étape » : « Ajoutez une image, une étape texte, une pop-up ou un formulaire. Le quiz a son bouton : « Ajouter un quiz ». »
 7. Fin : « C’est à vous ».
 
-### M3 · Flouter les données · clé `learn:blur` · 5 étapes
-1. editor, bouton « Flou ou masque » : « Choisissez l’outil Flou ou masque dans la barre de droite. »
+### M3 · Masquer les données · clé `learn:blur` · 5 étapes
+1. editor, bouton « Masquer des zones » : « Choisissez l’outil Masquer des zones dans la barre de droite. »
 2. editor, zone « Canevas » : « Tracez un rectangle sur la donnée à masquer. »
-3. editor, choix « Type de masque » : « Choisissez flou, pixels ou masque. Le masque ne laisse rien deviner. »
+3. editor, choix « Type de masque » : « Choisissez flou, pixels ou aplat. L’aplat ne laisse rien deviner. »
 4. editor, option « Toutes les étapes » : « Appliquez le masque à toutes les étapes où la zone apparaît. »
 5. editor, fenêtre « Publier « Démo CRM » » : « Avant de publier, relisez chaque étape et cochez la confirmation. »
 6. Fin : « C’est à vous ».
@@ -179,3 +179,5 @@ Les textes sont relus par la Lead UX selon les mêmes règles que les bulles : p
 - **P3, à corriger à la prochaine capture.** Dans `learn:blur`, la zone floutée est posée sur un espace vide à côté de « Opportunités », alors que l'adresse « alice@acme.example », en haut à droite, reste en clair. La visite qui apprend à flouter montre donc une donnée visible. La zone doit être posée sur l'adresse (`setup.blurZone`), étapes 2 à 4. À l'étape 2, le cadre doit entourer l'adresse, pas tout le canevas.
 
 **Validé sur 6dfb16ec :** CI verte (18 réussis, 1 ignoré), vérifiée par l'UX le 26/12 à 13 h 27 UTC.
+
+> **Mise à jour du 26/12 (soir)** : vocabulaire « masquer » repris de l'app (a2a2b13ba). L'outil s'appelle « Masquer des zones », et les effets Flou · Pixels · Aplat. La visite `learn:blur` s'intitule « Masquer les données ». Sa clé et l'identifiant de l'article (`flouter-donnees`) ne changent pas, pour ne pas casser les liens.
