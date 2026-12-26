@@ -278,6 +278,8 @@ function syncLimit() {
   overLimit = over > 0;
 }
 
+/** Capture guidée : cette capture remplit-elle une étape « À capturer » de la démo (elle ne se retire pas) ? */
+const guidedSlot = (c: PendingCapture) => !!target?.fill && c.order < target.fill.steps.length;
 /** Captures dont l'étape est déjà dans la démo (envoi coupé en cours) : elles ne se retirent plus d'ici. */
 let sentIds = new Set<string>();
 const byRail = (a: PendingCapture, b: PendingCapture) =>
@@ -542,8 +544,9 @@ function renderFrames() {
             );
           }),
         ),
-        // Capture guidée : chaque capture remplit l'étape de son rang, en retirer une décalerait les suivantes
-        ...(target?.fill ? [] : [remover.button(c)]),
+        // Capture guidée : chaque capture remplit l'étape de son rang, en retirer une décalerait les suivantes.
+        // Seules les captures prises après la dernière étape à remplir (des étapes en plus) se retirent
+        ...(guidedSlot(c) ? [] : [remover.button(c)]),
       );
     }),
   );
@@ -852,8 +855,11 @@ $('send').addEventListener('click', async () => {
     // D4, refus en cours d'envoi : ce qui est déjà dans la démo, ce qui reste ici, et « Ouvrir la démo »
     const partial = kind === 'planSteps' && sentIds.size > 0;
     // D5 : l'étape trop lourde est nommée ; un bouton y mène, et le bandeau part quand elle est retirée
-    const heavy = offline ? null : tooBigStep(err);
-    tooBigId = heavy ? (captures.find((c) => c.order === heavy.step - 1)?.id ?? null) : null;
+    const heavyCap = (step: number) => captures.find((c) => c.order === step - 1);
+    const raw = offline ? null : tooBigStep(err);
+    const fixed = !!raw && !!heavyCap(raw.step) && guidedSlot(heavyCap(raw.step)!);
+    const heavy = raw && fixed ? tooBigStep(err, true) : raw;
+    tooBigId = heavy && !fixed ? (heavyCap(heavy.step)?.id ?? null) : null;
     const refused = partial
       ? limitReached(sentIds.size, captures.length)
       : heavy

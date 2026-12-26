@@ -146,13 +146,17 @@ describe('sendRefusal : refus du serveur que réessayer ne règle pas', () => {
     const big = { statusCode: '413', message: 'The object exceeded the maximum allowed size' };
     expect(tooBigStep({ ...big, step: 3, bytes: 12.4 * 1024 * 1024 })).toEqual({
       step: 3,
-      text: 'L’étape 3 est trop lourde pour être envoyée (12\u00a0Mo). Supprimez-la, puis renvoyez\u00a0: les autres étapes restent dans ce navigateur.',
+      text: 'L’étape 3 est trop lourde pour être envoyée (12\u00a0Mo). Retirez-la, puis renvoyez\u00a0: les autres étapes restent dans ce navigateur.',
     });
     expect(tooBigStep({ ...big, step: 1 })?.text).toContain(
-      'L’étape 1 est trop lourde pour être envoyée. Supprimez-la',
+      'L’étape 1 est trop lourde pour être envoyée. Retirez-la',
     );
     expect(tooBigStep({ ...big, step: 2, bytes: 4000 })?.text).toContain(
-      'L’étape 2 est trop lourde pour être envoyée. Supprimez-la',
+      'L’étape 2 est trop lourde pour être envoyée. Retirez-la',
+    );
+    // Capture guidée : l'étape ne se retire pas, on la refait
+    expect(tooBigStep({ ...big, step: 3 }, true)?.text).toBe(
+      'L’étape 3 est trop lourde pour être envoyée. Refaites sa capture\u00a0: les autres étapes restent dans ce navigateur.',
     );
     expect(tooBigStep(big)).toBeNull();
     expect(tooBigStep({ message: 'Internal Server Error', step: 2 })).toBeNull();

@@ -1,4 +1,4 @@
-# Extension : vérifications à la main avant la 0.4.9
+# Extension : vérifications à la main avant la 0.4.10
 
 Cette page est pour le propriétaire. Elle liste ce que les tests automatiques **ne peuvent pas** vérifier,
 parce qu'ils tournent dans un navigateur sans écran : le vrai popup, les fenêtres de Chrome, la vraie
@@ -9,11 +9,11 @@ numéro et ce que vous avez vu (une capture d'écran aide beaucoup) et envoyez-l
 
 ## Installer la version à vérifier
 
-La version 0.4.9 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2, 0.4.4 à 0.4.6 et
-0.4.8 déjà transmis (les 0.4.3 et 0.4.7 n'ont pas été transmises) et contient tout ce qu'ils apportaient : vous l'installez à la main, à partir d'un fichier que
+La version 0.4.10 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2, 0.4.4 à 0.4.6,
+0.4.8 et 0.4.9 déjà transmis (les 0.4.3 et 0.4.7 n'ont pas été transmises) et contient tout ce qu'ils apportaient : vous l'installez à la main, à partir d'un fichier que
 le chef d'orchestre vous transmet. Comptez cinq minutes.
 
-1. Récupérez le fichier `flowdsimlextension-0.4.9-chrome.zip` transmis par le chef d'orchestre.
+1. Récupérez le fichier `flowdsimlextension-0.4.10-chrome.zip` transmis par le chef d'orchestre.
 2. Décompressez-le : double-cliquez dessus (Mac), ou clic droit puis « Extraire tout » (Windows). Vous
    obtenez un dossier. Gardez-le à un endroit stable (Documents, par exemple) : Chrome en a besoin tant que
    vous utilisez cette version.
@@ -22,12 +22,24 @@ le chef d'orchestre vous transmet. Comptez cinq minutes.
    interrupteur, le temps des essais. Deux versions actives en même temps se gênent.
 5. En haut à droite, activez « Mode développeur ».
 6. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier de l'étape 2.
-7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.9**.
+7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.10**.
 8. Cliquez sur l'icône en forme de pièce de puzzle, à droite de la barre d'adresse, puis sur l'épingle à
    côté de « TutoClick Capture » : l'icône reste visible.
 
 Après les essais : supprimez cette version depuis `chrome://extensions` et réactivez celle du Chrome Web
 Store. Vous pouvez alors désactiver « Mode développeur ».
+
+## Nouveau depuis la 0.4.9
+
+Trois retouches de l'écran de vérification des captures d'écran :
+
+- **Capture guidée.** Les captures qui remplissent une étape « À capturer » de la démo n'ont pas de bouton
+  « Retirer » (leur rang compte). Celles prises en plus, après la dernière étape à remplir, en ont un.
+- **Étape trop lourde.** Le message dit « Retirez-la » (le bouton s'appelle « Retirer ») ; en capture guidée, il dit
+  de refaire sa capture.
+- Rien d'autre ne change : tout ce qu'apportait la 0.4.9 est rappelé ci-dessous.
+
+À vérifier à la main : le point 7.25.
 
 ## Nouveau depuis la 0.4.8
 
@@ -109,7 +121,7 @@ Points à vérifier à la main pour ces ajouts : 5.7, 5.8, 5.9, 7.7, 7.12 et 7.1
 
 Texte en français simple, à coller tel quel dans « Nouveautés » :
 
-> **Version 0.4.9**
+> **Version 0.4.10**
 >
 > Rien ne se perd en silence :
 >
@@ -202,7 +214,7 @@ démos rejouées (`docs/tech/extension-vrais-sites.md`, L23 et L20).
 ## Avant de commencer
 
 - Un ordinateur avec Google Chrome, un micro et, si possible, une webcam.
-- L'extension TutoClick en version 0.4.9, installée et épinglée comme expliqué ci-dessus.
+- L'extension TutoClick en version 0.4.10, installée et épinglée comme expliqué ci-dessus.
 - Votre compte TutoClick, dans un espace réservé aux essais (créez un espace « Essais » si besoin).
   N'utilisez pas de données réelles de clients pendant ces essais.
 - Trois sites ouverts dans des onglets : une page de Wikipédia, un site d'actualité (avec publicités et
@@ -309,6 +321,7 @@ d'un onglet.
 | 7.22 | Faites une capture, laissez l'écran de vérification ouvert. Dans TutoClick (l'application), déconnectez-vous. Revenez à l'écran de vérification et envoyez. | Le bandeau dit « Votre session a expiré… » avec « Se reconnecter ». Après la connexion, il dit « Vous êtes reconnecté. » et le bouton « Reprendre l'envoi » envoie tout. |
 | 7.23 | Avec un compte d'essai membre de deux espaces : démarrez une capture dans le premier. Avec un autre compte administrateur, retirez ce compte du premier espace. Terminez et envoyez. | Le bandeau dit que vous ne pouvez plus créer de démo dans cet espace et propose « Choisir un autre espace ». L'espace choisi, le bouton dit « Envoyer dans « … » » et la démo y est créée. |
 | 7.24 | En « HTML », sur une page d'essai qui affiche « Élodie LEFÈVRE » (nom fictif). | À la vérification, ce nom figure dans « Données personnelles remplacées ». |
+| 7.25 | Lancez une capture guidée sur une démo qui a deux étapes « À capturer ». Faites trois clics, puis « Terminer ». | À la vérification, seule la troisième capture (« Nouvelle étape ») a un bouton « Retirer ». |
 
 ### 7.11 « Se connecter avec TutoClick » avec Google, puis avec un lien reçu par e-mail
 

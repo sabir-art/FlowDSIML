@@ -116,9 +116,10 @@ export function refusalText(kind: RefusalKind, space?: string | null, ask = true
 
 /**
  * D5 : étape refusée pour son poids, quand l'envoi sait laquelle (captures d'écran). Le poids est dit s'il est
- * connu ; la limite du serveur ne l'est pas d'ici. Null si l'erreur ne nomme pas d'étape.
+ * connu ; la limite du serveur ne l'est pas d'ici. Null si l'erreur ne nomme pas d'étape. `redo` : l'étape ne
+ * peut pas être retirée (capture guidée), le texte dit de la refaire.
  */
-export function tooBigStep(err: unknown): { step: number; text: string } | null {
+export function tooBigStep(err: unknown, redo = false): { step: number; text: string } | null {
   const e = (err ?? {}) as { step?: unknown; bytes?: unknown };
   if (refusalKind(err) !== 'tooBig' || typeof e.step !== 'number') return null;
   const mb = typeof e.bytes === 'number' ? e.bytes / (1024 * 1024) : 0;
@@ -126,7 +127,10 @@ export function tooBigStep(err: unknown): { step: number; text: string } | null 
   const size = mb >= 1 ? ` (${mb < 10 ? mb.toFixed(1).replace('.', ',') : Math.round(mb)}\u00a0Mo)` : '';
   return {
     step: e.step,
-    text: strings.sendTooBigStep.replace('{n}', String(e.step)).replace('{size}', size),
+    // `redo` : capture guidée, l'étape ne se retire pas de l'écran de vérification : on la refait
+    text: (redo ? strings.sendTooBigRedo : strings.sendTooBigStep)
+      .replace('{n}', String(e.step))
+      .replace('{size}', size),
   };
 }
 

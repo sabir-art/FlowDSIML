@@ -138,7 +138,10 @@ export const fr = {
     'Limite d’étapes par démo atteinte. Les étapes qui ne sont pas parties restent dans ce navigateur.',
   // D5 : l'étape trop lourde est nommée, avec son poids quand il est connu
   sendTooBigStep:
-    'L’étape {n} est trop lourde pour être envoyée{size}. Supprimez-la, puis renvoyez : les autres étapes restent dans ce navigateur.',
+    'L’étape {n} est trop lourde pour être envoyée{size}. Retirez-la, puis renvoyez : les autres étapes restent dans ce navigateur.',
+  // Capture guidée : l'étape remplit une étape de la démo, elle ne se retire pas
+  sendTooBigRedo:
+    'L’étape {n} est trop lourde pour être envoyée{size}. Refaites sa capture : les autres étapes restent dans ce navigateur.',
   sendGoToStep: 'Aller à l’étape {n}',
   sendTooBig: 'Une étape est trop lourde pour être envoyée. Vos captures restent dans ce navigateur.',
   errTooMany: 'Trop d’essais. Patientez une minute, puis réessayez.',
