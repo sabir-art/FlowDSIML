@@ -92,4 +92,4 @@ Conforme :
 - **Fenêtre** : « Démos à republier », avec pour chaque ligne « 2 étapes recadrées · publiée le 12 déc. » et « Republier ». La note « Republier met aussi en ligne… » est sous la liste, et le pied n'a que « Fermer ». En 390 px, c'est une feuille basse.
 - **Ajouts du dev, acceptés** : les singuliers et les variantes Sandbox (« Republiez ce Sandbox… », « Voir le Sandbox », « Sandbox à republier »).
 
-Validation : à la CI verte de 591a9ecb.
+**Validé sur 591a9ecb :** CI verte (18 réussis, 1 ignoré), vérifiée par l'UX le 26/12 à 11 h 18 UTC. Le §5 est clos.

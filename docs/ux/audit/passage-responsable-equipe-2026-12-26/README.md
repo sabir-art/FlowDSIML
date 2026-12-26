@@ -107,4 +107,4 @@ Test responsable-equipe : 25 vérifications en clair et 25 en sombre. Les captur
 
 Observation hors lot, P3 : dans l'éditeur en 390 px, un commentaire dont l'auteur n'est plus dans l'espace montre un tiret, et un avatar rouge avec un signe moins. Il faudrait « Ancien membre » et un avatar neutre (initiales grises). Le rouge laisse croire à une erreur. C'est peut-être dû aux données fictives : à vérifier.
 
-Validation : à la CI verte de 591a9ecb.
+**Validé sur 591a9ecb :** CI verte (18 réussis, 1 ignoré), vérifiée par l'UX le 26/12 à 11 h 18 UTC. RE-01 à RE-05 sont clos. « Ancien membre » (P3) a été poussé à part (b6b93da8), et sa recette est à faire.
