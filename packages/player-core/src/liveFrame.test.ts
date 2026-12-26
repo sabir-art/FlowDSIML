@@ -136,6 +136,38 @@ describe('Lecture vivante (liveFrame), D16 : aucun script bloqué', () => {
     );
   });
 
+  it('imports entre accents graves, calculés, import.meta : adresse d’origine du module', () => {
+    const base = 'https://site.example/assets/main.js';
+    expect(absoluteImports('import(`./a.js`)', base)).toBe('import("https://site.example/assets/a.js")');
+    expect(absoluteImports('x(import.meta.url)', base)).toBe(`x("${base}")`);
+    const calcule = absoluteImports('import(`./${n}.js`);import(e)', base);
+    expect(calcule).toContain('__fdImport(`./${n}.js`);__fdImport(e)');
+    expect(calcule).toMatch(/^const __fdImport = /);
+    const resolu = absoluteImports('import.meta.resolve?import.meta.resolve(e):0', base);
+    expect(resolu).toContain('__fdResolve?__fdResolve(e):0');
+    // Une méthode nommée « import » n'est pas un import
+    for (const code of ['o.import(e)', 'class A{import(e){}}', 'const o={import(a, b) {}}'])
+      expect(absoluteImports(code, base)).toBe(code);
+  });
+
+  it('module de la page importé aussi par un autre module : une seule copie (sinon l’application tourne en double)', async () => {
+    const main = 'https://site.example/assets/main.js';
+    const html = '<html><head><script data-fd-script="s1"></script></head><body></body></html>';
+    const scripts = [{ id: 's1', code: 'export const c={};', module: true, source: main }];
+    for (const modules of [
+      [{ url: 'https://site.example/assets/ecran.js', code: "import{c}from'./main.js';" }],
+      [
+        { url: 'https://site.example/assets/ecran.js', code: 'import{c}from`x`;' },
+        { url: main, code: 'export const c={};' },
+      ],
+    ]) {
+      const doc = await buildLiveSrcdoc(page({ html, scripts, modules }));
+      expect(doc).toContain(`<script type="module">import "${main}";</script>`);
+      const data = JSON.parse(/id="fd-replay">([\s\S]*?)<\/script>/.exec(doc)![1]!);
+      expect(data.modules.filter((m: { url: string }) => m.url === main)).toHaveLength(1);
+    }
+  });
+
   it('en-tête de module : un nom que le module déclare lui-même n’est pas redéclaré', () => {
     expect(modulePrelude('x()')).toBe(
       'const window = __fdWindow, self = __fdWindow, globalThis = __fdWindow, location = __fdLocation;\n',

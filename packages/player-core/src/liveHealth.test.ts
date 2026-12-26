@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { htmlText, liveFailed, liveVerdict, words } from './liveHealth';
+import { htmlText, liveErrorPage, liveFailed, liveVerdict, words } from './liveHealth';
 
 const FIXED =
   '<html><body><h1>Orbit</h1><p>Clés API, serveurs MCP, journaux des appels, quotas de la semaine et équipe du projet.</p><script>var cache = "ignoré";</script></body></html>';
@@ -42,6 +42,21 @@ describe('r076 : la page vivante a-t-elle rendu l’écran capturé ?', () => {
 
   it('copie fixe trop pauvre pour juger : la page vivante reste', () => {
     expect(liveFailed({ away: false, text: '' }, 'Accueil')).toBe(false);
+  });
+
+  it('copie fixe pauvre, page d’erreur de l’application : copie fixe', () => {
+    for (const text of [
+      " 500 Oops! Something went wrong :') We apologize for the inconvenience.",
+      '404 Page Not Found',
+      'Unexpected Application Error!',
+      'Une erreur s’est produite. Réessayer',
+    ])
+      expect(liveFailed({ away: false, text }, 'Ventes 2026')).toBe(true);
+    // Une page qui parle d'erreurs, ou capturée sur son erreur, reste vivante
+    expect(liveFailed({ away: false, text: 'Ventes 2026 500 commandes' }, 'Ventes 2026')).toBe(false);
+    expect(liveErrorPage('404 Page introuvable', '404 Page introuvable')).toBe(false);
+    const long = Array.from({ length: 80 }, (_, i) => `mot${i}`).join(' ');
+    expect(liveErrorPage(`${long} something went wrong`, 'Ventes')).toBe(false);
   });
 });
 

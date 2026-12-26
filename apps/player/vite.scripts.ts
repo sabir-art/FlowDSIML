@@ -30,8 +30,9 @@ export function htmlStepFile(): Plugin {
 
 const FILES = /packages\/player-core\/src\/(live\w*|htmlFrame|frameNames)\.ts$/;
 
-/** Lignes de commentaire « // » entières et retraits. Un « // » en cours de ligne (adresse) reste. */
-export const slim = (code: string) => code.replace(/^[ \t]*\/\/.*\r?\n/gm, '').replace(/^[ \t]+/gm, '');
+/** Lignes de commentaire entières (« // » ou « /** … *\/ ») et retraits. Un « // » en cours de ligne (adresse) reste. */
+export const slim = (code: string) =>
+  code.replace(/^[ \t]*(\/\/.*|\/\*((?!\*\/).)*\*\/[ \t]*)\r?\n/gm, '').replace(/^[ \t]+/gm, '');
 
 export function slimScripts(): Plugin {
   return {

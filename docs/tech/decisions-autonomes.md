@@ -4432,3 +4432,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Zoom à deux doigts : la page garde son isolement et n'envoie que l'écart et la position des doigts. Le lecteur calcule le zoom.
 - Dézoomée jusqu'à être plus petite que le cadre, la page est agrandie en hauteur : pas de vide sous elle.
 - Au-dessus de 639 px, la bulle et le cadre de l'élément restent à la même place dans la page qu'avant.
+
+## Page vivante : imports à la demande des applications récentes (26/12)
+
+- Les imports écrits entre accents graves, calculés, ou passés par `import.meta.resolve` retrouvent l'adresse d'origine du module.
+- Un module de la page que d'autres modules importent aussi n'existe qu'en un exemplaire : en double, l'application perdait son contexte.
+- Une feuille de style demandée par un chargeur ne part toujours pas vers le site ; le chargeur reçoit « chargée » au lieu d'une erreur.
+- Repli : la page d'erreur de l'application est reconnue à ses phrases courantes, si l'écran capturé ne les contient pas et si la page a
+  60 mots au plus. Elle ne remplace plus une copie fixe de peu de mots ; affichée après coup, elle est retirée à la mesure suivante au
+  lieu d'attendre 6 s.
+- Vérifié sur un tableau de bord public (Vite et TanStack Router) : écran blanc avant, 100 % des mots et trois écrans ouverts au clic après.
+- Poids : les commentaires d'une ligne `/** */` des scripts posés dans la page sont retirés comme les `//`. Plafond inchangé.

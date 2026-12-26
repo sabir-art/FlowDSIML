@@ -82,15 +82,33 @@ export function htmlText(html: string): string {
   return out.join(' ').slice(0, LIVE_TEXT_MAX);
 }
 
+/** Phrases des pages d'erreur courantes (sans accents), ou un code d'erreur en tête de page. */
+const ERROR_PAGE =
+  /^\s*(404|50[0-4])\b|something went wrong|unexpected (application )?error|(internal server|application) error|page not found|erreur (inattendue|interne|est survenue|s.est produite)|page introuvable/;
+/** Au-delà, la page montre autre chose que son erreur (un message dans un écran complet). */
+const ERROR_MAX_WORDS = 60;
+
+/** La page vivante montre-t-elle sa propre page d'erreur, absente de l'écran capturé ? */
+export function liveErrorPage(text: string, fixedText: string): boolean {
+  const plain = (t: string) =>
+    t
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+  return (
+    ERROR_PAGE.test(plain(text)) && !ERROR_PAGE.test(plain(fixedText)) && words(text).size <= ERROR_MAX_WORDS
+  );
+}
+
 /**
  * Faut-il montrer la copie fixe ? Oui si l'écran est vide, ou si la page vivante ne montre pas assez des mots de la copie fixe (page
  * blanche, page de connexion, à la même adresse ou après une redirection). Copie fixe trop pauvre pour juger : la
- * redirection sans action du visiteur décide seule.
+ * redirection sans action du visiteur, ou une page d'erreur, décide seule.
  */
 export function liveFailed(h: { away: boolean; text: string; blank?: boolean }, fixedText: string): boolean {
   if (h.blank) return true;
   const fixed = words(fixedText);
-  if (fixed.size < LIVE_MIN_WORDS) return h.away;
+  if (fixed.size < LIVE_MIN_WORDS) return h.away || liveErrorPage(h.text, fixedText);
   const live = words(h.text);
   let seen = 0;
   for (const w of fixed) if (live.has(w)) seen++;

@@ -9,6 +9,7 @@ import {
   FRAME_SANDBOX,
   buildLiveHost,
   htmlText,
+  liveErrorPage,
   liveVerdict,
   buildSrcdoc,
   mergeChunks,
@@ -508,9 +509,11 @@ export function HtmlStep({
         if (phaseRef.current === 'live') fallBack(true);
       } else if (m.t === 'health') {
         // Page montrée trop tôt : l'application a remplacé l'écran capturé par une erreur avant tout geste du visiteur
-        if (phaseRef.current !== 'live' || !m.last || m.touched) return;
+        // (sa page d'erreur : tout de suite ; un autre écran : à la dernière mesure, il peut être de passage)
+        if (phaseRef.current !== 'live' || m.touched) return;
         void fixedTextRef.current?.then((text) => {
-          if (phaseRef.current === 'live' && liveVerdict(m, text) === 'fixed') fallBack(true);
+          const last = m.last || liveErrorPage(m.text, text);
+          if (phaseRef.current === 'live' && liveVerdict({ ...m, last }, text) === 'fixed') fallBack(true);
         });
       } else if (m.t === 'video') {
         // Jamais sans geste : un clic dans un cadre active aussi le lecteur qui le contient, un script seul non
