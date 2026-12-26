@@ -3827,15 +3827,15 @@ async function install(page, state = seed()) {
           const l = t.share_links.find((x) => x.token === a.p_link && x.is_active);
           const c = ds.columns.indexOf(ds.linkColumn);
           const norm = (x) => (x || '').trim().toLowerCase();
-          return json(
-            route,
-            200,
-            v.dataset_rows[l?.dataset_row ?? -1] ??
-              (ds.rowMode === 'link' && norm(a.p_value)
-                ? v.dataset_rows.find((r) => norm(r[c]) === norm(a.p_value))
-                : null) ??
-              null,
-          );
+          const choisie = v.dataset_rows[l?.dataset_row ?? -1];
+          if (choisie) return json(route, 200, choisie);
+          // Débit : après 20 valeurs inconnues, plus aucune ligne par valeur
+          const essais = (state.datasetMisses ||= {});
+          if (ds.rowMode !== 'link' || !norm(a.p_value) || (essais[a.p_demo] || 0) >= 20)
+            return json(route, 200, null);
+          const ligne = v.dataset_rows.find((r) => norm(r[c]) === norm(a.p_value)) ?? null;
+          if (!ligne) essais[a.p_demo] = (essais[a.p_demo] || 0) + 1;
+          return json(route, 200, ligne);
         }
         default:
           return json(route, 200, null);

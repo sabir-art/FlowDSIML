@@ -1,7 +1,7 @@
 -- Tests pgTAP : jeu de données publié et ligne d'un visiteur (migration 20261226220000). Données fictives.
 begin;
 set search_path = public, extensions;
-select plan(26);
+select plan(29);
 
 -- ===== Ce qui est publié =====
 create temp table d as select '{"columns": ["Structure", "Dossiers", "Contact"], "linkColumn": "Structure",
@@ -58,6 +58,8 @@ select ok(public.dataset_row('00000000-0000-0000-0000-00000000d8d1', 'ML Delta')
 -- 20 valeurs inconnues : plus de réponse, même pour une valeur connue
 select ok((select bool_and(public.dataset_row('00000000-0000-0000-0000-00000000d8d1', 'essai ' || i) is null) from generate_series(1, 19) i), 'essais');
 select is(public.dataset_row('00000000-0000-0000-0000-00000000d8d1', 'ML Beta'), null, 'débit dépassé : même réponse qu''une valeur inconnue');
+select ok((select count(distinct coalesce(public.dataset_row('00000000-0000-0000-0000-00000000d8d1', v)::text, 'null')) = 1
+  from unnest(array['ML Alpha', 'ML Beta', 'ML Gamma', 'ML Delta', '']) v), 'débit dépassé : une seule réponse, que la valeur existe ou non');
 reset role;
 select is((select misses from public.dataset_row_attempts where demo_id = '00000000-0000-0000-0000-00000000d8d1'), 20, 'les essais suivants ne comptent plus');
 update public.dataset_row_attempts set window_start = now() - interval '11 minutes';
@@ -76,6 +78,14 @@ select ok(public.dataset_row('00000000-0000-0000-0000-00000000d8d1', 'ML Beta') 
   and public.dataset_row('00000000-0000-0000-0000-00000000d8d1', null, 'jeton-donnees-0001') is not null, 'première ligne : seule la ligne choisie pour un lien');
 reset role;
 update public.demo_versions set manifest = jsonb_set(manifest, '{dataset,rowMode}', '"link"') where id = '00000000-0000-0000-0000-00000000d8e1';
+
+-- 1 000 demandes : même réponse pour une valeur connue, sans aucune valeur inconnue avant
+update public.dataset_row_attempts set misses = 0, calls = 999;
+set local role anon;
+select isnt(public.dataset_row('00000000-0000-0000-0000-00000000d8d1', 'ML Beta'), null, '1 000e demande : sa ligne');
+select is(public.dataset_row('00000000-0000-0000-0000-00000000d8d1', 'ML Beta'), null, 'demande suivante : même réponse qu''une valeur inconnue');
+reset role;
+update public.dataset_row_attempts set calls = 0;
 
 -- ===== Même accès que la démo =====
 insert into public.demo_access (demo_id, workspace_id, mode, password_hash) values ('00000000-0000-0000-0000-00000000d8d1', (select ws from ctx), 'password', 'x');

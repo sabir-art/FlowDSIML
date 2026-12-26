@@ -151,6 +151,19 @@ const VALEURS = /Antenne (Nord|Sud)|alice@|bob@|1 248|932/;
   await verifie(['lien, ligne choisie', '#/l/jeton-sud'], '932');
   await verifie(['lien, variable remplie', '#/l/jeton-nord'], '1 248');
 
+  // ===== Débit dépassé : les valeurs de la capture, que la valeur existe ou non =====
+  state.datasetMisses = { [DEMO]: 19 };
+  await verifie(['20e valeur inconnue', `?equipe=Est#/d/${DEMO}`], 'valeur de la capture');
+  const apres = [];
+  for (const v of ['antenne%20sud', 'antenne%20nord', 'Ouest'])
+    apres.push(await lit(`?equipe=${v}#/d/${DEMO}`));
+  ok(
+    apres.every((x) => x === 'valeur de la capture'),
+    `débit dépassé : même affichage, valeur connue ou non (${[...new Set(apres)].join(' | ')})`,
+  );
+  await verifie(['débit dépassé, lien avec sa ligne', '#/l/jeton-sud'], '932');
+  state.datasetMisses = {};
+
   // ===== Diffuser =====
   const diffuse = async () => {
     await p.goto(`${APP}/#/demos`);
