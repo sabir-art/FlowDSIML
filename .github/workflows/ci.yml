@@ -1378,10 +1378,17 @@ jobs:
   # pour les tests (faux Supabase local, accès aux sites accordé : Playwright ne répond pas aux fenêtres
   # d'autorisation) et chargée dans Chromium.
   extension-e2e:
-    name: E2E extension (manifeste figé, capture HTML, vérification, masquage vidéo, canal de l'app)
+    name: E2E extension (part ${{ matrix.shard }} sur 2)
     runs-on: ubuntu-24.04
-    # 45 min : 12 e2e ajoutés le 19/12 (barres étroites, erreurs, axe, vidéo, HTML, guidée, onglets, autorisations…)
+    # Plafond : une part dure moins de 20 min ; au-delà, un test est bloqué
     timeout-minutes: 45
+    strategy:
+      # Une part en échec n'arrête pas l'autre : la CI donne la liste complète des échecs
+      fail-fast: false
+      matrix:
+        # Deux parts équilibrées d'après les durées mesurées (docs/tech/ci.md). Chaque étape de test porte le
+        # numéro de sa part ; l'installation et la construction des tests tournent dans les deux.
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         id: depot
@@ -1400,6 +1407,7 @@ jobs:
       - name: Navigateur Chromium (Playwright)
         run: bash scripts/ci-navigateur.sh chromium
       - name: Manifeste figé (construction de la boutique, aucune autorisation ajoutée)
+        if: ${{ matrix.shard == 1 }}
         env:
           WXT_SUPABASE_URL: http://localhost:54400
           # Valeur factice : seule la forme du manifeste est contrôlée
@@ -1424,6 +1432,7 @@ jobs:
           done
           cat /tmp/mock.log; exit 1
       - name: Capture HTML d'une appli à page unique (pages capturées au changement d'adresse, Sandbox relié)
+        if: ${{ matrix.shard == 1 }}
         env:
           # Playwright est une dépendance de l'app web
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
@@ -1432,7 +1441,7 @@ jobs:
           cd apps/extension && node e2e/html-spa.e2e.cjs | tee /tmp/e2e-ext.log
           ! grep '^NOT OK' /tmp/e2e-ext.log
       - name: 'L60 : banc de la capture HTML (6 sites fictifs : tous les états retrouvés, aucun flou à tort, données personnelles masquées, noms lisibles)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1481,7 +1490,7 @@ jobs:
           node e2e/banc/debit-video.cjs | tee /tmp/banc-debit.log
           ! grep '^NOT OK' /tmp/banc-debit.log
       - name: "L60 lot B : captures du banc envoyées puis ouvertes dans l'app (éditeur, plan du Sandbox, aperçu du lecteur : chaque page à son rang, sous son nom, rendue)"
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
           VITE_SUPABASE_ANON_KEY: test
@@ -1502,7 +1511,7 @@ jobs:
           ! grep '^NOT OK' /tmp/banc-bout.log
       # Sandbox v2, étape 4d : app et lecteur déjà servis par l'étape précédente
       - name: 'Sandbox v2 étape 4d : capture en série du site de plusieurs pages (passes, aucun piège ouvert, plan complet, couverture 100 %)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1511,7 +1520,7 @@ jobs:
           ! grep '^NOT OK' /tmp/banc-serie.log
           grep -q '^ok - couverture à 100' /tmp/banc-serie.log
       - name: 'Pages liées B : « Autres pages », résumé, choisir, série, arrêt, 404, limite de 20, vérification, plan, 390 px, axe'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1520,7 +1529,7 @@ jobs:
           ! grep '^NOT OK' /tmp/banc-autres-pages.log
           grep -q '^ok - 11. axe' /tmp/banc-autres-pages.log
       - name: Vidéo gravée avec son (diagnostic 2d) (graphe audio démarré avant la gravure ; bloqué, gravure sans son mais terminée)
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1529,7 +1538,7 @@ jobs:
           ! grep '^NOT OK' /tmp/e2e-ext-burn-audio.log
           grep -q '^ok - vidéo gravée : son audible' /tmp/e2e-ext-burn-audio.log
       - name: Popup, variante B (EXT-02 §1.2) (types en liste décrite, options résumées, aides, erreur, clavier, aucun contrôle natif)
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1537,7 +1546,7 @@ jobs:
           cd apps/extension && node e2e/popup.e2e.cjs | tee /tmp/e2e-ext-popup.log
           ! grep '^NOT OK' /tmp/e2e-ext-popup.log
       - name: Cadre des captures (EXT-02 §5) (barre Page, Élément, Zone ; tracé au clavier ; cadre modifiable à la vérification ; recadrage non destructif)
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1545,7 +1554,7 @@ jobs:
           cd apps/extension && node e2e/cadre.e2e.cjs | tee /tmp/e2e-ext-cadre.log
           ! grep '^NOT OK' /tmp/e2e-ext-cadre.log
       - name: Vérifier avant l'envoi (titre, type, pages, six groupes, « Garder » une donnée ou un lien, lien refusé)
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1553,7 +1562,7 @@ jobs:
           cd apps/extension && node e2e/html-verification.e2e.cjs | tee /tmp/e2e-ext-verif.log
           ! grep '^NOT OK' /tmp/e2e-ext-verif.log
       - name: Vidéo, masquage en direct (suit le défilement, passe sous un panneau, « Assistant IA » non masqué)
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1561,7 +1570,7 @@ jobs:
           cd apps/extension && node e2e/video-masque.e2e.cjs | tee /tmp/e2e-ext-masque.log
           ! grep '^NOT OK' /tmp/e2e-ext-masque.log
       - name: Vérifier la vidéo (zones repérées, Démasquer / Masquer, masque ajouté, préparation puis envoi)
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1569,7 +1578,7 @@ jobs:
           cd apps/extension && node e2e/video-revue.e2e.cjs | tee /tmp/e2e-ext-revue.log
           ! grep '^NOT OK' /tmp/e2e-ext-revue.log
       - name: Français seul (D5, D22) avec un navigateur en anglais (popup, vérifications des captures et HTML)
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1577,7 +1586,7 @@ jobs:
           cd apps/extension && node e2e/francais-seul.e2e.cjs | tee /tmp/e2e-ext-fr.log
           ! grep '^NOT OK' /tmp/e2e-ext-fr.log
       - name: "Capture HTML : vidéos en image fixe (affiche, zone à l'écran), jamais la vidéo (r081)"
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1585,7 +1594,7 @@ jobs:
           cd apps/extension && node e2e/html-video.e2e.cjs | tee /tmp/e2e-ext-video.log
           ! grep '^NOT OK' /tmp/e2e-ext-video.log
       - name: 'Barres de capture en fenêtre étroite (captures, HTML, Sandbox, vidéo ; 1 280 à 500 px, repos et pause : rien ne dépasse ni ne se chevauche)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1593,7 +1602,7 @@ jobs:
           cd apps/extension && node e2e/barre-etroite.e2e.cjs | tee /tmp/e2e-ext-barre-etroite.log
           ! grep '^NOT OK' /tmp/e2e-ext-barre-etroite.log
       - name: 'Erreurs techniques dites en français (popup : connexion refusée, réseau coupé, refus de Chrome ; vérification : envoi refusé ; D5)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1601,7 +1610,7 @@ jobs:
           cd apps/extension && node e2e/erreurs-francais.e2e.cjs | tee /tmp/e2e-ext-erreurs.log
           ! grep '^NOT OK' /tmp/e2e-ext-erreurs.log
       - name: 'Accessibilité de l’extension : axe sans violation sérieuse (popup, barres des 4 modes, vérification des captures ; clair et sombre)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1609,7 +1618,7 @@ jobs:
           cd apps/extension && node e2e/a11y.e2e.cjs | tee /tmp/e2e-ext-a11y.log
           ! grep '^NOT OK' /tmp/e2e-ext-a11y.log
       - name: 'Captures d’écran : un clic sur un lien n’est jamais perdu en silence (appui normal capturé, appui instantané capturé ou signalé)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1617,7 +1626,7 @@ jobs:
           cd apps/extension && node e2e/clic-navigation.e2e.cjs | tee /tmp/e2e-ext-clic-navigation.log
           ! grep '^NOT OK' /tmp/e2e-ext-clic-navigation.log
       - name: 'Démarrage sans barre : adresse interdite non tentée, barre refusée ou sans réponse en 5 s, jamais de capture « en cours » sans rien dire'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1625,7 +1634,7 @@ jobs:
           cd apps/extension && node e2e/demarrage-sans-barre.e2e.cjs | tee /tmp/e2e-ext-sans-barre.log
           ! grep '^NOT OK' /tmp/e2e-ext-sans-barre.log
       - name: '« Ajouter à une démo » depuis le popup : la vérification rappelle la démo visée (« Destination : ajout à … », « Flouter et ajouter n étapes »)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1633,7 +1642,7 @@ jobs:
           cd apps/extension && node e2e/ajout-popup.e2e.cjs | tee /tmp/e2e-ext-ajout-popup.log
           ! grep '^NOT OK' /tmp/e2e-ext-ajout-popup.log
       - name: 'Page lente (vrais sites) : la barre revient dès que la page est lisible, le clic fait pendant le chargement est capturé'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1641,7 +1650,7 @@ jobs:
           cd apps/extension && node e2e/barre-page-lente.e2e.cjs | tee /tmp/e2e-ext-barre-page-lente.log
           ! grep '^NOT OK' /tmp/e2e-ext-barre-page-lente.log
       - name: 'Composants à shadow DOM (vrais sites) : un menu replié sur le site reste caché sur la copie HTML'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1649,7 +1658,7 @@ jobs:
           cd apps/extension && node e2e/html-composants.e2e.cjs | tee /tmp/e2e-ext-html-composants.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-composants.log
       - name: 'Page quittée pendant la capture (vrais sites) : le lien est suivi, la barre revient, la capture reprend'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1657,7 +1666,7 @@ jobs:
           cd apps/extension && node e2e/capture-page-quittee.e2e.cjs | tee /tmp/e2e-ext-capture-page-quittee.log
           ! grep '^NOT OK' /tmp/e2e-ext-capture-page-quittee.log
       - name: 'État des cases, boutons radio et listes (vrais sites) : gardé dans la copie HTML, jamais le texte tapé'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1665,7 +1674,7 @@ jobs:
           cd apps/extension && node e2e/html-etat-formulaire.e2e.cjs | tee /tmp/e2e-ext-html-etat-formulaire.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-etat-formulaire.log
       - name: 'Données chargées par la page (vrais sites) : le chiffre du haut ne compte que le visible, le reste est dit à part, tout reste masqué'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1673,7 +1682,7 @@ jobs:
           cd apps/extension && node e2e/html-donnees-chargees.e2e.cjs | tee /tmp/e2e-ext-html-donnees-chargees.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-donnees-chargees.log
       - name: 'Cadres (vrais sites) : clic capturé dans un cadre du même site, annonce une fois pour un cadre d’un autre site'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1681,7 +1690,7 @@ jobs:
           cd apps/extension && node e2e/cadres.e2e.cjs | tee /tmp/e2e-ext-cadres.log
           ! grep '^NOT OK' /tmp/e2e-ext-cadres.log
       - name: 'État d’attente (vrais sites) : après « Se connecter », la page d’arrivée est copiée, pas l’écran d’attente'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1689,7 +1698,7 @@ jobs:
           cd apps/extension && node e2e/html-etat-transitoire.e2e.cjs | tee /tmp/e2e-ext-html-etat-transitoire.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-etat-transitoire.log
       - name: 'Adresse sensible (vrais sites) : le mot de passe d’un formulaire envoyé par l’adresse ne part pas avec l’étape'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1697,7 +1706,7 @@ jobs:
           cd apps/extension && node e2e/adresse-sensible.e2e.cjs | tee /tmp/e2e-ext-adresse-sensible.log
           ! grep '^NOT OK' /tmp/e2e-ext-adresse-sensible.log
       - name: 'Copie lente (vrais sites) : changer d’écran pendant une copie HTML ne mélange pas les pages et n’en perd aucune'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1705,7 +1714,7 @@ jobs:
           cd apps/extension && node e2e/html-copie-lente.e2e.cjs | tee /tmp/e2e-ext-html-copie-lente.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-copie-lente.log
       - name: 'Images selon la provenance (vrais sites) : la tuile d’une carte est copiée telle que le site l’affiche, pas l’image de refus du serveur'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1713,7 +1722,7 @@ jobs:
           cd apps/extension && node e2e/html-image-provenance.e2e.cjs | tee /tmp/e2e-ext-html-image-provenance.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-image-provenance.log
       - name: 'Feuille d’impression (vrais sites) : ses règles ne s’appliquent pas à l’écran dans la copie HTML'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1721,7 +1730,7 @@ jobs:
           cd apps/extension && node e2e/html-feuille-impression.e2e.cjs | tee /tmp/e2e-ext-html-feuille-impression.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-feuille-impression.log
       - name: 'Feuille aux centaines d’icônes (vrais sites) : la copie HTML les lit de front, la page est copiée en quelques secondes'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1729,7 +1738,7 @@ jobs:
           cd apps/extension && node e2e/html-feuille-icones.e2e.cjs | tee /tmp/e2e-ext-html-feuille-icones.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-feuille-icones.log
       - name: 'Cadres du même site (lot 17) : leur contenu est recopié à plat dans la copie HTML, styles limités au cadre, mêmes protections'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1737,7 +1746,7 @@ jobs:
           cd apps/extension && node e2e/html-cadre-meme-site.e2e.cjs | tee /tmp/e2e-ext-html-cadre-meme-site.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-cadre-meme-site.log
       - name: 'Zones internes défilées (lot 18, L21) : leur position est notée dans la copie HTML, jamais sur html ni body'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1745,7 +1754,7 @@ jobs:
           cd apps/extension && node e2e/html-zone-defilee.e2e.cjs | tee /tmp/e2e-ext-html-zone-defilee.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-zone-defilee.log
       - name: 'Page suivante chargée très vite : elle est copiée même si le clic finit d’être enregistré après son arrivée'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1753,7 +1762,7 @@ jobs:
           cd apps/extension && node e2e/html-clic-page-rapide.e2e.cjs | tee /tmp/e2e-ext-html-clic-page-rapide.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-clic-page-rapide.log
       - name: 'Grand tableau : copie HTML de 3 000 lignes en moins de 10 s, l’en-tête de colonne sert toujours à la détection'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1761,7 +1770,7 @@ jobs:
           cd apps/extension && node e2e/html-grand-tableau.e2e.cjs | tee /tmp/e2e-ext-html-grand-tableau.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-grand-tableau.log
       - name: 'Envoi interrompu puis repris (captures) : une seule démo, aucune étape ni image en double, nouvelle démo et ajout'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1769,7 +1778,7 @@ jobs:
           cd apps/extension && node e2e/envoi-reprise.e2e.cjs | tee /tmp/e2e-ext-envoi-reprise.log
           ! grep '^NOT OK' /tmp/e2e-ext-envoi-reprise.log
       - name: 'Envoi interrompu puis repris (copie HTML) : une seule démo, chaque page déposée une seule fois'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1777,7 +1786,7 @@ jobs:
           cd apps/extension && node e2e/envoi-html-reprise.e2e.cjs | tee /tmp/e2e-ext-envoi-html-reprise.log
           ! grep '^NOT OK' /tmp/e2e-ext-envoi-html-reprise.log
       - name: 'Navigateur fermé avant l’envoi : au retour, « Reprendre l’envoi » ou « Supprimer », jamais d’effacement silencieux'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1785,7 +1794,7 @@ jobs:
           cd apps/extension && node e2e/envoi-navigateur-ferme.e2e.cjs | tee /tmp/e2e-ext-envoi-navigateur-ferme.log
           ! grep '^NOT OK' /tmp/e2e-ext-envoi-navigateur-ferme.log
       - name: 'Envoi interrompu puis repris (vidéo) : une seule démo, la vidéo déjà déposée n’est pas renvoyée'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1793,7 +1802,7 @@ jobs:
           cd apps/extension && node e2e/envoi-video-reprise.e2e.cjs | tee /tmp/e2e-ext-envoi-video-reprise.log
           ! grep '^NOT OK' /tmp/e2e-ext-envoi-video-reprise.log
       - name: 'Sécurité : capture gardée cachée à un autre compte et jamais effacée sans confirmation, messages réservés au popup, déconnexion'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1801,7 +1810,7 @@ jobs:
           cd apps/extension && node e2e/securite-capture-gardee.e2e.cjs | tee /tmp/e2e-ext-securite-capture-gardee.log
           ! grep '^NOT OK' /tmp/e2e-ext-securite-capture-gardee.log
       - name: 'Ajout à une démo supprimée ou en corbeille : dit clairement, rien n’est déposé, les captures restent'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1809,7 +1818,7 @@ jobs:
           cd apps/extension && node e2e/ajout-demo-disparue.e2e.cjs | tee /tmp/e2e-ext-ajout-demo-disparue.log
           ! grep '^NOT OK' /tmp/e2e-ext-ajout-demo-disparue.log
       - name: 'Sécurité : stockage local fermé aux scripts placés dans les pages, préférences de la barre par messages (liste fermée)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1817,7 +1826,7 @@ jobs:
           cd apps/extension && node e2e/securite-stockage-ferme.e2e.cjs | tee /tmp/e2e-ext-securite-stockage-ferme.log
           ! grep '^NOT OK' /tmp/e2e-ext-securite-stockage-ferme.log
       - name: 'Popup, menu ⋯ : bon nombre de membres juste après la connexion (deux chargements qui se chevauchent)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1825,7 +1834,7 @@ jobs:
           cd apps/extension && node e2e/popup-membres.e2e.cjs | tee /tmp/e2e-ext-popup-membres.log
           ! grep '^NOT OK' /tmp/e2e-ext-popup-membres.log
       - name: 'L23 : scripts chargés à la demande gardés dans l’enregistrement vivant (300 scripts, XHR, pas de JSONP), rien si le réglage est éteint'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1833,7 +1842,7 @@ jobs:
           cd apps/extension && node e2e/html-scripts-demande.e2e.cjs | tee /tmp/e2e-ext-html-scripts-demande.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-scripts-demande.log
       - name: 'L20 : cadres du même site gardés dans l’enregistrement vivant (écrit, créé par script, rempli par script), jamais ceux d’un autre site'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1841,7 +1850,7 @@ jobs:
           cd apps/extension && node e2e/html-cadres.e2e.cjs | tee /tmp/e2e-ext-html-cadres.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-cadres.log
       - name: '0.4.5 : cadres écrits vers une vidéo ou une carte admise gardés dans l’enregistrement vivant (adresse canonique, attributs sûrs)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1849,7 +1858,7 @@ jobs:
           cd apps/extension && node e2e/html-cadres-admis.e2e.cjs | tee /tmp/e2e-ext-html-cadres-admis.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-cadres-admis.log
       - name: 'Copie HTML : attendre la fin des chargements de la page (fiche ou liste chargée après le clic), sans rester bloqué par une demande sans fin'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1857,7 +1866,7 @@ jobs:
           cd apps/extension && node e2e/html-attente-donnees.e2e.cjs | tee /tmp/e2e-ext-html-attente-donnees.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-attente-donnees.log
       - name: 'Page vivante : pas d’enregistrement quand une valeur masquée y resterait lisible (code du site, autre page), étape marquée'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1865,7 +1874,7 @@ jobs:
           cd apps/extension && node e2e/html-vivant-masque.e2e.cjs | tee /tmp/e2e-ext-html-vivant-masque.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-vivant-masque.log
       - name: 'Vérification HTML : une seule ligne pour plus de 20 valeurs d’une même colonne de tableau, « Tout garder »'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1873,7 +1882,7 @@ jobs:
           cd apps/extension && node e2e/html-colonne.e2e.cjs | tee /tmp/e2e-ext-html-colonne.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-colonne.log
       - name: 'Tout va mal : extension mise à jour pendant une capture ou un enregistrement vidéo, la barre le dit'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1881,7 +1890,7 @@ jobs:
           cd apps/extension && node e2e/capture-extension-rechargee.e2e.cjs | tee /tmp/e2e-ext-capture-extension-rechargee.log
           ! grep '^NOT OK' /tmp/e2e-ext-capture-extension-rechargee.log
       - name: 'Tout va mal : vidéo interrompue (navigateur fermé en plein enregistrement), retrouvée et proposée au retour'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1889,7 +1898,7 @@ jobs:
           cd apps/extension && node e2e/video-interrompue.e2e.cjs | tee /tmp/e2e-ext-video-interrompue.log
           ! grep '^NOT OK' /tmp/e2e-ext-video-interrompue.log
       - name: 'Vidéo : une donnée personnelle visible avant le début, ou apparue pendant une pause, est suivie pour être floutée'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1897,7 +1906,7 @@ jobs:
           cd apps/extension && node e2e/video-donnee-des-le-debut.e2e.cjs | tee /tmp/e2e-ext-video-donnee-des-le-debut.log
           ! grep '^NOT OK' /tmp/e2e-ext-video-donnee-des-le-debut.log
       - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1905,7 +1914,7 @@ jobs:
           cd apps/extension && node e2e/popup-recette-043.e2e.cjs | tee /tmp/e2e-ext-popup-recette-043.log
           ! grep '^NOT OK' /tmp/e2e-ext-popup-recette-043.log
       - name: 'Barre réduite (lot 15, P6) : pastille en bas à droite, la capture continue, état gardé d’une page à l’autre'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1913,7 +1922,7 @@ jobs:
           cd apps/extension && node e2e/barre-reduite.e2e.cjs | tee /tmp/e2e-ext-barre-reduite.log
           ! grep '^NOT OK' /tmp/e2e-ext-barre-reduite.log
       - name: 'Vérification des captures (lot 15, P1 et P7) : le bouton dit ce qui va se passer, pas de pastille « 0 »'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1921,7 +1930,7 @@ jobs:
           cd apps/extension && node e2e/verif-bouton.e2e.cjs | tee /tmp/e2e-ext-verif-bouton.log
           ! grep '^NOT OK' /tmp/e2e-ext-verif-bouton.log
       - name: 'Même écran (lot 15, P2) : la barre HTML explique une fois qu’un clic n’a pas créé de page'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1929,7 +1938,7 @@ jobs:
           cd apps/extension && node e2e/html-meme-ecran.e2e.cjs | tee /tmp/e2e-ext-html-meme-ecran.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-meme-ecran.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
           WXT_E2E: '1'
@@ -1943,7 +1952,7 @@ jobs:
           node e2e/external.e2e.cjs | tee /tmp/e2e-ext-canal.log
           ! grep '^NOT OK' /tmp/e2e-ext-canal.log
       - name: Capturer de nouvelles étapes (EXT-02 §8) (ping, cible de l'éditeur, pastille de la barre, « Ajouter n étapes », retour à l'éditeur)
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1951,7 +1960,7 @@ jobs:
           cd apps/extension && node e2e/ajout.e2e.cjs | tee /tmp/e2e-ext-ajout.log
           ! grep '^NOT OK' /tmp/e2e-ext-ajout.log
       - name: Capture d'écran de bout en bout (rien n'est envoyé avant « Flouter et envoyer », données personnelles repérées et masquées, métadonnées sans texte, annulation sans envoi)
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1961,7 +1970,7 @@ jobs:
       # Les e2e suivants ouvrent l'éditeur sur le faux serveur ET utilisent l'outil de débogage (format mobile,
       # taille de l'onglet) : construction des tests avec WXT_DEBUGGER et WXT_APP_URL (voir e2e/build-app-url.cjs)
       - name: Extension reconstruite pour les tests (outil de débogage, éditeur sur le faux serveur)
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           WXT_E2E: '1'
           WXT_DEBUGGER: '1'
@@ -1970,7 +1979,7 @@ jobs:
           WXT_APP_URL: http://localhost:54400
         run: cd apps/extension && pnpm build
       - name: 'Vidéo de bout en bout (format mobile, enregistrement, vérification, trop lourde, envoi, ouverture de l’éditeur)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1978,7 +1987,7 @@ jobs:
           cd apps/extension && node e2e/video.e2e.cjs | tee /tmp/e2e-ext-video-bout.log
           ! grep '^NOT OK' /tmp/e2e-ext-video-bout.log
       - name: 'Capture HTML de bout en bout (bulle jusqu’à « Prête », clic sans effet, saisie, vérification, envoi)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1987,7 +1996,7 @@ jobs:
           ! grep '^NOT OK' /tmp/e2e-ext-html.log
       # L'app est sur le faux serveur dans cette construction (WXT_APP_URL) : le test y joue la page de l'app
       - name: 'Se connecter avec TutoClick : nonce, origine exacte, usage unique, 5 minutes, session propre à l’extension'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1995,7 +2004,7 @@ jobs:
           cd apps/extension && node e2e/connexion-app.e2e.cjs | tee /tmp/e2e-ext-connexion-app.log
           ! grep '^NOT OK' /tmp/e2e-ext-connexion-app.log
       - name: 'Étapes en direct (r013) : l’app lit la capture en cours, vignettes floutées, identifiants fixés au démarrage, rien n’est envoyé'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -2003,7 +2012,7 @@ jobs:
           cd apps/extension && node e2e/capture-direct.e2e.cjs | tee /tmp/e2e-ext-capture-direct.log
           ! grep '^NOT OK' /tmp/e2e-ext-capture-direct.log
       - name: 'Capture guidée d’une démo à compléter (L26-04 : étapes « À capturer », barre, popup)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -2011,7 +2020,7 @@ jobs:
           cd apps/extension && node e2e/guided.e2e.cjs | tee /tmp/e2e-ext-guided.log
           ! grep '^NOT OK' /tmp/e2e-ext-guided.log
       - name: 'Capture sur plusieurs onglets, taille de l’onglet et page entière (L25-01)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -2019,7 +2028,7 @@ jobs:
           cd apps/extension && node e2e/tabs.e2e.cjs | tee /tmp/e2e-ext-tabs.log
           ! grep '^NOT OK' /tmp/e2e-ext-tabs.log
       - name: '« Terminer » : la barre devient le panneau d’envoi (L60 §3)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -2027,7 +2036,7 @@ jobs:
           cd apps/extension && node e2e/terminer.e2e.cjs | tee /tmp/e2e-ext-terminer.log
           ! grep '^NOT OK' /tmp/e2e-ext-terminer.log
       - name: 'Rédaction automatique (L64 §3 : interrupteur, texte proposé, aucune image envoyée)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -2035,7 +2044,7 @@ jobs:
           cd apps/extension && node e2e/redaction.e2e.cjs | tee /tmp/e2e-ext-redaction.log
           ! grep '^NOT OK' /tmp/e2e-ext-redaction.log
       - name: 'Listes et menu ⋯ du popup ancrés à leur champ, à 4 px, même après défilement (EXT-LIST-01)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -2045,7 +2054,7 @@ jobs:
       # Tout va mal : ces quatre e2e ouvrent l'éditeur sur le faux serveur après l'envoi (WXT_APP_URL, voir
       # e2e/build-app-url.cjs) : ils tournent sur la construction reconstruite plus haut, avant celle de la boutique
       - name: 'Tout va mal : envoi refusé (session expirée, droits retirés, limite d’étapes, envoi trop lourd, panne du serveur), cause dite et reprise'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -2053,7 +2062,7 @@ jobs:
           cd apps/extension && node e2e/envoi-refus.e2e.cjs | tee /tmp/e2e-ext-envoi-refus.log
           ! grep '^NOT OK' /tmp/e2e-ext-envoi-refus.log
       - name: 'Tout va mal : droits retirés sur l’espace, « Choisir un autre espace » et envoi dans l’espace choisi'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -2061,7 +2070,7 @@ jobs:
           cd apps/extension && node e2e/envoi-autre-espace.e2e.cjs | tee /tmp/e2e-ext-envoi-autre-espace.log
           ! grep '^NOT OK' /tmp/e2e-ext-envoi-autre-espace.log
       - name: 'Vérification des captures : « Retirer » une capture, « Annuler », dernière capture gardée'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -2069,7 +2078,7 @@ jobs:
           cd apps/extension && node e2e/verif-retirer.e2e.cjs | tee /tmp/e2e-ext-verif-retirer.log
           ! grep '^NOT OK' /tmp/e2e-ext-verif-retirer.log
       - name: 'Tout va mal : limite d’étapes de l’offre connue avant l’envoi, compteur, refus en cours d’envoi'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -2077,7 +2086,7 @@ jobs:
           cd apps/extension && node e2e/envoi-limite-etapes.e2e.cjs | tee /tmp/e2e-ext-envoi-limite-etapes.log
           ! grep '^NOT OK' /tmp/e2e-ext-envoi-limite-etapes.log
       - name: 'Autorisations à la demande, construction de la boutique (r078 : un seul encart, accord, refus, « Capturer seulement cette page »)'
-        if: always()
+        if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
           WXT_SUPABASE_URL: http://localhost:54400
