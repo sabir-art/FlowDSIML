@@ -21,6 +21,9 @@ const spec = JSON.parse(fs.readFileSync(SRC, 'utf8'));
 const DEMO_CRM = '0b5c1f0e-0000-4000-8000-000000000001';
 const DEMO_RAPPORT = '0b5c1f0e-0000-4000-8000-000000000002';
 
+/** Place de l'adresse fictive sur la capture du CRM d'exemple (fractions de l'image). */
+const EMAIL_ZONE = { x: 0.82, y: 0.012, w: 0.165, h: 0.045 };
+
 /** Noms accessibles réels quand ils diffèrent de l'hypothèse des scénarios (clé : visite#étape). */
 const TARGETS = require('./help-targets.cjs');
 
@@ -113,6 +116,9 @@ async function toWebp(page, png) {
   const page = await ctx.newPage();
   const state = seed();
   // Données fictives des scénarios : « Créer un rapport en 2 minutes » publiée, avec les étapes de « Démo CRM »
+  // Visite « Flouter les données » : la zone couvre l'adresse e-mail fictive, en haut à droite de la capture
+  for (const st of state.tables.steps.filter((x) => x.demo_id === DEMO_CRM && x.blurs?.length))
+    st.blurs = [{ ...st.blurs[0], ...EMAIL_ZONE }];
   const second = state.tables.demos.find((d) => d.id === DEMO_RAPPORT);
   second.title = 'Créer un rapport en 2 minutes';
   for (const st of state.tables.steps.filter((x) => x.demo_id === DEMO_CRM)) {

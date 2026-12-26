@@ -39,7 +39,8 @@ module.exports = {
   // Le deuxième : celui du texte de la bulle (le premier est celui du titre)
   'learn:edit#4': { name: 'Insérer une variable', nth: 1 },
   'learn:edit#5': { role: 'radiogroup', name: 'Position' },
-  'learn:blur#2': { before: [BLUR_STEP, BLUR_TOOL] },
+  // La zone déjà posée sur l'adresse : le cadre entoure la donnée à masquer, pas tout le canevas
+  'learn:blur#2': { selector: '.canvas-blur', before: [BLUR_STEP, BLUR_TOOL] },
   'learn:blur#3': { role: 'radiogroup', name: 'Effet', reload: true, before: BLUR_ZONE },
   'learn:blur#4': {
     selector: 'label:has-text("Appliquer à toutes les étapes")',
