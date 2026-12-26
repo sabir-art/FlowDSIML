@@ -11,6 +11,7 @@ import type { Json } from '@flowdsiml/supabase-types';
 import { LAYER_RADIUS, LAYER_SHADOW } from './layers';
 import { bakeStepCrop, croppedUrl, stepCut } from './publishCrop';
 import { htmlEdits, type PublishedHtml } from './publishHtml';
+import { bakeStepMasks, fullPageFrame, maskedFullPageUrl, maskedUrl } from './publishMasks';
 import { redrawCover } from './cover';
 import { supabase } from './supabase';
 
@@ -294,7 +295,10 @@ export async function publishDemo(
   }
   // Masques et recadrage par chemin publié (<demo>/assets/…), pour les appliquer dans les pixels.
   // Dette 1 : une capture recadrée est découpée au cadre (cut) et publiée sous son nom « …-r.webp ».
-  const burnByPath = new Map<string, { blurs: Mask[]; crop: Frame | null; cut: Frame | null }>(
+  const burnByPath = new Map<
+    string,
+    { blurs: Mask[]; crop: Frame | null; cut: Frame | null; masked?: string }
+  >(
     res.manifest.steps
       .filter((s) => s.image)
       .map((s) => [
@@ -305,9 +309,21 @@ export async function publishDemo(
   // La page entière d'une étape recadrée n'est pas publiée (le lecteur l'ignore déjà sur une étape recadrée)
   const unused = new Set(
     res.manifest.steps
-      .filter((s) => stepCut(s) && s.options?.fullPage?.url)
+      .filter(
+        (s) =>
+          s.options?.fullPage?.url && (stepCut(s) || (s.blurs?.length && !fullPageFrame(s.options.fullPage))),
+      )
       .map((s) => `${demoId}/${s.options!.fullPage!.url!}`),
   );
+  // Page entière d'une étape masquée : les masques de l'étape, à la place qu'ils ont dans la page
+  for (const s of res.manifest.steps)
+    if (s.image && s.blurs?.length && s.options?.fullPage?.url)
+      burnByPath.set(`${demoId}/${s.options.fullPage.url}`, {
+        blurs: s.blurs,
+        crop: fullPageFrame(s.options.fullPage),
+        cut: null,
+        masked: `${demoId}/${maskedFullPageUrl(s.image.url)}`,
+      });
   // L17 : flous de la capture « Avant » incrustés de la même façon
   for (const s of res.manifest.steps)
     if (s.beforeAfter)
@@ -321,20 +337,23 @@ export async function publishDemo(
   const copies = res.copies
     .filter((c) => (c.bucket || !unused.has(c.to)) && !html.held.has(c.to))
     .map((c) => {
-      const cut = c.bucket ? null : (burnByPath.get(c.to)?.cut ?? null);
-      return { ...c, key: c.to, to: cut ? croppedUrl(c.to) : c.to };
+      const burn = c.bucket ? undefined : burnByPath.get(c.to);
+      const to = burn?.cut ? croppedUrl(c.to) : c.to;
+      // Image masquée ou vignette refaite : son nom à jour, en dernier, après le nom d'avant (publishMasks.ts)
+      const masked = burn?.blurs.length ? (burn.masked ?? maskedUrl(to)) : null;
+      const cover = !c.bucket && coverBlobs.has(c.to) ? maskedUrl(to) : null;
+      return { ...c, key: c.to, names: [to, masked ?? cover].filter((n): n is string => !!n) };
     });
   const total = copies.length + 1;
   let done = 0;
 
   for (const c of copies) {
-    const edited = c.bucket === 'html' ? html.pages.get(c.to) : undefined;
+    const edited = c.bucket === 'html' ? html.pages.get(c.key) : undefined;
     const burn = c.bucket ? undefined : burnByPath.get(c.key);
     const blurs = burn?.blurs ?? [];
-    const redrawn = c.bucket ? undefined : coverBlobs.get(c.to);
-    // Une page modifiée ou une image masquée est toujours réécrite, même si un fichier porte déjà ce nom : le rendu en
-    // ligne est celui de l'app actuelle
-    if (edited || blurs.length || redrawn || !(await exists('published', c.to))) {
+    const redrawn = c.bucket ? undefined : coverBlobs.get(c.key);
+    // Une page modifiée est toujours réécrite : un onglet resté sur l'ancienne app a pu la déposer sans ses modifications
+    if (edited || !(await exists('published', c.names.at(-1)!))) {
       const dl = await supabase.storage.from(c.bucket ?? 'captures').download(c.from);
       if (dl.error) throw dl.error;
       // Images ajoutées : lues dans les captures de la démo, dessinées sous les masques
@@ -349,10 +368,10 @@ export async function publishDemo(
       const blob = burned
         ? await burnStep(dl.data, { blurs, layers, crop: cut ?? burn?.crop ?? null, cut: !!cut })
         : (edited ?? redrawn ?? dl.data);
-      const up = await supabase.storage.from('published').upload(c.to, blob, {
+      const options = {
         contentType:
           c.bucket === 'videos'
-            ? c.to.endsWith('.mp4')
+            ? c.key.endsWith('.mp4')
               ? 'video/mp4'
               : 'video/webm'
             : c.bucket === 'voices'
@@ -367,8 +386,11 @@ export async function publishDemo(
                     : dl.data.type || 'image/webp',
         cacheControl: '31536000',
         upsert: true,
-      });
-      if (up.error) throw up.error;
+      };
+      for (const name of c.names) {
+        const up = await supabase.storage.from('published').upload(name, blob, options);
+        if (up.error) throw up.error;
+      }
     }
     onProgress?.(++done, total);
   }
@@ -378,14 +400,18 @@ export async function publishDemo(
   // Les flous sont déjà appliqués dans les pixels : inutile de les rejouer dans le player.
   const manifest = {
     ...res.manifest,
-    steps: res.manifest.steps.map((s) => ({
-      ...bakeStepCrop(s),
-      blurs: [],
-      ...(s.html?.live && html.held.has(`${demoId}/${s.html.live.url}`)
-        ? { html: { ...s.html, live: null, fixed: true } }
-        : {}),
-      ...(s.beforeAfter ? { beforeAfter: { ...s.beforeAfter, beforeBlurs: [] } } : {}),
-    })),
+    ...(cover && coverBlobs.size ? { cover: maskedUrl(cover) } : {}),
+    steps: res.manifest.steps
+      .map(bakeStepCrop)
+      .map(bakeStepMasks)
+      .map((s) => ({
+        ...s,
+        blurs: [],
+        ...(s.html?.live && html.held.has(`${demoId}/${s.html.live.url}`)
+          ? { html: { ...s.html, live: null, fixed: true } }
+          : {}),
+        ...(s.beforeAfter ? { beforeAfter: { ...s.beforeAfter, beforeBlurs: [] } } : {}),
+      })),
   };
   const body = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
   for (const [path, cache] of [
