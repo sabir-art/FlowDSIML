@@ -9,7 +9,7 @@
  *     lien vers ?publier=1 : la fenêtre s'ouvre et le paramètre quitte l'adresse ;
  *  5. Diffuser, brouillon : encart « Publiez la démo pour la diffuser. » avec Publier ; après la publication, les
  *     canaux deviennent actifs ;
- *  6. PLAN-01 à 390 px : limite atteinte, alerte en tête, bouton désactivé avec la raison ;
+ *  6. PLAN-01 à 390 px : limite atteinte, alerte en tête, « Voir mes démos publiées » (AD-05) ;
  *  7. chaque « Publier » visible (éditeur large, vue étroite, Partager, Diffuser, Statistiques) ouvre une fenêtre ;
  *  8. axe sur la vue étroite et la fenêtre en plein écran.
  * Usage : serveurs lancés (e2e/README.md), puis [THEME=dark] node e2e/pub-02.e2e.cjs
@@ -324,11 +324,12 @@ const names = (loc) =>
     const dlg = page.locator(GDPR);
     const alert = dlg.locator('.fd-alert--warning');
     await alert.waitFor({ timeout: 5000 });
-    const primary = dlg.getByRole('button', { name: /^Publier/ }).last();
+    // AD-05 (26/12) : « Voir mes démos publiées » à la place d'un « Publier » inactif
     ok(
-      (await primary.getAttribute('aria-disabled')) === 'true' &&
-        (await primary.getAttribute('aria-describedby')) === (await alert.getAttribute('id')),
-      '390 px · limite atteinte : alerte en tête, bouton désactivé avec la raison',
+      (await dlg.getByRole('button', { name: 'Voir mes démos publiées' }).count()) === 1 &&
+        (await dlg.getByRole('button', { name: 'Publier', exact: true }).count()) === 0 &&
+        (await dlg.getByRole('radio').count()) === 0,
+      '390 px · limite atteinte : alerte en tête, « Voir mes démos publiées », ni « Publier » ni choix d’accès',
     );
     errors.push(...e);
     await ctx.close();

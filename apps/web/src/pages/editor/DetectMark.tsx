@@ -71,3 +71,40 @@ export function focusNextMark(next?: () => HTMLElement | null | undefined) {
     )?.focus({ preventScroll: true });
   });
 }
+
+// ───────────────────────── Publier : « Revoir l'étape » et « Voir » ─────────────────────────
+
+const reveals = new Set<() => void>();
+/** Page HTML : amène à l'écran le premier nom repéré, quand Publier y renvoie. */
+export function onReveal(f: () => void) {
+  reveals.add(f);
+  return () => void reveals.delete(f);
+}
+
+/** Ce que Publier demande à revoir : une donnée encore lisible, ou une donnée ignorée. */
+export type ReviewFocus = 'open' | 'ignored';
+const TARGET = { open: '.canvas-detect__blur', ignored: '[data-ignored-restore]' } as const;
+
+/**
+ * Focus sur l'étiquette de la donnée (ou sur « Ne plus ignorer ») une fois l'étape affichée : une page HTML se charge. 3 s au
+ * plus, et jamais si la personne est déjà passée à autre chose.
+ */
+export function focusReview(what: ReviewFocus) {
+  const start = document.activeElement;
+  const end = Date.now() + 3000;
+  let asked = 0;
+  const look = () => {
+    const now = document.activeElement;
+    if (now && now !== document.body && now !== start && now.isConnected && now.id !== 'ed-tool-title')
+      return;
+    const el = document.querySelector<HTMLElement>(TARGET[what]);
+    if (el) return el.focus();
+    // Rien à l'écran : le nom est peut-être plus bas dans la page
+    if (what === 'open' && Date.now() - asked > 500) {
+      asked = Date.now();
+      for (const f of reveals) f();
+    }
+    if (Date.now() < end) window.setTimeout(look, 100);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(look));
+}

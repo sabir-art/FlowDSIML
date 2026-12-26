@@ -3,15 +3,16 @@ import { EyeClosed } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { parseFromFrame, type NameSpot, type ToFrame } from '@flowdsiml/player-core';
 import { useToast } from '../../../components/Toast';
-import { DetectMark, LABELS_SHOWN, focusNextMark } from '../DetectMark';
-import { isIgnored, setIgnored, usePageNames } from '../missedNames';
+import { DetectMark, LABELS_SHOWN, focusNextMark, onReveal } from '../DetectMark';
+import { fakeName, isIgnored, setIgnored, usePageNames } from '../missedNames';
 import type { DemoEditor } from '../useDemoEditor';
 import type { StepRow } from '../types';
 import { upsertOp } from './htmlModel';
 
 /**
  * ED-07 : noms encore lisibles dans le texte d'une page HTML. Contour et étiquette « Nom · Masquer · Ignorer », comme sur une
- * capture (ED-01) ; les deux s'annulent avec Ctrl Z. La page dit où sont les noms (frameNames.ts), rien n'y est ajouté.
+ * capture (ED-01) ; les deux s'annulent avec Ctrl Z. « Masquer » remplace le nom seul par un nom fictif, la phrase reste
+ * lisible ; dans un élément qui contient autre chose que du texte, il masque l'élément. La page dit où sont les noms (frameNames.ts), rien n'y est ajouté.
  */
 export function HtmlDetections({
   editor,
@@ -40,9 +41,14 @@ export function HtmlDetections({
   const list = names.join('\n');
 
   useEffect(() => {
-    const ask = () =>
+    const ask = (reveal = false) =>
       frame.current?.contentWindow?.postMessage(
-        { fd: 1, t: 'names', names: list ? list.split('\n') : [] } satisfies ToFrame,
+        {
+          fd: 1,
+          t: 'names',
+          names: list ? list.split('\n') : [],
+          ...(reveal ? { reveal: true } : {}),
+        } satisfies ToFrame,
         '*',
       );
     function onMessage(e: MessageEvent) {
@@ -53,7 +59,12 @@ export function HtmlDetections({
     }
     window.addEventListener('message', onMessage);
     ask();
-    return () => window.removeEventListener('message', onMessage);
+    // « Revoir l'étape » dans Publier : le nom peut être plus bas dans la page
+    const off = onReveal(() => ask(true));
+    return () => {
+      off();
+      window.removeEventListener('message', onMessage);
+    };
   }, [list, frame]);
 
   // La réponse de la page peut être plus ancienne que la liste
@@ -80,8 +91,15 @@ export function HtmlDetections({
       main={{ Icon: EyeClosed, label: t('editor.html.hide') }}
       readOnly={readOnly}
       onMain={() => {
-        upsertOp(editor, step, { sel: s.sel, op: 'hide', before: s.name }, 'step');
-        onDone(t('editor.detect.hidden', { type }));
+        if (s.text) {
+          const name = fakeName(s.name, t('editor.detect.fakeNames').split(', '));
+          const value = s.text.split(s.name).join(name);
+          upsertOp(editor, step, { sel: s.sel, op: 'text', value, before: s.text }, 'step');
+          onDone(t('editor.detect.replaced', { name }));
+        } else {
+          upsertOp(editor, step, { sel: s.sel, op: 'hide', before: s.name }, 'step');
+          onDone(t('editor.detect.hidden', { type }));
+        }
         focusNextMark();
       }}
       onIgnore={() => {

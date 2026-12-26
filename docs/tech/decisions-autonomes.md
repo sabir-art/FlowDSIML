@@ -4402,3 +4402,78 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Tests : `e2e/capture-extension-rechargee.e2e.cjs`, `e2e/envoi-refus.e2e.cjs`, `e2e/envoi-autre-espace.e2e.cjs`,
   `e2e/video-interrompue.e2e.cjs`, `e2e/verif-retirer.e2e.cjs`, `e2e/envoi-limite-etapes.e2e.cjs`,
   `lib/errorText.test.ts`, `lib/stepLimit.test.ts`. Images : `e2e/banc/echecs-captures.cjs`.
+
+## ED-07-a, b et c : suites (26/12, lot du chef)
+
+- a. « Masquer » remplace le nom seul par un nom fictif (« Camille Exemple »), toujours le même pour un même nom. C'est une
+  modification de texte ordinaire : le fichier publié la porte déjà. Décidé seul : si l'élément contient autre chose que du
+  texte (un lien, du gras), il est masqué en entier comme avant, pour ne rien perdre de sa mise en forme.
+- b. « Revoir l'étape » met le focus sur l'étiquette, et fait défiler la page HTML jusqu'au nom. « Voir » une détection ignorée
+  ouvre « Flou ou masque », sur « Ne plus ignorer ».
+- c. « Ne plus ignorer » existe aussi pour les captures image. La nature de la donnée y est dite, jamais son texte : il n'est pas gardé.
+- Tests : `e2e/donnees-reperees.e2e.cjs` (parties 6 et 6 bis), `missedNames.test.ts`, `detections.test.ts`.
+
+## Poids et vitesse du lecteur public (26/12, demande du chef)
+
+- Mesuré, code compressé : 124,5 Ko le 24/12 au soir, 127,4 après les lots de la journée du 25, 130,0 après ceux du soir.
+- Le rendu des pages HTML est passé dans un fichier à part (`LazyHtmlStep.tsx`), lu seulement par une démo qui en a une. Démarrage :
+  92,6 Ko pour toutes les démos, plus 34,6 Ko pour une page HTML, demandés en même temps que la page.
+- Les commentaires des scripts posés dans les pages ne partent plus chez le visiteur (`apps/player/vite.scripts.ts`).
+- Première étape sur un téléphone moyen simulé (processeur ralenti 4 fois, 1,6 Mbit/s, 150 ms), médiane de 7 :
+  démo image 3,03 s le 24, 3,06 s avant ce lot, 2,83 s après ; démo HTML 2,96 s, 3,00 s, 2,97 s. À refaire avec `apps/web/e2e/mesure-lecteur.cjs`. Ce n'est pas un test de CI : le temps dépend de la machine.
+- Garde : `scripts/check-poids-lecteur.mjs`, après la compilation. Plafonds : mesure plus 5 %.
+- Reste le plus gros poste, sans lien avec ces lots : le contrôle du manifeste (zod, environ 27 Ko compressés).
+
+## Passage administrateur d'espace, AD-01 à AD-05 (26/12, spec UX)
+
+- AD-01. L'onglet Leads n'exporte pas les leads des démos en corbeille, alors que supprimer l'espace les efface aussi. Décidé seul :
+  « Exporter les leads (CSV) » de la fenêtre lit tous les leads de l'espace, corbeille comprise, avec une colonne par champ
+  rempli. Fichier `leads.csv`.
+- AD-02. La phrase cite aussi les apprenants et les fichiers de la médiathèque, comme la liste qu'elle remplace.
+- AD-03. Le nombre de démos vient d'un simple compte, au clic sur « Retirer ». Non lu : « Les démos créées par Bruno… ».
+- AD-05. Adresse nouvelle : `/?statut=publiees` ouvre la liste des démos sur « Publiées ». Les vérifications restent visibles.
+- Tests : `e2e/administrateur-espace.e2e.cjs`, `e2e/plan-01.e2e.cjs` et `e2e/pub-02.e2e.cjs` (attentes mises à jour avec la spec).
+
+## AD-09 : transfert de propriété (26/12, décision du chef, spec UX)
+
+- `transfer_ownership` (migration 20261226100000) : seul le propriétaire l'appelle, vers un administrateur, en une transaction. Une
+  personne extérieure et un espace inconnu reçoivent le même refus. Tests : `supabase/tests/transfert_propriete.test.sql`.
+- Offre et abonnement sont rattachés à l'espace : le transfert ne les touche pas, et le test le vérifie champ par champ. Aucun payeur
+  n'est enregistré aujourd'hui. Quand un paiement en ligne existera, le moyen de paiement de l'ancien propriétaire sera à traiter
+  ici (décision du propriétaire).
+- Décidé seul : la ligne du membre devenu propriétaire perd son menu, donc le focus va au menu de ma propre ligne.
+- Décidé seul : le nom à saisir ignore les espaces de début et de fin dans toutes les fenêtres de confirmation, suppression comprise.
+- Le rôle s'affiche « Admin », comme partout dans l'application, et non « Administrateur ».
+
+## Passage administrateur d'espace, AD-06 à AD-08 (26/12, spec UX)
+
+- AD-06. « 3 sur 3 » s'affiche quand la liste montre toutes les démos publiées de l'espace. Dans un dossier, avec un filtre
+  d'auteur, ou si un Sandbox publié est ailleurs, le nombre seul reste : il compte la liste, pas l'offre.
+- AD-07. « Filtres », la période et « Exporter » tiennent sur une ligne à 390 px. À 320 px, « Exporter » passe dessous, à droite.
+  Le fondu des onglets existait déjà (r109 A4) ; il est maintenant vérifié sur l'onglet Leads.
+- AD-08. La base donne bien le 1er du mois suivant. La page Utilisation, elle, lisait ce jour dans le fuseau du navigateur : à
+  l'ouest de Greenwich, elle affichait le mois en cours. Corrigé avec `quotaRenewal`, déjà utilisée par l'assistance IA.
+
+## Lecteur allégé et durée des tests (26/12)
+
+- Le second essai du rendu des pages HTML change d'adresse (`?essai=2`). Avec la même adresse, la page restait sur l'erreur dans Chrome 153
+  (CI), alors que Chrome 159 la redemande. Le nom du fichier est écrit au build ; s'il manque, le build s'arrête.
+- `onb-02` durait 26 min en CI : une demande de la page quittée restait comptée « en cours », et chaque pause attendait 8 s de plus.
+  `_calme.cjs` l'oublie au changement de document. Aucune vérification ne change (164 avant, 164 après).
+- Chaque test e2e s'arrête seul au bout de 8 min, 20 pour ceux qui parcourent toutes les pages (`_delai.cjs`).
+
+## Un seul propriétaire par espace (26/12, décision du chef)
+
+- Migration 20261226110000 : la base refuse un second propriétaire et refuse d'en laisser zéro, quel que soit l'appelant. Seul
+  `transfer_ownership` donne ce rôle. Aucun écran ni aucune fonction Edge ne passait par l'appel direct.
+- Une invitation ne peut plus porter le rôle Propriétaire : la base refusait déjà de l'accepter, le lien envoyé ne servait à rien.
+- `analytics_alertes.test.sql` retirait la seule propriétaire de l'espace : elle transfère maintenant la propriété avant.
+- Migration 20261226120000 : supprimer un espace échouait s'il restait une invitation en attente (trace écrite pour un espace
+  déjà supprimé). La trace n'est plus écrite dans ce cas.
+- Données existantes inchangées. Un espace qui aurait déjà deux propriétaires les garde ; l'un doit passer administrateur avant un
+  transfert. Une ancienne invitation Propriétaire en attente est refusée tant que son rôle n'est pas changé dans Équipe.
+
+## Recette du lot administrateur (26/12)
+
+- AD-04, décision UX : sous 768 px, le détail d'une invitation passe à la ligne (2 au plus) au lieu d'être coupé.
+- AD-09, décision UX : « L'offre de l'espace suit le nouveau propriétaire. » Le mot « facturation » reste interdit (L48-A).

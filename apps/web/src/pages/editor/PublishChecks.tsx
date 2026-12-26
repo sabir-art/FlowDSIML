@@ -16,6 +16,7 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import type { GdprSummary } from './GdprDialog';
+import type { ReviewFocus } from './DetectMark';
 
 export function PublishChecks({
   sum,
@@ -31,7 +32,8 @@ export function PublishChecks({
   dataset: { rows: number; columns: number } | null;
   /** L49 §3 : pages HTML analysées, en une phrase (vide : aucune). */
   security: string;
-  onReview: (stepIndex: number) => void;
+  /** what : ce que l'étape doit montrer (ED-07-b). */
+  onReview: (stepIndex: number, what: ReviewFocus) => void;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -86,7 +88,11 @@ export function PublishChecks({
                 {first !== undefined && (
                   <>
                     {' · '}
-                    <button type="button" className="mk-link-inline" onClick={() => onReview(first - 1)}>
+                    <button
+                      type="button"
+                      className="mk-link-inline"
+                      onClick={() => onReview(first - 1, 'open')}
+                    >
                       {t('editor.gdpr.review', { n: first })}
                     </button>
                   </>
@@ -108,7 +114,7 @@ export function PublishChecks({
                       type="button"
                       className="mk-link-inline"
                       aria-label={t('editor.todo.seeStep', { n: sum.ignoredStep })}
-                      onClick={() => onReview(sum.ignoredStep! - 1)}
+                      onClick={() => onReview(sum.ignoredStep! - 1, 'ignored')}
                     >
                       {t('editor.todo.see')}
                     </button>
@@ -128,7 +134,11 @@ export function PublishChecks({
                     <li key={i}>
                       {t(`editor.detect.type_${d.type}`)}
                       {' · '}
-                      <button type="button" className="mk-link-inline" onClick={() => onReview(d.step - 1)}>
+                      <button
+                        type="button"
+                        className="mk-link-inline"
+                        onClick={() => onReview(d.step - 1, 'ignored')}
+                      >
                         {t('editor.gdpr.review', { n: d.step })}
                       </button>
                     </li>

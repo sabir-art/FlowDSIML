@@ -74,7 +74,7 @@ import type { ComponentChildren } from 'preact';
 import { Checklist } from './Checklist';
 import { BeforeAfterStep } from './BeforeAfter';
 import { VideoStep } from './VideoStep';
-import { HtmlStep } from './HtmlStep';
+import { LazyHtmlStep, loadHtmlStep } from './LazyHtmlStep';
 import { GuideBubble, GuidePill, ring } from './SandboxGuide';
 import { advance, GUIDE_START, guideKey, guidePath, guideView, readGuide, type GuideState } from './guide';
 import { InfoDialog } from './InfoDialog';
@@ -812,6 +812,11 @@ export function Player({
         : null,
     [voice, m.voice.player, step.id, voiceCc, voiceMuted, t],
   );
+  // Une page HTML plus loin dans la démo : son rendu est lu d'avance, l'étape s'ouvre sans attente
+  const hasHtml = m.steps.some((s) => s.kind === 'html');
+  useEffect(() => {
+    if (hasHtml) void loadHtmlStep().catch(() => undefined);
+  }, [hasHtml]);
   // Orbe v4 : 3e lecteur audio. Le composant et three.js ne se chargent que si la démo l'a choisi
   const orbMode = m.voice.player === 'orb';
   const [Orb, setOrb] = useState<typeof PlayerOrbType | null>(null);
@@ -1279,7 +1284,7 @@ export function Player({
               title={m.title}
               ratio={(step.html.viewport?.w ?? 1280) / (step.html.viewport?.h ?? 800)}
             >
-              <HtmlStep
+              <LazyHtmlStep
                 key={step.id}
                 step={withDataset(step, m.dataset, dsRow)}
                 t={t}

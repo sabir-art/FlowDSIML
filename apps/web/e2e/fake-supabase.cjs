@@ -1316,7 +1316,8 @@ async function install(page, state = seed()) {
             user_id: state.user.id,
             email: state.user.email,
             full_name: me === 'Alice' ? 'Alice' : me,
-            role: 'owner',
+            // Le rôle de la table, s'il y est (AD-09 : il change après un transfert de propriété)
+            role: (t.members || []).find((m) => m.user_id === state.user.id)?.role ?? 'owner',
             created_at: '2026-01-01',
           },
           ...others,
@@ -3587,6 +3588,18 @@ async function install(page, state = seed()) {
           if (a.p_role === 'owner' || (inv.role === 'owner' && mine.role !== 'owner'))
             return json(route, 400, { code: 'P0001', message: 'INVITATION_ROLE_FORBIDDEN' });
           inv.role = a.p_role;
+          return json(route, 204, null);
+        }
+        case 'transfer_ownership': {
+          // Comme la base : le propriétaire seul, vers un administrateur ; les deux rôles changent ensemble
+          const of = (id) => t.members.find((m) => m.workspace_id === a.p_workspace && m.user_id === id);
+          const mine = of(state.user.id);
+          const theirs = of(a.p_user);
+          if (mine?.role !== 'owner') return json(route, 403, { code: '42501', message: 'Accès refusé' });
+          if (theirs?.role !== 'admin')
+            return json(route, 400, { code: 'P0001', message: 'TRANSFER_TARGET_NOT_ADMIN' });
+          theirs.role = 'owner';
+          mine.role = 'admin';
           return json(route, 204, null);
         }
         case 'answer_invitation': {

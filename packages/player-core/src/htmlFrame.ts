@@ -77,8 +77,8 @@ export type ToFrame =
   | { fd: 1; t: 'target'; clear: true }
   /** A8 guide, éditeur : vérifie le sélecteur d'une bulle et sélectionne l'élément s'il est unique. */
   | { fd: 1; t: 'probe'; sel: string }
-  /** Éditeur : noms repérés à situer dans la page (frameNames.ts). */
-  | { fd: 1; t: 'names'; names: string[] }
+  /** Éditeur : noms repérés à situer dans la page (frameNames.ts) ; reveal : le premier est amené à l'écran. */
+  | { fd: 1; t: 'names'; names: string[]; reveal?: true }
   /**
    * EXT-02 §3 : zones cliquables de la page (liens vers une étape, liens externes autorisés). show : cadres
    * affichés ou non ; flash : affichés 1,2 s (clic à côté d'une zone) ; dark : couleurs du thème sombre.
@@ -320,6 +320,7 @@ export function parseFromFrame(data: unknown): FromFrame | null {
         items.push({
           name: e.name as string,
           sel: e.sel as string,
+          ...(str(e.text, 5000) ? { text: e.text as string } : {}),
           rect: { x: r.x as number, y: r.y as number, w: r.w as number, h: r.h as number },
         });
       }
@@ -1022,7 +1023,7 @@ export const FRAME_RUNTIME = `(function () {
       }
       postTarget();
     } else if (m.t === 'names') {
-      names.set(m.names);
+      names.set(m.names, m.reveal);
     } else if (m.t === 'probe' && mode === 'editor') {
       var ps = typeof m.sel === 'string' ? m.sel.slice(0, 500) : '';
       var found = !!ps && unique(ps);

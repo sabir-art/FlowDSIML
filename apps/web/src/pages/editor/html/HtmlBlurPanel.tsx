@@ -1,8 +1,9 @@
 import type { KeyboardEvent } from 'react';
-import { Droplet, Eye, EyeOff, Info, MousePointerClick, Trash2 } from 'lucide-react';
+import { Droplet, EyeOff, Info, MousePointerClick, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { DemoEditor } from '../useDemoEditor';
 import type { StepRow } from '../types';
+import { IgnoredDetections } from '../IgnoredDetections';
 import { isIgnored, setIgnored, usePageNames } from '../missedNames';
 import { asOps, changeOp, frameSend, removeOp, shortTrail, useHtmlEdit } from './htmlModel';
 
@@ -104,37 +105,15 @@ export function HtmlBlurPanel({
           })}
         </ul>
       </section>
-      {left.length > 0 && (
-        <section className="flo-sec" aria-labelledby="flo-left">
-          <h3 className="flo-h" id="flo-left">
-            {t('editor.detect.ignoredTitle')} <span className="flo-n">{left.length}</span>
-          </h3>
-          <ul className="flo-list">
-            {left.map((n) => (
-              <li key={n} className="flo-row">
-                <span className="flo-pick">
-                  <Eye aria-hidden="true" />
-                  <span className="flo-t">{t('editor.blurTool.quoted', { text: n })}</span>
-                </span>
-                {!readOnly && (
-                  <button
-                    type="button"
-                    className="mk-link-inline"
-                    aria-label={t('editor.detect.restoreOf', { text: n })}
-                    onClick={() =>
-                      editor.batch(() =>
-                        editor.updateStep(step.id, { element_meta: setIgnored(step, n, false) }),
-                      )
-                    }
-                  >
-                    {t('editor.detect.restore')}
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <IgnoredDetections
+        readOnly={readOnly}
+        items={left.map((n) => ({
+          key: n,
+          label: t('editor.blurTool.quoted', { text: n }),
+          restore: () =>
+            editor.batch(() => editor.updateStep(step.id, { element_meta: setIgnored(step, n, false) })),
+        }))}
+      />
       {chosen && (
         <section className="flo-sec" aria-labelledby="flo-chosen">
           <h3 className="flo-h" id="flo-chosen">

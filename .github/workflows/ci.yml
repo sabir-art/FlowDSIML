@@ -84,6 +84,8 @@ jobs:
           VITE_SUPABASE_ANON_KEY: test
           WXT_SUPABASE_URL: https://api.tutoclick.example
           WXT_SUPABASE_ANON_KEY: test
+      - name: Poids du lecteur public (code et styles compressés, plafonds dans le script)
+        run: node scripts/check-poids-lecteur.mjs
       - name: Edge Functions (deno check de toutes les fonctions + tests du dispatch des webhooks, de la médiathèque, de html-ingest, de l'Assistance IA, d'access-email, d'invite-email, de notify-email, de l'API publique, de track, d'open-demo, d'open-center, des exports fabriqués par le serveur, des fichiers joints à l'Assistant, de la connexion de l'extension et des adaptateurs IA)
         working-directory: supabase/functions
         run: |
@@ -1120,6 +1122,16 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/vivant-vide.e2e.cjs | tee /tmp/e2e-vivant-vide.log
           ! grep '^NOT OK' /tmp/e2e-vivant-vide.log
+      - name: 'Lecteur léger : le rendu des pages HTML n’est demandé que par une démo qui en a une'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/lecteur-leger.e2e.cjs | tee /tmp/e2e-lecteur-leger.log
+          ! grep '^NOT OK' /tmp/e2e-lecteur-leger.log
+      - name: 'Administrateur d’espace : supprimer l’espace, retirer un membre, rôles à 390 px, transfert de propriété (AD-01 à AD-09)'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/administrateur-espace.e2e.cjs | tee /tmp/e2e-administrateur-espace.log
+          ! grep '^NOT OK' /tmp/e2e-administrateur-espace.log
       - name: 'Page vivante : scripts chargés à la demande, servis depuis la capture (serveur témoin, L23)'
         run: |
           set -o pipefail

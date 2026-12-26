@@ -69,6 +69,7 @@ import {
   unpublishDemo,
   updateDemo,
   updateFolder,
+  workspaceUsage,
 } from './api';
 import type { StepRow } from '../editor/types';
 import { check, useAction } from '../../lib/useAction';
@@ -279,7 +280,10 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const foldersBtn = useRef<HTMLButtonElement>(null);
   const [newFolderParent, setNewFolderParent] = useState<string | null>(null);
   const [q, setQ] = useState('');
-  const [status, setStatus] = useState<StatusFilter>('all');
+  const [status, setStatus] = useState<StatusFilter>(() =>
+    // AD-05 : « Voir mes démos publiées » (Publier, limite de l'offre atteinte)
+    params.get('statut') === 'publiees' ? 'published' : 'all',
+  );
   const [sort, setSort] = useState<Sort>('updated');
   // DSH-02 : affichage grille / liste, mémorisé dans ce navigateur
   const [view, setView] = useState<'grid' | 'list'>(() => {
@@ -327,6 +331,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const [tagging, setTagging] = useState<Demo | null>(null);
   const { error, run } = useAction();
   const editable = can('demo.edit');
+  const [planUse, setPlanUse] = useState<{ used: number; limit: number | null } | null>(null);
   const [kpis, setKpis] = useState<{ cur: Kpis; prev: Kpis | null } | null>(null);
 
   const load = useCallback(async () => {
@@ -353,6 +358,12 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     // L48-G §4 : Démos sans les Sandbox ; Sandbox seulement les Sandbox
     const list = h.demos.filter((d) => (d.kind === 'sandbox') === sandbox);
     setDemos(list);
+    // AD-06 : place prise dans l'offre, lue après la liste (rien sans démo publiée)
+    if (h.demos.some((d) => d.status === 'published'))
+      void workspaceUsage({ p_workspace: ws.id }).then(({ data }) => {
+        const u = data as { published_demos: number; limits: { published_demos: number | null } } | null;
+        setPlanUse(u?.limits ? { used: u.published_demos, limit: u.limits.published_demos } : null);
+      });
     if (sandbox && list.length)
       void htmlStepsOf(list.map((d) => d.id)).then(async ({ data }) => {
         // Calcul du plan chargé à la demande (page Sandbox seulement)
@@ -936,6 +947,14 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     published: inView.filter((d) => d.status === 'published').length,
     draft: inView.filter((d) => d.status === 'draft').length,
   };
+  /**
+   * AD-06 : « 3 sur 3 » quand l'offre limite les démos publiées, et seulement si la liste les montre toutes (ni
+   * dossier, ni auteur, ni Sandbox publiés ailleurs) : le nombre reste celui de la liste.
+   */
+  const countLabel = (k: StatusFilter) =>
+    k === 'published' && planUse?.limit != null && counts.published > 0 && planUse.used === counts.published
+      ? t('demos.publishedOf', { n: counts.published, limit: planUse.limit })
+      : String(counts[k]);
   /** Compteur d'une entrée de la colonne : suit le filtre de statut (sauf Archivées). */
   const colCount = (s: Scope) =>
     demos.filter((d) => inScope(d, s) && (s === 'archived' || status === 'all' || d.status === status))
@@ -1195,7 +1214,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                         onChange={setStatus}
                         options={(['all', 'published', 'draft'] as StatusFilter[]).map((x) => ({
                           value: x,
-                          label: `${t(`demos.filter_${x}`)} · ${counts[x]}`,
+                          label: `${t(`demos.filter_${x}`)} · ${countLabel(x)}`,
                         }))}
                       >
                         <div className="fd-segmented" role="group" aria-label={t('demos.status')}>
@@ -1206,7 +1225,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                               aria-pressed={status === k}
                               onClick={() => setStatus(k)}
                             >
-                              {t(`demos.filter_${k}`)} · {counts[k]}
+                              {t(`demos.filter_${k}`)} · {countLabel(k)}
                             </button>
                           ))}
                         </div>

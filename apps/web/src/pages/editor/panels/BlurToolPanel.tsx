@@ -1,6 +1,8 @@
 import { Droplet, Grid3x3, Info, Square, SquareDashed, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BlurPanel } from './BlurPanel';
+import { ignoredEntries, restoreDetection, typeKey } from '../detections';
+import { IgnoredDetections } from '../IgnoredDetections';
 import { asMasks, type Selection, type StepRow } from '../types';
 import type { DemoEditor } from '../useDemoEditor';
 
@@ -78,6 +80,19 @@ export function BlurToolPanel({
           })}
         </ul>
       </section>
+      <IgnoredDetections
+        readOnly={readOnly}
+        items={ignoredEntries(step).map((d) => ({
+          key: String(d.index),
+          label: t(`editor.detect.${typeKey(d.type)}`),
+          restore: () =>
+            editor.batch(() =>
+              editor.updateStep(step.id, {
+                element_meta: restoreDetection(step, d.index) as StepRow['element_meta'],
+              }),
+            ),
+        }))}
+      />
       {sel >= 0 && (
         <div className="flo-sec flo-zone">
           <BlurPanel editor={editor} step={step} index={sel} readOnly={readOnly} />

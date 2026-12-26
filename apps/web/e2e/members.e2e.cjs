@@ -449,8 +449,8 @@ const SHOTS = process.env.SHOTS_DIR;
 
   await page.getByRole('button', { name: 'Actions pour Nina Roux' }).click();
   ok(
-    (await page.getByRole('menuitem', { name: /Transférer la propriété/ }).count()) === 0,
-    'transfert de propriété : absent (r113)',
+    (await page.getByRole('menuitem', { name: 'Transférer la propriété' }).count()) === 1,
+    'transfert de propriété : proposé au propriétaire (AD-09, disponible depuis le 26/12)',
   );
   await page.getByRole('menuitem', { name: 'Retirer de l’espace' }).click();
   await page.waitForSelector('dialog[open] .fd-modal__head');

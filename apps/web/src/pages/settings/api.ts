@@ -39,8 +39,19 @@ export const pendingInvitationRequests = (wsId: string) =>
   supabase.rpc('invitation_requests_pending', { p_workspace: wsId });
 export const removeMember = (wsId: string, userId: string) =>
   supabase.from('members').delete().eq('workspace_id', wsId).eq('user_id', userId);
+/** AD-03 : nombre de démos créées par un membre (il les laisse à l'espace en partant). */
+export const demosCreatedBy = (wsId: string, userId: string) =>
+  supabase
+    .from('demos')
+    .select('id', { count: 'exact', head: true })
+    .eq('workspace_id', wsId)
+    .eq('created_by', userId)
+    .is('deleted_at', null);
 export const setMemberRole = (wsId: string, userId: string, patch: TablesUpdate<'members'>) =>
   supabase.from('members').update(patch).eq('workspace_id', wsId).eq('user_id', userId);
+/** AD-09 : le membre (administrateur) devient propriétaire, l'appelant administrateur, en une transaction. */
+export const transferOwnership = (wsId: string, userId: string) =>
+  supabase.rpc('transfer_ownership', { p_workspace: wsId, p_user: userId });
 export const setInvitationRole = (args: Args<'set_invitation_role'>) =>
   supabase.rpc('set_invitation_role', args);
 export const deleteInvitation = (id: string) => supabase.from('invitations').delete().eq('id', id);

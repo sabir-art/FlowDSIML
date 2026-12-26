@@ -80,6 +80,11 @@ export function nameKey(name: string): string {
   return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
 }
 
+/** Nom fictif mis à la place d'un vrai (« Masquer ») : toujours le même pour un même nom, dans toute la démo. */
+export function fakeName(name: string, fakes: readonly string[]): string {
+  return fakes[parseInt(nameKey(name), 36) % fakes.length] ?? '';
+}
+
 export const isIgnored = (s: Pick<StepRow, 'element_meta'>, name: string) => {
   const key = nameKey(name);
   return entriesOf(s).some((e) => e?.ignored === true && e.key === key);

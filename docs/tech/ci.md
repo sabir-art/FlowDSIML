@@ -6,7 +6,7 @@ Fichier : `.github/workflows/ci.yml`. Mesures et raisons : `docs/tech/audit-arch
 
 | Tâche | Contenu | Durée mesurée |
 |---|---|---|
-| Lint, types, tests, build | Prettier, scripts de garde, `turbo run lint typecheck test build`, tests Deno | environ 2 min 30 |
+| Lint, types, tests, build | Prettier, scripts de garde, `turbo run lint typecheck test build`, poids du lecteur (`check-poids-lecteur.mjs`), tests Deno | environ 2 min 30 |
 | Secrets | gitleaks sur tout l'historique | 30 s |
 | Migrations SQL + pgTAP | migrations rejouées deux fois, puis tests, puis `database.ts` comparé au schéma obtenu (`scripts/check-db-types.mjs` : noms, types des colonnes de Row, Insert, arguments des fonctions) | 1 min 30 |
 | Accessibilité et e2e de l'app | 8 parts en parallèle (voir plus bas) | 14 min 30 à 19 min 50 par part |

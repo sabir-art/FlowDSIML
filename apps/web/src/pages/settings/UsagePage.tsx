@@ -5,7 +5,7 @@ import { Mail } from 'lucide-react';
 import { StatusBadge } from '@flowdsiml/ui';
 import { emailBudgetToday, workspaceUsage } from './api';
 import { formatDate, formatNumber } from '../../lib/format';
-import { useAiStatus } from '../../lib/ai';
+import { quotaRenewal, useAiStatus } from '../../lib/ai';
 import { supportHref } from '../../lib/support';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { Loading } from '../../components/guards';
@@ -101,12 +101,14 @@ export function UsagePage() {
   if (!current || !usage || !ai) return <Loading />;
   const ask = supportHref(current.settings, t('usage.askSubject', { workspace: current.name }));
   const num = (n: number) => formatNumber(Math.round(n));
-  const month = ai.renewsOn
-    ? new Intl.DateTimeFormat(intlLocale(i18n.language), { month: 'long' }).format(new Date(ai.renewsOn))
+  // AD-08 : jour calendaire, lu sans décalage de fuseau (à l'ouest de Greenwich, le 1er janvier devenait décembre)
+  const renewal = ai.renewsOn ? quotaRenewal(ai.renewsOn) : null;
+  const month = renewal
+    ? new Intl.DateTimeFormat(intlLocale(i18n.language), { month: 'long' }).format(renewal)
     : null;
   const reset = month ? t('usage.resetOn', { month }) : '';
-  const renewDate = ai.renewsOn
-    ? formatDate(ai.renewsOn, { day: 'numeric', month: 'long', year: 'numeric' })
+  const renewDate = renewal
+    ? formatDate(renewal.toISOString(), { day: 'numeric', month: 'long', year: 'numeric' })
     : '';
   // PLAN-01 §3 : la jauge Membres compte les places (membres et invitations en attente)
   const seats = usage.members + (usage.invitations ?? 0);

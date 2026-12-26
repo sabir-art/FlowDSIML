@@ -1,11 +1,12 @@
 import { useEffect, useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CircleHelp, TriangleAlert } from 'lucide-react';
-import { Button, Modal } from '@flowdsiml/ui';
+import { Alert, Button, Modal } from '@flowdsiml/ui';
+import { BusyButton } from './BusyButton';
 
 /**
  * Modale de confirmation (remplace confirm/prompt natifs), au format MODAL-01. `requireText` : saisie
- * exacte exigée. Entrée dans le champ valide ; sans champ, le focus va à « Annuler ».
+ * exigée, aux espaces de début et de fin près. Entrée dans le champ valide ; sans champ, le focus va à « Annuler ».
  */
 export function ConfirmDialog({
   open,
@@ -20,6 +21,8 @@ export function ConfirmDialog({
   requireLabel,
   icon,
   confirmDisabled,
+  busyLabel,
+  error,
   onConfirm,
   onClose,
 }: {
@@ -41,7 +44,12 @@ export function ConfirmDialog({
   className?: string;
   /** Bouton principal désactivé (ex. quota insuffisant) ; « Annuler » reste actif. */
   confirmDisabled?: boolean;
-  onConfirm: () => void | Promise<void>;
+  /** Libellé du bouton pendant l'envoi (« Transfert… ») : la fenêtre ne se ferme pas avant la réponse. */
+  busyLabel?: string;
+  /** Échec de l'action, dit dans la fenêtre. */
+  error?: string | null;
+  /** Rend `false` pour laisser la fenêtre ouverte (action échouée, voir `error`). */
+  onConfirm: () => void | boolean | Promise<void | boolean>;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -52,11 +60,23 @@ export function ConfirmDialog({
     if (open) setText('');
   }, [open]);
 
-  const blocked = (requireText !== undefined && text !== requireText) || !!confirmDisabled;
+  const blocked = (requireText !== undefined && text.trim() !== requireText.trim()) || !!confirmDisabled;
+  // Envoi en cours avec `busyLabel` : ni Échap, ni la croix, ni le voile, ni « Annuler » ne ferment
+  const held = busy && !!busyLabel;
+  useEffect(() => {
+    if (!held) return;
+    // Un deuxième Échap ferme la fenêtre du navigateur sans demander : la touche est arrêtée avant
+    const stop = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') e.preventDefault();
+    };
+    document.addEventListener('keydown', stop, true);
+    return () => document.removeEventListener('keydown', stop, true);
+  }, [held]);
   return (
     <Modal
       open={open}
       onClose={onClose}
+      onDismiss={held ? () => undefined : undefined}
       icon={icon ?? (danger ? <TriangleAlert /> : <CircleHelp />)}
       tone={danger ? 'danger' : 'default'}
       title={title}
@@ -76,16 +96,31 @@ export function ConfirmDialog({
               {secondary.label}
             </Button>
           ) : (
-            <Button onClick={onClose}>{t('common.cancel')}</Button>
+            <Button onClick={onClose} disabled={held}>
+              {t('common.cancel')}
+            </Button>
           )}
-          <Button
-            type="submit"
-            form={formId}
-            variant={danger ? 'danger' : 'primary'}
-            disabled={blocked || busy}
-          >
-            {confirmLabel}
-          </Button>
+          {busyLabel ? (
+            <BusyButton
+              type="submit"
+              form={formId}
+              variant={danger ? 'danger' : 'primary'}
+              busy={busy}
+              busyLabel={busyLabel}
+              disabled={blocked}
+            >
+              {busy ? busyLabel : confirmLabel}
+            </BusyButton>
+          ) : (
+            <Button
+              type="submit"
+              form={formId}
+              variant={danger ? 'danger' : 'primary'}
+              disabled={blocked || busy}
+            >
+              {confirmLabel}
+            </Button>
+          )}
         </>
       }
     >
@@ -94,11 +129,10 @@ export function ConfirmDialog({
         className="dialog-form"
         onSubmit={async (e) => {
           e.preventDefault();
-          if (blocked) return;
+          if (blocked || busy) return;
           setBusy(true);
           try {
-            await onConfirm();
-            onClose();
+            if ((await onConfirm()) !== false) onClose();
           } finally {
             setBusy(false);
           }
@@ -109,6 +143,7 @@ export function ConfirmDialog({
             {body}
           </div>
         )}
+        {error && <Alert kind="error">{error}</Alert>}
         {requireText !== undefined && (
           <div className="fd-modal__field dialog-require">
             <label htmlFor={`${formId}-t`}>

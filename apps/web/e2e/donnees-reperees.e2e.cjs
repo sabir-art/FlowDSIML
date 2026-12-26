@@ -7,7 +7,8 @@
  *  - zone posée à la main sur la donnée : plus en attente ; au-delà de 3 données, étiquettes au survol et au focus.
  *  - démo enregistrée avant le 25/12 : un nom à accent que la capture ne voyait pas est signalé dans Publier (bouton relevé,
  *    bulle, page HTML), et ne l'est plus une fois masqué.
- *  - ED-07, page HTML : « Masquer » et « Ignorer » sur le nom, Ctrl Z, « Ne plus ignorer », texte modifié, bilan de Publier.
+ *  - ED-07, page HTML : « Masquer » et « Ignorer » sur le nom, Ctrl Z, « Ne plus ignorer », texte modifié, bilan de Publier ;
+ *    « Masquer » remplace le nom seul ; « Voir » et « Revoir l'étape » mènent à l'étiquette ou à « Ne plus ignorer ».
  * Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/donnees-reperees.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -311,7 +312,16 @@ const SHOTS = process.env.SHOTS_DIR;
     await label.getByRole('button', { name: 'Masquer' }).click();
     await label.waitFor({ state: 'detached' });
     await jusqua(() => e1.html_ops.length === 1);
-    ok(e1.html_ops[0].op === 'hide' && e1.html_ops[0].sel === '#nom', '« Masquer » : l’élément du nom');
+    ok(
+      e1.html_ops[0].op === 'text' &&
+        e1.html_ops[0].sel === '#nom' &&
+        /^Suivi par \S+ Exemple$/.test(e1.html_ops[0].value),
+      `« Masquer » : un nom fictif à la place du nom, la phrase reste (${e1.html_ops[0].value})`,
+    );
+    ok(
+      (await cadre.locator('#nom').innerText()) === e1.html_ops[0].value,
+      'la page montre la phrase avec le nom fictif',
+    );
     await page.keyboard.press('Control+z');
     await label.waitFor();
     await jusqua(() => e1.html_ops.length === 0);
@@ -330,6 +340,66 @@ const SHOTS = process.env.SHOTS_DIR;
       Math.abs(y - suit * place.k) < 4,
       `défilement : le contour est sur l’autre nom (${y} pour ${suit * place.k})`,
     );
+    await page.context().close();
+  }
+
+  // ───────────────────────── 6 bis. Depuis Publier : l'étiquette, même plus bas dans la page ; élément composé ─────────────────────────
+  {
+    const { page, e1, e2 } = await ouvre([mail], [], (s, e1, e2) => {
+      const path = `${s.tables.workspaces[0].id}/${e2.demo_id}/bas.html`;
+      s.htmlPages = {
+        [path]:
+          '<!doctype html><html><body><h1>Fiche</h1><p id="bas" style="margin-top:1500px">Vu par Marie ANDRÉ <b>hier</b></p></body></html>',
+      };
+      Object.assign(e2, {
+        kind: 'html',
+        image_path: null,
+        html_path: path,
+        html_ops: [],
+        html_meta: { title: 'Fiche', viewport: { w: 1280, h: 720 } },
+      });
+    });
+    const publier = async (nom) => {
+      await page.locator('[data-ed-publish], .publish-wrap button').first().click();
+      const d = page.locator('dialog.gdpr-dialog[open]');
+      await d.waitFor();
+      await d.locator('.gdpr-summary').waitFor();
+      await d.locator('.gdpr-summary').getByRole('button', { name: nom }).first().click();
+      await d.waitFor({ state: 'detached' });
+    };
+    const focus = () => page.evaluate(() => document.activeElement?.textContent?.trim());
+    await publier('Revoir l’étape 1');
+    ok(await jusqua(async () => (await focus()) === 'Flouter'), 'capture : le focus va à « Flouter »');
+    await page.locator('.canvas-detect').getByRole('button', { name: 'Ignorer' }).click();
+    await jusqua(() => e1.element_meta.pii[0].ignored === true);
+
+    // Page HTML : le nom est sous la ligne de flottaison, la page défile jusqu'à lui
+    await publier('Revoir l’étape 2');
+    ok(
+      await jusqua(async () => (await focus()) === 'Masquer'),
+      'page HTML : la page défile, le focus va à « Masquer »',
+    );
+    await page.locator('.canvas-detect').getByRole('button', { name: 'Masquer' }).click();
+    await jusqua(() => e2.html_ops.length === 1);
+    ok(e2.html_ops[0].op === 'hide', 'élément qui contient autre chose que du texte : masqué en entier');
+
+    // ED-07-c : capture image, « Ne plus ignorer »
+    await publier(/Voir l’étape 1/);
+    ok(
+      await jusqua(async () => (await focus()) === 'Ne plus ignorer'),
+      '« Voir » une détection ignorée : le focus va à « Ne plus ignorer »',
+    );
+    await shot(page, 'capture-ignoree');
+    await page.keyboard.press('Enter');
+    await page.getByRole('group', { name: 'Donnée non floutée : Adresse e‑mail' }).waitFor();
+    ok(
+      (await jusqua(() => e1.element_meta.pii[0].ignored !== true)) &&
+        (await page.getByRole('button', { name: /^Ne plus ignorer/ }).count()) === 0,
+      'capture : « Ne plus ignorer » la signale de nouveau',
+    );
+    await page.keyboard.press('Control+z');
+    await page.getByRole('button', { name: /^Ne plus ignorer/ }).waitFor();
+    ok(true, 'Ctrl Z : de nouveau ignorée');
     await page.context().close();
   }
 
