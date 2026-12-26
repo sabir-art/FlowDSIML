@@ -205,3 +205,24 @@ Test video-masque-page-forte rejoué en local, avec en plus une capture de la pa
   - Les textes des captures d'images (« floutées ») restent justes : les images sont toujours floutées.
 
 Verdict UX : 0.4.18 conforme.
+
+La CI de c03d2577a n'était pas verte : la 0.4.18 n'est pas livrée. Elle est remplacée par la 0.4.21, recettée ci-dessous. La recette de la 0.4.18 reste valable pour le rectangle du direct, la pastille et les textes.
+
+## Recette des 0.4.19 à 0.4.21 — 795ec0b94 (26/12)
+
+- **Masques incrustés (vidéo et captures d'écran), conformes.**
+  - Les pavés font la hauteur d'une ligne de texte, et ils sont nets, plus adoucis.
+  - Chaque pavé prend la moyenne de sa part d'image, sous un voile gris.
+  - La vidéo et les captures donnent le même rendu.
+  - La zone se voit masquée, en gris, sur une page blanche comme sur une page foncée.
+- **Planche témoin de l'UX.**
+  - Texte court en police normale, de 14 à 96 px, noir sur blanc et blanc sur fond foncé, passé par le vrai code de la vidéo et des captures.
+  - Le témoin sans masque se lit partout ; sous les masques, rien ne se lit, à aucune taille.
+  - Le test masque-trace vérifie aussi que la zone n'est ni blanche ni noire.
+- **Fiche de vérification à la main, conforme.** Elle dit « pavés gris », et les deux P3 de la 0.4.18 (lignes 6.6 et 7.19) sont faits.
+- **0.4.20.** Correction d'une carte « capture non envoyée » qui restait affichée à tort après une vidéo abandonnée. Rien ne change dans les écrans recettés.
+- **Gardé tel quel.** Les textes des captures d'images disent « floutées ». Ce mot revient dans toute la vérification des captures et dans l'éditeur de l'app. Le choix entre « masquer » et « flouter » se fera plus tard, pour l'app et l'extension ensemble.
+
+Verdict UX : 0.4.21 conforme.
+
+**Validé sur 795ec0b94 :** CI verte (19 réussis, 1 ignoré ; le job « Migrations SQL + pgTAP » est passé à la relance, après une panne d'installation sans lien avec l'extension). Vérifié par l’UX le 26/12 à 19 h 01 UTC. Feu vert final donné.
