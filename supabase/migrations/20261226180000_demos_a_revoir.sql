@@ -8,14 +8,14 @@
 
 /**
  * Vidéo envoyée par l'extension à vérifier : sans la version de l'extension (element_meta.capture.ext, notée à partir de la
- * 0.4.15), ou avec une version d'avant la 0.4.20 (seul endroit où cette version est écrite). Une version illisible compte comme absente.
+ * 0.4.15), ou avec une version d'avant la 0.4.21 (seul endroit où cette version est écrite). Une version illisible compte comme absente.
  */
 create or replace function private.video_to_check(p_meta jsonb)
 returns boolean language sql immutable set search_path = '' as $$
   select coalesce(p_meta ->> 'imported', '') <> 'true'
      and p_meta -> 'verifiedAt' is null
      and case when p_meta #>> '{capture,ext}' ~ '^\d{1,3}(\.\d{1,3}){1,2}$'
-              then string_to_array(p_meta #>> '{capture,ext}', '.')::int[] < array[0, 4, 20]
+              then string_to_array(p_meta #>> '{capture,ext}', '.')::int[] < array[0, 4, 21]
               else true end
 $$;
 revoke all on function private.video_to_check(jsonb) from public, anon, authenticated;

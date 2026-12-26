@@ -207,8 +207,8 @@ const ok = (c, l) => {
   }
   for (const [meta, quoi, vu] of [
     [{ imported: true }, 'vidéo importée depuis un fichier : pas concernée', false],
-    [{ capture: { ext: '0.4.20', masks: 2 } }, 'extension à jour : pas concernée', false],
-    [{ capture: { ext: '0.4.19', masks: 2 } }, 'ancienne extension : à vérifier', true],
+    [{ capture: { ext: '0.4.21', masks: 2 } }, 'extension à jour : pas concernée', false],
+    [{ capture: { ext: '0.4.20', masks: 2 } }, 'ancienne extension : à vérifier', true],
   ]) {
     const { p } = await ouvre(video(meta), 's1');
     await p.waitForTimeout(800);

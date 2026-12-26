@@ -4675,7 +4675,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   vidéo » réutilise la vérification des images importées : même journal, effacée si la vidéo change.
 - Décidé seul : la ligne « défilement » déplie les vérifications de Publier. Repliée, personne ne la verrait. Elle ne bloque pas.
 - Vidéos (décision du chef d'orchestre) : pas de date. Le repère est `element_meta.capture.ext`, noté par l'extension à partir de la 0.4.15 ;
-  absent ou d'avant la 0.4.20, la vidéo est à vérifier. La version minimale est à un seul endroit : `private.video_to_check`.
+  absent ou d'avant la 0.4.21, la vidéo est à vérifier. La version minimale est à un seul endroit : `private.video_to_check`.
 - Textes ajoutés : « Ouvrez ces démos pour vérifier leurs vidéos. » et les singuliers et variantes Sandbox.
 - Tests : `demos-a-republier`, `bandeau-recadrage`, `defilement-video-a-verifier`.
 
@@ -4698,3 +4698,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Déjà en place, vérifié par `detections.test.ts` et `detections_couvertes.test.sql` : une ellipse posée sur une donnée détectée ne la compte
   pas comme masquée. La zone posée par la détection est un rectangle.
 - Test : `flou-style.e2e.cjs`.
+
+## Orbe du lecteur : ouverture et test sous charge (26/12)
+
+- Défaut du lecteur : à l'ouverture, l'orbe glissait depuis le coin haut gauche jusqu'à sa place. Il s'y affiche maintenant directement ; les
+  déplacements suivants glissent comme avant.
+- `orbe-lecteur.e2e.cjs` rougissait sur une machine chargée. La position était lue pendant ce glissement. Les délais partaient de l'envoi de la
+  touche par le test ; ils partent de sa réception, et se comparent à une minuterie témoin de 150 ms. Mêmes limites qu'avant.
