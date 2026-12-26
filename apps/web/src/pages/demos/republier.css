@@ -1,0 +1,127 @@
+/* ---- Bandeau « démos à republier » (spec bandeau-republier-recadrage §5), même dessin que dans l'éditeur ---- */
+.rep-band {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 16px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-surface);
+  background: var(--fd-color-warning-soft);
+  color: var(--fd-color-text);
+}
+.rep-band__ic {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--fd-color-warning);
+}
+.rep-band__tx {
+  flex: 1;
+  min-width: 0;
+}
+.rep-band__title,
+.rep-band__body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.rep-band__title {
+  font-weight: 600;
+}
+.rep-band__acts {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.rep-later {
+  padding: 4px 6px;
+  border: 0;
+  border-radius: var(--fd-radius-control-sm);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+.rep-later:hover {
+  color: var(--fd-color-text);
+  text-decoration: underline;
+}
+.rep-later:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
+}
+
+/* ---- Fenêtre : une démo par ligne ---- */
+.rep-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rep-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--fd-color-border);
+}
+.rep-item__tx {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+.rep-item__tx b {
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  color: var(--fd-color-text);
+}
+.rep-item__tx b:focus-visible {
+  outline: none;
+  border-radius: var(--fd-radius-detail);
+  box-shadow: 0 0 0 2px var(--fd-color-focus);
+}
+.rep-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fd-color-text-muted);
+}
+
+/* ---- 390 px : boutons sous le texte ; la fenêtre devient une feuille basse ---- */
+@media (max-width: 600px) {
+  .rep-band {
+    flex-wrap: wrap;
+  }
+  .rep-band__tx {
+    flex-basis: calc(100% - 28px);
+  }
+  .rep-band__acts {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .rep-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .rep-item > .fd-btn {
+    align-self: flex-end;
+  }
+}
+@media (max-width: 479px) {
+  .rep-dlg.fd-modal {
+    height: fit-content;
+    max-height: 85dvh;
+    margin: auto 0 0;
+    border-radius: var(--fd-radius-surface) var(--fd-radius-surface) 0 0;
+  }
+  .rep-dlg .fd-modal__box {
+    height: auto;
+    max-height: 85dvh;
+  }
+}

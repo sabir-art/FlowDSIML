@@ -323,7 +323,6 @@ export function LearnersPage() {
                 setSelected={setSelected}
                 onOpen={(id) => setOverlay({ kind: 'fiche', id })}
                 onRemind={(ids) => remind(ids)}
-                onGrant={(r) => void grant(r)}
                 onExport={() => setOverlay({ kind: 'export' })}
                 actions={actionItems}
               />

@@ -4543,6 +4543,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   n'est pas montré pour une Démo HTML ni un Sandbox : l'extension crée ces démos et a son propre titre. « Retour » garde le titre écrit,
   fermer la fenêtre l'efface.
 - CR-03 : même règle dans Analytics de l'espace quand une seule démo est choisie (accord UX). « Toutes les démos » garde l'écart.
+- Règle « aucun champ de moins de 120 px » (r109 B2) : elle vise les champs de saisie. Les cases à cocher n'entrent pas dans la mesure de
+  `formation-editor.e2e.cjs` (accord du chef d'orchestre, 26/12).
 ## Extension 0.4.12 : imports à la demande entre accents graves (26/12)
 
 - La capture HTML suit aussi les imports écrits `` import(`./route.js`) `` (minifieurs récents), pas un gabarit
@@ -4553,5 +4555,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : deux passes à la capture des modules (ceux du démarrage d'abord, ceux chargés à la demande
   ensuite), pour que la limite de 200 scripts n'écarte jamais le démarrage.
 - Test : `lib/liveCapture.test.ts`. Mesure : `docs/tech/extension-vrais-sites.md`.
-- Règle « aucun champ de moins de 120 px » (r109 B2) : elle vise les champs de saisie. Les cases à cocher n'entrent pas dans la mesure de
-  `formation-editor.e2e.cjs` (accord du chef d'orchestre, 26/12).
+
+## Démos à republier et responsable d'équipe (26/12)
+
+- Démos à republier : une lecture en échec n'affiche rien (pas de bandeau d'erreur) ; le bandeau de l'éditeur reste.
+- RE-01 : sous 640 px, les en-têtes qui trient deviennent un menu « Trier par », comme dans l'onglet Démos d'Analytics. Une ligne sans score
+  au quiz ne montre pas de tiret.
+- RE-01 : le tri par nom suit l'alphabet français (« Léa » avant « Louis »), aussi sur ordinateur.
+- RE-02 : « premier commentaire » = le plus ancien de la première étape qui en a un. Le filtre n'apparaît que s'il y a des commentaires
+  ouverts ; c'est un bouton à icône, pour que la barre reste sur une ligne colonne Dossiers ouverte.
+- RE-04 : le texte cherché est pris tel quel (« % » et « _ » ne sont pas des jokers). « Exporter » suit la recherche, comme pour une démo.
+- RE-05 : aucune confirmation n'existait dans Analytics. Elle est ajoutée aux quatre onglets qui exportent et aux leads d'une démo.

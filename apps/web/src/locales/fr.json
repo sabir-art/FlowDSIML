@@ -3491,6 +3491,15 @@
     "noVisitsTitle": "Aucune visite sur cette période",
     "noVisitsBody": "Partagez la démo : chaque visite s’affiche ici.",
     "noVisitsOlder": "Il y a des visites plus anciennes.",
+    "exported": {
+      "file": "Fichier téléchargé.",
+      "leads_one": "{{count}} lead exporté",
+      "leads_other": "{{count}} leads exportés",
+      "sessions_one": "{{count}} session exportée",
+      "sessions_other": "{{count}} sessions exportées",
+      "demos_one": "{{count}} démo exportée",
+      "demos_other": "{{count}} démos exportées"
+    },
     "exporting": "Export en cours…",
     "exportOf": {
       "overview": "Exporter les vues par jour (CSV)",
@@ -3979,7 +3988,49 @@
     "colCompletion": "Complétion",
     "colUpdated": "Modifiée",
     "colActions": "Actions",
+    "republish": {
+      "risk": "Une personne qui ouvre l’image publiée peut voir ce que vous avez coupé.",
+      "later": "Plus tard",
+      "go": "Republier",
+      "goOf": "Republier {{title}}",
+      "steps_one": "{{count}} étape recadrée",
+      "steps_other": "{{count}} étapes recadrées",
+      "published": "publiée le {{date}}",
+      "demo": {
+        "title_one": "{{count}} démo en ligne montre encore des parties recadrées",
+        "title_other": "{{count}} démos en ligne montrent encore des parties recadrées",
+        "do_one": "Republiez cette démo pour n’y laisser que les zones gardées.",
+        "do_other": "Republiez ces démos pour n’y laisser que les zones gardées.",
+        "ask_one": "Demandez à une personne qui peut publier de republier cette démo.",
+        "ask_other": "Demandez à une personne qui peut publier de republier ces démos.",
+        "see_one": "Voir la démo",
+        "see_other": "Voir les {{count}} démos",
+        "dialog": "Démos à republier",
+        "note": "Republier met aussi en ligne les modifications de la démo qui ne sont pas encore publiées."
+      },
+      "sandbox": {
+        "title_one": "{{count}} Sandbox en ligne montre encore des parties recadrées",
+        "title_other": "{{count}} Sandbox en ligne montrent encore des parties recadrées",
+        "do_one": "Republiez ce Sandbox pour n’y laisser que les zones gardées.",
+        "do_other": "Republiez ces Sandbox pour n’y laisser que les zones gardées.",
+        "ask_one": "Demandez à une personne qui peut publier de republier ce Sandbox.",
+        "ask_other": "Demandez à une personne qui peut publier de republier ces Sandbox.",
+        "see_one": "Voir le Sandbox",
+        "see_other": "Voir les {{count}} Sandbox",
+        "dialog": "Sandbox à republier",
+        "note": "Republier met aussi en ligne les modifications du Sandbox qui ne sont pas encore publiées."
+      }
+    },
     "newTitle": "Nouvelle démo",
+    "comments": {
+      "open_one": "{{count}} commentaire ouvert",
+      "open_other": "{{count}} commentaires ouverts",
+      "goTo_one": "{{count}} commentaire ouvert sur {{title}}",
+      "goTo_other": "{{count}} commentaires ouverts sur {{title}}",
+      "filter": "Commentaires",
+      "all": "Toutes",
+      "withOpen": "Avec commentaires ouverts"
+    },
     "newDemoName": "Titre de la démo (facultatif)",
     "newExtension": "Capturer avec l’extension",
     "newExtensionBody": "Recommandé. Une étape par clic, avec la position du clic.",

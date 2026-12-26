@@ -2,7 +2,7 @@ import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Award, BellRing, CircleX, Clock } from 'lucide-react';
 import { StatusBadge, type StatusTone } from '@flowdsiml/ui';
-import { type LearnerStatus } from './progress';
+import { type LearnerStatus, type QuizIssue } from './progress';
 
 export const ICON = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const;
 export const PAGE = 50;
@@ -29,10 +29,29 @@ const STATUS_CLASS: Record<LearnerStatus, string> = {
   quiz: 'quiz',
 };
 
-export function LearnerBadge({ status, children }: { status: LearnerStatus; children?: ReactNode }) {
+export function LearnerBadge({
+  status,
+  quiz,
+  children,
+}: {
+  status: LearnerStatus;
+  /** RE-03 : tentatives restantes du quiz, dites au survol, au focus et aux lecteurs d'écran ; l'action est dans le ⋯. */
+  quiz?: QuizIssue | null;
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
+  const detail =
+    !quiz || quiz.left === null
+      ? undefined
+      : quiz.left === 0
+        ? t('learners.quiz.exhausted')
+        : t('learners.quiz.left', { count: quiz.left });
   return (
-    <StatusBadge tone={STATUS_TONE[status]} className={`st-badge ${STATUS_CLASS[status]}`}>
+    <StatusBadge
+      tone={STATUS_TONE[status]}
+      className={`st-badge ${STATUS_CLASS[status]}`}
+      {...(detail ? { tabIndex: 0, 'data-tip': detail, 'aria-description': detail } : {})}
+    >
       {children ?? t(`learners.status.${status}`)}
     </StatusBadge>
   );

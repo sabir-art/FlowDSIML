@@ -12,6 +12,7 @@ import { typeArtSvg } from '@flowdsiml/player-core';
 import { TypeBadge } from '../../components/TypeBadge';
 import { formatDateTime, formatNumber, formatRelativeShort } from '../../lib/format';
 import { Menu, type MenuItem } from '../../components/Menu';
+import { MessageSquare } from 'lucide-react';
 import { CardTags, type useWorkspaceTags } from '../../components/Tags';
 import type { DemoStatusKey } from './demoStatus';
 import type { Stats } from './home';
@@ -28,6 +29,8 @@ export interface DemoItemCtx {
   stepCounts: Record<string, number>;
   deadCounts: Record<string, number>;
   lockedIds: Set<string>;
+  /** RE-02 : commentaires ouverts et le premier d'entre eux ; absent : aucun. */
+  comments: Record<string, DemoComments>;
   folders: FolderRow[];
   tagStore: ReturnType<typeof useWorkspaceTags>;
   typeOf: (d: Demo) => ContentType;
@@ -41,6 +44,12 @@ export interface DemoItemCtx {
   capturing?: string;
   /** r107 : sélection multiple ; absente pour un lecteur (aucune case). */
   pick?: DemoPick;
+}
+
+export interface DemoComments {
+  open: number;
+  step_id: string;
+  comment_id: string;
 }
 
 /** r107 : état et gestes de la sélection, fournis par la page. */
@@ -69,6 +78,23 @@ function PickBox({ d, pick }: { d: Demo; pick: DemoPick }) {
       }}
       onChange={() => undefined}
     />
+  );
+}
+
+/** RE-02 : nombre de commentaires ouverts ; le clic ouvre l'éditeur sur le premier (adresse déjà lue par l'éditeur). */
+function CommentsPill({ d, c }: { d: Demo; c: DemoComments | undefined }) {
+  const { t } = useTranslation();
+  if (!c?.open) return null;
+  return (
+    <Link
+      className="demo-com"
+      to={`/demos/${d.id}/edit?step=${c.step_id}&comment=${c.comment_id}`}
+      aria-label={t('demos.comments.goTo', { count: c.open, title: d.title })}
+      data-tip={t('demos.comments.open', { count: c.open })}
+    >
+      <MessageSquare aria-hidden="true" />
+      {formatNumber(c.open)}
+    </Link>
   );
 }
 
@@ -147,6 +173,7 @@ export function DemoTable({ demos, ctx }: { demos: Demo[]; ctx: DemoItemCtx }) {
                     </span>
                     <Link to={`/demos/${d.id}/edit`}>{d.title}</Link>
                     {ctx.capturing === d.id && <CapturingPill />}
+                    <CommentsPill d={d} c={ctx.comments[d.id]} />
                   </span>
                 </td>
                 {!ctx.sandbox && (
@@ -267,6 +294,7 @@ export function DemoGrid({
                     {t('rules.accessToFix')}
                   </StatusBadge>
                 )}
+                <CommentsPill d={d} c={ctx.comments[d.id]} />
                 {!(ctx.stepCounts[d.id] ?? 0) ? (
                   // r108 §1 : avant la première capture, « 0 étape · à compléter » (ou « 0 page »)
                   <span>

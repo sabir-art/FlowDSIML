@@ -11,6 +11,7 @@
    - liste.css : cartes de démo, vue liste, étiquettes
    - selection.css : sélection multiple (cases, carte cochée, barre d'actions)
    - vignette.css : fenêtre « Changer la vignette… » (r108)
+   - republier.css : bandeau et fenêtre « Démos à republier » (recadrages)
 */
 @import './indicateurs.css';
 @import './nouvelle-demo.css';
@@ -22,3 +23,4 @@
 @import './liste.css';
 @import './selection.css';
 @import './vignette.css';
+@import './republier.css';

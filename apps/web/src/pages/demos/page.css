@@ -199,6 +199,21 @@
 .demos-section .fd-filter--active .fd-filter__value {
   color: var(--fd-color-text);
 }
+/* RE-02 : filtre des commentaires ouverts, icône seule ; choisi : contour et fond de l'état actif */
+.demos-comf button[aria-haspopup] {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--fd-color-border-field);
+  border-radius: var(--fd-radius-control);
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+}
+.demos-comf.is-on button[aria-haspopup] {
+  border-color: var(--fd-color-primary);
+  background: var(--fd-color-primary-soft);
+  color: var(--fd-color-primary-soft-text);
+}
 /* Tri : icône seule, carré de 36 px */
 .demos-section .list-toolbar .fd-filter--sort {
   width: 36px;

@@ -32,7 +32,7 @@ export const EXCEPTIONS = {
   'private.live_space_at': 'présence en direct, sans contenu (live_space à heure donnée)',
   'public.digest_claim': 'résumé des commentaires : historique',
   'public.step_comments_context': 'commentaires : historique d’une étape',
-  'public.workspace_leads': 'analytics : historique',
+  'public.workspace_leads_search': 'analytics : historique (lue par workspace_leads)',
   'public.workspace_sessions': 'analytics : historique',
   'public.workspace_onboarding': 'prise en main : existence d’au moins une étape',
   // AGENT-03 : corbeilles de l'assistant

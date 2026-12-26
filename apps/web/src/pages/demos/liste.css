@@ -268,6 +268,36 @@
   background: var(--fd-color-nav-active);
   color: var(--fd-color-text);
 }
+/* RE-02 : commentaires ouverts. Au-dessus du lien étendu de la carte ; cible de 24 px */
+.demo-com,
+.demo-table .dt-name .demo-com {
+  position: relative;
+  z-index: var(--fd-z-raised);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-full);
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+  font: 600 12px / 1 var(--fd-font-sans);
+  text-decoration: none;
+}
+.demo-com svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+.demo-com:hover {
+  border-color: var(--fd-color-border-field);
+  background: var(--fd-color-nav-active);
+}
+.demo-com:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--fd-color-focus);
+}
 .demo-table .menu-trigger {
   width: 32px;
   height: 32px;
