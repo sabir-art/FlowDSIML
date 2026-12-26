@@ -117,3 +117,8 @@
 :root .mk .flo .blur-panel .field + .insp-slide {
   margin-top: 8px;
 }
+/* Aide sous « Intensité » */
+:root .mk .flo .blur-panel .insp-slide + .help {
+  margin-top: 8px;
+  font-size: 12px;
+}

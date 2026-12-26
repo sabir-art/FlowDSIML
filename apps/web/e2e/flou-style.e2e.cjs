@@ -146,7 +146,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     ((await page.locator(`#${aide}`).textContent()) || '').replace(/\s/g, ' ') ===
       'Le texte est toujours caché : l’intensité règle l’aspect du masque.' &&
       (await page.locator(`#${aide}`).evaluate((el) => getComputedStyle(el).fontSize)) === '12px',
-    'aide sous le curseur, liée au curseur',
+    `aide sous le curseur, liée au curseur (${aide}, ${await page.locator(`#${aide}`).evaluate((el) => `${el.textContent} · ${getComputedStyle(el).fontSize}`)})`,
   );
   await slider.focus();
   await page.keyboard.press('End');
