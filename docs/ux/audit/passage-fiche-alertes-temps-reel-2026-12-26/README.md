@@ -61,3 +61,28 @@ Avec 7 visiteurs en ce moment, le fil dit « Rien dans la dernière heure ». C'
 Les Segments et les Sondages et tests, dans le menu « Plus ».
 
 **FA-03, réponse du dev (26/12) :** c'était bien les données fictives. La base remplit le fil (test pgTAP), et le faux Supabase est complété. Le point est clos.
+
+## Recette de FA-01 et FA-02 — 04799d43 (26/12)
+
+- **FA-01, conforme.**
+  - En 390 px, la fiche passe au-dessus de la barre de l'application. Le nom, l'adresse et « Fermer » sont visibles dès l'ouverture, en clair et en sombre.
+  - Le focus va au titre, et `elementFromPoint` sur le titre renvoie bien la fiche. En 1440 px, rien ne change.
+  - Choix du dev acceptés : pas de coins arrondis en pleine page, et l'en-tête défile avec le reste quand l'écran fait moins de 480 px de haut.
+- **FA-02, conforme.**
+  - On lit « 3 tentatives sur 3 » et « « Quiz final » non réussi (55 %) », avec la forme « « … » réussi (…) » par symétrie.
+  - Les icônes sont `circle-x`, `circle-check` et `user-check`.
+  - Un module ouvert, un formulaire et une relance gardent le point : accepté. Ce sont des faits neutres, et le point les distingue bien des résultats.
+
+## Relectures demandées par le dev (26/12)
+
+- **Note de « Flou ou masque » (`editor.blur.info`)** : acceptée telle quelle. Elle est juste et dit quoi faire pour une donnée sensible.
+- **Aide intégrée** (flouter-donnees, membres-roles, lire-statistiques, partager-lien, ranger-demos, modifier-etape, capturer-html) : textes justes et clairs, avec une correction.
+  - *ranger-demos, « Démos à republier », étape 1* : le bouton dit le nombre (« Voir les 2 démos », ou « Voir la démo »). L'aide devient : « Cliquez sur le bouton **Voir les démos** du bandeau (il donne leur nombre). »
+  - *capturer-html* : la phrase sur le Sandbox (« garde les scripts de la page… isolée… ne modifie rien dans votre logiciel ») est juste si elle décrit bien la page vivante. Le dev la confirme, puisqu'il l'a écrite d'après le code.
+- **Message après une relance** (`doneSkipped_one`, `doneSkipped_other`) : il ne doit plus avoir de « (s) ». Le nombre d'apprenants non relancés est un second nombre, qui a besoin de sa propre forme au singulier et au pluriel.
+
+  | Cas | Texte |
+  | --- | --- |
+  | 1 non relancé | Relance préparée pour 3 apprenants. 1 apprenant n'a pas été relancé : relancé il y a moins de 72 h, ou sans adresse e‑mail. |
+  | plusieurs non relancés | Relance préparée pour 3 apprenants. 2 apprenants n'ont pas été relancés : relancés il y a moins de 72 h, ou sans adresse e‑mail. |
+  | 1 relancé | Relance préparée pour 1 apprenant. … (même seconde phrase) |
