@@ -1,14 +1,13 @@
 import { useTranslation } from 'react-i18next';
-import { Droplet, EyeOff } from 'lucide-react';
+import { Droplet } from 'lucide-react';
 import { MASK_INTENSITY } from '@flowdsiml/manifest';
 import { useToast } from '../../components/Toast';
+import { DetectMark, LABELS_SHOWN, focusNextMark } from './DetectMark';
 import { ignoreDetection, openDetections, zoneOver, type Detection } from './detections';
 import type { DemoEditor } from './useDemoEditor';
 import { asMasks, type StepRow } from './types';
 
 const TYPES = ['name', 'nir', 'phone', 'email', 'address', 'birthdate', 'iban', 'identifier'];
-/** Au-delà, les étiquettes se couvriraient : elles s'ouvrent au survol ou au focus, le contour reste. */
-const LABELS_SHOWN = 3;
 
 /**
  * ED-01 : données personnelles repérées à la capture et encore lisibles, sur le canevas. Contour pointillé et étiquette
@@ -33,15 +32,10 @@ export function CanvasDetections({
   );
   if (!list.length) return null;
   const nameOf = (type: string) => t(`editor.detect.type_${TYPES.includes(type) ? type : 'zone'}`);
-  /** L'étiquette disparaît avec son bouton : le focus va à la suivante, sinon à la zone posée ou au panneau. */
   const keepFocus = () =>
-    requestAnimationFrame(() => {
+    focusNextMark(() => {
       const zones = document.querySelectorAll<HTMLElement>('.canvas-blur');
-      (
-        document.querySelector<HTMLElement>('.canvas-detect__blur') ??
-        zones[zones.length - 1] ??
-        document.getElementById('ed-tool-title')
-      )?.focus({ preventScroll: true });
+      return zones[zones.length - 1];
     });
   const blur = (d: (typeof list)[number]) => {
     const zone = { ...zoneOver(d.rect), intensity: MASK_INTENSITY.initial };
@@ -56,43 +50,21 @@ export function CanvasDetections({
     toast(t('editor.detect.ignored', { type: nameOf(d.type) }));
     keepFocus();
   };
-  return (
-    <>
-      {list.map((d) => {
-        const { x, y, w, h } = d.rect;
-        const side = [y + h > 0.88 ? 'is-above' : '', x + w / 2 > 0.6 ? 'is-end' : '']
-          .filter(Boolean)
-          .join(' ');
-        return (
-          <div
-            key={d.index}
-            className={`canvas-detect ${side}${list.length > LABELS_SHOWN ? ' is-quiet' : ''}`}
-            style={{ left: `${x * 100}%`, top: `${y * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` }}
-          >
-            <span
-              className="canvas-detect__label"
-              role="group"
-              aria-label={t('editor.detect.group', { type: nameOf(d.type) })}
-              // Ni zone tracée ni sélection de l'étape sous l'étiquette
-              onPointerDown={(e) => e.stopPropagation()}
-            >
-              <span>{nameOf(d.type)}</span>
-              {!readOnly && (
-                <>
-                  <button type="button" className="canvas-detect__blur" onClick={() => blur(d)}>
-                    <Droplet aria-hidden="true" />
-                    {t('editor.detect.blur')}
-                  </button>
-                  <button type="button" onClick={() => ignore(d)}>
-                    <EyeOff aria-hidden="true" />
-                    {t('editor.detect.ignore')}
-                  </button>
-                </>
-              )}
-            </span>
-          </div>
-        );
-      })}
-    </>
-  );
+  const pct = (v: number) => `${v * 100}%`;
+  return list.map((d) => {
+    const { x, y, w, h } = d.rect;
+    return (
+      <DetectMark
+        key={d.index}
+        box={{ left: pct(x), top: pct(y), width: pct(w), height: pct(h) }}
+        side={{ above: y + h > 0.88, end: x + w / 2 > 0.6 }}
+        quiet={list.length > LABELS_SHOWN}
+        type={nameOf(d.type)}
+        main={{ Icon: Droplet, label: t('editor.detect.blur') }}
+        readOnly={readOnly}
+        onMain={() => blur(d)}
+        onIgnore={() => ignore(d)}
+      />
+    );
+  });
 }

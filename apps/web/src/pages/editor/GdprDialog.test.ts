@@ -12,7 +12,39 @@ describe('gdprSummary', () => {
       { blurs: [], element_meta: { pii: [{ blurred: false }, { blurred: true }] } },
       { blurs: [], element_meta: {} },
     ]);
-    expect(s).toEqual({ blurred: 4, pending: 1, pendingSteps: [2], ignored: 0, imported: 0, aiText: 0 });
+    expect(s).toEqual({
+      blurred: 4,
+      pending: 1,
+      pendingSteps: [2],
+      ignored: 0,
+      ignoredStep: null,
+      ignoredSure: [],
+      imported: 0,
+      aiText: 0,
+    });
+  });
+  it('ED-07 : détections ignorées ; e-mail, téléphone et numéro de sécurité sociale listés à part', () => {
+    const off = (type: string, more = {}) => ({ type, ignored: true, ...more });
+    const s = gdprSummary([
+      { blurs: [], element_meta: {} },
+      { blurs: [], element_meta: { pii: [off('name'), off('email')] } },
+      { blurs: [], element_meta: { pii: [off('nir'), off('phone', { blurred: true })] } },
+    ]);
+    expect([s.ignored, s.ignoredStep, s.pending]).toEqual([3, 2, 0]);
+    expect(s.ignoredSure).toEqual([
+      { type: 'email', step: 2 },
+      { type: 'nir', step: 3 },
+    ]);
+  });
+  it('noms que la capture n’avait pas repérés : ajoutés à leur étape, même sans liste de détections', () => {
+    const s = gdprSummary(
+      [
+        { blurs: [], element_meta: { pii: [{ blurred: false }] } },
+        { blurs: [], element_meta: {} },
+      ],
+      [1, 2],
+    );
+    expect([s.pending, s.pendingSteps]).toEqual([4, [1, 2]]);
   });
   it('compte les éléments floutés des pages HTML, à la capture et dans l’éditeur, mais pas les autres masquages', () => {
     const op = (id: string, name: string) => ({ id, sel: `#${id}`, op: name, scope: 'step' });

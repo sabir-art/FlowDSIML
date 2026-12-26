@@ -37,6 +37,26 @@ describe('ED-01 : données repérées et encore lisibles', () => {
     expect(n(undefined)).toBe(0);
     expect(n({})).toBe(0);
   });
+  it('bouton ou lien relevé à la capture : son nom à accent est signalé, floutable, et peut être ignoré', () => {
+    const rect = { x: 0.1, y: 0.4, w: 0.2, h: 0.05 };
+    const meta = (label: string, pii: unknown[] = []) =>
+      ({
+        element_meta: { pii, targets: [{ id: 't1', label, role: 'link', rect }] },
+        blurs: [],
+      }) as unknown as Args;
+    const s = meta('Fiche de Élodie LEFÈVRE', [mail]);
+    expect(openDetections(s).map((d) => [d.index, d.type])).toEqual([
+      [0, 'email'],
+      [1, 'name'],
+    ]);
+    expect(openDetections({ ...s, blurs: [zoneOver(rect)] } as unknown as Args)).toHaveLength(1);
+    const ignored = { ...s, element_meta: ignoreDetection(s, 1) } as Args;
+    expect(openDetections(ignored).map((d) => d.type)).toEqual(['email']);
+    expect(ignoredDetections(ignored)).toHaveLength(1);
+    // Ignorer une autre donnée ne change pas la liste enregistrée des boutons
+    expect((ignoreDetection(s, 0) as { pii: unknown[] }).pii).toHaveLength(1);
+    expect(openDetections(meta('Enregistrer'))).toHaveLength(0);
+  });
   it('« Flouter » pose une zone qui couvre la donnée, même au bord', () => {
     expect(n([mail], [zoneOver(mail.rect)])).toBe(0);
     const bord = { x: 0.9, y: 0, w: 0.1, h: 0.03 };
@@ -54,6 +74,6 @@ describe('ED-01 : données repérées et encore lisibles', () => {
     expect(meta).toMatchObject({ click: { x: 1 } });
     const apres = { ...s, element_meta: meta } as Args;
     expect(openDetections(apres).map((d) => d.index)).toEqual([0]);
-    expect(ignoredDetections(apres)).toBe(1);
+    expect(ignoredDetections(apres)).toHaveLength(1);
   });
 });

@@ -939,6 +939,10 @@
       "ignore": "Ignorer",
       "blurred": "Zone floutée : {{type}}",
       "ignored": "Détection ignorée : {{type}}",
+      "hidden": "Élément masqué : {{type}}",
+      "ignoredTitle": "Détections ignorées",
+      "restore": "Ne plus ignorer",
+      "restoreOf": "Ne plus ignorer « {{text}} »",
       "badge_one": "{{count}} donnée à flouter",
       "badge_other": "{{count}} données à flouter"
     },
@@ -970,6 +974,7 @@
       "none": "Aucune détection non floutée",
       "ignored_one": "{{count}} détection ignorée",
       "ignored_other": "{{count}} détections ignorées",
+      "ignoredSure": "Données ignorées à vérifier",
       "imported_one": "{{count}} image importée non vérifiée",
       "imported_other": "{{count}} images importées non vérifiées",
       "dataset": "Jeu de données publié : {{rows}} lignes, {{columns}} colonnes reliées (données fictives ou agrégées uniquement).",

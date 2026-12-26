@@ -77,6 +77,12 @@ const ok = (c, l) => {
     return [...msgs].reverse().find((m) => m.role === 'user') || { content: [] };
   };
 
+  // Les fichiers partent en même temps : le premier choisi arrive ici en dernier, comme sur une connexion inégale
+  await page.route('**/functions/v1/agent-file', async (r) => {
+    const corps = (r.request().postDataBuffer() || Buffer.alloc(0)).toString('latin1');
+    if (corps.includes('contacts-relances.txt')) await new Promise((x) => setTimeout(x, 300));
+    await r.fallback();
+  });
   // Envoi au serveur dès l'ajout : « Prêt » avec les données masquées par le serveur
   await pick([
     file(
@@ -103,11 +109,17 @@ const ok = (c, l) => {
   await field.press('Enter');
   await page.waitForTimeout(700);
   const sent = lastUser();
-  const ids = state.agentFiles.map((f) => f.id);
+  // Dans l'ordre choisi par la personne (celui des puces), pas dans l'ordre d'arrivée au serveur
+  const ids = ['contacts-relances.txt', 'offre.pdf'].map(
+    (n) => state.agentFiles.find((f) => f.name === n)?.id,
+  );
+  const cites = sent.content.filter((b) => b.type === 'file').map((b) => b.id);
   ok(
-    JSON.stringify(sent.content.filter((b) => b.type === 'file').map((b) => b.id)) === JSON.stringify(ids) &&
+    state.agentFiles[0]?.name === 'offre.pdf' &&
+      ids.every(Boolean) &&
+      JSON.stringify(cites) === JSON.stringify(ids) &&
       !JSON.stringify(state.agentCalls).includes('lea.martin'),
-    'le message part avec des blocs « file » (identifiants), sans le contenu des fichiers',
+    'le message part avec des blocs « file » (identifiants), dans l’ordre choisi, sans le contenu des fichiers',
   );
   const bubble = panel.locator('.ai-as-msg.is-user').last();
   ok(

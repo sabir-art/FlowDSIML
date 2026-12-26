@@ -79,4 +79,13 @@ describe('lecture de la copie fixe', () => {
     expect(words(htmlText(fixe)).size).toBe(10);
     expect(liveFailed({ away: false, text: cellules.join(' ') }, htmlText(fixe))).toBe(false);
   });
+
+  it('écran vide : jamais montré, même si le texte est dans la page ou si la copie a peu de mots', () => {
+    const texte =
+      'Tableau de bord des ventes revenu mensuel abonnements actifs commandes clients marge objectif';
+    expect(liveVerdict({ away: false, text: texte, blank: true }, texte)).toBe('wait');
+    expect(liveVerdict({ away: false, text: texte, blank: true, last: true }, texte)).toBe('fixed');
+    expect(liveVerdict({ away: false, text: '', blank: true, last: true }, 'Ventes')).toBe('fixed');
+    expect(liveVerdict({ away: false, text: texte }, texte)).toBe('live');
+  });
 });

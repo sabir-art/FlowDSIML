@@ -28,6 +28,34 @@ export const LIVE_TEXT_MAX = 200000;
 /** En dessous de ce nombre de mots, la copie fixe est trop pauvre pour juger : la page vivante reste. */
 export const LIVE_MIN_WORDS = 10;
 
+/** Intervalle, en ms, entre deux contrôles de l'écran vide, tant que la page vivante est affichée. */
+export const LIVE_BLANK_EVERY = 1000;
+
+/**
+ * Fonction (texte ES5, écrite dans LIVE_SHIM) : la page montre-t-elle quelque chose ? Vrai dès le premier texte ou média
+ * visible, racines d'éléments personnalisés comprises. Le texte présent mais invisible ne compte pas : une application
+ * qui montre sa page en démarrant laisse un écran blanc si un de ses morceaux manque.
+ */
+export const LIVE_VISIBLE = `function () {
+  var MEDIA = /^(IMG|SVG|CANVAS|VIDEO|IFRAME|OBJECT|EMBED|INPUT|TEXTAREA|SELECT|HR)$/i, SKIP = /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE)$/i;
+  var opts = { opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: false, checkOpacity: true, checkVisibilityCSS: true };
+  function seen(el) { return !el.checkVisibility || el.checkVisibility(opts); }
+  function sized(el) { var b = el.getBoundingClientRect(); return b.width >= 8 && b.height >= 8; }
+  function look(root) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (var n = w.nextNode(); n; n = w.nextNode()) {
+      if (n.nodeType === 3) {
+        var p = n.parentElement;
+        if (p && !SKIP.test(p.nodeName) && n.nodeValue.trim() && seen(p)) return true;
+      } else if (n.shadowRoot) { if (look(n.shadowRoot)) return true; }
+      // Racine fermée (élément personnalisé) : son contenu ne se lit pas, sa place suffit
+      else if ((MEDIA.test(n.nodeName) || n.nodeName.indexOf('-') > 0) && seen(n) && sized(n)) return true;
+    }
+    return false;
+  }
+  try { return !document.body || look(document.body); } catch (e) { return true; }
+}`;
+
 /** Mots d'un texte : 3 lettres au moins, en minuscules, sans accents. */
 export function words(text: string): Set<string> {
   const out = new Set<string>();
@@ -55,11 +83,12 @@ export function htmlText(html: string): string {
 }
 
 /**
- * Faut-il montrer la copie fixe ? Oui si la page vivante ne montre pas assez des mots de la copie fixe (page
+ * Faut-il montrer la copie fixe ? Oui si l'écran est vide, ou si la page vivante ne montre pas assez des mots de la copie fixe (page
  * blanche, page de connexion, à la même adresse ou après une redirection). Copie fixe trop pauvre pour juger : la
  * redirection sans action du visiteur décide seule.
  */
-export function liveFailed(h: { away: boolean; text: string }, fixedText: string): boolean {
+export function liveFailed(h: { away: boolean; text: string; blank?: boolean }, fixedText: string): boolean {
+  if (h.blank) return true;
   const fixed = words(fixedText);
   if (fixed.size < LIVE_MIN_WORDS) return h.away;
   const live = words(h.text);
@@ -74,7 +103,7 @@ export function liveFailed(h: { away: boolean; text: string }, fixedText: string
  * vivante passe tant qu'elle n'a pas quitté son adresse sans action du visiteur.
  */
 export function liveVerdict(
-  h: { away: boolean; text: string; last?: boolean },
+  h: { away: boolean; text: string; last?: boolean; blank?: boolean },
   fixedText: string,
 ): 'live' | 'fixed' | 'wait' {
   if (!liveFailed(h, fixedText)) return 'live';

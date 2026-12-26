@@ -9,6 +9,7 @@
  * (posés en textContent), des id d'étape et des URL d'image (https ou data:image).
  */
 
+import { FRAME_NAMES, MAX_NAMES, type NameSpot } from './frameNames';
 import { LIVE_TEXT_MAX } from './liveHealth';
 import { LIVE_SCROLL, type ScrollZone } from './liveScroll';
 import { MARK_STYLE, MAX_VIDEOS, STAY_NOTES, isVideoId, withVideoNotes } from './liveVideo';
@@ -76,6 +77,8 @@ export type ToFrame =
   | { fd: 1; t: 'target'; clear: true }
   /** A8 guide, éditeur : vérifie le sélecteur d'une bulle et sélectionne l'élément s'il est unique. */
   | { fd: 1; t: 'probe'; sel: string }
+  /** Éditeur : noms repérés à situer dans la page (frameNames.ts). */
+  | { fd: 1; t: 'names'; names: string[] }
   /**
    * EXT-02 §3 : zones cliquables de la page (liens vers une étape, liens externes autorisés). show : cadres
    * affichés ou non ; flash : affichés 1,2 s (clic à côté d'une zone) ; dark : couleurs du thème sombre.
@@ -128,6 +131,10 @@ export type FromFrame =
       login?: boolean;
       text: string;
       last: boolean;
+      /** Rien de visible à l'écran. */
+      blank?: boolean;
+      /** Le visiteur a déjà agi dans la page : son contenu peut avoir changé. */
+      touched?: boolean;
       notes?: number;
       videos?: number;
     }
@@ -137,6 +144,10 @@ export type FromFrame =
   | { fd: 1; t: 'videos'; ids: string[] }
   /** Page vivante arrêtée en quittant son document (coque, liveShell.ts) : la copie fixe la remplace. */
   | { fd: 1; t: 'gone' }
+  /** Page vivante dont l'écran reste vide : la copie fixe la remplace. */
+  | { fd: 1; t: 'blank' }
+  /** Page vivante : un geste attend un script absent de la capture (liveStuck.ts). */
+  | { fd: 1; t: 'stuck' }
   /**
    * Clic hors d'une zone cliquable. ext : lien externe désactivé (« Ce lien mène hors de la démo. ») ;
    * empty : clic dans le vide (ni lien ni bouton de la page d'origine).
@@ -160,6 +171,8 @@ export type FromFrame =
   | { fd: 1; t: 'hit' }
   /** A8 guide, éditeur : le sélecteur d'une bulle désigne-t-il un seul élément de la page ? */
   | { fd: 1; t: 'probe'; ok: boolean }
+  /** Éditeur : place des noms demandés, en px de la fenêtre de la page. */
+  | { fd: 1; t: 'names'; items: NameSpot[] }
   /**
    * Sandbox v2 (liveFrame) : navigation demandée par la page (lien, location, envoi de formulaire) ; le
    * lecteur affiche la page capturée de même adresse. L'adresse vient de la page : elle ne sert qu'à
@@ -236,6 +249,8 @@ export function parseFromFrame(data: unknown): FromFrame | null {
             ...(m.login === true ? { login: true } : {}),
             text: m.text as string,
             last: m.last === true,
+            ...(m.blank === true ? { blank: true } : {}),
+            ...(m.touched === true ? { touched: true } : {}),
             ...(num(m.notes) && (m.notes as number) > 0 ? { notes: Math.floor(m.notes as number) } : {}),
             ...(num(m.videos) && (m.videos as number) > 0 ? { videos: Math.floor(m.videos as number) } : {}),
           }
@@ -264,6 +279,10 @@ export function parseFromFrame(data: unknown): FromFrame | null {
           : { fd: 1, t: 'unlinked' };
     case 'gone':
       return { fd: 1, t: 'gone' };
+    case 'blank':
+      return { fd: 1, t: 'blank' };
+    case 'stuck':
+      return { fd: 1, t: 'stuck' };
     case 'zones-key':
       return { fd: 1, t: 'zones-key' };
     case 'zones':
@@ -290,6 +309,22 @@ export function parseFromFrame(data: unknown): FromFrame | null {
       return { fd: 1, t: 'hit' };
     case 'probe':
       return { fd: 1, t: 'probe', ok: m.ok === true };
+    case 'names': {
+      if (!Array.isArray(m.items) || m.items.length > MAX_NAMES) return null;
+      const items: NameSpot[] = [];
+      for (const x of m.items as unknown[]) {
+        const e = x as Record<string, unknown> | null;
+        const r = e?.rect as Record<string, unknown> | undefined;
+        if (!e || !str(e.name, 200) || !str(e.sel, 500) || !r) return null;
+        if (!num(r.x) || !num(r.y) || !num(r.w) || !num(r.h)) return null;
+        items.push({
+          name: e.name as string,
+          sel: e.sel as string,
+          rect: { x: r.x as number, y: r.y as number, w: r.w as number, h: r.h as number },
+        });
+      }
+      return { fd: 1, t: 'names', items };
+    }
     case 'key':
       return m.key === 'edit' || m.key === 'hide' || m.key === 'esc' ? { fd: 1, t: 'key', key: m.key } : null;
     case 'multi': {
@@ -773,6 +808,7 @@ export const FRAME_RUNTIME = `(function () {
       post({ t: 'zones', n: zoneEls().length });
       drawZones();
     }
+    if (mode === 'editor') names.show();
     if (mode === 'editor' && multi.length) postMulti();
     else if (mode === 'editor' && selected) {
       var again = q(selected);
@@ -940,6 +976,7 @@ export const FRAME_RUNTIME = `(function () {
   addEventListener('scroll', function () { if (target) postTarget(); }, { passive: true, capture: true });
   addEventListener('resize', function () { if (target) postTarget(); drawZones(); });
 
+  var names = (${FRAME_NAMES})(post, selectorOf);
   addEventListener('message', function (e) {
     if (e.source !== parentWin) return;
     var m = e.data;
@@ -984,6 +1021,8 @@ export const FRAME_RUNTIME = `(function () {
           te.scrollIntoView({ block: 'center', inline: 'nearest' });
       }
       postTarget();
+    } else if (m.t === 'names') {
+      names.set(m.names);
     } else if (m.t === 'probe' && mode === 'editor') {
       var ps = typeof m.sel === 'string' ? m.sel.slice(0, 500) : '';
       var found = !!ps && unique(ps);
