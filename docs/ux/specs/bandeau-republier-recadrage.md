@@ -41,3 +41,44 @@ Il disparaît dès que la démo est republiée. Il ne s'affiche jamais sur une d
 4. Démo publiée avant le correctif, sans étape recadrée ; démo en brouillon ; démo publiée après le correctif : pas de bandeau.
 5. Rôle sans droit de publication : le bandeau s'affiche sans boutons, avec la phrase « demandez à une personne qui peut publier… ».
 6. À 390 px, le texte passe au-dessus des boutons, sans débordement.
+
+## 5. Sur la page Démos (et Sandbox) — décision UX du 26/12, demande du chef
+
+Le bandeau de l'éditeur ne s'affiche qu'à l'ouverture de chaque démo. La liste montre d'un coup toutes les démos concernées. Je reprends la proposition du dev, avec les précisions ci-dessous.
+
+**Quand :** au moins une démo de l'espace remplit les trois conditions du §1, parmi celles que la personne peut voir. Le compte ne dépend pas des filtres ni du dossier ouvert.
+
+**Où :** la page Démos compte les démos, et la page Sandbox compte les Sandbox, chacune les siennes. Le bandeau est au-dessus de la barre de filtres. Il a la même forme qu'au §2, en `role="status"` et annoncé une fois.
+
+**Textes :**
+
+| Élément | Texte |
+| --- | --- |
+| Titre | 2 démos en ligne montrent encore des parties recadrées · au singulier : 1 démo en ligne montre encore des parties recadrées (Sandbox : « 2 Sandbox en ligne montrent… ») |
+| Phrase | Une personne qui ouvre l'image publiée peut voir ce que vous avez coupé. Republiez ces démos pour n'y laisser que les zones gardées. |
+| Bouton (secondaire) | Voir les 2 démos · au singulier : Voir la démo |
+| Bouton discret | Plus tard |
+| Sans le droit de publier | même titre ; phrase : « Une personne qui ouvre l'image publiée peut voir ce que vous avez coupé. Demandez à une personne qui peut publier de republier ces démos. » ; « Voir les 2 démos » reste, sans « Republier » dans la liste |
+
+**Fenêtre « Démos à republier »** (MODAL-01, liste). C'est le choix 1 : une fenêtre et pas un filtre, pour ne toucher ni aux cartes ni aux filtres.
+- **Chaque ligne** : le titre de la démo, puis en gris « 2 étapes recadrées · publiée le 12 déc. », et un bouton secondaire « Republier » à droite.
+- **Sous la liste**, en gris : « Republier met aussi en ligne les modifications de la démo qui ne sont pas encore publiées. » Rien ne part sans la fenêtre Publier.
+- **« Republier »** ouvre l'éditeur de cette démo, avec la fenêtre Publier déjà ouverte. Au retour sur Démos, le compte est à jour, et le bandeau disparaît à zéro.
+- **Pied de la fenêtre** : seulement « Fermer ».
+- **Focus à l'ouverture** : sur le premier « Republier », ou sur le premier titre si la personne n'a pas le droit de publier.
+- **À 390 px** : la fenêtre devient une feuille basse, et chaque ligne passe sur deux lignes, avec le bouton dessous, à droite.
+
+**« Plus tard »** se comporte comme au §3 : le bandeau est masqué jusqu'à la prochaine ouverture de la page, sans rien enregistrer.
+
+**Recette :**
+1. Deux démos concernées, une non concernée et un brouillon :
+   - le bandeau dit « 2 démos… », avec un filtre actif ou un dossier ouvert ;
+   - axe à 0, en clair et en sombre.
+2. Dans la fenêtre :
+   - deux lignes avec « n étapes recadrées », la note « Republier met aussi… » et le focus sur le premier « Republier » ;
+   - « Republier » ouvre l'éditeur avec la fenêtre Publier ;
+   - après la publication, au retour sur Démos : « 1 démo en ligne montre… » et « Voir la démo ».
+3. « Plus tard » masque le bandeau, qui revient au rechargement.
+4. Sans le droit de publier : la phrase « Demandez… » et une liste sans « Republier ».
+5. Page Sandbox : seuls les Sandbox sont comptés.
+6. À 390 px : le bandeau a le texte au-dessus et les boutons dessous, la fenêtre est une feuille basse, et rien ne déborde.
