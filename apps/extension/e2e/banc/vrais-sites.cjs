@@ -888,21 +888,24 @@ const HOTE = `<!doctype html><html><head><style>html,body{margin:0}iframe{border
 /** Rejoue chaque copie envoyée dans l'iframe du lecteur ; rend l'image, les sorties réseau, les erreurs. */
 async function relire(b, docs, shots, suffixe) {
   const ctx = await b.newContext({ viewport: VIEW, locale: 'fr-FR' });
-  const sorties = [];
-  ctx.on('request', (q) => {
-    if (!/^(data|about|blob):/.test(q.url())) sorties.push(q.url().slice(0, 100));
-  });
   const page = await ctx.newPage();
-  // Détail des sorties (SORTIES=fichier.json) : adresse sans sa requête, type de ressource et initiateur, pour
-  // savoir ce qui demande encore quelque chose au site d'origine
+  // Demandes faites pendant la relecture, relevées par l'outil de débogage : adresse sans sa requête, type de
+  // ressource, initiateur. Celles que la règle de la coque arrête (`bloquee`) ne sont pas sorties.
+  // SORTIES=fichier.json garde ce détail
   const detail = [];
-  if (process.env.SORTIES) {
+  {
     const cdp = await ctx.newCDPSession(page);
     await cdp.send('Network.enable');
+    // Une demande annoncée puis arrêtée par la règle de la coque n'est pas sortie : elle est comptée à part
+    cdp.on('Network.loadingFailed', (e) => {
+      const d = detail.find((x) => x.id === e.requestId);
+      if (d && e.blockedReason) d.bloquee = e.blockedReason;
+    });
     cdp.on('Network.requestWillBeSent', (e) => {
       if (/^(data|about|blob):/.test(e.request.url)) return;
       const pile = e.initiator.stack?.callFrames?.[0];
       detail.push({
+        id: e.requestId,
         relecture: suffixe || '-fixe',
         adresse: e.request.url.split(/[?#]/)[0].slice(0, 160),
         type: e.type,
@@ -940,10 +943,12 @@ async function relire(b, docs, shots, suffixe) {
     fs.writeFileSync(process.env.SORTIES, JSON.stringify([...deja, ...detail], null, 1));
   }
   await ctx.close();
+  const sorties = detail.filter((d) => !d.bloquee).map((d) => d.adresse.slice(0, 100));
   return {
     images,
     sorties: [...new Set(sorties)].slice(0, 6),
     nSorties: sorties.length,
+    bloquees: detail.length - sorties.length,
     erreurs: erreurs.slice(0, 4),
   };
 }
@@ -995,8 +1000,10 @@ async function principal() {
     )}`,
   );
   const { buildSrcdoc } = await import('../../../../packages/player-core/src/htmlFrame.ts');
-  const { buildLiveSrcdoc, mergeResponses } =
-    await import('../../../../packages/player-core/src/liveFrame.ts');
+  const { mergeResponses } = await import('../../../../packages/player-core/src/liveFrame.ts');
+  // Comme le lecteur et le contrôle de l'éditeur : la page vivante est rejouée dans sa coque (buildLiveHost), qui
+  // porte la règle bloquant ce que le code du site demande à son site en tournant. buildLiveSrcdoc seul ne l'a pas
+  const { buildLiveHost } = await import('../../../../packages/player-core/src/liveShell.ts');
   await fetch(`${MOCK}/__html-capture`, {
     method: 'POST',
     body: JSON.stringify({ mode: 'allowed', domains: [] }),
@@ -1036,11 +1043,16 @@ async function principal() {
             const pages = vivantes.map((p) => ({ ...p, responses: mergeResponses(p, vivantes) }));
             const v = await relire(
               b,
-              await Promise.all(pages.map((p) => buildLiveSrcdoc(p))),
+              await Promise.all(pages.map((p) => buildLiveHost(p))),
               shots,
               '-vivant',
             );
-            r.relectureVivante = { sorties: v.nSorties, exemples: v.sorties, erreurs: v.erreurs };
+            r.relectureVivante = {
+              sorties: v.nSorties,
+              bloquees: v.bloquees,
+              exemples: v.sorties,
+              erreurs: v.erreurs,
+            };
             if (v.images[0]) r.relectureVivante.fidelite = await similitude(outil, r.vivant, v.images[0]);
           }
         } catch (e) {

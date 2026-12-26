@@ -895,11 +895,15 @@ l'application. Seuls les chiffres du rapport sont lus, les images de ce passage 
   vivantes (3 sur 5 avant) ; à la relecture des pages vivantes, moins de requêtes sortent vers le site d'origine
   (tableau de bord : 10 contre 145 ; documentation : 64 contre 233 ; boutique : 48, inchangé). La fidélité de la
   copie vivante du tableau de bord reste à 84,9 % (84,1 % avant).
-- Détail de ces requêtes (option `SORTIES=fichier.json` du banc, relevé par l'outil de débogage) : aucune vers le
-  lecteur ni vers Supabase, aucune à la relecture de la copie fixe. Tableau de bord : 10 requêtes de scripts chargés
-  à la demande par le code du site, refusées par le site lui-même. Documentation : 63 requêtes, dont 40 scripts
-  chargés à la demande et 23 images dont le code du site pose l'adresse après coup. Le banc rejoue les pages dans
-  une page nue, pas dans le vrai lecteur : transmis au dev principal, qui tranche.
+- Ces requêtes venaient du banc, pas du lecteur : il rejouait la page vivante sans sa coque. Le lecteur et le
+  contrôle de l'éditeur passent par `buildLiveHost`, qui porte la règle arrêtant ce que le code du site demande à
+  son site en tournant (scripts chargés à la demande, images posées après coup). Le banc fait maintenant comme
+  eux, et compte à part les demandes arrêtées par cette règle. Refait sur les trois sites : **aucune requête ne
+  sort** (tableau de bord : 10 demandes arrêtées ; boutique : 72 ; documentation : 40). Fidélité de la page vivante
+  rejouée ainsi : 86,6 %, 100 % et 99,5 %. L'option `SORTIES=fichier.json` du banc garde le détail (adresse, type,
+  initiateur, arrêtée ou non).
+- À retenir pour les passages d'avant : leurs chiffres de pages vivantes étaient plus favorables que le lecteur
+  quand un site laissait charger ses fichiers ; ceux-ci sont ceux d'un visiteur.
 - Les deux gestes que le script ne sait pas faire restent non faits (« Sneakers », « Configuration » en captures
   d'écran) : limites du script, pas de l'extension.
 - Non joué sur de vrais sites : la vidéo, et les pannes du passage « tout va mal » (elles se jouent contre le faux
