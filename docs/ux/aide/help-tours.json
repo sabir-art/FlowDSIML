@@ -123,7 +123,7 @@
             "role": "textbox",
             "name": "Texte"
           },
-          "text": "Saisissez le texte de la bulle. {{first_name}} se remplace par le prénom du visiteur.",
+          "text": "Saisissez le texte de la bulle. Une variable peut y afficher le prénom du visiteur.",
           "placement": "auto"
         },
         {
@@ -577,8 +577,8 @@
           "surface": "app",
           "route": "editor",
           "target": {
-            "role": "button",
-            "name": "Hotspots"
+            "role": "region",
+            "name": "Canevas"
           },
           "text": "Déplacez le point pour qu’il tombe sur l’élément à cliquer.",
           "placement": "auto"
@@ -600,7 +600,7 @@
             "role": "button",
             "name": "Variable"
           },
-          "text": "Insérez {{first_name}} pour saluer le visiteur par son prénom.",
+          "text": "Insérez une variable pour saluer le visiteur par son prénom.",
           "placement": "auto"
         },
         {
