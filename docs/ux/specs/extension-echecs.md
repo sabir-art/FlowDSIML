@@ -177,3 +177,31 @@ Tests video-revue (40 vérifications en clair et 40 en sombre) et masque-lisibil
 - **P3, ménage.** Dans `lib/frStrings.ts`, les clés `vrBlurred`, `vrBlurredNone`, `vrZones` et `vrZone` ne sont plus utilisées, et parlent encore de zones « floutées ». On les retire.
 
 Pas de validation à part : les 0.4.16 et 0.4.17 ne seront pas livrées (décision du chef). Le propriétaire recevra la 0.4.18, qui reprend ces deux P3. La recette finale se fera sur la tête 0.4.18.
+
+## Recette de la 0.4.18 — c03d2577a (26/12)
+
+Test video-masque-page-forte rejoué en local, avec en plus une capture de la page filmée et une capture de la barre en fenêtre étroite. Tout passe.
+
+- **Rectangle « Masquer en direct », conforme.**
+  - Le gris est #8f8f8f : 143 mesuré dans l'image de l'onglet, sans écart entre les pixels.
+  - Les coins sont droits, et le rectangle déborde de 2 px du même gris.
+  - Ça tient sur les cinq pages de test : règle forte de la page, style écrit sur l'élément, couche CSS, champ rempli, très grand texte.
+  - À la fin de l'enregistrement, la page retrouve ses styles.
+- **Pastille de la barre vidéo, conforme.**
+  - Elle se place après « n clics repérés » et affiche « 5 masquées ». Le texte est atténué, comme le compte de clics, sans icône.
+  - L'infobulle et le nom accessible disent « 5 données masquées sur la page ». Au singulier : « 1 donnée masquée sur la page ».
+  - Il n'y a ni aria-live ni rôle d'annonce.
+  - Rien n'est ajouté dans la page filmée.
+  - En fenêtre étroite (520 px), la pastille s'efface au premier cran de repli. « 0 clic repéré » reste affiché.
+- **Textes, conformes.**
+  - Le réglage s'appelle « Masquer en direct ».
+  - Les aides `liveMaskHelp`, `blurHelp` et `blurHelpMode` parlent d'un rectangle gris.
+  - L'intro de la revue dit « en pavés gris ».
+  - Les clés `vrBlurred`, `vrBlurredNone`, `vrZones` et `vrZone` sont retirées.
+- **Fiche de vérification à la main, conforme.** La section « Nouveau depuis la 0.4.17 » décrit le rectangle et la pastille, et dit quoi regarder.
+- **P3, sans bloquer, pour une prochaine version.** Deux lignes du tableau de la fiche gardent l'ancien mot :
+  - 6.6 dit « floutés dans la vidéo » : il faut écrire « couverts d'un pavé gris dans la vidéo » ;
+  - 7.19 dit « les données à flouter » : il faut écrire « « Zones masquées » ».
+  - Les textes des captures d'images (« floutées ») restent justes : les images sont toujours floutées.
+
+Verdict UX : 0.4.18 conforme.
