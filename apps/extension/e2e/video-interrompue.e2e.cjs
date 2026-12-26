@@ -93,6 +93,9 @@ const garde = (popup) =>
 async function enregistrer(s, ms) {
   const page = await s.ctx.newPage();
   await page.goto(`${SITE}/catalogue`);
+  // Le popup choisit son écran après une lecture asynchrone de la session : on attend qu'il en montre un
+  // (connexion ou accueil) avant de regarder lequel, sinon une lecture trop tôt saute la connexion
+  await s.popup.waitForSelector('#login:not([hidden]), #setup:not([hidden])');
   if (await s.popup.locator('#email').isVisible()) {
     await s.popup.fill('#email', 'a@b.c');
     await s.popup.fill('#password', 'x');
