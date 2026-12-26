@@ -28,6 +28,7 @@ import type { DemoEditor } from './useDemoEditor';
 import { useVarCatalog } from '../../lib/varCatalog';
 import { usePreviewMode, varPreview } from './vars/varPreview';
 import { textOn } from '@flowdsiml/player-core';
+import { MaskCorners } from './MaskCorners';
 import { MaskPreview } from './MaskPreview';
 import { BeforeAfterCanvas } from './BeforeAfterEditor';
 import { VideoCanvas } from './video/VideoCanvas';
@@ -609,6 +610,9 @@ export function Canvas({
             setDrag({ kind: 'blur-move', index: i, dx: p.x - b.x, dy: p.y - b.y });
           }}
         >
+          {(b.shape ?? 'rect') !== 'rect' && (
+            <MaskCorners radius={maskCss(b, shown.width / shown.height).borderRadius ?? '0%'} />
+          )}
           {!masksDrawn && b.style === 'solid' && b.text ? (
             <span className="canvas-mask-text">{b.text}</span>
           ) : null}
