@@ -860,6 +860,14 @@ async function video(site, micro, shots) {
                 dureeMs: x.durationMs ?? x.duration ?? null,
                 reperes: (x.marks ?? []).map((m) => m.label),
                 audio: x.hasAudio ?? x.audio ?? null,
+                // Données repérées et suivies pour le flou : combien, et combien dès le début de la vidéo (une
+                // donnée déjà à l'écran quand l'enregistrement commence doit l'être tout de suite). Extraits masqués
+                aFlouter: (x.masks ?? []).length,
+                desLeDebut: (x.masks ?? []).filter((m) => {
+                  const t = m.frames.find((f) => f.rects.length)?.t;
+                  return t !== undefined && t <= 1500;
+                }).length,
+                exemples: (x.masks ?? []).slice(0, 4).map((m) => `${m.type} ${m.excerpt}`),
               });
             };
           };
@@ -888,11 +896,33 @@ const HOTE = `<!doctype html><html><head><style>html,body{margin:0}iframe{border
 /** Rejoue chaque copie envoyée dans l'iframe du lecteur ; rend l'image, les sorties réseau, les erreurs. */
 async function relire(b, docs, shots, suffixe) {
   const ctx = await b.newContext({ viewport: VIEW, locale: 'fr-FR' });
-  const sorties = [];
-  ctx.on('request', (q) => {
-    if (!/^(data|about|blob):/.test(q.url())) sorties.push(q.url().slice(0, 100));
-  });
   const page = await ctx.newPage();
+  // Demandes faites pendant la relecture, relevées par l'outil de débogage : adresse sans sa requête, type de
+  // ressource, initiateur. Celles que la règle de la coque arrête (`bloquee`) ne sont pas sorties.
+  // SORTIES=fichier.json garde ce détail
+  const detail = [];
+  {
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Network.enable');
+    // Une demande annoncée puis arrêtée par la règle de la coque n'est pas sortie : elle est comptée à part
+    cdp.on('Network.loadingFailed', (e) => {
+      const d = detail.find((x) => x.id === e.requestId);
+      if (d && e.blockedReason) d.bloquee = e.blockedReason;
+    });
+    cdp.on('Network.requestWillBeSent', (e) => {
+      if (/^(data|about|blob):/.test(e.request.url)) return;
+      const pile = e.initiator.stack?.callFrames?.[0];
+      detail.push({
+        id: e.requestId,
+        relecture: suffixe || '-fixe',
+        adresse: e.request.url.split(/[?#]/)[0].slice(0, 160),
+        type: e.type,
+        initiateur: e.initiator.type,
+        depuis: (e.initiator.url ?? pile?.url ?? '').split(/[?#]/)[0].slice(0, 120),
+        fonction: pile?.functionName ?? '',
+      });
+    });
+  }
   const erreurs = [];
   page.on('console', (m) => m.type() === 'error' && erreurs.push(m.text().slice(0, 140)));
   await page.setContent(HOTE);
@@ -914,11 +944,19 @@ async function relire(b, docs, shots, suffixe) {
     images.push(png.toString('base64'));
     if (shots) fs.writeFileSync(`${shots}-relecture${suffixe}-${i + 1}.png`, png);
   }
+  if (process.env.SORTIES && detail.length) {
+    const deja = fs.existsSync(process.env.SORTIES)
+      ? JSON.parse(fs.readFileSync(process.env.SORTIES, 'utf8'))
+      : [];
+    fs.writeFileSync(process.env.SORTIES, JSON.stringify([...deja, ...detail], null, 1));
+  }
   await ctx.close();
+  const sorties = detail.filter((d) => !d.bloquee).map((d) => d.adresse.slice(0, 100));
   return {
     images,
     sorties: [...new Set(sorties)].slice(0, 6),
     nSorties: sorties.length,
+    bloquees: detail.length - sorties.length,
     erreurs: erreurs.slice(0, 4),
   };
 }
@@ -970,8 +1008,10 @@ async function principal() {
     )}`,
   );
   const { buildSrcdoc } = await import('../../../../packages/player-core/src/htmlFrame.ts');
-  const { buildLiveSrcdoc, mergeResponses } =
-    await import('../../../../packages/player-core/src/liveFrame.ts');
+  const { mergeResponses } = await import('../../../../packages/player-core/src/liveFrame.ts');
+  // Comme le lecteur et le contrôle de l'éditeur : la page vivante est rejouée dans sa coque (buildLiveHost), qui
+  // porte la règle bloquant ce que le code du site demande à son site en tournant. buildLiveSrcdoc seul ne l'a pas
+  const { buildLiveHost } = await import('../../../../packages/player-core/src/liveShell.ts');
   await fetch(`${MOCK}/__html-capture`, {
     method: 'POST',
     body: JSON.stringify({ mode: 'allowed', domains: [] }),
@@ -1009,13 +1049,25 @@ async function principal() {
               responses: l.responses,
             }));
             const pages = vivantes.map((p) => ({ ...p, responses: mergeResponses(p, vivantes) }));
+            // Ce que l'enregistrement embarque (noms de fichiers seuls) : pour savoir, quand la relecture demande
+            // encore un script au site, s'il manquait à la capture
+            r.embarque = vivantes.map((p) => ({
+              scripts: p.scripts.length,
+              modules: (p.modules ?? []).map((m) => String(m.url).split('/').pop().slice(0, 40)),
+              chunks: (p.chunks ?? []).map((c) => String(c.url).split('/').pop().slice(0, 40)),
+            }));
             const v = await relire(
               b,
-              await Promise.all(pages.map((p) => buildLiveSrcdoc(p))),
+              await Promise.all(pages.map((p) => buildLiveHost(p))),
               shots,
               '-vivant',
             );
-            r.relectureVivante = { sorties: v.nSorties, exemples: v.sorties, erreurs: v.erreurs };
+            r.relectureVivante = {
+              sorties: v.nSorties,
+              bloquees: v.bloquees,
+              exemples: v.sorties,
+              erreurs: v.erreurs,
+            };
             if (v.images[0]) r.relectureVivante.fidelite = await similitude(outil, r.vivant, v.images[0]);
           }
         } catch (e) {
