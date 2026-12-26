@@ -7,6 +7,8 @@
  *  3. règle « !important » dans une couche CSS (@layer) ;
  *  4. champ de saisie rempli, avec sa propre règle « !important » ;
  *  5. très grand texte (64 px).
+ * Chaque masque a le gris des autres masques (#8f8f8f), des coins droits et déborde de 2 px ; la barre dit
+ * combien de données sont masquées.
  * Parcours réel : démarrage d'une vidéo avec « Masquer en direct » (le service de fond pose la barre et la règle).
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
@@ -101,6 +103,17 @@ const until = async (fn, ms) => {
       15000,
     );
     ok(pret, 'les cinq données de la page sont masquées en direct');
+    // Fin du décompte (son voile assombrit la page) : l'image de l'onglet est alors celle que la vidéo garde
+    const status = () => popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:status' }));
+    await until(async () => {
+      const s = await status();
+      return (
+        s.recording &&
+        !s.countdown &&
+        !(await page.evaluate(() => !!document.querySelector('[data-fd-countdown]')))
+      );
+    }, 15000);
+    await page.waitForTimeout(400);
 
     // Styles réellement appliqués, puis image de l'onglet : chaque élément masqué doit être un aplat uni
     const vus = await page.evaluate(() =>
@@ -115,6 +128,9 @@ const until = async (fn, ms) => {
               masque: el.hasAttribute('data-fd-masked'),
               filtre: cs.filter,
               fond: cs.backgroundColor,
+              coins: cs.borderTopLeftRadius,
+              // Débord de 2 px : un point juste au-dessus de la boîte, au milieu
+              dehors: { x: Math.round(r.x + r.width / 2), y: Math.floor(r.y) - 1 },
               boite: {
                 x: Math.ceil(r.x) + 1,
                 y: Math.ceil(r.y) + 1,
@@ -146,7 +162,11 @@ const until = async (fn, ms) => {
               clair = Math.max(clair, d[i + k]);
               sombre = Math.min(sombre, d[i + k]);
             }
-          out[id] = clair - sombre;
+          out[id] = {
+            ecart: clair - sombre,
+            gris: d[0],
+            debord: g.getImageData(v.dehors.x, v.dehors.y, 1, 1).data[0],
+          };
         }
         return out;
       },
@@ -155,15 +175,33 @@ const until = async (fn, ms) => {
     await banc.close();
     for (const [id, nom] of Object.entries(CAS)) {
       const v = vus[id];
+      const e = ecarts[id];
       ok(
-        v.masque && v.filtre === 'contrast(0)' && v.fond === 'rgb(143, 143, 143)',
-        `${nom} : le masque l’emporte (filtre ${v.filtre}, fond ${v.fond})`,
+        v.masque &&
+          v.filtre.startsWith('contrast(0)') &&
+          v.fond === 'rgb(143, 143, 143)' &&
+          v.coins === '0px',
+        `${nom} : le masque l’emporte (filtre ${v.filtre}, fond ${v.fond}, coins ${v.coins})`,
       );
+      ok(e.ecart === 0, `${nom} : aplat uni dans l’image de l’onglet (écart entre pixels : ${e.ecart})`);
       ok(
-        ecarts[id] === 0,
-        `${nom} : aplat uni dans l’image de l’onglet (écart entre pixels : ${ecarts[id]})`,
+        e.gris === 143 && e.debord === 143,
+        `${nom} : gris du masque (#8f8f8f), jusqu’à 2 px autour de l’élément (dedans ${e.gris}, juste au-dessus ${e.debord})`,
       );
     }
+
+    // Repère pour l'auteur : dans la barre, jamais dans la page filmée
+    const pastille = await page.evaluate(() => {
+      const hote = [...document.querySelectorAll('[data-fd-ui]')].find((h) =>
+        h.shadowRoot?.querySelector('.msk'),
+      );
+      const m = hote?.shadowRoot.querySelector('.msk');
+      return m ? { texte: m.textContent.trim(), nom: m.getAttribute('aria-label'), cache: m.hidden } : null;
+    });
+    ok(
+      pastille?.texte === '5 masquées' && pastille.nom === '5 zones masquées en direct' && !pastille.cache,
+      `barre vidéo : pastille « 5 masquées », nom accessible « 5 zones masquées en direct » (${JSON.stringify(pastille)})`,
+    );
 
     // Fin de l'enregistrement : la page retrouve ses propres styles
     await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));

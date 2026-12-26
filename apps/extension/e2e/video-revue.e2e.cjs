@@ -163,7 +163,7 @@ const MOCK = 'http://localhost:54400';
     'titre',
   );
   ok(
-    /^TutoClick a repéré 3 données et les masque\. Vérifiez chaque zone\u00a0: démasquez une erreur, masquez un oubli\. Les masques sont appliqués à l’envoi, rien ne part sans eux\.$/.test(
+    /^TutoClick a repéré 3 données et les masque\. Vérifiez chaque zone\u00a0: démasquez une erreur, masquez un oubli\. Les masques sont appliqués à l’envoi, en pavés gris\u00a0: rien ne part sans eux\.$/.test(
       await v.locator('#intro').innerText(),
     ),
     'phrase d’introduction (direct désactivé)',

@@ -71,13 +71,13 @@ const VERSION = JSON.parse(
     async () => (await chrome.storage.local.get('fd.tabAudio'))['fd.tabAudio'] === true,
   );
   ok(true, '« Son de l’onglet » : choix mémorisé');
-  // EXT-02 §4.2 : « Flouter en direct », désactivé par défaut, choix mémorisé
-  const live = popup.getByRole('switch', { name: 'Flouter en direct' });
+  // EXT-02 §4.2 : « Masquer en direct », désactivé par défaut, choix mémorisé
+  const live = popup.getByRole('switch', { name: 'Masquer en direct' });
   ok(
     !(await live.isChecked()) &&
       (await popup.textContent('#live-mask-h')) ===
-        'Vidéo. Les données détectées sont floutées pendant l’enregistrement.',
-    '« Flouter en direct » désactivé par défaut, avec son aide',
+        'Vidéo. Les données détectées sont masquées par un rectangle gris pendant l’enregistrement.',
+    '« Masquer en direct » désactivé par défaut, avec son aide',
   );
   await live.check();
   await popup.waitForFunction(
@@ -87,7 +87,7 @@ const VERSION = JSON.parse(
   await popup.waitForFunction(
     async () => (await chrome.storage.local.get('fd.liveMask'))['fd.liveMask'] === false,
   );
-  ok(true, '« Flouter en direct » : choix mémorisé');
+  ok(true, '« Masquer en direct » : choix mémorisé');
   // La taille se choisit au clavier (segmenté)
   await popup.locator('#size [data-value=current]').focus();
   await popup.keyboard.press('ArrowRight');

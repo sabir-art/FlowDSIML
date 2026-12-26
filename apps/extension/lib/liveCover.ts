@@ -14,10 +14,24 @@ export const COVER_ATTR = 'data-fd-masked';
 /** Gris neutre du masque (aucune couleur de marque), le même que le surlignage des portions de texte. */
 export const COVER_GRAY = '#8f8f8f';
 
+/** Débord du rectangle autour de la boîte de l'élément, en pixels (jambages, accents). */
+export const COVER_PAD = 2;
+
 /**
- * Règle CSS de l'aplat : fond gris imposé (les parties transparentes de l'élément deviennent opaques), puis
- * contraste à zéro (texte, image, bordure et fond prennent le même gris).
+ * Le contraste à zéro rend tout en gris moyen (la moitié de l'échelle, 127,5 sur 255) ; ce facteur de luminosité
+ * le ramène au gris du masque (143 sur 255, #8f8f8f).
+ */
+const TO_GRAY = 1.1216;
+
+/**
+ * Règle CSS de l'aplat : fond gris imposé (les parties transparentes de l'élément deviennent opaques), coins
+ * droits, débord de 2 px, puis contraste à zéro (texte, image, bordure et fond prennent le même gris) ramené au
+ * gris du masque.
  */
 export function coverCss(attr = COVER_ATTR): string {
-  return `[${attr}]{background-color:${COVER_GRAY}!important;filter:contrast(0)!important}`;
+  return (
+    `[${attr}]{background-color:${COVER_GRAY}!important;border-radius:0!important;` +
+    `box-shadow:0 0 0 ${COVER_PAD}px ${COVER_GRAY}!important;` +
+    `filter:contrast(0) brightness(${TO_GRAY})!important}`
+  );
 }

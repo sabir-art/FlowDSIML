@@ -4,9 +4,9 @@ const fr = {
   introNone:
     'Aucune donnée personnelle n’a été repérée. Regardez la vidéo\u00a0: vous pouvez masquer un oubli avant l’envoi.',
   intro_one:
-    'TutoClick a repéré 1 donnée et la masque. Vérifiez la zone\u00a0: démasquez une erreur, masquez un oubli. Les masques sont appliqués à l’envoi, rien ne part sans eux.',
+    'TutoClick a repéré 1 donnée et la masque. Vérifiez la zone\u00a0: démasquez une erreur, masquez un oubli. Les masques sont appliqués à l’envoi, en pavés gris\u00a0: rien ne part sans eux.',
   intro_other:
-    'TutoClick a repéré {{n}} données et les masque. Vérifiez chaque zone\u00a0: démasquez une erreur, masquez un oubli. Les masques sont appliqués à l’envoi, rien ne part sans eux.',
+    'TutoClick a repéré {{n}} données et les masque. Vérifiez chaque zone\u00a0: démasquez une erreur, masquez un oubli. Les masques sont appliqués à l’envoi, en pavés gris\u00a0: rien ne part sans eux.',
   introLive:
     'Les données repérées ont été masquées pendant l’enregistrement\u00a0: ces masques sont définitifs. Vous pouvez en ajouter avant l’envoi.',
   player: 'Vidéo enregistrée',

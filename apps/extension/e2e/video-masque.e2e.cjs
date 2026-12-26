@@ -50,7 +50,7 @@ const os = require('os');
   const blurred = (sel) =>
     page.evaluate((s) => {
       const e = document.querySelector(s);
-      return e.hasAttribute('data-fd-masked') && getComputedStyle(e).filter === 'contrast(0)';
+      return e.hasAttribute('data-fd-masked') && getComputedStyle(e).filter.startsWith('contrast(0)');
     }, sel);
 
   // 1. Défilement : ce qui est hors de la fenêtre est déjà masqué
@@ -66,7 +66,7 @@ const os = require('os');
     scrollTo(0, document.documentElement.scrollHeight);
     const e = document.querySelector('#fin');
     const r = e.getBoundingClientRect();
-    return r.top < innerHeight && getComputedStyle(e).filter === 'contrast(0)';
+    return r.top < innerHeight && getComputedStyle(e).filter.startsWith('contrast(0)');
   });
   ok(atOnce, 'défilement rapide : la donnée arrive à l’écran déjà masquée, sans image de retard');
   ok(
@@ -99,7 +99,7 @@ const os = require('os');
     return {
       over: top === p,
       net: getComputedStyle(p).filter === 'none' && !p.closest('[data-fd-masked]'),
-      under: getComputedStyle(document.querySelector('#haut')).filter === 'contrast(0)',
+      under: getComputedStyle(document.querySelector('#haut')).filter.startsWith('contrast(0)'),
     };
   });
   ok(

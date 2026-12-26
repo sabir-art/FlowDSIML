@@ -9,7 +9,7 @@ import { scanNodes } from '@/lib/scan';
 import { COVER_ATTR, coverCss } from '@/lib/liveCover';
 import type { RecordingStatus, VideoBarRequest } from '@/lib/messages';
 import { MAX_MS, WARN_MS, elapsed, timer } from '@/lib/video';
-import { barCount, lang, strings } from '@/lib/i18n';
+import { barCount, lang, strings, tr } from '@/lib/i18n';
 import {
   BAR_CSS,
   CARD_CSS,
@@ -152,6 +152,9 @@ export default defineContentScript({
     sampling = requestAnimationFrame(loop);
     const flushTimer = setInterval(flush, 400);
 
+    /** Pastille « n masquées » de la barre (posée plus bas, quand la barre existe). */
+    let paintMasked: (n: number) => void = () => undefined;
+
     function maskNow() {
       const next = new Set<Element>();
       const ranges: Range[] = [];
@@ -211,6 +214,7 @@ export default defineContentScript({
       }
       sample();
       const count = found.size;
+      if (LIVE) paintMasked(count);
       if (count > maxZones) {
         maxZones = count;
         void send({ type: 'fd:video-blurs', count: maxZones });
@@ -258,6 +262,8 @@ export default defineContentScript({
         /* Erreur : classe commune .fdb-err (BAR_CSS), avec son icône */
         .alert-allow{margin-left:8px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
         .alert-allow:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+        /* Fenêtre étroite : la pastille « n masquées » s'efface avec les libellés secondaires */
+        .bar.fit-1 .msk{display:none}
         [hidden]{display:none!important}
       </style>
       <div class="toast" role="status" hidden></div>
@@ -268,6 +274,7 @@ export default defineContentScript({
         paused: { long: s.barPausedVideo, short: s.barPausedVideoShort },
         name: s.barVideo,
         middle: `<span class="note clk"></span>
+          <span class="note msk" role="img" hidden></span>
           <button type="button" class="mic" aria-pressed="true" hidden></button>
           <button type="button" class="tab-audio" aria-pressed="true" hidden></button>
           ${CAM_BUTTON}`,
@@ -294,6 +301,18 @@ export default defineContentScript({
     timeEl.setAttribute('aria-label', s.timerLabel.replace('{{t}}', timer(0)));
     const clk = $<HTMLSpanElement>('.clk');
     clk.textContent = barCount('clicks', 0);
+    // « Masquer en direct » : nombre de données masquées dans la page. Le repère est dans la barre, jamais dans
+    // la page (elle est filmée) ; absent tant que rien n'est masqué.
+    const msk = $<HTMLSpanElement>('.msk');
+    let maskedShown = -1;
+    paintMasked = (n) => {
+      if (n === maskedShown) return;
+      maskedShown = n;
+      msk.hidden = n < 1;
+      msk.textContent = tr('barMasked', { n }, n);
+      msk.setAttribute('aria-label', tr('barMaskedLabel', { n }, n));
+    };
+    if (LIVE) paintMasked(tracked.size);
     const micBtn = $<HTMLButtonElement>('.mic');
     const paintMic = (on: boolean) => {
       micBtn.setAttribute('aria-pressed', String(on));

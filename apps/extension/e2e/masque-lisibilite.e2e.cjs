@@ -259,6 +259,7 @@ const OUTILS = () => {
         }
         return {
           ecart: clair - sombre,
+          gris: dedans[0],
           ressemblance: correlation(
             gris(c, { ...geo.net, ...taille }),
             gris(c, { ...geo.masque, ...taille }),
@@ -286,8 +287,8 @@ const OUTILS = () => {
   }
   for (const m of direct) {
     ok(
-      m.ecart === 0,
-      `masquage en direct, texte de ${m.px} px : aplat uni (écart entre pixels : ${m.ecart})`,
+      m.ecart === 0 && m.gris === 143,
+      `masquage en direct, texte de ${m.px} px : aplat uni, du gris des masques (écart entre pixels : ${m.ecart}, gris ${m.gris})`,
     );
     ok(
       Math.abs(m.ressemblance) <= RESSEMBLANCE,

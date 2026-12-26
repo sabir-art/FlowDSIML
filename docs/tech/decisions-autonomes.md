@@ -4678,3 +4678,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   `lib/liveCover.test.ts`.
 - Décidé seul : garder la règle de secours de la barre ; ne pas retirer la feuille de l'utilisateur à l'arrêt
   (elle ne vise que l'attribut, retiré à l'arrêt).
+
+## Extension 0.4.18 : demandes de l'UX sur le masquage en direct (26/12, lot du chef)
+
+- Rectangle au gris des autres masques (#8f8f8f, mesuré dans l'image de l'onglet), coins droits, débord de 2 px
+  (`lib/liveCover.ts`). Pastille « n masquées » dans la barre vidéo (nom accessible « n zones masquées en
+  direct »). Textes de l'UX repris mot pour mot ; quatre clés de texte mortes retirées.
+- Décidé seul : la pastille compte toutes les données masquées de la page, pas seulement celles à l'écran ; elle
+  s'efface au premier cran de repli de la barre en fenêtre étroite ; le gris exact s'obtient par un facteur de
+  luminosité après le contraste à zéro.
+- Tests alignés sur les nouveaux textes : `e2e/popup.e2e.cjs`, `e2e/video.e2e.cjs`, `e2e/video-revue.e2e.cjs`.
