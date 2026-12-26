@@ -110,7 +110,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   );
   const s2 = published.steps.find((s) => s.id === 's2');
   ok(
-    s2.image.url === 'assets/s2-m2.webp' && !s2.options?.crop,
+    s2.image.url === 'assets/s2-m3.webp' && !s2.options?.crop,
     'étape masquée, sans recadrage : seul le nom de son image masquée change',
   );
   ok(s1.options?.crop?.x === 0.5, 'le brouillon garde l’original et son recadrage');

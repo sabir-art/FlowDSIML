@@ -6,43 +6,20 @@ import { Menu } from '../../components/Menu';
 import { useToast } from '../../components/Toast';
 import { FileDropzone } from '../../components/FileDropzone';
 import { DropBlock } from '../../components/DropBlock';
+import { MaskPreview } from './MaskPreview';
 import type { DemoEditor } from './useDemoEditor';
 import {
   BA_LABEL_MAX,
   BA_NOTE_MAX,
   asBeforeAfter,
   asMasks,
-  maskCss,
   type BeforeAfterConfig,
-  type MaskRect,
   type StepRow,
 } from './types';
 
 /** Taille maximale d'une image importée pour un Avant / Après (spec §3). */
 const MAX_BYTES = 10 * 1024 * 1024;
 const TYPES = ['image/png', 'image/jpeg', 'image/webp'];
-
-function Masks({ list, ratio }: { list: MaskRect[]; ratio: number }) {
-  return (
-    <>
-      {list.map((b, i) => (
-        <span
-          key={i}
-          className={`canvas-blur${b.style === 'solid' ? ' canvas-blur--solid' : b.style === 'pixels' ? ' canvas-blur--pixels' : ''}`}
-          style={{
-            left: `${b.x * 100}%`,
-            top: `${b.y * 100}%`,
-            width: `${b.w * 100}%`,
-            height: `${b.h * 100}%`,
-            ...maskCss(b, ratio),
-            ...(b.style === 'solid' ? { background: b.color } : {}),
-          }}
-          aria-hidden="true"
-        />
-      ))}
-    </>
-  );
-}
 
 /**
  * L17-02 : canevas d'une étape Avant / Après (aperçu côte à côte, étiquettes au-dessus, note en bas).
@@ -110,7 +87,7 @@ export function BeforeAfterCanvas({
           url ? (
             <div className="ba-shot" style={{ '--ratio': String(w / h) } as CSSProperties}>
               <img src={url} alt="" />
-              <Masks list={masks} ratio={w / h} />
+              {masks.length > 0 && <MaskPreview url={url} masks={masks} />}
             </div>
           ) : readOnly ? (
             <span className="ba-missing">

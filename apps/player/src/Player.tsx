@@ -68,7 +68,6 @@ import {
   tabsAt,
   type BranchMemory,
   quizAnswerPayload,
-  maskStyle,
 } from './logic';
 import type { ComponentChildren } from 'preact';
 import { Checklist } from './Checklist';
@@ -76,6 +75,7 @@ import { BeforeAfterStep } from './BeforeAfter';
 import { useMedia } from './useMedia';
 import { VideoStep } from './VideoStep';
 import { LazyHtmlStep, loadHtmlStep } from './LazyHtmlStep';
+import { Masks } from './Masks';
 import { GuideBubble, GuidePill, ring } from './SandboxGuide';
 import { advance, GUIDE_START, guideKey, guidePath, guideView, readGuide, type GuideState } from './guide';
 import { InfoDialog } from './InfoDialog';
@@ -2274,22 +2274,13 @@ function ImageStep({
             <span key={`l${i}`} class="p-layer" role="img" aria-label={l.alt} style={boxStyle(l)} />
           ) : null,
         )}
-        {step.blurs.map((b, i) => (
-          <div
-            key={i}
-            class={`p-blur${b.style === 'solid' ? ' p-blur--solid' : b.style === 'pixels' ? ' p-blur--pixels' : ''}`}
-            style={{
-              left: `${b.x * 100}%`,
-              top: `${b.y * 100}%`,
-              width: `${b.w * 100}%`,
-              height: `${b.h * 100}%`,
-              ...maskStyle(b, img.width / img.height),
-              ...(b.style === 'solid' ? { background: b.color } : {}),
-            }}
-          >
-            {b.style === 'solid' && b.text ? <span>{b.text}</span> : null}
-          </div>
-        ))}
+        <Masks
+          url={img.url}
+          masks={step.blurs}
+          ratio={shown.width / shown.height}
+          options={step.options}
+          moving={!!(scroll && fp && playing)}
+        />
       </div>
       {freeOn && at && (
         <div
