@@ -876,3 +876,110 @@ rapport sont lus. Pas de mode Sandbox ni vidéo, pas de vrai lecteur.
 JSX/TSX/MDX file… ») et « Using ESM » (titre d'encadré « Using ESM-only packages »). Cause : le motif « mot à
 majuscule suivi d'un mot tout en capitales » de `packages/core/src/pii.ts`, dont la liste de sigles ne contient
 ni JSX ni ESM. Ce fichier est hors du périmètre de l'extension : signalé au chef, non corrigé ici.
+
+**Passage sur la 0.4.11 (26 décembre).** Mêmes trois sites publics, mêmes gestes, captures d'écran et copie HTML,
+sans aucun compte. Construction de tests de la 0.4.11, qui embarque la détection des noms corrigée dans
+l'application. Seuls les chiffres du rapport sont lus, les images de ce passage ne sont pas regardées.
+
+| Site            | Captures d'écran           | Copie HTML                                                           |
+| --------------- | -------------------------- | -------------------------------------------------------------------- |
+| Tableau de bord | 5 étapes sur 5 gestes      | 5 pages, 53 données remplacées, copie fixe fidèle à 99,3 %           |
+| Boutique        | 4 étapes sur 4 gestes faits | 4 pages, scripts gardés pour 2 pages sur 4, copie fixe fidèle à 100 % |
+| Documentation   | 4 étapes sur 4 gestes faits | 5 pages, toutes vivantes, copie fixe fidèle à 100 %                  |
+
+- Aucun écart avec le passage précédent sur ce qui était juste : aucun clic perdu, tous les envois aboutissent, aucun
+  message d'erreur, aucune erreur dans les pages.
+- Un écart voulu : sur la documentation, **0 donnée personnelle** repérée, contre 4 fausses détections (« Any JSX »,
+  « Using ESM »…) au passage précédent. Sans donnée repérée, l'envoi des captures d'écran part seul, comme prévu.
+- Deux chiffres ont bougé sans que j'en aie cherché la cause : sur la documentation, les 5 pages sont maintenant
+  vivantes (3 sur 5 avant) ; à la relecture des pages vivantes, moins de requêtes sortent vers le site d'origine
+  (tableau de bord : 10 contre 145 ; documentation : 64 contre 233 ; boutique : 48, inchangé). La fidélité de la
+  copie vivante du tableau de bord reste à 84,9 % (84,1 % avant).
+- Ces requêtes venaient du banc, pas du lecteur : il rejouait la page vivante sans sa coque. Le lecteur et le
+  contrôle de l'éditeur passent par `buildLiveHost`, qui porte la règle arrêtant ce que le code du site demande à
+  son site en tournant (scripts chargés à la demande, images posées après coup). Le banc fait maintenant comme
+  eux, et compte à part les demandes arrêtées par cette règle. Refait sur les trois sites : **aucune requête ne
+  sort** (tableau de bord : 10 demandes arrêtées ; boutique : 72 ; documentation : 40). Fidélité de la page vivante
+  rejouée ainsi : 86,6 %, 100 % et 99,5 %. L'option `SORTIES=fichier.json` du banc garde le détail (adresse, type,
+  initiateur, arrêtée ou non).
+- Tableau de bord, page vivante à 86,6 % : ce chiffre trompe, la page vivante rejouée est **blanche** (le fond
+  blanc ressemble à la page). Dans le lecteur, une page vivante vide est remplacée par la copie fixe (99,3 %) : le
+  visiteur voit donc la bonne page, mais figée. Cause : le site charge ses pages par des imports à la demande
+  écrits entre accents graves (`` import(`./route.js`) ``), que ni la capture de l'extension ni le lecteur ne
+  reconnaissent (ils n'acceptent que les guillemets). La capture n'embarque que 13 modules sur 80.
+- Essai fait, non livré : en reconnaissant ces imports à la capture, les 80 modules sont embarqués (2 Mo, aucun
+  manquant). Mais le lecteur ne sait pas encore les relier : l'application affiche alors sa propre page d'erreur
+  (« 500 »), ce qui est pire qu'une page blanche remplacée par la copie fixe. La correction de la capture attend
+  donc celle du lecteur (diagnostic transmis au dev principal). Sur ce site, de toute façon, les modules contiennent
+  les données d'exemple (noms, adresses) : la règle existante garde la copie fixe tant qu'elles sont remplacées.
+- À retenir pour les passages d'avant : leurs chiffres de pages vivantes étaient plus favorables que le lecteur
+  quand un site laissait charger ses fichiers ; ceux-ci sont ceux d'un visiteur.
+- Les deux gestes que le script ne sait pas faire restent non faits (« Sneakers », « Configuration » en captures
+  d'écran) : limites du script, pas de l'extension.
+- Non joué sur de vrais sites : la vidéo, et les pannes du passage « tout va mal » (elles se jouent contre le faux
+  serveur).
+
+**Suite du 26 décembre : gestes aboutis, vidéo au banc.** Aucun code de l'extension ne change (toujours 0.4.11).
+
+- Les deux gestes que le script ne savait pas faire aboutissent :
+  - boutique, « Sneakers » : le panier s'ouvre dans un volet qui recouvre le menu ; le script le referme d'abord
+    (Échap), comme une personne ;
+  - documentation, « Configuration » : déplier « Guides » replie la catégorie où se trouve ce lien dans le menu ;
+    le script suit le lien « Next » de bas de page, qui mène à la même page.
+- Rejoué sur ces deux sites : 5 étapes sur 5 gestes en captures d'écran, sur chacun ; aucun clic perdu, envois
+  aboutis. Copie HTML : 5 pages sur chacun, copie fixe fidèle à 100 %, page vivante à 100 % (boutique) et 99,5 %
+  (documentation), aucune requête vers le site d'origine.
+- Vidéo sur le tableau de bord (faux flux vidéo des tests, sans compte, sans micro) : l'enregistrement démarre, la
+  pause et la reprise marchent, les 5 gestes donnent 5 repères, la vidéo est gardée (6,7 s). **Flou des données
+  visibles dès le début : 6 données suivies dès le début de la vidéo**, ce qui correspond aux 6 adresses e-mail
+  affichées à l'ouverture de la page ; 48 données suivies en tout sur l'enregistrement (les tableaux ouverts
+  ensuite). Le banc rapporte maintenant ces deux nombres.
+- Limites : le faux flux n'est pas une vraie image de l'onglet, donc le flou lui-même n'est pas regardé à l'image
+  (seul le suivi des positions est mesuré) ; je n'ai pas vérifié une par une que les 48 données sont de vraies
+  données personnelles.
+
+**0.4.12 : imports à la demande écrits entre accents graves (26 décembre).** Le dev principal a fait la part du
+lecteur (branche `claude/dev-mvp`, pas encore sur `main` au moment de cet essai). Essayé avec son lecteur en local
+et une capture de l'extension corrigée, sur le tableau de bord :
+
+- la capture embarque 80 modules au lieu de 13 (2 Mo, aucun manquant) ;
+- l'enregistrement brut, rejoué dans la coque du lecteur, affiche le tableau de bord vivant (image regardée : menu,
+  cartes de chiffres, graphique, liste des ventes), sans page d'erreur ; les seules demandes refusées sont les
+  images d'avatar du site, arrêtées par la règle de la coque ;
+- mais l'extension n'envoie pas cette page vivante : les 5 étapes partent avec la marque « page vivante non
+  envoyée », parce que le code du site contient ses données d'exemple (noms, adresses), qui sont remplacées. C'est
+  la règle existante (`lib/liveMasked.ts`), non modifiée : le visiteur voit la copie fixe, sauf si l'auteur choisit
+  de garder ces données à l'écran de vérification.
+
+Le gain de la 0.4.12 est donc pour les sites récents dont le code ne contient pas de données personnelles. À
+intégrer avec ou après la part du lecteur : seule, la capture corrigée ferait démarrer l'application sur sa page
+d'erreur. Non rejoué : les deux autres sites (ils n'utilisent pas cette écriture), et un site récent sans données
+personnelles dans son code.
+
+**Mesure du gain de la 0.4.12 sur d'autres sites publics récents (26 décembre).** Demande du chef : un site qui
+charge ses pages à la demande, sans données personnelles dans son code, sans compte. Sept sites essayés (première
+page seulement), capture de l'extension avant et après la correction, rejouée dans la coque du lecteur du dev
+principal. Chiffres seuls, rien de ces sites n'est gardé.
+
+| Site (famille)                         | Modules avant | Modules après | Page vivante rejouée                                |
+| -------------------------------------- | ------------- | ------------- | --------------------------------------------------- |
+| Tableau de bord (application Vite)     | 13            | 80            | blanche avant, complète après                       |
+| Documentation d'un outil (VitePress)   | 3             | 12            | 6 % des mots, avant comme après                     |
+| Autre documentation (VitePress)        | non mesuré    | 10            | 3 % des mots après                                  |
+| Documentation d'un cadre (Nuxt)        | 0             | 191 (4,6 Mo)  | 9 % puis 10 % des mots                              |
+| Bibliothèque de composants (Vite, SSG) | 87            | 198           | blanche, avant comme après ; 1 177 modules écartés  |
+| Documentation (SvelteKit)              | non mesuré    | 0             | texte complet (page écrite par le serveur), figée   |
+| Bibliothèque de composants (Vite, SPA) | aucun         | aucun         | pas d'enregistrement vivant du tout, avant ou après |
+
+- **Le gain n'est constaté que sur le tableau de bord.** Les autres sites échouent pour d'autres raisons, hors de
+  cette correction : adresse de chargement calculée par le code (VitePress), lancement depuis un script que la
+  capture ne suit pas (SvelteKit), erreurs de l'application à la relecture (Nuxt), aucun enregistrement vivant
+  (cause non cherchée). Dans ces cas, le lecteur garde la copie fixe.
+- **Aucune dégradation constatée**, mais un coût : l'enregistrement grossit (jusqu'à 4,6 Mo de modules pour une
+  page), et sur un très gros site la limite de 200 scripts par page est atteinte.
+- Précaution ajoutée, avec son test : la capture prend d'abord tout ce qu'il faut pour démarrer (imports
+  statiques), puis les morceaux chargés à la demande avec la place qui reste. La limite n'écarte plus le démarrage
+  au profit de pages jamais ouvertes.
+- Limites de la mesure : une seule page par site, sans clic dans la page rejouée ; le nombre de mots du site est
+  peu fiable sur une application qui s'affiche après coup ; le lecteur utilisé est celui de la branche du dev
+  principal, pas encore sur `main`.

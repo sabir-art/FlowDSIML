@@ -4543,3 +4543,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   n'est pas montré pour une Démo HTML ni un Sandbox : l'extension crée ces démos et a son propre titre. « Retour » garde le titre écrit,
   fermer la fenêtre l'efface.
 - CR-03 : même règle dans Analytics de l'espace quand une seule démo est choisie (accord UX). « Toutes les démos » garde l'écart.
+## Extension 0.4.12 : imports à la demande entre accents graves (26/12)
+
+- La capture HTML suit aussi les imports écrits `` import(`./route.js`) `` (minifieurs récents), pas un gabarit
+  à compléter (`${…}`). Constaté sur un tableau de bord public : 13 modules embarqués sur 80, page vivante blanche.
+- Décidé seul : ne pas livrer cette correction avant la part du lecteur (seule, elle faisait démarrer
+  l'application sur sa page d'erreur) ; ne pas toucher à la règle qui garde la copie fixe quand le code du site
+  contient des données personnelles remplacées.
+- Décidé seul : deux passes à la capture des modules (ceux du démarrage d'abord, ceux chargés à la demande
+  ensuite), pour que la limite de 200 scripts n'écarte jamais le démarrage.
+- Test : `lib/liveCapture.test.ts`. Mesure : `docs/tech/extension-vrais-sites.md`.

@@ -62,7 +62,10 @@ module.exports = ({ clic, pause }) => {
           p.getByRole('button', { name: 'Add to bag', exact: true }).first(),
         ),
         clic('bouton du panier, en haut', (p) => p.getByRole('button', { name: /view bag/i }).first()),
-        clic('catégorie « Sneakers »', 'a[href$="/categories/sneakers"]', { nav: true }),
+        // Le panier s'ouvre dans un volet qui recouvre le menu : Échap le referme, comme le ferait une personne
+        clicApresEchap('catégorie « Sneakers », panier refermé', 'a[href$="/categories/sneakers"]', {
+          nav: true,
+        }),
       ],
     },
     // ── Documentation : menu latéral repliable, onglets de commandes, blocs de code, table des matières ──
@@ -81,7 +84,13 @@ module.exports = ({ clic, pause }) => {
         clic('catégorie « Guides » du menu latéral (déplier)', (p) =>
           p.getByRole('button', { name: /expand sidebar category 'guides'/i }).first(),
         ),
-        clic('menu latéral « Configuration »', 'a[href="/docs/configuration"]', { nav: true }),
+        // Déplier « Guides » replie la catégorie où se trouve « Configuration » dans le menu : le lien du menu
+        // n'est plus atteignable. On suit donc le lien « Next » en bas de page, qui mène à la même page
+        clic(
+          'lien « Next » en bas de page (vers « Configuration »)',
+          (p) => p.locator('a.pagination-nav__link--next[href="/docs/configuration"]').first(),
+          { nav: true },
+        ),
         clic('entrée de la table des matières', '.table-of-contents a >> nth=1'),
       ],
     },

@@ -110,3 +110,25 @@ Le client n'a pas encore publié la 0.3.6 : la version n'est pas montée. Correc
 autres éléments visibles (boîte, libellé). Option (b) du 09/12 : enregistrer cette liste à la capture (extension,
 stockage, manifeste), puis l'ouvrir à l'agent. Impact : l'agent ne peut pas ajouter une bulle ailleurs sur une capture
 image ; il donne les étapes en texte.
+
+## Page vivante des sites VitePress, SvelteKit et Nuxt : pas de lot ouvert (décision du chef, 2026-12-26)
+
+Constat : sur ces sites, l'enregistrement vivant d'une capture HTML ne redémarre pas dans le lecteur, même avec
+l'extension 0.4.12. Le lecteur montre alors la copie fixe de la page : le visiteur voit la page, sans ses animations
+ni ses menus vivants.
+
+Mesure du 26 décembre (sept sites publics, première page, détail dans `docs/tech/extension-vrais-sites.md`) :
+
+| Famille                         | Modules capturés (avant, après 0.4.12) | Page vivante rejouée               | Cause                                         |
+| ------------------------------- | -------------------------------------- | ---------------------------------- | --------------------------------------------- |
+| Application Vite (tableau)      | 13, puis 80                            | blanche, puis complète             | réglée par la 0.4.12                          |
+| VitePress (deux documentations) | 3, puis 12 ; 10 sur la seconde         | 6 % et 3 % des mots                | adresse de chargement calculée par le code    |
+| SvelteKit                       | 0                                      | figée                              | lancement depuis un script que rien ne suit   |
+| Nuxt                            | 0, puis 191 (4,6 Mo)                   | 9 %, puis 10 % des mots            | erreurs de l'application à la relecture       |
+| Très grosse bibliothèque (Vite) | 87, puis 198 (1 177 écartés)           | blanche                            | limite de 200 scripts par page                |
+| Bibliothèque en page unique     | aucun                                  | pas d'enregistrement vivant        | non cherchée                                  |
+
+Impact : faible. La copie fixe protège le visiteur dans tous ces cas, et aucune dégradation n'est constatée.
+
+Décision : on garde la 0.4.12 telle quelle et on n'ouvre pas de lot VitePress ou SvelteKit. Le gain est incertain,
+pour un coût de chaque côté (extension et lecteur). À rouvrir si un client capture souvent ce type de site.
