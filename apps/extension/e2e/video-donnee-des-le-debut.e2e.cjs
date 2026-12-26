@@ -7,6 +7,8 @@
  * Même défaut après une pause (donnée relevée pendant la pause).
  *  1. Page fixe, donnée visible avant le début : à « Terminer », la vidéo gardée la suit dès le début.
  *  2. Donnée apparue pendant une pause : suivie dès la reprise.
+ *  3. Avec « Masquer en direct » : la donnée est masquée dans la page ET suivie dès le début.
+ *  4. Onglet passé en arrière-plan puis revenu : la donnée apparue entre-temps est suivie au retour.
  * Faux flux des tests, rien n'est envoyé. Le test sert lui-même son site (port libre choisi au lancement).
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
@@ -64,7 +66,9 @@ const suivies = (popup) =>
       }),
   );
 
-async function jouer(avecPause) {
+/** `cas` : 'fixe', 'pause', 'direct' (« Masquer en direct » activé) ou 'arriere-plan'. */
+async function jouer(cas) {
+  const avecPause = cas === 'pause';
   const ext = path.resolve(__dirname, '../.output/chrome-mv3');
   const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-ext-')), {
     headless: true,
@@ -93,8 +97,9 @@ async function jouer(avecPause) {
         tabId: a.tabId,
         mode: 'video',
         streamId: 'fd-e2e-faux-flux',
+        liveMask: a.direct,
       }),
-    { WS, tabId },
+    { WS, tabId, direct: cas === 'direct' },
   );
   await page.bringToFront();
   const status = () => popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:status' }));
@@ -115,19 +120,48 @@ async function jouer(avecPause) {
     await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:pause' }));
     await page.waitForTimeout(3500);
   }
+  // « Masquer en direct » : la donnée est couverte dans la page elle-même pendant l'enregistrement
+  const masquee =
+    cas === 'direct' &&
+    (await page.evaluate(
+      () =>
+        document.querySelectorAll('[data-fd-mask]').length +
+          (globalThis.CSS?.highlights?.get('fd-mask')?.size ?? 0) >
+        0,
+    ));
+  if (cas === 'arriere-plan') {
+    // Un autre onglet passe devant ; une donnée apparaît dans l'onglet filmé ; puis on y revient
+    await popup.bringToFront();
+    await page.evaluate(() => {
+      document.querySelector('#plus').textContent = 'Suivi : ines.durand@atelier.example';
+    });
+    await popup.waitForTimeout(2500);
+    await page.bringToFront();
+    await page.waitForTimeout(3000);
+  }
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
   await until(async () => (await suivies(popup)) !== null, 15000);
   const vues = (await suivies(popup)) ?? [];
   const dit = JSON.stringify(vues);
-  if (!avecPause)
+  if (cas === 'fixe')
     ok(
       vues.length === 1 && vues[0].debut !== null && vues[0].debut <= 1500,
       `1. page fixe : la donnée visible avant le début est suivie dès le début de la vidéo — vu : ${dit}`,
     );
-  else
+  if (cas === 'pause')
     ok(
       vues.length === 2 && vues.every((v) => v.debut !== null),
       `2. la donnée apparue pendant une pause est suivie dès la reprise — vu : ${dit}`,
+    );
+  if (cas === 'direct')
+    ok(
+      masquee && vues.length === 1 && vues[0].debut !== null && vues[0].debut <= 1500,
+      `3. « Masquer en direct » : masquée dans la page (${masquee}) et suivie dès le début — vu : ${dit}`,
+    );
+  if (cas === 'arriere-plan')
+    ok(
+      vues.length === 2 && vues.every((v) => v.debut !== null),
+      `4. onglet en arrière-plan puis revenu : les deux données sont suivies — vu : ${dit}`,
     );
   await ctx.close();
 }
@@ -135,8 +169,7 @@ async function jouer(avecPause) {
 site.listen(0, async () => {
   SITE = `http://localhost:${site.address().port}`;
   try {
-    await jouer(false);
-    await jouer(true);
+    for (const cas of ['fixe', 'pause', 'direct', 'arriere-plan']) await jouer(cas);
   } catch (e) {
     console.error(e);
     process.exitCode = 1;

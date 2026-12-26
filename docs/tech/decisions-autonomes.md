@@ -4315,7 +4315,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Défaut de confidentialité trouvé au passage, antérieur au lot : en vidéo, une donnée déjà à l'écran au début (ou
   apparue pendant une pause) n'était pas suivie tant que la page ne bougeait pas, donc pas proposée au flou. La
   page ne tient maintenant un relevé pour transmis que si le service l'a gardé. Test :
-  `e2e/video-donnee-des-le-debut.e2e.cjs`.
+  `e2e/video-donnee-des-le-debut.e2e.cjs` (page fixe, pause, « Masquer en direct », onglet en arrière-plan).
+  D'après l'historique : au démarrage, le défaut existe depuis la 0.3.2 (26/11, arrivée du décompte de 3 s, pendant
+  lequel l'enregistrement est en pause) ; après une pause, depuis la 0.2.0 au moins (début de l'historique lisible).
 - Lot (c), selon la spec : « Retirer » une capture (`entrypoints/review/retirer.ts`), limite d'étapes connue avant
   l'envoi (`lib/stepLimit.ts`, lue dans l'offre de l'espace ; illisible : aucun contrôle, le serveur garde le dernier
   mot), étape trop lourde nommée. Décidé seul : pas de « Retirer » en capture guidée (chaque capture remplit l'étape
