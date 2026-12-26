@@ -1,7 +1,7 @@
 /**
  * Revue de sécurité du 24/12 (docs/tech/extension-securite.md), deux constats corrigés.
  * S1, navigateur partagé : une capture gardée et pas encore envoyée restait proposée à la personne suivante
- *     qui se connectait à l'extension, avec ses images non floutées à l'écran de vérification.
+ *     qui se connectait à l'extension, avec ses images non masquées à l'écran de vérification.
  *  1. Autre compte connecté : pas de carte « capture non envoyée », et l'écran de vérification ouvert à la
  *     main ne montre aucune capture.
  *  2. Le premier compte reconnecté retrouve sa capture.

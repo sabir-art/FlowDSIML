@@ -294,7 +294,7 @@ export const fr = {
   demoTitle: 'Titre de la démo',
   demoTitlePlaceholder: 'Ex. : Créer un projet',
   start: 'Démarrer la capture',
-  hint: "Chaque clic dans l'onglet courant crée une étape (capture d'écran + hotspot). Rien n'est envoyé avant la fin : vous vérifiez alors les données personnelles détectées, floutées dans l'image avant l'envoi.",
+  hint: "Chaque clic dans l'onglet courant crée une étape (capture d'écran + hotspot). Rien n'est envoyé avant la fin : vous vérifiez alors les données personnelles détectées, masquées dans l'image avant l'envoi.",
   signOut: 'Se déconnecter',
   recording: 'Capture en cours',
   paused: 'Capture en pause',
@@ -473,8 +473,8 @@ export const fr = {
   newStep: 'Nouvelle étape',
   // « Ajouter à une démo » depuis le popup : destination et bouton de la vérification des captures
   appendDest: 'Destination : ajout à «\u00a0{{demo}}\u00a0», à la fin',
-  appendSend_one: 'Flouter et ajouter {{count}} étape',
-  appendSend_other: 'Flouter et ajouter {{count}} étapes',
+  appendSend_one: 'Masquer et ajouter {{count}} étape',
+  appendSend_other: 'Masquer et ajouter {{count}} étapes',
   // A8 : capture HTML
   typeHtml: 'Capture HTML',
   typeHtmlHelp: 'Page reproduite et modifiable',
@@ -513,7 +513,7 @@ export const fr = {
   hrTitle: 'Vérification de la capture HTML',
   hrPages: 'Pages capturées',
   hrHelp:
-    'Pages protégées : champs vidés, données personnelles remplacées par «\u00a0Xxxxxx\u00a0» et floutées. Rien n’est envoyé avant «\u00a0Envoyer\u00a0».',
+    'Pages protégées : champs vidés, données personnelles remplacées par «\u00a0Xxxxxx\u00a0» et masquées. Rien n’est envoyé avant «\u00a0Envoyer\u00a0».',
   hrType: 'Type de démo',
   hrGuided: 'Démo HTML',
   hrGuidedHelp: 'Une étape par page, dans l’ordre de la capture',

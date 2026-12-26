@@ -4858,3 +4858,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   en ligne garde l'ancienne forme, que le lecteur lit toujours. Contrôle côté navigateur, comme avant.
 - Décidé seul : ces démos ne sont pas ajoutées à « Données à mettre à jour ». Presque toute démo HTML y serait : au chef de dire.
 - Tests : `publication_sobre.test.sql`, `publication-reduite.e2e.cjs` (démo intégrée sur trois sites fictifs), `logic.test.ts`.
+
+## Extension 0.4.22 : un seul mot, « masquer » (26/12, lot du chef, textes de l'UX)
+
+- Textes affichés de la vérification des captures d'écran et de deux aides : « flouter » devient « masquer »,
+  mot pour mot selon `docs/ux/specs/extension-echecs.md` (section « Vocabulaire « masquer » dans l'extension »).
+  Les noms de clés et les commentaires gardent « blur ».
+- Tests alignés sur les nouveaux textes (libellés attendus seulement), fiche de vérification mise à jour.
+- Banc hors CI `e2e/banc/direct-vrais-sites.cjs` : « Masquer en direct » mesuré sur huit pages publiques
+  (chiffres dans `docs/tech/extension-vrais-sites.md`).

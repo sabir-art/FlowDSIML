@@ -11,7 +11,7 @@
  *  6. dernière erreur du service en anglais, lue à l'ouverture du popup : phrase française ;
  *  7. vérification des captures : le serveur refuse l'envoi faute de droits (message en anglais) : la phrase
  *     française dit la cause (docs/ux/specs/extension-echecs.md, D3 ; avant : « L'envoi a échoué. Réessayez. »,
- *     faux puisque réessayer n'y change rien), icône circle-alert, role=alert, « Flouter et envoyer » redevient
+ *     faux puisque réessayer n'y change rien), icône circle-alert, role=alert, « Masquer et envoyer » redevient
  *     disponible, les captures restent.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */

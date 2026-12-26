@@ -208,8 +208,8 @@ const ok = (c, l) => {
     );
     await p.locator('.vd-cutnote').scrollIntoViewIfNeeded();
     await axe(p, '.ed-tool', 'panneau');
-    // Ligne Pauses : des boutons dans une réglette, écart d'avant ce lot (docs/tech/dettes.md, 26/12)
-    await axe(p, '.vd-tl', 'frise, hors ligne Pauses', '.vd-track');
+    // Lignes Pauses et Sous-titres : des boutons dans une ligne annoncée comme une image, écart d'avant ce lot (docs/tech/dettes.md, 26/12)
+    await axe(p, '.vd-tl', 'frise, hors lignes Pauses et Sous-titres', '.vd-track, .vd-subtrack');
     await photo(p, 'enregistree');
 
     await etape(p, 'vid-2');
@@ -300,6 +300,9 @@ const ok = (c, l) => {
       },
     });
     Object.assign(demo, { status: 'published', current_version_id: 'v-ancienne' });
+    // Son fichier, avec le passage coupé, sous le nom d'avant
+    const avant = `published/${DEMO}/assets/vid-1-v.webm`;
+    state.storage[avant] = { data: VIDEO, type: 'video/webm' };
     await p.goto(`${APP}/#/demos/${DEMO}/edit`);
     const bandeau = p.locator('.publish-crop');
     await bandeau.waitFor();
@@ -313,6 +316,8 @@ const ok = (c, l) => {
     await p.waitForSelector('.canvas-frame img');
     await p.waitForTimeout(800);
     ok((await bandeau.count()) === 0, 'republiée : plus de bandeau');
+    const vu = await couleurs(p, state.storage[avant].data);
+    ok(vu === 'vert puis bleu', `fichier déjà en ligne sous son nom d’avant : remplacé (${vu})`);
     await p.context().close();
   }
 

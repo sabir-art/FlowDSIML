@@ -220,6 +220,9 @@ function avecDescription(jpeg) {
   const fichiers = () => Object.entries(state.storage).filter(([k]) => k.startsWith(`published/${DEMO}/`));
   const etape = (m, id) => m.steps.find((s) => s.id === id);
 
+  // Fichier déjà en ligne sous son nom d'avant
+  const avantUrl = `published/${DEMO}/assets/${s1.id}.webp`;
+  state.storage[avantUrl] = { data: photo, type: 'image/jpeg' };
   const un = await publie();
   const restes = fichiers()
     .filter(([, f]) => contient(f, REPERE))
@@ -230,6 +233,11 @@ function avecDescription(jpeg) {
   ok(
     /-c1\.webp$/.test(url) && !!image && url === etape(un.base, s1.id).image.url,
     `image publiée sous son nom à jour, en ligne et dans la version gardée (${url})`,
+  );
+  ok(
+    !contient(state.storage[avantUrl], REPERE) &&
+      !state.storage[`published/${DEMO}/${etape(un.enLigne, s2.id).image.url.replace('-c1', '')}`],
+    'nom d’avant : remplacé s’il était en ligne, jamais ajouté',
   );
   ok(!!image && (await taille(image)) === '200 × 320, haut rouge', 'image publiée : même sens, même taille');
   const capture = state.storage[`published/${DEMO}/${etape(un.enLigne, s2.id).image.url}`];

@@ -2,7 +2,7 @@
  * D5 et D22 (16/12) : l'extension est en français seul. Navigateur réglé en anglais (en-US, langue et
  * paramètres régionaux) : le popup, la vérification des captures et la vérification HTML s'affichent en
  * français, avec `lang="fr"`, et aucun texte anglais connu n'apparaît. L'avertissement de la revue liste les données
- * non floutées en français (« A, B et C »), sans virgule d'Oxford.
+ * non masquées en français (« A, B et C »), sans virgule d'Oxford.
  * Usage : extension construite pour les tests et faux Supabase lancé (voir capture.e2e.cjs).
  */
 const { chromium } = require('playwright');
