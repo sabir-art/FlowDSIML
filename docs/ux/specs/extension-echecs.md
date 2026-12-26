@@ -176,4 +176,4 @@ Tests video-revue (40 vérifications en clair et 40 en sombre) et masque-lisibil
 - **P3, texte.** L'introduction de la revue gagnerait à nommer le rendu. On remplace « Les masques sont appliqués à l'envoi, rien ne part sans eux. » par « Les masques sont appliqués à l'envoi, en pavés gris : rien ne part sans eux. » (`lib/videoReviewStrings.ts`, au singulier comme au pluriel).
 - **P3, ménage.** Dans `lib/frStrings.ts`, les clés `vrBlurred`, `vrBlurredNone`, `vrZones` et `vrZone` ne sont plus utilisées, et parlent encore de zones « floutées ». On les retire.
 
-Validation : à la CI verte de a1d37842.
+Pas de validation à part : les 0.4.16 et 0.4.17 ne seront pas livrées (décision du chef). Le propriétaire recevra la 0.4.18, qui reprend ces deux P3. La recette finale se fera sur la tête 0.4.18.
