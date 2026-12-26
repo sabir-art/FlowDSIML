@@ -13,7 +13,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-/** Mesuré : 92,5 ; 18,3 ; 34,5. */
+/** Mesuré après l'allègement du 26/12 : 86,0 ; 15,4 ; 31,2 (de 11 à 20 % de marge). */
 export const PLAFONDS = { demarrageJs: 97, demarrageCss: 19.3, pageHtml: 36.2 };
 
 const ko = (path) => gzipSync(readFileSync(path), { level: 9 }).length / 1000;

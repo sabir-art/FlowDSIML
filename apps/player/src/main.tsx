@@ -1,4 +1,4 @@
-import { render } from 'preact';
+import { render, type JSX } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { manifestSchema, type Manifest } from '@flowdsiml/manifest';
 import { computedVariables, variablesFromSearch, type VariableValues } from '@flowdsiml/core';
@@ -15,13 +15,11 @@ import {
   type ResumeInfo,
 } from './api';
 import { ResumeCard, resumable } from './Resume';
-import { CenterApp } from './Center';
 import { embedAllowed, parseRoute } from './logic';
 import { strings } from './i18n';
 import { APP_ORIGIN } from './config';
 import { Player, type PresentState } from './Player';
 import { EmailGate, PasswordGate, StartScreen, SysScreen, type SysKind } from './Gate';
-import { PublicPage } from './PublicPage';
 import { fromCenterParams, type FromCenter } from './CenterNext';
 import './fonts.css';
 import '@flowdsiml/player-core/player-core.css';
@@ -436,15 +434,31 @@ addEventListener('hashchange', () => {
 installTooltips();
 // LECT-01 §1 : langue de l'interface dès le chargement (chaque écran la précise ensuite)
 document.documentElement.lang = uiLang(browserLocale());
-// L'écran d'attente du HTML laisse sa place dans la même image
-ROOT.replaceChildren();
-render(
-  first.kind === 'center' ? (
-    <CenterApp route={first} />
-  ) : first.kind === 'page' ? (
-    <PublicPage id={first.id} code={first.code} />
-  ) : (
-    <App />
-  ),
-  ROOT,
-);
+/**
+ * Poids du lecteur : le Centre et la page publique sont dans des fichiers à part, code et styles ; une démo ne les télécharge
+ * pas. Le fond de l'écran d'attente reste jusqu'à leur arrivée.
+ */
+async function apart(route: typeof first): Promise<JSX.Element | null> {
+  if (route.kind === 'center') {
+    const { CenterApp } = await import('./Center');
+    return <CenterApp route={route} />;
+  }
+  if (route.kind === 'page') {
+    const { PublicPage } = await import('./PublicPage');
+    return <PublicPage id={route.id} code={route.code} />;
+  }
+  return null;
+}
+// Fichier absent (réseau coupé) : l'écran « Connexion impossible » ; recharger relit tout, sans l'échec gardé par le navigateur
+const lost = () => <SysScreen kind="network" locale={browserLocale()} onRetry={() => location.reload()} />;
+const show = (el: JSX.Element) => {
+  // L'écran d'attente du HTML laisse sa place dans la même image
+  ROOT.replaceChildren();
+  render(el, ROOT);
+};
+if (first.kind === 'center' || first.kind === 'page')
+  void apart(first).then(
+    (el) => show(el ?? lost()),
+    () => show(lost()),
+  );
+else show(<App />);

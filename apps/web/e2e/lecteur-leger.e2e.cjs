@@ -4,6 +4,7 @@
  *  - démo HTML : demandé une fois, la page s'affiche ; une coupure au premier essai est rattrapée, à une autre adresse
  *    (un navigateur peut garder en échec un module dont le chargement a échoué) ;
  *  - toujours en échec : le message d'erreur du lecteur, jamais un cadre vide.
+ *  - Centre de formation et page publique : fichiers à part, demandés par leur seule adresse ; une coupure se dit et se rattrape.
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). Données fictives.
  */
 const { chromium } = require('playwright');
@@ -119,6 +120,55 @@ const step = (n, kind) => ({
     );
     await ctx.close();
   }
+  // Centre de formation et page publique : fichiers à part, jamais demandés par une démo
+  const apart = async (route, coupe) => {
+    const ctx = await themedContext(b, { viewport: { width: 1280, height: 800 }, locale: 'fr-FR' });
+    const p = await ctx.newPage();
+    const vus = [];
+    let coupes = coupe;
+    await p.route(/\/(Center|PublicPage)[-.][^/]*(tsx|js)/, (r) => {
+      vus.push(/(Center|PublicPage)[-.]/.exec(r.request().url())[1]);
+      return coupes ? r.abort() : r.continue();
+    });
+    await p.route('**/functions/v1/**', (r) =>
+      r.fulfill({ contentType: 'application/json', headers: cors, body: '{"status":"password_required"}' }),
+    );
+    await p.route('**/rest/v1/rpc/**', (r) =>
+      r.fulfill({ contentType: 'application/json', headers: cors, body: 'null' }),
+    );
+    await p.goto(`${PLAYER}/#${route}`);
+    return { p, ctx, vus, retablir: () => (coupes = false) };
+  };
+  for (const [nom, route, fichier] of [
+    ['Centre', '/c/centre-acme', 'Center'],
+    ['page publique', `/p/${ID}`, 'PublicPage'],
+  ]) {
+    const { p, ctx, vus } = await apart(route, false);
+    await p.locator('.sk').waitFor({ state: 'detached' });
+    await p.locator('h1').first().waitFor();
+    ok(
+      vus.length === 1 && vus[0] === fichier,
+      `${nom} : son fichier seul est demandé, l’écran s’affiche (${vus})`,
+    );
+    await ctx.close();
+  }
+  {
+    const { p, ctx, vus } = await apart(`/d/${ID}`, false);
+    await p.locator('.sk').waitFor({ state: 'detached' });
+    ok(vus.length === 0, `une démo ne demande ni le Centre ni la page publique (${vus})`);
+    await ctx.close();
+  }
+  {
+    const { p, ctx, retablir } = await apart('/c/centre-acme', true);
+    await p.getByRole('heading', { name: 'Connexion impossible' }).waitFor();
+    ok(true, 'Centre, fichier coupé : « Connexion impossible », jamais un écran vide');
+    retablir();
+    await p.getByRole('button', { name: 'Réessayer' }).click();
+    await p.getByLabel('Mot de passe', { exact: true }).waitFor();
+    ok(true, 'Centre, réseau revenu : « Réessayer » l’ouvre');
+    await ctx.close();
+  }
+
   await b.close();
 })().catch((e) => {
   console.error(e);

@@ -4456,3 +4456,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - VT-08 : une question (« Combien êtes-vous ? ») n'entre pas dans « Indiquez votre… » : le message est « Complétez ce champ. » Le
   consentement non coché a aussi son message et compte dans le nombre annoncé.
 - VT-09 : « Nom » sans « Prénom » dans le formulaire propose le nom complet.
+
+## Marge de poids du lecteur (26/12, demande du chef)
+
+- Démarrage 93,8 → 86,0 Ko, styles 19,2 → 15,4 Ko, pages HTML 35,9 → 31,2 Ko. Plafonds inchangés.
+- Le garde ne trouvait déjà aucune classe morte : le gain vient de ce qu'une démo téléchargeait pour rien. Le Centre et la page publique
+  ont leur fichier de code et de styles. En échange, ces deux écrans demandent un fichier de plus à l'ouverture.
+- Les scripts posés dans les pages HTML sont réduits à la compilation, et le script de cadre y perd les outils de l'éditeur. Le source
+  partagé avec l'éditeur ne change pas ; si son réglage de mode change, la compilation du lecteur s'arrête.
+- Preuve : `styles-instantane.cjs` a un mode lecteur (`LECTEUR=1`). 56 écrans (clair, sombre, 1 440 et 390 px), 0 différence.
