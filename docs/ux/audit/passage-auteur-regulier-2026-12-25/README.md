@@ -288,3 +288,18 @@ Restent ouverts :
 - **Garde-fous :**
   - on ne propose pas « Tout ignorer » pour les noms ;
   - les détections de forme sûre (e‑mail, téléphone, numéro de sécurité sociale) gardent « Ignorer », mais Publier les liste à part, sous le titre « Données ignorées à vérifier », dépliées d'office.
+
+## Recette d'ED-07 et VR-11a (bb856c3a, 26/12)
+
+- **Banc :** donnees-reperees (34) et vivant-vide (44) passent, en clair et en sombre.
+- **ED-07 : conforme.** Les captures ont été relues :
+  - l'étiquette « Nom · Masquer · Ignorer » s'affiche sur le nom repéré dans la page HTML ;
+  - le panneau « Flou ou masque » montre « Détections ignorées 1 », avec « Ne plus ignorer » ;
+  - Publier dit « 2 détections ignorées · Voir », et « Données ignorées à vérifier » liste l'adresse e‑mail avec « Revoir l'étape 1 ».
+- **VR-11a : conforme.** « Zones cliquables 0 » n'apparaît plus en copie fixe.
+- **Les 6 choix du dev sont acceptés.** Trois améliorations sont notées pour plus tard, en P3 :
+  - **ED-07-a :** « Masquer » cache tout le paragraphe. À terme, masquer seulement le nom, en le remplaçant par une valeur fictive, garderait la phrase lisible ;
+  - **ED-07-b :** « Voir » dans Publier ouvre l'étape. Il devrait aussi mettre le focus sur l'étiquette de la détection ;
+  - **ED-07-c :** « Ne plus ignorer » n'existe que pour les pages HTML. À terme, il faudrait le même bouton pour les captures image, et pas seulement Ctrl Z.
+- **Limite acceptée :** la vignette ne porte pas de badge pour un nom repéré dans une page HTML. Publier le rattrape.
+- **Validation :** quand la CI de bb856c3a sera verte. Elle vaudra aussi pour §11 (1c34ca6e).
