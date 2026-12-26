@@ -3590,7 +3590,11 @@
         "after": "Complétion après le choix : {{values}}.",
         "emptyFilteredTitle": "Aucune réponse avec ces filtres",
         "emptyFiltered": "Les filtres choisis ne retiennent aucune réponse sur la période. Retirez-les pour voir toutes les réponses.",
-        "emptyTitle": "Aucun sondage ni test pour l’instant"
+        "emptyTitle": "Aucun sondage ni test pour l’instant",
+        "others_one": "{{count}} démo a des sondages ou des tests :",
+        "others_other": "{{count}} démos ont des sondages ou des tests :",
+        "othersMore_one": "et {{count}} autre",
+        "othersMore_other": "et {{count}} autres"
       },
       "seg": {
         "filters": "Filtres",
@@ -3614,7 +3618,7 @@
         "criterionN": "Critère de la condition {{n}}",
         "operatorN": "Opérateur de la condition {{n}}",
         "valueN": "Valeur de la condition {{n}}",
-        "removeN": "Supprimer la condition {{n}}",
+        "removeN": "Retirer la condition {{n}}",
         "addCondition": "Ajouter une condition",
         "matching_one": "{{n}} visiteur correspond",
         "matching_other": "{{n}} visiteurs correspondent",

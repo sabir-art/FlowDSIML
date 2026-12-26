@@ -4621,3 +4621,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   refuse toute variable dans une visite.
 - Trouvé en refaisant les captures : dans Diffuser, la barre d'onglets était écrasée à 5 px dès que l'onglet dépassait la fenêtre (écran de
   900 px de haut ou moins). Corrigé, avec un e2e (`distribute.e2e.cjs`).
+
+- Règle « aucun champ de moins de 120 px » (r109 B2) : elle vise les champs de saisie. Les cases à cocher n'entrent pas dans la mesure de
+  `formation-editor.e2e.cjs` (accord du chef d'orchestre, 26/12).
+
+## Segments et Sondages (passage UX du 26/12, SG-01 à SG-03)
+
+- SG-01 : `survey_overview` (migration `20261226160000`, lecture seule, pgTAP `sondages_par_demo`) rend les démos qui ont des sondages, tests ou
+  menus de choix. Le nombre est celui des cartes de l'onglet ; il suit la période, pas les filtres « Source » et « Ajouter un filtre ».
+- Décidé seul : la dernière démo choisie est gardée par espace, sur l'appareil. Une démo ouverte d'office ne change plus quand on change de
+  période. L'état vide nomme 5 démos au plus, puis « et n autres » : le menu les liste toutes.
+- SG-02 : l'ordre est celui de la page, pas un effet de style : le clavier et le lecteur d'écran suivent ce qu'on voit. Venir de
+  « Enregistrer comme segment » ouvre le constructeur, même sur téléphone. Après l'enregistrement, il se replie.
+- SG-03 : la carte change dès 1 100 px, là où ses champs s'empilent. « Supprimer la condition » devient « Retirer la condition ».
+- Visite « Flouter les données » : la zone couvre maintenant l'adresse e-mail fictive.

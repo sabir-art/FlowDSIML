@@ -98,9 +98,11 @@ export function AnalyticsPage() {
   const filters = useMemo(() => decodeDef(params.get('f')), [params]);
   const segId = params.get('seg');
   const [segments, setSegments] = useState<Segment[]>([]);
+  const [segmentsReady, setSegmentsReady] = useState(false);
   const reloadSegments = useCallback(async () => {
     const { data: s } = await segmentsOf(ws.id);
     setSegments((s ?? []) as Segment[]);
+    setSegmentsReady(true);
   }, [ws.id]);
   useEffect(() => {
     void reloadSegments();
@@ -596,7 +598,9 @@ export function AnalyticsPage() {
       {tab === 'tests' && (
         <section role="tabpanel" id="an-panel-tests" aria-label={t('analytics.tab.tests')}>
           <SurveysTab
+            wsId={ws.id}
             demo={demo}
+            onDemo={setDemo}
             demos={demos}
             days={days}
             source={source}
@@ -618,6 +622,7 @@ export function AnalyticsPage() {
             onClearFilters={clearFilters}
             initial={segInitial}
             segments={segments}
+            ready={segmentsReady}
             reload={reloadSegments}
             onApply={(x) => {
               setTab('overview');

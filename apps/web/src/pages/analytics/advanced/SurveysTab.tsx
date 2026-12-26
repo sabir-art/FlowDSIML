@@ -1,8 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
-import { abResults, abTestsOf, choiceResults, stepPositions, surveyResults, surveyTexts } from '../api';
+import {
+  abResults,
+  abTestsOf,
+  choiceResults,
+  stepPositions,
+  surveyOverview,
+  surveyResults,
+  surveyTexts,
+} from '../api';
+import {
+  lastSurveyDemo,
+  orderDemos,
+  rememberSurveyDemo,
+  surveyDemo,
+  type OverviewRow,
+  type SurveyDemo,
+} from './surveyDemos';
 import type { Source } from '../analyticsShared';
 import { formatDate, formatNumber } from '../../../lib/format';
 import { Loading } from '../../../components/guards';
@@ -42,7 +58,9 @@ const pct = (n: number, d: number) => (d ? Math.round((100 * n) / d) : 0);
  * menus de choix d'une démo. Les réponses écrites ne sont lues que par les éditeurs (survey_texts).
  */
 export function SurveysTab({
+  wsId,
   demo,
+  onDemo,
   demos,
   days,
   source,
@@ -50,7 +68,10 @@ export function SurveysTab({
   onClearFilters,
   canEdit,
 }: {
+  wsId: string;
+  /** Démo du filtre du haut (vide : toutes). */
   demo: string;
+  onDemo: (id: string) => void;
   demos: Array<{ id: string; title: string }>;
   days: number;
   /** Filtre « Source » du haut de la page (vide : toutes les sources). */
@@ -62,8 +83,32 @@ export function SurveysTab({
   canEdit: boolean;
 }) {
   const { t } = useTranslation();
-  const [target, setTarget] = useState(demo || demos[0]?.id || '');
-  useEffect(() => setTarget(demo || demos[0]?.id || ''), [demo, demos]);
+  // SG-01 : démos qui ont des sondages sur la période (null : pas encore lu)
+  const [overview, setOverview] = useState<OverviewRow[] | null>(null);
+  useEffect(() => {
+    let off = false;
+    void surveyOverview({
+      p_workspace: wsId,
+      p_from: new Date(Date.now() - days * 86400_000).toISOString(),
+      p_to: new Date().toISOString(),
+    }).then(({ data }) => !off && setOverview(data ?? []));
+    return () => {
+      off = true;
+    };
+  }, [wsId, days]);
+  const ordered = useMemo(() => orderDemos(demos, overview ?? []), [demos, overview]);
+  const [chosen, setChosen] = useState(() => lastSurveyDemo(wsId));
+  // Sans filtre ni choix, la démo attend la liste ; ouverte d'office, elle ne change plus quand la période change
+  const auto = useRef('');
+  const wanted = surveyDemo(demo, chosen, ordered);
+  const known = !!demo || demos.some((d) => d.id === chosen);
+  if (!known && overview && demos.length && !demos.some((d) => d.id === auto.current)) auto.current = wanted;
+  const target = known ? wanted : auto.current;
+  const choose = (id: string) => {
+    if (demo) return onDemo(id);
+    setChosen(id);
+    rememberSurveyDemo(wsId, id);
+  };
   const [res, setRes] = useState<{
     questions: SurveyQuestion[];
     choices: ChoiceStep[];
@@ -102,6 +147,7 @@ export function SurveysTab({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, days, source, segKey]);
 
+  if (!target && demos.length) return <Loading />;
   if (!target) return <div className="card empty">{t('analytics.adv.tests.empty')}</div>;
   // Recette UX d8d7e8c6 (P2) : menu nommé et expliqué, la barre du haut disant « Toutes les démos »
   const picker = !demo && (
@@ -115,11 +161,11 @@ export function SurveysTab({
         className="l19-picker"
         aria-describedby="l19-pick-help"
         value={target}
-        onChange={(e) => setTarget(e.target.value)}
+        onChange={(e) => choose(e.target.value)}
       >
-        {demos.map((d) => (
+        {ordered.map((d) => (
           <option key={d.id} value={d.id}>
-            {d.title}
+            {d.items ? `${d.title} · ${d.items}` : d.title}
           </option>
         ))}
       </Select>
@@ -162,7 +208,9 @@ export function SurveysTab({
             icon={<ListChecks />}
             title={t('analytics.adv.tests.emptyTitle')}
             body={t('analytics.adv.tests.empty')}
-          />
+          >
+            <OtherDemos demos={ordered.filter((d) => d.items > 0 && d.id !== target)} onPick={choose} />
+          </Empty>
         ))}
       <div className="l19-grid">
         {res.ab.map((x) => (
@@ -224,6 +272,29 @@ export function SurveysTab({
       </div>
       {texts && <TextsDrawer demo={target} q={texts} onClose={() => setTexts(null)} />}
     </div>
+  );
+}
+
+/** Démos nommées dans l'état vide ; au-delà, « et n autres » (le menu les liste toutes). */
+const OTHERS_MAX = 5;
+/** SG-01 : la démo choisie n'a rien, ces démos ont des sondages ou des tests. Un nom ouvre la sienne. */
+function OtherDemos({ demos, onPick }: { demos: SurveyDemo[]; onPick: (id: string) => void }) {
+  const { t } = useTranslation();
+  if (!demos.length) return null;
+  const more = demos.length - OTHERS_MAX;
+  return (
+    <p className="l19-others">
+      {t('analytics.adv.tests.others', { count: demos.length })}{' '}
+      {demos.slice(0, OTHERS_MAX).map((d, i) => (
+        <span key={d.id}>
+          {i > 0 && ', '}
+          <button type="button" className="l19-link" onClick={() => onPick(d.id)}>
+            {d.title}
+          </button>
+        </span>
+      ))}
+      {more > 0 && ` ${t('analytics.adv.tests.othersMore', { count: more })}`}.
+    </p>
   );
 }
 

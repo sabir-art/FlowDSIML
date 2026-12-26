@@ -718,7 +718,13 @@ const APP_PAGES = [
     name: 'Analytics · segments',
     route: '/#/analytics?tab=segments',
     seed: seedL19,
-    open: (p) => p.waitForSelector('fieldset.cond'),
+    open: async (p) => {
+      await p.waitForSelector('.l19-seglist li, fieldset.cond');
+      // SG-02 : sous 640 px, le constructeur est replié ; on l'ouvre pour le mesurer aussi
+      const neuf = p.getByRole('button', { name: 'Nouveau segment', exact: true });
+      if (await neuf.count()) await neuf.click();
+      await p.waitForSelector('fieldset.cond');
+    },
   },
   {
     name: 'Analytics · alertes',
