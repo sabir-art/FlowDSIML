@@ -426,3 +426,18 @@ passe en quatre parts (tâche `e2e-lent`). Un échec n'y bloque pas la mise en l
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant
 qu'elles ne le sont pas, `main` reste rouge et le déploiement automatique ne part pas.
+
+## Tests intermittents : relevé du 26/12 (300 dernières exécutions)
+
+Rouges sans changement de code (même commit vert à la relance), par cause :
+
+| Cause                                               | Tests touchés                                              | Correctif commun                                                       |
+| --------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------- |
+| axe mesure un texte à mi-fondu (`color-contrast`)   | `publier-fenetre` (2 fois), `l48e-editeur`                 | `_axe.cjs` : attendre la fin des animations avant toute mesure          |
+| Le squelette de chargement pris pour la page        | `demos-selection`, `l48a-dossiers`                         | `_calme.cjs` : un élément du squelette ne termine plus une attente      |
+| Demande de la page quittée comptée « en cours »     | `onb-02` (26 min), part 8 coupée à 45 min                  | `_calme.cjs`, et un délai par test (`_delai.cjs`)                       |
+| Miroir apt lent                                     | installation de webkit (3 fois)                            | `ci-navigateur.sh` : autre miroir dès le deuxième essai                 |
+| Ordre d'arrivée, données pas encore chargées        | `assistant-fichiers-envoi`, `integrations`, `parametres-entete` | corrigés un par un le 25/12                                        |
+
+Pour un nouveau test : attendre un élément qui n'existe que sur la page chargée, jamais une durée. Pour regarder exprès un état de
+passage : `attendreBrut` et `page.brut`.

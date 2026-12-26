@@ -30,8 +30,32 @@ function equipeLocator(page) {
       // L'élément vu pouvait être le squelette : attendre aussi celui de la page chargée
       await this.attendreBrut(options);
     }
+    if (await dansSquelette(this, options)) {
+      await squeletteParti(p);
+      await this.attendreBrut(options);
+    }
   };
 }
+
+/**
+ * L'élément attendu est-il celui du squelette ? Le squelette porte les classes de la page (barre, cartes) et reste affiché
+ * un court instant après la dernière réponse : aucune demande n'est en cours, et pourtant la page n'est pas là. Un test qui
+ * vise le squelette (`data-skeleton` dans son sélecteur) n'est pas concerné.
+ */
+async function dansSquelette(locator, options) {
+  if (options?.state && options.state !== 'visible' && options.state !== 'attached') return false;
+  if (String(locator).includes('data-skeleton')) return false;
+  return locator
+    .first()
+    .evaluate((el) => !!el.closest('[data-skeleton]'), undefined, { timeout: 1000 })
+    .catch(() => false);
+}
+const squeletteParti = (page) =>
+  page
+    .locator('[data-skeleton]')
+    .first()
+    .attendreBrut({ state: 'detached', timeout: LIMITE })
+    .catch(() => undefined);
 
 /** Demande de la page elle-même, pas d'une iframe (un cadre pas encore créé fait échouer `frame()`). */
 function dansLaPage(page, r) {
@@ -84,6 +108,10 @@ function installe(page, hote) {
     page[nom] = async (...args) => {
       const vu = await brut[nom](...args);
       if (enCours.size) await page.calme();
+      if (nom === 'waitForSelector' && (await dansSquelette(page.locator(args[0]), args[1]))) {
+        await squeletteParti(page);
+        return brut[nom](...args);
+      }
       return vu;
     };
   }
