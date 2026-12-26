@@ -4543,6 +4543,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   n'est pas montré pour une Démo HTML ni un Sandbox : l'extension crée ces démos et a son propre titre. « Retour » garde le titre écrit,
   fermer la fenêtre l'efface.
 - CR-03 : même règle dans Analytics de l'espace quand une seule démo est choisie (accord UX). « Toutes les démos » garde l'écart.
+- Règle « aucun champ de moins de 120 px » (r109 B2) : elle vise les champs de saisie. Les cases à cocher n'entrent pas dans la mesure de
+  `formation-editor.e2e.cjs` (accord du chef d'orchestre, 26/12).
 ## Extension 0.4.12 : imports à la demande entre accents graves (26/12)
 
 - La capture HTML suit aussi les imports écrits `` import(`./route.js`) `` (minifieurs récents), pas un gabarit
@@ -4553,6 +4555,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : deux passes à la capture des modules (ceux du démarrage d'abord, ceux chargés à la demande
   ensuite), pour que la limite de 200 scripts n'écarte jamais le démarrage.
 - Test : `lib/liveCapture.test.ts`. Mesure : `docs/tech/extension-vrais-sites.md`.
+
+## Démos à republier et responsable d'équipe (26/12)
+
+- Démos à republier : une lecture en échec n'affiche rien (pas de bandeau d'erreur) ; le bandeau de l'éditeur reste.
+- RE-01 : sous 640 px, les en-têtes qui trient deviennent un menu « Trier par », comme dans l'onglet Démos d'Analytics. Une ligne sans score
+  au quiz ne montre pas de tiret.
+- RE-01 : le tri par nom suit l'alphabet français (« Léa » avant « Louis »), aussi sur ordinateur.
+- RE-02 : « premier commentaire » = le plus ancien de la première étape qui en a un. Le filtre n'apparaît que s'il y a des commentaires
+  ouverts ; c'est un bouton à icône, pour que la barre reste sur une ligne colonne Dossiers ouverte.
+- RE-04 : le texte cherché est pris tel quel (« % » et « _ » ne sont pas des jokers). « Exporter » suit la recherche, comme pour une démo.
+- RE-05 : aucune confirmation n'existait dans Analytics. Elle est ajoutée aux quatre onglets qui exportent et aux leads d'une démo.
 - Règle « aucun champ de moins de 120 px » (r109 B2) : elle vise les champs de saisie. Les cases à cocher n'entrent pas dans la mesure de
   `formation-editor.e2e.cjs` (accord du chef d'orchestre, 26/12).
 
@@ -4576,3 +4589,49 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   (`entrypoints/popup/session.ts`, `accueil.ts`). Les deux boutons de déconnexion passent par la même fonction.
 - Test, rouge avant la correction : `e2e/deconnexion-rendu-en-cours.e2e.cjs`, en CI (part 2).
 - Décidé seul : le test retient 800 ms la réponse du serveur à la déconnexion, pour que le cas soit certain.
+
+## Aide intégrée à jour (26/12, demande du chef)
+
+- Ajouté : démos à republier, commentaires ouverts, transfert de propriété, images importées à vérifier, recherche des leads, démo récente,
+  lecture sur téléphone, titre facultatif d'une nouvelle démo.
+- Corrigé, car faux : « Paramètres > Membres » (Équipe), « taux d'achèvement » (complétion), menu « + » (Ajouter une étape), « page Partager »
+  (fenêtre), et la fiche « Capturer en HTML » : la copie fixe perd ses scripts, un Sandbox les garde dans son cadre isolé (D16).
+- Éditeur, note de l'outil « Flou ou masque » : elle disait que le lecteur pose le flou par-dessus l'image d'origine. La publication
+  l'incruste dans l'image ; le texte le dit.
+- Espaces insécables des fiches alignées sur `microcopy.md` (U+00A0 avant « : »). Fiches anglaises non complétées (D5), sauf la phrase fausse
+  sur les scripts. Un Sandbox seul rejoue la page vivante ; une démo HTML montre la copie fixe (spec html-guidee-copie-fixe, 20/12).
+
+## Fiche d'un apprenant et Temps réel (passage UX du 26/12)
+
+- Toutes les fenêtres du suivi des apprenants (fiche, relances, export, suppression, formations) prennent les couches communes
+  (`--fd-z-overlay`, `--fd-z-modal`) : elles étaient toutes sous la barre de l'application en 390 px, pas seulement la fiche.
+- L'en-tête de la fiche est fixe, sauf sur un écran de moins de 480 px de haut (il prendrait la moitié de la place).
+- Activité : les trois icônes demandées ; un module ouvert, un formulaire et une relance gardent le point.
+- La fiche a sa feuille `learners/fiche.css` (déplacement dans un commit à part) : `couches.css` était à 599 lignes sur 600.
+- FA-03 : rien à corriger dans l'app. La base renvoie bien les entrées de la dernière heure (testé en pgTAP) ; c'est le faux Supabase qui
+  renvoyait toujours un fil vide. Il le remplit maintenant, et un e2e le vérifie.
+
+## Visites guidées refaites (26/12, demande du chef)
+
+- Les 13 visites de l'aide montraient l'interface de novembre. Captures refaites avec `apps/web/scripts/help-capture.cjs`, textes de la
+  Lead UX (`docs/ux/aide/help-tours.json`, 88037cd4). `learn:capture` reste absente : le script ne capture pas l'extension.
+- Le script : chaque capture repart du haut de la page, et une cible recouverte est refusée. Avant, deux visites montraient un
+  élément caché. Toutes les cibles à corriger sortent en une passe ; `HELP_OUT` écrit dans un dossier d'essai.
+- Décidé seul : deux bulles citaient `{{first_name}}`, que le lecteur effaçait. Elles parlent maintenant d'« une variable », et un test
+  refuse toute variable dans une visite.
+- Trouvé en refaisant les captures : dans Diffuser, la barre d'onglets était écrasée à 5 px dès que l'onglet dépassait la fenêtre (écran de
+  900 px de haut ou moins). Corrigé, avec un e2e (`distribute.e2e.cjs`).
+
+- Règle « aucun champ de moins de 120 px » (r109 B2) : elle vise les champs de saisie. Les cases à cocher n'entrent pas dans la mesure de
+  `formation-editor.e2e.cjs` (accord du chef d'orchestre, 26/12).
+
+## Segments et Sondages (passage UX du 26/12, SG-01 à SG-03)
+
+- SG-01 : `survey_overview` (migration `20261226160000`, lecture seule, pgTAP `sondages_par_demo`) rend les démos qui ont des sondages, tests ou
+  menus de choix. Le nombre est celui des cartes de l'onglet ; il suit la période, pas les filtres « Source » et « Ajouter un filtre ».
+- Décidé seul : la dernière démo choisie est gardée par espace, sur l'appareil. Une démo ouverte d'office ne change plus quand on change de
+  période. L'état vide nomme 5 démos au plus, puis « et n autres » : le menu les liste toutes.
+- SG-02 : l'ordre est celui de la page, pas un effet de style : le clavier et le lecteur d'écran suivent ce qu'on voit. Venir de
+  « Enregistrer comme segment » ouvre le constructeur, même sur téléphone. Après l'enregistrement, il se replie.
+- SG-03 : la carte change dès 1 100 px, là où ses champs s'empilent. « Supprimer la condition » devient « Retirer la condition ».
+- Visite « Flouter les données » : la zone couvre maintenant l'adresse e-mail fictive.

@@ -46,6 +46,8 @@
   border-top: 1px solid var(--fd-color-border);
 }
 .dif-dialog .tabs {
+  /* La barre défile sur le côté : sans cela, un onglet plus haut que la fenêtre l'écrase et la cache */
+  flex: none;
   position: sticky;
   top: 0;
   z-index: 1;

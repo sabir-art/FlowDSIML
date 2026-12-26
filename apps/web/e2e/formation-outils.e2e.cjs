@@ -268,9 +268,9 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
     const row = (name) => page.locator('.l13-table tbody tr', { hasText: name });
     const r0 = row(L[0].name);
     ok(
-      (await r0.locator('.st-badge').textContent()).includes('Quiz non validé') &&
-        (await r0.locator('.l13-quizleft').textContent()) === '1 tentative restante',
-      'n° 12 : « Quiz non validé », 1 tentative restante',
+      (await r0.locator('.st-badge').textContent()) === 'Quiz non validé' &&
+        (await r0.locator('.st-badge').getAttribute('aria-description')) === '1 tentative restante',
+      'n° 12 : « Quiz non validé », 1 tentative restante (lue avec le statut)',
     );
     // Audit L50 X1 : même couleur de progression, validé ou non (le statut le dit en texte)
     ok(
@@ -279,11 +279,26 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
       'n° 12 : barre de progression en couleur de texte',
     );
     const r1 = row(L[1].name);
+    // RE-03 : la pastille reste sur une ligne ; le détail vient au focus (ou au survol), l'action est dans le ⋯
+    const pastille = r1.locator('.st-badge');
+    ok((await pastille.boundingBox()).height <= 26, 'RE-03 : pastille de statut sur une ligne');
+    // Ligne au milieu de l'écran avant Tab : un défilement ferme les infobulles (tooltip.ts)
+    await r1.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await r1.locator('.l13-name').focus();
+    await page.waitForTimeout(150);
+    await page.keyboard.press('Tab');
     ok(
-      (await r1.locator('.l13-quizleft').textContent()).startsWith('Tentatives épuisées.'),
-      'n° 12 : « Tentatives épuisées »',
+      await pastille.evaluate((e) => e === document.activeElement),
+      'RE-03 : la touche Tab mène du nom à la pastille',
     );
-    await r1.getByRole('button', { name: 'Accorder une tentative' }).click();
+    await page.locator('.fd-tooltip', { hasText: 'Tentatives épuisées.' }).waitFor();
+    ok(true, 'n° 12 : « Tentatives épuisées » au focus de la pastille');
+    ok(
+      (await r1.getByRole('button', { name: 'Accorder une tentative' }).count()) === 0,
+      'RE-03 : plus de lien sous la pastille',
+    );
+    await r1.getByRole('button', { name: /^Actions pour/ }).click();
+    await page.getByRole('menuitem', { name: 'Accorder une tentative' }).click();
     await page.waitForTimeout(400);
     ok(
       granted.some((g) => g.p_learner === L[1].id && g.p_demo === 'm-quiz'),

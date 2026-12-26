@@ -34,9 +34,9 @@
         {
           "id": "page-learners-1-h",
           "x": 0.21458333333333332,
-          "y": 0,
+          "y": 0.08444444444444445,
           "w": 0.7486111111111111,
-          "h": 1,
+          "h": 0.9155555555555556,
           "title": "Le suivi",
           "body": "Les apprenants identifiés et leur progression par formation.",
           "placement": "auto",
@@ -68,12 +68,12 @@
       "hotspots": [
         {
           "id": "page-learners-2-h",
-          "x": 0.26458333333333334,
-          "y": 0.33477430555555554,
+          "x": 0.2659722222222222,
+          "y": 0.8877777777777778,
           "w": 0.06501736111111112,
           "h": 0.03222222222222222,
           "title": "",
-          "body": "Ouvrez une fiche pour voir les modules suivis et les scores aux quiz.",
+          "body": "Ouvrez une fiche pour voir les formations suivies, les scores aux quiz et l’activité.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -103,10 +103,10 @@
       "hotspots": [
         {
           "id": "page-learners-3-h",
-          "x": 0.7197048611111111,
-          "y": 0.04199652777777778,
-          "w": 0.11130642361111111,
-          "h": 0.05333333333333334,
+          "x": 0.6598524305555555,
+          "y": 0.006111111111111111,
+          "w": 0.10607638888888889,
+          "h": 0.04888888888888889,
           "title": "",
           "body": "Exportez le suivi en CSV.",
           "placement": "auto",
@@ -125,8 +125,8 @@
       "image": null,
       "snapshotUrl": null,
       "beforeAfter": null,
-      "title": "C'est à vous",
-      "body": "Retrouvez cette visite dans l'aide (touche F1).",
+      "title": "C’est à vous",
+      "body": "Retrouvez cette visite dans l’aide (touche F1).",
       "blurs": [],
       "zoom": null,
       "cta": null,

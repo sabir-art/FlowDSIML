@@ -215,6 +215,12 @@ jobs:
       - name: "Parcours d'un auteur régulier (déplacer, rechercher, supprimer une étape, inviter, 390 px), clair et sombre"
         if: ${{ !cancelled() && matrix.shard == 10 }}
         run: cd apps/web && node e2e/auteur-regulier.e2e.cjs && THEME=dark node e2e/auteur-regulier.e2e.cjs
+      - name: Démos en ligne aux parties recadrées encore visibles (liste « Démos à republier »), clair et sombre
+        if: ${{ !cancelled() && matrix.shard == 11 }}
+        run: cd apps/web && node e2e/demos-a-republier.e2e.cjs && THEME=dark node e2e/demos-a-republier.e2e.cjs
+      - name: "Parcours d'un responsable d'équipe (apprenants à 390 px, commentaires ouverts, leads), clair et sombre"
+        if: ${{ !cancelled() && matrix.shard == 10 }}
+        run: cd apps/web && node e2e/responsable-equipe.e2e.cjs && THEME=dark node e2e/responsable-equipe.e2e.cjs
       - name: "Parcours d'un créateur débutant (titre de bulle, images à vérifier, premières statistiques, titre de la démo), clair et sombre"
         if: ${{ !cancelled() && matrix.shard == 9 }}
         run: cd apps/web && node e2e/createur-debutant.e2e.cjs && THEME=dark node e2e/createur-debutant.e2e.cjs
@@ -383,6 +389,9 @@ jobs:
       - name: 'Analytics : filtres sur Sondages et Segments (L19 §1)'
         if: ${{ !cancelled() && matrix.shard == 5 }}
         run: cd apps/web && node e2e/analytics-filtres-sondages.e2e.cjs && THEME=dark node e2e/analytics-filtres-sondages.e2e.cjs
+      - name: 'Analytics : démo ouverte dans Sondages, segments sur téléphone (SG-01 à SG-03)'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/segments-sondages.e2e.cjs && THEME=dark node e2e/segments-sondages.e2e.cjs
       - name: Intégrations L48-F (liste, connectées, demande à la DSI, page Webhooks)
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/l48f-integrations.e2e.cjs
@@ -609,6 +618,9 @@ jobs:
       - name: 'Diffuser : SCORM, LMS, intranet, où elle est diffusée'
         if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/distribute.e2e.cjs
+      - name: 'Publication : masques incrustés, tous réglages et toutes tailles'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        run: cd apps/web && node e2e/masques-publies.e2e.cjs
       - name: 'Exports : PDF, GIF et version accessible'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/exports.e2e.cjs

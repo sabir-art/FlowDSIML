@@ -323,6 +323,10 @@ const live = (n) => ({
     state.calls.some((c) => c.path.endsWith('/live_space') && c.body.p_workspace),
     'live_space interrogée',
   );
+  ok(
+    (await liveP.locator('.lv-feed li').count()) === state.live.visitors.length,
+    'FA-03 : le fil montre l’entrée des visiteurs présents',
+  );
   // Filtre Démo : combobox avec recherche et listbox groupée
   await liveP.getByRole('button', { name: 'Démo : Toutes les démos' }).click();
   const combo = liveP.getByRole('combobox', { name: 'Rechercher une démo' });

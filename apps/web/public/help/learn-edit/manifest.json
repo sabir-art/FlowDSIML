@@ -34,9 +34,9 @@
         {
           "id": "learn-edit-1-h",
           "x": 0,
-          "y": 0.1111111111111111,
-          "w": 0.17708333333333334,
-          "h": 0.83,
+          "y": 0.16444444444444445,
+          "w": 0.18819444444444444,
+          "h": 0.7733333333333333,
           "title": "",
           "body": "Choisissez une étape dans la liste.",
           "placement": "auto",
@@ -68,12 +68,12 @@
       "hotspots": [
         {
           "id": "learn-edit-2-h",
-          "x": 0.39618055555555554,
-          "y": 0.8577777777777778,
-          "w": 0.03333333333333333,
-          "h": 0.05333333333333334,
+          "x": 0.3311740451388889,
+          "y": 0.47046875,
+          "w": 0.11070963541666666,
+          "h": 0.04748263888888889,
           "title": "",
-          "body": "Déplacez le point pour qu'il tombe sur l'élément à cliquer.",
+          "body": "Déplacez le point pour qu’il tombe sur l’élément à cliquer.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -103,10 +103,10 @@
       "hotspots": [
         {
           "id": "learn-edit-3-h",
-          "x": 0.7875,
-          "y": 0.5419791666666667,
-          "w": 0.20347222222222222,
-          "h": 0.12444444444444444,
+          "x": 0.7597222222222222,
+          "y": 0.33111111111111113,
+          "w": 0.19236111111111112,
+          "h": 0.062378472222222224,
           "title": "",
           "body": "Réécrivez la bulle. Une phrase, le verbe en tête.",
           "placement": "auto",
@@ -138,12 +138,12 @@
       "hotspots": [
         {
           "id": "learn-edit-4-h",
-          "x": 0.9220811631944444,
-          "y": 0.5053125,
-          "w": 0.06611328125,
+          "x": 0.8929578993055556,
+          "y": 0.2877777777777778,
+          "w": 0.06190321180555555,
           "h": 0.04,
           "title": "",
-          "body": "Insérez {{first_name}} pour saluer le visiteur par son prénom.",
+          "body": "Insérez une variable pour saluer le visiteur par son prénom.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -173,12 +173,12 @@
       "hotspots": [
         {
           "id": "learn-edit-5-h",
-          "x": 0.7868055555555555,
-          "y": 0.7947569444444444,
-          "w": 0.06944444444444445,
-          "h": 0.1111111111111111,
+          "x": 0.8229166666666666,
+          "y": 0.41015625,
+          "w": 0.13541666666666666,
+          "h": 0.044444444444444446,
           "title": "",
-          "body": "La bulle se place seule. Vous pouvez la fixer d'un côté.",
+          "body": "La bulle se place seule. Vous pouvez la fixer d’un côté.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -208,12 +208,12 @@
       "hotspots": [
         {
           "id": "learn-edit-6-h",
-          "x": 0.13819444444444445,
-          "y": 0.06666666666666667,
-          "w": 0.027777777777777776,
-          "h": 0.044444444444444446,
+          "x": 0.005555555555555556,
+          "y": 0.11555555555555555,
+          "w": 0.17152777777777778,
+          "h": 0.04888888888888889,
           "title": "",
-          "body": "Ajoutez une pop-up, un quiz ou un écran de fin entre deux captures.",
+          "body": "Ajoutez une image, une étape texte, une pop-up ou un formulaire. Le quiz a son bouton : « Ajouter un quiz ».",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -230,8 +230,8 @@
       "image": null,
       "snapshotUrl": null,
       "beforeAfter": null,
-      "title": "C'est à vous",
-      "body": "Retrouvez cette visite dans l'aide (touche F1).",
+      "title": "C’est à vous",
+      "body": "Retrouvez cette visite dans l’aide (touche F1).",
       "blurs": [],
       "zoom": null,
       "cta": null,

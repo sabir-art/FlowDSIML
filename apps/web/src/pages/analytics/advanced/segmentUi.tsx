@@ -210,14 +210,14 @@ export function ConditionRow({
       {onRemove ? (
         <button
           type="button"
-          className="btn btn-ghost btn-sm btn-icon"
+          className="btn btn-ghost btn-sm btn-icon cond-x"
           aria-label={t('analytics.adv.seg.removeN', { n })}
           onClick={onRemove}
         >
           <X aria-hidden="true" />
         </button>
       ) : (
-        <span />
+        <span className="cond-x" />
       )}
     </fieldset>
   );

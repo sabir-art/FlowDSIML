@@ -146,9 +146,11 @@ export function LearnersPage() {
       }
       const skipped = ids.length - emails.length;
       toast(
-        skipped > 0
-          ? t('learners.remind.doneSkipped', { count: emails.length, skipped })
-          : t('learners.remind.done', { count: emails.length }),
+        // Deux nombres, donc deux phrases : chacune a son singulier et son pluriel
+        [
+          t('learners.remind.done', { count: emails.length }),
+          ...(skipped > 0 ? [t('learners.remind.skipped', { count: skipped })] : []),
+        ].join(' '),
       );
       await load();
     });
@@ -323,7 +325,6 @@ export function LearnersPage() {
                 setSelected={setSelected}
                 onOpen={(id) => setOverlay({ kind: 'fiche', id })}
                 onRemind={(ids) => remind(ids)}
-                onGrant={(r) => void grant(r)}
                 onExport={() => setOverlay({ kind: 'export' })}
                 actions={actionItems}
               />

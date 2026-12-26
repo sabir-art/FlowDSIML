@@ -11,6 +11,7 @@ import { Menu } from '../../../components/Menu';
 import { ConditionRow } from './segmentUi';
 import { MAX_CONDITIONS, NAME_MAX, defValid, defaultCondition, type SegmentDef } from './segmentModel';
 import { ChoiceList } from '../../../components/ChoiceList';
+import { useMediaQuery } from '../../../lib/useMediaQuery';
 
 export type Segment = Tables<'segments'>;
 type Demos = Array<{ id: string; title: string }>;
@@ -54,6 +55,7 @@ export function SegmentsTab({
   onClearFilters,
   initial,
   segments,
+  ready,
   reload,
   onApply,
 }: {
@@ -69,6 +71,8 @@ export function SegmentsTab({
   /** Préremplissage depuis « Enregistrer comme segment ». */
   initial: SegmentDef | null;
   segments: Segment[];
+  /** Segments lus : avant, on ne sait pas s'il y en a (téléphone : la liste d'abord). */
+  ready: boolean;
   reload: () => Promise<void>;
   onApply: (s: Segment) => void;
 }) {
@@ -85,8 +89,23 @@ export function SegmentsTab({
   const [counts, setCounts] = useState<Record<string, number | null>>({});
   const [renaming, setRenaming] = useState<Segment | null>(null);
 
+  // SG-02 : sous 640 px, les segments enregistrés d'abord ; le constructeur s'ouvre par « Nouveau segment »
+  const phone = useMediaQuery('(max-width: 639px)');
+  const [open, setOpen] = useState(!!initial);
+  const listFirst = phone && (!ready || segments.length > 0);
+  const folded = listFirst && !open;
+  const nameRef = useRef<HTMLInputElement>(null);
+  const newRef = useRef<HTMLButtonElement>(null);
+  /** Replie le constructeur et rend le focus au bouton qui l'ouvre (téléphone seulement). */
+  const fold = () => {
+    setOpen(false);
+    if (phone) requestAnimationFrame(() => newRef.current?.focus());
+  };
+
   useEffect(() => {
-    if (initial) setDef(initial);
+    if (!initial) return;
+    setDef(initial);
+    setOpen(true);
   }, [initial]);
 
   // Compteur en direct : au plus toutes les 500 ms, seulement pour une définition valide
@@ -133,6 +152,7 @@ export function SegmentsTab({
     setName('');
     setDef(blank());
     await reload();
+    fold();
   }
 
   async function duplicate(s: Segment) {
@@ -159,148 +179,168 @@ export function SegmentsTab({
     await reload();
   }
 
+  const builder = folded ? (
+    <button
+      key="new"
+      ref={newRef}
+      type="button"
+      className="btn btn-secondary l19-new"
+      onClick={() => {
+        setOpen(true);
+        requestAnimationFrame(() => nameRef.current?.focus());
+      }}
+    >
+      <Plus aria-hidden="true" />
+      {t('analytics.adv.seg.new')}
+    </button>
+  ) : (
+    <div key="builder" className="card card-pad col l19-builder">
+      <h2 className="t-h3">{t('analytics.adv.seg.new')}</h2>
+      {!canEdit && <p className="help">{t('analytics.adv.seg.viewerHelp')}</p>}
+      <div className="field">
+        <label htmlFor={`${id}-n`}>{t('analytics.adv.seg.name')}</label>
+        <input
+          id={`${id}-n`}
+          ref={nameRef}
+          className="input"
+          maxLength={NAME_MAX}
+          value={name}
+          disabled={!canEdit}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </div>
+      <ChoiceList
+        label={t('analytics.adv.seg.match')}
+        value={def.match}
+        onChange={(match) => setDef({ ...def, match })}
+        options={(['all', 'any'] as const).map((x) => ({
+          value: x,
+          label: t(`analytics.adv.seg.match_${x}`),
+        }))}
+      >
+        <div className="segmented l19-match" role="radiogroup" aria-label={t('analytics.adv.seg.match')}>
+          {(['all', 'any'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="radio"
+              aria-checked={def.match === m}
+              onClick={() => setDef({ ...def, match: m })}
+            >
+              {t(`analytics.adv.seg.match_${m}`)}
+            </button>
+          ))}
+        </div>
+      </ChoiceList>
+      {def.conditions.map((c, i) => (
+        <ConditionRow
+          key={i}
+          c={c}
+          i={i}
+          connector={conn(i)}
+          demos={demos}
+          onChange={(nc) => setDef({ ...def, conditions: def.conditions.map((x, j) => (j === i ? nc : x)) })}
+          onRemove={
+            def.conditions.length > 1
+              ? () => setDef({ ...def, conditions: def.conditions.filter((_, j) => j !== i) })
+              : undefined
+          }
+        />
+      ))}
+      <div className="row between wrap">
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          aria-disabled={def.conditions.length >= MAX_CONDITIONS || undefined}
+          onClick={() =>
+            def.conditions.length < MAX_CONDITIONS &&
+            setDef({ ...def, conditions: [...def.conditions, defaultCondition('completed')] })
+          }
+        >
+          <Plus aria-hidden="true" />
+          {t('analytics.adv.seg.addCondition')}
+        </button>
+        <span className="badge badge-primary seg-count" aria-live="polite">
+          {count === undefined
+            ? '…'
+            : count === null
+              ? t('analytics.adv.seg.countUnknown')
+              : t('analytics.adv.seg.matching', { count, n: formatNumber(count) })}
+        </span>
+      </div>
+      {/* Lot 3 (EMPTY-01) : aucun visiteur à cause de la source choisie en haut, une action pour la retirer */}
+      {count === 0 && !!source && (
+        <p className="help l19-empty-filtered">
+          {t('analytics.adv.seg.emptyFiltered')}{' '}
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onClearFilters}>
+            {t('analytics.clearFilters')}
+          </button>
+        </p>
+      )}
+      {err && (
+        <p className="help is-error" role="alert">
+          {err}
+        </p>
+      )}
+      {canEdit && (
+        <div className="row l19-actions">
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={() => {
+              setDef(blank());
+              setName('');
+              setErr(null);
+              fold();
+            }}
+          >
+            {t('common.cancel')}
+          </button>
+          <button type="button" className="btn btn-primary" onClick={() => void save()}>
+            <Save aria-hidden="true" />
+            {t('analytics.adv.seg.save')}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+  const saved = (
+    <aside key="saved" className="card card-pad col l19-saved">
+      <h2 className="t-h3">{t('analytics.adv.seg.savedTitle')}</h2>
+      {ready && segments.length === 0 && <p className="muted">{t('analytics.adv.seg.none')}</p>}
+      <ul className="l19-seglist">
+        {segments.map((s) => (
+          <li key={s.id} className="row between">
+            <button type="button" className="l19-link" onClick={() => onApply(s)}>
+              {s.name}
+            </button>
+            <span className="row">
+              <span className="t-caption muted num">
+                {counts[s.id] === undefined || counts[s.id] === null ? '…' : formatNumber(counts[s.id]!)}
+              </span>
+              {canEdit && (
+                <Menu
+                  label={t('analytics.adv.seg.actions', { name: s.name })}
+                  items={[
+                    { label: t('analytics.adv.seg.rename'), onSelect: () => setRenaming(s) },
+                    { label: t('analytics.adv.seg.duplicate'), onSelect: () => void duplicate(s) },
+                    { label: t('common.delete'), danger: true, onSelect: () => void remove(s) },
+                  ]}
+                />
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <hr className="divider" />
+      <p className="t-caption muted">{t('analytics.adv.seg.shared')}</p>
+    </aside>
+  );
+
   return (
     <div className="two-1 l19">
       {dialog}
-      <div className="card card-pad col l19-builder">
-        <h2 className="t-h3">{t('analytics.adv.seg.new')}</h2>
-        {!canEdit && <p className="help">{t('analytics.adv.seg.viewerHelp')}</p>}
-        <div className="field">
-          <label htmlFor={`${id}-n`}>{t('analytics.adv.seg.name')}</label>
-          <input
-            id={`${id}-n`}
-            className="input"
-            maxLength={NAME_MAX}
-            value={name}
-            disabled={!canEdit}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </div>
-        <ChoiceList
-          label={t('analytics.adv.seg.match')}
-          value={def.match}
-          onChange={(match) => setDef({ ...def, match })}
-          options={(['all', 'any'] as const).map((x) => ({
-            value: x,
-            label: t(`analytics.adv.seg.match_${x}`),
-          }))}
-        >
-          <div className="segmented l19-match" role="radiogroup" aria-label={t('analytics.adv.seg.match')}>
-            {(['all', 'any'] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                role="radio"
-                aria-checked={def.match === m}
-                onClick={() => setDef({ ...def, match: m })}
-              >
-                {t(`analytics.adv.seg.match_${m}`)}
-              </button>
-            ))}
-          </div>
-        </ChoiceList>
-        {def.conditions.map((c, i) => (
-          <ConditionRow
-            key={i}
-            c={c}
-            i={i}
-            connector={conn(i)}
-            demos={demos}
-            onChange={(nc) =>
-              setDef({ ...def, conditions: def.conditions.map((x, j) => (j === i ? nc : x)) })
-            }
-            onRemove={
-              def.conditions.length > 1
-                ? () => setDef({ ...def, conditions: def.conditions.filter((_, j) => j !== i) })
-                : undefined
-            }
-          />
-        ))}
-        <div className="row between wrap">
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            aria-disabled={def.conditions.length >= MAX_CONDITIONS || undefined}
-            onClick={() =>
-              def.conditions.length < MAX_CONDITIONS &&
-              setDef({ ...def, conditions: [...def.conditions, defaultCondition('completed')] })
-            }
-          >
-            <Plus aria-hidden="true" />
-            {t('analytics.adv.seg.addCondition')}
-          </button>
-          <span className="badge badge-primary seg-count" aria-live="polite">
-            {count === undefined
-              ? '…'
-              : count === null
-                ? t('analytics.adv.seg.countUnknown')
-                : t('analytics.adv.seg.matching', { count, n: formatNumber(count) })}
-          </span>
-        </div>
-        {/* Lot 3 (EMPTY-01) : aucun visiteur à cause de la source choisie en haut, une action pour la retirer */}
-        {count === 0 && !!source && (
-          <p className="help l19-empty-filtered">
-            {t('analytics.adv.seg.emptyFiltered')}{' '}
-            <button type="button" className="btn btn-secondary btn-sm" onClick={onClearFilters}>
-              {t('analytics.clearFilters')}
-            </button>
-          </p>
-        )}
-        {err && (
-          <p className="help is-error" role="alert">
-            {err}
-          </p>
-        )}
-        {canEdit && (
-          <div className="row l19-actions">
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => {
-                setDef(blank());
-                setName('');
-                setErr(null);
-              }}
-            >
-              {t('common.cancel')}
-            </button>
-            <button type="button" className="btn btn-primary" onClick={() => void save()}>
-              <Save aria-hidden="true" />
-              {t('analytics.adv.seg.save')}
-            </button>
-          </div>
-        )}
-      </div>
-      <aside className="card card-pad col l19-saved">
-        <h2 className="t-h3">{t('analytics.adv.seg.savedTitle')}</h2>
-        {segments.length === 0 && <p className="muted">{t('analytics.adv.seg.none')}</p>}
-        <ul className="l19-seglist">
-          {segments.map((s) => (
-            <li key={s.id} className="row between">
-              <button type="button" className="l19-link" onClick={() => onApply(s)}>
-                {s.name}
-              </button>
-              <span className="row">
-                <span className="t-caption muted num">
-                  {counts[s.id] === undefined || counts[s.id] === null ? '…' : formatNumber(counts[s.id]!)}
-                </span>
-                {canEdit && (
-                  <Menu
-                    label={t('analytics.adv.seg.actions', { name: s.name })}
-                    items={[
-                      { label: t('analytics.adv.seg.rename'), onSelect: () => setRenaming(s) },
-                      { label: t('analytics.adv.seg.duplicate'), onSelect: () => void duplicate(s) },
-                      { label: t('common.delete'), danger: true, onSelect: () => void remove(s) },
-                    ]}
-                  />
-                )}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <hr className="divider" />
-        <p className="t-caption muted">{t('analytics.adv.seg.shared')}</p>
-      </aside>
+      {listFirst ? [saved, builder] : [builder, saved]}
       {renaming && (
         <RenameDialog
           seg={renaming}

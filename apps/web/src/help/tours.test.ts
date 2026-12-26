@@ -23,6 +23,8 @@ describe('visites guidées statiques (L26 §3.3-3.4)', () => {
         expect(existsSync(join(HELP, t.id, s.image!.url)), `${t.key} ${s.image!.url}`).toBe(true);
         expect(s.hotspots.length).toBe(1);
       }
+      // Le lecteur remplace les variables : une bulle qui en cite une (« {{first_name}} ») perdrait ce mot
+      expect(JSON.stringify(raw), t.key).not.toContain('{{');
       expect(JSON.stringify(raw)).not.toMatch(/localhost|https?:\/\/(?!app\.example)/);
     }
   });

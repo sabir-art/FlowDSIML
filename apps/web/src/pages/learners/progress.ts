@@ -232,6 +232,8 @@ export function sortRows(rows: LearnerRow[], key: SortKey, asc: boolean): Learne
   const out = [...rows].sort((a, b) => {
     const x = val(a);
     const y = val(b);
+    // Noms : ordre alphabétique français (« Léa » avant « Louis »)
+    if (typeof x === 'string' && typeof y === 'string') return x.localeCompare(y, 'fr');
     return x < y ? -1 : x > y ? 1 : a.label.localeCompare(b.label);
   });
   return asc ? out : out.reverse();

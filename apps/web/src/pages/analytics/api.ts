@@ -20,11 +20,18 @@ export const segmentCount = (args: Args<'segment_count'>) => supabase.rpc('segme
 export const sessionVisits = (args: Args<'session_visits'>) => supabase.rpc('session_visits', args);
 export const slackWebhookConnected = (args: Args<'slack_webhook_connected'>) =>
   supabase.rpc('slack_webhook_connected', args);
+/** SG-01 : démos de l'espace qui ont des sondages, tests ou menus de choix, avec leurs réponses sur la période. */
+export const surveyOverview = (args: Args<'survey_overview'>) => supabase.rpc('survey_overview', args);
 export const surveyResults = (args: Args<'survey_results'>) => supabase.rpc('survey_results', args);
 export const surveyTexts = (args: Args<'survey_texts'>) => supabase.rpc('survey_texts', args);
 export const workspaceAnalytics = (args: Args<'workspace_analytics'>) =>
   supabase.rpc('workspace_analytics', args);
 export const workspaceLeads = (args: Args<'workspace_leads'>) => supabase.rpc('workspace_leads', args);
+/** RE-04 : mêmes leads, dont l'adresse contient `search` ; sans recherche, la lecture d'avant. */
+export const leadsPage = ({ search, ...args }: Args<'workspace_leads'> & { search: string }) =>
+  search.trim()
+    ? supabase.rpc('workspace_leads_search', { ...args, p_search: search.trim() })
+    : workspaceLeads(args);
 export const workspaceReturning = (args: Args<'workspace_returning'>) =>
   supabase.rpc('workspace_returning', args);
 export const workspaceSessions = (args: Args<'workspace_sessions'>) =>

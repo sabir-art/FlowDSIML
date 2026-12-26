@@ -10,6 +10,7 @@ import { NoMatch } from '../../components/empty/NoMatch';
 import { LEADS_PAGE, leadsOf } from './api';
 import { readAll } from './analyticsExports';
 import { useAction } from '../../lib/useAction';
+import { useToast } from '../../components/Toast';
 import { LeadsGrid } from './LeadsGrid';
 import { downloadText } from '../../lib/download';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
@@ -24,6 +25,7 @@ export function LeadsTable({ demoId }: { demoId: string }) {
   const [failed, setFailed] = useState(false);
   const [q, setQ] = useState('');
   const exporting = useAction();
+  const toast = useToast();
 
   const load = useCallback(async () => {
     const { data, error: e } = await leadsOf(current!.id, demoId, q.trim());
@@ -73,6 +75,7 @@ export function LeadsTable({ demoId }: { demoId: string }) {
       l.created_at,
     ]);
     downloadText(`leads-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(headers, rows));
+    return t('analytics.exported.leads', { count: rows.length });
   }
 
   if (failed)
@@ -102,7 +105,9 @@ export function LeadsTable({ demoId }: { demoId: string }) {
             icon={<Download />}
             aria-label={exporting.busy ? undefined : t('analytics.exportOf.leads')}
             aria-disabled={exporting.busy || undefined}
-            onClick={() => !exporting.busy && void exporting.run(exportCsv)}
+            onClick={() =>
+              !exporting.busy && void exporting.run(exportCsv).then((done) => done && toast(done))
+            }
           >
             {t(exporting.busy ? 'analytics.exporting' : 'analytics.export')}
           </Button>

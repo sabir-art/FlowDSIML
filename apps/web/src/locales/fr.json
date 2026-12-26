@@ -1473,7 +1473,7 @@
       "thisStep": "Cette étape seulement",
       "allSteps": "Appliquer à toutes les étapes",
       "allStepsShort": "Toutes les étapes",
-      "info": "Le lecteur applique ce flou par-dessus la capture d’origine. Pour une donnée sensible, floutez-la dès la capture : l’extension l’incruste dans l’image avant l’envoi.",
+      "info": "Le flou est incrusté dans l’image publiée : les visiteurs ne reçoivent pas l’original. Votre équipe le voit encore dans l’éditeur. Pour une donnée sensible, floutez-la dès la capture.",
       "maskTitle": "Zone masquée",
       "help_blur": "Flou : la zone est floutée et pixellisée dans l’image publiée.",
       "help_pixels": "Pixels : la zone est remplacée par de gros pixels.",
@@ -3491,6 +3491,15 @@
     "noVisitsTitle": "Aucune visite sur cette période",
     "noVisitsBody": "Partagez la démo : chaque visite s’affiche ici.",
     "noVisitsOlder": "Il y a des visites plus anciennes.",
+    "exported": {
+      "file": "Fichier téléchargé.",
+      "leads_one": "{{count}} lead exporté",
+      "leads_other": "{{count}} leads exportés",
+      "sessions_one": "{{count}} session exportée",
+      "sessions_other": "{{count}} sessions exportées",
+      "demos_one": "{{count}} démo exportée",
+      "demos_other": "{{count}} démos exportées"
+    },
     "exporting": "Export en cours…",
     "exportOf": {
       "overview": "Exporter les vues par jour (CSV)",
@@ -3581,7 +3590,11 @@
         "after": "Complétion après le choix : {{values}}.",
         "emptyFilteredTitle": "Aucune réponse avec ces filtres",
         "emptyFiltered": "Les filtres choisis ne retiennent aucune réponse sur la période. Retirez-les pour voir toutes les réponses.",
-        "emptyTitle": "Aucun sondage ni test pour l’instant"
+        "emptyTitle": "Aucun sondage ni test pour l’instant",
+        "others_one": "{{count}} démo a des sondages ou des tests :",
+        "others_other": "{{count}} démos ont des sondages ou des tests :",
+        "othersMore_one": "et {{count}} autre",
+        "othersMore_other": "et {{count}} autres"
       },
       "seg": {
         "filters": "Filtres",
@@ -3605,7 +3618,7 @@
         "criterionN": "Critère de la condition {{n}}",
         "operatorN": "Opérateur de la condition {{n}}",
         "valueN": "Valeur de la condition {{n}}",
-        "removeN": "Supprimer la condition {{n}}",
+        "removeN": "Retirer la condition {{n}}",
         "addCondition": "Ajouter une condition",
         "matching_one": "{{n}} visiteur correspond",
         "matching_other": "{{n}} visiteurs correspondent",
@@ -3979,7 +3992,49 @@
     "colCompletion": "Complétion",
     "colUpdated": "Modifiée",
     "colActions": "Actions",
+    "republish": {
+      "risk": "Une personne qui ouvre l’image publiée peut voir ce que vous avez coupé.",
+      "later": "Plus tard",
+      "go": "Republier",
+      "goOf": "Republier {{title}}",
+      "steps_one": "{{count}} étape recadrée",
+      "steps_other": "{{count}} étapes recadrées",
+      "published": "publiée le {{date}}",
+      "demo": {
+        "title_one": "{{count}} démo en ligne montre encore des parties recadrées",
+        "title_other": "{{count}} démos en ligne montrent encore des parties recadrées",
+        "do_one": "Republiez cette démo pour n’y laisser que les zones gardées.",
+        "do_other": "Republiez ces démos pour n’y laisser que les zones gardées.",
+        "ask_one": "Demandez à une personne qui peut publier de republier cette démo.",
+        "ask_other": "Demandez à une personne qui peut publier de republier ces démos.",
+        "see_one": "Voir la démo",
+        "see_other": "Voir les {{count}} démos",
+        "dialog": "Démos à republier",
+        "note": "Republier met aussi en ligne les modifications de la démo qui ne sont pas encore publiées."
+      },
+      "sandbox": {
+        "title_one": "{{count}} Sandbox en ligne montre encore des parties recadrées",
+        "title_other": "{{count}} Sandbox en ligne montrent encore des parties recadrées",
+        "do_one": "Republiez ce Sandbox pour n’y laisser que les zones gardées.",
+        "do_other": "Republiez ces Sandbox pour n’y laisser que les zones gardées.",
+        "ask_one": "Demandez à une personne qui peut publier de republier ce Sandbox.",
+        "ask_other": "Demandez à une personne qui peut publier de republier ces Sandbox.",
+        "see_one": "Voir le Sandbox",
+        "see_other": "Voir les {{count}} Sandbox",
+        "dialog": "Sandbox à republier",
+        "note": "Republier met aussi en ligne les modifications du Sandbox qui ne sont pas encore publiées."
+      }
+    },
     "newTitle": "Nouvelle démo",
+    "comments": {
+      "open_one": "{{count}} commentaire ouvert",
+      "open_other": "{{count}} commentaires ouverts",
+      "goTo_one": "{{count}} commentaire ouvert sur {{title}}",
+      "goTo_other": "{{count}} commentaires ouverts sur {{title}}",
+      "filter": "Commentaires",
+      "all": "Toutes",
+      "withOpen": "Avec commentaires ouverts"
+    },
     "newDemoName": "Titre de la démo (facultatif)",
     "newExtension": "Capturer avec l’extension",
     "newExtensionBody": "Recommandé. Une étape par clic, avec la position du clic.",
@@ -4566,8 +4621,8 @@
       "body": "Bonjour,\n\nVous n'avez pas terminé votre formation. Vous pouvez la reprendre là où vous l'aviez laissée depuis votre lien personnel.\n\nBonne journée",
       "done_one": "Relance préparée dans votre messagerie pour {{count}} apprenant.",
       "done_other": "Relance préparée dans votre messagerie pour {{count}} apprenants.",
-      "doneSkipped_one": "Relance préparée pour {{count}} apprenant. {{skipped}} déjà relancé(s) dans les 72 h ou sans e‑mail.",
-      "doneSkipped_other": "Relance préparée pour {{count}} apprenants. {{skipped}} déjà relancé(s) dans les 72 h ou sans e‑mail.",
+      "skipped_one": "{{count}} apprenant n’a pas été relancé : relancé il y a moins de 72 h, ou sans adresse e‑mail.",
+      "skipped_other": "{{count}} apprenants n’ont pas été relancés : relancés il y a moins de 72 h, ou sans adresse e‑mail.",
       "none": "Aucun apprenant à relancer : déjà relancés dans les 72 h ou sans e‑mail."
     },
     "grant": {
@@ -4622,7 +4677,8 @@
       "quizNotTried_other": "pas encore tenté ({{count}} tentatives disponibles)",
       "quizNotTried_unlimited_one": "pas encore tenté",
       "quizNotTried_unlimited_other": "pas encore tenté",
-      "quizBest": "meilleur score {{score}} · {{used}} tentative(s) sur {{max}}",
+      "quizBest_one": "meilleur score {{score}} · {{count}} tentative sur {{max}}",
+      "quizBest_other": "meilleur score {{score}} · {{count}} tentatives sur {{max}}",
       "attempts_one": "Détail de la tentative",
       "attempts_other": "Détail des {{count}} tentatives",
       "attempt": "{{score}} ({{correct}} bonnes réponses sur {{total}}), le {{date}}",
@@ -4634,8 +4690,8 @@
         "demo_complete": "Module « {{title}} » terminé",
         "form_submit": "Formulaire envoyé dans « {{title}} »",
         "reminder": "Relance préparée",
-        "quizPassed": "Quiz « {{title}} » réussi ({{score}})",
-        "quizFailed": "Quiz « {{title}} » non réussi ({{score}})",
+        "quizPassed": "« {{title}} » réussi ({{score}})",
+        "quizFailed": "« {{title}} » non réussi ({{score}})",
         "identified_lead": "Identifié par formulaire",
         "identified_link": "Identifié par lien personnalisé"
       },

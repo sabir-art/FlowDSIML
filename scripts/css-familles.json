@@ -33,7 +33,8 @@
     "acces-dossier.css": ["fa"],
     "dossiers.css": ["fcol"],
     "selection.css": ["sel"],
-    "vignette.css": ["cov"]
+    "vignette.css": ["cov"],
+    "republier.css": ["rep"]
   },
   "packages/ui/src/base.css": {
     "base-socle.css": ["mk", "fd-btn", "*"],
@@ -320,18 +321,17 @@
     "voix.css": ["ai-voices", "ai-voice", "ai-speed", "ai-captions", "ai-audio"]
   },
   "apps/web/src/pages/learners/learners.css": {
-    "suivi.css": [
-      "l13-pane",
-      "l13-status",
-      "l13-quizleft",
-      "lp",
-      "fm",
-      "l13-table",
-      "l13-name",
-      "l13-pager",
-      "*"
+    "suivi.css": ["l13-pane", "l13-sort", "l13-c", "lp", "fm", "l13-table", "l13-name", "l13-pager", "*"],
+    "couches.css": ["l13"],
+    "fiche.css": [
+      "l13-drawer",
+      "l13-structure",
+      "l13-mods",
+      "l13-timeline",
+      "l13-ev",
+      "l13-foot-hint",
+      "l13-quiz"
     ],
-    "couches.css": ["l13", "l13-quiz"],
     "formations.css": ["fo"],
     "gerer.css": ["gm"]
   },
