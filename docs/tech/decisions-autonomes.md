@@ -4371,7 +4371,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : les textes de ces messages, en attendant ceux de la lead UX (liste envoyée le 25/12) ; la barre
   vérifie chaque seconde qu'elle parle encore à l'extension ; la carte ne propose que « Fermer », car la page ne
   peut plus rien ouvrir de l'extension.
-- Non corrigé, signalé : la barre vidéo n'a pas encore la carte « La capture s'est arrêtée ».
+- 0.4.11 : la barre vidéo a la même carte (« L'enregistrement s'est arrêté », textes de la lead UX). Décidé seul :
+  « rien n'a encore été filmé » se reconnaît au décompte encore affiché.
 - Textes et boutons alignés ensuite sur `docs/ux/specs/extension-echecs.md` (lead UX) : « Se reconnecter »,
   « Vous êtes reconnecté. », « Réessayer », l'espace nommé. D3, « Choisir un autre espace » (accord du chef) : offert
   seulement pour une nouvelle démo pas encore créée ; le dossier choisi au départ est oublié (il appartient à

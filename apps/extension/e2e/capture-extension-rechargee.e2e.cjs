@@ -7,6 +7,8 @@
  *  2. la carte dit que les étapes sont gardées et où les retrouver (l'icône TutoClick, dans la barre d'outils) ;
  *  3. plus aucun bouton sans effet : « Terminer » n'est plus affiché ;
  *  4. « Fermer » retire la carte.
+ * En vidéo (« D1 en vidéo ») : même carte, « L'enregistrement s'est arrêté » ; elle dit que ce qui a été filmé est
+ * gardé, ou, pendant le décompte, que rien n'a encore été filmé ; le décompte est retiré avec la barre.
  * Textes : docs/ux/specs/extension-echecs.md (D1).
  * Le test sert lui-même son site (port libre choisi au lancement). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
@@ -58,8 +60,17 @@ const vu = (page) =>
     };
   });
 
+/** `mode` : 'clicks', 'html', 'video' (quelque chose est filmé) ou 'video-decompte' (rien encore). */
 async function jouer(mode) {
-  const nom = mode === 'html' ? 'copie HTML' : 'captures d’écran';
+  const video = mode.startsWith('video');
+  const nom =
+    mode === 'html'
+      ? 'copie HTML'
+      : mode === 'video'
+        ? 'vidéo'
+        : video
+          ? 'vidéo, pendant le décompte'
+          : 'captures d’écran';
   const ext = path.resolve(__dirname, '../.output/chrome-mv3');
   const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-ext-')), {
     headless: true,
@@ -88,12 +99,59 @@ async function jouer(mode) {
         title: 'Catalogue',
         tabId: a.tabId,
         ...(a.mode === 'html' ? { mode: 'html' } : {}),
+        ...(a.video ? { mode: 'video', streamId: 'fd-e2e-faux-flux' } : {}),
       }),
-    { WS, tabId, mode },
+    { WS, tabId, mode, video },
   );
   const status = () => popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:status' }));
   await page.bringToFront();
   await page.waitForSelector('[data-fd-ui]', { state: 'attached' });
+  if (video) {
+    if (mode === 'video') {
+      // Fin du décompte, puis quelques secondes d'enregistrement
+      await until(async () => {
+        const st = await status();
+        return st.recording && !st.countdown;
+      }, 15000);
+      await page.waitForTimeout(3000);
+    } else await page.waitForTimeout(700);
+    const avant = await vu(page);
+    const decompte = await page.evaluate(() => !!document.querySelector('[data-fd-countdown]'));
+    ok(avant.fin && decompte === (mode !== 'video'), `${nom} : enregistrement lancé, barre affichée`);
+    await popup.evaluate(() => chrome.runtime.reload()).catch(() => undefined);
+    const dit = await until(async () => /L’enregistrement s’est arrêté/.test((await vu(page)).text), 5000);
+    const apres = await vu(page);
+    ok(
+      dit && apres.alert,
+      `${nom} : la barre dit « L’enregistrement s’est arrêté » (role=alert) — vu : « ${apres.text.slice(0, 200)} »`,
+    );
+    ok(
+      mode === 'video'
+        ? /TutoClick vient d’être mis à jour\. Ce qui a été filmé est gardé\s: pour le vérifier et l’envoyer, cliquez sur l’icône TutoClick dans la barre d’outils du navigateur\./.test(
+            apres.text,
+          )
+        : /TutoClick vient d’être mis à jour\. Rien n’a encore été filmé\s: relancez l’enregistrement depuis l’icône TutoClick\./.test(
+            apres.text,
+          ),
+      `${nom} : elle dit ce qu’il en est de la vidéo et quoi faire`,
+    );
+    ok(
+      !apres.fin && !(await page.evaluate(() => !!document.querySelector('[data-fd-countdown]'))),
+      `${nom} : la barre et le décompte, devenus sans effet, ne sont plus affichés`,
+    );
+    await page
+      .evaluate(() => {
+        for (const h of document.querySelectorAll('[data-fd-ui]'))
+          for (const b of h.shadowRoot?.querySelectorAll('button') ?? [])
+            if (b.textContent.trim() === 'Fermer' && b.getBoundingClientRect().width) b.click();
+      })
+      .catch(() => undefined);
+    ok(
+      dit && (await until(async () => (await vu(page)).text === '', 3000)),
+      `${nom} : « Fermer » retire la carte, plus rien de l’extension dans la page`,
+    );
+    return ctx.close();
+  }
   await page.waitForTimeout(800);
   if (mode !== 'html') {
     for (const id of ['#a', '#b']) {
@@ -140,8 +198,8 @@ async function jouer(mode) {
 site.listen(0, async () => {
   SITE = `http://localhost:${site.address().port}`;
   try {
-    await jouer('clicks');
-    await jouer('html');
+    for (const mode of process.env.MODE ? [process.env.MODE] : ['clicks', 'html', 'video', 'video-decompte'])
+      await jouer(mode);
   } catch (e) {
     console.error(e);
     process.exitCode = 1;

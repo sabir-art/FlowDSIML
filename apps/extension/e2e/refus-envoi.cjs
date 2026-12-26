@@ -67,7 +67,7 @@ const REFUS = [
     dit: /trop lourde pour être envoyée/,
     // Captures d'écran : l'étape est nommée (D5), un bouton y mène, et la retirer lève le refus
     etape:
-      /^L’étape 1 est trop lourde pour être envoyée( \([\d,]+\sMo\))?\. Supprimez-la, puis renvoyez\s: les autres étapes restent dans ce navigateur\./,
+      /^L’étape 1 est trop lourde pour être envoyée( \([\d,]+\sMo\))?\. Retirez-la, puis renvoyez\s: les autres étapes restent dans ce navigateur\./,
   },
   {
     nom: 'panne du serveur',

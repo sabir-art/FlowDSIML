@@ -138,7 +138,10 @@ export const fr = {
     'Limite d’étapes par démo atteinte. Les étapes qui ne sont pas parties restent dans ce navigateur.',
   // D5 : l'étape trop lourde est nommée, avec son poids quand il est connu
   sendTooBigStep:
-    'L’étape {n} est trop lourde pour être envoyée{size}. Supprimez-la, puis renvoyez : les autres étapes restent dans ce navigateur.',
+    'L’étape {n} est trop lourde pour être envoyée{size}. Retirez-la, puis renvoyez : les autres étapes restent dans ce navigateur.',
+  // Capture guidée : l'étape remplit une étape de la démo, elle ne se retire pas
+  sendTooBigRedo:
+    'L’étape {n} est trop lourde pour être envoyée{size}. Refaites sa capture : les autres étapes restent dans ce navigateur.',
   sendGoToStep: 'Aller à l’étape {n}',
   sendTooBig: 'Une étape est trop lourde pour être envoyée. Vos captures restent dans ce navigateur.',
   errTooMany: 'Trop d’essais. Patientez une minute, puis réessayez.',
@@ -159,6 +162,12 @@ export const fr = {
     'TutoClick vient d’être mis à jour. Vos {n} étapes sont gardées : cliquez sur l’icône TutoClick, dans la barre d’outils du navigateur, pour les vérifier et les envoyer.',
   goneNone: 'TutoClick vient d’être mis à jour. Aucune étape n’a été prise.',
   goneClose: 'Fermer',
+  // La même carte en vidéo (« D1 en vidéo »)
+  goneVideoTitle: 'L’enregistrement s’est arrêté',
+  goneVideoKept:
+    'TutoClick vient d’être mis à jour. Ce qui a été filmé est gardé : pour le vérifier et l’envoyer, cliquez sur l’icône TutoClick dans la barre d’outils du navigateur.',
+  goneVideoNone:
+    'TutoClick vient d’être mis à jour. Rien n’a encore été filmé : relancez l’enregistrement depuis l’icône TutoClick.',
   // A1 : la page a changé avant la prise d'image (clic sur un lien) ; l'adresse de la page quittée suit
   missedLeftSub: 'La page a changé avant l’image. Revenez à la page précédente et refaites le clic.',
   // Lot 14 (décision UX du 20/12) : le focus entre dans un cadre que la barre ne peut pas écouter

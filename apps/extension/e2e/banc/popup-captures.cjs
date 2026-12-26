@@ -1,5 +1,5 @@
 /**
- * Banc de rangement : le popup dans 28 états, en clair et en sombre. Pour chaque état, une image et la
+ * Banc de rangement : le popup dans 29 états, en clair et en sombre. Pour chaque état, une image et la
  * structure de la page (HTML et élément qui a le focus). Sert à prouver qu'un rangement du code ne change rien :
  * lancer avant, lancer après, comparer avec popup-compare.cjs. Hors CI (durée, bruit de rendu des images).
  * Usage : node e2e/banc/popup-captures.cjs DOSSIER   (build WXT_E2E=1, faux Supabase lancé ; le dossier reste
@@ -108,6 +108,10 @@ const site = require('http').createServer((req, res) => {
     await popup.reload();
     await pause(1200);
     await shot('accueil-page-impossible');
+    // Vidéo interrompue dont rien n'a pu être retrouvé : le popup le dit une fois (bandeau d'avertissement)
+    await popup.evaluate(() => chrome.storage.local.set({ 'fd.videoLost': true }));
+    await ouvrir('');
+    await shot('accueil-video-perdue');
     await ouvrir('');
     await popup.click('#more');
     await shot('menu');

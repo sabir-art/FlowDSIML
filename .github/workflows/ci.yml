@@ -1840,7 +1840,7 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-colonne.e2e.cjs | tee /tmp/e2e-ext-html-colonne.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-colonne.log
-      - name: 'Tout va mal : extension mise à jour pendant une capture, la barre le dit et les étapes sont gardées'
+      - name: 'Tout va mal : extension mise à jour pendant une capture ou un enregistrement vidéo, la barre le dit'
         if: always()
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules

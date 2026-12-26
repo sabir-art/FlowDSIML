@@ -140,6 +140,12 @@ async function jouer(mode, refus) {
       (await envoi()).off && (await envoi()).raison,
       `${nom} : « Envoyer » est inactif jusqu’au retour de la connexion (raison en aria-describedby)`,
     );
+  else if (refus.etape && mode !== 'html')
+    // EC-03 : l'étape trop lourde est connue, l'envoi échouerait de nouveau : inactif tant qu'elle est là
+    ok(
+      (await envoi()).off && (await envoi()).raison,
+      `${nom} : « Envoyer » est inactif tant que l’étape trop lourde est là (raison en aria-describedby)`,
+    );
   else
     ok(
       await until(async () => !(await envoi()).off, 5000),
@@ -165,7 +171,10 @@ async function jouer(mode, refus) {
     );
     await review.keyboard.press('Enter');
     await review.waitForTimeout(500);
-    ok((await alerte()) === '', `${nom} : l’étape retirée, le bandeau disparaît`);
+    ok(
+      (await alerte()) === '' && !(await envoi()).off,
+      `${nom} : l’étape retirée, le bandeau disparaît et « Envoyer » redevient disponible`,
+    );
   }
   if (refus.session) {
     // D2 : « Se reconnecter » ouvre la connexion de l'extension dans un onglet ; la session y est reconnue finie
