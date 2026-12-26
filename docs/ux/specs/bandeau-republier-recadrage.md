@@ -93,3 +93,45 @@ Conforme :
 - **Ajouts du dev, acceptés** : les singuliers et les variantes Sandbox (« Republiez ce Sandbox… », « Voir le Sandbox », « Sandbox à republier »).
 
 **Validé sur 591a9ecb :** CI verte (18 réussis, 1 ignoré), vérifiée par l'UX le 26/12 à 11 h 18 UTC. Le §5 est clos.
+
+## 6. Animation « Défilement » : vérifier toute la page (décision UX du 26/12, demande du chef)
+
+**Quand :** dans le panneau Étape, quand l'animation « Défil. » est choisie.
+
+**Forme :** une ligne d'aide sous le choix de l'animation, et non un encart.
+- Icône Lucide `triangle-alert` de 14 px en `--fd-color-warning`, texte de 12 px en `--fd-color-text-muted`.
+- Le choix « Défil. » y renvoie avec `aria-describedby`.
+
+**Texte :** « Toute la page sera visible pendant le défilement, pas seulement l'écran capturé : vérifiez-la. » Il est suivi du lien-bouton « Voir la page entière ».
+
+**« Voir la page entière »** ouvre une fenêtre (MODAL-01, grande taille) qui montre l'image de toute la page, telle que le visiteur la verra défiler, avec les flous déjà posés. On la fait défiler dedans. Le pied a seulement « Fermer ». On n'utilise pas l'aperçu : il faudrait attendre le défilement, et on ne pourrait pas s'arrêter sur un détail.
+
+**Fenêtre Publier :** une ligne s'ajoute aux vérifications : « 1 étape avec défilement : toute la page est visible · Voir ». « Voir » ouvre la même fenêtre. Cette ligne ne bloque pas la publication.
+
+Flouter toute la page viendra plus tard. C'est noté dans les dettes du dev.
+
+## 7. Vidéos à vérifier (décision UX du 26/12, demande du chef)
+
+**Concerne :** les étapes vidéo envoyées par l'extension avant sa version 0.4.14. Elles sont signalées à part, car l'action est de renvoyer la vidéo, pas de republier.
+
+**Dans l'éditeur, en tête du panneau de l'étape vidéo :** un encart d'avertissement (forme du §2).
+
+| Élément | Texte |
+| --- | --- |
+| Titre | Vérifiez cette vidéo |
+| Phrase | Vidéo envoyée avant le 26/12 : si vous y aviez masqué une zone au bord de l'image, renvoyez-la avec l'extension à jour. |
+| Bouton (secondaire) | J'ai vérifié cette vidéo |
+| Sans le droit de modifier | même titre ; phrase : « Vidéo envoyée avant le 26/12 : si une zone y avait été masquée au bord de l'image, demandez à une personne qui peut modifier la démo de la vérifier. » ; pas de bouton |
+
+- **« J'ai vérifié cette vidéo »** ferme le signalement pour toute l'équipe. Il faut le droit de modifier la démo. Le panneau garde ensuite une ligne grise : « Vérifiée par Alice Martin le 26 déc. à 15:10 ». C'est le même motif que « J'ai vérifié cette image » (CR-02).
+- **Renvoyer la vidéo avec l'extension à jour** remplace l'étape et efface le signalement, sans autre geste.
+
+**Page Démos :** le bandeau du §5 compte aussi ces démos. La fenêtre « Démos à republier » a alors une deuxième section, « Vidéos à vérifier ».
+- **Chaque ligne** : le titre de la démo, en gris « 1 étape vidéo à vérifier », et un bouton secondaire « Ouvrir », qui ouvre l'éditeur sur cette étape.
+- **Titre du bandeau** quand il n'y a que des vidéos : « 1 démo a une vidéo à vérifier » ou « 2 démos ont une vidéo à vérifier ». Avec les deux raisons : « 3 démos en ligne sont à revoir », avec la phrase « Republiez ou vérifiez-les pour que leurs images et vidéos publiées soient à jour. »
+
+## 8. Fichiers téléchargés hors de TutoClick (complément à DX-01)
+
+Seuls les paquets SCORM sont enregistrés comme diffusions. Ils peuvent donc porter la pastille du §DX-01. Un paquet fait depuis une version encore plus ancienne garde « Version ancienne ».
+
+Les PDF, GIF, MP4 et archives hors ligne ne sont pas suivis. La fenêtre « Démos à republier » ajoute donc, sous la liste : « Si vous aviez téléchargé un PDF, un GIF, une vidéo ou une archive hors ligne de ces démos, refaites-les après la republication. »
