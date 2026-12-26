@@ -3,6 +3,7 @@ const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { centerFixture, seedCenterTables } = require('./center-data.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
+const { jusqua } = require('./_calme.cjs');
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
 
@@ -26,6 +27,8 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
       return r.fulfill({ contentType: 'application/json', body: JSON.stringify(res), headers: cors });
     });
     await p.goto(`${PLAYER}/#/c/ml-exemple${hash}`);
+    // Premier chargement lent (machine chargée) : la pause ne compte qu'une fois le Centre demandé
+    await jusqua(() => calls.length > 0);
     await p.waitForTimeout(900);
     return { p, calls };
   }
