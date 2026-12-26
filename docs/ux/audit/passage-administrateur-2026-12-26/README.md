@@ -75,6 +75,55 @@ Quand l'onglet Leads est actif, la barre défile et coupe « Vue d'ensemble » (
 **AD-08 — Utilisation : date de remise à zéro.**
 Avec les données fictives, on lit « Remise à zéro le 1er décembre » le 26 décembre. Vérifier avec de vraies données que `renewsOn` donne bien le mois suivant (1er janvier). Si c'est seulement la donnée fictive, rien à faire.
 
-## Hors champ, à arbitrer par le chef
+## AD-09 — Transfert de propriété (décision du chef, 26 déc.)
 
-- **Transfert de propriété.** La clé « Transférer la propriété » existe, mais je ne l'ai pas vue dans le menu d'un éditeur. À vérifier : où l'offre-t-on, et à qui ?
+À faire après AD-01 et les P2. Le dev l'ajoute à decisions-autonomes.
+
+Aujourd'hui l'entrée existe dans `Members.tsx`, mais elle est cachée (`SHOW_SOON`), avec l'icône Star.
+
+### Qui la voit
+
+- Seul le **propriétaire** la voit, dans le menu ⋯ d'un **membre** de l'équipe.
+- Elle n'apparaît pas pour une invitation en attente, ni sur sa propre ligne.
+- Un administrateur ne voit pas l'entrée.
+
+### L'entrée dans le menu
+
+Elle se place après les rôles et le séparateur, avant « Retirer de l'espace ».
+
+- Libellé : « Transférer la propriété ». Icône Lucide `Crown` (au lieu de `Star`).
+- **Membre administrateur** : l'entrée est active.
+- **Éditeur ou lecteur** : l'entrée est inactive (grisée, `aria-disabled`), avec une ligne secondaire sous le libellé : « Nommez d'abord ce membre administrateur ». Les rôles sont juste au-dessus dans le même menu, donc la marche à suivre est à portée.
+- En 390 px, c'est le même menu en feuille, avec le même texte.
+
+### La fenêtre de confirmation (MODAL-01, composants.md §19)
+
+- Tuile d'icône `Crown`, aux couleurs neutres prune (ce n'est pas une suppression).
+- Titre : « Transférer la propriété à Bruno Petit ? »
+- Texte, trois phrases courtes :
+  1. « Bruno Petit devient propriétaire de l'espace « Acme ». »
+  2. « Vous devenez administrateur : vous gardez l'accès, mais vous ne pourrez plus supprimer l'espace ni le transférer. »
+  3. « L'offre de l'espace et sa facturation suivent le nouveau propriétaire. »
+- Champ : « Saisissez **Acme** pour confirmer ». C'est le même motif que la suppression de l'espace : même composant, même comportement, insensible aux espaces en début et en fin.
+- Boutons : « Annuler » (secondaire) et « Transférer la propriété » (principal prune, pas rouge). Le bouton principal reste inactif tant que le nom saisi ne correspond pas.
+- Pendant l'envoi : le bouton montre « Transfert… » et la fenêtre ne se ferme pas.
+
+### Après
+
+- Message : « Bruno Petit est maintenant propriétaire de l'espace. »
+- Le tableau se met à jour sans recharger la page :
+  - Bruno affiche Propriétaire ;
+  - vous affichez Administrateur, avec « Vous » ;
+  - le bas de la barre latérale affiche « Administrateur ».
+- La zone de danger de Général disparaît pour l'ancien propriétaire, parce que la suppression est réservée au propriétaire.
+- En cas d'échec, l'erreur s'affiche dans la fenêtre (« Le transfert n'a pas abouti. Réessayez. »), et rien ne change.
+
+### Recette
+
+Faux Supabase : Alice est propriétaire, Bruno éditeur, Chloé administratrice (`@acme.example`).
+
+1. Pour Bruno, l'entrée est inactive avec la raison. Pour Chloé, elle est active.
+2. Le bouton reste inactif tant que le nom saisi n'est pas « Acme ».
+3. Après le transfert : Chloé est Propriétaire, Alice est Administrateur, le message s'affiche et la zone de danger a disparu.
+4. Connecté en Chloé (administratrice, avant le transfert), l'entrée est absente.
+5. Tout cela en 1440 et 390 px, en clair et en sombre.
