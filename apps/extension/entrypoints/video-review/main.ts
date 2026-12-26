@@ -674,6 +674,7 @@ async function main() {
       const demoId = await sendVideo({ ...v, blob }, (r) => progress(s.sending, r), {
         durationMs,
         keptFrames,
+        burned: burnList.length,
       });
       await videoStore.clear();
       removeEventListener('beforeunload', guard);

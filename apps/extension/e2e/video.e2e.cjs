@@ -12,6 +12,10 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const WS = '11111111-1111-1111-1111-111111111111';
+// Version de l'extension construite (repère d'envoi de l'étape vidéo)
+const VERSION = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, '../.output/chrome-mv3/manifest.json'), 'utf8'),
+).version;
 (async () => {
   const ext = path.resolve(__dirname, '../.output/chrome-mv3');
   // Le faux Supabase peut avoir servi un autre test : seules les requêtes de ce test comptent
@@ -318,6 +322,11 @@ const WS = '11111111-1111-1111-1111-111111111111';
   ok(Object.keys(step?.video.frames ?? {}).length === 3, 'images des pauses téléversées');
   ok(step?.video.autoplayMuted === true && step.video.hasVoice === false, 'lecture muette, sans voix');
   ok(step?.video.hasSound === true, 'son de l’onglet : l’étape a une piste son (hasSound)');
+  // Repère d'envoi : sans masque incrusté, le nombre vaut 0 (la version est celle du manifeste)
+  ok(
+    step?.element_meta?.capture?.ext === VERSION && step.element_meta.capture.masks === 0,
+    `repère d’envoi : version de l’extension, 0 masque incrusté (${JSON.stringify(step?.element_meta)})`,
+  );
   // VIDEO-ZOOM-01 §1b : webcam envoyée à part (second envoi TUS, même dossier) ; réglages de la barre
   const camMeta = tus.map((x) => x.tus.meta).find((m) => m.objectName && m.objectName !== tmeta.objectName);
   ok(

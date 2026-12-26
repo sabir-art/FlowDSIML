@@ -4644,3 +4644,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   couverture sur une image de mesure (damier d'un pixel), seuil de 1 niveau sur 255.
 - Décidé seul : la mesure par un damier, lue ligne par ligne et colonne par colonne ; l'extension n'a qu'un style
   de masque vidéo (flou et voile gris), il n'y a donc pas d'intensité à faire varier.
+
+## Extension 0.4.15 : repère d'envoi d'une vidéo (26/12, lot du chef)
+
+- L'étape vidéo porte `element_meta.capture = { ext, masks }` : version de l'extension et nombre de masques
+  incrustés à l'envoi (0 : aucun). Contrat fixé avec le dev principal : dans `element_meta` et non dans `video`,
+  que l'éditeur réécrit en entier ; non publié, non lu par le lecteur ; clé absente : information inconnue.
+- Décidé seul : une version hors forme donne une étape sans repère plutôt qu'un repère faux (`lib/captureMark.ts`).
+- Tests : `lib/captureMark.test.ts`, `e2e/video.e2e.cjs` (0 masque), `e2e/video-revue.e2e.cjs` (masques incrustés).

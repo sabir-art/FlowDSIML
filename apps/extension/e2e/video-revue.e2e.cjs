@@ -13,6 +13,10 @@ const { AxeBuilder } = require(
   require.resolve('@axe-core/playwright', { paths: [path.resolve(__dirname, '../../web')] }),
 );
 const WS = '11111111-1111-1111-1111-111111111111';
+// Version de l'extension construite (repère d'envoi de l'étape vidéo)
+const VERSION = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, '../.output/chrome-mv3/manifest.json'), 'utf8'),
+).version;
 const MOCK = 'http://localhost:54400';
 (async () => {
   const ext = path.resolve(__dirname, '../.output/chrome-mv3');
@@ -428,6 +432,16 @@ const MOCK = 'http://localhost:54400';
   ok(
     !JSON.stringify(steps).includes('excerpt') && !JSON.stringify(steps).includes('name-a1'),
     'les données repérées ne sont pas envoyées',
+  );
+  // Repère d'envoi (contrat avec l'app) : version de l'extension et nombre de masques incrustés, rien d'autre
+  const repere = steps[0]?.element_meta?.capture;
+  ok(
+    JSON.stringify(Object.keys(steps[0]?.element_meta ?? {})) === '["capture"]' &&
+      JSON.stringify(Object.keys(repere ?? {})) === '["ext","masks"]' &&
+      repere.ext === VERSION &&
+      Number.isInteger(repere.masks) &&
+      repere.masks >= 1,
+    `repère d’envoi : version et nombre de masques incrustés, deux nombres seulement (${JSON.stringify(steps[0]?.element_meta)})`,
   );
 
   // ================= Direct activé =================
