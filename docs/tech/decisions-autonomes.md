@@ -4635,3 +4635,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   « Enregistrer comme segment » ouvre le constructeur, même sur téléphone. Après l'enregistrement, il se replie.
 - SG-03 : la carte change dès 1 100 px, là où ses champs s'empilent. « Supprimer la condition » devient « Retirer la condition ».
 - Visite « Flouter les données » : la zone couvre maintenant l'adresse e-mail fictive.
+
+## Extension 0.4.14 : couverture des masques incrustés (26/12, lot du chef)
+
+- Vidéo : la zone d'un masque reçoit un fond gris opaque avant le flou (`lib/videoBurn.ts`). Captures d'écran :
+  rien à changer (`lib/burn.ts`), mesuré par le même test.
+- Test : `e2e/masque-trace.e2e.cjs`, en CI (part 2). Il exécute le vrai code dans un navigateur et mesure la
+  couverture sur une image de mesure (damier d'un pixel), seuil de 1 niveau sur 255.
+- Décidé seul : la mesure par un damier, lue ligne par ligne et colonne par colonne ; l'extension n'a qu'un style
+  de masque vidéo (flou et voile gris), il n'y a donc pas d'intensité à faire varier.

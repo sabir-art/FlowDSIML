@@ -1,0 +1,173 @@
+/**
+ * Couverture des masques incrustés (vidéo : lib/videoBurn.ts ; captures d'écran : lib/burn.ts). Le vrai code est
+ * exécuté dans un vrai navigateur, sur une image faite pour la mesure : un damier d'un pixel, noir et blanc. Une
+ * zone couverte en entier ne garde aucun damier ; l'amplitude du damier qui resterait est donnée en niveaux
+ * sur 255.
+ *  1. Vidéo : zones aux quatre bords, aux coins, fines (6 px), grandes, image entière ; deux tailles d'image.
+ *  2. Captures d'écran : les mêmes zones.
+ * Seuil : 1 niveau sur 255.
+ * Usage : node e2e/masque-trace.e2e.cjs
+ */
+const { chromium } = require('playwright');
+const { join } = require('node:path');
+const { realpathSync } = require('node:fs');
+// esbuild : celui de vite (dépendance de wxt), sans dépendance de plus
+const { buildSync } = require(
+  require.resolve('esbuild', {
+    paths: [realpathSync(join(realpathSync(join(__dirname, '../node_modules/wxt')), '../vite'))],
+  }),
+);
+
+const ok = (c, l) => {
+  console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
+  if (!c) process.exitCode = 1;
+};
+const SEUIL = 1;
+const lib = (fichier, nom) =>
+  buildSync({
+    entryPoints: [join(__dirname, '../lib', fichier)],
+    bundle: true,
+    write: false,
+    format: 'iife',
+    globalName: nom,
+    target: 'chrome120',
+  }).outputFiles[0].text;
+
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage();
+  await p.setContent('<!doctype html><title>banc</title><body></body>');
+  await p.addScriptTag({ content: lib('videoBurn.ts', 'Video') });
+  await p.addScriptTag({ content: lib('burn.ts', 'Image') });
+  await p.addScriptTag({ content: lib('videoMasks.ts', 'Masks') });
+
+  const mesures = await p.evaluate(async () => {
+    // ===== Image de mesure : damier d'un pixel (0 ou 255) =====
+    const damier = (w, h) => {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const g = c.getContext('2d');
+      const d = g.createImageData(w, h);
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          const v = (x + y) % 2 ? 255 : 0;
+          d.data.set([v, v, v, 255], (y * w + x) * 4);
+        }
+      g.putImageData(d, 0, 0);
+      return c;
+    };
+    /**
+     * Amplitude du damier dans la zone `b` (pixels), en niveaux sur 255 : 255 = original intact, 0 = aucun
+     * reste. Mesurée ligne par ligne et colonne par colonne ; on garde la pire. Une mosaïque ou un flou, sans
+     * damier, donnent 0.
+     */
+    const trace = (data, w, b) => {
+      const at = (x, y) => data[(y * w + x) * 4];
+      let pire = 0;
+      let ou = '';
+      const voir = (somme, n, nom) => {
+        const t = (Math.abs(somme) / n) * 2;
+        if (n >= 4 && t > pire) {
+          pire = t;
+          ou = nom;
+        }
+      };
+      for (let y = b.y; y < b.y + b.h; y++) {
+        let s = 0;
+        const n = b.w - (b.w % 2);
+        for (let x = b.x; x < b.x + n; x++) s += at(x, y) * ((x + y) % 2 ? 1 : -1);
+        voir(s, n, `ligne ${y}`);
+      }
+      for (let x = b.x; x < b.x + b.w; x++) {
+        let s = 0;
+        const n = b.h - (b.h % 2);
+        for (let y = b.y; y < b.y + n; y++) s += at(x, y) * ((x + y) % 2 ? 1 : -1);
+        voir(s, n, `colonne ${x}`);
+      }
+      return { niveaux: Math.round(pire * 10) / 10, ou };
+    };
+    // ===== Zones (fractions de l'image), pour une image w × h =====
+    const zones = (w, h) => {
+      const px = (x, y, zw, zh) => ({ x: x / w, y: y / h, w: zw / w, h: zh / h });
+      return {
+        'au milieu, grande': px(w / 4, h / 4, w / 2, h / 2),
+        'au milieu, fine (6 px)': px(w / 4, h / 2, 200, 6),
+        'bord haut': px(w / 4, 0, 240, 24),
+        'bord haut, fine (6 px)': px(w / 4, 0, 240, 6),
+        'bord bas': px(w / 4, h - 24, 240, 24),
+        'bord bas, fine (6 px)': px(w / 4, h - 6, 240, 6),
+        'bord gauche': px(0, h / 3, 120, 24),
+        'bord gauche, fine (6 px de large)': px(0, h / 3, 6, 120),
+        'bord droit': px(w - 120, h / 3, 120, 24),
+        'bord droit, fine (6 px de large)': px(w - 6, h / 3, 6, 120),
+        'coin haut gauche': px(0, 0, 160, 40),
+        'coin bas droit': px(w - 160, h - 40, 160, 40),
+        'à 10 px du bord haut': px(w / 4, 10, 240, 20),
+        'image entière': px(0, 0, w, h),
+      };
+    };
+    const tailles = [
+      [1280, 720],
+      [640, 360],
+    ];
+    const out = { video: [], image: [], temoin: 0 };
+
+    // Témoin : sans masque, la mesure rend bien 255
+    {
+      const src = damier(64, 64);
+      const d = src.getContext('2d').getImageData(0, 0, 64, 64).data;
+      out.temoin = trace(d, 64, { x: 0, y: 0, w: 64, h: 64 }).niveaux;
+    }
+
+    // ===== 1. Vidéo : l'image puis son masque, comme drawMasked =====
+    for (const [w, h] of tailles) {
+      const src = damier(w, h);
+      for (const [nom, r] of Object.entries(zones(w, h))) {
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(src, 0, 0, w, h);
+        window.Video.coverRect(g, src, r, w, h);
+        const box = window.Masks.maskBox(r, w, h);
+        const t = trace(g.getImageData(0, 0, w, h).data, w, box);
+        out.video.push({ taille: `${w} × ${h}`, nom, ...t });
+      }
+    }
+
+    // ===== 2. Captures d'écran : burnBlurs, résultat décodé =====
+    for (const [w, h] of tailles) {
+      const src = damier(w, h);
+      const png = await new Promise((res) => src.toBlob(res, 'image/png'));
+      for (const [nom, r] of Object.entries(zones(w, h))) {
+        const { blob } = await window.Image.burnBlurs(png, [r], 1);
+        const bmp = await createImageBitmap(blob);
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(bmp, 0, 0);
+        const box = window.Image.burnBox(r, w, h);
+        const t = trace(g.getImageData(0, 0, w, h).data, w, box);
+        out.image.push({ taille: `${w} × ${h}`, nom, ...t });
+      }
+    }
+    return out;
+  });
+  await b.close();
+
+  ok(
+    mesures.temoin >= 254,
+    `témoin : sans masque, la mesure retrouve l’original entier (${mesures.temoin} / 255)`,
+  );
+  for (const [titre, liste] of [
+    ['vidéo', mesures.video],
+    ['capture d’écran', mesures.image],
+  ])
+    for (const m of liste)
+      ok(
+        m.niveaux <= SEUIL,
+        `${titre}, ${m.taille}, zone ${m.nom} : reste de l’original ${m.niveaux} / 255${m.niveaux > SEUIL ? ` (pire : ${m.ou})` : ''}`,
+      );
+})();

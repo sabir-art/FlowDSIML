@@ -10,7 +10,11 @@ import { maskBox, rectsAt, type MaskRect, type VideoMask } from './videoMasks';
  * fin : la vidéo envoyée porte ses masques.
  */
 
-/** Couvre une zone de l'image : flou fort du contenu, puis voile gris neutre (aucune couleur de marque). */
+/**
+ * Couvre une zone de l'image : fond gris opaque, flou fort du contenu, puis voile gris neutre (aucune couleur de
+ * marque). Le fond opaque vient en premier : la zone est couverte en entier, quel que soit le rendu du flou
+ * (contrôlé par e2e/masque-trace.e2e.cjs).
+ */
 export function coverRect(
   ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
   source: CanvasImageSource,
@@ -24,6 +28,8 @@ export function coverRect(
   ctx.beginPath();
   ctx.rect(b.x, b.y, b.w, b.h);
   ctx.clip();
+  ctx.fillStyle = 'rgb(143,143,143)';
+  ctx.fillRect(b.x, b.y, b.w, b.h);
   ctx.filter = 'blur(14px)';
   ctx.drawImage(source, 0, 0, width, height);
   ctx.filter = 'none';

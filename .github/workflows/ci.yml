@@ -1961,6 +1961,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/deconnexion-rendu-en-cours.e2e.cjs | tee /tmp/e2e-ext-deconnexion-rendu.log
           ! grep '^NOT OK' /tmp/e2e-ext-deconnexion-rendu.log
+      - name: '0.4.14 : couverture des masques incrustés, vidéo et captures d’écran (zones aux bords, fines, grandes)'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/masque-trace.e2e.cjs | tee /tmp/e2e-ext-masque-trace.log
+          ! grep '^NOT OK' /tmp/e2e-ext-masque-trace.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
