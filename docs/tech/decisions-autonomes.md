@@ -4399,3 +4399,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - `onb-02` durait 26 min en CI : une demande de la page quittée restait comptée « en cours », et chaque pause attendait 8 s de plus.
   `_calme.cjs` l'oublie au changement de document. Aucune vérification ne change (164 avant, 164 après).
 - Chaque test e2e s'arrête seul au bout de 8 min, 20 pour ceux qui parcourent toutes les pages (`_delai.cjs`).
+
+## Un seul propriétaire par espace (26/12, décision du chef)
+
+- Migration 20261226110000 : la base refuse un second propriétaire et refuse d'en laisser zéro, quel que soit l'appelant. Seul
+  `transfer_ownership` donne ce rôle. Aucun écran ni aucune fonction Edge ne passait par l'appel direct.
+- Une invitation ne peut plus porter le rôle Propriétaire : la base refusait déjà de l'accepter, le lien envoyé ne servait à rien.
+- `analytics_alertes.test.sql` retirait la seule propriétaire de l'espace : elle transfère maintenant la propriété avant.
+- Migration 20261226120000 : supprimer un espace échouait s'il restait une invitation en attente (trace écrite pour un espace
+  déjà supprimé). La trace n'est plus écrite dans ce cas.
+- Données existantes inchangées. Un espace qui aurait déjà deux propriétaires les garde ; l'un doit passer administrateur avant un
+  transfert. Une ancienne invitation Propriétaire en attente est refusée tant que son rôle n'est pas changé dans Équipe.

@@ -73,7 +73,11 @@ insert into public.events (workspace_id, demo_id, visitor_id, session_id, type)
 select (select ws from ctx), '00000000-0000-0000-0000-00000000ee01', 'v-view-' || i, 's-view-' || i, 'demo_view' from generate_series(1, 3) i;
 select is(public.alerts_tick(), 1, 'résumé quotidien dû : vues au-dessus du seuil');
 select is(public.alerts_tick(), 0, 'résumé déjà envoyé : rien avant le prochain 9 h');
--- Créatrice retirée du workspace : plus d'évaluation
+-- Créatrice retirée du workspace : plus d'évaluation. Propriétaire, elle transfère d'abord (un espace en a toujours un)
+update public.members set role = 'admin' where user_id = '00000000-0000-0000-0000-0000000000e2' and workspace_id = (select ws from ctx);
+select pg_temp.login('00000000-0000-0000-0000-0000000000e1');
+do $$ begin perform public.transfer_ownership((select ws from ctx), '00000000-0000-0000-0000-0000000000e2'); end $$;
+reset role;
 delete from public.members where user_id = '00000000-0000-0000-0000-0000000000e1' and workspace_id = (select ws from ctx);
 update public.alerts set last_fired_at = null, digest_at = null;
 select is(public.alerts_tick(), 0, 'créatrice partie : alertes ignorées');
