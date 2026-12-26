@@ -4371,3 +4371,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - AD-03. Le nombre de démos vient d'un simple compte, au clic sur « Retirer ». Non lu : « Les démos créées par Bruno… ».
 - AD-05. Adresse nouvelle : `/?statut=publiees` ouvre la liste des démos sur « Publiées ». Les vérifications restent visibles.
 - Tests : `e2e/administrateur-espace.e2e.cjs`, `e2e/plan-01.e2e.cjs` et `e2e/pub-02.e2e.cjs` (attentes mises à jour avec la spec).
+
+## AD-09 : transfert de propriété (26/12, décision du chef, spec UX)
+
+- `transfer_ownership` (migration 20261226100000) : seul le propriétaire l'appelle, vers un administrateur, en une transaction. Une
+  personne extérieure et un espace inconnu reçoivent le même refus. Tests : `supabase/tests/transfert_propriete.test.sql`.
+- Offre et abonnement sont rattachés à l'espace : le transfert ne les touche pas, et le test le vérifie champ par champ. Aucun payeur
+  n'est enregistré aujourd'hui. Quand un paiement en ligne existera, le moyen de paiement de l'ancien propriétaire sera à traiter
+  ici (décision du propriétaire).
+- Décidé seul : la ligne du membre devenu propriétaire perd son menu, donc le focus va au menu de ma propre ligne.
+- Décidé seul : le nom à saisir ignore les espaces de début et de fin dans toutes les fenêtres de confirmation, suppression comprise.
+- Le rôle s'affiche « Admin », comme partout dans l'application, et non « Administrateur ».

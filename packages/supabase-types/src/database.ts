@@ -5679,6 +5679,7 @@ export type Database = {
       survey_texts: { Args: { p_demo: string; p_limit?: number; p_question?: string }; Returns: Json };
       template_set_images: { Args: { p_map: Json; p_template: string }; Returns: undefined };
       track_events: { Args: { p_batch: Json }; Returns: number };
+      transfer_ownership: { Args: { p_user: string; p_workspace: string }; Returns: undefined };
       trash_hotspots: { Args: { p_demo: string; p_ids: string[] }; Returns: string };
       trash_questions: { Args: { p_demo: string; p_ids: string[]; p_whole_quiz?: boolean }; Returns: string };
       trash_voice: { Args: { p_reason: string; p_step: string }; Returns: string };

@@ -1,7 +1,7 @@
 import { initials } from '../../lib/initials';
 import { AvatarPhoto } from '../../components/AvatarPhoto';
 import { useConfirm } from '../../components/ConfirmDialog';
-import { Check, LogOut, Search, Star, UserPlus, UserMinus } from 'lucide-react';
+import { Check, Crown, LogOut, Search, UserPlus, UserMinus } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -34,7 +34,7 @@ import { InviteRow } from './team/InviteRow';
 import { resendInvitation } from '../../lib/invitations';
 import { RolesInfo } from './team/RolesInfo';
 import { InviteDialog } from './team/InviteDialog';
-import { SHOW_SOON } from '../../lib/bientot';
+import { TransferDialog } from './team/TransferDialog';
 
 interface MemberRow {
   user_id: string;
@@ -76,6 +76,8 @@ export function Members() {
   const [inviting, setInviting] = useState(
     () => new URLSearchParams(location.hash.split('?')[1] ?? '').get('invite') === '1',
   );
+  // AD-09 : membre à qui la propriété va être transférée (fenêtre ouverte)
+  const [heir, setHeir] = useState<{ user_id: string; name: string } | null>(null);
   const toast = useToast();
   const { error, run } = useAction();
   const ws = current!;
@@ -108,7 +110,6 @@ export function Members() {
   }, [load]);
 
   const roles = assignableRoles(myRole);
-  const soon = <span className="stg-soon">{t('shell.soon')}</span>;
   const needle = q.trim().toLowerCase();
   const match = (name: string, email: string) =>
     !needle || name.toLowerCase().includes(needle) || email.toLowerCase().includes(needle);
@@ -301,15 +302,15 @@ export function Members() {
                             onSelect: () => (m.role === r ? undefined : setRoleOf(m, r as WorkspaceRole)),
                           })),
                         'separator' as const,
-                        // Transfert de propriété : pas encore disponible ; r113 : l'entrée n'est pas rendue
-                        ...(SHOW_SOON
+                        // AD-09 : le propriétaire seul la voit ; éditeur ou lecteur, inactive avec la marche à suivre
+                        ...(myRole === 'owner' && m.role !== 'owner'
                           ? [
                               {
                                 label: t('members.transfer'),
-                                icon: <Star />,
-                                disabled: true,
-                                end: soon,
-                                onSelect: () => undefined,
+                                icon: <Crown />,
+                                disabled: m.role !== 'admin',
+                                hint: m.role !== 'admin' ? t('members.transferHint') : undefined,
+                                onSelect: () => setHeir({ user_id: m.user_id, name: label }),
                               },
                             ]
                           : []),
@@ -331,7 +332,7 @@ export function Members() {
                         ]
                       : [];
                   return (
-                    <tr key={m.user_id}>
+                    <tr key={m.user_id} data-me={me || undefined}>
                       <td>
                         <span className="stg-who">
                           <span className="avatar" aria-hidden="true">
@@ -441,6 +442,23 @@ export function Members() {
         )}
       </section>
 
+      {heir && (
+        <TransferDialog
+          ws={ws}
+          person={heir}
+          onClose={() => setHeir(null)}
+          onDone={async () => {
+            // Mon rôle (barre latérale, zone de danger) et le tableau, sans recharger la page
+            await reloadWs();
+            await load();
+            toast(t('members.transferDone', { name: heir.name }));
+            // Le menu de cette ligne n'existe plus : le focus va à celui de la mienne (« Quitter »)
+            requestAnimationFrame(() =>
+              document.querySelector<HTMLElement>('.st-team tr[data-me] .menu-trigger')?.focus(),
+            );
+          }}
+        />
+      )}
       {inviting && (
         <InviteDialog
           roles={roles}

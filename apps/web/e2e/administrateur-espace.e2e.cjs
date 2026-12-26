@@ -4,6 +4,7 @@
  *  AD-02 : une phrase qui compte aussi les membres ;
  *  AD-03 : « Retirer un membre » : le nombre de ses démos (0, 1, plusieurs), et la phrase générale s'il n'est pas lu ;
  *  AD-04 : Équipe à 390 px, rôle dans chaque ligne, invitations comprises ; à 1440 px, dans sa colonne seulement.
+ *  AD-09 : transférer la propriété (qui la voit, saisie du nom, envoi, échec, résultat), à 1440 et 390 px.
  * AD-05 : plan-01.e2e.cjs. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/administrateur-espace.e2e.cjs
  */
 const fs = require('node:fs');
@@ -206,6 +207,167 @@ const plain = (x) =>
           /Expire le \d/.test(ti),
         `1440 px : le rôle dans sa colonne seulement (${tb} | ${ti})`,
       );
+    await ctx.close();
+  }
+
+  // ───────────────────────── AD-09 : transférer la propriété ─────────────────────────
+  // Alice propriétaire, Bruno éditeur, Chloé administratrice ; `moi` : rôle de la personne connectée
+  const equipe = (moi) => (s) => {
+    const m = (user_id, role) => ({ workspace_id: 'ws-1', user_id, role, created_at: '' });
+    s.tables.members.find((x) => x.user_id === s.user.id).role = moi;
+    s.tables.members = s.tables.members
+      .filter((x) => x.user_id === s.user.id)
+      .concat(m('u-bruno', 'editor'), m('u-chloe', 'admin'));
+    if (moi !== 'owner') s.tables.members.push(m('u-patron', 'owner'));
+    s.memberDirectory = {
+      'u-bruno': { email: 'bruno@acme.example', full_name: 'Bruno Petit' },
+      'u-chloe': { email: 'chloe@acme.example', full_name: 'Chloé Roux' },
+      'u-patron': { email: 'paul@acme.example', full_name: 'Paul Morel' },
+    };
+    s.tables.invitations.push({
+      id: 'inv-9',
+      workspace_id: 'ws-1',
+      email: 'nina@globex.example',
+      role: 'admin',
+      token: '00000000-0000-4000-8000-000000000012',
+      invited_by: s.user.id,
+      created_at: new Date().toISOString(),
+      expires_at: new Date(Date.now() + 10 * 86400_000).toISOString(),
+      accepted_at: null,
+      sent_at: new Date().toISOString(),
+    });
+  };
+  const menuDe = async (page, nom) => {
+    await page
+      .locator('tr', { hasText: nom })
+      .getByRole('button', { name: /^Actions pour/ })
+      .click();
+    await page.getByRole('menu').waitFor();
+    return page.getByRole('menuitem', { name: 'Transférer la propriété' });
+  };
+  for (const width of [1440, 390]) {
+    const { ctx, page, s } = await ouvre('/settings/members', equipe('owner'), width);
+    const espace = s.tables.workspaces.find((w) => w.id === 'ws-1').name;
+    await page.locator('tr[data-invite="inv-9"]').waitFor();
+    ok(
+      (await page.locator('tr', { hasText: 'Vous' }).getByRole('button').count()) === 0,
+      `${width} px : rien à transférer sur sa propre ligne`,
+    );
+    let entree = await menuDe(page, 'nina@globex.example');
+    ok((await entree.count()) === 0, `${width} px : pas d'entrée pour une invitation`);
+    await page.keyboard.press('Escape');
+
+    entree = await menuDe(page, 'Bruno Petit');
+    ok(
+      (await entree.getAttribute('aria-disabled')) === 'true' &&
+        (await page.getByRole('menu').innerText()).includes('Nommez d’abord ce membre administrateur'),
+      `${width} px, Bruno, éditeur : entrée inactive, avec la marche à suivre`,
+    );
+    await page.waitForTimeout(200); // fondu du menu précédent (120 ms), pour la capture
+    await shot(page, `transfert-menu-${width}`);
+    await entree.click({ force: true });
+    ok((await page.locator('dialog[open]').count()) === 0, `${width} px : inactive, elle n'ouvre rien`);
+    await page.keyboard.press('Escape');
+
+    entree = await menuDe(page, 'Chloé Roux');
+    ok((await entree.getAttribute('aria-disabled')) !== 'true', `${width} px, Chloé : entrée active`);
+    const ordre = (await page.getByRole('menu').innerText()).split('\n').map(plain).filter(Boolean);
+    ok(
+      ordre.indexOf('Transférer la propriété') === ordre.indexOf('Retirer de l’espace') - 1,
+      `${width} px : juste avant « Retirer de l'espace » (${ordre.join(' | ')})`,
+    );
+    await entree.click();
+    const dlg = page.locator('dialog[open]');
+    await dlg.waitFor();
+    await pose(dlg);
+    ok(
+      plain(await dlg.getByRole('heading').innerText()) === 'Transférer la propriété à Chloé Roux ?' &&
+        plain(await dlg.locator('.dialog-body').innerText()) ===
+          `Chloé Roux devient propriétaire de l’espace « ${espace} ». Vous devenez administrateur : vous gardez l’accès, mais vous ne pourrez plus supprimer l’espace ni le transférer. L’offre de l’espace et sa facturation suivent le nouveau propriétaire.`,
+      `${width} px : titre et trois phrases`,
+    );
+    const champ = dlg.getByRole('textbox');
+    const envoi = dlg.locator('button[type="submit"]');
+    ok(
+      (await envoi.isDisabled()) && (await envoi.evaluate((e) => e.classList.contains('fd-btn--primary'))),
+      `${width} px : bouton prune, inactif avant la saisie`,
+    );
+    await champ.fill(`${espace}x`);
+    ok(await envoi.isDisabled(), `${width} px : autre nom, toujours inactif`);
+    await champ.fill(`  ${espace} `);
+    ok(await envoi.isEnabled(), `${width} px : nom exact, espaces autour ignorés`);
+    await shot(page, `transfert-fenetre-${width}`);
+    const axe = await new AxeBuilder({ page }).include('dialog[open]').analyze();
+    ok(!axe.violations.length, `axe : ${axe.violations.map((v) => v.id).join(', ') || '0 violation'}`);
+
+    // Échec : dit dans la fenêtre, rien ne change
+    const URL_RPC = '**/rest/v1/rpc/transfer_ownership';
+    await page.route(URL_RPC, (r) => r.fulfill({ status: 503, json: { message: 'unavailable' } }));
+    await envoi.click();
+    await dlg.getByText('Le transfert n’a pas abouti. Réessayez.').waitFor();
+    ok(
+      (await champ.inputValue()).includes(espace) &&
+        s.tables.members.find((m) => m.user_id === s.user.id).role === 'owner',
+      `${width} px : échec dit dans la fenêtre, rôles inchangés`,
+    );
+    await shot(page, `transfert-echec-${width}`);
+    await page.unroute(URL_RPC);
+
+    // Envoi retenu : « Transfert… », et Échap ne ferme pas
+    let laisse;
+    const retenu = new Promise((r) => (laisse = r));
+    await page.route(URL_RPC, async (r) => {
+      await retenu;
+      await r.fallback();
+    });
+    await envoi.click();
+    await dlg.getByRole('button', { name: 'Transfert…' }).waitFor();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape');
+    ok(
+      (await dlg.count()) === 1 && (await dlg.getByRole('button', { name: 'Annuler' }).isDisabled()),
+      `${width} px : pendant l'envoi, la fenêtre reste ouverte`,
+    );
+    laisse();
+    await page.getByText('Chloé Roux est maintenant propriétaire de l’espace.').waitFor();
+    await dlg.waitFor({ state: 'detached' });
+    const [chloe, moi] = [
+      plain(await page.locator('tr', { hasText: 'Chloé Roux' }).innerText()),
+      plain(await page.locator('tr', { hasText: 'Vous' }).innerText()),
+    ];
+    ok(
+      /Propriétaire/.test(chloe) && /Admin/.test(moi) && !/Propriétaire/.test(moi),
+      `${width} px : tableau à jour sans recharger (${chloe} | ${moi})`,
+    );
+    ok(
+      await page
+        .waitForFunction(() => !!document.activeElement?.closest('tr[data-me]'), null, { timeout: 3000 })
+        .then(() => true)
+        .catch(() => false),
+      `${width} px : le focus va au menu de sa propre ligne`,
+    );
+    if (width === 1440)
+      ok(
+        /Admin/.test(await page.locator('.sidebar, aside').first().innerText()),
+        'bas de la barre latérale : Admin',
+      );
+    await shot(page, `transfert-apres-${width}`);
+    await page.goto(`${APP}/#/settings/workspace`);
+    await page.locator('#ws-form').waitFor();
+    ok(
+      (await page.getByRole('button', { name: /Supprimer l’espace/ }).count()) === 0,
+      `${width} px : plus de zone de danger`,
+    );
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await ouvre('/settings/members', equipe('admin'));
+    const entree = await menuDe(page, 'Bruno Petit');
+    ok(
+      (await page.getByRole('menuitem', { name: 'Retirer de l’espace' }).count()) === 1 &&
+        (await entree.count()) === 0,
+      'administrateur : l’entrée est absente',
+    );
     await ctx.close();
   }
 
