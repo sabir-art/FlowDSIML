@@ -170,3 +170,12 @@ Les articles sont livrés avec l'app, dans `apps/web/src/aide/*.md` (20 articles
 Les deux articles transverses sont `flouter-donnees.md` et `accessibilite-demos.md`.
 
 Les textes sont relus par la Lead UX selon les mêmes règles que les bulles : phrases courtes, vocabulaire de l'app, aucune donnée réelle, aucune durée. Une relecture du 19/11 n'a relevé ni durée, ni adresse, ni hôte local, ni vocabulaire interdit.
+
+## 4. Recette des visites refaites — 6dfb16ec (26/12)
+
+- **Textes.** Les 13 manifestes de `apps/web/public/help/` reprennent mot pour mot les bulles de `help-tours.json` : aucun écart sur 61 étapes. `learn:capture` reste absente, faute de capture de l'extension.
+- **Images.** Elles sont toutes sur l'interface actuelle, en 1440 × 900, avec des données fictives (Acme, `.example`). Les points tombent sur leurs cibles : Hotspots, Flou ou masque, Design, rubriques de Partager, onglet SCORM, Étape par étape, Équipe, Lien du support.
+- **Diffuser.** La barre d'onglets est visible et cliquable avec un écran de 900 et de 720 px de haut (test `distribute`).
+- **P3, à corriger à la prochaine capture.** Dans `learn:blur`, la zone floutée est posée sur un espace vide à côté de « Opportunités », alors que l'adresse « alice@acme.example », en haut à droite, reste en clair. La visite qui apprend à flouter montre donc une donnée visible. La zone doit être posée sur l'adresse (`setup.blurZone`), étapes 2 à 4. À l'étape 2, le cadre doit entourer l'adresse, pas tout le canevas.
+
+Validation : à la CI verte de 6dfb16ec.

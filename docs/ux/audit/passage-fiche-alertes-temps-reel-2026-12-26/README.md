@@ -88,3 +88,5 @@ Les Segments et les Sondages et tests, dans le menu « Plus ».
   | 1 non relancé | Relance préparée pour 3 apprenants. 1 apprenant n'a pas été relancé : relancé il y a moins de 72 h, ou sans adresse e‑mail. |
   | plusieurs non relancés | Relance préparée pour 3 apprenants. 2 apprenants n'ont pas été relancés : relancés il y a moins de 72 h, ou sans adresse e‑mail. |
   | 1 relancé | Relance préparée pour 1 apprenant. … (même seconde phrase) |
+
+**Recette 6dfb16ec :** le message de relance et l'aide (ranger-demos, capturer-html) sont conformes aux textes ci-dessus. Validation à la CI verte de 6dfb16ec.
