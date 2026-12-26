@@ -4350,3 +4350,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   ouvre « Flou ou masque », sur « Ne plus ignorer ».
 - c. « Ne plus ignorer » existe aussi pour les captures image. La nature de la donnée y est dite, jamais son texte : il n'est pas gardé.
 - Tests : `e2e/donnees-reperees.e2e.cjs` (parties 6 et 6 bis), `missedNames.test.ts`, `detections.test.ts`.
+
+## Poids et vitesse du lecteur public (26/12, demande du chef)
+
+- Mesuré, code compressé : 124,5 Ko le 24/12 au soir, 127,4 après les lots de la journée du 25, 130,0 après ceux du soir.
+- Le rendu des pages HTML est passé dans un fichier à part (`LazyHtmlStep.tsx`), lu seulement par une démo qui en a une. Démarrage :
+  92,6 Ko pour toutes les démos, plus 34,6 Ko pour une page HTML, demandés en même temps que la page.
+- Les commentaires des scripts posés dans les pages ne partent plus chez le visiteur (`apps/player/vite.scripts.ts`).
+- Première étape sur un téléphone moyen simulé (processeur ralenti 4 fois, 1,6 Mbit/s, 150 ms), médiane de 7 :
+  démo image 3,03 s le 24, 3,06 s avant ce lot, 2,83 s après ; démo HTML 2,96 s, 3,00 s, 2,97 s. À refaire avec `apps/web/e2e/mesure-lecteur.cjs`. Ce n'est pas un test de CI : le temps dépend de la machine.
+- Garde : `scripts/check-poids-lecteur.mjs`, après la compilation. Plafonds : mesure plus 5 %.
+- Reste le plus gros poste, sans lien avec ces lots : le contrôle du manifeste (zod, environ 27 Ko compressés).

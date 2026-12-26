@@ -3,6 +3,7 @@ import preact from '@preact/preset-vite';
 import { assertBuildEnv } from '../../packages/core/src/buildEnv';
 import { fontPreload } from '../../packages/core/src/fontPreload';
 import { shareCard } from '../../packages/core/src/shareCard';
+import { slimScripts } from './vite.scripts';
 
 export default defineConfig({
   base: process.env.BASE_PATH ?? '/',
@@ -13,6 +14,7 @@ export default defineConfig({
       apply: 'build',
       configResolved: (c) => assertBuildEnv(c.env, ['VITE_SUPABASE_URL', 'VITE_SUPABASE_ANON_KEY']),
     },
+    slimScripts(),
     preact(),
     // P2 : police du texte (sous-ensemble latin) préchargée dès le HTML
     fontPreload('plus-jakarta-sans-latin-wght'),
