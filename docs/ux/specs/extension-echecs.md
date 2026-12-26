@@ -226,3 +226,30 @@ La CI de c03d2577a n'était pas verte : la 0.4.18 n'est pas livrée. Elle est re
 Verdict UX : 0.4.21 conforme.
 
 **Validé sur 795ec0b94 :** CI verte (19 réussis, 1 ignoré ; le job « Migrations SQL + pgTAP » est passé à la relance, après une panne d'installation sans lien avec l'extension). Vérifié par l’UX le 26/12 à 19 h 01 UTC. Feu vert final donné.
+
+## Vocabulaire « masquer » dans l'extension — spec de la 0.4.22 (26/12)
+
+**Décision UX.** L'extension dit « masquer » partout, comme la vidéo et le masquage en direct. Ce qui part sur les captures est un pavé gris, pas un flou : « flouter » ne décrit plus le rendu. L'éditeur de l'app garde « Flou » comme **nom d'un effet** (Flou, Pixels, Masque), car c'est vraiment un flou. Le geste général reste « masquer ». Ce point de l'app est à voir avec le chef et le dev principal.
+
+| Réf. | Avant | Après |
+| --- | --- | --- |
+| A. Popup, aide du mode Captures d'écran | … vous vérifiez alors les données personnelles détectées, floutées dans l'image avant l'envoi. | … vous vérifiez alors les données personnelles détectées, masquées dans l'image avant l'envoi. |
+| B. Copie HTML, ligne « Pages protégées » | … remplacées par « Xxxxxx » et floutées. Rien n'est envoyé avant « Envoyer ». | … remplacées par « Xxxxxx » et masquées. Rien n'est envoyé avant « Envoyer ». |
+| C1. Bouton d'envoi | Flouter et envoyer 1 capture / 2 captures | Masquer et envoyer 1 capture / 2 captures |
+| C1. Bouton d'ajout | Flouter et ajouter 1 étape / 2 étapes | Masquer et ajouter 1 étape / 2 étapes |
+| C1. Sans rien à masquer | Envoyer 2 captures | inchangé |
+| C2. Résumé par capture | 1 sera floutée · 2 seront floutées · aucune ne sera floutée | 1 sera masquée · 2 seront masquées · aucune ne sera masquée |
+| C3. Pastille | 1 zone floutée · 2 zones floutées | 1 zone masquée · 2 zones masquées |
+| C4. Case par détection | Flouter : e-mail | Masquer : e-mail |
+| C4. Case globale | Tout flouter sur cette capture | Tout masquer sur cette capture |
+| C5. Légende | Sera floutée · Détectée, non floutée | Sera masquée · Détectée, non masquée |
+| C6. Nom accessible d'une zone | e-mail, floutée · e-mail, non floutée | e-mail, masquée · e-mail, non masquée |
+| C7. Avertissement (1) | Cette détection ne sera pas floutée : e-mail. Vérifiez qu'il s'agit bien d'une donnée fictive. | Cette détection ne sera pas masquée : e-mail. Vérifiez qu'il s'agit bien d'une donnée fictive. |
+| C7. Avertissement (plusieurs) | (pluriel actuel) | Ces détections ne seront pas masquées : e-mail, téléphone. Vérifiez qu'il s'agit bien de données fictives. |
+
+Ailleurs, on ne touche pas aux autres mots : « Démasquer », « Zones masquées », « pavés gris » existent déjà. Les commentaires et les noms de clés peuvent garder « blur » : seul le texte affiché change.
+
+**Recette attendue :**
+- aucun « flou » ni « flout » dans les textes affichés de l'extension (recherche dans `lib/*Strings.ts`, `lib/frStrings.ts` et l'interface) ;
+- tests mis à jour ;
+- captures de la vérification des captures relues en clair et en sombre, et à la largeur la plus étroite du popup : le bouton « Masquer et envoyer 2 captures » ne doit pas passer sur deux lignes.
