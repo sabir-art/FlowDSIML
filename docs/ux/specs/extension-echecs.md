@@ -30,6 +30,8 @@ On reprend **la même carte** que D1 : même composant, même place, icône seul
 
 Recette : banc echecs-captures, deux images en clair et deux en sombre (filmé, rien filmé), avec le même rendu que `*-d1-mise-a-jour`. Le test est écrit rouge d'abord.
 
+**Recette 0.4.11 — 3d651d04 (26/12) : conforme.** Les 4 images du banc sont relues. La carte a la même place, le même composant et la même icône que D1. Les deux textes sont mot pour mot ceux de la spec, avec « Fermer ». Le décompte est retiré. Limite acceptée : la bulle de la caméra n'est pas visible au banc, faute de webcam. Elle est retirée par le même appel que « Terminer », déjà éprouvé. Validation : à la CI verte.
+
 ## D2 — Session expirée à l'envoi
 
 Le même texte sur les deux écrans (captures d'écran et copie HTML) :
