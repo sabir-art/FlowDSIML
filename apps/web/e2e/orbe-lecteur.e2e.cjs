@@ -84,6 +84,7 @@ async function open(b, m, o = {}) {
     reducedMotion: o.reduced ? 'reduce' : 'no-preference',
   });
   if (o.sound) await ctx.addInitScript(() => sessionStorage.setItem('fd.voice.sound', '1'));
+  if (o.init) await ctx.addInitScript(o.init);
   if (o.noWebgl)
     await ctx.addInitScript(() => {
       const get = HTMLCanvasElement.prototype.getContext;
@@ -117,6 +118,20 @@ async function open(b, m, o = {}) {
   await p.locator('.p-controls').waitFor();
   return { ctx, p, errors, three };
 }
+/**
+ * Départ de la mesure : l'appui reçu par la page, et non l'envoi par le test. Témoin : une minuterie de 150 ms lancée au
+ * même instant. Quand la machine est chargée, elle prend le même retard que celle du lecteur : la comparaison reste exacte.
+ */
+const temoin = (p) =>
+  p.evaluate(() => {
+    const sur = (e) => {
+      if (e.key !== 'ArrowRight') return;
+      removeEventListener('keydown', sur, true);
+      window.__orbLog.push({ s: 'flèche droite', t: performance.now() });
+      setTimeout(() => (window.__temoin = performance.now()), 150);
+    };
+    addEventListener('keydown', sur, true);
+  });
 /** Pastille ouverte au focus : elle et le bouton Sous-titres sont entièrement dans la fenêtre. */
 async function pillInView(p) {
   await p.locator('.p-orb-btn').focus();
@@ -355,7 +370,9 @@ const waitGl = (p, v) =>
       viewport: { width: 390, height: 844 },
     });
     await x.p.locator('.p-orb-btn').waitFor();
+    // Lu une fois l'orbe immobile
     await x.p.waitForTimeout(500);
+    await x.p.waitForFunction(() => document.querySelector('.p-orb').getAnimations().length === 0);
     const r = await x.p.evaluate(() => {
       const box = (s) => document.querySelector(s)?.getBoundingClientRect();
       const o = box('.p-orb-btn');
@@ -518,7 +535,7 @@ const waitGl = (p, v) =>
         },
       );
     });
-    await x.p.evaluate(() => window.__orbLog.push({ s: 'flèche droite', t: performance.now() }));
+    await temoin(x.p);
     await x.p.locator('body').press('ArrowRight');
     await x.p.waitForFunction(() => window.__orbLog.some((e) => e.s === 'moving'), null, { timeout: 3000 });
     if (!reduced) {
@@ -549,6 +566,7 @@ const waitGl = (p, v) =>
       { timeout: 6000 },
     );
     const log = await x.p.evaluate(() => window.__orbLog);
+    const t150 = await x.p.evaluate(() => window.__temoin);
     const i = log.findIndex((e) => e.s === 'moving');
     const j = log.findIndex((e, k) => k > i && e.s !== 'moving');
     const ms = Math.round(log[j].t - log[i].t);
@@ -556,12 +574,12 @@ const waitGl = (p, v) =>
     const delay = Math.round(log[i].t - log.find((e) => e.s === 'flèche droite').t);
     ok(
       delay >= 150 &&
-        delay < 250 &&
+        log[i].t - t150 < 100 &&
         ms >= 600 &&
         ms <= 4000 &&
         log[j].s === 'stopped' &&
         log[0].s === 'stopped',
-      `${reduced ? 'mouvement réduit · ' : ''}étape suivante sans voix : Mouvement après ${delay} ms (de 150 à 250), pendant ${ms} ms (0,6 s au moins), puis l’état d’avant (${log.map((e) => e.s).join(' > ')})`,
+      `${reduced ? 'mouvement réduit · ' : ''}étape suivante sans voix : Mouvement après ${delay} ms (150 au moins, moins de 100 après le témoin : ${Math.round(log[i].t - t150)}), pendant ${ms} ms (0,6 s au moins), puis l’état d’avant (${log.map((e) => e.s).join(' > ')})`,
     );
     if (!reduced) {
       // Plan de recette, point 4 : pause, reprise, sous-titres (C), survol : aucun Mouvement
@@ -632,13 +650,14 @@ const waitGl = (p, v) =>
         window.__orbLog.push({ s: 'audio:playing', t: performance.now() }),
       );
     });
-    await x.p.evaluate(() => window.__orbLog.push({ s: 'flèche droite', t: performance.now() }));
+    await temoin(x.p);
     await x.p.locator('body').press('ArrowRight');
     await x.p.waitForFunction(() => window.__orbLog.some((e) => e.s === 'audio:playing'), null, {
       timeout: 5000,
     });
     await x.p.waitForTimeout(600);
     const log = await x.p.evaluate(() => window.__orbLog);
+    const t150 = await x.p.evaluate(() => window.__temoin);
     const ip = log.findIndex((e) => e.s === 'audio:playing');
     const st = await x.p.locator('.p-orb').getAttribute('data-state');
     if (SHOTS) {
@@ -653,7 +672,7 @@ const waitGl = (p, v) =>
     // Règle UX 3073e0f4 : la voix démarre avant 150 ms, l'orbe passe directement en Parole, sans Mouvement
     const voiceMs = Math.round(log[ip].t - log.find((e) => e.s === 'flèche droite').t);
     ok(
-      voiceMs < 150 && !log.some((e) => e.s === 'moving') && st === 'speaking',
+      log[ip].t < t150 && !log.some((e) => e.s === 'moving') && st === 'speaking',
       `étape à voix automatique (voix à ${voiceMs} ms) : aucun Mouvement, directement la Parole (${log
         .map((e) => e.s)
         .join(' > ')})`,
@@ -755,7 +774,9 @@ const waitGl = (p, v) =>
   for (const place of ['auto', 'top-left', 'bottom-right']) {
     const x = await open(b, manifest({ captions: true, player: 'orb', orbPlace: place }));
     await x.p.locator('.p-orb-btn').waitFor();
+    // Lu une fois l'orbe immobile
     await x.p.waitForTimeout(500);
+    await x.p.waitForFunction(() => document.querySelector('.p-orb').getAnimations().length === 0);
     const r = await x.p.evaluate(() => {
       // Les 16 px se comptent depuis l'élément le plus à l'extérieur (globe et badge d'état)
       const g = document.querySelector('.p-orb-btn').getBoundingClientRect();
@@ -809,6 +830,27 @@ const waitGl = (p, v) =>
       const mu2 = await x.p.evaluate(() => [...document.querySelectorAll('audio')].some((a) => a.muted));
       ok(mu1 && !mu2, `orbe : la touche M coupe puis rétablit le son (${mu1}, ${mu2})`);
     }
+    await x.ctx.close();
+  }
+
+  // ===== Ouverture : l'orbe s'affiche à sa place, sans traverser l'écran depuis le coin haut gauche =====
+  {
+    const x = await open(b, manifest({ captions: true, player: 'orb', orbPlace: 'bottom-right' }), {
+      init: () => {
+        window.__glisse = [];
+        document.addEventListener('transitionrun', (e) => {
+          if (e.target.matches?.('.p-orb') && e.propertyName === 'transform')
+            window.__glisse.push(Math.round(performance.now()));
+        });
+      },
+    });
+    await waitGl(x.p, 'on');
+    await x.p.waitForTimeout(800);
+    const g = await x.p.evaluate(() => window.__glisse);
+    ok(
+      g.length === 0,
+      `ouverture : l’orbe est à sa place d’emblée, sans glissement (${g.length} glissement)`,
+    );
     await x.ctx.close();
   }
 

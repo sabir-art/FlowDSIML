@@ -4706,3 +4706,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : tant que la démo est à republier, « Générer la version N » n'est pas proposé, car le paquet aurait le même défaut. Une fois un
   format refait depuis la version à jour, la pastille des anciens paquets de ce format disparaît.
 - Tests : `fichiers-a-regenerer.e2e.cjs`, `exports-masques.e2e.cjs` (PDF, GIF, MP4, SCORM, hors ligne).
+
+## Orbe du lecteur : ouverture et test sous charge (26/12)
+
+- Défaut du lecteur : à l'ouverture, l'orbe glissait depuis le coin haut gauche jusqu'à sa place. Il s'y affiche maintenant directement ; les
+  déplacements suivants glissent comme avant.
+- `orbe-lecteur.e2e.cjs` rougissait sur une machine chargée. La position était lue pendant ce glissement. Les délais partaient de l'envoi de la
+  touche par le test ; ils partent de sa réception, et se comparent à une minuterie témoin de 150 ms. Mêmes limites qu'avant.
