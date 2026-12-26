@@ -22,6 +22,45 @@
   height: 100%;
   pointer-events: none;
 }
+/* Coins hors de la forme d'une zone (MaskCorners), au survol, au focus ou sélectionnée. Chaque trait est doublé d'un trait
+   opposé : visible sur une capture claire comme foncée ; le contenu se voit entre les hachures */
+.canvas-mask-corners {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+}
+.canvas-blur:is(:hover, :focus-visible, .selected) > .canvas-mask-corners {
+  opacity: 1;
+}
+.canvas-mask-corners__line {
+  fill: var(--fd-color-text-muted);
+}
+.canvas-mask-corners__under {
+  fill: var(--fd-color-surface);
+}
+/* Autour de la zone, pas dessus : une zone de quelques pixels de haut garde ses coins visibles */
+.canvas-mask-corners__box {
+  x: -2px;
+  y: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  fill: none;
+  stroke: var(--fd-color-text-muted);
+  stroke-width: 4;
+}
+.canvas-mask-corners__box + .canvas-mask-corners__box {
+  stroke: var(--fd-color-surface);
+  stroke-width: 2.5;
+}
+.canvas-mask-corners__box + .canvas-mask-corners__box + .canvas-mask-corners__box {
+  stroke: var(--fd-color-primary);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
 .mk .canvas-zoom.is-live {
   pointer-events: auto;
   cursor: move;

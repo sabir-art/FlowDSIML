@@ -4655,7 +4655,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   vidéo » réutilise la vérification des images importées : même journal, effacée si la vidéo change.
 - Décidé seul : la ligne « défilement » déplie les vérifications de Publier. Repliée, personne ne la verrait. Elle ne bloque pas.
 - Vidéos (décision du chef d'orchestre) : pas de date. Le repère est `element_meta.capture.ext`, noté par l'extension à partir de la 0.4.15 ;
-  absent ou d'avant la 0.4.17, la vidéo est à vérifier. La version minimale est à un seul endroit : `private.video_to_check`.
+  absent ou d'avant la 0.4.20, la vidéo est à vérifier. La version minimale est à un seul endroit : `private.video_to_check`.
 - Textes ajoutés : « Ouvrez ces démos pour vérifier leurs vidéos. » et les singuliers et variantes Sandbox.
 - Tests : `demos-a-republier`, `bandeau-recadrage`, `defilement-video-a-verifier`.
 
@@ -4669,3 +4669,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Le rendu passe en version 3 (« …-m3.webp ») ; les fichiers des versions précédentes sont réécrits à la publication.
 - Lecteur : le dessin est dans un fichier à part, lu seulement par un aperçu. Une démo publiée ne le charge pas.
 - Tests : `masques-texte.e2e.cjs` (lisibilité sur du vrai texte), `masques-publies.e2e.cjs`, `maskDraw.test.ts`.
+
+## Masques : coins des formes ellipse et arrondie (26/12, demande UX et chef d'orchestre)
+
+- Zone dont la forme n'est pas le rectangle, sélectionnée ou survolée : son rectangle en pointillé et des hachures sur les coins, dans
+  l'éditeur seulement (`MaskCorners.tsx`). Aide grise « Les coins hors de la forme ne sont pas masqués. » sous le choix de la forme, et sous la
+  rubrique quand elle est repliée (texte et présentation de l'UX).
+- Déjà en place, vérifié par `detections.test.ts` et `detections_couvertes.test.sql` : une ellipse posée sur une donnée détectée ne la compte
+  pas comme masquée. La zone posée par la détection est un rectangle.
+- Test : `flou-style.e2e.cjs`.
