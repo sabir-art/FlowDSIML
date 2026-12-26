@@ -762,7 +762,8 @@ export function HtmlStep({
           <VideoButton ids={videos} ht={ht} onOpen={openVideo} />
         )}
         {/* Recette UX de l'étape 3 : une page vivante réagit elle-même, « Zones cliquables 0 » tromperait */}
-        {!isLive && !swap && (
+        {/* VR-11a : copie fixe sans zone cliquable, la ligne ci-dessus suffit */}
+        {!isLive && !swap && !(asis && !zones) && (
           <button
             type="button"
             class={`p-html-zones${zonesOn && (zones ?? 0) > 0 ? ' is-on' : ''}`}

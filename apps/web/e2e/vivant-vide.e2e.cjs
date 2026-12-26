@@ -162,6 +162,10 @@ const attend = async (p, voulu, ms) => {
           '5. ligne annoncée',
         );
         ok((await p.locator('.p-html-toast').innerText()).trim() === '', '5. aucun autre message');
+        ok(
+          (await p.locator('.p-html-zones').count()) === 0,
+          '5. aucune zone : pas de bouton « Zones cliquables 0 »',
+        );
         await p.evaluate(() => document.activeElement.blur());
         await p.keyboard.press('ArrowRight');
         ok(await texte(p, 'Suite'), '5. étape suivante');
