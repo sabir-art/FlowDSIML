@@ -10,6 +10,7 @@ import {
 } from '@/lib/videoRate';
 import { joinWebm } from '@/lib/webmJoin';
 import { MAX_MASKS, addFrame, type MaskOrigin, type MaskRect, type VideoMask } from '@/lib/videoMasks';
+import { type DraftState, videoDraft } from '@/lib/videoDraft';
 import { videoStore, type PendingVideo } from '@/lib/videoStore';
 import { asPermState, type MediaStates } from '@/lib/mediaAccess';
 import { mixAudio, type AudioMix } from '@/lib/audioMix';
@@ -99,6 +100,49 @@ let switching: Promise<void> | null = null;
 let clockAcc = 0;
 let clockSince: number | null = null;
 const recClock = () => clockAcc + (clockSince === null ? 0 : performance.now() - clockSince);
+
+// ===== Morceaux gardés au fil de l'eau (lib/videoDraft.ts) : navigateur fermé ou extension mise à jour =====
+/** Écritures à la suite ; une écriture refusée (place) n'arrête pas l'enregistrement, qui reste en mémoire. */
+let draftWork: Promise<unknown> = Promise.resolve();
+/** Faux dès « Terminer » ou l'abandon : les derniers morceaux de l'enregistreur ne sont plus rangés. */
+let draftOn = false;
+/** Délai avant de ranger l'état d'un morceau : les données à flouter de la page arrivent toutes les 400 ms. */
+const DRAFT_STATE_DELAY_MS = 600;
+/** Range un morceau, puis, un peu après, l'état qui le couvre (repères, données à flouter, durée). */
+function keepChunk(seg: number, cam: boolean, blob: Blob) {
+  if (!draftOn) return;
+  const durationMs = Math.round(recClock());
+  draftWork = draftWork
+    .then(() => videoDraft.addChunk({ seg, cam, blob }))
+    .then((seq) => {
+      if (cam) return;
+      setTimeout(() => {
+        if (!draftOn || !meta) return;
+        const state: DraftState = {
+          id: 'current',
+          mime,
+          camMime,
+          durationMs,
+          marks,
+          frames,
+          hasVoice,
+          hasSound: hasVoice || !!mix?.tabHeard(),
+          micDenied,
+          // Compté par la page à « Terminer » : inconnu d'un enregistrement interrompu
+          blurredZones: 0,
+          masks: [...masks.values()].filter((x) => x.frames.length),
+          rates: segments.map((x) => x.bps),
+          imageSteps,
+          imageStepsAt,
+          ...meta,
+          segments: segments.map((x) => ({ startMs: x.startMs, bps: x.bps })),
+          upTo: seq,
+        };
+        draftWork = draftWork.then(() => videoDraft.saveState(state)).catch(() => undefined);
+      }, DRAFT_STATE_DELAY_MS);
+    })
+    .catch(() => undefined);
+}
 let tracks: MediaStreamTrack[] = [];
 let preview: HTMLVideoElement | null = null;
 let marks: Mark[] = [];
@@ -258,7 +302,12 @@ function startSegment(rate: number) {
     videoBitsPerSecond: rate,
     audioBitsPerSecond: AUDIO_BPS,
   });
-  r.ondataavailable = (e) => e.data.size && list.push(e.data);
+  const seg = segments.length;
+  r.ondataavailable = (e) => {
+    if (!e.data.size) return;
+    list.push(e.data);
+    keepChunk(seg, false, e.data);
+  };
   segments.push({ chunks: list, startMs: recClock(), bps: rate });
   r.start(1000);
   recorder = r;
@@ -300,6 +349,9 @@ function checkRate() {
 }
 
 async function start(m: Start) {
+  // Un nouvel enregistrement repart de rien (les morceaux d'un enregistrement interrompu ont déjà été repris)
+  draftWork = draftWork.then(() => videoDraft.clear()).catch(() => undefined);
+  draftOn = true;
   segments = [];
   switching = null;
   clearInterval(rateTimer);
@@ -376,7 +428,11 @@ async function start(m: Start) {
         mimeType: camMime,
         videoBitsPerSecond: WEBCAM_BPS,
       });
-      camRecorder.ondataavailable = (e) => e.data.size && camChunks.push(e.data);
+      camRecorder.ondataavailable = (e) => {
+        if (!e.data.size) return;
+        camChunks.push(e.data);
+        keepChunk(0, true, e.data);
+      };
     } catch {
       // Webcam refusée ou absente : vidéo de l'onglet seule, et alerte dans la barre
       camDenied = true;
@@ -433,6 +489,7 @@ async function finalVideo(): Promise<Blob> {
 }
 
 async function stop(durationMs: number, blurredZones: number) {
+  draftOn = false;
   clearInterval(rateTimer);
   await switching;
   const r = recorder;
@@ -486,6 +543,9 @@ async function stop(durationMs: number, blurredZones: number) {
     imageStepsAt: stepsAt,
     ...meta,
   });
+  // La vidéo entière est rangée : les morceaux gardés au fil de l'eau ne servent plus
+  await draftWork;
+  await videoDraft.clear().catch(() => undefined);
   return { ok: true, bytes: blob.size + (webcam?.size ?? 0), segments: segs };
 }
 
@@ -546,6 +606,9 @@ browser.runtime.onMessage.addListener((msg: unknown) => {
   if (m.type === 'fd:rec-stop') return stop(m.durationMs, m.blurredZones);
   if (m.type === 'fd:rec-cancel') {
     clearInterval(rateTimer);
+    // Abandon : rien n'est gardé
+    draftOn = false;
+    draftWork = draftWork.then(() => videoDraft.clear()).catch(() => undefined);
     segments = [];
     recorder?.stop();
     recorder = null;

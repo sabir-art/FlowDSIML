@@ -9,7 +9,7 @@
  *     bouton « Envoyer dans « Formation interne » » ;
  *  4. l'envoi crée la démo dans cet espace, images et pages comprises, et l'éditeur s'ouvre ;
  *  5. copie HTML : si l'espace choisi a désactivé les captures HTML, l'écran le dit avant l'envoi et
- *     « Envoyer » reste inactif.
+ *     « Envoyer » reste inactif ; sans autre espace, il renvoie vers un administrateur.
  * Réponses du serveur posées par le test (aucune donnée réelle). Le test sert lui-même son site (port libre).
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1, WXT_APP_URL=http://localhost:54400).
  */
@@ -205,9 +205,10 @@ async function jouer(mode, htmlFerme = false) {
   const choisi = await etat();
   if (htmlFerme) {
     ok(
-      /Les captures HTML sont désactivées dans l’espace «\sFormation interne\s»/.test(choisi.dit) &&
-        choisi.off,
-      `${nom} : l’écran dit que cet espace refuse les captures HTML, « Envoyer » reste inactif — vu : « ${choisi.dit.slice(-160)} »`,
+      /Les captures HTML sont désactivées dans l’espace «\sFormation interne\s»\. Demandez l’accès à un administrateur de l’espace\./.test(
+        choisi.dit,
+      ) && choisi.off,
+      `${nom} : l’écran dit que cet espace refuse les captures HTML (aucun autre espace : demander l’accès), « Envoyer » reste inactif — vu : « ${choisi.dit.slice(-160)} »`,
     );
     ok(demos.every((w) => w === ACME) && !depots.length, `${nom} : rien n’est envoyé`);
     return ctx.close();

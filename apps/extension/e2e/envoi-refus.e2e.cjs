@@ -127,10 +127,23 @@ async function jouer(mode, refus) {
       !/Réessaye/.test(vu) && (await bouton()) !== 'Réessayer',
       `${nom} : ni le message ni le bouton (« ${await bouton()} ») ne disent de réessayer`,
     );
-  ok(
-    await until(() => review.evaluate(() => !document.querySelector('#send').disabled), 5000),
-    `${nom} : le bouton d’envoi redevient disponible`,
-  );
+  // EC-01 : session expirée, l'envoi échouerait à coup sûr : inactif, avec la raison, jusqu'au retour
+  const envoi = () =>
+    review.evaluate(() => {
+      const b = document.querySelector('#send');
+      const d = b.getAttribute('aria-describedby');
+      return { off: b.disabled, raison: !!d && !!document.getElementById(d)?.innerText.trim() };
+    });
+  if (refus.session)
+    ok(
+      (await envoi()).off && (await envoi()).raison,
+      `${nom} : « Envoyer » est inactif jusqu’au retour de la connexion (raison en aria-describedby)`,
+    );
+  else
+    ok(
+      await until(async () => !(await envoi()).off, 5000),
+      `${nom} : le bouton d’envoi redevient disponible`,
+    );
 
   const reco = await review.getByRole('button', { name: 'Se reconnecter' }).isVisible();
   ok(
@@ -159,8 +172,8 @@ async function jouer(mode, refus) {
       8000,
     );
     ok(
-      retour && (await alerte()) === '' && (await bouton()) === 'Reprendre l’envoi',
-      `${nom} : au retour, « Vous êtes reconnecté. », plus d’erreur, bouton « ${await bouton()} »`,
+      retour && (await alerte()) === '' && (await bouton()) === 'Reprendre l’envoi' && !(await envoi()).off,
+      `${nom} : au retour, « Vous êtes reconnecté. », plus d’erreur, bouton « ${await bouton()} » actif`,
     );
   }
   // La cause levée (session retrouvée, droits rendus, place faite) : le même bouton envoie tout

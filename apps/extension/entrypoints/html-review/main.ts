@@ -1121,7 +1121,10 @@ function alertMsg(msg: string | null, o: { act?: { label: string; run: () => voi
 }
 /** D2 : arrête l'attente du retour de la personne, après « Se reconnecter ». */
 let stopBack: () => void = () => undefined;
-/** D3 : « Envoyer » attend le choix d'un autre espace (un nouveau rendu de la liste ne le réactive pas). */
+/**
+ * D3 et EC-01 : « Envoyer » attend le choix d'un autre espace, ou le retour de la connexion (un nouveau rendu de
+ * la liste ne le réactive pas).
+ */
 let waitingSpace = false;
 
 // ---------- Type ----------
@@ -1343,11 +1346,13 @@ async function main() {
                 .find((v) => v.verdict !== 'ok');
               if (refused) {
                 const rest = others.filter((w) => w.id !== space.id);
-                const why = (
+                const what = (
                   refused.verdict === 'disabled' ? strings.sendHtmlOffSpace : strings.sendHtmlOffDomain
                 )
                   .replace('{space}', space.name)
                   .replace('{domain}', refused.host);
+                // « Choisissez un autre espace. » seulement s'il en existe un autre
+                const why = `${what} ${rest.length ? strings.sendHtmlOffPick : strings.sendHtmlOffAsk}`;
                 return rest.length ? pickSpace(why, rest) : alertMsg(why);
               }
               await moveCapture('html', space.id);
@@ -1578,9 +1583,16 @@ async function main() {
       send.textContent = text === strings.sendServer ? strings.sendRetry : s.send;
       if (kind === 'session') {
         alertMsg(text, { act: { label: strings.sendReconnect, run: () => void openReconnect() } });
+        // EC-01 : l'envoi échouerait à coup sûr ; inactif, avec la raison, jusqu'au retour de la connexion
+        waitingSpace = true;
+        send.disabled = true;
+        send.setAttribute('aria-describedby', 'alert');
         stopBack = watchReconnect(() => {
           alertMsg(strings.sendReconnected, { info: true });
           send.textContent = strings.sendResume;
+          waitingSpace = false;
+          send.removeAttribute('aria-describedby');
+          send.disabled = false;
         });
       } else if (others.length) pickSpace(text, others);
       else alertMsg(text);

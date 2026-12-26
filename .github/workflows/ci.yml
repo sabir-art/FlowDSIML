@@ -1859,6 +1859,22 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/envoi-autre-espace.e2e.cjs | tee /tmp/e2e-ext-envoi-autre-espace.log
           ! grep '^NOT OK' /tmp/e2e-ext-envoi-autre-espace.log
+      - name: 'Tout va mal : vidéo interrompue (navigateur fermé en plein enregistrement), retrouvée et proposée au retour'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/video-interrompue.e2e.cjs | tee /tmp/e2e-ext-video-interrompue.log
+          ! grep '^NOT OK' /tmp/e2e-ext-video-interrompue.log
+      - name: 'Vidéo : une donnée personnelle visible avant le début, ou apparue pendant une pause, est suivie pour être floutée'
+        if: always()
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/video-donnee-des-le-debut.e2e.cjs | tee /tmp/e2e-ext-video-donnee-des-le-debut.log
+          ! grep '^NOT OK' /tmp/e2e-ext-video-donnee-des-le-debut.log
       - name: 'Recette UX 0.4.3 : mot de passe oublié et compte Google, renvoi de l’e-mail de confirmation, réglages'
         if: always()
         env:

@@ -4297,9 +4297,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : les textes de ces messages, en attendant ceux de la lead UX (liste envoyée le 25/12) ; la barre
   vérifie chaque seconde qu'elle parle encore à l'extension ; la carte ne propose que « Fermer », car la page ne
   peut plus rien ouvrir de l'extension.
-- Non corrigé, signalé : la barre vidéo n'a pas encore ce message. Lu dans le code, pas joué : un enregistrement
-  vidéo en cours n'est gardé qu'en mémoire jusqu'à « Terminer », donc une mise à jour ou une fermeture de Chrome
-  pendant l'enregistrement le perdrait.
+- Non corrigé, signalé : la barre vidéo n'a pas encore la carte « La capture s'est arrêtée ».
 - Textes et boutons alignés ensuite sur `docs/ux/specs/extension-echecs.md` (lead UX) : « Se reconnecter »,
   « Vous êtes reconnecté. », « Réessayer », l'espace nommé. D3, « Choisir un autre espace » (accord du chef) : offert
   seulement pour une nouvelle démo pas encore créée ; le dossier choisi au départ est oublié (il appartient à
@@ -4307,6 +4305,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : pour un ajout à une démo existante, les textes déjà validés (« Cette démo n'existe plus, ou vous ne
   pouvez plus la modifier ») restent ; le nom des espaces est gardé dans le navigateur à l'ouverture du popup, pour
   le dire même quand la base ne le rend plus ; deux textes provisoires pour un espace qui refuse les captures HTML.
+- Vidéo interrompue (demande du chef) : chaque morceau de l'enregistrement (un par seconde) est rangé dans
+  l'IndexedDB de l'extension, avec les repères et les données à flouter (`lib/videoDraft.ts`). Aucune permission
+  ajoutée. Au retour, le popup propose la vidéo retrouvée ; si rien d'utilisable ne reste, il le dit une fois.
+  Décidé seul : la reprise ne garde que les morceaux dont les données à flouter sont arrivées (0,6 s de marge),
+  donc la dernière seconde peut manquer ; le nombre de zones floutées en direct n'est pas connu d'une vidéo reprise ;
+  texte provisoire « Un enregistrement vidéo a été interrompu et n'a pas pu être récupéré. Relancez
+  l'enregistrement. ».
+- Défaut de confidentialité trouvé au passage, antérieur au lot : en vidéo, une donnée déjà à l'écran au début (ou
+  apparue pendant une pause) n'était pas suivie tant que la page ne bougeait pas, donc pas proposée au flou. La
+  page ne tient maintenant un relevé pour transmis que si le service l'a gardé. Test :
+  `e2e/video-donnee-des-le-debut.e2e.cjs`.
 - Reste à faire, en attente de la lead UX : retirer une capture à l'écran de vérification des captures d'écran
   (n'existe pas), dont dépendent D4 (contrôle de la limite d'étapes avant l'envoi) et la fin de D5.
 - Tests : `e2e/capture-extension-rechargee.e2e.cjs`, `e2e/envoi-refus.e2e.cjs`, `e2e/envoi-autre-espace.e2e.cjs`,

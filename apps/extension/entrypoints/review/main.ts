@@ -762,7 +762,6 @@ $('send').addEventListener('click', async () => {
     toBar({ type: 'fd:send-done' });
     await showSelf();
     $('cancel').textContent = tr('cancel');
-    $('error').hidden = byAuthor;
     // §8.5 : démo supprimée ou droits retirés entre-temps : message clair, les captures restent ici
     // Sinon, l'erreur du serveur est dite en français (D5), jamais affichée telle quelle
     // EXT-043-05 : sans réseau, on dit que les captures sont gardées
@@ -787,6 +786,8 @@ $('send').addEventListener('click', async () => {
       : destGone
         ? strings.destGone
         : (refused ?? [said.title, said.text].filter(Boolean).join('. '));
+    // Le bandeau ne s'affiche qu'avec son texte (une alerte vide serait annoncée telle quelle)
+    $('error').hidden = byAuthor;
     send.disabled = false;
     $('cancel').removeAttribute('disabled');
     // D6 : panne du serveur, réessayer peut marcher : le bouton le dit. Sinon il garde son libellé
@@ -799,11 +800,16 @@ $('send').addEventListener('click', async () => {
     if (kind === 'session') {
       act.textContent = strings.sendReconnect;
       errorAct = () => void openReconnect();
+      // EC-01 : l'envoi échouerait à coup sûr ; inactif, avec la raison, jusqu'au retour de la connexion
+      send.disabled = true;
+      send.setAttribute('aria-describedby', 'error-text');
       stopBack = watchReconnect(() => {
         $('error').hidden = true;
         $('back').textContent = strings.sendReconnected;
         $('back').hidden = false;
         $('send-text').textContent = strings.sendResume;
+        send.removeAttribute('aria-describedby');
+        send.disabled = false;
       });
     }
     // D3 : « Envoyer » attend le choix d'un autre espace ; la raison est le texte du bandeau

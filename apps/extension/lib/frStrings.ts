@@ -98,10 +98,11 @@ export const fr = {
   sendPickSpace: 'Choisir un autre espace',
   sendMoved: 'La démo sera créée dans « {space} ». Ses règles de partage s’appliqueront.',
   sendInSpace: 'Envoyer dans « {space} »',
-  sendHtmlOffSpace:
-    'Les captures HTML sont désactivées dans l’espace « {space} ». Choisissez un autre espace.',
-  sendHtmlOffDomain:
-    'Les captures HTML de {domain} ne sont pas autorisées dans l’espace « {space} ». Choisissez un autre espace.',
+  sendHtmlOffSpace: 'Les captures HTML sont désactivées dans l’espace « {space} ».',
+  sendHtmlOffDomain: 'Les captures HTML de {domain} ne sont pas autorisées dans l’espace « {space} ».',
+  // Suite de ces deux textes : un autre espace existe, ou non
+  sendHtmlOffPick: 'Choisissez un autre espace.',
+  sendHtmlOffAsk: 'Demandez l’accès à un administrateur de l’espace.',
   sendForbiddenAsk: 'Demandez l’accès à un administrateur de l’espace, puis renvoyez.',
   // Panne du serveur : réessayer peut marcher, on le propose
   sendServer: 'L’envoi a échoué. Vos captures restent dans ce navigateur : réessayez dans un instant.',
@@ -184,6 +185,9 @@ export const fr = {
   unsentAskTitle: 'Supprimer cette capture ?',
   unsentLost_one: 'L’étape n’a pas été envoyée : elle sera perdue.',
   unsentLost_other: 'Les {{n}} étapes n’ont pas été envoyées : elles seront perdues.',
+  // Vidéo interrompue (navigateur fermé, extension mise à jour) dont rien d'utilisable ne reste
+  videoLost:
+    'Un enregistrement vidéo a été interrompu et n’a pas pu être récupéré. Relancez l’enregistrement.',
   unsentLostVideo: 'La vidéo n’a pas été envoyée : elle sera perdue.',
   unsentLostRest_one: 'L’étape non envoyée sera perdue.',
   unsentLostRest_other: 'Les {{n}} étapes non envoyées seront perdues.',
