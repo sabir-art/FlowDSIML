@@ -5,7 +5,7 @@
  * sur 255.
  *  1. Vidéo : zones aux quatre bords, aux coins, fines (6 px), grandes, image entière ; deux tailles d'image.
  *  2. Captures d'écran : les mêmes zones.
- * Seuil : 1 niveau sur 255.
+ * Seuil : 1 niveau sur 255. Repères de la mesure : 255 sur le témoin sans masque, 57 sur le code d'avant la 0.4.14.
  * Usage : node e2e/masque-trace.e2e.cjs
  */
 const { chromium } = require('playwright');
