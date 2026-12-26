@@ -253,3 +253,16 @@ Ailleurs, on ne touche pas aux autres mots : « Démasquer », « Zones masquée
 - aucun « flou » ni « flout » dans les textes affichés de l'extension (recherche dans `lib/*Strings.ts`, `lib/frStrings.ts` et l'interface) ;
 - tests mis à jour ;
 - captures de la vérification des captures relues en clair et en sombre, et à la largeur la plus étroite du popup : le bouton « Masquer et envoyer 2 captures » ne doit pas passer sur deux lignes.
+
+### Recette de la 0.4.22 — d91f68d65 (26/12)
+
+Test cadre.e2e : 48 vérifications passent. Écran de vérification des captures relu en 1440 px et en 390 px.
+
+- **Textes, conformes à la spec.** Écran : « 32 seront masquées », « Zone masquée », « Sera masquée », « Détectée, non masquée », « Tout masquer sur cette capture » et « Masquer et envoyer 4 captures ».
+- **Bouton d'envoi.** Il tient sur une ligne en 1440 px et en 390 px.
+- **Recherche.** « flou » et « flout » ne restent que dans des commentaires du code, aucun dans les textes affichés.
+- **Fiche de vérification à la main.** Mise à jour par le dev.
+
+Verdict UX : 0.4.22 conforme.
+
+**Validé sur d91f68d65 :** CI verte (19 réussis, 1 ignoré). Vérifié par l’UX le 26/12 à 21 h 06 UTC. Feu vert donné.
