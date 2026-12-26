@@ -1,7 +1,8 @@
 /**
  * Poids du lecteur : le rendu des pages HTML (LazyHtmlStep) n'est demandé que par une démo qui a une page HTML.
  *  - démo d'images : jamais demandé ;
- *  - démo HTML : demandé une fois, la page s'affiche ; une coupure au premier essai est rattrapée ;
+ *  - démo HTML : demandé une fois, la page s'affiche ; une coupure au premier essai est rattrapée, à une autre adresse
+ *    (un navigateur peut garder en échec un module dont le chargement a échoué) ;
  *  - toujours en échec : le message d'erreur du lecteur, jamais un cadre vide.
  * Serveur attendu : lecteur sur 5174 (e2e/README.md). Données fictives.
  */
@@ -103,6 +104,10 @@ const step = (n, kind) => ({
     const { p, ctx, demandes } = await ouvre(['html'], 1);
     await page(p).waitFor();
     ok(demandes.length === 2, 'coupure au premier essai : la page s’affiche au second');
+    ok(
+      new Set(demandes).size === 2,
+      `le second essai a sa propre adresse (${demandes.at(-1).split('/').pop()})`,
+    );
     await ctx.close();
   }
   {

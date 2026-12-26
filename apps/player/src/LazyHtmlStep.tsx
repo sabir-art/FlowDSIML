@@ -11,11 +11,22 @@ type Module = typeof HtmlStep;
 let ready: Module | null = null;
 let asked: Promise<Module> | null = null;
 
+/** Fichier de ce rendu, relatif à celui-ci : écrit par vite.scripts.ts (`htmlStepFile`), en développement comme au build. */
+const FILE = '@@html-step@@';
+
+/**
+ * Second essai, à une autre adresse : selon le navigateur, un module dont le chargement a échoué reste en échec pour toute la
+ * page, et la même adresse n'est jamais redemandée (Chrome 153, vu en CI le 26/12).
+ */
+const again = (): Promise<{ HtmlStep: Module }> =>
+  import(/* @vite-ignore */ `${new URL(FILE, import.meta.url).href}?essai=2`);
+
 /** Charge le rendu des pages HTML, une seule fois. Un échec réseau est retenté une fois, après une seconde. */
 export function loadHtmlStep(): Promise<Module> {
-  const read = () => import('./HtmlStep').then((m) => (ready = m.HtmlStep));
-  asked ??= read()
-    .catch(() => new Promise((ok) => setTimeout(ok, 1000)).then(read))
+  const keep = (m: { HtmlStep: Module }) => (ready = m.HtmlStep);
+  asked ??= import('./HtmlStep')
+    .catch(() => new Promise((ok) => setTimeout(ok, 1000)).then(again))
+    .then(keep)
     .catch((e: unknown) => {
       asked = null;
       throw e;
