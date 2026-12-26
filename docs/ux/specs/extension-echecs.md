@@ -115,3 +115,12 @@ Le même texte sur les deux écrans (captures d'écran et copie HTML) :
 - **Ne bloquent pas la 0.4.9, à faire dans le lot suivant (P3) :**
   - **EC-02 :** D5 dit « Supprimez-la », mais le bouton s'appelle « Retirer ». Le texte devient « Retirez-la, puis renvoyez : les autres étapes restent dans ce navigateur. ».
   - **EC-03 :** avec une étape trop lourde, « Flouter et envoyer » reste actif, alors que l'envoi échouera de nouveau. Il doit être inactif, avec la raison en aria-describedby, jusqu'à ce que l'étape soit retirée, si la taille est connue côté extension.
+- **Choix du dev sur le lot (c), validés le 26/12 :**
+  1. D5 donne seulement le poids de l'étape, à partir de 1 Mo, car la limite du serveur n'est pas connue de l'extension. EC-03 tombe donc : l'envoi ne peut pas être bloqué d'avance.
+  2. D5 en copie HTML : la page trop lourde est déjà écartée avant l'envoi par l'écran existant.
+  3. « Retirer » est inactif sur une étape déjà arrivée dans la démo (« Cette étape est déjà dans la démo. ») et pendant l'envoi (« L'envoi est en cours. »).
+  4. Un envoi automatique ne part pas si la limite est dépassée : l'écran de vérification s'affiche avec D4.
+- **Capture guidée :**
+  - D5 : « Refaites sa capture », sans bouton. Refaire une seule étape depuis cet écran n'existe pas ; ce n'est pas à chiffrer maintenant ;
+  - D4 : « Retirer » est offert seulement sur les captures en plus, après la dernière étape « À capturer ». Accepté.
+- EC-02 reste à faire : « Retirez-la » à la place de « Supprimez-la ».
