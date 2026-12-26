@@ -248,6 +248,8 @@ const seed = () => {
   await install(p2, seed());
   await p2.goto(`${APP}/#/`);
   await p2.locator('.demos-section .list-toolbar').first().waitFor();
+  // Le squelette de chargement a la même barre : la bascule, elle, n'existe que sur la page chargée
+  await p2.getByRole('button', { name: 'Dossiers', exact: true }).waitFor();
   ok(
     (await p2.getByRole('navigation', { name: 'Dossiers' }).count()) === 0 &&
       (await p2.getByRole('button', { name: /^Dossier\s*:/ }).count()) === 0 &&
