@@ -205,7 +205,7 @@ function avecDescription(jpeg) {
     'capture qui n’a que son image : publiée telle quelle, sans perte',
   );
   ok(
-    !fichiers().some(([k]) => /-w\.webm$/.test(k)) && fichiers().some(([k]) => /-v\.webm$/.test(k)),
+    !fichiers().some(([k]) => /-w-c1\.webm$/.test(k)) && fichiers().some(([k]) => /-v-c1\.webm$/.test(k)),
     'webcam masquée : son fichier n’est pas publié, la vidéo de l’écran l’est',
   );
   ok(etape(un.enLigne, 'vid-1').video.webcam === null, 'webcam masquée : absente du fichier de la démo');
@@ -230,7 +230,7 @@ function avecDescription(jpeg) {
   video.video = { ...video.video, webcam: { show: true, pos: 'br', size: 'm' } };
   const deux = await publie();
   ok(
-    fichiers().some(([k]) => /-w\.webm$/.test(k)) && !!etape(deux.enLigne, 'vid-1').video.webcam?.url,
+    fichiers().some(([k]) => /-w-c1\.webm$/.test(k)) && !!etape(deux.enLigne, 'vid-1').video.webcam?.url,
     'webcam affichée : son fichier est publié',
   );
 

@@ -4834,3 +4834,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : dans l'éditeur, avec un recadrage ou un masquage à republier, le bandeau garde le texte de cette raison (une republication
   règle tout). Nom accessible « Supprimer la coupe de … à … » : il ne contenait pas le texte visible du bouton (axe).
 - Tests : `publication-reduite.e2e.cjs`, `coupes-publiees.e2e.cjs`, `manifeste_reduit.test.sql`.
+
+## Vidéos publiées : coupes retirées du fichier (26/12, décision du chef)
+
+- Sans réencodage, sur place : ce qui part est remplacé par un bloc vide de même taille (`packages/core/src/videoFile.ts`). La chronologie ne
+  bouge pas : pauses, sous-titres, webcam et voix restent calés.
+- Vidéo enregistrée : une coupe va jusqu'à l'image complète suivante, et l'image juste avant la coupe part aussi. La fin réelle (`end`) est notée
+  dans l'étape avant `publish_demo` ; l'éditeur la calcule de son côté pour la montrer (`video/cutEnds.ts`).
+- Sous-titres, pauses et images de pause situés dans une coupe : absents de la démo publiée. Un sous-titre à cheval sur le bord reste.
+- Nom publié : `-c1`, suivi d'une empreinte des coupes, calculée de la même façon par l'app et par la base.
+- Vidéo ou voix importée (MP4, WebM, MP3, M4A, WAV) : réduite à son image et à son son à l'import ; les vidéos le sont aussi à la publication.
+- Décidé seul : une vidéo WebM importée est traitée comme un MP4 importé (coupes sautées à la lecture), car un logiciel peut ranger une image
+  à l'avance ; texte « la vidéo s'arrête à … » quand il n'y a plus d'image complète après la coupe (à valider par l'UX).
+- Tests : `videoFile.test.ts` (avec une piste de position fictive), `videos_publiees.test.sql`, `coupes-publiees.e2e.cjs`.

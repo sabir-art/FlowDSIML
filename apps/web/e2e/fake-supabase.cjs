@@ -2477,9 +2477,11 @@ async function install(page, state = seed()) {
                 ? {
                     video: {
                       ...(({ frames: _i, webcam: _w, ...rest }) => rest)(s.video || {}),
-                      url: `assets/${s.id}-v.webm`,
+                      url: `assets/${s.id}-v.${s.video_path.split('.').pop()}`,
                       durationMs: s.video_duration_ms,
-                      frames: {},
+                      frames: Object.fromEntries(
+                        Object.entries(s.video?.frames || {}).map(([k, f]) => [k, frameName(s, f)]),
+                      ),
                       webcam: s.webcam_path
                         ? {
                             show: true,
@@ -2534,7 +2536,7 @@ async function install(page, state = seed()) {
             id: versionId,
             demo_id: d.id,
             number,
-            manifest: reduced(manifest),
+            manifest: cutVideos(reduced(manifest)),
             published_by: state.user.id,
             published_at: new Date().toISOString(),
             access_mode: acc?.mode ?? 'link',
@@ -2564,6 +2566,14 @@ async function install(page, state = seed()) {
               ...steps
                 .filter((s) => s.kind === 'video' && s.video_path)
                 .flatMap((s) =>
+                  Object.values(s.video?.frames || {}).map((f) => ({
+                    from: f,
+                    to: `${d.id}/${frameName(s, f)}`,
+                  })),
+                ),
+              ...steps
+                .filter((s) => s.kind === 'video' && s.video_path)
+                .flatMap((s) =>
                   [
                     [s.video_path, 'v'],
                     [s.webcam_path, 'w'],
@@ -2571,7 +2581,7 @@ async function install(page, state = seed()) {
                     .filter(([from]) => from)
                     .map(([from, x]) => ({
                       from,
-                      to: `${d.id}/assets/${s.id}-${x}.webm`,
+                      to: `${d.id}/assets/${s.id}-${x}.${from.split('.').pop()}`,
                       bucket: 'videos',
                     })),
                 ),
@@ -2659,7 +2669,7 @@ async function install(page, state = seed()) {
             .filter((d) => d.status === 'published' && !d.deleted_at)
             .filter((d) => {
               const m = t.demo_versions.find((x) => x.id === d.current_version_id)?.manifest;
-              return !!m && dataOutdated(m, t.steps);
+              return !!m && (dataOutdated(m, t.steps) || videosOutdated(m, t.steps));
             })
             .map((d) => ({ demo_id: d.id, title: d.title }));
           return json(route, 200, rows);
@@ -2764,7 +2774,11 @@ async function install(page, state = seed()) {
             ...v.manifest,
             ...(cover && state.storage[`published/${d.id}/${cover}`] ? { cover } : {}),
             steps: (v.manifest.steps || []).map((s) =>
-              bakePlain(state, d.id, bakeMasks(state, d.id, bakeCrop(state, d.id, s))),
+              bakeVideos(
+                state,
+                d.id,
+                bakePlain(state, d.id, bakeMasks(state, d.id, bakeCrop(state, d.id, s))),
+              ),
             ),
           };
           // Logo : sa copie réduite, si l'app l'a déposée (manifest_bake_logo)
@@ -5178,6 +5192,55 @@ function dataOutdated(m, steps) {
       );
     })
   );
+}
+const md5 = (x) => require('crypto').createHash('md5').update(x).digest('hex');
+/** Image d'une pause, nommée comme publish_demo. */
+const frameName = (s, f) => `assets/${s.id}-f-${md5(f)}.webp`;
+/** private.manifest_cut_videos : fin réelle des coupes, sans les pauses, sous-titres et images qui y sont. */
+function cutVideos(m) {
+  const step = (s) => {
+    if (!s.video?.cuts?.length) return s;
+    const cuts = s.video.cuts.map((c) => ({ from: c.from, to: c.end ?? c.to }));
+    const pauses = (s.video.pauses || []).filter((p) => !cuts.some((c) => p.t >= c.from && p.t < c.to));
+    return {
+      ...s,
+      video: {
+        ...s.video,
+        cuts,
+        pauses,
+        captions: (s.video.captions || []).filter((x) => !cuts.some((c) => x.from >= c.from && x.to <= c.to)),
+        frames: Object.fromEntries(
+          Object.entries(s.video.frames || {}).filter(([k]) => pauses.some((p) => p.id === k)),
+        ),
+      },
+    };
+  };
+  return { ...m, steps: (m.steps || []).map(step) };
+}
+/** private.manifest_videos_outdated. */
+const videosOutdated = (m, steps) =>
+  (m.steps || []).some(
+    (st) =>
+      !!st.video?.url &&
+      !/-c1(-[0-9a-f]{12})?\.(webm|mp4)$/.test(st.video.url) &&
+      (!!st.video.cuts?.length || steps.find((x) => x.id === st.id)?.element_meta?.imported === true),
+  );
+/** private.manifest_bake_videos : vidéo et webcam sous leur nom à jour. */
+function bakeVideos(state, demoId, s) {
+  if (!s.video) return s;
+  const list = (s.video.cuts || []).map((c) => `${c.from}-${c.to}`).join(',');
+  const hash = list
+    ? `-${require('crypto').createHash('sha256').update(list).digest('hex').slice(0, 12)}`
+    : '';
+  const nom = (url) => {
+    const n = url.replace(/\.(webm|mp4)$/, `-c1${hash}.$1`);
+    return state.storage[`published/${demoId}/${n}`] ? n : url;
+  };
+  const cam = s.video.webcam;
+  return {
+    ...s,
+    video: { ...s.video, url: nom(s.video.url), ...(cam ? { webcam: { ...cam, url: nom(cam.url) } } : {}) },
+  };
 }
 /** private.manifest_bake_plain. */
 function bakePlain(state, demoId, s) {

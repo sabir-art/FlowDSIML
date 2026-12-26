@@ -1,4 +1,5 @@
 import { deleteDemo, insertDemoId, insertStep, removeVideos } from './api';
+import { plainMedia } from '@flowdsiml/core';
 import { detectSound } from '../../lib/soundTrack';
 import { resumableUpload, type ResumableUpload } from '../../lib/tusUpload';
 
@@ -118,7 +119,14 @@ export async function createDemoFromVideo(opts: {
     up = await resumableUpload({
       bucket: 'videos',
       path,
-      file: opts.file,
+      // Fichier réduit à son image et à son son, avant l'envoi
+      file: new File(
+        [plainMedia(new Uint8Array(await opts.file.arrayBuffer())) as BlobPart],
+        opts.file.name,
+        {
+          type: opts.file.type,
+        },
+      ),
       contentType: ext === 'mp4' ? 'video/mp4' : 'video/webm',
       onProgress: opts.onProgress,
       onStall: opts.onStall,

@@ -9,6 +9,8 @@ import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { asSettings } from '../types';
 import { parseVtt } from '@flowdsiml/core';
 import { useToast } from '../../../components/Toast';
+import { isRecorded } from '../../../lib/publishVideos';
+import { useCutEnds } from './cutEnds';
 import type { DemoEditor } from '../useDemoEditor';
 import type { StepRow } from '../types';
 import {
@@ -52,6 +54,9 @@ export function VideoFields({
   const toast = useToast();
   const id = useId();
   const v = asVideo(step.video);
+  const { ends, played } = useCutEnds(step, step.video_path ? editor.imageUrls[step.video_path] : undefined);
+  const recorded = isRecorded(step);
+  const longer = ends.some((c) => c.end - c.to >= 100);
   const ed = useVideoEdit(step.id);
   const file = useRef<HTMLInputElement>(null);
   const [editing, setEditing] = useState(false);
@@ -146,7 +151,7 @@ export function VideoFields({
             </div>
             <p className="help">{t('editor.video.pauseHelp')}</p>
             {/* L21-03 : une pause placée dans une coupe est ignorée à la lecture */}
-            {v.cuts.some((c) => pause.t >= c.from && pause.t < c.to) && (
+            {played.some((c) => pause.t >= c.from && pause.t < c.to) && (
               <p className="help help-warning">
                 <TriangleAlert size={16} aria-hidden="true" />
                 {t('editor.video.pauseInCut')}
@@ -213,11 +218,19 @@ export function VideoFields({
           <div className="sec-title" tabIndex={-1} data-cuts="">
             {t('editor.video.cutsTitle', { count: v.cuts.length })}
           </div>
-          <ul className="vd-plist" aria-describedby={`${id}-cuts`}>
+          <ul className="vd-plist" aria-describedby={!recorded || longer ? `${id}-cuts` : undefined}>
             {v.cuts.map((c, i) => (
               <li key={i} className="row vd-pnav">
                 <span>
                   {mmss(c.from)} – {mmss(c.to)}
+                  {recorded && mmss(ends[i]!.end) !== mmss(c.to) && (
+                    <>
+                      {' · '}
+                      {ends[i]!.end >= (step.video_duration_ms ?? 0)
+                        ? t('editor.video.cutStops', { time: mmss(c.from) })
+                        : t('editor.video.cutResumes', { time: mmss(ends[i]!.end) })}
+                    </>
+                  )}
                 </span>
                 <span className="grow" />
                 {/* L21-03 : action nommée, alignée sur « Précédente / Suivante » */}
@@ -235,10 +248,12 @@ export function VideoFields({
               </li>
             ))}
           </ul>
-          <p id={`${id}-cuts`} className="vd-cutnote">
-            <Info size={14} aria-hidden="true" />
-            <span>{t('editor.video.cutsHelp')}</span>
-          </p>
+          {(!recorded || longer) && (
+            <p id={`${id}-cuts`} className="vd-cutnote">
+              <Info size={14} aria-hidden="true" />
+              <span>{t(recorded ? 'editor.video.cutsLonger' : 'editor.video.cutsHelp')}</span>
+            </p>
+          )}
         </div>
       )}
       {/* MEDIA-01 §18.2 : un fichier .vtt déposé n'importe où sur le bloc est importé */}

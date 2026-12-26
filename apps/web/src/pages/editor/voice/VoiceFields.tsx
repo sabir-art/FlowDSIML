@@ -1,6 +1,7 @@
 import { DropBlock, UploadBar } from '../../../components/DropBlock';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { plainMedia } from '@flowdsiml/core';
 import { ArrowRight, Upload } from 'lucide-react';
 import type { OrbState } from '@flowdsiml/orb';
 import { aiBlock, useAiStatus } from '../../../lib/ai';
@@ -166,7 +167,13 @@ export function VoiceFields({
     setErr(null);
     try {
       const path = `${step.workspace_id}/${step.demo_id}/${crypto.randomUUID()}.${ext}`;
-      const up = await uploadFile('voices', path, blob, blob.type);
+      const sound = plainMedia(new Uint8Array(await blob.arrayBuffer()));
+      const up = await uploadFile(
+        'voices',
+        path,
+        new Blob([sound as BlobPart], { type: blob.type }),
+        blob.type,
+      );
       if (up.error) throw up.error;
       if (now || from === 'record') applyVoice({ path, durationMs, from });
       else setFresh({ path, durationMs, from: 'import', url: URL.createObjectURL(blob) });
