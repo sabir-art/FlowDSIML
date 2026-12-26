@@ -334,10 +334,15 @@ async function open(b, route, prepare, viewport = { width: 1440, height: 900 }) 
     });
     await page.waitForSelector('main table, main .usage, main [role="meter"]');
     await page.waitForTimeout(500);
+    // AD-08 (26/12) : la date de l'état est passée, la page annonce donc le 1er du mois suivant
+    const auj = new Date();
+    const remise = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+      .format(new Date(auj.getFullYear(), auj.getMonth() + 1, 1))
+      .replace(/^1 /, '1er ');
     const body = plain(await page.locator('main').innerText());
     ok(
       body.includes('Nouveaux imports bloqués : libérez de la place dans la médiathèque.') &&
-        body.includes('Génération de voix bloquée jusqu’au 1er décembre 2026.'),
+        body.includes(`Génération de voix bloquée jusqu’au ${remise}.`),
       'Utilisation : stockage plein et voix épuisée, phrases d’effet, date longue',
     );
     await axe(page, 'main', 'Utilisation');

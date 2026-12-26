@@ -5,6 +5,9 @@
  *  AD-03 : « Retirer un membre » : le nombre de ses démos (0, 1, plusieurs), et la phrase générale s'il n'est pas lu ;
  *  AD-04 : Équipe à 390 px, rôle dans chaque ligne, invitations comprises ; à 1440 px, dans sa colonne seulement.
  *  AD-09 : transférer la propriété (qui la voit, saisie du nom, envoi, échec, résultat), à 1440 et 390 px.
+ *  AD-06 : « Publiées · 3 sur 3 » quand l'offre fixe une limite ;
+ *  AD-07 : Analytics à 390 px, fondu des onglets et « Exporter » sur la ligne de « Filtres » ;
+ *  AD-08 : « Remise à zéro le 1er … », le mois suivant, à l'ouest de Greenwich aussi.
  * AD-05 : plan-01.e2e.cjs. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/administrateur-espace.e2e.cjs
  */
 const fs = require('node:fs');
@@ -27,11 +30,12 @@ const plain = (x) =>
 (async () => {
   const b = await chromium.launch();
   const errors = [];
-  const ouvre = async (route, prepare, width = 1440) => {
+  const ouvre = async (route, prepare, width = 1440, options = {}) => {
     const ctx = await themedContext(b, {
       viewport: { width, height: 900 },
       locale: 'fr-FR',
       acceptDownloads: true,
+      ...options,
     });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(e.message));
@@ -368,6 +372,108 @@ const plain = (x) =>
         (await entree.count()) === 0,
       'administrateur : l’entrée est absente',
     );
+    await ctx.close();
+  }
+
+  // ───────────────────────── AD-06 : prévenir avant la limite ─────────────────────────
+  // 3 démos publiées ; `ailleurs` : l'une d'elles est un Sandbox, absent de cette liste
+  const publiees = (limite, ailleurs) => (s) => {
+    const modele = s.tables.demos[0];
+    s.tables.demos = [1, 2, 3].map((n) => ({
+      ...modele,
+      id: `demo-p${n}`,
+      title: `Démo publiée ${n}`,
+      status: 'published',
+      deleted_at: null,
+      kind: ailleurs && n === 3 ? 'sandbox' : modele.kind,
+    }));
+    const w = s.tables.workspaces.find((x) => x.id === 'ws-1');
+    const plan = s.tables.plans.find((x) => x.code === w.plan_code) || s.tables.plans[0];
+    plan.limits = { ...plan.limits, published_demos: limite };
+  };
+  for (const [nom, limite, ailleurs, attendu] of [
+    ['offre limitée', 3, false, 'Publiées · 3 sur 3'],
+    ['offre sans limite', null, false, 'Publiées · 3'],
+    ['un Sandbox publié ailleurs', 3, true, 'Publiées · 2'],
+  ]) {
+    const { ctx, page } = await ouvre('/', publiees(limite, ailleurs));
+    const pastille = page.locator('.list-toolbar .fd-segmented button', { hasText: 'Publiées' });
+    await pastille.waitFor();
+    const lu = await page
+      .waitForFunction(
+        (x) =>
+          [...document.querySelectorAll('.list-toolbar .fd-segmented button')].some(
+            (e) => e.textContent.replace(/\s+/g, ' ').trim() === x,
+          ),
+        attendu,
+        { timeout: 5000 },
+      )
+      .then(() => true)
+      .catch(() => false);
+    await page.waitForLoadState('networkidle');
+    const texte = plain(await pastille.innerText());
+    ok(lu && texte === attendu, `${nom} : « ${texte} »`);
+    if (limite && !ailleurs) await shot(page, 'publiees-limite');
+    await ctx.close();
+  }
+
+  // ───────────────────────── AD-07 : Analytics à 390 px ─────────────────────────
+  {
+    const { ctx, page } = await ouvre('/analytics?tab=leads', undefined, 390);
+    const exporter = page.locator('.an-toolbar__end .btn');
+    await exporter.waitFor();
+    ok(
+      await page
+        .waitForFunction(() => {
+          const e = document.querySelector('.an-tabrow');
+          return e.scrollLeft > 1 && /transparent|rgba\(0, 0, 0, 0\)/.test(getComputedStyle(e).maskImage);
+        })
+        .then(() => true)
+        .catch(() => false),
+      'onglet Leads actif : la barre a défilé, avec son fondu de bord',
+    );
+    const boites = await page.evaluate(() =>
+      ['.list-toolbar__more', '.an-toolbar__end .fd-sel', '.an-toolbar__end .btn', '.an-toolbar'].map((x) => {
+        const r = document.querySelector(x).getBoundingClientRect();
+        return { l: r.left, r: r.right, m: r.top + r.height / 2 };
+      }),
+    );
+    const [filtres, periode, exp, barre] = boites;
+    ok(
+      Math.abs(filtres.m - exp.m) < 1 && Math.abs(periode.m - exp.m) < 1 && Math.abs(exp.r - barre.r) < 1,
+      `« Filtres », période et « Exporter » sur une ligne, « Exporter » au bord droit`,
+    );
+    ok(filtres.r + 8 <= periode.l + 0.5 && periode.r + 8 <= exp.l + 0.5, 'écarts de 8 px au moins');
+    await shot(page, 'analytics-390');
+    await page.setViewportSize({ width: 320, height: 800 });
+    ok(
+      await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      '320 px : pas de défilement horizontal',
+    );
+    await shot(page, 'analytics-320');
+    await ctx.close();
+  }
+
+  // ───────────────────────── AD-08 : remise à zéro ─────────────────────────
+  {
+    const auj = new Date();
+    const prochain = new Date(auj.getFullYear(), auj.getMonth() + 1, 1);
+    const mois = new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(prochain);
+    const jour = `${prochain.getFullYear()}-${String(prochain.getMonth() + 1).padStart(2, '0')}-01`;
+    const { ctx, page } = await ouvre('/settings/usage', (s) => (s.ai = { renewsOn: jour }), 1440, {
+      timezoneId: 'America/New_York',
+    });
+    await page
+      .getByText(/Remise à zéro le 1er/)
+      .first()
+      .waitFor();
+    const lu = plain(
+      await page
+        .getByText(/Remise à zéro le 1er/)
+        .first()
+        .innerText(),
+    );
+    ok(lu.includes(`Remise à zéro le 1er ${mois}`), `fuseau de New York : ${lu}`);
     await ctx.close();
   }
 

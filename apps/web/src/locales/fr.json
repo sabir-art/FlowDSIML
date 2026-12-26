@@ -3943,6 +3943,7 @@
     "kpiViews": "Vues (30 jours)",
     "filter_all": "Toutes",
     "filter_published": "Publiées",
+    "publishedOf": "{{n}} sur {{limit}}",
     "filter_draft": "Brouillons",
     "allFolders": "Tous les dossiers",
     "newHint": "Capturer un parcours avec l'extension",

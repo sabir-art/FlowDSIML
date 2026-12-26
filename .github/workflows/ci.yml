@@ -1127,7 +1127,7 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/lecteur-leger.e2e.cjs | tee /tmp/e2e-lecteur-leger.log
           ! grep '^NOT OK' /tmp/e2e-lecteur-leger.log
-      - name: 'Administrateur d’espace : supprimer l’espace, retirer un membre, rôles à 390 px, transfert de propriété (AD-01 à AD-04, AD-09)'
+      - name: 'Administrateur d’espace : supprimer l’espace, retirer un membre, rôles à 390 px, transfert de propriété (AD-01 à AD-09)'
         run: |
           set -o pipefail
           cd apps/web && node e2e/administrateur-espace.e2e.cjs | tee /tmp/e2e-administrateur-espace.log
