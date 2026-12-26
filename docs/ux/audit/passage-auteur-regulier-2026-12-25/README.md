@@ -313,4 +313,4 @@ Test donnees-reperees : 41 vérifications réussies en clair et en sombre, axe 0
 - **ED-07-b, conforme, avec un écart accepté.** Le focus va sur l'action (« Flouter » pour une capture, « Masquer » pour une page HTML, qui défile jusqu'au nom), et non sur l'étiquette. C'est mieux : l'étiquette est lue dans le nom accessible du groupe, et on arrive directement là où l'on agit. « Voir » une détection ignorée met le focus sur « Ne plus ignorer ».
 - **ED-07-c, conforme.** « Ne plus ignorer » existe pour les captures image. La liste dit la nature de la donnée (« Adresse e‑mail »), jamais son texte. Ctrl Z remet la détection en « ignorée ».
 
-Validation : quand la CI de eabc7861 sera verte.
+**Validé sur 500c4c65 :** CI verte (15 réussis, 1 ignoré), vérifiée par l'UX le 26/12 à 4 h 37 UTC. ED-07-a, b et c sont clos.

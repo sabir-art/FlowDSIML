@@ -147,7 +147,7 @@ Test administrateur-espace : tout passe en clair et en sombre, axe 0 violation, 
   - La fenêtre a l'icône `Crown` en prune, un titre et trois phrases, un bouton prune inactif avant la saisie, et les espaces autour du nom sont ignorés.
   - En cas d'échec, l'erreur s'affiche dans la fenêtre et rien ne change. Après le transfert, un message s'affiche, le tableau et le bas de la barre latérale se mettent à jour, le focus va au menu de sa propre ligne, et la zone de danger disparaît.
 
-Validation : quand la CI de a209d8dc sera verte, et une fois l'accord d'AD-02 corrigé (une clé de texte).
+**Validé sur 500c4c65 :** CI verte (15 réussis, 1 ignoré), vérifiée par l'UX le 26/12 à 4 h 37 UTC. AD-02 est corrigé (« Cette action est définitive et supprime … »), et AD-04 et AD-09 suivent les arbitrages ci-dessous (vérifiés en local). AD-01 à AD-09 sont clos.
 
 ### Arbitrages après la recette (26/12, 3 h 30)
 
