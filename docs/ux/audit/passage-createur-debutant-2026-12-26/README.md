@@ -109,3 +109,33 @@ La fenêtre Publier le signale (« Renommer »), ce qui suffit. Pour bien faire,
 - **CR-03 :** l'état vide ne s'affiche que s'il n'y a de vue ni sur la période, ni sur la précédente. Accepté.
 - **CR-03, page Analytics de l'espace :** la même règle s'applique quand le filtre porte sur une seule démo publiée pendant la période en cours, mais pas pendant toute la précédente. Dans ce cas : pas d'écart « vs 30 j », pas de pointillé, et la ligne « Publication ». Avec plusieurs démos, ou « Toutes les démos », l'écart reste.
 - **CR-04 :** le champ « Titre de la démo (facultatif) » n'apparaît pas pour une démo HTML ni pour un Sandbox, que l'extension crée. Accepté.
+
+## Recette de CR-01 à CR-04 — 81b7cea8 (26/12)
+
+Test createur-debutant : tout passe en clair et en sombre, axe à 0 sur les écrans mesurés, aucune erreur JS. Les 18 captures sont relues.
+
+- **CR-01, conforme.** Après la pose d'un hotspot, le focus est dans le Titre et la frappe remplace « Cliquez ici ». La bulle montre « Cliquez sur Nouvel usager ». « Échap » rend le focus au hotspot, même avec un serveur lent.
+- **CR-02, conforme.**
+  - La fenêtre Publier dit « 2 images importées non vérifiées · Voir ».
+  - « Voir » ouvre « Flou ou masque » avec la phrase d'en-tête, qui reçoit le focus.
+  - Poser un flou ne coche pas la case.
+  - La ligne « Vérifiée par Alice Martin le 26 déc. à 09:04 » s'affiche une fois la case cochée.
+  - Ctrl Z décoche, et le dit.
+  - Remplacer l'image efface la vérification.
+  - Quand tout est vérifié, Publier dit « 2 images importées vérifiées à la main », avec une coche.
+  - Choix du dev acceptés :
+    - pour une vidéo importée ou une étape Avant / Après, la case est dans le panneau Étape ;
+    - une étape dupliquée ou une version restaurée garde sa vérification ;
+    - annuler un remplacement d'image ne la rend pas : c'est le choix prudent.
+- **CR-03, conforme.**
+  - Pour une démo publiée il y a 3 jours, la tuile dit « Publiée le 23 déc. », sans pointillé, avec la ligne « Publication ».
+  - Même règle sur 7 jours, et pour une démo publiée il y a 45 jours. La comparaison revient pour une démo ancienne.
+  - Dans l'espace, la règle vaut pour une seule démo, et l'écart reste pour toutes les démos.
+  - Sans vue : « Rien à analyser pour l'instant », et la période reste réglable.
+- **CR-04, conforme.**
+  - Le champ « Titre de la démo (facultatif) » est au-dessus de « Dossier », et le titre saisi est gardé pour les quatre sources.
+  - Laissé vide, le titre par défaut reste.
+  - Pas de champ pour une démo HTML.
+  - « Retour » garde le titre, fermer l'efface.
+
+Validation : à la CI verte de 81b7cea8.
