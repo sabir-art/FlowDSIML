@@ -149,12 +149,11 @@ export function StepList({
   /** P1-2 : copie tout ou rien ; toast du résultat, et des liens repassés à « Étape suivante » s'il y en a. */
   const importSteps = async (src: { steps: StepRow[]; hotspots: HotspotRow[] }) => {
     setImporting(false);
-    const r = await editor.importSteps(src, current);
+    const r = await editor.importSteps(src, current, onSelect);
     if (!r) {
       toast(t('editor.import.failed'), undefined, { tone: 'warning' });
       return;
     }
-    onSelect(current + 1);
     // Un seul toast, en succès (spec 3b52e6c6) : les liens remis sont ajoutés à la suite, sans alerte
     toast(
       [
@@ -188,17 +187,16 @@ export function StepList({
   const pasteAfter = async (i: number) => {
     const c = readStepClipboard();
     if (!c) return;
-    const made = await editor.pasteStep(c, i);
+    const made = await editor.pasteStep(c, i, 'paste', onSelect);
     if (!made) return;
-    onSelect(i + 1);
     setAnnounce(t('editor.stepMenu.pasted', { n: i + 2 }));
     // Une page vivante (Sandbox v2) collée devient une image fixe : on le dit (recette UX P1-2)
     if (c.step.html_live_path) toast(t('editor.import.inert', { count: 1 }));
   };
   const duplicateStep = async (s: StepRow, i: number) => {
-    const made = await editor.pasteStep(snapshot(s), i, 'duplicate');
+    // La copie est choisie dès qu'elle s'affiche : un ajout fait aussitôt part d'elle
+    const made = await editor.pasteStep(snapshot(s), i, 'duplicate', onSelect);
     if (!made) return;
-    onSelect(i + 1);
     setAnnounce(t('editor.stepMenu.duplicated', { n: i + 2 }));
     if (s.html_live_path) toast(t('editor.import.inert', { count: 1 }));
   };
@@ -377,46 +375,48 @@ export function StepList({
     {
       label: t('editor.addTextStep'),
       icon: <Type />,
-      onSelect: () =>
-        void editor.addTextStep(current, t('editor.newTextStep')).then(() => onSelect(current + 1)),
+      onSelect: () => void editor.addTextStep(current, t('editor.newTextStep'), undefined, onSelect),
     },
     {
       label: t('editor.add.popup'),
       icon: <MessageCircle />,
       onSelect: () =>
-        void editor
-          .addTextStep(current, t('editor.advanced.stepTypes.popup'), { display: 'popup' })
-          .then(() => onSelect(current + 1)),
+        void editor.addTextStep(
+          current,
+          t('editor.advanced.stepTypes.popup'),
+          { display: 'popup' },
+          onSelect,
+        ),
     },
     // EXT-02 §6.1 : fenêtre image + texte
     {
       label: t('editor.advanced.stepTypes.window'),
       icon: <AppWindow />,
       onSelect: () =>
-        void editor
-          .addTextStep(current, t('editor.window.newTitle'), { display: 'window' })
-          .then(() => onSelect(current + 1)),
+        void editor.addTextStep(current, t('editor.window.newTitle'), { display: 'window' }, onSelect),
     },
     {
       label: t('editor.advanced.stepTypes.choice'),
       icon: <GitBranch />,
       onSelect: () =>
-        void editor
-          .addTextStep(current, t('editor.advanced.choice.question'), {
+        void editor.addTextStep(
+          current,
+          t('editor.advanced.choice.question'),
+          {
             display: 'popup',
             choices: [1, 2].map((n) => ({
               label: t('editor.advanced.choice.option', { n }),
               action: { type: 'end' as const },
             })),
-          })
-          .then(() => onSelect(current + 1)),
+          },
+          onSelect,
+        ),
     },
     // L17-02 : étape Avant / Après (captures choisies ensuite dans le panneau)
     {
       label: t('editor.add.beforeAfter'),
       icon: <Layers />,
-      onSelect: () =>
-        void editor.addBeforeAfterStep(current, t('editor.ba.newTitle')).then(() => onSelect(current + 1)),
+      onSelect: () => void editor.addBeforeAfterStep(current, t('editor.ba.newTitle'), onSelect),
     },
     'separator',
     // EDT-08 : le formulaire de lead se place avant l'étape courante (un seul formulaire par démo)
@@ -584,8 +584,7 @@ export function StepList({
               importAfter.current = undefined;
               // REV-07 : avertissement à l'import (aucune détection automatique)
               if (f)
-                void editor.addImageStep(at, f).then((r) => {
-                  onSelect(at + 1);
+                void editor.addImageStep(at, f, onSelect).then((r) => {
                   if (r) noteImport(editor.demo!.id);
                 });
               e.target.value = '';

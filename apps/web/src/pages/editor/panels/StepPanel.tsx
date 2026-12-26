@@ -298,9 +298,12 @@ export function StepPanel({
                   type="button"
                   className="btn btn-primary btn-sm"
                   onClick={() =>
-                    void editor
-                      .addTextStep(index, t('editor.advanced.stepTypes.popup'), { display: 'popup' })
-                      .then(() => onSelectStep?.(index + 1))
+                    void editor.addTextStep(
+                      index,
+                      t('editor.advanced.stepTypes.popup'),
+                      { display: 'popup' },
+                      onSelectStep,
+                    )
                   }
                 >
                   <Plus aria-hidden="true" />

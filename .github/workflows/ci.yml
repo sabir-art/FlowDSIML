@@ -230,6 +230,9 @@ jobs:
       - name: 'Éditeur : Ctrl Z défait la dernière action, étapes et hotspots compris, et la nomme'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/annuler-etapes.e2e.cjs
+      - name: 'Éditeur sur réseau lent : ajouts coup sur coup, copie choisie tout de suite, ordre de Ctrl Z'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/ajouts-reseau-lent.e2e.cjs
       - name: 'Éditeur : étape sans bulle, « Ajouter une bulle » en tête du panneau (ED-03)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/etape-sans-bulle.e2e.cjs && THEME=dark node e2e/etape-sans-bulle.e2e.cjs
