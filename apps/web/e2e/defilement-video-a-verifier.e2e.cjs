@@ -23,6 +23,14 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 
+/** Nom ou texte de l'élément focalisé. */
+const focus = (p) =>
+  p.evaluate(() => {
+    const e = document.activeElement;
+    if (!e || e === document.body) return 'page';
+    return (e.getAttribute('aria-label') ?? e.innerText ?? '').replace(/\s+/g, ' ').trim();
+  });
+
 (async () => {
   const b = await chromium.launch();
   const errors = [];
@@ -139,9 +147,21 @@ const ok = (c, l) => {
     );
     await ligne.getByRole('button', { name: 'Voir la page entière de l’étape 1' }).click();
     await f.waitFor();
+    // Capture une fois les fenêtres ouvertes (les animations sans fin de la page ne comptent pas)
+    await p.waitForFunction(() =>
+      [...document.querySelectorAll('dialog[open]')].every((d) =>
+        d
+          .getAnimations({ subtree: true })
+          .every((x) => x.playState !== 'running' || x.effect.getComputedTiming().endTime === Infinity),
+      ),
+    );
     await photo(p, 'defilement-publier');
     await f.getByRole('button', { name: 'Fermer' }).last().click();
     await f.waitFor({ state: 'hidden' });
+    ok(
+      await jusqua(async () => (await focus(p)) === 'Voir la page entière de l’étape 1'),
+      `Publier : à la fermeture de « Page entière », le focus revient sur « Voir » (${await focus(p)})`,
+    );
     await pub.getByLabel(/J’ai relu/).check();
     ok(
       (await pub.getByRole('button', { name: 'Publier', exact: true }).getAttribute('aria-disabled')) !==
@@ -177,8 +197,23 @@ const ok = (c, l) => {
     );
     await axe(p, '.vid-check', 'encart vidéo');
     await photo(p, 'video-a-verifier');
-    await encart(p).getByRole('button', { name: 'J’ai vérifié cette vidéo' }).click();
+    // Au clavier : le bouton disparaît, le focus passe sur la ligne qui le remplace
+    await encart(p).getByRole('button', { name: 'J’ai vérifié cette vidéo' }).focus();
+    await p.keyboard.press('Enter');
     await p.locator('.vid-checked').waitFor();
+    ok(
+      await jusqua(async () => /^Vérifiée par /.test(await focus(p))),
+      `vidéo vérifiée au clavier : focus sur « Vérifiée par… » (${await focus(p)})`,
+    );
+    const haut = await p.evaluate(() => {
+      const l = document.querySelector('.vid-checked').getBoundingClientRect();
+      const t = document
+        .getElementById('ed-tool-title')
+        ?.closest('header, .ed-tool__head')
+        ?.getBoundingClientRect();
+      return t ? Math.round(l.top - t.bottom) : -1;
+    });
+    ok(haut >= 12, `« Vérifiée par… » : espace sous l’en-tête du panneau (${haut} px)`);
     ok(
       (await encart(p).count()) === 0 &&
         /^Vérifiée par .+ le \d+ \S+ à \d\d:\d\d$/.test(plat(await p.locator('.vid-checked').innerText())),
