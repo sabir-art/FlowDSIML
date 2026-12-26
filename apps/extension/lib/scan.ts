@@ -1,4 +1,5 @@
 import type { PxRect } from './geometry';
+import { BARE_COLUMN } from './piiColumns';
 import {
   autocompleteType,
   inlineLabelValue,
@@ -57,11 +58,16 @@ const COMMAND =
 
 /**
  * L60 (faux positifs) : l'élément précédent n'est un libellé que s'il est affiché, s'il n'est pas une
- * commande, et s'il a la forme d'un libellé : pas une phrase (« Indiquez votre nom. »), pas un couple
+ * commande ni un bloc fait seulement de commandes, et s'il a la forme d'un libellé : pas une phrase (« Indiquez votre nom. »), pas un couple
  * « libellé : valeur » déjà complet (« Ville : Lyon »), quatre mots au plus.
  */
 function isLabelLike(el: Element, text: string): boolean {
   if (el.matches(COMMAND) || el.closest('[hidden],[aria-hidden="true"]')) return false;
+  // Un bloc qui ne contient que des commandes (« Login » dans son conteneur) n'est pas un libellé non plus : la
+  // phrase qui suit (« Forgot your password? ») n'est pas sa valeur (banc du 25 décembre)
+  const commands = [...el.querySelectorAll(COMMAND)];
+  if (commands.length && clean(commands.map((c) => c.textContent).join(' ')) === clean(el.textContent))
+    return false;
   if ((el as HTMLElement).getClientRects?.().length === 0) return false;
   if (/[.!?…]$/.test(text) || /:\s*\S/.test(text)) return false;
   return text.split(' ').length <= 4;
@@ -136,12 +142,24 @@ type Hit = (
   /** EXT-02 §4.4 : comment la donnée a été repérée (« Pourquoi masqué ? »), et le libellé qui a servi. */
   by: 'field' | 'label' | 'pattern' | 'zone';
   label?: string;
+  /** En-tête de la colonne de tableau d'où vient la valeur (vérification : une ligne pour toute la colonne). */
+  column?: string;
 };
 
 /**
  * Parcours commun : zones imposées, champs remplis, texte affiché. visibleOnly limite au viewport
  * (captures en image) ; sans lui, tout le document est parcouru (capture HTML, A8).
  */
+/**
+ * Colonne d'un tableau sans en-tête : marque interne (rang de la cellule dans sa ligne), jamais affichée. Elle
+ * permet à l'écran de vérification de présenter d'une ligne « 503 valeurs d'une même colonne de tableau ».
+ */
+function bareColumn(el: Element): string | undefined {
+  const cell = el.closest('td,[role="cell"],[role="gridcell"]');
+  const row = cell?.parentElement;
+  return cell && row ? `${BARE_COLUMN}${Array.from(row.children).indexOf(cell)}` : undefined;
+}
+
 function walk(root: ParentNode, visibleOnly: boolean, emit: (h: Hit) => void): void {
   const heads: HeadRows = new WeakMap();
   const shown = (el: Element) => !visibleOnly || visible(el.getBoundingClientRect());
@@ -230,6 +248,7 @@ function walk(root: ParentNode, visibleOnly: boolean, emit: (h: Hit) => void): v
         value: trimmed,
         by: 'label',
         label: clean(ctx).slice(0, 80) || undefined,
+        column: column ? clean(ctx).slice(0, 40) || undefined : undefined,
       });
       continue;
     }
@@ -244,6 +263,7 @@ function walk(root: ParentNode, visibleOnly: boolean, emit: (h: Hit) => void): v
         end: m.end,
         value: text.slice(m.start, m.end),
         by: 'pattern',
+        column: column ? clean(ctx).slice(0, 40) || undefined : bareColumn(parent),
       });
   }
 }
@@ -301,11 +321,13 @@ export interface NodeDetection {
   value: string;
   by: 'field' | 'label' | 'pattern' | 'zone';
   label?: string;
+  /** En-tête de la colonne de tableau d'où vient la valeur, s'il y en a un. */
+  column?: string;
 }
 export function scanNodes(root: ParentNode = document.body): NodeDetection[] {
   const out: NodeDetection[] = [];
   walk(root, false, (h) => {
-    const more = { value: h.value, by: h.by, label: h.label };
+    const more = { value: h.value, by: h.by, label: h.label, ...(h.column ? { column: h.column } : {}) };
     if ('el' in h) out.push({ type: h.type, el: h.el, ...more });
     else if (h.node.parentElement)
       out.push({ type: h.type, el: h.node.parentElement, node: h.node, start: h.start, end: h.end, ...more });

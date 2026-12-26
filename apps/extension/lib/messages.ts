@@ -162,6 +162,8 @@ export type HtmlBarRequest =
       type: 'fd:html-click';
       sel: string;
       label: string;
+      /** Adresse de la page où le clic est fait : il ne se rattache qu'à la copie de cette page-là. */
+      url?: string;
       /** Lot 15 (P4) : genre de l'élément cliqué, pour la bulle d'un clic sans nom. */
       kind?: ClickKind;
       transient?: boolean;
@@ -194,7 +196,7 @@ export interface RecordingStatus {
    * Clic annoncé dès l'appui et dont la capture n'est pas (encore) arrivée. Si la page change avant la
    * capture, il reste : la barre de la page suivante dit que l'étape n'a pas été capturée (jamais en silence).
    */
-  missed?: { id: string; at: number } | null;
+  missed?: { id: string; at: number; url?: string } | null;
   /** Capture guidée : la carte « Toutes les étapes sont capturées » a été montrée (une seule fois). */
   guideDoneSeen?: boolean;
   /** EXT-02 §8 : capture lancée depuis l'éditeur, à ajouter à cette démo après l'étape choisie. */

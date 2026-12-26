@@ -60,6 +60,11 @@ export interface HtmlCapture {
    */
   piiOriginals?: Record<string, PiiOriginal>;
   /**
+   * En-tête de la colonne de tableau d'où vient chaque donnée repérée (par identifiant), quand il y en a un. Sert à
+   * l'écran de vérification, pour proposer une seule ligne par colonne ; jamais envoyé.
+   */
+  piiColumns?: Record<string, string>;
+  /**
    * Gêne lot B : menu ouvert pendant la copie, et l'élément qui l'a ouvert (survolé ou déplié). La page
    * précédente, même page menu fermé, est reliée d'office à cet état par cet élément.
    */
@@ -258,6 +263,7 @@ export async function captureHtml(
   // de côté (piiOriginals) pour « Garder », et l'élément porteur est marqué
   const piiList: Array<{ masked: string; type: (typeof detections)[number]['type'] }> = [];
   const piiOriginals: Record<string, PiiOriginal> = {};
+  const piiColumns: Record<string, string> = {};
   const mark = (el: Element, id: string) =>
     el.setAttribute(PII_ATTR, `${el.getAttribute(PII_ATTR) ?? ''} ${id}`.trim());
   for (const d of detections) {
@@ -277,6 +283,7 @@ export async function captureHtml(
           const w = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
           for (let n = w.nextNode(), k = 0; n; n = w.nextNode(), k++) if (n === t) node = k;
           piiOriginals[id] = { masked, original, node, start: d.start };
+          if (d.column) piiColumns[id] = d.column;
           mark(host, id);
         }
       }
@@ -443,6 +450,7 @@ export async function captureHtml(
     security,
     removed,
     piiOriginals,
+    ...(Object.keys(piiColumns).length ? { piiColumns } : {}),
   };
 }
 

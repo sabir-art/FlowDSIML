@@ -101,6 +101,10 @@ dialog::backdrop {
 .rv-alert p {
   margin: 0;
 }
+/* Un bandeau masqué le reste, quelle que soit sa variante (certaines posent display) */
+.rv-alert[hidden] {
+  display: none;
+}
 .rv-alert--warning {
   background: var(--fd-color-warning-soft, #fff4dc);
 }
@@ -120,6 +124,14 @@ dialog::backdrop {
 .rv-alert--error > svg {
   flex: none;
   margin-top: 1px;
+}
+/* Action du bandeau (« Se reconnecter ») : à droite du texte, sans se déformer */
+.rv-alert--error > .btn {
+  flex: none;
+  margin-left: auto;
+}
+.rv-alert--error > .btn[hidden] {
+  display: none;
 }
 .rv-thumb {
   position: relative;
@@ -459,6 +471,18 @@ dialog::backdrop {
     min-width: 0;
     padding: 10px 12px;
   }
+}
+/* A4-b : envoi automatique en cours ou arrêté : les outils de la capture sont inactifs */
+.rv-locked :is(#blur-all, #caps-list [data-frame], #zones [data-toggle]) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.rv-locked #stage {
+  cursor: default;
+}
+/* A4 : mention retirée pendant un envoi automatique */
+.rv-privacy[hidden] {
+  display: none;
 }
 .rv-privacy {
   flex: 1;

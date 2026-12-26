@@ -37,6 +37,30 @@ export const fr = {
     'Zone à garder, {{w}} × {{h}}\u00a0px. Flèches : déplacer. Maj + flèches : redimensionner. Entrée : valider. Échap : annuler.',
   zoneSaid: 'Zone gardée, {{w}} × {{h}}\u00a0px',
   capsTitle: 'Captures · {{n}}',
+  // D4 : limite d'étapes par démo de l'offre, connue avant l'envoi
+  limitStep_one: 'étape',
+  limitStep_other: 'étapes',
+  limitOver:
+    'Votre offre permet {max} par démo, cette capture en a {n}. Retirez {over}, puis envoyez. Rien n’est perdu : la capture reste dans ce navigateur.',
+  limitOverAdd:
+    'Votre offre permet {max} par démo ; avec cette capture, la démo en aurait {n}. Retirez {over}, puis envoyez. Rien n’est perdu : la capture reste dans ce navigateur.',
+  limitLeft_one: 'Encore {n} étape à retirer',
+  limitLeft_other: 'Encore {n} étapes à retirer',
+  limitReached:
+    'Limite d’étapes par démo atteinte : {sent} sur {total} {are} dans la démo. {rest} dans ce navigateur.',
+  limitAre_one: 'est',
+  limitAre_other: 'sont',
+  limitRest_one: 'L’autre reste',
+  limitRest_other: 'Les {left} autres restent',
+  limitOpenDemo: 'Ouvrir la démo',
+  // « Retirer » une capture à l'écran de vérification
+  capRemove: 'Retirer',
+  capRemoveLabel: 'Retirer la capture {{n}}',
+  capRemoved: 'Capture {{n}} retirée',
+  capUndo: 'Annuler',
+  capLastReason: 'Une démo garde au moins une étape. Pour tout effacer, utilisez « Annuler la capture ».',
+  capSentReason: 'Cette étape est déjà dans la démo.',
+  capBusyReason: 'L’envoi est en cours.',
   capsHelp: 'Cadre de chaque capture. L’outil Recadrage de l’éditeur permet aussi de l’ajuster.',
   capsLead: 'Chaque capture garde l’image entière : changez le cadre si besoin, rien n’est perdu.',
   frameOf: 'Cadre de la capture {{n}}',
@@ -87,6 +111,39 @@ export const fr = {
   errNetworkTitle: 'Connexion impossible',
   errNetworkText: 'Vérifiez votre connexion à Internet, puis réessayez.',
   errSession: 'Votre session a expiré. Reconnectez-vous.',
+  // Refus du serveur à l'envoi, que « Réessayez » ne règle pas : la cause, et les captures restent
+  sendSession:
+    'Votre session a expiré. Vos captures restent dans ce navigateur : reconnectez-vous, puis reprenez l’envoi.',
+  sendForbidden:
+    'Vous ne pouvez plus créer de démo dans l’espace « {space} ». Rien n’a été envoyé : vos captures restent dans ce navigateur.',
+  sendForbiddenUnnamed:
+    'Vous ne pouvez plus créer de démo dans cet espace. Rien n’a été envoyé : vos captures restent dans ce navigateur.',
+  // D3 : changer d'espace à l'écran de vérification
+  sendPickSpace: 'Choisir un autre espace',
+  sendMoved: 'La démo sera créée dans « {space} ». Ses règles de partage s’appliqueront.',
+  sendInSpace: 'Envoyer dans « {space} »',
+  sendHtmlOffSpace: 'Les captures HTML sont désactivées dans l’espace « {space} ».',
+  sendHtmlOffDomain: 'Les captures HTML de {domain} ne sont pas autorisées dans l’espace « {space} ».',
+  // Suite de ces deux textes : un autre espace existe, ou non
+  sendHtmlOffPick: 'Choisissez un autre espace.',
+  sendHtmlOffAsk: 'Demandez l’accès à un administrateur de l’espace.',
+  sendForbiddenAsk: 'Demandez l’accès à un administrateur de l’espace, puis renvoyez.',
+  // Panne du serveur : réessayer peut marcher, on le propose
+  sendServer: 'L’envoi a échoué. Vos captures restent dans ce navigateur : réessayez dans un instant.',
+  sendRetry: 'Réessayer',
+  sendReconnect: 'Se reconnecter',
+  sendReconnected: 'Vous êtes reconnecté.',
+  sendResume: 'Reprendre l’envoi',
+  sendPlanSteps:
+    'Limite d’étapes par démo atteinte. Les étapes qui ne sont pas parties restent dans ce navigateur.',
+  // D5 : l'étape trop lourde est nommée, avec son poids quand il est connu
+  sendTooBigStep:
+    'L’étape {n} est trop lourde pour être envoyée{size}. Retirez-la, puis renvoyez : les autres étapes restent dans ce navigateur.',
+  // Capture guidée : l'étape remplit une étape de la démo, elle ne se retire pas
+  sendTooBigRedo:
+    'L’étape {n} est trop lourde pour être envoyée{size}. Refaites sa capture : les autres étapes restent dans ce navigateur.',
+  sendGoToStep: 'Aller à l’étape {n}',
+  sendTooBig: 'Une étape est trop lourde pour être envoyée. Vos captures restent dans ce navigateur.',
   errTooMany: 'Trop d’essais. Patientez une minute, puis réessayez.',
   errEmailUnconfirmed:
     'Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien de l’e-mail de confirmation, puis reconnectez-vous.',
@@ -97,6 +154,22 @@ export const fr = {
   // Même message, sur la barre de la page suivante, quand la page est partie avant la capture
   missedTitle: 'La dernière étape n’a pas été capturée',
   missedSub: 'Refaites le clic.',
+  // Extension mise à jour pendant une capture : la barre de la page n'a plus de lien avec elle
+  goneTitle: 'La capture s’est arrêtée',
+  goneOne:
+    'TutoClick vient d’être mis à jour. Votre étape est gardée : cliquez sur l’icône TutoClick, dans la barre d’outils du navigateur, pour la vérifier et l’envoyer.',
+  goneMany:
+    'TutoClick vient d’être mis à jour. Vos {n} étapes sont gardées : cliquez sur l’icône TutoClick, dans la barre d’outils du navigateur, pour les vérifier et les envoyer.',
+  goneNone: 'TutoClick vient d’être mis à jour. Aucune étape n’a été prise.',
+  goneClose: 'Fermer',
+  // La même carte en vidéo (« D1 en vidéo »)
+  goneVideoTitle: 'L’enregistrement s’est arrêté',
+  goneVideoKept:
+    'TutoClick vient d’être mis à jour. Ce qui a été filmé est gardé : pour le vérifier et l’envoyer, cliquez sur l’icône TutoClick dans la barre d’outils du navigateur.',
+  goneVideoNone:
+    'TutoClick vient d’être mis à jour. Rien n’a encore été filmé : relancez l’enregistrement depuis l’icône TutoClick.',
+  // A1 : la page a changé avant la prise d'image (clic sur un lien) ; l'adresse de la page quittée suit
+  missedLeftSub: 'La page a changé avant l’image. Revenez à la page précédente et refaites le clic.',
   // Lot 14 (décision UX du 20/12) : le focus entre dans un cadre que la barre ne peut pas écouter
   frameTitle: 'Les clics dans ce cadre ne sont pas capturés',
   frameSubClicks: 'Cliquez à côté du cadre pour garder l’écran.',
@@ -149,23 +222,24 @@ export const fr = {
   unsentAskTitle: 'Supprimer cette capture ?',
   unsentLost_one: 'L’étape n’a pas été envoyée : elle sera perdue.',
   unsentLost_other: 'Les {{n}} étapes n’ont pas été envoyées : elles seront perdues.',
+  // Vidéo interrompue (navigateur fermé, extension mise à jour) dont rien d'utilisable ne reste
+  videoLost:
+    'Un enregistrement vidéo a été interrompu et n’a pas pu être récupéré. Relancez l’enregistrement.',
   unsentLostVideo: 'La vidéo n’a pas été envoyée : elle sera perdue.',
   unsentLostRest_one: 'L’étape non envoyée sera perdue.',
   unsentLostRest_other: 'Les {{n}} étapes non envoyées seront perdues.',
   unsentKept_one: 'Celle déjà dans la démo reste.',
   unsentKept_other: 'Les {{done}} déjà dans la démo restent.',
-  unsentYes_one: 'Supprimer l’étape',
-  unsentYes_other: 'Supprimer les {{n}} étapes',
-  unsentYesVideo: 'Supprimer la vidéo',
+  // Un seul mot, « capture », quel que soit le contenu : le nombre d'étapes est dans la phrase (recette 0.4.6, C1)
+  unsentYes: 'Supprimer la capture',
   unsentKeep: 'Annuler',
   // Capture gardée d'un autre compte (une seule place par navigateur) : rien n'en est montré
-  unsentOther: 'Une capture d’un autre compte attend sur ce navigateur',
-  unsentOtherHint:
-    'Elle n’appartient pas au compte connecté. Supprimez-la pour démarrer une nouvelle capture.',
+  unsentOther: 'Capture d’un autre compte',
+  unsentOtherSwitch: 'Changer de compte',
+  unsentOtherHint: 'Elle n’appartient pas à ce compte. Supprimez-la pour en démarrer une nouvelle.',
   unsentOtherLost: 'Elle n’a pas été envoyée : elle sera perdue pour l’autre compte.',
-  unsentOtherYes: 'Supprimer la capture',
   unsentOtherBlocks:
-    'Une capture d’un autre compte attend sur ce navigateur. Ouvrez l’extension pour la supprimer avant d’en démarrer une.',
+    'Une capture d’un autre compte attend sur ce navigateur. Ouvrez l’extension pour changer de compte ou la supprimer avant d’en démarrer une.',
   unsentBlocks:
     'Une capture n’a pas été envoyée. Ouvrez l’extension pour la vérifier et l’envoyer, ou la supprimer.',
   // Décision du chef (24/12) : se déconnecter de l'app déconnecte aussi l'extension, et l'inverse
@@ -429,6 +503,10 @@ export const fr = {
   // r079 : changement dans la même page, clic sans effet, saisie
   htmlScreenChanged: 'Clic sur «\u202f{{label}}\u202f»\u00a0: l’écran a changé',
   htmlScreenChangedNoLabel: 'L’écran a changé',
+  // Page quittée avant la fin de sa copie (docs/ux/specs/extension-page-non-copiee.md)
+  htmlSkippedTitle: 'La page précédente n’a pas été copiée',
+  htmlSkippedSub:
+    'Vous avez cliqué avant la fin de la copie. Pour l’ajouter, revenez-y et attendez la fin de la copie avant de cliquer.',
   htmlNoChange: 'Ce clic n’a rien changé',
   htmlNoStep: 'Aucune étape ajoutée',
   htmlAddAnyway: 'Ajouter quand même',
@@ -509,6 +587,9 @@ export const fr = {
   lookDark: 'Sombre',
   // L64 §1 : menu ⋯
   wsSection: 'Espace de travail',
+  // A2 : à partir de 2 espaces, l'accueil dit lequel est actif ; la ligne ouvre le choix de l'espace
+  wsLine: 'Espace\u00a0: {{name}}',
+  wsLineLabel: 'Espace actif\u00a0: {{name}}. Changer d’espace',
   wsMembers_one: '{{n}} membre · {{role}}',
   wsMembers_other: '{{n}} membres · {{role}}',
   wsViewer: 'Lecteur\u202f: capture impossible',

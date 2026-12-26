@@ -1,5 +1,5 @@
 /**
- * Banc de rangement : le popup dans 23 états, en clair et en sombre. Pour chaque état, une image et la
+ * Banc de rangement : le popup dans 29 états, en clair et en sombre. Pour chaque état, une image et la
  * structure de la page (HTML et élément qui a le focus). Sert à prouver qu'un rangement du code ne change rien :
  * lancer avant, lancer après, comparer avec popup-compare.cjs. Hors CI (durée, bruit de rendu des images).
  * Usage : node e2e/banc/popup-captures.cjs DOSSIER   (build WXT_E2E=1, faux Supabase lancé ; le dossier reste
@@ -14,6 +14,23 @@ fs.mkdirSync(OUT, { recursive: true });
 const ext = path.resolve(__dirname, '../../.output/chrome-mv3');
 const WS = '11111111-1111-1111-1111-111111111111';
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+// Compte rendu par le faux serveur (partagé avec les autres essais : remis au compte de départ à la fin)
+const COMPTE_A = { id: '00000000-0000-0000-0000-0000000000aa', email: 'a@b.c' };
+const compte = (u) => fetch('http://localhost:54400/__user', { method: 'POST', body: JSON.stringify(u) });
+// Espaces rendus par le faux serveur (remis à ceux de départ à la fin)
+const espaces = (l) => fetch('http://localhost:54400/__members', { method: 'POST', body: JSON.stringify(l) });
+const DOUZE = [
+  'Acme',
+  'Agence Lumière et Compagnie, communication digitale',
+  'Formation interne',
+  'Support client niveau 2 (Europe, Moyen-Orient et Afrique)',
+  ...Array.from({ length: 8 }, (_, i) => `Espace ${i + 5}`),
+].map((name, i) => ({
+  id: i ? `${String(i + 1).padStart(8, '0')}-1111-1111-1111-111111111111` : WS,
+  name,
+  role: i === 2 ? 'viewer' : 'owner',
+  count: [1, 3, 12, 140][i % 4],
+}));
 const site = require('http').createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html' });
   res.end(
@@ -91,6 +108,10 @@ const site = require('http').createServer((req, res) => {
     await popup.reload();
     await pause(1200);
     await shot('accueil-page-impossible');
+    // Vidéo interrompue dont rien n'a pu être retrouvé : le popup le dit une fois (bandeau d'avertissement)
+    await popup.evaluate(() => chrome.storage.local.set({ 'fd.videoLost': true }));
+    await ouvrir('');
+    await shot('accueil-video-perdue');
     await ouvrir('');
     await popup.click('#more');
     await shot('menu');
@@ -163,6 +184,31 @@ const site = require('http').createServer((req, res) => {
     await ouvrir('');
     await popup.waitForSelector('#unsent:not([hidden])');
     await shot('capture-non-envoyee');
+    // La même capture vue par un autre compte : ni titre, ni nombre d'étapes, « Supprimer » seul (sécurité S1)
+    await popup.click('#more');
+    await popup.click('#logout');
+    await popup.waitForSelector('#login:not([hidden])');
+    await compte({ id: '99999999-9999-4999-8999-999999999999', email: 'b@acme.example' });
+    await popup.fill('#email', 'b@acme.example');
+    await popup.fill('#password', 'x');
+    await popup.click('button[form=login]');
+    await popup.waitForSelector('#setup:not([hidden])');
+    await ouvrir('');
+    await popup.waitForSelector('#unsent:not([hidden])');
+    await shot('capture-autre-compte');
+    await popup.click('#unsent-delete');
+    await shot('capture-autre-compte-supprimer');
+    await popup.click('#unsent-keep');
+    await popup.click('#more');
+    await popup.click('#logout');
+    await popup.waitForSelector('#login:not([hidden])');
+    await compte(COMPTE_A);
+    await popup.fill('#email', 'a@b.c');
+    await popup.fill('#password', 'x');
+    await popup.click('button[form=login]');
+    await popup.waitForSelector('#setup:not([hidden])');
+    await ouvrir('');
+    await popup.waitForSelector('#unsent:not([hidden])');
     await popup.click('#unsent-delete');
     await shot('capture-non-envoyee-supprimer');
     await popup.click('#unsent-yes');
@@ -172,11 +218,33 @@ const site = require('http').createServer((req, res) => {
     await popup.click('#logout');
     await popup.waitForSelector('#login:not([hidden])');
     await shot('apres-deconnexion');
+    // Douze espaces, dont des noms longs (A2, A3) : ligne « Espace : … » de l'accueil, menu dont la liste défile
+    await espaces(DOUZE);
+    await popup.fill('#email', 'a@b.c');
+    await popup.fill('#password', 'x');
+    await popup.click('button[form=login]');
+    await popup.waitForSelector('#setup:not([hidden])');
+    await pause(1500);
+    await shot('accueil-12-espaces');
+    await popup.click('#ws-line');
+    await pause(400);
+    await shot('menu-12-espaces');
+    await popup.locator('#ws-items [data-ws]').nth(3).click();
+    await pause(1200);
+    await shot('accueil-espace-nom-long');
+    await espaces(null);
     await ctx.close();
   }
   site.close();
   console.log('captures :', fs.readdirSync(OUT).length);
-})().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+})()
+  .catch((e) => {
+    console.error(e);
+    process.exitCode = 1;
+  })
+  .finally(() =>
+    compte(COMPTE_A)
+      .then(() => espaces(null))
+      .catch(() => undefined)
+      .then(() => process.exit(process.exitCode ?? 0)),
+  );

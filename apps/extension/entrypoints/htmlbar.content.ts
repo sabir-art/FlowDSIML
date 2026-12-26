@@ -2,9 +2,11 @@ import { watchFrames } from '@/lib/frames';
 import { SAME_SCREEN_KEY, captureFlag, setCaptureFlag } from '@/lib/captureFlags';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
+import { GONE_CSS, goneText, showGone, watchExtension } from '@/lib/barGone';
 import { themeHost } from '@/lib/appearance';
 import { readPref } from '@/lib/pagePrefs';
 import { stableSelector } from '@flowdsiml/core';
+import { pageEmpty, watchScripts } from '@/lib/pendingScripts';
 import { defaultHotspotTitle, hotspotRect, type TypedKind } from '@/lib/geometry';
 import { clickKind } from '@/lib/labelText';
 import { clickedLabel, fieldName, textField, typedInfo } from '@/lib/typedField';
@@ -42,7 +44,10 @@ import { CircleCheck, Info, LoaderCircle } from 'lucide';
  */
 /** Après un clic : durée pendant laquelle un changement d'adresse sans rechargement est guetté. */
 const WATCH_MS = 8000;
-/** Affichage stable : aucune modification du DOM pendant ce délai (au plus SETTLE_MAX_MS d'attente). */
+/**
+ * Affichage stable : aucune modification du DOM pendant ce délai et aucune demande de la page en cours (au plus
+ * SETTLE_MAX_MS d'attente).
+ */
 const SETTLE_MS = 500;
 const SETTLE_MAX_MS = 5000;
 /** r077 : la bulle « Capture de la page… » reste au moins ce temps (pas de clignotement sur une page rapide). */
@@ -88,6 +93,7 @@ export default defineContentScript({
       <style>
         ${BAR_CSS}
         ${CARD_CSS}
+        ${GONE_CSS}
         ${LINKED_CSS}
         .card{position:absolute;bottom:56px;left:50%;transform:translateX(-50%)}
         .cap:disabled{opacity:.6;cursor:progress}
@@ -155,6 +161,11 @@ export default defineContentScript({
     });
     // L60 §2 : carte « Étape n capturée » ; « Annuler » retire la dernière page
     const card = wireCard(root, {
+      // CB-01 : une seule carte ou bulle à la fois au-dessus de la barre, la nouvelle remplace l'ancienne
+      onShow: () => {
+        clearTimeout(toastTimer);
+        toast.hidden = true;
+      },
       onUndo: (c) =>
         browser.runtime
           .sendMessage({ type: 'fd:undo-step', n: c.n })
@@ -181,6 +192,7 @@ export default defineContentScript({
     let toastTimer = 0;
     function flash(text: string, err = false) {
       clearTimeout(toastTimer);
+      card.hide();
       toast.className = err ? 'toast err fdb-err' : 'toast';
       toast.replaceChildren(...(err ? [errorIcon(), text] : [text]));
       toast.hidden = false;
@@ -214,6 +226,7 @@ export default defineContentScript({
     function infoNote(title: string, sub: string, ms: number) {
       if (ui.paused) return;
       clearTimeout(toastTimer);
+      card.hide();
       toast.className = 'toast xt';
       const ic = document.createElement('span');
       ic.className = 'xtl';
@@ -383,7 +396,11 @@ export default defineContentScript({
         end(() => {
           toast.hidden = true;
           // r077 : la première page finie, la barre dit « Prête » ; les suivantes ont leur carte « Étape n capturée »
-          if (st?.steps === 1) bubble('ready');
+          const tell = tellSkipped;
+          tellSkipped = null;
+          // Une page manque avant celle-ci : cette alerte passe avant la carte « Étape n capturée »
+          if (tell) tell();
+          else if (st?.steps === 1) bubble('ready');
           else if (st?.steps) card.show({ n: st.steps, label: cardLabel(st, screen) });
         });
         return st?.steps;
@@ -402,15 +419,25 @@ export default defineContentScript({
 
     // Application à page unique : l'adresse change sans rechargement (history.pushState, ancre). Le script
     // de contenu ne voit pas les appels de la page : l'adresse est relue après chaque clic.
+    // La page charge encore : des demandes sont en cours, un fichier de code n'est pas arrivé, ou elle n'affiche
+    // encore rien (son application n'a pas démarré)
+    const scriptsLoading = watchScripts(document);
+    const loading = () => !!live?.busy() || scriptsLoading() || pageEmpty(document);
     const settled = () =>
       new Promise<void>((resolve) => {
-        let quiet = setTimeout(done, SETTLE_MS);
+        // Page calme ET plus rien en route (demande, fichier de code) : une application qui charge ses données
+        // montre souvent un indicateur animé en CSS, sans rien changer au DOM. La fin relance l'attente du rendu.
+        const calm = () => {
+          if (loading()) quiet = setTimeout(calm, 100);
+          else done();
+        };
+        let quiet = setTimeout(calm, SETTLE_MS);
         const max = setTimeout(done, SETTLE_MAX_MS);
         const mo = new MutationObserver((list) => {
           // Les changements de notre barre ne comptent pas
           if (list.every((m) => host.contains(m.target))) return;
           clearTimeout(quiet);
-          quiet = setTimeout(done, SETTLE_MS);
+          quiet = setTimeout(calm, SETTLE_MS);
         });
         function done() {
           clearTimeout(quiet);
@@ -433,7 +460,22 @@ export default defineContentScript({
       for (const el of document.body.querySelectorAll('*')) if (isVisible(el)) seen.add(el);
     }
 
+    /** À dire une fois la copie de cette page finie : la page d'avant n'a pas été copiée. */
+    let tellSkipped: (() => void) | null = null;
+    const showSkipped = (address: string) =>
+      card.info({
+        title: s.htmlSkippedTitle,
+        sub: s.htmlSkippedSub,
+        note: address,
+        button: s.noticeOk,
+        onButton: () => undefined,
+        ms: 0,
+        alert: true,
+        assertive: true,
+      });
     let initial = false;
+    /** Copie de départ pas encore prise (page tout juste arrivée, ou qui charge encore) : la prendre maintenant. */
+    let copyNow: (() => void) | null = null;
     let watch: ReturnType<typeof setInterval> | undefined;
     let clickNo = 0;
     function watchClick(el: Element) {
@@ -544,8 +586,14 @@ export default defineContentScript({
         t;
       // r080 : un champ de texte est nommé par son libellé, jamais par ce qu'on y a tapé
       const label = clickedLabel(el);
+      // Clic fait pendant que la copie de cette page attend la fin de son chargement : elle est prise tout de
+      // suite, avant que la page ne parte (elle se voit déjà assez pour qu'on y clique). Seulement pour un clic
+      // de la personne : une application émet parfois elle-même des clics à son démarrage (vu sur un vrai site),
+      // et la copie partait alors avant l'affichage.
+      if (e.isTrusted) copyNow?.();
       void send({
         type: 'fd:html-click',
+        url: location.href,
         sel: stableSelector(el),
         label,
         kind: clickKind(el),
@@ -639,24 +687,34 @@ export default defineContentScript({
       if (type === 'fd:html-capture') void capture(true);
       if (type === 'fd:paused') ui.setPaused(!!(msg as { paused?: boolean }).paused);
       if (type === 'fd:recorder-stop') {
-        document.removeEventListener('click', onClick, true);
-        document.removeEventListener('input', onInput, true);
-        document.removeEventListener('pointerdown', onDown, true);
-        document.removeEventListener('focusout', onLeave, true);
-        document.removeEventListener('keydown', onKey, true);
-        clearInterval(watch);
+        detach();
         browser.runtime.onMessage.removeListener(onMsg);
         host.remove();
         w.__fdHtmlBar = false;
       }
     };
     browser.runtime.onMessage.addListener(onMsg);
+    /** Plus rien n'est écouté dans la page (fin de la capture, ou lien perdu avec l'extension). */
+    const detach = () => {
+      document.removeEventListener('click', onClick, true);
+      document.removeEventListener('input', onInput, true);
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('focusout', onLeave, true);
+      document.removeEventListener('keydown', onKey, true);
+      clearInterval(watch);
+      stopGone();
+    };
+    // Extension mise à jour pendant la capture : la barre, devenue sans effet, laisse la place à une carte
+    const stopGone = watchExtension(() => {
+      detach();
+      showGone(host, card, goneText(pages));
+    });
 
     // Au chargement : capture si la page suit un clic (ou au démarrage)
     // Code HTTP de la page (pages liées : une page introuvable de la série n'est pas capturée)
     const status = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)
       ?.responseStatus;
-    void send<{ capture: boolean; pages: number; target?: string | null }>({
+    void send<{ capture: boolean; pages: number; target?: string | null; skipped?: string }>({
       type: 'fd:html-ready',
       status,
     }).then((r) => {
@@ -665,12 +723,28 @@ export default defineContentScript({
       void linked?.refresh();
       setCount(r?.pages ?? pages);
       // L60 §1 : l'avertissement HTML s'affiche une fois, dans le popup, et ne recouvre plus la page
+      // La page d'avant a été quittée avant la fin de sa copie : elle manque au parcours, on le dit tout de suite
+      // (carte d'alerte, jusqu'à « Compris »). Le clic de la personne n'a pas été retenu.
+      const missing = r?.skipped;
+      if (missing !== undefined) tellSkipped = () => showSkipped(missing);
       if (r?.capture) {
         // Capture de départ en attente : un clic fait entre-temps ne doit pas produire un doublon
         initial = true;
-        setTimeout(() => {
+        const go = () => {
+          if (!initial) return;
           initial = false;
+          copyNow = null;
           void capture();
+        };
+        // Dès l'arrivée : un clic de la personne avant la copie la déclenche tout de suite (voir onClick), et la
+        // barre dit sans attendre « Capture de la page… Attendez la fin avant de cliquer »
+        copyNow = go;
+        setBusy(true);
+        bubble('busy');
+        setTimeout(() => {
+          // La page charge encore son code ou ses données (gabarit brut, indicateur d'attente) : la copie attend
+          if (!initial || !loading()) return go();
+          void settled().then(go);
         }, 600);
       }
     });

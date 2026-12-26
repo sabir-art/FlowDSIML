@@ -194,21 +194,31 @@ const carte = (popup) =>
   await popup.fill('#password', 'x');
   await popup.click('button[form=login]');
   await popup.waitForSelector('#setup:not([hidden])');
-  await popup.waitForTimeout(800);
+  // L'accueil se rend en plusieurs temps (espaces, carte, modes) : on attend la carte de ce compte et son focus,
+  // au plus 5 s, au lieu d'un délai fixe. Le contrôle plus bas reste le même : le focus doit y être.
+  await popup
+    .waitForFunction(
+      () =>
+        document.getElementById('unsent-t')?.textContent === 'Capture d’un autre compte' &&
+        document.activeElement?.id === 'unsent-switch',
+      null,
+      { timeout: 5000 },
+    )
+    .catch(() => undefined);
   const cB = await carte(popup);
   ok(
     cB.carte &&
       !cB.modes &&
-      /^Une capture d’un autre compte attend sur ce navigateur Elle n’appartient pas au compte connecté\. Supprimez-la pour démarrer une nouvelle capture\. Supprimer$/.test(
+      /^Capture d’un autre compte Elle n’appartient pas à ce compte\. Supprimez-la pour en démarrer une nouvelle\. Changer de compte Supprimer$/.test(
         cB.texte,
       ) &&
       !/Catalogue|étape|espace/.test(cB.texte),
     `compte B : la carte dit seulement qu’une capture d’un autre compte attend, sans rien en montrer (${cB.texte})`,
   );
-  await popup.evaluate(
+  const refus = await popup.evaluate(
     (a) =>
       chrome.runtime.sendMessage({ type: 'fd:start', workspaceId: a.WS, title: 'B', tabId: a.tabId }).then(
-        () => 'démarrée',
+        (r) => JSON.stringify(r ?? null),
         (e) => String(e.message ?? e),
       ),
     {
@@ -220,6 +230,13 @@ const carte = (popup) =>
   ok(
     !enCours && (await gardees(popup)) === 2,
     `compte B : démarrer une capture est refusé tant qu’il n’a pas supprimé, rien n’est effacé en silence (en cours : ${enCours})`,
+  );
+  const dit = `${refus} ${JSON.stringify(await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:status' })))}`;
+  ok(
+    dit.includes(
+      'Une capture d’un autre compte attend sur ce navigateur. Ouvrez l’extension pour changer de compte ou la supprimer avant d’en démarrer une.',
+    ),
+    `compte B : le refus dit les deux issues, changer de compte ou supprimer (${refus.slice(0, 160)})`,
   );
   const rB = await ctx.newPage();
   await rB.goto(`chrome-extension://${extId}/review.html`);
@@ -237,10 +254,46 @@ const carte = (popup) =>
   await rB.close();
   ok((await gardees(popup)) === 2, 'les captures du compte A ne sont pas effacées pour autant');
 
-  // 2. Le compte A se reconnecte
-  await popup.click('#more');
-  await popup.click('#logout');
-  await popup.waitForSelector('#login:not([hidden])');
+  // 2. Le compte A se reconnecte, par l'issue neutre de la carte (0.4.6, C3) : « Changer de compte » déconnecte et
+  // rouvre la connexion, sans rien effacer ni rien montrer de l'autre compte
+  const issue = await popup.evaluate(() => {
+    const b = document.getElementById('unsent-switch');
+    const boutons = [...document.querySelectorAll('#unsent-main .ux-row button')].filter((x) => !x.hidden);
+    return {
+      neutre: !!b && !/btn-primary|btn-danger|ux-del/.test(b.className),
+      ordre: boutons.map((x) => x.id).join(','),
+      // Focus lu à l'ouverture de la carte (plus haut) : entre-temps, un autre écran a été ouvert
+      focus: null,
+    };
+  });
+  issue.focus = cB.focus;
+  // Pour le diagnostic si le focus n'y est pas : où il est maintenant
+  issue.maintenant = await popup.evaluate(
+    () =>
+      `${document.activeElement?.tagName}#${document.activeElement?.id}.${document.activeElement?.className}`,
+  );
+  ok(
+    issue.neutre && issue.ordre === 'unsent-switch,unsent-delete' && issue.focus === 'unsent-switch',
+    `compte B : « Changer de compte », neutre, avant « Supprimer », avec le focus à l’ouverture (${JSON.stringify(issue)})`,
+  );
+  await popup.click('#unsent-switch');
+  await popup.waitForSelector('#login:not([hidden])', { timeout: 10000 }).catch(() => undefined);
+  const change = await popup.evaluate(async () => ({
+    connexion: !document.getElementById('login').hidden,
+    session: Object.keys(await chrome.storage.local.get(null)).filter((k) => /^sb-/.test(k)).length,
+    texte: document.body.innerText,
+    // La carte du compte qui vient de partir ne doit pas rester en place pour le suivant
+    carte: !document.getElementById('unsent').hidden,
+  }));
+  ok(
+    change.carte === false,
+    `hors session : la carte du compte précédent est retirée, le suivant ne la verra pas un instant (carte encore là : ${change.carte})`,
+  );
+  ok(
+    change.connexion && change.session === 0 && !/a@b\.c/.test(change.texte),
+    `« Changer de compte » : déconnecté, écran de connexion, l’autre compte n’est pas nommé (${JSON.stringify({ connexion: change.connexion, session: change.session })})`,
+  );
+  ok((await gardees(popup)) === 2, '« Changer de compte » n’efface pas la capture gardée');
   await compte({ id: '00000000-0000-0000-0000-0000000000aa', email: 'a@b.c' });
   await popup.fill('#email', 'a@b.c');
   await popup.fill('#password', 'x');

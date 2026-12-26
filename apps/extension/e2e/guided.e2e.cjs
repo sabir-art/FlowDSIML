@@ -161,6 +161,13 @@ require('./build-app-url.cjs')();
   const newMarks = await review
     .locator('.rv-cap')
     .evaluateAll((rows) => rows.map((r) => r.querySelector('.rv-cap__new')?.textContent.trim() ?? ''));
+  // « Retirer » : pas sur les captures qui remplissent une étape de la démo (leur rang compte), seulement sur
+  // la capture en plus
+  const retirer = await review
+    .locator('.rv-cap')
+    .evaluateAll((rows) =>
+      rows.map((r) => r.querySelector('[data-remove]')?.getAttribute('aria-label') ?? ''),
+    );
   await review.click('#send');
   await review.waitForURL(/33333333-3333-3333-3333-333333333333/, { timeout: 15000 }).catch(() => {});
   const finalUrl = review.url();
@@ -204,7 +211,8 @@ require('./build-app-url.cjs')();
     done?.title === 'Toutes les étapes sont capturées' &&
       done.sub === 'Les clics suivants ajouteront des étapes à la fin.' &&
       done.buttons.join('|') === 'Terminer|Continuer' &&
-      done.primary === 'Terminer' &&
+      // CB-03 : aucun bouton plein dans la carte, le seul « Terminer » plein est celui de la barre
+      done.primary === null &&
       done.okIcon &&
       done.role === 'status' &&
       done.whole &&
@@ -223,6 +231,10 @@ require('./build-app-url.cjs')();
   ok(
     newMarks.length === 3 && newMarks.filter(Boolean).length === 1 && newMarks.at(-1) === 'Nouvelle étape',
     `vérification : la capture en plus porte « Nouvelle étape », pas les deux étapes remplies (${JSON.stringify(newMarks)})`,
+  );
+  ok(
+    retirer.length === 3 && retirer[0] === '' && retirer[1] === '' && retirer[2] === 'Retirer la capture 3',
+    `vérification : « Retirer » seulement sur la capture en plus, pas sur les étapes remplies (${JSON.stringify(retirer)})`,
   );
   ok(
     shown1 && shown2,

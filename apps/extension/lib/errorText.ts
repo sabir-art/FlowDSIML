@@ -18,6 +18,9 @@ const OWN = new Set<string>(['Format mobile : pas encore disponible dans cette v
 
 const NETWORK = /failed to fetch|networkerror|network request failed|load failed|err_internet|err_network/i;
 
+const SESSION =
+  /^non connecté$|jwt|not authenticated|invalid refresh token|session (?:not found|missing|expired)|\b401\b/i;
+
 const RULES: Array<{ re: RegExp; to: (moment: ErrorMoment) => ErrorText }> = [
   // Adresse connue d'avance comme impossible à capturer : la capture n'a pas été tentée
   {
@@ -36,8 +39,9 @@ const RULES: Array<{ re: RegExp; to: (moment: ErrorMoment) => ErrorText }> = [
         : { title: strings.errNetworkTitle, text: strings.errNetworkText },
   },
   {
-    re: /^non connecté$|jwt|not authenticated|invalid refresh token|session (?:not found|missing|expired)|\b401\b/i,
-    to: () => ({ text: strings.errSession }),
+    re: SESSION,
+    // À l'envoi, on dit aussi que rien n'est perdu et où se reconnecter
+    to: (moment) => ({ text: moment === 'send' ? strings.sendSession : strings.errSession }),
   },
   {
     // Page système, boutique de Chrome, onglet fermé : Chrome refuse la capture
@@ -51,7 +55,7 @@ const FALLBACK: Record<ErrorMoment, () => string> = {
   load: () => strings.errLoad,
   start: () => strings.errStart,
   capture: () => strings.errCapture,
-  send: () => strings.vrError,
+  send: () => strings.sendServer,
 };
 
 /** Vrai si le message est un texte de l'extension (table des textes, ou message français du service). */
@@ -69,19 +73,86 @@ export function errorText(raw: string, moment: ErrorMoment): ErrorText {
   return { text: FALLBACK[moment]() };
 }
 
+/** Message d'une erreur d'envoi : celui d'une Error, ou d'un objet simple rendu par un appel à la base. */
+function saidBy(err: unknown): string {
+  const said = (err as { message?: unknown } | null)?.message;
+  return typeof said === 'string' ? said : String(err ?? '');
+}
+
+/** Refus du serveur à l'envoi que réessayer ne règle pas (docs/ux/specs/extension-echecs.md, D2 à D5). */
+export type RefusalKind = 'session' | 'forbidden' | 'planSteps' | 'tooBig';
+
 /**
- * EXT-043-05 : phrase d'un envoi échoué, pour les écrans qui n'affichent qu'une phrase (copie HTML, vidéo).
- * Sans réseau : les captures sont gardées, on le dit. Sinon la phrase de l'écran (erreur du serveur).
+ * Nature du refus : session expirée, droits retirés ou espace supprimé, limite d'étapes de l'offre, envoi trop
+ * lourd. Null pour toute autre erreur (coupure de réseau, panne du serveur : réessayer a un sens).
+ */
+export function refusalKind(err: unknown): RefusalKind | null {
+  const e = (err ?? {}) as { code?: unknown; status?: unknown; statusCode?: unknown };
+  const code = String(e.code ?? '');
+  const status = String(e.status ?? e.statusCode ?? '');
+  const msg = saidBy(err).trim();
+  if (NETWORK.test(msg)) return null;
+  if (SESSION.test(msg) || status === '401') return 'session';
+  if (/PLAN_LIMIT/.test(msg)) return 'planSteps';
+  if (status === '413' || /TOO_BIG|payload too large|exceeded the maximum allowed size|\b413\b/i.test(msg))
+    return 'tooBig';
+  if (code === '42501' || status === '403' || /^FORBIDDEN$|row-level security|permission denied/i.test(msg))
+    return 'forbidden';
+  return null;
+}
+
+/**
+ * Phrase d'un refus : la cause, et que les captures restent dans le navigateur. `space` : nom de l'espace visé,
+ * quand il est connu. Sans autre recours à l'écran (`ask`), les droits retirés disent à qui demander l'accès.
+ */
+export function refusalText(kind: RefusalKind, space?: string | null, ask = true): string {
+  if (kind === 'session') return strings.sendSession;
+  if (kind === 'planSteps') return strings.sendPlanSteps;
+  if (kind === 'tooBig') return strings.sendTooBig;
+  const what = space ? strings.sendForbidden.replace('{space}', space) : strings.sendForbiddenUnnamed;
+  // `ask` faux : l'écran propose de choisir un autre espace, inutile de renvoyer vers un administrateur
+  return ask ? `${what} ${strings.sendForbiddenAsk}` : what;
+}
+
+/**
+ * D5 : étape refusée pour son poids, quand l'envoi sait laquelle (captures d'écran). Le poids est dit s'il est
+ * connu ; la limite du serveur ne l'est pas d'ici. Null si l'erreur ne nomme pas d'étape. `redo` : l'étape ne
+ * peut pas être retirée (capture guidée), le texte dit de la refaire.
+ */
+export function tooBigStep(err: unknown, redo = false): { step: number; text: string } | null {
+  const e = (err ?? {}) as { step?: unknown; bytes?: unknown };
+  if (refusalKind(err) !== 'tooBig' || typeof e.step !== 'number') return null;
+  const mb = typeof e.bytes === 'number' ? e.bytes / (1024 * 1024) : 0;
+  // En dessous de 1 Mo, le poids n'explique rien (le refus vient d'ailleurs) : il n'est pas dit
+  const size = mb >= 1 ? ` (${mb < 10 ? mb.toFixed(1).replace('.', ',') : Math.round(mb)}\u00a0Mo)` : '';
+  return {
+    step: e.step,
+    // `redo` : capture guidée, l'étape ne se retire pas de l'écran de vérification : on la refait
+    text: (redo ? strings.sendTooBigRedo : strings.sendTooBigStep)
+      .replace('{n}', String(e.step))
+      .replace('{size}', size),
+  };
+}
+
+/** Phrase du refus d'une erreur d'envoi, ou null si ce n'en est pas un. */
+export function sendRefusal(err: unknown, space?: string | null): string | null {
+  const kind = refusalKind(err);
+  return kind ? refusalText(kind, space) : null;
+}
+
+/**
+ * EXT-043-05 : phrase d'un envoi échoué, pour les deux écrans de vérification et la vidéo.
+ * Sans réseau : les captures sont gardées, on le dit. Refus que réessayer ne règle pas : sa cause (sendRefusal).
+ * Sinon la phrase de l'écran (erreur du serveur).
  * `adding` : l'envoi ajoute à une démo existante.
  */
-export function sendFailure(err: unknown, serverText: string, adding = false): string {
-  // L'erreur d'un appel à la base est un objet simple (pas une Error) : son message est lu de la même façon
-  const said = (err as { message?: unknown } | null)?.message;
-  const msg = typeof said === 'string' ? said : String(err ?? '');
+export function sendFailure(err: unknown, serverText: string, adding = false, space?: string | null): string {
+  const msg = saidBy(err);
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   if (offline || NETWORK.test(msg)) return strings.sendOffline;
   // Ajout à une démo qui a disparu (ou droits retirés) : réessayer ne servirait à rien, on le dit
-  return adding && demoGone(err) ? strings.destGone : serverText;
+  if (adding && demoGone(err) && !SESSION.test(msg)) return strings.destGone;
+  return sendRefusal(err, space) ?? serverText;
 }
 
 /**

@@ -3,6 +3,7 @@ import { CAPTURE_MAX_MS } from '@/lib/captureQueue';
 import { shadowControlsCss } from '@flowdsiml/ui/shadow';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
+import { GONE_CSS, goneText, showGone, watchExtension } from '@/lib/barGone';
 import { themeHost } from '@/lib/appearance';
 import { readPref, watchPref, writePref, type FrameState } from '@/lib/pagePrefs';
 import { Check, Crop, Monitor, SquareMousePointer, createElement, type IconNode } from 'lucide';
@@ -21,6 +22,7 @@ import { INTERACTIVE, clickKind } from '@/lib/labelText';
 import { clickedLabel } from '@/lib/typedField';
 import { cssSelector } from '@/lib/selector';
 import type { ClickPayload } from '@/lib/messages';
+import { sameAddress, shortAddress } from '@/lib/pageAddress';
 import { scanFullPage, scanPage } from '@/lib/scan';
 import { barCount, guideChip, lang, strings, tabChip } from '@/lib/i18n';
 import { elementCrop, type FrameMode } from '@/lib/frame';
@@ -64,6 +66,7 @@ export default defineContentScript({
           flex-direction:column;align-items:center;gap:8px;font:500 13px system-ui,sans-serif}
         ${BAR_CSS}
         ${CARD_CSS}
+        ${GONE_CSS}
         .seg{box-sizing:border-box;height:36px;display:flex;align-items:center;gap:2px;padding:2px;border-radius:999px;
           background:var(--fdb-ctl)}
         .bar .seg button{height:32px;background:transparent;color:var(--fdb-muted)}
@@ -166,11 +169,18 @@ export default defineContentScript({
     // Vérifié 1,2 s après l'arrivée sur la page : une capture encore en cours a le temps de finir.
     const MISSED_CHECK_MS = 1200;
     /** Dit que la dernière étape n'a pas été capturée (jamais en silence), une seule fois. */
-    const tellMissed = () => {
-      say(`${s.missedTitle}. ${s.missedSub}`);
+    type Missed = { id: string; at: number; url?: string };
+    const tellMissed = (missed?: Missed | null) => {
+      // A1 : la page a changé avant l'image (clic sur un lien). Refaire le clic demande de revenir en arrière :
+      // la carte le dit et montre l'adresse de la page quittée
+      const left = !!missed?.url && !sameAddress(missed.url, location.href);
+      const sub = left ? s.missedLeftSub : s.missedSub;
+      const address = left ? shortAddress(missed!.url!) : '';
+      say(`${s.missedTitle}. ${sub}${address ? ` ${address}` : ''}`);
       card.info({
         title: s.missedTitle,
-        sub: s.missedSub,
+        sub,
+        ...(address ? { note: address } : {}),
         button: s.noticeOk,
         onButton: () => undefined,
         // Recette UX : un raté reste affiché jusqu'à « Compris » ou la prochaine étape capturée
@@ -182,12 +192,12 @@ export default defineContentScript({
     const missedNow = () =>
       browser.runtime
         .sendMessage({ type: 'fd:status' })
-        .then((st: unknown) => (st as { missed?: { id: string; at: number } | null } | null)?.missed ?? null);
+        .then((st: unknown) => (st as { missed?: Missed | null } | null)?.missed ?? null);
     window.setTimeout(() => {
       void missedNow()
         .then((missed) => {
           if (!missed || Date.now() - missed.at < MISSED_CHECK_MS) return;
-          return tellMissed();
+          return tellMissed(missed);
         })
         .catch(() => undefined);
     }, MISSED_CHECK_MS);
@@ -238,9 +248,15 @@ export default defineContentScript({
     // ===== Cadre des prochaines captures =====
     let frame: FrameState = { mode: 'page', zone: null };
     let tracing = false;
+    // Annonces pour les lecteurs d'écran. Deux annonces rapprochées (l'onglet suivi, puis une étape, un cadre…)
+    // sont dites ensemble : la seconde n'efface plus la première avant qu'elle ait été lue. Le texte est posé
+    // tout de suite, sans attendre une image d'affichage (un onglet qui n'est pas au premier plan n'en produit pas).
+    const SAID_MS = 3000;
+    let spoken: Array<{ at: number; text: string }> = [];
     const say = (text: string) => {
-      live.textContent = '';
-      requestAnimationFrame(() => (live.textContent = text));
+      const now = Date.now();
+      spoken = [...spoken.filter((x) => now - x.at < SAID_MS && x.text !== text), { at: now, text }];
+      live.textContent = spoken.map((x) => x.text).join('. ');
     };
     const place = (el: HTMLElement, r: PxRect) => {
       el.style.left = `${r.left}px`;
@@ -428,6 +444,8 @@ export default defineContentScript({
     });
 
     // ===== « Capture · n », onglet suivi, étape à capturer, cible d'un ajout =====
+    /** Étapes prises, telles que la barre les compte (dites par la carte si le lien avec l'extension se perd). */
+    let taken = 0;
     const refresh = () =>
       browser.runtime
         .sendMessage({ type: 'fd:tab-info' })
@@ -440,7 +458,8 @@ export default defineContentScript({
             guideDone?: boolean;
             target?: string | null;
           } | null;
-          ui.setCount(barCount('steps', info?.steps ?? 0));
+          taken = info?.steps ?? 0;
+          ui.setCount(barCount('steps', taken));
           const said: string[] = [];
           const tab = info && info.n >= 2 ? tabChip(info.n, info.title || document.title) : null;
           if (tab) said.push(tab.announce);
@@ -466,12 +485,11 @@ export default defineContentScript({
               ms: 0,
               sticky: true,
               done: true,
-              primary: true,
               secondary: s.guideContinue,
             });
             void browser.runtime.sendMessage({ type: 'fd:guide-done-seen' }).catch(() => undefined);
           }
-          if (said.length) live.textContent = said.join('. ');
+          if (said.length) say(said.join('. '));
         })
         .catch(() => undefined);
     void refresh();
@@ -501,12 +519,16 @@ export default defineContentScript({
     document.addEventListener('pointermove', onPointerMove, true);
 
     let last = 0;
+    let lastAt = { x: -99, y: -99 };
     /** `inFrame` : l'appui vient d'un cadre du même site (positions à décaler de la place du cadre). */
     function onPointerDown(ev: PointerEvent, inFrame?: HTMLIFrameElement) {
       // En pause, les clics ne sont pas capturés (L60 §2)
       if (!ev.isTrusted || ev.button !== 0 || tracing || ui.paused || ui.isSending) return;
       const now = Date.now();
-      if (now - last < 400) return; // anti double-clic
+      // Anti double-clic : un second appui au même endroit dans les 400 ms. Un appui ailleurs (un bouton puis,
+      // aussitôt, un lien) est une autre étape : il n'est pas écarté en silence
+      if (now - last < 400 && Math.hypot(ev.clientX - lastAt.x, ev.clientY - lastAt.y) < 12) return;
+      lastAt = { x: ev.clientX, y: ev.clientY };
       // Un élément d'un cadre vient d'une autre fenêtre : `instanceof Element` y est faux
       const target = (ev.target as Node | null)?.nodeType === 1 ? (ev.target as Element) : null;
       if (target?.closest('[data-fd-ui]')) return;
@@ -520,7 +542,9 @@ export default defineContentScript({
       };
       // Annoncé tout de suite : si la page part avant la capture, l'étape ne se perd pas en silence
       const intent = crypto.randomUUID();
-      void browser.runtime.sendMessage({ type: 'fd:click-intent', id: intent }).catch(() => undefined);
+      void browser.runtime
+        .sendMessage({ type: 'fd:click-intent', id: intent, url: location.href })
+        .catch(() => undefined);
       const payload: ClickPayload = {
         type: 'fd:click',
         intent,
@@ -561,7 +585,7 @@ export default defineContentScript({
           const got = r as { n?: number; id?: string; thumb?: string; drafting?: boolean } | null;
           if (!got?.n) {
             // Capture échouée ou abandonnée sur cette page : le dire tout de suite, pas à la page suivante
-            return missedNow().then((missed) => (missed?.id === intent ? tellMissed() : undefined));
+            return missedNow().then((missed) => (missed?.id === intent ? tellMissed(missed) : undefined));
           }
           // Hors de l'image : l'anneau et la carte arrivent une fois la capture prise
           ring(at.x, at.y);
@@ -572,6 +596,7 @@ export default defineContentScript({
             label: payload.label ? defaultHotspotTitle(payload.label, lang) : '',
             drafting: got.drafting,
           });
+          taken = got.n;
           ui.setCount(barCount('steps', got.n));
         })
         .catch(() => undefined)
@@ -612,13 +637,23 @@ export default defineContentScript({
         ui.sending(p.done ?? 0, p.total ?? 0);
       }
       if ((msg as { type?: string })?.type === 'fd:recorder-stop') {
-        document.removeEventListener('pointerdown', onDown, true);
-        stopFrames();
-        document.removeEventListener('pointermove', onPointerMove, true);
-        unwatch();
+        detach();
         host.remove();
         w.__fdRecorder = false;
       }
+    });
+    /** Plus rien n'est écouté dans la page (fin de la capture, ou lien perdu avec l'extension). */
+    const detach = () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      stopFrames();
+      document.removeEventListener('pointermove', onPointerMove, true);
+      unwatch();
+      stopGone();
+    };
+    // Extension mise à jour pendant la capture : la barre, devenue sans effet, laisse la place à une carte
+    const stopGone = watchExtension(() => {
+      detach();
+      showGone(host, card, goneText(taken));
     });
   },
 });

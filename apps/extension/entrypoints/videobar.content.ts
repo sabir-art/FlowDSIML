@@ -9,7 +9,17 @@ import { scanNodes } from '@/lib/scan';
 import type { RecordingStatus, VideoBarRequest } from '@/lib/messages';
 import { MAX_MS, WARN_MS, elapsed, timer } from '@/lib/video';
 import { barCount, lang, strings } from '@/lib/i18n';
-import { BAR_CSS, barIcon, barMarkup, errorIcon, wireBar } from '@/lib/captureBar';
+import {
+  BAR_CSS,
+  CARD_CSS,
+  barIcon,
+  barMarkup,
+  cardMarkup,
+  errorIcon,
+  wireBar,
+  wireCard,
+} from '@/lib/captureBar';
+import { GONE_CSS, showGone, watchExtension } from '@/lib/barGone';
 import { CAM_BUTTON, CAM_CSS, wireCam } from '@/lib/webcamMenu';
 import { Info, Mic, MicOff, Volume2, VolumeX } from 'lucide';
 
@@ -117,9 +127,21 @@ export default defineContentScript({
     }
     function flush() {
       if (!metas.length && !samples.length) return;
-      void send({ type: 'fd:video-track', live: LIVE, metas, samples });
+      const sentMetas = metas;
+      const sentSamples = samples;
       metas = [];
       samples = [];
+      void send({ type: 'fd:video-track', live: LIVE, metas: sentMetas, samples: sentSamples }).then(
+        (kept) => {
+          // Relevé refusé (décompte, pause) ou perdu : rien n'est tenu pour transmis. Sinon une donnée qui ne
+          // bouge plus ne serait jamais renvoyée, et la vidéo partirait sans son flou. Le prochain passage la
+          // renvoie, datée de ce moment-là
+          if (kept === true) return;
+          // Les descriptions repartent avec le prochain relevé (une position sans sa description serait ignorée)
+          metas = [...sentMetas, ...metas];
+          for (const x of sentSamples) lastSent.delete(x.id);
+        },
+      );
     }
     let sampling = 0;
     const loop = () => {
@@ -220,6 +242,8 @@ export default defineContentScript({
     root.innerHTML = `
       <style>
         ${BAR_CSS}
+        ${CARD_CSS}
+        ${GONE_CSS}
         ${CAM_CSS}
         .bar:not(.is-paused) .dot{animation:p 1.4s ease-in-out infinite}
         @keyframes p{50%{opacity:.35}} @media (prefers-reduced-motion:reduce){.bar .dot{animation:none}}
@@ -237,6 +261,7 @@ export default defineContentScript({
       </style>
       <div class="toast" role="status" hidden></div>
       <div class="alert fdb-err" role="alert" hidden><span class="alert-t"></span><button type="button" class="alert-allow" hidden></button></div>
+      ${cardMarkup()}
       ${barMarkup({
         label: s.barLabelVideo,
         paused: { long: s.barPausedVideo, short: s.barPausedVideoShort },
@@ -440,25 +465,39 @@ export default defineContentScript({
     }
     document.addEventListener('pointerdown', onPointerDown, true);
 
+    /** Plus rien ne tourne dans la page (fin de l'enregistrement, ou lien perdu avec l'extension). */
+    const detach = () => {
+      clearInterval(tickTimer);
+      cam.stop();
+      document.querySelector('[data-fd-countdown]')?.remove();
+      clearInterval(scanTimer);
+      clearInterval(flushTimer);
+      cancelAnimationFrame(sampling);
+      mo.disconnect();
+      document.removeEventListener('pointerdown', onPointerDown, true);
+      document.removeEventListener('input', onInput, true);
+      cancelAnimationFrame(pending);
+      for (const el of masked) el.removeAttribute(MASK);
+      masked.clear();
+      if (highlight) CSS.highlights.delete('fd-mask');
+      maskStyle.remove();
+      stopGone();
+    };
     browser.runtime.onMessage.addListener((msg: unknown) => {
       if ((msg as { type?: string })?.type === 'fd:recorder-stop') {
-        clearInterval(tickTimer);
-        cam.stop();
-        document.querySelector('[data-fd-countdown]')?.remove();
-        clearInterval(scanTimer);
-        clearInterval(flushTimer);
-        cancelAnimationFrame(sampling);
-        mo.disconnect();
-        document.removeEventListener('pointerdown', onPointerDown, true);
-        document.removeEventListener('input', onInput, true);
-        cancelAnimationFrame(pending);
-        for (const el of masked) el.removeAttribute(MASK);
-        masked.clear();
-        if (highlight) CSS.highlights.delete('fd-mask');
-        maskStyle.remove();
+        detach();
         host.remove();
         w.__fdVideoBar = false;
       }
+    });
+    // Extension mise à jour pendant l'enregistrement (« D1 en vidéo ») : la barre, le décompte et la bulle de la
+    // caméra, devenus sans effet, laissent la place à la même carte que les autres modes. Ce qui a été filmé est
+    // gardé au fil de l'eau (lib/videoDraft.ts) : la carte le dit, sauf si l'enregistrement n'avait pas commencé
+    const card = wireCard(root, { onUndo: () => Promise.resolve() });
+    const stopGone = watchExtension(() => {
+      const filmed = !document.querySelector('[data-fd-countdown]');
+      detach();
+      showGone(host, card, filmed ? s.goneVideoKept : s.goneVideoNone, s.goneVideoTitle);
     });
     void lang;
   },

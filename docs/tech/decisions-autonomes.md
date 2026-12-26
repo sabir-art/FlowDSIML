@@ -3980,6 +3980,26 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - QZ-02 : la pastille « Question incomplète » de la liste reste dès l'ajout. Elle dit un état, pas une erreur de saisie.
 - FO-01 : l'onglet Structures n'avait aucun message à vide ; il en a un, qui cite son bouton « Ajouter ».
 
+## 25 décembre 2026 : extension 0.4.6, carte « capture non envoyée » du popup
+
+- « Supprimer la capture » est le bouton de confirmation dans tous les cas, **vidéo comprise** (la recette UX dit « dans tous les
+  cas » ; avant : « Supprimer la vidéo »). La phrase au-dessus dit toujours ce qui est perdu.
+- Carte d'une capture d'un autre compte : à l'ouverture, le focus va sur « Changer de compte », l'action la moins risquée, et
+  plus sur « Supprimer » (validé par le chef).
+- « Changer de compte » passe par la déconnexion ordinaire du popup (la même que le menu) : une seule déconnexion dans le code.
+
+## 25/12 : page vivante sans appel de données à la relecture, et copie fixe imposée après un masquage (chef d'orchestre)
+
+- **Décision** : à la relecture, une page vivante ne lit plus de données sur le vrai site (règle `connect-src`
+  dans la coque, couche sans repli vers le site). Une lecture non enregistrée reçoit une réponse vide.
+- **Décision** : si l'auteur a masqué un texte ou flouté une image sur une page, et que la valeur se retrouve dans
+  le code ou les réponses enregistrés, cette page est montrée en copie fixe, jamais en vivant. L'extension pose
+  la marque à l'envoi ; les valeurs masquées ne quittent pas le navigateur.
+- **Pourquoi** : le banc du 25/12 a montré que des données masquées pouvaient réapparaître en vivant, venues du
+  code du site enregistré. La mesure sur 10 sites montre que le blocage des appels ne change aucun affichage.
+- **Lien avec D16** : D16 donnait la priorité au fonctionnement, et les lectures non enregistrées allaient au vrai
+  site. Ces décisions la durcissent pour la sécurité. **À confirmer par le propriétaire** ; `DECISIONS.md` n'est
+  pas modifié en attendant.
 ## 25 décembre 2026 : page vivante qui ne démarre pas (vivant-repli)
 
 - Seuil de ressemblance : 80 %, la valeur proposée par l'UX. Banc de dix vrais sites : 83 à 100 % quand la page est juste, 0 à
@@ -4340,6 +4360,48 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   atteint pas l'éditeur.
 - Limite : une empreinte dont le texte a changé reste comptée comme ignorée dans le nombre du bilan.
 - Tests : `e2e/donnees-reperees.e2e.cjs` (parties 6 et 7), `missedNames.test.ts`, `GdprDialog.test.ts`.
+## Extension 0.4.9 : passage « tout va mal » (25/12, demande du chef)
+
+- Huit pannes jouées en captures d'écran et en copie HTML. Sans défaut : onglet capturé fermé, service arrêté puis
+  réveillé (veille), réseau coupé pendant la capture ou l'envoi. Aucune panne ne perd de capture.
+- Corrigé, test rouge d'abord : extension mise à jour pendant une capture (la barre restait affichée, sans effet et
+  sans un mot : elle laisse la place à une carte « La capture s'est arrêtée ») ; envoi refusé pour une raison que
+  réessayer ne règle pas (session expirée, droits retirés ou espace supprimé, limite d'étapes, envoi trop lourd :
+  l'écran disait « L'envoi a échoué. Réessayez. »).
+- Décidé seul : les textes de ces messages, en attendant ceux de la lead UX (liste envoyée le 25/12) ; la barre
+  vérifie chaque seconde qu'elle parle encore à l'extension ; la carte ne propose que « Fermer », car la page ne
+  peut plus rien ouvrir de l'extension.
+- 0.4.11 : la barre vidéo a la même carte (« L'enregistrement s'est arrêté », textes de la lead UX). Décidé seul :
+  « rien n'a encore été filmé » se reconnaît au décompte encore affiché.
+- Textes et boutons alignés ensuite sur `docs/ux/specs/extension-echecs.md` (lead UX) : « Se reconnecter »,
+  « Vous êtes reconnecté. », « Réessayer », l'espace nommé. D3, « Choisir un autre espace » (accord du chef) : offert
+  seulement pour une nouvelle démo pas encore créée ; le dossier choisi au départ est oublié (il appartient à
+  l'ancien espace) ; la règle « Captures HTML » de l'espace choisi est relue avant l'envoi.
+- Décidé seul : pour un ajout à une démo existante, les textes déjà validés (« Cette démo n'existe plus, ou vous ne
+  pouvez plus la modifier ») restent ; le nom des espaces est gardé dans le navigateur à l'ouverture du popup, pour
+  le dire même quand la base ne le rend plus ; deux textes provisoires pour un espace qui refuse les captures HTML.
+- Vidéo interrompue (demande du chef) : chaque morceau de l'enregistrement (un par seconde) est rangé dans
+  l'IndexedDB de l'extension, avec les repères et les données à flouter (`lib/videoDraft.ts`). Aucune permission
+  ajoutée. Au retour, le popup propose la vidéo retrouvée ; si rien d'utilisable ne reste, il le dit une fois.
+  Décidé seul : la reprise ne garde que les morceaux dont les données à flouter sont arrivées (0,6 s de marge),
+  donc la dernière seconde peut manquer ; le nombre de zones floutées en direct n'est pas connu d'une vidéo reprise ;
+  texte provisoire « Un enregistrement vidéo a été interrompu et n'a pas pu être récupéré. Relancez
+  l'enregistrement. ».
+- Défaut de confidentialité trouvé au passage, antérieur au lot : en vidéo, une donnée déjà à l'écran au début (ou
+  apparue pendant une pause) n'était pas suivie tant que la page ne bougeait pas, donc pas proposée au flou. La
+  page ne tient maintenant un relevé pour transmis que si le service l'a gardé. Test :
+  `e2e/video-donnee-des-le-debut.e2e.cjs` (page fixe, pause, « Masquer en direct », onglet en arrière-plan).
+  D'après l'historique : au démarrage, le défaut existe depuis la 0.3.2 (26/11, arrivée du décompte de 3 s, pendant
+  lequel l'enregistrement est en pause) ; après une pause, depuis la 0.2.0 au moins (début de l'historique lisible).
+- Lot (c), selon la spec : « Retirer » une capture (`entrypoints/review/retirer.ts`), limite d'étapes connue avant
+  l'envoi (`lib/stepLimit.ts`, lue dans l'offre de l'espace ; illisible : aucun contrôle, le serveur garde le dernier
+  mot), étape trop lourde nommée. Décidé seul : pas de « Retirer » en capture guidée (chaque capture remplit l'étape
+  de son rang) ni pour une étape déjà dans la démo ; le poids n'est dit qu'à partir de 1 Mo, sans la limite du
+  serveur (inconnue d'ici) ; en copie HTML, une page trop lourde est déjà écartée avant l'envoi, le texte nommé ne
+  vaut donc que pour les captures d'écran ; un envoi automatique ne part pas au-delà de la limite.
+- Tests : `e2e/capture-extension-rechargee.e2e.cjs`, `e2e/envoi-refus.e2e.cjs`, `e2e/envoi-autre-espace.e2e.cjs`,
+  `e2e/video-interrompue.e2e.cjs`, `e2e/verif-retirer.e2e.cjs`, `e2e/envoi-limite-etapes.e2e.cjs`,
+  `lib/errorText.test.ts`, `lib/stepLimit.test.ts`. Images : `e2e/banc/echecs-captures.cjs`.
 
 ## ED-07-a, b et c : suites (26/12, lot du chef)
 
@@ -4360,8 +4422,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Première étape sur un téléphone moyen simulé (processeur ralenti 4 fois, 1,6 Mbit/s, 150 ms), médiane de 7 :
   démo image 3,03 s le 24, 3,06 s avant ce lot, 2,83 s après ; démo HTML 2,96 s, 3,00 s, 2,97 s. À refaire avec `apps/web/e2e/mesure-lecteur.cjs`. Ce n'est pas un test de CI : le temps dépend de la machine.
 - Garde : `scripts/check-poids-lecteur.mjs`, après la compilation. Plafonds : mesure plus 5 %.
-- Reste un gros poste, sans lien avec ces lots : le contrôle du manifeste (zod). Mesuré ensuite : 9 Ko compressés à gagner, pas 27
-  (voir « Lecteur sans zod », 26/12).
+- Reste le plus gros poste, sans lien avec ces lots : le contrôle du manifeste (zod, environ 27 Ko compressés).
 
 ## Passage administrateur d'espace, AD-01 à AD-05 (26/12, spec UX)
 

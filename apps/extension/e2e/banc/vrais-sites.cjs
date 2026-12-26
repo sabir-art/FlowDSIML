@@ -13,6 +13,7 @@
  * Usage : node e2e/banc/vrais-sites.cjs [SITES=wikipedia,todomvc] [MODES=page,html] [SHOTS_DIR=…] [RAPPORT=…]
  *   VIVANT_PLUS=chunks,frames : allume les réglages L23 et L20 (éteints dans le paquet) ; le rapport donne alors
  *   le nombre et le poids des scripts de chaque écran. RECHARGER=1 : recharge la page une fois la capture lancée.
+ *   VIVANT_DIR=dossier hors dépôt : garde les enregistrements vivants envoyés.
  *
  * Sections : 1. sites et gestes · 2. navigateur et extension · 3. modes captures · 4. modes HTML ·
  * 5. mode vidéo · 6. relecture comme le lecteur · 7. programme principal.
@@ -331,6 +332,10 @@ const SITES = [
   ...require('./vrais-sites-lot16.cjs')({ clic, pause }),
   // ── Lot 18 : logiciels métier avec démo publique (CRM, gestion, parc, agenda, tableurs) ──
   ...require('./vrais-sites-lot18.cjs')({ clic, pause }),
+  // ── Banc du 25/12 : tableaux de bord et applications de gestion riches (supervision, audience, administration) ──
+  ...require('./vrais-sites-lot24.cjs')({ clic, pause }),
+  // ── Banc du 25/12 (soir) : tableau de bord, boutique et documentation, trois sites jamais essayés ──
+  ...require('./vrais-sites-lot26.cjs')({ clic, pause }),
 ];
 
 // ───────────────────────── 2. Navigateur et extension ─────────────────────────
@@ -425,8 +430,29 @@ async function jouer(s, site, attente = 9000, shots = null) {
     const compte = erreur
       ? false
       : await until(async () => ((await s.status())?.steps ?? 0) > avant, attente);
+    // Copie HTML : la barre dit « Capture de la page… Attendez la fin avant de cliquer ». Le banc fait comme une
+    // personne qui suit cette consigne : il attend que la barre ait fini (12 s au plus) avant le geste suivant.
+    const patiente = !(await until(
+      () =>
+        s.page
+          .evaluate(
+            () =>
+              ![...document.querySelectorAll('[data-fd-ui]')].some((h) =>
+                h.shadowRoot?.querySelector('.bar.is-busy'),
+              ),
+          )
+          .catch(() => true),
+      12000,
+    ));
     const st = await s.status();
-    faits.push({ geste: g.nom, erreur, compte, etapes: st?.steps ?? 0, manque: !!st?.missed });
+    faits.push({
+      geste: g.nom,
+      erreur,
+      compte,
+      etapes: st?.steps ?? 0,
+      manque: !!st?.missed,
+      ...(patiente ? { barreOccupee: true } : {}),
+    });
     // Une image après chaque geste : ce que la personne a sous les yeux à ce moment-là
     if (shots) await s.page.screenshot({ path: `${shots}-geste-${faits.length}.png` }).catch(() => undefined);
     await pause(600);
@@ -717,6 +743,14 @@ async function html(site, kind, shots) {
     const log = (await journal()).slice(debut);
     r.copies = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest') && l.html).map((l) => l.html);
     r.vivantes = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest') && l.live).map((l) => l.live);
+    // VIVANT_DIR (hors dépôt) : les enregistrements vivants tels qu'envoyés, pour chercher la cause d'un écart
+    if (process.env.VIVANT_DIR) {
+      fs.mkdirSync(process.env.VIVANT_DIR, { recursive: true });
+      fs.writeFileSync(
+        path.join(process.env.VIVANT_DIR, `${site.id}-${kind}.json`),
+        JSON.stringify(r.vivantes),
+      );
+    }
     // L23 et L20 : scripts et cadres de chaque enregistrement vivant, en nombre et en poids (Mo)
     const mo = (xs) =>
       Math.round(((xs ?? []).reduce((n, x) => n + (x.code ?? '').length, 0) / 1048576) * 100) / 100;

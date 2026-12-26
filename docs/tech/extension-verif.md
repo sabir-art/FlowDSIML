@@ -1,4 +1,4 @@
-# Extension : vérifications à la main avant la 0.4.5
+# Extension : vérifications à la main avant la 0.4.11
 
 Cette page est pour le propriétaire. Elle liste ce que les tests automatiques **ne peuvent pas** vérifier,
 parce qu'ils tournent dans un navigateur sans écran : le vrai popup, les fenêtres de Chrome, la vraie
@@ -9,11 +9,11 @@ numéro et ce que vous avez vu (une capture d'écran aide beaucoup) et envoyez-l
 
 ## Installer la version à vérifier
 
-La version 0.4.5 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2 et 0.4.4 déjà
-transmis (la 0.4.3 n'a pas été transmise) et contient tout ce qu'ils apportaient : vous l'installez à la main, à partir d'un fichier que
+La version 0.4.11 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2, 0.4.4 à 0.4.6 et
+0.4.8 à 0.4.10 déjà transmis (les 0.4.3 et 0.4.7 n'ont pas été transmises) et contient tout ce qu'ils apportaient : vous l'installez à la main, à partir d'un fichier que
 le chef d'orchestre vous transmet. Comptez cinq minutes.
 
-1. Récupérez le fichier `flowdsimlextension-0.4.5-chrome.zip` transmis par le chef d'orchestre.
+1. Récupérez le fichier `flowdsimlextension-0.4.11-chrome.zip` transmis par le chef d'orchestre.
 2. Décompressez-le : double-cliquez dessus (Mac), ou clic droit puis « Extraire tout » (Windows). Vous
    obtenez un dossier. Gardez-le à un endroit stable (Documents, par exemple) : Chrome en a besoin tant que
    vous utilisez cette version.
@@ -22,32 +22,124 @@ le chef d'orchestre vous transmet. Comptez cinq minutes.
    interrupteur, le temps des essais. Deux versions actives en même temps se gênent.
 5. En haut à droite, activez « Mode développeur ».
 6. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier de l'étape 2.
-7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.5**.
+7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.11**.
 8. Cliquez sur l'icône en forme de pièce de puzzle, à droite de la barre d'adresse, puis sur l'épingle à
    côté de « TutoClick Capture » : l'icône reste visible.
 
 Après les essais : supprimez cette version depuis `chrome://extensions` et réactivez celle du Chrome Web
 Store. Vous pouvez alors désactiver « Mode développeur ».
 
-## Nouveau depuis la 0.4.4
+## Nouveau depuis la 0.4.10
 
-La 0.4.4 vous a été transmise mais vous n'avez pas eu à l'essayer : la 0.4.5 la remplace et contient tout ce
-qu'elle apportait. Ce qui s'ajoute, dans les copies HTML et les Sandbox :
+- **Vidéo : extension mise à jour pendant un enregistrement.** Comme dans les deux autres modes, la barre ne reste
+  plus affichée sans répondre : une carte dit « L'enregistrement s'est arrêté », que ce qui a été filmé est gardé,
+  et où le retrouver (l'icône TutoClick). Pendant le décompte, elle dit que rien n'a encore été filmé.
 
-- **Vidéos et cartes intégrées gardées.** Une vidéo YouTube, Vimeo ou Loom, ou une carte Google Maps ou
-  OpenStreetMap, écrite dans la page reste à sa place dans la démo. Avant, sa place restait vide.
-- **Encart « Lire la vidéo ».** Dans la démo, la vidéo ne démarre pas seule : un encart gris la remplace, et un
-  clic sur « Lire la vidéo » l'ouvre par-dessus la page. Rien n'est envoyé au site de vidéo avant ce clic.
-- **Fond uni pour les vidéos de décor.** Une vidéo qui sert d'arrière-plan (sans commandes, derrière un titre)
-  devient un simple fond, sans encart ni bouton.
+Ce cas ne se provoque pas à la main (c'est Chrome qui met l'extension à jour) : il est couvert par les tests
+automatiques. Le point 7.20 vérifie la vidéo retrouvée.
 
-À vérifier à la main : le point 5.6.
+## Nouveau depuis la 0.4.9
+
+Trois retouches de l'écran de vérification des captures d'écran :
+
+- **Capture guidée.** Les captures qui remplissent une étape « À capturer » de la démo n'ont pas de bouton
+  « Retirer » (leur rang compte). Celles prises en plus, après la dernière étape à remplir, en ont un.
+- **Étape trop lourde.** Le message dit « Retirez-la » (le bouton s'appelle « Retirer »), et « Envoyer » attend
+  qu'elle soit retirée ; en capture guidée, il dit de refaire sa capture.
+- Rien d'autre ne change : tout ce qu'apportait la 0.4.9 est rappelé ci-dessous.
+
+À vérifier à la main : le point 7.25.
+
+## Nouveau depuis la 0.4.8
+
+La 0.4.9 vient d'un passage « tout va mal » : ce que vous voyez quand quelque chose casse pendant une capture ou
+un envoi. La règle : rien ne se perd en silence, un message dit ce qui s'est passé, et vous reprenez sans tout
+refaire. Ce qui s'ajoute :
+
+- **Vidéo : une donnée déjà à l'écran au début est bien proposée au flou.** Une adresse e-mail ou un nom visible
+  avant le début de l'enregistrement, sur une page qui ne bougeait pas, pouvait ne pas apparaître à la vérification.
+  Elle y figure maintenant, comme une donnée apparue pendant une pause.
+- **Vidéo interrompue retrouvée.** Si Chrome se ferme ou si l'extension se met à jour pendant un enregistrement, ce
+  qui a été filmé est gardé dans le navigateur. À la réouverture, le popup le propose (« Une capture n'a pas été
+  envoyée · Vidéo »). La dernière seconde peut manquer.
+- **Extension mise à jour pendant une capture.** La barre ne reste plus affichée sans répondre : une carte dit « La
+  capture s'est arrêtée », que vos étapes sont gardées, et où les retrouver.
+- **Envoi refusé : la cause est dite.** Session expirée (bouton « Se reconnecter », puis « Reprendre l'envoi »),
+  droits retirés sur l'espace (« Choisir un autre espace » si vous en avez un autre), limite d'étapes de votre offre
+  (dite avant l'envoi, avec le nombre d'étapes à retirer), étape trop lourde (elle est nommée), panne du serveur
+  (« Réessayer »). Dans tous les cas, vos captures restent dans le navigateur.
+- **« Retirer » une capture à l'écran de vérification.** En captures d'écran, chaque ligne de « Captures · n » a un
+  bouton « Retirer » ; « Annuler » reste proposé 6 secondes.
+- **Détection des noms améliorée** (changement fait dans l'application, repris par l'extension) : les noms avec
+  accent ou apostrophe sont mieux reconnus, et des mots techniques ne sont plus pris pour des noms.
+
+À vérifier à la main : les points 7.19 à 7.24.
+
+## Nouveau depuis la 0.4.6
+
+La 0.4.8 remplace la 0.4.6, dernière version transmise, et contient tout ce qu'elle apportait (rappelé plus
+bas). La 0.4.7 n'a pas été transmise : un essai sur de vrais sites y a montré un défaut, corrigé ici (un clic
+sur un lien de menu, sur une page longue, ne donnait pas d'étape). Ce qui s'ajoute :
+
+- **Une étape garde toujours l'image de la bonne page.** En captures d'écran, après un clic rapide sur un lien,
+  une étape pouvait garder l'image de la page suivante. Ce n'est plus possible : si la page a changé avant
+  l'image, l'étape n'est pas gardée et la barre le dit (« La page a changé avant l'image. Revenez à la page
+  précédente et refaites le clic. », avec l'adresse de la page).
+- **Clics rapprochés mieux pris.** Deux clics à moins d'une seconde d'écart sont capturés tout de suite. Chrome
+  limite toujours à deux images par seconde : un troisième clic très rapide peut attendre.
+- **Popup avec plusieurs espaces.** L'accueil montre l'espace actif (« Espace : Acme ») ; un clic dessus ouvre
+  le choix de l'espace. Avec beaucoup d'espaces, la liste défile dans le menu et « Se déconnecter » reste
+  accessible. Un nom long tient sur une ligne.
+- **Envoi automatique plus clair.** Quand aucune donnée n'est repérée, l'envoi part seul : l'écran de
+  vérification le dit (« l'envoi a commencé »), ses outils sont inactifs, et « Arrêter l'envoi » l'arrête après
+  l'image en cours. « Reprendre l'envoi » repart d'où il s'était arrêté.
+- **Vérification HTML : une ligne par colonne de tableau.** À partir de 21 données repérées dans une même
+  colonne, une seule ligne les présente (« 503 valeurs de la colonne « Name » »), avec « Tout garder » (après
+  confirmation), « Tout retirer » et « Voir les 503 valeurs ». Par défaut tout reste remplacé.
+
+À vérifier à la main : les points 7.15 à 7.18.
+
+## Pour mémoire : ajouté par la 0.4.6
+
+La 0.4.6 avait remplacé la 0.4.5 (vidéos et cartes intégrées gardées, encart « Lire la vidéo », fond uni pour les
+vidéos de décor : point 5.6) et ajouté :
+
+- **Des copies HTML complètes sur les applications lentes.** La barre attend que la page ait fini de charger
+  ses données avant de la copier. Pendant ce temps elle affiche qu'elle copie : attendez la fin avant de
+  cliquer.
+- **Page non copiée, dite tout de suite.** Si vous cliquez avant la fin de la copie, la page quittée n'est pas
+  dans la démo. Une carte « La page précédente n'a pas été copiée » le dit sur la page suivante, et l'écran de
+  vérification le rappelle (« Une page manque juste avant »).
+- **Une donnée masquée ne revient pas par la version rejouée.** En HTML et en Sandbox, si une donnée
+  personnelle remplacée reste lisible dans le code de la page, cette page s'affiche telle qu'à la capture
+  (copie fixe), sans ses scripts. Le bilan le dit : « gardés pour 3 pages sur 4 : les autres s'afficheront
+  telles qu'à la capture ».
+- **Capture d'un autre compte : plus clair.** La carte s'appelle « Capture d'un autre compte », propose
+  « Changer de compte » et « Supprimer », et disparaît dès que vous vous déconnectez.
+- **Lecteurs d'écran.** Les annonces de la barre (nouvel onglet, étape capturée) ne se perdent plus quand
+  deux arrivent à la suite.
+
+- **Cartes de la barre plus nettes.** Une carte sans image montre son icône seule, sans bloc gris vide. Une
+  seule carte ou bulle s'affiche à la fois au-dessus de la barre. En barre réduite, le bouton d'une carte passe
+  sous son texte quand la place manque. Dans la carte « Toutes les étapes sont capturées », le seul bouton plein
+  reste le « Terminer » de la barre.
+
+Points à vérifier à la main pour ces ajouts : 5.7, 5.8, 5.9, 7.7, 7.12 et 7.13.
 
 ## Notes de version (pour la fiche du Chrome Web Store)
 
 Texte en français simple, à coller tel quel dans « Nouveautés » :
 
-> **Version 0.4.5**
+> **Version 0.4.11**
+>
+> Rien ne se perd en silence :
+>
+> - Si Chrome se ferme pendant un enregistrement vidéo, ce qui a été filmé est gardé et proposé à la
+>   réouverture.
+> - Quand un envoi est refusé, TutoClick dit pourquoi (session expirée, droits, limite d'étapes, étape trop
+>   lourde) et vos captures restent dans le navigateur.
+> - À l'écran de vérification, vous pouvez retirer une capture.
+> - En vidéo, les données personnelles visibles dès le début sont bien proposées au flou.
 >
 > Plus fiable sur les vrais sites :
 >
@@ -71,6 +163,11 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 >   l'envoi ou de supprimer la capture. Rien n'est effacé sans vous le demander.
 > - Si la démo où vous ajoutez des étapes a été supprimée entre-temps, TutoClick vous le dit avant d'envoyer
 >   quoi que ce soit. Vos captures restent dans le navigateur.
+> - Une capture d'écran garde toujours l'image de la page où vous avez cliqué. Si la page a changé trop vite,
+>   TutoClick vous le dit et vous indique où revenir.
+> - Deux clics rapprochés sont capturés sans attendre.
+> - Sur une application lente, la copie HTML attend que la page ait fini de charger ses données. Si vous
+>   cliquez trop tôt, TutoClick vous dit quelle page n'a pas été copiée.
 > - La copie HTML d'une page avec un très grand tableau ne reste plus bloquée de longues secondes.
 > - Dans une copie HTML, un agenda ou un tableau s'ouvre là où vous l'aviez fait défiler, et non plus
 >   tout en haut.
@@ -84,6 +181,11 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 > - Si votre adresse n'est pas encore confirmée, vous pouvez renvoyer l'e-mail de confirmation.
 > - Quand un envoi échoue faute de connexion, TutoClick vous dit que vos captures sont gardées.
 > - Les messages d'erreur sont en français et disent quoi faire.
+> - Avec plusieurs espaces, le popup montre l'espace actif, et le menu reste utilisable avec une longue liste
+>   d'espaces.
+> - Quand l'envoi part seul, l'écran de vérification le dit, et vous pouvez l'arrêter puis le reprendre.
+> - À l'écran de vérification d'une copie HTML, les données d'une même colonne de tableau tiennent en une
+>   ligne : « Tout garder » ou « Tout retirer » d'un clic.
 > - Juste après la connexion, le menu affiche le bon nombre de membres de chaque espace.
 > - La barre s'adapte aux fenêtres étroites sans rien couper.
 > - L'écran de vérification distingue ce qui est visible dans vos pages de ce qui est remplacé par
@@ -103,6 +205,8 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 >
 > Sécurité renforcée dans cette version :
 >
+> - Une donnée personnelle remplacée dans une page ne peut plus réapparaître dans sa version rejouée : si
+>   elle reste dans le code de la page, la page s'affiche telle qu'à la capture.
 > - Sur un ordinateur partagé, une capture pas encore envoyée n'est visible que par le compte qui l'a faite.
 >   Un autre compte est seulement prévenu qu'elle existe, et doit confirmer avant de la supprimer.
 > - Votre session n'est plus accessible depuis les pages que vous visitez.
@@ -110,7 +214,7 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 >
 > Cette version ne demande aucune autorisation de plus.
 
-Pour mémoire, la 0.4.4 avait ajouté à la version de travail 0.4.3 : l'ajout à une démo supprimée, le nombre de membres
+Pour mémoire aussi, la 0.4.5 avait ajouté les vidéos et les cartes intégrées gardées dans les copies HTML. La 0.4.4 avait ajouté à la version de travail 0.4.3 : l'ajout à une démo supprimée, le nombre de membres
 juste après la connexion, et les trois points de sécurité (revue du 24 décembre,
 `docs/tech/extension-securite.md`). Deux nouveautés sont dans le code mais **éteintes** dans ce paquet, parce
 qu'elles attendent leur partie du lecteur : les scripts chargés à la demande et les cadres du même site dans les
@@ -119,7 +223,7 @@ démos rejouées (`docs/tech/extension-vrais-sites.md`, L23 et L20).
 ## Avant de commencer
 
 - Un ordinateur avec Google Chrome, un micro et, si possible, une webcam.
-- L'extension TutoClick en version 0.4.5, installée et épinglée comme expliqué ci-dessus.
+- L'extension TutoClick en version 0.4.11, installée et épinglée comme expliqué ci-dessus.
 - Votre compte TutoClick, dans un espace réservé aux essais (créez un espace « Essais » si besoin).
   N'utilisez pas de données réelles de clients pendant ces essais.
 - Trois sites ouverts dans des onglets : une page de Wikipédia, un site d'actualité (avec publicités et
@@ -178,6 +282,9 @@ Le point 2.3 est le plus important : aucun test automatique ne peut le prouver.
 | 5.4 | Sur une page qui a des cases cochées ou une liste déroulante, faites une copie HTML.                                                          | Dans la copie, les cases et la liste sont dans le même état que sur le site. Aucun texte que vous avez tapé dans un champ n'y figure.                                                       |
 | 5.5 | Dans votre application de test, connectez-vous **pendant** une capture HTML, avec un identifiant d'essai, jamais le mot de passe d'un client. | Le mot de passe n'apparaît nulle part : ni dans l'écran de vérification, ni dans la démo.                                                                                                   |
 | 5.6 | Sur une page qui contient une vidéo YouTube et une carte Google Maps intégrées (une page « Contact » ou une page d'aide, par exemple), faites une copie HTML. Envoyez, puis ouvrez la démo dans l'aperçu. | La vidéo est à sa place, sous la forme d'un encart gris « Vidéo YouTube · Lire la vidéo » ; un clic l'ouvre par-dessus la page et elle se lit. La carte s'affiche à sa place. Une publicité ou un autre cadre d'un autre site reste absent. |
+| 5.7 | Dans une application qui met une à deux secondes à afficher ses données (un tableau de bord, une liste), démarrez en « HTML ». Cliquez sur un menu, **attendez que la barre ait fini de copier**, puis cliquez sur un autre. Terminez et envoyez. | Chaque page de la démo montre ses données (tableau rempli, graphiques), pas une page vide ni des cadres gris de chargement. |
+| 5.8 | Même application, en « HTML ». Cliquez sur un menu puis, **tout de suite, sans attendre**, sur un autre. | Sur la page d'arrivée, une carte dit « La page précédente n'a pas été copiée », avec l'adresse de la page et « Compris ». À l'écran de vérification, le bilan dit « 1 page n'a pas été copiée » et la page suivante porte « Une page manque juste avant » ; « Pourquoi ? » l'explique. |
+| 5.9 | En « Sandbox », sur une page qui affiche un nom ou une adresse e-mail d'essai dans un tableau, terminez sans rien « Garder » à l'écran de vérification. Lisez la case des scripts du bilan, envoyez, ouvrez l'aperçu. | Si la donnée reste dans le code de la page, la case dit « gardés pour … pages sur … : les autres s'afficheront telles qu'à la capture » (ou « les pages s'afficheront telles qu'à la capture »). Dans l'aperçu, la donnée d'origine n'apparaît nulle part ; la page concernée est fixe (ses menus ne réagissent pas). |
 
 ## 6. Vidéo
 
@@ -204,15 +311,26 @@ d'un onglet.
 | 7.5 | Pendant une capture, fermez l'onglet capturé.                                                                      | La capture s'arrête proprement, sans message d'erreur technique. Si des étapes ont été prises, l'écran de vérification s'ouvre pour les envoyer.                                                              |
 | 7.6 | Coupez le réseau juste avant « Envoyer ».                                                                          | Un message en français dit que l'envoi a échoué (jamais un texte technique en anglais). Vos captures ne sont pas perdues : l'écran de vérification reste ouvert et l'envoi repart quand le réseau est revenu. |
 
-| 7.7 | Pendant une capture, cliquez sur le chevron à droite de « Terminer » (« Réduire la barre »). Cliquez dans la page, changez de page, puis cliquez sur la pastille. | La barre devient une pastille ronde en bas à droite, avec un point rouge et le nombre d'étapes. Le nombre monte à chaque clic. Elle reste réduite sur la page suivante. Un clic sur la pastille rouvre la barre entière. |
+| 7.7 | Pendant une capture, cliquez sur le chevron à droite de « Terminer » (« Réduire la barre »). Cliquez dans la page, changez de page, puis cliquez sur la pastille. | La barre devient une pastille ronde en bas à droite, avec un point rouge et le nombre d'étapes. Le nombre monte à chaque clic. Elle reste réduite sur la page suivante. En barre réduite, la carte « Étape capturée » s'affiche au-dessus de la pastille, entière et lisible, son bouton à côté ou sous le texte. Un clic sur la pastille rouvre la barre entière. |
 | 7.8 | En copie HTML, sur une page de documentation à onglets, cliquez sur deux onglets. | Au premier clic, une bulle dit « Même écran : rien de nouveau à copier. » et propose « Ajouter cette page ». Elle ne revient pas au second clic. |
 | 7.9 | Dans votre application de test, envoyez un formulaire de recherche (l'adresse finit par `?q=…`), en capture d'écran. Dans l'éditeur, regardez l'adresse de l'étape. | L'adresse est celle de la page. Si elle contenait un mot de passe, un jeton ou une adresse e-mail, cette valeur est remplacée par `***`. |
 
 | 7.10 | Faites une copie HTML d'une page de votre application qui contient une carte (plan) ou un éditeur de texte riche. Ouvrez la démo dans l'éditeur. | La carte est complète (pas d'images « accès bloqué »). Le texte de l'éditeur est là, avec sa mise en forme. |
 
-| 7.12 | Faites une capture d'écran, fermez l'écran de vérification **sans envoyer**. Dans le popup, menu ⋯, « Se déconnecter ». Connectez-vous avec un **autre** compte d'essai. | Le popup dit « Une capture d'un autre compte attend sur ce navigateur », sans en montrer le titre ni le nombre d'étapes, et ne propose que « Supprimer ». Ne supprimez pas. Reconnectez-vous avec le premier compte : il retrouve sa capture, avec « Vérifier et envoyer ». |
-| 7.13 | Avec le second compte, sur la carte du point 7.12, cliquez sur « Supprimer ». | Une confirmation demande « Supprimer cette capture ? ». Après « Supprimer la capture », les 4 modes reviennent. |
+| 7.12 | Faites une capture d'écran, fermez l'écran de vérification **sans envoyer**. Dans le popup, menu ⋯, « Se déconnecter ». Connectez-vous avec un **autre** compte d'essai. | Dès la déconnexion, la carte de la capture disparaît de l'écran de connexion. Avec le second compte, le popup affiche « Capture d'un autre compte », sans en montrer le titre ni le nombre d'étapes, et propose « Changer de compte » et « Supprimer ». Ne supprimez pas : cliquez sur « Changer de compte » et reconnectez-vous avec le premier compte. Il retrouve sa capture, avec « Vérifier et envoyer ». |
+| 7.13 | Avec le second compte, sur la carte du point 7.12, cliquez sur « Supprimer ». | Une confirmation demande « Supprimer cette capture ? » et prévient qu'elle sera perdue pour l'autre compte. Après « Supprimer la capture », les 4 modes reviennent. |
 | 7.14 | Choisissez « Ajouter à une démo » et une démo d'essai. Faites une capture, et laissez l'écran de vérification ouvert. Dans TutoClick, supprimez cette démo. Revenez à l'écran de vérification et envoyez. | Un message dit « Cette démo n'existe plus, ou vous ne pouvez plus la modifier. Rien n'a été envoyé : vos captures restent dans ce navigateur. ». Rien n'est ajouté nulle part. |
+| 7.15 | En captures d'écran, dans une application à menu latéral dont la page est plus haute que la fenêtre (un tableau de bord, une liste longue) : cliquez sur trois entrées du menu, l'une après l'autre, en laissant chaque écran s'afficher. Puis, sur un site à plusieurs pages, cliquez sur un bouton et, aussitôt, sur un lien. Terminez et regardez chaque étape à l'écran de vérification. | Chaque clic du menu a donné une étape, et chaque étape montre l'écran où le clic a eu lieu, jamais le suivant. Si une étape manque après un clic très rapide, la barre l'a dit à l'arrivée : « La dernière étape n'a pas été capturée », « La page a changé avant l'image. Revenez à la page précédente et refaites le clic. », avec l'adresse de la page. Aucun clic ne disparaît sans que la barre le dise. |
+| 7.16 | Avec un compte membre de plusieurs espaces, ouvrez le popup. Cliquez sur la ligne « Espace : … », choisissez un autre espace. | L'accueil montre « Espace : » suivi du nom de l'espace actif, avec un chevron. Le clic ouvre le menu sur l'espace actif. Après le choix, la ligne et la destination (« Dans … ») portent le nouvel espace. Avec plus de quatre espaces, la liste défile et « Se déconnecter » reste visible. |
+| 7.17 | En captures d'écran, sur une page sans nom ni adresse e-mail, faites cinq ou six clics, puis « Terminer ». Ouvrez tout de suite l'onglet « Vérifier les données avant l'envoi » et cliquez sur « Arrêter l'envoi ». Puis « Reprendre l'envoi ». | Pendant l'envoi, l'onglet dit « Aucune donnée personnelle repérée : l'envoi a commencé. », ses outils sont grisés. Après l'arrêt : « Vous avez arrêté l'envoi après … sur … ». Après la reprise, l'éditeur s'ouvre avec toutes les étapes, sans doublon. Si l'envoi est déjà fini quand vous arrivez, c'est normal : recommencez avec plus de clics. |
+| 7.18 | En « HTML », sur une page avec un tableau d'au moins 21 lignes qui a une colonne de noms ou d'adresses e-mail d'essai. À l'écran de vérification, ouvrez « Données personnelles remplacées ». Cliquez sur « Voir les … valeurs », puis sur « Tout garder ». | Une seule ligne pour la colonne (« 25 valeurs de la colonne « Nom » »), « Remplacées ». « Voir les 25 valeurs » les montre une à une. « Tout garder » demande une confirmation, puis la ligne dit « Gardées ». Après l'envoi, la démo montre ces valeurs ; sans « Tout garder », elles restent remplacées. |
+| 7.19 | En « Vidéo », sur une page fixe qui montre une adresse e-mail d'essai : démarrez, attendez la fin du décompte, ne touchez à rien pendant 5 secondes, puis « Terminer ». | À la vérification, l'adresse a sa ligne dans les données à flouter, dès le début de la vidéo. |
+| 7.20 | En « Vidéo », enregistrez 10 secondes, puis quittez Chrome sans « Terminer » (menu de Chrome, « Quitter »). Rouvrez Chrome et le popup. | Le popup propose « Une capture n'a pas été envoyée · Vidéo ». « Vérifier et envoyer » ouvre la vidéo, qui se lit. |
+| 7.21 | En captures d'écran, faites trois clics, « Terminer ». À la vérification, dans « Captures · 3 », cliquez sur « Retirer » de la deuxième, puis sur « Annuler » dans le message. Retirez-la de nouveau et envoyez. | La capture part tout de suite, les suivantes sont renumérotées ; « Annuler » la remet à sa place ; la démo créée a deux étapes. |
+| 7.22 | Faites une capture, laissez l'écran de vérification ouvert. Dans TutoClick (l'application), déconnectez-vous. Revenez à l'écran de vérification et envoyez. | Le bandeau dit « Votre session a expiré… » avec « Se reconnecter ». Après la connexion, il dit « Vous êtes reconnecté. » et le bouton « Reprendre l'envoi » envoie tout. |
+| 7.23 | Avec un compte d'essai membre de deux espaces : démarrez une capture dans le premier. Avec un autre compte administrateur, retirez ce compte du premier espace. Terminez et envoyez. | Le bandeau dit que vous ne pouvez plus créer de démo dans cet espace et propose « Choisir un autre espace ». L'espace choisi, le bouton dit « Envoyer dans « … » » et la démo y est créée. |
+| 7.24 | En « HTML », sur une page d'essai qui affiche « Élodie LEFÈVRE » (nom fictif). | À la vérification, ce nom figure dans « Données personnelles remplacées ». |
+| 7.25 | Lancez une capture guidée sur une démo qui a deux étapes « À capturer ». Faites trois clics, puis « Terminer ». | À la vérification, seule la troisième capture (« Nouvelle étape ») a un bouton « Retirer ». |
 
 ### 7.11 « Se connecter avec TutoClick » avec Google, puis avec un lien reçu par e-mail
 
@@ -238,6 +356,9 @@ défauts corrigés aux lots 14 à 17 (`docs/tech/extension-vrais-sites.md`).
   crée pas de nouvelle page. Utilisez « Ajouter cette page » dans la barre pour garder un état précis.
 - Sur une application d'une seule page, la démo rejouée montre le site, pas ce que vous y avez créé
   pendant la capture (par exemple une tâche ajoutée). Un correctif est prévu côté lecteur.
+- En HTML et en Sandbox, sur un site dont les données d'exemple sont écrites dans son propre code, les pages
+  s'affichent telles qu'à la capture (sans menus qui réagissent) tant que ces données sont remplacées. C'est
+  voulu : « Garder » ces données à l'écran de vérification rend les pages de nouveau vivantes.
 - Un clic dans un cadre d'un autre site n'est pas capturé (la barre le dit, point 7.1).
 - Dans une copie HTML, le contenu d'un cadre (une page dans la page) venant d'un **autre** site n'est pas
   copié : sa place reste vide. Exceptions : les vidéos YouTube, Vimeo et Loom et les cartes Google Maps et

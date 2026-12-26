@@ -27,27 +27,49 @@ permissions:
   contents: read
 
 jobs:
-  # Garde des lancements à la main : aucun déploiement sans une CI « success » sur le même commit.
-  # Les lancements automatiques (workflow_run) sont déjà filtrés sur la conclusion de la CI.
+  # Garde : aucun déploiement sans une CI « success » sur le même commit (lancement à la main), et
+  # jamais d'un commit qui n'est plus la tête de main (lancement automatique). Sans ce second contrôle,
+  # une CI lente (celle de nuit) finie après un commit plus récent remettait en ligne l'ancien commit.
   garde:
-    name: CI verte sur ce commit
-    if: ${{ github.event_name == 'workflow_dispatch' }}
+    name: CI verte sur ce commit, et commit encore à jour
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       actions: read
+      contents: read
+    outputs:
+      deployer: ${{ steps.garde.outputs.deployer }}
     env:
       GH_TOKEN: ${{ github.token }}
-      SHA: ${{ github.sha }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      EVENT: ${{ github.event_name }}
+      CONCLUSION: ${{ github.event.workflow_run.conclusion }}
       FORCE: ${{ inputs.force }}
     steps:
-      - name: Chercher une CI réussie sur ce commit
+      - name: Chercher une CI réussie sur ce commit, vérifier qu'il est la tête de main
+        id: garde
         run: |
-          # Pas de « -f » : avec lui, gh api enverrait un POST au lieu d'une lecture
+          if [ "$EVENT" = "workflow_run" ]; then
+            if [ "$CONCLUSION" != "success" ]; then
+              echo "deployer=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            # Pas de « -f » : avec lui, gh api enverrait un POST au lieu d'une lecture
+            tete=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')
+            if [ "$tete" != "$SHA" ]; then
+              echo "::notice title=Déploiement sauté::$SHA n'est plus la tête de main ($tete) ; la CI du commit plus récent le mettra en ligne."
+              echo "Déploiement sauté : \`$SHA\` n'est plus la tête de main (\`$tete\`)." >> "$GITHUB_STEP_SUMMARY"
+              echo "deployer=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "deployer=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           ok=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$SHA&status=success&per_page=1" --jq '.total_count')
           if [ "$ok" -ge 1 ] 2>/dev/null; then
             echo "CI verte sur $SHA : déploiement autorisé."
             echo "Déploiement à la main : CI verte sur \`$SHA\`." >> "$GITHUB_STEP_SUMMARY"
+            echo "deployer=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if [ "$FORCE" = "true" ]; then
@@ -58,6 +80,7 @@ jobs:
               echo "- Lancé par : $GITHUB_ACTOR"
               echo "- À noter dans docs/tech/decisions-autonomes.md, avec la raison."
             } >> "$GITHUB_STEP_SUMMARY"
+            echo "deployer=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           echo "::error title=Déploiement refusé::aucune CI « success » sur $SHA. Attendre la CI, ou relancer avec force=true en cas d'urgence."
@@ -67,8 +90,7 @@ jobs:
   supabase:
     name: Base + Edge Functions
     needs: [garde]
-    # !cancelled() : la tâche tourne aussi quand la garde est sautée (lancement automatique)
-    if: ${{ !cancelled() && (needs.garde.result == 'success' || needs.garde.result == 'skipped') && ((github.event_name == 'workflow_dispatch' && !inputs.skip_database) || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')) }}
+    if: ${{ !cancelled() && needs.garde.outputs.deployer == 'true' && (github.event_name == 'workflow_run' || !inputs.skip_database) }}
     runs-on: ubuntu-24.04
     environment: production
     env:
@@ -101,7 +123,7 @@ jobs:
   pages-build:
     name: Front (build)
     needs: [garde, supabase]
-    if: ${{ always() && (needs.garde.result == 'success' || needs.garde.result == 'skipped') && (needs.supabase.result == 'success' || needs.supabase.result == 'skipped') && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
+    if: ${{ always() && needs.garde.outputs.deployer == 'true' && (needs.supabase.result == 'success' || needs.supabase.result == 'skipped') }}
     runs-on: ubuntu-24.04
     permissions:
       contents: read

@@ -669,3 +669,210 @@ Banc relancé (`SITES=uikit,foundation`) :
 | --- | --- | --- | --- | --- |
 | UIkit | vidéo de fond, adresse « de fond » | 1 920 × 1 080 | 0 | Aucun encart, aucun texte |
 | Foundation | 3 vidéos écrites | 769 × 577, 433, 243 | 1 chacune | « Vidéo YouTube · Lire la vidéo », inchangé |
+
+### Banc du 25 décembre : cinq tableaux de bord et applications de gestion (HTML et Sandbox)
+
+Demande du chef : cinq sites riches jamais passés au banc. Scénarios : `e2e/banc/vrais-sites-lot24.cjs`. Aucune image
+dans le dépôt ; le seul compte utilisé est celui que la démo d'OrangeHRM publie sur sa page de connexion, lu dans la
+page au moment du banc. Extension 0.4.6, lecteur de `main` (b86caece), réglages L23 et L20 éteints comme dans le paquet.
+
+| Site | Ce que c'est | Gestes |
+| --- | --- | --- |
+| Grafana Play | Supervision : panneaux, menu repliable, cadres | Menu « Dashboards », dossier d'exemples |
+| Plausible (démo publique) | Mesure d'audience : courbe, onglets, filtres dans l'adresse | Onglet, filtre « Google », onglet « Countries » |
+| Sakai (PrimeVue) | Administration Vue : tableau paginé, graphiques sur canevas, fenêtre | Table, ligne, Chart, Crud, « New » |
+| Ant Design Pro | Administration React : 17 canevas, onglets, sous-menus | Onglet du graphique, deux pages du menu |
+| OrangeHRM (démo) | Ressources humaines : connexion, liste, fiche | Connexion, PIM, première fiche, Leave |
+
+Résultat, identique en HTML et en Sandbox :
+
+| Site | Pages | Envoi | Copie fixe (ressemblance) | Demandes sorties, copie fixe | Page vivante |
+| --- | --- | --- | --- | --- | --- |
+| Grafana Play | 2 à 3 | oui | 99,9 % | 0 | « Error loading Grafana » |
+| Plausible | 3 | oui | 100 % | 0 | Écran d'erreur du site |
+| Sakai | 5 | oui | 99,6 % | 0 | Toujours le tableau de bord, quelle que soit la page |
+| Ant Design Pro | 4 | oui | 99,9 % | 0 | Reste sur l'écran de chargement du site |
+| OrangeHRM | 5 | oui | 99,8 % | 0 | Fidèle (fiche, liste, congés) |
+
+**La copie fixe est fidèle sur les cinq sites** : menus, tableaux, graphiques sur canevas (carte en nid d'abeilles
+d'Ant Design Pro, camemberts de Sakai), fenêtre « Product Details » ouverte, thème sombre de Grafana. Les 10 envois
+ont réussi, sans erreur dans l'app à l'ouverture.
+
+#### Défaut de l'extension trouvé et corrigé : copie prise pendant le chargement
+
+Sur OrangeHRM, la liste des salariés et la fiche étaient copiées avec l'indicateur d'attente, vides. Cause : la copie
+attendait seulement que le DOM ne bouge plus pendant 0,5 s ; un indicateur animé en CSS ne change rien au DOM pendant
+que la page attend sa réponse. La page vivante, elle, montrait la fiche : la démo avait deux versions différentes.
+
+Correctif (`lib/liveRecorder.ts`, `lib/liveCapture.ts`, `entrypoints/htmlbar.content.ts`) : l'enregistreur de la page
+compte les demandes en cours (`fetch` et `XMLHttpRequest`) et ne transmet que ce nombre. La copie attend que la page
+soit calme **et** qu'aucune demande ne soit en cours, toujours 5 s au plus. Cela vaut après un clic et à l'arrivée sur
+une page chargée en entier. Une demande qui dure (fil de messages, attente longue) cesse de compter après 3 s : elle
+ne bloque rien. Test : `e2e/html-attente-donnees.e2e.cjs` (6 contrôles, rouge avant). Revérifié sur OrangeHRM : liste
+(26 fiches), fiche et congés sont copiés chargés.
+
+Limite : une demande partie avant l'installation de l'enregistreur (tout début du chargement) n'est pas comptée.
+
+Suite, même jour (signalé par le dev sur OrangeHRM, Sandbox) : trois copies sur six étaient vides, prises avant le
+démarrage de l'application (corps réduit au gabarit brut, 4 à 19 Ko). Cause : le gros fichier de code d'une
+application peut être demandé après le chargement de la page ; ce n'est ni un `fetch` ni un `XMLHttpRequest`, donc il
+n'était pas compté. La copie attend maintenant aussi les fichiers de code en route (`lib/pendingScripts.ts`), 5 s
+au plus ; un fichier bloqué ou perdu ne la retient jamais plus longtemps. Contrôle ajouté au même test (7 contrôles).
+Rejoué sur OrangeHRM : 5 pages, 5 copies complètes (1,6 à 1,9 Mo).
+
+Troisième suite, même jour (signalé par le dev) : avec cette attente plus longue, le tableau de bord d'OrangeHRM
+manquait au parcours, et le clic « PIM » se rattachait à la page de connexion, où ce menu n'existe pas. Cause : un
+clic fait avant la fin de l'attente se rattachait à la dernière page copiée, quelle que soit son adresse, et la page
+quittée n'était jamais copiée. Corrections :
+
+- la barre dit « Capture de la page… Attendez la fin avant de cliquer » **dès l'arrivée** sur la page, et plus
+  seulement quand la copie commence ;
+- un clic de la personne fait avant la copie la déclenche tout de suite (seulement un vrai clic : OrangeHRM émet
+  lui-même des clics à son démarrage, et la copie partait alors vide) ;
+- un clic ne se rattache **jamais** à une page d'une autre adresse : il attend la copie de sa page, qui le porte ;
+- une page encore vide (aucun texte, presque aucun élément affiché) retient la copie, 5 s au plus : la copie
+  attend que l'application ait affiché quelque chose (`pageEmpty`, `lib/pendingScripts.ts`).
+
+Test : `e2e/html-attente-donnees.e2e.cjs`, 9 contrôles. Rejoué deux fois de suite sur OrangeHRM en Sandbox : 6 pages
+(connexion ×2, tableau de bord, liste, fiche, congés), toutes pleines (1,6 à 2,0 Mo), le tableau de bord porte le
+clic « PIM ». Le banc attend désormais, comme une personne qui suit la consigne, que la barre ait fini avant le
+geste suivant.
+
+Limite : si la personne clique sur un lien qui quitte la page avant la fin de la copie, sur un site réel la copie
+n'a pas toujours le temps de finir ; la page manque alors au parcours, mais le clic n'est plus rattaché à une
+mauvaise page.
+
+Décision du chef : on ne retient pas le clic et on ne le rejoue pas (on ne modifie pas le site capturé). En
+contrepartie, l'auteur le sait (textes UX : `docs/ux/specs/extension-page-non-copiee.md`) :
+
+- le service suit les documents de l'onglet capturé ; quand une page attendue est remplacée sans avoir été copiée,
+  la page suivante est copiée dans tous les cas et garde l'adresse courte de la page manquante (domaine et chemin,
+  sans paramètres, 48 caractères au plus) ;
+- la barre affiche à cette page une carte d'alerte, « La page précédente n'a pas été copiée », avec cette adresse,
+  jusqu'à « Compris » ;
+- l'écran de vérification le dit dans le bilan (« 1 page n'a pas été copiée ») et sur l'étape qui suit le manque
+  (« Une page manque juste avant », avec l'explication et l'adresse). Rien n'est bloqué.
+
+Test : `e2e/html-attente-donnees.e2e.cjs`, 13 contrôles.
+
+Faux positif corrigé au passage : sur la page de connexion d'OrangeHRM, « Forgot your password? » était flouté. Le
+bloc qui le précède ne contient que le bouton « Login », lu comme un libellé d'identifiant. Un bloc fait seulement
+de commandes n'est plus un libellé (`lib/scan.ts`).
+
+#### Écarts qui ne relèvent pas de l'extension (page vivante, côté lecteur)
+
+1. **Grafana** : au démarrage, l'application lit `/bootdata`. L'enregistrement contient bien cette réponse (386 Ko),
+   sous l'adresse `/bootdata`. À la relecture, l'application la redemande avec les réglages de l'adresse
+   (`/bootdata?from=now-6h&to=now&timezone=utc`) : l'adresse ne correspond plus, la demande sort, l'application
+   affiche son erreur. S'y ajoute une erreur « Illegal invocation » dans son code. Piste pour le lecteur : retrouver
+   une réponse par son chemin quand les réglages diffèrent.
+2. **Plausible** : les chiffres sont lus par des demandes d'écriture (`POST …/query`). Par conception, l'extension
+   n'enregistre que les lectures (`GET`), jamais le corps d'une écriture : 3 réponses gardées seulement, et
+   l'application plante sans ses chiffres. Limite de conception, à connaître pour les sites qui lisent en `POST`
+   (requêtes de tableau de bord, GraphQL). La changer demanderait une décision du chef (sécurité).
+3. **Sakai** : chaque page vivante montre le tableau de bord, pas la page copiée, et 145 demandes sortent (morceaux
+   de code chargés à la demande, réglage L23 éteint). Deux conséquences vues : les pages ne correspondent pas à
+   l'étape, et les noms affichés viennent du vrai site à la relecture, sans remplacement.
+4. **Ant Design Pro** : l'écran de chargement du site ne part jamais, sans erreur et sans demande sortie, même avec
+   les scripts à la demande allumés (10 morceaux gardés, 2 Mo). Cause non trouvée.
+
+Tant que la page vivante d'un site échoue ainsi, le visiteur voit l'erreur du site à la place de la copie fixe, qui
+est bonne. À arbitrer par le chef avec le dev : garder la copie fixe quand la page vivante affiche une erreur ou ne
+démarre pas.
+
+#### Autres constats, laissés tels quels
+
+- **Noms de produits floutés** (Sakai) : dans un tableau dont la colonne s'appelle « Name », les noms de produits
+  (« Bamboo Watch ») sont pris pour des noms de personnes : 503 « données personnelles » annoncées. L'écran de
+  vérification permet de les garder. Par prudence, je n'ai pas assoupli la détection : à arbitrer.
+- **Page de connexion d'OrangeHRM** : la copie fixe floute la ligne « Username : … » publiée par la démo ; la page
+  vivante l'affiche, car ce texte vient du code du site, que l'enregistrement ne réécrit pas.
+- **Poids** : 6 à 7 Mo par page sur Sakai et 3,7 à 5,9 Mo sur Grafana, contre 0,4 Mo sur Plausible. Cause non
+  cherchée.
+- **Nom d'étape** : un clic sur une ligne de liste sans texte propre donne « Cliquez ici » et une page nommée
+  « OrangeHRM (2) ».
+- **Position dans la page** : sur Plausible, la troisième page a été copiée alors que le site était descendu vers
+  le bas ; la relecture du banc la montre en haut. Non vérifié dans le lecteur réel.
+- **Geste du banc** : le sélecteur de période de Grafana n'a pas été trouvé (bouton absent de l'accueil). C'est le
+  scénario, pas l'extension.
+
+### Banc du 25 décembre (soir) : tableau de bord, boutique, documentation (captures d'écran et HTML)
+
+Trois sites publics jamais essayés, riches et de familles différentes, sans compte ni saisie : un tableau de bord
+d'administration React (shadcn-admin), une boutique de démonstration (Saleor) et un site de documentation
+(Docusaurus). Cinq gestes par site, en captures d'écran puis en copie HTML. Sites et gestes :
+`apps/extension/e2e/banc/vrais-sites-lot26.cjs`. Aucune image n'est dans le dépôt ; ce qui suit vient du rapport
+du banc et des images regardées dans la session.
+
+**Défaut trouvé, grave, corrigé (0.4.8).** En captures d'écran, sur les trois sites, le clic sur un lien de menu
+qui change l'adresse sans recharger la page ne donnait pas d'étape : menu « Tasks » du tableau de bord, fiche
+produit de la boutique, menu « Installation » de la documentation. 3 clics de navigation sur 3 perdus.
+
+- Cause : une régression de la 0.4.7 (construite, jamais transmise). Sur une page plus haute que la fenêtre, l'extension prend deux images :
+  celle de la fenêtre pendant l'appui, puis celle de la page entière 250 ms après. La vérification ajoutée en 0.4.7
+  (« l'onglet affiche-t-il encore la page du clic ? ») entourait les deux. L'adresse changeait pendant la
+  seconde, et toute l'étape était abandonnée, avec la carte « La page a changé avant l'image », à tort.
+- Les tests de la 0.4.7 ne l'ont pas vu : leurs pages tenaient dans la fenêtre, donc sans seconde image.
+- Correctif : la vérification ne porte que sur l'image de la fenêtre. L'image de la page entière peut manquer,
+  jamais l'étape (`lib/clickCapture.ts`, `shootView` et `shootFull` dans `lib/trackedTabs.ts`).
+- Test : `e2e/clic-navigation.e2e.cjs`, cas 7 (page longue, deux liens de menu), rouge avant, vert après.
+- Banc rejoué après le correctif : les trois clics sont capturés, chaque image montre la vue de départ.
+
+**Tableau site × mode, après le correctif.** « Gestes pris » : gestes qui ont donné une étape (captures
+d'écran) ou une page (HTML), sur les gestes que le banc a réussi à faire.
+
+| Site                          | Captures d'écran                                   | Copie HTML                                                                             |
+| ----------------------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Tableau de bord (shadcn)      | 3 gestes pris sur 3 faits ; envoi après vérification (3 zones à flouter) | 3 pages ; copie fixe fidèle à 99,3 % ; 10 données remplacées ; page vivante **vide** à la relecture |
+| Boutique (Saleor)             | 2 pris sur 2 faits ; envoi après vérification (1 zone) | 3 pages ; copie fixe fidèle à 100 % ; scripts gardés pour 2 pages sur 3 ; page vivante fidèle à 100 % |
+| Documentation (Docusaurus)    | 4 pris sur 4 faits ; aucune donnée, envoi automatique | 5 pages ; copie fixe fidèle à 100 % ; scripts gardés pour 3 pages sur 5 ; page vivante fidèle à 100 % |
+
+**Ce qui marche.**
+
+- Barre affichée sur les trois sites, dans les deux modes ; aucun message d'erreur ; tous les envois aboutissent.
+- Copies fixes : rendu identique au site (mise en page, images, graphiques SVG, bloc de code, menu latéral).
+- Copie HTML : un onglet ou un menu qui ne change pas d'écran n'ajoute pas de page (tri d'une colonne, catégorie
+  dépliée), un changement d'écran en ajoute une. Conforme à la règle « un nouvel écran = une étape ».
+- Documentation : l'essai de la pause passe (rien n'est capturé en pause, la capture reprend).
+
+**Ce qui casse ou gêne.**
+
+- **Page vivante vide sur le tableau de bord.** À la relecture, la version vivante de shadcn-admin n'affiche
+  rien : le site charge ses écrans par des fichiers de code demandés au moment du besoin, et le navigateur les
+  refuse depuis la démo (77 demandes sorties, erreurs de partage entre origines). C'est la limite connue des
+  scripts chargés à la demande (réglage L23, éteint dans le paquet). Le lecteur doit alors montrer la copie fixe
+  (règle de repli, `docs/ux/specs/vivant-repli.md`) ; ce banc ne joue pas le vrai lecteur, il ne le vérifie pas.
+- **Demandes vers le vrai site à la relecture vivante** : 48 pour la boutique, 234 pour la documentation (fichiers
+  de code du site). Les pages s'affichent bien, mais la démo dépend alors du site d'origine. Déjà relevé au
+  banc du 25 décembre (matin) ; rien de nouveau, rien de corrigé ici.
+- **Scripts gardés pour une partie des pages** (2 sur 3, 3 sur 5) : une donnée remplacée reste lisible dans le
+  code de la page, donc cette page s'affiche en copie fixe. C'est la règle de sécurité voulue. Sur la
+  documentation, 4 « données personnelles » sont repérées sur des pages qui n'en ont pas : de fausses détections
+  (voir plus bas).
+- **Captures d'écran, image prise pendant une animation** : sur le tableau de bord, l'image du clic sur l'onglet
+  montre un graphique encore vide (il se dessine à l'ouverture), et celle du menu de tri montre le menu à
+  moitié ouvert. L'image est prise à l'appui, par construction : pas un défaut de l'extension, mais l'auteur
+  doit laisser la page finir de s'animer avant de cliquer.
+
+**Second passage, gestes du banc corrigés (0.4.8).** Le premier passage n'avait pas pu faire six gestes sur
+quinze (élément introuvable par le script, ou recouvert par un menu resté ouvert). Après correction des gestes,
+treize sur quinze sont faits, dans les deux modes :
+
+- Tableau de bord, captures d'écran : 5 étapes sur 5 gestes (onglet, « Tasks », menu de tri, « Users », « Add
+  User »). L'image de « Add User » porte 32 zones à flouter (adresses e-mail et téléphones du tableau des
+  utilisateurs). Copie HTML : 5 pages, 53 données remplacées, copie fixe fidèle à 99,3 %.
+- Boutique, captures d'écran : 4 étapes sur 4 gestes faits (fiche produit, taille, « Add to bag », panier). Copie
+  HTML : 4 pages ; « Add to bag » n'ajoute pas de page (même écran), l'ouverture du panier en ajoute une.
+- Documentation : comme au premier passage (4 étapes, 5 pages).
+- Aucun clic perdu : chaque geste fait a donné une étape en captures d'écran.
+- Deux gestes restent non faits par le script : la catégorie « Sneakers » de la boutique (le panier ouvert la
+  recouvre) et « Configuration » de la documentation en captures d'écran (fait en HTML). Ce sont des limites du
+  script.
+
+Je n'ai pas regardé les images de ce second passage (panier, fenêtre « Add User ») : seuls les chiffres du
+rapport sont lus. Pas de mode Sandbox ni vidéo, pas de vrai lecteur.
+
+**Fausses détections sur la documentation.** Deux examinées, de type « Nom » : « Any JSX » (dans « Any
+JSX/TSX/MDX file… ») et « Using ESM » (titre d'encadré « Using ESM-only packages »). Cause : le motif « mot à
+majuscule suivi d'un mot tout en capitales » de `packages/core/src/pii.ts`, dont la liste de sigles ne contient
+ni JSX ni ESM. Ce fichier est hors du périmètre de l'extension : signalé au chef, non corrigé ici.

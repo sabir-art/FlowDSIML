@@ -84,7 +84,21 @@ async function capturer(s, clics, terminer) {
     await popup.fill('#password', 'x');
     await popup.click('button[form=login]');
   }
-  await popup.waitForSelector('#setup:not([hidden])');
+  // Échec isolé du 25/12 (accueil pas affiché en 30 s, jamais reproduit en 8 passages sous charge ni en 40
+  // connexions) : si l'attente échoue encore, le test dit ce que le popup affiche, puis échoue comme avant
+  await popup.waitForSelector('#setup:not([hidden])').catch(async (e) => {
+    const vu = await popup
+      .evaluate(() => ({
+        sections: [...document.querySelectorAll('section, #error, #connect-wait')]
+          .filter((x) => !x.hidden && x.getBoundingClientRect().height > 0)
+          .map((x) => x.id),
+        erreur: document.querySelector('#error-text')?.textContent.trim() ?? '',
+        texte: document.body.innerText.replace(/\s+/g, ' ').slice(0, 300),
+      }))
+      .catch((x) => ({ illisible: String(x) }));
+    console.log(`# accueil du popup pas affiché : ${JSON.stringify(vu)}`);
+    throw e;
+  });
   const tabId = await popup.evaluate(async (u) => (await chrome.tabs.query({ url: `${u}/*` }))[0].id, SITE);
   await popup.evaluate(
     (a) =>
@@ -269,7 +283,7 @@ const carte = (popup) =>
   }));
   ok(
     question.vue &&
-      /^Supprimer cette capture.\? Les 2 étapes non envoyées seront perdues\. Celle déjà dans la démo reste\. Supprimer les 2 étapes Annuler$/.test(
+      /^Supprimer cette capture.\? Les 2 étapes non envoyées seront perdues\. Celle déjà dans la démo reste\. Supprimer la capture Annuler$/.test(
         question.texte,
       ) &&
       question.focus === 'unsent-keep' &&

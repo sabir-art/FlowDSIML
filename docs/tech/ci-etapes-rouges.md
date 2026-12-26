@@ -392,6 +392,22 @@ quitté vide, montrait son erreur. Reproduit 7 fois sur 8 en cliquant dès l'app
 **Correctif (dev, 25/12).** `routeFocus.tsx` ne déplace plus le focus si la personne a déjà cliqué ou tapé sur le nouvel écran.
 Le test du quiz contient maintenant ce cas.
 
+## « Sécurité : capture gardée… » : `NOT OK - compte B : « Changer de compte »… avec le focus à l'ouverture` (main b86caece, 25/12)
+
+**Constat.** Extension 0.4.6. Après la connexion d'un second compte, la carte « Capture d'un autre compte » s'affiche bien, mais
+plus rien n'a le focus (`"focus":""`). Rouge à chaque passage de la CI sur `main` et sur `claude/dev-mvp`, vert à chaque passage en
+local, même en ralentissant le processeur 20 fois : **la cause exacte n'a pas été reproduite**.
+
+**Ce qui est établi.** L'accueil du popup se rend en plusieurs temps (espaces, carte, modes, page active), et peut se rendre deux
+fois de suite après une connexion. La carte ne posait le focus qu'une fois, au premier affichage ; un rendu suivant pouvait le
+faire perdre sans que rien ne le repose. Le test, lui, lisait le focus après un délai fixe de 800 ms.
+
+**Correctif (dev extension, 25/12).** Dans le popup (`entrypoints/popup/nonEnvoye.ts`, `accueil.ts`) : le focus de la carte est
+garanti. À la fin de chaque affichage de la carte et de chaque rendu de l'accueil, si la carte est à l'écran et que plus rien de
+visible n'a le focus, il revient sur son premier bouton. Dans le test : le délai fixe est remplacé par l'attente de la carte et de
+son focus (5 s au plus) ; le contrôle est le même, et il dit maintenant où se trouve le focus s'il manque.
+
+**À retenir.** Un focus posé « à l'ouverture » dans un écran qui se rend en plusieurs temps doit être revérifié à la fin du rendu.
 ## « Guide optionnel du Sandbox A8 (éditeur…) » : `NOT OK - axe plan avec le guide : color-contrast` (f524585c, 25/12)
 
 **Symptôme.** Une fois, part 5, sur la CI de branche. Les 27 autres contrôles passaient ; vert en local.
@@ -422,6 +438,35 @@ passe en quatre parts (tâche `e2e-lent`). Un échec n'y bloque pas la mise en l
   `page.brut.waitForFunction()`, `page.pause(ms)`. Les attentes ordinaires laisseraient passer cet état.
 - Le squelette d'une page porte souvent les mêmes classes que le contenu : attendre son départ avant de compter.
 - « Aucun élément » est vrai pendant un chargement : attendre le calme avant de vérifier une absence.
+
+## « Sécurité : capture gardée… » : `NOT OK - compte A reconnecté : il retrouve sa capture (Capture d'un autre compte…)` (main d87dc054, 25/12)
+
+**Cause : un défaut du popup, reproduit en local.** La carte « capture non envoyée » n'était jamais retirée à la déconnexion.
+Elle restait donc dans la page, avec le texte du compte précédent, jusqu'à ce que l'accueil du compte suivant la redessine.
+Entre les deux, le compte qui venait de se connecter voyait un instant une carte qui n'était pas la sienne (ici « Capture d'un
+autre compte » sur sa propre capture). Le test, qui attend seulement que la carte soit visible, lisait cet ancien texte sur une
+machine lente. C'est aussi ce qui expliquait le focus perdu du cas précédent : la carte « déjà là » ne reprenait pas le focus.
+
+**Correctif (dev extension, 25/12).** Dans le popup (`entrypoints/popup/nonEnvoye.ts`, `accueil.ts`) : hors session, la carte est
+retirée ; et une réponse demandée avant une déconnexion ou un autre rendu n'est plus jamais affichée après coup (seule la
+dernière demande compte). L'attente du test n'a pas changé ; un contrôle de plus vérifie que la carte n'est plus là sur l'écran de
+connexion (rouge avant le correctif).
+
+**À retenir.** Un élément qui dépend du compte connecté se retire à la déconnexion, il ne s'attend pas au rendu suivant.
+
+## « Capture sur plusieurs onglets… (L25-01) » : `NOT OK - annonce de l'onglet pour les lecteurs d'écran` (main cf279c2b, 25/12)
+
+**Constat.** Dans le nouvel onglet, la puce « Onglet 2 · Aide » est bonne, mais la zone lue par les lecteurs d'écran ne contient
+pas « Capture dans l'onglet 2 : Aide ». Les deux sont pourtant écrits au même instant par la barre : l'annonce a donc été
+remplacée ensuite. **Non reproduit en local**, même en retardant de 2,5 s la capture du clic qui ouvre l'onglet.
+
+**Ce qui est établi.** La barre n'avait qu'une zone d'annonce, où chaque nouvelle annonce effaçait la précédente ; et les annonces
+passant par `say()` étaient posées à l'image d'affichage suivante, qu'un onglet pas encore au premier plan ne produit pas. Une
+seconde annonce rapprochée (étape, cadre, étape manquée) pouvait donc effacer celle de l'onglet avant qu'elle soit lue.
+
+**Correctif (dev extension, 25/12).** Dans la barre (`entrypoints/recorder.content.ts`) : les annonces rapprochées (3 s) sont
+dites ensemble, la seconde n'efface plus la première, et le texte est posé tout de suite. Le test n'attend rien de plus ; il écrit
+maintenant ce que la zone contient, pour savoir quelle annonce a pris la place si l'étape redevient rouge.
 
 `bulle-precedent`, `presentateur-complet` et `onboarding-import` sont les seules étapes rouges de la
 CI de `main`. Leurs corrections existent sur `claude/dev-mvp` et ne sont pas encore intégrées. Tant

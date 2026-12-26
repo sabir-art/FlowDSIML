@@ -2,10 +2,16 @@ import { ownsCaptures } from '@/lib/unsent';
 import { markSending, markSent, markStopped } from '@/lib/liveFlow';
 import '@flowdsiml/ui/tokens.css';
 import '@/lib/fonts.css';
+import '@flowdsiml/ui/modal.css';
 import './style.css';
 import { browser } from 'wxt/browser';
 import { strings, tr } from '@/lib/i18n';
-import { sendFailure } from '@/lib/errorText';
+import { refusalKind, refusalText, sendFailure } from '@/lib/errorText';
+import { canMove, moveCapture, openReconnect, spaceName, watchReconnect } from '@/lib/sendRecover';
+import { openSpacePicker, otherSpaces, type OtherSpace } from '@/lib/spacePicker';
+import { htmlCaptureSetting } from '@/lib/popupData';
+import { loadHtmlPlan } from '@/lib/sendPlan';
+import { limitLeft, limitReached, limitText, stepLimit, stepsInDemo, stepsOver } from '@/lib/stepLimit';
 import { normUrl, reasonsOf, siteSummary } from '@/lib/linkedPages';
 import type { Series } from '@/lib/linkedSeries';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
@@ -21,6 +27,7 @@ import {
   EyeOff,
   FileX,
   Shield,
+  Table,
   Files,
   Info,
   LoaderCircle,
@@ -32,6 +39,7 @@ import {
   Trash2,
   TriangleAlert,
   UserRound,
+  X,
   type IconNode,
 } from 'lucide';
 import { h, icon } from '@/lib/dom';
@@ -41,6 +49,10 @@ import {
   type HtmlRemovedItem,
   type HtmlReviewGroup,
   intlLocale,
+  liveHolds,
+  stillHidden,
+  htmlCaptureVerdict,
+  parseHtmlCapture,
 } from '@flowdsiml/core';
 import { APP_URL } from '@/lib/config';
 import { htmlStore, type PendingHtmlPage } from '@/lib/htmlStore';
@@ -48,6 +60,8 @@ import { restorePii } from '@/lib/htmlKeep';
 import { applyWidgets } from '@/lib/htmlWidgets';
 import { sendHtml, type HtmlDemoKind, type SendPage } from '@/lib/htmlUpload';
 import { keptValues, pairsOf, readableText, redactLive } from '@/lib/liveCapture';
+import { blurredImage, maskedValues } from '@/lib/liveMasked';
+import { columnGroups, hasHeader } from '@/lib/piiColumns';
 import { fixedFrame } from '@/lib/liveFrames';
 import { rs } from '@/lib/reviewStrings';
 import { supabase } from '@/lib/supabase';
@@ -130,6 +144,10 @@ interface Row {
   tone: 'plain' | 'done' | 'kept' | 'warn';
   why: string;
   action?: { label: string; aria: string; run: () => void };
+  /** Seconde action, affichée avant la première (colonne en partie gardée : « Tout retirer », « Tout garder »). */
+  before?: { label: string; aria: string; run: () => void };
+  /** Ligne d'une colonne de tableau : ses valeurs une à une, dépliées par « Voir les n valeurs ». */
+  sub?: { see: string; hide: string; found: (k: number) => string; rows: Row[] };
 }
 
 const GROUP_ICON: Record<GroupKey, IconNode> = {
@@ -250,6 +268,8 @@ function itemRow(p: PendingHtmlPage, it: HtmlRemovedItem): Row {
           s.keepLinkTitle,
           fmt(s.keepLinkBody, { label: name, host: hostOf(it.href ?? '') || it.source }),
           s.keepLinkOk,
+          false,
+          ExternalLink,
         ).then((yes) => yes && keep());
       },
     };
@@ -265,9 +285,13 @@ function pageRow(p: PendingHtmlPage): Row {
     name: fmt(s.pageN, { n: pageNo(p), title }),
     mono: false,
     source: `${addressOf(p.url)} · ${size(p.bytes)}`,
-    status: p.tooBig ? s.status.heavy : s.status.ready,
-    tone: p.tooBig ? 'warn' : 'plain',
-    why: fmt(p.tooBig ? s.pageWhyHeavy : s.pageWhyReady, { title, size: size(p.bytes), max: MAX }),
+    // Une page manque juste avant celle-ci (quittée avant la fin de sa copie) : dit ici, sans rien bloquer
+    status: p.tooBig ? s.status.heavy : p.skippedBefore ? s.status.missingBefore : s.status.ready,
+    tone: p.tooBig || p.skippedBefore ? 'warn' : 'plain',
+    why:
+      !p.tooBig && p.skippedBefore
+        ? `${s.pageWhyMissingBefore} ${fmt(s.pageMissingAddress, { address: p.skippedBefore })}`
+        : fmt(p.tooBig ? s.pageWhyHeavy : s.pageWhyReady, { title, size: size(p.bytes), max: MAX }),
     action: {
       label: s.remove,
       aria: fmt(s.removeOf, { name: title }),
@@ -348,7 +372,88 @@ const itemsOf = (p: PendingHtmlPage, g: ReviewGroup) =>
 function rowsOf(g: GroupKey): Row[] {
   if (g === 'pages') return active().map(pageRow);
   if (g === 'responses') return responseRows();
+  if (g === 'pii') return piiRows();
   return active().flatMap((p) => itemsOf(p, g).map((it) => itemRow(p, it)));
+}
+
+// ---------- Données personnelles : une ligne par colonne de tableau (spec vivant-repli §6) ----------
+/**
+ * Au-delà de 20 valeurs d'une même colonne de tableau, une seule ligne les présente, avec « Tout garder » ou
+ * « Tout retirer » ; les autres données gardent leur ligne. Par défaut tout reste remplacé. La détection et
+ * l'envoi ne changent pas : la ligne agit sur les mêmes choix (`kept`) que les lignes une à une.
+ */
+function piiRows(): Row[] {
+  const all = active().flatMap((p) =>
+    itemsOf(p, 'pii').map((it) => ({
+      p,
+      it,
+      key: keyOf(p, it),
+      // Seules les valeurs qu'on peut garder (texte d'origine mis de côté) entrent dans une ligne de colonne
+      column: p.piiOriginals?.[it.id] ? p.piiColumns?.[it.id] : undefined,
+    })),
+  );
+  const groups = columnGroups(all);
+  const grouped = new Set([...groups.values()].flat());
+  const byKey = new Map(all.map((x) => [x.key, x]));
+  const rows: Row[] = [];
+  for (const [column, keys] of groups) {
+    const key = `col:${column}`;
+    const n = nb(keys.length);
+    const name = hasHeader(column) ? fmt(s.columnRow, { n, column }) : fmt(s.columnRowNoHead, { n });
+    const keptN = keys.filter((k) => kept.has(k)).length;
+    const pagesN = new Set(keys.map((k) => k.split(':')[0])).size;
+    const every = keptN === keys.length;
+    const setAll = (on: boolean) => {
+      for (const k of keys) {
+        if (on) kept.add(k);
+        else kept.delete(k);
+      }
+      refresh('pii', key);
+    };
+    const removeAll = {
+      label: s.columnRemoveAll,
+      aria: fmt(s.columnRemoveAllOf, { name }),
+      run: () => setAll(false),
+    };
+    const keepAll = {
+      label: s.columnKeepAll,
+      aria: fmt(s.columnKeepAllOf, { name }),
+      // Des centaines de données possibles publiées d'un clic : confirmation (MODAL-01) ; retirer n'en demande pas
+      run: () =>
+        void ask(
+          fmt(s.columnAskTitle, { n }),
+          s.columnAskBody,
+          fmt(s.columnAskOk, { n }),
+          false,
+          TriangleAlert,
+        ).then((yes) => yes && setAll(true)),
+    };
+    rows.push({
+      key,
+      icon: Table,
+      name,
+      mono: false,
+      source: pagesN === 1 ? s.columnOnePage : fmt(s.columnPages, { n: pagesN }),
+      status: every
+        ? s.columnKept
+        : keptN
+          ? fmt(keptN === 1 ? s.columnPart_one : s.columnPart_other, { k: nb(keptN), n })
+          : s.columnReplaced,
+      tone: keptN ? 'kept' : 'plain',
+      why: s.columnWhy,
+      // VR-10a : « Tout garder » tant qu'il reste une valeur remplacée, « Tout retirer » dès qu'une valeur est
+      // gardée ; en partie gardée, les deux, « Tout retirer » d'abord
+      action: every ? removeAll : keepAll,
+      ...(keptN && !every ? { before: removeAll } : {}),
+      sub: {
+        see: fmt(s.columnSee, { n }),
+        hide: fmt(s.columnHide, { n }),
+        found: (k) => fmt(k === 1 ? s.columnFound_one : s.columnFound_other, { k: nb(k), n }),
+        rows: keys.map((k) => itemRow(byKey.get(k)!.p, byKey.get(k)!.it)),
+      },
+    });
+  }
+  return [...rows, ...all.filter((x) => !grouped.has(x.key)).map((x) => itemRow(x.p, x.it))];
 }
 /** r083 : grands nombres groupés par une espace fine insécable (« 1 204 »). */
 const nb = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
@@ -384,7 +489,13 @@ function stateOf(g: GroupKey): string {
     // Pages liées B : « Prêtes à l'envoi · dont k ajoutées depuis « Autres pages » »
     const k = linkedAdded();
     const ready = k ? `${s.pagesReady} · ${tr('rvCopiedFrom', { k })}` : s.pagesReady;
-    return heavy ? plural(s.pagesHeavy_one, s.pagesHeavy_other, heavy) : ready;
+    // Pages quittées avant la fin de leur copie : le parcours a un trou, le bilan le dit
+    const missing = active().filter((p) => p.skippedBefore).length;
+    const said = [
+      ...(heavy ? [plural(s.pagesHeavy_one, s.pagesHeavy_other, heavy)] : []),
+      ...(missing ? [plural(s.pagesMissing_one, s.pagesMissing_other, missing)] : []),
+    ];
+    return said.length ? said.join(' · ') : ready;
   }
   // r083 : page vivante, un encadré remplace le contenu d'un autre site
   if (g === 'frames' && liveOn()) return s.live.framesState;
@@ -403,6 +514,8 @@ interface GroupView {
   limit: number;
   /** Lignes dont le « Pourquoi ? » est déplié */
   whyRows: Set<string>;
+  /** Lignes de colonne dont les valeurs sont dépliées */
+  subRows: Set<string>;
 }
 const views = new Map<GroupKey, GroupView>();
 
@@ -428,10 +541,17 @@ function renderRows(v: GroupView) {
   if (!list || !foot) return;
   const all = rowsOf(v.key);
   const q = v.query.trim().toLowerCase();
-  const found = q ? all.filter((r) => `${r.name} ${r.source}`.toLowerCase().includes(q)) : all;
+  const hit = (r: Row) => `${r.name} ${r.source}`.toLowerCase().includes(q);
+  // VR-10b : le filtre cherche aussi dans les colonnes repliées ; une colonne où il trouve se déplie sur ses
+  // seules valeurs trouvées
+  const inside = new Map<string, Row[]>();
+  if (q) for (const r of all) if (r.sub) inside.set(r.key, r.sub.rows.filter(hit));
+  const found = q ? all.filter((r) => hit(r) || (inside.get(r.key)?.length ?? 0) > 0) : all;
   const shown = found.slice(0, v.limit);
   const kids: HTMLElement[] = [];
-  for (const row of shown) {
+  /** Une ligne et, s'il est déplié, son « Pourquoi ? ». `nested` : valeur d'une colonne dépliée. */
+  const build = (row: Row, nested = false): HTMLElement[] => {
+    const out: HTMLElement[] = [];
     const whyId = `why-${v.key}-${row.key.replace(/\W/g, '-')}`;
     const open = v.whyRows.has(row.key);
     const why = h(
@@ -454,11 +574,39 @@ function renderRows(v: GroupView) {
       focusKey(`why:${row.key}`);
     });
     const name = h(row.mono ? 'code' : 'b', {}, row.name);
+    const tx = h('div', { class: 'tx' }, name, h('span', { class: 'mu' }, row.source));
+    // Ligne d'une colonne : « Voir les n valeurs » déplie ses valeurs une à une
+    const subId = `sub-${row.key.replace(/\W/g, '-')}`;
+    const matched = row.sub ? (inside.get(row.key) ?? []) : [];
+    const subOpen = !!row.sub && (matched.length > 0 || v.subRows.has(row.key));
+    if (row.sub && matched.length)
+      tx.append(h('span', { class: 'mu col-found' }, row.sub.found(matched.length)));
+    else if (row.sub) {
+      const see = h(
+        'button',
+        {
+          type: 'button',
+          class: 'col-see',
+          'aria-expanded': String(subOpen),
+          'aria-controls': subId,
+          'data-key': `sub:${row.key}`,
+        },
+        icon(subOpen ? ChevronUp : ChevronDown),
+        subOpen ? row.sub.hide : row.sub.see,
+      );
+      see.addEventListener('click', () => {
+        if (subOpen) v.subRows.delete(row.key);
+        else v.subRows.add(row.key);
+        renderRows(v);
+        focusKey(`sub:${row.key}`);
+      });
+      tx.append(see);
+    }
     const el = h(
       'li',
-      { class: `el2 gr${row.thumb ? ' pgr' : ''}` },
+      { class: `el2 gr${row.thumb ? ' pgr' : ''}${nested ? ' col-val' : ''}` },
       row.thumb ? thumb(row.thumb) : h('span', { class: 'gi', 'aria-hidden': 'true' }, icon(row.icon)),
-      h('div', { class: 'tx' }, name, h('span', { class: 'mu' }, row.source)),
+      tx,
       chip(row),
       why,
     );
@@ -469,11 +617,34 @@ function renderRows(v: GroupView) {
         row.action.label,
       );
       act.addEventListener('click', row.action.run);
-      el.append(act);
+      if (row.before) {
+        const first = h(
+          'button',
+          { type: 'button', class: 'bt ac2', 'aria-label': row.before.aria, 'data-key': `act0:${row.key}` },
+          row.before.label,
+        );
+        first.addEventListener('click', row.before.run);
+        el.classList.add('gr-two');
+        el.append(h('span', { class: 'col-acts' }, first, act));
+      } else el.append(act);
     }
-    kids.push(el);
-    if (open) kids.push(h('li', { class: 'why row-why', id: whyId }, icon(Info), h('p', {}, row.why)));
-  }
+    out.push(el);
+    if (open) out.push(h('li', { class: 'why row-why', id: whyId }, icon(Info), h('p', {}, row.why)));
+    if (row.sub && subOpen)
+      out.push(
+        h(
+          'li',
+          { class: 'col-sub', id: subId },
+          h(
+            'ul',
+            { class: 'col-rows', role: 'list' },
+            ...(matched.length ? matched : row.sub.rows).flatMap((r) => build(r, true)),
+          ),
+        ),
+      );
+    return out;
+  };
+  for (const row of shown) kids.push(...build(row));
   if (!found.length) kids.push(h('li', { class: 'none mu' }, s.noMatch));
   list.replaceChildren(...kids);
   foot.replaceChildren();
@@ -604,7 +775,10 @@ function focusKey(key: string) {
 // ---------- Bilan ----------
 function renderSummary() {
   $('intro').textContent = liveOn() ? s.live.intro : s.intro;
-  if (liveOn()) return renderLiveSummary();
+  if (liveOn()) {
+    scheduleLiveKept();
+    return renderLiveSummary();
+  }
   // La tuile compte les scripts seuls ; les éléments ajoutés par un script sont nommés à part dans la note
   const pageOnly = countOf('pageScripts');
   const scripts = pageOnly + countOf('trackingScripts');
@@ -644,6 +818,29 @@ function renderSummary() {
  * r083 (spec ext-038-retours) : trois cases, chacune un chiffre, un nom simple et une ligne d'explication (pages
  * copiées, scripts gardés et rejoués, données personnelles remplacées dans les copies et les réponses). Pas de note.
  */
+/**
+ * Pages qui partiront avec leur version vivante, sur celles qui en ont une, et leurs scripts. Le calcul est celui
+ * de l'envoi (`toSend`), lourd sur une grosse capture : il est fait un instant après l'affichage et après chaque
+ * « Garder » ou « Retirer », jamais pendant.
+ */
+let liveKept: { pages: number; total: number; scripts: number } | null = null;
+let liveKeptTimer: ReturnType<typeof setTimeout> | undefined;
+function scheduleLiveKept() {
+  clearTimeout(liveKeptTimer);
+  liveKeptTimer = setTimeout(() => {
+    if (sent || !liveOn()) return;
+    const going = toSend().filter((p) => p.liveSend);
+    const next = {
+      pages: going.length,
+      total: livePages().length,
+      scripts: going.reduce((n, p) => n + p.liveSend!.scripts.length, 0),
+    };
+    const changed = JSON.stringify(next) !== JSON.stringify(liveKept);
+    liveKept = next;
+    if (changed) renderLiveSummary();
+  }, 300);
+}
+
 function renderLiveSummary() {
   // Décision UX du 20/12 : le chiffre ne compte que ce qui est visible dans les pages copiées. Les valeurs
   // remplacées dans les données chargées par la page (souvent des noms de catalogue) sont dites à part,
@@ -663,16 +860,33 @@ function renderLiveSummary() {
       ),
       h('dd', { class: 'xs-d' }, n === 1 ? dOne : dOther),
     );
+  // Version vivante gardée pour une partie des pages seulement, ou pour aucune : la ligne le dit
+  const partD =
+    !liveKept?.pages || !liveKept.scripts
+      ? L.tileScriptsNoneD
+      : fmt(liveKept.pages === 1 ? L.tileScriptsPartD_one : L.tileScriptsPartD_other, {
+          kept: liveKept.scripts === 1 ? L.tileScriptsKept_one : L.tileScriptsKept_other,
+          k: liveKept.pages,
+          n: liveKept.total,
+        });
+  // Tant que le calcul n'est pas fait, la case garde sa place mais ne dit rien (ni à l'écran ni aux lecteurs
+  // d'écran) : pas de texte provisoire qui pourrait être faux. Ensuite : aucune page vivante ou aucun script,
+  // une partie des pages, ou toutes (texte habituel).
+  const usual = (n: number) =>
+    tile(n, L.tileScripts_one, L.tileScripts_other, L.tileScriptsD_one, L.tileScriptsD_other);
+  let scriptsTile: HTMLElement;
+  if (!liveKept) {
+    scriptsTile = usual(liveScriptsCount());
+    scriptsTile.classList.add('xs--wait');
+    scriptsTile.setAttribute('aria-hidden', 'true');
+  } else if (!liveKept.pages || !liveKept.scripts || liveKept.pages < liveKept.total)
+    scriptsTile = tile(liveKept.scripts, L.tileScripts_one, L.tileScripts_other, partD, partD);
+  else scriptsTile = usual(liveKept.scripts);
   $('sumbar').classList.add('sumbar--3');
   $('sumbar').replaceChildren(
     tile(active().length, L.tilePages_one, L.tilePages_other, L.tilePagesD_one, L.tilePagesD_other),
-    tile(
-      liveScriptsCount(),
-      L.tileScripts_one,
-      L.tileScripts_other,
-      L.tileScriptsD_one,
-      L.tileScriptsD_other,
-    ),
+    // Pages qui garderont vraiment leur version vivante à l'envoi (calcul différé : `liveKept`)
+    scriptsTile,
     tile(replaced, L.tilePii_one, L.tilePii_other, L.tilePiiD_one, L.tilePiiD_other),
   );
   $('note').hidden = true;
@@ -791,6 +1005,7 @@ function renderAll() {
         query: '',
         limit: PAGE_SIZE,
         whyRows: new Set(),
+        subRows: new Set(),
       };
       views.set(g, v);
     }
@@ -801,7 +1016,9 @@ function renderAll() {
   const na = notAddedSection();
   if (na) kids.splice(kids.indexOf(views.get('pages')?.root as HTMLElement) + 1, 0, na);
   $('groups').replaceChildren(...kids);
-  $<HTMLButtonElement>('send').disabled = sent || !active().some((p) => !p.tooBig);
+  syncLimit();
+  $<HTMLButtonElement>('send').disabled =
+    sent || waitingSpace || overLimit || !active().some((p) => !p.tooBig);
 }
 
 /** Après « Garder » ou « Retirer » : le groupe et le bilan, le focus reste sur le bouton de la ligne. */
@@ -813,11 +1030,27 @@ function refresh(g: GroupKey, key: string) {
 }
 
 // ---------- Fenêtre de confirmation ----------
-function ask(title: string, body: string, ok: string, danger = false): Promise<boolean> {
+/**
+ * Confirmation au gabarit MODAL-01 (docs/ux/composants.md §19, classes `fd-modal` du système de design) : tuile
+ * d'icône, titre, Fermer ; corps ; pied teinté, « Annuler » puis l'action. Focus sur « Annuler », piégé dans la
+ * fenêtre ; Échap, Fermer ou le voile annulent et rendent le focus au bouton d'origine.
+ */
+function ask(
+  title: string,
+  body: string,
+  ok: string,
+  danger = false,
+  tile: IconNode = danger ? Trash2 : CircleQuestionMark,
+): Promise<boolean> {
   const dlg = $<HTMLDialogElement>('dlg');
+  dlg.classList.toggle('fd-modal--danger', danger);
+  $('dlg-ic').replaceChildren(icon(tile, 18));
   $('dlg-t').textContent = title;
   $('dlg-b').textContent = body;
   $('dlg-no').textContent = s.cancel;
+  const close = $('dlg-x');
+  close.setAttribute('aria-label', s.dialogClose);
+  close.replaceChildren(icon(X, 18));
   const yes = $('dlg-ok');
   yes.textContent = ok;
   yes.className = danger ? 'bt pr is-danger' : 'bt pr';
@@ -827,6 +1060,7 @@ function ask(title: string, body: string, ok: string, danger = false): Promise<b
       dlg.removeEventListener('close', onClose);
       yes.onclick = null;
       $('dlg-no').onclick = null;
+      close.onclick = null;
       if (dlg.open) dlg.close();
       back?.focus();
       resolve(v);
@@ -835,6 +1069,7 @@ function ask(title: string, body: string, ok: string, danger = false): Promise<b
     dlg.addEventListener('close', onClose);
     yes.onclick = () => done(true);
     $('dlg-no').onclick = () => done(false);
+    close.onclick = () => done(false);
     dlg.showModal();
     $('dlg-no').focus();
   });
@@ -872,10 +1107,47 @@ function removePage(p: PendingHtmlPage) {
   else $('main').focus();
 }
 
-function alertMsg(msg: string | null) {
-  $('alert').textContent = msg ?? '';
-  $('alert').hidden = !msg;
+/**
+ * Bandeau du haut. `act` : bouton d'action à la suite du texte (« Se reconnecter ») ; `info` : un fait, pas une
+ * erreur (« Vous êtes reconnecté. »), annoncé sans urgence.
+ */
+function alertMsg(msg: string | null, o: { act?: { label: string; run: () => void }; info?: boolean } = {}) {
+  const box = $('alert');
+  box.replaceChildren(msg ?? '');
+  if (msg && o.act) {
+    const b = h('button', { type: 'button', class: 'bt' }, o.act.label);
+    b.addEventListener('click', o.act.run);
+    box.append(b);
+  }
+  box.classList.toggle('is-info', !!o.info);
+  box.setAttribute('role', o.info ? 'status' : 'alert');
+  box.hidden = !msg;
 }
+/** D2 : arrête l'attente du retour de la personne, après « Se reconnecter ». */
+let stopBack: () => void = () => undefined;
+// ===== D4 : limite d'étapes par démo de l'offre, connue avant l'envoi (lib/stepLimit.ts) =====
+let limitMax: number | null = null;
+/** Étapes déjà dans la démo visée par un ajout. */
+let limitExisting = 0;
+let overLimit = false;
+/** Bandeau et compteur selon le dépassement ; à chaque page retirée ou remise, le compte se met à jour. */
+function syncLimit() {
+  const adding = active().length;
+  const over = stepsOver(limitMax, limitExisting, adding);
+  overLimit = over > 0;
+  $('limit').hidden = !over;
+  $('limit').textContent = over && limitMax !== null ? limitText(limitMax, limitExisting, adding) : '';
+  $('limit-left').textContent = over ? limitLeft(over) : '';
+  if (over) $('send').setAttribute('aria-describedby', 'limit');
+  else if ($('send').getAttribute('aria-describedby') === 'limit')
+    $('send').removeAttribute('aria-describedby');
+}
+
+/**
+ * D3 et EC-01 : « Envoyer » attend le choix d'un autre espace, ou le retour de la connexion (un nouveau rendu de
+ * la liste ne le réactive pas).
+ */
+let waitingSpace = false;
 
 // ---------- Type ----------
 let kind: HtmlDemoKind = 'guided';
@@ -938,31 +1210,58 @@ function toSend(): SendPage[] {
   const readable = active()
     .map((x) => readableText(x.html))
     .join(' ');
+  // Valeurs masquées de TOUTE la capture (hors valeurs gardées sur leur page). Le lecteur réunit les réponses et
+  // le code de toutes les pages d'une démo : chaque enregistrement est donc réécrit avec ces valeurs, pas
+  // seulement avec celles de sa page, puis vérifié (lib/liveMasked.ts)
+  const keptOf = (p: PendingHtmlPage) =>
+    (p.removed ?? []).filter((it) => it.group === 'pii' && kept.has(keyOf(p, it))).map((it) => it.id);
+  const masked = maskedValues(active().map((p) => ({ piiOriginals: p.piiOriginals, kept: keptOf(p) })));
+  const seenPair = new Set<string>();
+  const allPairs = active()
+    .flatMap((p) => pairsOf(p.piiOriginals, new Set(keptOf(p))))
+    .filter(([o]) => !seenPair.has(o) && !!seenPair.add(o))
+    // Les plus longues d'abord : « Camille Durand » avant « Durand »
+    .sort((a, b) => b[0].length - a[0].length);
+  // Copie fixe de chaque page telle qu'elle sera envoyée : données gardées rétablies, tous les masquages appliqués
+  const fixed = new Map(
+    active()
+      .filter((p) => !p.tooBig)
+      .map((p) => {
+        const mine = (p.removed ?? []).filter((it) => kept.has(keyOf(p, it)));
+        const pii = mine.filter((it) => it.group === 'pii').map((it) => it.id);
+        // Éléments ajoutés par un script, gardés dans la copie fixe ; D16 : sur une page vivante, ils
+        // réapparaissent d'eux-mêmes à la lecture et sont retirés de la copie fixe
+        const widgets = (p.live ? [] : mine.filter((it) => it.reason === 'widgetThirdParty')).map(
+          (it) => it.id,
+        );
+        const restoredPii = restorePii(p.html, p.piiOriginals, pii);
+        // Lot B : ajouts de scripts tiers retirés, sauf ceux gardés
+        return [
+          p,
+          { mine, pii, restored: restoredPii.restored, html: applyWidgets(restoredPii.html, widgets) },
+        ];
+      }),
+  );
+  // Règle commune avec la publication (packages/core, décision du chef du 25/12) : une valeur lisible en clair
+  // dans l'une des copies fixes est déjà montrée au visiteur ; elle ne coupe pas la page vivante des autres pages
+  // et n'y est pas réécrite. La page où elle est masquée, elle, est toujours vérifiée avec ses propres valeurs.
+  const protect = stillHidden(
+    masked,
+    [...fixed.values()].map((f) => f.html),
+  );
   return active()
     .filter((p) => !p.tooBig)
     .map((p) => {
-      const mine = (p.removed ?? []).filter((it) => kept.has(keyOf(p, it)));
-      const pii = mine.filter((it) => it.group === 'pii').map((it) => it.id);
-      // Éléments ajoutés par un script, gardés dans la copie fixe ; D16 : sur une page vivante, ils
-      // réapparaissent d'eux-mêmes à la lecture et sont retirés de la copie fixe
-      const widgets = (p.live ? [] : mine.filter((it) => it.reason === 'widgetThirdParty')).map(
-        (it) => it.id,
-      );
-      const restoredPii = restorePii(p.html, p.piiOriginals, pii);
-      const restored = restoredPii.restored;
-      // Lot B : ajouts de scripts tiers retirés, sauf ceux gardés
-      const html = applyWidgets(restoredPii.html, widgets);
-      const { piiOriginals: _local, live: raw, ...page } = p;
+      const { mine, pii, restored, html } = fixed.get(p)!;
+      const own = new Set(maskedValues([{ piiOriginals: p.piiOriginals, kept: pii }]));
+      const guarded = new Set([...protect, ...own]);
+      const pairs = allPairs.filter(([o]) => guarded.has(o.trim()));
+      const { piiOriginals: _local, piiColumns: _columns, live: raw, ...page } = p;
       // Enregistrement vivant (D16 : toute capture, guidée comprise) : mêmes valeurs neutres que la copie, sauf
       // les données gardées ; tous les scripts gardés (le lecteur les exécute tous)
       const liveSend = raw
         ? (() => {
-            const r = redactLive(
-              raw,
-              pairsOf(p.piiOriginals, new Set(pii)),
-              readable,
-              keptValues(p.piiOriginals, new Set(pii)),
-            );
+            const r = redactLive(raw, pairs, readable, keptValues(p.piiOriginals, new Set(pii)));
             const part = (x: typeof r) => ({
               html: x.html,
               scripts: x.scripts.map((sc) => ({ ...sc, keep: true })),
@@ -978,14 +1277,7 @@ function toSend(): SendPage[] {
               const fixed = fixedFrame(html, f.box, f.css);
               const live =
                 f.live && f.url
-                  ? part(
-                      redactLive(
-                        f.live,
-                        pairsOf(p.piiOriginals, new Set(pii)),
-                        readable,
-                        keptValues(p.piiOriginals, new Set(pii)),
-                      ),
-                    )
+                  ? part(redactLive(f.live, pairs, readable, keptValues(p.piiOriginals, new Set(pii))))
                   : null;
               if (!live && !fixed) return [];
               return [
@@ -1001,9 +1293,14 @@ function toSend(): SendPage[] {
             return { url: r.url, ...part(r), ...(raw.frames ? { frames } : {}) };
           })()
         : undefined;
+      // Une valeur masquée reste lisible dans l'enregistrement (code du site, autre page), ou une image est
+      // floutée : il ne part pas, le lecteur montrera la copie fixe de cette page (lib/liveMasked.ts)
+      const skip =
+        !!liveSend && (blurredImage(html) || liveHolds(JSON.stringify(liveSend), guarded) !== null);
       return {
         ...page,
-        liveSend,
+        liveSend: skip ? undefined : liveSend,
+        ...(skip ? { liveSkip: 'masked' as const } : {}),
         html,
         security: { ...p.security, piiReplaced: Math.max(0, (p.security?.piiReplaced ?? 0) - restored) },
         keepLinks: mine
@@ -1049,6 +1346,60 @@ async function main() {
     $('sumbar').hidden = true;
     return;
   }
+
+  /** D4 : limite de l'espace visé, et étapes de la démo complétée. Illisible : aucun contrôle ici. */
+  const loadLimit = async () => {
+    limitMax = await stepLimit(target.workspaceId);
+    const demo = target.addTo?.demoId ?? target.appendTo ?? null;
+    limitExisting = limitMax !== null && demo ? await stepsInDemo(demo) : 0;
+    renderAll();
+  };
+  void loadLimit();
+
+  /**
+   * D3 : « Envoyer » attend le choix d'un autre espace. `text` : le refus, ou la règle « Captures HTML » de
+   * l'espace choisi quand elle interdit cette capture. L'espace choisi, l'écran dit où la démo sera créée.
+   */
+  const pickSpace = (text: string, others: OtherSpace[]) => {
+    waitingSpace = true;
+    send.disabled = true;
+    send.setAttribute('aria-describedby', 'alert');
+    alertMsg(text, {
+      act: {
+        label: strings.sendPickSpace,
+        run: () =>
+          openSpacePicker($('alert').querySelector('button')!, others, (space) => {
+            void (async () => {
+              // Règle « Captures HTML » de l'espace choisi, comme au popup : dite avant l'envoi
+              const rule = parseHtmlCapture(await htmlCaptureSetting(space.id));
+              const refused = pages
+                .map((p) => ({ host: hostOf(p.url), verdict: htmlCaptureVerdict(rule, hostOf(p.url)) }))
+                .find((v) => v.verdict !== 'ok');
+              if (refused) {
+                const rest = others.filter((w) => w.id !== space.id);
+                const what = (
+                  refused.verdict === 'disabled' ? strings.sendHtmlOffSpace : strings.sendHtmlOffDomain
+                )
+                  .replace('{space}', space.name)
+                  .replace('{domain}', refused.host);
+                // « Choisissez un autre espace. » seulement s'il en existe un autre
+                const why = `${what} ${rest.length ? strings.sendHtmlOffPick : strings.sendHtmlOffAsk}`;
+                return rest.length ? pickSpace(why, rest) : alertMsg(why);
+              }
+              await moveCapture('html', space.id);
+              target.workspaceId = space.id;
+              target.folderId = null;
+              void loadLimit();
+              alertMsg(strings.sendMoved.replace('{space}', space.name), { info: true });
+              send.textContent = strings.sendInSpace.replace('{space}', space.name);
+              waitingSpace = false;
+              send.removeAttribute('aria-describedby');
+              send.disabled = false;
+            })();
+          }),
+      },
+    });
+  };
 
   // Titre : celui donné au départ, sinon « Capture du 23 nov. 2026 »
   const given = target.title && target.title !== 'Nouvelle démo' ? target.title : '';
@@ -1172,6 +1523,7 @@ async function main() {
     busy(true);
     hideToast();
     alertMsg(null);
+    stopBack();
     try {
       // r013 : l'app qui montre la capture sait que l'envoi est en cours, coupé, ou fini
       await markSending();
@@ -1248,7 +1600,47 @@ async function main() {
       await markStopped();
       busy(false);
       $('progress').textContent = '';
-      alertMsg(sendFailure(err, s.sendError, !!target.appendTo));
+      // Refus que réessayer ne règle pas (session, droits, limite, poids) : sa cause, les captures restent.
+      // D2 : session expirée, « Se reconnecter » ouvre la connexion ; au retour, l'écran propose de reprendre.
+      // D6 : panne du serveur, réessayer peut marcher : le bouton le dit
+      const offline = navigator.onLine === false;
+      const kind = offline ? null : refusalKind(err);
+      // D3 : droits retirés sur l'espace d'une nouvelle démo pas encore créée : elle peut aller dans un autre
+      const movable = kind === 'forbidden' && !target.appendTo && !target.addTo && (await canMove('html'));
+      const others = movable ? await otherSpaces(target.workspaceId) : [];
+      const space = await spaceName(target.workspaceId);
+      // D4, refus en cours d'envoi : ce qui est déjà dans la démo, ce qui reste ici, et « Ouvrir la démo »
+      const plan = kind === 'planSteps' ? await loadHtmlPlan(batch.map((p) => p.order)) : null;
+      const arrived = plan?.done.length ?? 0;
+      const text = others.length
+        ? refusalText('forbidden', space, false)
+        : arrived > 0
+          ? limitReached(arrived, batch.length)
+          : sendFailure(err, strings.sendServer, !!target.appendTo, space);
+      send.textContent = text === strings.sendServer ? strings.sendRetry : s.send;
+      if (kind === 'session') {
+        alertMsg(text, { act: { label: strings.sendReconnect, run: () => void openReconnect() } });
+        // EC-01 : l'envoi échouerait à coup sûr ; inactif, avec la raison, jusqu'au retour de la connexion
+        waitingSpace = true;
+        send.disabled = true;
+        send.setAttribute('aria-describedby', 'alert');
+        stopBack = watchReconnect(() => {
+          alertMsg(strings.sendReconnected, { info: true });
+          send.textContent = strings.sendResume;
+          waitingSpace = false;
+          send.removeAttribute('aria-describedby');
+          send.disabled = false;
+        });
+      } else if (others.length) pickSpace(text, others);
+      else if (arrived > 0 && plan)
+        alertMsg(text, {
+          act: {
+            label: strings.limitOpenDemo,
+            run: () =>
+              void browser.tabs.create({ url: `${APP_URL.replace(/\/$/, '')}/#/demos/${plan.demoId}/edit` }),
+          },
+        });
+      else alertMsg(text);
     }
   });
 

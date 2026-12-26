@@ -8,7 +8,7 @@ import type { ClickPayload } from '@/lib/messages';
 import { pending } from '@/lib/pending';
 import { getState, setState } from '@/lib/recordingState';
 import { supabase } from '@/lib/supabase';
-import { shoot, tracked } from '@/lib/trackedTabs';
+import { shootFull, shootView, tracked } from '@/lib/trackedTabs';
 
 /** L60 §2 : miniature de la carte « Étape n capturée » (144 × 90, 2× la taille affichée). */
 async function thumbOf(bitmap: ImageBitmap): Promise<string> {
@@ -52,6 +52,31 @@ async function draftStep(id: string, n: number, tabId: number, msg: ClickPayload
   }
 }
 
+/** Au-delà, une capture encore en file d'attente est abandonnée : l'écran n'est plus celui du clic. */
+const STALE_MS = 2500;
+/** Même page, à l'ancre près (un lien vers une ancre ne change pas de page). */
+const samePage = (a: string | undefined, b: string) => (a ?? '').split('#')[0] === b.split('#')[0];
+/** L'onglet affiche-t-il encore la page où le clic a eu lieu ? (adresse lue par Chrome : elle change à l'arrivée) */
+const stillOn = (tabId: number, url: string) =>
+  browser.tabs
+    .get(tabId)
+    .then((t) => samePage(t.url, url))
+    .catch(() => false);
+/**
+ * Refusée dès que l'onglet change de page : Chrome ne répond parfois jamais à une capture prise pendant un
+ * changement de page, et les captures suivantes attendaient derrière elle.
+ */
+function leaves(tabId: number, url: string): { gone: Promise<never>; stop: () => void } {
+  let on: (id: number, info: { url?: string }) => void = () => undefined;
+  const gone = new Promise<never>((_, no) => {
+    on = (id, info) => {
+      if (id === tabId && info.url && !samePage(info.url, url)) no(new Error('PAGE_CHANGED'));
+    };
+    browser.tabs.onUpdated.addListener(on);
+  });
+  return { gone, stop: () => browser.tabs.onUpdated.removeListener(on) };
+}
+
 export async function handleClick(
   msg: ClickPayload,
   windowId: number,
@@ -62,8 +87,36 @@ export async function handleClick(
   // L25-01 : seuls l'onglet de départ et les onglets qu'il a ouverts sont capturés
   const tab = tracked(state, tabId) ?? (tabId === state.tabId ? { id: tabId!, n: 1, title: '' } : null);
   if (!tab) return;
+  const asked = Date.now();
+  let shot: { view: string; full: string | null };
   try {
-    const shot = await enqueue(() => shoot(tab.id, windowId, state, msg));
+    // L'image doit être celle de la page du clic. Une capture qui a attendu son tour trop longtemps, ou dont
+    // l'onglet a changé de page avant ou pendant la prise d'image, est abandonnée : le clic reste « manqué » et la
+    // barre le dit (« La dernière étape n'a pas été capturée »), plutôt que de garder l'image d'une autre page.
+    shot = await enqueue(async () => {
+      if (Date.now() - asked > STALE_MS || !(await stillOn(tab.id, msg.url))) throw new Error('PAGE_CHANGED');
+      const left = leaves(tab.id, msg.url);
+      let view: string;
+      try {
+        // La vérification porte sur l'image de la fenêtre seulement : c'est elle qui fait l'étape
+        view = await Promise.race([shootView(tab.id, windowId, state), left.gone]);
+        if (!(await stillOn(tab.id, msg.url))) throw new Error('PAGE_CHANGED');
+      } finally {
+        left.stop();
+      }
+      // Page entière : prise après le relâchement, sur une page longue. Si l'adresse change entre-temps (lien de
+      // menu d'une application à page unique), elle manque, et l'étape garde l'image de la fenêtre
+      return { view, full: await shootFull(tab.id, state, msg) };
+    });
+  } catch (e) {
+    // Page quittée : pas une erreur à afficher dans le popup, le signalement « étape non capturée » suffit
+    if ((e as Error)?.message !== 'PAGE_CHANGED')
+      await setState({
+        lastError: e instanceof Error ? e.message : String((e as { message?: string })?.message ?? e),
+      });
+    return;
+  }
+  try {
     const image = await (await fetch(shot.view)).blob();
     const bitmap = await createImageBitmap(image);
     const { width, height } = bitmap;

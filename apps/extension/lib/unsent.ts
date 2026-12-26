@@ -2,6 +2,7 @@ import { browser } from 'wxt/browser';
 import { pending } from './pending';
 import { htmlStore } from './htmlStore';
 import { videoStore } from './videoStore';
+import { videoDraft } from './videoDraft';
 import { clearHtmlPlan, clearPlan, clearVideoPlan } from './sendPlan';
 import { supabase } from './supabase';
 
@@ -165,6 +166,7 @@ export async function discardUnsent(): Promise<void> {
   await pending.clear();
   await htmlStore.clear();
   await videoStore.clear();
+  await videoDraft.clear().catch(() => undefined);
   await browser.storage.local.remove([
     REVIEW_KEY.clicks,
     REVIEW_KEY.html,
