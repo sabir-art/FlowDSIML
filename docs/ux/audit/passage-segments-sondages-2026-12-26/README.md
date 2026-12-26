@@ -66,3 +66,23 @@ Pas de P1.
 
 **SG-03 — Bouton qui retire une condition, en 390 px.**
 Le « × » est seul sur sa ligne, à gauche, sous la valeur. On le lit mal et on peut le toucher par erreur. Il passe à droite de l'étiquette « SI » ou « ET », en haut de la carte de la condition, avec le nom accessible « Retirer la condition 2 ».
+
+## Recette de SG-01 à SG-03 — b32b8284 (26/12)
+
+Test segments-sondages : 27 vérifications en clair et 27 en sombre. Les captures sont relues en 1440 px et en 390 px.
+
+- **SG-01, conforme.** Sur une démo sans sondage, l'état vide ajoute « 1 démo a des sondages ou des tests : Onboarding », avec un lien qui change la démo. C'est vrai en 1440 px comme en 390 px.
+  - **Choix du dev acceptés :**
+    - la dernière démo choisie est gardée par espace, sur l'appareil ;
+    - le nombre suit la période et ignore les autres filtres ;
+    - 5 démos sont nommées au plus, puis « et n autres » ;
+    - le clic change le filtre du haut quand c'est lui qui a fixé la démo.
+- **SG-02, conforme.** En 390 px, « Segments enregistrés » vient en premier, puis le bouton pleine largeur « Nouveau segment ».
+  - **Choix du dev acceptés :**
+    - le focus va dans le nom, et « Annuler » le rend au bouton ;
+    - après l'enregistrement, le constructeur se replie ;
+    - venir de « Enregistrer comme segment » l'ouvre directement.
+- **SG-03, conforme.** Le « × » est en haut à droite de chaque condition, à côté de « SI » ou « ET ». La disposition change dès 1 100 px, et « Retirer la condition n » est utilisé partout : accepté.
+- **Visite « Flouter les données » (learn:blur), conforme.** La zone couvre l'adresse aux étapes 2 à 4, et l'étape 2 entoure cette zone. À l'étape 1, avant le flou, l'adresse fictive reste visible, ce qui est normal.
+
+Validation : à la CI verte de b32b8284.
