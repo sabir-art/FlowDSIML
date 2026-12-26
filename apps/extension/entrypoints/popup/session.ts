@@ -23,6 +23,27 @@ export const ACCOUNT_KEYS = ['fd.addTarget', 'fd.attach', 'fd.linkedSeries', 'fd
 
 /** Vrai tant que l'extension se sait connectée : sert à dire « Votre session TutoClick a été fermée » une seule fois. */
 export const SIGNED_IN_KEY = 'fd.signedIn';
+// ===== Déconnexion voulue =====
+let leaving = false;
+/**
+ * Vrai pendant « Se déconnecter ». Un affichage de l'accueil encore en cours (session rafraîchie au même moment)
+ * s'arrête là : sinon il reposerait le repère « connecté », et le popup dirait à tort « Votre session TutoClick
+ * a été fermée ».
+ */
+export const isLeaving = () => leaving;
+/** Déconnexion voulue : repère et réglages du compte retirés, session fermée partout, écran de connexion. */
+async function leave() {
+  leaving = true;
+  try {
+    await browser.storage.local.remove([SIGNED_IN_KEY, ...ACCOUNT_KEYS]);
+    await browser.storage.session.remove(['fd.connect', 'fd.sendState']);
+    await signOut();
+  } finally {
+    leaving = false;
+  }
+  await render();
+}
+
 /** Écran de connexion ; si la session a disparu sans « Se déconnecter » ici, on le dit. */
 export async function signedOut() {
   view('login');
@@ -104,18 +125,12 @@ export function initSession() {
       $('logout-no').focus();
       return;
     }
-    await browser.storage.local.remove([SIGNED_IN_KEY, ...ACCOUNT_KEYS]);
-    await browser.storage.session.remove(['fd.connect', 'fd.sendState']);
-    await signOut();
-    await render();
+    await leave();
   });
   $('logout-no').addEventListener('click', () => show('logout-ask', false));
   $('logout-yes').addEventListener('click', async () => {
     show('logout-ask', false);
     await send({ type: 'fd:cancel' });
-    await browser.storage.local.remove([SIGNED_IN_KEY, ...ACCOUNT_KEYS]);
-    await browser.storage.session.remove(['fd.connect', 'fd.sendState']);
-    await signOut();
-    await render();
+    await leave();
   });
 }

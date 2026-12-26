@@ -4579,3 +4579,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : `!cancelled()` remplace `always()` sur les étapes de test, comme pour l'app : une CI annulée s'arrête
   tout de suite, une étape en échec n'empêche toujours pas les suivantes.
 - Hors périmètre : `docs/tech/ci.md` (description de la tâche et nombre de machines).
+
+## Extension 0.4.13 : « Se déconnecter » pendant un affichage du popup (26/12, lot du chef)
+
+- Constat : un contrôle de `connexion-app` échouait parfois en CI. Reproduit : si la session est réécrite
+  (jeton rafraîchi) pendant que le serveur traite la déconnexion, le popup relance un affichage de l'accueil, qui
+  repose le repère « connecté » ; l'écran de connexion dit alors « Votre session TutoClick a été fermée ».
+- Correction : pendant une déconnexion voulue, un affichage de l'accueil encore en cours s'arrête
+  (`entrypoints/popup/session.ts`, `accueil.ts`). Les deux boutons de déconnexion passent par la même fonction.
+- Test, rouge avant la correction : `e2e/deconnexion-rendu-en-cours.e2e.cjs`, en CI (part 2).
+- Décidé seul : le test retient 800 ms la réponse du serveur à la déconnexion, pour que le cas soit certain.

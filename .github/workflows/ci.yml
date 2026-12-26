@@ -1947,6 +1947,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-meme-ecran.e2e.cjs | tee /tmp/e2e-ext-html-meme-ecran.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-meme-ecran.log
+      - name: '0.4.13 : « Se déconnecter » pendant un affichage du popup (session rafraîchie au même moment), jamais « session fermée »'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/deconnexion-rendu-en-cours.e2e.cjs | tee /tmp/e2e-ext-deconnexion-rendu.log
+          ! grep '^NOT OK' /tmp/e2e-ext-deconnexion-rendu.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
