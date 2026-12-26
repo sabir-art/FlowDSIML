@@ -149,8 +149,3 @@ Les flous de l'éditeur se posent sur l'écran capturé. Pendant l'animation de 
 le reste de la page n'a que les flous posés à la capture. En attendant, l'éditeur invite à vérifier la page (texte demandé à
 l'UX). À faire : ouvrir la page entière dans l'éditeur et y poser des zones. Une page entière n'est publiée que si l'étape
 utilise ce défilement.
-
-## Zone de masque très basse : poignées superposées (P3, UX, 26/12)
-
-Sous 12 px affichés environ, les poignées du haut et du bas se recouvrent à chaque bout de la zone. Piste de l'UX : n'y garder que les poignées
-gauche et droite. Antérieur au lot des coins.

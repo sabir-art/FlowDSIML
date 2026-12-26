@@ -82,8 +82,8 @@ type Drag =
   | { kind: 'resize'; id: string }
   | { kind: 'draw'; x0: number; y0: number; rect: Rect }
   | { kind: 'blur-move'; index: number; dx: number; dy: number }
-  /** EDT-07 : redimensionnement d'une zone de flou par l'un de ses 4 coins (coin opposé fixe). */
-  | { kind: 'blur-resize'; index: number; ax: number; ay: number }
+  /** EDT-07 : redimensionnement d'une zone par l'un de ses 4 coins (coin opposé fixe) ; dx, dy : du pointeur au coin. */
+  | { kind: 'blur-resize'; index: number; ax: number; ay: number; dx: number; dy: number }
   /** L12-02 : déplacement du cadre de zoom (décalage du pointeur au centre) ou redimensionnement. */
   | { kind: 'zoom-move'; dx: number; dy: number }
   | { kind: 'zoom-resize'; ax: number; ay: number };
@@ -199,14 +199,15 @@ export function Canvas({
       editor.updateStep(step.id, { blurs: next });
     } else if (drag.kind === 'blur-resize') {
       const next = blurs.slice();
-      const x = Math.min(drag.ax, p.x);
-      const y = Math.min(drag.ay, p.y);
+      const c = { x: p.x + drag.dx, y: p.y + drag.dy };
+      const x = Math.min(drag.ax, c.x);
+      const y = Math.min(drag.ay, c.y);
       next[drag.index] = {
         ...next[drag.index]!,
         x: r4(x),
         y: r4(y),
-        w: r4(Math.max(0.01, Math.abs(p.x - drag.ax))),
-        h: r4(Math.max(0.01, Math.abs(p.y - drag.ay))),
+        w: r4(Math.max(0.01, Math.abs(c.x - drag.ax))),
+        h: r4(Math.max(0.01, Math.abs(c.y - drag.ay))),
       };
       editor.updateStep(step.id, { blurs: next });
     } else if (drag.kind === 'zoom-move' && zoom) {
@@ -633,16 +634,19 @@ export function Canvas({
                 ).map(([cx, cy]) => (
                   <span
                     key={`${cx}${cy}`}
-                    className={`canvas-blur-handle h${cx}${cy}`}
+                    className={`canvas-blur-handle canvas-mask-grip h${cx}${cy}${(cx ? b.x + b.w > 0.98 : b.x < 0.02) ? ' is-edge' : ''}`}
                     onPointerDown={(e) => {
                       e.stopPropagation();
                       (e.target as Element).setPointerCapture(e.pointerId);
+                      const p = rel(e);
                       // Coin opposé fixe
                       setDrag({
                         kind: 'blur-resize',
                         index: i,
                         ax: cx ? b.x : b.x + b.w,
                         ay: cy ? b.y : b.y + b.h,
+                        dx: (cx ? b.x + b.w : b.x) - p.x,
+                        dy: (cy ? b.y + b.h : b.y) - p.y,
                       });
                     }}
                   />

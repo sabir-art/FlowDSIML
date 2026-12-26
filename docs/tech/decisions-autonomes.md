@@ -4805,3 +4805,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   captures d'écran), `e2e/masque-lisibilite.e2e.cjs` (vidéo lue sur 48 caractères au moins par taille).
 - Décidé seul : retirer le flou d'adoucissement de la vidéo plutôt que toucher au seuil ; pour la durée du test,
   une capture d'écran n'est lue que sur la zone au plus juste (24 caractères), la plus exposée.
+
+## Zone de masque très basse : poignées (26/12, P3 de l'UX)
+
+- Sous 12 px affichés, une poignée par côté, au milieu et hors de la zone ; contre le bord de la capture, juste à l'intérieur. Requête de
+  conteneur en CSS : la zone n'a pas besoin de connaître sa taille à l'écran.
+- Décidé seul : ces deux poignées règlent la largeur et la hauteur, sinon une zone basse ne pourrait plus être agrandie à la souris. Le point
+  saisi ne fait plus sauter la zone, quelle que soit la poignée.
+- Test : `poignees-zone-basse.e2e.cjs`.
