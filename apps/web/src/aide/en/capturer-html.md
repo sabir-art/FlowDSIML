@@ -17,7 +17,7 @@ An HTML capture copies the structure of your software’s pages instead of a sim
 
 An **HTML demo** shows a fixed copy of each page. Scripts, embedded frames, click actions and form submission addresses are removed: nothing from the captured page runs in it.
 
-A **Sandbox** keeps the page’s scripts, so that it reacts as in your software. The page is isolated: it has no access to the viewer’s TutoClick account, and it changes nothing in your software.
+A **Sandbox** keeps the page’s scripts, so that it reacts as in your software. It is isolated: it has no access to the viewer’s TutoClick account and requests nothing from the original site. If it does not work, or if its code still contains hidden data that you did not choose to keep, the viewer sees the fixed copy of the page.
 
 In both cases, detected personal data is replaced and blurred.
 

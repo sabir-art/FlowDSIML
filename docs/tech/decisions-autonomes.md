@@ -4576,7 +4576,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Éditeur, note de l'outil « Flou ou masque » : elle disait que le lecteur pose le flou par-dessus l'image d'origine. La publication
   l'incruste dans l'image ; le texte le dit.
 - Espaces insécables des fiches alignées sur `microcopy.md` (U+00A0 avant « : »). Fiches anglaises non complétées (D5), sauf la phrase fausse
-  sur les scripts.
+  sur les scripts. Un Sandbox seul rejoue la page vivante ; une démo HTML montre la copie fixe (spec html-guidee-copie-fixe, 20/12).
 
 ## Fiche d'un apprenant et Temps réel (passage UX du 26/12)
 
