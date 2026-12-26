@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { isIgnored, missedByStep, missedNames, namesInPage, setIgnored } from './missedNames';
+import fr from '../../locales/fr.json';
+import { fakeName, isIgnored, missedByStep, missedNames, namesInPage, setIgnored } from './missedNames';
 
 /** Noms fictifs. */
 const op = (kind: string, sel: string, value?: string) =>
@@ -42,6 +43,14 @@ describe('noms oubliés par la détection d’avant', () => {
         new Map([['p', '<p>Élodie LEFÈVRE</p><p>Marie ANDRÉ</p>']]),
       ),
     ).toEqual([1, 2, 0]);
+  });
+  it('ED-07-a : nom fictif stable, jamais repéré à son tour', () => {
+    const fakes = fr.editor.detect.fakeNames.split(', ');
+    for (const n of ['Élodie LEFÈVRE', 'Marie ANDRÉ', 'Zoé D’ALMEIDA', 'Éric ÇELIK']) {
+      expect(fakes).toContain(fakeName(n, fakes));
+      expect(fakeName(n, fakes)).toBe(fakeName(n, fakes));
+    }
+    for (const f of fakes) expect(missedNames(`Suivi par ${f}, lundi`)).toEqual([]);
   });
   it('ED-07 : un nom ignoré le reste tant que son texte ne change pas, et peut revenir ; le nom n’est pas écrit', () => {
     const step = {

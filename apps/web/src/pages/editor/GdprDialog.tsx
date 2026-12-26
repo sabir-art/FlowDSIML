@@ -14,6 +14,7 @@ import { PublishDiffBox } from './PublishDiffBox';
 import { atDomains } from '../share/domains';
 import { PASSWORD_MIN, PublishAudience, type Audience } from './PublishAudience';
 import { PublishChecks } from './PublishChecks';
+import type { ReviewFocus } from './DetectMark';
 import type { PublishDiff } from './publishDiff';
 
 /**
@@ -153,7 +154,7 @@ export function GdprDialog({
     Partial<Pick<StepRow, 'kind' | 'options' | 'html_ops' | 'html_meta' | 'before_blurs' | 'original'>>)[];
   publicEnabled: boolean;
   onConfirm: (plan: PublishPlan) => void;
-  onReview: (stepIndex: number) => void;
+  onReview: (stepIndex: number, what?: ReviewFocus) => void;
   onSettings: () => void;
   /** RP-2 : ouvre l'onglet Accès du partage. */
   onRestrict: () => void;

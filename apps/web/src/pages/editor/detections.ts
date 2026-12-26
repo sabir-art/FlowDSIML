@@ -85,11 +85,27 @@ export function openDetections(step: Step): Detection[] {
   });
 }
 
-/** Détections ignorées par l'auteur (leur type) : dites dans le bilan de Publier. */
-export const ignoredDetections = (step: Step): string[] =>
-  entries(step)
-    .filter((p) => p?.blurred !== true && p?.ignored === true)
-    .map((p) => (typeof p.type === 'string' ? p.type : 'zone'));
+/** Détections ignorées par l'auteur, avec leur rang dans `element_meta.pii`. */
+export const ignoredEntries = (step: Step): Array<{ index: number; type: string }> =>
+  entries(step).flatMap((p, index) =>
+    p?.blurred !== true && p?.ignored === true
+      ? [{ index, type: typeof p.type === 'string' ? p.type : 'zone' }]
+      : [],
+  );
+/** Leur type seul : dites dans le bilan de Publier. */
+export const ignoredDetections = (step: Step): string[] => ignoredEntries(step).map((d) => d.type);
+
+/** `element_meta` avec une détection ignorée de nouveau signalée. */
+export function restoreDetection(step: Step, index: number): Json {
+  return {
+    ...((step.element_meta as Record<string, unknown> | null) ?? {}),
+    pii: entries(step).map((p, i) => (i === index ? { ...p, ignored: false } : p)),
+  } as unknown as Json;
+}
+
+const TYPES = ['name', 'nir', 'phone', 'email', 'address', 'birthdate', 'iban', 'identifier'];
+/** Clé du libellé d'une donnée (« Nom », « Adresse e-mail »…). */
+export const typeKey = (type: string) => `type_${TYPES.includes(type) ? type : 'zone'}`;
 
 /** `element_meta` avec une détection ignorée. */
 export function ignoreDetection(step: Step, index: number): Json {

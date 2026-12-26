@@ -4340,3 +4340,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   atteint pas l'éditeur.
 - Limite : une empreinte dont le texte a changé reste comptée comme ignorée dans le nombre du bilan.
 - Tests : `e2e/donnees-reperees.e2e.cjs` (parties 6 et 7), `missedNames.test.ts`, `GdprDialog.test.ts`.
+
+## ED-07-a, b et c : suites (26/12, lot du chef)
+
+- a. « Masquer » remplace le nom seul par un nom fictif (« Camille Exemple »), toujours le même pour un même nom. C'est une
+  modification de texte ordinaire : le fichier publié la porte déjà. Décidé seul : si l'élément contient autre chose que du
+  texte (un lien, du gras), il est masqué en entier comme avant, pour ne rien perdre de sa mise en forme.
+- b. « Revoir l'étape » met le focus sur l'étiquette, et fait défiler la page HTML jusqu'au nom. « Voir » une détection ignorée
+  ouvre « Flou ou masque », sur « Ne plus ignorer ».
+- c. « Ne plus ignorer » existe aussi pour les captures image. La nature de la donnée y est dite, jamais son texte : il n'est pas gardé.
+- Tests : `e2e/donnees-reperees.e2e.cjs` (parties 6 et 6 bis), `missedNames.test.ts`, `detections.test.ts`.

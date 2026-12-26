@@ -23,6 +23,7 @@ import type { DemoEditor } from './useDemoEditor';
 import { GdprDialog, type PublishPlan } from './GdprDialog';
 import { atDomains, glued } from '../share/domains';
 import type { Audience } from './PublishAudience';
+import type { ReviewFocus } from './DetectMark';
 import { publishTodo } from './publishTodo';
 import { missedByStep, readPages } from './missedNames';
 import { altPatches } from './fileTitle';
@@ -66,8 +67,8 @@ export function PublishButton({
    * démo à jour en vue étroite, recette 38845fc0). Les messages d'erreur restent affichés.
    */
   hideButton?: boolean;
-  /** « Revoir l'étape n » depuis l'avertissement RGPD. */
-  onReviewStep?: (index: number) => void;
+  /** « Revoir l'étape n » depuis l'avertissement RGPD ; what : ce que l'étape doit montrer (ED-07-b). */
+  onReviewStep?: (index: number, what?: ReviewFocus) => void;
   /** L38 : « Renommer » depuis « À compléter » (titre par défaut) : ferme la modale, focus sur le titre. */
   onRename?: () => void;
   /** L48-G §5 : « Voir le plan » depuis « À compléter » (liens sans page du Sandbox). */
@@ -370,9 +371,9 @@ export function PublishButton({
         dataset={dataset ? { rows: dataset.rows.length, columns: publishedColumns(dataset).length } : null}
         publicEnabled={ws?.public_links_enabled !== false}
         onConfirm={(plan) => void doPublish(plan)}
-        onReview={(i) => {
+        onReview={(i, what) => {
           setGdprOpen(false);
-          onReviewStep?.(i);
+          onReviewStep?.(i, what);
         }}
         onSettings={() => navigate('/settings/workspace')}
         onRestrict={() => navigate(`/demos/${demo.id}/edit?share=acces`)}

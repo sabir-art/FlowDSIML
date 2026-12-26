@@ -37,6 +37,7 @@ import {
 import { HotspotsTool } from './panels/HotspotsTool';
 import { BlurToolPanel } from './panels/BlurToolPanel';
 import { HtmlBlurPanel } from './html/HtmlBlurPanel';
+import { focusReview } from './DetectMark';
 import { SpotlightPanel } from './panels/SpotlightPanel';
 import { AgentPanel } from '../../assistant/AgentPanel';
 import { SuggestionsPanel } from '../../assistant/SuggestionsPanel';
@@ -1300,10 +1301,12 @@ export function EditorPage() {
                   autoOpen={autoPublish}
                   register={registerPublish}
                   republishLabel={t('publish.publish')}
-                  onReviewStep={(i) => {
+                  onReviewStep={(i, what) => {
                     setIndex(i);
                     setSelection({ kind: 'step' });
-                    setPanel('step');
+                    // ED-07-b : une donnée ignorée se rétablit dans « Flou ou masque »
+                    setPanel(what === 'ignored' ? 'blur' : 'step');
+                    if (what) return focusReview(what);
                     // ED-03 : étape sans bulle, le lien « Voir » mène au bouton qui l'ajoute
                     requestAnimationFrame(() =>
                       requestAnimationFrame(() => document.getElementById('st-add-bubble')?.focus()),
