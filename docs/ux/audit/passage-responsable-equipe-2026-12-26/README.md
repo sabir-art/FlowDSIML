@@ -107,4 +107,12 @@ Test responsable-equipe : 25 vérifications en clair et 25 en sombre. Les captur
 
 Observation hors lot, P3 : dans l'éditeur en 390 px, un commentaire dont l'auteur n'est plus dans l'espace montre un tiret, et un avatar rouge avec un signe moins. Il faudrait « Ancien membre » et un avatar neutre (initiales grises). Le rouge laisse croire à une erreur. C'est peut-être dû aux données fictives : à vérifier.
 
-**Validé sur 591a9ecb :** CI verte (18 réussis, 1 ignoré), vérifiée par l'UX le 26/12 à 11 h 18 UTC. RE-01 à RE-05 sont clos. « Ancien membre » (P3) a été poussé à part (b6b93da8), et sa recette est à faire.
+**Validé sur 591a9ecb :** CI verte (18 réussis, 1 ignoré), vérifiée par l'UX le 26/12 à 11 h 18 UTC. RE-01 à RE-05 sont clos. « Ancien membre » (P3) a été poussé à part (b6b93da8), et sa recette est faite ci-dessous.
+
+### Recette « Ancien membre » — b6b93da8 (26/12)
+
+Test responsable-equipe : 28 vérifications en clair et 28 en sombre, axe à 0 en 390 px.
+
+Conforme. Une personne retirée de l'espace, dont le compte existe toujours, s'affiche « Ancien membre », avec les initiales « AM » sur fond neutre. Il n'y a plus de rouge ni de tiret. C'est vrai dans l'éditeur, en 1440 px comme en 390 px, en clair comme en sombre.
+
+Validation : à la CI verte de b6b93da8.
