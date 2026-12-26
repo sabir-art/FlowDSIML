@@ -23,6 +23,7 @@ import {
 } from '@flowdsiml/player-core';
 import { ChevronRight, ImagePlus, ClipboardList, ExternalLink, Info, Move, RotateCcw } from 'lucide-react';
 import type { Rect } from '@flowdsiml/manifest';
+import { writeTitleAfter } from './focusTitle';
 import type { DemoEditor } from './useDemoEditor';
 import { useVarCatalog } from '../../lib/varCatalog';
 import { usePreviewMode, varPreview } from './vars/varPreview';
@@ -133,7 +134,9 @@ export function Canvas({
     const p = rel(e);
     if (tool === 'hotspot') {
       // L38-9 : bulle posée sans titre ; « Cliquez ici » n'est qu'un exemple (placeholder du champ)
-      const h = await editor.addHotspot(step.id, p.x, p.y, '');
+      const placed = editor.addHotspot(step.id, p.x, p.y, '');
+      void writeTitleAfter(placed.then((h) => !!h));
+      const h = await placed;
       if (h) setSelection({ kind: 'hotspot', id: h.id });
       setTool('select');
     } else if (tool === 'field') {
@@ -811,6 +814,7 @@ export function Canvas({
             role="button"
             tabIndex={0}
             data-canvas-item=""
+            data-hotspot={h.id}
             aria-pressed={selected}
             aria-label={`${t('editor.hotspot', { n: i + 1 })}${h.title ? ` : ${h.title}` : ''}`}
             onKeyDown={(e) => onItemKey(e, 'hotspot', h.id, i)}
