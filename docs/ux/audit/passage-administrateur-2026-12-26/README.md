@@ -127,3 +127,24 @@ Faux Supabase : Alice est propriétaire, Bruno éditeur, Chloé administratrice 
 3. Après le transfert : Chloé est Propriétaire, Alice est Administrateur, le message s'affiche et la zone de danger a disparu.
 4. Connecté en Chloé (administratrice, avant le transfert), l'entrée est absente.
 5. Tout cela en 1440 et 390 px, en clair et en sombre.
+
+## Recette du lot AD-01 à AD-09 — eabc7861..a209d8dc (26/12)
+
+Test administrateur-espace : tout passe en clair et en sombre, axe 0 violation, aucune erreur JS. plan-01 passe aussi (AD-05). Captures relues en 1440, 390 et 320 px, plus une capture de la fenêtre Publier à la limite.
+
+- **AD-01, conforme.** « Gardez une copie : Exporter les leads (CSV) » apparaît sous le texte, et la fenêtre reste ouverte. Sans lead, la ligne est absente. Le fichier contient aussi les leads des démos en corbeille, avec un champ par colonne : c'est un bon choix, puisque la suppression les efface aussi.
+- **AD-02, un accord à corriger.** Sans lead, le texte dit « 2 démos et leurs statistiques seront supprimés ». Il faudrait « supprimées », mais avec des leads le masculin est juste. Pour ne plus dépendre de l'accord, la phrase devient : « Cette action est définitive et supprime {{what}}. ». Par exemple : « Cette action est définitive et supprime 2 démos, leurs statistiques et 2 leads. » Pour les clés `deleteBodyCounts_one` et `_other`, la même phrase convient. Le reste est conforme : une seule phrase, puis « Les 2 membres perdent l'accès. »
+- **AD-03, conforme.** Les cas 0, 1 et 3 démos, et la phrase de repli si le compte échoue.
+- **AD-04, conforme.** Le rôle s'affiche sous le nom en 390 px, avec « Lecteur · expire le 5 janv. » pour une invitation. Pas de défilement horizontal, et en 1440 px le rôle reste dans sa colonne.
+- **AD-05, conforme avec un écart accepté.** Le bandeau de limite est en tête, le choix d'accès et « À compléter » sont masqués, et « Voir mes démos publiées » a le focus et ouvre la liste filtrée. Les « Vérifications » restent visibles : j'accepte, elles ne gênent pas et servent pour plus tard.
+- **AD-06, conforme, avec une limite acceptée.** « Publiées · 3 sur 3 » ne s'affiche que si la liste montre toutes les démos publiées de l'espace. Le cas « 2 démos et 1 Sandbox publiés » n'est pas prévenu dans la liste. On ne change rien : la fenêtre Publier le dit au moment utile (AD-05), et un autre texte compliquerait la pastille pour un cas rare.
+- **AD-07, conforme.** Le fondu de bord est là, et « Filtres », la période et « Exporter » tiennent sur une ligne en 390 px. En 320 px, « Exporter » passe dessous, à droite : c'est accepté.
+- **AD-08, corrigé.** Avec le fuseau de New York, la page affiche « Remise à zéro le 1er janvier ».
+- **AD-09, conforme, avec deux écarts acceptés.**
+  - Le rôle s'affiche « Admin », comme partout. Le texte de la fenêtre garde « vous devenez administrateur », en phrase.
+  - En 390 px, c'est un menu flottant et non une feuille, puisqu'il n'a que 5 entrées.
+  - L'entrée est inactive pour un éditeur, avec la marche à suivre, et active pour un administrateur. Elle n'apparaît ni sur sa propre ligne, ni pour une invitation, ni pour un administrateur connecté.
+  - La fenêtre a l'icône `Crown` en prune, un titre et trois phrases, un bouton prune inactif avant la saisie, et les espaces autour du nom sont ignorés.
+  - En cas d'échec, l'erreur s'affiche dans la fenêtre et rien ne change. Après le transfert, un message s'affiche, le tableau et le bas de la barre latérale se mettent à jour, le focus va au menu de sa propre ligne, et la zone de danger disparaît.
+
+Validation : quand la CI de a209d8dc sera verte, et une fois l'accord d'AD-02 corrigé (une clé de texte).
