@@ -4478,3 +4478,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   verticale « Publication », au lieu de commencer ce jour-là : une démo d'un jour n'aurait qu'un point.
 - CR-03 : l'état vide s'affiche quand il n'y a de vue ni sur la période, ni sur la précédente. Une démo qui avait des vues et n'en a
   plus garde ses chiffres : le recul est une information. Une démo jamais publiée est dans le premier cas.
+- CR-04 : le titre écrit vaut pour la démo vide, les images, le modèle, la vidéo et l'IA (il y reste modifiable dans l'aperçu). Le champ
+  n'est pas montré pour une Démo HTML ni un Sandbox : l'extension crée ces démos et a son propre titre. « Retour » garde le titre écrit,
+  fermer la fenêtre l'efface.

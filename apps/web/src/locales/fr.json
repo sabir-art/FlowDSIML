@@ -3980,6 +3980,7 @@
     "colUpdated": "Modifiée",
     "colActions": "Actions",
     "newTitle": "Nouvelle démo",
+    "newDemoName": "Titre de la démo (facultatif)",
     "newExtension": "Capturer avec l’extension",
     "newExtensionBody": "Recommandé. Une étape par clic, avec la position du clic.",
     "newImport": "Importer des images",

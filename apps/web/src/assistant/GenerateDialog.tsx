@@ -157,12 +157,15 @@ export function GenerateDialog({
   ws,
   userId,
   folderId,
+  title,
   lang,
   onClose,
 }: {
   ws: string;
   userId: string;
   folderId: string | null;
+  /** CR-04 : titre choisi dans « Nouvelle démo », repris dans l'aperçu où il reste modifiable. */
+  title?: string;
   lang: string;
   onClose: () => void;
 }) {
@@ -256,7 +259,7 @@ export function GenerateDialog({
         };
       }
       const r = await callAi<GenPlan>(ws, 'generate', lang, input, c.signal);
-      setPlan(r);
+      setPlan(title ? { ...r, title } : r);
       setPhase('ready');
     } catch (e) {
       if (e instanceof AiRequestError && e.code === 'ABORTED') return setPhase('input');

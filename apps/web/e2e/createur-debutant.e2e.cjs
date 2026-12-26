@@ -3,6 +3,7 @@
  *  CR-01 : après la pose d'un hotspot à la souris, ce que l'on tape est le titre de sa bulle, même si le serveur est lent.
  *  CR-02 : images importées : « Voir », la phrase d'en-tête, « J'ai vérifié cette image » avec qui et quand, effacée si l'image change.
  *  CR-03 : statistiques d'une démo récente : pas d'écart ni de pointillé, une ligne « Publication » ; sans vue, l'état vide.
+ *  CR-04 : titre facultatif dans « Nouvelle démo », gardé par chaque source.
  * Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/createur-debutant.e2e.cjs
  */
 require('./_delai.cjs');
@@ -279,6 +280,91 @@ const ok = (c, l) => {
     const r = await new AxeBuilder({ page: p }).analyze();
     ok(!r.violations.length, `CR-03, sans vue : axe à 0 (${r.violations.map((v) => v.id)})`);
     await photo(p, 'stats-vide');
+    await p.context().close();
+  }
+
+  // ───────────────────────── CR-04 ─────────────────────────
+  {
+    const { p, s } = await ouvre();
+    const TITRE = 'Créer un usager';
+    const dlg = p.locator('dialog[open]');
+    const champ = dlg.getByLabel('Titre de la démo (facultatif)');
+    const etape2 = async (type = 'captures') => {
+      await p.goto(`${APP}/#/`);
+      await p.locator('.fd-page-header').getByRole('button', { name: 'Nouvelle démo' }).click();
+      await dlg.locator(`input[value="${type}"]`).check({ force: true });
+      await dlg.getByRole('button', { name: 'Continuer', exact: true }).click();
+      await dlg.locator('.nd-sources').waitFor();
+    };
+    const creee = async (n) => {
+      await p.waitForURL(/\/demos\/[^/]+\/edit/);
+      ok(s.tables.demos.length === n + 1, 'CR-04 : une démo créée');
+      const id = /demos\/([^/]+)\/edit/.exec(p.url())[1];
+      return s.tables.demos.find((d) => d.id === id).title;
+    };
+    await etape2();
+    const [haut, dossier] = [await champ.boundingBox(), await dlg.getByLabel('Dossier').boundingBox()];
+    ok(haut.y + haut.height < dossier.y, 'CR-04 : le titre est au-dessus de « Dossier »');
+    ok(
+      await dlg.locator('.nd-sources').evaluate((e) => e.contains(document.activeElement)),
+      'CR-04 : le focus d’arrivée reste sur la première source',
+    );
+    const r = await new AxeBuilder({ page: p }).include('dialog[open]').analyze();
+    ok(!r.violations.length, `CR-04 : axe à 0 (${r.violations.map((v) => v.id)})`);
+    await champ.fill(`  ${TITRE} `);
+    await champ.scrollIntoViewIfNeeded();
+    await photo(p, 'nouvelle-demo');
+    let n = s.tables.demos.length;
+    await dlg.locator('.nd-empty').click();
+    let titre = await creee(n);
+    ok(titre === TITRE, `CR-04 : démo vide, le titre est gardé (${titre})`);
+
+    await etape2();
+    ok((await champ.inputValue()) === '', 'CR-04 : champ vide à l’ouverture suivante');
+    n = s.tables.demos.length;
+    await dlg.locator('.nd-empty').click();
+    titre = await creee(n);
+    ok(titre === 'Nouvelle démo', `CR-04 : champ vide, titre par défaut (${titre})`);
+
+    await etape2();
+    await dlg.locator('#newdemodialog-file').setInputFiles({
+      name: 'ecran.png',
+      mimeType: 'image/png',
+      buffer: fs.readFileSync(path.join(__dirname, 'fixture.png')),
+    });
+    await champ.fill(TITRE);
+    n = s.tables.demos.length;
+    await dlg.getByRole('button', { name: 'Créer la démo' }).click();
+    titre = await creee(n);
+    ok(titre === TITRE, `CR-04 : images importées, le titre est gardé (${titre})`);
+
+    await etape2();
+    await champ.fill(TITRE);
+    n = s.tables.demos.length;
+    await dlg.getByRole('button', { name: /Partir d’un modèle/ }).click();
+    await dlg.getByRole('radiogroup', { name: 'Modèles' }).getByRole('radio').first().click();
+    await p.keyboard.press('Enter');
+    titre = await creee(n);
+    ok(titre === TITRE, `CR-04 : modèle, le titre est gardé (${titre})`);
+
+    s.ai.enabled = true;
+    s.aiReply = () => ({
+      title: 'Titre proposé',
+      chapters: [{ title: '', steps: [{ title: 'Ouvrir Usagers', text: 'Ouvrez le menu Usagers.' }] }],
+      quiz: [],
+    });
+    await etape2();
+    await champ.fill(TITRE);
+    await dlg.locator('.ai-entry:not([aria-disabled])').click();
+    await dlg.getByLabel('Décrivez la procédure, une étape par ligne').fill('Ouvrir le menu Usagers');
+    await dlg.getByRole('button', { name: 'Proposer les étapes' }).click();
+    n = s.tables.demos.length;
+    await dlg.getByRole('button', { name: 'Créer la démo' }).click();
+    titre = await creee(n);
+    ok(titre === TITRE, `CR-04 : IA, le titre est gardé (${titre})`);
+
+    await etape2('html');
+    ok(!(await champ.count()), 'CR-04 : Démo HTML, pas de champ que l’extension ne reprendrait pas');
     await p.context().close();
   }
 

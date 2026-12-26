@@ -527,9 +527,11 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const fileDepth = useRef(0);
   const canDropFiles = (e: DragEvent) =>
     editable && !sandbox && !newOpen && [...e.dataTransfer.types].includes('Files');
-  const [generating, setGenerating] = useState<{ folder: string | null } | null>(null);
+  const [generating, setGenerating] = useState<{ folder: string | null; title: string } | null>(null);
   // L26-04 : bibliothèque de modèles (dossier choisi dans « Nouvelle démo »)
   const [tplFolder, setTplFolder] = useState<string | null | undefined>(undefined);
+  /** CR-04 : titre écrit dans « Nouvelle démo », gardé jusqu'au choix du modèle. */
+  const [tplTitle, setTplTitle] = useState('');
   // REV-04 : « Démarrer » de l'onboarding arrive ici avec ?new=1 et ouvre « Nouvelle démo » ; ONB-02 §2 :
   // « Partir d'un modèle » arrive avec ?new=modeles et ouvre directement les modèles
   useEffect(() => {
@@ -610,13 +612,13 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   };
 
   /** REV-06 : une démo à partir d'images (une étape par image), depuis « Nouvelle démo » ou la tuile. */
-  async function importImages(files: File[], folderId: string | null) {
+  async function importImages(files: File[], folderId: string | null, title: string) {
     const id = await run(async () =>
       createDemoFromImages({
         workspaceId: ws.id,
         userId: user!.id,
         folderId,
-        title: t('demos.untitled'),
+        title: title || t('demos.untitled'),
         files,
       }),
     );
@@ -627,12 +629,12 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
     navigate(`/demos/${id}/edit?guide=1`);
   }
 
-  async function createDemo(folderId: string | null = folder !== 'all' && folder !== 'none' ? folder : null) {
+  async function createDemo(folderId: string | null, title: string) {
     const d = await run(async () =>
       check(
         await insertDemo({
           workspace_id: ws.id,
-          title: t('demos.untitled'),
+          title: title || t('demos.untitled'),
           created_by: user!.id,
           folder_id: folderId,
         }),
@@ -1517,6 +1519,7 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   ws={ws.id}
                   userId={user!.id}
                   folderId={generating.folder}
+                  title={generating.title}
                   lang={i18n.language.startsWith('en') ? 'en' : 'fr'}
                   onClose={() => {
                     setGenerating(null);
@@ -1540,9 +1543,9 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   }}
                   initialType={sandbox ? 'sandbox' : newImages ? 'captures' : undefined}
                   initialFiles={droppedFiles}
-                  onEmpty={async (f) => {
+                  onEmpty={async (f, title) => {
                     setNewOpen(false);
-                    await createDemo(f);
+                    await createDemo(f, title);
                   }}
                   onImport={importImages}
                   onVideo={(id) => {
@@ -1551,12 +1554,13 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                     navigate(`/demos/${id}/edit`);
                   }}
                   ws={ws.id}
-                  onGenerate={(f) => {
+                  onGenerate={(f, title) => {
                     setNewOpen(false);
-                    setGenerating({ folder: f });
+                    setGenerating({ folder: f, title });
                   }}
-                  onTemplate={(f) => {
+                  onTemplate={(f, title) => {
                     setNewOpen(false);
+                    setTplTitle(title);
                     setTplFolder(f);
                   }}
                   onExtension={() => {
@@ -1571,8 +1575,12 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                   open={tplFolder !== undefined}
                   workspaceId={ws.id}
                   folderId={tplFolder ?? null}
+                  title={tplTitle}
                   canManage={can('demo.edit')}
-                  onClose={() => setTplFolder(undefined)}
+                  onClose={() => {
+                    setTplFolder(undefined);
+                    setTplTitle('');
+                  }}
                   onCreated={(id) => {
                     setTplFolder(undefined);
                     toast(t('templates.created'));
