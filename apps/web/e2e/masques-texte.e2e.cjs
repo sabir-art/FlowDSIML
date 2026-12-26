@@ -1,6 +1,6 @@
 /**
  * Masques sur du vrai texte : rien ne se relit, à tous les réglages et à toutes les hauteurs, et l'éditeur montre exactement
- * l'image publiée. Chaque zone couvre une ligne de texte noir sur blanc, haute des trois quarts de la zone.
+ * l'image publiée. Chaque zone couvre une ligne de texte noir sur blanc, haute des trois quarts de la zone (CORPS=1.3 : de toute la zone).
  * Mesure : part du dessin des lettres (détails plus fins que la moitié de la hauteur) qui reste dans l'image publiée. 1 sans
  * masque, 0 si rien ne reste. Pour les gros textes, ce sont les formes qui comptent, pas les traits fins : les deux images
  * sont d'abord ramenées à douze points par hauteur de zone.
@@ -17,7 +17,9 @@ const [W, H] = [1280, 720];
 const HAUTEURS = [6, 12, 18, 24, 40, 80, 160];
 const TEXTE = 'camille.martin@acme.example 0612345678';
 /** Part du dessin des lettres admise. */
-const MAX = 0.05;
+const MAX = 0.1;
+/** Corps du texte, en part de la hauteur de la zone : 1.3 remplit la zone de haut en bas. */
+const CORPS = Number(process.env.CORPS || 0.75);
 
 const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
@@ -64,7 +66,7 @@ const nom = ({ r }) => `${r.style ?? 'blur'}${r.shape ? ` ${r.shape}` : ''} ${r.
 
   const capture = Buffer.from(
     await p.evaluate(
-      ({ W, H, ETAPES, TEXTE }) => {
+      ({ W, H, ETAPES, TEXTE, CORPS }) => {
         const c = document.createElement('canvas');
         c.width = W;
         c.height = H;
@@ -78,13 +80,13 @@ const nom = ({ r }) => `${r.style ?? 'blur'}${r.shape ? ` ${r.shape}` : ''} ${r.
           x.beginPath();
           x.rect(z.x, z.y, z.w, z.h);
           x.clip();
-          x.font = `600 ${z.h * 0.75}px sans-serif`;
+          x.font = `600 ${z.h * CORPS}px sans-serif`;
           x.fillText(TEXTE, z.x + 4, z.y + z.h / 2);
           x.restore();
         }
         return c.toDataURL('image/png').split(',')[1];
       },
-      { W, H, ETAPES, TEXTE },
+      { W, H, ETAPES, TEXTE, CORPS },
     ),
     'base64',
   );

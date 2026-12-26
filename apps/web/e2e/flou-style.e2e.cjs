@@ -173,7 +173,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   );
   await panel.getByRole('radio', { name: 'Prune' }).click();
   ok(await until(() => last().tint === 'plum'), '« Prune » enregistrée');
-  ok(/rgba\(163, 25, 91, 0\.3\d*\)/.test(await css(2, 'backgroundColor')), 'aperçu : teinte à 30 %');
+  // Teinte dessinée dans l'aperçu avec le masque (couleur mesurée plus bas dans l'image publiée)
+  ok(await until(dessine), 'aperçu : teinte dessinée avec le masque');
   ok(
     // NUM-01 : « 30 % » insécable, comparé espaces ramenées à des espaces ordinaires
     (await panel.locator('#mk-tint-h').textContent()).replace(/\s/g, ' ') ===
