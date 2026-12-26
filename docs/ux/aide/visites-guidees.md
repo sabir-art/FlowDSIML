@@ -178,4 +178,4 @@ Les textes sont relus par la Lead UX selon les mêmes règles que les bulles : p
 - **Diffuser.** La barre d'onglets est visible et cliquable avec un écran de 900 et de 720 px de haut (test `distribute`).
 - **P3, à corriger à la prochaine capture.** Dans `learn:blur`, la zone floutée est posée sur un espace vide à côté de « Opportunités », alors que l'adresse « alice@acme.example », en haut à droite, reste en clair. La visite qui apprend à flouter montre donc une donnée visible. La zone doit être posée sur l'adresse (`setup.blurZone`), étapes 2 à 4. À l'étape 2, le cadre doit entourer l'adresse, pas tout le canevas.
 
-Validation : à la CI verte de 6dfb16ec.
+**Validé sur 6dfb16ec :** CI verte (18 réussis, 1 ignoré), vérifiée par l'UX le 26/12 à 13 h 27 UTC.
