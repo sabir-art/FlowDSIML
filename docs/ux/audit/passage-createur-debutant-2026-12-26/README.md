@@ -60,10 +60,29 @@ Demande du chef : un créateur débutant, avec un compte neuf, fait sa première
 - **Ce qui se passe.** L'avis de l'éditeur et la fenêtre Publier comptent bien « 3 images importées non vérifiées ». Mais aucune action n'y mène, et rien ne permet de dire « j'ai vérifié ». Dans le test, une adresse et un numéro de téléphone sont visibles sur la première capture, et la démo se publie sans que rien ne les désigne.
 - **À faire.**
   - **Fenêtre Publier.** La ligne prend un lien « Voir », qui ouvre la première image non vérifiée avec le panneau « Flou ou masque ».
-  - **Panneau « Flou ou masque ».** Pour une image importée, il ajoute une case « J'ai vérifié cette image ». Poser une zone de flou la coche aussi. Le compteur baisse à chaque image vérifiée.
+  - **Panneau « Flou ou masque ».** Pour une image importée, il ajoute une case « J'ai vérifié cette image ». (précisé ci-dessous) Le compteur baisse à chaque image vérifiée.
   - **Avis de l'éditeur.** Il dit « Vérifiez chaque image » et ouvre la première.
   - **Non retenu ici.** Une détection automatique sur les images importées (OCR) est un chantier à part, à arbitrer par le chef.
-- **Recette.** Importer 3 images. « Voir » mène à la première. Cocher, puis poser un flou sur la deuxième : la ligne dit « 1 image importée non vérifiée ».
+- **Recette.** Importer 3 images. « Voir » mène à la première. Cocher : la ligne dit « 2 images importées non vérifiées » (voir la précision ci-dessous).
+
+**CR-02, précisé après la décision du chef (26/12, 6 h 40).** Pas d'OCR pour l'instant : c'est un chantier à part, noté pour le propriétaire. En attendant, la vérification se fait à la main, de façon honnête et traçable.
+
+1. **Ouvrir l'image.** « Voir », dans Publier ou dans l'avis de l'éditeur, ouvre l'étape avec le panneau « Flou ou masque ». Le panneau dit en tête, pour une image importée : « Image importée : aucune détection automatique. Regardez toute l'image et masquez ce qui ne doit pas être publié. »
+2. **Masquer.** Ce sont les outils existants (flou, masque, zone). Poser un flou **ne coche pas** la vérification : une zone floutée ne veut pas dire que toute l'image a été regardée. Cela remplace ce que je proposais plus haut.
+3. **« J'ai vérifié cette image ».** C'est une case en bas du panneau, propre à chaque image importée.
+   - **Une fois cochée.** Une ligne s'affiche dessous : « Vérifiée par Alice Martin le 26 déc. à 14:05 ». L'auteur est le nom du profil, la date est l'heure locale.
+   - **Si on la décoche.** La ligne disparaît, et le journal garde la trace.
+   - **Si l'image change.** La vérification est effacée quand l'image est remplacée (« Remplacer l'image ») ou recadrée.
+4. **Fenêtre Publier.** On garde « 3 images importées non vérifiées · Voir » tant qu'il en reste. Quand toutes sont vérifiées, la ligne devient « 3 images importées vérifiées à la main », avec une coche. Elle ne bloque jamais la publication, comme les autres vérifications.
+5. **Ce qui est enregistré.** Pour l'étape : `verifiedBy` (id du membre), `verifiedAt`. Rien sur le contenu de l'image.
+6. **Recette.**
+   - Importer 3 images.
+   - « Voir » mène à la première, avec la phrase d'en-tête.
+   - Poser un flou : la case reste décochée.
+   - Cocher : la ligne « Vérifiée par … le … » s'affiche, et Publier compte 2 images non vérifiées.
+   - Remplacer l'image : la vérification est effacée.
+   - Cocher les 3 : la ligne de Publier passe en « vérifiées à la main ».
+   - En 1440 px, en clair et en sombre, avec axe à 0.
 
 **CR-03 — Premières statistiques : la comparaison avec une période où la démo n'existait pas.**
 
