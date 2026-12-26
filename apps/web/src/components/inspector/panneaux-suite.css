@@ -118,7 +118,9 @@
   margin-top: 8px;
 }
 /* Aide sous « Intensité » */
-:root .mk .flo .blur-panel .insp-slide + .help {
-  margin-top: 8px;
+.insp-slide-help {
+  margin: 8px 0 0;
   font-size: 12px;
+  line-height: 1.45;
+  color: var(--fd-color-text-muted);
 }

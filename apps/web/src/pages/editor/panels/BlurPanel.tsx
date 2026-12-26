@@ -217,7 +217,7 @@ export function BlurPanel({
                 {unit(intensity, 'px')}
               </span>
             </div>
-            <p className="help" id="mk-int-h">
+            <p className="insp-slide-help" id="mk-int-h">
               {t('editor.blur.intensityHelp')}
             </p>
           </>
