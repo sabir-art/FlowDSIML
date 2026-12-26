@@ -2,7 +2,7 @@
  * L16 : parties pures du paquet SCORM (manifeste IMS, page d'entrée, configuration du lecteur hors ligne, nom du
  * fichier). Partagées par l'app (paquet assemblé dans le navigateur) et, en L27 (b), par la fonction Edge `exports`.
  */
-import { slugify } from '@flowdsiml/core';
+import { hasHtmlMask, slugify } from '@flowdsiml/core';
 import type { Manifest } from '@flowdsiml/manifest';
 
 export type ScormVersion = '1.2' | '2004';
@@ -109,8 +109,40 @@ export function indexHtml(title: string, lang: string): string {
 `;
 }
 
+/**
+ * Manifeste mis dans un paquet. Une démo publiée avant l'application des masquages au fichier en garde un d'avant : même
+ * règle qu'à l'ouverture en ligne (open-demo, fixedWhenMasked). Ni valeur d'avant modification, ni enregistrement vivant
+ * d'une page dont un contenu est masqué ou remplacé, ni titre de la page d'origine.
+ */
+export function packagedManifest(m: Manifest): Manifest {
+  return {
+    ...m,
+    steps: m.steps?.map((s) =>
+      s.html
+        ? {
+            ...s,
+            html: {
+              ...s.html,
+              title: '',
+              live: hasHtmlMask(s.html.ops) ? null : s.html.live,
+              ops: s.html.ops.map((o) => {
+                const { before: _avant, ...rest } = o as typeof o & { before?: unknown };
+                return rest as typeof o;
+              }),
+            },
+          }
+        : s,
+    ),
+  };
+}
+
 /** Configuration lue par le lecteur hors ligne (window.TUTOCLICK_PACKAGE). */
 export function packageJs(manifest: Manifest, opts: ScormOptions, trackUrl: string): string {
-  const cfg = { manifest, scorm: opts.version, pass: opts.pass, stats: opts.stats ? { trackUrl } : null };
+  const cfg = {
+    manifest: packagedManifest(manifest),
+    scorm: opts.version,
+    pass: opts.pass,
+    stats: opts.stats ? { trackUrl } : null,
+  };
   return `window.TUTOCLICK_PACKAGE = ${JSON.stringify(cfg)};\n`;
 }

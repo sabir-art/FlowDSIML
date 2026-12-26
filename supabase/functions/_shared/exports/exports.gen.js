@@ -3165,6 +3165,8 @@ function richTextToPlain(src) {
 function slugify(input, max = 60) {
   return input.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, max) || "demo";
 }
+const MASKS = ["blur", "mask", "hide", "remove", "text", "image", "chart"];
+const hasHtmlMask = (ops) => !!ops?.some((o) => MASKS.includes(o.op));
 const DEFAULT_BRAND = themeSchema.parse({}).primary;
 function brandOf(theme) {
   const c = theme?.primary;
@@ -3410,8 +3412,32 @@ function indexHtml(title, lang) {
 </html>
 `;
 }
+function packagedManifest(m) {
+  return {
+    ...m,
+    steps: m.steps?.map(
+      (s) => s.html ? {
+        ...s,
+        html: {
+          ...s.html,
+          title: "",
+          live: hasHtmlMask(s.html.ops) ? null : s.html.live,
+          ops: s.html.ops.map((o) => {
+            const { before: _avant, ...rest } = o;
+            return rest;
+          })
+        }
+      } : s
+    )
+  };
+}
 function packageJs(manifest, opts, trackUrl) {
-  const cfg = { manifest, scorm: opts.version, pass: opts.pass, stats: opts.stats ? { trackUrl } : null };
+  const cfg = {
+    manifest: packagedManifest(manifest),
+    scorm: opts.version,
+    pass: opts.pass,
+    stats: opts.stats ? { trackUrl } : null
+  };
   return `window.TUTOCLICK_PACKAGE = ${JSON.stringify(cfg)};
 `;
 }

@@ -6,6 +6,7 @@
  * Aucune requête sortante, aucune donnée gardée : les formulaires de lead sont retirés du manifeste et le
  * lecteur ne reçoit aucune adresse de suivi.
  */
+import { packagedManifest } from '@flowdsiml/exports/scorm';
 import { zipSync, strToU8, type Zippable } from 'fflate';
 import { slugify } from '@flowdsiml/core';
 import { parseManifest, type Manifest } from '@flowdsiml/manifest';
@@ -58,9 +59,9 @@ export function offlineAssets(m: Manifest): Array<{ path: string; step: { n: num
   return [...out].map(([path, step]) => ({ path, step }));
 }
 
-/** v1 sans lead : les formulaires disparaissent du manifeste embarqué, aucune étape n'en dépend. */
+/** v1 sans lead : les formulaires disparaissent du manifeste embarqué, aucune étape n'en dépend. Pages : comme en SCORM. */
 export function stripForOffline(m: Manifest): Manifest {
-  return { ...m, forms: [], steps: m.steps.map((s) => ({ ...s, gateFormId: null })) };
+  return { ...m, forms: [], steps: packagedManifest(m).steps.map((s) => ({ ...s, gateFormId: null })) };
 }
 
 /** Page d'entrée de l'archive (scripts classiques : elle s'ouvre depuis le disque, sans serveur). */
