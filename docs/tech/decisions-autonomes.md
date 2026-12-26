@@ -4829,3 +4829,29 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Tests alignés sur les nouveaux textes (libellés attendus seulement), fiche de vérification mise à jour.
 - Banc hors CI `e2e/banc/direct-vrais-sites.cjs` : « Masquer en direct » mesuré sur huit pages publiques
   (chiffres dans `docs/tech/extension-vrais-sites.md`).
+
+## Extension 0.4.23 : une image clé toutes les 2 s dans les vidéos (26/12, lot du chef)
+
+- Les trois enregistreurs (vidéo de l'onglet, webcam, vidéo aux masques incrustés) demandent une image clé toutes
+  les 2 s (`KEYFRAME_MS`, `lib/video.ts`), pour que l'app coupe un passage sans réencoder. Aucune permission.
+- Mesure sur le vrai parcours d'enregistrement (VP9, 1 280 × 720, temps réel, faux flux d'onglet), banc hors CI
+  `e2e/banc/images-cles.cjs` :
+
+| Contenu, durée        | Avant (encodeur)           | 1 s               | 2 s (retenu)      |
+| --------------------- | -------------------------- | ----------------- | ----------------- |
+| Page presque fixe, 30 s | 0,20 Mo, clé toutes les 10,1 s | 0,40 Mo (+103 %)  | 0,29 Mo (+44 %)   |
+| Page presque fixe, 3 min | 1,20 Mo                   | 2,53 Mo (+111 %)  | 1,81 Mo (+51 %)   |
+| Très animé, 30 s      | 2,97 Mo, clé toutes les 3,4 s | 3,74 Mo (+26 %)   | 3,26 Mo (+10 %)   |
+| Très animé, 3 min     | 18,03 Mo                   | 22,43 Mo (+24 %)  | 19,43 Mo (+8 %)   |
+
+- Écart mesuré entre images clés à 2 s : 1,9 à 2,0 s en moyenne, 2,1 s au plus. Qualité (écart à l'image d'origine
+  redessinée) : page fixe 53 à 55 dB avant, 55,4 à 55,7 dB après ; très animé 31,3 dB juste après une image clé
+  dans tous les cas, 32,6 à 34,3 dB avant et 33,2 à 33,8 dB après juste avant la suivante : pas de différence
+  mesurable. Processeur pendant l'enregistrement : inchangé (0,2 cœur sur page fixe, 0,9 à 1,0 sur l'animé).
+- Décision du chef : 2 s (surcoût de 15 % au plus sur le contenu animé), et non 1 s.
+- Contrôles en CI : `e2e/video-images-cles.e2e.cjs` (incrustation des masques) et `e2e/banc/debit-video.cjs`
+  (parcours d'enregistrement) : plus grand écart entre images clés de 2,5 s.
+- Décidé seul : appliquer le réglage à la webcam et à l'incrustation aussi ; le lecteur d'images clés
+  (`webmKeyframes`, `lib/webmJoin.ts`) ; les images du faux flux d'onglet déplacées dans `lib/fakeTab.ts` pour que
+  le banc puisse les redessiner ; le réglage de test `keyframeMs` (construction WXT_E2E seulement).
+- Limites : faux flux d'onglet, deux contenus de synthèse, un essai par cas ; VP8 (repli) non mesuré.

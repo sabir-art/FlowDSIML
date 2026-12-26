@@ -24,6 +24,7 @@ const ID = {
   SimpleBlock: 0xa3,
   BlockGroup: 0xa0,
   Block: 0xa1,
+  ReferenceBlock: 0xfb,
   Cues: 0x1c53bb6b,
   SeekHead: 0x114d9b74,
   Tags: 0x1254c367,
@@ -267,4 +268,42 @@ export function webmTimeline(bytes: Uint8Array): { clusters: number[]; blocks: n
       }
   }
   return { clusters, blocks, tracks: p.tracks };
+}
+
+/**
+ * Pour les tests et le banc : instants (ms) des images de la piste vidéo d'un WebM, et lesquelles sont des images
+ * clés (une image clé se décode seule : c'est là qu'une vidéo peut être coupée sans être réencodée).
+ */
+export function webmKeyframes(bytes: Uint8Array): { frames: number[]; keys: number[] } {
+  const p = parse(bytes);
+  const video = Number(
+    p.tracks
+      .split(',')
+      .find((t) => t.split(':')[1]?.startsWith('V_'))
+      ?.split(':')[0],
+  );
+  const frames: number[] = [];
+  const keys: number[] = [];
+  for (const c of p.clusters) {
+    const kids = children(bytes, c.data, c.end);
+    const t = kids.find((e) => e.id === ID.Timecode);
+    const tc = t ? readUint(bytes, t.data, t.end) : 0;
+    for (const e of kids) {
+      if (e.id !== ID.SimpleBlock && e.id !== ID.BlockGroup) continue;
+      // Bloc simple : ses drapeaux disent s'il est une image clé. Groupe de blocs (forme qu'écrit aussi
+      // l'enregistreur de Chrome) : l'image est une image clé quand elle ne renvoie à aucune autre.
+      const inGroup = e.id === ID.BlockGroup ? children(bytes, e.data, e.end) : null;
+      const blk = inGroup ? inGroup.find((x) => x.id === ID.Block) : e;
+      const rel = blockTime(bytes, e);
+      if (!blk || rel === null) continue;
+      const track = readSize(bytes, blk.data);
+      if (track.size !== video) continue;
+      frames.push(tc + rel);
+      const key = inGroup
+        ? !inGroup.some((x) => x.id === ID.ReferenceBlock)
+        : !!(bytes[blk.data + track.len + 2]! & 0x80);
+      if (key) keys.push(tc + rel);
+    }
+  }
+  return { frames, keys };
 }
