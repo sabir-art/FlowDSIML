@@ -289,7 +289,7 @@ export async function publishDemo(
       const video = c.bucket === 'videos' ? videos.nameOf(c.from, c.to) : null;
       if (video) {
         renamed.set(c.to.slice(demoId.length + 1), video.slice(demoId.length + 1));
-        return { ...c, key: c.to, names: [video] };
+        return { ...c, key: c.to, names: [video], replaces: c.to };
       }
       const burn = c.bucket ? undefined : burnByPath.get(c.to);
       const to = burn?.cut ? croppedUrl(c.to) : c.to;
