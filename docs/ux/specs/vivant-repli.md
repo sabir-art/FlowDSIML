@@ -184,3 +184,4 @@ Correction du §6 : ces valeurs sont **remplacées** par des données fictives, 
   - les témoins du cas 10 restent vivants.
   - **VR-11a (P3) :** en copie fixe, le bouton « Zones cliquables 0 » apparaît à côté de la ligne. Avec 0 zone, il n'apporte rien et intrigue. Il faut le masquer quand le nombre est 0.
   - **Validation :** quand la CI de 1c34ca6e sera verte.
+- **§11 validé sur bb856c3a** (CI verte, 15 succès, 26/12 à 1 h 25 UTC), avec VR-11a.

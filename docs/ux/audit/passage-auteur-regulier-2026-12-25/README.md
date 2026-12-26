@@ -303,3 +303,4 @@ Restent ouverts :
   - **ED-07-c :** « Ne plus ignorer » n'existe que pour les pages HTML. À terme, il faudrait le même bouton pour les captures image, et pas seulement Ctrl Z.
 - **Limite acceptée :** la vignette ne porte pas de badge pour un nom repéré dans une page HTML. Publier le rattrape.
 - **Validation :** quand la CI de bb856c3a sera verte. Elle vaudra aussi pour §11 (1c34ca6e).
+- **Validé sur bb856c3a :** CI verte (15 succès), vérifiée par l'UX le 26/12 à 1 h 25 UTC. Sont clos : vivant-repli §11, VR-11a et ED-07. ED-07-a, ED-07-b et ED-07-c restent en P3, à placer par le chef.
