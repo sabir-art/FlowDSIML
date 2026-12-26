@@ -85,4 +85,4 @@ Test segments-sondages : 27 vérifications en clair et 27 en sombre. Les capture
 - **SG-03, conforme.** Le « × » est en haut à droite de chaque condition, à côté de « SI » ou « ET ». La disposition change dès 1 100 px, et « Retirer la condition n » est utilisé partout : accepté.
 - **Visite « Flouter les données » (learn:blur), conforme.** La zone couvre l'adresse aux étapes 2 à 4, et l'étape 2 entoure cette zone. À l'étape 1, avant le flou, l'adresse fictive reste visible, ce qui est normal.
 
-Validation : à la CI verte de b32b8284.
+**Validé sur b32b8284 :** CI verte (19 réussis, 1 ignoré), vérifiée par l'UX le 26/12 à 14 h 15 UTC. SG-01 à SG-03 et la visite « Flouter les données » sont clos.
