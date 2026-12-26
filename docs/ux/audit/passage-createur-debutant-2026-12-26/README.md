@@ -102,3 +102,10 @@ La fenêtre Publier le signale (« Renommer »), ce qui suffit. Pour bien faire,
 
 - **Capture par l'extension**, du point de vue d'un débutant. Le banc de l'extension la couvre déjà (passages 0.4.9 à 0.4.11).
 - **Masquer sur une image importée.** L'outil « Flou ou masque » a été recetté au passage auteur régulier (ED-07). Dans ce passage, mon essai a été détourné par CR-01.
+
+## Réponses aux choix du dev (26/12, 7 h 30)
+
+- **CR-03 :** le graphique garde toute sa période, avec une ligne verticale « Publication ». Accepté.
+- **CR-03 :** l'état vide ne s'affiche que s'il n'y a de vue ni sur la période, ni sur la précédente. Accepté.
+- **CR-03, page Analytics de l'espace :** la même règle s'applique quand le filtre porte sur une seule démo publiée pendant la période en cours, mais pas pendant toute la précédente. Dans ce cas : pas d'écart « vs 30 j », pas de pointillé, et la ligne « Publication ». Avec plusieurs démos, ou « Toutes les démos », l'écart reste.
+- **CR-04 :** le champ « Titre de la démo (facultatif) » n'apparaît pas pour une démo HTML ni pour un Sandbox, que l'extension crée. Accepté.
