@@ -279,7 +279,10 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const foldersBtn = useRef<HTMLButtonElement>(null);
   const [newFolderParent, setNewFolderParent] = useState<string | null>(null);
   const [q, setQ] = useState('');
-  const [status, setStatus] = useState<StatusFilter>('all');
+  const [status, setStatus] = useState<StatusFilter>(() =>
+    // AD-05 : « Voir mes démos publiées » (Publier, limite de l'offre atteinte)
+    params.get('statut') === 'publiees' ? 'published' : 'all',
+  );
   const [sort, setSort] = useState<Sort>('updated');
   // DSH-02 : affichage grille / liste, mémorisé dans ce navigateur
   const [view, setView] = useState<'grid' | 'list'>(() => {

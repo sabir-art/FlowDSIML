@@ -308,6 +308,31 @@
   font: 600 14px var(--fd-font-sans);
   color: var(--fd-color-text);
 }
+/* AD-04 : le rôle passe sous le nom quand sa colonne est masquée */
+.st-member {
+  display: grid;
+  min-width: 0;
+}
+.st-member__name {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.st-m-role {
+  display: none;
+  font-weight: 400;
+}
+@media (max-width: 767px) {
+  .st-m-role {
+    display: inline;
+  }
+  .st-member > .st-m-role {
+    display: block;
+  }
+  .st-d-detail {
+    display: none;
+  }
+}
 /* INVITE-01 §7.2 : « En attente » sous le nom à 1440 ; l'adresse le remplace quand la colonne E-mail est masquée */
 .st-inv-mail {
   display: none;

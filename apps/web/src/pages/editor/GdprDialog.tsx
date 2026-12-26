@@ -138,6 +138,7 @@ export function GdprDialog({
   onPlan,
   diff,
   limit = null,
+  onPublished,
   access,
   domains = [],
   passwordSet = false,
@@ -175,6 +176,8 @@ export function GdprDialog({
   onPlan?: () => void;
   /** Résumé des différences avec la version en ligne (publication-differences.md), à la republication seulement. */
   diff?: PublishDiff | 'loading';
+  /** AD-05 : « Voir mes démos publiées » (limite atteinte). */
+  onPublished?: () => void;
   /** PLAN-01 §2 : limite de démos publiées atteinte pour une démo pas encore publiée (la limite), sinon null. */
   limit?: number | null;
   /** Accès actuel de la démo ; null : rien de réglé (« Toute personne avec le lien »). */
@@ -234,6 +237,11 @@ export function GdprDialog({
     first?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- à l'ouverture seulement
   }, [open]);
+
+  // AD-05 : la limite est lue juste après l'ouverture ; le choix d'accès, qui avait le focus, laisse sa place au bouton
+  useEffect(() => {
+    if (open && limit !== null) document.getElementById(`${id}-go`)?.focus();
+  }, [open, limit, id]);
 
   const sum = gdprSummary(steps, missed);
   // L49 §3 : pages HTML analysées (information, ne bloque pas la publication)
@@ -365,17 +373,24 @@ export function GdprDialog({
           <Button type="button" onClick={onClose}>
             {t('editor.gdpr.cancel')}
           </Button>
-          <Button
-            id={`${id}-go`}
-            type="button"
-            variant="primary"
-            onClick={submit}
-            aria-disabled={!ready || undefined}
-            aria-describedby={limit !== null ? `${id}-limit` : why ? `${id}-why` : undefined}
-            data-tip={why ?? undefined}
-          >
-            {t('publish.publish')}
-          </Button>
+          {limit !== null ? (
+            // AD-05 : c'est dans la liste des démos publiées qu'on en dépublie une
+            <Button id={`${id}-go`} type="button" variant="primary" onClick={onPublished}>
+              {t('editor.gdpr.seePublished')}
+            </Button>
+          ) : (
+            <Button
+              id={`${id}-go`}
+              type="button"
+              variant="primary"
+              onClick={submit}
+              aria-disabled={!ready || undefined}
+              aria-describedby={why ? `${id}-why` : undefined}
+              data-tip={why ?? undefined}
+            >
+              {t('publish.publish')}
+            </Button>
+          )}
           {/* Raison du bouton inactif, en infobulle et pour les lecteurs d'écran */}
           {why && (
             <span id={`${id}-why`} className="sr-only">
@@ -399,21 +414,24 @@ export function GdprDialog({
         {limit === null && diff && (diff === 'loading' || diff.kind !== 'first') && (
           <PublishDiffBox diff={diff} />
         )}
-        {todoBox}
-        {fixedPages}
-        <PublishAudience
-          current={access ?? 'link'}
-          value={audience}
-          onChange={setChoice}
-          domains={atDomains(domains)}
-          offReason={offReason}
-          password={password}
-          onPassword={setPassword}
-          passwordSet={passwordSet}
-          onOther={onRestrict}
-        />
+        {/* AD-05 : à la limite de l'offre, rien à compléter ni à choisir : on ne peut pas publier */}
+        {limit === null && todoBox}
+        {limit === null && fixedPages}
+        {limit === null && (
+          <PublishAudience
+            current={access ?? 'link'}
+            value={audience}
+            onChange={setChoice}
+            domains={atDomains(domains)}
+            offReason={offReason}
+            password={password}
+            onPassword={setPassword}
+            passwordSet={passwordSet}
+            onOther={onRestrict}
+          />
+        )}
         {/* D20 §3 cas B : messagerie grand public, la démo n'a pas pu être réservée à un domaine */}
-        {mailPublic && access === null && (
+        {limit === null && mailPublic && access === null && (
           <div className="fd-alert" role="note">
             <Info aria-hidden="true" />
             <div className="fd-alert__body">{t('publish.publicMailbox')}</div>

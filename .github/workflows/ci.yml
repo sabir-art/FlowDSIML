@@ -1127,6 +1127,11 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/lecteur-leger.e2e.cjs | tee /tmp/e2e-lecteur-leger.log
           ! grep '^NOT OK' /tmp/e2e-lecteur-leger.log
+      - name: 'Administrateur d’espace : supprimer l’espace, retirer un membre, rôles à 390 px (AD-01 à AD-04)'
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/administrateur-espace.e2e.cjs | tee /tmp/e2e-administrateur-espace.log
+          ! grep '^NOT OK' /tmp/e2e-administrateur-espace.log
       - name: 'Page vivante : scripts chargés à la demande, servis depuis la capture (serveur témoin, L23)'
         run: |
           set -o pipefail

@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { deleteSummary, deleteWorkspace, updateWorkspace, type DeleteSummary } from './api';
+import { ExportLeadsLink } from './ExportLeadsLink';
 import { check, useAction } from '../../lib/useAction';
 import { formatNumber } from '../../lib/format';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
@@ -117,30 +118,35 @@ export function WorkspaceSettings() {
     });
   }
 
-  /** PLAN-01 §4 (P2-2) : la liste ne cite que ce qui existe, puis « Cette action est définitive. ». */
+  /**
+   * AD-02 : une phrase, qui ne cite que ce qui existe (démos et statistiques, leads, apprenants, médiathèque), puis les
+   * membres. AD-01 : avec au moins un lead, « Exporter les leads (CSV) » juste dessous.
+   */
   function deleteBody(c: DeleteSummary) {
-    const others = Math.max(0, c.members - 1);
-    const lines = [
-      c.demos
-        ? t('workspace.deleteList.demos', {
-            demos: t('workspace.nDemos', { count: c.demos, n: formatNumber(c.demos) }),
-            leads: t('workspace.nLeads', { count: c.leads, n: formatNumber(c.leads) }),
-          })
-        : null,
-      others ? t('workspace.deleteList.members', { count: others }) : null,
-      c.learners ? t('workspace.deleteList.learners', { count: c.learners }) : null,
-      c.media ? t('workspace.deleteList.media', { count: c.media }) : null,
-    ].filter((x): x is string => !!x);
+    const what = [
+      ...(c.demos
+        ? [
+            t('workspace.deleteDemos', { count: c.demos, n: formatNumber(c.demos) }),
+            t('workspace.deleteStats', { count: c.demos }),
+          ]
+        : []),
+      ...(c.leads ? [t('workspace.nLeads', { count: c.leads, n: formatNumber(c.leads) })] : []),
+      ...(c.learners ? [t('workspace.deleteLearners', { count: c.learners })] : []),
+      ...(c.media ? [t('workspace.deleteMedia', { count: c.media })] : []),
+    ];
+    const total = c.demos + (c.demos ? 1 : 0) + c.leads + c.learners + c.media;
     return (
       <>
-        {lines.length > 0 && (
-          <ul className="ws-delete-list">
-            {lines.map((l) => (
-              <li key={l}>{l}</li>
-            ))}
-          </ul>
-        )}
-        <p>{t('workspace.deleteList.end')}</p>
+        <p>
+          {what.length
+            ? t('workspace.deleteBodyCounts', {
+                count: total,
+                what: new Intl.ListFormat('fr', { type: 'conjunction' }).format(what),
+              })
+            : t('workspace.deleteBodyEmpty')}{' '}
+          {t('workspace.deleteBodyMembers', { count: c.members })}
+        </p>
+        {c.leads > 0 && <ExportLeadsLink wsId={ws.id} />}
       </>
     );
   }

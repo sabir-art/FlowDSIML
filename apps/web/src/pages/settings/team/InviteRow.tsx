@@ -8,6 +8,8 @@ import { Menu, type MenuItem } from '../../../components/Menu';
 import { inviteAdminState, isTomorrow, resendWait, STATE_TONE } from './inviteState';
 
 const day = (iso: string) => formatDate(iso, { day: 'numeric', month: 'short' });
+/** Suite d'une ligne : sans majuscule. */
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const hour = (iso: string) => formatDate(iso, { hour: '2-digit', minute: '2-digit' });
 
 /**
@@ -104,14 +106,21 @@ export function InviteRow({
               // Sous 768 px, la raison seule ; la date passe dans l'infobulle avec la phrase complète
               <span
                 className="stg-table__sub"
-                title={`${long} ${t('members.inv.onDate', { date: formatDate(i.resent_at ?? i.created_at, { day: 'numeric', month: 'long' }) })}`}
+                title={`${t(`roles.${i.role}`)} · ${long} ${t('members.inv.onDate', { date: formatDate(i.resent_at ?? i.created_at, { day: 'numeric', month: 'long' }) })}`}
               >
-                {t(`members.inv.short.${failure}`)}
+                <span className="st-m-role">
+                  {t(`roles.${i.role}`)} · {lower(t(`members.inv.short.${failure}`))}
+                </span>
+                <span className="st-d-detail">{t(`members.inv.short.${failure}`)}</span>
                 <span className="st-inv-date"> · {day(i.resent_at ?? i.created_at)}</span>
               </span>
             ) : (
-              <span className="stg-table__sub" title={detail}>
-                {detail}
+              <span className="stg-table__sub" title={`${t(`roles.${i.role}`)} · ${detail}`}>
+                {/* AD-04 : sous 768 px, « Lecteur · expire le 5 janv. » ; au-dessus, le rôle a sa colonne */}
+                <span className="st-m-role">
+                  {t(`roles.${i.role}`)} · {lower(detail)}
+                </span>
+                <span className="st-d-detail">{detail}</span>
               </span>
             )}
           </span>

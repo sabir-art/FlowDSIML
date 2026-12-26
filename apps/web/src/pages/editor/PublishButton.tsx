@@ -330,6 +330,7 @@ export function PublishButton({
         missed={missed}
         diff={diff ?? undefined}
         limit={limit}
+        onPublished={() => navigate('/?statut=publiees')}
         fixedPages={
           gdprOpen &&
           demo.kind === 'sandbox' && (

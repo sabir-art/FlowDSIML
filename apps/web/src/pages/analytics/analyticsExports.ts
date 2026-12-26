@@ -1,6 +1,6 @@
 /** Fichiers CSV d'Analytics : chaque onglet exporte ce qu'il montre, toutes pages comprises (point 3, 25/12). */
 import { toCsv } from '@flowdsiml/core';
-import { workspaceLeads, workspaceSessions } from './api';
+import { LEADS_PAGE, allLeadsOf, workspaceLeads, workspaceSessions } from './api';
 import { downloadText } from '../../lib/download';
 import type { Session, Source } from './analyticsShared';
 
@@ -68,6 +68,46 @@ export async function exportLeads({ wsId, days, demo, segment, title }: ExportSc
         x.created_at,
       ]),
     ),
+  );
+}
+
+/**
+ * AD-01 : copie de tous les leads avant la suppression de l'espace. L'onglet Leads ne montre pas ceux des démos en corbeille :
+ * ils sont ici, avec tous les champs remplis par la personne (une colonne par champ).
+ */
+export async function exportAllLeads(wsId: string) {
+  const rows: LeadCopy[] = [];
+  for (;;) {
+    const { data, error } = await allLeadsOf(wsId, rows.length);
+    if (error) throw error;
+    const page = (data ?? []) as unknown as LeadCopy[];
+    rows.push(...page);
+    if (page.length < LEADS_PAGE) break;
+  }
+  downloadText('leads.csv', leadsCopyCsv(rows));
+}
+
+export interface LeadCopy {
+  email: string;
+  fields: Record<string, unknown> | null;
+  consent: boolean;
+  created_at: string;
+  demos: { title: string } | null;
+}
+
+export function leadsCopyCsv(rows: readonly LeadCopy[]): string {
+  const cell = (v: unknown) =>
+    v === null || v === undefined ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+  const keys = [...new Set(rows.flatMap((x) => Object.keys(x.fields ?? {})))].filter((k) => k !== 'email');
+  return toCsv(
+    ['email', 'demo', 'consent', 'created_at', ...keys],
+    rows.map((x) => [
+      x.email,
+      x.demos?.title ?? '',
+      yes(x.consent),
+      x.created_at,
+      ...keys.map((k) => cell(x.fields?.[k])),
+    ]),
   );
 }
 

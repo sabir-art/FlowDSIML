@@ -68,6 +68,15 @@ export const leadsOf = (wsId: string, demoId: string, search: string, from = 0) 
     .range(from, from + LEADS_PAGE - 1);
   return search ? q.ilike('email', `%${search}%`) : q;
 };
+/** Tous les leads de l'espace, démos en corbeille comprises (« Supprimer l'espace », AD-01). */
+export const allLeadsOf = (wsId: string, from = 0) =>
+  supabase
+    .from('leads')
+    .select('email, fields, consent, created_at, demos(title)')
+    .eq('workspace_id', wsId)
+    .order('created_at', { ascending: false })
+    .order('id')
+    .range(from, from + LEADS_PAGE - 1);
 export const deleteLeads = (ids: string[]) => supabase.from('leads').delete().in('id', ids);
 
 // ----- Segments -----

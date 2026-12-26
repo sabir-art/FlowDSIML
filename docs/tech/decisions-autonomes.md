@@ -4361,3 +4361,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   démo image 3,03 s le 24, 3,06 s avant ce lot, 2,83 s après ; démo HTML 2,96 s, 3,00 s, 2,97 s. À refaire avec `apps/web/e2e/mesure-lecteur.cjs`. Ce n'est pas un test de CI : le temps dépend de la machine.
 - Garde : `scripts/check-poids-lecteur.mjs`, après la compilation. Plafonds : mesure plus 5 %.
 - Reste le plus gros poste, sans lien avec ces lots : le contrôle du manifeste (zod, environ 27 Ko compressés).
+
+## Passage administrateur d'espace, AD-01 à AD-05 (26/12, spec UX)
+
+- AD-01. L'onglet Leads n'exporte pas les leads des démos en corbeille, alors que supprimer l'espace les efface aussi. Décidé seul :
+  « Exporter les leads (CSV) » de la fenêtre lit tous les leads de l'espace, corbeille comprise, avec une colonne par champ
+  rempli. Fichier `leads.csv`.
+- AD-02. La phrase cite aussi les apprenants et les fichiers de la médiathèque, comme la liste qu'elle remplace.
+- AD-03. Le nombre de démos vient d'un simple compte, au clic sur « Retirer ». Non lu : « Les démos créées par Bruno… ».
+- AD-05. Adresse nouvelle : `/?statut=publiees` ouvre la liste des démos sur « Publiées ». Les vérifications restent visibles.
+- Tests : `e2e/administrateur-espace.e2e.cjs`, `e2e/plan-01.e2e.cjs` et `e2e/pub-02.e2e.cjs` (attentes mises à jour avec la spec).

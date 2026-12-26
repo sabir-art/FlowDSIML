@@ -10,6 +10,7 @@ import { assignableRoles, type Role } from '@flowdsiml/core';
 import type { Tables, WorkspaceRole } from '@flowdsiml/supabase-types';
 import {
   deleteInvitation,
+  demosCreatedBy,
   membersOf,
   pendingInvitationRequests,
   pendingInvitations,
@@ -131,11 +132,18 @@ export function Members() {
     const self = m.user_id === user?.id;
     const label = m.full_name || m.email;
     const first = (m.full_name || '').trim().split(/\s+/)[0] || m.email;
+    const made = self ? null : await demosCreatedBy(ws.id, m.user_id);
+    // AD-03 : ce que deviennent ses démos ; nombre non lu, la phrase générale
+    const keeps =
+      made?.count == null || made.error
+        ? t('members.removeKeepsUnknown', { name: first })
+        : made.count > 0
+          ? t('members.removeKeeps', { count: made.count })
+          : '';
     if (
       !(await ask({
         title: self ? t('members.confirmLeave') : t('members.confirmRemove', { email: label }),
-        // P3-1 : les démos du membre restent dans l'espace (une seule phrase)
-        body: self ? undefined : t('members.removeLoses', { name: first }),
+        body: self ? undefined : `${t('members.removeLoses', { name: first })} ${keeps}`.trim(),
         confirmLabel: self ? t('members.leave') : t('members.removeMember'),
         danger: true,
       }))
@@ -330,8 +338,14 @@ export function Members() {
                             {initials(label)}
                             <AvatarPhoto userId={m.user_id} />
                           </span>
-                          <span className="stg-who__name">{label}</span>
-                          {me && <span className="stg-muted">{t('members.you')}</span>}
+                          <span className="st-member">
+                            <span className="st-member__name">
+                              <span className="stg-who__name">{label}</span>
+                              {me && <span className="stg-muted">{t('members.you')}</span>}
+                            </span>
+                            {/* AD-04 : sous 768 px, la colonne Rôle cède la place : le rôle passe sous le nom */}
+                            <span className="stg-table__sub st-m-role">{t(`roles.${m.role}`)}</span>
+                          </span>
                         </span>
                       </td>
                       <td className="stg-table__m-hide">
