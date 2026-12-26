@@ -73,7 +73,7 @@ ou par largeur). N'ajouter une part que si la charge totale, divisée par le nom
 Avant le 26 décembre, cette tâche enchaînait ses 82 étapes sur une seule machine : 28 min 36, la plus longue de la
 CI. Les mêmes étapes, dans le même ordre, sont réparties sur 2 machines (matrice `shard: [1, 2]`), comme pour l'app.
 
-- Part 1 : manifeste figé, banc de la capture HTML, puis les e2e jusqu'à « Démarrage sans barre ». Part 2 : la suite,
+- Part 1 : manifeste figé, banc de la capture HTML, puis les e2e jusqu’à « Démarrage sans barre », et quatre e2e qui ouvrent l’éditeur à son adresse par défaut (servie par l’étape « L60 lot B »). Part 2 : la suite,
   dont les trois reconstructions de l'extension (canal de l'app, outil de débogage, boutique).
 - L'installation et l'étape « Extension construite pour les tests et faux Supabase » tournent dans les deux parts.
   La construction n'est pas partagée par un fichier déposé : elle dure 6 secondes, alors qu'une tâche de construction

@@ -1769,16 +1769,18 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-grand-tableau.e2e.cjs | tee /tmp/e2e-ext-html-grand-tableau.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-grand-tableau.log
+      # Part 1 : ce test ouvre l'éditeur à son adresse par défaut, servie par l'étape « L60 lot B » de cette part
       - name: 'Envoi interrompu puis repris (captures) : une seule démo, aucune étape ni image en double, nouvelle démo et ajout'
-        if: ${{ !cancelled() && matrix.shard == 2 }}
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
           set -o pipefail
           cd apps/extension && node e2e/envoi-reprise.e2e.cjs | tee /tmp/e2e-ext-envoi-reprise.log
           ! grep '^NOT OK' /tmp/e2e-ext-envoi-reprise.log
+      # Part 1 : ce test ouvre l'éditeur à son adresse par défaut, servie par l'étape « L60 lot B » de cette part
       - name: 'Envoi interrompu puis repris (copie HTML) : une seule démo, chaque page déposée une seule fois'
-        if: ${{ !cancelled() && matrix.shard == 2 }}
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1793,8 +1795,9 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/envoi-navigateur-ferme.e2e.cjs | tee /tmp/e2e-ext-envoi-navigateur-ferme.log
           ! grep '^NOT OK' /tmp/e2e-ext-envoi-navigateur-ferme.log
+      # Part 1 : ce test ouvre l'éditeur à son adresse par défaut, servie par l'étape « L60 lot B » de cette part
       - name: 'Envoi interrompu puis repris (vidéo) : une seule démo, la vidéo déjà déposée n’est pas renvoyée'
-        if: ${{ !cancelled() && matrix.shard == 2 }}
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
@@ -1809,8 +1812,9 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/securite-capture-gardee.e2e.cjs | tee /tmp/e2e-ext-securite-capture-gardee.log
           ! grep '^NOT OK' /tmp/e2e-ext-securite-capture-gardee.log
+      # Part 1 : ce test ouvre l'éditeur à son adresse par défaut, servie par l'étape « L60 lot B » de cette part
       - name: 'Ajout à une démo supprimée ou en corbeille : dit clairement, rien n’est déposé, les captures restent'
-        if: ${{ !cancelled() && matrix.shard == 2 }}
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |
