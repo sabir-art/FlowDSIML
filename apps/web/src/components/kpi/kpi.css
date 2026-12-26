@@ -173,6 +173,26 @@
 .kpi-chart__tip.is-end {
   transform: translateX(-100%);
 }
+/* CR-03 : jour de la première publication ; le nom se place du côté où il y a de la place, sous la bulle du jour */
+.kpi-chart__pub {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  border-left: 1px solid var(--fd-color-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--fd-color-text-muted);
+  pointer-events: none;
+}
+.kpi-chart__pub > span {
+  position: absolute;
+  top: 32px;
+  left: 8px;
+}
+.kpi-chart__pub > .is-end {
+  right: 8px;
+  left: auto;
+}
 .kpi-chart__svg {
   display: block;
   width: 100%;

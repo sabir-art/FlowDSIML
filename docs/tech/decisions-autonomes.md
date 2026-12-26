@@ -4474,3 +4474,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   restaurée gardent leur vérification : l'image est la même. Annuler un remplacement d'image ne la rend pas, il faut revérifier.
 - CR-02 : une vidéo importée et une étape « avant / après » n'ont pas l'outil « Flou ou masque » ; leur case est dans le panneau Étape.
 - CR-02 : cocher et décocher passent par Ctrl Z, comme le reste, et sont écrits au journal de l'espace.
+- CR-03 : la date est celle de la première publication, toutes versions comprises. Le graphique garde sa période entière et porte une ligne
+  verticale « Publication », au lieu de commencer ce jour-là : une démo d'un jour n'aurait qu'un point.
+- CR-03 : l'état vide s'affiche quand il n'y a de vue ni sur la période, ni sur la précédente. Une démo qui avait des vues et n'en a
+  plus garde ses chiffres : le recul est une information. Une démo jamais publiée est dans le premier cas.

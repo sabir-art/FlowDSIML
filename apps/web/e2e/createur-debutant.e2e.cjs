@@ -2,6 +2,7 @@
  * Passage « créateur débutant » (docs/ux/audit/passage-createur-debutant-2026-12-26). Données fictives, 1440 px.
  *  CR-01 : après la pose d'un hotspot à la souris, ce que l'on tape est le titre de sa bulle, même si le serveur est lent.
  *  CR-02 : images importées : « Voir », la phrase d'en-tête, « J'ai vérifié cette image » avec qui et quand, effacée si l'image change.
+ *  CR-03 : statistiques d'une démo récente : pas d'écart ni de pointillé, une ligne « Publication » ; sans vue, l'état vide.
  * Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/createur-debutant.e2e.cjs
  */
 require('./_delai.cjs');
@@ -195,6 +196,89 @@ const ok = (c, l) => {
       'CR-02 : toutes vérifiées, la ligne le dit',
     );
     await photo(p, 'publier-verifie');
+    await p.context().close();
+  }
+
+  // ───────────────────────── CR-03 ─────────────────────────
+  const JOUR = 86400_000;
+  for (const age of [3, 45, 400]) {
+    const { p, s, demo } = await ouvre();
+    const version = (jours, number) => ({
+      id: `0b5c1f0e-0000-4000-8000-00000000f0${number}0`,
+      demo_id: demo.id,
+      workspace_id: demo.workspace_id,
+      number,
+      manifest: {},
+      published_at: new Date(Date.now() - jours * JOUR).toISOString(),
+    });
+    // La plus récente d'abord : c'est la première publication qui compte, pas la dernière
+    s.tables.demo_versions.push(version(1, 2), version(age, 1));
+    await p.goto(`${APP}/#/demos/${demo.id}/analytics`);
+    await p.locator('.kpi-chart__svg').waitFor();
+    const tuiles = (await p.locator('.kpi-tab').allTextContents()).map(plat);
+    const date = await p.evaluate(
+      (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
+      s.tables.demo_versions.at(-1).published_at,
+    );
+    const ligne = p.locator('.kpi-chart__pub');
+    const pointille = await p.locator('.kpi-chart__prev, .kpi-chart__leg .is-prev').count();
+    if (age === 400) {
+      ok(
+        tuiles.slice(0, 3).every((x) => /vs 30 j/.test(x)) && pointille === 2 && !(await ligne.count()),
+        `CR-03, publiée il y a ${age} jours : la comparaison est montrée`,
+      );
+    } else {
+      ok(
+        tuiles.length === 4 && tuiles.every((x) => x.endsWith(`Publiée le ${plat(date)}`) && !/vs/.test(x)),
+        `CR-03, publiée il y a ${age} jours : la tuile donne la date (${tuiles[0]})`,
+      );
+      ok(pointille === 0, `CR-03, publiée il y a ${age} jours : ni pointillé ni « Période précédente »`);
+      ok(
+        (await ligne.count()) === (age < 30 ? 1 : 0),
+        `CR-03, publiée il y a ${age} jours : ligne « Publication » ${age < 30 ? 'tracée' : 'hors de la période'}`,
+      );
+    }
+    if (age === 3) {
+      const [l, z] = [await ligne.boundingBox(), await p.locator('.kpi-chart__plot').boundingBox()];
+      ok(
+        Math.abs((l.x - z.x) / z.width - 26 / 29) < 0.01,
+        'CR-03 : la ligne est au jour de la première publication',
+      );
+      const r = await new AxeBuilder({ page: p }).analyze();
+      ok(!r.violations.length, `CR-03, statistiques : axe à 0 (${r.violations.map((v) => v.id)})`);
+      await photo(p, 'stats-3-jours');
+      // Sur 7 jours, la démo n'existait pas non plus toute la période d'avant
+      await p.getByRole('group', { name: 'Période' }).getByRole('button').first().click();
+      await p.locator('.kpi-chart__svg').waitFor();
+      ok(
+        (await p.locator('.kpi-tab', { hasText: 'Publiée le' }).count()) === 4,
+        'CR-03 : même règle sur 7 jours',
+      );
+    }
+    if (age === 45) {
+      await p.getByRole('group', { name: 'Période' }).getByRole('button').first().click();
+      await p.locator('.kpi-tab', { hasText: /vs 7/ }).first().waitFor();
+      ok(true, 'CR-03 : publiée il y a 45 jours, la comparaison revient sur 7 jours');
+    }
+    await p.context().close();
+  }
+  {
+    const { p, demo } = await ouvre();
+    const zero = { views: 0, visitors: 0, completions: 0, ctaClicks: 0, leads: 0, steps: [], daily: [] };
+    await p.route('**/rest/v1/rpc/demo_analytics', (r) => r.fulfill({ json: zero }));
+    await p.goto(`${APP}/#/demos/${demo.id}/analytics`);
+    await p.getByRole('heading', { name: /Rien à analyser/ }).waitFor();
+    ok(
+      !(await p.locator('.kpi-tab, .kpi-chart').count()),
+      'CR-03, sans vue : l’état vide, ni zéros ni courbe plate',
+    );
+    ok(
+      await p.getByRole('group', { name: 'Période' }).isVisible(),
+      'CR-03, sans vue : la période reste réglable',
+    );
+    const r = await new AxeBuilder({ page: p }).analyze();
+    ok(!r.violations.length, `CR-03, sans vue : axe à 0 (${r.violations.map((v) => v.id)})`);
+    await photo(p, 'stats-vide');
     await p.context().close();
   }
 
