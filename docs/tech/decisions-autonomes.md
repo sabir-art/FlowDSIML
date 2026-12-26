@@ -4639,6 +4639,26 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - SG-03 : la carte change dès 1 100 px, là où ses champs s'empilent. « Supprimer la condition » devient « Retirer la condition ».
 - Visite « Flouter les données » : la zone couvre maintenant l'adresse e-mail fictive.
 
+## Éditeur et publication sur réseau lent (26/12, tests de nuit)
+
+- Deux ajouts d'étape rapprochés partaient chacun de la liste du clic : le premier disparaissait de l'écran jusqu'au rechargement, et deux
+  étapes avaient le même rang en base. Maintenant, une étape se place dans la liste du moment, après l'étape suivie par son identifiant, et
+  les rangs s'écrivent un ordre à la fois (`placeSteps`, `persistOrder`). L'ajout d'étape de l'assistant suit la même règle.
+- Décidé seul : l'étape neuve est choisie dès qu'elle s'affiche, et son ajout entre aussitôt dans l'historique. Ce qu'on y écrit vient donc
+  après lui pour Ctrl Z. Un choix fait pendant l'écriture n'est plus repris.
+- Publier copie quatre fichiers à la fois (`lib/parallel.ts`) au lieu d'un. À 800 ms par réponse : 23,5 s → 16,2 s, et 16,2 s → 11,4 s. Le
+  manifeste ne part qu'une fois tous les fichiers déposés. Les délais des tests ne changent pas.
+- Vérifié (conditions du chef) : 85 fichiers publiés par six e2e, identiques un par un aux dates et identifiants aléatoires près ; un refus au
+  milieu laisse la version en ligne et ne dépose aucun manifeste, et un nouvel essai ne renvoie pas les fichiers déjà déposés. Supabase ne
+  documente pas de plafond de dépôts simultanés ; quatre à la fois, c'est moins qu'une page qui charge ses images.
+- Tests : `ajouts-reseau-lent.e2e.cjs`, `publier-echec.e2e.cjs`, `parallel.test.ts`. `champs-focus` sort du passage lent (balayage de toutes les pages, comme
+  `espacements`) ; il reste dans la CI. ffmpeg est installé pour le passage lent.
+
+- « En cours » de l'assistant à 178 ms au lieu de 100 (`ia-statut-lent.e2e.cjs`, cas « Agent », CI chargée). Cause : à l'envoi, l'orbe d'accueil
+  part et celui de l'en-tête arrive ; chaque montage créait un contexte WebGL d'essai avant l'affichage. La présence de WebGL est maintenant
+  demandée une fois par page, et le moteur de l'orbe démarre après l'affichage. Mesuré ici : environ 31 ms avant, 20 ms après. Le reste est le
+  rendu du panneau. Le seuil de 100 ms ne change pas.
+
 ## Images masquées à la publication (26/12)
 
 - Accord du chef d'orchestre : la version du rendu des masques est dans le nom de l'image publiée ; le fichier du nom d'avant est réécrit.

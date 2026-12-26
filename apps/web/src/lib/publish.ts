@@ -1,5 +1,6 @@
 import { DEFAULT_FRAME, type Mask } from '@flowdsiml/manifest';
 import { drawLayer, drawMask } from '@flowdsiml/player-core';
+import { inParallel } from './parallel';
 import type { Json } from '@flowdsiml/supabase-types';
 import { bakeStepCrop, croppedUrl, stepCut } from './publishCrop';
 import { htmlEdits, type PublishedHtml } from './publishHtml';
@@ -120,6 +121,9 @@ function cutFrame(src: HTMLCanvasElement, fx: number, fy: number, crop: Frame): 
   return out;
 }
 
+/** Fichiers copiés en même temps : assez pour ne plus attendre le réseau, assez peu pour la mémoire (images décodées). */
+const COPIES_AT_ONCE = 4;
+
 async function exists(bucket: string, path: string): Promise<boolean> {
   const dir = path.slice(0, path.lastIndexOf('/'));
   const name = path.slice(path.lastIndexOf('/') + 1);
@@ -237,8 +241,11 @@ export async function publishDemo(
       });
   // Page HTML modifiée : ce qui est masqué ou remplacé l'est dans le fichier publié (publishHtml.ts)
   const html = await htmlEdits(demoId, res.manifest.steps, res.copies);
+  // Un fichier publié deux fois sous le même nom : le premier compte, comme quand les copies se suivaient
+  const seen = new Set<string>();
   const copies = res.copies
     .filter((c) => (c.bucket || !unused.has(c.to)) && !html.held.has(c.to))
+    .filter((c) => !seen.has(c.to) && !!seen.add(c.to))
     .map((c) => {
       const burn = c.bucket ? undefined : burnByPath.get(c.to);
       const to = burn?.cut ? croppedUrl(c.to) : c.to;
@@ -250,7 +257,9 @@ export async function publishDemo(
   const total = copies.length + 1;
   let done = 0;
 
-  for (const c of copies) {
+  // Plusieurs fichiers à la fois : un par un, une démo de vingt étapes attendait soixante allers-retours. Le manifeste
+  // ne part qu'une fois tous les fichiers déposés ; un échec arrête la publication, la version en ligne reste.
+  await inParallel(copies, COPIES_AT_ONCE, async (c) => {
     const edited = c.bucket === 'html' ? html.pages.get(c.key) : undefined;
     const burn = c.bucket ? undefined : burnByPath.get(c.key);
     const blurs = burn?.blurs ?? [];
@@ -300,7 +309,7 @@ export async function publishDemo(
       }
     }
     onProgress?.(++done, total);
-  }
+  });
 
   // Un enregistrement retenu (html.held) n'est retiré que du manifeste en ligne : la version enregistrée en base garde
   // son adresse, qui ne mène à aucun fichier et n'est lue que par l'équipe.

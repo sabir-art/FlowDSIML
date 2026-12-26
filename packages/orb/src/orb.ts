@@ -24,14 +24,26 @@ export interface OrbHandle {
 /** Un seul canvas WebGL vivant par page : le dernier monté prend la main, l'autre passe au globe CSS. */
 let live: { release(): void } | null = null;
 
+/**
+ * WebGL disponible ? Demandé une seule fois par page : chaque essai crée un contexte graphique, coûteux, et le navigateur
+ * n'en garde qu'un petit nombre. Un contexte refusé plus tard laisse le globe CSS (échec de createEngine).
+ */
+let hasWebgl: boolean | null = null;
 function webgl(): boolean {
+  if (hasWebgl !== null) return hasWebgl;
   try {
     const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') ?? c.getContext('webgl'));
+    const gl = c.getContext('webgl2') ?? c.getContext('webgl');
+    hasWebgl = !!gl;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
   } catch {
-    return false;
+    hasWebgl = false;
   }
+  return hasWebgl;
 }
+
+/** Après le prochain affichage : le moteur (scène, matières) ne retarde pas la réponse de l'écran au geste. */
+const afterPaint = () => new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done)));
 
 /** three.js et le moteur sont chargés à la demande : rien n'est téléchargé tant qu'aucun orbe ne s'affiche. */
 const loadEngine = () => Promise.all([import('three'), import('./engine.js')]);
@@ -81,6 +93,7 @@ export function mountOrb(host: HTMLElement, opts: OrbOptions): OrbHandle {
   else {
     root.dataset.gl = 'loading';
     loadEngine()
+      .then((mods) => afterPaint().then(() => mods))
       .then(([THREE, { createEngine }]) => {
         if (dead) return;
         live?.release();
