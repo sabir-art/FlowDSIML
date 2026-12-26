@@ -304,3 +304,13 @@ Restent ouverts :
 - **Limite acceptée :** la vignette ne porte pas de badge pour un nom repéré dans une page HTML. Publier le rattrape.
 - **Validation :** quand la CI de bb856c3a sera verte. Elle vaudra aussi pour §11 (1c34ca6e).
 - **Validé sur bb856c3a :** CI verte (15 succès), vérifiée par l'UX le 26/12 à 1 h 25 UTC. Sont clos : vivant-repli §11, VR-11a et ED-07. ED-07-a, ED-07-b et ED-07-c restent en P3, à placer par le chef.
+
+### Recette d'ED-07-a, b et c — d451638b, dans eabc7861 (26/12)
+
+Test donnees-reperees : 41 vérifications réussies en clair et en sombre, axe 0 violation, aucune erreur JS. Captures relues.
+
+- **ED-07-a, conforme.** « Masquer » remplace le nom par un nom fictif, le même partout pour un même nom : « Suivi par Dominique Exemple ». La phrase reste lisible. Un élément qui contient aussi un lien ou du gras est masqué en entier, comme avant. « Nom remplacé par « … » » est annoncé aux lecteurs d'écran seulement.
+- **ED-07-b, conforme, avec un écart accepté.** Le focus va sur l'action (« Flouter » pour une capture, « Masquer » pour une page HTML, qui défile jusqu'au nom), et non sur l'étiquette. C'est mieux : l'étiquette est lue dans le nom accessible du groupe, et on arrive directement là où l'on agit. « Voir » une détection ignorée met le focus sur « Ne plus ignorer ».
+- **ED-07-c, conforme.** « Ne plus ignorer » existe pour les captures image. La liste dit la nature de la donnée (« Adresse e‑mail »), jamais son texte. Ctrl Z remet la détection en « ignorée ».
+
+Validation : quand la CI de eabc7861 sera verte.
