@@ -208,7 +208,7 @@ function audit(modal) {
     await p.waitForSelector('.ed-rail');
     for (const tool of PANELS) {
       if (tool === 'blur') {
-        // r087 : panneau d'outil « Flou ou masque » ; on trace une zone au canevas pour avoir ses réglages
+        // r087 : panneau d'outil « Masquer des zones » ; on trace une zone au canevas pour avoir ses réglages
         await p.locator('.ed-rail button[data-tool="blur"]').click();
         await p.locator('[data-tool-panel="blur"]').waitFor();
         const bf = await p.locator('.stage .canvas-frame').boundingBox();

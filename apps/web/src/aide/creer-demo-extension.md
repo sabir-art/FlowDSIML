@@ -1,7 +1,7 @@
 ---
 title: Créer une démo avec l’extension
 section: Démos
-summary: Capturer, flouter, envoyer
+summary: Capturer, masquer, envoyer
 ---
 
 L’extension TutoClick crée une démo à partir de vos clics dans votre logiciel.
@@ -15,7 +15,7 @@ L’extension TutoClick crée une démo à partir de vos clics dans votre logici
 
 ## Vérifier avant l’envoi
 
-Rien n’est envoyé pendant la capture. À la fin, l’écran de vérification montre les données personnelles repérées (noms, téléphones, adresses e-mail…). Elles sont floutées dans l’image avant l’envoi. Vous pouvez décocher un faux positif ou ajouter une zone.
+Rien n’est envoyé pendant la capture. À la fin, l’écran de vérification montre les données personnelles repérées (noms, téléphones, adresses e-mail…). Elles sont masquées dans l’image avant l’envoi. Vous pouvez décocher un faux positif ou ajouter une zone.
 
 ## Ensuite
 

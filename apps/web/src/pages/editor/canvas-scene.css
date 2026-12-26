@@ -22,6 +22,33 @@
   height: 100%;
   pointer-events: none;
 }
+/* Zone très basse à l'écran : les 4 poignées se recouvraient aux bouts et cachaient ce qui n'est pas masqué. Il en reste
+   une par côté, hors de la zone, au milieu (dans la zone si elle touche le bord de la capture) */
+.canvas-blur {
+  container-type: size;
+}
+@container (max-height: 12px) {
+  .mk .canvas-blur .canvas-mask-grip:is(.h00, .h10) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .mk .canvas-blur .canvas-mask-grip:is(.h01, .h11) {
+    top: calc(50% - 4px);
+    bottom: auto;
+  }
+  .mk .canvas-blur .canvas-mask-grip.h01 {
+    left: -14px;
+  }
+  .mk .canvas-blur .canvas-mask-grip.h11 {
+    right: -14px;
+  }
+  .mk .canvas-blur .canvas-mask-grip.h01.is-edge {
+    left: 1px;
+  }
+  .mk .canvas-blur .canvas-mask-grip.h11.is-edge {
+    right: 1px;
+  }
+}
 /* Coins hors de la forme d'une zone (MaskCorners), au survol, au focus ou sélectionnée. Chaque trait est doublé d'un trait
    opposé : visible sur une capture claire comme foncée ; le contenu se voit entre les hachures */
 .canvas-mask-corners {

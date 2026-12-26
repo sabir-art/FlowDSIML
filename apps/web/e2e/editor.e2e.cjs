@@ -110,7 +110,7 @@ const SHOTS = process.env.SHOTS_DIR;
   ok((await page.locator('.stage .canvas-hotspot').count()) === 2, 'nouveau hotspot ajouté');
 
   // r087 : flou dans son panneau d'outil, tracé au canevas, enregistré tout de suite
-  await tool('Flou ou masque');
+  await tool('Masquer des zones');
   await page.locator('[data-tool-panel="blur"]').waitFor();
   const bf = await page.locator('.stage .canvas-frame').boundingBox();
   await page.mouse.move(bf.x + 50, bf.y + 50);

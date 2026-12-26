@@ -41,7 +41,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
   await page.waitForSelector('.canvas-frame img');
   await page.keyboard.press('b');
-  // r087 : B ouvre le panneau d'outil « Flou ou masque » (plus de fenêtre) ; les zones sont au canevas
+  // r087 : B ouvre le panneau d'outil « Masquer des zones » (plus de fenêtre) ; les zones sont au canevas
   const dlg = page.locator('[data-tool-panel="blur"]');
   await dlg.waitFor();
   const panel = dlg.locator('.blur-panel');
@@ -80,7 +80,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   const names = async (group) =>
     (await panel.getByRole('radiogroup', { name: group }).getByRole('radio').allTextContents()).join('|');
   ok((await names('Forme')) === 'Rectangle|Arrondi|Ellipse', 'Forme : Rectangle, Arrondi, Ellipse');
-  ok((await names('Effet')) === 'Flou|Pixels|Masque', 'Effet : Flou, Pixels, Masque (planche v1.1)');
+  ok((await names('Effet')) === 'Flou|Pixels|Aplat', 'Effet : Flou, Pixels, Aplat (planche v1.1)');
   const order = await panel.evaluate((el) => {
     const y = (s) => el.querySelector(s).getBoundingClientRect().top;
     return (
@@ -264,17 +264,17 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     'Pixels : Intensité et Teinte restent',
   );
   // Masque : ni Intensité ni Teinte ; Couleur et Texte
-  await panel.getByRole('radio', { name: 'Masque' }).click();
+  await panel.getByRole('radio', { name: 'Aplat' }).click();
   ok(
     (await until(() => last().style === 'solid')) &&
       (await panel.getByRole('slider').count()) === 0 &&
       (await panel.getByRole('radiogroup', { name: 'Teinte' }).count()) === 0,
-    'Masque : Intensité et Teinte masquées',
+    'Aplat : Intensité et Teinte masquées',
   );
   ok(
     (await panel.getByText('Couleur', { exact: true }).count()) === 1 &&
       (await panel.locator('#mk-t').count()) === 1,
-    'Masque : Couleur et Texte',
+    'Aplat : Couleur et Texte',
   );
   await axe('aplat');
   ok(

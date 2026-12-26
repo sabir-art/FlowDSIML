@@ -1,18 +1,18 @@
 ---
-title: Données personnelles et floutage
+title: Masquer les données personnelles
 section: Données
-summary: Ce qui est flouté, et quand
+summary: Ce qui est masqué, et quand
 ---
 
 TutoClick repère les données personnelles possibles au moment de la capture : noms, téléphones, adresses e-mail, numéros de sécurité sociale, dates de naissance et adresses.
 
 ## Avant l’envoi
 
-L’écran de vérification de l’extension montre chaque détection. Les zones cochées sont floutées **dans l’image** avant l’envoi : les pixels d’origine ne quittent pas votre navigateur.
+L’écran de vérification de l’extension montre chaque détection. Les zones cochées sont masquées **dans l’image** avant l’envoi : les pixels d’origine ne quittent pas votre navigateur.
 
 ## Dans l’éditeur
 
-L’outil **Flou ou masque** cache une zone d’une étape : flou, pixels ou masque de couleur. À la publication, la zone est cachée dans l’image elle-même : les visiteurs ne reçoivent pas l’original.
+L’outil **Masquer des zones** cache une zone d’une étape : flou, pixels ou aplat de couleur. À la publication, la zone est cachée dans l’image elle-même : les visiteurs ne reçoivent pas l’original.
 
 ## Images importées
 
@@ -22,7 +22,7 @@ Dans la fenêtre **Publier**, une ligne compte les images importées non vérifi
 
 ## Avant la publication
 
-Une vérification vous demande de confirmer que les captures ne montrent que des données fictives ou floutées. Utilisez des données fictives chaque fois que possible.
+Une vérification vous demande de confirmer que les captures ne montrent que des données fictives ou masquées. Utilisez des données fictives chaque fois que possible.
 
 ## Recadrer pour cacher une zone
 

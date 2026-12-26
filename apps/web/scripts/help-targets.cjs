@@ -6,8 +6,8 @@
  */
 const LIST = { role: 'list', name: 'Étapes, réordonnables avec Espace puis les flèches' };
 const TEXT = { name: 'Texte de la bulle' };
-const BLUR_STEP = { role: 'button', name: '2 Écran 2 1 zone floutée' };
-const BLUR_TOOL = { role: 'button', name: 'Flou ou masque' };
+const BLUR_STEP = { role: 'button', name: '2 Écran 2 1 zone masquée' };
+const BLUR_TOOL = { role: 'button', name: 'Masquer des zones' };
 const BLUR_ZONE = [BLUR_STEP, BLUR_TOOL, { role: 'button', name: 'Zone 1 · Flou' }];
 /** Vue d'ensemble : les quatre indicateurs sont des onglets (Vues, Visiteurs, Complétion, Leads). */
 const KPIS = { role: 'tablist', name: 'Indicateur affiché' };

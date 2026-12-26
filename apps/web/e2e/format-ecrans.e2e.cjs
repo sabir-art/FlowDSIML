@@ -93,7 +93,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   const dlg = page.getByRole('dialog', { name: 'Changer le format des écrans ?' });
   await dlg.waitFor();
   ok(
-    /2 étapes passent en 16:9\. Les repères et les flous suivent l’image\. Les images d’origine sont conservées\./.test(
+    /2 étapes passent en 16:9\. Les repères et les zones masquées suivent l’image\. Les images d’origine sont conservées\./.test(
       sp(await dlg.innerText()),
     ),
     'confirmation : nombre, format, origines conservées',
@@ -145,7 +145,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   const warn = sec.locator('.fmt-warn');
   await warn.waitFor();
   ok(
-    /Étape \d : (le repère sort du cadre|une zone de flou est coupée)\./.test(sp(await warn.innerText())),
+    /Étape \d : (le repère sort du cadre|une zone masquée est coupée)\./.test(sp(await warn.innerText())),
     'Recadrer : sortie du cadre listée avant d’appliquer',
   );
   await sec.getByLabel('Largeur (px)').fill('100');

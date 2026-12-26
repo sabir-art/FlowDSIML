@@ -61,7 +61,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   );
   ok(
     plain(await dlg.locator('.gdpr-check').innerText()) ===
-      'J’ai relu chaque étape, textes compris : les données visibles sont fictives ou floutées.',
+      'J’ai relu chaque étape, textes compris : les données visibles sont fictives ou masquées.',
     'RGPD : texte de la confirmation',
   );
   ok(
@@ -72,7 +72,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   if (process.env.F1_SHOT) await dlg.screenshot({ path: process.env.F1_SHOT });
   ok(
     plain(await dlg.locator('.gdpr-sum__line p').innerText()) ===
-      'Vérifications : 1 zone floutée · aucune détection oubliée' &&
+      'Vérifications : 1 zone masquée · aucune détection oubliée' &&
       (await dlg.locator('.gdpr-summary').count()) === 0,
     'RGPD : bilan replié sur une ligne',
   );

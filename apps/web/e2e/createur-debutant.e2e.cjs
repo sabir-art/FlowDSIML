@@ -129,7 +129,7 @@ const ok = (c, l) => {
     ok(
       plat(await note.innerText()) ===
         'Image importée : aucune détection automatique. Regardez toute l’image et masquez ce qui ne doit pas être publié.',
-      'CR-02 : « Voir » ouvre « Flou ou masque » avec la phrase d’en-tête',
+      'CR-02 : « Voir » ouvre « Masquer des zones » avec la phrase d’en-tête',
     );
     await jusqua(() => note.evaluate((e) => e === document.activeElement));
     ok(
@@ -158,7 +158,7 @@ const ok = (c, l) => {
       'CR-02 : enregistré sur l’étape, avec le reste',
     );
     await photo(p, 'verifiee');
-    await axe('panneau « Flou ou masque »');
+    await axe('panneau « Masquer des zones »');
     ok((await bilan()).includes(`${total - 1} image`), `CR-02 : Publier en compte ${total - 1}`);
     await ferme();
     // Ctrl Z, puis Ctrl Maj Z

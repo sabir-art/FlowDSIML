@@ -4806,6 +4806,21 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : retirer le flou d'adoucissement de la vidéo plutôt que toucher au seuil ; pour la durée du test,
   une capture d'écran n'est lue que sur la zone au plus juste (24 caractères), la plus exposée.
 
+## Zone de masque très basse : poignées (26/12, P3 de l'UX)
+
+- Sous 12 px affichés, une poignée par côté, au milieu et hors de la zone ; contre le bord de la capture, juste à l'intérieur. Requête de
+  conteneur en CSS : la zone n'a pas besoin de connaître sa taille à l'écran.
+- Décidé seul : ces deux poignées règlent la largeur et la hauteur, sinon une zone basse ne pourrait plus être agrandie à la souris. Le point
+  saisi ne fait plus sauter la zone, quelle que soit la poignée.
+- Test : `poignees-zone-basse.e2e.cjs`.
+
+## Vocabulaire du masquage dans l'app (26/12, décision de l'UX)
+
+- Le geste général est « masquer » ; les effets sont Flou, Pixels, Aplat ; l'outil s'appelle « Masquer des zones ». L'éditeur HTML garde
+  « Flouter » et « Masquer », deux gestes distincts. Règle : `docs/ux/microcopy.md`. Gardée par `vocabulaire-masquer.test.ts`.
+- Décidé seul : la visite « Masquer les données » est refaite (captures et textes), et `docs/ux/aide/help-tours.json`, sa source, suit.
+- Pas touché : les textes légaux (accord du propriétaire) et les noms techniques (`blur`, fichiers et adresses d'aide `flouter-donnees`).
+
 ## Extension 0.4.22 : un seul mot, « masquer » (26/12, lot du chef, textes de l'UX)
 
 - Textes affichés de la vérification des captures d'écran et de deux aides : « flouter » devient « masquer »,
