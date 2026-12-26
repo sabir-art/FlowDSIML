@@ -321,17 +321,7 @@
     "voix.css": ["ai-voices", "ai-voice", "ai-speed", "ai-captions", "ai-audio"]
   },
   "apps/web/src/pages/learners/learners.css": {
-    "suivi.css": [
-      "l13-pane",
-      "l13-sort",
-      "l13-c",
-      "lp",
-      "fm",
-      "l13-table",
-      "l13-name",
-      "l13-pager",
-      "*"
-    ],
+    "suivi.css": ["l13-pane", "l13-sort", "l13-c", "lp", "fm", "l13-table", "l13-name", "l13-pager", "*"],
     "couches.css": ["l13", "l13-quiz"],
     "formations.css": ["fo"],
     "gerer.css": ["gm"]

@@ -11,7 +11,7 @@ language sql stable security definer set search_path = '' as $$
          (array_agg(c.step_id order by s.position, c.created_at, c.id))[1],
          (array_agg(c.id order by s.position, c.created_at, c.id))[1]
     from public.step_comments c
-    join public.steps s on s.id = c.step_id and s.deleted_at is null
+    join public.live_steps() s on s.id = c.step_id
     join public.demos d on d.id = c.demo_id and d.deleted_at is null
    where public.has_role(p_ws, 'viewer')
      and d.workspace_id = p_ws
