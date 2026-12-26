@@ -34,11 +34,11 @@
         {
           "id": "page-center-1-h",
           "x": 0.19722222222222222,
-          "y": 0.18088541666666666,
+          "y": 0.4088888888888889,
           "w": 0.49166666666666664,
-          "h": 0.2088888888888889,
+          "h": 0.18944444444444444,
           "title": "Le centre",
-          "body": "Une page qui rassemble les formations publiées de l'espace.",
+          "body": "Une page qui rassemble les formations publiées de l’espace.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -69,11 +69,11 @@
         {
           "id": "page-center-2-h",
           "x": 0.38361545138888886,
-          "y": 0.5135416666666667,
+          "y": 0.7215451388888889,
           "w": 0.2538845486111111,
-          "h": 0.05,
+          "h": 0.051111111111111114,
           "title": "",
-          "body": "Choisissez l'adresse, le logo et les couleurs du centre.",
+          "body": "Choisissez l’adresse, le logo et les couleurs du centre.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -104,9 +104,9 @@
         {
           "id": "page-center-3-h",
           "x": 0.19722222222222222,
-          "y": 0.2980555555555556,
+          "y": 0.07605902777777777,
           "w": 0.49166666666666664,
-          "h": 0.40444444444444444,
+          "h": 0.5482118055555556,
           "title": "",
           "body": "Choisissez les formations affichées et leur ordre.",
           "placement": "auto",
@@ -125,8 +125,8 @@
       "image": null,
       "snapshotUrl": null,
       "beforeAfter": null,
-      "title": "C'est à vous",
-      "body": "Retrouvez cette visite dans l'aide (touche F1).",
+      "title": "C’est à vous",
+      "body": "Retrouvez cette visite dans l’aide (touche F1).",
       "blurs": [],
       "zoom": null,
       "cta": null,

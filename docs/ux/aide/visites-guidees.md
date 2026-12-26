@@ -30,135 +30,138 @@
 
 ## 1. Visites « Sur cette page »
 
+
 ### V-DEMOS · Page Démos · clé `page:demos`
 | # | Écran | Cible | Bulle |
 |---|---|---|---|
-| 1 | Démos | En-tête « Démos » | **Vos démos** · Toutes les démos de l'espace sont ici, triées par dernière modification. |
-| 2 | Démos | « Nouvelle démo » | Cliquez sur « Nouvelle démo » pour capturer, importer des images ou partir d'un modèle. |
-| 3 | Démos | Champ de recherche | Cherchez une démo par son titre ou une étiquette. |
-| 4 | Démos | Filtres « Statut » | Filtrez les brouillons, les démos publiées ou celles qui ont des modifications non publiées. |
-| 5 | Démos | Menu ⋯ d'une carte | Le menu ⋯ permet de dupliquer, déplacer, présenter ou archiver une démo. |
-| 6 | Fin | — | C'est à vous. |
+| 1 | demos | titre « Démos » | **Vos démos** · Toutes les démos de l’espace sont ici, triées par dernière modification. |
+| 2 | demos | bouton « Nouvelle démo » | Cliquez sur « Nouvelle démo » pour capturer, importer des images ou partir d’un modèle. |
+| 3 | demos | recherche « Rechercher une démo » | Cherchez une démo par son titre ou une étiquette. |
+| 4 | demos | onglets « Statut » | Affichez toutes les démos, les publiées ou les brouillons. |
+| 5 | demos | bouton « Actions pour Créer un rapport en 2 minutes » | Le menu ⋯ permet de dupliquer, déplacer, présenter ou archiver une démo. |
+| 6 | Fin | — | C’est à vous. |
 
 ### V-EDITEUR · Éditeur · clé `page:editor`
 | # | Écran | Cible | Bulle |
 |---|---|---|---|
-| 1 | Éditeur | Liste des étapes | **Les étapes** · Glissez une étape pour la déplacer. Les chapitres regroupent les étapes. |
-| 2 | Éditeur | Hotspot du canevas | Cliquez sur le canevas pour placer le point que le visiteur devra cliquer. |
-| 3 | Éditeur | Texte de la bulle | Saisissez le texte de la bulle. {{first_name}} se remplace par le prénom du visiteur. |
-| 4 | Éditeur | Outil Flou | L'outil Flou masque une zone sensible, sur cette étape ou sur toutes. |
-| 5 | Éditeur | Onglet Design | L'onglet Design règle le style, le cadre du navigateur et le mode de lecture. |
-| 6 | Éditeur | « Aperçu » | Aperçu montre la démo comme un visiteur la verra. |
-| 7 | Éditeur | « Publier » | Publiez pour rendre vos modifications visibles. Le brouillon reste modifiable. |
-| 8 | Fin | — | C'est à vous. |
+| 1 | editor | liste « Étapes » | **Les étapes** · Glissez une étape pour la déplacer. Les chapitres regroupent les étapes. |
+| 2 | editor | bouton « Hotspots » | Avec l’outil Hotspots, placez le point que le visiteur devra cliquer. |
+| 3 | editor | champ « Texte » | Saisissez le texte de la bulle. Une variable peut y afficher le prénom du visiteur. |
+| 4 | editor | bouton « Flou ou masque » | L’outil Flou ou masque cache une zone sensible : flou, pixels ou masque. |
+| 5 | editor | bouton « Design » | L’outil Design règle le style, le cadre du navigateur et le mode de lecture. |
+| 6 | editor | option « Aperçu » | Aperçu montre la démo comme un visiteur la verra. |
+| 7 | editor | bouton « Publier » | Publiez pour rendre vos modifications visibles. Le brouillon reste modifiable. |
+| 8 | Fin | — | C’est à vous. |
 
 ### V-PARTAGER · Partager · clé `page:share`
 | # | Écran | Cible | Bulle |
 |---|---|---|---|
-| 1 | Partager | Onglet « Lien » | **Le lien** · Copiez le lien public de la démo. |
-| 2 | Partager | Onglet « Accès » | Protégez la démo par mot de passe, par expiration ou par domaine e-mail. |
-| 3 | Partager | Onglet « Liens personnalisés » | Créez un lien par destinataire, avec ses variables et sa page personnalisée. |
-| 4 | Partager | Onglet « Page publique » | Activez une page publique pour présenter la démo avec un titre et un bouton d'action. |
-| 5 | Fin | — | C'est à vous. |
+| 1 | share | rubrique « Lien » | **Le lien** · Copiez le lien de la démo, ou envoyez-le par e-mail. |
+| 2 | share | rubrique « Accès » | Protégez la démo par mot de passe, par expiration ou par domaine e-mail. |
+| 3 | share | rubrique « Liens personnalisés » | Créez un lien par destinataire, avec ses variables et sa page personnalisée. |
+| 4 | share | rubrique « Page de la démo » | Dans Page de la démo, présentez la démo avec un titre et un bouton d’action. |
+| 5 | Fin | — | C’est à vous. |
 
 ### V-DIFFUSION · Diffusion · clé `page:distribution`
 | # | Écran | Cible | Bulle |
 |---|---|---|---|
-| 1 | Diffusion | Onglet « Plateforme de formation » | **SCORM** · Générez un paquet SCORM pour votre plateforme de formation. |
-| 2 | Diffusion | Version SCORM | Choisissez SCORM 1.2 ou 2004, selon votre plateforme. |
-| 3 | Diffusion | Onglet « Intranet » | Intégrez la démo dans une page de l'intranet, en cadre ou en pop-up. |
-| 4 | Diffusion | Onglet « Où elle est diffusée » | Retrouvez chaque diffusion et sa version. Régénérez celles qui sont anciennes. |
-| 5 | Fin | — | C'est à vous. |
+| 1 | share/distribution | rubrique « SCORM » | **SCORM** · Générez un paquet SCORM pour votre plateforme de formation. |
+| 2 | share/distribution | choix « Version SCORM » | Choisissez SCORM 1.2 ou 2004, selon votre plateforme. |
+| 3 | share/distribution | rubrique « Intranet » | Intégrez la démo dans une page de l’intranet, en cadre ou en pop-up. |
+| 4 | share/distribution | rubrique « Où elle est diffusée » | Retrouvez chaque diffusion et sa version. Régénérez celles qui sont anciennes. |
+| 5 | Fin | — | C’est à vous. |
 
 ### V-ANALYTICS · Analytics · clé `page:analytics`
 | # | Écran | Cible | Bulle |
 |---|---|---|---|
-| 1 | Analytics | Rangée d'indicateurs | **Les chiffres clés** · Vues, visiteurs, récurrents, complétion et leads sur la période choisie. |
-| 2 | Analytics | Filtres du haut | Filtrez par démo, par source et par période. |
-| 3 | Analytics | « Parcours étape par étape » | Repérez l'étape où les visiteurs abandonnent. |
-| 4 | Analytics | Onglet « Sessions » | Chaque session indique la source, la durée et la progression du visiteur. |
-| 5 | Analytics | « Mesure des visites » | Réglez ici la reconnaissance des visiteurs qui reviennent. |
-| 6 | Fin | — | C'est à vous. |
+| 1 | analytics | zone « Indicateurs » | **Les chiffres clés** · Vues, visiteurs, complétion et leads sur la période choisie. |
+| 2 | analytics | liste déroulante « Démo » | Filtrez par démo, par source et par période. |
+| 3 | analytics | titre « Étape par étape » | Repérez l’étape où les visiteurs abandonnent. |
+| 4 | analytics | rubrique « Sessions » | Chaque session indique la source, la durée et la progression du visiteur. |
+| 5 | Fin | — | C’est à vous. |
 
 ### V-APPRENANTS · Apprenants · clé `page:learners`
 | # | Écran | Cible | Bulle |
 |---|---|---|---|
-| 1 | Apprenants | Liste | **Le suivi** · Les apprenants identifiés et leur progression par formation. |
-| 2 | Apprenants | Une fiche | Ouvrez une fiche pour voir les modules suivis et les scores aux quiz. |
-| 3 | Apprenants | « Exporter » | Exportez le suivi en CSV. |
-| 4 | Fin | — | C'est à vous. |
+| 1 | learners | tableau « Apprenants » | **Le suivi** · Les apprenants identifiés et leur progression par formation. |
+| 2 | learners | bouton « Léa Exemple » | Ouvrez une fiche pour voir les formations suivies, les scores aux quiz et l’activité. |
+| 3 | learners | bouton « Exporter CSV » | Exportez le suivi en CSV. |
+| 4 | Fin | — | C’est à vous. |
 
 ### V-CENTRE · Centre de formation · clé `page:center`
 | # | Écran | Cible | Bulle |
 |---|---|---|---|
-| 1 | Centre | Section « Type de centre » | **Le centre** · Une page qui rassemble les formations publiées de l'espace. |
-| 2 | Centre | Réglages, adresse | Choisissez l'adresse, le logo et les couleurs du centre. |
-| 3 | Centre | Formations visibles | Choisissez les formations affichées et leur ordre. |
-| 4 | Fin | — | C'est à vous. |
+| 1 | center | zone « Aperçu du centre » | **Le centre** · Une page qui rassemble les formations publiées de l’espace. |
+| 2 | center | champ « Adresse du centre » | Choisissez l’adresse, le logo et les couleurs du centre. |
+| 3 | center | groupe « Formations visibles » | Choisissez les formations affichées et leur ordre. |
+| 4 | Fin | — | C’est à vous. |
 
 ### V-PARAMETRES · Paramètres · clé `page:settings`
 | # | Écran | Cible | Bulle |
 |---|---|---|---|
-| 1 | Paramètres | « Marque » | **Votre marque** · Logo, couleurs et style par défaut des démos. |
-| 2 | Paramètres | « Membres » | Ajoutez des membres avec un lien d'invitation et choisissez leur rôle. |
-| 3 | Paramètres | « Général » > Contact d'aide | Indiquez le contact du support affiché dans l'aide. |
-| 4 | Paramètres | « Confidentialité » | Réglez la mesure des visites et la conservation des données. |
-| 5 | Fin | — | C'est à vous. |
+| 1 | settings/brand | lien « Thème et couleurs » | **Votre marque** · Logo, couleurs et style par défaut des démos. |
+| 2 | settings/members | lien « Équipe » | Dans Équipe, invitez des membres par e-mail et choisissez leur rôle. |
+| 3 | settings/general | champ « Lien du support » | Indiquez le lien du support affiché dans l’aide. |
+| 4 | settings/privacy | lien « Confidentialité » | Réglez la mesure des visites et la conservation des données. |
+| 5 | Fin | — | C’est à vous. |
 
 ## 2. Parcours « Apprendre TutoClick » (6 modules)
 
-Le nombre d'étapes affiché dans l'aide est lu dans le manifeste (écran de fin non compté). Les nombres ci-dessous sont les cibles des scénarios.
+Le nombre d'étapes affiché dans l'aide est lu dans le manifeste (écran de fin non compté).
 
-### M1 · Capturer une démo · clé `learn:capture` · 7 étapes
-1. Barre du navigateur, icône de l'extension : « Cliquez sur l'icône TutoClick pour ouvrir l'extension. »
-2. Popup, carte « Captures à chaque clic » : « Choisissez « Captures à chaque clic » pour un tutoriel étape par étape. »
-3. Popup, « Démarrer la capture » : « Démarrez. Chaque clic dans la page devient une étape. »
-4. App de démo, bouton « + Nouvelle opportunité » : « Faites le geste à montrer, comme d'habitude. »
-5. Barre de capture, « Terminer » : « Cliquez sur « Terminer » quand le geste est fini. »
-6. Vérification des données : « Vérifiez les zones floutées avant l'envoi. Ajoutez-en si besoin. »
-7. Fin : « Votre démo s'ouvre dans l'éditeur. »
 
-### M2 · Modifier une étape · clé `learn:edit` · 7 étapes
-1. Liste des étapes : « Choisissez une étape dans la liste. »
-2. Hotspot : « Déplacez le point pour qu'il tombe sur l'élément à cliquer. »
-3. Texte de la bulle : « Réécrivez la bulle. Une phrase, le verbe en tête. »
-4. « Variable » : « Insérez {{first_name}} pour saluer le visiteur par son prénom. »
-5. Position de la bulle : « La bulle se place seule. Vous pouvez la fixer d'un côté. »
-6. « Ajouter une étape » : « Ajoutez une pop-up, un quiz ou un écran de fin entre deux captures. »
-7. Fin.
+### M1 · Capturer une démo · clé `learn:capture` · 6 étapes
+1. popup, bouton « Captures d'écran » : « Choisissez « Captures d’écran » : une image à chaque clic, pour un tutoriel étape par étape. »
+2. popup, bouton « Démarrer la capture » : « Démarrez. Chaque clic dans la page devient une étape. »
+3. demo-app, bouton « + Nouvelle opportunité » : « Faites le geste à montrer, comme d’habitude. »
+4. demo-app, bouton « Terminer » : « Cliquez sur « Terminer » quand le geste est fini. »
+5. review, zone « Images clés » : « Vérifiez les zones floutées avant l’envoi. Ajoutez-en si besoin. »
+6. editor, liste « Étapes » : « Votre démo s’ouvre dans l’éditeur. »
+7. Fin : « C’est à vous ».
 
-### M3 · Flouter les données · clé `learn:blur` · 6 étapes
-1. Outil Flou : « Choisissez l'outil Flou dans la barre du canevas. »
-2. Canevas : « Tracez un rectangle sur la donnée à masquer. »
-3. Panneau, type de masque : « Choisissez flou, pixels ou aplat. L'aplat ne laisse rien deviner. »
-4. Panneau, « Toutes les étapes » : « Appliquez le masque à toutes les étapes où la zone apparaît. »
-5. « Publier », modale RGPD : « Avant de publier, cochez les deux confirmations du bilan. »
-6. Fin.
+### M2 · Modifier une étape · clé `learn:edit` · 6 étapes
+1. editor, liste « Étapes » : « Choisissez une étape dans la liste. »
+2. editor, zone « Canevas » (le hotspot posé) : « Déplacez le point pour qu’il tombe sur l’élément à cliquer. »
+3. editor, champ « Texte » : « Réécrivez la bulle. Une phrase, le verbe en tête. »
+4. editor, bouton « Variable » : « Insérez une variable pour saluer le visiteur par son prénom. »
+5. editor, groupe « Position de la bulle » : « La bulle se place seule. Vous pouvez la fixer d’un côté. »
+6. editor, bouton « Ajouter une étape » : « Ajoutez une image, une étape texte, une pop-up ou un formulaire. Le quiz a son bouton : « Ajouter un quiz ». »
+7. Fin : « C’est à vous ».
 
-### M4 · Publier et partager · clé `learn:share` · 6 étapes
-1. « Publier » : « Publiez la démo. Les visiteurs voient la version publiée. »
-2. « Partager » : « Ouvrez Partager. »
-3. Onglet Lien, « Copier » : « Copiez le lien et envoyez-le. »
-4. Onglet Accès : « Ajoutez un mot de passe si la démo est interne. »
-5. Onglet Liens personnalisés : « Créez un lien par destinataire pour suivre ses visites. »
-6. Fin.
+### M3 · Flouter les données · clé `learn:blur` · 5 étapes
+1. editor, bouton « Flou ou masque » : « Choisissez l’outil Flou ou masque dans la barre de droite. »
+2. editor, zone « Canevas » : « Tracez un rectangle sur la donnée à masquer. »
+3. editor, choix « Type de masque » : « Choisissez flou, pixels ou masque. Le masque ne laisse rien deviner. »
+4. editor, option « Toutes les étapes » : « Appliquez le masque à toutes les étapes où la zone apparaît. »
+5. editor, fenêtre « Publier « Démo CRM » » : « Avant de publier, relisez chaque étape et cochez la confirmation. »
+6. Fin : « C’est à vous ».
 
-### M5 · Diffuser (intranet, SCORM) · clé `learn:distribute` · 8 étapes
-1. Menu ⋯ de l'éditeur : « Ouvrez Diffuser depuis le menu ⋯ de l'éditeur. »
-2. Onglet « Plateforme de formation » : « Choisissez « Plateforme de formation » pour un paquet SCORM. »
-3. Version et seuil : « Choisissez la version SCORM et le seuil de réussite. »
-4. « Générer le paquet » : « Générez, puis téléchargez le fichier .zip. »
-5. Onglet « Intranet » : « Pour l'intranet, choisissez cadre ou pop-up. »
-6. Code à copier : « Copiez le code et collez-le dans la page de l'intranet. »
-7. Onglet « Où elle est diffusée » : « Suivez chaque diffusion et régénérez les versions anciennes. »
-8. Fin.
+### M4 · Publier et partager · clé `learn:share` · 5 étapes
+1. editor, bouton « Publier » : « Publiez la démo. Les visiteurs voient la version publiée. »
+2. editor, bouton « Partager » : « Ouvrez la fenêtre Partager. »
+3. share, bouton « Copier le lien » : « Copiez le lien et envoyez-le. »
+4. share, rubrique « Accès » : « Ajoutez un mot de passe si la démo est interne. »
+5. share, rubrique « Liens personnalisés » : « Créez un lien par destinataire pour suivre ses visites. »
+6. Fin : « C’est à vous ».
 
-### M6 · Lire les statistiques · clé `learn:analytics` · 5 étapes
-1. Analytics, rangée d'indicateurs : « Les chiffres clés de la période. »
-2. « Parcours étape par étape » : « L'étape en orange fait perdre le plus de visiteurs : relisez sa consigne. »
-3. Onglet Sessions : « Ouvrez une session pour voir le parcours d'un visiteur. »
-4. Onglet Leads : « Les leads arrivent ici, et dans vos webhooks. »
-5. Fin.
+### M5 · Diffuser (intranet, SCORM) · clé `learn:distribute` · 7 étapes
+1. editor, bouton « Plus d’actions » : « Ouvrez Diffuser depuis le menu ⋯ de l’éditeur. »
+2. share/distribution, rubrique « SCORM » : « Choisissez « SCORM » pour un paquet destiné à votre plateforme de formation. »
+3. share/distribution, choix « Version SCORM » : « Choisissez la version SCORM et le seuil de réussite. »
+4. share/distribution, bouton « Générer le paquet » : « Générez, puis téléchargez le fichier .zip. »
+5. share/distribution, rubrique « Intranet » : « Pour l’intranet, choisissez cadre ou pop-up. »
+6. share/distribution, bouton « Copier le code » : « Copiez le code et collez-le dans la page de l’intranet. »
+7. share/distribution, rubrique « Où elle est diffusée » : « Suivez chaque diffusion et régénérez les versions anciennes. »
+8. Fin : « C’est à vous ».
+
+### M6 · Lire les statistiques · clé `learn:analytics` · 4 étapes
+1. analytics, zone « Indicateurs » : « Les chiffres clés de la période. »
+2. analytics, titre « Étape par étape » : « Repérez l’étape où la barre baisse le plus : relisez sa consigne. »
+3. analytics, rubrique « Sessions » : « Ouvrez une session pour voir le parcours d’un visiteur. »
+4. analytics, rubrique « Leads » : « Les leads arrivent ici, et dans vos webhooks. »
+5. Fin : « C’est à vous ».
+
+> **Mise à jour du 26/12** : textes alignés sur l'interface actuelle (outils « Hotspots », « Flou ou masque » et « Design », fenêtre Partager à rubriques, onglet « SCORM », Paramètres > Équipe, « Lien du support », « Étape par étape »), apostrophes ’ et espaces insécables. Aucune variable `{{…}}` dans une bulle : le lecteur l'effacerait (un test le refuse). Les cibles (`target`) sont indicatives : le développeur les confirme sur l'app au moment des captures.
 
 ## 3. Articles de l'aide (§3.2)
 

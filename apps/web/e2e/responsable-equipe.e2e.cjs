@@ -161,7 +161,15 @@ const ok = (c, l) => {
       /Commentaire fictif 2/.test(await premier.innerText()),
       `RE-02, ${width} px : le clic ouvre l’éditeur sur le premier commentaire ouvert`,
     );
+    // L'auteur fictif n'est pas membre de l'espace : personne retirée, dont le compte existe toujours
+    ok(
+      (await jusqua(
+        async () => (await premier.locator('.cm-meta strong').innerText()) === 'Ancien membre',
+      )) && (await premier.locator('.cm-avatar--former').innerText()) === 'AM',
+      `RE-02, ${width} px : auteur parti de l’espace, « Ancien membre » et initiales grises`,
+    );
     await photo(p, `commentaires-editeur-${width}`);
+    if (width === 390) await axe(p, 'commentaires à 390 px, ancien membre');
     // Tous résolus : plus de pastille ni de filtre
     for (const c of t.step_comments) c.resolved_at = '2026-12-26T09:00:00Z';
     await p.goto(`${APP}/#/`);

@@ -3233,7 +3233,8 @@ async function install(page, state = seed()) {
               learner: v.learner,
               identity: v.identity,
             })),
-            feed: [],
+            // Comme la base : l'entrée de chaque visiteur présent figure dans le fil de la dernière heure
+            feed: one.visitors.map((v) => ({ kind: 'start', demoId, at: v.since })),
           });
         }
         // ===== L19 : analytics avancées =====

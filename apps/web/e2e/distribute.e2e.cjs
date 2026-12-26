@@ -158,6 +158,21 @@ function seedDistribute(s, { published = true } = {}) {
     'Dernier onglet utilisé mémorisé par personne',
   );
 
+  // La barre d'onglets garde sa hauteur quand l'onglet est plus haut que la fenêtre (elle était écrasée à 5 px)
+  for (const height of [900, 720]) {
+    await page.setViewportSize({ width: 1440, height });
+    const seen = await tab('Intranet').evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const bar = el.closest('[role="tablist"]');
+      return {
+        reach: el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)),
+        whole: bar.clientHeight >= el.offsetHeight,
+      };
+    });
+    ok(seen.reach && seen.whole, `Onglets : visibles et cliquables sur un écran de ${height} px de haut`);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   // ===== L16-01 : réglages SCORM =====
   ok(
     (await dlg.getByRole('radio', { name: 'SCORM 1.2' }).getAttribute('aria-checked')) === 'true',

@@ -4,9 +4,9 @@ section: Accessibilité
 summary: Clavier, lecteurs d’écran, contrastes
 ---
 
-Le lecteur TutoClick se pilote au clavier : **→** pour avancer, **←** pour revenir, **Tab** pour atteindre les boutons.
+Le lecteur TutoClick se pilote au clavier : **→** pour avancer, **←** pour revenir, **Tab** pour atteindre les boutons.
 
-Pour des démos accessibles :
+Pour des démos accessibles :
 
 - donnez un titre clair à chaque étape ;
 - écrivez des bulles courtes, qui disent quoi faire ;

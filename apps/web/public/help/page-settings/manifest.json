@@ -33,10 +33,10 @@
       "hotspots": [
         {
           "id": "page-settings-1-h",
-          "x": 0.19722222222222222,
-          "y": 0.21444444444444444,
-          "w": 0.14444444444444443,
-          "h": 0.04888888888888889,
+          "x": 0.18333333333333332,
+          "y": 0.32,
+          "w": 0.14930555555555555,
+          "h": 0.04666666666666667,
           "title": "Votre marque",
           "body": "Logo, couleurs et style par défaut des démos.",
           "placement": "auto",
@@ -68,12 +68,12 @@
       "hotspots": [
         {
           "id": "page-settings-2-h",
-          "x": 0.008333333333333333,
-          "y": 0.5457638888888889,
-          "w": 0.16111111111111112,
-          "h": 0.057777777777777775,
+          "x": 0.18333333333333332,
+          "y": 0.07444444444444444,
+          "w": 0.14930555555555555,
+          "h": 0.04666666666666667,
           "title": "",
-          "body": "Ajoutez des membres avec un lien d'invitation et choisissez leur rôle.",
+          "body": "Dans Équipe, invitez des membres par e-mail et choisissez leur rôle.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -103,12 +103,12 @@
       "hotspots": [
         {
           "id": "page-settings-3-h",
-          "x": 0.5590277777777778,
-          "y": 0.6805034722222222,
-          "w": 0.4041666666666667,
+          "x": 0.62666015625,
+          "y": 0.9035416666666667,
+          "w": 0.32889539930555556,
           "h": 0.05333333333333334,
           "title": "",
-          "body": "Indiquez le contact du support affiché dans l'aide.",
+          "body": "Indiquez le lien du support affiché dans l’aide.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -138,10 +138,10 @@
       "hotspots": [
         {
           "id": "page-settings-4-h",
-          "x": 0.19722222222222222,
-          "y": 0.4255555555555556,
-          "w": 0.14444444444444443,
-          "h": 0.04888888888888889,
+          "x": 0.18333333333333332,
+          "y": 0.19444444444444445,
+          "w": 0.14930555555555555,
+          "h": 0.04666666666666667,
           "title": "",
           "body": "Réglez la mesure des visites et la conservation des données.",
           "placement": "auto",
@@ -160,8 +160,8 @@
       "image": null,
       "snapshotUrl": null,
       "beforeAfter": null,
-      "title": "C'est à vous",
-      "body": "Retrouvez cette visite dans l'aide (touche F1).",
+      "title": "C’est à vous",
+      "body": "Retrouvez cette visite dans l’aide (touche F1).",
       "blurs": [],
       "zoom": null,
       "cta": null,

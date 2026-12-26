@@ -14,7 +14,7 @@
       "id": "page-editor",
       "kind": "page",
       "order": null,
-      "title": "Visite de l'éditeur",
+      "title": "Visite de l’éditeur",
       "steps": 7
     },
     {
@@ -38,8 +38,8 @@
       "id": "page-analytics",
       "kind": "page",
       "order": null,
-      "title": "Visite d'Analytics",
-      "steps": 5
+      "title": "Visite d’Analytics",
+      "steps": 4
     },
     {
       "key": "page:learners",

@@ -4589,3 +4589,35 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   (`entrypoints/popup/session.ts`, `accueil.ts`). Les deux boutons de déconnexion passent par la même fonction.
 - Test, rouge avant la correction : `e2e/deconnexion-rendu-en-cours.e2e.cjs`, en CI (part 2).
 - Décidé seul : le test retient 800 ms la réponse du serveur à la déconnexion, pour que le cas soit certain.
+
+## Aide intégrée à jour (26/12, demande du chef)
+
+- Ajouté : démos à republier, commentaires ouverts, transfert de propriété, images importées à vérifier, recherche des leads, démo récente,
+  lecture sur téléphone, titre facultatif d'une nouvelle démo.
+- Corrigé, car faux : « Paramètres > Membres » (Équipe), « taux d'achèvement » (complétion), menu « + » (Ajouter une étape), « page Partager »
+  (fenêtre), et la fiche « Capturer en HTML » : la copie fixe perd ses scripts, un Sandbox les garde dans son cadre isolé (D16).
+- Éditeur, note de l'outil « Flou ou masque » : elle disait que le lecteur pose le flou par-dessus l'image d'origine. La publication
+  l'incruste dans l'image ; le texte le dit.
+- Espaces insécables des fiches alignées sur `microcopy.md` (U+00A0 avant « : »). Fiches anglaises non complétées (D5), sauf la phrase fausse
+  sur les scripts. Un Sandbox seul rejoue la page vivante ; une démo HTML montre la copie fixe (spec html-guidee-copie-fixe, 20/12).
+
+## Fiche d'un apprenant et Temps réel (passage UX du 26/12)
+
+- Toutes les fenêtres du suivi des apprenants (fiche, relances, export, suppression, formations) prennent les couches communes
+  (`--fd-z-overlay`, `--fd-z-modal`) : elles étaient toutes sous la barre de l'application en 390 px, pas seulement la fiche.
+- L'en-tête de la fiche est fixe, sauf sur un écran de moins de 480 px de haut (il prendrait la moitié de la place).
+- Activité : les trois icônes demandées ; un module ouvert, un formulaire et une relance gardent le point.
+- La fiche a sa feuille `learners/fiche.css` (déplacement dans un commit à part) : `couches.css` était à 599 lignes sur 600.
+- FA-03 : rien à corriger dans l'app. La base renvoie bien les entrées de la dernière heure (testé en pgTAP) ; c'est le faux Supabase qui
+  renvoyait toujours un fil vide. Il le remplit maintenant, et un e2e le vérifie.
+
+## Visites guidées refaites (26/12, demande du chef)
+
+- Les 13 visites de l'aide montraient l'interface de novembre. Captures refaites avec `apps/web/scripts/help-capture.cjs`, textes de la
+  Lead UX (`docs/ux/aide/help-tours.json`, 88037cd4). `learn:capture` reste absente : le script ne capture pas l'extension.
+- Le script : chaque capture repart du haut de la page, et une cible recouverte est refusée. Avant, deux visites montraient un
+  élément caché. Toutes les cibles à corriger sortent en une passe ; `HELP_OUT` écrit dans un dossier d'essai.
+- Décidé seul : deux bulles citaient `{{first_name}}`, que le lecteur effaçait. Elles parlent maintenant d'« une variable », et un test
+  refuse toute variable dans une visite.
+- Trouvé en refaisant les captures : dans Diffuser, la barre d'onglets était écrasée à 5 px dès que l'onglet dépassait la fenêtre (écran de
+  900 px de haut ou moins). Corrigé, avec un e2e (`distribute.e2e.cjs`).

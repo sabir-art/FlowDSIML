@@ -124,7 +124,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   await page.waitForTimeout(400);
   const toast = await page.locator('.mk-toasts').textContent();
   ok(
-    /1 apprenant\. 1 déjà relancé/.test(toast),
+    /pour 1 apprenant\. 1 apprenant n’a pas été relancé\s: relancé/.test(toast),
     'L13-01 : relance préparée, déjà relancé dans les 72 h écarté',
   );
   ok(
@@ -264,6 +264,66 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     await p.keyboard.press('Enter');
     await p.waitForTimeout(400);
     ok(files === 0, 'r109 C3 : info-bulle au survol, aucun fichier téléchargé');
+    await p.close();
+  }
+
+  // Passage UX du 26/12 : la fiche en 390 px (FA-01), les textes et les icônes de l'activité (FA-02)
+  for (const scheme of ['light', 'dark']) {
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    await p.addInitScript((th) => localStorage.setItem('fd.theme', th), scheme);
+    const s = await install(p);
+    const fx = learnersFixture();
+    s.learners = fx.progress;
+    s.learnerDetail = fx.detail;
+    await p.setViewportSize({ width: 390, height: 844 });
+    await p.goto(`${APP}/#/learners?filtre=all`);
+    const row = p.getByRole('button', { name: 'Camille Exemple', exact: true });
+    await row.click();
+    const d = p.getByRole('dialog', { name: 'Camille Exemple' });
+    await d.getByText('« Quiz final » non réussi').first().waitFor();
+    /** Le centre du titre et de « Fermer » appartient bien à la fiche : rien ne les recouvre. */
+    const uncovered = () =>
+      d.evaluate((el) =>
+        ['#l13-dr-t', 'header button'].every((sel) => {
+          const n = el.querySelector(sel);
+          const r = n.getBoundingClientRect();
+          return n.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+        }),
+      );
+    ok(
+      (await p.evaluate(() => document.documentElement.getAttribute('data-theme'))) === scheme,
+      `FA-01 : thème ${scheme} appliqué`,
+    );
+    ok(await uncovered(), `FA-01 (${scheme}) : 390 px, le nom et « Fermer » sont visibles à l’ouverture`);
+    ok(
+      await p.evaluate(() => document.activeElement?.id === 'l13-dr-t'),
+      `FA-01 (${scheme}) : le focus va au titre`,
+    );
+    const scrolled = await d.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+      return el.scrollTop;
+    });
+    ok(scrolled > 0 && (await uncovered()), `FA-01 (${scheme}) : l’en-tête reste en place au défilement`);
+    const text = (await d.textContent()).replace(/\s/g, ' ');
+    ok(
+      text.includes('3 tentatives sur 3') && !text.includes('(s)') && !text.includes('Quiz « Quiz final »'),
+      `FA-02 (${scheme}) : pluriel des tentatives, « Quiz » sans doublon`,
+    );
+    ok(
+      (await d.locator('.l13-ev--failed > svg.lucide-circle-x').count()) === 3 &&
+        (await d.locator('.l13-ev--done > svg.lucide-circle-check').count()) === 1 &&
+        (await d.locator('.l13-ev--identified > svg.lucide-user-check').count()) === 1,
+      `FA-02 (${scheme}) : une icône par type dans l’activité`,
+    );
+    await p.keyboard.press('Escape');
+    await d.waitFor({ state: 'detached' });
+    const back = () => p.evaluate(() => document.activeElement?.textContent?.trim());
+    ok((await back()) === 'Camille Exemple', `FA-01 (${scheme}) : Échap rend le focus à la ligne`);
+    await row.click();
+    await d.getByRole('button', { name: 'Fermer la fiche' }).click();
+    await d.waitFor({ state: 'detached' });
+    ok((await back()) === 'Camille Exemple', `FA-01 (${scheme}) : « Fermer » rend le focus à la ligne`);
     await p.close();
   }
 

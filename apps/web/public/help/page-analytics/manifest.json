@@ -3,7 +3,7 @@
   "demoId": "00000000-0000-4000-8000-000000000005",
   "versionId": "00000000-0000-4000-8000-000000000105",
   "workspaceId": "00000000-0000-4000-8000-000000000000",
-  "title": "Visite d'Analytics",
+  "title": "Visite d’Analytics",
   "locale": "fr",
   "publishedAt": "2026-11-20T00:00:00.000Z",
   "theme": {},
@@ -33,12 +33,12 @@
       "hotspots": [
         {
           "id": "page-analytics-1-h",
-          "x": 0.19722222222222222,
-          "y": 0.30421875,
-          "w": 0.7833333333333333,
-          "h": 0.1757638888888889,
+          "x": 0.19791666666666666,
+          "y": 0.22444444444444445,
+          "w": 0.7819444444444444,
+          "h": 0.16159722222222223,
           "title": "Les chiffres clés",
-          "body": "Vues, visiteurs, récurrents, complétion et leads sur la période choisie.",
+          "body": "Vues, visiteurs, complétion et leads sur la période choisie.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -68,10 +68,10 @@
       "hotspots": [
         {
           "id": "page-analytics-2-h",
-          "x": 0.2638888888888889,
-          "y": 0.11310763888888889,
-          "w": 0.17291666666666666,
-          "h": 0.044444444444444446,
+          "x": 0.19722222222222222,
+          "y": 0.16111111111111112,
+          "w": 0.5799913194444445,
+          "h": 0.05333333333333334,
           "title": "",
           "body": "Filtrez par démo, par source et par période.",
           "placement": "auto",
@@ -103,12 +103,12 @@
       "hotspots": [
         {
           "id": "page-analytics-3-h",
-          "x": 0.21458333333333332,
-          "y": 0.6636979166666667,
-          "w": 0.2864583333333333,
-          "h": 0.03288194444444444,
+          "x": 0.5944444444444444,
+          "y": 0.35104166666666664,
+          "w": 0.3861111111111111,
+          "h": 0.29833333333333334,
           "title": "",
-          "body": "Repérez l'étape où les visiteurs abandonnent.",
+          "body": "Repérez l’étape où les visiteurs abandonnent.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -138,47 +138,12 @@
       "hotspots": [
         {
           "id": "page-analytics-4-h",
-          "x": 0.28426649305555557,
-          "y": 0.17977430555555557,
-          "w": 0.04405381944444445,
-          "h": 0.05333333333333334,
+          "x": 0.35303819444444445,
+          "y": 0.09333333333333334,
+          "w": 0.06644965277777778,
+          "h": 0.057777777777777775,
           "title": "",
           "body": "Chaque session indique la source, la durée et la progression du visiteur.",
-          "placement": "auto",
-          "action": {
-            "type": "next"
-          },
-          "cta": null,
-          "pulse": true
-        }
-      ]
-    },
-    {
-      "id": "page-analytics-5",
-      "chapterId": null,
-      "kind": "image",
-      "image": {
-        "url": "5.webp",
-        "width": 1440,
-        "height": 900
-      },
-      "snapshotUrl": null,
-      "beforeAfter": null,
-      "title": "",
-      "body": "",
-      "blurs": [],
-      "zoom": null,
-      "cta": null,
-      "gateFormId": null,
-      "hotspots": [
-        {
-          "id": "page-analytics-5-h",
-          "x": 0.7702365451388888,
-          "y": 0.11310763888888889,
-          "w": 0.11952039930555555,
-          "h": 0.044444444444444446,
-          "title": "",
-          "body": "Réglez ici la reconnaissance des visiteurs qui reviennent.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -195,8 +160,8 @@
       "image": null,
       "snapshotUrl": null,
       "beforeAfter": null,
-      "title": "C'est à vous",
-      "body": "Retrouvez cette visite dans l'aide (touche F1).",
+      "title": "C’est à vous",
+      "body": "Retrouvez cette visite dans l’aide (touche F1).",
       "blurs": [],
       "zoom": null,
       "cta": null,

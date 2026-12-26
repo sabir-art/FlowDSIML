@@ -12,5 +12,5 @@ La version **1.2** est acceptée par presque tous les LMS. Choisissez **2004** s
 
 ## Critère de réussite
 
-- **Toutes les étapes vues** : le LMS reçoit « terminé » à la dernière étape.
-- **Quiz réussi** : le LMS reçoit « réussi » ou « échoué » et le score, selon le score minimum choisi. Ce critère demande un quiz dans la démo.
+- **Toutes les étapes vues** : le LMS reçoit « terminé » à la dernière étape.
+- **Quiz réussi** : le LMS reçoit « réussi » ou « échoué » et le score, selon le score minimum choisi. Ce critère demande un quiz dans la démo.

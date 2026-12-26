@@ -33,10 +33,10 @@
       "hotspots": [
         {
           "id": "learn-analytics-1-h",
-          "x": 0.19722222222222222,
-          "y": 0.30421875,
-          "w": 0.7833333333333333,
-          "h": 0.1757638888888889,
+          "x": 0.19791666666666666,
+          "y": 0.22444444444444445,
+          "w": 0.7819444444444444,
+          "h": 0.16159722222222223,
           "title": "",
           "body": "Les chiffres clés de la période.",
           "placement": "auto",
@@ -68,12 +68,12 @@
       "hotspots": [
         {
           "id": "learn-analytics-2-h",
-          "x": 0.21458333333333332,
-          "y": 0.6636979166666667,
-          "w": 0.2864583333333333,
-          "h": 0.03288194444444444,
+          "x": 0.5944444444444444,
+          "y": 0.35104166666666664,
+          "w": 0.3861111111111111,
+          "h": 0.29833333333333334,
           "title": "",
-          "body": "L'étape en orange fait perdre le plus de visiteurs : relisez sa consigne.",
+          "body": "Repérez l’étape où la barre baisse le plus : relisez sa consigne.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -103,12 +103,12 @@
       "hotspots": [
         {
           "id": "learn-analytics-3-h",
-          "x": 0.28426649305555557,
-          "y": 0.17977430555555557,
-          "w": 0.04405381944444445,
-          "h": 0.05333333333333334,
+          "x": 0.35303819444444445,
+          "y": 0.09333333333333334,
+          "w": 0.06644965277777778,
+          "h": 0.057777777777777775,
           "title": "",
-          "body": "Ouvrez une session pour voir le parcours d'un visiteur.",
+          "body": "Ouvrez une session pour voir le parcours d’un visiteur.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -138,10 +138,10 @@
       "hotspots": [
         {
           "id": "learn-analytics-4-h",
-          "x": 0.3394314236111111,
-          "y": 0.17977430555555557,
-          "w": 0.04748263888888889,
-          "h": 0.05333333333333334,
+          "x": 0.41671006944444444,
+          "y": 0.09333333333333334,
+          "w": 0.05226779513888889,
+          "h": 0.057777777777777775,
           "title": "",
           "body": "Les leads arrivent ici, et dans vos webhooks.",
           "placement": "auto",
@@ -160,8 +160,8 @@
       "image": null,
       "snapshotUrl": null,
       "beforeAfter": null,
-      "title": "C'est à vous",
-      "body": "Retrouvez cette visite dans l'aide (touche F1).",
+      "title": "C’est à vous",
+      "body": "Retrouvez cette visite dans l’aide (touche F1).",
       "blurs": [],
       "zoom": null,
       "cta": null,

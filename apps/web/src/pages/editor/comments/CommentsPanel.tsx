@@ -89,11 +89,11 @@ function Linkified({ text }: { text: string }) {
   );
 }
 
-function Avatar({ id, label }: { id: string; label: string }) {
+function Avatar({ id, label, former }: { id: string; label: string; former: boolean }) {
   return (
-    <span className={`cm-avatar cm-avatar--${avatarTone(id)}`} aria-hidden="true">
+    <span className={`cm-avatar cm-avatar--${former ? 'former' : avatarTone(id)}`} aria-hidden="true">
       {initials(label)}
-      <AvatarPhoto userId={id} />
+      {!former && <AvatarPhoto userId={id} />}
     </span>
   );
 }
@@ -162,10 +162,12 @@ export function CommentsPanel({
   const openList = forStep.filter((c) => !c.resolved_at);
   const resolvedCount = forStep.length - openList.length;
   const visible = showResolved ? forStep : openList;
+  /** Compte supprimé (sans auteur), ou personne retirée de l'espace ; faux tant que les membres ne sont pas lus. */
+  const gone = (id: string | null) => !id || (Object.keys(api.authors).length > 0 && !api.authors[id]);
   const name = (id: string | null | undefined) => {
     if (!id) return '';
     const a = api.authors[id];
-    return a?.full_name || a?.email || '—';
+    return a?.full_name || a?.email || (gone(id) ? t('editor.comments.formerMember') : '—');
   };
   // L22-05 : arrivée depuis une notification → panneau déplié, commentaire montré et mis en évidence
   const [highlight, setHighlight] = useState<string | null>(null);
@@ -439,7 +441,7 @@ export function CommentsPanel({
                     className={`cm-item${c.resolved_at ? ' cm-item--resolved' : ''}${isFresh ? ' cm-item--new' : ''}${c.id === highlight ? ' cm-item--focus' : ''}`}
                     onMouseEnter={() => isFresh && unfresh(c.id)}
                   >
-                    <Avatar id={c.author_id ?? c.id} label={authorName} />
+                    <Avatar id={c.author_id ?? c.id} label={authorName} former={gone(c.author_id)} />
                     <div className="cm-item__main">
                       <div className="cm-meta">
                         <strong>{authorName}</strong>

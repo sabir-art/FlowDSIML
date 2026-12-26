@@ -112,162 +112,19 @@
 .l13-layer .l13-scrim {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: var(--fd-z-overlay);
   background: color-mix(in srgb, #0c0f14 45%, transparent);
 }
 .l13-layer--top .l13-scrim {
-  z-index: 65;
+  z-index: var(--fd-z-modal);
 }
-.l13-drawer {
-  position: fixed;
-  z-index: 60;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(520px, 100%);
-  display: flex;
-  flex-direction: column;
-  background: var(--fd-color-surface);
-  box-shadow: var(--fd-shadow-lg);
-  border-radius: var(--fd-radius-overlay) 0 0 var(--fd-radius-overlay);
-  overflow-y: auto;
-}
-.l13-drawer header {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  padding: 24px 24px 16px;
-  border-bottom: 1px solid var(--fd-color-border);
-}
-.l13-drawer header .avatar {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  font-size: 16px;
-  font-weight: 700;
-  background: var(--fd-color-primary);
-  color: var(--fd-color-on-primary);
-}
-.l13-drawer header h2 {
-  margin: 0;
-  font-size: 1.25rem;
-}
-.l13-drawer header h2:focus {
-  outline: none;
-}
-.l13-drawer header h2:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--fd-color-focus);
-}
-.l13-drawer header p {
-  margin: 2px 0 8px;
-  color: var(--fd-color-text-muted);
-  font-size: var(--fd-text-caption-size);
-}
-.l13-drawer .body {
-  padding: 20px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-/* Audit L50 X5 : titre de section en casse normale */
-.l13-drawer h3 {
-  margin: 0 0 10px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--fd-color-text-muted);
-}
-.l13-structure {
-  margin: 0;
-  max-width: 260px;
-}
-.l13-mods {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.l13-mods li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 120px 112px;
-  gap: 12px;
-  align-items: center;
-  padding: 10px 12px;
-  border-radius: var(--fd-radius-surface);
-  background: var(--fd-color-surface-sunken);
-  font-size: 14px;
-}
-.l13-mods li small {
-  display: block;
-  color: var(--fd-color-text-muted);
-  font-size: 12px;
-}
-.l13-mods .st-badge {
-  justify-self: end;
-}
-@media (max-width: 480px) {
-  .l13-mods li {
-    grid-template-columns: 1fr;
-  }
-  .l13-mods .st-badge {
-    justify-self: start;
-  }
-}
-.l13-timeline {
-  list-style: none;
-  margin: 0;
-  padding: 0 0 0 18px;
-  border-left: 1px solid var(--fd-color-border);
-  display: grid;
-  gap: 12px;
-  font-size: 14px;
-}
-.l13-timeline li {
-  position: relative;
-}
-.l13-timeline li::before {
-  content: '';
-  position: absolute;
-  left: -24px;
-  top: 5px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--fd-color-primary);
-  box-shadow: 0 0 0 3px var(--fd-color-surface);
-}
-.l13-timeline small {
-  display: block;
-  color: var(--fd-color-text-muted);
-  font-size: 12px;
-}
-.l13-drawer footer {
-  margin-top: auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 16px 24px;
-  border-top: 1px solid var(--fd-color-border);
-}
-.l13-drawer footer .push {
-  margin-left: auto;
-}
-.l13-drawer .btn-danger-ghost,
 .l13-layer .btn-danger-ghost {
   color: var(--fd-color-danger);
-}
-.l13-foot-hint {
-  margin: 0;
-  padding: 0 24px 16px;
 }
 
 .l13-modal {
   position: fixed;
-  z-index: 70;
+  z-index: var(--fd-z-modal);
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
@@ -400,26 +257,6 @@
 .l13-modal--gerer > footer {
   justify-content: space-between;
   align-items: center;
-}
-.l13-quiz {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-  font-size: 14px;
-}
-.l13-quiz details {
-  margin-top: 4px;
-  font-size: 13px;
-  color: var(--fd-color-text-muted);
-}
-.l13-quiz summary {
-  cursor: pointer;
-}
-.l13-quiz ol {
-  margin: 6px 0 0;
-  padding-left: 18px;
 }
 
 /* F3 §2 : onglet « Pilotage par structure » (maquette refonte/f3-suivi.html, vue « structures ») */
