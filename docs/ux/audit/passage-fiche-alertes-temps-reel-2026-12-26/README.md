@@ -73,6 +73,8 @@ Les Segments et les Sondages et tests, dans le menu « Plus ».
   - Les icônes sont `circle-x`, `circle-check` et `user-check`.
   - Un module ouvert, un formulaire et une relance gardent le point : accepté. Ce sont des faits neutres, et le point les distingue bien des résultats.
 
+**Validé sur 04799d43 :** CI verte (18 réussis, 1 ignoré), vérifiée par l'UX le 26/12 à 12 h 38 UTC. FA-01 et FA-02 sont clos.
+
 ## Relectures demandées par le dev (26/12)
 
 - **Note de « Flou ou masque » (`editor.blur.info`)** : acceptée telle quelle. Elle est juste et dit quoi faire pour une donnée sensible.
