@@ -36,7 +36,7 @@
             "name": "Démos"
           },
           "title": "Vos démos",
-          "text": "Toutes les démos de l'espace sont ici, triées par dernière modification.",
+          "text": "Toutes les démos de l’espace sont ici, triées par dernière modification.",
           "placement": "auto"
         },
         {
@@ -46,7 +46,7 @@
             "role": "button",
             "name": "Nouvelle démo"
           },
-          "text": "Cliquez sur « Nouvelle démo » pour capturer, importer des images ou partir d'un modèle.",
+          "text": "Cliquez sur « Nouvelle démo » pour capturer, importer des images ou partir d’un modèle.",
           "placement": "auto"
         },
         {
@@ -63,10 +63,10 @@
           "surface": "app",
           "route": "demos",
           "target": {
-            "role": "combobox",
+            "role": "tablist",
             "name": "Statut"
           },
-          "text": "Filtrez les brouillons, les démos publiées ou celles qui ont des modifications non publiées.",
+          "text": "Affichez toutes les démos, les publiées ou les brouillons.",
           "placement": "auto"
         },
         {
@@ -81,15 +81,15 @@
         }
       ],
       "end": {
-        "title": "C'est à vous",
-        "text": "Retrouvez cette visite dans l'aide (touche F1).",
+        "title": "C’est à vous",
+        "text": "Retrouvez cette visite dans l’aide (touche F1).",
         "button": "Fermer"
       }
     },
     {
       "key": "page:editor",
       "kind": "page",
-      "title": "Visite de l'éditeur",
+      "title": "Visite de l’éditeur",
       "steps": [
         {
           "surface": "app",
@@ -111,9 +111,9 @@
           "route": "editor",
           "target": {
             "role": "button",
-            "name": "Hotspot"
+            "name": "Hotspots"
           },
-          "text": "Cliquez sur le canevas pour placer le point que le visiteur devra cliquer.",
+          "text": "Avec l’outil Hotspots, placez le point que le visiteur devra cliquer.",
           "placement": "auto"
         },
         {
@@ -131,19 +131,19 @@
           "route": "editor",
           "target": {
             "role": "button",
-            "name": "Flou"
+            "name": "Flou ou masque"
           },
-          "text": "L'outil Flou masque une zone sensible, sur cette étape ou sur toutes.",
+          "text": "L’outil Flou ou masque cache une zone sensible : flou, pixels ou masque.",
           "placement": "auto"
         },
         {
           "surface": "app",
           "route": "editor",
           "target": {
-            "role": "tab",
+            "role": "button",
             "name": "Design"
           },
-          "text": "L'onglet Design règle le style, le cadre du navigateur et le mode de lecture.",
+          "text": "L’outil Design règle le style, le cadre du navigateur et le mode de lecture.",
           "placement": "auto"
         },
         {
@@ -168,8 +168,8 @@
         }
       ],
       "end": {
-        "title": "C'est à vous",
-        "text": "Retrouvez cette visite dans l'aide (touche F1).",
+        "title": "C’est à vous",
+        "text": "Retrouvez cette visite dans l’aide (touche F1).",
         "button": "Fermer"
       }
     },
@@ -186,7 +186,7 @@
             "name": "Lien"
           },
           "title": "Le lien",
-          "text": "Copiez le lien public de la démo.",
+          "text": "Copiez le lien de la démo, ou envoyez-le par e-mail.",
           "placement": "auto",
           "setup": {
             "demo": "Créer un rapport en 2 minutes"
@@ -217,15 +217,15 @@
           "route": "share",
           "target": {
             "role": "tab",
-            "name": "Page publique"
+            "name": "Page de la démo"
           },
-          "text": "Activez une page publique pour présenter la démo avec un titre et un bouton d'action.",
+          "text": "Dans Page de la démo, présentez la démo avec un titre et un bouton d’action.",
           "placement": "auto"
         }
       ],
       "end": {
-        "title": "C'est à vous",
-        "text": "Retrouvez cette visite dans l'aide (touche F1).",
+        "title": "C’est à vous",
+        "text": "Retrouvez cette visite dans l’aide (touche F1).",
         "button": "Fermer"
       }
     },
@@ -239,7 +239,7 @@
           "route": "share/distribution",
           "target": {
             "role": "tab",
-            "name": "Plateforme de formation"
+            "name": "SCORM"
           },
           "title": "SCORM",
           "text": "Générez un paquet SCORM pour votre plateforme de formation.",
@@ -265,7 +265,7 @@
             "role": "tab",
             "name": "Intranet"
           },
-          "text": "Intégrez la démo dans une page de l'intranet, en cadre ou en pop-up.",
+          "text": "Intégrez la démo dans une page de l’intranet, en cadre ou en pop-up.",
           "placement": "auto"
         },
         {
@@ -280,15 +280,15 @@
         }
       ],
       "end": {
-        "title": "C'est à vous",
-        "text": "Retrouvez cette visite dans l'aide (touche F1).",
+        "title": "C’est à vous",
+        "text": "Retrouvez cette visite dans l’aide (touche F1).",
         "button": "Fermer"
       }
     },
     {
       "key": "page:analytics",
       "kind": "page",
-      "title": "Visite d'Analytics",
+      "title": "Visite d’Analytics",
       "steps": [
         {
           "surface": "app",
@@ -298,7 +298,7 @@
             "name": "Indicateurs"
           },
           "title": "Les chiffres clés",
-          "text": "Vues, visiteurs, récurrents, complétion et leads sur la période choisie.",
+          "text": "Vues, visiteurs, complétion et leads sur la période choisie.",
           "placement": "auto"
         },
         {
@@ -316,9 +316,9 @@
           "route": "analytics",
           "target": {
             "role": "heading",
-            "name": "Parcours étape par étape"
+            "name": "Étape par étape"
           },
-          "text": "Repérez l'étape où les visiteurs abandonnent.",
+          "text": "Repérez l’étape où les visiteurs abandonnent.",
           "placement": "auto"
         },
         {
@@ -330,21 +330,11 @@
           },
           "text": "Chaque session indique la source, la durée et la progression du visiteur.",
           "placement": "auto"
-        },
-        {
-          "surface": "app",
-          "route": "analytics",
-          "target": {
-            "role": "button",
-            "name": "Mesure des visites"
-          },
-          "text": "Réglez ici la reconnaissance des visiteurs qui reviennent.",
-          "placement": "auto"
         }
       ],
       "end": {
-        "title": "C'est à vous",
-        "text": "Retrouvez cette visite dans l'aide (touche F1).",
+        "title": "C’est à vous",
+        "text": "Retrouvez cette visite dans l’aide (touche F1).",
         "button": "Fermer"
       }
     },
@@ -368,10 +358,10 @@
           "surface": "app",
           "route": "learners",
           "target": {
-            "role": "link",
+            "role": "button",
             "name": "Léa Exemple"
           },
-          "text": "Ouvrez une fiche pour voir les modules suivis et les scores aux quiz.",
+          "text": "Ouvrez une fiche pour voir les formations suivies, les scores aux quiz et l’activité.",
           "placement": "auto"
         },
         {
@@ -379,15 +369,15 @@
           "route": "learners",
           "target": {
             "role": "button",
-            "name": "Exporter"
+            "name": "Exporter CSV"
           },
           "text": "Exportez le suivi en CSV.",
           "placement": "auto"
         }
       ],
       "end": {
-        "title": "C'est à vous",
-        "text": "Retrouvez cette visite dans l'aide (touche F1).",
+        "title": "C’est à vous",
+        "text": "Retrouvez cette visite dans l’aide (touche F1).",
         "button": "Fermer"
       }
     },
@@ -404,7 +394,7 @@
             "name": "Aperçu du centre"
           },
           "title": "Le centre",
-          "text": "Une page qui rassemble les formations publiées de l'espace.",
+          "text": "Une page qui rassemble les formations publiées de l’espace.",
           "placement": "auto"
         },
         {
@@ -414,7 +404,7 @@
             "role": "textbox",
             "name": "Adresse du centre"
           },
-          "text": "Choisissez l'adresse, le logo et les couleurs du centre.",
+          "text": "Choisissez l’adresse, le logo et les couleurs du centre.",
           "placement": "auto"
         },
         {
@@ -429,8 +419,8 @@
         }
       ],
       "end": {
-        "title": "C'est à vous",
-        "text": "Retrouvez cette visite dans l'aide (touche F1).",
+        "title": "C’est à vous",
+        "text": "Retrouvez cette visite dans l’aide (touche F1).",
         "button": "Fermer"
       }
     },
@@ -444,7 +434,7 @@
           "route": "settings/brand",
           "target": {
             "role": "link",
-            "name": "Marque"
+            "name": "Thème et couleurs"
           },
           "title": "Votre marque",
           "text": "Logo, couleurs et style par défaut des démos.",
@@ -455,9 +445,9 @@
           "route": "settings/members",
           "target": {
             "role": "link",
-            "name": "Membres"
+            "name": "Équipe"
           },
-          "text": "Ajoutez des membres avec un lien d'invitation et choisissez leur rôle.",
+          "text": "Dans Équipe, invitez des membres par e-mail et choisissez leur rôle.",
           "placement": "auto"
         },
         {
@@ -465,9 +455,9 @@
           "route": "settings/general",
           "target": {
             "role": "textbox",
-            "name": "Contact d'aide"
+            "name": "Lien du support"
           },
-          "text": "Indiquez le contact du support affiché dans l'aide.",
+          "text": "Indiquez le lien du support affiché dans l’aide.",
           "placement": "auto"
         },
         {
@@ -482,8 +472,8 @@
         }
       ],
       "end": {
-        "title": "C'est à vous",
-        "text": "Retrouvez cette visite dans l'aide (touche F1).",
+        "title": "C’est à vous",
+        "text": "Retrouvez cette visite dans l’aide (touche F1).",
         "button": "Fermer"
       }
     },
@@ -497,10 +487,10 @@
           "surface": "extension",
           "route": "popup",
           "target": {
-            "role": "radio",
-            "name": "Captures à chaque clic"
+            "role": "button",
+            "name": "Captures d'écran"
           },
-          "text": "Choisissez « Captures à chaque clic » pour un tutoriel étape par étape.",
+          "text": "Choisissez « Captures d’écran » : une image à chaque clic, pour un tutoriel étape par étape.",
           "placement": "auto"
         },
         {
@@ -520,7 +510,7 @@
             "role": "button",
             "name": "+ Nouvelle opportunité"
           },
-          "text": "Faites le geste à montrer, comme d'habitude.",
+          "text": "Faites le geste à montrer, comme d’habitude.",
           "placement": "auto"
         },
         {
@@ -530,7 +520,7 @@
             "role": "button",
             "name": "Terminer"
           },
-          "text": "Cliquez sur « Terminer » quand le geste est fini.",
+          "text": "Cliquez sur « Terminer » quand le geste est fini.",
           "placement": "auto"
         },
         {
@@ -540,7 +530,7 @@
             "role": "region",
             "name": "Images clés"
           },
-          "text": "Vérifiez les zones floutées avant l'envoi. Ajoutez-en si besoin.",
+          "text": "Vérifiez les zones floutées avant l’envoi. Ajoutez-en si besoin.",
           "placement": "auto"
         },
         {
@@ -550,7 +540,7 @@
             "role": "list",
             "name": "Étapes"
           },
-          "text": "Votre démo s'ouvre dans l'éditeur.",
+          "text": "Votre démo s’ouvre dans l’éditeur.",
           "placement": "auto",
           "setup": {
             "demo": "Démo CRM"
@@ -558,8 +548,8 @@
         }
       ],
       "end": {
-        "title": "C'est à vous",
-        "text": "Retrouvez cette visite dans l'aide (touche F1).",
+        "title": "C’est à vous",
+        "text": "Retrouvez cette visite dans l’aide (touche F1).",
         "button": "Fermer"
       }
     },
@@ -588,9 +578,9 @@
           "route": "editor",
           "target": {
             "role": "button",
-            "name": "Hotspot"
+            "name": "Hotspots"
           },
-          "text": "Déplacez le point pour qu'il tombe sur l'élément à cliquer.",
+          "text": "Déplacez le point pour qu’il tombe sur l’élément à cliquer.",
           "placement": "auto"
         },
         {
@@ -620,7 +610,7 @@
             "role": "group",
             "name": "Position de la bulle"
           },
-          "text": "La bulle se place seule. Vous pouvez la fixer d'un côté.",
+          "text": "La bulle se place seule. Vous pouvez la fixer d’un côté.",
           "placement": "auto"
         },
         {
@@ -630,13 +620,13 @@
             "role": "button",
             "name": "Ajouter une étape"
           },
-          "text": "Ajoutez une pop-up, un quiz ou un écran de fin entre deux captures.",
+          "text": "Ajoutez une image, une étape texte, une pop-up ou un formulaire. Le quiz a son bouton : « Ajouter un quiz ».",
           "placement": "auto"
         }
       ],
       "end": {
-        "title": "C'est à vous",
-        "text": "Retrouvez cette visite dans l'aide (touche F1).",
+        "title": "C’est à vous",
+        "text": "Retrouvez cette visite dans l’aide (touche F1).",
         "button": "Fermer"
       }
     },
@@ -651,9 +641,9 @@
           "route": "editor",
           "target": {
             "role": "button",
-            "name": "Flou"
+            "name": "Flou ou masque"
           },
-          "text": "Choisissez l'outil Flou dans la barre du canevas.",
+          "text": "Choisissez l’outil Flou ou masque dans la barre de droite.",
           "placement": "auto",
           "setup": {
             "demo": "Démo CRM",
@@ -680,7 +670,7 @@
             "role": "radiogroup",
             "name": "Type de masque"
           },
-          "text": "Choisissez flou, pixels ou aplat. L'aplat ne laisse rien deviner.",
+          "text": "Choisissez flou, pixels ou masque. Le masque ne laisse rien deviner.",
           "placement": "auto"
         },
         {
@@ -698,9 +688,9 @@
           "route": "editor",
           "target": {
             "role": "dialog",
-            "name": "Publier en accès public ?"
+            "name": "Publier « Démo CRM »"
           },
-          "text": "Avant de publier, cochez les deux confirmations du bilan.",
+          "text": "Avant de publier, relisez chaque étape et cochez la confirmation.",
           "placement": "auto",
           "setup": {
             "open": "publish-dialog"
@@ -708,8 +698,8 @@
         }
       ],
       "end": {
-        "title": "C'est à vous",
-        "text": "Retrouvez cette visite dans l'aide (touche F1).",
+        "title": "C’est à vous",
+        "text": "Retrouvez cette visite dans l’aide (touche F1).",
         "button": "Fermer"
       }
     },
@@ -739,7 +729,7 @@
             "role": "button",
             "name": "Partager"
           },
-          "text": "Ouvrez Partager.",
+          "text": "Ouvrez la fenêtre Partager.",
           "placement": "auto"
         },
         {
@@ -747,7 +737,7 @@
           "route": "share",
           "target": {
             "role": "button",
-            "name": "Copier"
+            "name": "Copier le lien"
           },
           "text": "Copiez le lien et envoyez-le.",
           "placement": "auto"
@@ -774,8 +764,8 @@
         }
       ],
       "end": {
-        "title": "C'est à vous",
-        "text": "Retrouvez cette visite dans l'aide (touche F1).",
+        "title": "C’est à vous",
+        "text": "Retrouvez cette visite dans l’aide (touche F1).",
         "button": "Fermer"
       }
     },
@@ -803,9 +793,9 @@
           "route": "share/distribution",
           "target": {
             "role": "tab",
-            "name": "Plateforme de formation"
+            "name": "SCORM"
           },
-          "text": "Choisissez « Plateforme de formation » pour un paquet SCORM.",
+          "text": "Choisissez « SCORM » pour un paquet destiné à votre plateforme de formation.",
           "placement": "auto"
         },
         {
@@ -835,7 +825,7 @@
             "role": "tab",
             "name": "Intranet"
           },
-          "text": "Pour l'intranet, choisissez cadre ou pop-up.",
+          "text": "Pour l’intranet, choisissez cadre ou pop-up.",
           "placement": "auto"
         },
         {
@@ -845,7 +835,7 @@
             "role": "button",
             "name": "Copier le code"
           },
-          "text": "Copiez le code et collez-le dans la page de l'intranet.",
+          "text": "Copiez le code et collez-le dans la page de l’intranet.",
           "placement": "auto"
         },
         {
@@ -860,8 +850,8 @@
         }
       ],
       "end": {
-        "title": "C'est à vous",
-        "text": "Retrouvez cette visite dans l'aide (touche F1).",
+        "title": "C’est à vous",
+        "text": "Retrouvez cette visite dans l’aide (touche F1).",
         "button": "Fermer"
       }
     },
@@ -886,9 +876,9 @@
           "route": "analytics",
           "target": {
             "role": "heading",
-            "name": "Parcours étape par étape"
+            "name": "Étape par étape"
           },
-          "text": "L'étape en orange fait perdre le plus de visiteurs : relisez sa consigne.",
+          "text": "Repérez l’étape où la barre baisse le plus : relisez sa consigne.",
           "placement": "auto"
         },
         {
@@ -898,7 +888,7 @@
             "role": "tab",
             "name": "Sessions"
           },
-          "text": "Ouvrez une session pour voir le parcours d'un visiteur.",
+          "text": "Ouvrez une session pour voir le parcours d’un visiteur.",
           "placement": "auto"
         },
         {
@@ -913,8 +903,8 @@
         }
       ],
       "end": {
-        "title": "C'est à vous",
-        "text": "Retrouvez cette visite dans l'aide (touche F1).",
+        "title": "C’est à vous",
+        "text": "Retrouvez cette visite dans l’aide (touche F1).",
         "button": "Fermer"
       }
     }
