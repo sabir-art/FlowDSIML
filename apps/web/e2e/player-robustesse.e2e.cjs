@@ -158,18 +158,20 @@ const LONG = manifest(
   {
     const { p, ctx } = await go({
       open: async (r) => {
-        await new Promise((res) => setTimeout(res, 6500));
+        await new Promise((res) => setTimeout(res, 10000));
         return r.fulfill(json({ status: 'ok', manifest: SMALL }));
       },
     });
     const status = p.getByRole('status').filter({ hasText: 'Chargement de la démo' });
-    await status.waitFor();
+    // VT-02 : le squelette se voit, « Chargement… » est dit aux lecteurs d'écran
+    await status.waitFor({ state: 'attached' });
+    ok(await p.locator('.sk-stage').isVisible(), 'Réseau lent : squelette du lecteur');
     ok(
       (await p.getByText('La connexion est lente').count()) === 0,
       'Réseau lent : pas de message les premières secondes',
     );
-    await p.getByText('La connexion est lente, le chargement continue…').waitFor({ timeout: 7000 });
-    ok(true, 'Réseau lent : message « La connexion est lente » après 5 s');
+    await p.getByText('La connexion est lente. La démo arrive.').waitFor({ timeout: 10000 });
+    ok(true, 'Réseau lent : message « La connexion est lente » après 8 s');
     await p.locator('.p-img').waitFor({ timeout: 10000 });
     ok(true, 'Réseau lent : la démo finit par s’ouvrir');
     await ctx.close();
