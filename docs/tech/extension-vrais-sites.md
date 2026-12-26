@@ -876,3 +876,26 @@ rapport sont lus. Pas de mode Sandbox ni vidéo, pas de vrai lecteur.
 JSX/TSX/MDX file… ») et « Using ESM » (titre d'encadré « Using ESM-only packages »). Cause : le motif « mot à
 majuscule suivi d'un mot tout en capitales » de `packages/core/src/pii.ts`, dont la liste de sigles ne contient
 ni JSX ni ESM. Ce fichier est hors du périmètre de l'extension : signalé au chef, non corrigé ici.
+
+**Passage sur la 0.4.11 (26 décembre).** Mêmes trois sites publics, mêmes gestes, captures d'écran et copie HTML,
+sans aucun compte. Construction de tests de la 0.4.11, qui embarque la détection des noms corrigée dans
+l'application. Seuls les chiffres du rapport sont lus, les images de ce passage ne sont pas regardées.
+
+| Site            | Captures d'écran           | Copie HTML                                                           |
+| --------------- | -------------------------- | -------------------------------------------------------------------- |
+| Tableau de bord | 5 étapes sur 5 gestes      | 5 pages, 53 données remplacées, copie fixe fidèle à 99,3 %           |
+| Boutique        | 4 étapes sur 4 gestes faits | 4 pages, scripts gardés pour 2 pages sur 4, copie fixe fidèle à 100 % |
+| Documentation   | 4 étapes sur 4 gestes faits | 5 pages, toutes vivantes, copie fixe fidèle à 100 %                  |
+
+- Aucun écart avec le passage précédent sur ce qui était juste : aucun clic perdu, tous les envois aboutissent, aucun
+  message d'erreur, aucune erreur dans les pages.
+- Un écart voulu : sur la documentation, **0 donnée personnelle** repérée, contre 4 fausses détections (« Any JSX »,
+  « Using ESM »…) au passage précédent. Sans donnée repérée, l'envoi des captures d'écran part seul, comme prévu.
+- Deux chiffres ont bougé sans que j'en aie cherché la cause : sur la documentation, les 5 pages sont maintenant
+  vivantes (3 sur 5 avant) ; à la relecture des pages vivantes, moins de requêtes sortent vers le site d'origine
+  (tableau de bord : 10 contre 145 ; documentation : 64 contre 233 ; boutique : 48, inchangé). La fidélité de la
+  copie vivante du tableau de bord reste à 84,9 % (84,1 % avant).
+- Les deux gestes que le script ne sait pas faire restent non faits (« Sneakers », « Configuration » en captures
+  d'écran) : limites du script, pas de l'extension.
+- Non joué sur de vrais sites : la vidéo, et les pannes du passage « tout va mal » (elles se jouent contre le faux
+  serveur).
