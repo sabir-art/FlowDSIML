@@ -92,6 +92,23 @@
 .dif-dialog .dif-intro {
   margin: 0 0 20px;
 }
+/* Sous la description du format : 8 px avec elle, 20 px avec la suite */
+.dif-dialog .dif-dataset {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: -12px 0 20px;
+}
+/* Hors ligne : la fenêtre espace déjà ses blocs de 16 px */
+.dif-dialog .dif-off .dif-dataset {
+  margin: -8px 0 0;
+}
+.dif-dataset svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin-top: 2px;
+}
 .dif-block {
   margin-bottom: 20px;
 }

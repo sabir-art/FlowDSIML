@@ -4867,3 +4867,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Tests alignés sur les nouveaux textes (libellés attendus seulement), fiche de vérification mise à jour.
 - Banc hors CI `e2e/banc/direct-vrais-sites.cjs` : « Masquer en direct » mesuré sur huit pages publiques
   (chiffres dans `docs/tech/extension-vrais-sites.md`).
+
+## Jeu de données : la publication ne garde que ce que tout visiteur voit (26/12, n° 5 du chef)
+
+- Migration `20261226220000_jeu_de_donnees_prive.sql`. Le manifeste publié garde les colonnes des graphiques et de leurs
+  libellés pour toutes les lignes, la première ligne en mode « première ligne », et aucune en mode « selon le lien ».
+- Les lignes complètes de la version restent en base (`demo_versions.dataset_rows`). Le lecteur demande la sienne à
+  `dataset_row` : même accès que la démo, réponse vide identique quelle qu'en soit la raison, débit limité par visiteur et
+  par démo (20 valeurs inconnues, 1 000 demandes sur 10 minutes). Un lien personnalisé n'entre pas dans ce débit : son jeton ne
+  se devine pas, et une classe entière peut l'ouvrir derrière la même adresse.
+- Une ligne choisie pour un lien personnalisé vaut aussi en mode « première ligne », comme avant.
+- Sans réponse du serveur en 6 secondes, la démo s'ouvre avec les valeurs de la capture.
+- SCORM et hors ligne : mêmes lignes réduites, y compris pour une démo publiée avant ; la fenêtre Diffuser le dit (textes de l'UX).
+- « Données à mettre à jour » signale aussi les démos en ligne qui portent encore des lignes de trop.
+- Tests : `jeu_de_donnees_prive.test.sql`, `jeu-de-donnees-publie.e2e.cjs`, `dataset.test.ts`, `logic.test.ts`, `offlinePackage.test.ts`.

@@ -1,13 +1,24 @@
+import { Info } from 'lucide-react';
+import { intlLocale } from '@flowdsiml/core';
+import type { Manifest } from '@flowdsiml/manifest';
+import { ChoiceList } from '../../components/ChoiceList';
+
 export const formatSize = (n: number, lang: string) => {
   const mb = n / 1_000_000;
   const fmt = (x: number) => new Intl.NumberFormat(intlLocale(lang), { maximumFractionDigits: 1 }).format(x);
   return mb >= 1 ? `${fmt(mb)}\u00a0Mo` : `${Math.max(1, Math.round(n / 1000))}\u00a0Ko`;
 };
 
-/** Choix exclusif (radiogroup), comme les sélecteurs de la maquette. */
-import { intlLocale } from '@flowdsiml/core';
-import { ChoiceList } from '../../components/ChoiceList';
+/** Paquet SCORM ou archive d'une démo personnalisée « selon le lien » : il garde les valeurs de la capture. */
+export const DatasetNote = ({ manifest, text }: { manifest: Manifest | null; text: string }) =>
+  manifest?.dataset?.rowMode === 'link' ? (
+    <p className="help dif-dataset">
+      <Info aria-hidden="true" />
+      <span>{text}</span>
+    </p>
+  ) : null;
 
+/** Choix exclusif (radiogroup), comme les sélecteurs de la maquette. */
 export function Segmented<T extends string>({
   labelledBy,
   value,

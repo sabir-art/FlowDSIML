@@ -56,6 +56,26 @@ describe('archive hors ligne', () => {
     expect(m.steps[0]!.gateFormId).toBe('f1');
   });
 
+  it('jeu de données publié avec toutes ses lignes : le paquet n’en garde que ce que tout visiteur voit', () => {
+    const m = manifest([step('a')], {
+      dataset: {
+        columns: ['equipe', 'contact'],
+        rows: [
+          ['Nord', 'alice@nord.example'],
+          ['Sud', 'bob@sud.example'],
+        ],
+        bindings: [{ column: 'equipe', kind: 'variable', key: 'equipe' }],
+        rowMode: 'link',
+        linkColumn: 'equipe',
+      },
+    });
+    for (const x of [
+      offlinePackageJs(stripForOffline(m)),
+      packageJs(m, { version: '1.2', pass: { kind: 'steps' }, stats: false }, ''),
+    ])
+      expect(x).not.toMatch(/Nord|Sud|@/);
+  });
+
   it('page HTML publiée avant l’application des masquages : ni valeur d’avant, ni enregistrement vivant', () => {
     const page = (id: string, op: string) =>
       step(id, {

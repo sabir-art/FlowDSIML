@@ -767,6 +767,8 @@ export const datasetSchema = z.object({
   ),
   rowMode: fallback(z.enum(['link', 'first']), 'first'),
   linkColumn: z._default(z.nullable(maxStr(60)), null),
+  /** Version publiée : lignes réduites à ce que tout visiteur voit ; la ligne d'un visiteur se demande au serveur (dataset_row). */
+  remote: z.optional(z.boolean()),
 });
 export type Dataset = z.infer<typeof datasetSchema>;
 

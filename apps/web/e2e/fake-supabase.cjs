@@ -2421,6 +2421,14 @@ async function install(page, state = seed()) {
             // r108 : vignette choisie, comme le déclencheur demo_versions_cover
             ...(d.cover_path ? { cover: `assets/${d.cover_path.split('/')[2]}` } : {}),
             theme: { ...(d.settings.theme || {}) },
+            dataset: ((x) =>
+              x && {
+                columns: x.columns,
+                rows: x.rows,
+                bindings: x.bindings,
+                rowMode: x.row_mode,
+                linkColumn: x.link_column,
+              })((t.demo_datasets || []).find((x) => x.demo_id === d.id) || null),
             variables: t.variables.map((v) => ({ key: v.key, label: v.label, default: v.default_value })),
             chapters: [],
             forms: t.forms
@@ -2542,7 +2550,8 @@ async function install(page, state = seed()) {
             id: versionId,
             demo_id: d.id,
             number,
-            manifest: quiet(cutVideos(reduced(manifest))),
+            manifest: publishedDataset(quiet(cutVideos(reduced(manifest)))),
+            dataset_rows: manifest.dataset?.rows ?? null,
             published_by: state.user.id,
             published_at: new Date().toISOString(),
             access_mode: acc?.mode ?? 'link',
@@ -2675,7 +2684,13 @@ async function install(page, state = seed()) {
             .filter((d) => d.status === 'published' && !d.deleted_at)
             .filter((d) => {
               const m = t.demo_versions.find((x) => x.id === d.current_version_id)?.manifest;
-              return !!m && (dataOutdated(m, t.steps) || videosOutdated(m, t.steps) || quietOutdated(m));
+              return (
+                !!m &&
+                (dataOutdated(m, t.steps) ||
+                  videosOutdated(m, t.steps) ||
+                  quietOutdated(m) ||
+                  datasetOutdated(m))
+              );
             })
             .map((d) => ({ demo_id: d.id, title: d.title }));
           return json(route, 200, rows);
@@ -3793,7 +3808,34 @@ async function install(page, state = seed()) {
         }
         case 'resolve_share_link': {
           const l = t.share_links.find((x) => x.token === a.p_token && x.is_active);
-          return json(route, 200, l ? { demoId: l.demo_id, linkId: l.id, variables: l.variables } : null);
+          return json(
+            route,
+            200,
+            l
+              ? { demoId: l.demo_id, linkId: l.id, variables: l.variables, datasetRow: l.dataset_row ?? null }
+              : null,
+          );
+        }
+        // Comme la base : la ligne choisie pour le lien, sinon celle de la valeur, sinon null sans dire pourquoi
+        case 'dataset_row': {
+          (state.datasetCalls ||= []).push(a);
+          const v = t.demo_versions.find(
+            (x) => x.id === t.demos.find((d) => d.id === a.p_demo)?.current_version_id,
+          );
+          const ds = v?.manifest.dataset;
+          if (!ds || !v.dataset_rows) return json(route, 200, null);
+          const l = t.share_links.find((x) => x.token === a.p_link && x.is_active);
+          const c = ds.columns.indexOf(ds.linkColumn);
+          const norm = (x) => (x || '').trim().toLowerCase();
+          return json(
+            route,
+            200,
+            v.dataset_rows[l?.dataset_row ?? -1] ??
+              (ds.rowMode === 'link' && norm(a.p_value)
+                ? v.dataset_rows.find((r) => norm(r[c]) === norm(a.p_value))
+                : null) ??
+              null,
+          );
         }
         default:
           return json(route, 200, null);
@@ -5249,6 +5291,31 @@ function bakePage(state, demoId, s) {
   const url = s.html?.url?.replace(/\.html$/, '-c1.html');
   return url && state.storage[`published/${demoId}/${url}`] ? { ...s, html: { ...s.html, url } } : s;
 }
+/** private.dataset_published : ce que tout visiteur voit du jeu de données. */
+function publishedDataset(m) {
+  const ds = m.dataset;
+  if (!ds || ds.remote) return m;
+  const vues = new Set(
+    ds.bindings
+      .filter((b) => b.kind === 'chart')
+      .flatMap((b) => [
+        b.column,
+        ds.linkColumn && ds.linkColumn !== b.column ? ds.linkColumn : ds.columns.find((c) => c !== b.column),
+      ]),
+  );
+  const rows = ds.rows
+    .map((r, i) =>
+      i === 0 && ds.rowMode !== 'link'
+        ? r
+        : vues.size
+          ? r.map((x, j) => (vues.has(ds.columns[j]) ? x : ''))
+          : null,
+    )
+    .filter(Boolean);
+  return { ...m, dataset: { ...ds, remote: true, rows } };
+}
+const datasetOutdated = (m) =>
+  JSON.stringify(publishedDataset(m).dataset?.rows) !== JSON.stringify(m.dataset?.rows);
 /** Démo en ligne dont le manifeste porte encore l'un des champs que `quiet` retire. */
 const quietOutdated = (m) => {
   const q = quiet(m);

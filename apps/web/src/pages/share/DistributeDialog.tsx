@@ -285,6 +285,7 @@ export function DistributeDialog({
     body = (
       <OfflinePanel
         demoId={demoId}
+        manifest={info.manifest}
         editable={can('demo.edit')}
         blocked={pubBlocked || !rules.exports_allowed ? `${id}-rule` : null}
       />

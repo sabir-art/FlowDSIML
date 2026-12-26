@@ -2962,6 +2962,7 @@
     },
     "scorm": {
       "intro": "Un fichier .zip à importer dans votre plateforme de formation (LMS), par exemple Moodle ou Chamilo. Le paquet contient la version publiée et fonctionne sans connexion à TutoClick.",
+      "dataset": "Ce paquet montre les valeurs de la capture : il n’est pas personnalisé selon le lien. Pour personnaliser, partagez un lien personnalisé.",
       "version": "Version SCORM",
       "versionHelp": "1.2 est accepté par presque tous les LMS. Choisissez 2004 si votre LMS le demande.",
       "criterion": "Critère de réussite",
@@ -3096,6 +3097,7 @@
     },
     "offline": {
       "intro": "Une archive .zip autonome : elle s’ouvre par un double-clic sur index.html, sans réseau.",
+      "dataset": "Cette archive montre les valeurs de la capture : elle n’est pas personnalisée selon le lien. Pour personnaliser, partagez un lien personnalisé.",
       "size": "Taille estimée",
       "sizeLoading": "Calcul en cours…",
       "sizeUnknown": "Inconnue avant la génération",

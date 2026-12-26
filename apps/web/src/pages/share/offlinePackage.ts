@@ -61,7 +61,8 @@ export function offlineAssets(m: Manifest): Array<{ path: string; step: { n: num
 
 /** v1 sans lead : les formulaires disparaissent du manifeste embarqué, aucune étape n'en dépend. Pages : comme en SCORM. */
 export function stripForOffline(m: Manifest): Manifest {
-  return { ...m, forms: [], steps: packagedManifest(m).steps.map((s) => ({ ...s, gateFormId: null })) };
+  const pack = packagedManifest(m);
+  return { ...pack, forms: [], steps: pack.steps.map((s) => ({ ...s, gateFormId: null })) };
 }
 
 /** Page d'entrée de l'archive (scripts classiques : elle s'ouvre depuis le disque, sans serveur). */

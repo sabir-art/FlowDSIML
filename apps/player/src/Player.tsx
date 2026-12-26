@@ -119,6 +119,8 @@ interface Props {
   values: VariableValues;
   /** L25-13 : ligne du jeu de données imposée par le lien personnalisé. */
   datasetRowIndex?: number | null;
+  /** Même ligne, rendue par le serveur : elle passe avant celles du manifeste. */
+  datasetServed?: string[] | null;
   tracker: TrackerLike;
   preview?: boolean;
   /** ED-04 : valeurs montrées à la place des variables, dites dans le bandeau d'aperçu. */
@@ -172,6 +174,7 @@ export function Player({
   manifest: raw,
   values: rawValues,
   datasetRowIndex = null,
+  datasetServed = null,
   tracker,
   preview,
   previewWith,
@@ -203,11 +206,11 @@ export function Player({
   const dsRow = useMemo(
     () =>
       m.dataset
-        ? datasetRowIndex !== null && m.dataset.rows[datasetRowIndex]
-          ? m.dataset.rows[datasetRowIndex]!
-          : datasetRow(m.dataset, rawValues)
+        ? (datasetServed ??
+          (datasetRowIndex !== null && !m.dataset.remote ? m.dataset.rows[datasetRowIndex] : undefined) ??
+          datasetRow(m.dataset, rawValues))
         : null,
-    [m.dataset, rawValues, datasetRowIndex],
+    [m.dataset, rawValues, datasetRowIndex, datasetServed],
   );
   // L46-bis : valeurs saisies dans un formulaire, pour la session seulement ; l'adresse et le lien
   // personnalisé (rawValues) ne sont jamais écrasés

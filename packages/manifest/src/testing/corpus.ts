@@ -306,6 +306,7 @@ export const fullManifest = {
     ],
     rowMode: 'link',
     linkColumn: 'nom',
+    remote: true,
   },
   trackUrl: 'https://api.example/track',
 };

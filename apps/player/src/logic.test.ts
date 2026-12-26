@@ -16,6 +16,7 @@ import {
   resolvePlacement,
   compareCond,
   datasetChartRows,
+  datasetKey,
   datasetRow,
   datasetVars,
   withDataset,
@@ -361,6 +362,14 @@ describe('L25-09 : jeu de données', () => {
     expect(datasetRow({ ...ds, rowMode: 'first' }, {})).toEqual(['Antenne Nord', '1 248']);
     expect(datasetVars({ ...ds, rowMode: 'first' }, ds.rows[0]!)).toEqual({ team: 'Antenne Nord' });
     expect(datasetVars(ds, ds.rows[0]!)).toEqual({});
+  });
+  it('version publiée : la ligne du visiteur ne se cherche pas dans le fichier', () => {
+    const online = { ...ds, remote: true };
+    expect(datasetRow(online, { team: 'Antenne Sud' })).toBeNull();
+    expect(datasetRow({ ...online, rowMode: 'first' }, {})).toEqual(['Antenne Nord', '1 248']);
+    expect(datasetKey(online, { team: ' Antenne Sud ' })).toBe('Antenne Sud');
+    expect(datasetKey(online, {})).toBeUndefined();
+    expect(datasetKey({ ...online, rowMode: 'first' }, { team: 'Antenne Sud' })).toBeUndefined();
   });
   it('élément et graphique reliés', () => {
     expect(datasetChartRows(ds, 'rapports')).toEqual([
