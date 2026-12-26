@@ -4360,7 +4360,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Première étape sur un téléphone moyen simulé (processeur ralenti 4 fois, 1,6 Mbit/s, 150 ms), médiane de 7 :
   démo image 3,03 s le 24, 3,06 s avant ce lot, 2,83 s après ; démo HTML 2,96 s, 3,00 s, 2,97 s. À refaire avec `apps/web/e2e/mesure-lecteur.cjs`. Ce n'est pas un test de CI : le temps dépend de la machine.
 - Garde : `scripts/check-poids-lecteur.mjs`, après la compilation. Plafonds : mesure plus 5 %.
-- Reste le plus gros poste, sans lien avec ces lots : le contrôle du manifeste (zod, environ 27 Ko compressés).
+- Reste un gros poste, sans lien avec ces lots : le contrôle du manifeste (zod). Mesuré ensuite : 9 Ko compressés à gagner, pas 27
+  (voir « Lecteur sans zod », 26/12).
 
 ## Passage administrateur d'espace, AD-01 à AD-05 (26/12, spec UX)
 
@@ -4415,3 +4416,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 - AD-04, décision UX : sous 768 px, le détail d'une invitation passe à la ligne (2 au plus) au lieu d'être coupé.
 - AD-09, décision UX : « L'offre de l'espace suit le nouveau propriétaire. » Le mot « facturation » reste interdit (L48-A).
+
+## Lecteur sans zod : essai arrêté (26/12, seuil du chef : 15 Ko)
+
+- Remplacer zod dans le seul lecteur par les fonctions utilisées fait passer le démarrage de 92,5 à 83,5 Ko compressés : −9 Ko. Sous le
+  seuil fixé, l'essai n'est pas intégré.
+- L'équivalence était prouvée (corpus de 19 371 cas et tirages au hasard) ; la limite est le gain, pas la sûreté.
