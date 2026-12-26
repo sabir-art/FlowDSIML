@@ -955,3 +955,31 @@ Le gain de la 0.4.12 est donc pour les sites récents dont le code ne contient p
 intégrer avec ou après la part du lecteur : seule, la capture corrigée ferait démarrer l'application sur sa page
 d'erreur. Non rejoué : les deux autres sites (ils n'utilisent pas cette écriture), et un site récent sans données
 personnelles dans son code.
+
+**Mesure du gain de la 0.4.12 sur d'autres sites publics récents (26 décembre).** Demande du chef : un site qui
+charge ses pages à la demande, sans données personnelles dans son code, sans compte. Sept sites essayés (première
+page seulement), capture de l'extension avant et après la correction, rejouée dans la coque du lecteur du dev
+principal. Chiffres seuls, rien de ces sites n'est gardé.
+
+| Site (famille)                         | Modules avant | Modules après | Page vivante rejouée                                |
+| -------------------------------------- | ------------- | ------------- | --------------------------------------------------- |
+| Tableau de bord (application Vite)     | 13            | 80            | blanche avant, complète après                       |
+| Documentation d'un outil (VitePress)   | 3             | 12            | 6 % des mots, avant comme après                     |
+| Autre documentation (VitePress)        | non mesuré    | 10            | 3 % des mots après                                  |
+| Documentation d'un cadre (Nuxt)        | 0             | 191 (4,6 Mo)  | 9 % puis 10 % des mots                              |
+| Bibliothèque de composants (Vite, SSG) | 87            | 198           | blanche, avant comme après ; 1 177 modules écartés  |
+| Documentation (SvelteKit)              | non mesuré    | 0             | texte complet (page écrite par le serveur), figée   |
+| Bibliothèque de composants (Vite, SPA) | aucun         | aucun         | pas d'enregistrement vivant du tout, avant ou après |
+
+- **Le gain n'est constaté que sur le tableau de bord.** Les autres sites échouent pour d'autres raisons, hors de
+  cette correction : adresse de chargement calculée par le code (VitePress), lancement depuis un script que la
+  capture ne suit pas (SvelteKit), erreurs de l'application à la relecture (Nuxt), aucun enregistrement vivant
+  (cause non cherchée). Dans ces cas, le lecteur garde la copie fixe.
+- **Aucune dégradation constatée**, mais un coût : l'enregistrement grossit (jusqu'à 4,6 Mo de modules pour une
+  page), et sur un très gros site la limite de 200 scripts par page est atteinte.
+- Précaution ajoutée, avec son test : la capture prend d'abord tout ce qu'il faut pour démarrer (imports
+  statiques), puis les morceaux chargés à la demande avec la place qui reste. La limite n'écarte plus le démarrage
+  au profit de pages jamais ouvertes.
+- Limites de la mesure : une seule page par site, sans clic dans la page rejouée ; le nombre de mots du site est
+  peu fiable sur une application qui s'affiche après coup ; le lecteur utilisé est celui de la branche du dev
+  principal, pas encore sur `main`.

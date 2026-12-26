@@ -55,25 +55,46 @@ export interface LiveRaw {
 }
 
 /**
- * Imports d'un module (statiques, à la demande, effets de bord) dont l'adresse est relative ou depuis la racine.
+ * Imports d'un module dont l'adresse est relative ou depuis la racine. Deux familles : ceux du démarrage (statiques
+ * et effets de bord : sans eux le module ne tourne pas) et ceux chargés à la demande (`import(…)`).
  * Les minifieurs récents écrivent l'import à la demande entre accents graves (`import(\`./route.js\`)`) : accepté
  * quand c'est une adresse entière, pas un gabarit à compléter (`\${…}`).
  */
-const IMPORT_SPEC = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)(["'])((?:\.{1,2})?\/[^"'\n]+)\1/g;
-const IMPORT_SPEC_TICK = /\bimport\s*\(\s*`((?:\.{1,2})?\/[^`\n$]+)`/g;
+const STATIC_SPEC = /(?:\bfrom\s*|\bimport\s*)(["'])((?:\.{1,2})?\/[^"'\n]+)\1/g;
+const LAZY_SPEC = /\bimport\s*\(\s*(["'])((?:\.{1,2})?\/[^"'\n]+)\1/g;
+const LAZY_SPEC_TICK = /\bimport\s*\(\s*`((?:\.{1,2})?\/[^`\n$]+)`/g;
 
-/** Adresses absolues des modules qu'un module importe. */
-export function moduleImports(code: string, base: string): string[] {
+/** Adresses absolues, sans doublon. */
+function absAll(specs: string[], base: string): string[] {
   const out = new Set<string>();
-  const specs = [
-    ...[...code.matchAll(IMPORT_SPEC)].map((m) => m[2]!),
-    ...[...code.matchAll(IMPORT_SPEC_TICK)].map((m) => m[1]!),
-  ];
   for (const spec of specs) {
     const u = absUrl(spec, base);
     if (/^https?:/.test(u)) out.add(u);
   }
   return [...out];
+}
+
+/** Modules qu'un module importe : `first`, ceux du démarrage ; `lazy`, ceux chargés à la demande. */
+export function moduleImportsSplit(code: string, base: string): { first: string[]; lazy: string[] } {
+  return {
+    first: absAll(
+      [...code.matchAll(STATIC_SPEC)].map((m) => m[2]!),
+      base,
+    ),
+    lazy: absAll(
+      [
+        ...[...code.matchAll(LAZY_SPEC)].map((m) => m[2]!),
+        ...[...code.matchAll(LAZY_SPEC_TICK)].map((m) => m[1]!),
+      ],
+      base,
+    ),
+  };
+}
+
+/** Adresses absolues de tous les modules qu'un module importe. */
+export function moduleImports(code: string, base: string): string[] {
+  const { first, lazy } = moduleImportsSplit(code, base);
+  return [...new Set([...first, ...lazy])];
 }
 
 export const LIVE_LIMITS = {
@@ -265,27 +286,42 @@ export async function collectLive(opts: {
   // lecture, une origine opaque ne peut pas les charger du site (CORS) : ils sont servis depuis la capture
   const modules: LiveModule[] = [];
   const seenMod = new Set<string>();
+  // Deux passes : d'abord tout ce qu'il faut pour démarrer (imports statiques, de proche en proche), puis les
+  // morceaux chargés à la demande et ce dont ils ont besoin. Une grosse application en a des centaines : la
+  // limite ne doit pas écarter le démarrage au profit de pages jamais ouvertes
   const todo: Array<[string, string]> = scripts
     .filter((x) => x.module)
     .map((x) => [/^https?:/.test(x.source) ? x.source : base, x.code]);
-  while (todo.length) {
-    const [from, code] = todo.shift()!;
-    for (const u of moduleImports(code, from)) {
-      if (seenMod.has(u)) continue;
-      seenMod.add(u);
-      if (scripts.length + modules.length >= LIVE_LIMITS.scripts) {
-        missing++;
-        continue;
-      }
-      const c = await opts.get(u, 'js');
-      if (c === null || total + c.length > LIVE_LIMITS.scriptsTotal) {
-        missing++;
-        continue;
-      }
-      total += c.length;
-      modules.push({ url: u, code: c });
-      todo.push([u, c]);
+  const lazy: string[] = [];
+  const take = async (u: string, queue: Array<[string, string]>) => {
+    if (seenMod.has(u)) return;
+    seenMod.add(u);
+    if (scripts.length + modules.length >= LIVE_LIMITS.scripts) {
+      missing++;
+      return;
     }
+    const c = await opts.get(u, 'js');
+    if (c === null || total + c.length > LIVE_LIMITS.scriptsTotal) {
+      missing++;
+      return;
+    }
+    total += c.length;
+    modules.push({ url: u, code: c });
+    queue.push([u, c]);
+  };
+  const walk = async (queue: Array<[string, string]>) => {
+    while (queue.length) {
+      const [from, code] = queue.shift()!;
+      const found = moduleImportsSplit(code, from);
+      for (const u of found.first) await take(u, queue);
+      lazy.push(...found.lazy);
+    }
+  };
+  await walk(todo);
+  while (lazy.length) {
+    const next: Array<[string, string]> = [];
+    for (const u of lazy.splice(0)) await take(u, next);
+    await walk(next);
   }
 
   // L23 : scripts classiques chargés à la demande (absents du document source), lus et gardés

@@ -4410,4 +4410,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : ne pas livrer cette correction avant la part du lecteur (seule, elle faisait démarrer
   l'application sur sa page d'erreur) ; ne pas toucher à la règle qui garde la copie fixe quand le code du site
   contient des données personnelles remplacées.
+- Décidé seul : deux passes à la capture des modules (ceux du démarrage d'abord, ceux chargés à la demande
+  ensuite), pour que la limite de 200 scripts n'écarte jamais le démarrage.
 - Test : `lib/liveCapture.test.ts`. Mesure : `docs/tech/extension-vrais-sites.md`.

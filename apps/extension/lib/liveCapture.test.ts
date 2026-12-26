@@ -93,6 +93,29 @@ describe('Sandbox v2 : enregistrement vivant (extension)', () => {
     expect(raw.modules!.find((m) => m.url.endsWith('c.js'))!.code).toBe('export {};');
   });
 
+  it('modules : ceux du démarrage passent avant ceux chargés à la demande quand la limite est atteinte', async () => {
+    // Une grosse application : 250 pages chargées à la demande, citées AVANT le module dont elle a besoin pour
+    // démarrer. La limite (200 scripts) ne doit pas écarter le démarrage au profit de pages jamais ouvertes
+    const lazy = Array.from({ length: 250 }, (_, i) => `()=>import(\`./page-${i}.js\`)`).join(',');
+    const codes: Record<string, string> = {
+      'https://app.exemple.test/assets/main.js': `const pages=[${lazy}];import{c}from"./core.js";`,
+      'https://app.exemple.test/assets/core.js': 'import"./deep.js";export const c=1;',
+      'https://app.exemple.test/assets/deep.js': 'export {};',
+    };
+    const getM: LiveFetch = async (url, kind) =>
+      kind === 'js'
+        ? (codes[url] ?? (/page-\d+\.js$/.test(url) ? 'export default 0;' : null))
+        : get(url, kind);
+    const source = `<!doctype html><html><head><script type="module" src="/assets/main.js"></script></head><body></body></html>`;
+    const raw = (await collectLive({ source, pageUrl: PAGE, recorded: [], get: getM }))!;
+    const urls = raw.modules!.map((m) => m.url);
+    expect(urls).toContain('https://app.exemple.test/assets/core.js');
+    expect(urls).toContain('https://app.exemple.test/assets/deep.js');
+    // Le reste de la place va aux pages à la demande ; celles qui ne tiennent pas sont comptées
+    expect(urls.length).toBe(199);
+    expect(raw.missing).toBe(53);
+  });
+
   it('modules : un import à la demande écrit entre accents graves est suivi (minifieurs récents), pas un gabarit', async () => {
     // Constaté sur un tableau de bord public : `import(\`./route-x.js\`)`. Non suivi, le morceau manquait à
     // l'enregistrement et la page vivante restait blanche à la relecture
