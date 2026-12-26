@@ -3,7 +3,8 @@
  * structure de la page (HTML et élément qui a le focus). Sert à prouver qu'un rangement du code ne change rien :
  * lancer avant, lancer après, comparer avec popup-compare.cjs. Hors CI (durée, bruit de rendu des images).
  * Usage : node e2e/banc/popup-captures.cjs DOSSIER   (build WXT_E2E=1, faux Supabase lancé ; le dossier reste
- * hors du dépôt).
+ * hors du dépôt). Passe « zoom de Chrome » : LARGEUR=360 HAUTEUR=400 ECHELLE=1.5 PLEINE=0 MESURES=1 (150 %),
+ * HAUTEUR=480 ECHELLE=1.25 (125 %) ; MESURES=1 écrit mesures.json (ce qui dépasse, est coupé ou sort de la fenêtre).
  */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -14,6 +15,69 @@ fs.mkdirSync(OUT, { recursive: true });
 const ext = path.resolve(__dirname, '../../.output/chrome-mv3');
 const WS = '11111111-1111-1111-1111-111111111111';
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+// Passe « zoom de Chrome » : à 125 % ou 150 %, la fenêtre du popup (800 × 600 au plus) ne laisse que 640 × 480 ou
+// 533 × 400 px à la page. LARGEUR, HAUTEUR : fenêtre en px de page ; ECHELLE : densité des images ; THEMES.
+const LARGEUR = Number(process.env.LARGEUR || 400);
+const HAUTEUR = Number(process.env.HAUTEUR || 640);
+const ECHELLE = Number(process.env.ECHELLE || 1);
+const THEMES = (process.env.THEMES || 'light,dark').split(',');
+/** Mesures de chaque état (MESURES=1) : ce qui dépasse, ce qui est coupé, ce qui sort de la fenêtre. */
+const mesures = [];
+const mesurer = () => {
+  const vw = innerWidth;
+  const vh = innerHeight;
+  const visible = (e) => {
+    const r = e.getBoundingClientRect();
+    const cs = getComputedStyle(e);
+    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none';
+  };
+  const nom = (e) =>
+    `${e.tagName.toLowerCase()}${e.id ? `#${e.id}` : ''}${e.classList[0] ? `.${e.classList[0]}` : ''} « ${(e.getAttribute('aria-label') || e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40)} »`;
+  const doc = document.scrollingElement;
+  const tous = [...document.querySelectorAll('body *')].filter(visible);
+  return {
+    pageDefileX: doc.scrollWidth > doc.clientWidth,
+    pageDefileY: doc.scrollHeight > doc.clientHeight ? doc.scrollHeight - doc.clientHeight : 0,
+    // Zones qui défilent à l'intérieur de la page (une seconde barre de défilement dans le popup)
+    zonesDefilantes: tous
+      .filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight + 1)
+      .map(nom),
+    // Texte coupé par « … » ou par sa boîte
+    coupes: tous
+      .filter(
+        (e) =>
+          e.children.length === 0 &&
+          e.scrollWidth > e.clientWidth + 1 &&
+          /hidden|clip/.test(getComputedStyle(e).overflowX) &&
+          (e.textContent || '').trim().length > 0,
+      )
+      .map(nom)
+      .slice(0, 8),
+    // Boutons, liens et champs qui sortent de la fenêtre sur le côté, ou hors de vue sans défilement
+    horsCote: tous
+      .filter((e) => e.matches('button, a[href], input, select, [role=switch], [role=menuitem]'))
+      .filter((e) => {
+        const r = e.getBoundingClientRect();
+        return r.right > vw + 1 || r.left < -1;
+      })
+      .map(nom)
+      .slice(0, 8),
+    sousLaFenetre: tous
+      .filter((e) => e.matches('button.btn--primary, button[type=submit], #mv-start, .btn.primary'))
+      .filter((e) => e.getBoundingClientRect().bottom > vh + 1)
+      .map(nom)
+      .slice(0, 4),
+    // Cibles de moins de 24 px (repère d'accessibilité)
+    petites: tous
+      .filter((e) => e.matches('button, a[href], [role=switch]'))
+      .filter((e) => {
+        const r = e.getBoundingClientRect();
+        return r.width < 24 || r.height < 24;
+      })
+      .map(nom)
+      .slice(0, 6),
+  };
+};
 // Compte rendu par le faux serveur (partagé avec les autres essais : remis au compte de départ à la fin)
 const COMPTE_A = { id: '00000000-0000-0000-0000-0000000000aa', email: 'a@b.c' };
 const compte = (u) => fetch('http://localhost:54400/__user', { method: 'POST', body: JSON.stringify(u) });
@@ -40,12 +104,14 @@ const site = require('http').createServer((req, res) => {
 (async () => {
   await new Promise((r) => site.listen(54477, r));
   const SITE = `http://localhost:${site.address().port}`;
-  for (const theme of ['light', 'dark']) {
+  for (const theme of THEMES) {
     const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-shots-')), {
       headless: true,
       locale: 'fr-FR',
       channel: 'chromium',
-      viewport: { width: 400, height: 640 },
+      viewport: { width: LARGEUR, height: HAUTEUR },
+      deviceScaleFactor: ECHELLE,
+      colorScheme: theme,
       args: [
         `--disable-extensions-except=${ext}`,
         `--load-extension=${ext}`,
@@ -64,12 +130,14 @@ const site = require('http').createServer((req, res) => {
     const popup = await ctx.newPage();
     let n = 0;
     const shot = async (nom) => {
-      await popup.mouse.move(399, 639);
+      await popup.mouse.move(LARGEUR - 1, HAUTEUR - 1);
       await pause(900);
       n += 1;
+      if (process.env.MESURES) mesures.push({ theme, etat: nom, ...(await popup.evaluate(mesurer)) });
       await popup.screenshot({
         path: `${OUT}/${theme}-${String(n).padStart(2, '0')}-${nom}.png`,
-        fullPage: true,
+        // PLEINE=0 : seulement ce que la fenêtre montre (passe « zoom »)
+        fullPage: process.env.PLEINE !== '0',
         animations: 'disabled',
         caret: 'hide',
       });
@@ -236,6 +304,7 @@ const site = require('http').createServer((req, res) => {
     await ctx.close();
   }
   site.close();
+  if (process.env.MESURES) fs.writeFileSync(`${OUT}/mesures.json`, JSON.stringify(mesures, null, 1));
   console.log('captures :', fs.readdirSync(OUT).length);
 })()
   .catch((e) => {
