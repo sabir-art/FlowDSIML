@@ -46,6 +46,17 @@ for (const f of files) {
         console.error(`Workflow invalide : ${path}, tâche « ${id} », étape ${i + 1}`);
         process.exit(1);
       }
+    // Tâche en parts : une étape au numéro absent de la matrice ne tournerait jamais, sans rien dire
+    const parts = job.strategy?.matrix?.shard;
+    if (Array.isArray(parts))
+      for (const st of job.steps ?? [])
+        for (const [, n] of String(st.if ?? '').matchAll(/matrix\.shard == (\d+)/g))
+          if (!parts.includes(Number(n))) {
+            console.error(
+              `Workflow invalide : ${path}, tâche « ${id} », « ${st.name} » : la part ${n} n'existe pas`,
+            );
+            process.exit(1);
+          }
   }
 }
 console.log(`${files.length} workflows valides`);
