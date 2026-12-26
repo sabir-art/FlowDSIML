@@ -24,6 +24,6 @@ Un nombre à côté d’une icône de bulle indique les commentaires de l’équ
 
 Un bandeau peut signaler des démos en ligne qui montrent encore des parties recadrées. Une personne qui ouvre l’image publiée peut voir ce que vous avez coupé.
 
-1. Cliquez sur **Voir les démos**.
+1. Cliquez sur le bouton **Voir les démos** du bandeau (il donne leur nombre).
 2. Cliquez sur **Republier** à côté d’une démo : la fenêtre **Publier** s’ouvre dans l’éditeur.
 3. Vérifiez, puis publiez. Les modifications de la démo qui n’étaient pas encore publiées partent aussi en ligne.

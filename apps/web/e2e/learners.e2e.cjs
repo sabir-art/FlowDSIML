@@ -124,7 +124,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   await page.waitForTimeout(400);
   const toast = await page.locator('.mk-toasts').textContent();
   ok(
-    /1 apprenant\. 1 déjà relancé/.test(toast),
+    /pour 1 apprenant\. 1 apprenant n’a pas été relancé\s: relancé/.test(toast),
     'L13-01 : relance préparée, déjà relancé dans les 72 h écarté',
   );
   ok(

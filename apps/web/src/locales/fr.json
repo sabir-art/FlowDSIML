@@ -4617,8 +4617,8 @@
       "body": "Bonjour,\n\nVous n'avez pas terminé votre formation. Vous pouvez la reprendre là où vous l'aviez laissée depuis votre lien personnel.\n\nBonne journée",
       "done_one": "Relance préparée dans votre messagerie pour {{count}} apprenant.",
       "done_other": "Relance préparée dans votre messagerie pour {{count}} apprenants.",
-      "doneSkipped_one": "Relance préparée pour {{count}} apprenant. {{skipped}} déjà relancé(s) dans les 72 h ou sans e‑mail.",
-      "doneSkipped_other": "Relance préparée pour {{count}} apprenants. {{skipped}} déjà relancé(s) dans les 72 h ou sans e‑mail.",
+      "skipped_one": "{{count}} apprenant n’a pas été relancé : relancé il y a moins de 72 h, ou sans adresse e‑mail.",
+      "skipped_other": "{{count}} apprenants n’ont pas été relancés : relancés il y a moins de 72 h, ou sans adresse e‑mail.",
       "none": "Aucun apprenant à relancer : déjà relancés dans les 72 h ou sans e‑mail."
     },
     "grant": {
