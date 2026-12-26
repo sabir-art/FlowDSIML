@@ -1,4 +1,5 @@
 /** Logique pure du player (testée). */
+import { sha256HexSync } from './sha256';
 import type {
   ChoiceAction,
   Dataset,
@@ -24,11 +25,23 @@ export function maskStyle(m: Mask, ratio: number) {
 
 export { resolvePlacement, type Placement } from '@flowdsiml/player-core';
 
-/** L'origine qui embarque le player est-elle autorisée ? (contrôle côté client, contournable) */
-export function embedAllowed(allowed: string[], inIframe: boolean, parentOrigin: string | null): boolean {
+/**
+ * L'origine qui embarque le player est-elle autorisée ? (contrôle côté client, contournable) Un site publié est une empreinte
+ * (« sha256: », voir private.embed_site_key dans la base), tirée de la démo et du site ; une version d'avant le porte en clair.
+ */
+export function embedAllowed(
+  allowed: string[],
+  inIframe: boolean,
+  parentOrigin: string | null,
+  demoId = '',
+): boolean {
   if (!inIframe || allowed.length === 0) return true;
   if (!parentOrigin) return false;
+  const keys = new Set(allowed.filter((a) => a.startsWith('sha256:')));
+  if (keys.size && siteNames(parentOrigin).some((n) => keys.has(`sha256:${sha256HexSync(`${demoId}|${n}`)}`)))
+    return true;
   return allowed.some((a) => {
+    if (keys.has(a)) return false;
     try {
       const want = new URL(a.includes('://') ? a : `https://${a}`);
       const got = new URL(parentOrigin);
@@ -38,6 +51,17 @@ export function embedAllowed(allowed: string[], inIframe: boolean, parentOrigin:
       return false;
     }
   });
+}
+
+/** Noms sous lesquels un site peut être autorisé : le sien, puis « *. » et chaque domaine au-dessus. */
+function siteNames(origin: string): string[] {
+  try {
+    const host = new URL(origin).hostname;
+    const parts = host.split('.');
+    return [host, ...parts.slice(1).map((_, i) => `*.${parts.slice(i + 1).join('.')}`)];
+  } catch {
+    return [];
+  }
 }
 
 /** Résout les URL d'images relatives (assets/…) par rapport au dossier publié. */

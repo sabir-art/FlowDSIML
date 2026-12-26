@@ -2448,9 +2448,14 @@ async function install(page, state = seed()) {
               html: s.kind === 'html' && s.html_path ? htmlPub(s) : null,
               // Comme publish_demo : recadrage, et images ajoutées réduites à leur place et à leur
               // texte alternatif (elles sont incrustées par l'app, leur chemin n'est jamais publié)
-              ...(s.options?.crop || s.options?.fullPage?.path || visibleImages(s).length
+              ...(s.options?.crop || s.options?.fullPage?.path || visibleImages(s).length || s.options?.tab
                 ? {
                     options: {
+                      ...Object.fromEntries(
+                        ['tab', 'tabCaptured', 'showTabs'].flatMap((k) =>
+                          s.options?.[k] === undefined ? [] : [[k, s.options[k]]],
+                        ),
+                      ),
                       ...(s.options?.crop ? { crop: s.options.crop } : {}),
                       ...(s.options?.fullPage?.path
                         ? {
@@ -2536,7 +2541,7 @@ async function install(page, state = seed()) {
             id: versionId,
             demo_id: d.id,
             number,
-            manifest: cutVideos(reduced(manifest)),
+            manifest: quiet(cutVideos(reduced(manifest))),
             published_by: state.user.id,
             published_at: new Date().toISOString(),
             access_mode: acc?.mode ?? 'link',
@@ -2774,11 +2779,7 @@ async function install(page, state = seed()) {
             ...v.manifest,
             ...(cover && state.storage[`published/${d.id}/${cover}`] ? { cover } : {}),
             steps: (v.manifest.steps || []).map((s) =>
-              bakeVideos(
-                state,
-                d.id,
-                bakePlain(state, d.id, bakeMasks(state, d.id, bakeCrop(state, d.id, s))),
-              ),
+              [bakeCrop, bakeMasks, bakePlain, bakeVideos, bakePage].reduce((x, f) => f(state, d.id, x), s),
             ),
           };
           // Logo : sa copie réduite, si l'app l'a déposée (manifest_bake_logo)
@@ -5241,6 +5242,37 @@ function bakeVideos(state, demoId, s) {
     ...s,
     video: { ...s.video, url: nom(s.video.url), ...(cam ? { webcam: { ...cam, url: nom(cam.url) } } : {}) },
   };
+}
+/** private.manifest_bake_pages. */
+function bakePage(state, demoId, s) {
+  const url = s.html?.url?.replace(/\.html$/, '-c1.html');
+  return url && state.storage[`published/${demoId}/${url}`] ? { ...s, html: { ...s.html, url } } : s;
+}
+/** private.manifest_quiet : onglets jamais montrés, titre d'origine d'une page, sites autorisés en empreintes. */
+function quiet(m) {
+  const steps = (m.steps || []).map((s, i, all) => {
+    const out = { ...s };
+    if (s.options) {
+      const { tabCaptured: _c, ...options } = s.options;
+      const vu = all
+        .slice(i)
+        .some((x) => x.kind === 'image' && x.options?.tab && x.options.showTabs !== false);
+      out.options = options.tab && !vu ? { ...options, tab: { ...options.tab, title: '' } } : options;
+    }
+    if (s.html) out.html = { ...s.html, title: '' };
+    return out;
+  });
+  const cle = (site) => {
+    const h = site
+      .trim()
+      .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+      .replace(/[:/?#].*$/, '')
+      .toLowerCase();
+    return /^(\*\.)?[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(h)
+      ? `sha256:${require('crypto').createHash('sha256').update(`${m.demoId}|${h}`).digest('hex')}`
+      : site;
+  };
+  return { ...m, steps, allowedEmbedOrigins: (m.allowedEmbedOrigins || []).map(cle) };
 }
 /** private.manifest_bake_plain. */
 function bakePlain(state, demoId, s) {

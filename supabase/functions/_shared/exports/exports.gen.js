@@ -3024,7 +3024,7 @@ const manifestSchema = /* @__PURE__ */ object({
   chapters: /* @__PURE__ */ _default(/* @__PURE__ */ array(chapterSchema), []),
   steps: (/* @__PURE__ */ array(stepSchema)).check(/* @__PURE__ */ _minLength(1)),
   forms: /* @__PURE__ */ _default(/* @__PURE__ */ array(formSchema), []),
-  /** Origines autorisées à embarquer la démo (vide = toutes). Contrôle côté player, contournable. */
+  /** Sites autorisés à embarquer la démo (vide = tous), en empreintes une fois publiés. Contrôle côté player, contournable. */
   allowedEmbedOrigins: /* @__PURE__ */ _default(/* @__PURE__ */ array(/* @__PURE__ */ string()), []),
   /** F1 : checklist de progression (un élément par chapitre, sinon par étape) dans le player. */
   checklist: nullOrDrop(

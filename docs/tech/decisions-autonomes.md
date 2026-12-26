@@ -4847,3 +4847,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : une vidéo WebM importée est traitée comme un MP4 importé (coupes sautées à la lecture), car un logiciel peut ranger une image
   à l'avance ; texte « la vidéo s'arrête à … » quand il n'y a plus d'image complète après la coupe (à valider par l'UX).
 - Tests : `videoFile.test.ts` (avec une piste de position fictive), `videos_publiees.test.sql`, `coupes-publiees.e2e.cjs`.
+
+## Publication : ce que le visiteur ne voit pas (26/12, décision du chef)
+
+- Page HTML : le titre de l'onglet, les balises de description et les commentaires de la page d'origine ne sont plus dans le fichier publié
+  (`plainPage`, `packages/core`), ni son titre dans la démo. Le cadre du lecteur porte le nom de l'étape. L'enregistrement vivant (D16) garde
+  ce dont ses scripts se servent.
+- Onglets de capture : l'onglet d'origine n'est plus publié ; un titre jamais montré est vidé, son numéro reste.
+- Sites autorisés à intégrer une démo : publiés en empreintes, propres à chaque démo (`private.embed_site_key`, `embedAllowed`). Une démo déjà
+  en ligne garde l'ancienne forme, que le lecteur lit toujours. Contrôle côté navigateur, comme avant.
+- Décidé seul : ces démos ne sont pas ajoutées à « Données à mettre à jour ». Presque toute démo HTML y serait : au chef de dire.
+- Tests : `publication_sobre.test.sql`, `publication-reduite.e2e.cjs` (démo intégrée sur trois sites fictifs), `logic.test.ts`.

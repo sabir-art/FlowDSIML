@@ -51,6 +51,22 @@ describe('player logic', () => {
     expect(embedAllowed(['acme.example'], true, 'https://evil.example')).toBe(false);
     expect(embedAllowed(['acme.example'], true, null)).toBe(false);
   });
+  it('intégration : sites publiés sous forme d’empreintes, propres à la démo', () => {
+    // Mêmes valeurs que dans la base (publication_sobre.test.sql)
+    const list = [
+      'sha256:8d61db2fdda68044a3fda417d47be96d622473e7fcc9055ad7e3d1afe5997526',
+      'sha256:657b4d8e048925ea0e8303f6f5293f8f8175f54c0448a4b1c9a0f9cc018acee3',
+    ];
+    const ok = (origin: string | null, demo = 'demo-1') => embedAllowed(list, true, origin, demo);
+    expect(ok('https://intranet.acme.example')).toBe(true);
+    expect(ok('https://a.b.partenaire.example')).toBe(true);
+    expect([ok('https://partenaire.example'), ok('https://acme.example'), ok(null)]).toEqual([
+      false,
+      false,
+      false,
+    ]);
+    expect(ok('https://intranet.acme.example', 'demo-2')).toBe(false);
+  });
   it('résout les assets relatifs uniquement', () => {
     const r = resolveAssets(m, 'https://s/published/d/');
     expect(r.steps[0]?.image?.url).toBe('https://s/published/d/assets/a.webp');

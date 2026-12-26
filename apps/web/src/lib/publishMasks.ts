@@ -24,6 +24,9 @@ export function plainLogo(demoId: string, url: string): { name: string; url: str
   return name ? { name, url: `${m[1]}published/${name}` } : null;
 }
 
+/** Nom publié d'une page HTML sans son titre ni ses descriptions d'origine (packages/core, plainPage). */
+export const plainPageUrl = (url: string) => url.replace(/\.html$/, '-c1.html');
+
 /** Nom de la même image avec la version précédente du rendu ; null pour une image sans masque. */
 export const olderMasked = (url: string) =>
   /-m3p?\.webp$/.test(url) ? url.replace(/-m3(p?)\.webp$/, '-m2$1.webp') : null;

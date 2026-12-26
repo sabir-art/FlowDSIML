@@ -1,3 +1,4 @@
+import { plainPage } from '@flowdsiml/core';
 import { DEFAULT_FRAME, type Mask } from '@flowdsiml/manifest';
 import { drawLayer, drawMask } from '@flowdsiml/player-core';
 import { inParallel } from './parallel';
@@ -12,6 +13,7 @@ import {
   maskedUrl,
   olderMasked,
   plainLogo,
+  plainPageUrl,
   plainUrl,
   showsFullPage,
 } from './publishMasks';
@@ -291,6 +293,12 @@ export async function publishDemo(
         renamed.set(c.to.slice(demoId.length + 1), video.slice(demoId.length + 1));
         return { ...c, key: c.to, names: [video] };
       }
+      // Page HTML : sans son titre ni ses descriptions d'origine, sous son nom à jour seulement
+      if (c.bucket === 'html') {
+        const page = plainPageUrl(c.to);
+        renamed.set(c.to.slice(demoId.length + 1), page.slice(demoId.length + 1));
+        return { ...c, key: c.to, names: [page] };
+      }
       const burn = c.bucket ? undefined : burnByPath.get(c.to);
       const to = burn?.cut ? croppedUrl(c.to) : c.to;
       // Image masquée ou vignette refaite : son nom à jour, en dernier, après le nom d'avant (publishMasks.ts)
@@ -333,11 +341,13 @@ export async function publishDemo(
         if (img.error) throw img.error;
         layers.push({ ...l, image: await createImageBitmap(img.data) });
       }
+      if (c.bucket === 'html')
+        dl.data = new Blob([plainPage(await (edited ?? dl.data).text())], { type: 'text/html' });
       const cut = burn?.cut ?? null;
       const burned = blurs.length > 0 || layers.length > 0 || !!cut;
       const blob = burned
         ? await burnStep(dl.data, { blurs, layers, crop: cut ?? burn?.crop ?? null, cut: !!cut })
-        : (edited ?? redrawn ?? (c.bucket ? dl.data : await plainImage(dl.data)));
+        : (redrawn ?? (c.bucket ? dl.data : await plainImage(dl.data)));
       const options = {
         contentType:
           c.bucket === 'videos'
@@ -378,6 +388,7 @@ export async function publishDemo(
       .map(bakeStepMasks)
       .map((s) => bakeStepPlain(s, plain))
       .map((s) => bakeStepVideo(s, renamed))
+      .map((s) => (s.html ? { ...s, html: { ...s.html, url: renamed.get(s.html.url) ?? s.html.url } } : s))
       .map((s) => ({
         ...s,
         blurs: [],

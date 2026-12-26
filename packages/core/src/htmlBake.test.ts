@@ -1,6 +1,14 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { bakeHtmlOps, hasHtmlMask, heldPages, liveHolds, maskedValues, stillHidden } from './htmlBake';
+import {
+  bakeHtmlOps,
+  hasHtmlMask,
+  heldPages,
+  liveHolds,
+  maskedValues,
+  plainPage,
+  stillHidden,
+} from './htmlBake';
 import type { HtmlOp } from './htmlOps';
 
 const PIX = 'data:image/png;base64,ORIGINE';
@@ -162,5 +170,27 @@ describe('masqué ici, en clair ailleurs', () => {
       ['c', 'a'],
       ['e', null],
     ]);
+  });
+});
+
+describe('titre et descriptions de la page d’origine', () => {
+  it('retirés ; rendu, encodage et place des éléments gardés', () => {
+    const out = plainPage(
+      '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="Viewport" content="width=device-width"><title>Dossier fictif</title>' +
+        '<meta name="description" content="Dossier fictif"><meta property="og:title" content="Dossier fictif"><meta name="jeton" content="Dossier fictif"><style>p{color:red}</style></head>' +
+        '<body><!-- Dossier fictif --><p>Un</p><meta itemprop="name" content="Dossier fictif"><p>Deux</p><svg><title>Nom de l’icône</title></svg></body></html>',
+    );
+    expect(out).not.toContain('Dossier fictif');
+    expect(out.startsWith('<!doctype html><html lang="fr">')).toBe(true);
+    const d = dom(out);
+    expect(d.querySelectorAll('meta[charset], meta[name="Viewport"]').length).toBe(2);
+    expect(d.querySelector('style')!.textContent).toBe('p{color:red}');
+    expect(d.querySelector('body > :nth-child(3)')!.textContent).toBe('Deux');
+    // Le nom d'une icône se lit : il reste
+    expect(d.querySelector('svg title')!.textContent).toBe('Nom de l’icône');
+  });
+  it('page sans rien à retirer : le même texte', () => {
+    const p = page('<p>Un</p>');
+    expect(plainPage(p)).toBe(p);
   });
 });
