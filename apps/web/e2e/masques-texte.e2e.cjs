@@ -194,7 +194,7 @@ const nom = ({ r }) => `${r.style ?? 'blur'}${r.shape ? ` ${r.shape}` : ''} ${r.
     // L'aperçu est l'image publiée, réduite à la taille du canevas
     const { png, r } = apercu[id];
     const ecarts = await p.evaluate(
-      async ({ png, f, r, zones, W, H }) => {
+      async ({ png, f, r, zones, W }) => {
         const lire = async (b64, type, k) => {
           const bmp = await createImageBitmap(
             new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))], { type }),
@@ -229,7 +229,7 @@ const nom = ({ r }) => `${r.style ?? 'blur'}${r.shape ? ` ${r.shape}` : ''} ${r.
           return Math.round(s / (u.length / 4));
         });
       },
-      { png: png.toString('base64'), f: f.toString('base64'), r, zones, W, H },
+      { png: png.toString('base64'), f: f.toString('base64'), r, zones, W },
     );
     const pire = ecarts.indexOf(Math.max(...ecarts));
     ok(

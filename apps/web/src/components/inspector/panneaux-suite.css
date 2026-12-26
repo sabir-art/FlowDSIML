@@ -118,7 +118,7 @@
   margin-top: 8px;
 }
 /* Aide sous « Intensité » */
-.insp-slide-help {
+:root .mk .flo .insp-slide-help {
   margin: 8px 0 0;
   font-size: 12px;
   line-height: 1.45;
