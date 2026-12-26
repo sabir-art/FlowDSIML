@@ -54,7 +54,15 @@
   box-shadow: inset 0 0 0 2px var(--fd-color-focus);
 }
 
-/* ---- Fenêtre : une démo par ligne ---- */
+/* ---- Fenêtre : une démo par ligne, puis les vidéos à vérifier ---- */
+.rep-body {
+  display: grid;
+  gap: 16px;
+}
+.rep-h {
+  margin: 0;
+  font-size: 15px;
+}
 .rep-list {
   display: grid;
   margin: 0;
@@ -84,6 +92,23 @@
 .rep-item__tx b:focus-visible {
   outline: none;
   border-radius: var(--fd-radius-detail);
+  box-shadow: 0 0 0 2px var(--fd-color-focus);
+}
+.rep-files {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fd-radius-detail);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  text-align: start;
+  text-decoration: underline;
+  color: var(--fd-color-text);
+  cursor: pointer;
+}
+.rep-files:focus-visible {
+  outline: none;
   box-shadow: 0 0 0 2px var(--fd-color-focus);
 }
 .rep-note {

@@ -12,7 +12,7 @@ cd "$(dirname "$0")/../apps/web" || exit 1
 
 # Hors du passage lent : balayages de toutes les pages (une heure et plus à ce rythme, ils mesurent des styles), et
 # cloche-build, qui demande une version construite et ralentit lui-même le réseau.
-horsliste=" a11y boutons-natifs cloche-build contraste-sombre controles-natifs defilement-horizontal espacements infobulles "
+horsliste=" a11y boutons-natifs champs-focus cloche-build contraste-sombre controles-natifs defilement-horizontal espacements infobulles "
 
 i=0
 total=0

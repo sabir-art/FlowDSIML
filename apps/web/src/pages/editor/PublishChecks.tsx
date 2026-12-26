@@ -3,7 +3,7 @@
  * oubliée ») avec « Voir le détail ». Ce que personne n'a contrôlé (détection non floutée, image importée, branchement à vérifier) le déplie
  * d'office et passe la ligne en attention.
  */
-import { useId, useState } from 'react';
+import { Fragment, useId, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import {
   Check,
@@ -12,6 +12,7 @@ import {
   EyeOff,
   ImageUp,
   MessageSquareLock,
+  ScrollText,
   ShieldCheck,
   Sparkles,
   TriangleAlert,
@@ -25,6 +26,7 @@ export function PublishChecks({
   dataset,
   security,
   onReview,
+  onFullPage,
 }: {
   sum: GdprSummary;
   /** L22-09 : avertissements de branchement (non bloquants). */
@@ -35,11 +37,16 @@ export function PublishChecks({
   security: string;
   /** what : ce que l'étape doit montrer (ED-07-b). */
   onReview: (stepIndex: number, what: ReviewFocus) => void;
+  onFullPage: (stepIndex: number) => void;
 }) {
   const { t } = useTranslation();
   const id = useId();
   const attention =
-    sum.pending > 0 || sum.imported > 0 || branchWarnings.length > 0 || sum.ignoredSure.length > 0;
+    sum.pending > 0 ||
+    sum.imported > 0 ||
+    branchWarnings.length > 0 ||
+    sum.ignoredSure.length > 0 ||
+    sum.scrollSteps.length > 0;
   const [choice, setChoice] = useState<boolean | null>(null);
   const open = choice ?? attention;
   const parts = [
@@ -177,6 +184,28 @@ export function PublishChecks({
             <li>
               <Check aria-hidden="true" />
               {t('editor.gdpr.importedOk', { count: sum.importedOk })}
+            </li>
+          )}
+          {/* Spec bandeau-republier-recadrage §6 : l'éditeur ne montre que l'écran capturé */}
+          {sum.scrollSteps.length > 0 && (
+            <li className="is-warning">
+              <ScrollText aria-hidden="true" />
+              <span>
+                {t('editor.gdpr.scroll', { count: sum.scrollSteps.length })}
+                {sum.scrollSteps.map((n) => (
+                  <Fragment key={n}>
+                    {' · '}
+                    <button
+                      type="button"
+                      className="mk-link-inline"
+                      aria-label={t('editor.gdpr.scrollSee', { n })}
+                      onClick={() => onFullPage(n - 1)}
+                    >
+                      {sum.scrollSteps.length > 1 ? t('editor.gdpr.scrollStep', { n }) : t('editor.todo.see')}
+                    </button>
+                  </Fragment>
+                ))}
+              </span>
             </li>
           )}
           {branchWarnings.length > 0 && (

@@ -23,6 +23,7 @@ describe('gdprSummary', () => {
       importedOk: 0,
       importedStep: null,
       aiText: 0,
+      scrollSteps: [],
     });
   });
   it('ED-07 : détections ignorées ; e-mail, téléphone et numéro de sécurité sociale listés à part', () => {
@@ -139,5 +140,22 @@ describe('atDomains (D20)', () => {
     expect(atDomains(['ml-exemple.fr'])).toBe('ml-exemple.fr');
     expect(atDomains(['ml-exemple.fr', 'ml-voisine.fr'])).toBe('ml-exemple.fr et @ml-voisine.fr');
     expect(atDomains(['a.fr', 'b.fr', 'c.fr'])).toBe('a.fr, @b.fr et @c.fr');
+  });
+
+  it('étape avec défilement : signalée, sauf recadrée ou sans page entière', () => {
+    const fullPage = { path: 'x/p.webp', width: 1280, height: 3000, top: 0, viewportHeight: 720 };
+    const scroll = { type: 'scroll', direction: 'down', distance: 300, duration: 1.2 };
+    const step = (options: Record<string, unknown>) =>
+      ({ kind: 'image', blurs: [], element_meta: {}, options }) as unknown as Parameters<
+        typeof gdprSummary
+      >[0][number];
+    expect(
+      gdprSummary([
+        step({ fullPage }),
+        step({ fullPage, animation: scroll }),
+        step({ fullPage, animation: scroll, crop: { x: 0, y: 0, w: 0.5, h: 1 } }),
+        step({ animation: scroll }),
+      ]).scrollSteps,
+    ).toEqual([2]);
   });
 });

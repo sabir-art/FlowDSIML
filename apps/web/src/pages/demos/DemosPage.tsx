@@ -312,6 +312,8 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const [toDelete, setToDelete] = useState<Demo | null>(null);
   const [distributing, setDistributing] = useState<string | null>(null);
+  /** DX-01 : « fichiers diffusés à régénérer » ouvre Diffuser sur « Où elle est diffusée ». */
+  const [distributeWhere, setDistributeWhere] = useState(false);
   const [folderToDelete, setFolderToDelete] = useState<FolderRow | null>(null);
   // L27-09 : accès par dossier (administrateurs ; ouvert à tous les espaces depuis L48-A)
   const [folderAccess, setFolderAccess] = useState<FolderRow | null>(null);
@@ -1190,7 +1192,14 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
           <div className={`stack page-wide demos-wrap${scopeName ? ' demos-wrap--scoped' : ''}`}>
             <Suspense fallback={null}>
               {distributing && (
-                <DistributeDialog demoId={distributing} onClose={() => setDistributing(null)} />
+                <DistributeDialog
+                  demoId={distributing}
+                  initialTab={distributeWhere ? 'where' : undefined}
+                  onClose={() => {
+                    setDistributing(null);
+                    setDistributeWhere(false);
+                  }}
+                />
               )}
             </Suspense>
             <LoadStatus loading={false} longLoad={sk.longLoad} busy="" done={t('loading.demosDone')} />
@@ -1213,6 +1222,14 @@ export function DemosPage({ sandbox = false }: { sandbox?: boolean }) {
                 demos={demos}
                 publishedAt={publishedAt}
                 canPublish={canPublishWith(shareRules, ws.role)}
+                onFiles={
+                  can('demo.edit')
+                    ? (demo) => {
+                        setDistributeWhere(true);
+                        setDistributing(demo);
+                      }
+                    : undefined
+                }
               />
               {/* L40 : Statut, Dossier, Étiquettes et Réinitialiser à gauche ; tri et affichage à droite */}
               {/* L48-B §4 : pas de barre de liste tant qu'il n'y a aucune démo */}

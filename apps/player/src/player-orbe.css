@@ -11,7 +11,8 @@
   transform: translate(var(--orb-x, 0), var(--orb-y, 0));
   transition: transform var(--p-motion-duration-slow, 0.3s) var(--p-motion-ease-standard, ease);
 }
-.p-orb.is-dragging {
+.p-orb.is-dragging,
+.p-orb.is-placing {
   transition: none;
 }
 .p-orb-btn {

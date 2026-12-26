@@ -970,6 +970,12 @@
       "by": "Vérifiée par {{name}} le {{date}} à {{time}}",
       "byNobody": "Vérifiée le {{date}} à {{time}}"
     },
+    "videoCheck": {
+      "title": "Vérifiez cette vidéo",
+      "body": "Vidéo envoyée avec une ancienne version de l’extension : si vous y aviez masqué une zone au bord de l’image, renvoyez-la avec l’extension à jour.",
+      "bodyReadOnly": "Vidéo envoyée avec une ancienne version de l’extension : si une zone y avait été masquée au bord de l’image, demandez à une personne qui peut modifier la démo de la vérifier.",
+      "done": "J’ai vérifié cette vidéo"
+    },
     "gdpr": {
       "title": "Publier « {{title}} »",
       "who": "Qui pourra voir la démo ?",
@@ -1001,6 +1007,10 @@
       "ignoredSure": "Données ignorées à vérifier",
       "imported_one": "{{count}} image importée non vérifiée",
       "imported_other": "{{count}} images importées non vérifiées",
+      "scroll_one": "{{count}} étape avec défilement : toute la page est visible",
+      "scroll_other": "{{count}} étapes avec défilement : toute la page est visible",
+      "scrollStep": "Étape {{n}}",
+      "scrollSee": "Voir la page entière de l’étape {{n}}",
       "importedOk_one": "{{count}} image importée vérifiée à la main",
       "importedOk_other": "{{count}} images importées vérifiées à la main",
       "dataset": "Jeu de données publié : {{rows}} lignes, {{columns}} colonnes reliées (données fictives ou agrégées uniquement).",
@@ -2111,6 +2121,12 @@
       "anim_typing": "Saisie",
       "anim_scroll": "Défilement",
       "animHelp": "Jouée à l’arrivée sur l’étape, avant la bulle. Désactivée si le visiteur a demandé moins d’animations.",
+      "scrollWarn": "Toute la page sera visible pendant le défilement, pas seulement l’écran capturé : vérifiez-la.",
+      "fullPage": "Voir la page entière",
+      "fullPageTitle": "Page entière",
+      "fullPageSub": "Étape {{n}} · ce que le visiteur verra pendant le défilement",
+      "fullPageAlt": "Page entière de l’étape {{n}}",
+      "fullPageMissing": "L’image de la page n’a pas pu être chargée. Rouvrez la démo, puis réessayez.",
       "scrollRecapture": "Recapturez l’étape pour animer le défilement.",
       "typed": "Texte saisi",
       "typedHelp": "Vous pouvez y mettre une variable avec « + Variable », comme le nom de l’entreprise.",
@@ -2785,6 +2801,12 @@
       "body": "La version publiée contient encore les captures entières, parties coupées comprises : republiez la démo pour n’y laisser que les zones gardées.",
       "bodyNoPublish": "La version publiée contient encore les captures entières, parties coupées comprises : demandez à une personne qui peut publier de republier la démo.",
       "republish": "Republier la démo",
+      "maskTitle": "Le masquage de cette démo n’est pas à jour en ligne",
+      "maskBody": "Republiez la démo pour appliquer le masquage actuel à ses images publiées.",
+      "maskBodyNoPublish": "Pour appliquer le masquage actuel à ses images publiées, demandez à une personne qui peut publier de republier la démo.",
+      "bothTitle": "Vos recadrages et votre masquage ne sont pas à jour en ligne",
+      "bothBody": "Republiez la démo pour les appliquer à ses images publiées.",
+      "bothBodyNoPublish": "Pour les appliquer à ses images publiées, demandez à une personne qui peut publier de republier la démo.",
       "later": "Plus tard"
     },
     "saveRetry": "Réessayer",
@@ -3052,6 +3074,9 @@
       "scormBy": "Généré le {{date}} par {{author}} · version {{n}}",
       "old": "Version ancienne",
       "upToDate": "À jour",
+      "cropped": "Contient des parties recadrées",
+      "toRedo": "À régénérer",
+      "redoTodo": "Republiez la démo, puis régénérez ce fichier et remplacez-le là où il est déposé.",
       "regenerate": "Générer la version {{n}}",
       "note": "Un paquet SCORM est une copie : après chaque publication, générez-le à nouveau et remplacez-le dans le LMS. Les envois par e‑mail ne sont pas suivis ici : ils partent de votre messagerie.",
       "empty": "Cette démo n’est encore diffusée nulle part. Choisissez un canal dans les onglets SCORM, Intranet ou E‑mail."
@@ -4002,7 +4027,41 @@
       "steps_one": "{{count}} étape recadrée",
       "steps_other": "{{count}} étapes recadrées",
       "published": "publiée le {{date}}",
+      "masksItem": "masquage à mettre à jour",
+      "masksOnly": "Masquage à mettre à jour",
+      "videosTitle": "Vidéos à vérifier",
+      "videosItem_one": "{{count}} étape vidéo à vérifier",
+      "videosItem_other": "{{count}} étapes vidéo à vérifier",
+      "open": "Ouvrir",
+      "openOf": "Ouvrir {{title}}",
+      "exported": "Si vous aviez téléchargé un PDF, un GIF, une vidéo ou une archive hors ligne de ces démos, refaites-les après la republication.",
+      "files_one": "et {{count}} fichier diffusé à régénérer",
+      "files_other": "et {{count}} fichiers diffusés à régénérer",
       "demo": {
+        "masks": {
+          "title_one": "{{count}} démo en ligne utilise une ancienne version du masquage",
+          "title_other": "{{count}} démos en ligne utilisent une ancienne version du masquage",
+          "do_one": "Republiez cette démo pour appliquer le masquage actuel à ses images publiées.",
+          "do_other": "Republiez ces démos pour appliquer le masquage actuel à leurs images publiées."
+        },
+        "both": {
+          "title_one": "{{count}} démo en ligne est à republier",
+          "title_other": "{{count}} démos en ligne sont à republier",
+          "do_one": "Republiez-la pour appliquer le recadrage et le masquage actuels à ses images publiées.",
+          "do_other": "Republiez-les pour appliquer le recadrage et le masquage actuels à leurs images publiées."
+        },
+        "videos": {
+          "title_one": "{{count}} démo a une vidéo à vérifier",
+          "title_other": "{{count}} démos ont une vidéo à vérifier",
+          "do_one": "Ouvrez cette démo pour vérifier sa vidéo.",
+          "do_other": "Ouvrez ces démos pour vérifier leurs vidéos."
+        },
+        "mixed": {
+          "title_one": "{{count}} démo en ligne est à revoir",
+          "title_other": "{{count}} démos en ligne sont à revoir",
+          "do_one": "Republiez ou vérifiez-la pour que ses images et vidéos publiées soient à jour.",
+          "do_other": "Republiez ou vérifiez-les pour que leurs images et vidéos publiées soient à jour."
+        },
         "title_one": "{{count}} démo en ligne montre encore des parties recadrées",
         "title_other": "{{count}} démos en ligne montrent encore des parties recadrées",
         "do_one": "Republiez cette démo pour n’y laisser que les zones gardées.",
@@ -4015,6 +4074,30 @@
         "note": "Republier met aussi en ligne les modifications de la démo qui ne sont pas encore publiées."
       },
       "sandbox": {
+        "masks": {
+          "title_one": "{{count}} Sandbox en ligne utilise une ancienne version du masquage",
+          "title_other": "{{count}} Sandbox en ligne utilisent une ancienne version du masquage",
+          "do_one": "Republiez ce Sandbox pour appliquer le masquage actuel à ses images publiées.",
+          "do_other": "Republiez ces Sandbox pour appliquer le masquage actuel à leurs images publiées."
+        },
+        "both": {
+          "title_one": "{{count}} Sandbox en ligne est à republier",
+          "title_other": "{{count}} Sandbox en ligne sont à republier",
+          "do_one": "Republiez-le pour appliquer le recadrage et le masquage actuels à ses images publiées.",
+          "do_other": "Republiez-les pour appliquer le recadrage et le masquage actuels à leurs images publiées."
+        },
+        "videos": {
+          "title_one": "{{count}} Sandbox a une vidéo à vérifier",
+          "title_other": "{{count}} Sandbox ont une vidéo à vérifier",
+          "do_one": "Ouvrez ce Sandbox pour vérifier sa vidéo.",
+          "do_other": "Ouvrez ces Sandbox pour vérifier leurs vidéos."
+        },
+        "mixed": {
+          "title_one": "{{count}} Sandbox en ligne est à revoir",
+          "title_other": "{{count}} Sandbox en ligne sont à revoir",
+          "do_one": "Republiez ou vérifiez-le pour que ses images et vidéos publiées soient à jour.",
+          "do_other": "Republiez ou vérifiez-les pour que leurs images et vidéos publiées soient à jour."
+        },
         "title_one": "{{count}} Sandbox en ligne montre encore des parties recadrées",
         "title_other": "{{count}} Sandbox en ligne montrent encore des parties recadrées",
         "do_one": "Republiez ce Sandbox pour n’y laisser que les zones gardées.",

@@ -73,7 +73,8 @@ const crypto = require('crypto');
 // Hôtes fictifs (captures) : l'app et le lecteur sont lancés avec VITE_SUPABASE_URL=HOST et
 // VITE_PLAYER_URL=PUBLIC_PLAYER ; PUBLIC_PLAYER est servi par le lecteur local (LOCAL_PLAYER).
 const HOST = process.env.FAKE_SUPABASE_HOST || 'https://api.tutoclick.example';
-const PUBLIC_PLAYER = process.env.PUBLIC_PLAYER_URL || 'https://demos.tutoclick.example';
+const PUBLIC_PLAYER =
+  process.env.PUBLIC_PLAYER_URL || process.env.VITE_PLAYER_URL || 'https://demos.tutoclick.example';
 const LOCAL_PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const STORAGE_KEY = `sb-${new URL(HOST).hostname.split('.')[0]}-auth-token`;
 /** Messageries grand public refusées comme domaine (extrait de mail_domain_ok, migration 20261125090000). */
@@ -2580,6 +2581,39 @@ async function install(page, state = seed()) {
               return { demo_id: d.id, title: d.title, steps };
             })
             .filter((r) => r.steps > 0);
+          return json(route, 200, rows);
+        }
+        // Démos à revoir, comme la base : recadrage, masquage d'avant « -m3 », vidéos de l'extension pas encore vérifiées
+        case 'demos_to_review': {
+          const vieux = (blurs, url) => !!blurs?.length && !!url && !/-m3\.webp$/.test(url);
+          const rows = t.demos
+            .filter((d) => d.workspace_id === a.p_ws && (!a.p_demo || d.id === a.p_demo) && !d.deleted_at)
+            .map((d) => {
+              const v =
+                d.status === 'published' && t.demo_versions.find((x) => x.id === d.current_version_id);
+              const etapes = (v && v.manifest?.steps) || [];
+              return {
+                demo_id: d.id,
+                title: d.title,
+                online: !!v,
+                crops: etapes.filter((s) => s?.options?.crop && typeof s.options.crop === 'object').length,
+                masks: etapes.some(
+                  (s) =>
+                    vieux(s?.blurs, s?.image?.url) ||
+                    vieux(s?.beforeAfter?.beforeBlurs, s?.beforeAfter?.before?.url),
+                ),
+                videos: t.steps
+                  .filter((s) => s.demo_id === d.id && s.kind === 'video' && s.video_path && !s.deleted_at)
+                  // Version de l'extension absente, ou d'avant la 0.4.21
+                  .filter((s) => {
+                    const n = (s.element_meta?.capture?.ext || '0').split('.').map(Number);
+                    return (n[0] || 0) * 1e6 + (n[1] || 0) * 1e3 + (n[2] || 0) < 4021;
+                  })
+                  .filter((s) => !s.element_meta?.imported && !s.element_meta?.verifiedAt)
+                  .map((s) => s.id),
+              };
+            })
+            .filter((r) => r.crops || r.masks || r.videos.length);
           return json(route, 200, rows);
         }
         case 'variable_usage': {

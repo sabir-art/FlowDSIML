@@ -21,6 +21,7 @@ import {
 import { errorMessage } from '../../lib/errors';
 import type { DemoEditor } from './useDemoEditor';
 import { GdprDialog, type PublishPlan } from './GdprDialog';
+import { FullPageDialog } from './capture/FullPageDialog';
 import { atDomains, glued } from '../share/domains';
 import type { Audience } from './PublishAudience';
 import type { ReviewFocus } from './DetectMark';
@@ -141,6 +142,8 @@ export function PublishButton({
   const rules = useShareRules(demo.workspace_id);
   const restricted = !canPublishWith(rules, current?.role);
   const [gdprOpen, setGdprOpen] = useState(false);
+  /** Étape dont on regarde la page entière, depuis les vérifications. */
+  const [pageOf, setPageOf] = useState<number | null>(null);
   const missed = useMemo(
     () => (gdprOpen ? missedByStep(editor.steps, editor.hotspots, pages) : []),
     [gdprOpen, editor.steps, editor.hotspots, pages],
@@ -321,6 +324,12 @@ export function PublishButton({
 
   return (
     <>
+      <FullPageDialog
+        step={pageOf === null ? null : (editor.steps[pageOf] ?? null)}
+        n={(pageOf ?? 0) + 1}
+        urls={editor.imageUrls}
+        onClose={() => setPageOf(null)}
+      />
       <GdprDialog
         open={gdprOpen}
         title={demo.title}
@@ -331,6 +340,7 @@ export function PublishButton({
         diff={diff ?? undefined}
         limit={limit}
         onPublished={() => navigate('/?statut=publiees')}
+        onFullPage={setPageOf}
         fixedPages={
           gdprOpen &&
           demo.kind === 'sandbox' && (

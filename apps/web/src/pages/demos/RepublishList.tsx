@@ -1,23 +1,30 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Crop, TriangleAlert } from 'lucide-react';
+import { RefreshCw, TriangleAlert } from 'lucide-react';
 import { Button, Modal } from '@flowdsiml/ui';
 import { formatDate } from '../../lib/format';
-import { cropToRepublish } from './api';
+import { demosToReview, scormPackagesOf } from './api';
 
 /**
- * Démos en ligne qui montrent encore des parties recadrées (spec bandeau-republier-recadrage §5) : publiées avant le
- * découpage au cadre (16/12), elles gardent des captures entières tant qu'elles ne sont pas republiées. Bandeau au-dessus
- * de la barre de filtres, puis fenêtre avec la liste. Rien ne part d'ici : « Republier » ouvre l'éditeur, fenêtre Publier
- * ouverte. « Plus tard » masque le bandeau jusqu'à la prochaine ouverture de la page, sans rien enregistrer.
+ * Démos en ligne à revoir (spec bandeau-republier-recadrage §5, §7 et §8) : un recadrage ou un masquage d'avant la mise à
+ * jour, qu'une republication applique, ou une vidéo à vérifier. Bandeau au-dessus de la barre de filtres, puis fenêtre avec
+ * la liste. Rien ne part d'ici : « Republier » ouvre l'éditeur, fenêtre Publier ouverte ; « Ouvrir » mène à l'étape vidéo.
+ * « Plus tard » masque le bandeau jusqu'à la prochaine ouverture de la page, sans rien enregistrer.
  */
 interface Item {
   id: string;
   title: string;
-  steps: number;
+  /** Étapes recadrées. */
+  crops: number;
+  masks: boolean;
+  /** Étapes vidéo à vérifier. */
+  videos: string[];
   publishedAt?: string;
+  /** DX-01 : paquets SCORM faits depuis la version en ligne, à régénérer après la republication. */
+  files: number;
 }
+type Row = Pick<Item, 'crops' | 'masks' | 'videos'>;
 
 export function RepublishList({
   ws,
@@ -25,42 +32,75 @@ export function RepublishList({
   demos,
   publishedAt,
   canPublish,
+  onFiles,
 }: {
   ws: string;
   sandbox: boolean;
   /** Démos de la page (Démos ou Sandbox), sans filtre : la page ne compte que les siennes. */
-  demos: Array<{ id: string; title: string }>;
+  demos: Array<{ id: string; title: string; current_version_id: string | null }>;
   publishedAt: Record<string, string>;
   canPublish: boolean;
+  /** Ouvre « Où elle est diffusée » ; absent sans le droit d'ouvrir Diffuser. */
+  onFiles?: (demoId: string) => void;
 }) {
   const { t } = useTranslation();
-  const [steps, setSteps] = useState<Record<string, number>>({});
+  const [rows, setRows] = useState<Record<string, Row>>({});
+  const [packages, setPackages] = useState<Array<{ demo_id: string; version_id: string | null }>>([]);
   const [later, setLater] = useState(false);
   const [open, setOpen] = useState(false);
   // Relu à chaque lecture de la page (publishedAt change alors). Lecture en échec : pas de bandeau
   useEffect(() => {
     let live = true;
-    void cropToRepublish(ws).then(
-      ({ data }) => live && setSteps(Object.fromEntries((data ?? []).map((r) => [r.demo_id, r.steps]))),
-    );
+    void demosToReview(ws).then(async ({ data }) => {
+      if (!live) return;
+      const online = (data ?? []).filter((r) => r.online);
+      setRows(Object.fromEntries(online.map((r) => [r.demo_id, r])));
+      const stale = online.filter((r) => r.crops > 0 || r.masks).map((r) => r.demo_id);
+      if (!stale.length) return;
+      const files = await scormPackagesOf(stale);
+      if (live) setPackages(files.data ?? []);
+    });
     return () => {
       live = false;
     };
   }, [ws, publishedAt]);
   const items: Item[] = demos
-    .filter((d) => steps[d.id])
-    .map((d) => ({ id: d.id, title: d.title, steps: steps[d.id]!, publishedAt: publishedAt[d.id] }));
+    .filter((d) => rows[d.id])
+    .map((d) => {
+      const { crops, masks, videos } = rows[d.id]!;
+      const files = packages.filter(
+        (x) => x.demo_id === d.id && x.version_id === d.current_version_id,
+      ).length;
+      return { id: d.id, title: d.title, crops, masks, videos, files, publishedAt: publishedAt[d.id] };
+    });
   if (!items.length || later) return null;
+  const crops = items.some((d) => d.crops > 0);
+  const masks = items.some((d) => d.masks);
+  const videos = items.some((d) => d.videos.length > 0);
+  // Une seule raison dans la page : son texte. Plusieurs : un seul bandeau, qui dit quoi faire
+  const why =
+    videos && (crops || masks)
+      ? 'mixed'
+      : videos
+        ? 'videos'
+        : crops && masks
+          ? 'both'
+          : masks
+            ? 'masks'
+            : null;
   const k = sandbox ? 'demos.republish.sandbox' : 'demos.republish.demo';
+  const text = why ? `${k}.${why}` : k;
   const count = items.length;
+  const ask = !canPublish && why !== 'videos';
   return (
     <>
       <div className="rep-band" role="status">
         <TriangleAlert className="rep-band__ic" aria-hidden="true" />
         <div className="rep-band__tx">
-          <p className="rep-band__title">{t(`${k}.title`, { count })}</p>
+          <p className="rep-band__title">{t(`${text}.title`, { count })}</p>
           <p className="rep-band__body">
-            {t('demos.republish.risk')} {t(canPublish ? `${k}.do` : `${k}.ask`, { count })}
+            {!why && `${t('demos.republish.risk')} `}
+            {t(ask ? `${k}.ask` : `${text}.do`, { count })}
           </p>
         </div>
         <div className="rep-band__acts">
@@ -74,10 +114,17 @@ export function RepublishList({
       </div>
       {open && (
         <RepublishDialog
-          title={t(`${k}.dialog`)}
+          title={t(crops || masks ? `${k}.dialog` : 'demos.republish.videosTitle')}
           note={canPublish ? t(`${k}.note`) : undefined}
           items={items}
           canPublish={canPublish}
+          onFiles={
+            onFiles &&
+            ((id) => {
+              setOpen(false);
+              onFiles(id);
+            })
+          }
           onClose={() => setOpen(false)}
         />
       )}
@@ -90,54 +137,114 @@ function RepublishDialog({
   note,
   items,
   canPublish,
+  onFiles,
   onClose,
 }: {
   title: string;
   note?: string;
   items: Item[];
   canPublish: boolean;
+  onFiles?: (demoId: string) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const list = useRef<HTMLUListElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   // Focus à l'ouverture : premier « Republier », ou premier titre sans le droit de publier
   useEffect(() => list.current?.querySelector<HTMLElement>('button, [tabindex]')?.focus(), []);
+  const toPublish = items.filter((d) => d.crops > 0 || d.masks);
+  const toCheck = items.filter((d) => d.videos.length > 0);
+  /** « 2 étapes recadrées · masquage à mettre à jour · publiée le 12 déc. » */
+  const reason = (d: Item) =>
+    [
+      d.crops > 0 && t('demos.republish.steps', { count: d.crops }),
+      d.masks && t(d.crops > 0 ? 'demos.republish.masksItem' : 'demos.republish.masksOnly'),
+      d.publishedAt &&
+        t('demos.republish.published', {
+          date: formatDate(d.publishedAt, { day: 'numeric', month: 'short' }),
+        }),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  const files = (d: Item) => {
+    if (!d.files) return null;
+    const text = t('demos.republish.files', { count: d.files });
+    return onFiles ? (
+      <button type="button" className="rep-files" onClick={() => onFiles(d.id)}>
+        {text}
+      </button>
+    ) : (
+      <span>{text}</span>
+    );
+  };
+  const line = (d: Item, detail: string, button: ReactNode, more?: ReactNode) => (
+    <li key={d.id} className="rep-item">
+      <div className="rep-item__tx">
+        <b tabIndex={button ? undefined : -1}>{d.title}</b>
+        <span>{detail}</span>
+        {more}
+      </div>
+      {button}
+    </li>
+  );
   return (
     <Modal
       open
       size="md"
       className="rep-dlg"
-      icon={<Crop />}
+      icon={<RefreshCw />}
       title={title}
       closeLabel={t('common.close')}
       onClose={onClose}
       footer={<Button onClick={onClose}>{t('common.close')}</Button>}
     >
-      <ul ref={list} className="rep-list">
-        {items.map((d) => (
-          <li key={d.id} className="rep-item">
-            <div className="rep-item__tx">
-              <b tabIndex={canPublish ? undefined : -1}>{d.title}</b>
-              <span>
-                {t('demos.republish.steps', { count: d.steps })}
-                {d.publishedAt &&
-                  ` · ${t('demos.republish.published', { date: formatDate(d.publishedAt, { day: 'numeric', month: 'short' }) })}`}
-              </span>
-            </div>
-            {canPublish && (
-              <Button
-                size="sm"
-                aria-label={t('demos.republish.goOf', { title: d.title })}
-                onClick={() => navigate(`/demos/${d.id}/edit?publier=1`)}
-              >
-                {t('demos.republish.go')}
-              </Button>
+      <div ref={list} className="rep-body">
+        {toPublish.length > 0 && (
+          <ul className="rep-list">
+            {toPublish.map((d) =>
+              line(
+                d,
+                reason(d),
+                canPublish && (
+                  <Button
+                    size="sm"
+                    aria-label={t('demos.republish.goOf', { title: d.title })}
+                    onClick={() => navigate(`/demos/${d.id}/edit?publier=1`)}
+                  >
+                    {t('demos.republish.go')}
+                  </Button>
+                ),
+                files(d),
+              ),
             )}
-          </li>
-        ))}
-      </ul>
-      {note && <p className="rep-note">{note}</p>}
+          </ul>
+        )}
+        {toPublish.length > 0 && note && (
+          <p className="rep-note">
+            {note} {t('demos.republish.exported')}
+          </p>
+        )}
+        {toCheck.length > 0 && (
+          <section>
+            {toPublish.length > 0 && <h3 className="rep-h">{t('demos.republish.videosTitle')}</h3>}
+            <ul className="rep-list">
+              {toCheck.map((d) =>
+                line(
+                  d,
+                  t('demos.republish.videosItem', { count: d.videos.length }),
+                  <Button
+                    size="sm"
+                    aria-label={t('demos.republish.openOf', { title: d.title })}
+                    onClick={() => navigate(`/demos/${d.id}/edit?step=${d.videos[0]}`)}
+                  >
+                    {t('demos.republish.open')}
+                  </Button>,
+                ),
+              )}
+            </ul>
+          </section>
+        )}
+      </div>
     </Modal>
   );
 }

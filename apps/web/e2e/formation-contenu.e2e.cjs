@@ -46,7 +46,8 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   await page.waitForURL(/\/edit\?guide=1$/);
   const id = page.url().match(/demos\/([^/?]+)\/edit/)[1];
   const placing = async () => (await page.locator('.stage .canvas-frame.tool-hotspot').count()) === 1;
-  await page.locator('.stage .canvas-frame').waitFor();
+  // La vraie zone : celle du squelette (--sk) reste un instant, le temps de son fondu
+  await page.locator('.stage .canvas-frame:not(.canvas-frame--sk)').waitFor();
   await page.waitForTimeout(300);
   ok(await placing(), 'n° 8 : mode « placer un point » actif à l’ouverture');
   const guide = page.locator('.guide-bar');

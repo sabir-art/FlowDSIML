@@ -213,6 +213,8 @@ export function useDemoEditor(demoId: string) {
   const structBusy = useRef<Promise<unknown> | null>(null);
   /** Ctrl Z ou Ctrl Maj Z en cours, jusqu'à ce que l'action soit rangée dans l'autre pile. */
   const stepBusy = useRef<Promise<unknown> | null>(null);
+  /** Dernière écriture des rangs (persistOrder), réussie ou non : la suivante l'attend. */
+  const orderBusy = useRef<Promise<unknown>>(Promise.resolve());
   // Actions en cours d'écriture : pas encore dans l'historique tant que le serveur n'a pas répondu
   const running = useRef(new Set<Promise<unknown>>());
   const live = useRef({ steps, hotspots, chapters, forms, questions });
@@ -451,6 +453,28 @@ export function useDemoEditor(demoId: string) {
     /** Action de structure de l'assistant : même Ctrl Z que les autres, marquée de sa carte (`tag`). */
     const recordAgent = (tag: string, struct: StructOp) =>
       push({ changes: [], key: null, at: Date.now(), struct, tag });
+    /** Étape après laquelle insérer, suivie par son identifiant : la liste peut changer pendant l'écriture. */
+    const anchorAt = (index: number) => steps[index]?.id ?? null;
+    /**
+     * Met des étapes neuves à leur place dans la liste du moment, pas dans celle du clic : un autre ajout a pu aboutir
+     * entre-temps. `shown` est appelé dès qu'elles s'affichent, avant la fin de l'écriture : l'ajout entre alors dans
+     * l'historique (ce qu'on écrit ensuite dans l'étape vient après lui) et la sélection les suit, donc l'ajout suivant
+     * part de la bonne étape. Ancre supprimée entre-temps : à la fin ; null : au début.
+     */
+    const placeSteps = async (
+      anchor: string | null,
+      added: StepRow[],
+      shown: (next: StepRow[], index: number) => void,
+    ) => {
+      const next = [...live.current.steps];
+      const found = anchor ? next.findIndex((x) => x.id === anchor) : -1;
+      const at = anchor && found < 0 ? next.length : found + 1;
+      next.splice(at, 0, ...added);
+      const saved = persistOrder(next);
+      shown(next, at);
+      await saved;
+      return next;
+    };
     /** Étapes qui viennent d'être ajoutées, déjà à leur place. */
     const recordAdded = (verb: StepVerb, added: StepRow[], spots: HotspotRow[], next: StepRow[]) =>
       recordStruct({
@@ -747,6 +771,7 @@ export function useDemoEditor(demoId: string) {
        */
       agentStruct: (op: AgentStructOp, tag: string) =>
         run(async (): Promise<{ op: AgentStructOp; saved: boolean; order: string[] }> => {
+          const anchor = op.op === 'add_step' ? anchorAt(op.at - 1) : null;
           const saved = await flush();
           if (op.op === 'add_step') {
             const { data, error } = await insertStepRow({
@@ -758,18 +783,17 @@ export function useDemoEditor(demoId: string) {
               position: op.at,
             });
             if (error) throw error;
-            const next = [...steps];
-            next.splice(op.at, 0, data);
-            await persistOrder(next);
-            recordAgent(tag, {
-              kind: 'steps',
-              removed: false,
-              verb: 'add',
-              steps: [data],
-              hotspots: [],
-              order: next.map((x) => x.id),
-              n: op.at + 1,
-            });
+            const next = await placeSteps(anchor, [data], (list, at) =>
+              recordAgent(tag, {
+                kind: 'steps',
+                removed: false,
+                verb: 'add',
+                steps: [data],
+                hotspots: [],
+                order: list.map((x) => x.id),
+                n: at + 1,
+              }),
+            );
             return { op: { ...op, created: data.id }, saved, order: next.map((x) => x.id) };
           }
           if (op.op === 'move_steps') {
@@ -1216,8 +1240,14 @@ export function useDemoEditor(demoId: string) {
         queue('variables', id, patch);
       },
 
-      addTextStep: (afterIndex: number, title: string, options?: StepRow['options']) =>
+      addTextStep: (
+        afterIndex: number,
+        title: string,
+        options?: StepRow['options'],
+        placed?: (index: number) => void,
+      ) =>
         run(async () => {
+          const anchor = anchorAt(afterIndex);
           await flush();
           const position = afterIndex + 1;
           const { data, error } = await insertStepRow({
@@ -1229,10 +1259,10 @@ export function useDemoEditor(demoId: string) {
             ...(options ? { options } : {}),
           });
           if (error) throw error;
-          const next = [...steps];
-          next.splice(position, 0, data);
-          await persistOrder(next);
-          recordAdded('add', [data], [], next);
+          await placeSteps(anchor, [data], (next, at) => {
+            recordAdded('add', [data], [], next);
+            placed?.(at);
+          });
           return data;
         }),
 
@@ -1269,17 +1299,17 @@ export function useDemoEditor(demoId: string) {
             if (error) throw error;
             created.push(data);
           }
-          const next = [...steps];
-          next.splice(at + 1, 0, ...created);
-          await persistOrder(next);
-          if (created.length) recordAdded('add', created, [], next);
+          await placeSteps(src.id, created, (next) => {
+            if (created.length) recordAdded('add', created, [], next);
+          });
           await signImages(created);
           return created.length;
         }),
 
       /** L17 : étape Avant / Après vide (captures choisies ensuite dans le panneau). */
-      addBeforeAfterStep: (afterIndex: number, title: string) =>
+      addBeforeAfterStep: (afterIndex: number, title: string, placed?: (index: number) => void) =>
         run(async () => {
+          const anchor = anchorAt(afterIndex);
           await flush();
           const position = afterIndex + 1;
           const { data, error } = await insertStepRow({
@@ -1299,10 +1329,10 @@ export function useDemoEditor(demoId: string) {
             },
           });
           if (error) throw error;
-          const next = [...steps];
-          next.splice(position, 0, data);
-          await persistOrder(next);
-          recordAdded('add', [data], [], next);
+          await placeSteps(anchor, [data], (next, at) => {
+            recordAdded('add', [data], [], next);
+            placed?.(at);
+          });
           return data;
         }),
 
@@ -1413,8 +1443,9 @@ export function useDemoEditor(demoId: string) {
           return path;
         }),
 
-      addImageStep: (afterIndex: number, file: File) =>
+      addImageStep: (afterIndex: number, file: File, placed?: (index: number) => void) =>
         run(async () => {
+          const anchor = anchorAt(afterIndex);
           await flush();
           const bmp = await createImageBitmap(file);
           const id = crypto.randomUUID();
@@ -1435,11 +1466,11 @@ export function useDemoEditor(demoId: string) {
             element_meta: { imported: true, file_name: file.name.slice(0, 120) },
           });
           if (error) throw error;
-          const next = [...steps];
-          next.splice(afterIndex + 1, 0, data);
           await signImages([data]);
-          await persistOrder(next);
-          recordAdded('add', [data], [], next);
+          await placeSteps(anchor, [data], (next, at) => {
+            recordAdded('add', [data], [], next);
+            placed?.(at);
+          });
           return data;
         }),
 
@@ -1460,12 +1491,7 @@ export function useDemoEditor(demoId: string) {
           if (!added.length) return added;
           const spots = (hs.data ?? []) as HotspotRow[];
           setHotspots((l) => [...l, ...spots]);
-          const at = afterId ? steps.findIndex((s) => s.id === afterId) : -1;
-          const next = [...steps];
-          // Étape d'insertion supprimée entre-temps : les nouvelles étapes vont à la fin
-          next.splice(afterId && at < 0 ? next.length : at + 1, 0, ...added);
-          await persistOrder(next);
-          recordAdded('capture', added, spots, next);
+          await placeSteps(afterId, added, (next) => recordAdded('capture', added, spots, next));
           await signImages(added);
           return added;
         }),
@@ -1506,8 +1532,10 @@ export function useDemoEditor(demoId: string) {
         src: { step: StepRow; hotspots: HotspotRow[] },
         afterIndex: number,
         verb: 'paste' | 'duplicate' = 'paste',
+        placed?: (index: number) => void,
       ) =>
         run(async () => {
+          const anchor = anchorAt(afterIndex);
           await flush();
           const sameDemo = src.step.demo_id === demoId;
           const dir = `${demo!.workspace_id}/${demoId}`;
@@ -1573,11 +1601,11 @@ export function useDemoEditor(demoId: string) {
             spots.push(ins.data as HotspotRow);
           }
           setHotspots((l) => [...l, ...spots]);
-          const next = [...steps];
-          next.splice(position, 0, step);
           await signImages([step]);
-          await persistOrder(next);
-          recordAdded(verb, [step], spots, next);
+          await placeSteps(anchor, [step], (next, at) => {
+            recordAdded(verb, [step], spots, next);
+            placed?.(at);
+          });
           return step;
         }),
 
@@ -1586,8 +1614,13 @@ export function useDemoEditor(demoId: string) {
        * tout ou rien (steps-import/copySteps.ts). Rend le nombre de liens repassés à « Étape suivante » ; null en cas
        * d'échec (rien n'est ajouté).
        */
-      importSteps: (src: { steps: StepRow[]; hotspots: HotspotRow[] }, afterIndex: number) =>
+      importSteps: (
+        src: { steps: StepRow[]; hotspots: HotspotRow[] },
+        afterIndex: number,
+        placed?: (index: number) => void,
+      ) =>
         run(async () => {
+          const anchor = anchorAt(afterIndex);
           await flush();
           const r = await copySteps(
             src,
@@ -1602,11 +1635,11 @@ export function useDemoEditor(demoId: string) {
             },
           );
           setHotspots((l) => [...l, ...r.hotspots]);
-          const next = [...steps];
-          next.splice(afterIndex + 1, 0, ...r.steps);
           await signImages(r.steps);
-          await persistOrder(next);
-          recordAdded('import', r.steps, r.hotspots, next);
+          await placeSteps(anchor, r.steps, (next, at) => {
+            recordAdded('import', r.steps, r.hotspots, next);
+            placed?.(at);
+          });
           return { count: r.steps.length, relinked: r.relinked, inert: r.inert };
         }),
 
@@ -1818,10 +1851,17 @@ export function useDemoEditor(demoId: string) {
     live.current.steps = ordered;
     setSteps(ordered);
     const changed = ordered.filter((s, i) => was.get(s.id) !== i);
-    for (const s of changed) {
-      const { error } = await updateStepRow(s.id, { position: s.position });
-      if (error) throw error;
-    }
+    // Un ordre à la fois : deux écritures mêlées laisseraient l'ancien rang d'une étape gagner sur le nouveau
+    const before = orderBusy.current;
+    const write = (async () => {
+      await before;
+      for (const s of changed) {
+        const { error } = await updateStepRow(s.id, { position: s.position });
+        if (error) throw error;
+      }
+    })();
+    orderBusy.current = write.catch(() => undefined);
+    await write;
   }
 
   // L62 : voix off des étapes (bucket voices), signées pour l'Aperçu. Une voix enregistrée ou générée

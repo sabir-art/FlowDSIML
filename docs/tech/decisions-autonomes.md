@@ -4639,6 +4639,26 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - SG-03 : la carte change dès 1 100 px, là où ses champs s'empilent. « Supprimer la condition » devient « Retirer la condition ».
 - Visite « Flouter les données » : la zone couvre maintenant l'adresse e-mail fictive.
 
+## Éditeur et publication sur réseau lent (26/12, tests de nuit)
+
+- Deux ajouts d'étape rapprochés partaient chacun de la liste du clic : le premier disparaissait de l'écran jusqu'au rechargement, et deux
+  étapes avaient le même rang en base. Maintenant, une étape se place dans la liste du moment, après l'étape suivie par son identifiant, et
+  les rangs s'écrivent un ordre à la fois (`placeSteps`, `persistOrder`). L'ajout d'étape de l'assistant suit la même règle.
+- Décidé seul : l'étape neuve est choisie dès qu'elle s'affiche, et son ajout entre aussitôt dans l'historique. Ce qu'on y écrit vient donc
+  après lui pour Ctrl Z. Un choix fait pendant l'écriture n'est plus repris.
+- Publier copie quatre fichiers à la fois (`lib/parallel.ts`) au lieu d'un. À 800 ms par réponse : 23,5 s → 16,2 s, et 16,2 s → 11,4 s. Le
+  manifeste ne part qu'une fois tous les fichiers déposés. Les délais des tests ne changent pas.
+- Vérifié (conditions du chef) : 85 fichiers publiés par six e2e, identiques un par un aux dates et identifiants aléatoires près ; un refus au
+  milieu laisse la version en ligne et ne dépose aucun manifeste, et un nouvel essai ne renvoie pas les fichiers déjà déposés. Supabase ne
+  documente pas de plafond de dépôts simultanés ; quatre à la fois, c'est moins qu'une page qui charge ses images.
+- Tests : `ajouts-reseau-lent.e2e.cjs`, `publier-echec.e2e.cjs`, `parallel.test.ts`. `champs-focus` sort du passage lent (balayage de toutes les pages, comme
+  `espacements`) ; il reste dans la CI. ffmpeg est installé pour le passage lent.
+
+- « En cours » de l'assistant à 178 ms au lieu de 100 (`ia-statut-lent.e2e.cjs`, cas « Agent », CI chargée). Cause : à l'envoi, l'orbe d'accueil
+  part et celui de l'en-tête arrive ; chaque montage créait un contexte WebGL d'essai avant l'affichage. La présence de WebGL est maintenant
+  demandée une fois par page, et le moteur de l'orbe démarre après l'affichage. Mesuré ici : environ 31 ms avant, 20 ms après. Le reste est le
+  rendu du panneau. Le seuil de 100 ms ne change pas.
+
 ## Images masquées à la publication (26/12)
 
 - Accord du chef d'orchestre : la version du rendu des masques est dans le nom de l'image publiée ; le fichier du nom d'avant est réécrit.
@@ -4646,6 +4666,18 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   `publish_demo`. La page entière d'une étape masquée reçoit les masques de l'étape, à leur place. Son nom vient de l'image de l'étape, pour
   changer avec les masques. Une page entière sans dimensions connues n'est pas publiée si l'étape est masquée.
 - Tests : `masques-publies.e2e.cjs`, `publishMasks.test.ts`, `rendu_des_masques.test.sql`.
+
+## Démos à revoir : masquage, vidéos, page entière (26/12)
+
+- `demos_to_review` (migration 20261226180000, lecture seule, pgTAP `demos_a_revoir`) remplace deux lectures par une. `demos_crop_to_republish` reste
+  pour les onglets ouverts avant la mise à jour.
+- Décidé seul : la page Démos ne compte que les démos en ligne ; l'encart d'une vidéo s'affiche aussi dans un brouillon. « J'ai vérifié cette
+  vidéo » réutilise la vérification des images importées : même journal, effacée si la vidéo change.
+- Décidé seul : la ligne « défilement » déplie les vérifications de Publier. Repliée, personne ne la verrait. Elle ne bloque pas.
+- Vidéos (décision du chef d'orchestre) : pas de date. Le repère est `element_meta.capture.ext`, noté par l'extension à partir de la 0.4.15 ;
+  absent ou d'avant la 0.4.21, la vidéo est à vérifier. La version minimale est à un seul endroit : `private.video_to_check`.
+- Textes ajoutés : « Ouvrez ces démos pour vérifier leurs vidéos. » et les singuliers et variantes Sandbox.
+- Tests : `demos-a-republier`, `bandeau-recadrage`, `defilement-video-a-verifier`.
 
 ## Masques : force selon la taille de la zone, aperçu identique (26/12, recette UX)
 
@@ -4666,6 +4698,22 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Déjà en place, vérifié par `detections.test.ts` et `detections_couvertes.test.sql` : une ellipse posée sur une donnée détectée ne la compte
   pas comme masquée. La zone posée par la détection est un rectangle.
 - Test : `flou-style.e2e.cjs`.
+
+## Fichiers diffusés à régénérer et masques dans les exports (26/12, DX-01 à DX-03)
+
+- « Où elle est diffusée » et la fenêtre « Démos à republier » s'appuient sur `demos_to_review`, comme les bandeaux : même règle partout, sans
+  migration. Seuls les paquets SCORM sont enregistrés, donc comptés. Recadrage : « Contient des parties recadrées » ; masquage : « À régénérer ».
+- Décidé seul : tant que la démo est à republier, « Générer la version N » n'est pas proposé, car le paquet aurait le même défaut. Une fois un
+  format refait depuis la version à jour, la pastille des anciens paquets de ce format disparaît.
+- Tests : `fichiers-a-regenerer.e2e.cjs`, `exports-masques.e2e.cjs` (PDF, GIF, MP4, SCORM, hors ligne).
+
+## Orbe du lecteur : ouverture et test sous charge (26/12)
+
+- Défaut du lecteur : à l'ouverture, l'orbe glissait depuis le coin haut gauche jusqu'à sa place. Il s'y affiche maintenant directement ; les
+  déplacements suivants glissent comme avant.
+- `orbe-lecteur.e2e.cjs` rougissait sur une machine chargée. La position était lue pendant ce glissement. Les délais partaient de l'envoi de la
+  touche par le test ; ils partent de sa réception, et se comparent à une minuterie témoin de 150 ms. Mêmes limites qu'avant.
+
 ## Extension 0.4.14 : couverture des masques incrustés (26/12, lot du chef)
 
 - Vidéo : la zone d'un masque reçoit un fond gris opaque avant le flou (`lib/videoBurn.ts`). Captures d'écran :
