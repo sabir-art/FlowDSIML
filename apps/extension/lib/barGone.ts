@@ -31,7 +31,7 @@ export function watchExtension(onGone: () => void): () => void {
 
 /** Règles de la barre une fois le lien perdu : seule la carte reste (posées avec BAR_CSS). */
 export const GONE_CSS = `
-  :host([data-fd-gone]) :is(.bar,.puck,.snd,.toast,.hint,.kept,.veil,.lk){display:none!important}`;
+  :host([data-fd-gone]) :is(.bar,.puck,.snd,.toast,.alert,.hint,.kept,.veil,.lk){display:none!important}`;
 
 /** Phrase de la carte selon le nombre d'étapes gardées (aucune : rien à retrouver). */
 export function goneText(steps: number): string {
@@ -51,12 +51,15 @@ type InfoCard = {
   }): void;
 };
 
-/** La barre laisse la place à la carte « La capture s'est arrêtée » ; « Fermer » retire tout de la page. */
-export function showGone(host: HTMLElement, card: InfoCard, sub: string): void {
+/**
+ * La barre laisse la place à la carte « La capture s'est arrêtée » (`title` : « L'enregistrement s'est arrêté » en
+ * vidéo) ; « Fermer » retire tout de la page.
+ */
+export function showGone(host: HTMLElement, card: InfoCard, sub: string, title = s.goneTitle): void {
   host.setAttribute('data-fd-gone', '');
   host.style.visibility = 'visible';
   card.info({
-    title: s.goneTitle,
+    title,
     sub,
     button: s.goneClose,
     onButton: () => host.remove(),

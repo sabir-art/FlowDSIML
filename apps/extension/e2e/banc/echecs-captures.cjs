@@ -1,7 +1,8 @@
 /**
  * Banc de recette UX du passage « tout va mal » (docs/ux/specs/extension-echecs.md) : une image par cas, en
  * clair et en sombre, en captures d'écran et en copie HTML.
- *  - D1 : extension mise à jour pendant une capture (carte « La capture s'est arrêtée ») ;
+ *  - D1 : extension mise à jour pendant une capture (carte « La capture s'est arrêtée ») ; en vidéo,
+ *    « L'enregistrement s'est arrêté », quelque chose de filmé ou rien encore ;
  *  - D2 à D6 : envoi refusé (session expirée, puis « Vous êtes reconnecté. » ; droits retirés ; limite
  *    d'étapes ; envoi trop lourd ; panne du serveur) ;
  *  - D3 avec un autre espace possible : « Choisir un autre espace », la liste, l'espace choisi ;
@@ -45,8 +46,11 @@ const site = require('http').createServer((req, res) => {
   );
 });
 
-/** Ouvre un navigateur au thème voulu et capture deux étapes ; rend de quoi poursuivre. */
-async function capturer(SITE, theme, mode) {
+/**
+ * Ouvre un navigateur au thème voulu et capture deux étapes ; rend de quoi poursuivre. En vidéo : lance
+ * l'enregistrement et attend `videoMs`.
+ */
+async function capturer(SITE, theme, mode, videoMs = 0) {
   const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-shots-')), {
     headless: true,
     locale: 'fr-FR',
@@ -75,12 +79,18 @@ async function capturer(SITE, theme, mode) {
         title: 'Catalogue',
         tabId: a.tabId,
         ...(a.mode === 'html' ? { mode: 'html' } : {}),
+        ...(a.mode === 'video' ? { mode: 'video', streamId: 'fd-e2e-faux-flux' } : {}),
       }),
     { WS, tabId, mode },
   );
   const status = () => popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:status' }));
   await page.bringToFront();
   await page.waitForSelector('[data-fd-ui]', { state: 'attached' });
+  if (mode === 'video') {
+    // Vidéo : on laisse passer le décompte (ou non), sans clic
+    await pause(videoMs);
+    return { ctx, page, popup };
+  }
   await pause(800);
   if (mode === 'html') {
     await page.locator('#l').click();
@@ -99,6 +109,15 @@ async function capturer(SITE, theme, mode) {
 (async () => {
   await new Promise((r) => site.listen(0, r));
   const SITE = `http://localhost:${site.address().port}`;
+  // D1 en vidéo (faux flux des tests) : quelque chose a été filmé, puis rien encore (pendant le décompte)
+  for (const theme of ['light', 'dark'])
+    for (const cas of ['filme', 'rien-filme']) {
+      const { ctx, page, popup } = await capturer(SITE, theme, 'video', cas === 'filme' ? 6500 : 700);
+      await popup.evaluate(() => chrome.runtime.reload()).catch(() => undefined);
+      await pause(2500);
+      await page.screenshot({ path: `${OUT}/${theme}-video-d1-mise-a-jour-${cas}.png` });
+      await ctx.close();
+    }
   for (const theme of ['light', 'dark'])
     for (const mode of ['clicks', 'html']) {
       const nom = (cas) => `${OUT}/${theme}-${mode === 'html' ? 'html' : 'ecran'}-${cas}.png`;

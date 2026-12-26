@@ -1,4 +1,4 @@
-# Extension : vérifications à la main avant la 0.4.10
+# Extension : vérifications à la main avant la 0.4.11
 
 Cette page est pour le propriétaire. Elle liste ce que les tests automatiques **ne peuvent pas** vérifier,
 parce qu'ils tournent dans un navigateur sans écran : le vrai popup, les fenêtres de Chrome, la vraie
@@ -9,11 +9,11 @@ numéro et ce que vous avez vu (une capture d'écran aide beaucoup) et envoyez-l
 
 ## Installer la version à vérifier
 
-La version 0.4.10 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2, 0.4.4 à 0.4.6,
-0.4.8 et 0.4.9 déjà transmis (les 0.4.3 et 0.4.7 n'ont pas été transmises) et contient tout ce qu'ils apportaient : vous l'installez à la main, à partir d'un fichier que
+La version 0.4.11 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2, 0.4.4 à 0.4.6 et
+0.4.8 à 0.4.10 déjà transmis (les 0.4.3 et 0.4.7 n'ont pas été transmises) et contient tout ce qu'ils apportaient : vous l'installez à la main, à partir d'un fichier que
 le chef d'orchestre vous transmet. Comptez cinq minutes.
 
-1. Récupérez le fichier `flowdsimlextension-0.4.10-chrome.zip` transmis par le chef d'orchestre.
+1. Récupérez le fichier `flowdsimlextension-0.4.11-chrome.zip` transmis par le chef d'orchestre.
 2. Décompressez-le : double-cliquez dessus (Mac), ou clic droit puis « Extraire tout » (Windows). Vous
    obtenez un dossier. Gardez-le à un endroit stable (Documents, par exemple) : Chrome en a besoin tant que
    vous utilisez cette version.
@@ -22,12 +22,21 @@ le chef d'orchestre vous transmet. Comptez cinq minutes.
    interrupteur, le temps des essais. Deux versions actives en même temps se gênent.
 5. En haut à droite, activez « Mode développeur ».
 6. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier de l'étape 2.
-7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.10**.
+7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.11**.
 8. Cliquez sur l'icône en forme de pièce de puzzle, à droite de la barre d'adresse, puis sur l'épingle à
    côté de « TutoClick Capture » : l'icône reste visible.
 
 Après les essais : supprimez cette version depuis `chrome://extensions` et réactivez celle du Chrome Web
 Store. Vous pouvez alors désactiver « Mode développeur ».
+
+## Nouveau depuis la 0.4.10
+
+- **Vidéo : extension mise à jour pendant un enregistrement.** Comme dans les deux autres modes, la barre ne reste
+  plus affichée sans répondre : une carte dit « L'enregistrement s'est arrêté », que ce qui a été filmé est gardé,
+  et où le retrouver (l'icône TutoClick). Pendant le décompte, elle dit que rien n'a encore été filmé.
+
+Ce cas ne se provoque pas à la main (c'est Chrome qui met l'extension à jour) : il est couvert par les tests
+automatiques. Le point 7.20 vérifie la vidéo retrouvée.
 
 ## Nouveau depuis la 0.4.9
 
@@ -121,7 +130,7 @@ Points à vérifier à la main pour ces ajouts : 5.7, 5.8, 5.9, 7.7, 7.12 et 7.1
 
 Texte en français simple, à coller tel quel dans « Nouveautés » :
 
-> **Version 0.4.10**
+> **Version 0.4.11**
 >
 > Rien ne se perd en silence :
 >
@@ -214,7 +223,7 @@ démos rejouées (`docs/tech/extension-vrais-sites.md`, L23 et L20).
 ## Avant de commencer
 
 - Un ordinateur avec Google Chrome, un micro et, si possible, une webcam.
-- L'extension TutoClick en version 0.4.10, installée et épinglée comme expliqué ci-dessus.
+- L'extension TutoClick en version 0.4.11, installée et épinglée comme expliqué ci-dessus.
 - Votre compte TutoClick, dans un espace réservé aux essais (créez un espace « Essais » si besoin).
   N'utilisez pas de données réelles de clients pendant ces essais.
 - Trois sites ouverts dans des onglets : une page de Wikipédia, un site d'actualité (avec publicités et

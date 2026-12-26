@@ -162,6 +162,12 @@ export const fr = {
     'TutoClick vient d’être mis à jour. Vos {n} étapes sont gardées : cliquez sur l’icône TutoClick, dans la barre d’outils du navigateur, pour les vérifier et les envoyer.',
   goneNone: 'TutoClick vient d’être mis à jour. Aucune étape n’a été prise.',
   goneClose: 'Fermer',
+  // La même carte en vidéo (« D1 en vidéo »)
+  goneVideoTitle: 'L’enregistrement s’est arrêté',
+  goneVideoKept:
+    'TutoClick vient d’être mis à jour. Ce qui a été filmé est gardé : pour le vérifier et l’envoyer, cliquez sur l’icône TutoClick dans la barre d’outils du navigateur.',
+  goneVideoNone:
+    'TutoClick vient d’être mis à jour. Rien n’a encore été filmé : relancez l’enregistrement depuis l’icône TutoClick.',
   // A1 : la page a changé avant la prise d'image (clic sur un lien) ; l'adresse de la page quittée suit
   missedLeftSub: 'La page a changé avant l’image. Revenez à la page précédente et refaites le clic.',
   // Lot 14 (décision UX du 20/12) : le focus entre dans un cadre que la barre ne peut pas écouter
