@@ -516,9 +516,10 @@ async function install(page, state = seed()) {
     const u = new URL(route.request().url());
     try {
       const res = await route.fetch({ url: `${LOCAL_PLAYER}${u.pathname}${u.search}` });
-      return route.fulfill({ response: res });
+      // Attendue ici : la page peut se fermer entre les deux, et un rejet hors du « try » arrêterait tout le test
+      return await route.fulfill({ response: res });
     } catch {
-      return route.abort();
+      return route.abort().catch(() => {});
     }
   });
 

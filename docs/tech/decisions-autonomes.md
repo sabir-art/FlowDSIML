@@ -4847,3 +4847,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : une vidéo WebM importée est traitée comme un MP4 importé (coupes sautées à la lecture), car un logiciel peut ranger une image
   à l'avance ; texte « la vidéo s'arrête à … » quand il n'y a plus d'image complète après la coupe (à valider par l'UX).
 - Tests : `videoFile.test.ts` (avec une piste de position fictive), `videos_publiees.test.sql`, `coupes-publiees.e2e.cjs`.
+
+## Extension 0.4.22 : un seul mot, « masquer » (26/12, lot du chef, textes de l'UX)
+
+- Textes affichés de la vérification des captures d'écran et de deux aides : « flouter » devient « masquer »,
+  mot pour mot selon `docs/ux/specs/extension-echecs.md` (section « Vocabulaire « masquer » dans l'extension »).
+  Les noms de clés et les commentaires gardent « blur ».
+- Tests alignés sur les nouveaux textes (libellés attendus seulement), fiche de vérification mise à jour.
+- Banc hors CI `e2e/banc/direct-vrais-sites.cjs` : « Masquer en direct » mesuré sur huit pages publiques
+  (chiffres dans `docs/tech/extension-vrais-sites.md`).

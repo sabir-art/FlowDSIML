@@ -297,12 +297,12 @@ export async function publishDemo(
       const masked = burn?.blurs.length ? (burn.masked ?? maskedUrl(to)) : null;
       const cover = !c.bucket && coverBlobs.has(c.to) ? maskedUrl(to) : null;
       const own = burn && !burn.blurs.length && !burn.cut && !c.images?.length ? plainUrl(to) : null;
-      if (own) plain.add(to.slice(demoId.length + 1));
-      return {
-        ...c,
-        key: c.to,
-        names: [...new Set([to, masked ?? cover ?? own])].filter((n): n is string => !!n),
-      };
+      if (own) {
+        plain.add(to.slice(demoId.length + 1));
+        return { ...c, key: c.to, names: [own], replaces: to };
+      }
+      const names = [...new Set([to, masked ?? cover])].filter((n): n is string => !!n);
+      return { ...c, key: c.to, names, replaces: olderMasked(names.at(-1)!) };
     });
   const logo = await republishLogo(
     demoId,
@@ -355,9 +355,9 @@ export async function publishDemo(
         cacheControl: '31536000',
         upsert: true,
       };
-      // Image déjà publiée sous le nom d'une version précédente du rendu : mise à jour aussi
-      const older = olderMasked(c.names.at(-1)!);
-      const names = older && (await exists('published', older)) ? [...c.names, older] : c.names;
+      // Fichier déjà publié sous son nom d'avant (rendu précédent, image pas encore réduite) : remplacé aussi
+      const names =
+        c.replaces && (await exists('published', c.replaces)) ? [...c.names, c.replaces] : c.names;
       for (const name of names) {
         const up = await supabase.storage.from('published').upload(name, blob, options);
         if (up.error) throw up.error;

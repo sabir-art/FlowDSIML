@@ -2,9 +2,9 @@
  * « Ajouter à une démo » depuis le popup, captures d'écran (r109, constat 8 ; réponse de la lead UX) : l'écran
  * de vérification rappelle la démo visée. Contre le faux Supabase.
  *  - sous le titre : « Destination : ajout à « Créer une facture », à la fin » ;
- *  - bouton principal : « Flouter et ajouter 1 étape », puis « … 2 étapes » ;
+ *  - bouton principal : « Masquer et ajouter 1 étape », puis « … 2 étapes » ;
  *  - le titre de l'écran ne change pas ;
- *  - une nouvelle démo garde « Flouter et envoyer n captures » et son sous-titre habituel.
+ *  - une nouvelle démo garde « Masquer et envoyer n captures » et son sous-titre habituel.
  * En HTML, vers une démo guidée : « Vérifier les étapes », même ligne de destination, « Ajouter n étapes », et
  * le mot « Sandbox » n'apparaît pas (il reste réservé à l'ajout à un Sandbox, contrôlé par external.e2e).
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
@@ -150,9 +150,9 @@ const DEMO = { id: '55555555-5555-4555-8555-555555555555', title: 'Créer une fa
       seen.title === 'Vérifier les données avant l’envoi' &&
         (c.appendDemo
           ? seen.subtitle === 'Destination : ajout à « Créer une facture », à la fin' &&
-            seen.send === `Flouter et ajouter ${n} étape${n > 1 ? 's' : ''}`
-          : /Page test · 1 capture/.test(seen.subtitle) && seen.send === 'Flouter et envoyer 1 capture'),
-      `${c.key} · vérification : titre inchangé, ${c.appendDemo ? 'destination rappelée, « Flouter et ajouter »' : 'sous-titre et bouton habituels'} (${JSON.stringify(seen)})`,
+            seen.send === `Masquer et ajouter ${n} étape${n > 1 ? 's' : ''}`
+          : /Page test · 1 capture/.test(seen.subtitle) && seen.send === 'Masquer et envoyer 1 capture'),
+      `${c.key} · vérification : titre inchangé, ${c.appendDemo ? 'destination rappelée, « Masquer et ajouter »' : 'sous-titre et bouton habituels'} (${JSON.stringify(seen)})`,
     );
     await ctx.close();
   }
