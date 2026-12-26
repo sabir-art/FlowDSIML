@@ -148,3 +148,8 @@ Test administrateur-espace : tout passe en clair et en sombre, axe 0 violation, 
   - En cas d'échec, l'erreur s'affiche dans la fenêtre et rien ne change. Après le transfert, un message s'affiche, le tableau et le bas de la barre latérale se mettent à jour, le focus va au menu de sa propre ligne, et la zone de danger disparaît.
 
 Validation : quand la CI de a209d8dc sera verte, et une fois l'accord d'AD-02 corrigé (une clé de texte).
+
+### Arbitrages après la recette (26/12, 3 h 30)
+
+- **AD-09, 3e phrase.** La règle L48-A interdit le mot « facturation » dans l'application, et il n'y a pas de facturation aujourd'hui. La phrase devient : « L'offre de l'espace suit le nouveau propriétaire. » La règle prime sur le mot de la décision, et le sens reste le même.
+- **AD-04, ligne secondaire en 390 px.** Sous 768 px, la ligne sous le nom **passe à la ligne au lieu d'être coupée** : pas de points de suspension, au plus 2 lignes. Ainsi « Éditeur · service indisponible » et « Lecteur · renvoi demandé à 02:11 » se lisent en entier, au doigt, sans infobulle et sans texte raccourci propre au téléphone. La carte grandit d'une ligne dans ces cas rares. Au-dessus de 768 px, rien ne change, puisque la raison est dans sa colonne.
