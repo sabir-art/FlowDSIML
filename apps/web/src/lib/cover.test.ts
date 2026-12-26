@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const downloads: string[] = [];
 const uploads: Array<{ path: string; type?: string }> = [];
 const updates: Array<{ cover_path: string | null; id: string }> = [];
+/** Étape rendue par la base (vignette à refaire). */
+let step: Record<string, unknown> | null = null;
 const burn = vi.fn(async () => new Blob(['cuite'], { type: 'image/webp' }));
 
 vi.mock('./publish', () => ({ burnStep: (...a: unknown[]) => burn(...(a as [])) }));
@@ -23,6 +25,7 @@ vi.mock('./supabase', () => ({
       }),
     },
     from: () => ({
+      select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: step, error: null }) }) }),
       update: (row: { cover_path: string | null }) => ({
         eq: async (_c: string, id: string) => {
           updates.push({ ...row, id });
@@ -34,7 +37,7 @@ vi.mock('./supabase', () => ({
 }));
 vi.stubGlobal('createImageBitmap', async () => ({ width: 10, height: 10 }));
 
-const { coverStepId, stepToCover } = await import('./cover');
+const { coverStepId, redrawCover, stepToCover } = await import('./cover');
 
 const demo = { id: 'd1', workspace_id: 'w1' };
 
@@ -82,5 +85,16 @@ describe('vignette choisie', () => {
     );
     expect(coverStepId('w1/d1/s1.png')).toBeNull();
     expect(coverStepId(null)).toBeNull();
+  });
+
+  it('à la publication : une ancienne vignette masquée est refaite, une vignette actuelle est gardée', async () => {
+    const zone = [{ x: 0.1, y: 0.1, w: 0.2, h: 0.2 }];
+    step = { id: 's1', image_path: 'w1/d1/s1.png', blurs: zone, options: {} };
+    expect(await redrawCover('w1/d1/cover-s1-abc123.webp')).toBeInstanceOf(Blob);
+    expect(await redrawCover(await stepToCover(demo, step as never))).toBeNull();
+    step = { ...step, blurs: [] };
+    expect(await redrawCover('w1/d1/cover-s1-abc123.webp')).toBeNull();
+    step = null;
+    expect(await redrawCover('w1/d1/cover-s1-abc123.webp')).toBeNull();
   });
 });

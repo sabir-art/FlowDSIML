@@ -132,3 +132,20 @@ Impact : faible. La copie fixe protège le visiteur dans tous ces cas, et aucune
 
 Décision : on garde la 0.4.12 telle quelle et on n'ouvre pas de lot VitePress ou SvelteKit. Le gain est incertain,
 pour un coût de chaque côté (extension et lecteur). À rouvrir si un client capture souvent ce type de site.
+
+## Images masquées publiées avant le 26/12 : ce que la republication ne met pas à jour (2026-12-26)
+
+Depuis le 26/12, une image masquée est publiée sous un nom qui porte la version du rendu (« …-m2.webp »), et le fichier du
+nom d'avant est réécrit. Il reste deux cas :
+
+- Une image dont les masques ont été changés entre deux publications garde un ancien fichier, qu'aucune page en ligne ne
+  cite. Le retirer est une suppression : décision du propriétaire.
+- Une vignette choisie dont l'étape a été supprimée, ou n'a plus de masque, est copiée telle quelle. Il faut en choisir
+  une autre.
+
+## Flouter toute la page d'une animation de défilement (2026-12-26)
+
+Les flous de l'éditeur se posent sur l'écran capturé. Pendant l'animation de défilement, le visiteur voit la page entière :
+le reste de la page n'a que les flous posés à la capture. En attendant, l'éditeur invite à vérifier la page (texte demandé à
+l'UX). À faire : ouvrir la page entière dans l'éditeur et y poser des zones. Une page entière n'est publiée que si l'étape
+utilise ce défilement.

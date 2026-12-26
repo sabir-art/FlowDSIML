@@ -4650,3 +4650,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   documente pas de plafond de dépôts simultanés ; quatre à la fois, c'est moins qu'une page qui charge ses images.
 - Tests : `ajouts-reseau-lent.e2e.cjs`, `publier-echec.e2e.cjs`, `parallel.test.ts`. `champs-focus` sort du passage lent (balayage de toutes les pages, comme
   `espacements`) ; il reste dans la CI. ffmpeg est installé pour le passage lent.
+
+## Images masquées à la publication (26/12)
+
+- Accord du chef d'orchestre : la version du rendu des masques est dans le nom de l'image publiée ; le fichier du nom d'avant est réécrit.
+- Décidé seul : même mécanisme que les recadrages (l'app publie, `finalize_publication` fait suivre le manifeste enregistré), sans reprendre
+  `publish_demo`. La page entière d'une étape masquée reçoit les masques de l'étape, à leur place. Son nom vient de l'image de l'étape, pour
+  changer avec les masques. Une page entière sans dimensions connues n'est pas publiée si l'étape est masquée.
+- Tests : `masques-publies.e2e.cjs`, `publishMasks.test.ts`, `rendu_des_masques.test.sql`.

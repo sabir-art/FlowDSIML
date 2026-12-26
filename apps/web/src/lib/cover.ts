@@ -33,7 +33,8 @@ export function coverStepId(path: string | null | undefined): string | null {
   return m?.[1] ?? null;
 }
 
-const rand = () => Math.random().toString(36).slice(2, 8) || 'x';
+/** Aléa d'un nom de vignette : 8 caractères, 6 au plus avant le rendu actuel des masques (voir `redrawCover`). */
+const rand = () => `m2${Math.random().toString(36).slice(2, 8).padEnd(6, '0')}`;
 
 /** Enregistre l'image d'une vignette dans les captures de la démo et rend son chemin (sans la poser). */
 export async function uploadCover(
@@ -72,6 +73,23 @@ export async function stepCoverBlob(step: CoverSource): Promise<Blob> {
     crop,
     cut: !!crop,
   });
+}
+
+/**
+ * À la publication, une vignette faite avec un ancien rendu des masques est refaite depuis son étape. Null : rien à
+ * refaire (rendu actuel, étape sans masque ou supprimée), le fichier choisi est copié tel quel.
+ */
+export async function redrawCover(path: string): Promise<Blob | null> {
+  const id = coverStepId(path);
+  if (!id || /-m2[a-z0-9]{6}\.webp$/.test(path)) return null;
+  const { data, error } = await supabase
+    .from('steps')
+    .select('id, image_path, blurs, options')
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data?.image_path || !Array.isArray(data.blurs) || !data.blurs.length) return null;
+  return stepCoverBlob(data);
 }
 
 /** « Utiliser comme vignette » : copie l'image publiable de l'étape et la pose sur la démo. */
