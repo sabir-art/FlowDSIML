@@ -74,7 +74,10 @@ export function LazyHtmlStep(props: ComponentProps<Module>) {
       <div class="p-html-frame">{state}</div>
     </div>
   ) : (
-    <div class="p-stage p-html-frame" style={{ '--ratio': String((vp?.w ?? 1280) / (vp?.h ?? 800)) }}>
+    <div
+      class={`p-stage p-html-frame${props.phone && !props.full ? ' is-tall' : ''}`}
+      style={{ '--ratio': String((vp?.w ?? 1280) / (vp?.h ?? 800)), '--tall-h': '9999px' }}
+    >
       {state}
     </div>
   );

@@ -54,6 +54,30 @@
   transform-origin: 0 0;
   background: #fff;
 }
+/* VT-01 : sur téléphone, le cadre défile et la page y est agrandie (htmlPan.ts) ; ailleurs, ces deux boîtes n'existent pas */
+.p-html-pan,
+.p-html-page {
+  display: contents;
+}
+.p-html-frame.is-pan > .p-html-pan {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.p-html-frame.is-pan > .p-html-pan::-webkit-scrollbar {
+  display: none;
+}
+.is-pan > .p-html-pan > .p-html-page {
+  display: block;
+  position: relative;
+  overflow: hidden;
+}
+.p-html-page.is-placing {
+  visibility: hidden;
+}
 /* Démo guidée : la page HTML prend la scène des captures (mêmes proportions, largeur et cadre) */
 .p-stage.p-html-frame {
   width: min(100cqw, 100cqh * var(--ratio, 1.6));

@@ -1378,6 +1378,8 @@
     "player-onglets.css": [
       "p-html-step",
       "p-html-frame",
+      "p-html-pan",
+      "p-html-page",
       "p-stage",
       "p-addr-row",
       "p-addr",

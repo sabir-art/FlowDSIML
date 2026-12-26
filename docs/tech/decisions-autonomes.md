@@ -4422,3 +4422,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Remplacer zod dans le seul lecteur par les fonctions utilisées fait passer le démarrage de 92,5 à 83,5 Ko compressés : −9 Ko. Sous le
   seuil fixé, l'essai n'est pas intégré.
 - L'équivalence était prouvée (corpus de 19 371 cas et tirages au hasard) ; la limite est le gain, pas la sûreté.
+
+## Démo HTML et Sandbox sur téléphone (26/12, VT-01 et VT-01-b)
+
+- Seuil : 639 px, celui des captures sur téléphone (feuille du bas, zoom automatique), pour un seul comportement par écran.
+- Zoom sur l'élément montré : 40 % de la largeur de l'écran au moins et un texte de 12 px, jamais plus grand que la page réelle. Un
+  élément plus large que l'écran garde le zoom 0,5 et montre son début. Un élément au bord de la page reste au bord : la page ne
+  se décolle pas du cadre pour le centrer.
+- Zoom à deux doigts : la page garde son isolement et n'envoie que l'écart et la position des doigts. Le lecteur calcule le zoom.
+- Dézoomée jusqu'à être plus petite que le cadre, la page est agrandie en hauteur : pas de vide sous elle.
+- Au-dessus de 639 px, la bulle et le cadre de l'élément restent à la même place dans la page qu'avant.
