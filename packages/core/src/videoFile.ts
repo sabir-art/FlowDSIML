@@ -147,17 +147,23 @@ export const endCuts = (cuts: readonly Span[], keys: readonly number[], duration
 /**
  * Vidéo WebM sans le contenu de ses coupes. Chaque coupe finit sur l'image complète qui suit sa fin (propre à chaque fichier :
  * une webcam reprend un peu plus tard que l'écran). La dernière image d'avant la coupe part aussi : elle peut déjà en montrer
- * le début.
+ * le début. Une image au même temps que la reprise, mais placée avant elle dans le fichier, appartient à la coupe.
  */
 export function cutWebm(bytes: Uint8Array, cuts: readonly Span[]): Uint8Array {
   const out = bytes.slice();
   const blocks = blocksOf(out);
   const images = blocks.filter((x) => x.video);
   for (const c of cuts) {
-    const to = images.find((x) => x.key && x.ms >= c.to)?.ms ?? Infinity;
+    const resume = images.find((x) => x.key && x.ms >= c.to);
+    const to = resume?.ms ?? Infinity;
     const before = images.reduce((t, x) => (x.ms < c.from && x.ms > t ? x.ms : t), -Infinity);
+    const from = before === -Infinity ? c.from : before;
     for (const x of blocks)
-      if (x.ms < to && x.ms >= (x.video ? Math.min(before === -Infinity ? c.from : before, c.from) : c.from))
+      if (
+        x.video
+          ? x.ms >= from && (x.ms < to || (x.ms === to && x.start < resume!.start))
+          : x.ms >= c.from && x.ms < to
+      )
         voidOut(out, x.start, x.end);
   }
   return out;
