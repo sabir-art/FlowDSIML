@@ -6,6 +6,11 @@ import { formatDateWith } from '@flowdsiml/core';
 import type { ExportDemo, ExportStep } from './model';
 
 export type Weight = 'regular' | 'bold' | 'extrabold';
+export interface Cell {
+  table: string;
+  row: number;
+  scope?: 'Column' | 'Row';
+}
 export type Block =
   | {
       t: 'rect';
@@ -32,6 +37,12 @@ export type Block =
       role?: 'h1' | 'h2' | 'h3' | 'p';
       /** Texte répété dans un décor (bulle sur la capture) : ignoré par les lecteurs d'écran. */
       decor?: boolean;
+      /** Cellule d'un tableau : les cellules d'une même ligne se suivent. `scope` : c'est un en-tête (de colonne ou de ligne). */
+      cell?: Cell;
+      /** Entrée du sommaire : numéro de l'étape. Le titre et la page d'une même entrée se suivent. */
+      toc?: number;
+      /** Texte lu à la place de celui de la page (lecteurs d'écran). */
+      say?: string;
     }
   | { t: 'image'; x: number; y: number; w: number; h: number; step: number; alt: string }
   | {
@@ -426,12 +437,23 @@ function coverPage(
     ['Version', String(d.version)],
   ];
   if (d.url) rows.push(['Tutoriel en ligne', d.url.replace(/^https?:\/\//, '')]);
-  for (const [k, v] of rows) {
-    blocks.push({ t: 'text', x: M + 5, y, lines: [k], size: 9, weight: 'regular', color: MUTED, lh: LH });
+  rows.forEach(([k, v], row) => {
+    const cell = { table: 'infos', row };
+    blocks.push({
+      t: 'text',
+      x: M + 5,
+      y,
+      lines: [k],
+      size: 9,
+      weight: 'regular',
+      color: MUTED,
+      lh: LH,
+      cell: { ...cell, scope: 'Row' },
+    });
     const vl = m.split(v, 10.5, 'bold', W - 2 * M - 55);
-    blocks.push({ t: 'text', x: M + 50, y, lines: vl, size: 10.5, weight: 'bold', color: INK, lh: LH });
+    blocks.push({ t: 'text', x: M + 50, y, lines: vl, size: 10.5, weight: 'bold', color: INK, lh: LH, cell });
     y += Math.max(6.5, textH(vl.length, 10.5) + 2.5);
-  }
+  });
   y += 4;
   blocks.push({
     t: 'text',
@@ -468,6 +490,9 @@ function coverPage(
       weight: 'regular',
       color: INK,
       lh: LH,
+      toc: e.n,
+      // Le numéro est dans la pastille, qui est un décor : il est dit avec le titre
+      say: e.title ? `Étape ${e.n}\u00a0: ${e.title}` : undefined,
     });
     blocks.push({
       t: 'text',
@@ -479,6 +504,7 @@ function coverPage(
       color: INK,
       align: 'right',
       lh: LH,
+      toc: e.n,
     });
     blocks.push({ t: 'line', x1: M + 5, y1: y + 6.2, x2: W - M - 5, y2: y + 6.2, color: RULE, lw: 0.25 });
     y += 8.5;
@@ -719,8 +745,20 @@ export function planCertificate(c: CertificateData, m: Measure): Page[] {
   head.push({ t: 'rich', x, y: 70, lines: sl, size: 11, color: INK, lh: 1.6, role: 'p' });
 
   // ----- En-tête du tableau (page 1, puis répété en décor) -----
+  const headCell: Cell = { table: 'modules', row: 0, scope: 'Column' };
   const tableHead = (y: number, decor: boolean): Block[] => [
-    { t: 'text', x, y, lines: ['Module'], size: 8.5, weight: 'bold', color: MUTED, lh: LH, decor },
+    {
+      t: 'text',
+      x,
+      y,
+      lines: ['Module'],
+      size: 8.5,
+      weight: 'bold',
+      color: MUTED,
+      lh: LH,
+      decor,
+      cell: headCell,
+    },
     {
       t: 'text',
       x: x + w * 0.62,
@@ -731,6 +769,7 @@ export function planCertificate(c: CertificateData, m: Measure): Page[] {
       color: MUTED,
       lh: LH,
       decor,
+      cell: headCell,
     },
     {
       t: 'text',
@@ -743,6 +782,7 @@ export function planCertificate(c: CertificateData, m: Measure): Page[] {
       align: 'right',
       lh: LH,
       decor,
+      cell: headCell,
     },
     { t: 'line', x1: x, y1: y + 5.5, x2: W - x, y2: y + 5.5, color: '#12161B', lw: 0.35 },
   ];
@@ -818,7 +858,8 @@ export function planCertificate(c: CertificateData, m: Measure): Page[] {
     let yy = startOf(p);
     for (const i of idx) {
       const { mod, ml, h } = rows[i]!;
-      b.push({ t: 'text', x, y: yy, lines: ml, size: 10, weight: 'regular', color: INK, lh: LH });
+      const cell: Cell = { table: 'modules', row: i + 1 };
+      b.push({ t: 'text', x, y: yy, lines: ml, size: 10, weight: 'regular', color: INK, lh: LH, cell });
       b.push({
         t: 'text',
         x: x + w * 0.62,
@@ -828,6 +869,7 @@ export function planCertificate(c: CertificateData, m: Measure): Page[] {
         weight: 'regular',
         color: INK,
         lh: LH,
+        cell,
       });
       b.push({
         t: 'text',
@@ -839,6 +881,7 @@ export function planCertificate(c: CertificateData, m: Measure): Page[] {
         color: INK,
         align: 'right',
         lh: LH,
+        cell,
       });
       yy += h;
       b.push({ t: 'line', x1: x, y1: yy - 1.5, x2: W - x, y2: yy - 1.5, color: RULE, lw: 0.25 });

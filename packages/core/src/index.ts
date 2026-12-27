@@ -25,3 +25,4 @@ export * from './riskyLink';
 export * from './locale';
 export * as agent from './agent/index';
 export { isImageOnly } from './imageData';
+export { sanitizeSvg } from './svgSanitize';

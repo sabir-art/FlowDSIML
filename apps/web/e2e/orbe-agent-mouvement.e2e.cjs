@@ -163,8 +163,36 @@ const seqOf = (log) => log.map((e) => e.s).filter((s, i, a) => i === 0 || s !== 
       await dlg.getByRole('button', { name: /^Générer · environ/ }).click();
     };
 
+    // ===== 0. Envoi du premier message : l'orbe de la réponse reprend le moteur de l'orbe d'accueil =====
+    await page.waitForFunction(
+      () => document.querySelector('[data-tool-panel="assistant"] .fd-orb')?.dataset.gl === 'on',
+      null,
+      { timeout: 20000 },
+    );
+    await page.evaluate(() => {
+      const accueil = document.querySelector('[data-tool-panel="assistant"] .fd-orb-host');
+      window.__moteur = accueil.orb.engine;
+      new MutationObserver((_, o) => {
+        const h = document.querySelector('#ed-tool-lead .fd-orb-host');
+        if (!h?.orb) return;
+        // Relevé au montage, avant la première image
+        window.__reprise = {
+          meme: h.orb.engine === window.__moteur,
+          etat: h.dataset.state,
+          gap: h.orb.engine?.probe().gap,
+        };
+        o.disconnect();
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+
     // ===== 1 bis. Action courte (textes) : jamais Mouvement =====
     await ask('Change le titre de l’étape 1');
+    await page.waitForFunction(() => window.__reprise);
+    const rep = await page.evaluate(() => window.__reprise);
+    ok(
+      rep.meme && (reduced ? rep.gap === 0 : rep.gap > 0),
+      `${tag}premier message : même moteur, ${reduced ? 'nouvel état affiché sans transition' : 'transition vers le nouvel état'} (${rep.etat}, écart ${rep.gap?.toFixed(3)})`,
+    );
     const apply = panel.getByRole('button', { name: 'Appliquer', exact: true });
     await apply.waitFor();
     await watch(page);

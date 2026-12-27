@@ -1,3 +1,4 @@
+import { pageMasks } from '../../lib/publishMasks';
 import { DEFAULT_FRAME, ORB_PLACES } from '@flowdsiml/manifest';
 import { asOps, htmlMasked } from './html/htmlModel';
 import { heldNow } from './html/heldPages';
@@ -179,7 +180,13 @@ export function buildDraftManifest(ed: DemoEditor, workspaceName = ''): Manifest
         return fp
           ? {
               ...o,
-              fullPage: { ...fp, path: undefined, url: fp.path ? (ed.imageUrls[fp.path] ?? '') : fp.url },
+              fullPage: {
+                ...fp,
+                path: undefined,
+                url: fp.path ? (ed.imageUrls[fp.path] ?? '') : fp.url,
+                // L'aperçu défile sur la page telle qu'elle sera publiée, masques de l'étape compris
+                masks: pageMasks(s.blurs, fp) ?? fp.masks,
+              },
             }
           : o;
       })(),

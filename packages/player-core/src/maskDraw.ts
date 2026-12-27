@@ -177,3 +177,60 @@ export function previewMasks(
   ctx.clip();
   ctx.drawImage(work, -Math.round(frame.x), -Math.round(frame.y));
 }
+
+/** Groupes de zones qui se touchent (rangs), chacun avec la boîte qui les contient, en pixels de l'image. Pur, testé. */
+export function maskGroups(
+  masks: Box[],
+  image: { w: number; h: number },
+): Array<{ box: Box; masks: number[] }> {
+  const groups: Array<{ box: Box; masks: number[] }> = [];
+  masks.forEach((m, i) => {
+    let one = { box: maskBox(m, { x: 0, y: 0, ...image }), masks: [i] };
+    // Une zone peut en relier plusieurs : on recommence tant que la boîte grandit
+    for (;;) {
+      const k = groups.findIndex(
+        ({ box: b }) =>
+          b.x < one.box.x + one.box.w &&
+          one.box.x < b.x + b.w &&
+          b.y < one.box.y + one.box.h &&
+          one.box.y < b.y + b.h,
+      );
+      if (k < 0) break;
+      const [g] = groups.splice(k, 1);
+      const x = Math.min(g!.box.x, one.box.x);
+      const y = Math.min(g!.box.y, one.box.y);
+      one = {
+        box: {
+          x,
+          y,
+          w: Math.max(g!.box.x + g!.box.w, one.box.x + one.box.w) - x,
+          h: Math.max(g!.box.y + g!.box.h, one.box.y + one.box.h) - y,
+        },
+        masks: [...g!.masks, ...one.masks].sort((a, b) => a - b),
+      };
+    }
+    groups.push(one);
+  });
+  return groups;
+}
+
+/**
+ * Aperçu d'un seul groupe de zones (maskGroups), même rendu que l'image publiée : sur une page de plusieurs milliers de pixels,
+ * déplacer une zone ne redessine qu'elle. `out` prend la taille de la boîte.
+ */
+export function previewGroup(out: HTMLCanvasElement, image: HTMLImageElement, masks: MaskZone[], box: Box) {
+  const frame = { x: -box.x, y: -box.y, w: image.naturalWidth, h: image.naturalHeight };
+  const work = document.createElement('canvas');
+  work.width = box.w;
+  work.height = box.h;
+  const wctx = work.getContext('2d')!;
+  wctx.drawImage(image, -box.x, -box.y);
+  for (const m of masks) drawMask(wctx, m, frame);
+  out.width = box.w;
+  out.height = box.h;
+  const ctx = out.getContext('2d')!;
+  ctx.beginPath();
+  for (const m of masks) maskPath(ctx, m, maskBox(m, frame), frame.w / 1280);
+  ctx.clip();
+  ctx.drawImage(work, 0, 0);
+}

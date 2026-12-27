@@ -379,11 +379,14 @@
   width: 100%;
   height: auto;
   object-fit: initial;
+}
+.canvas-frame .cap-scroll__page {
+  position: relative;
   transition-property: transform;
   transition-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
 }
 @media (prefers-reduced-motion: reduce) {
-  .canvas-frame .cap-scroll img {
+  .canvas-frame .cap-scroll__page {
     transition: none !important;
   }
 }

@@ -13,7 +13,9 @@ type Args<F extends keyof Database['public']['Functions']> = Database['public'][
 export const updateWorkspace = (wsId: string, patch: TablesUpdate<'workspaces'>) =>
   supabase.from('workspaces').update(patch).eq('id', wsId);
 export const logoFromMedia = (fileId: string) =>
-  supabase.functions.invoke('media', { body: { action: 'logo', id: fileId, target: 'workspace' } });
+  supabase.functions.invoke<{ path: string }>('media', {
+    body: { action: 'logo', id: fileId, target: 'workspace' },
+  });
 
 // ----- Stockage « branding » -----
 export const uploadBranding = (path: string, file: Blob, contentType: string) =>

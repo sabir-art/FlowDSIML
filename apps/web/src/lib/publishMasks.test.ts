@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   bakeStepMasks,
   fullPageFrame,
+  maskedPageUrl,
+  pageMasks,
   maskedUrl,
   olderMasked,
   bakeStepPlain,
@@ -71,6 +73,29 @@ describe('images masquées à la publication', () => {
     expect(
       fullPageFrame({ height: 3000, top: 600, viewportHeight: 750 }, { x: 0.5, y: 0.2, w: 0.5, h: 0.4 }),
     ).toEqual({ x: 0.5, y: 0.25, w: 0.5, h: 0.1 });
+  });
+
+  it('page entière : masques de l’étape à leur place, puis ceux de la page', () => {
+    const own = { x: 0.5, y: 0.5, w: 0.5, h: 0.4, style: 'solid' };
+    const added = { x: 0, y: 0.9, w: 1, h: 0.05 };
+    const fp = { height: 3000, top: 600, viewportHeight: 750, masks: [added] };
+    expect(pageMasks([own], fp)).toEqual([{ x: 0.5, y: 0.325, w: 0.5, h: 0.1, style: 'solid' }, added]);
+    expect(pageMasks([], fp)).toEqual([added]);
+    expect(pageMasks([], { ...fp, masks: undefined })).toEqual([]);
+    // Place de l'écran capturé inconnue : la page ne peut pas être masquée comme il faut
+    expect(pageMasks([own], { height: 3000 })).toBeNull();
+  });
+
+  it('page entière avec ses propres zones : son nom les suit, leur place n’est pas publiée', () => {
+    const fullPage = { url: 'assets/s1-p-f.webp', height: 3000, masks: zone as never };
+    for (const blurs of [[], zone]) {
+      const s = { image: { url: 'assets/s1-a.webp' }, blurs, options: { animation, fullPage } };
+      expect(maskedPageUrl(s)).toBe('assets/s1-p-f-m3p.webp');
+      expect(bakeStepMasks(s).options).toEqual({
+        animation,
+        fullPage: { url: 'assets/s1-p-f-m3p.webp', height: 3000 },
+      });
+    }
   });
 
   it('nom de la version précédente du rendu', () => {

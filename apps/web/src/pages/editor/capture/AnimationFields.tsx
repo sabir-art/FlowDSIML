@@ -117,14 +117,15 @@ export function AnimationFields({
             <span>
               {t('editor.capture.scrollWarn')}{' '}
               <button type="button" className="mk-link-inline" onClick={() => setSeeing(true)}>
-                {t('editor.capture.fullPage')}
+                {t(readOnly ? 'editor.capture.fullPage' : 'editor.capture.fullPageMask')}
               </button>
             </span>
           </p>
           <FullPageDialog
+            editor={editor}
             step={seeing ? step : null}
             n={editor.steps.indexOf(step) + 1}
-            urls={editor.imageUrls}
+            readOnly={readOnly}
             onClose={() => setSeeing(false)}
           />
         </>

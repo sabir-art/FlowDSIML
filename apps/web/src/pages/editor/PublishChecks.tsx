@@ -193,7 +193,10 @@ export function PublishChecks({
             <li className="is-warning">
               <ScrollText aria-hidden="true" />
               <span>
-                {t('editor.gdpr.scroll', { count: sum.scrollSteps.length })}
+                {t(sum.pageZones ? 'editor.gdpr.scrollMasked' : 'editor.gdpr.scroll', {
+                  count: sum.scrollSteps.length,
+                  zones: t('editor.gdpr.scrollZones', { count: sum.pageZones }),
+                })}
                 {sum.scrollSteps.map((n) => (
                   <Fragment key={n}>
                     {' · '}

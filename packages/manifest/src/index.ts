@@ -423,6 +423,8 @@ export const stepOptionsSchema = z._default(
         height: positive(),
         top: z.number().check(z.minimum(0)),
         viewportHeight: positive(),
+        /** Zones masquées sur la page, places relatives à la page (éditeur ; incrustées dans l'image publiée). */
+        masks: z.optional(z.array(maskSchema)),
       }),
     ),
     /** L25-10 : « Sinon, aller à » des règles de suite (absent : étape suivante). */

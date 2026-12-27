@@ -2,6 +2,9 @@
  * L35 : rendu PDF balisé (PDFKit, MIT) du même plan de pages que pdf.ts (layout.ts).
  * - Arbre de structure : Document > Sect (une par page) > H1 / H2 / H3 / P / Figure, dans l'ordre du plan,
  *   qui est l'ordre de lecture.
+ * - Tableaux : Table > TR > TH (avec sa portée, colonne ou ligne) / TD. Un tableau qui continue sur la page suivante reste
+ *   un seul tableau ; son en-tête répété est un décor.
+ * - Sommaire de la couverture : TOC > TOCI, une entrée par étape (titre et page).
  * - Captures : élément Figure avec texte alternatif (« Capture de l'écran, étape n : titre »).
  * - Fonds, filets, pastilles numérotées et logo : marqués « Artifact » (décor ignoré par les lecteurs
  *   d'écran ; le numéro d'étape figure déjà dans le titre).
@@ -9,7 +12,7 @@
  * La classe PDFKit est fournie par l'appelant : version autonome dans le navigateur (chargée à la demande),
  * version Node dans les tests.
  */
-import { onColor, type Block, type Measure, type Page, type Weight } from './layout';
+import { onColor, type Block, type Cell, type Measure, type Page, type Weight } from './layout';
 
 /** Polices TTF en octets, par graisse. */
 export type TaggedFontFiles = Record<Weight, ArrayBuffer | Uint8Array>;
@@ -34,7 +37,11 @@ export interface TaggedRenderOptions {
 }
 
 /* Sous-ensemble de l'API PDFKit utilisé ici (typage local : le paquet n'a pas de types). */
-type StructElem = { add(child: StructElem | (() => void)): StructElem; end(): void };
+type StructElem = {
+  add(child: StructElem | (() => void)): StructElem;
+  end(): void;
+  dictionary: { data: Record<string, unknown> };
+};
 export interface PdfKitDoc {
   registerFont(name: string, src: ArrayBuffer | Uint8Array): PdfKitDoc;
   font(name: string): PdfKitDoc;
@@ -137,8 +144,49 @@ function artifact(doc: PdfKitDoc, draw: () => void) {
   doc.endMarkedContent();
 }
 
+/** Tableau et sommaire en cours de lecture : un tableau reste ouvert d'une page à l'autre, avec la section qui le contient. */
+class Groups {
+  private open: { id: string; table: StructElem; row: number; tr: StructElem } | null = null;
+  private toc: { list: StructElem; n: number; item: StructElem } | null = null;
+  constructor(private readonly doc: PdfKitDoc) {}
+
+  entry(sect: StructElem, n: number, draw: () => void, say?: string) {
+    if (!this.toc) {
+      const list = this.doc.struct('TOC');
+      sect.add(list);
+      this.toc = { list, n: -1, item: list };
+    }
+    const o = this.toc;
+    if (o.n !== n) {
+      o.item = this.doc.struct('TOCI');
+      o.list.add(o.item);
+      o.n = n;
+    }
+    o.item.add(this.doc.struct('P', say ? { actual: say } : {}, draw));
+  }
+
+  cell(sect: StructElem, cell: Cell, draw: () => void) {
+    if (this.open?.id !== cell.table) {
+      const table = this.doc.struct('Table');
+      sect.add(table);
+      this.open = { id: cell.table, table, row: -1, tr: table };
+    }
+    const o = this.open;
+    if (o.row !== cell.row) {
+      o.tr = this.doc.struct('TR');
+      o.table.add(o.tr);
+      o.row = cell.row;
+    }
+    const td = this.doc.struct(cell.scope ? 'TH' : 'TD');
+    if (cell.scope) td.dictionary.data.A = { O: 'Table', Scope: cell.scope };
+    o.tr.add(td);
+    td.add(draw);
+  }
+}
+
 function drawBlock(
   doc: PdfKitDoc,
+  groups: Groups,
   sect: StructElem,
   pageH: number,
   b: Block,
@@ -240,6 +288,8 @@ function drawBlock(
       // marqués comme décor de pagination
       const running = b.decor || (!b.role && (b.y < 14 || b.y > pageH - 12));
       if (running) artifact(doc, draw);
+      else if (b.cell) groups.cell(sect, b.cell, draw);
+      else if (b.toc) groups.entry(sect, b.toc, draw, b.say);
       else sect.add(doc.struct(ROLE[b.role ?? 'p']!, draw));
       break;
     }
@@ -259,6 +309,7 @@ export async function renderTaggedPdf(
   const root = doc.struct('Document');
   doc.addStructure(root);
   const imgs = new Map<number, TaggedImage | null>();
+  const groups = new Groups(doc);
   for (let i = 0; i < pages.length; i++) {
     aborted(o.signal);
     const page = pages[i]!;
@@ -270,8 +321,8 @@ export async function renderTaggedPdf(
     const sect = doc.struct('Sect', { title: page.label });
     root.add(sect);
     const pageH = o.orientation === 'landscape' ? 210 : 297;
-    for (const b of page.blocks) drawBlock(doc, sect, pageH, b, imgs, o.logo);
-    sect.end();
+    for (const b of page.blocks) drawBlock(doc, groups, sect, pageH, b, imgs, o.logo);
+    // Sections fermées ensemble, à la fin : un tableau peut continuer sur la page suivante
     o.onProgress?.(i + 1, pages.length);
     await new Promise((r) => setTimeout(r, 0));
   }

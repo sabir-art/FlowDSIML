@@ -56,3 +56,13 @@
     format('woff2');
   unicode-range: U+202F;
 }
+/* U+2011, trait d'union insécable de « e‑mail », manque aussi à la police : police de ce seul caractère, qui reprend le dessin du trait
+   d'union de Plus Jakarta Sans (SIL OFL 1.1). Même procédé, mêmes graisses. */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400 800;
+  src: url('data:font/woff2;base64,d09GMgABAAAAAAIIAA8AAAAABGgAAAGvAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP0hWQVJNP01WQVJGBmAANC9cEQgKGDcwQgE2AiQDCAsGAAQgBYFUByAbeQMAjtRhrTL24uH7/cxz3/8LwEWwiCgjd6piZGynFuUaUyKFlGKBhn/bEe/8MY0m9M8HMsFME4y8uzDKcgqAcxsbUqsh5nD45gK0YyWAQLOEUZggpEcegUUWESCEJDD8AkkSoFrSf/XalYuIW6dOXgOBeoH+0NmEhPhe+7tSnlZHUQXpdtqFtXoYB0yKJRABrW0b1270aFTLXJA3lsdQ0RzHEJC603uMkiEhQ7tMoF1uFHK5YFRLuaz6px9FLZ8Z2lWpvnny1DUjRJFsFEQWOUaICmIaUUkUiSriK1FN2kXUkO4RtWSjEKJc1gQSyBHIUQnIAZHvjAar3604sAIIBOiVQC9oLyTNqgseUVuwSJYipUK8eJE+VIvWG4sMp7FvEUit0+8+Lz3YNO9bdZa9g8d3dMPbHaufWuN9lGImKiUQVF2pYA3CKAlOplQwLz5bI5DkAgQAAKqdkIm8JjL1/OTa1VOh1igqNZpClXqzqNZsGTWqbVur1WqfnY477aRTrlnulmuuOGydrzNbHN9x3TmHXbHeccecdt15Wx133mlLXHTOsVWm3MyQVz5uEg==')
+    format('woff2');
+  unicode-range: U+2011;
+}

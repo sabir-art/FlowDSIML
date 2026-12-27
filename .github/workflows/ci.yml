@@ -578,6 +578,18 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/centre-guide.e2e.cjs | tee /tmp/e2e-centre-guide.log
           ! grep '^NOT OK' /tmp/e2e-centre-guide.log
+      - name: 'Logos de l’espace et du Centre : fichier gardé tant qu’il est en ligne, réduit à son image à l’enregistrement'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/logos.e2e.cjs | tee /tmp/e2e-logos.log
+          ! grep '^NOT OK' /tmp/e2e-logos.log
+      - name: 'Page entière d’une étape avec défilement : zones masquées, souris et clavier, page publiée (DEF-01)'
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/page-entiere-masques.e2e.cjs | tee /tmp/e2e-page-entiere.log
+          ! grep '^NOT OK' /tmp/e2e-page-entiere.log
       - name: 'Zoom du canevas : Ajuster sans plafond, 100 % réel, 7 niveaux, raccourcis, molette (VIDEO-ZOOM-01)'
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: |

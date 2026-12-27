@@ -4950,12 +4950,62 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   (« ≥ 0 », la règle du format WebM : les temps ne décroissent jamais), et l'ordre est vérifié image par image.
   L'ancien « > 0 » rougissait sur une machine saturée sans que rien soit inversé.
 
+## Orbe : un seul moteur graphique par page (27/12, lot du chef après le n° 5)
+
+- Le moteur, son canvas et sa scène passent d'une orbe à l'autre. Une orbe retirée le met en attente, arrêté ; la suivante le reprend
+  dès son montage, à sa taille et à ses réglages. Sans nouvelle orbe en 10 secondes, la carte graphique est libérée.
+- Deux orbes à la fois : la dernière montée prend le moteur, l'autre garde le globe CSS, comme avant.
+- À l'écran, l'orbe suivante part de l'état de la précédente et change d'état comme d'habitude, au lieu de naître dans son état ; le
+  globe CSS se voit deux images, puis le fondu habituel. Mouvement réduit : nouvel état tout de suite, sans transition (condition de l'UX).
+- Mesure à l'envoi d'un message à l'assistant, sans carte graphique, médiane de 7 envois : blocages après « en cours » de 387 ms à 0.
+- Test : `orb.test.ts` (reprise, libération après le délai, deux orbes) remplace celui de la libération après l'affichage.
+
 ## Éditeur : l'étape choisie pendant une écriture le reste (27/12, main rouge)
 
 - Après un déplacement ou une suppression, la sélection était posée à la réponse du serveur et écrasait un choix fait entre-temps.
   Elle est posée dès que la liste change à l'écran (menu, clavier, questions du quiz). Suppression : une autre étape choisie pendant
   l'attente reste choisie, à son nouveau rang.
 - Test : `annuler-etapes.e2e.cjs`, déplacement et suppression avec un serveur lent.
+
+## 2026-12-27 : logos de l'espace, du Centre et des démos
+
+- **Logo en ligne du Centre** : son fichier est supprimé après la publication suivante, plus au changement. Retirer le logo
+  puis publier supprime aussi le fichier (il restait avant).
+- **Un seul nettoyage des SVG** (demande du chef) : `packages/core/src/svgSanitize.ts`, liste fermée, recopié dans
+  `supabase/functions/media/` et comparé par `scripts/check-parite-regles.mjs`. Pour qu'un dessin ordinaire reste identique,
+  la liste admet ce que l'ancienne retirait : `viewBox` et les autres noms avec leurs majuscules, les feuilles de style
+  simples, les images intégrées en PNG, JPEG, WebP ou GIF. Un DOCTYPE simple est retiré au lieu de faire refuser le fichier.
+- **Test modifié** : `media/lib.test.ts` interdisait toute balise `<style>`. Il vérifie maintenant l'absence de règle « @ » et
+  d'adresse externe (validé par le chef le 27/12).
+- **Logo déjà déposé** : refait à la même adresse à l'enregistrement des réglages, sans message. Dans un SVG, ce qui est
+  actif ou externe part toujours (consigne du chef) ; le reste du nettoyage n'est appliqué que s'il laisse le même dessin.
+  Un fichier illisible est laissé tel quel.
+- **Format gardé** : PNG sans perte, JPEG et WebP à 95 %. L'adresse, donc l'extension, ne change pas.
+
+## 2026-12-27 : « e‑mail » insécable partout, tableaux des PDF
+
+- **« e‑mail » (NB-13)** : trait d'union insécable dans le lecteur, les pages légales, la page de confidentialité de l'extension
+  et l'aide. Seul ce signe change dans les pages légales. Les e-mails envoyés, les fichiers CSV et le libellé enregistré dans
+  une démo gardent le trait d'union ordinaire. La recherche de l'aide accepte les deux.
+- **Police du lecteur** : ce signe y manquait. Une police de ce seul caractère (520 octets) reprend le dessin du trait d'union.
+- **Tableaux des PDF (ATT-T)** : l'attestation a des en-têtes de colonne ; les informations de la couverture d'une démo ont des
+  en-têtes de ligne. Un tableau sur deux pages reste un seul tableau, son en-tête répété n'est pas lu.
+- **Sommaire de la couverture** (accord de l'UX) : structure « table des matières » (TOC, TOCI), une entrée par étape. Pas de lien
+  vers les étapes : le PDF n'a aucun lien interne aujourd'hui.
+
+## 2026-12-27 : DEF-01, zones masquées sur la page entière d'une étape avec défilement
+
+- **Où** : `steps.options.fullPage.masks`, places relatives à la page. Migration `20261227100000` : la base les admet (200 au plus),
+  change le nom de la page publiée à chaque changement de zone, et ne cite que la copie masquée. Copie absente (app pas à jour) :
+  la page entière n'est pas publiée, plutôt que montrée sans ses zones.
+- **Pas de « Données à mettre à jour »** (accord du chef, 27/12) : l'extension masque déjà ce qu'elle repère dans toute la page ; il
+  ne reste que ce qu'elle n'a pas repéré, et on n'en garde aucune trace. Aucune démo en ligne ne peut donc être signalée.
+- **Données détectées** : hors du lot (accord de l'UX), pour la même raison.
+- **Aperçus** : l'aperçu de la démo et « Prévisualiser l'animation » défilent sur la page masquée, zones de l'étape comprises.
+- **Rendu pendant le geste** : seule la zone déplacée est redessinée. Le rendu exact de l'image publiée suit 0,2 s après.
+- **Clavier** : Maj + Alt + flèches redimensionne de 10 px ; le pixel près se règle dans « Forme et position ».
+- **Bouton Publier** : il demandait un rendu de plus à chaque modification d'une étape, même sans message à retirer. Une touche
+  maintenue pouvait faire échouer l'éditeur. Corrigé ici, vu grâce au test de ce lot.
 
 ## Extension 0.4.25 : premier usage (27/12, spec UX `extension-0425-nouvel-utilisateur.md`, décisions du chef)
 

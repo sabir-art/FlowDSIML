@@ -81,11 +81,16 @@ export function gdprSummary(
   let aiText = 0;
   /** Étapes dont l'animation de défilement montre toute la page (numéros). */
   const scrollSteps: number[] = [];
+  /** Zones masquées sur ces pages, hors de l'écran capturé (DEF-01). */
+  let pageZones = 0;
   /** Vidéos importées avec au moins une coupe (numéros) : le passage coupé reste dans le fichier. */
   const cutSteps: number[] = [];
   steps.forEach((s, i) => {
     if ((s.options as { aiText?: boolean } | null)?.aiText) aiText += 1;
-    if (scrollsWholePage(s)) scrollSteps.push(i + 1);
+    if (scrollsWholePage(s)) {
+      scrollSteps.push(i + 1);
+      pageZones += asStepOptions(s.options).fullPage?.masks?.length ?? 0;
+    }
     if (s.kind === 'video' && asVideo(s.video ?? null).cuts.length && !isRecorded({ video_path: null, ...s }))
       cutSteps.push(i + 1);
     const files = importedCount(s);
@@ -118,7 +123,8 @@ export function gdprSummary(
     }
   });
   return {
-    blurred,
+    blurred: blurred + pageZones,
+    pageZones,
     pending,
     pendingSteps,
     ignored,

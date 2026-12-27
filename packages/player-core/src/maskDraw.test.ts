@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { maskBox, maskStrength } from './maskDraw';
+import { maskBox, maskGroups, maskStrength } from './maskDraw';
 
 describe('masques : force selon la taille de la zone', () => {
   const styles = [
@@ -40,5 +40,24 @@ describe('masques : force selon la taille de la zone', () => {
       w: 750,
       h: 300,
     });
+  });
+});
+
+describe('groupes de zones d’une page', () => {
+  const page = { w: 1000, h: 1000 };
+  const z = (x: number, y: number, w: number, h: number) => ({ x, y, w, h });
+  it('zones séparées : un groupe chacune ; zones qui se touchent : un seul, dans leur ordre', () => {
+    expect(maskGroups([z(0, 0, 0.1, 0.1), z(0.5, 0.5, 0.1, 0.1)], page).map((g) => g.masks)).toEqual([
+      [0],
+      [1],
+    ]);
+    expect(maskGroups([z(0, 0, 0.25, 0.25), z(0.125, 0.125, 0.25, 0.25)], page)).toEqual([
+      { box: { x: 0, y: 0, w: 375, h: 375 }, masks: [0, 1] },
+    ]);
+  });
+  it('une zone qui en relie deux autres les réunit', () => {
+    const [g, ...more] = maskGroups([z(0, 0, 0.1, 0.1), z(0.3, 0, 0.1, 0.1), z(0.05, 0.05, 0.3, 0.02)], page);
+    expect(more).toEqual([]);
+    expect(g!.masks).toEqual([0, 1, 2]);
   });
 });

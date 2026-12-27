@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  catalogFromReserve,
-  centerUrl,
-  defaultSlug,
-  pendingChanges,
-  publishable,
-  sanitizeSvg,
-} from './centerDraft';
+import { catalogFromReserve, centerUrl, defaultSlug, pendingChanges, publishable } from './centerDraft';
 
 describe('réglages du centre', () => {
   it('adresse proposée et adresse publique', () => {
@@ -58,15 +51,6 @@ describe('réglages du centre', () => {
     expect(
       pendingChanges({ paths: [{ id: 'a', visible: true }] }, { paths: [{ id: 'a', visible: true }] }),
     ).toBe(0);
-  });
-
-  it('SVG nettoyé : scripts, événements et liens externes retirés', () => {
-    const out = sanitizeSvg(
-      '<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(2)</script><a href="javascript:x"><rect width="10" height="10" onclick="x()"/></a><foreignObject><div/></foreignObject></svg>',
-    )!;
-    expect(out).not.toMatch(/script|onload|onclick|javascript|foreignObject/i);
-    expect(out).toMatch(/<rect/);
-    expect(sanitizeSvg('<html><body>pas un svg</body></html>')).toBeNull();
   });
 });
 

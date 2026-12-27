@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import legal from '../legal/legal.fr.json';
 import {
   ARTICLES,
   PAGE_ARTICLES,
@@ -16,6 +17,16 @@ describe('articles d’aide (L26-03)', () => {
     expect(visibleArticles(false).some((a) => a.audience === 'console')).toBe(false);
     expect(visibleArticles(true).some((a) => a.slug === 'console-proprietaire')).toBe(true);
     expect(searchArticles('console proprietaire', visibleArticles(false))).toEqual([]);
+  });
+  it('« e-mail » tapé au clavier trouve les articles, écrits avec un trait d’union insécable', () => {
+    const found = searchArticles('e-mail', visibleArticles(false)).map((a) => a.slug);
+    expect(found).toContain('membres-roles');
+    expect(searchArticles('e\u2011mail', visibleArticles(false)).map((a) => a.slug)).toEqual(found);
+    expect(highlight('votre e\u2011mail', termsOf('e-mail')).find((x) => x.hit)?.text).toBe('e\u2011mail');
+  });
+  it('« e-mail » écrit avec un trait d’union insécable dans l’aide et les pages légales', () => {
+    const texts = [JSON.stringify(ARTICLES), JSON.stringify(legal)];
+    for (const t of texts) expect(t.match(/.{0,20}\be-mails?\b/i)).toBeNull();
   });
   it('chaque page a 2 à 4 articles existants', () => {
     for (const [page, slugs] of Object.entries(PAGE_ARTICLES)) {
