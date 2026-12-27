@@ -202,7 +202,7 @@ const fond = (loc) =>
     );
     await form.getByRole('button', { name: 'Continuer' }).click();
     await form.locator('.p-error').first().waitFor();
-    const vides = [await faute('Prénom'), await faute('E-mail'), await faute('Entreprise')];
+    const vides = [await faute('Prénom'), await faute('E\u2011mail'), await faute('Entreprise')];
     ok(
       vides.map((v) => `${v.invalide} ${v.texte}`).join(' | ') ===
         'true Indiquez votre prénom. | true Indiquez votre e-mail professionnel. | true Indiquez votre entreprise.',
@@ -234,16 +234,16 @@ const fond = (loc) =>
     ok((await faute('Prénom')).invalide === null, 'VT-08 : le message s’efface dès que le champ est rempli');
     await champ('Prénom').press('Enter');
     ok((await actif()) === 'email', 'VT-09 : « Entrée » passe au champ suivant');
-    await champ('E-mail').fill('camille@');
-    await champ('E-mail').press('Enter');
+    await champ('E\u2011mail').fill('camille@');
+    await champ('E\u2011mail').press('Enter');
     await champ('Poste').press('Enter');
     await champ('Entreprise').fill('Acme');
     await form.getByRole('checkbox').check();
     await champ('Entreprise').press('Enter');
     ok(
-      (await faute('E-mail')).texte === 'Cette adresse e-mail n’est pas valide.' &&
+      (await faute('E\u2011mail')).texte === 'Cette adresse e-mail n’est pas valide.' &&
         (await actif()) === 'email',
-      `VT-08 : adresse mal formée, focus sur elle (${(await faute('E-mail')).texte})`,
+      `VT-08 : adresse mal formée, focus sur elle (${(await faute('E\u2011mail')).texte})`,
     );
     ok(
       plat(await form.locator('[role=alert]').innerText()) === '1 champ à compléter',
@@ -251,8 +251,8 @@ const fond = (loc) =>
     );
     ok(!p.lead, 'VT-08 : rien n’est envoyé tant qu’il reste une faute');
     await photo(p, 'formulaire-adresse');
-    await champ('E-mail').fill('camille@acme.example');
-    ok((await faute('E-mail')).invalide === null, 'VT-08 : adresse corrigée, message effacé');
+    await champ('E\u2011mail').fill('camille@acme.example');
+    ok((await faute('E\u2011mail')).invalide === null, 'VT-08 : adresse corrigée, message effacé');
     await champ('Entreprise').press('Enter');
     await form.waitFor({ state: 'detached' });
     ok(/camille@acme\.example/.test(p.lead ?? ''), 'VT-09 : « Entrée » sur le dernier champ envoie');
