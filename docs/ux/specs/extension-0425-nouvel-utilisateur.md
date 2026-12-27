@@ -143,3 +143,25 @@ Conditions :
 | Article d'aide « Démo HTML et Sandbox » | Démo HTML, mode HTML | « Page interactive et Sandbox » |
 
 - **Gardent « HTML »** : Intégrer et le journal des téléchargements (c'est le format du fichier). Le réglage « Captures HTML » de Paramètres › Sécurité garde aussi son nom, car il couvre les deux modes. Son aide le dit : « Concerne les modes Page interactive et Sandbox de l’extension. »
+
+**Précisions pour le dev extension (27/12).**
+- **Vérification, ce qui reste visible :** le résumé en trois chiffres (case « scripts rejoués » comprise), « Pages copiées » et « Données personnelles remplacées ».
+- **Sous « Détails techniques » :** Réponses du site, Formulaires, Contenus d'autres sites, Liens vers d'autres sites (avec « Liens ignorés par sécurité »).
+- **Quand un lien ou un contenu d'un autre site a été désactivé** (« Garder » possible), une ligne reste visible au-dessus du bouton : « 2 liens et 1 contenu d’autres sites sont désactivés. Vous pouvez les garder dans les détails techniques. » Sans cela, rien ne l'annonce.
+- **Bouton « Détails techniques » :**
+  - replié à chaque ouverture, sans compteur ;
+  - icône `chevron-down`, avec `aria-expanded` ;
+  - placé après les cartes visibles, avant « Le serveur applique les mêmes règles à l’envoi. ».
+- **Choix du type :** une seule ligne d'aide sous le sélecteur, qui change avec l'option choisie. Elle est reliée au sélecteur par `aria-describedby`, sans annonce `aria-live`.
+- **Le mot « HTML » ailleurs dans l'extension :**
+
+| Endroit | Avant | Après |
+| --- | --- | --- |
+| Barre de capture | HTML | « Page interactive » ; si la place manque, l'icône `code` seule, avec « Page interactive » comme nom accessible et en infobulle. Jamais tronqué. |
+| Encart du premier démarrage | Avant votre première capture HTML | Avant votre première page interactive |
+| Bouton | Démarrer la capture HTML | Démarrer la capture (le titre de la vue dit déjà le mode) |
+| État | Capture HTML en cours | Capture en cours · Page interactive |
+| Titre de la vérification | Vérification de la capture HTML | Vérification de la page interactive |
+| Réglages | Suivre les nouveaux onglets — Captures et HTML. | Suivre les nouveaux onglets — Captures d’écran et pages interactives. |
+| Notes de version | — | « Le mode HTML s’appelle maintenant « Page interactive ». Chaque mode dit quand le choisir. » |
+| Fiche du Chrome Web Store | HTML | Les quatre noms du tableau des modes ; le texte est soumis au chef avant publication. |
