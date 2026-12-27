@@ -6,6 +6,7 @@ import {
   selectorTrail,
   shortSelector,
   stableSelector,
+  type SelectorMemo,
   undoHtmlOp,
   validChart,
   validHtmlOps,
@@ -36,6 +37,33 @@ describe('htmlOps', () => {
     expect(d.querySelector(sel)).toBe(b);
     expect(stableSelector(d.querySelector('nav a:nth-of-type(2)')!)).toMatch(/^#menu > a:nth-of-type\(2\)$/);
     expect(stableSelector(d.querySelector('button')!)).toBe('button[data-testid="save"]');
+  });
+
+  it('sélecteurs identiques avec et sans mémoire des tests d’unicité', () => {
+    // Page fictive : liens en double, ancres, identifiants et classes instables, attributs de test répétés
+    document.body.innerHTML = `
+      <header id="top"><a href="/">Accueil</a><a href="/">Accueil</a><a href="#top">Haut</a></header>
+      <nav id="menu-48213"><a class="css-9a8b7c" href="/a">A</a><a class="css-9a8b7c" href="/a">A</a></nav>
+      <main>
+        <ul class="liste">${Array.from({ length: 40 }, (_, i) => `<li><a href="/p/${i % 7}">Page ${i % 7}</a> <a href="#n${i}">note</a></li>`).join('')}</ul>
+        <ul class="liste"><li><a href="/p/1">Page 1</a></li><li><a name="ancre" href="#x">x</a></li></ul>
+        <p><a data-testid="lien" href="/t">t</a> <a data-testid="lien" href="/t">t</a> <a data-testid="seul" href="/s">s</a></p>
+        <div id="bloc"><p><a href="mailto:x@y.example">écrire</a></p><p><a href="/z">z</a><a href="/z">z</a></p></div>
+        <section><div class="jsx-123456 carte"><a name="double" href="/d">d</a></div><div class="carte"><a name="double" href="/d">d</a></div></section>
+      </main>`;
+    const links = [...document.querySelectorAll('a')];
+    expect(links.length).toBeGreaterThan(90);
+    const plain = links.map((a) => stableSelector(a));
+    const memo: SelectorMemo = new Map();
+    const fast = links.map((a) => stableSelector(a, memo));
+    expect(fast).toEqual(plain);
+    // La mémoire a servi (des tests refaits à l'identique pour des liens voisins), et chaque sélecteur désigne son lien
+    expect(memo.size).toBeGreaterThan(0);
+    expect(memo.size).toBeLessThan(links.length * 4);
+    for (const [i, a] of links.entries()) expect(document.querySelector(fast[i]!)).toBe(a);
+    // Sans l'option, rien n'est gardé d'un appel à l'autre
+    document.querySelector('header')!.remove();
+    expect(stableSelector(links[5]!)).toBe(plain[5]);
   });
 
   it('fil du sélecteur et sélecteur court', () => {

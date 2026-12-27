@@ -117,6 +117,7 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): 
       const chunks = await liveChunksOn();
       const frames = await liveFramesOn();
       const embeds = await liveEmbedsOn();
+      const inTurn = await liveInTurnOn();
       await browser.scripting.executeScript({
         target: { tabId },
         func: (n: string) => {
@@ -135,20 +136,22 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): 
         args: [String(named?.result ?? eventName), chunks],
       });
       // La barre saura qu'elle doit relever les scripts à la demande (elle n'a pas accès aux réglages)
-      if (chunks || frames || embeds)
+      if (chunks || frames || embeds || inTurn)
         await browser.scripting.executeScript({
           target: { tabId },
-          func: (c: boolean, f: boolean, e: boolean) => {
+          func: (c: boolean, f: boolean, e: boolean, t: boolean) => {
             const w = window as unknown as {
               __fdLiveChunks?: boolean;
               __fdLiveFrames?: boolean;
               __fdLiveEmbeds?: boolean;
+              __fdLiveInTurn?: boolean;
             };
             if (c) w.__fdLiveChunks = true;
             if (f) w.__fdLiveFrames = true;
             if (e) w.__fdLiveEmbeds = true;
+            if (t) w.__fdLiveInTurn = true;
           },
-          args: [chunks, frames, embeds],
+          args: [chunks, frames, embeds, inTurn],
         });
     }
     await browser.scripting.executeScript({
@@ -596,6 +599,12 @@ async function liveEmbedsOn(): Promise<boolean> {
   if (LIVE_EMBEDS) return true;
   if (import.meta.env.WXT_E2E !== '1') return false;
   return (await browser.storage.session.get('fd.e2e.liveEmbeds'))['fd.e2e.liveEmbeds'] === true;
+}
+
+/** Essais seulement (0.4.28) : copie fixe puis enregistrement vivant l'un après l'autre, pour comparer les deux ordres. */
+async function liveInTurnOn(): Promise<boolean> {
+  if (import.meta.env.WXT_E2E !== '1') return false;
+  return (await browser.storage.session.get('fd.e2e.liveInTurn'))['fd.e2e.liveInTurn'] === true;
 }
 
 /** L20 : garde-t-on les cadres du même site ? Même règle que les scripts à la demande. */
