@@ -216,6 +216,7 @@
     "name": "Nom de l’espace",
     "nameHelp": "En général, le nom de votre structure ou de votre service.",
     "defaultName": "Espace de {{name}}",
+    "defaultNameElided": "Espace d’{{name}}",
     "continue": "Continuer",
     "extTitle": "Installez l’extension",
     "importTitle": "Importez vos captures",

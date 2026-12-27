@@ -21,3 +21,12 @@ export function spaceNameFrom(email: string | null | undefined): string {
     .map((w) => w[0]!.toUpperCase() + w.slice(1))
     .join(' ');
 }
+
+/**
+ * « de » s'élide-t-il devant ce prénom ? Oui devant une voyelle, et devant un « y » suivi d'une consonne (« d’Yves », mais
+ * « de Yann »). Devant un « h », l'usage hésite (« de Hugo », « d’Hélène ») : « de ».
+ */
+export function elides(name: string): boolean {
+  const plain = name.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  return /^([aeiouœæ]|y[^aeiouœæ])/.test(plain);
+}

@@ -101,7 +101,7 @@ const errors = [];
   };
   for (const [email, nom] of [
     ['camille@acme-formation.example', 'Acme Formation'],
-    ['camille@gmail.com', ''],
+    ['prenom.fictif@gmail.com', ''],
   ]) {
     const p = await ouvre(neuf(email), '/onboarding');
     await p.getByRole('button', { name: 'Continuer' }).click();
