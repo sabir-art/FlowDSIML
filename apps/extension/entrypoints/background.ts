@@ -341,6 +341,9 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
     // de l'extension s'ouvre dans un onglet et relancera la capture ; refusé : message clair
     if (req.mic || req.webcam) {
       const st = (await browser.runtime.sendMessage({ type: 'fd:media-state' })) as MediaStates;
+      // 0.4.25 (P1-1) : Chrome bloque le micro : la vidéo part sans voix (dit dans le popup, la barre et la
+      // vérification), sans page d'autorisation ; le réglage « Micro » de la personne ne change pas
+      if (req.mic && st.mic === 'denied') req = { ...req, mic: false, micRefused: true };
       const plan = accessPlan({ mic: !!req.mic, webcam: !!req.webcam }, st);
       if (plan.action !== 'start') {
         // Le flux de l'onglet expire vite : il est redemandé à la relance (sauf le faux flux des e2e)

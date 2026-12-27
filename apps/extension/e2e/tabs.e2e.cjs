@@ -133,13 +133,15 @@ const log = async () => (await fetch(`${MOCK}/__log`)).json();
     `onglets suivis : 1 et 2 (${JSON.stringify(status.tabs)})`,
   );
 
-  // Fin : aucune donnée repérée sur ces pages, l'envoi part sans écran de vérification (L60 §3)
+  // Fin : aucune donnée repérée sur ces pages ; depuis la 0.4.25, rien ne part sans « Envoyer »
   const before = (await log()).length;
   const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/review.html'));
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
   const review = await reviewP;
   const after = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
   ok(after.w !== 1280 || after.h !== 720, `taille imposée retirée à la fin (${after.w} × ${after.h})`);
+  await review.waitForSelector('#state.is-done');
+  await review.click('#send');
   await review.waitForURL(/22222222-2222-2222-2222-222222222222/, { timeout: 15000 }).catch(() => {});
   const sent = (await log()).slice(before);
   // Insertions seulement : l'envoi lit d'abord les étapes déjà présentes (envoi rejouable)

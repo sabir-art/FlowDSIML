@@ -181,6 +181,9 @@
 }
 /* 0.4.25 : « Autoriser le micro », dans la ligne du micro en 12 px */
 .mv-mic .link-button {
+  /* Cible d'au moins 24 px de haut, sans décaler la ligne */
+  padding-block: 4px;
+  margin-block: -4px;
   font-size: 12px;
 }
 /* 0.4.25 (P3-7) : croix « Fermer » de l'encart « Démo envoyée » */

@@ -224,7 +224,12 @@ const journal = async () => (await fetch(`${MOCK}/__log`)).json();
   await app.goto(`${MOCK}/#/demos`);
   await page.bringToFront();
   const before = (await journal()).length;
+  // 0.4.25 : rien ne part sans « Envoyer », même sans donnée repérée
+  const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/review.html'), { timeout: 15000 });
   await page.evaluate(() => document.querySelector('[data-fd-ui]').shadowRoot.querySelector('.fin').click());
+  const review = await reviewP;
+  await review.waitForSelector('#state.is-done');
+  await review.click('#send');
   await until(() => /#\/demos\/22222222-2222-2222-2222-222222222222\/edit/.test(app.url()), 20000);
   const log = (await journal()).slice(before);
   const steps = log

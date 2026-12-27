@@ -1,7 +1,8 @@
 /**
- * L60 §3 : Terminer sans donnée repérée. Pas d'écran de vérification : la barre devient le panneau
- * d'envoi (« Envoi des étapes… n / N », barre de progression, aide), puis l'éditeur s'ouvre dans l'onglet
- * TutoClick déjà ouvert. Contre le faux Supabase (mock-supabase.cjs), page /propre sans donnée personnelle.
+ * Terminer sans donnée repérée. Depuis la 0.4.25 (spec extension-0425-nouvel-utilisateur, P2-1), rien ne part
+ * seul : la vérification s'ouvre au premier plan et attend « Envoyer », puis l'éditeur s'ouvre (nouvelle démo dans
+ * le dossier choisi, ou ajout à une démo). Contre le faux Supabase (mock-supabase.cjs), page /propre sans donnée
+ * personnelle.
  * Usage : comme capture.e2e.cjs (WXT_APP_URL=http://localhost:54400 obligatoire), puis
  * node e2e/terminer.e2e.cjs. SHOTS_DIR pour les captures.
  */
@@ -83,52 +84,46 @@ const WS = '11111111-1111-1111-1111-111111111111';
   ok(await until(async () => (await status()).steps === 2), 'deuxième étape capturée');
   await page.waitForTimeout(500);
 
-  // Terminer : la barre devient le panneau d'envoi, aucun écran de vérification au premier plan
-  const seen = [];
-  const watch = setInterval(async () => {
-    const t = await page
-      .evaluate(() => {
-        const r = document.querySelector('[data-fd-ui]')?.shadowRoot;
-        const p = r?.querySelector('.snd');
-        return p && !p.hidden
-          ? { t: p.querySelector('.snd-t').textContent, help: p.querySelector('small').textContent }
-          : null;
-      })
-      .catch(() => null);
-    if (t) seen.push(t);
-  }, 100);
+  // 0.4.25 (spec extension-0425-nouvel-utilisateur, P2-1) : Terminer sans donnée repérée n'envoie plus rien
+  // seul. La vérification s'ouvre au premier plan et attend « Envoyer » ; ensuite l'éditeur s'ouvre.
+  const log = async () => (await (await fetch('http://localhost:54400/__log')).json()).slice(from);
+  const ecrits = async () =>
+    (await log()).filter((l) => l.m === 'POST' && /^\/rest\/v1\/(demos|steps)/.test(l.u)).length;
+  const editeur = (re) => until(async () => ctx.pages().some((p) => re.test(p.url())), 20000);
+  const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/review.html'), { timeout: 15000 });
   await page.evaluate(() => document.querySelector('[data-fd-ui]').shadowRoot.querySelector('.fin').click());
-  await page.waitForTimeout(150);
-  if (SHOTS) await page.screenshot({ path: `${SHOTS}/terminer-envoi.png` }).catch(() => undefined);
-  const opened = await until(async () =>
-    /#\/demos\/22222222-2222-2222-2222-222222222222\/edit/.test(app.url()),
-  );
-  clearInterval(watch);
+  const review = await reviewP;
+  await review.waitForSelector('#state.is-done');
+  await review.waitForTimeout(3000);
+  if (SHOTS) await review.screenshot({ path: `${SHOTS}/terminer-verification.png` }).catch(() => undefined);
+  const attente = await review.evaluate(() => ({
+    visible: document.visibilityState,
+    bouton: document.querySelector('#send').textContent.trim(),
+    actif: !document.querySelector('#send').disabled,
+  }));
   ok(
-    seen.length > 0 &&
-      seen.every((x) => /^Envoi des étapes… [0-2] \/ 2$/.test(x.t)) &&
-      seen[0].help === 'La démo s’ouvre dans TutoClick dès que c’est prêt. Vous pouvez fermer cet onglet.',
-    `Terminer sans donnée repérée : panneau « ${seen
-      .map((x) => x.t)
-      .filter((v, i, a) => a.indexOf(v) === i)
-      .join(' → ')} », avec l’aide`,
-  );
-  ok(opened, `l’éditeur s’ouvre dans l’onglet TutoClick déjà ouvert (${app.url()})`);
-  // L'onglet d'envoi se ferme juste APRÈS avoir ouvert l'éditeur : on attend sa fermeture (3 s au plus),
-  // au lieu de regarder à l'instant même où l'éditeur apparaît
-  await until(async () => !ctx.pages().some((p) => p.url().includes('/review.html')), 3000);
-  const pages = ctx.pages().map((p) => p.url());
-  ok(
-    !pages.some((u) => u.includes('/review.html')),
-    'aucun écran de vérification : l’onglet d’envoi s’est fermé',
+    attente.visible === 'visible' &&
+      attente.bouton === 'Envoyer 2 captures' &&
+      attente.actif &&
+      (await ecrits()) === 0 &&
+      !/22222222-2222-2222-2222-222222222222/.test(app.url()),
+    `Terminer sans donnée repérée : la vérification s’ouvre au premier plan et rien ne part sans clic (${JSON.stringify(attente)}, ${await ecrits()} écriture)`,
   );
   ok(
     await until(() => page.evaluate(() => !document.querySelector('[data-fd-ui]')), 5000),
-    'la barre se retire de la page capturée après l’envoi',
+    'la barre se retire de la page capturée à la fin de la capture',
+  );
+  await review.click('#send');
+  ok(
+    await editeur(/#\/demos\/22222222-2222-2222-2222-222222222222\/edit/),
+    `« Envoyer » : l’éditeur de la nouvelle démo s’ouvre (${ctx
+      .pages()
+      .map((p) => p.url().replace('http://localhost:54400', ''))
+      .filter((u) => u.startsWith('/#'))
+      .join(' , ')})`,
   );
   const st = await status();
   ok(!st.recording && st.steps === 0, 'capture terminée');
-  const log = async () => (await (await fetch('http://localhost:54400/__log')).json()).slice(from);
   const created = (await log()).filter((l) => l.m === 'POST' && l.u.startsWith('/rest/v1/demos'));
   ok(
     created.length === 1 && JSON.parse(created[0].body).folder_id === 'f-ventes',
@@ -157,10 +152,14 @@ const WS = '11111111-1111-1111-1111-111111111111';
   await page.waitForTimeout(500);
   await app.goto('http://localhost:54400/#/demos');
   await page.bringToFront();
+  const review2P = ctx.waitForEvent('page', (p) => p.url().includes('/review.html'), { timeout: 15000 });
   await page.evaluate(() => document.querySelector('[data-fd-ui]').shadowRoot.querySelector('.fin').click());
+  const review2 = await review2P;
+  await review2.waitForSelector('#state.is-done');
+  await review2.click('#send');
   ok(
-    await until(() => /#\/demos\/55555555-5555-4555-8555-555555555555\/edit$/.test(app.url())),
-    `ajout : l’éditeur de la démo choisie s’ouvre, sans « Démo prête » (${app.url()})`,
+    await editeur(/#\/demos\/55555555-5555-4555-8555-555555555555\/edit$/),
+    'ajout : après « Envoyer », l’éditeur de la démo choisie s’ouvre, sans « Démo prête »',
   );
   const log2 = (await (await fetch('http://localhost:54400/__log')).json()).slice(from2);
   const steps2 = log2

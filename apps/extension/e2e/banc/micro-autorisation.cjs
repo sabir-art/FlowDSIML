@@ -9,9 +9,9 @@
  *     une seule page à la fois ;
  *  2. accordée dans Chrome (onchange) : la page le voit sans recharger, la capture démarre AVEC le micro,
  *     sans second clic, et la page se ferme ; déjà accordée : capture directe, sans page ;
- *  3. bloquée : « Micro bloqué par Chrome. » et « Débloquer » dans la popup ; la page « Le micro est
- *     bloqué » : comment faire, « Ouvrir les réglages de Chrome », « Réessayer », « Continuer sans le
- *     micro » ; débloquée dans Chrome : la vidéo démarre seule ;
+ *  3. bloquée (0.4.25) : la vidéo part sans voix, sans page ; la barre le dit, avec « Débloquer », qui ouvre
+ *     la page « Le micro est bloqué » : comment faire, « Ouvrir les réglages de Chrome », « Réessayer »,
+ *     « Continuer sans le micro » ; débloquée dans Chrome : la page se ferme, la vidéo suivante a le micro ;
  *  4. webcam : « Autoriser la webcam » seulement (micro déjà accordé), capture avec la webcam ;
  *  5. refus partiel : micro accordé, webcam bloquée : seule la webcam est signalée, « Continuer sans la
  *     webcam » enregistre avec le micro ;
@@ -290,14 +290,37 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
   } else ok(false, 'lien « Débloquer » de la barre : la page s’ouvre');
   await cancel();
 
-  // ===== 3. Bloquée : message et « Débloquer » dans la popup, page « Le micro est bloqué » =====
-  const p3 = pageOpened();
+  // ===== 3. Bloquée : la vidéo part sans voix (0.4.25, spec extension-0425-nouvel-utilisateur, P1-1) =====
+  // Aucune page d'autorisation au démarrage : Chrome ne redemanderait pas. La barre le dit, avec « Débloquer »,
+  // qui ouvre la page « Le micro est bloqué » ; le réglage « Micro » de la personne ne change pas.
+  const avant3 = permPages().length;
   const r3 = await start({ mic: true, webcam: false });
-  const perm3 = await p3;
+  const parti3 = await until(async () => (await status()).recording === true, 8000);
+  const s3 = await status();
   ok(
-    !(await status()).recording && r3?.lastError === 'Micro bloqué par Chrome.',
-    `bloquée : pas d’enregistrement muet, « ${r3?.lastError} » dans la popup`,
+    parti3 &&
+      !r3?.lastError &&
+      s3.micDenied === true &&
+      s3.micOn === false &&
+      permPages().length === avant3 &&
+      (await popup.evaluate(() => chrome.storage.local.get('fd.mic').then((x) => x['fd.mic']))) !== false,
+    `bloquée : la vidéo démarre sans voix, sans page d’autorisation, le réglage « Micro » est gardé (${JSON.stringify({ parti3, micDenied: s3.micDenied, micOn: s3.micOn, erreur: r3?.lastError ?? null })})`,
   );
+  await page.bringToFront();
+  const dit3 = await until(
+    async () => /Micro bloqué par Chrome\s?: la vidéo continue sans son\./.test((await barre())?.text),
+    8000,
+  );
+  ok(
+    dit3 && (await barre())?.link === 'Débloquer',
+    `bloquée : la barre le dit, avec « Débloquer » (${sp((await barre())?.text)})`,
+  );
+  const p3 = pageOpened();
+  await page.evaluate(() => {
+    for (const h of document.querySelectorAll('[data-fd-ui]'))
+      h.shadowRoot?.querySelector('.alert-allow')?.click();
+  });
+  const perm3 = await p3;
   await failed(perm3);
   const b3 = await visibles(perm3);
   ok(
@@ -309,7 +332,7 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
       b3.join('|') === 'Ouvrir les réglages de Chrome|Réessayer|Continuer sans le micro' &&
       (await perm3.locator('#devs .st.is-ko').count()) === 1 &&
       (await perm3.evaluate(() => document.activeElement?.id)) === 'h1',
-    `page « Le micro est bloqué » : comment faire, puis ${b3.join(', ')}`,
+    `« Débloquer » de la barre : page « Le micro est bloqué », comment faire, puis ${b3.join(', ')}`,
   );
   if (SHOTS) await perm3.screenshot({ path: `${SHOTS}/autorisation-micro-bloque.png` });
   // « Ouvrir les réglages de Chrome » : la page des réglages de l'extension
@@ -324,33 +347,20 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
     `« Ouvrir les réglages de Chrome » : réglages de TutoClick (${rgUrl})`,
   );
   await rg?.close().catch(() => {});
-  // Popup : le même message, avec « Débloquer » qui rouvre la page
-  await perm3.close();
-  // Comme la vraie popup : l'onglet actif est le site, pas la popup ouverte ici dans un onglet
-  await page.bringToFront();
-  await popup.reload();
-  await popup.locator('#error:not([hidden])').waitFor({ timeout: 8000 });
-  ok(
-    sp(await popup.locator('#error-text').innerText()) === 'Micro bloqué par Chrome.' &&
-      (await popup.locator('#error-unblock').innerText()) === 'Débloquer' &&
-      (await popup.locator('#error-unblock').isVisible()),
-    `popup : « ${sp(await popup.locator('#error').innerText())} »`,
-  );
-  if (SHOTS) await popup.screenshot({ path: `${SHOTS}/autorisation-popup-debloquer.png` });
-  await popup.locator('#error-unblock').click();
-  await until(async () => permPages().length === 1, 8000);
-  const perm3b = permPages()[0];
-  ok(
-    !!perm3b &&
-      (await failed(perm3b)) &&
-      (await perm3b.getByRole('heading').innerText()) === 'Le micro est bloqué',
-    '« Débloquer » de la popup : la page s’ouvre sur « Le micro est bloqué »',
-  );
-  // Débloqué dans Chrome : la page le voit (onchange) et la vidéo démarre seule
+  // Débloqué dans Chrome : la page le voit (onchange) et se ferme ; la vidéo en cours continue
   await perm('microphone', 'granted');
   ok(
-    await until(async () => (await status()).recording === true && (await status()).micOn === true),
-    'débloqué dans Chrome : la vidéo démarre seule, avec le micro',
+    (await until(async () => perm3.isClosed(), 8000)) && (await status()).recording === true,
+    'débloqué dans Chrome : la page le voit et se ferme, l’enregistrement en cours continue',
+  );
+  await popup.bringToFront();
+  await cancel();
+  // La vidéo suivante a le micro, sans page
+  const r3b = await start({ mic: true, webcam: false });
+  ok(
+    (await until(async () => (await status()).recording === true && (await status()).micOn === true)) &&
+      !r3b?.accessAsked,
+    'débloqué : la vidéo suivante démarre avec le micro, sans page',
   );
   await cancel();
 

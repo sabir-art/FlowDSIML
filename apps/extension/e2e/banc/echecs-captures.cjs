@@ -156,7 +156,7 @@ async function capturer(SITE, theme, mode, videoMs = 0) {
           const loginP = ctx.waitForEvent('page', { predicate: (p) => /popup\.html/.test(p.url()) });
           await review.getByRole('button', { name: 'Se reconnecter' }).click();
           const login = await loginP;
-          await login.waitForSelector('#email', { state: 'visible' });
+          await login.waitForSelector('#login:not([hidden])', { state: 'visible' });
           await ctx.unrouteAll({ behavior: 'wait' });
           await login
             .locator('#login-other:visible')

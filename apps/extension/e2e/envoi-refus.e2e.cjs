@@ -187,7 +187,9 @@ async function jouer(mode, refus) {
     const login = await loginP.catch(() => null);
     const form =
       !!login &&
-      !!(await login.waitForSelector('#email', { state: 'visible', timeout: 8000 }).catch(() => null));
+      !!(await login
+        .waitForSelector('#login:not([hidden])', { state: 'visible', timeout: 8000 })
+        .catch(() => null));
     ok(form, `${nom} : « Se reconnecter » ouvre la connexion de l’extension dans un onglet`);
     await ctx.unrouteAll({ behavior: 'wait' });
     if (form) {
