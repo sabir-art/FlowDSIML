@@ -414,11 +414,22 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
       return r.fallback();
     });
     await p.goto(`${APP}/#/center`);
-    await p.brut.waitForSelector('.cfg14[data-skeleton]');
+    await jusqua(() => lectures.length > 0);
+    await p.pause(600);
     ok(
-      (await p.locator('main').getByRole('textbox').count()) === 0 &&
+      (await p.locator('.cfg14[data-skeleton]').count()) === 1 &&
+        (await p.locator('main').getByRole('textbox').count()) === 0 &&
         (await p.locator('main').getAttribute('aria-busy')) === 'true',
       'réglages en cours de lecture : squelette, aucun champ à remplir',
+    );
+    // Adresse tapée avant la lecture, si un champ s'y prête : l'enregistrement automatique (500 ms) partait avec un
+    // brouillon vide. Le vrai reste intact
+    const adresse = p.getByLabel('Adresse de la page');
+    if (await adresse.count()) await adresse.pressSequentially('centre-fictif');
+    await p.pause(1500);
+    ok(
+      JSON.stringify(state.tables.training_centers[0].draft) === JSON.stringify(avant),
+      `adresse tapée pendant la lecture : le vrai brouillon reste intact (${JSON.stringify(state.tables.training_centers[0].draft).slice(0, 80)})`,
     );
     lectures.shift()();
     const couleur = p.locator('#c-brand');
