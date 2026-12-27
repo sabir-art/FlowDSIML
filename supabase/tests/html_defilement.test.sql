@@ -5,7 +5,7 @@ select plan(11);
 
 select is(private.html_scroll('{"scroll":{"x":0,"y":900}}'), '{"x":0,"y":900}'::jsonb, 'hauteur gardée');
 select is(private.html_scroll('{"scroll":{"x":12.6,"y":-4}}'), '{"x":13,"y":0}'::jsonb, 'entiers, jamais négatifs');
-select is(private.html_scroll('{"scroll":{"x":0,"y":1e300}}'), '{"x":0,"y":1000000}'::jsonb, 'valeur bornée');
+select is(private.html_scroll('{"scroll":{"x":0,"y":1e300}}'), '{"x":0,"y":9999999}'::jsonb, 'valeur bornée');
 select is(private.html_scroll('{"scroll":{"x":0,"y":0}}'), null, 'page en haut à gauche : rien');
 select is(private.html_scroll('{"scroll":{"x":"a","y":null}}'), null, 'valeur mal formée : rien, sans erreur');
 select is(private.html_scroll('{"scroll":"900"}'), null, 'pas un objet : rien');

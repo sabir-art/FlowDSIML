@@ -6,8 +6,8 @@
 create or replace function private.html_scroll(p_meta jsonb)
 returns jsonb language sql immutable set search_path = '' as $$
   with v as (
-    select case when jsonb_typeof(p_meta -> 'scroll' -> 'x') = 'number' then least(greatest(round((p_meta -> 'scroll' ->> 'x')::numeric), 0), 1000000)::int else 0 end as x,
-           case when jsonb_typeof(p_meta -> 'scroll' -> 'y') = 'number' then least(greatest(round((p_meta -> 'scroll' ->> 'y')::numeric), 0), 1000000)::int else 0 end as y
+    select case when jsonb_typeof(p_meta -> 'scroll' -> 'x') = 'number' then least(greatest(round((p_meta -> 'scroll' ->> 'x')::numeric), 0), 9999999)::int else 0 end as x,
+           case when jsonb_typeof(p_meta -> 'scroll' -> 'y') = 'number' then least(greatest(round((p_meta -> 'scroll' ->> 'y')::numeric), 0), 9999999)::int else 0 end as y
   )
   select case when v.x > 0 or v.y > 0 then jsonb_build_object('x', v.x, 'y', v.y) end from v
 $$;

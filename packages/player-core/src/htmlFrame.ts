@@ -747,7 +747,7 @@ export const FRAME_RUNTIME = `(function () {
   // Page entière : même règle, à la position de la capture (message « init »). Une page vivante passe par liveScroll.ts
   var at = { x: 0, y: 0 }, stopPage = null;
   function openAt(p) {
-    var n = function (v) { return typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(1000000, Math.round(v))) : 0; };
+    var n = function (v) { return typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(9999999, Math.round(v))) : 0; };
     at = p ? { x: n(p.x), y: n(p.y) } : { x: 0, y: 0 };
     if (!live && (at.x || at.y)) putScroll(document.scrollingElement || document.documentElement, { top: at.y, left: at.x });
   }

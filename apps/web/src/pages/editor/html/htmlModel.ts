@@ -14,7 +14,7 @@ export function asOps(v: Json | null | undefined): HtmlOp[] {
 export function scrollOf(meta: Json | null | undefined): { x: number; y: number } | null {
   const v = (meta as { scroll?: { x?: unknown; y?: unknown } } | null | undefined)?.scroll;
   const px = (n: unknown) =>
-    typeof n === 'number' && Number.isFinite(n) ? Math.max(0, Math.min(1_000_000, Math.round(n))) : 0;
+    typeof n === 'number' && Number.isFinite(n) ? Math.max(0, Math.min(9_999_999, Math.round(n))) : 0;
   const at = { x: px(v?.x), y: px(v?.y) };
   return at.x || at.y ? at : null;
 }
