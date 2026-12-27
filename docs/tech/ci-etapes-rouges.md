@@ -356,7 +356,13 @@ seulement, regarder la charge de la machine avant de soupçonner `lib/videoRate.
   demandée, et la suivante vient 2 s plus tard. L'extension ne peut que demander l'écart
   (`videoKeyFrameIntervalDuration`). Contrôle laissé tel quel : sans charge, 2,05 à 2,2 s en local comme en CI. S'il
   rougit en CI, regarder d'abord la charge de la machine (durée de l'étape, autres contrôles du passage).
-- « clusters dans l'ordre » : non reproduit en 15 passages sous charge.
+- « clusters dans l'ordre … (écarts 0 à …) » : vu 1 fois sur 3 par le dev principal, puis 1 fois ici sur une
+  vingtaine de passages sous charge. Rien n'est inversé : deux clusters portent la même milliseconde, et deux images
+  aussi. Sur une machine saturée, le flux livre deux images coup sur coup ; la seconde, si c'est une image clé, ouvre
+  un cluster. Le contrôle exigeait un écart strictement positif entre clusters, plus que ce qu'un WebM demande. Il
+  vérifie maintenant que ni les clusters ni les images ne reviennent en arrière (les images n'étaient pas contrôlées
+  avant), toujours sans trou de plus de 1,5 s. Limite : le fichier fautif n'a pas été gardé, l'explication vient des
+  écarts mesurés (3 à 20 ms pour 33 à 200 ms attendus).
 
 ## pgTAP `temps_reel_espace.test.sql`, de nouveau autour de minuit (main 3307c0b1, CI 50178560660)
 

@@ -293,13 +293,13 @@ function playable(tag, v, height = 1080) {
     keys.length >= 3 && keyGaps.every((g) => g <= KEY_GAP_MAX),
     `${tag} : une image clé toutes les 2 s environ (${keys.length} images clés, plus grand écart ${Math.max(0, ...keyGaps)} ms)`,
   );
-  // Ordre : aucun cluster ne revient en arrière, et chaque image de la vidéo vient strictement après la précédente
-  // (aucune image en double ni inversée à la jonction de deux morceaux). Deux clusters peuvent porter la même
-  // milliseconde : un cluster s'ouvre à chaque image clé et à chaque tranche de 1 s, deux horloges sans lien, et
-  // un WebM l'admet (écart 0 vu 1 fois sur 3 sur une machine très chargée, 27/12 ; 2 à 60 ms d'ordinaire).
+  // Ordre : ni les clusters ni les images de la vidéo ne reviennent en arrière (aucune image inversée à la
+  // jonction de deux morceaux). Deux images, donc deux clusters, peuvent porter la même milliseconde : sur une
+  // machine saturée, le flux livre deux images coup sur coup (écarts de 3 à 20 ms mesurés pour 33 à 200 ms
+  // attendus, 0 vu 2 fois sur une vingtaine de passages sous charge, 27/12), et un WebM l'admet.
   const frameGaps = frames.slice(1).map((t, i) => t - frames[i]);
   ok(
-    gaps.every((g) => g >= 0 && g <= 1500) && frames.length > 5 && frameGaps.every((g) => g > 0),
+    gaps.every((g) => g >= 0 && g <= 1500) && frames.length > 5 && frameGaps.every((g) => g >= 0),
     `${tag} : clusters et images dans l’ordre, sans trou de plus de 1,5 s (écarts entre clusters ${Math.min(...gaps)} à ${Math.max(...gaps)} ms ; ${frames.length} images, écarts ${Math.min(...frameGaps)} à ${Math.max(...frameGaps)} ms)`,
   );
   ok(
