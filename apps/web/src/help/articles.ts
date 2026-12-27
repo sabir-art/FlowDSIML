@@ -85,8 +85,8 @@ export function pageFor(pathname: string, editorTab?: string | null): HelpPage |
   return null;
 }
 
-/** Texte comparable : minuscules, sans accents (un caractère d'origine → un fragment). */
-const fold = (c: string) => c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+/** Texte comparable : minuscules, sans accents, trait d'union insécable compris (un caractère d'origine → un fragment). */
+const fold = (c: string) => (c === '\u2011' ? '-' : c).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 export const normalize = (s: string) => Array.from(s, fold).join('');
 export const termsOf = (q: string) =>
   normalize(q)

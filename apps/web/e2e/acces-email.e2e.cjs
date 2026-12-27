@@ -128,7 +128,7 @@ function published() {
     await page.goto(`${PUBLIC_PLAYER}/#/d/${DEMO}`);
     await page.getByRole('heading', { name: 'Accès sur invitation' }).waitFor();
     ok(true, 'L11-09 : écran « Accès sur invitation »');
-    await page.getByLabel('Adresse e-mail').fill('inconnu@nord.example');
+    await page.getByLabel('Adresse e\u2011mail').fill('inconnu@nord.example');
     await page.getByRole('button', { name: 'Recevoir mon lien d’accès' }).click();
     await page.getByRole('heading', { name: 'Vérifiez votre boîte mail' }).waitFor();
     ok(
@@ -141,7 +141,10 @@ function published() {
     );
     ok((await axe(page, 'body')).length === 0, 'L11-10 : axe sans violation');
     await page.getByRole('button', { name: 'Changer d’adresse' }).click();
-    ok(await page.getByLabel('Adresse e-mail').isVisible(), '« Changer d’adresse » revient au formulaire');
+    ok(
+      await page.getByLabel('Adresse e\u2011mail').isVisible(),
+      '« Changer d’adresse » revient au formulaire',
+    );
     await page.context().close();
   }
   {
@@ -176,7 +179,7 @@ function published() {
     ok(!page.url().includes('error_code'), 'L11-13 : lien expiré, adresse nettoyée');
     await page.getByRole('button', { name: 'Recevoir un nouveau lien' }).click();
     ok(
-      await page.getByLabel('Adresse e-mail').isVisible(),
+      await page.getByLabel('Adresse e\u2011mail').isVisible(),
       'L11-13 : « Recevoir un nouveau lien » ouvre le formulaire',
     );
     await page.context().close();
@@ -222,14 +225,14 @@ function published() {
       'L11-11 : domaines autorisés affichés',
     );
     const n = state.accessEmails.length;
-    await page.getByLabel('Adresse e-mail professionnelle').fill('lea@ailleurs.example');
+    await page.getByLabel('Adresse e\u2011mail professionnelle').fill('lea@ailleurs.example');
     await page.getByRole('button', { name: 'Recevoir mon lien d’accès' }).click();
     ok(
       (await page.getByRole('alert').textContent()).includes('n’appartient pas à un domaine autorisé') &&
         state.accessEmails.length === n,
       'L11-11 : domaine refusé, aucune demande envoyée',
     );
-    await page.getByLabel('Adresse e-mail professionnelle').fill('lea@mission-locale.example');
+    await page.getByLabel('Adresse e\u2011mail professionnelle').fill('lea@mission-locale.example');
     await page.getByRole('button', { name: 'Recevoir mon lien d’accès' }).click();
     await page.getByRole('heading', { name: 'Vérifiez votre boîte mail' }).waitFor();
     ok(state.accessEmails.at(-1)?.email === 'lea@mission-locale.example', 'domaine autorisé : lien demandé');

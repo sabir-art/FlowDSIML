@@ -638,7 +638,7 @@
       "article": "creer-demo-extension",
       "titre": "Créer une démo avec l’extension · Vérifier avant l’envoi",
       "section": "Démos",
-      "texte": "Rien n’est envoyé pendant la capture. À la fin, l’écran de vérification montre les données personnelles repérées (noms, téléphones, adresses e-mail…). Elles sont masquées dans l’image avant l’envoi. Vous pouvez décocher un faux positif ou ajouter une zone.",
+      "texte": "Rien n’est envoyé pendant la capture. À la fin, l’écran de vérification montre les données personnelles repérées (noms, téléphones, adresses e‑mail…). Elles sont masquées dans l’image avant l’envoi. Vous pouvez décocher un faux positif ou ajouter une zone.",
       "mots": [
         "adresses",
         "ajouter",
@@ -702,9 +702,9 @@
     {
       "id": "diffuser-intranet#0",
       "article": "diffuser-intranet",
-      "titre": "Diffuser sur un intranet ou par e-mail",
+      "titre": "Diffuser sur un intranet ou par e‑mail",
       "section": "Diffusion",
-      "texte": "Le menu ⋯ Diffuser propose plusieurs canaux :\n- Intranet : un code à coller dans une page de votre intranet ;\n- Widget : un bouton d’aide qui ouvre la démo ;\n- E-mail : un lien et une image à insérer dans un message.\nTous les canaux utilisent la version publiée. Republiez pour mettre à jour la démo partout.",
+      "texte": "Le menu ⋯ Diffuser propose plusieurs canaux :\n- Intranet : un code à coller dans une page de votre intranet ;\n- Widget : un bouton d’aide qui ouvre la démo ;\n- E‑mail : un lien et une image à insérer dans un message.\nTous les canaux utilisent la version publiée. Republiez pour mettre à jour la démo partout.",
       "mots": [
         "aide",
         "bouton",
@@ -830,7 +830,7 @@
       "article": "flouter-donnees",
       "titre": "Masquer les données personnelles",
       "section": "Données",
-      "texte": "TutoClick repère les données personnelles possibles au moment de la capture : noms, téléphones, adresses e-mail, numéros de sécurité sociale, dates de naissance et adresses.",
+      "texte": "TutoClick repère les données personnelles possibles au moment de la capture : noms, téléphones, adresses e‑mail, numéros de sécurité sociale, dates de naissance et adresses.",
       "mots": [
         "adresses",
         "capture",
@@ -1091,7 +1091,7 @@
       "article": "lire-statistiques",
       "titre": "Lire les statistiques · Leads",
       "section": "Analytics",
-      "texte": "L’onglet Leads liste les personnes qui ont rempli un formulaire. Pour retrouver quelqu’un, saisissez une partie de son adresse dans Rechercher un e-mail. Exporter crée un fichier CSV avec les leads de votre recherche.",
+      "texte": "L’onglet Leads liste les personnes qui ont rempli un formulaire. Pour retrouver quelqu’un, saisissez une partie de son adresse dans Rechercher un e‑mail. Exporter crée un fichier CSV avec les leads de votre recherche.",
       "mots": [
         "adresse",
         "avec",
@@ -1123,7 +1123,7 @@
       "article": "membres-roles",
       "titre": "Membres et rôles",
       "section": "Paramètres",
-      "texte": "- Lecteur : consulte les démos et les analytics.\n- Éditeur : crée des démos, et les publie si les règles de l’espace le permettent.\n- Admin : gère aussi les membres et l’espace.\n- Propriétaire : tous les droits. Un espace a un seul propriétaire.\nInvitez un membre depuis Paramètres Équipe. L’invitation est valable pour l’adresse e-mail indiquée.",
+      "texte": "- Lecteur : consulte les démos et les analytics.\n- Éditeur : crée des démos, et les publie si les règles de l’espace le permettent.\n- Admin : gère aussi les membres et l’espace.\n- Propriétaire : tous les droits. Un espace a un seul propriétaire.\nInvitez un membre depuis Paramètres Équipe. L’invitation est valable pour l’adresse e‑mail indiquée.",
       "mots": [
         "admin",
         "adresse",

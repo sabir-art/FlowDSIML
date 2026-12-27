@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PDF, planDemoPdf } from './layout';
+import { DEFAULT_PDF, planCertificate, planDemoPdf, type Page } from './layout';
 import type { ExportDemo } from './model';
 import { pdfkitMeasure, renderTaggedPdf, type PdfKitCtor, type TaggedFontFiles } from './pdfTagged';
 
@@ -65,5 +65,102 @@ describe('renderTaggedPdf (L35)', () => {
     expect(raw).toMatch(/\/Artifact/);
     expect(raw).toMatch(/pdfuaid:part/);
     expect((raw.match(/\/S \/Figure/g) ?? []).length).toBe(5);
+  });
+});
+
+// ===== Tableaux (ATT-T) : structure relue dans le fichier, comme un lecteur d'écran =====
+interface Node {
+  type: string;
+  scope?: string;
+  text: string;
+  kids: Node[];
+}
+/** Arbre de structure d'un PDF non compressé. Le texte d'un élément : nombre de zones de contenu qu'il marque. */
+function tree(raw: string): Node {
+  const objs = new Map([...raw.matchAll(/^(\d+) 0 obj\n([\s\S]*?)\nendobj/gm)].map((m) => [m[1]!, m[2]!]));
+  const read = (id: string): Node => {
+    const o = objs.get(id)!;
+    const k = /\/K \[([^\]]*)\]/.exec(o)?.[1] ?? '';
+    const refs = [...k.replace(/<<[\s\S]*?>>/g, '•').matchAll(/(\d+) 0 R/g)].map((m) => m[1]!);
+    return {
+      type: /\/S \/(\w+)/.exec(o)![1]!,
+      scope: /\/O \/Table\s*\/Scope \/(\w+)/.exec(o)?.[1],
+      text: k,
+      kids: refs.map(read),
+    };
+  };
+  const doc = [...objs].find(([, o]) => /\/S \/Document\b/.test(o))!;
+  return read(doc[0]);
+}
+const all = (n: Node, type: string): Node[] => [
+  ...(n.type === type ? [n] : []),
+  ...n.kids.flatMap((k) => all(k, type)),
+];
+const render = async (pages: Page[]) =>
+  Buffer.from(
+    await renderTaggedPdf(PDFDocument, pages, {
+      fonts,
+      orientation: 'portrait',
+      title: 'Document fictif',
+      lang: 'fr-FR',
+      author: 'Mission Locale Exemple',
+      compress: false,
+    }),
+  ).toString('latin1');
+const shape = (table: Node) =>
+  table.kids.map(
+    (tr) => `${tr.type}: ${tr.kids.map((c) => c.type + (c.scope ? `(${c.scope})` : '')).join(' ')}`,
+  );
+
+describe('tableaux des PDF', () => {
+  const m = pdfkitMeasure(PDFDocument, fonts);
+  const certificate = (n: number) =>
+    planCertificate(
+      {
+        workspace: 'Mission Locale Exemple',
+        learner: 'Alex Martin',
+        path: 'Logiciel métier',
+        modules: Array.from({ length: n }, (_, i) => ({
+          title: `Module fictif ${i + 1}`,
+          best: i ? 90 : null,
+        })),
+        validatedAt: null,
+        generatedAt: '2026-11-18T09:00:00Z',
+        certificateId: '000042',
+      },
+      m,
+    );
+
+  it('attestation : en-têtes de colonne avec leur portée, une ligne par module', async () => {
+    const doc = tree(await render(certificate(3)));
+    const tables = all(doc, 'Table');
+    expect(tables).toHaveLength(1);
+    expect(shape(tables[0]!)).toEqual([
+      'TR: TH(Column) TH(Column) TH(Column)',
+      ...Array(3).fill('TR: TD TD TD'),
+    ]);
+    // Chaque cellule porte son texte
+    expect([...all(doc, 'TH'), ...all(doc, 'TD')].every((c) => /\d/.test(c.text))).toBe(true);
+  });
+
+  it('attestation sur 2 pages : un seul tableau, en-tête répété non lu', async () => {
+    const pages = certificate(40);
+    expect(pages.length).toBeGreaterThan(1);
+    const doc = tree(await render(pages));
+    expect(all(doc, 'Table')).toHaveLength(1);
+    expect(all(doc, 'TH')).toHaveLength(3);
+    expect(all(doc, 'TR')).toHaveLength(41);
+    expect(all(doc, 'Sect')).toHaveLength(pages.length);
+    expect(all(doc, 'H1')).toHaveLength(1);
+  });
+
+  it('couverture d’une démo : libellés en en-têtes de ligne', async () => {
+    const doc = tree(await render(planDemoPdf(demo(3), { ...DEFAULT_PDF, images: false }, m)));
+    expect(all(doc, 'Table').map(shape)).toEqual([Array(3).fill('TR: TH(Row) TD')]);
+    // Sommaire : une entrée par étape, titre et page
+    expect(all(doc, 'TOC')).toHaveLength(1);
+    expect(all(doc, 'TOC')[0]!.kids.map((k) => `${k.type}: ${k.kids.map((c) => c.type).join(' ')}`)).toEqual(
+      Array(3).fill('TOCI: P P'),
+    );
   });
 });

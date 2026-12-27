@@ -9,7 +9,7 @@ summary: Lecteur, Éditeur, Admin, Propriétaire
 - **Admin** : gère aussi les membres et l’espace.
 - **Propriétaire** : tous les droits. Un espace a un seul propriétaire.
 
-Invitez un membre depuis **Paramètres > Équipe**. L’invitation est valable pour l’adresse e-mail indiquée.
+Invitez un membre depuis **Paramètres > Équipe**. L’invitation est valable pour l’adresse e‑mail indiquée.
 
 ## Transférer la propriété
 

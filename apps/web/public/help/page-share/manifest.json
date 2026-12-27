@@ -38,7 +38,7 @@
           "w": 0.14930555555555555,
           "h": 0.05333333333333334,
           "title": "Le lien",
-          "body": "Copiez le lien de la démo, ou envoyez-le par e-mail.",
+          "body": "Copiez le lien de la démo, ou envoyez-le par e‑mail.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -73,7 +73,7 @@
           "w": 0.14930555555555555,
           "h": 0.05333333333333334,
           "title": "",
-          "body": "Protégez la démo par mot de passe, par expiration ou par domaine e-mail.",
+          "body": "Protégez la démo par mot de passe, par expiration ou par domaine e‑mail.",
           "placement": "auto",
           "action": {
             "type": "next"
