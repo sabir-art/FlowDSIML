@@ -2,7 +2,7 @@
 
 27/12/2026 · UX · demandé par le chef. Le propriétaire reçoit directement la 0.4.28 (décision du chef, 27/12), qui remplace la 0.4.27. Elle contient la 0.4.25, la 0.4.26, le retrait de l'ancien envoi automatique, le correctif du bouton d'envoi et une copie plus rapide des pages interactives. Ces textes remplacent ceux du README §2 (21 novembre). Le chef les relit, puis les reporte dans la fiche.
 
-Vérifiés sur l'extension 0.4.28, `050250e97` (branche `claude/dev-extension`), validée par l'UX. Les textes de la 0.4.26 (`aa046948d`) ne changent pas.
+Vérifiés sur l'extension 0.4.28, `81811a6ce` (branche `claude/dev-extension`), validée par l'UX. Les textes de la 0.4.26 (`aa046948d`) ne changent pas.
 
 ## 1. Ce qui change par rapport à la fiche actuelle
 
