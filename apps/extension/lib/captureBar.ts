@@ -68,6 +68,11 @@ export const BAR_CSS = `
   .bar.fit-3 .pill{display:none}
   /* En pause, « En pause » reste affiché : c'est lui qui dit l'état quand la phrase est masquée */
   .bar.fit-2:not(.is-paused) .nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  /* 0.4.26 : quand le nom du mode n'a plus la place, son icône le remplace (jamais de nom coupé) ; le nom
+     reste le nom accessible de la barre et l'infobulle de l'état */
+  .bar .nmi{display:none}
+  .bar.fit-2:not(.is-paused) .nmi{display:inline-flex}
+  .bar .nmi svg{width:16px;height:16px}
   /* Une seule puce à la fois. Elle s'étend jusqu'à 280 px quand la barre a de la place et se coupe par « … »
      au-delà ; 200 px lui sont gardés avant que la barre se replie (recettes l60-lot-d et lot 10) */
   .bar .chip{max-width:280px;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
@@ -229,7 +234,8 @@ export type Bar = {
   setCount(text: string): void;
   setPaused(paused: boolean): void;
   /** Nom du mode affiché ; `label` remplace aussi le nom accessible de la barre (« Sandbox en cours »). */
-  setName(name: string, label?: string): void;
+  /** `icon` (0.4.26) : icône du mode, à la place de son nom quand la barre manque de place ; null : aucune. */
+  setName(name: string, label?: string, icon?: IconNode | null): void;
   /** L60 §3 : Terminer, la barre devient le panneau d'envoi (« Envoi des étapes… 5 / 8 »). */
   sending(done: number, total: number): void;
   readonly paused: boolean;
@@ -246,6 +252,8 @@ export function wireBar(
   root: ShadowRoot,
   o: {
     name: string;
+    /** 0.4.26 : icône du mode, affichée à la place de son nom quand la barre manque de place. */
+    icon?: IconNode;
     mover: HTMLElement;
     onPause: (key?: boolean) => Promise<boolean>;
     onStop: () => void;
@@ -257,6 +265,16 @@ export function wireBar(
   const $ = <T extends Element>(q: string) => root.querySelector(q) as T;
   const bar = $<HTMLElement>('.bar');
   const nm = $<HTMLElement>('.nm');
+  // 0.4.26 : icône du mode à côté de son nom (visible seulement quand le nom est replié), nom en infobulle
+  const nmi = document.createElement('span');
+  nmi.className = 'nmi';
+  nmi.setAttribute('aria-hidden', 'true');
+  nm.after(nmi);
+  const paintName = (n: string, icon?: IconNode | null) => {
+    (nm.parentElement as HTMLElement).title = n;
+    if (icon !== undefined) nmi.replaceChildren(...(icon ? [barIcon(icon)] : []));
+  };
+  paintName(o.name, o.icon ?? null);
   const pill = $<HTMLElement>('.pill');
   const mid = $<HTMLElement>('.mid');
   const pz = $<HTMLElement>('.pz');
@@ -375,8 +393,9 @@ export function wireBar(
       puckLabel();
     },
     setPaused,
-    setName: (n, label) => {
+    setName: (n, label, icon) => {
       name = n;
+      paintName(n, icon);
       if (!paused) nm.textContent = n;
       if (label) bar.setAttribute('aria-label', label);
     },

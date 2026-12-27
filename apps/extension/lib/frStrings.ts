@@ -490,11 +490,12 @@ export const fr = {
   typeHtmlHelp: 'Page reproduite et modifiable',
   htmlHelp:
     'Chaque page visitée après un clic est copiée avec ses scripts : champs vidés, données personnelles remplacées. Pour une application à page unique, utilisez «\u00a0Capturer cette page\u00a0».',
-  startHtml: 'Démarrer la capture HTML',
+  startHtml: 'Démarrer la capture',
   // EXT-CONNECT : capture demandée depuis un Sandbox de l'app
   attachNote: 'Page demandée depuis le Sandbox\u00a0: elle y sera ajoutée après vérification.',
   hrAttach: 'Ces pages seront ajoutées au Sandbox d’où vous avez lancé la capture.',
-  htmlBar: 'Capture HTML en cours',
+  // 0.4.26 : le mode s'appelle « Page interactive »
+  htmlBar: 'Capture en cours · Page interactive',
   htmlCapturePage: 'Capturer cette page',
   htmlShortcutCapture: 'Capturer cette page\u202f: Alt + Maj + M',
   htmlPagesOne: '{{n}} page',
@@ -520,7 +521,7 @@ export const fr = {
   htmlCaptured: 'Page capturée',
   htmlTooBig: 'Page trop lourde (plus de 10\u00a0Mo)\u202f: non capturée.',
   htmlFailed: 'La capture de cette page a échoué.',
-  hrTitle: 'Vérification de la capture HTML',
+  hrTitle: 'Vérification de la page interactive',
   hrPages: 'Pages capturées',
   hrHelp:
     'Pages protégées : champs vidés, données personnelles remplacées par «\u00a0Xxxxxx\u00a0» et masquées. Rien n’est envoyé avant «\u00a0Envoyer\u00a0».',
@@ -554,7 +555,7 @@ export const fr = {
   sendingSteps: 'Envoi des étapes… {{done}} / {{total}}',
   sendingHelp: 'La démo s’ouvre dans TutoClick dès que c’est prêt. Vous pouvez fermer cet onglet.',
   barClicks: 'Captures',
-  barHtml: 'HTML',
+  barHtml: 'Page interactive',
   barSandbox: 'Sandbox',
   barVideo: 'Vidéo',
   barSteps_one: '{{n}} étape',
@@ -637,13 +638,14 @@ export const fr = {
   whatCapture: 'Que voulez-vous capturer ?',
   onPage: 'Sur {{title}} · {{host}}',
   mClicks: 'Captures d’écran',
-  mClicksD: 'Une image à chaque clic',
-  mHtml: 'HTML',
-  mHtmlD: 'La page rejouée, nette partout',
+  // 0.4.26 (spec extension-0425-nouvel-utilisateur, P2-7 et P2-10) : chaque sous-titre dit quand choisir le mode
+  mClicksD: 'Une image à chaque clic. Le plus simple pour un tutoriel pas à pas.',
+  mHtml: 'Page interactive',
+  mHtmlD: 'La vraie page, nette et cliquable. Pour montrer un écran dans le détail.',
   mVideo: 'Vidéo',
-  mVideoD: 'L’onglet filmé, avec votre voix',
+  mVideoD: 'L’onglet filmé, avec votre voix. Pour une démonstration commentée.',
   mSandbox: 'Sandbox',
-  mSandboxD: 'Des pages libres à explorer',
+  mSandboxD: 'Des pages à explorer librement, sans parcours imposé. Pour faire essayer le logiciel.',
   enterKey: 'Entrée',
   // Retours 0.3.3 §2 : vue du mode (nom accessible d’un mode, aides sans le nom du mode)
   modeLabel: '{{mode}}, {{desc}}',
@@ -670,7 +672,7 @@ export const fr = {
   frameHelpShort: 'Cadre au démarrage, modifiable dans la barre.',
   segCurrent: 'Actuelle',
   segMobile: 'Mobile',
-  followHelp: 'Captures et HTML.',
+  followHelp: 'Captures d’écran et pages interactives.',
   micLabel: 'Micro',
   micHelp: 'Vidéo. Se coupe aussi dans la barre.',
   // VIDEO-ZOOM-01 §2
@@ -698,7 +700,7 @@ export const fr = {
   offDomain: 'Non autorisé sur {{domain}}',
   noticeOk: 'Compris',
   noticeStart: 'J’ai compris, démarrer la capture',
-  noticeTitle: 'Avant votre première capture HTML',
+  noticeTitle: 'Avant votre première page interactive',
   htmlNotice:
     'Capturez uniquement des logiciels que vous êtes autorisé à reproduire. Certaines structures interdisent la copie HTML de leurs écrans\u202f: utilisez alors des captures d’écran.',
   secGroup: 'Analyse de sécurité',

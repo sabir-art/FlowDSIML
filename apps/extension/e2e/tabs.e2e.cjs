@@ -46,7 +46,7 @@ const log = async () => (await fetch(`${MOCK}/__log`)).json();
 
   // ===== Popup (L25-01, L60 §1 : réglages de capture) =====
   const cards = (await ui.modes(popup)).map((o) => o.name);
-  ok(cards[1] === 'HTML', 'la capture HTML est le 2e mode');
+  ok(cards[1] === 'Page interactive', '« Page interactive » est le 2e mode');
   await ui.openPrefs(popup);
   ok(!(await ui.isOn(popup, 'follow')), '« Suivre les nouveaux onglets » désactivé par défaut');
   ok(
@@ -58,7 +58,7 @@ const log = async () => (await fetch(`${MOCK}/__log`)).json();
     'aide de la taille de l’onglet',
   );
   ok(
-    (await popup.textContent('#follow-h')) === 'Captures et HTML.' &&
+    (await popup.textContent('#follow-h')) === 'Captures d’écran et pages interactives.' &&
       /^Vidéo\./.test(await popup.textContent('#mic-h')),
     'chaque réglage dit le mode auquel il s’applique',
   );

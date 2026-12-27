@@ -5035,3 +5035,18 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   et le retour après connexion sont du ressort de l'app.
 - Décidé seul : la dernière démo envoyée est gardée pour le compte qui l'a envoyée (`fd.lastSent`, avec son
   identifiant de compte) : un autre compte sur le même navigateur ne voit pas l'encart.
+
+## Extension 0.4.26 : « Page interactive » (27/12, fin de la spec UX `extension-0425-nouvel-utilisateur.md`)
+
+- Le mode « HTML » devient « Page interactive » dans le popup, la barre, l'encart du premier démarrage, les réglages
+  et la vérification ; les sous-titres des quatre modes disent quand les choisir. Textes de l'UX.
+- Décidé seul : dans le popup, le sous-titre d'un mode passe à la ligne au lieu d'être coupé par « … » (coupé, il
+  perdait justement « quand choisir »). À 400 px de haut, l'accueil montre deux modes avant de défiler.
+- Vérification HTML : « Réponses du site », « Formulaires », « Contenus d'autres sites » et « Liens vers d'autres
+  sites » sont repliés derrière « Détails techniques » (replié à chaque ouverture, accord de l'UX). La ligne
+  au-dessus compte les liens que l'on peut garder et les contenus d'autres sites que l'on peut garder, non gardés.
+- Barre de capture : le nom « Page interactive » est plus long que « HTML ». Décidé seul : quand la barre replie le
+  nom du mode (niveau fit-2), son icône le remplace (code, ou la boîte du Sandbox), et le nom reste en infobulle et
+  dans le nom accessible. Constat sans changement : la phrase « Chaque nouvel écran devient une étape » était déjà
+  masquée au repos (la barre fait 720 px au plus), et sous 600 px la barre n'affiche ni nom ni icône, comme avant.
+- Les textes « HTML » qui ne sont plus affichés nulle part (`tHtml`, `typeHtml`, `hrGuided`) ne sont pas touchés.

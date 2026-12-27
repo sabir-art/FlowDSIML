@@ -983,6 +983,29 @@ function notAddedSection(): HTMLElement | null {
   );
 }
 
+// ---------- 0.4.26 : détails techniques ----------
+/** Cartes repliées derrière « Détails techniques » ; « Pages copiées » et « Données personnelles » restent visibles. */
+const TECH_GROUPS = new Set<GroupKey>(['responses', 'forms', 'frames', 'externalLinks']);
+/** Replié à chaque ouverture de la page. */
+let techOpen = false;
+/** Liens et contenus d'autres sites désactivés que la personne peut garder (leur bouton est dans les détails). */
+function renderTechNote() {
+  const note = document.getElementById('tech-note');
+  if (!note) return;
+  const off = (g: ReviewGroup, can: (it: HtmlRemovedItem) => boolean) =>
+    active().reduce((n, p) => n + itemsOf(p, g).filter((it) => can(it) && !kept.has(keyOf(p, it))).length, 0);
+  const links = off('externalLinks', (it) => linkKeepable(it));
+  const frames = off('frames', (it) => it.reason === 'widgetThirdParty');
+  const parts = [
+    links ? plural(s.techLinks_one, s.techLinks_other, links) : '',
+    frames ? plural(s.techFrames_one, s.techFrames_other, frames) : '',
+  ].filter(Boolean);
+  note.hidden = !parts.length;
+  if (!parts.length) return;
+  const what = parts.length === 2 ? fmt(s.techAnd, { a: parts[0]!, b: parts[1]! }) : parts[0]!;
+  note.textContent = fmt(links + frames === 1 ? s.techOff_one : s.techOff_other, { what });
+}
+
 /** Tout redessiner ; un groupe vide n'apparaît pas. */
 function renderAll() {
   renderSummary();
@@ -992,6 +1015,7 @@ function renderAll() {
     ? ['pages', 'pii', 'responses', 'forms', 'frames', 'externalLinks']
     : ['pages', ...REVIEW_GROUPS];
   const kids: HTMLElement[] = [];
+  const tech: HTMLElement[] = [];
   for (const g of order) {
     // La carte des données personnelles reste là pour dire les valeurs remplacées dans les données chargées
     if (!sizeOf(g) && !(g === 'pii' && dataReplaced() > 0)) continue;
@@ -1011,12 +1035,30 @@ function renderAll() {
       views.set(g, v);
     }
     renderGroup(v);
-    kids.push(v.root);
+    (TECH_GROUPS.has(g) ? tech : kids).push(v.root);
   }
   // Pages liées B : « Pages du site non ajoutées », juste après les pages
   const na = notAddedSection();
   if (na) kids.splice(kids.indexOf(views.get('pages')?.root as HTMLElement) + 1, 0, na);
+  // 0.4.26 (P2-7) : les cartes techniques sont repliées derrière « Détails techniques »
+  if (tech.length) {
+    const box = h('div', { class: 'groups tech', id: 'tech' }, ...tech);
+    box.hidden = !techOpen;
+    const toggle = h(
+      'button',
+      { type: 'button', class: 'bt tech-btn', 'aria-expanded': String(techOpen), 'aria-controls': 'tech' },
+      icon(ChevronDown),
+      s.techDetails,
+    );
+    toggle.addEventListener('click', () => {
+      techOpen = !techOpen;
+      box.hidden = !techOpen;
+      toggle.setAttribute('aria-expanded', String(techOpen));
+    });
+    kids.push(h('p', { class: 'mu tech-note', id: 'tech-note' }), toggle, box);
+  }
   $('groups').replaceChildren(...kids);
+  renderTechNote();
   syncLimit();
   $<HTMLButtonElement>('send').disabled =
     sent || waitingSpace || overLimit || !active().some((p) => !p.tooBig);
@@ -1027,6 +1069,7 @@ function refresh(g: GroupKey, key: string) {
   renderSummary();
   const v = views.get(g);
   if (v) renderGroup(v);
+  renderTechNote();
   focusKey(`act:${key}`);
 }
 
@@ -1175,6 +1218,8 @@ function renderKind() {
       return b;
     }),
   );
+  // 0.4.26 : une ligne d'aide sous le sélecteur, qui dit ce que fait le type choisi
+  $('kind-help').textContent = kind === 'sandbox' ? s.sandboxHelp : s.guidedHelp;
 }
 function pick(value: HtmlDemoKind) {
   kind = value;

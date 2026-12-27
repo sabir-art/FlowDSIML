@@ -77,8 +77,8 @@ const WS = '11111111-1111-1111-1111-111111111111';
   await rule({ mode: 'allowed', domains: [] });
   hc = await htmlCard();
   ok(
-    !hc.disabled && hc.help === 'La page rejouée, nette partout',
-    'L49 : autorisées, « HTML » et « Sandbox » actives',
+    !hc.disabled && hc.help === 'La vraie page, nette et cliquable. Pour montrer un écran dans le détail.',
+    'L49 : autorisées, « Page interactive » et « Sandbox » actives',
   );
   await shot(popup, 'l20-00-popup-html');
 
@@ -169,12 +169,12 @@ const WS = '11111111-1111-1111-1111-111111111111';
     };
   });
   ok(
-    bar.label === 'Capture HTML en cours' &&
+    bar.label === 'Capture en cours · Page interactive' &&
       bar.n === '1 page' &&
-      bar.name === 'HTML' &&
+      bar.name === 'Page interactive' &&
       bar.note === 'Chaque nouvel écran devient une étape' &&
       bar.add === 'Ajouter cette page',
-    `barre HTML (L60 §2) : « HTML », pastille « ${bar.n} », « Chaque nouvel écran devient une étape », « Ajouter cette page »`,
+    `barre (L60 §2, 0.4.26) : « Page interactive », pastille « ${bar.n} », « Chaque nouvel écran devient une étape », « Ajouter cette page »`,
   );
   // Même géométrie que les autres modes : 48 px, contrôles de 36 px sur le même centre
   const geo = await page.evaluate(() => {

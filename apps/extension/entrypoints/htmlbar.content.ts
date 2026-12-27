@@ -32,7 +32,7 @@ import {
   wireCard,
 } from '@/lib/captureBar';
 import { LINKED_CSS, wireLinked } from '@/lib/linkedPanel';
-import { CircleCheck, Info, LoaderCircle } from 'lucide';
+import { Box, CircleCheck, Code, Info, LoaderCircle } from 'lucide';
 
 /**
  * A8 (L20) : barre de la capture HTML. Chaque page est copiée (DOM assaini, données remplacées) au
@@ -140,6 +140,7 @@ export default defineContentScript({
     // L60 §2 : barre commune (état, pastille « 2 pages », Pause, Terminer, déplacement)
     const ui = wireBar(root, {
       name: s.barHtml,
+      icon: Code,
       mover: host,
       onPause: togglePause,
       onStop: () => void send({ type: 'fd:html-stop' }),
@@ -149,7 +150,7 @@ export default defineContentScript({
     let linked: ReturnType<typeof wireLinked> | null = null;
     void readPref<string | null>('fd.htmlKind').then((kind) => {
       if (kind !== 'sandbox') return;
-      ui.setName(s.barSandbox, s.barLabelSandbox);
+      ui.setName(s.barSandbox, s.barLabelSandbox, Box);
       const slot = $<HTMLSpanElement>('.mnote');
       slot.className = 'lk-slot';
       linked = wireLinked(root, {

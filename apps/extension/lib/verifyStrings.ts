@@ -7,7 +7,20 @@ const fr = {
   nameDefault: 'Capture du {{date}}',
   nameMissing: 'Donnez un titre à la démo.',
   type: 'Type',
-  guided: 'Démo HTML',
+  // 0.4.26 : « Démo HTML » devient « Page interactive », avec une ligne d'aide par type
+  guided: 'Page interactive',
+  guidedHelp: 'Page interactive\u00a0: le visiteur suit vos étapes.',
+  sandboxHelp: 'Sandbox\u00a0: le visiteur explore librement les pages capturées.',
+  // 0.4.26 (P2-7) : les cartes techniques sont repliées derrière ce bouton ; ce qui est désactivé et peut être
+  // gardé est dit au-dessus, pour que « Garder » ne soit pas caché sans le dire
+  techDetails: 'Détails techniques',
+  techLinks_one: '1 lien',
+  techLinks_other: '{{n}} liens',
+  techFrames_one: '1 contenu d’autres sites',
+  techFrames_other: '{{n}} contenus d’autres sites',
+  techOff_one: '{{what}} est désactivé. Vous pouvez le garder dans les détails techniques.',
+  techOff_other: '{{what}} sont désactivés. Vous pouvez les garder dans les détails techniques.',
+  techAnd: '{{a}} et {{b}}',
   sandbox: 'Sandbox',
   // Ajout à une démo existante (décision UX du 19/12) : le mot « Sandbox » ne s'affiche que pour un Sandbox
   titleSteps: 'Vérifier les étapes',
