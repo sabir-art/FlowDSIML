@@ -87,3 +87,11 @@ Ce point vaut pour les trois écrans de vérification qui ont des étapes : capt
 - **« Couverte » :** on regarde le point que la bulle désignerait, pas toute la cible. Si ce point est visible, par exemple le point du clic sur un très grand élément, la bulle n'est pas « à placer ».
 - **Opacité 0 :** elle ne suffit pas pour dire « invisible ». Si un élément visible occupe le point désigné (un habillage ou un libellé posé sous un bouton transparent, cas courant d'un import de fichier), la bulle désigne ce point, et l'étape n'est pas « à placer ».
 - **Cadre gardé :** une cible hors du cadre gardé (zone ou élément) est aussi « à placer ». Comme le cadre se change à la vérification, la pastille suit ce changement.
+
+## 8. Précisions convenues avec le dev principal (27/12)
+
+- **Pastille de la vignette :** « À placer » sur une ligne, avec `map-pin-off`. « Bulle à placer » ne tient pas dans 72 px. Le nom accessible garde « bulle à placer », et la ligne grise du canevas garde « Bulle à placer : … ».
+- **« Ce n’est pas une étape à clic » :** la bulle est au centre du canevas, avec « Suivant ». Si l'auteur change d'avis, l'outil Hotspot et un clic la posent.
+- **Réglage « Position » du panneau Bulle :** il reste visible, mais en `aria-disabled`, avec dessous la raison reliée par `aria-describedby` : « Sans effet tant que la bulle est au centre. ». Il redevient actif dès que la bulle est placée.
+- **Page interactive :** on place la bulle avec le geste du mode Flou, un clic sur un élément, ou Tab puis Entrée.
+- **Exports GIF, MP4 et PDF :** la bulle est dessinée au centre, sans cadre ni curseur.
