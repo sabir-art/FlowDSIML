@@ -52,6 +52,7 @@ import { Menu, type MenuItem } from '../../components/Menu';
 import { asSettings, asStepOptions, type HotspotRow, type StepRow } from './types';
 import { StepsImportDialog } from './steps-import/StepsImportDialog';
 import { downloadCapture } from './captureDownload';
+import { DeletedStepsLink } from './history/DeletedStepsLink';
 import { useStepCover } from './stepCover';
 import { isHidden } from './hiddenSteps';
 import { useHideStep } from './useHideStep';
@@ -91,7 +92,10 @@ export function StepList({
   capture,
   arrived = [],
   headerMenu = false,
+  onDeleted,
 }: {
+  /** AG3-6 : « Étapes supprimées », ouvre l'Historique filtré. */
+  onDeleted?: () => void;
   /** INSPECTOR-01 v1.1 : menu ⋯ de l'étape courante dans l'en-tête du panneau Étape (mêmes actions). */
   headerMenu?: boolean;
   /** L60 §3 : étapes arrivées de l'extension, « Nouvelle » jusqu'à leur première modification. */
@@ -904,6 +908,7 @@ export function StepList({
           );
         })}
       </ol>
+      {onDeleted && !collapsed && !readOnly && <DeletedStepsLink editor={editor} onOpen={onDeleted} />}
       {/* REV-08 : le quiz (après la dernière étape) est visible dans le rail et s'ouvre en un clic */}
       {/* L38-6 : toujours présent pour un éditeur : « Ajouter un quiz », ou questions et seuil */}
       {editor.demo && (editor.questions.length > 0 || !readOnly) && (

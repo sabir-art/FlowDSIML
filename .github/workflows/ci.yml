@@ -590,6 +590,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/page-entiere-masques.e2e.cjs | tee /tmp/e2e-page-entiere.log
           ! grep '^NOT OK' /tmp/e2e-page-entiere.log
+      - name: 'Corbeille de la démo : étape supprimée à la main, Historique, « Encore en ligne », délai de 30 jours (AG3-6)'
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/corbeille-etapes.e2e.cjs | tee /tmp/e2e-corbeille-etapes.log
+          ! grep '^NOT OK' /tmp/e2e-corbeille-etapes.log
       - name: 'Masquer une étape : menu, raccourci, dernière étape visible, bilan de Publier, aperçu et lecteur (P2-3)'
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: |

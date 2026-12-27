@@ -29,7 +29,14 @@ function when(iso: string, lang: string, now = new Date()) {
   };
 }
 
-export function PublishDiffBox({ diff }: { diff: PublishDiff | 'loading' }) {
+export function PublishDiffBox({
+  diff,
+  onDeletions,
+}: {
+  diff: PublishDiff | 'loading';
+  /** Fenêtre Publier : les étapes supprimées ont leur ligne, avec « Voir » (AG3-6). */
+  onDeletions?: () => void;
+}) {
   const { t, i18n } = useTranslation();
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -80,7 +87,9 @@ export function PublishDiffBox({ diff }: { diff: PublishDiff | 'loading' }) {
     title = t(`${k}.title.${diff.kind}`);
     line = diff.kind === 'same' ? t(`${k}.same`, { at }) : t(`${k}.summary`, { count: diff.total, at });
   }
-  const lines = diff !== 'loading' && diff.kind === 'changes' ? diff.lines : [];
+  const all = diff !== 'loading' && diff.kind === 'changes' ? diff.lines : [];
+  const gone = onDeletions && all.find((l) => l.key === 'stepsRemoved');
+  const lines = all.filter((l) => l !== gone);
   const shown = lines.slice(0, MAX);
   const hidden = lines.slice(MAX);
   const first = hidden[0];
@@ -98,6 +107,20 @@ export function PublishDiffBox({ diff }: { diff: PublishDiff | 'loading' }) {
       >
         {line}
       </p>
+      {gone && (
+        <p className="publish-diff__gone">
+          {t(`${k}.gone`, { count: gone.count })}
+          {' · '}
+          <button
+            type="button"
+            className="mk-link-inline"
+            aria-label={t(`${k}.goneSee`)}
+            onClick={onDeletions}
+          >
+            {t('editor.todo.see')}
+          </button>
+        </p>
+      )}
       {lines.length > 0 && (
         <>
           <button

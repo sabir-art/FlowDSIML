@@ -42,6 +42,9 @@ export const EXCEPTIONS = {
   'public.trash_voice': 'garde la voix d’une étape non supprimée (filtre deleted_at écrit dans la requête)',
   'private.step_number':
     'numéro d’une étape parmi les non supprimées (filtre deleted_at écrit dans la requête)',
+  'private.log_trashed_steps':
+    'écrit la ligne d’historique d’une étape mise à la corbeille : la lit supprimée',
+  'private.log_old_trash': 'reprend dans l’Historique les étapes déjà à la corbeille',
   'public.restore_agent_action':
     'rétablit depuis la corbeille : voit les étapes supprimées pour les rendre ou refuser',
 };

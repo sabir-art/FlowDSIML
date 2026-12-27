@@ -171,6 +171,8 @@ export interface RestoreRef {
   kind: 'steps' | 'quiz' | 'voice' | 'bubbles';
   ids?: string[];
   trash?: string;
+  /** Version en ligne qui montre encore une de ces étapes, au moment de la suppression. */
+  online?: string;
 }
 /** Voix off gardée (voice_trash) : l'étape et le fichier, pour savoir si la voix est déjà revenue. */
 export interface VoiceTrash {
@@ -196,6 +198,7 @@ export function restoreRefOf(row: LogRow): RestoreRef | null {
     kind: r.kind,
     ...(Array.isArray(r.ids) ? { ids: r.ids.filter((x): x is string => typeof x === 'string') } : {}),
     ...(typeof r.trash === 'string' ? { trash: r.trash } : {}),
+    ...(typeof r.online === 'string' ? { online: r.online } : {}),
   };
 }
 
@@ -247,6 +250,42 @@ export function restoreStateOf(row: LogRow, now: Date, ctx: RestoreContext): Res
   }
   const blocked = ctx.blocked.get(row.id);
   return blocked ? { kind: 'blocked', until, reason: blocked } : { kind: 'available', until };
+}
+
+// ===== AG3-6 : étapes supprimées à la main =====
+/** Actions gardées par le filtre « Suppressions ». */
+export const DELETE_TOOLS = [
+  'delete_steps',
+  'delete_hotspots',
+  'delete_chapter',
+  'delete_questions',
+  'delete_quiz',
+  'delete_voice',
+  'delete_cta',
+  'delete_image_layer',
+  'delete_form',
+  'delete_variable',
+] as const;
+/** Suppression faite à la main : titre et image de la première étape supprimée ; null pour une action de l'assistant. */
+export function manualOf(row: LogRow): { title: string; image: string | null } | null {
+  const p = isObj(row.summary_params) ? row.summary_params : {};
+  if (p.manual !== true) return null;
+  return {
+    title: typeof p.title === 'string' ? p.title : '',
+    image: typeof p.image === 'string' ? p.image : null,
+  };
+}
+/** L'étape supprimée est encore dans la version en ligne (`live` : cette version, null si la démo n'est pas en ligne). */
+export const stillOnline = (row: LogRow, live: string | null): boolean =>
+  !row.restored_at && !!live && restoreRefOf(row)?.online === live;
+/** Étapes encore rétablissables, pour « Étapes supprimées (2) ». */
+export function restorableSteps(rows: LogRow[], now: Date, ctx: RestoreContext): number {
+  const ids = rows.flatMap((r) =>
+    restoreRefOf(r)?.kind === 'steps' && restoreStateOf(r, now, ctx).kind === 'available'
+      ? (restoreRefOf(r)!.ids ?? []).filter((id) => !ctx.steps.has(id))
+      : [],
+  );
+  return new Set(ids).size;
 }
 
 /** Accord de « Rétablie / Rétabli / Rétablies » : le quiz au masculin, plusieurs étapes ou questions au pluriel. */

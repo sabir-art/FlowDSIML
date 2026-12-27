@@ -134,7 +134,11 @@ function script(body) {
   // Toute requête d'écriture C (publier, supprimer, dépublier) : aucune ne doit partir avant le clic
   const writes = [];
   page.on('request', (r) => {
-    if (/\/rpc\/(publish_demo|finalize_publication|unpublish_demo|soft_delete_steps)\b/.test(r.url()))
+    if (
+      /\/rpc\/(publish_demo|finalize_publication|unpublish_demo|soft_delete_steps|trash_steps)\b/.test(
+        r.url(),
+      )
+    )
       writes.push(r.url().split('/rpc/')[1]);
     if (/\/rest\/v1\/steps\b/.test(r.url()) && r.method() === 'DELETE') writes.push('steps DELETE');
   });

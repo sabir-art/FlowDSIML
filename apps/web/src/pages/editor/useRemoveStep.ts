@@ -25,13 +25,17 @@ export function useRemoveStep(editor: DemoEditor, onBack: (index: number) => voi
   const live = useRef(editor);
   live.current = editor;
   return async (stepId: string, index: number, shown?: () => void): Promise<boolean> => {
-    const entry = await editor.deleteStep(stepId, shown);
-    if (entry === undefined) return false;
-    const close = toast(t('editor.stepMenu.deleted', { n: index + 1 }), {
-      label: t('common.undo'),
-      durationMs: 6000,
-      onClick: () => void live.current.undoEntry(entry).then((r) => r && onBack(index)),
-    });
+    const done = await editor.deleteStep(stepId, shown);
+    if (!done) return false;
+    const { entry, online } = done;
+    const close = toast(
+      t(online ? 'editor.stepMenu.deletedOnline' : 'editor.stepMenu.deleted', { n: index + 1 }),
+      {
+        label: t('common.undo'),
+        durationMs: 6000,
+        onClick: () => void live.current.undoEntry(entry).then((r) => r && onBack(index)),
+      },
+    );
     keepUndoToast(entry, close);
     return true;
   };

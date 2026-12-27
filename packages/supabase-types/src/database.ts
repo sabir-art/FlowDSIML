@@ -5757,6 +5757,7 @@ export type Database = {
       transfer_ownership: { Args: { p_user: string; p_workspace: string }; Returns: undefined };
       trash_hotspots: { Args: { p_demo: string; p_ids: string[] }; Returns: string };
       trash_questions: { Args: { p_demo: string; p_ids: string[]; p_whole_quiz?: boolean }; Returns: string };
+      trash_steps: { Args: { p_demo: string; p_steps: string[] }; Returns: Json };
       trash_voice: { Args: { p_reason: string; p_step: string }; Returns: string };
       unpublish_center: { Args: { p_ws: string }; Returns: undefined };
       unpublish_demo: { Args: { p_demo: string }; Returns: undefined };
