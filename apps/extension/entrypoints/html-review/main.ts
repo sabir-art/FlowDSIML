@@ -842,7 +842,8 @@ function renderSummary() {
  * de l'envoi (`toSend`), lourd sur une grosse capture : il est fait un instant après l'affichage et après chaque
  * « Garder » ou « Retirer », jamais pendant.
  */
-let liveKept: { pages: number; total: number; scripts: number; masked: number } | null = null;
+let liveKept: { pages: number; total: number; scripts: number; masked: number; blurred: number } | null =
+  null;
 let liveKeptTimer: ReturnType<typeof setTimeout> | undefined;
 function scheduleLiveKept() {
   clearTimeout(liveKeptTimer);
@@ -852,7 +853,8 @@ function scheduleLiveKept() {
     const going = sending.filter((p) => p.liveSend);
     const next = {
       // 0.4.31 : pages sans version rejouée parce qu'une donnée masquée figure dans le code du site
-      masked: sending.filter((p) => p.liveSkip === 'masked').length,
+      masked: sending.filter((p) => p.liveSkip === 'masked' && !p.liveSkipImage).length,
+      blurred: sending.filter((p) => p.liveSkip === 'masked' && p.liveSkipImage).length,
       pages: going.length,
       total: livePages().length,
       scripts: going.reduce((n, p) => n + p.liveSend!.scripts.length, 0),
@@ -1052,6 +1054,12 @@ function renderLiveMasked() {
   const n = liveOn() ? (liveKept?.masked ?? 0) : 0;
   line.hidden = !n;
   if (n) line.replaceChildren(icon(Info), plural(s.liveMasked_one, s.liveMasked_other, n));
+  // Autre cause, autre phrase : une image floutée ne se « garde » pas
+  const image = document.getElementById('live-blurred');
+  if (!image) return;
+  const b = liveOn() ? (liveKept?.blurred ?? 0) : 0;
+  image.hidden = !b;
+  if (b) image.replaceChildren(icon(Info), plural(s.liveBlurred_one, s.liveBlurred_other, b));
 }
 
 /** 0.4.31 : pages dont la version rejouée a été abandonnée pour son poids ; elles partent en copie fixe. */
@@ -1117,6 +1125,7 @@ function renderAll() {
   kids.push(
     h('p', { class: 'mu info-line', id: 'live-heavy', hidden: '' }),
     h('p', { class: 'mu info-line', id: 'live-masked', hidden: '' }),
+    h('p', { class: 'mu info-line', id: 'live-blurred', hidden: '' }),
     h('p', { class: 'mu code-left', id: 'code-left', hidden: '' }),
   );
   $('groups').replaceChildren(...kids);
@@ -1407,12 +1416,13 @@ function toSend(): SendPage[] {
         : undefined;
       // Une valeur masquée reste lisible dans l'enregistrement (code du site, autre page), ou une image est
       // floutée : il ne part pas, le lecteur montrera la copie fixe de cette page (lib/liveMasked.ts)
-      const skip =
-        !!liveSend && (blurredImage(html) || liveHolds(JSON.stringify(liveSend), guarded) !== null);
+      const image = !!liveSend && blurredImage(html);
+      const skip = image || (!!liveSend && liveHolds(JSON.stringify(liveSend), guarded) !== null);
       return {
         ...page,
         liveSend: skip ? undefined : liveSend,
         ...(skip ? { liveSkip: 'masked' as const } : {}),
+        ...(image ? { liveSkipImage: true } : {}),
         html,
         security: { ...p.security, piiReplaced: Math.max(0, (p.security?.piiReplaced ?? 0) - restored) },
         keepLinks: mine

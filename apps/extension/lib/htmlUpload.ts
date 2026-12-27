@@ -56,6 +56,8 @@ export type SendPage = PendingHtmlPage & {
   liveSend?: LiveSend;
   /** L'enregistrement vivant n'est pas envoyé : une valeur masquée y resterait lisible (lib/liveMasked.ts). */
   liveSkip?: 'masked';
+  /** Pour l'écran de vérification seulement (jamais envoyé) : la cause est une image floutée. */
+  liveSkipImage?: boolean;
 };
 /** Lien gardé que le serveur a refusé (adresse signalée) : dit sur l'écran de fin d'envoi (§2.4). */
 export interface DroppedLink {

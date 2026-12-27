@@ -31,12 +31,16 @@ const fr = {
     '1 page est trop lourde pour être rejouée (plus de 10\u00a0Mo)\u00a0: elle s’affichera telle qu’à la capture. Ses étapes restent cliquables.',
   liveHeavy_other:
     '{{n}} pages sont trop lourdes pour être rejouées (plus de 10\u00a0Mo)\u00a0: elles s’afficheront telles qu’à la capture. Leurs étapes restent cliquables.',
-  // 0.4.31 : page qui part sans version rejouée parce qu'une donnée masquée y resterait lisible (règle du
-  // 25/12, lib/liveMasked.ts). Texte provisoire, en attente de celui de l'UX
+  // 0.4.31 (texte de l'UX, « Précisions 0.4.31 ») : page qui part sans version rejouée parce qu'une donnée masquée
+  // resterait lisible dans le code du site, ou qu'une image floutée y resterait nette (règle du 25/12)
   liveMasked_one:
-    '1 page ne sera pas rejouée\u00a0: une donnée masquée y resterait lisible. Elle s’affichera telle qu’à la capture. Si cette donnée est fictive, «\u00a0Garder\u00a0» la rend rejouable.',
+    '1 page ne sera pas rejouée\u00a0: une donnée masquée resterait lisible dans le code du site. Elle s’affichera telle qu’à la capture. Si la donnée est fictive, «\u00a0Garder\u00a0» permet de la rejouer.',
   liveMasked_other:
-    '{{n}} pages ne seront pas rejouées\u00a0: une donnée masquée y resterait lisible. Elles s’afficheront telles qu’à la capture. Si ces données sont fictives, «\u00a0Garder\u00a0» les rend rejouables.',
+    '{{n}} pages ne seront pas rejouées\u00a0: des données masquées resteraient lisibles dans le code du site. Elles s’afficheront telles qu’à la capture. Si ces données sont fictives, «\u00a0Garder\u00a0» permet de les rejouer.',
+  liveBlurred_one:
+    '1 page ne sera pas rejouée\u00a0: une image floutée y resterait nette. Elle s’affichera telle qu’à la capture.',
+  liveBlurred_other:
+    '{{n}} pages ne seront pas rejouées\u00a0: des images floutées y resteraient nettes. Elles s’afficheront telles qu’à la capture.',
   // 0.4.29 : fichiers de code laissés hors de l'enregistrement vivant (limite de 200 par page, ou illisibles)
   codeLeft_one:
     '1 fichier de code du site n’est pas gardé\u00a0: au-delà de 200 par page, ils sont ignorés. Une partie de la page peut ne pas réagir.',
