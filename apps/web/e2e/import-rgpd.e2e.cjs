@@ -38,8 +38,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   const before = state.tables.steps.filter((s) => s.demo_id === DEMO).length;
   const png = await page.screenshot({ clip: { x: 0, y: 0, width: 320, height: 200 } });
   await page
-    .locator('.rail-foot input[type=file]')
-    .first()
+    .locator('#steplist-file')
     .setInputFiles({ name: 'ecran.png', mimeType: 'image/png', buffer: png });
   await page.getByText(/Image importée, sans détection automatique/).waitFor();
   ok(true, 'avertissement à l’import');
