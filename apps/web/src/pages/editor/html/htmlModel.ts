@@ -10,6 +10,14 @@ import type { StepRow } from '../types';
 export function asOps(v: Json | null | undefined): HtmlOp[] {
   return validHtmlOps(v) ? v : [];
 }
+/** Défilement de la page à la capture (extension 0.4.31), ou null : page ouverte en haut. Même règle que la publication. */
+export function scrollOf(meta: Json | null | undefined): { x: number; y: number } | null {
+  const v = (meta as { scroll?: { x?: unknown; y?: unknown } } | null | undefined)?.scroll;
+  const px = (n: unknown) =>
+    typeof n === 'number' && Number.isFinite(n) ? Math.max(0, Math.min(1_000_000, Math.round(n))) : 0;
+  const at = { x: px(v?.x), y: px(v?.y) };
+  return at.x || at.y ? at : null;
+}
 
 /** Page toujours montrée en copie fixe : contenu masqué dans l'éditeur, ou par l'extension à la capture (liveSkip). */
 export const htmlMasked = (s: StepRow) =>

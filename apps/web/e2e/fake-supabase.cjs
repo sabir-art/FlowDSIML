@@ -2457,6 +2457,7 @@ async function install(page, state = seed()) {
               ops,
               title: s.html_meta?.title || '',
               viewport: s.html_meta?.viewport || null,
+              ...(s.html_meta?.scroll ? { scroll: s.html_meta.scroll } : {}),
               links: [],
               live:
                 s.html_live_path && !ops.some((o) => kinds.includes(o.op))

@@ -63,6 +63,8 @@ export type ToFrame =
       pan?: boolean;
       /** Page vivante : zones internes à reposer là où elles étaient à la capture (liveScroll.ts). */
       scroll?: ScrollZone[];
+      /** Défilement de la page à la capture : elle s'ouvre là, sauf si la bulle courante vise un élément hors de l'écran. */
+      at?: { x: number; y: number };
     }
   | { fd: 1; t: 'ops'; ops: FrameOp[] }
   | { fd: 1; t: 'select'; sel: string | null }
@@ -112,6 +114,8 @@ export interface Selected {
   /** r109 B1 : un nœud par niveau de `trail`, dans le même ordre (absent d'une page plus ancienne). */
   nodes: TrailNode[];
   rect: { x: number; y: number; w: number; h: number };
+  /** Écart entre le défilement en cours et celui de la capture (0 si l'auteur n'a pas bougé la page). */
+  moved: { x: number; y: number };
   text: string;
   tag: string;
   canvas: boolean;
@@ -403,6 +407,7 @@ export function parseFromFrame(data: unknown): FromFrame | null {
           trail: e.trail as string[],
           nodes: parseNodes(e.nodes, (e.trail as string[]).length),
           rect: { x: r.x as number, y: r.y as number, w: r.w as number, h: r.h as number },
+          moved: num(e.dx) && num(e.dy) ? { x: e.dx as number, y: e.dy as number } : { x: 0, y: 0 },
           text: e.text as string,
           tag: e.tag as string,
           canvas: e.canvas === true,
@@ -739,6 +744,13 @@ export const FRAME_RUNTIME = `(function () {
   // Reposé après le rendu ; quand le corps est remplacé, la position en cours est gardée. Une zone trop courte
   // (images pas encore chargées) est reprise à chaque chargement, tant que personne ne l'a fait défiler.
   var late = [];
+  // Page entière : même règle, à la position de la capture (message « init »). Une page vivante passe par liveScroll.ts
+  var at = { x: 0, y: 0 }, stopPage = null;
+  function openAt(p) {
+    var n = function (v) { return typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(1000000, Math.round(v))) : 0; };
+    at = p ? { x: n(p.x), y: n(p.y) } : { x: 0, y: 0 };
+    if (!live && (at.x || at.y)) putScroll(document.scrollingElement || document.documentElement, { top: at.y, left: at.x });
+  }
   function scrollZones() { return document.body ? [].slice.call(document.body.querySelectorAll('[data-fd-scroll]')) : []; }
   function scrollPos(el) {
     var m = /^(\\d{1,7}),(\\d{1,7})$/.exec(el.getAttribute('data-fd-scroll') || '');
@@ -879,7 +891,7 @@ export const FRAME_RUNTIME = `(function () {
       if (focus !== false && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
       post({ t: 'select', click: click === true, el: {
         sel: selected, short: shortSel(el), trail: trail(el), nodes: nodes(el),
-        rect: { x: r.left, y: r.top, w: r.width, h: r.height },
+        rect: { x: r.left, y: r.top, w: r.width, h: r.height }, dx: scrollX - at.x, dy: scrollY - at.y,
         text: (el.textContent || '').slice(0, 5000), tag: el.tagName.toLowerCase(),
         canvas: el.hasAttribute('data-fd-canvas'), img: el.tagName === 'IMG',
         similar: Math.min(200, sameShort(el).length), bg: bgOf(el), color: colorOf(el), chart: chart
@@ -994,7 +1006,8 @@ export const FRAME_RUNTIME = `(function () {
     if (el) { var b = el.getBoundingClientRect(); return { r: { x: b.left, y: b.top, w: b.width, h: b.height }, found: true, font: parseFloat(getComputedStyle(el).fontSize) || 0 }; }
     if (!target || !target.rect) return null;
     var W = document.documentElement.clientWidth, H = target.vh || innerHeight, k = target.rect;
-    return { r: { x: k.x * W - scrollX, y: k.y * H - scrollY, w: k.w * W, h: k.h * H }, found: false };
+    // Zone de secours : mesurée sur l'écran capturé, donc à partir du défilement de la capture
+    return { r: { x: k.x * W + at.x - scrollX, y: k.y * H + at.y - scrollY, w: k.w * W, h: k.h * H }, found: false };
   }
   function postTarget() { var t = mode === 'player' && targetBox(); if (t) post({ t: 'target', rect: t.r, found: t.found, font: t.font }); }
   function inTarget(e) {
@@ -1047,7 +1060,8 @@ export const FRAME_RUNTIME = `(function () {
         document.head.appendChild(hs);
       }
       apply();
-      if (live && Array.isArray(m.scroll)) (${LIVE_SCROLL})(m.scroll);
+      openAt(m.at);
+      if (live) stopPage = (${LIVE_SCROLL})(Array.isArray(m.scroll) ? m.scroll : [], at.x || at.y ? at : null);
     } else if (m.t === 'stay') {
       (${STAY_NOTES})();
     } else if (m.t === 'zones' && mode === 'player') {
@@ -1071,8 +1085,11 @@ export const FRAME_RUNTIME = `(function () {
       var te = targetEl();
       if (te) {
         var tb = te.getBoundingClientRect();
-        if (tb.top < 0 || tb.bottom > innerHeight || tb.left < 0 || tb.right > document.documentElement.clientWidth)
+        if (tb.top < 0 || tb.bottom > innerHeight || tb.left < 0 || tb.right > document.documentElement.clientWidth) {
+          // La bulle l'emporte sur la position de la capture
+          if (stopPage) stopPage();
           te.scrollIntoView({ block: 'center', inline: 'nearest' });
+        }
       }
       postTarget();
     } else if (m.t === 'names') {

@@ -73,6 +73,12 @@ export function dropGuideStep(list: GuideStepRef[], from: number, to: number): G
   return next;
 }
 
+/** Place d'un élément sur l'écran capturé, même si l'auteur a fait défiler la page depuis. */
+export const onCapture = (el: {
+  rect: { x: number; y: number; w: number; h: number };
+  moved: { x: number; y: number };
+}) => ({ ...el.rect, x: el.rect.x + el.moved.x, y: el.rect.y + el.moved.y });
+
 /**
  * Zone de secours d'une bulle posée sur un élément : son rect dans la fenêtre de la page, en fractions
  * de la fenêtre capturée (bornées à 0..1).

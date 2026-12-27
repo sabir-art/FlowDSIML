@@ -8,7 +8,7 @@ import { VarTextField } from '../vars/VarTextField';
 import { useVarCatalog } from '../../../lib/varCatalog';
 import { sandboxOf } from '../draftManifest';
 import { ignoredOf } from '../html/sandboxGraph';
-import { fallbackRect, GUIDE_MAX, type GuideStepRef } from '../html/sandboxGuide';
+import { fallbackRect, onCapture, GUIDE_MAX, type GuideStepRef } from '../html/sandboxGuide';
 import { frameSend, setHtmlEdit, useHtmlEdit } from '../html/htmlModel';
 import { Select } from '@flowdsiml/ui';
 
@@ -56,7 +56,7 @@ export function GuideBubblePanel({
     const step = editor.steps.find((s) => s.id === hotspot.step_id);
     if (!el || !step) return;
     const vp = (step.html_meta as { viewport?: { w: number; h: number } } | null)?.viewport;
-    set({ sel: el.sel, ...fallbackRect(el.rect, vp?.w ?? 1280, vp?.h ?? 800) });
+    set({ sel: el.sel, ...fallbackRect(onCapture(el), vp?.w ?? 1280, vp?.h ?? 800) });
   }
   return (
     <div className="sp-panel">

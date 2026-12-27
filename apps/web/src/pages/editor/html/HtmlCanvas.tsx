@@ -18,9 +18,10 @@ import type { Json } from '@flowdsiml/supabase-types';
 import type { Selection, StepRow } from '../types';
 import { sandboxOf } from '../draftManifest';
 import { ignoredOf } from './sandboxGraph';
-import { fallbackRect, GUIDE_MAX } from './sandboxGuide';
+import { fallbackRect, GUIDE_MAX, onCapture } from './sandboxGuide';
 import {
   asOps,
+  scrollOf,
   frameSend,
   guideHint,
   htmlProbe,
@@ -86,6 +87,7 @@ export function HtmlCanvas({
   };
   const vw = meta.viewport?.w ?? 1280;
   const vh = meta.viewport?.h ?? 800;
+  const at = scrollOf(step.html_meta);
   const ops = asOps(step.html_ops);
   const frameOps = useMemo<FrameOp[]>(
     // L28 051 : images remplacées affichées depuis la médiathèque (fichier public de l'espace)
@@ -145,7 +147,7 @@ export function HtmlCanvas({
       if (!m) return;
       if (m.t === 'ready') {
         ready.current = true;
-        post({ fd: 1, t: 'init', mode: 'editor', ops: frameOps });
+        post({ fd: 1, t: 'init', mode: 'editor', ops: frameOps, ...(at ? { at } : {}) });
         // A8 : vérification d'une bulle demandée avant que la page soit prête
         const pending = htmlProbe();
         if (pending && pending.ok === null) post({ fd: 1, t: 'probe', sel: pending.sel });
@@ -213,8 +215,8 @@ export function HtmlCanvas({
     upsertOp(editor, step, { sel: el.sel, op: 'blur', before: el.text.trim().slice(0, 200) }, 'step');
     setNotice(t('editor.blurTool.blurred', { sel: nomDepuisSelecteur(el.sel, el.text, t) }));
   }
-  function placeOn(el: { sel: string; rect: { x: number; y: number; w: number; h: number } }) {
-    const id = place(step, { ...fallbackRect(el.rect, vw, vh), sel: el.sel });
+  function placeOn(el: Parameters<typeof onCapture>[0] & { sel: string }) {
+    const id = place(step, { ...fallbackRect(onCapture(el), vw, vh), sel: el.sel });
     if (id) setSelection?.({ kind: 'hotspot', id });
     onEndBlur?.();
   }
@@ -234,7 +236,7 @@ export function HtmlCanvas({
   async function addBubble() {
     const sel = ed.selected;
     if (!sel || !guide || guideFull || !demo) return;
-    const h = await editor.addGuideBubble(step.id, sel.sel, fallbackRect(sel.rect, vw, vh));
+    const h = await editor.addGuideBubble(step.id, sel.sel, fallbackRect(onCapture(sel), vw, vh));
     if (!h) return;
     const guideSteps = [...guide.guideSteps, { page: step.id, hotspot: h.id, advance: 'click' as const }];
     editor.updateDemo({

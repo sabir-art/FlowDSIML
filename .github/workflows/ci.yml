@@ -739,6 +739,12 @@ jobs:
       - name: Copie HTML, zones internes défilées à la capture (L21, éditeur et lecteur)
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/html-defilement.e2e.cjs
+      - name: 'Page capturée après défilement : ouverte à la même hauteur (éditeur, lecteur, page vivante), la bulle d’abord'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/page-defilement.e2e.cjs | tee /tmp/e2e-page-defilement.log
+          ! grep '^NOT OK' /tmp/e2e-page-defilement.log
       - name: Plan du Sandbox (liaisons, pages clés, clic non relié)
         if: ${{ !cancelled() && matrix.shard == 3 }}
         run: cd apps/web && node e2e/html-sandbox.e2e.cjs

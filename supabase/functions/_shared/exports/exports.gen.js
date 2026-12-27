@@ -2823,6 +2823,8 @@ const htmlStepSchema = /* @__PURE__ */ object({
   ),
   title: /* @__PURE__ */ _default(maxStr(200), ""),
   viewport: nullOrDrop(/* @__PURE__ */ object({ w: /* @__PURE__ */ number(), h: /* @__PURE__ */ number() })),
+  /** Défilement de la page à la capture, en px de la page ; absent : page ouverte en haut. */
+  scroll: nullOrDrop(/* @__PURE__ */ object({ x: /* @__PURE__ */ number(), y: /* @__PURE__ */ number() })),
   /** Liens de la page déjà résolus vers une autre page de la démo (liaison automatique). */
   links: fallback(maxArray(/* @__PURE__ */ object({ sel: maxStr(500), step: maxStr(40) }), 300), []),
   /**

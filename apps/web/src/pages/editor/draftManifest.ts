@@ -1,6 +1,6 @@
 import { pageMasks } from '../../lib/publishMasks';
 import { DEFAULT_FRAME, ORB_PLACES } from '@flowdsiml/manifest';
-import { asOps, htmlMasked } from './html/htmlModel';
+import { asOps, htmlMasked, scrollOf } from './html/htmlModel';
 import { heldNow } from './html/heldPages';
 import { isHidden, skipHidden } from './hiddenSteps';
 import type { StepRow } from './types';
@@ -114,6 +114,7 @@ export function buildDraftManifest(ed: DemoEditor, workspaceName = ''): Manifest
               ops: asOps(s.html_ops).filter((o) => o.op !== 'link' || ed.steps.some((x) => x.id === o.value)),
               title: String((s.html_meta as { title?: string } | null)?.title ?? ''),
               viewport: (s.html_meta as { viewport?: { w: number; h: number } } | null)?.viewport ?? null,
+              scroll: scrollOf(s.html_meta),
               links: resolveLinks(s, ed.steps),
               // D16 : toute page qui a son enregistrement est vivante (mêmes règles que la publication)
               live:
