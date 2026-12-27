@@ -4848,6 +4848,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   à l'avance ; texte « la vidéo s'arrête à … » quand il n'y a plus d'image complète après la coupe (à valider par l'UX).
 - Tests : `videoFile.test.ts` (avec une piste de position fictive), `videos_publiees.test.sql`, `coupes-publiees.e2e.cjs`.
 
+## Publication : ce que le visiteur ne voit pas (26/12, décision du chef)
+
+- Page HTML : le titre de l'onglet, les balises de description et les commentaires de la page d'origine ne sont plus dans le fichier publié
+  (`plainPage`, `packages/core`), ni son titre dans la démo. Le cadre du lecteur porte le nom de l'étape. L'enregistrement vivant (D16) garde
+  ce dont ses scripts se servent.
+- Onglets de capture : l'onglet d'origine n'est plus publié ; un titre jamais montré est vidé, son numéro reste.
+- Sites autorisés à intégrer une démo : publiés en empreintes, propres à chaque démo (`private.embed_site_key`, `embedAllowed`). Une démo déjà
+  en ligne garde l'ancienne forme, que le lecteur lit toujours. Contrôle côté navigateur, comme avant.
+- « Données à mettre à jour » signale les démos en ligne dont le manifeste porte encore l'un de ces champs, et elles seules (décision du chef).
+- Tests : `publication_sobre.test.sql`, `publication-reduite.e2e.cjs` (démo intégrée sur trois sites fictifs), `logic.test.ts`.
+
 ## Extension 0.4.22 : un seul mot, « masquer » (26/12, lot du chef, textes de l'UX)
 
 - Textes affichés de la vérification des captures d'écran et de deux aides : « flouter » devient « masquer »,

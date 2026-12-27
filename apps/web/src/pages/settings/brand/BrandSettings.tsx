@@ -126,7 +126,7 @@ function LogoSection({ ws, isAdmin }: { ws: Tables<'workspaces'>; isAdmin: boole
     try {
       const plain =
         file.type === 'image/svg+xml' ? { file, ext: 'svg' } : await plainFile(file).catch(() => null);
-      if (!plain) return setErr(t('brand.logoFormat'));
+      if (!plain) return setErr(t('brand.logoUnreadable'));
       const path = `${ws.id}/logo-${crypto.randomUUID()}.${plain.ext}`;
       check(await uploadBranding(path, plain.file, plain.file.type));
       const old = ws.logo_path;

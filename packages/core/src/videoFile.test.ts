@@ -25,15 +25,23 @@ const track = (n: number, type: number) =>
   el(0xae, [...el(0xd7, [n]), ...el(0x83, [type]), ...el(0x536e, text('NOM-PISTE'))]);
 
 /** Images toutes les 500 ms, complètes à 0, 2 000 et 4 000 ms ; son toutes les 500 ms ; un cluster de taille inconnue. */
-function webm(asGroup = false) {
+/** `clusters` : temps de chaque cluster ; il commence par une image complète, sauf si `suite`. */
+function webm(
+  asGroup = false,
+  clusters: Array<{ at: number; suite?: boolean; from?: number; n?: number }> = [
+    { at: 0 },
+    { at: 2000 },
+    { at: 4000 },
+  ],
+) {
   const v = asGroup ? group : block;
-  const cluster = (at: number, unknown: boolean) =>
+  const cluster = ({ at, suite, from = 0, n = 4 }: (typeof clusters)[number], unknown: boolean) =>
     el(
       0x1f43b675,
       [
         ...el(0xe7, u16(at)),
-        ...[0, 500, 1000, 1500].flatMap((r) => [
-          ...v(1, r, r === 0, `image-${at + r};`),
+        ...Array.from({ length: n }, (_, i) => from + i * 500).flatMap((r) => [
+          ...v(1, r, r === 0 && !suite, `image-${at + r};`),
           ...block(2, r, true, `son-${at + r};`),
         ]),
       ],
@@ -50,9 +58,7 @@ function webm(asGroup = false) {
           ...el(0x4461, text('DATEDATE')),
         ]),
         ...el(0x1654ae6b, [...track(1, 1), ...track(2, 2)]),
-        ...cluster(0, false),
-        ...cluster(2000, true),
-        ...cluster(4000, true),
+        ...clusters.flatMap((c, i) => cluster(c, i > 0)),
         ...el(0x1254c367, text('ETIQUETTES')),
       ],
       true,
@@ -97,6 +103,35 @@ describe('vidéo WebM', () => {
     ]);
     for (const t of [0, 1500, 4500, 5000, 5500]) expect(has(out, `image-${t};`)).toBe(false);
     for (const t of [2000, 3500, 4000]) expect(has(out, `image-${t};`)).toBe(true);
+  });
+
+  it('images complètes espacées de 6 s (ordinateur saturé) : la coupe va jusqu’à la vraie image suivante', () => {
+    const src = webm(
+      false,
+      [0, 2000, 4000, 6000, 8000].map((at) => ({ at, suite: at % 6000 !== 0 })),
+    );
+    expect(keyFrames(src)).toEqual([0, 6000]);
+    expect(endCuts([{ from: 1000, to: 2000 }], keyFrames(src), 10000)).toEqual([{ from: 1000, to: 6000 }]);
+    const out = cutWebm(src, [{ from: 1000, to: 2000 }]);
+    for (let t = 1000; t < 6000; t += 500)
+      expect(has(out, `image-${t};`) || has(out, `son-${t};`)).toBe(false);
+    for (const t of [0, 6000, 8000, 9500])
+      expect(has(out, `image-${t};`) && has(out, `son-${t};`)).toBe(true);
+    // Après la dernière image complète : la vidéo s'arrête à la coupe
+    expect(endCuts([{ from: 7000, to: 7500 }], keyFrames(src), 10000)).toEqual([{ from: 7000, to: 10000 }]);
+  });
+
+  it('deux clusters de suite au même temps (morceaux assemblés) : même coupe', () => {
+    const src = webm(false, [
+      { at: 0 },
+      { at: 2000, n: 2 },
+      { at: 2000, suite: true, from: 1000, n: 2 },
+      { at: 4000 },
+    ]);
+    expect(keyFrames(src)).toEqual([0, 2000, 4000]);
+    const out = cutWebm(src, [{ from: 2400, to: 2600 }]);
+    for (const t of [2500, 3000, 3500]) expect(has(out, `image-${t};`) || has(out, `son-${t};`)).toBe(false);
+    for (const t of [1500, 4000, 5500]) expect(has(out, `image-${t};`)).toBe(true);
   });
 
   it('descriptions retirées, image et son gardés', () => {

@@ -802,7 +802,7 @@ export const manifestSchema = z.object({
   chapters: z._default(z.array(chapterSchema), []),
   steps: z.array(stepSchema).check(z.minLength(1)),
   forms: z._default(z.array(formSchema), []),
-  /** Origines autorisées à embarquer la démo (vide = toutes). Contrôle côté player, contournable. */
+  /** Sites autorisés à embarquer la démo (vide = tous), en empreintes une fois publiés. Contrôle côté player, contournable. */
   allowedEmbedOrigins: z._default(z.array(z.string()), []),
   /** F1 : checklist de progression (un élément par chapitre, sinon par étape) dans le player. */
   checklist: nullOrDrop(

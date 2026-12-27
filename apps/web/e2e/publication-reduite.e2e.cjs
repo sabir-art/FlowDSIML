@@ -10,6 +10,7 @@ const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { jusqua } = require('./_calme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
+const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 const REPERE = 'REPERE-FICTIF';
 const ok = (c, l) => {
@@ -43,13 +44,17 @@ function avecDescription(jpeg) {
 }
 
 (async () => {
-  const b = await chromium.launch();
+  // Un site fictif intègre le lecteur local : le navigateur le bloquerait sinon (accès à la machine)
+  const b = await chromium.launch({
+    args: ['--disable-features=LocalNetworkAccessChecks,BlockInsecurePrivateNetworkRequests'],
+  });
   const errors = [];
   const state = seed();
   const t = state.tables;
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
   const p = await ctx.newPage();
-  p.on('pageerror', (e) => errors.push(e.message));
+  // Le faux Supabase écrit sa session dans chaque cadre : refusé dans une page HTML isolée, sans rapport avec l'app
+  p.on('pageerror', (e) => /document is sandboxed/.test(e.message) || errors.push(e.message));
   await install(p, state);
   const ouvre = async (etape) => {
     await p.goto(`${APP}/#/demos/${DEMO}/edit${etape ? `?step=${etape}` : ''}`);
@@ -167,6 +172,32 @@ function avecDescription(jpeg) {
     theme: { ...demo.settings.theme, logoUrl: `${racine}branding/ws-1/logo-ancien.jpg` },
   };
 
+  // Page HTML avec le titre et les descriptions de la page d'origine ; onglets de capture ; sites autorisés
+  t.steps.push({
+    ...s1,
+    id: 'page-1',
+    position: 91,
+    kind: 'html',
+    title: 'Fiche',
+    image_path: null,
+    element_meta: {},
+    options: { tab: { n: 1, title: 'Onglet jamais montré' }, showTabs: false },
+    html_path: `${ws}/${DEMO}/page.html`,
+    html_ops: [],
+    html_meta: { title: 'Dossier fictif', url: 'https://app.example.com/', links: [] },
+  });
+  state.storage[`html/${ws}/${DEMO}/page.html`] = {
+    data: Buffer.from(
+      '<!doctype html><html><head><meta charset="utf-8"><title>Dossier fictif</title><meta name="description" content="Dossier fictif"></head><body><!-- Dossier fictif --><h1>Fiche</h1></body></html>',
+    ),
+    type: 'text/html',
+  };
+  s2.options = { tab: { n: 1, title: 'Onglet montré' }, tabCaptured: { n: 2, title: 'Onglet d’origine' } };
+  demo.settings = {
+    ...demo.settings,
+    allowedEmbedOrigins: ['intranet.acme.example', '*.partenaire.example'],
+  };
+
   const publie = async () => {
     await ouvre();
     await p
@@ -181,6 +212,8 @@ function avecDescription(jpeg) {
     await dlg.getByRole('button', { name: 'Publier', exact: true }).click();
     await jusqua(() => t.demo_versions.length > n);
     await jusqua(() => t.demos.find((d) => d.id === DEMO).current_version_id === t.demo_versions.at(-1).id);
+    // L'app ouvre ensuite Partager : attendue, pour ne pas la trouver ouverte au passage suivant
+    await p.waitForFunction(() => /published=1/.test(location.hash));
     const enLigne = JSON.parse(Buffer.from(state.storage[`published/${DEMO}/latest.json`].data).toString());
     return { enLigne, base: t.demo_versions.at(-1).manifest };
   };
@@ -233,6 +266,52 @@ function avecDescription(jpeg) {
       un.base.theme.logoUrl === logo,
     `logo déjà déposé : une copie qui n’a que l’image (${logo.split('/').pop()})`,
   );
+
+  // ===== Page HTML, onglets, sites autorisés =====
+  const texte = JSON.stringify(un.enLigne);
+  const page = etape(un.enLigne, 'page-1').html;
+  const publiee = state.storage[`published/${DEMO}/${page.url}`];
+  ok(
+    /-c1\.html$/.test(page.url) &&
+      !fichiers().some(([k, f]) => /\.html$/.test(k) && contient(f, 'Dossier fictif')) &&
+      contient(publiee, '<h1>Fiche</h1>'),
+    `page HTML publiée : sans le titre ni les descriptions d’origine (${page.url.split('/').pop()})`,
+  );
+  ok(
+    !/Dossier fictif|jamais montré|Onglet d’origine/.test(texte) && texte.includes('Onglet montré'),
+    'fichier de la démo : ni titre d’origine, ni onglet que le visiteur ne voit pas',
+  );
+  ok(
+    !/acme\.example|partenaire/.test(JSON.stringify(un.enLigne.allowedEmbedOrigins)) &&
+      un.enLigne.allowedEmbedOrigins.length === 2,
+    'sites autorisés : illisibles dans le fichier de la démo',
+  );
+  for (const [site, permis] of [
+    ['https://intranet.acme.example', true],
+    ['https://www.partenaire.example', true],
+    ['https://autre.example', false],
+  ]) {
+    const v = await ctx.newPage();
+    await install(v, state);
+    await v.route(`${site}/**`, (r) =>
+      r.fulfill({
+        contentType: 'text/html',
+        body: `<!doctype html><body style="margin:0"><iframe src="${PLAYER}/#/d/${DEMO}" style="border:0;width:100vw;height:100vh"></iframe></body>`,
+      }),
+    );
+    await v.goto(`${site}/`);
+    const cadre = v.frameLocator('iframe');
+    const vue = permis
+      ? cadre.getByText('Créez une opportunité').first()
+      : cadre.getByText('Intégration non autorisée').first();
+    const lu = await vue.waitFor({ timeout: 15000 }).then(
+      () => true,
+      () => false,
+    );
+    ok(lu, `intégrée sur ${site} : ${permis ? 'la démo s’ouvre' : 'refusée'}`);
+    if (!lu) console.log((await cadre.locator('body').innerText()).slice(0, 200));
+    await v.close();
+  }
 
   // ===== Webcam affichée : publiée =====
   video.video = { ...video.video, webcam: { show: true, pos: 'br', size: 'm' } };

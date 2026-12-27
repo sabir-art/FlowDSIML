@@ -69,7 +69,7 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
   async function sendLogo(file: File) {
     const logo =
       file.type === 'image/svg+xml' ? { file, ext: 'svg' } : await plainFile(file).catch(() => null);
-    if (!logo) return setUploadError(t('editor.design.logoBadType'));
+    if (!logo) return setUploadError(t('editor.design.logoUnreadable'));
     const path = `${demo.workspace_id}/logo-${crypto.randomUUID()}.${logo.ext}`;
     const { error } = await uploadFile('branding', path, logo.file, logo.file.type);
     if (error) return setUploadError(t('editor.design.logoError'));

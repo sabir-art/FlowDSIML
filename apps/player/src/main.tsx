@@ -242,7 +242,7 @@ function App() {
           new URLSearchParams(search).get(k) ?? new URLSearchParams(location.search).get(k);
         // L19b : le lecteur intégré dans la page publique (même origine) n'est pas une intégration tierce
         const onPage = q('ch') === 'page' && parentOrigin === location.origin;
-        if (!onPage && !embedAllowed(manifest.allowedEmbedOrigins, inIframe, parentOrigin))
+        if (!onPage && !embedAllowed(manifest.allowedEmbedOrigins, inIframe, parentOrigin, manifest.demoId))
           return fail('blocked', manifest.locale);
         document.title = manifest.title;
         const keys = manifest.variables.map((v) => v.key);
