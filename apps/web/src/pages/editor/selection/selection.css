@@ -20,9 +20,8 @@
   user-select: none;
 }
 .stepsel-box input {
-  width: 16px;
-  height: 16px;
-  background-size: 12px;
+  width: 18px;
+  height: 18px;
 }
 .rail-li:hover .stepsel-box,
 .rail-li:has(:focus-visible) .stepsel-box,
