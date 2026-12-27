@@ -183,3 +183,7 @@
   height: 16px;
   color: var(--fd-color-text-muted);
 }
+/* Raison de « Position » sans effet (bulle au centre) : sous sa ligne, à 8 px de la suivante */
+:root .mk .ed-tool .st-bubble__off {
+  margin: 4px 0 8px;
+}

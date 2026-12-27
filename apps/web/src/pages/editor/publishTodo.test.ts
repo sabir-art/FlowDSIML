@@ -20,6 +20,25 @@ describe('publishTodo', () => {
       }),
     ).toEqual([]);
   });
+  it('bulle à placer : à la place de « aucun hotspot », sur une capture ou une page HTML ; masquée, elle ne compte pas', () => {
+    const options = { anchor: 'missing' };
+    const steps = [
+      { id: 's1', kind: 'image', title: 'Un', options },
+      { id: 's2', kind: 'html', title: 'Deux', options },
+      { id: 's3', kind: 'image', title: 'Trois', options: { ...options, hidden: true } },
+      { id: 's4', kind: 'image', title: 'Quatre', options: { anchor: 'center' } },
+    ];
+    const hotspots = steps.map((s) => ({ step_id: s.id, title: 'Cliquez', body: '' }));
+    const attendu = [
+      { kind: 'toPlace', index: 0 },
+      { kind: 'toPlace', index: 1 },
+    ];
+    expect(publishTodo({ ...base, steps, hotspots })).toEqual(attendu);
+    // Sa bulle supprimée : il n'y a plus rien à placer
+    expect(publishTodo({ ...base, steps: steps.slice(0, 1), hotspots: [] })).toEqual([
+      { kind: 'noBubble', index: 0 },
+    ]);
+  });
   it('titre par défaut ou vide', () => {
     expect(publishTodo({ ...base, title: 'Nouvelle démo' })).toEqual([{ kind: 'demoTitle' }]);
     expect(publishTodo({ ...base, title: '  ' })).toEqual([{ kind: 'demoTitle' }]);

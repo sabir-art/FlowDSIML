@@ -191,7 +191,7 @@ async function openPublish(page, id) {
       page,
       s,
       errors: e,
-    } = await open(b, 'camille@gmail.com', undefined, (st) => {
+    } = await open(b, 'prenom.fictif@gmail.com', undefined, (st) => {
       st.tables.workspaces[0].public_links_enabled = true;
     });
     await createDemo(page, s, FIRST, 'Créer une fiche');

@@ -97,6 +97,42 @@ describe('stepsFromManifest', () => {
     });
     expect(s[1]).toMatchObject({ title: 'Fin', text: 'Merci', imageUrl: null, target: null });
   });
+  it.each(['missing', 'center'])(
+    'bulle sans emplacement (%s) : son texte, au centre, sans zone ni curseur',
+    (anchor) => {
+      const step = (id: string, options: object) => ({
+        id,
+        kind: 'image',
+        image: { url: 'assets/a.webp', width: 1600, height: 900 },
+        options,
+        hotspots: [{ id: `h-${id}`, x: 0.5, y: 0.5, w: 0.02, h: 0.02, title: 'Cliquez ici' }],
+      });
+      const base = {
+        schemaVersion: 1,
+        demoId: 'd',
+        versionId: 'v',
+        workspaceId: 'w',
+        publishedAt: 'x',
+        theme: {},
+      };
+      const s = stepsFromManifest(
+        parseManifest({ ...base, title: 'Démo', steps: [step('s1', { anchor }), step('s2', {})] }),
+      );
+      expect(s[0]).toMatchObject({ title: 'Cliquez ici', target: null, free: true });
+      expect(s[1]!.target).not.toBeNull();
+      expect(s[1]!.free).toBeUndefined();
+      const f = planGif(s, {
+        seconds: 2,
+        width: 960,
+        from: 0,
+        to: 0,
+        bubble: true,
+        cursor: true,
+        loop: true,
+      });
+      expect(f).toEqual([{ step: 0, cursor: null, click: 0, bubble: true, delay: 2000 }]);
+    },
+  );
 });
 
 describe('utilitaires', () => {

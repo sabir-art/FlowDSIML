@@ -102,7 +102,7 @@ Deno.test('checkOutput : ids inconnus écartés, jeu de données sans valeur ré
   const d = parseRequest({ task: 'dataset', input: { rows: 10, columns: ['Nom', 'E-mail'] } }).payload;
   const out = checkOutput(
     'dataset',
-    { rows: [['Léa Martin', 'lea@acme.example'], ['Paul Roy', 'paul@gmail.com'], ['x']] },
+    { rows: [['Léa Martin', 'lea@acme.example'], ['Paul Roy', 'prenom.fictif@gmail.com'], ['x']] },
     d,
   ) as { rows: string[][] };
   assertEquals(out.rows, [

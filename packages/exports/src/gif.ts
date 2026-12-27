@@ -52,7 +52,14 @@ export function planGif(steps: ExportStep[], o: GifOptions): GifFrame[] {
       CLICK_MS.forEach((d, k) => out.push({ step: i, cursor: 1, click: k + 1, bubble: false, delay: d }));
       const used = MOVE * MOVE_MS + CLICK_MS.reduce((a, b) => a + b, 0);
       out.push({ step: i, cursor: 1, click: 0, bubble: o.bubble, delay: Math.max(100, total - used) });
-    } else out.push({ step: i, cursor: null, click: 0, bubble: o.bubble && !!target, delay: total });
+    } else
+      out.push({
+        step: i,
+        cursor: null,
+        click: 0,
+        bubble: o.bubble && (!!target || !!steps[i]!.free),
+        delay: total,
+      });
   }
   return out;
 }
@@ -160,40 +167,41 @@ export function drawGifFrame(
       ctx.stroke();
       ctx.restore();
     }
-    if (f.bubble && (s.title || s.text)) {
-      const pad = 14 * k;
-      const bw = Math.min(360 * k, w - 2 * pad);
-      ctx.font = `700 ${15 * k}px ${font}`;
-      const tl = s.title ? wrap(ctx, s.title, bw - 2 * pad) : [];
-      ctx.font = `400 ${13 * k}px ${font}`;
-      const bl = s.text ? wrap(ctx, s.text, bw - 2 * pad).slice(0, 5) : [];
-      const bh = pad * 2 + tl.length * 20 * k + (tl.length && bl.length ? 4 * k : 0) + bl.length * 18 * k;
-      // Sous la zone si la place le permet, sinon au-dessus
-      let by = (t.y + t.h) * h + 12 * k;
-      if (by + bh > h - pad) by = Math.max(pad, t.y * h - bh - 12 * k);
-      const bx = Math.min(Math.max(pad, tx - bw / 2), w - bw - pad);
-      ctx.shadowColor = 'rgba(8, 8, 8, 0.25)';
-      ctx.shadowBlur = 16 * k;
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.roundRect(bx, by, bw, bh, 10 * k);
-      ctx.fill();
-      ctx.shadowColor = 'transparent';
-      ctx.fillStyle = '#12161B';
-      ctx.textBaseline = 'top';
-      let y = by + pad;
-      ctx.font = `700 ${15 * k}px ${font}`;
-      for (const l of tl) {
-        ctx.fillText(l, bx + pad, y);
-        y += 20 * k;
-      }
-      if (tl.length && bl.length) y += 4 * k;
-      ctx.fillStyle = '#4A5562';
-      ctx.font = `400 ${13 * k}px ${font}`;
-      for (const l of bl) {
-        ctx.fillText(l, bx + pad, y);
-        y += 18 * k;
-      }
+  }
+  if (f.bubble && (t || s.free) && (s.title || s.text)) {
+    const pad = 14 * k;
+    const bw = Math.min(360 * k, w - 2 * pad);
+    ctx.font = `700 ${15 * k}px ${font}`;
+    const tl = s.title ? wrap(ctx, s.title, bw - 2 * pad) : [];
+    ctx.font = `400 ${13 * k}px ${font}`;
+    const bl = s.text ? wrap(ctx, s.text, bw - 2 * pad).slice(0, 5) : [];
+    const bh = pad * 2 + tl.length * 20 * k + (tl.length && bl.length ? 4 * k : 0) + bl.length * 18 * k;
+    // Sous la zone si la place le permet, sinon au-dessus ; sans zone, au centre
+    let by = t ? (t.y + t.h) * h + 12 * k : Math.max(pad, (h - bh) / 2);
+    if (t && by + bh > h - pad) by = Math.max(pad, t.y * h - bh - 12 * k);
+    const tx = t ? (t.x + t.w / 2) * w : w / 2;
+    const bx = Math.min(Math.max(pad, tx - bw / 2), w - bw - pad);
+    ctx.shadowColor = 'rgba(8, 8, 8, 0.25)';
+    ctx.shadowBlur = 16 * k;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 10 * k);
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = '#12161B';
+    ctx.textBaseline = 'top';
+    let y = by + pad;
+    ctx.font = `700 ${15 * k}px ${font}`;
+    for (const l of tl) {
+      ctx.fillText(l, bx + pad, y);
+      y += 20 * k;
+    }
+    if (tl.length && bl.length) y += 4 * k;
+    ctx.fillStyle = '#4A5562';
+    ctx.font = `400 ${13 * k}px ${font}`;
+    for (const l of bl) {
+      ctx.fillText(l, bx + pad, y);
+      y += 18 * k;
     }
   }
 }

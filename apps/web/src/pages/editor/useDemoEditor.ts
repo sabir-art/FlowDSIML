@@ -49,6 +49,7 @@ import {
 import { titleFromFile } from './fileTitle';
 import { copySteps } from './steps-import/copySteps';
 import { formRewire } from './formDelete';
+import { anchorOptions, unanchored } from './bubbleAnchor';
 import type { ChapterRow, DemoRow, FormRow, HotspotRow, QuestionRow, StepRow, VariableRow } from './types';
 import { asVideo } from './video/videoModel';
 import { isMissingFunction } from '../demos/home';
@@ -447,9 +448,9 @@ export function useDemoEditor(demoId: string) {
       syncHistory();
     };
     /** Garde une action de structure ; rend son numéro, pour l'« Annuler » de sa notification. */
-    const recordStruct = (struct: StructOp): number => {
+    const recordStruct = (struct: StructOp, changes: Change[] = []): number => {
       const id = ++entrySeq.current;
-      push({ changes: [], key: null, at: Date.now(), struct, id });
+      push({ changes, key: null, at: Date.now(), struct, id });
       return id;
     };
     /** Action de structure de l'assistant : même Ctrl Z que les autres, marquée de sa carte (`tag`). */
@@ -1708,7 +1709,15 @@ export function useDemoEditor(demoId: string) {
           });
           if (error) throw error;
           setHotspots((l) => [...l, data]);
-          recordStruct({ kind: 'hotspot', removed: false, row: data });
+          // Bulle à placer supprimée, puis ajoutée ici : elle a sa place, l'étape perd son marqueur (même Ctrl Z)
+          const changes: Change[] = [];
+          const st = live.current.steps.find((x) => x.id === stepId);
+          if (st && unanchored(st)) {
+            batchRef.current = changes;
+            edit('steps', stepId, st as Patch, { options: anchorOptions(st, null) } as Patch);
+            batchRef.current = null;
+          }
+          recordStruct({ kind: 'hotspot', removed: false, row: data }, changes);
           return data;
         }),
 

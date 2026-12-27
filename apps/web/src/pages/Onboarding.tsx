@@ -17,7 +17,7 @@ import {
   Users,
 } from 'lucide-react';
 import { noteImport } from './editor/ImportNotice';
-import { spaceNameFrom } from './workspaceName';
+import { elides, spaceNameFrom } from './workspaceName';
 import { createWorkspaceRow, extensionSeenAt, updateUserData } from './api';
 import { check, useAction } from '../lib/useAction';
 import { EXTENSION_URL } from '../lib/env';
@@ -202,7 +202,9 @@ export function Onboarding() {
       const ok = await createWorkspace(
         // Le nom proposé ne sert que s'il a été vu : « Passer » dès l'étape 1 garde « Espace de Camille »
         (index >= steps.indexOf('space') && name.trim()) ||
-          t('onboarding.defaultName', { name: firstName.trim() || '' }).trim(),
+          t(elides(firstName) ? 'onboarding.defaultNameElided' : 'onboarding.defaultName', {
+            name: firstName.trim(),
+          }).trim(),
       );
       if (!ok) return;
     }

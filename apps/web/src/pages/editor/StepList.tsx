@@ -35,6 +35,7 @@ import {
   CornerDownRight,
   GitBranch,
   ListChecks,
+  MapPinOff,
   GripVertical,
   ImageOff,
   ImagePlus,
@@ -54,6 +55,7 @@ import { StepsImportDialog } from './steps-import/StepsImportDialog';
 import { downloadCapture } from './captureDownload';
 import { DeletedStepsLink } from './history/DeletedStepsLink';
 import { useStepCover } from './stepCover';
+import { toPlace, unanchored } from './bubbleAnchor';
 import { isHidden } from './hiddenSteps';
 import { useFocusStep } from './useFocusStep';
 import { useHideStep } from './useHideStep';
@@ -75,6 +77,10 @@ import { copyStepToClipboard, readStepClipboard, useStepClipboard, type StepClip
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 import type { DemoEditor } from './useDemoEditor';
+
+/** État dit dans le nom de l'étape : masquée d'abord, puis bulle à placer. */
+const statusName = (s: StepRow) =>
+  isHidden(s) ? 'editor.hiddenStep.name' : toPlace(s) ? 'editor.toPlace.name' : null;
 
 export function StepList({
   editor,
@@ -577,7 +583,7 @@ export function StepList({
                   type="button"
                   className={`rail-pill${isHidden(s) ? ' is-hidden' : ''}`}
                   aria-current={i === current && !selectedFormId ? 'step' : undefined}
-                  aria-label={t(isHidden(s) ? 'editor.hiddenStep.name' : 'editor.stepPill', {
+                  aria-label={t(statusName(s) ?? 'editor.stepPill', {
                     n: num(i),
                     title: s.title || t('editor.untitled'),
                   })}
@@ -816,19 +822,19 @@ export function StepList({
                       <GripVertical />
                     </span>
                   )}
-                  {/* P2-3 : étape masquée, nommée d'une phrase ; numéro, vignette et titre restent à l'œil */}
-                  {isHidden(s) && (
+                  {/* P2-3 : étape masquée ou bulle à placer, nommée d'une phrase ; numéro, vignette et titre restent à l'œil */}
+                  {statusName(s) && (
                     <span className="sr-only">
-                      {t('editor.hiddenStep.name', {
+                      {t(statusName(s)!, {
                         n: num(i),
                         title: varText(s.title) || t('editor.untitled'),
                       })}
                     </span>
                   )}
-                  <span className="n" aria-hidden={isHidden(s) || undefined}>
+                  <span className="n" aria-hidden={!!statusName(s) || undefined}>
                     {num(i)}
                   </span>
-                  <span className="th" aria-hidden={isHidden(s) || undefined}>
+                  <span className="th" aria-hidden={!!statusName(s) || undefined}>
                     {url ? (
                       <>
                         {/* L25-02 : vignette recadrée comme la capture */}
@@ -842,7 +848,7 @@ export function StepList({
                         {(() => {
                           // EDT-04 : point du premier hotspot sur la vignette
                           const h = editor.hotspots.find((x) => x.step_id === s.id);
-                          return h ? (
+                          return h && !unanchored(s) ? (
                             <span
                               className="th-dot"
                               style={{ left: `${(h.x + h.w / 2) * 100}%`, top: `${(h.y + h.h / 2) * 100}%` }}
@@ -875,6 +881,13 @@ export function StepList({
                         {t('editor.hiddenStep.badge')}
                       </span>
                     )}
+                    {/* Une étape masquée n'est pas publiée : son badge passe devant */}
+                    {!isHidden(s) && toPlace(s) && (
+                      <span className="hidstep-badge">
+                        <MapPinOff aria-hidden="true" />
+                        {t('editor.toPlace.badge')}
+                      </span>
+                    )}
                     <RailWho people={presence[s.id] ?? []} names={presenceNames} />
                     <DetectBadge step={s} />
                     {!!findHits?.[i] && (
@@ -885,7 +898,7 @@ export function StepList({
                     )}
                   </span>
                   <span className="meta">
-                    <StepName title={varText(s.title) || t('editor.untitled')} quiet={isHidden(s)} />
+                    <StepName title={varText(s.title) || t('editor.untitled')} quiet={!!statusName(s)} />
                     {/* EXT-02 §8.4 : étape ajoutée par la capture, jusqu'à sa première ouverture */}
                     {capture?.fresh.includes(s.id) ? (
                       <span className="fd-badge rail-new">{t('editor.captureMore.new')}</span>

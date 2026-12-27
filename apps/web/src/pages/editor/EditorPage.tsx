@@ -94,6 +94,8 @@ import { ThemePanel } from './panels/ThemePanel';
 import { buildDraftManifest, sandboxOf } from './draftManifest';
 import { shownIndex, shownSteps } from './hiddenSteps';
 import { HiddenStepLine } from './useHideStep';
+import { toPlace, unanchored } from './bubbleAnchor';
+import { ToPlaceLine, usePlaceBubble } from './usePlaceBubble';
 import type { Selection } from './types';
 import { PublishButton } from './PublishButton';
 import { RepublishCropBanner, useDemoReview } from './RepublishCropBanner';
@@ -590,6 +592,23 @@ export function EditorPage() {
       ),
     [index], // eslint-disable-line react-hooks/exhaustive-deps
   );
+  // « Bulle à placer » : l'outil de placement est prêt à l'ouverture de l'étape
+  const { place } = usePlaceBubble(editor);
+  const placing = !readOnly && toPlace(step);
+  useEffect(() => {
+    if (!placing) return;
+    setTool('hotspot');
+    // Placement annulé : la bulle n'est plus sur l'écran, le panneau revient à l'étape
+    setSelection((s) => (s.kind === 'hotspot' ? { kind: 'step' } : s));
+  }, [placing, step?.id]);
+  /** Au clavier : la bulle au centre, prête à être déplacée avec les flèches. */
+  function placeAtCenter(s: NonNullable<typeof step>) {
+    const id = place(s, { x: 0.5, y: 0.5 });
+    if (!id) return;
+    setTool('select');
+    setSelection({ kind: 'hotspot', id });
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-hotspot="${id}"]`)?.focus());
+  }
   const selectedForm =
     selection.kind === 'form' ? editor.forms.find((f) => f.id === selection.id) : undefined;
   // MOTION-01 §2 : la scène suit l'ouverture et la fermeture des panneaux (après l'ajustement au dock)
@@ -991,7 +1010,7 @@ export function EditorPage() {
           selection={selection}
           setSelection={setSelection}
           readOnly={readOnly}
-          onAdd={() => setTool('hotspot')}
+          onAdd={() => (unanchored(step) ? placeAtCenter(step) : setTool('hotspot'))}
         />
       );
     if (panel === 'crop')
@@ -1356,6 +1375,8 @@ export function EditorPage() {
                     // ED-07-b : une donnée ignorée se rétablit dans « Flou ou masque »
                     setPanel(what === 'ignored' ? 'blur' : 'step');
                     if (what) return focusReview(what);
+                    // Bulle à placer : l'outil est prêt, même si cette étape était déjà ouverte
+                    if (!readOnly && toPlace(editor.steps[i])) return setTool('hotspot');
                     // ED-03 : étape sans bulle, le lien « Voir » mène au bouton qui l'ajoute
                     requestAnimationFrame(() =>
                       requestAnimationFrame(() => document.getElementById('st-add-bubble')?.focus()),
@@ -1543,6 +1564,12 @@ export function EditorPage() {
               <ZoomControl zoom={zoom} />
             </div>
             <HiddenStepLine editor={editor} index={safeIndex} readOnly={readOnly} />
+            <ToPlaceLine
+              editor={editor}
+              index={safeIndex}
+              readOnly={readOnly}
+              onCentered={() => setTool('select')}
+            />
             {findOpen && (
               <FindBar
                 editor={editor}
