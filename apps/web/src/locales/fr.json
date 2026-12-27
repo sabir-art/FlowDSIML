@@ -1404,11 +1404,11 @@
       "atStart": "Au début",
       "type": "Type de capture",
       "typeShots": "Captures d’écran",
-      "typeHtml": "HTML",
+      "typeHtml": "Page interactive",
       "typeHelp": "Les deux peuvent se mélanger dans une même démo : chaque étape garde son type.",
-      "htmlOff": "HTML indisponible : les captures HTML sont désactivées dans votre espace.",
-      "htmlDomain": "HTML indisponible : {{domain}} n’est pas dans la liste des domaines autorisés de votre espace.",
-      "htmlVersion": "HTML indisponible : il faut l’extension {{version}}.",
+      "htmlOff": "Page interactive indisponible : les captures HTML sont désactivées dans votre espace.",
+      "htmlDomain": "Page interactive indisponible : {{domain}} n’est pas dans la liste des domaines autorisés de votre espace.",
+      "htmlVersion": "Page interactive indisponible : il faut l’extension {{version}}.",
       "url": "Page de départ",
       "urlFrom": "Reprise de l’étape {{n}}.",
       "urlHelp": "L’extension ouvre cette page et commence la capture ; naviguez librement ensuite.",
@@ -2063,7 +2063,7 @@
       "deadOpen": "Ouvrir la page",
       "deadMore": "Autres actions pour « {{link}} »",
       "capStarted": "Capture HTML lancée dans un nouvel onglet : la page sera ajoutée à ce Sandbox après vérification.",
-      "capOpened": "Page ouverte dans un nouvel onglet : cliquez sur l’extension TutoClick, puis « Démarrer la capture HTML ».",
+      "capOpened": "Page ouverte dans un nouvel onglet : cliquez sur l’extension TutoClick, choisissez « Sandbox », puis « Démarrer la capture ».",
       "capUnavailable": "L’extension TutoClick n’est pas disponible dans ce navigateur.",
       "capUnavailableSoon": "L’extension TutoClick n’est pas disponible dans ce navigateur. Elle sera bientôt disponible.",
       "capInstall": "Installer l’extension",
@@ -7497,7 +7497,7 @@
     "seenOn": "L’extension a été détectée sur votre compte le {{date}}.",
     "capture": "Lancer une capture",
     "b1": "Captures d’écran : chaque clic devient une étape, avec sa bulle.",
-    "b2": "Page HTML : la page est enregistrée telle quelle, on peut cliquer dedans.",
+    "b2": "Page interactive : la page est enregistrée telle quelle, on peut cliquer dedans.",
     "b3": "Vidéo : elle filme l’écran, avec votre voix si vous le souhaitez.",
     "newTab": "(nouvel onglet)",
     "illStatus": "Capture en cours · 4 étapes",
@@ -7638,25 +7638,25 @@
     "col": "Type",
     "name": {
       "captures": "Démo par captures",
-      "html": "Démo HTML",
+      "html": "Page interactive",
       "sandbox": "Sandbox",
       "video": "Démo vidéo"
     },
     "short": {
       "captures": "Captures",
-      "html": "HTML",
+      "html": "Page interactive",
       "sandbox": "Sandbox",
       "video": "Vidéo"
     },
     "tone": {
       "captures": "Captures",
-      "html": "Démo HTML",
+      "html": "Page interactive",
       "sandbox": "Sandbox",
       "video": "Vidéo"
     },
     "line": {
       "captures": "Un parcours guidé, une capture par étape, avec une bulle à chaque clic.",
-      "html": "De vraies pages HTML : textes et données modifiables, nettes sur tous les écrans.",
+      "html": "De vraies pages : textes et données modifiables, nettes sur tous les écrans.",
       "sandbox": "Des pages reliées : le visiteur explore librement, sans étapes imposées.",
       "video": "Un enregistrement de votre écran, avec vos repères et votre voix."
     },
@@ -7667,17 +7667,17 @@
     "nextHint": "Ensuite : la source (extension, images, modèle…)",
     "newTitle": {
       "captures": "Nouvelle démo par captures",
-      "html": "Nouvelle démo HTML",
+      "html": "Nouvelle page interactive",
       "sandbox": "Nouveau Sandbox",
       "video": "Nouvelle démo vidéo"
     },
     "extensionBody": {
-      "html": "Capturez les pages en mode HTML : le type « Démo HTML » est prérempli à la vérification.",
-      "sandbox": "Capturez les pages en mode HTML : le type « Sandbox » est prérempli à la vérification.",
+      "html": "Capturez en mode « Page interactive » : ce type est prérempli à la vérification.",
+      "sandbox": "Capturez en mode « Sandbox » : ce type est prérempli à la vérification.",
       "video": "Enregistrez votre écran en vidéo : vous vérifiez les données masquées avant l’envoi."
     },
     "noTemplate": {
-      "html": "Aucun modèle de démo HTML pour l'instant.",
+      "html": "Aucun modèle de page interactive pour l’instant.",
       "sandbox": "Aucun modèle de Sandbox pour l'instant.",
       "video": "Aucun modèle de démo vidéo pour l'instant."
     }
@@ -7703,7 +7703,7 @@
     "domainPlaceholder": "ex. intranet.acme.example",
     "domainHelp": "Correspondance exacte. Pour les sous-domaines, utilisez *. (ex. *.acme.example), qui ne couvre pas le domaine nu.",
     "title": "Captures HTML",
-    "help": "Une capture HTML copie la structure des pages (démo HTML, Sandbox). Une capture d’écran ne copie qu’une image.",
+    "help": "Une capture HTML copie la structure des pages, une capture d’écran ne copie qu’une image. Concerne les modes Page interactive et Sandbox de l’extension.",
     "legend": "Autoriser les captures HTML",
     "allowed": "Autorisées",
     "allowedHelp": "Sur tous les sites. Chaque page est analysée et nettoyée.",

@@ -397,7 +397,7 @@ const ok = (c, l) => {
     ok(titre === TITRE, `CR-04 : IA, le titre est gardé (${titre})`);
 
     await etape2('html');
-    ok(!(await champ.count()), 'CR-04 : Démo HTML, pas de champ que l’extension ne reprendrait pas');
+    ok(!(await champ.count()), 'CR-04 : Page interactive, pas de champ que l’extension ne reprendrait pas');
     await p.context().close();
   }
 

@@ -102,7 +102,7 @@ function data() {
   ok(
     (await radios.count()) === 4 &&
       (await nd.locator('.nd-type b').allInnerTexts()).join('|') ===
-        'Démo par captures|Démo HTML|Sandbox|Démo vidéo',
+        'Démo par captures|Page interactive|Sandbox|Démo vidéo',
     '4 types, « Démo vidéo » en dernier (EXT-02 §4.1)',
   );
   ok(
@@ -168,7 +168,10 @@ function data() {
   await axe(p, 'nouvelle démo · étape 1');
   await radios.first().focus();
   await p.keyboard.press('ArrowRight');
-  ok(await nd.getByRole('radio', { name: /Démo HTML/ }).isChecked(), 'flèche droite : Démo HTML');
+  ok(
+    await nd.getByRole('radio', { name: /Page interactive/ }).isChecked(),
+    'flèche droite : Page interactive',
+  );
   await p.keyboard.press('ArrowRight');
   ok(await nd.getByRole('radio', { name: /Sandbox/ }).isChecked(), 'flèche droite : Sandbox');
   await nd.getByRole('button', { name: 'Continuer', exact: true }).click();
@@ -252,8 +255,8 @@ function data() {
   ok(!(await titles()).includes('Portail à explorer'), 'Démos : pas de Sandbox');
   const card = (title) => p.locator('.demo-card', { hasText: title });
   ok(
-    (await card('Fiche usager HTML').locator('.ct-badge').innerText()).includes('Démo HTML'),
-    'badge « Démo HTML »',
+    (await card('Fiche usager HTML').locator('.ct-badge').innerText()).includes('Page interactive'),
+    'badge « Page interactive »',
   );
   ok((await card('Onboarding').locator('.ct-badge').innerText()).includes('Captures'), 'badge « Captures »');
   // Retours client du 24/11 §5 (maquette retours-2411/pastilles) : pastilles colorées par type, aux
@@ -301,7 +304,7 @@ function data() {
         });
     const want = [
       ['Onboarding', 'captures', 'Captures', /^lucide-images$/],
-      ['Fiche usager HTML', 'html', 'Démo HTML', /^lucide-code/],
+      ['Fiche usager HTML', 'html', 'Page interactive', /^lucide-code/],
       ['Visite filmée', 'video', 'Vidéo', /^lucide-video$/],
     ];
     for (const [title, type, label, icon] of want) {
@@ -325,8 +328,8 @@ function data() {
   await p.getByRole('button', { name: /^Type\s*:/ }).click();
   ok(
     (await p.getByRole('menuitemradio').allInnerTexts()).map((x) => x.trim()).join('|') ===
-      'Tous|Captures|HTML|Vidéo',
-    'filtre Type : Tous, Captures, HTML, Vidéo',
+      'Tous|Captures|Page interactive|Vidéo',
+    'filtre Type : Tous, Captures, Page interactive, Vidéo',
   );
   // CHOIX-01 : pas de colonne de coche ; texte aligné à gauche sur chaque ligne, coche à droite de « Tous »
   {
@@ -356,8 +359,11 @@ function data() {
   await p.getByRole('menuitemradio', { name: 'Vidéo' }).click();
   ok(JSON.stringify(await titles()) === JSON.stringify(['Visite filmée']), 'filtre Type : Vidéo');
   await p.getByRole('button', { name: /^Type\s*:/ }).click();
-  await p.getByRole('menuitemradio', { name: 'HTML' }).click();
-  ok(JSON.stringify(await titles()) === JSON.stringify(['Fiche usager HTML']), 'filtre Type : HTML');
+  await p.getByRole('menuitemradio', { name: 'Page interactive' }).click();
+  ok(
+    JSON.stringify(await titles()) === JSON.stringify(['Fiche usager HTML']),
+    'filtre Type : Page interactive',
+  );
   await p.getByRole('button', { name: /^Type\s*:/ }).click();
   await p.getByRole('menuitemradio', { name: 'Captures' }).click();
   ok(!(await titles()).includes('Fiche usager HTML'), 'filtre Type : Captures');
