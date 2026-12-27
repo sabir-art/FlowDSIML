@@ -5250,3 +5250,14 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   fin de l'annulation ; un clic sur une autre étape était perdu quand la réponse arrivait.
 - L'étape choisie pendant l'attente le reste, à son nouveau rang, avec Ctrl Z comme avec « Annuler » de la notification
   (`stepChoice.ts`). Même règle que pour la suppression et le déplacement. Sans autre choix, l'étape rétablie s'affiche, comme avant.
+
+## 2026-12-27 : campagne de nuit remise au vert
+
+- **Centre de formation** : le formulaire s'affichait avec des valeurs par défaut avant la fin de la lecture, et une saisie y était
+  perdue. Plus aucun champ avant la lecture : squelette après 300 ms, zone en `aria-busy` (accord UX). Une seconde lecture encore
+  en route ne remplace plus ce qui a été saisi après la première.
+- **Lien de la démo sous 600 px** : le champ prend toute la ligne, « Ouvrir » passe dessous (accord UX). L'ancien champ tenait à
+  3 px près à 390 px et coupait le lien à 360 px ; le test couvre maintenant les deux largeurs.
+- **Infobulles** : `overflow-wrap: anywhere` dans `packages/ui` (accord UX), pour qu'une adresse ne dépasse plus.
+- **Tests** : `coupes-publiees` attend la réponse de la mise en ligne ; `publication-reduite` prend l'adresse du faux serveur au lieu
+  de la chercher dans le journal réseau du navigateur. Aucun délai allongé.
