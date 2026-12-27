@@ -57,7 +57,11 @@ Aucun.
 - Or les 3 images importées n'ont pas de détection automatique, et la mienne montrait une adresse e‑mail. La ligne « 3 images importées non vérifiées · Voir » est là, mais elle ne retient pas.
 - Le risque est limité, puisque seules les adresses du domaine ouvrent la démo. Il reste qu'une donnée personnelle part en ligne sans aucune relecture, ce qui va contre la promesse « vérifiez avant l’envoi ».
 - **Proposition :** s'il y a des images importées non vérifiées, la case de relecture revient, même en accès par domaine. Texte : « J’ai vérifié les images importées : aucune donnée personnelle n’y reste visible. »
-- **À trancher par le chef :** D20 voulait « publier en un clic » pour la première démo.
+- **Décision du chef (27/12) :**
+  - avec l'accès par domaine, la case revient **uniquement** quand la démo contient des images importées que l'auteur n'a jamais vérifiées ;
+  - texte : « J’ai vérifié les images importées : aucune donnée personnelle n’y reste visible. » ;
+  - « Publier » reste bloqué tant qu'elle n'est pas cochée ;
+  - le choix est gardé pour la démo, jusqu'à l'import d'une nouvelle image.
 
 **N-03. Partager, juste après la première publication : l'adresse personnalisée passe avant l'essentiel.**
 - Sous le lien, le champ « Nom dans l’adresse » et un bouton grisé « Enregistrer l’adresse » prennent le centre de la fenêtre. Pour une première démo, c'est un réglage avancé qui retarde la seule action utile : copier le lien.
@@ -91,8 +95,8 @@ Aucun.
 - Ici, l'étape 4 dit « L’extension TutoClick n’est pas encore disponible pour votre espace. En attendant, importez vos captures d’écran. ». C'est dû à l'environnement local, sans lien vers la boutique.
 - Il faut vérifier sur la configuration de production, une fois la 0.4.27 en ligne, que l'étape propose bien d'installer l'extension. Je le ferai.
 
-## Suite proposée
+## Suite décidée par le chef (27/12)
 
-- **Dev principal :** N-01, N-03, N-04, N-05 et N-07, en un petit lot de textes et de mise en page. N-06 aussi, s'il est simple.
-- **Chef :** trancher N-02.
-- **UX :** vérifier N-10 en production. N-08 sera une passe « navigation » à part, si le chef la veut.
+- **Lot « Nouvel utilisateur » pour le dev principal, après SEL-M :** N-02, N-01, N-03, N-04, N-05, N-07, et N-06 si c'est simple.
+- **N-08 :** passe « navigation » à part, plus tard (UX).
+- **N-10 :** ajouté aux vérifications du propriétaire en production.
