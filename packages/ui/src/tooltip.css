@@ -16,7 +16,8 @@
   text-align: left;
   text-transform: none;
   white-space: normal;
-  overflow-wrap: break-word;
+  /* Une adresse n'a pas d'espace. « break-word » ne suffit pas dans une boîte flex : le texte y garde sa largeur */
+  overflow-wrap: anywhere;
   box-shadow: 0 4px 12px rgb(8 10 14 / 0.18);
   pointer-events: auto;
   display: flex;

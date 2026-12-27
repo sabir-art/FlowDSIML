@@ -1578,6 +1578,9 @@ jobs:
           # 0.4.28 : copie fixe et enregistrement vivant faits en même temps : même contenu que l'un après l'autre
           node e2e/banc/copie-vivant-ordres.cjs | tee /tmp/banc-ordres.log
           ! grep '^NOT OK' /tmp/banc-ordres.log
+          # 0.4.31 : application à page unique faite de modules (244 fichiers) : capture, envoi, puis rejeu avec le code du lecteur
+          node e2e/banc/spa-modules-vivant.cjs | tee /tmp/banc-spa-modules.log
+          ! grep '^NOT OK' /tmp/banc-spa-modules.log
       - name: "L60 lot B : captures du banc envoyées puis ouvertes dans l'app (éditeur, plan du Sandbox, aperçu du lecteur : chaque page à son rang, sous son nom, rendue)"
         if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
@@ -2110,6 +2113,38 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-attente-longue.e2e.cjs | tee /tmp/e2e-ext-attente-longue.log
           ! grep '^NOT OK' /tmp/e2e-ext-attente-longue.log
+      - name: '0.4.30 : « Bulle à placer », page interactive (cible sous un voile fermé au clavier : bulle sans sélecteur ni position, marqueur à l’envoi)'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-bulle-a-placer.e2e.cjs | tee /tmp/e2e-ext-html-bulle-a-placer.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-bulle-a-placer.log
+      - name: '0.4.31 : noms des étapes quand le site garde le même titre sur toutes ses routes (fin de l’adresse, titre de la zone principale, numéro en dernier recours)'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-noms-routes.e2e.cjs | tee /tmp/e2e-ext-noms-routes.log
+          ! grep '^NOT OK' /tmp/e2e-ext-noms-routes.log
+      - name: '0.4.31 : page trop lourde pour garder sa version rejouée (la vérification le dit, la page part en copie fixe)'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-vivant-lourd.e2e.cjs | tee /tmp/e2e-ext-vivant-lourd.log
+          ! grep '^NOT OK' /tmp/e2e-ext-vivant-lourd.log
+      - name: '0.4.31 : défilement de la page à la copie (html_meta.scroll, absent en haut de page)'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-defilement-page.e2e.cjs | tee /tmp/e2e-ext-defilement-page.log
+          ! grep '^NOT OK' /tmp/e2e-ext-defilement-page.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
@@ -2232,6 +2267,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-fenetre-fermee.e2e.cjs | tee /tmp/e2e-ext-fenetre-fermee.log
           ! grep '^NOT OK' /tmp/e2e-ext-fenetre-fermee.log
+      - name: '0.4.30 : « Bulle à placer », captures d’écran (cible couverte, invisible ou hors de l’écran : étape et texte gardés, marqueur à l’envoi, ligne et pastille à la vérification)'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/bulle-a-placer.e2e.cjs | tee /tmp/e2e-ext-bulle-a-placer.log
+          ! grep '^NOT OK' /tmp/e2e-ext-bulle-a-placer.log
       - name: 'Rédaction automatique (L64 §3 : interrupteur, texte proposé, aucune image envoyée)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:

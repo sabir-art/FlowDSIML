@@ -19,6 +19,16 @@ export function scrollValue(top: number, left: number): string | null {
   return t > 0 || l > 0 ? `${t},${l}` : null;
 }
 
+/**
+ * 0.4.31 : défilement de la page entière au moment de la copie, pour `steps.html_meta.scroll` (format convenu
+ * avec le lecteur : `{ x, y }`, entiers, pixels CSS du document). `undefined` si la page est en haut à gauche.
+ */
+export function pageScroll(x: number, y: number): { x: number; y: number } | undefined {
+  const clamp = (n: number) => Math.min(MAX, Math.max(0, Math.round(Number.isFinite(n) ? n : 0)));
+  const at = { x: clamp(x), y: clamp(y) };
+  return at.x > 0 || at.y > 0 ? at : undefined;
+}
+
 export function freezeScroll(map: Map<Node, Node>): number {
   let marked = 0;
   for (const [live, copy] of map) {

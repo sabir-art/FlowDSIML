@@ -6,6 +6,7 @@ import {
   pairsOf,
   readableText,
   redactLive,
+  usedResources,
   type LiveFetch,
   type LiveRaw,
 } from './liveCapture';
@@ -209,6 +210,48 @@ describe('Sandbox v2 : enregistrement vivant (extension)', () => {
     // La limite ne change pas (200 fichiers, script d'entrée compris) ; ce qui ne tient pas est compté
     expect(urls.length).toBe(199);
     expect(raw.missing).toBe(52);
+  });
+
+  it('polices et images des feuilles de style (0.4.31) : seules celles que la page a chargées sont écrites', async () => {
+    const asked: string[] = [];
+    const getF: LiveFetch = async (url, kind) => {
+      asked.push(url);
+      if (kind === 'css')
+        return '@font-face{font-family:A;src:url(/f/a-400.woff2)}@font-face{font-family:A;font-weight:700;src:url("/f/a-700.woff2#iefix")}h1{background:url(/fond.png)}.autre{background:url(/jamais.png)}';
+      if (kind === 'font') return 'data:font/woff2;base64,FFFF';
+      if (kind === 'image') return 'data:image/webp;base64,AAAA';
+      return null;
+    };
+    const source =
+      '<!doctype html><html><head><link rel="stylesheet" href="/s.css"></head><body><h1>x</h1></body></html>';
+    const used = new Set([
+      'https://app.exemple.test/s.css',
+      'https://app.exemple.test/f/a-700.woff2',
+      'https://app.exemple.test/fond.png',
+    ]);
+    const raw = (await collectLive({ source, pageUrl: PAGE, recorded: [], get: getF, used }))!;
+    // La graisse 700 (avec son fragment) et le fond sont écrits ; la graisse 400 et l'image d'un autre écran non
+    expect(raw.html).toContain('src:url("data:font/woff2;base64,FFFF")');
+    expect(raw.html).toContain('h1{background:url(data:image/webp;base64,AAAA)}');
+    expect(raw.html).toContain('src:url()}');
+    expect(raw.html).toContain('.autre{background:url()}');
+    expect(asked).not.toContain('https://app.exemple.test/f/a-400.woff2');
+    expect(asked).not.toContain('https://app.exemple.test/jamais.png');
+    // Sans la liste (elle peut être incomplète) : tout est gardé, comme avant
+    const tout = (await collectLive({ source, pageUrl: PAGE, recorded: [], get: getF }))!;
+    expect(tout.html).not.toContain('url()');
+  });
+
+  it('ressources chargées (0.4.31) : rien n’est écarté quand la liste du navigateur peut être incomplète', () => {
+    const perf = (n: number) =>
+      ({
+        getEntriesByType: () => Array.from({ length: n }, (_, i) => ({ name: `https://x.test/r${i}.png#f` })),
+      }) as unknown as Performance;
+    expect(usedResources(perf(3))).toEqual(
+      new Set(['https://x.test/r0.png', 'https://x.test/r1.png', 'https://x.test/r2.png']),
+    );
+    expect(usedResources(perf(250))).toBeUndefined();
+    expect(usedResources(perf(0))).toBeUndefined();
   });
 
   it('fragment HTML lu par la page (0.4.29) : mêmes remplacements que les autres réponses, forme échappée comprise', () => {

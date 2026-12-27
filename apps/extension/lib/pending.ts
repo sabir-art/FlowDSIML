@@ -1,3 +1,4 @@
+import type { AnchorWhy } from './anchor';
 import type { ClickKind, RelRect, Viewport, PxRect } from './geometry';
 import type { PiiType } from './pii';
 import type { PageBox } from './fullpage';
@@ -37,6 +38,8 @@ export interface PendingCapture {
   tag: string;
   element: PxRect | null;
   click: { x: number; y: number };
+  /** 0.4.30 : la cible du clic était cachée (couverte, invisible) : bulle à placer dans l'éditeur (lib/anchor.ts). */
+  anchorWhy?: AnchorWhy;
   zones: PendingZone[];
   /** AGENT-01 : éléments interactifs visibles au clic (pixels de la fenêtre), filtrés à l'envoi. */
   targets?: RawTarget[];

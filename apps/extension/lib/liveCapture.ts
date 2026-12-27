@@ -166,7 +166,13 @@ const CSS_URL = /url\(\s*(['"]?)([^'")]+)\1\s*\)/g;
 const CSS_FETCH_POOL = 12;
 
 /** Remplace les url(...) d'un CSS par des data: (images et polices), lues par douze, en une passe. */
-async function inlineUrls(css: string, base: string, get: LiveFetch): Promise<string> {
+async function inlineUrls(
+  css: string,
+  base: string,
+  get: LiveFetch,
+  /** 0.4.31 : ressources que la page a réellement chargées ; une autre n'est pas lue (voir `usedResources`). */
+  used?: ReadonlySet<string>,
+): Promise<string> {
   const urls = new Set<string>();
   for (const m of css.matchAll(CSS_URL))
     if (m[2] && !m[2].startsWith('data:') && !m[2].startsWith('#')) urls.add(m[2]);
@@ -177,7 +183,10 @@ async function inlineUrls(css: string, base: string, get: LiveFetch): Promise<st
     for (let u = todo.shift(); u !== undefined; u = todo.shift()) {
       const full = absUrl(u, base);
       const kind = /\.(woff2?|ttf|otf|eot)(\?|#|$)/i.test(full) ? 'font' : 'image';
-      got.set(u, (/^https?:/.test(full) ? await get(full, kind) : null) ?? '');
+      // Police ou image déclarée par une feuille de style mais jamais chargée par la page (autre graisse, autre
+      // écran) : elle n'est pas écrite dans le document, comme une ressource illisible
+      const wanted = /^https?:/.test(full) && (!used || used.has(full.split('#')[0]!));
+      got.set(u, (wanted ? await get(full, kind) : null) ?? '');
     }
   };
   await Promise.all(Array.from({ length: Math.min(CSS_FETCH_POOL, todo.length) }, worker));
@@ -220,6 +229,12 @@ export async function collectLive(opts: {
   get: LiveFetch;
   /** Adresses lues par la page avant l'enregistreur (performance), relues par le service de fond. */
   earlier?: string[] | (() => string[]);
+  /**
+   * 0.4.31 : ressources que la page a réellement chargées (`usedResources`). Les polices et images des feuilles de
+   * style qui n'y sont pas ne sont pas écrites dans le document : sur un site réel, 20 polices déclarées pour 3
+   * utilisées faisaient dépasser la limite de poids, et la page perdait sa version vivante. Absent : tout est gardé.
+   */
+  used?: ReadonlySet<string>;
   /** 0.4.29 : fichiers de code que la page a réellement chargés (`loadedCode`) : gardés avant les autres routes. */
   loaded?: readonly string[];
   /** L23 : adresses des scripts chargés par la page (laterScripts). Absent : `chunks` n'est pas produit. */
@@ -373,7 +388,7 @@ export async function collectLive(opts: {
         const style = doc.createElement('style');
         const media = link.getAttribute('media');
         if (media) style.setAttribute('media', media);
-        style.textContent = await inlineUrls(css, href, opts.get);
+        style.textContent = await inlineUrls(css, href, opts.get, opts.used);
         link.replaceWith(style);
         continue;
       }
@@ -381,9 +396,9 @@ export async function collectLive(opts: {
     link.remove();
   }
   for (const style of [...doc.querySelectorAll('style')])
-    style.textContent = await inlineUrls(style.textContent ?? '', base, opts.get);
+    style.textContent = await inlineUrls(style.textContent ?? '', base, opts.get, opts.used);
   for (const el of [...doc.querySelectorAll<HTMLElement>('[style*="url("]')])
-    el.setAttribute('style', await inlineUrls(el.getAttribute('style') ?? '', base, opts.get));
+    el.setAttribute('style', await inlineUrls(el.getAttribute('style') ?? '', base, opts.get, opts.used));
   // Images intégrées ; médias et sources multiples retirés (la CSP n'admet que data:)
   for (const img of [...doc.querySelectorAll('img[src]')]) {
     const src = absUrl(img.getAttribute('src') ?? '', base);
@@ -434,6 +449,23 @@ export function loadedCode(perf: Performance = performance): string[] {
       .filter((u) => /^https?:/.test(u) && /\.m?js$/i.test(u.split(/[?#]/)[0] ?? ''));
   } catch {
     return [];
+  }
+}
+
+/** Taille par défaut de la liste des ressources que garde le navigateur : pleine, elle ne dit plus tout. */
+const TIMING_DEFAULT = 250;
+
+/**
+ * 0.4.31 : adresses (sans fragment) de tout ce que le navigateur a chargé pour cette page. `undefined` quand la
+ * liste peut être incomplète (pleine, ou illisible) : dans le doute, rien n'est écarté.
+ */
+export function usedResources(perf: Performance = performance): Set<string> | undefined {
+  try {
+    const all = perf.getEntriesByType('resource');
+    if (!all.length || all.length >= TIMING_DEFAULT) return undefined;
+    return new Set(all.map((e) => e.name.split('#')[0]!));
+  } catch {
+    return undefined;
   }
 }
 

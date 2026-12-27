@@ -162,6 +162,28 @@ dialog::backdrop {
   font-weight: 600;
   font-size: 13px;
 }
+/* 0.4.30 : pastille « Bulle à placer », dans le coin en haut à gauche de la vignette */
+.rv-thumb__pin {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--fd-radius-full);
+  background: var(--fd-color-surface);
+  border: 1px solid var(--fd-color-border);
+  color: var(--fd-color-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+/* Ligne d'information : icône puis texte, sans ton d'erreur */
+.rv-anchor:not([hidden]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
 .rv-pill {
   position: absolute;
   top: 12px;

@@ -1,3 +1,4 @@
+import { NEUTRAL_RECT, anchorOptions } from './anchor';
 import { safePageUrl } from './safeUrl';
 import type { Json } from '@flowdsiml/supabase-types';
 import { displayAddress, type HtmlOp } from '@flowdsiml/core';
@@ -55,6 +56,8 @@ export type SendPage = PendingHtmlPage & {
   liveSend?: LiveSend;
   /** L'enregistrement vivant n'est pas envoyé : une valeur masquée y resterait lisible (lib/liveMasked.ts). */
   liveSkip?: 'masked';
+  /** Pour l'écran de vérification seulement (jamais envoyé) : la cause est une image floutée. */
+  liveSkipImage?: boolean;
 };
 /** Lien gardé que le serveur a refusé (adresse signalée) : dit sur l'écran de fin d'envoi (§2.4). */
 export interface DroppedLink {
@@ -164,7 +167,11 @@ export async function sendHtml(
   // L60 : le nom de l'écran copié (son titre, son onglet), pas le libellé du clic qui le quitte ; jamais
   // deux étapes du même nom (lot B)
   const names = distinctNames(
-    ordered.map((p, i) => ({ name: p.heading || p.title || `Page ${i + 1}`, clickLabel: p.clickLabel })),
+    ordered.map((p, i) => ({
+      name: p.heading || p.title || `Page ${i + 1}`,
+      clickLabel: p.clickLabel,
+      url: p.url,
+    })),
   );
   const dropped: DroppedLink[] = [];
   let first = plan.first;
@@ -247,8 +254,9 @@ export async function sendHtml(
       step_id: stepIds[i]!,
       demo_id: demoId,
       workspace_id: target.workspaceId,
-      sel: p.clickSel.slice(0, 500),
-      ...(p.clickRect ?? { x: 0.5, y: 0.5, w: 0.02, h: 0.02 }),
+      // 0.4.30 (spec bulle-a-placer-0430) : cible cachée sur l'écran copié : le texte de la bulle est gardé, sans
+      // sélecteur (elle se recollerait à l'élément caché) ni position ; l'étape porte le marqueur
+      ...(p.clickAnchor ? NEUTRAL_RECT : { sel: p.clickSel.slice(0, 500), ...(p.clickRect ?? NEUTRAL_RECT) }),
       title: defaultHotspotTitle(p.clickLabel ?? '', 'fr', p.clickTyped, p.clickTypedKind, p.clickKind),
     });
     if (hot.error && !rowExists(hot.error)) throw hot.error;
@@ -332,7 +340,10 @@ export async function sendHtml(
         title: names[i]!.slice(0, 200),
         page_url: safePageUrl(p.url).slice(0, 2000),
         // Lot B (recette UX §3.4) : adresse du cadre préremplie (domaine et chemin), modifiable dans l'éditeur
-        options: { address: displayAddress(p.url) } as NonNullable<Json>,
+        options: {
+          address: displayAddress(p.url),
+          ...(target.kind === 'guided' && p.clickSel ? anchorOptions(p.clickAnchor) : {}),
+        } as NonNullable<Json>,
         html_path: path,
         html_live_path: live?.livePath ?? null,
         html_ops: ops as unknown as NonNullable<Json>,
@@ -341,6 +352,8 @@ export async function sendHtml(
           url: safePageUrl(p.url),
           bytes: p.bytes,
           viewport: p.viewport,
+          // 0.4.31 : hauteur de défilement de la page à la copie, seulement si elle n'était pas en haut
+          ...(p.scroll ? { scroll: p.scroll } : {}),
           links: p.links.slice(0, 300),
           blurred: p.blurred,
           canvases: p.canvases,

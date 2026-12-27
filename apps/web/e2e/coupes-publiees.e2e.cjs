@@ -106,14 +106,10 @@ const ok = (c, l) => {
     await p.waitForSelector('.canvas-frame img');
     const d = await publier(p);
     await d.getByLabel(/J’ai relu/).check();
-    const n = state.tables.demo_versions.length;
+    // Mise en ligne : dernière demande de la publication, une fois tous les fichiers déposés
+    const enLigneOk = p.waitForResponse((r) => r.url().includes('/rpc/finalize_publication') && r.ok());
     await d.getByRole('button', { name: 'Publier', exact: true }).click();
-    await jusqua(
-      () =>
-        state.tables.demo_versions.length > n &&
-        state.tables.demos.find((x) => x.id === DEMO).current_version_id ===
-          state.tables.demo_versions.at(-1).id,
-    );
+    await enLigneOk;
     return {
       enLigne: JSON.parse(state.storage[`published/${DEMO}/latest.json`].data.toString()),
       base: state.tables.demo_versions.at(-1).manifest,

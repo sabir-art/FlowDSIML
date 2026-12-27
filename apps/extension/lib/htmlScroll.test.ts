@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { freezeScroll, scrollValue } from './htmlScroll';
+import { freezeScroll, pageScroll, scrollValue } from './htmlScroll';
 
 describe('scrollValue : format convenu avec le nettoyage', () => {
   it('deux entiers arrondis, sans espace', () => {
@@ -42,5 +42,18 @@ describe('freezeScroll : attribut posé sur la copie', () => {
     expect(copy.hasAttribute('data-fd-scroll')).toBe(false);
     expect(copy.querySelector('body')!.hasAttribute('data-fd-scroll')).toBe(false);
     expect(copy.querySelector('#fixe')!.hasAttribute('data-fd-scroll')).toBe(false);
+  });
+});
+
+describe('pageScroll : défilement de la page pour html_meta.scroll', () => {
+  it('rien en haut de page, des entiers sinon', () => {
+    expect(pageScroll(0, 0)).toBeUndefined();
+    expect(pageScroll(0, 0.4)).toBeUndefined();
+    expect(pageScroll(0, 1799.6)).toEqual({ x: 0, y: 1800 });
+    expect(pageScroll(12, 0)).toEqual({ x: 12, y: 0 });
+  });
+  it('valeur négative (page de droite à gauche) ou absurde : 0', () => {
+    expect(pageScroll(-300, 40)).toEqual({ x: 0, y: 40 });
+    expect(pageScroll(Number.NaN, Number.NaN)).toBeUndefined();
   });
 });
