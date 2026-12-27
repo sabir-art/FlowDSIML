@@ -295,6 +295,16 @@ const ok = (c, l) => {
         !f.data.includes('REPERE-FICTIF') && VIDEO.includes('REPERE-FICTIF'),
         `${quoi} publiée : sans description du fichier`,
       );
+      const duree = await p.evaluate(async (b64) => {
+        const v = document.createElement('video');
+        v.src = URL.createObjectURL(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))]));
+        await new Promise((a) => (v.onloadedmetadata = a));
+        return v.duration;
+      }, f.data.toString('base64'));
+      ok(
+        f.data.length < VIDEO.length * 0.9 && Math.abs(duree - 10) < 0.2,
+        `${quoi} publiée : plus légère (${VIDEO.length} → ${f.data.length} octets), durée connue dès l’ouverture (${duree} s)`,
+      );
     }
     ok(
       (await couleurs(p, VIDEO)) === 'vert puis rouge puis bleu',
@@ -346,12 +356,15 @@ const ok = (c, l) => {
     await p.waitForTimeout(800);
     ok((await bandeau.count()) === 0, 'republiée : plus de bandeau');
     const vu = await couleurs(p, state.storage[avant].data);
-    ok(vu === 'vert puis bleu', `fichier déjà en ligne sous son nom d’avant : remplacé (${vu})`);
-    // Publiée avec la règle de coupe précédente (nom sans « r2: ») : republier, sans rien changer, refait son fichier
+    ok(
+      vu === 'vert puis bleu' && state.storage[avant].data.length === VIDEO.length,
+      `fichier déjà en ligne sous son nom d’avant : remplacé, à la même taille (${vu})`,
+    );
+    // Publiée avec la règle de coupe précédente (nom sans « r3: ») : republier, sans rien changer, refait son fichier
     const url = state.tables.demo_versions.at(-1).manifest.steps.find((s) => s.id === 'vid-1').video.url;
     const nom = (liste) =>
       `published/${DEMO}/assets/vid-1-v-c1-${require('crypto').createHash('sha256').update(liste).digest('hex').slice(0, 12)}.webm`;
-    const [precedente, actuelle] = [nom('4000-6000'), nom('r2:4000-6000')];
+    const [precedente, actuelle] = [nom('4000-6000'), nom('r3:4000-6000')];
     ok(`published/${DEMO}/${url}` === actuelle, `nom du fichier : coupes et règle de coupe (${url})`);
     delete state.storage[actuelle];
     state.storage[precedente] = { data: VIDEO, type: 'video/webm' };

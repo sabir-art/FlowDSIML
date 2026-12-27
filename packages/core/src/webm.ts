@@ -1,4 +1,4 @@
-/** Lecture d'un fichier WebM : ses éléments, puis ses images et ses sons. Interne à `core` (videoFile.ts). */
+/** Lecture d'un fichier WebM : ses éléments, puis ses images et ses sons. Interne à `core` (videoFile.ts, webmCompact.ts). */
 
 // ===== WebM : éléments =====
 export const [SEGMENT, CLUSTER, TRACKS, INFO] = [0x18538067, 0x1f43b675, 0x1654ae6b, 0x1549a966];
@@ -52,13 +52,14 @@ export const uint = (b: Uint8Array, e: El) => {
 };
 // ===== WebM : images et sons, un bloc par image ou par morceau de son =====
 export interface Block {
+  track: number;
   start: number;
   end: number;
   ms: number;
   video: boolean;
   key: boolean;
 }
-const LEVELS = new Set([SEGMENT, CLUSTER, TRACKS, INFO]);
+export const LEVELS = new Set([SEGMENT, CLUSTER, TRACKS, INFO]);
 export function blocksOf(b: Uint8Array): Block[] {
   const out: Block[] = [];
   let scale = 1e6;
@@ -81,13 +82,21 @@ export function blocksOf(b: Uint8Array): Block[] {
       if (type && n && uint(b, type) === 1 && video < 0) video = uint(b, n);
     } else if (e.id === SIMPLE_BLOCK) {
       const h = head(e.data);
-      out.push({ start: e.start, end: e.end, ms: h.ms, video: h.track === video, key: !!(h.flags & 0x80) });
+      out.push({
+        track: h.track,
+        start: e.start,
+        end: e.end,
+        ms: h.ms,
+        video: h.track === video,
+        key: !!(h.flags & 0x80),
+      });
     } else if (e.id === BLOCK_GROUP) {
       const sub = [...scan(b, e.data, e.end, new Set())];
       const block = sub.find((x) => x.id === BLOCK);
       if (!block) continue;
       const h = head(block.data);
       out.push({
+        track: h.track,
         start: e.start,
         end: e.end,
         ms: h.ms,

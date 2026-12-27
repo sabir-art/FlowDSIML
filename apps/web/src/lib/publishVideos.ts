@@ -1,4 +1,4 @@
-import { cutWebm, endCuts, keyFrames, plainMedia, type Span } from '@flowdsiml/core';
+import { compactWebm, cutWebm, endCuts, keyFrames, plainMedia, type Span } from '@flowdsiml/core';
 import type { Json } from '@flowdsiml/supabase-types';
 import { hiddenStep } from './hiddenStep';
 import { isRecorded } from './recordedVideo';
@@ -8,6 +8,7 @@ import { supabase } from './supabase';
  * Vidéos d'une démo à la publication, sans réencodage (packages/core, videoFile.ts) :
  *  - vidéo enregistrée : le contenu de ses coupes n'est plus dans le fichier publié. Une coupe finit sur l'image complète
  *    suivante ; cette fin est notée dans l'étape (`end`) avant publish_demo, qui la met dans le manifeste ;
+ *    Le fichier est ensuite allégé (compactWebm) : sans la place des coupes, avec sa durée et son index ;
  *  - vidéo importée : seulement son image et son son. Ses coupes sont sautées à la lecture (docs/tech/dettes.md, 26/12).
  * Fichier publié sous un nom qui suit les coupes : republier met à jour. Même règle dans la base (manifest_bake_videos).
  */
@@ -30,8 +31,8 @@ export interface VideoFiles {
   nameOf: (from: string, to: string) => string | null;
   /** Nom de la règle de coupe précédente : un fichier déjà en ligne sous ce nom est remplacé. */
   olderName: (from: string, to: string) => string | null;
-  /** Fichier à publier. */
-  fileOf: (from: string) => Promise<Blob>;
+  /** Fichier à publier ; `replaced` : celui qui remplace un ancien nom déjà en ligne. */
+  fileOf: (from: string) => Promise<{ file: Blob; replaced: Blob }>;
 }
 
 const cutsOf = (video: Json | null): Cut[] => {
@@ -48,7 +49,7 @@ async function read(path: string): Promise<Uint8Array> {
  * Règle de coupe (cutWebm) : change quand le fichier publié change pour les mêmes coupes, sinon republier garderait l'ancien.
  * Même valeur dans la base (private.video_published_name).
  */
-const CUT_RULE = 'r2:';
+const CUT_RULE = 'r3:';
 /** Nom publié : « -c1 », suivi d'une empreinte de la règle et des coupes s'il y en a. */
 export async function videoName(url: string, cuts: readonly Span[], rule = CUT_RULE): Promise<string> {
   const spans = cuts.map((c) => `${c.from}-${c.to}`).join(',');
@@ -60,6 +61,20 @@ export async function videoName(url: string, cuts: readonly Span[], rule = CUT_R
         .slice(0, 12)}`
     : '';
   return url.replace(/\.(webm|mp4)$/, `-c1${hash}.$1`);
+}
+
+/**
+ * Contenu à publier. `replaced` garde la taille de l'original : il écrase un fichier déjà en ligne, peut-être en cours de
+ * lecture. Le fichier allégé ne part que sous son nouveau nom, et seulement si sa relecture n'a trouvé aucun écart.
+ */
+export function publishedVideo(bytes: Uint8Array, job: Job | undefined) {
+  if (!job) return { file: bytes, replaced: bytes };
+  const plain = plainMedia(bytes);
+  if (job.imported) return { file: plain, replaced: plain };
+  const replaced = cutWebm(plain, job.cuts);
+  const light = compactWebm(replaced);
+  if (!light) console.error('Vidéo publiée sans être allégée : le fichier réécrit diffère de l’original');
+  return { file: light ?? replaced, replaced };
 }
 
 /** Avant publish_demo : fin réelle de chaque coupe, notée dans l'étape si elle manque ou a changé. */
@@ -110,10 +125,10 @@ export async function prepareVideos(demoId: string): Promise<VideoFiles> {
     nameOf: named(names),
     olderName: named(older),
     fileOf: async (from) => {
-      const job = jobs.get(from);
-      const bytes = files.get(from) ?? (await read(from));
-      const out = !job ? bytes : job.imported ? plainMedia(bytes) : cutWebm(plainMedia(bytes), job.cuts);
-      return new Blob([out as BlobPart], { type: /\.mp4$/.test(from) ? 'video/mp4' : 'video/webm' });
+      const { file, replaced } = publishedVideo(files.get(from) ?? (await read(from)), jobs.get(from));
+      const type = /\.mp4$/.test(from) ? 'video/mp4' : 'video/webm';
+      const blob = (x: Uint8Array) => new Blob([x as BlobPart], { type });
+      return { file: blob(file), replaced: blob(replaced) };
     },
   };
 }

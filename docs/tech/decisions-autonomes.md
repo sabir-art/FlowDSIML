@@ -5101,3 +5101,16 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   bilans. Les étapes sont marquées au moment de publier, avant l'envoi.
 - **N-03** : même ligne à déplier que « Paramètres d'URL », juste au-dessus.
 - **N-06** : « Passer » avant l'étape du nom garde « Espace de … » : un nom jamais vu n'est pas imposé.
+
+## 2026-12-27 : vidéos coupées, fichier publié allégé (dev)
+
+- Accord du chef (27/12). Le fichier publié d'une vidéo enregistrée et coupée est réécrit sans la place de ses coupes, avec sa
+  durée et un index de ses images complètes (`packages/core/src/webmCompact.ts`). Rien n'est réencodé.
+- Le résultat est relu et comparé bloc par bloc : pistes, temps, contenu, index. Au moindre écart, le fichier coupé d'avant est
+  publié et la console du navigateur le note (`console.error`, seul journal de l'app pour cet échec).
+- Seul, mon choix : un ancien nom déjà en ligne est remplacé, comme avant, par le fichier coupé à la même taille. Un visiteur est
+  peut-être en train de le lire par morceaux. Le fichier allégé ne part que sous son nouveau nom.
+- Règle de nom `r3:` dans l'app et dans la base (migration `20261227140000`, à passer avant l'app). Les noms `r2:` et sans règle
+  restent reconnus. Aucune démo en ligne n'est reprise : seule une republication refait le fichier.
+- Pas fait : vidéos importées (coupes sautées à la lecture) et enregistrements sans coupe (lot séparé). Lecture vérifiée dans
+  Chromium seulement ; Safari et Firefox sont dans la fiche de vérification manuelle du propriétaire.
