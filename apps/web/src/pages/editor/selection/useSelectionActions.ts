@@ -23,7 +23,7 @@ export function useSelectionActions({
   remove: ReturnType<typeof useRemoveStep>;
   current: number;
   onSelect: (i: number) => void;
-  focusStep: (i: number) => void;
+  focusStep: (i: number, id: string | undefined) => void;
 }) {
   const { t } = useTranslation();
   // Les actions finissent après un rendu : elles lisent l'éditeur et l'étape ouverte du moment
@@ -36,7 +36,7 @@ export function useSelectionActions({
     const open = now.editor.steps[now.current]?.id;
     const at = next.indexOf(open && next.includes(open) ? open : (focus ?? ''));
     if (at >= 0) onSelect(at);
-    if (focus) focusStep(next.indexOf(focus));
+    if (focus) focusStep(next.indexOf(focus), focus);
   };
 
   const picked = editor.steps.filter((s) => sel.has(s.id));
@@ -101,7 +101,7 @@ export function useSelectionActions({
         const to = ids[i + arrow];
         if (to) {
           sel.extend(id, to);
-          focusStep(i + arrow);
+          focusStep(i + arrow, to);
         }
       } else if (!sel.has(id)) return false;
       else if (arrow && e.altKey && !cmd) reorder(shiftBlock(ids, new Set(sel.ids), id, arrow as -1 | 1), id);
@@ -124,7 +124,8 @@ export function useSelectionActions({
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'a') sel.all();
       else if (e.key === 'Escape' && sel.count) {
         // La barre va disparaître : le focus revient à la liste
-        if ((e.target as HTMLElement).closest('.stepsel-bar')) focusStep(live.current.current);
+        if ((e.target as HTMLElement).closest('.stepsel-bar'))
+          focusStep(live.current.current, live.current.editor.steps[live.current.current]?.id);
         sel.clear(t('editor.selection.cleared'));
       } else return;
       e.preventDefault();
@@ -133,7 +134,7 @@ export function useSelectionActions({
     /** « Tout désélectionner » : le bouton disparaît, le focus revient à l'étape ouverte. */
     clear() {
       sel.clear(t('editor.selection.cleared'));
-      focusStep(live.current.current);
+      focusStep(live.current.current, live.current.editor.steps[live.current.current]?.id);
     },
   };
 }
