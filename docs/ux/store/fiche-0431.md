@@ -2,7 +2,7 @@
 
 27/12/2026 · UX · demandé par le chef. Le propriétaire reçoit directement la 0.4.31 (décision du chef, 27/12). Les versions 0.4.27 à 0.4.30 ne sont pas transmises. Elle contient la 0.4.25, la 0.4.26, le retrait de l'ancien envoi automatique, le correctif du bouton d'envoi, une copie plus rapide des pages interactives, des textes justes sur ce que la page rejouée pourra faire, « Bulle à placer » et la raison d’une page non rejouée. Ces textes remplacent ceux du README §2 (21 novembre). Le chef les relit, puis les reporte dans la fiche.
 
-Vérifiés sur l'extension 0.4.31, `415a7f6e9` (sur main en `7940f81a7`, avec la partie app de « Bulle à placer » en ligne en `7f36b7c00`) (branche `claude/dev-extension`), validée par l'UX. Les textes de la 0.4.26 (`aa046948d`) ne changent pas.
+Vérifiés sur l'extension 0.4.31, `415a7f6e9` (branche `claude/dev-extension`), validée par l'UX. Elle est sur main en `7940f81a7`, et la partie app de « Bulle à placer » est en ligne en `7f36b7c00`.
 
 ## 1. Ce qui change par rapport à la fiche actuelle
 
