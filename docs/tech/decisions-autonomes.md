@@ -4981,3 +4981,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   actif ou externe part toujours (consigne du chef) ; le reste du nettoyage n'est appliqué que s'il laisse le même dessin.
   Un fichier illisible est laissé tel quel.
 - **Format gardé** : PNG sans perte, JPEG et WebP à 95 %. L'adresse, donc l'extension, ne change pas.
+
+## 2026-12-27 : « e‑mail » insécable partout, tableaux des PDF
+
+- **« e‑mail » (NB-13)** : trait d'union insécable dans le lecteur, les pages légales, la page de confidentialité de l'extension
+  et l'aide. Seul ce signe change dans les pages légales. Les e-mails envoyés, les fichiers CSV et le libellé enregistré dans
+  une démo gardent le trait d'union ordinaire. La recherche de l'aide accepte les deux.
+- **Police du lecteur** : ce signe y manquait. Une police de ce seul caractère (520 octets) reprend le dessin du trait d'union.
+- **Tableaux des PDF (ATT-T)** : l'attestation a des en-têtes de colonne ; les informations de la couverture d'une démo ont des
+  en-têtes de ligne. Un tableau sur deux pages reste un seul tableau, son en-tête répété n'est pas lu.
+- **Non traité** : le sommaire de la couverture n'a pas d'en-tête, ce n'est pas un tableau. Il demanderait la structure
+  « table des matières » (TOC) : à proposer à l'UX.

@@ -18,4 +18,4 @@ L’écart avec la période précédente s’affiche seulement si la démo étai
 
 ## Leads
 
-L’onglet **Leads** liste les personnes qui ont rempli un formulaire. Pour retrouver quelqu’un, saisissez une partie de son adresse dans **Rechercher un e-mail**. **Exporter** crée un fichier CSV avec les leads de votre recherche.
+L’onglet **Leads** liste les personnes qui ont rempli un formulaire. Pour retrouver quelqu’un, saisissez une partie de son adresse dans **Rechercher un e‑mail**. **Exporter** crée un fichier CSV avec les leads de votre recherche.

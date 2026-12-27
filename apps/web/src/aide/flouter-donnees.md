@@ -4,7 +4,7 @@ section: Données
 summary: Ce qui est masqué, et quand
 ---
 
-TutoClick repère les données personnelles possibles au moment de la capture : noms, téléphones, adresses e-mail, numéros de sécurité sociale, dates de naissance et adresses.
+TutoClick repère les données personnelles possibles au moment de la capture : noms, téléphones, adresses e‑mail, numéros de sécurité sociale, dates de naissance et adresses.
 
 ## Avant l’envoi
 
