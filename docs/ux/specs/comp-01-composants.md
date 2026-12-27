@@ -303,6 +303,7 @@ Tous ces composants vivent dans `packages/ui`.
 - **À toutes les largeurs, ordre de rétrécissement** (décision du 07/12, Centre de formation à 1 440 px) : d'abord le lien public (coupé par « … », puis masqué, l'adresse restant dans l'infobulle et dans « Ouvrir »), puis les informations secondaires (« 1 modification non publiée »), puis seulement le titre. Le titre et sa pastille de statut ne se coupent jamais tant qu'une information secondaire est visible.
   - Aide et Notifications sont déjà dans la barre mobile du haut sous 768 px : ils ne reviennent pas dans la ligne 2.
   - e2e à 390 et 1 440 px : titre entier ou « … » sans recouvrement, actions dans la ligne 2 et alignées à droite, primaire à droite, aucune action pleine largeur, aucun défilement horizontal.
+  - **Exception, Centre de formation** (décision UX du 27/12, titre coupé en « Centre d… » à 390 px) : sous 600 px, le titre est seul sur la ligne 1, sur une ligne, coupé par « … » s'il est trop long. La pastille de statut (« Publié » ou « Brouillon ») passe à **gauche de la ligne 2**, et « Publier les modifications » à droite, en entier (jamais « Publier » seul : un Centre déjà publié paraîtrait hors ligne). Les deux sont centrés en hauteur. La règle est dans la feuille du Centre, pas dans le PageHeader commun : toutes les autres pages gardent la pastille collée au titre. Au-dessus de 600 px, rien ne change.
 
 ### 12.2 Breadcrumb
 
