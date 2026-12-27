@@ -128,3 +128,18 @@ Conditions :
   - « Page interactive : le visiteur suit vos étapes. » ;
   - « Sandbox : le visiteur explore librement les pages capturées. ».
 - **Dans l'app,** le badge « HTML » des cartes de démo devient « Page interactive », pour garder le même mot partout. C'est au dev principal, avec le même lot.
+- **Dans l'app, tout le vocabulaire suit** (accord du 27/12 avec le dev principal, même lot) :
+
+| Endroit | Avant | Après |
+| --- | --- | --- |
+| Badge des cartes, filtre « Type » | HTML | Page interactive |
+| Nom long (infobulle, listes, Nouvelle démo) | Démo HTML | Page interactive |
+| Titre de la fenêtre | Nouvelle démo HTML | Nouvelle page interactive |
+| Carte de « Nouvelle démo » | De vraies pages HTML : textes et données modifiables, nettes sur tous les écrans. | De vraies pages : textes et données modifiables, nettes sur tous les écrans. |
+| Aide de la source | Capturez les pages en mode HTML : le type « Démo HTML » est prérempli à la vérification. | Capturez en mode « Page interactive » : ce type est prérempli à la vérification. |
+| Même aide, Sandbox | Capturez les pages en mode HTML : le type « Sandbox »… | Capturez en mode « Sandbox » : ce type est prérempli à la vérification. |
+| Modèles vides | Aucun modèle de démo HTML pour l'instant. | Aucun modèle de page interactive pour l'instant. |
+| « Capturer de nouvelles étapes » | HTML ; « HTML indisponible : … » | Page interactive ; « Page interactive indisponible : … » |
+| Article d'aide « Démo HTML et Sandbox » | Démo HTML, mode HTML | « Page interactive et Sandbox » |
+
+- **Gardent « HTML »** : Intégrer et le journal des téléchargements (c'est le format du fichier). Le réglage « Captures HTML » de Paramètres › Sécurité garde aussi son nom, car il couvre les deux modes. Son aide le dit : « Concerne les modes Page interactive et Sandbox de l’extension. »
