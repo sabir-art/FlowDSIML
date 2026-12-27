@@ -33,6 +33,33 @@
   gap: 8px;
   margin-top: 12px;
 }
+.mk .shl-all {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* SH-02 : sous 600 px, le lien prend toute la ligne pour se lire en entier (360 px compris) ; « Ouvrir » passe dessous, devant
+   « Copier le lien » et les envois. La coche des boutons dit « Copié », le texte reste pour les lecteurs d'écran */
+@media (max-width: 599px) {
+  .mk .shl-all {
+    flex-flow: row wrap;
+  }
+  .mk .shl-all > .shl-link,
+  .mk .shl-all > .shl-acts {
+    display: contents;
+  }
+  .mk .shl-all .shl-url {
+    flex: 1 0 100%;
+  }
+  .mk .shl-all .shl-ok {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 
 /* Mode Liens personnalisés (§1.3) : recherche, liste à colonnes fixes, actions sous la liste */
 .mk .shp-top {
