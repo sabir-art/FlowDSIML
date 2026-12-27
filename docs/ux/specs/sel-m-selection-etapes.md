@@ -30,7 +30,7 @@ Règles communes : textes en français, icônes Lucide seulement, clair et sombr
   - au repos, la case n'apparaît qu'au survol de la ligne ou quand la ligne a le focus ;
   - dès qu'une étape est sélectionnée, toutes les cases restent visibles.
 - **Nom accessible :** « Sélectionner l’étape 4 : Écran 4 ». Pour une étape masquée : « Sélectionner l’étape 4 : Écran 4, masquée ».
-- **Taille :** 16 px dessinés, dans une cible de 24 × 24 px au moins.
+- **Taille :** la case standard du système de design, 18 × 18 px (contrôle des contrôles natifs), dans une cible de 24 × 24 px au moins. Corrigé le 27/12 : la première version disait 16 px, ce qui contredisait le système de design.
 - **Ligne sélectionnée :** fond `--fd-color-primary-soft` et case cochée. On n'ajoute ni barre colorée à gauche ni nouvelle bordure : la bordure de l'étape courante reste la seule.
 
 ## 3. Sélectionner
