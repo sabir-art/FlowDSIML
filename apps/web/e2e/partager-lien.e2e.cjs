@@ -147,6 +147,18 @@ const r = (b) => ({
       names.join('|') === 'Envoyer par e‑mail|Envoyer par message|Télécharger le QR code (PNG)',
       `${tag} · noms accessibles (${names.join(' | ')})`,
     );
+    // SH-02 : l'adresse entière se lit dans l'infobulle du champ, sans dépasser
+    await lien.locator('#sh-pub').hover();
+    await page.locator('.fd-tooltip', { hasText: DEMO }).waitFor();
+    ok(
+      await page.locator('.fd-tooltip').evaluate((t) => {
+        const texte = document.createRange();
+        texte.selectNodeContents(t);
+        const [dedans, cadre] = [texte.getBoundingClientRect(), t.getBoundingClientRect()];
+        return dedans.left >= cadre.left && dedans.right <= cadre.right && dedans.bottom <= cadre.bottom;
+      }),
+      `${tag} · infobulle du champ : l’adresse entière tient dedans`,
+    );
     // Infobulle au survol, puis au focus
     await btns.nth(0).hover();
     await page.locator('.fd-tooltip').waitFor();
