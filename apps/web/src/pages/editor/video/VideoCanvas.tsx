@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { captionAt, editedDuration } from '@flowdsiml/core';
-import { useCutEnds } from './cutEnds';
+import { useCutEnds } from './useCutEnds';
 import { uploadFile } from '../api';
 import type { DemoEditor } from '../useDemoEditor';
 import type { StepRow } from '../types';

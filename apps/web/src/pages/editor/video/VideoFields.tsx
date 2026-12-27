@@ -9,8 +9,8 @@ import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { asSettings } from '../types';
 import { parseVtt } from '@flowdsiml/core';
 import { useToast } from '../../../components/Toast';
-import { isRecorded } from '../../../lib/publishVideos';
-import { useCutEnds } from './cutEnds';
+import { isRecorded } from '../../../lib/recordedVideo';
+import { useCutEnds } from './useCutEnds';
 import type { DemoEditor } from '../useDemoEditor';
 import type { StepRow } from '../types';
 import {
