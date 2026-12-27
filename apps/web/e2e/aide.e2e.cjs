@@ -44,7 +44,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   );
   ok((await page.getByRole('dialog').count()) === 0, 'tiroir non modal');
   const onPage = drawer.getByRole('region', { name: /Sur cette page · Démos/ });
-  // L49 : l'article « Capturer en HTML » s'ajoute aux trois d'origine
+  // L49 : l'article « Page interactive et Sandbox » s'ajoute aux trois d'origine
   ok((await onPage.locator('.help-link').count()) === 4, '« Sur cette page · Démos » : 4 articles');
   // r113 : le bouton n'est rendu qu'une fois la visite de la page chargée
   await onPage

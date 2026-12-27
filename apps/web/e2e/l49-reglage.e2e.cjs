@@ -3,7 +3,7 @@
  *  - Paramètres › Sécurité › Captures HTML : 3 radios, domaines (invalide refusé, joker, retrait), mention,
  *    «\u202fEnregistrer\u202f» désactivé tant que rien n'a changé, RPC et journal ;
  *  - lecture seule pour un éditeur («\u202fModifiable par un admin\u202f») ;
- *  - désactivées : Démo HTML et Sandbox visibles, désactivés, avec la raison, dans «\u202fNouvelle démo\u202f» ;
+ *  - désactivées : Page interactive et Sandbox visibles, désactivés, avec la raison, dans «\u202fNouvelle démo\u202f» ;
  *  - autorisées : mention d'autorisation à l'étape 2 des types HTML ; axe ; 390 px sans défilement.
  * Usage : node e2e/l49-reglage.e2e.cjs
  */
@@ -131,11 +131,11 @@ const NOTICE = 'Capturez uniquement des logiciels que vous êtes autorisé à re
   await p.getByRole('button', { name: 'Nouvelle démo' }).first().click();
   const nd = p.locator('dialog.new-demo-dialog[open]');
   await nd.waitFor();
-  await nd.getByRole('radio', { name: /Démo HTML/ }).check();
+  await nd.getByRole('radio', { name: /Page interactive/ }).check();
   await nd.getByRole('button', { name: 'Continuer', exact: true }).click();
   ok(
     (await nd.locator('.hc-notice').innerText()).includes(NOTICE),
-    'Nouvelle démo HTML : mention sous les sources',
+    'Nouvelle page interactive : mention sous les sources',
   );
   await p.keyboard.press('Escape');
 
@@ -153,7 +153,7 @@ const NOTICE = 'Capturez uniquement des logiciels que vous êtes autorisé à re
   // Les types HTML se désactivent une fois le réglage de l'espace chargé
   await settled(nd.locator('.nd-type.is-off').nth(1));
   await settled(nd.getByRole('radio', { name: /captures/, checked: true }));
-  for (const name of ['Démo HTML', 'Sandbox']) {
+  for (const name of ['Page interactive', 'Sandbox']) {
     const r = nd.getByRole('radio', { name: new RegExp(name) });
     ok(
       (await r.isVisible()) &&

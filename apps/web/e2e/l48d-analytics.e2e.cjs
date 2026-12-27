@@ -128,10 +128,10 @@ const SHOTS = process.env.SHOTS_DIR;
   const badge = (name) =>
     p.getByRole('menuitem', { name: new RegExp(`^${name}`) }).locator('.ct-badge > span[aria-hidden]');
   ok(
-    (await badge('Exporter').innerText()) === 'Démo HTML' &&
+    (await badge('Exporter').innerText()) === 'Page interactive' &&
       (await badge('Importer').innerText()) === 'Captures' &&
       (await p.getByRole('menu').locator('.ct-badge--tone').count()) >= 2,
-    'L48-G : type de contenu de chaque démo dans le menu, en pastille colorée (Démo HTML, Captures)',
+    'L48-G : type de contenu de chaque démo dans le menu, en pastille colorée (Page interactive, Captures)',
   );
   await search.fill('fiche');
   const shown = await p.getByRole('menuitem').allTextContents();
