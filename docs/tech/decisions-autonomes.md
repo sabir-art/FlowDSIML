@@ -4821,6 +4821,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : la visite « Masquer les données » est refaite (captures et textes), et `docs/ux/aide/help-tours.json`, sa source, suit.
 - Pas touché : les textes légaux (accord du propriétaire) et les noms techniques (`blur`, fichiers et adresses d'aide `flouter-donnees`).
 
+## Publication réduite à ce que la démo montre (26/12, décision du chef)
+
+- Images : à l'import et à la publication, un fichier qui contient autre chose que son image est redessiné ; sinon il est copié tel quel,
+  sans perte (`isImageOnly`, `lib/plainImage.ts`). Nom publié à jour (`…-c1.webp`), comme pour les masques : republier corrige. Le logo
+  d'une démo, déposé avant, a aussi sa copie réduite, à côté de ses images.
+- Webcam masquée et variables non utilisées : absentes de la version gardée et du fichier en ligne (déclencheur `demo_versions_zz_reduced`).
+- Page publique d'une démo à accès protégé : pas de rubrique de fin. Le bouton d'appel à l'action de l'en-tête, réglé pour cette page, reste.
+- Coupes : aide dans le panneau et ligne non bloquante dans Publier, textes de l'UX. Un lien « Étape n » par vidéo quand il y en a plusieurs.
+- « Données à mettre à jour » : fonction à part, `demos_data_to_update`, car le type de retour de `demos_to_review` ne peut pas changer (les
+  migrations sont rejouées deux fois). Aucune démo en ligne réécrite.
+- Décidé seul : dans l'éditeur, avec un recadrage ou un masquage à republier, le bandeau garde le texte de cette raison (une republication
+  règle tout). Nom accessible « Supprimer la coupe de … à … » : il ne contenait pas le texte visible du bouton (axe).
+- Tests : `publication-reduite.e2e.cjs`, `coupes-publiees.e2e.cjs`, `manifeste_reduit.test.sql`.
+
 ## Extension 0.4.22 : un seul mot, « masquer » (26/12, lot du chef, textes de l'UX)
 
 - Textes affichés de la vérification des captures d'écran et de deux aides : « flouter » devient « masquer »,

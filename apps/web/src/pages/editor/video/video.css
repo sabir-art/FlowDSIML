@@ -362,6 +362,20 @@
   justify-content: flex-start;
   width: 100%;
 }
+/* Coupes : ce qu'une coupe fait du fichier */
+.vd-cutnote {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--fd-color-text-muted);
+}
+.vd-cutnote svg {
+  flex: none;
+  margin-top: 1px;
+}
 dialog.vd-dialog {
   width: min(680px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);

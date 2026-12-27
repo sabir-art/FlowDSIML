@@ -4,11 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import { RefreshCw, TriangleAlert } from 'lucide-react';
 import { Button, Modal } from '@flowdsiml/ui';
 import { formatDate } from '../../lib/format';
-import { demosToReview, scormPackagesOf } from './api';
+import { demosDataToUpdate, demosToReview, scormPackagesOf } from './api';
 
 /**
- * Démos en ligne à revoir (spec bandeau-republier-recadrage §5, §7 et §8) : un recadrage ou un masquage d'avant la mise à
- * jour, qu'une republication applique, ou une vidéo à vérifier. Bandeau au-dessus de la barre de filtres, puis fenêtre avec
+ * Démos en ligne à revoir (spec bandeau-republier-recadrage §5, §7 et §8) : un recadrage, un masquage ou des données
+ * d'avant la mise à jour, qu'une republication applique, ou une vidéo à vérifier. Bandeau au-dessus de la barre de filtres, puis fenêtre avec
  * la liste. Rien ne part d'ici : « Republier » ouvre l'éditeur, fenêtre Publier ouverte ; « Ouvrir » mène à l'étape vidéo.
  * « Plus tard » masque le bandeau jusqu'à la prochaine ouverture de la page, sans rien enregistrer.
  */
@@ -18,13 +18,16 @@ interface Item {
   /** Étapes recadrées. */
   crops: number;
   masks: boolean;
+  /** Contenu publié à mettre à jour (image importée, webcam, variables). */
+  data: boolean;
   /** Étapes vidéo à vérifier. */
   videos: string[];
   publishedAt?: string;
   /** DX-01 : paquets SCORM faits depuis la version en ligne, à régénérer après la republication. */
   files: number;
 }
-type Row = Pick<Item, 'crops' | 'masks' | 'videos'>;
+type Row = Pick<Item, 'crops' | 'masks' | 'data' | 'videos'>;
+const toRepublish = (d: Row) => d.crops > 0 || d.masks || d.data;
 
 export function RepublishList({
   ws,
@@ -51,11 +54,14 @@ export function RepublishList({
   // Relu à chaque lecture de la page (publishedAt change alors). Lecture en échec : pas de bandeau
   useEffect(() => {
     let live = true;
-    void demosToReview(ws).then(async ({ data }) => {
+    void Promise.all([demosToReview(ws), demosDataToUpdate(ws)]).then(async ([review, update]) => {
       if (!live) return;
-      const online = (data ?? []).filter((r) => r.online);
-      setRows(Object.fromEntries(online.map((r) => [r.demo_id, r])));
-      const stale = online.filter((r) => r.crops > 0 || r.masks).map((r) => r.demo_id);
+      const all: Record<string, Row> = {};
+      for (const r of review.data ?? []) if (r.online) all[r.demo_id] = { ...r, data: false };
+      for (const r of update.data ?? [])
+        all[r.demo_id] = { ...(all[r.demo_id] ?? { crops: 0, masks: false, videos: [] }), data: true };
+      setRows(all);
+      const stale = Object.keys(all).filter((id) => toRepublish(all[id]!));
       if (!stale.length) return;
       const files = await scormPackagesOf(stale);
       if (live) setPackages(files.data ?? []);
@@ -67,27 +73,32 @@ export function RepublishList({
   const items: Item[] = demos
     .filter((d) => rows[d.id])
     .map((d) => {
-      const { crops, masks, videos } = rows[d.id]!;
+      const { crops, masks, data, videos } = rows[d.id]!;
       const files = packages.filter(
         (x) => x.demo_id === d.id && x.version_id === d.current_version_id,
       ).length;
-      return { id: d.id, title: d.title, crops, masks, videos, files, publishedAt: publishedAt[d.id] };
+      return { id: d.id, title: d.title, crops, masks, data, videos, files, publishedAt: publishedAt[d.id] };
     });
   if (!items.length || later) return null;
   const crops = items.some((d) => d.crops > 0);
   const masks = items.some((d) => d.masks);
+  const data = items.some((d) => d.data);
   const videos = items.some((d) => d.videos.length > 0);
   // Une seule raison dans la page : son texte. Plusieurs : un seul bandeau, qui dit quoi faire
   const why =
-    videos && (crops || masks)
+    videos && (crops || masks || data)
       ? 'mixed'
       : videos
         ? 'videos'
-        : crops && masks
-          ? 'both'
-          : masks
-            ? 'masks'
-            : null;
+        : data
+          ? crops || masks
+            ? 'several'
+            : 'data'
+          : crops && masks
+            ? 'both'
+            : masks
+              ? 'masks'
+              : null;
   const k = sandbox ? 'demos.republish.sandbox' : 'demos.republish.demo';
   const text = why ? `${k}.${why}` : k;
   const count = items.length;
@@ -114,7 +125,7 @@ export function RepublishList({
       </div>
       {open && (
         <RepublishDialog
-          title={t(crops || masks ? `${k}.dialog` : 'demos.republish.videosTitle')}
+          title={t(crops || masks || data ? `${k}.dialog` : 'demos.republish.videosTitle')}
           note={canPublish ? t(`${k}.note`) : undefined}
           items={items}
           canPublish={canPublish}
@@ -152,13 +163,14 @@ function RepublishDialog({
   const list = useRef<HTMLDivElement>(null);
   // Focus à l'ouverture : premier « Republier », ou premier titre sans le droit de publier
   useEffect(() => list.current?.querySelector<HTMLElement>('button, [tabindex]')?.focus(), []);
-  const toPublish = items.filter((d) => d.crops > 0 || d.masks);
+  const toPublish = items.filter(toRepublish);
   const toCheck = items.filter((d) => d.videos.length > 0);
   /** « 2 étapes recadrées · masquage à mettre à jour · publiée le 12 déc. » */
   const reason = (d: Item) =>
     [
       d.crops > 0 && t('demos.republish.steps', { count: d.crops }),
       d.masks && t(d.crops > 0 ? 'demos.republish.masksItem' : 'demos.republish.masksOnly'),
+      d.data && t(d.crops > 0 || d.masks ? 'demos.republish.dataItem' : 'demos.republish.dataOnly'),
       d.publishedAt &&
         t('demos.republish.published', {
           date: formatDate(d.publishedAt, { day: 'numeric', month: 'short' }),

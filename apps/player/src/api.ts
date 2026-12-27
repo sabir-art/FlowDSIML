@@ -479,6 +479,8 @@ export interface PublicPageInfo {
   cta: { label: string; url: string } | null;
   endTitle: string;
   endBody: string;
+  /** Accès protégé : la page n'a pas de rubrique de fin. */
+  protected?: boolean;
   style: 'demo' | 'light' | 'dark';
   indexable: boolean;
   steps: number;

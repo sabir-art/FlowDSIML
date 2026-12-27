@@ -2473,6 +2473,26 @@ async function install(page, state = seed()) {
                   }
                 : {}),
               snapshotUrl: null,
+              // Comme publish_demo : vidéo et webcam enregistrée à part (fichiers du bucket videos)
+              ...(s.kind === 'video' && s.video_path
+                ? {
+                    video: {
+                      ...(({ frames: _i, webcam: _w, ...rest }) => rest)(s.video || {}),
+                      url: `assets/${s.id}-v.webm`,
+                      durationMs: s.video_duration_ms,
+                      frames: {},
+                      webcam: s.webcam_path
+                        ? {
+                            show: true,
+                            pos: 'br',
+                            size: 'm',
+                            ...(s.video?.webcam || {}),
+                            url: `assets/${s.id}-w.webm`,
+                          }
+                        : null,
+                    },
+                  }
+                : {}),
               // L17 : comme publish_demo (capture « Avant », sans les sources)
               beforeAfter:
                 s.kind === 'before_after' && s.before_image_path
@@ -2509,11 +2529,13 @@ async function install(page, state = seed()) {
                 })),
             })),
           };
+          // Comme la base (demo_versions_zz_reduced) : variables utilisées seulement, bulle webcam affichée seulement ;
+          // la réponse garde le manifeste complet, c'est l'enregistrement qui est réduit
           t.demo_versions.push({
             id: versionId,
             demo_id: d.id,
             number,
-            manifest,
+            manifest: reduced(manifest),
             published_by: state.user.id,
             published_at: new Date().toISOString(),
             access_mode: acc?.mode ?? 'link',
@@ -2540,6 +2562,20 @@ async function install(page, state = seed()) {
               ...steps
                 .filter((s) => s.image_path && s.options?.fullPage?.path)
                 .map((s) => ({ from: s.options.fullPage.path, to: `${d.id}/assets/${s.id}-p.webp` })),
+              ...steps
+                .filter((s) => s.kind === 'video' && s.video_path)
+                .flatMap((s) =>
+                  [
+                    [s.video_path, 'v'],
+                    [s.webcam_path, 'w'],
+                  ]
+                    .filter(([from]) => from)
+                    .map(([from, x]) => ({
+                      from,
+                      to: `${d.id}/assets/${s.id}-${x}.webm`,
+                      bucket: 'videos',
+                    })),
+                ),
               // A8 et Sandbox v2 : page HTML, et son enregistrement s'il est publié
               ...steps
                 .filter((s) => s.kind === 'html' && s.html_path)
@@ -2615,6 +2651,18 @@ async function install(page, state = seed()) {
               };
             })
             .filter((r) => r.crops || r.masks || r.videos.length);
+          return json(route, 200, rows);
+        }
+        // Comme la base (manifest_data_outdated) : démos en ligne dont le contenu publié est à mettre à jour
+        case 'demos_data_to_update': {
+          const rows = t.demos
+            .filter((d) => d.workspace_id === a.p_ws && (!a.p_demo || d.id === a.p_demo))
+            .filter((d) => d.status === 'published' && !d.deleted_at)
+            .filter((d) => {
+              const m = t.demo_versions.find((x) => x.id === d.current_version_id)?.manifest;
+              return !!m && dataOutdated(m, t.steps);
+            })
+            .map((d) => ({ demo_id: d.id, title: d.title }));
           return json(route, 200, rows);
         }
         case 'variable_usage': {
@@ -2716,8 +2764,18 @@ async function install(page, state = seed()) {
           v.manifest = {
             ...v.manifest,
             ...(cover && state.storage[`published/${d.id}/${cover}`] ? { cover } : {}),
-            steps: (v.manifest.steps || []).map((s) => bakeMasks(state, d.id, bakeCrop(state, d.id, s))),
+            steps: (v.manifest.steps || []).map((s) =>
+              bakePlain(state, d.id, bakeMasks(state, d.id, bakeCrop(state, d.id, s))),
+            ),
           };
+          // Logo : sa copie réduite, si l'app l'a déposée (manifest_bake_logo)
+          const lg =
+            /^(https?:\/\/[^/]+\/storage\/v1\/object\/public\/)(?!published\/)(?:[^?#]+\/)([^/?#]+)\.\w+$/.exec(
+              v.manifest.theme?.logoUrl || '',
+            );
+          const copie = lg && `published/${d.id}/assets/logo-${lg[2]}-c1.webp`;
+          if (copie && state.storage[copie])
+            v.manifest = { ...v.manifest, theme: { ...v.manifest.theme, logoUrl: lg[1] + copie } };
           d.status = 'published';
           d.current_version_id = v.id;
           return json(route, 200, null);
@@ -5078,6 +5136,62 @@ function consoleRpc(state, fn, a, route, json) {
 module.exports = { install, seed, HOST, PUBLIC_PLAYER };
 
 /** Images masquées d'une étape sous leur nom à jour, si la copie est publiée (règle de manifest_bake_masks). */
+/** Clés de variables citées par le manifeste (private.manifest_variable_keys). */
+function variableKeys(m) {
+  const { variables: _v, ...rest } = m;
+  const keys = new Set(
+    [...JSON.stringify(rest).matchAll(/\{\{[^a-zA-Z0-9_{}|]*([a-z][a-z0-9_]{0,39})/g)].map((x) => x[1]),
+  );
+  const walk = (o) => {
+    if (!o || typeof o !== 'object') return;
+    if (o.source === 'var') keys.add(o.key);
+    Object.values(o).forEach(walk);
+  };
+  walk(m.steps);
+  for (const b of m.dataset?.bindings || []) keys.add(b.key);
+  return keys;
+}
+/** private.manifest_reduced. */
+function reduced(m) {
+  const keys = variableKeys(m);
+  return {
+    ...m,
+    variables: (m.variables || []).filter((v) => keys.has(v.key)),
+    steps: (m.steps || []).map((s) =>
+      s.video?.webcam?.show === false ? { ...s, video: { ...s.video, webcam: null } } : s,
+    ),
+  };
+}
+/** private.manifest_data_outdated. */
+function dataOutdated(m, steps) {
+  const keys = variableKeys(m);
+  return (
+    (m.variables || []).some((v) => v.default && !keys.has(v.key)) ||
+    (m.steps || []).some((st) => {
+      const s = steps.find((x) => x.id === st.id);
+      return (
+        st.video?.webcam?.show === false ||
+        (s?.element_meta?.imported === true &&
+          !!st.image &&
+          !/-(c1|r|m\d+)\.webp$/.test(st.image.url) &&
+          !st.blurs?.length &&
+          !(s.options?.images || []).some((i) => !i.hidden))
+      );
+    })
+  );
+}
+/** private.manifest_bake_plain. */
+function bakePlain(state, demoId, s) {
+  const has = (url) => !!state.storage[`published/${demoId}/${url}`];
+  const out = { ...s };
+  const image = !s.blurs?.length && s.image?.url.replace(/(-c\d+)?\.webp$/, '-c1.webp');
+  if (image && has(image)) out.image = { ...s.image, url: image };
+  const before =
+    !s.beforeAfter?.beforeBlurs?.length && s.beforeAfter?.before?.url.replace(/(-c\d+)?\.webp$/, '-c1.webp');
+  if (before && has(before))
+    out.beforeAfter = { ...s.beforeAfter, before: { ...s.beforeAfter.before, url: before } };
+  return out;
+}
 function bakeMasks(state, demoId, s) {
   const has = (url) => !!state.storage[`published/${demoId}/${url}`];
   const out = { ...s };

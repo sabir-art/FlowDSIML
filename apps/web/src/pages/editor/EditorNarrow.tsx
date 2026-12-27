@@ -113,7 +113,7 @@ export function EditorNarrowView({
     );
   const draft = editor.demo.status !== 'published';
   const publishBtn =
-    can('demo.publish') && (unpublished || review.crops || review.masks) ? (
+    can('demo.publish') && (unpublished || review.crops || review.masks || review.data) ? (
       <span className="ed-publish">
         <PublishButton
           editor={editor}

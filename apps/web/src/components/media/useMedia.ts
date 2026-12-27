@@ -14,6 +14,7 @@ import {
   uploadMedia,
   workspaceUsage,
 } from './api';
+import { plainImage } from '../../lib/plainImage';
 import { deduceKind, inspectFile, type KindReason, type MediaKind } from './mediaKind';
 
 export type MediaFile = Tables<'media_files'>;
@@ -74,7 +75,12 @@ export function useMedia(wsId: string | undefined) {
       if (used + file.size > MEDIA_QUOTA) return { ok: false, error: 'quota' };
       const { kind, reason } = deduceKind(await inspectFile(file), filter);
       const fd = new FormData();
-      fd.append('file', file);
+      fd.append(
+        'file',
+        // Fichier illisible : envoyé tel quel, la fonction media le refuse avec son message
+        /^image\/(png|jpeg|webp)$/.test(file.type) ? await plainImage(file).catch(() => file) : file,
+        file.name,
+      );
       fd.append('ws', wsId);
       fd.append('kind', kind);
       fd.append('name', file.name.slice(0, 120));

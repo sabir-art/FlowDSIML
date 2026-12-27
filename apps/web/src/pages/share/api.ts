@@ -15,6 +15,9 @@ export const demoEmbedViews = (args: Args<'demo_embed_views'>) => supabase.rpc('
 /** Recadrage ou masquage de la version en ligne d'avant la mise à jour (0 ou 1 ligne). */
 export const demoToReview = (wsId: string, demoId: string) =>
   supabase.rpc('demos_to_review', { p_ws: wsId, p_demo: demoId });
+/** Contenu publié à mettre à jour (0 ou 1 ligne). */
+export const demoDataToUpdate = (wsId: string, demoId: string) =>
+  supabase.rpc('demos_data_to_update', { p_ws: wsId, p_demo: demoId });
 export const listMembers = (args: Args<'list_members'>) => supabase.rpc('list_members', args);
 export const saveDiffusion = (args: Args<'record_diffusion'>) => supabase.rpc('record_diffusion', args);
 export const removeDemoInvite = (args: Args<'remove_demo_invite'>) =>

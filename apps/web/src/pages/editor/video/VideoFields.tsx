@@ -2,7 +2,7 @@ import { DropBlock } from '../../../components/DropBlock';
 import { VideoWebcamFields } from './VideoWebcamFields';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Layers, Pencil, Plus, Sparkles, Trash2, TriangleAlert, Upload, X } from 'lucide-react';
+import { Info, Layers, Pencil, Plus, Sparkles, Trash2, TriangleAlert, Upload, X } from 'lucide-react';
 import { AiCaptions, languageName, type CaptionsResult } from '../../../assistant/AiAudio';
 import { useConfirm } from '../../../components/ConfirmDialog';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
@@ -209,8 +209,11 @@ export function VideoFields({
       </div>
       {v.cuts.length > 0 && (
         <div className="sec">
-          <div className="sec-title">{t('editor.video.cutsTitle', { count: v.cuts.length })}</div>
-          <ul className="vd-plist">
+          {/* Cible de « Voir », dans la fenêtre Publier (DetectMark.tsx) */}
+          <div className="sec-title" tabIndex={-1} data-cuts="">
+            {t('editor.video.cutsTitle', { count: v.cuts.length })}
+          </div>
+          <ul className="vd-plist" aria-describedby={`${id}-cuts`}>
             {v.cuts.map((c, i) => (
               <li key={i} className="row vd-pnav">
                 <span>
@@ -232,6 +235,10 @@ export function VideoFields({
               </li>
             ))}
           </ul>
+          <p id={`${id}-cuts`} className="vd-cutnote">
+            <Info size={14} aria-hidden="true" />
+            <span>{t('editor.video.cutsHelp')}</span>
+          </p>
         </div>
       )}
       {/* MEDIA-01 §18.2 : un fichier .vtt déposé n'importe où sur le bloc est importé */}

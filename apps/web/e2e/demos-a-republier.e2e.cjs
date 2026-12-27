@@ -189,7 +189,7 @@ const CADRE = { x: 0.5, y: 0, w: 0.5, h: 1 };
           });
         for (const n of [1, 2]) for (const st of v(n)) st.options = {};
         const masque = (n, url) => Object.assign(v(n)[0], { blurs: ZONE, image: { url } });
-        prepare({ v, video, masque });
+        prepare({ s, v, video, masque });
       });
       await bandeau(p).waitFor();
       const lu = plat(await bandeau(p).innerText());
@@ -269,6 +269,50 @@ const CADRE = { x: 0.5, y: 0, w: 0.5, h: 1 };
       'deux sections dans la fenêtre',
     );
     await d.p.context().close();
+
+    // Contenu publié à mettre à jour : seul, avec une autre raison, avec une vidéo
+    const inutile = (n) => (s_) =>
+      (s_.tables.demo_versions.find((x) => x.id === id('b', n)).manifest.variables = [
+        { key: 'inutile', label: 'Inutile', default: 'Valeur fictive' },
+      ]);
+    const e1 = await cas('données', ({ s: s_ }) => inutile(1)(s_), {
+      titre: '1 démo en ligne a des données à mettre à jour',
+      phrase: 'Republiez cette démo pour mettre à jour son contenu publié.',
+      fenetre: 'Démos à republier',
+      lignes: 'Accueil des usagers Données à mettre à jour · publiée le 12 déc. Republier',
+    });
+    await e1.p.context().close();
+    const e2 = await cas(
+      'données et recadrage',
+      ({ s: s_, v }) => {
+        inutile(1)(s_);
+        for (const i of [0, 1]) v(1)[i].options = { crop: CADRE };
+        inutile(2)(s_);
+      },
+      {
+        titre: '2 démos en ligne sont à revoir',
+        phrase: 'Republiez-les pour mettre à jour leurs images et leurs données publiées.',
+        fenetre: 'Démos à republier',
+        lignes:
+          'Accueil des usagers 2 étapes recadrées · données à mettre à jour · publiée le 12 déc. Republier | Agenda partagé Données à mettre à jour · publiée le 12 déc. Republier',
+      },
+    );
+    await e2.p.context().close();
+    const e3 = await cas(
+      'données et vidéo',
+      ({ s: s_, video }) => {
+        inutile(1)(s_);
+        video(2);
+      },
+      {
+        titre: '2 démos en ligne sont à revoir',
+        phrase: 'Republiez ou vérifiez-les pour que leurs images et vidéos publiées soient à jour.',
+        fenetre: 'Démos à republier',
+        lignes:
+          'Accueil des usagers Données à mettre à jour · publiée le 12 déc. Republier | Agenda partagé 1 étape vidéo à vérifier Ouvrir',
+      },
+    );
+    await e3.p.context().close();
   }
 
   // ===== 4 : sans le droit de publier =====

@@ -159,7 +159,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     .click()
     .catch(() => {});
   ok(
-    (await page.getByRole('button', { name: /Retirer la coupe de/ }).innerText()).includes(
+    (await page.getByRole('button', { name: /Supprimer la coupe de/ }).innerText()).includes(
       'Supprimer la coupe',
     ),
     'coupe : bouton nommé « Supprimer la coupe »',
