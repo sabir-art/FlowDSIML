@@ -59,4 +59,4 @@ Test popup-hauteur rejoué en local : 18 contrôles. J'ai produit et relu à l'�
 
 Les commits suivants, jusqu'à 1a9bd49ea, ne touchent que l'assemblage des morceaux de vidéo, un banc de test et des docs. Le popup est le même, d'après le diff.
 
-**Validé sur 1a9bd49ea :** CI verte (20 réussis, 1 ignoré). Vérifié par l’UX le 27/12 à 2 h 25 UTC. Feu vert donné.
+**Validé sur 1a9bd49ea :** CI verte (20 réussis, 1 ignoré). Vérifié par l’UX le 27/12 à 2 h 12 UTC. Feu vert donné.
