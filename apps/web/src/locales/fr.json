@@ -9252,7 +9252,7 @@
     "collapse": "Replier : {{what}}",
     "expand": "Déplier : {{what}}",
     "view": "Voir",
-    "hide": "Masquer",
+    "hide": "Replier",
     "before": "Avant",
     "after": "Après",
     "emptyValue": "(vide)",
