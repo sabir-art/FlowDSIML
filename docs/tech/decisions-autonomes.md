@@ -4990,5 +4990,5 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Police du lecteur** : ce signe y manquait. Une police de ce seul caractère (520 octets) reprend le dessin du trait d'union.
 - **Tableaux des PDF (ATT-T)** : l'attestation a des en-têtes de colonne ; les informations de la couverture d'une démo ont des
   en-têtes de ligne. Un tableau sur deux pages reste un seul tableau, son en-tête répété n'est pas lu.
-- **Non traité** : le sommaire de la couverture n'a pas d'en-tête, ce n'est pas un tableau. Il demanderait la structure
-  « table des matières » (TOC) : à proposer à l'UX.
+- **Sommaire de la couverture** (accord de l'UX) : structure « table des matières » (TOC, TOCI), une entrée par étape. Pas de lien
+  vers les étapes : le PDF n'a aucun lien interne aujourd'hui.

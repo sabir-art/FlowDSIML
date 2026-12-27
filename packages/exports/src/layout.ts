@@ -39,6 +39,8 @@ export type Block =
       decor?: boolean;
       /** Cellule d'un tableau : les cellules d'une même ligne se suivent. `scope` : c'est un en-tête (de colonne ou de ligne). */
       cell?: Cell;
+      /** Entrée du sommaire : numéro de l'étape. Le titre et la page d'une même entrée se suivent. */
+      toc?: number;
     }
   | { t: 'image'; x: number; y: number; w: number; h: number; step: number; alt: string }
   | {
@@ -486,6 +488,7 @@ function coverPage(
       weight: 'regular',
       color: INK,
       lh: LH,
+      toc: e.n,
     });
     blocks.push({
       t: 'text',
@@ -497,6 +500,7 @@ function coverPage(
       color: INK,
       align: 'right',
       lh: LH,
+      toc: e.n,
     });
     blocks.push({ t: 'line', x1: M + 5, y1: y + 6.2, x2: W - M - 5, y2: y + 6.2, color: RULE, lw: 0.25 });
     y += 8.5;
