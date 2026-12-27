@@ -1490,21 +1490,25 @@ async function main() {
   renderAll();
 
   /**
-   * r082 (spec ext-038-retours) : dès le clic, « Préparation… » avec un indicateur, même largeur, et « Préparation
-   * de l'envoi… » à sa gauche ; « Supprimer la capture » indisponible. Dès le premier fichier : « Envoi… 2 sur 8 ».
+   * r082 (spec ext-038-retours) : dès le clic, « Préparation… » avec un indicateur, et « Préparation de l'envoi… »
+   * à sa gauche ; « Supprimer la capture » indisponible. Dès le premier fichier : « Envoi… 2 sur 8 ».
+   * 0.4.25 : le bouton ne rétrécit pas mais peut s'élargir (« Préparation… » était coupé dans la largeur
+   * d'« Envoyer ») ; le compteur est là dès la préparation, et le bouton dit « Envoi… » en même temps que le texte.
    */
   let label: Node[] = [];
-  function busy(on: boolean) {
+  const spin = (text: string) =>
+    send.replaceChildren(h('span', { class: 'send-spin' }, icon(LoaderCircle)), text);
+  function busy(on: boolean, total = 0) {
     if (on) {
       label = [...send.childNodes];
-      send.style.width = `${send.getBoundingClientRect().width}px`;
-      send.replaceChildren(h('span', { class: 'send-spin' }, icon(LoaderCircle)), s.preparing);
+      send.style.minWidth = `${send.getBoundingClientRect().width}px`;
+      spin(s.preparing);
       send.setAttribute('aria-busy', 'true');
       send.setAttribute('aria-disabled', 'true');
-      $('progress').textContent = s.preparingSend;
+      $('progress').textContent = total ? fmt(s.preparingCount, { total }) : s.preparingSend;
     } else {
       send.replaceChildren(...label);
-      send.style.width = '';
+      send.style.minWidth = '';
       send.removeAttribute('aria-busy');
       send.removeAttribute('aria-disabled');
     }
@@ -1520,7 +1524,7 @@ async function main() {
     }
     const batch = toSend();
     if (!batch.length) return alertMsg(s.noPageLeft);
-    busy(true);
+    busy(true, batch.length);
     hideToast();
     alertMsg(null);
     stopBack();
@@ -1539,6 +1543,7 @@ async function main() {
           skipped: kind === 'sandbox' || target.appendTo ? skippedPages() : undefined,
         },
         (done) => {
+          spin(s.sendingShort);
           $('progress').textContent = fmt(s.sending, { done, total: batch.length });
         },
       );

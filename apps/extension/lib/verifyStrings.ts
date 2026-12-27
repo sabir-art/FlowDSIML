@@ -244,6 +244,9 @@ const fr = {
   // r082 : « Envoyer » répond dès le clic, avant le premier fichier
   preparing: 'Préparation…',
   preparingSend: 'Préparation de l’envoi…',
+  // 0.4.25 : compteur dès la préparation, et bouton qui dit la même chose que le texte voisin
+  preparingCount: 'Préparation de l’envoi… 0 sur {{total}}',
+  sendingShort: 'Envoi…',
   sent: 'Envoyé. Ouverture de l’éditeur…',
   nothing: 'Aucune page à vérifier.',
   noPageLeft: 'Il ne reste aucune page à envoyer.',

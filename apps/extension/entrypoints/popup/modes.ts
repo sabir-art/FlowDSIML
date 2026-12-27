@@ -10,7 +10,7 @@ import { icon } from './ui';
 import { createModeView } from './vueMode';
 import { menu } from './menuPlus';
 import { blocked } from './bandeau';
-import { paintSize, size } from './reglagesCapture';
+import { micBlocked, paintSize, size } from './reglagesCapture';
 import { workspace } from './espaces';
 import { appendDemo, destKind } from './destination';
 import { dropNotice, startMode } from './demarrage';
@@ -199,7 +199,7 @@ export function initModes() {
     if (!b || b.getAttribute('aria-disabled') === 'true') return;
     openMode(b.dataset.mode as TypeKey);
   });
-  modeView = createModeView({ onSizeContext: () => paintSize() });
+  modeView = createModeView({ onSizeContext: () => paintSize(), micBlocked: () => micBlocked });
   $('mv-back').setAttribute('aria-label', strings.back);
   $('mv-back').addEventListener('click', () => closeMode());
   $('mv-start').addEventListener('click', () => {

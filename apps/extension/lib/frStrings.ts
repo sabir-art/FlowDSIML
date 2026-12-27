@@ -635,6 +635,8 @@ export const fr = {
   // Retours 0.3.3 §2 : vue du mode (nom accessible d’un mode, aides sans le nom du mode)
   modeLabel: '{{mode}}, {{desc}}',
   micHelpMode: 'Se coupe aussi dans la barre.',
+  // 0.4.25 : micro activé par défaut ; bloqué par Chrome, la vidéo part sans voix et le popup le dit avant
+  micBlockedHelp: 'Micro bloqué par Chrome\u202f: la vidéo sera enregistrée sans votre voix.',
   blurHelpMode: 'Les données détectées sont masquées par un rectangle gris pendant l’enregistrement.',
   destIn: 'Dans',
   destChange: 'Changer',

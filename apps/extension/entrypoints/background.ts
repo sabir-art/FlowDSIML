@@ -45,7 +45,15 @@ import type {
 import { htmlStore } from '@/lib/htmlStore';
 import { elapsed } from '@/lib/video';
 import { videoStore } from '@/lib/videoStore';
-import { APP_URL, DEBUGGER, LIVE_CHUNKS, LIVE_EMBEDS, LIVE_FRAMES } from '@/lib/config';
+import {
+  APP_URL,
+  DEBUGGER,
+  LIVE_CHUNKS,
+  LIVE_EMBEDS,
+  LIVE_FRAMES,
+  WELCOME_ON_INSTALL,
+  WELCOME_URL,
+} from '@/lib/config';
 import { liveRecorder } from '@/lib/liveRecorder';
 import { asFrameMode } from '@/lib/frame';
 import { strings } from '@/lib/i18n';
@@ -1122,7 +1130,21 @@ function targetChip(s: { addTo?: RecordingStatus['addTo'] }): string | null {
     : null;
 }
 
+/** La page de bienvenue a déjà été ouverte sur ce profil. */
+const WELCOMED_KEY = 'fd.welcomed';
+
 export default defineBackground(() => {
+  // 0.4.25 : première installation seulement (ni mise à jour ni redémarrage) : la page de l'app qui présente
+  // l'extension s'ouvre, pour que la personne sache quoi faire ensuite. Aucune autorisation de plus.
+  browser.runtime.onInstalled.addListener((d) => {
+    if (d.reason !== 'install' || !WELCOME_ON_INSTALL) return;
+    // Une seule fois par profil : une extension chargée « non empaquetée » est réinstallée à chaque lancement
+    void browser.storage.local.get(WELCOMED_KEY).then((r) => {
+      if (r[WELCOMED_KEY]) return;
+      void browser.storage.local.set({ [WELCOMED_KEY]: true });
+      void browser.tabs.create({ url: WELCOME_URL }).catch(() => undefined);
+    });
+  });
   // F7 : raccourcis (Alt + Maj + P, M, S) de la barre d'enregistrement
   browser.commands?.onCommand.addListener((cmd: string) => {
     void getState().then((s) => {

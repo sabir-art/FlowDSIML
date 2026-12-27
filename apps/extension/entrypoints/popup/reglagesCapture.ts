@@ -19,6 +19,17 @@ import { refreshDenied } from './autorisations';
 type Switch = ReturnType<typeof createSwitch>;
 export let follow!: Switch;
 export let mic!: Switch;
+/**
+ * 0.4.25 : Chrome a bloqué le micro pour l'extension. La vidéo part alors sans voix, et la vue Vidéo le dit avant
+ * le départ (aucune page d'autorisation ne peut plus rien demander : Chrome ne redemande pas).
+ */
+export let micBlocked = false;
+export const micReady = navigator.permissions
+  .query({ name: 'microphone' as PermissionName })
+  .then((p) => {
+    micBlocked = p.state === 'denied';
+  })
+  .catch(() => undefined);
 export let tabAudio!: Switch;
 export let webcam!: Switch;
 export let liveMask!: Switch;
@@ -180,7 +191,8 @@ export function initCaptureSettings() {
       const t = r['fd.tabSize'] ?? (saved === 'mobile' && DEBUGGER ? 'mobile' : 'current');
       if (t === 'current' || t === '1440x900' || (t === 'mobile' && DEBUGGER)) size = t;
       follow.checked = r['fd.follow'] === true;
-      mic.checked = r['fd.mic'] === true;
+      // 0.4.25 : le micro est activé tant que la personne ne l'a pas coupé (« avec votre voix »)
+      mic.checked = r['fd.mic'] !== false;
       tabAudio.checked = r['fd.tabAudio'] !== false;
       webcam.checked = r['fd.webcam'] === true;
       liveMask.checked = r['fd.liveMask'] === true;

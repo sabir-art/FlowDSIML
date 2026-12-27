@@ -9,6 +9,9 @@ const fr = {
     'TutoClick a repéré {{n}} données et les masque. Vérifiez chaque zone\u00a0: démasquez une erreur, masquez un oubli. Les masques sont appliqués à l’envoi, en pavés gris\u00a0: rien ne part sans eux.',
   introLive:
     'Les données repérées ont été masquées pendant l’enregistrement\u00a0: ces masques sont définitifs. Vous pouvez en ajouter avant l’envoi.',
+  // 0.4.25 : ce que la vidéo contient, dit avant l'envoi
+  noVoice: 'Sans voix\u00a0: le micro n’a pas été enregistré.',
+  webcamKept: 'Webcam filmée\u00a0: elle s’affichera dans un coin de la vidéo.',
   player: 'Vidéo enregistrée',
   play: 'Lire',
   pause: 'Mettre en pause',

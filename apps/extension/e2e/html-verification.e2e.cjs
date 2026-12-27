@@ -534,7 +534,8 @@ const MOCK = 'http://localhost:54400';
   );
 
   // ----- Envoi : donnée rétablie, lien réactivé, lien refusé par le serveur -----
-  // r082 : dès le clic (même tâche, donc bien avant 100 ms), « Préparation… » avec un indicateur, même largeur
+  // r082 : dès le clic (même tâche, donc bien avant 100 ms), « Préparation… » avec un indicateur.
+  // 0.4.25 : le bouton ne rétrécit pas, son texte n'est jamais coupé, et le compteur est là dès la préparation
   const sendNow = await v.evaluate(() => {
     const b = document.getElementById('send');
     const p = document.getElementById('progress');
@@ -544,6 +545,11 @@ const MOCK = 'http://localhost:54400';
       characterData: true,
       subtree: true,
     });
+    // Texte du bouton à chaque changement du compteur : ils doivent dire la même chose
+    window.__pairs = [];
+    new MutationObserver(() =>
+      window.__pairs.push([b.textContent, p.textContent, b.scrollWidth <= b.clientWidth + 1]),
+    ).observe(p, { childList: true, characterData: true, subtree: true });
     const w = b.getBoundingClientRect().width;
     const t0 = performance.now();
     b.click();
@@ -553,7 +559,8 @@ const MOCK = 'http://localhost:54400';
       spin: !!b.querySelector('.send-spin svg'),
       busy: b.getAttribute('aria-busy'),
       dis: b.getAttribute('aria-disabled'),
-      sameWidth: Math.abs(b.getBoundingClientRect().width - w) < 1,
+      notSmaller: b.getBoundingClientRect().width >= w - 1,
+      whole: b.scrollWidth <= b.clientWidth + 1,
       progress: p.textContent,
       del: document.getElementById('delete').disabled,
     };
@@ -564,10 +571,11 @@ const MOCK = 'http://localhost:54400';
       sendNow.spin &&
       sendNow.busy === 'true' &&
       sendNow.dis === 'true' &&
-      sendNow.sameWidth &&
-      sendNow.progress === 'Préparation de l’envoi…' &&
+      sendNow.notSmaller &&
+      sendNow.whole &&
+      /^Préparation de l’envoi… 0 sur [1-9]\d*$/.test(sendNow.progress) &&
       sendNow.del,
-    `r082 : « Préparation… » dès le clic, « Préparation de l’envoi… », « Supprimer la capture » indisponible (${JSON.stringify(sendNow)})`,
+    `r082 : « Préparation… » dès le clic, entier dans son bouton, « Préparation de l’envoi… 0 sur N », « Supprimer la capture » indisponible (${JSON.stringify(sendNow)})`,
   );
   const srv = v.locator('#srv');
   await srv.waitFor();
@@ -592,6 +600,12 @@ const MOCK = 'http://localhost:54400';
     ok(
       seen.some((t) => /^Envoi… \d+ sur \d+$/.test(t)),
       `r082 : dès le premier fichier, « Envoi… n sur N » (${[...new Set(seen)].join(' | ')})`,
+    );
+    const pairs = await v.evaluate(() => window.__pairs);
+    const envoi = pairs.filter(([, t]) => /^Envoi… \d+ sur \d+$/.test(t));
+    ok(
+      envoi.length > 0 && envoi.every(([bouton, , entier]) => bouton === 'Envoi…' && entier),
+      `0.4.25 : pendant « Envoi… n sur N », le bouton dit « Envoi… », entier (${JSON.stringify(envoi.slice(0, 3))})`,
     );
   }
   const log = await getLog();

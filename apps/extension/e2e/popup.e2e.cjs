@@ -289,14 +289,20 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     const pref = (k) => popup.evaluate((key) => chrome.storage.local.get(key).then((r) => r[key]), k);
     await popup.locator('#size [data-value="1440x900"]').click();
     await ui.setSwitch(popup, 'follow', true);
-    await ui.setSwitch(popup, 'mic', true);
+    // 0.4.25 : le micro est activé par défaut (« avec votre voix ») ; le couper est mémorisé
+    ok(
+      (await popup.locator('#mic').getAttribute('aria-checked')) === 'true' &&
+        (await pref('fd.mic')) === undefined,
+      `${tag} · micro activé par défaut, tant que la personne ne l’a pas coupé`,
+    );
+    await ui.setSwitch(popup, 'mic', false);
     await ui.setSwitch(popup, 'live-mask', true);
     ok(
       (await pref('fd.tabSize')) === '1440x900' &&
         (await pref('fd.follow')) === true &&
-        (await pref('fd.mic')) === true &&
+        (await pref('fd.mic')) === false &&
         (await pref('fd.liveMask')) === true,
-      `${tag} · réglages mémorisés (taille, nouveaux onglets, micro, flouter)`,
+      `${tag} · réglages mémorisés (taille, nouveaux onglets, micro coupé, flouter)`,
     );
     const mobile = popup.locator('#size [data-value=mobile]');
     ok(

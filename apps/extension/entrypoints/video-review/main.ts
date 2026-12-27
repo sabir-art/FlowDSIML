@@ -158,6 +158,10 @@ async function main() {
     : live
       ? s.introLive
       : plural(s.intro_one, s.intro_other, masks.length);
+  // 0.4.25 : ce que la vidéo contient (voix absente, webcam filmée), dit avant l'envoi
+  const facts = [v.hasVoice ? '' : s.noVoice, v.webcam ? s.webcamKept : ''].filter(Boolean);
+  $('facts').textContent = facts.join(' ');
+  $('facts').hidden = !facts.length;
   const now = () => video.currentTime * 1000;
 
   // ---------- Lecteur : masques sur l'image ----------

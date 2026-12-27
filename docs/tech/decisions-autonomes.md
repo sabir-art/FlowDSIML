@@ -4956,3 +4956,21 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   Elle est posée dès que la liste change à l'écran (menu, clavier, questions du quiz). Suppression : une autre étape choisie pendant
   l'attente reste choisie, à son nouveau rang.
 - Test : `annuler-etapes.e2e.cjs`, déplacement et suppression avec un serveur lent.
+
+## Extension 0.4.25 : premier usage (27/12, décisions du chef après le parcours « nouvel utilisateur »)
+
+- Parcours fait sur trois sites publics (captures d'écran, vidéo avec webcam, HTML), sans coder : 1 friction P1,
+  10 P2, 8 P3 (une onzième P2, « 3,1 s sans barre », était une erreur de ma mesure : 101 à 125 ms mesurés ensuite).
+- Micro activé par défaut en vidéo (`fd.mic` absent vaut « activé »). Aucune permission au manifeste : l'accès au
+  micro reste une demande de Chrome à l'extension, faite par la page d'autorisation existante.
+- Décidé seul : quand Chrome a bloqué le micro, le popup n'ouvre plus la page d'autorisation au démarrage ; la ligne
+  « Micro » de la vue Vidéo le dit, et la vidéo part sans voix (demande du chef : « la vidéo part sans voix »).
+- Décidé seul, textes provisoires en attendant l'UX : « Micro bloqué par Chrome : la vidéo sera enregistrée sans
+  votre voix. », « Sans voix : le micro n'a pas été enregistré. », « Webcam filmée : elle s'affichera dans un coin
+  de la vidéo. », « Préparation de l'envoi… 0 sur 3 », « Envoi… » dans le bouton.
+- Décidé seul : pendant l'envoi HTML, le bouton garde au moins sa largeur et peut s'élargir (la règle r082 « même
+  largeur » coupait « Préparation… »).
+- Page ouverte à la première installation : celle du lien d'aide du popup (`#/extension`), une seule fois par
+  profil (clé `fd.welcomed`), jamais dans la construction des tests (un onglet de plus fausserait « l'onglet
+  actif » de chaque e2e) ; vérifiée sur la construction de la boutique (`e2e/permissions.e2e.cjs`).
+- En attente de l'UX : envoi automatique des captures (P2-1), textes de la barre vidéo et de la connexion.

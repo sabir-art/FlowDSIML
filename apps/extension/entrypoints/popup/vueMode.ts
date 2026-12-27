@@ -38,6 +38,8 @@ export interface ModeViewInfo {
 export function createModeView(opts: {
   /** Taille de l'onglet à repeindre (Mobile grisé hors captures d'écran). */
   onSizeContext: () => void;
+  /** 0.4.25 : Chrome a bloqué le micro : la ligne Micro le dit avant le départ. */
+  micBlocked: () => boolean;
 }) {
   let current: ModeKey | null = null;
   /** Place d'origine de chaque ligne déplacée, et textes d'aide remplacés. */
@@ -58,6 +60,7 @@ export function createModeView(opts: {
     for (const [el, h] of helps) {
       el.textContent = h.text;
       el.hidden = h.hidden;
+      el.classList.remove('is-warn');
     }
     helps.clear();
   }
@@ -86,7 +89,8 @@ export function createModeView(opts: {
     // Aides propres à la vue : sans le nom du mode répété
     setHelp('follow-h', null);
     setHelp('webcam-h', null);
-    setHelp('mic-h', strings.micHelpMode);
+    setHelp('mic-h', opts.micBlocked() ? strings.micBlockedHelp : strings.micHelpMode);
+    $('mic-h')?.classList.toggle('is-warn', opts.micBlocked());
     setHelp('live-mask-h', strings.blurHelpMode);
     // Captures d'écran : Mobile possible, pas d'aide (sans l'outil de débogage, l'aide de la fenêtre reste)
     if (info.key !== 'clicks') setHelp('size-h', strings.sizeHelpMobile);
