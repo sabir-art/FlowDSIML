@@ -9248,6 +9248,7 @@
     "emptyDeletionsTitle": "Aucune suppression",
     "emptyDeletionsBody": "Les étapes supprimées et les suppressions de l’assistant s’affichent ici, à rétablir pendant 30 jours.",
     "manual": {
+      "hideDetail": "Masquer le détail",
       "one": "Étape supprimée · {{title}}",
       "many_one": "{{count}} étape supprimée",
       "many_other": "{{count}} étapes supprimées",

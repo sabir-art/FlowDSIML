@@ -69,7 +69,7 @@ export function ManualDeletion({
                     aria-controls={listId}
                     onClick={() => setOpen((o) => !o)}
                   >
-                    {t(open ? 'history.hide' : 'history.view')}
+                    {t(open ? 'history.manual.hideDetail' : 'history.view')}
                   </button>
                 )}
               </span>

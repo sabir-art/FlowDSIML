@@ -279,6 +279,11 @@ const errors = [];
     'Historique : « 3 étapes supprimées »',
   );
   await groupe.getByRole('button', { name: 'Voir' }).click();
+  const replie = groupe.getByRole('button', { name: 'Masquer le détail', exact: true });
+  ok(
+    (await replie.getAttribute('aria-expanded')) === 'true',
+    'détail ouvert : le bouton dit « Masquer le détail », pas « Masquer » comme pour les étapes',
+  );
   const detail = plat(await p.locator('.hi-panel .hi-diff').innerText());
   ok(detail === 'Étape 2 · Écran 2 Étape 4 · Écran 4 Étape 5 · Écran 5', `« Voir » : ${detail}`);
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/selection-historique${sfx}.png` });
