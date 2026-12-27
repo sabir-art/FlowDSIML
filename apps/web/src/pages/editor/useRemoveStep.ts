@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../components/Toast';
+import { watchStepChoice } from './stepChoice';
 import type { DemoEditor } from './useDemoEditor';
 
 /** Notifications avec « Annuler » encore ouvertes (étape supprimée, version reprise), par numéro d'action. */
@@ -36,7 +37,10 @@ export function useRemoveStep(editor: DemoEditor, onBack: (index: number) => voi
       {
         label: t('common.undo'),
         durationMs: 6000,
-        onClick: () => void live.current.undoEntry(entry).then((r) => r && onBack(index)),
+        onClick: () => {
+          const choice = watchStepChoice();
+          void live.current.undoEntry(entry).then((r) => r && onBack(choice(live.current.steps) ?? index));
+        },
       },
     );
     keepUndoToast(entry, close);
