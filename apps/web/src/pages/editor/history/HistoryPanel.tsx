@@ -336,6 +336,8 @@ function Item({
     ) : (
       <span className="hi-muted">{t('history.emptyValue')}</span>
     );
+  /** Ligne nommée en entier : plusieurs boutons « Voir » et « Rétablir » se suivent. */
+  const what = target ? `${summary}, ${target}` : summary;
   return (
     <>
       <li className={`hi-it${rst.kind === 'purged' ? ' is-purged' : ''}`}>
@@ -353,12 +355,13 @@ function Item({
             </span>
           )}
         </span>
-        <RestoreButton row={row} rs={rs} what={target ? `${summary}, ${target}` : summary} />
+        <RestoreButton row={row} rs={rs} what={what} />
         {hasDiff && (
           <button
             type="button"
             className="btn btn-secondary btn-sm"
             aria-expanded={open}
+            aria-label={t(open ? 'history.hideOf' : 'history.viewOf', { what })}
             aria-controls={diffId}
             onClick={() => setOpen((o) => !o)}
           >

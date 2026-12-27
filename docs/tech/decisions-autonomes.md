@@ -5125,6 +5125,15 @@ Place de la case, barre sur deux rangs, pas de cas « recherche » et boutons mo
 - **Raccourcis depuis la case** : les mêmes que depuis la ligne, car un clic sur la case y laisse le focus.
 - **Historique, plusieurs étapes** : boutons sous le texte, la colonne est trop étroite pour deux boutons à côté.
 - **Retour partiel d'un groupe** : une étape peut revenir un rang plus bas si une autre du groupe n'existe plus.
+
+## 2026-12-27 : lot « Nouvel utilisateur » (N-01 à N-07)
+
+Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée, l'étape 5 gardée, les règles du nom proposé.
+
+- **N-02** : la règle est dans la fenêtre Publier ; la base ne refuse pas une publication sans vérification, comme pour les autres
+  bilans. Les étapes sont marquées au moment de publier, avant l'envoi.
+- **N-03** : même ligne à déplier que « Paramètres d'URL », juste au-dessus.
+- **N-06** : « Passer » avant l'étape du nom garde « Espace de … » : un nom jamais vu n'est pas imposé.
 ## Extension 0.4.28 : copie « Page interactive » plus rapide, sans rien changer à ce qui est gardé (27/12)
 
 - Étude (P2-9) sur trois sites publics, réseau normal : le temps part dans une attente fixe de 0,6 s avant chaque

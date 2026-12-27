@@ -335,23 +335,23 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       (await d.getByRole('link', { name: 'modifications non publiées' }).count()) === 0,
       'fenêtre sobre : pas de lien « modifications non publiées »',
     );
-    // Planche 2 : le QR code se télécharge en PNG (partager-lien.e2e) ; l'adresse personnalisée est une
-    // section ouverte, seuls les paramètres d'URL restent repliés
+    // Planche 2 : le QR code se télécharge en PNG (partager-lien.e2e) ; l'adresse
+    // personnalisée (N-03) et les paramètres d'URL sont repliés
     const folds = lien.locator('.shd-fold__head');
     ok(
-      (await folds.count()) === 1 &&
-        (await folds.allTextContents()).join('|') === 'Paramètres d’URL' &&
-        (await folds.first().getAttribute('aria-expanded')) === 'false' &&
-        (await lien.locator('#sh-slug').count()) === 1,
-      'Lien : « Adresse personnalisée » ouverte, « Paramètres d’URL » replié',
+      (await folds.allTextContents()).join('|') === 'Personnaliser l’adresse|Paramètres d’URL' &&
+        (await folds.nth(0).getAttribute('aria-expanded')) === 'false' &&
+        (await folds.nth(1).getAttribute('aria-expanded')) === 'false' &&
+        (await lien.locator('#sh-slug').count()) === 0,
+      'Lien : « Personnaliser l’adresse » et « Paramètres d’URL » repliés',
     );
-    await folds.nth(0).click();
+    await folds.nth(1).click();
     ok(
       (await lien.getByRole('region', { name: /paramètres/i }).count()) === 1 &&
-        (await folds.nth(0).getAttribute('aria-expanded')) === 'true',
+        (await folds.nth(1).getAttribute('aria-expanded')) === 'true',
       'Lien : « Paramètres d’URL » se déplie',
     );
-    await folds.nth(0).click();
+    await folds.nth(1).click();
     ok((await lien.locator('.fd-note, .sh-note').count()) === 0, 'Lien : aucun encadré d’explication');
     ok(await noScroll(page), 'Lien : pas de défilement horizontal');
     await shot(page, 'partager-lien');

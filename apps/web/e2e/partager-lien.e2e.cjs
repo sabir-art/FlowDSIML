@@ -71,11 +71,9 @@ const r = (b) => ({
           ? 'acces'
           : c.querySelector('#sh-pub')
             ? 'lien'
-            : c.querySelector('#sh-slug')
-              ? 'adresse'
-              : c.classList.contains('shd-folds')
-                ? 'parametres'
-                : '?',
+            : c.classList.contains('shd-folds')
+              ? 'parametres'
+              : '?',
       ),
     );
     const gaps = await lien.evaluate((el) => {
@@ -85,8 +83,8 @@ const r = (b) => ({
         .map((k, i) => Math.round(k.getBoundingClientRect().top - kids[i].getBoundingClientRect().bottom));
     });
     ok(
-      order.join() === 'lien,adresse,acces,parametres' && gaps.every((g) => g === 24),
-      `${tag} · ordre lien, adresse, accès, paramètres (SH-01) ; 24 px entre sections (${order.join()} ; ${gaps.join()})`,
+      order.join() === 'lien,acces,parametres' && gaps.every((g) => g === 24),
+      `${tag} · ordre lien, accès, réglages repliés (SH-01, N-03) ; 24 px entre sections (${order.join()} ; ${gaps.join()})`,
     );
     const label = await lien.locator('.shl-label').boundingBox();
     const field = await lien.locator('#sh-pub').boundingBox();
@@ -152,6 +150,7 @@ const r = (b) => ({
 
     // Adresse personnalisée
     // SH-02 : un seul champ pour le nom, pleine largeur, sans débordement
+    await lien.getByRole('button', { name: 'Personnaliser l’adresse' }).click();
     const slug = await lien.locator('#sh-slug').boundingBox();
     const sec = await lien.locator('.shl-sec', { has: page.locator('#sh-slug') }).boundingBox();
     ok(

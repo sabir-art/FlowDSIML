@@ -148,6 +148,8 @@ const ok = (c, l) => {
 
       // §5 : erreur du nom de l'espace
       await heading(T.wsTitle).waitFor();
+      // N-06 : un nom est proposé d'après l'adresse ; vidé, il redevient obligatoire
+      await page.getByLabel(T.wsName).fill('');
       await page.getByRole('button', { name: T.continue, exact: true }).click();
       const err = page.locator('#obx-name-err');
       await err.waitFor();

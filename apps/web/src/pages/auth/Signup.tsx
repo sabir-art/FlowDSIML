@@ -31,8 +31,8 @@ export function Signup() {
   const [sentTo, setSentTo] = useState('');
   const { busy, error, run } = useAction();
   const resend = useAction({ inline: true });
-  // Le formulaire disparaît : le focus va au message qui le remplace
-  const sent = useRef<HTMLDivElement>(null);
+  // N-01 : le formulaire laisse la place au message, dont le titre devient celui de la page et reçoit le focus
+  const sent = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (sentTo) sent.current?.focus();
   }, [sentTo]);
@@ -58,8 +58,9 @@ export function Signup() {
     // Mot de passe : la liste des règles montre ce qui manque, sans phrase en double (r109 C1)
     if (!passwordAccepted(password)) errs.password ||= t('validation.required');
     setErrors(errs);
-    setPwFailed(!!errs.password);
-    setPwRefused('');
+    // N-04 : champ vide, une phrase suffit ; les règles restent grises jusqu'à la saisie
+    setPwFailed(!!errs.password && !!password);
+    setPwRefused(password ? '' : t('password.empty'));
     if (focusFirstError(form, errs)) return;
     const r = await run(async () => {
       const res = await signUp({
@@ -84,13 +85,16 @@ export function Signup() {
   }
 
   return (
-    <AuthLayout title={t('auth.signupTitle')} aside={<StepsAside />} compact>
+    <AuthLayout
+      title={t(sentTo ? 'auth.sentTitle' : 'auth.signupTitle')}
+      titleRef={sent}
+      aside={<StepsAside />}
+      compact
+    >
       {sentTo ? (
-        <div ref={sent} tabIndex={-1} className="alert alert-success auth-sent" role="status">
+        <div className="alert alert-success auth-sent">
           <Mail aria-hidden="true" />
           <div>
-            <b>{t('auth.sentTitle')}</b>
-            <br />
             <span className="muted">{t('auth.sentBody', { email: sentTo })}</span>
             <br />
             <button
@@ -229,7 +233,7 @@ export function Signup() {
                   [pwRefused && 'password-error', pwShown && 'password-rules'].filter(Boolean).join(' ') ||
                   undefined
                 }
-                aria-invalid={pwFailed ? true : undefined}
+                aria-invalid={pwFailed || pwRefused ? true : undefined}
               />
               <PasswordMeter password={password} />
               <PasswordError id="password-error">{pwRefused}</PasswordError>

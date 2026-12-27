@@ -66,6 +66,7 @@ export function ManualDeletion({
                     type="button"
                     className="btn btn-secondary btn-sm"
                     aria-expanded={open}
+                    aria-label={t(open ? 'history.hideOf' : 'history.viewOf', { what: title })}
                     aria-controls={listId}
                     onClick={() => setOpen((o) => !o)}
                   >
