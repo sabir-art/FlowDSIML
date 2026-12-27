@@ -43,7 +43,9 @@ export function PresenterPage() {
   const { current: ws } = useWorkspace();
   const demo = useDemoEditor(demoId);
   // P2-3 : une étape masquée n'est pas présentée
-  const editor = useMemo(() => ({ ...demo, steps: shownSteps(demo.steps) }), [demo]);
+  // Liste gardée tant que les étapes ne changent pas : une nouvelle à chaque rendu rechargerait l'écran présenté
+  const steps = useMemo(() => shownSteps(demo.steps), [demo.steps]);
+  const editor = { ...demo, steps };
   const total = editor.steps.length;
   const opts = useMemo(() => fromSearch(search, Math.max(1, total)), [search, total]);
   const [index, setIndex] = useState(0);
