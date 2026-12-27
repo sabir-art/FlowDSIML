@@ -62,3 +62,15 @@ Constat : l'étape « fenêtre ouverte » porte la bulle du clic suivant, posée
    - au singulier : « 1 fichier de code du site n’est pas gardé : au-delà de 200 par page, ils sont ignorés. Une partie de la page peut ne pas réagir. » ;
    - au pluriel : « {n} fichiers de code du site ne sont pas gardés : au-delà de 200 par page, ils sont ignorés. Une partie de la page peut ne pas réagir. ».
 6. **« Bulle à placer » :** attend la décision du chef.
+
+## 0.4.31 — Page trop lourde pour être rejouée (27/12, demandé par le chef)
+
+Quand le document rejoué d'une page dépasse la limite (10 Mo), l'extension garde la copie fixe. La vérification le dit, sans alarme. Icône `info`, au même endroit et sur le même ton que la ligne des fichiers de code non gardés.
+
+- **Ligne d'information :**
+  - au singulier : « 1 page est trop lourde pour être rejouée (plus de 10 Mo) : elle s’affichera telle qu’à la capture. Ses étapes restent cliquables. » ;
+  - au pluriel : « {n} pages sont trop lourdes pour être rejouées (plus de 10 Mo) : elles s’afficheront telles qu’à la capture. Leurs étapes restent cliquables. ».
+- **Toutes les pages sont concernées :** la tuile des scripts ne doit pas promettre un rejeu qui n'aura pas lieu. Sa description devient « non rejoués : la page est trop lourde. Elle s’affichera telle qu’à la capture. », et la ligne d'information ci-dessus n'est pas affichée, pour ne pas le dire deux fois.
+- **Une partie seulement des pages :** la tuile garde son texte habituel, et la ligne d'information s'affiche.
+
+Noms d'étapes (0.4.31, décision du chef) : la fin de l'adresse rendue lisible, puis le premier titre de la zone principale. En dernier recours, « (2) » est gardé.
