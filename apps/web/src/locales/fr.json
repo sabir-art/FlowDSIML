@@ -2063,7 +2063,7 @@
       "deadOpen": "Ouvrir la page",
       "deadMore": "Autres actions pour « {{link}} »",
       "capStarted": "Capture HTML lancée dans un nouvel onglet : la page sera ajoutée à ce Sandbox après vérification.",
-      "capOpened": "Page ouverte dans un nouvel onglet : cliquez sur l’extension TutoClick, puis « Démarrer la capture HTML ».",
+      "capOpened": "Page ouverte dans un nouvel onglet : cliquez sur l’extension TutoClick, choisissez « Sandbox », puis « Démarrer la capture ».",
       "capUnavailable": "L’extension TutoClick n’est pas disponible dans ce navigateur.",
       "capUnavailableSoon": "L’extension TutoClick n’est pas disponible dans ce navigateur. Elle sera bientôt disponible.",
       "capInstall": "Installer l’extension",
