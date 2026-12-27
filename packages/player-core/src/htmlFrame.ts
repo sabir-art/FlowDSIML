@@ -745,7 +745,7 @@ export const FRAME_RUNTIME = `(function () {
   // (images pas encore chargées) est reprise à chaque chargement, tant que personne ne l'a fait défiler.
   var late = [];
   // Page entière : même règle, à la position de la capture (message « init »). Une page vivante passe par liveScroll.ts
-  var at = { x: 0, y: 0 }, stopPage = null;
+  var at = { x: 0, y: 0 }, stopPage = null, aimed = false, touched = false, centered = null;
   function openAt(p) {
     var n = function (v) { return typeof v === 'number' && isFinite(v) ? Math.max(0, Math.min(9999999, Math.round(v))) : 0; };
     at = p ? { x: n(p.x), y: n(p.y) } : { x: 0, y: 0 };
@@ -1009,6 +1009,17 @@ export const FRAME_RUNTIME = `(function () {
     // Zone de secours : mesurée sur l'écran capturé, donc à partir du défilement de la capture
     return { r: { x: k.x * W + at.x - scrollX, y: k.y * H + at.y - scrollY, w: k.w * W, h: k.h * H }, found: false };
   }
+  /** Bulle dont l'élément est hors de l'écran : amené au milieu. Elle l'emporte sur la position de la capture. */
+  function aim(behavior) {
+    var el = targetEl();
+    if (!el) return;
+    var b = el.getBoundingClientRect();
+    if (el !== centered && b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= document.documentElement.clientWidth) return;
+    if (stopPage) stopPage();
+    centered = el;
+    el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: behavior });
+  }
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (t) { addEventListener(t, function () { touched = true; }, { passive: true, capture: true }); });
   function postTarget() { var t = mode === 'player' && targetBox(); if (t) post({ t: 'target', rect: t.r, found: t.found, font: t.font }); }
   function inTarget(e) {
     var el = targetEl();
@@ -1018,7 +1029,12 @@ export const FRAME_RUNTIME = `(function () {
   }
   // En capture : le défilement d'une zone interne (L21) ne remonte pas jusqu'à la fenêtre
   addEventListener('scroll', function () { if (target) postTarget(); }, { passive: true, capture: true });
-  addEventListener('resize', function () { if (target) postTarget(); drawZones(); });
+  addEventListener('resize', function () {
+    // Téléphone : la page prend sa vraie hauteur juste après l'ouverture ; sa position est reprise si personne n'a rien touché
+    if (mode === 'player' && !touched) { retryScroll(); aim('instant'); }
+    if (target) postTarget();
+    drawZones();
+  });
 
   // VT-01 : deux doigts sur la page règlent le zoom du lecteur, pas celui du navigateur. Un doigt défile, comme d'habitude.
   // Écart mesuré à l'écran (screenX) : la page change d'échelle sous les doigts
@@ -1082,15 +1098,10 @@ export const FRAME_RUNTIME = `(function () {
     } else if (m.t === 'target' && mode === 'player') {
       var okRect = m.rect && ['x', 'y', 'w', 'h'].every(function (k) { return typeof m.rect[k] === 'number' && isFinite(m.rect[k]); });
       target = m.clear || (!m.sel && !okRect) ? null : { sel: typeof m.sel === 'string' ? m.sel.slice(0, 500) : null, rect: okRect ? m.rect : null, vh: typeof m.vh === 'number' && m.vh > 0 ? m.vh : 0 };
-      var te = targetEl();
-      if (te) {
-        var tb = te.getBoundingClientRect();
-        if (tb.top < 0 || tb.bottom > innerHeight || tb.left < 0 || tb.right > document.documentElement.clientWidth) {
-          // La bulle l'emporte sur la position de la capture
-          if (stopPage) stopPage();
-          te.scrollIntoView({ block: 'center', inline: 'nearest' });
-        }
-      }
+      // Sans animation à l'ouverture, ni en mouvement réduit
+      centered = null;
+      aim(aimed && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'instant');
+      aimed = true;
       postTarget();
     } else if (m.t === 'names') {
       names.set(m.names, m.reveal);

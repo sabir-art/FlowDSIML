@@ -225,6 +225,11 @@ const attend = async (frame, y) => {
         y > 1500 && (await p.locator('.p-gd-ring').isVisible()),
         `${w} : élément visé hors de l’écran capturé, la page va jusqu’à lui (${y})`,
       );
+      const place = await frame.locator('#l25').evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        return (r.top + r.height / 2) / innerHeight;
+      });
+      ok(Math.abs(place - 0.5) < 0.05, `${w} : cet élément est au milieu de l’écran (${place.toFixed(2)})`);
       await p.context().close();
     }
     {
@@ -238,6 +243,18 @@ const attend = async (frame, y) => {
         anneau.y + anneau.height / 2 > el.y && anneau.y + anneau.height / 2 < el.y + el.height,
         `${w} : zone de secours à sa place sur l’écran capturé`,
       );
+      await p.context().close();
+    }
+    {
+      // Page plus courte que la hauteur gardée : au plus bas possible
+      const { p, frame } = await lecteur({ x: 0, y: 9000 }, { sel: '#l28' }, viewport);
+      const [y, max] = await frame
+        .locator('body')
+        .evaluate(() => [
+          Math.round(scrollY),
+          Math.round(document.documentElement.scrollHeight - document.documentElement.clientHeight),
+        ]);
+      ok(max > 0 && Math.abs(y - max) <= 1, `${w}, page plus courte : au plus bas (${y} sur ${max})`);
       await p.context().close();
     }
     {

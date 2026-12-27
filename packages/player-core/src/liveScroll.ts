@@ -77,8 +77,11 @@ export const LIVE_SCROLL = `function (zones, page) {
   }
   function put() {
     var root = document.scrollingElement || document.documentElement;
-    if (page && root && (root.scrollHeight - root.clientHeight >= page.y - 1) && (root.scrollWidth - root.clientWidth >= page.x - 1) &&
-      (Math.abs(root.scrollTop - page.y) > 1 || Math.abs(root.scrollLeft - page.x) > 1)) root.scrollTo({ top: page.y, left: page.x, behavior: 'instant' });
+    if (page && root) {
+      // Page plus courte que prévu, ou pas encore remplie : au plus bas possible
+      var y = Math.min(page.y, root.scrollHeight - root.clientHeight), x = Math.min(page.x, root.scrollWidth - root.clientWidth);
+      if (Math.abs(root.scrollTop - y) > 1 || Math.abs(root.scrollLeft - x) > 1) root.scrollTo({ top: y, left: x, behavior: 'instant' });
+    }
     zones.forEach(function (z) {
       var el = find(z);
       if (el && (Math.abs(el.scrollTop - z.top) > 1 || Math.abs(el.scrollLeft - z.left) > 1)) el.scrollTo({ top: z.top, left: z.left, behavior: 'instant' });

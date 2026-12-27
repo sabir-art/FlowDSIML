@@ -5351,3 +5351,12 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - L'extension 0.4.31 envoie `html_meta.scroll` ; `html_meta_ok` refusait toute clé inconnue, donc l'étape entière. Vu avant toute
   diffusion. Accepté : `{ x, y }`, deux nombres de 0 à 9 999 999 (le maximum que l'extension écrit), rien d'autre.
 - Garde demandé par le chef : `scripts/build-extension-html-meta.mjs` (voir `ci.md`).
+
+## 2026-12-28 : hauteur de défilement d'une page capturée
+
+- La page s'ouvre à la hauteur de la capture (`html_meta.scroll`), sans animation, dans l'éditeur, l'aperçu, la copie fixe et la
+  page vivante. Plus courte que prévu : au plus bas. Élément visé hors de l'écran : amené au milieu, il l'emporte (accord UX).
+- **Zone de secours d'une bulle** (sélecteur introuvable) : elle est mesurée sur l'écran capturé, donc à partir de cette hauteur.
+  L'éditeur la calcule de même, même si l'auteur a fait défiler la page.
+- **Téléphone** : la page change de hauteur juste après l'ouverture ; sa position est reprise tant que le visiteur n'a rien touché.
+- Déclencheur à part sur `demo_versions` : `publish_demo` ne change pas. Aucune version en ligne n'est réécrite.
