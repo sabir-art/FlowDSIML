@@ -58,10 +58,37 @@ Contrôles :
 ## 5. Pratiques de confidentialité : ce qui change
 
 - **Contenu des sites web :** « Captures d’écran, pages interactives et vidéo de l’onglet enregistré, envoyées seulement après un clic sur « Envoyer » ».
-- **Voix :** la vidéo enregistre maintenant le micro par défaut. L'accès au micro passe par la demande de Chrome, sans nouvelle permission au manifeste. **À confirmer par le DPO :** faut-il déclarer l'enregistrement de la voix dans le formulaire, et dans quelle catégorie ?
+- **Voix et webcam :** la vidéo enregistre maintenant le micro par défaut. L'accès au micro passe par la demande de Chrome, sans nouvelle permission au manifeste. La déclaration et la politique de confidentialité sont à mettre à jour : voir §6, à valider par le propriétaire.
 - Les autres lignes (objectif unique, autorisations, cases à cocher, politique de confidentialité) ne changent pas.
 
-## 6. Visuels à reprendre (pas encore faits)
+## 6. À valider par le propriétaire avant publication
+
+Ce sont des textes légaux : le propriétaire décide. **La publication de la 0.4.26 sur le Chrome Web Store attend sa validation** (décision du chef, 27/12).
+
+### a) Politique de confidentialité de l'extension
+
+Fichier : `apps/web/public/extension/confidentialite.html`, tableau des données envoyées.
+
+| Ligne | Texte actuel | Texte proposé |
+| --- | --- | --- |
+| Voix et webcam (colonne « Données ») | Voix et webcam, si vous les activez pour une vidéo | Voix (micro activé par défaut, désactivable avant chaque vidéo) et webcam (si vous l’activez) |
+| Voix et webcam (« Pourquoi », « Quand ») | Ajouter votre commentaire à la vidéo · Avec la vidéo, après votre vérification | inchangés |
+| Contenus capturés (colonne « Données ») | Captures d’écran, pages HTML ou vidéo de l’onglet enregistré | Captures d’écran, pages interactives ou vidéo de l’onglet enregistré |
+
+La deuxième ligne suit seulement le nouveau nom du mode. Elle n'ajoute ni ne retire aucune donnée.
+
+### b) Déclaration du Chrome Web Store
+
+Fichier : `docs/extension/store/fiche.md`, « Données à déclarer ».
+
+| Catégorie du formulaire | Oui / Non | Détail proposé |
+| --- | --- | --- |
+| Informations permettant d’identifier personnellement l’utilisateur | Oui | Adresse e‑mail du compte TutoClick (connexion). Voix (micro activé par défaut, désactivable) et image de la webcam (si activée), enregistrées avec une vidéo et envoyées seulement après la vérification, au clic sur « Envoyer ». |
+| Contenu des sites web | Oui | Captures d’écran, pages interactives et vidéo de l’onglet enregistré, envoyées seulement après la vérification, au clic sur « Envoyer ». |
+
+Les autres lignes ne changent pas.
+
+## 7. Visuels à reprendre (pas encore faits)
 
 Les captures du 21 novembre montrent l'ancien vocabulaire :
 - **capture 1** (popup) : les anciens noms et sous-titres des modes ;
