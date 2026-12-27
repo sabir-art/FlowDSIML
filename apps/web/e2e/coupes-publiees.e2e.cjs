@@ -132,16 +132,22 @@ const ok = (c, l) => {
         v.onerror = () => r(new Error('vidéo illisible'));
       });
       const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-      const lue = () => {
-        x.drawImage(v, 0, 0, 8, 8);
-        const [r, g, bl] = x.getImageData(4, 4, 1, 1).data;
+      const lue = async () => {
+        // Pixel transparent : le navigateur n'a pas encore dessiné l'image (« seeked » peut arriver avant) ; une image noire est opaque
+        const pixel = () => {
+          x.clearRect(0, 0, 8, 8);
+          x.drawImage(v, 0, 0, 8, 8);
+          return x.getImageData(4, 4, 1, 1).data;
+        };
+        for (let n = 0; n < 40 && !pixel()[3]; n++) await new Promise((a) => setTimeout(a, 50));
+        const [r, g, bl] = pixel();
         return r > 150 ? 'rouge' : bl > 150 ? 'bleu' : g > 100 ? 'vert' : 'autre';
       };
       const vues = [];
       for (let t = 0; t < 9.9; t += 0.25) {
         v.currentTime = t;
         await new Promise((a) => (v.onseeked = a));
-        const c = lue();
+        const c = await lue();
         if (vues.at(-1) !== c) vues.push(c);
       }
       return vues.join(' puis ');
