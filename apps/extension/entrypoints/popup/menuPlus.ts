@@ -20,6 +20,12 @@ export function toggleMenu(open: boolean, focus = true) {
       top: `${r.bottom + 4}px`,
       right: `${innerWidth - r.right}px`,
     });
+    // Fenêtre basse (zoom de Chrome) : le menu s'arrête 8 px avant le bas de la fenêtre. La liste des espaces
+    // rétrécit et défile seule ; les actions (Ouvrir, Réglages, Aide, Se déconnecter) restent entières.
+    const list = $('ws-items');
+    list.style.maxHeight = '';
+    const over = menu.getBoundingClientRect().bottom - (innerHeight - 8);
+    if (over > 0) list.style.maxHeight = `${Math.max(44, list.clientHeight - over)}px`;
   }
   if (open) menuItems()[0]?.focus();
   else if (focus) $('more').focus();

@@ -45,6 +45,14 @@ const mesurer = () => {
       const r = e.getBoundingClientRect();
       return r.top >= -1 && r.bottom <= vh + 1;
     }),
+    // Menu ⋯ ouvert : son dernier élément est entièrement dans la fenêtre (null : menu fermé)
+    menuDansFenetre: (() => {
+      const menu = document.getElementById('more-menu');
+      if (!menu || !visible(menu)) return null;
+      const dernier = [...menu.querySelectorAll('[role=menuitem]')].filter(visible).pop();
+      const r = (dernier || menu).getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= vh && menu.getBoundingClientRect().bottom <= vh;
+    })(),
     pageDefileX: doc.scrollWidth > doc.clientWidth,
     pageDefileY: doc.scrollHeight > doc.clientHeight ? doc.scrollHeight - doc.clientHeight : 0,
     // Zones qui défilent à l'intérieur de la page (une seconde barre de défilement dans le popup)

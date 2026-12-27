@@ -5,7 +5,8 @@
  *  1. l'en-tête et le pied sont entièrement dans la fenêtre ;
  *  2. la page elle-même ne défile pas (seul le milieu défile) ;
  *  3. au plus un élément défile (la liste d'un menu ouvert, qui a son propre défilement, mise à part) ;
- *  4. les cibles isolées (liens, boutons) font au moins 24 px de haut.
+ *  4. le menu ⋯ ouvert tient dans la fenêtre, jusqu'à son dernier élément (« Se déconnecter »), même avec 12 espaces ;
+ *  5. les cibles isolées (liens, boutons) font au moins 24 px de haut.
  * Les images de chaque état restent dans un dossier temporaire (IMAGES=dossier hors dépôt pour les garder).
  * Usage : node e2e/popup-hauteur.e2e.cjs   (build WXT_E2E=1, faux Supabase lancé)
  */
@@ -51,6 +52,12 @@ for (const h of HAUTEURS) {
   ok(
     !plusieurs.length,
     `${h} px : au plus un élément défile${plusieurs.length ? ` (plusieurs : ${dire(plusieurs)})` : ''}`,
+  );
+  const menus = m.filter((x) => x.menuDansFenetre !== null);
+  const menusCoupes = menus.filter((x) => !x.menuDansFenetre);
+  ok(
+    menus.length >= 4 && !menusCoupes.length,
+    `${h} px : menu ⋯ ouvert, son dernier élément est entièrement dans la fenêtre (${menus.length} relevés)${menusCoupes.length ? ` (coupé : ${dire(menusCoupes)})` : ''}`,
   );
   const petites = [...new Set(m.flatMap((x) => x.petites))];
   ok(

@@ -2029,7 +2029,7 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/video-images-cles.e2e.cjs | tee /tmp/e2e-ext-video-images-cles.log
           ! grep '^NOT OK' /tmp/e2e-ext-video-images-cles.log
-      - name: '0.4.24 : popup à 100, 125 et 150 % de zoom (fenêtre de 600, 480 et 400 px) : en-tête et pied visibles, un seul défilement, cibles d’au moins 24 px, clair et sombre'
+      - name: '0.4.24 : popup à 100, 125 et 150 % de zoom (fenêtre de 600, 480 et 400 px) : en-tête et pied visibles, un seul défilement, menu ⋯ entier, cibles d’au moins 24 px, clair et sombre'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules

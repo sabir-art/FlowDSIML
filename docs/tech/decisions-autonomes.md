@@ -4859,6 +4859,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   fenêtre, page qui ne défile pas, un seul défilement, cibles de 24 px). Comparaison des images à 100 % avant et
   après, point par point, sur 58 images : seuls changent le numéro de version et l'estompage du bas sur les écrans
   déjà plus longs que la fenêtre.
+- Retour de l'UX (P2) : menu ⋯ avec 12 espaces à 400 px, « Se déconnecter » était coupé. Le menu s'arrête 8 px
+  avant le bas de la fenêtre : la liste des espaces rétrécit et défile seule, les actions restent entières
+  (`menuPlus.ts`). Contrôle ajouté à `popup-hauteur` : menu ouvert, dernier élément dans la fenêtre.
 - Non vérifié par les tests : le vrai popup de Chrome à 150 % (ligne 7.26 de la fiche).
 - CI : la tâche « E2E extension » passe à 3 parts (demande du chef pour le prochain test long ; ce test dure
   6 minutes). Sept e2e en part 3. Une CI demande maintenant 20 machines, la limite de l'offre gratuite.
