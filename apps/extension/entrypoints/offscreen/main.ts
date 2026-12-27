@@ -1,5 +1,15 @@
 import { browser } from 'wxt/browser';
-import { AUDIO_BPS, WEBCAM_BPS, pickCamMime, pickMime, type Mark, type Zone } from '@/lib/video';
+import {
+  AUDIO_BPS,
+  KEYFRAME_MS,
+  WEBCAM_BPS,
+  keyframeOption,
+  pickCamMime,
+  pickMime,
+  type Mark,
+  type RecorderOptions,
+  type Zone,
+} from '@/lib/video';
 import {
   RATE_CHECK_MS,
   applyImage,
@@ -11,6 +21,7 @@ import {
 import { joinWebm } from '@/lib/webmJoin';
 import { MAX_MASKS, addFrame, type MaskOrigin, type MaskRect, type VideoMask } from '@/lib/videoMasks';
 import { type DraftState, videoDraft } from '@/lib/videoDraft';
+import { drawMotion, drawPlain } from '@/lib/fakeTab';
 import { videoStore, type PendingVideo } from '@/lib/videoStore';
 import { asPermState, type MediaStates } from '@/lib/mediaAccess';
 import { mixAudio, type AudioMix } from '@/lib/audioMix';
@@ -42,6 +53,8 @@ type Start = {
   fakeContent?: 'noise' | 'motion';
   /** e2e seulement (build WXT_E2E=1) : effacement des morceaux gardés retardé d'autant (ms). */
   slowClear?: number;
+  /** Banc seulement (build WXT_E2E=1) : écart entre images clés ; 0 = choix de l'encodeur (mesure « avant »). */
+  keyframeMs?: number;
   meta: Omit<
     PendingVideo,
     | 'id'
@@ -110,6 +123,8 @@ let draftWork: Promise<unknown> = Promise.resolve();
 let draftOn = false;
 /** Numéro de l'enregistrement en cours : l'état en attente d'un enregistrement précédent n'est pas rangé. */
 let draftRun = 0;
+/** Écart entre images clés de l'enregistrement en cours (lib/video.ts ; le banc peut le changer). */
+let keyframeMs = KEYFRAME_MS;
 /** e2e seulement : retard de l'effacement des morceaux gardés (un disque lent), posé au démarrage. */
 let clearDelay = 0;
 /** Efface les morceaux gardés et leur état. */
@@ -233,13 +248,7 @@ function fakeTabStream(
   let n = 0;
   const draw = () => {
     if (content === 'motion') return drawMotion(g, c.width, c.height, n++);
-    g.fillStyle = '#f6f3ee';
-    g.fillRect(0, 0, c.width, c.height);
-    g.fillStyle = '#a3195b';
-    g.fillRect((n * 8) % c.width, 320, 120, 80);
-    g.fillStyle = '#17324d';
-    g.font = '32px sans-serif';
-    g.fillText(`Faux flux d'onglet · image ${n++}`, 40, 80);
+    drawPlain(g, c.width, c.height, n++);
     // Banc du débit : une image bruitée que l'encodeur ne sait pas comprimer (il produit le débit visé)
     if (noisy) {
       const img = g.createImageData(c.width, 240);
@@ -274,46 +283,16 @@ function fakeTabStream(
   return s;
 }
 
-/**
- * Banc du débit : image animée réaliste et très chargée, à la façon d'une vidéo plein écran sous une page qui
- * défile. Dégradé qui tourne, grands disques en mouvement, texte qui monte vite. Déterministe (image n).
- */
-function drawMotion(g: CanvasRenderingContext2D, w: number, h: number, n: number) {
-  const t = n / 30;
-  const bg = g.createLinearGradient(0, 0, w * Math.cos(t / 3), h);
-  bg.addColorStop(0, `hsl(${(n * 2) % 360} 70% 55%)`);
-  bg.addColorStop(1, `hsl(${(n * 2 + 160) % 360} 60% 35%)`);
-  g.fillStyle = bg;
-  g.fillRect(0, 0, w, h);
-  for (let k = 0; k < 7; k++) {
-    const x = w * (0.5 + 0.45 * Math.sin(t * (0.7 + k * 0.23) + k));
-    const y = h * (0.5 + 0.45 * Math.cos(t * (0.9 + k * 0.17) + k * 2));
-    const r = h * (0.12 + 0.05 * k);
-    const d = g.createRadialGradient(x, y, r * 0.1, x, y, r);
-    d.addColorStop(0, `hsl(${(k * 50 + n * 3) % 360} 90% 70% / 0.9)`);
-    d.addColorStop(1, `hsl(${(k * 50 + n * 3 + 90) % 360} 80% 30% / 0)`);
-    g.fillStyle = d;
-    g.fillRect(x - r, y - r, r * 2, r * 2);
-  }
-  // Colonne de texte qui défile vite (12 px par image), sur toute la hauteur
-  g.fillStyle = 'rgb(255 255 255 / 0.85)';
-  g.fillRect(w * 0.06, 0, w * 0.38, h);
-  g.fillStyle = '#17324d';
-  g.font = `${Math.round(h / 40)}px sans-serif`;
-  const line = Math.round(h / 30);
-  const off = (n * 12) % line;
-  for (let y = -off, i = Math.floor((n * 12) / line); y < h + line; y += line, i++)
-    g.fillText(`Ligne ${i} · dossier ${(i * 7919) % 10007} · ${'mot '.repeat(3 + (i % 5))}`, w * 0.08, y);
-}
-
 /** Nouveau morceau : un enregistreur au débit `rate` sur le flux de sortie. */
 function startSegment(rate: number) {
   const list: Blob[] = [];
-  const r = new MediaRecorder(outStream!, {
+  const options: RecorderOptions = {
     mimeType: mime,
     videoBitsPerSecond: rate,
     audioBitsPerSecond: AUDIO_BPS,
-  });
+    ...keyframeOption(keyframeMs),
+  };
+  const r = new MediaRecorder(outStream!, options);
   const seg = segments.length;
   r.ondataavailable = (e) => {
     if (!e.data.size) return;
@@ -366,6 +345,7 @@ async function start(m: Start) {
   draftOn = true;
   draftRun++;
   clearDelay = import.meta.env.WXT_E2E === '1' ? (m.slowClear ?? 0) : 0;
+  keyframeMs = import.meta.env.WXT_E2E === '1' && m.keyframeMs !== undefined ? m.keyframeMs : KEYFRAME_MS;
   segments = [];
   switching = null;
   clearInterval(rateTimer);
@@ -438,10 +418,12 @@ async function start(m: Start) {
       camView.srcObject = cam;
       await camView.play().catch(() => {});
       camMime = pickCamMime((t) => MediaRecorder.isTypeSupported(t));
-      camRecorder = new MediaRecorder(new MediaStream(cam.getVideoTracks()), {
+      const camOptions: RecorderOptions = {
         mimeType: camMime,
         videoBitsPerSecond: WEBCAM_BPS,
-      });
+        ...keyframeOption(keyframeMs),
+      };
+      camRecorder = new MediaRecorder(new MediaStream(cam.getVideoTracks()), camOptions);
       camRecorder.ondataavailable = (e) => {
         if (!e.data.size) return;
         camChunks.push(e.data);

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   checkRecording,
   elapsed,
+  KEYFRAME_MS,
+  keyframeOption,
   MAX_BYTES,
   pickCamMime,
   pickMime,
@@ -62,5 +64,16 @@ describe('pauseTitle : titre d’un repère envoyé (lot 15, P5)', () => {
   it('sans nom : « Clic n », jamais vide', () => {
     expect(pauseTitle('', 3)).toBe('Clic 3');
     expect(pauseTitle('   ', 1)).toBe('Clic 1');
+  });
+});
+
+describe('images clés de l’enregistrement', () => {
+  it('une image clé toutes les 2 s par défaut', () => {
+    expect(KEYFRAME_MS).toBe(2000);
+    expect(keyframeOption()).toEqual({ videoKeyFrameIntervalDuration: 2000 });
+  });
+  it('écart au choix ; 0 laisse l’encodeur choisir', () => {
+    expect(keyframeOption(1000)).toEqual({ videoKeyFrameIntervalDuration: 1000 });
+    expect(keyframeOption(0)).toEqual({});
   });
 });
