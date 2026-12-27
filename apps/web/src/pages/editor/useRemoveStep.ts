@@ -24,8 +24,8 @@ export function useRemoveStep(editor: DemoEditor, onBack: (index: number) => voi
   // La notification agit après un rendu : elle passe par l'éditeur à jour, pas par celui du clic
   const live = useRef(editor);
   live.current = editor;
-  return async (stepId: string, index: number): Promise<boolean> => {
-    const entry = await editor.deleteStep(stepId);
+  return async (stepId: string, index: number, shown?: () => void): Promise<boolean> => {
+    const entry = await editor.deleteStep(stepId, shown);
     if (entry === undefined) return false;
     const close = toast(t('editor.stepMenu.deleted', { n: index + 1 }), {
       label: t('common.undo'),

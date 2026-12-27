@@ -285,6 +285,27 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     code.texte <= code.vu && code.code.length === 7 && code.dedans,
     `Aplat : le code de la couleur se lit en entier (${JSON.stringify(code)})`,
   );
+  // Couleur sombre en thème sombre, claire en thème clair : le contour se détache du panneau (3:1, WCAG 1.4.11)
+  const contours = await panel.locator('.swatches button, .color-row .swatch').evaluateAll((els) => {
+    const lum = (c) => {
+      const [r, g, b] = c.match(/[\d.]+/g).map((x) => {
+        const v = Number(x) / 255;
+        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    return els.map((el) => {
+      let fond = el.parentElement;
+      while (/, 0\)$|transparent/.test(getComputedStyle(fond).backgroundColor)) fond = fond.parentElement;
+      const [a, b] = [getComputedStyle(el).borderTopColor, getComputedStyle(fond).backgroundColor].map(lum);
+      const large = parseFloat(getComputedStyle(el).borderTopWidth);
+      return large < 1 ? 0 : Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 10) / 10;
+    });
+  });
+  ok(
+    contours.length > 2 && contours.every((c) => c >= 3),
+    `Aplat : contour des pastilles et de l’aperçu à 3:1 au moins (${contours.join(' ; ')})`,
+  );
   await axe('aplat');
   ok(
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

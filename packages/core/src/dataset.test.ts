@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { decodeCsv, detectSeparator, parseCsv, personalColumn, readDataset } from './dataset';
+import {
+  decodeCsv,
+  detectSeparator,
+  parseCsv,
+  personalColumn,
+  publishedDataset,
+  readDataset,
+} from './dataset';
 
 const enc = (s: string) => new TextEncoder().encode(s);
 
@@ -64,5 +71,39 @@ describe('L25-09 : jeu de données CSV', () => {
     });
     expect(readDataset(enc('a;a\n1;2\n'))).toEqual({ ok: false, error: { code: 'duplicate', column: 'a' } });
     expect(readDataset(enc('a\n'))).toEqual({ ok: false, error: { code: 'empty' } });
+  });
+});
+
+describe('jeu de données publié', () => {
+  const ds = {
+    columns: ['Structure', 'Dossiers', 'Contact'],
+    rows: [
+      ['ML Alpha', '12', 'alice@alpha.example'],
+      ['ML Beta', '7', 'bob@beta.example'],
+    ],
+    bindings: [{ kind: 'element', column: 'Contact' }],
+    rowMode: 'link' as const,
+    linkColumn: 'Structure',
+  };
+  const chart = { kind: 'chart', column: 'Dossiers' };
+  it('selon le lien : aucune ligne', () => {
+    expect(publishedDataset(ds)).toMatchObject({ rows: [], remote: true, columns: ds.columns });
+  });
+  it('première ligne : elle seule', () => {
+    expect(publishedDataset({ ...ds, rowMode: 'first' }).rows).toEqual([ds.rows[0]]);
+  });
+  it('graphique : ses colonnes et ses libellés, pour toutes les lignes', () => {
+    expect(publishedDataset({ ...ds, bindings: [...ds.bindings, chart] }).rows).toEqual([
+      ['ML Alpha', '12', ''],
+      ['ML Beta', '7', ''],
+    ]);
+    expect(publishedDataset({ ...ds, rowMode: 'first', bindings: [chart] }).rows).toEqual([
+      ds.rows[0],
+      ['ML Beta', '7', ''],
+    ]);
+  });
+  it('déjà réduit : inchangé', () => {
+    const once = publishedDataset(ds);
+    expect(publishedDataset(once)).toBe(once);
   });
 });

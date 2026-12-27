@@ -428,6 +428,13 @@ export function tabChanged(m: Manifest, i: number): boolean {
   return cur.n > 1;
 }
 
+/** Valeur de correspondance du visiteur (adresse ou lien personnalisé), en mode « selon le lien ». */
+export function datasetKey(ds: Dataset, vars: Record<string, string | undefined>): string | undefined {
+  if (ds.rowMode !== 'link' || !ds.linkColumn) return undefined;
+  const key = ds.bindings.find((b) => b.kind === 'variable' && b.column === ds.linkColumn)?.key;
+  return (key && vars[key]?.trim()) || undefined;
+}
+
 /**
  * L25-09 : ligne du jeu de données utilisée. « Selon le lien personnalisé » : la ligne dont la colonne
  * de correspondance vaut la variable reliée à cette colonne ; sinon la ligne 1. Sans correspondance :
@@ -437,9 +444,9 @@ export function datasetRow(ds: Dataset, vars: Record<string, string | undefined>
   if (!ds.rows.length) return null;
   if (ds.rowMode === 'first' || !ds.linkColumn) return ds.rows[0]!;
   const col = ds.columns.indexOf(ds.linkColumn);
-  const key = ds.bindings.find((b) => b.kind === 'variable' && b.column === ds.linkColumn)?.key;
-  const v = key ? vars[key] : undefined;
-  if (col < 0 || !v) return null;
+  const v = datasetKey(ds, vars);
+  // Version publiée : ses lignes ne servent qu'aux graphiques, la ligne du visiteur vient du serveur
+  if (ds.remote || col < 0 || !v) return null;
   return ds.rows.find((r) => norm(r[col] ?? '') === norm(v)) ?? null;
 }
 

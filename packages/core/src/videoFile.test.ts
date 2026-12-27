@@ -134,6 +134,19 @@ describe('vidéo WebM', () => {
     for (const t of [1500, 4000, 5500]) expect(has(out, `image-${t};`)).toBe(true);
   });
 
+  it('deux images au même temps, la seconde complète : la première part avec la coupe', () => {
+    // Le premier cluster finit par une image à 2000, le suivant s'ouvre à 2000 sur une image complète
+    const src = webm(false, [{ at: 0, n: 5 }, { at: 2000 }, { at: 4000 }]);
+    expect(keyFrames(src)).toEqual([0, 2000, 4000]);
+    const images = (b: Uint8Array) => new TextDecoder('latin1').decode(b).split('image-2000;').length - 1;
+    expect(images(src)).toBe(2);
+    const out = cutWebm(src, [{ from: 1000, to: 1500 }]);
+    expect(images(out)).toBe(1);
+    expect(keyFrames(out)).toEqual([0, 2000, 4000]);
+    // Coupe qui commence à cet instant : les deux partent
+    expect(images(cutWebm(src, [{ from: 2000, to: 2500 }]))).toBe(0);
+  });
+
   it('descriptions retirées, image et son gardés', () => {
     const src = webm();
     const out = plainMedia(src);

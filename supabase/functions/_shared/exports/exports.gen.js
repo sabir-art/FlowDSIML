@@ -2992,7 +2992,9 @@ const datasetSchema = /* @__PURE__ */ object({
     /* @__PURE__ */ transform((a) => a.filter(Boolean))
   ),
   rowMode: fallback(/* @__PURE__ */ _enum(["link", "first"]), "first"),
-  linkColumn: /* @__PURE__ */ _default(/* @__PURE__ */ nullable(maxStr(60)), null)
+  linkColumn: /* @__PURE__ */ _default(/* @__PURE__ */ nullable(maxStr(60)), null),
+  /** Version publiée : lignes réduites à ce que tout visiteur voit ; la ligne d'un visiteur se demande au serveur (dataset_row). */
+  remote: /* @__PURE__ */ optional(/* @__PURE__ */ boolean())
 });
 const manifestSchema = /* @__PURE__ */ object({
   schemaVersion: /* @__PURE__ */ literal(MANIFEST_SCHEMA_VERSION),
@@ -3167,6 +3169,21 @@ function slugify(input, max = 60) {
 }
 const MASKS = ["blur", "mask", "hide", "remove", "text", "image", "chart"];
 const hasHtmlMask = (ops) => !!ops?.some((o) => MASKS.includes(o.op));
+function publishedDataset(ds) {
+  if (ds.remote) return ds;
+  const shown = /* @__PURE__ */ new Set();
+  for (const b of ds.bindings) {
+    if (b.kind !== "chart") continue;
+    shown.add(b.column);
+    const label = ds.linkColumn && ds.linkColumn !== b.column ? ds.linkColumn : ds.columns.find((c) => c !== b.column);
+    if (label) shown.add(label);
+  }
+  const first = ds.rowMode !== "link";
+  const rows = ds.rows.flatMap(
+    (r, i2) => first && i2 === 0 ? [r] : shown.size ? [ds.columns.map((c, j) => shown.has(c) ? r[j] ?? "" : "")] : []
+  );
+  return { ...ds, remote: true, rows };
+}
 const DEFAULT_BRAND = themeSchema.parse({}).primary;
 function brandOf(theme) {
   const c = theme?.primary;
@@ -3415,6 +3432,7 @@ function indexHtml(title, lang) {
 function packagedManifest(m) {
   return {
     ...m,
+    dataset: m.dataset ? publishedDataset(m.dataset) : m.dataset,
     steps: m.steps?.map(
       (s) => s.html ? {
         ...s,

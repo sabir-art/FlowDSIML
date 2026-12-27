@@ -4868,6 +4868,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Banc hors CI `e2e/banc/direct-vrais-sites.cjs` : « Masquer en direct » mesuré sur huit pages publiques
   (chiffres dans `docs/tech/extension-vrais-sites.md`).
 
+## Jeu de données : la publication ne garde que ce que tout visiteur voit (26/12, n° 5 du chef)
+
+- Migration `20261226220000_jeu_de_donnees_prive.sql`. Le manifeste publié garde les colonnes des graphiques et de leurs
+  libellés pour toutes les lignes, la première ligne en mode « première ligne », et aucune en mode « selon le lien ».
+- Les lignes complètes de la version restent en base (`demo_versions.dataset_rows`). Le lecteur demande la sienne à
+  `dataset_row` : même accès que la démo, réponse vide identique quelle qu'en soit la raison, débit limité par visiteur et
+  par démo (20 valeurs inconnues, 1 000 demandes sur 10 minutes). Un lien personnalisé n'entre pas dans ce débit : son jeton ne
+  se devine pas, et une classe entière peut l'ouvrir derrière la même adresse.
+- Une ligne choisie pour un lien personnalisé vaut aussi en mode « première ligne », comme avant.
+- Sans réponse du serveur en 6 secondes, la démo s'ouvre avec les valeurs de la capture.
+- SCORM et hors ligne : mêmes lignes réduites, y compris pour une démo publiée avant ; la fenêtre Diffuser le dit (textes de l'UX).
+- « Données à mettre à jour » signale aussi les démos en ligne qui portent encore des lignes de trop.
+- Tests : `jeu_de_donnees_prive.test.sql`, `jeu-de-donnees-publie.e2e.cjs`, `dataset.test.ts`, `logic.test.ts`, `offlinePackage.test.ts`.
+
 ## Extension 0.4.23 : une image clé toutes les 2 s dans les vidéos (26/12, lot du chef)
 
 - Les trois enregistreurs (vidéo de l'onglet, webcam, vidéo aux masques incrustés) demandent une image clé toutes
@@ -4893,6 +4907,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   (`webmKeyframes`, `lib/webmJoin.ts`) ; les images du faux flux d'onglet déplacées dans `lib/fakeTab.ts` pour que
   le banc puisse les redessiner ; le réglage de test `keyframeMs` (construction WXT_E2E seulement).
 - Limites : faux flux d'onglet, deux contenus de synthèse, un essai par cas ; VP8 (repli) non mesuré.
+
+## Orbe : la carte graphique se libère après l'affichage (27/12, demande du chef)
+
+- `ia-statut-lent` a dépassé 100 ms deux fois en CI (178 et 198 ms, contre 9 à 14 ms d'habitude) pour l'envoi d'un message à l'agent.
+- Profil : à l'envoi, l'orbe d'accueil libérait son contexte WebGL avant l'affichage de l'état « en cours ». L'appel peut attendre le
+  processus graphique, occupé par la dernière image. L'orbe est désormais arrêtée et retirée tout de suite, son contexte est libéré
+  après l'affichage, ou avant d'ouvrir le suivant (toujours un seul contexte vivant).
+- Mesure, processeur bridé ×4, 12 envois : médiane de 92 à 67 ms. Les 198 ms de la CI n'ont pas été reproduites ; le test reste à 100 ms.
+- Reste, après l'affichage : la création du moteur de l'orbe suivante bloque la page 0,3 à 0,6 s sans carte graphique (dette).
 
 ## Extension 0.4.24 : le popup tient dans la fenêtre au zoom de Chrome (26/12, spec UX `extension-popup-zoom.md`)
 
@@ -4926,3 +4949,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Banc du débit vidéo, ordre des clusters (décision du chef, 27/12) : l'écart entre deux clusters peut être nul
   (« ≥ 0 », la règle du format WebM : les temps ne décroissent jamais), et l'ordre est vérifié image par image.
   L'ancien « > 0 » rougissait sur une machine saturée sans que rien soit inversé.
+
+## Éditeur : l'étape choisie pendant une écriture le reste (27/12, main rouge)
+
+- Après un déplacement ou une suppression, la sélection était posée à la réponse du serveur et écrasait un choix fait entre-temps.
+  Elle est posée dès que la liste change à l'écran (menu, clavier, questions du quiz). Suppression : une autre étape choisie pendant
+  l'attente reste choisie, à son nouveau rang.
+- Test : `annuler-etapes.e2e.cjs`, déplacement et suppression avec un serveur lent.

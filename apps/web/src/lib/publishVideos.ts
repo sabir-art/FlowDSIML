@@ -26,6 +26,8 @@ interface Job {
 export interface VideoFiles {
   /** Chemin d'origine → nom à jour du fichier publié ; null : copié tel quel. */
   nameOf: (from: string, to: string) => string | null;
+  /** Nom de la règle de coupe précédente : un fichier déjà en ligne sous ce nom est remplacé. */
+  olderName: (from: string, to: string) => string | null;
   /** Fichier à publier. */
   fileOf: (from: string) => Promise<Blob>;
 }
@@ -40,9 +42,15 @@ async function read(path: string): Promise<Uint8Array> {
   return new Uint8Array(await data.arrayBuffer());
 }
 
-/** Nom publié : « -c1 », suivi d'une empreinte des coupes s'il y en a. */
-export async function videoName(url: string, cuts: readonly Span[]): Promise<string> {
-  const list = cuts.map((c) => `${c.from}-${c.to}`).join(',');
+/**
+ * Règle de coupe (cutWebm) : change quand le fichier publié change pour les mêmes coupes, sinon republier garderait l'ancien.
+ * Même valeur dans la base (private.video_published_name).
+ */
+const CUT_RULE = 'r2:';
+/** Nom publié : « -c1 », suivi d'une empreinte de la règle et des coupes s'il y en a. */
+export async function videoName(url: string, cuts: readonly Span[], rule = CUT_RULE): Promise<string> {
+  const spans = cuts.map((c) => `${c.from}-${c.to}`).join(',');
+  const list = spans && rule + spans;
   const hash = list
     ? `-${[...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(list)))]
         .map((x) => x.toString(16).padStart(2, '0'))
@@ -63,6 +71,7 @@ export async function prepareVideos(demoId: string): Promise<VideoFiles> {
   const jobs = new Map<string, Job>();
   const files = new Map<string, Uint8Array>();
   const names = new Map<string, string>();
+  const older = new Map<string, string>();
   for (const s of (data ?? []) as VideoStep[]) {
     if (!s.video_path) continue;
     let cuts: Cut[] = cutsOf(s.video);
@@ -82,18 +91,22 @@ export async function prepareVideos(demoId: string): Promise<VideoFiles> {
       }
     }
     const job = { imported: !recorded, cuts: cuts.map((c) => ({ from: c.from, to: c.end ?? c.to })) };
-    const name = await videoName('.webm', job.cuts);
+    const suffix = async (rule?: string) => (await videoName('.webm', job.cuts, rule)).slice(0, -5);
+    const [name, before] = [await suffix(), await suffix('')];
     for (const path of [s.video_path, s.webcam_path])
       if (path) {
         jobs.set(path, job);
-        names.set(path, name.slice(0, -'.webm'.length));
+        names.set(path, name);
+        if (before !== name) older.set(path, before);
       }
   }
+  const named = (by: ReadonlyMap<string, string>) => (from: string, to: string) => {
+    const suffix = by.get(from);
+    return suffix ? to.replace(/\.(webm|mp4)$/, `${suffix}.$1`) : null;
+  };
   return {
-    nameOf: (from, to) => {
-      const suffix = names.get(from);
-      return suffix ? to.replace(/\.(webm|mp4)$/, `${suffix}.$1`) : null;
-    },
+    nameOf: named(names),
+    olderName: named(older),
     fileOf: async (from) => {
       const job = jobs.get(from);
       const bytes = files.get(from) ?? (await read(from));

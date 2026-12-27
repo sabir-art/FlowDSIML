@@ -132,16 +132,22 @@ const ok = (c, l) => {
         v.onerror = () => r(new Error('vidéo illisible'));
       });
       const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-      const lue = () => {
-        x.drawImage(v, 0, 0, 8, 8);
-        const [r, g, bl] = x.getImageData(4, 4, 1, 1).data;
+      const lue = async () => {
+        // Pixel transparent : le navigateur n'a pas encore dessiné l'image (« seeked » peut arriver avant) ; une image noire est opaque
+        const pixel = () => {
+          x.clearRect(0, 0, 8, 8);
+          x.drawImage(v, 0, 0, 8, 8);
+          return x.getImageData(4, 4, 1, 1).data;
+        };
+        for (let n = 0; n < 40 && !pixel()[3]; n++) await new Promise((a) => setTimeout(a, 50));
+        const [r, g, bl] = pixel();
         return r > 150 ? 'rouge' : bl > 150 ? 'bleu' : g > 100 ? 'vert' : 'autre';
       };
       const vues = [];
       for (let t = 0; t < 9.9; t += 0.25) {
         v.currentTime = t;
         await new Promise((a) => (v.onseeked = a));
-        const c = lue();
+        const c = await lue();
         if (vues.at(-1) !== c) vues.push(c);
       }
       return vues.join(' puis ');
@@ -342,6 +348,22 @@ const ok = (c, l) => {
     ok((await bandeau.count()) === 0, 'republiée : plus de bandeau');
     const vu = await couleurs(p, state.storage[avant].data);
     ok(vu === 'vert puis bleu', `fichier déjà en ligne sous son nom d’avant : remplacé (${vu})`);
+    // Publiée avec la règle de coupe précédente (nom sans « r2: ») : republier, sans rien changer, refait son fichier
+    const url = state.tables.demo_versions.at(-1).manifest.steps.find((s) => s.id === 'vid-1').video.url;
+    const nom = (liste) =>
+      `published/${DEMO}/assets/vid-1-v-c1-${require('crypto').createHash('sha256').update(liste).digest('hex').slice(0, 12)}.webm`;
+    const [precedente, actuelle] = [nom('4000-6000'), nom('r2:4000-6000')];
+    ok(`published/${DEMO}/${url}` === actuelle, `nom du fichier : coupes et règle de coupe (${url})`);
+    delete state.storage[actuelle];
+    state.storage[precedente] = { data: VIDEO, type: 'video/webm' };
+    await publie(p, state);
+    const refaits = [];
+    for (const n of [actuelle, precedente])
+      refaits.push(state.storage[n] ? await couleurs(p, state.storage[n].data) : 'absent');
+    ok(
+      refaits.every((x) => x === 'vert puis bleu'),
+      `republiée sans changement : fichier refait, l’ancien remplacé (${refaits.join(' | ')})`,
+    );
     await p.context().close();
   }
 

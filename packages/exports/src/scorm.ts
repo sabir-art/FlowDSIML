@@ -2,7 +2,7 @@
  * L16 : parties pures du paquet SCORM (manifeste IMS, page d'entrée, configuration du lecteur hors ligne, nom du
  * fichier). Partagées par l'app (paquet assemblé dans le navigateur) et, en L27 (b), par la fonction Edge `exports`.
  */
-import { hasHtmlMask, slugify } from '@flowdsiml/core';
+import { hasHtmlMask, publishedDataset, slugify } from '@flowdsiml/core';
 import type { Manifest } from '@flowdsiml/manifest';
 
 export type ScormVersion = '1.2' | '2004';
@@ -112,11 +112,13 @@ export function indexHtml(title: string, lang: string): string {
 /**
  * Manifeste mis dans un paquet. Une démo publiée avant l'application des masquages au fichier en garde un d'avant : même
  * règle qu'à l'ouverture en ligne (open-demo, fixedWhenMasked). Ni valeur d'avant modification, ni enregistrement vivant
- * d'une page dont un contenu est masqué ou remplacé, ni titre de la page d'origine.
+ * d'une page dont un contenu est masqué ou remplacé, ni titre de la page d'origine, ni ligne du jeu de données que tout
+ * visiteur ne voit pas.
  */
 export function packagedManifest(m: Manifest): Manifest {
   return {
     ...m,
+    dataset: m.dataset ? publishedDataset(m.dataset) : m.dataset,
     steps: m.steps?.map((s) =>
       s.html
         ? {

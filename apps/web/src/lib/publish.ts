@@ -291,13 +291,13 @@ export async function publishDemo(
       const video = c.bucket === 'videos' ? videos.nameOf(c.from, c.to) : null;
       if (video) {
         renamed.set(c.to.slice(demoId.length + 1), video.slice(demoId.length + 1));
-        return { ...c, key: c.to, names: [video], replaces: c.to };
+        return { ...c, key: c.to, names: [video], replaces: [c.to, videos.olderName(c.from, c.to)] };
       }
       // Page HTML : sans son titre ni ses descriptions d'origine, sous son nom à jour seulement
       if (c.bucket === 'html') {
         const page = plainPageUrl(c.to);
         renamed.set(c.to.slice(demoId.length + 1), page.slice(demoId.length + 1));
-        return { ...c, key: c.to, names: [page], replaces: c.to };
+        return { ...c, key: c.to, names: [page], replaces: [c.to] };
       }
       const burn = c.bucket ? undefined : burnByPath.get(c.to);
       const to = burn?.cut ? croppedUrl(c.to) : c.to;
@@ -307,10 +307,10 @@ export async function publishDemo(
       const own = burn && !burn.blurs.length && !burn.cut && !c.images?.length ? plainUrl(to) : null;
       if (own) {
         plain.add(to.slice(demoId.length + 1));
-        return { ...c, key: c.to, names: [own], replaces: to };
+        return { ...c, key: c.to, names: [own], replaces: [to] };
       }
       const names = [...new Set([to, masked ?? cover])].filter((n): n is string => !!n);
-      return { ...c, key: c.to, names, replaces: olderMasked(names.at(-1)!) };
+      return { ...c, key: c.to, names, replaces: [olderMasked(names.at(-1)!)] };
     });
   const logo = await republishLogo(
     demoId,
@@ -366,8 +366,8 @@ export async function publishDemo(
         upsert: true,
       };
       // Fichier déjà publié sous son nom d'avant (rendu précédent, image pas encore réduite) : remplacé aussi
-      const names =
-        c.replaces && (await exists('published', c.replaces)) ? [...c.names, c.replaces] : c.names;
+      const names = [...c.names];
+      for (const old of c.replaces) if (old && (await exists('published', old))) names.push(old);
       for (const name of names) {
         const up = await supabase.storage.from('published').upload(name, blob, options);
         if (up.error) throw up.error;
