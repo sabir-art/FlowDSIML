@@ -58,8 +58,8 @@ Règles communes :
 ### 1. Où et comment
 
 - **Menu ⋯ de l'étape :** « Masquer l’étape » (icône `eye-off`, raccourci Ctrl Maj H, ⌘ Maj H sur Mac). Sur une étape masquée, l'entrée devient « Afficher l’étape » (icône `eye`, même raccourci).
-- **Plusieurs étapes sélectionnées :** « Masquer les 3 étapes » ou « Afficher les 3 étapes ».
-- **Toast :** « Étape 4 masquée. », avec « Annuler ». Ctrl Z marche aussi.
+- **Plusieurs étapes sélectionnées :** reporté. La liste des étapes n'a pas encore de sélection multiple ; ce sera un lot à part (masquer, supprimer, déplacer, dupliquer).
+- **Toast :** « Étape 4 masquée. » ou « Étape 4 affichée. », avec « Annuler ». Ctrl Z marche aussi. Le raccourci agit quand le focus est sur la vignette, comme Ctrl D ou Suppr, et figure dans la fenêtre des raccourcis.
 - **Il reste au moins une étape visible.** Sur la dernière étape visible, l'entrée est en `aria-disabled`, avec la raison en infobulle et dans `aria-describedby` : « Au moins une étape doit rester visible. »
 
 ### 2. Dans l'éditeur
@@ -96,6 +96,10 @@ Principe : une étape masquée ne part pas en ligne du tout (ni image, ni texte,
 6. **Vignette de la démo :** la première étape visible, sauf vignette choisie à la main. Si la vignette choisie vient d'une étape masquée, le principe s'applique : on prend la première étape visible, avec la ligne « La vignette choisie vient de l’étape 4, masquée : la démo utilisera l’étape 1. »
 7. **Aperçu ouvert depuis une étape masquée :** il s'ouvre sur l'étape visible suivante.
 8. **Dupliquer une démo ou une étape, enregistrer un modèle :** l'étape reste masquée dans la copie.
+9. **Lignes d'information du bilan :** seulement pour les liens choisis par l'auteur (bouton, choix, règle, lien, hotspot), pas pour la simple suite des étapes : la ligne « 1 étape masquée » suffit. Textes validés : « Le choix « X » de l’étape 3 mène à une étape masquée… », « Une règle de l’étape 3… », « Un lien de l’étape 3… », et « Une condition de l’étape 6 dépend d’un choix de l’étape 4, masquée : elle ne sera jamais vraie. » quand l'étape a d'autres conditions.
+10. **Toutes les étapes masquées** (après suppression de la seule visible) : contrôle bloquant « Toutes les étapes sont masquées. Affichez-en au moins une pour publier. »
+11. **Différences avec la version publiée :** « 1 étape masquée », pas « supprimée ».
+12. **Étape masquée :** elle n'est plus proposée comme vignette de la démo, et sa pastille « données à vérifier » disparaît.
 
 ### 5. Recette attendue
 
