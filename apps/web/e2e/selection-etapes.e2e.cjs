@@ -127,7 +127,7 @@ const errors = [];
     const [l, i] = [e.parentElement.getBoundingClientRect(), e.getBoundingClientRect()];
     return [l.width, l.height, i.width].join('/');
   });
-  ok(cible === '24/24/16', `case de 16 px dans une cible de 24 px (${cible})`);
+  ok(cible === '24/24/18', `case de 18 px dans une cible de 24 px (${cible})`);
   const avant = await haut();
   await coche(2).click();
   await sont('2', 'clic sur la case');
@@ -278,7 +278,21 @@ const errors = [];
     /^3 étapes supprimées par vous/.test(plat(await groupe.innerText())),
     'Historique : « 3 étapes supprimées »',
   );
-  await groupe.getByRole('button', { name: 'Voir' }).click();
+  const voir = groupe.getByRole('button', { name: 'Voir' });
+  ok(
+    plat(await voir.getAttribute('aria-label')) === 'Voir le détail : 3 étapes supprimées' &&
+      plat(await voir.innerText()) === 'Voir',
+    'nom lu complet, « Voir » à l’œil',
+  );
+  const placeVoir = await voir.boundingBox();
+  await voir.click();
+  const replie = groupe.getByRole('button', { name: /^Replier le détail : / });
+  ok(
+    (await replie.getAttribute('aria-expanded')) === 'true',
+    'détail ouvert : le bouton dit « Replier », pas « Masquer » comme pour les étapes',
+  );
+  const placeReplier = await replie.boundingBox();
+  ok(placeReplier.x === placeVoir.x && placeReplier.y === placeVoir.y, 'et il reste sous le pointeur');
   const detail = plat(await p.locator('.hi-panel .hi-diff').innerText());
   ok(detail === 'Étape 2 · Écran 2 Étape 4 · Écran 4 Étape 5 · Écran 5', `« Voir » : ${detail}`);
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/selection-historique${sfx}.png` });

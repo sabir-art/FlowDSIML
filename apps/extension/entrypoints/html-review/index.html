@@ -30,7 +30,15 @@
         </div>
         <div class="fld2">
           <span class="fl2" id="vk"></span>
-          <div class="fd-segmented" id="kind" role="radiogroup" aria-labelledby="vk"></div>
+          <div
+            class="fd-segmented"
+            id="kind"
+            role="radiogroup"
+            aria-labelledby="vk"
+            aria-describedby="kind-help"
+          ></div>
+          <!-- 0.4.26 : ce que fait le type choisi, en une ligne qui change avec lui -->
+          <p class="mu kind-help" id="kind-help"></p>
           <p class="kline" id="kline" hidden></p>
         </div>
       </div>

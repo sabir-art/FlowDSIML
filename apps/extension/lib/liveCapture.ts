@@ -212,10 +212,16 @@ function categoryOf(el: Element, pageUrl: string, src: string): LiveScript['cate
 export async function collectLive(opts: {
   source: string | null;
   pageUrl: string;
-  recorded: LiveResponse[];
+  /**
+   * Réponses relevées par l'enregistreur. Une fonction (0.4.28) : elles ne sont relevées qu'au moment de les
+   * ranger, quand l'enregistrement est fait en même temps que la copie fixe (elle attend la fin de la copie).
+   */
+  recorded: LiveResponse[] | (() => Promise<LiveResponse[]>);
   get: LiveFetch;
   /** Adresses lues par la page avant l'enregistreur (performance), relues par le service de fond. */
-  earlier?: string[];
+  earlier?: string[] | (() => string[]);
+  /** 0.4.29 : fichiers de code que la page a réellement chargés (`loadedCode`) : gardés avant les autres routes. */
+  loaded?: readonly string[];
   /** L23 : adresses des scripts chargés par la page (laterScripts). Absent : `chunks` n'est pas produit. */
   later?: readonly string[];
   /** L20 : cadres écrits dans la source à laisser en place, marqués (id, adresse de leur attribut `src`). */
@@ -318,11 +324,24 @@ export async function collectLive(opts: {
     }
   };
   await walk(todo);
-  while (lazy.length) {
-    const next: Array<[string, string]> = [];
-    for (const u of lazy.splice(0)) await take(u, next);
-    await walk(next);
-  }
+  // 0.4.29 : parmi les morceaux chargés à la demande, ceux que la page a réellement chargés passent d'abord (la
+  // route affichée, ses dépendances) ; les autres routes ensuite, jusqu'à la limite. Sans cela, une application de
+  // plus de 200 fichiers perdait le module de la page affichée et restait vide à la lecture.
+  const loaded = new Set(opts.loaded ?? []);
+  const others: string[] = [];
+  const drain = async (wanted: (u: string) => boolean) => {
+    while (lazy.length) {
+      const next: Array<[string, string]> = [];
+      for (const u of lazy.splice(0)) {
+        if (wanted(u)) await take(u, next);
+        else others.push(u);
+      }
+      await walk(next);
+    }
+  };
+  if (loaded.size) await drain((u) => loaded.has(u));
+  lazy.push(...others.splice(0));
+  await drain(() => true);
 
   // L23 : scripts classiques chargés à la demande (absents du document source), lus et gardés
   let chunks: LiveChunk[] | undefined;
@@ -377,10 +396,11 @@ export async function collectLive(opts: {
   doc.querySelectorAll('picture source, video, audio').forEach((e) => e.remove());
 
   // Réponses : relevées par l'enregistreur, puis celles lues avant lui (performance), relues en GET
-  const responses = [...opts.recorded];
+  const responses = [...(typeof opts.recorded === 'function' ? await opts.recorded() : opts.recorded)];
+  const earlier = typeof opts.earlier === 'function' ? opts.earlier() : opts.earlier;
   const seen = new Set(responses.map((r) => r.url));
   let rtotal = responses.reduce((n, r) => n + r.body.length, 0);
-  for (const u of opts.earlier ?? []) {
+  for (const u of earlier ?? []) {
     if (seen.has(u) || responses.length >= LIVE_LIMITS.responses) continue;
     seen.add(u);
     const got = await opts.get(u, 'data');
@@ -404,6 +424,17 @@ export async function collectLive(opts: {
     responses,
     missing,
   };
+}
+
+/** 0.4.29 : fichiers de code (.js, .mjs) que le navigateur a chargés pour cette page, d'après ses mesures. */
+export function loadedCode(perf: Performance = performance): string[] {
+  try {
+    return (perf.getEntriesByType('resource') as PerformanceResourceTiming[])
+      .map((e) => e.name)
+      .filter((u) => /^https?:/.test(u) && /\.m?js$/i.test(u.split(/[?#]/)[0] ?? ''));
+  } catch {
+    return [];
+  }
 }
 
 /** Adresses lues par la page (fetch, XHR) avant que l'enregistreur ne soit en place. */
@@ -556,7 +587,8 @@ export function redactLive(
         /* JSON invalide : traité comme du texte */
       }
     }
-    return { ...r, body: redactText(r.body, pairs, count) };
+    // 0.4.29 : fragment HTML lu par la page : les valeurs y sont aussi cherchées sous leur forme échappée
+    return { ...r, body: redactText(r.body, /html/i.test(r.type) ? htmlPairs : pairs, count) };
   });
   return { ...raw, html, scripts, responses, piiReplaced: count.n };
 }

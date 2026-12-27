@@ -24,6 +24,8 @@ import {
 import { ChevronRight, ImagePlus, ClipboardList, ExternalLink, Info, Move, RotateCcw } from 'lucide-react';
 import type { Rect } from '@flowdsiml/manifest';
 import { writeTitleAfter } from './focusTitle';
+import { toPlace, unanchored } from './bubbleAnchor';
+import { usePlaceBubble } from './usePlaceBubble';
 import type { DemoEditor } from './useDemoEditor';
 import { useVarCatalog } from '../../lib/varCatalog';
 import { usePreviewMode, varPreview } from './vars/varPreview';
@@ -120,7 +122,11 @@ export function Canvas({
     return () => ro.disconnect();
   }, [freeSpot]);
   const [drag, setDrag] = useState<Drag | null>(null);
-  const hotspots = hideHotspots ? [] : editor.hotspots.filter((h) => h.step_id === step.id);
+  const { place } = usePlaceBubble(editor);
+  /** Bulle sans emplacement : ni pastille, ni cadre, ni projecteur. Celle qu'on ne veut pas placer se voit au centre. */
+  const loose = unanchored(step);
+  const stepHotspots = hideHotspots ? [] : editor.hotspots.filter((h) => h.step_id === step.id);
+  const hotspots = loose ? [] : stepHotspots;
   const blurs = asMasks(step.blurs);
   /** Les masques sont dessinés comme à la publication (MaskPreview) : les zones n'ont plus leur filtre. */
   const [masksDrawn, setMasksDrawn] = useState(false);
@@ -136,7 +142,11 @@ export function Canvas({
   async function onFrameDown(e: ReactPointerEvent) {
     if (readOnly || e.button !== 0) return;
     const p = rel(e);
-    if (tool === 'hotspot') {
+    if (tool === 'hotspot' && loose && stepHotspots.length) {
+      const id = place(step, p);
+      if (id) setSelection({ kind: 'hotspot', id });
+      setTool('select');
+    } else if (tool === 'hotspot') {
       // L38-9 : bulle posée sans titre ; « Cliquez ici » n'est qu'un exemple (placeholder du champ)
       const placed = editor.addHotspot(step.id, p.x, p.y, '');
       void writeTitleAfter(placed.then((h) => !!h));
@@ -348,6 +358,7 @@ export function Canvas({
         readOnly={readOnly}
         setSelection={setSelection}
         blurMode={tool === 'blur' && !readOnly}
+        placeMode={tool === 'hotspot' && loose && !readOnly}
         onEndBlur={() => setTool('select')}
       />
     );
@@ -503,7 +514,8 @@ export function Canvas({
   const theme = themeSchema.parse(asSettings(editor.demo?.settings).theme ?? {});
   const sub = vp.text;
   const tipBase =
-    (selection.kind === 'hotspot' ? hotspots.find((h) => h.id === selection.id) : undefined) ?? hotspots[0];
+    (selection.kind === 'hotspot' ? hotspots.find((h) => h.id === selection.id) : undefined) ??
+    (loose && !toPlace(step) ? stepHotspots[0] : hotspots[0]);
   const tipHotspot =
     tipBase && abPreview && abPreview.hotspotId === tipBase.id
       ? { ...tipBase, title: abPreview.title, body: abPreview.body, cta: abPreview.cta as typeof tipBase.cta }
@@ -511,7 +523,7 @@ export function Canvas({
   const stepIndex = editor.steps.findIndex((x) => x.id === step.id);
   // Spotlight : la bulle est ancrée au bord de la zone éclairée, comme dans le player
   const tipAnchor =
-    tipHotspot && isSpot(tipHotspot)
+    tipHotspot && !loose && isSpot(tipHotspot)
       ? (() => {
           const a = spotlightAnchor(tipHotspot, tipHotspot.placement);
           return { ...a.box, placement: a.placement };
@@ -785,8 +797,8 @@ export function Canvas({
         !drag &&
         (tipHotspot.title || tipHotspot.body || asCta(tipHotspot.cta)) && (
           <div
-            className={`${tipClass(tipAnchor!, tipAnchor!.placement)} canvas-tip`}
-            style={beaconCenter(tipAnchor!)}
+            className={`${loose ? 'p-tip p-tip-free' : tipClass(tipAnchor!, tipAnchor!.placement)} canvas-tip`}
+            style={loose ? undefined : beaconCenter(tipAnchor!)}
             aria-hidden="true"
           >
             {/* Maquette EDT-01 : compteur en haut, variables en pastilles (valeurs dans l'Aperçu) */}

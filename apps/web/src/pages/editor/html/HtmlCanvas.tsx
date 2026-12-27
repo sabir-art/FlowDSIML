@@ -13,6 +13,7 @@ import {
   type ToFrame,
 } from '@flowdsiml/player-core';
 import type { DemoEditor } from '../useDemoEditor';
+import { usePlaceBubble } from '../usePlaceBubble';
 import type { Json } from '@flowdsiml/supabase-types';
 import type { Selection, StepRow } from '../types';
 import { sandboxOf } from '../draftManifest';
@@ -48,6 +49,7 @@ export function HtmlCanvas({
   setSelection,
   blurMode = false,
   onEndBlur,
+  placeMode = false,
 }: {
   editor: DemoEditor;
   step: StepRow;
@@ -58,9 +60,12 @@ export function HtmlCanvas({
   blurMode?: boolean;
   /** r087 (b) : Échap dans la page termine le mode Flou. */
   onEndBlur?: () => void;
+  /** Bulle à placer : l'élément choisi (clic, ou Tab puis Entrée) reçoit la bulle. */
+  placeMode?: boolean;
 }) {
   const { t } = useTranslation();
   const ed = useHtmlEdit(step.id);
+  const { place } = usePlaceBubble(editor);
   const [crumbSlot, setCrumbSlot] = useState<HTMLElement | null>(null);
   useEffect(() => setCrumbSlot(document.getElementById('html-crumbs-slot')), [step.id]);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -152,17 +157,19 @@ export function HtmlCanvas({
         setMenu(null);
         setHtmlEdit({ selected: m.el, multi: [] });
         if (blurMode && m.click && m.el) blurEl(m.el);
+        if (placeMode && m.click && m.el) placeOn(m.el);
       } else if (m.t === 'multi') {
         setMenu(null);
         // L25-07 : nombre d'éléments annoncé
         setHtmlEdit({ multi: m.els.length > 1 ? m.els : [] });
         if (m.els.length > 1) setNotice(t('editor.data.multiAnnounce', { count: m.els.length }));
       } else if (m.t === 'key' && m.key === 'esc') {
-        if (blurMode) onEndBlur?.();
+        if (blurMode || placeMode) onEndBlur?.();
       } else if (m.t === 'key' && !readOnly && ed.selected) {
         // r087 (b) : en mode Flou, Entrée floute l'élément choisi au clavier (Tab)
         if (m.key === 'edit') {
           if (blurMode) blurEl(ed.selected);
+          else if (placeMode) placeOn(ed.selected);
           else setHtmlEdit({ focusText: ed.focusText + 1 });
         } else toggle('hide');
       }
@@ -205,6 +212,11 @@ export function HtmlCanvas({
     if (readOnly || opOn(step, el.sel, 'blur') || opOn(step, el.sel, 'hide')) return;
     upsertOp(editor, step, { sel: el.sel, op: 'blur', before: el.text.trim().slice(0, 200) }, 'step');
     setNotice(t('editor.blurTool.blurred', { sel: nomDepuisSelecteur(el.sel, el.text, t) }));
+  }
+  function placeOn(el: { sel: string; rect: { x: number; y: number; w: number; h: number } }) {
+    const id = place(step, { ...fallbackRect(el.rect, vw, vh), sel: el.sel });
+    if (id) setSelection?.({ kind: 'hotspot', id });
+    onEndBlur?.();
   }
   function linkTo(stepId: string | null) {
     const sel = ed.selected;
@@ -330,7 +342,7 @@ export function HtmlCanvas({
             onDone={setNotice}
           />
         )}
-        {sel && !readOnly && !blurMode && (
+        {sel && !readOnly && !blurMode && !placeMode && (
           <div
             ref={bar}
             className="eltb"

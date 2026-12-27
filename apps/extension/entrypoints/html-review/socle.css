@@ -100,3 +100,29 @@ p {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* 0.4.26 (P2-7) : cartes techniques repliées derrière « Détails techniques » ; la ligne dit ce qu'on peut y garder */
+.tech[hidden] {
+  display: none;
+}
+.tech-btn {
+  align-self: flex-start;
+  gap: 8px;
+}
+.tech-btn[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.tech-note {
+  margin: 0 0 -12px;
+}
+/* 0.4.29 : fichiers de code non gardés dans l'enregistrement vivant */
+.code-left {
+  margin: 0;
+}
+.code-left[hidden] {
+  display: none;
+}
+/* 0.4.26 : ligne d'aide sous le choix du type */
+.kind-help {
+  margin: 6px 0 0;
+  font-size: 12px;
+}

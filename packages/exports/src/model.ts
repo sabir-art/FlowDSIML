@@ -19,6 +19,8 @@ export interface ExportStep {
   height: number;
   /** Zone de la bulle sur la capture (0 à 1), pour le cadre et la pastille numérotée. */
   target: { x: number; y: number; w: number; h: number } | null;
+  /** Bulle sans emplacement : dessinée au centre, sans cadre ni curseur. */
+  free?: boolean;
   /**
    * L25-02 : zone gardée de la capture (relative à l'image d'origine), ou null. width et height
    * sont déjà ceux de la capture recadrée ; l'image chargée doit être découpée à cette zone.
@@ -145,7 +147,8 @@ export function stepsFromManifest(m: Manifest): ExportStep[] {
       width: Math.round((s.image?.width ?? 1280) * (c?.w ?? 1)),
       height: Math.round((s.image?.height ?? 800) * (c?.h ?? 1)),
       crop: c,
-      target: h ? { x: h.x, y: h.y, w: h.w, h: h.h } : null,
+      target: h && !s.options?.anchor ? { x: h.x, y: h.y, w: h.w, h: h.h } : null,
+      ...(h && s.options?.anchor ? { free: true } : {}),
     };
   });
 }

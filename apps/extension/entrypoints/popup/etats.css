@@ -314,12 +314,11 @@
   font-size: 14px;
   font-weight: 600;
 }
+/* 0.4.26 : le sous-titre dit quand choisir le mode ; il passe à la ligne au lieu d'être coupé */
 .mode .tx small {
   font-size: 13px;
+  line-height: 1.35;
   color: var(--fd-color-text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .mode > svg {
   flex: none;

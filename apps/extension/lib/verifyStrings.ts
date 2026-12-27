@@ -7,7 +7,25 @@ const fr = {
   nameDefault: 'Capture du {{date}}',
   nameMissing: 'Donnez un titre à la démo.',
   type: 'Type',
-  guided: 'Démo HTML',
+  // 0.4.26 : « Démo HTML » devient « Page interactive », avec une ligne d'aide par type
+  guided: 'Page interactive',
+  guidedHelp: 'Page interactive\u00a0: le visiteur suit vos étapes.',
+  sandboxHelp: 'Sandbox\u00a0: le visiteur explore librement les pages capturées.',
+  // 0.4.26 (P2-7) : les cartes techniques sont repliées derrière ce bouton ; ce qui est désactivé et peut être
+  // gardé est dit au-dessus, pour que « Garder » ne soit pas caché sans le dire
+  techDetails: 'Détails techniques',
+  techLinks_one: '1 lien',
+  techLinks_other: '{{n}} liens',
+  techFrames_one: '1 contenu d’autres sites',
+  techFrames_other: '{{n}} contenus d’autres sites',
+  techOff_one: '{{what}} est désactivé. Vous pouvez le garder dans les détails techniques.',
+  techOff_other: '{{what}} sont désactivés. Vous pouvez les garder dans les détails techniques.',
+  techAnd: '{{a}} et {{b}}',
+  // 0.4.29 : fichiers de code laissés hors de l'enregistrement vivant (limite de 200 par page, ou illisibles)
+  codeLeft_one:
+    '1 fichier de code du site n’est pas gardé\u00a0: au-delà de 200 par page, ils sont ignorés. Une partie de la page peut ne pas réagir.',
+  codeLeft_other:
+    '{{n}} fichiers de code du site ne sont pas gardés\u00a0: au-delà de 200 par page, ils sont ignorés. Une partie de la page peut ne pas réagir.',
   sandbox: 'Sandbox',
   // Ajout à une démo existante (décision UX du 19/12) : le mot « Sandbox » ne s'affiche que pour un Sandbox
   titleSteps: 'Vérifier les étapes',
@@ -52,8 +70,12 @@ const fr = {
     tilePagesD_other: 'copiées telles que vous les avez vues',
     tileScripts_one: 'script',
     tileScripts_other: 'scripts',
-    tileScriptsD_one: 'gardé et rejoué\u00a0: menus et onglets réagissent comme sur le site',
-    tileScriptsD_other: 'gardés et rejoués\u00a0: menus et onglets réagissent comme sur le site',
+    // 0.4.29 (spec extension-spa-0428-retours, P1-1) : l'extension ne sait pas si la page redémarrera dans le
+    // lecteur ; le texte ne promet plus
+    tileScriptsD_one:
+      'gardé\u00a0: la démo essaiera de rejouer la page. Si elle ne redémarre pas, elle s’affichera telle qu’à la capture.',
+    tileScriptsD_other:
+      'gardés\u00a0: la démo essaiera de rejouer la page. Si elle ne redémarre pas, elle s’affichera telle qu’à la capture.',
     // Certaines pages partent sans version vivante (valeur masquée qui y resterait lisible) : texte UX du 25/12
     tileScriptsPartD_one:
       '{{kept}} pour 1 page sur {{n}}\u00a0: les autres s’afficheront telles qu’à la capture',
@@ -184,7 +206,8 @@ const fr = {
     pii: 'Donnée',
   },
   groupWhy: {
-    live: 'Dans un Sandbox, la page est rejouée avec ses scripts et les données qu’elle a lues\u00a0: les menus, onglets et formulaires réagissent comme sur le site. Tout se passe dans une boîte sans aucune sortie réseau, et rien n’est enregistré.',
+    // 0.4.29 (spec extension-spa-0428-retours, P1-1) : ne promet plus que la page réagira
+    live: 'Les scripts des pages sont gardés\u00a0: dans la démo, menus, onglets et formulaires réagiront si la page redémarre. Sinon, elle s’affichera telle qu’à la capture.',
     pageScripts:
       'La démo est une copie fixe de la page. La navigation est rejouée à partir de vos clics, sans exécuter le code du site. Hors du site d’origine, ces scripts ne fonctionneraient pas de toute façon.',
     widgets:

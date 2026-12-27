@@ -309,6 +309,7 @@ export function SegmentedIcons<T extends string>({
   label,
   labelledBy,
   disabled,
+  offReason,
 }: {
   value: T;
   onChange: (v: T) => void;
@@ -316,8 +317,12 @@ export function SegmentedIcons<T extends string>({
   label?: string;
   labelledBy?: string;
   disabled?: boolean;
+  /** Sans effet pour l'instant : identifiant du texte qui dit pourquoi. Le groupe reste atteignable au clavier. */
+  offReason?: string;
 }) {
+  const off = !!offReason;
   const move = (dir: 1 | -1, from: HTMLElement) => {
+    if (off) return;
     const i = options.findIndex((o) => o.value === value);
     const n = options[(i + dir + options.length) % options.length]!;
     onChange(n.value);
@@ -326,7 +331,14 @@ export function SegmentedIcons<T extends string>({
     );
   };
   return (
-    <div className="fd-segmented insp-seg" role="radiogroup" aria-label={label} aria-labelledby={labelledBy}>
+    <div
+      className="fd-segmented insp-seg"
+      role="radiogroup"
+      aria-label={label}
+      aria-labelledby={labelledBy}
+      aria-disabled={off || undefined}
+      aria-describedby={offReason}
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -338,7 +350,8 @@ export function SegmentedIcons<T extends string>({
           data-tip={o.text ? undefined : o.label}
           tabIndex={o.value === value ? 0 : -1}
           disabled={disabled}
-          onClick={() => onChange(o.value)}
+          aria-disabled={off || undefined}
+          onClick={() => !off && onChange(o.value)}
           onKeyDown={(e) => {
             if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
             e.preventDefault();

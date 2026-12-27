@@ -36,7 +36,7 @@ const CASES = [
   },
   {
     key: 'html',
-    label: 'Capture HTML en cours',
+    label: 'Capture en cours · Page interactive',
     start: { mode: 'html' },
     kind: 'guided',
     must: ['.pause', '.fin', '.cap'],
@@ -114,6 +114,12 @@ const measure = (page, must) =>
         const r = nm.getBoundingClientRect();
         return getComputedStyle(nm).display !== 'none' && r.width > 2 ? nm.textContent.trim() : null;
       })(),
+      // 0.4.26 : icône du mode, à la place de son nom quand la barre est repliée ; nom en infobulle
+      iconShown: (() => {
+        const i = bar.querySelector('.nmi');
+        return !!i && getComputedStyle(i).display !== 'none' && !!i.querySelector('svg');
+      })(),
+      nameTip: bar.querySelector('.st')?.title ?? null,
       fit: [...bar.classList].filter((c) => c.startsWith('fit-')).join(' '),
       gone: must.filter((q) => !bar.querySelector(q) || !seen(bar.querySelector(q))),
       named: must.every((q) => {
@@ -234,7 +240,12 @@ const measure = (page, must) =>
             );
           // Le mode reste dans le nom accessible de la barre, et à l'écran tant que la barre n'est pas repliée à fond
           ok(
-            m.label === c.label && (m.nameShown !== null || m.fit.includes('fit-2') || w < 600),
+            m.label === c.label &&
+              (m.nameShown !== null || m.fit.includes('fit-2') || w < 600) &&
+              // 0.4.26 : en Page interactive et en Sandbox, le nom replié laisse son icône ; jamais les deux
+              (!['html', 'sandbox'].includes(c.key) ||
+                state !== 'repos' ||
+                (m.iconShown === (m.nameShown === null && m.fit.includes('fit-2')) && !!m.nameTip)),
             `${c.key} · ${state} · ${w} px${tag} : nom accessible « ${c.label} », nom du mode affiché sauf barre repliée (${m.label} ; ${m.nameShown} ; ${m.fit || 'complète'})`,
           );
           ok(

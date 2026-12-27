@@ -53,7 +53,7 @@ const VERSION = JSON.parse(
   // L60 §1 : 4 modes ; Format mobile devient la taille « Mobile » des réglages
   const cards = (await ui.modes(popup)).map((o) => o.name);
   ok(
-    cards.join(' | ') === 'Captures d’écran | HTML | Vidéo | Sandbox',
+    cards.join(' | ') === 'Captures d’écran | Page interactive | Vidéo | Sandbox',
     `modes de capture (${cards.join(', ')})`,
   );
   await ui.openPrefs(popup);

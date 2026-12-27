@@ -331,18 +331,18 @@ function stepBlock(
         size: 7.5,
       });
     }
-    if (o.bubbles && s.target && (s.title || s.text)) out.push(...bubble(s, ix, cy, iw, ih, m));
+    if (o.bubbles && (s.target || s.free) && (s.title || s.text)) out.push(...bubble(s, ix, cy, iw, ih, m));
   }
   return out;
 }
 
 /**
  * Bulle de l'étape sur la capture, aux proportions du GIF et de la vidéo (capture de 960 px de large) :
- * sous la zone si la place le permet, sinon au-dessus, toujours dans la capture. Vectorielle : le fichier
+ * sous la zone si la place le permet, sinon au-dessus, toujours dans la capture ; sans zone, au centre. Vectorielle : le fichier
  * et l'aperçu la dessinent à l'identique.
  */
 function bubble(s: ExportStep, ix: number, iy: number, iw: number, ih: number, m: Measure): Block[] {
-  const t = s.target!;
+  const t = s.target;
   const k = iw / 960;
   const pad = 14 * k;
   const bw = Math.min(360 * k, iw - 2 * pad);
@@ -354,9 +354,9 @@ function bubble(s: ExportStep, ix: number, iy: number, iw: number, ih: number, m
   const bLine = 18 * k;
   const gap = tl.length && bl.length ? 4 * k : 0;
   const bh = pad * 2 + tl.length * tLine + gap + bl.length * bLine;
-  let by = iy + (t.y + t.h) * ih + 12 * k;
-  if (by + bh > iy + ih - pad) by = Math.max(iy + pad, iy + t.y * ih - bh - 12 * k);
-  const tx = ix + (t.x + t.w / 2) * iw;
+  let by = t ? iy + (t.y + t.h) * ih + 12 * k : Math.max(iy + pad, iy + (ih - bh) / 2);
+  if (t && by + bh > iy + ih - pad) by = Math.max(iy + pad, iy + t.y * ih - bh - 12 * k);
+  const tx = t ? ix + (t.x + t.w / 2) * iw : ix + iw / 2;
   const bx = Math.min(Math.max(ix + pad, tx - bw / 2), ix + iw - bw - pad);
   const out: Block[] = [
     { t: 'rect', x: bx, y: by, w: bw, h: bh, fill: '#FFFFFF', stroke: RULE, lw: 0.25, r: 10 * k },

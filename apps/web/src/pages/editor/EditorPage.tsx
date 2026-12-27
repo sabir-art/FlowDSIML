@@ -94,6 +94,8 @@ import { ThemePanel } from './panels/ThemePanel';
 import { buildDraftManifest, sandboxOf } from './draftManifest';
 import { shownIndex, shownSteps } from './hiddenSteps';
 import { HiddenStepLine } from './useHideStep';
+import { toPlace, unanchored } from './bubbleAnchor';
+import { ToPlaceLine, usePlaceBubble } from './usePlaceBubble';
 import type { Selection } from './types';
 import { PublishButton } from './PublishButton';
 import { RepublishCropBanner, useDemoReview } from './RepublishCropBanner';
@@ -116,6 +118,7 @@ function stepsClosedBefore() {
 }
 import { PresentDialog } from '../present/PresentDialog';
 import { ONE_LANGUAGE } from '../../lib/uneLangue';
+import { noteStepChoice, watchStepChoice } from './stepChoice';
 import { closeRemoveToast } from './useRemoveStep';
 import { foldBelow } from './panelWidth';
 import { FindBar } from './FindBar';
@@ -391,13 +394,26 @@ export function EditorPage() {
   };
   const panelRef = useRef(panel);
   panelRef.current = panel;
+  const stepsNow = useRef(editor.steps);
+  stepsNow.current = editor.steps;
+  /** Étape choisie dans la liste ou au clavier. */
+  const pick = (i: number) => {
+    noteStepChoice(editor.steps[i]?.id);
+    setIndex(i);
+  };
   /** Ctrl Z, Ctrl Maj Z et leurs boutons : la notification dit ce qui a été défait ou refait ; l'étape revenue s'affiche. */
   const stepHistory = async (redo: boolean) => {
+    const choice = watchStepChoice();
     const done = await (redo ? editor.redo() : editor.undo());
     if (!done) return;
-    if (done.struct) setSelection({ kind: 'step' });
     closeRemoveToast(done.id);
-    if (done.index !== null) setIndex(done.index);
+    // Étape choisie pendant la réponse du serveur : elle le reste, à son rang du moment
+    const kept = choice(stepsNow.current);
+    if (kept !== null) setIndex(kept);
+    else {
+      if (done.struct) setSelection({ kind: 'step' });
+      if (done.index !== null) setIndex(done.index);
+    }
     const what = t(`editor.undoWhat.${done.what.key}`, done.what.params);
     toast(t(redo ? 'editor.redone' : 'editor.undone', { what }));
   };
@@ -576,6 +592,23 @@ export function EditorPage() {
       ),
     [index], // eslint-disable-line react-hooks/exhaustive-deps
   );
+  // « Bulle à placer » : l'outil de placement est prêt à l'ouverture de l'étape
+  const { place } = usePlaceBubble(editor);
+  const placing = !readOnly && toPlace(step);
+  useEffect(() => {
+    if (!placing) return;
+    setTool('hotspot');
+    // Placement annulé : la bulle n'est plus sur l'écran, le panneau revient à l'étape
+    setSelection((s) => (s.kind === 'hotspot' ? { kind: 'step' } : s));
+  }, [placing, step?.id]);
+  /** Au clavier : la bulle au centre, prête à être déplacée avec les flèches. */
+  function placeAtCenter(s: NonNullable<typeof step>) {
+    const id = place(s, { x: 0.5, y: 0.5 });
+    if (!id) return;
+    setTool('select');
+    setSelection({ kind: 'hotspot', id });
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-hotspot="${id}"]`)?.focus());
+  }
   const selectedForm =
     selection.kind === 'form' ? editor.forms.find((f) => f.id === selection.id) : undefined;
   // MOTION-01 §2 : la scène suit l'ouverture et la fermeture des panneaux (après l'ajustement au dock)
@@ -703,9 +736,8 @@ export function EditorPage() {
       if (target?.closest?.('[role="dialog"][aria-modal="true"], dialog[open]')) return;
       // Flèches et Suppr d'un élément du canevas sont gérées par l'élément ; Échap reste global (L48-E §3)
       if (target?.closest?.('[data-canvas-item]') && e.key !== 'Escape') return;
-      if (e.key === 'ArrowDown' || e.key === 'ArrowRight')
-        setIndex((i) => Math.min(i + 1, editor.steps.length - 1));
-      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') setIndex((i) => Math.max(i - 1, 0));
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') pick(Math.min(index + 1, editor.steps.length - 1));
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') pick(Math.max(index - 1, 0));
       if ((e.key === 'Delete' || e.key === 'Backspace') && selection.kind === 'hotspot' && !readOnly) {
         void editor.deleteHotspot(selection.id);
         setSelection({ kind: 'step' });
@@ -726,7 +758,7 @@ export function EditorPage() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- railOrder suit les droits
-  }, [editor, selection, readOnly, ws, step?.kind, liveShown, pickLive]);
+  }, [editor, selection, readOnly, ws, index, step?.kind, liveShown, pickLive]);
 
   // L32 : squelette (même géométrie), erreur, délais (docs/ux/specs/l32-squelettes.md §3-4)
   const sk = useSkeleton(editor.loading);
@@ -978,7 +1010,7 @@ export function EditorPage() {
           selection={selection}
           setSelection={setSelection}
           readOnly={readOnly}
-          onAdd={() => setTool('hotspot')}
+          onAdd={() => (unanchored(step) ? placeAtCenter(step) : setTool('hotspot'))}
         />
       );
     if (panel === 'crop')
@@ -1343,6 +1375,8 @@ export function EditorPage() {
                     // ED-07-b : une donnée ignorée se rétablit dans « Flou ou masque »
                     setPanel(what === 'ignored' ? 'blur' : 'step');
                     if (what) return focusReview(what);
+                    // Bulle à placer : l'outil est prêt, même si cette étape était déjà ouverte
+                    if (!readOnly && toPlace(editor.steps[i])) return setTool('hotspot');
                     // ED-03 : étape sans bulle, le lien « Voir » mène au bouton qui l'ajoute
                     requestAnimationFrame(() =>
                       requestAnimationFrame(() => document.getElementById('st-add-bubble')?.focus()),
@@ -1406,7 +1440,7 @@ export function EditorPage() {
               editor={editor}
               current={index}
               onSelect={(i) => {
-                setIndex(i);
+                pick(i);
                 setSelection({ kind: 'step' });
               }}
               readOnly={readOnly}
@@ -1530,6 +1564,12 @@ export function EditorPage() {
               <ZoomControl zoom={zoom} />
             </div>
             <HiddenStepLine editor={editor} index={safeIndex} readOnly={readOnly} />
+            <ToPlaceLine
+              editor={editor}
+              index={safeIndex}
+              readOnly={readOnly}
+              onCentered={() => setTool('select')}
+            />
             {findOpen && (
               <FindBar
                 editor={editor}
