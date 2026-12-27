@@ -240,7 +240,7 @@ function QuestionList({
   const stepNumber = (id: string | null) => (id ? editor.steps.findIndex((s) => s.id === id) + 1 : 0);
   const move = (from: number, to: number) => {
     if (to < 0 || to >= editor.questions.length) return;
-    void editor.moveQuestion(from, to).then(() => onSelect(to));
+    void editor.moveQuestion(from, to, onSelect);
   };
   return (
     <nav className="fd-card quiz-list" aria-labelledby="qz-list-title">

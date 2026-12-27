@@ -4949,3 +4949,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Banc du débit vidéo, ordre des clusters (décision du chef, 27/12) : l'écart entre deux clusters peut être nul
   (« ≥ 0 », la règle du format WebM : les temps ne décroissent jamais), et l'ordre est vérifié image par image.
   L'ancien « > 0 » rougissait sur une machine saturée sans que rien soit inversé.
+
+## Éditeur : l'étape choisie pendant une écriture le reste (27/12, main rouge)
+
+- Après un déplacement ou une suppression, la sélection était posée à la réponse du serveur et écrasait un choix fait entre-temps.
+  Elle est posée dès que la liste change à l'écran (menu, clavier, questions du quiz). Suppression : une autre étape choisie pendant
+  l'attente reste choisie, à son nouveau rang.
+- Test : `annuler-etapes.e2e.cjs`, déplacement et suppression avec un serveur lent.

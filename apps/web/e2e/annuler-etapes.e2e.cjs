@@ -100,6 +100,42 @@ const SHOTS = process.env.SHOTS_DIR;
     await vaut(['Accueil', 'Accueil', 'Nouvelle étape', 'Écran 2', 'Merci !'], 'ajout d’une étape texte');
     await menu(3, /^Monter/);
     await vaut(['Accueil', 'Nouvelle étape', 'Accueil', 'Écran 2', 'Merci !'], 'déplacement');
+    // Serveur lent : une autre étape choisie avant sa réponse le reste, pour un déplacement comme pour une suppression
+    const lignes = page.locator('[data-step-index]');
+    const choisie = () =>
+      page.locator('[data-step-index][aria-current="step"]').getAttribute('data-step-index');
+    const lent = async (url, methode, n, geste, clic, attendu, label) => {
+      let repondu = 0;
+      const retient = async (r) => {
+        if (r.request().method() !== methode) return r.fallback();
+        await new Promise((f) => setTimeout(f, 700));
+        await r.fallback();
+        repondu++;
+      };
+      // Départ : la première étape, pour que le clic d'ensuite soit bien un nouveau choix
+      await lignes.nth(0).click();
+      await page.route(url, retient);
+      const parti = page.waitForRequest((r) => r.method() === methode && url.test(r.url()));
+      await geste();
+      await parti;
+      await lignes.nth(clic).click();
+      await jusqua(() => repondu >= n);
+      await page.waitForTimeout(600);
+      ok(
+        (await choisie()) === attendu,
+        `${label}, serveur lent : l’étape choisie entre-temps le reste (${await choisie()})`,
+      );
+      await page.unroute(url, retient);
+    };
+    const ordre = ['Accueil', 'Nouvelle étape', 'Accueil', 'Écran 2', 'Merci !'];
+    // « Écran 2 », 4e : écrit rang par rang, deux requêtes
+    await lent(/rest\/v1\/steps/, 'PATCH', 2, () => menu(2, /^Descendre/), 3, '3', 'déplacement');
+    await annule();
+    await vaut(ordre, 'déplacement défait');
+    // Elle passe 3e quand la 2e part
+    await lent(/rpc\/soft_delete_steps/, 'POST', 1, () => menu(2, /^Supprimer/), 3, '2', 'suppression');
+    await annule();
+    await vaut(ordre, 'suppression défaite');
     const spots = () => s.tables.hotspots.length;
     const avant = spots();
     await page.getByRole('button', { name: 'Actions de l’étape 4' }).locator('xpath=ancestor::li[1]').click();

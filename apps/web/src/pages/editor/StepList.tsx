@@ -202,8 +202,16 @@ export function StepList({
   };
   /** Suppression sans confirmation : elle s'annule depuis la notification pendant 6 s, et avec Ctrl Z. */
   const remove = useRemoveStep(editor, onSelect);
-  const removeStep = async (s: StepRow, i: number) => {
-    if (await remove(s.id, i)) onSelect(Math.max(0, Math.min(i, editor.steps.length - 2)));
+  const currentNow = useRef(current);
+  currentNow.current = current;
+  const removeStep = (s: StepRow, i: number) => {
+    const n = editor.steps.length;
+    return remove(s.id, i, () => {
+      // Autre étape choisie pendant la réponse du serveur : elle le reste, à son nouveau rang
+      const now = currentNow.current;
+      const kept = now !== current && now !== i;
+      onSelect(kept ? (now > i ? now - 1 : now) : Math.max(0, Math.min(i, n - 2)));
+    });
   };
   const cutStep = (s: StepRow, i: number) => {
     copyStepToClipboard(snapshot(s));
@@ -213,9 +221,11 @@ export function StepList({
   const moveBy = (i: number, d: -1 | 1) => {
     const to = i + d;
     if (to < 0 || to >= editor.steps.length) return;
-    void editor.moveStep(i, to).then(() => {
+    const shown = () => {
       onSelect(to);
       focusStep(to);
+    };
+    void editor.moveStep(i, to, shown).then(() => {
       setAnnounce(t('editor.stepMove.moved', { n: to + 1, total: editor.steps.length }));
     });
   };
@@ -456,10 +466,12 @@ export function StepList({
       const to = Math.min(n - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)));
       if (to === i) return;
       if (grabbed !== null && !readOnly) {
-        void editor.moveStep(i, to).then(() => {
+        const shown = () => {
           setGrabbed(to);
           onSelect(to);
           focusStep(to);
+        };
+        void editor.moveStep(i, to, shown).then(() => {
           setAnnounce(t('editor.stepMove.moved', { n: to + 1, total: n }));
         });
       } else {
