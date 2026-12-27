@@ -74,6 +74,7 @@ Le ton s'adapte au moment :
 | Lien par prospect | lien personnalisé | custom link | lien tracké |
 | Champ dynamique | variable | variable | token, merge tag (sauf pour parler de l'outil d'emailing) |
 | Cacher une donnée sur une capture ou une vidéo (geste général) | masquer · zone masquée | mask · masked area | flouter, flouté (sauf pour l'effet Flou ou l'éditeur HTML) |
+| Mode de capture « HTML » (à partir de l'extension 0.4.26) | Page interactive | Interactive page | HTML, démo HTML |
 | Effets d'une zone masquée | Flou · Pixels · Aplat | Blur · Pixelate · Solid | Masque (réservé au geste général) |
 | Éditeur HTML : rendre un élément illisible / le retirer de la page | flouter / masquer | blur / hide | — (les deux mots restent distincts dans l'éditeur HTML) |
 | Rôles (D8) | Propriétaire · Admin · Éditeur · Lecteur | Owner · Admin · Editor · Viewer | Manager, Guest |
