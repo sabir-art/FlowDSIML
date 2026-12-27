@@ -23,7 +23,7 @@ body { background: #ccc; font-family: 'Jakarta', system-ui, sans-serif; display:
 .s1 .pop { position: absolute; right: 64px; top: 224px; width: 300px; border: 1px solid var(--border); border-radius: 12px 12px 0 0; border-bottom: 0; overflow: hidden; background: #fff; bottom: -1px; }
 .s1 .pop img { width: 100%; display: block; }
 /* 5 : la boîte de dialogue a déjà son cadre : pas de second cadre autour (§17.4) */
-.s5 .frame { left: 168px; right: 168px; top: 232px; bottom: auto; border: 0; background: transparent; border-radius: 16px; }
+.s5 .frame { left: 50%; right: auto; width: 500px; transform: translateX(-50%); top: 224px; bottom: auto; border: 1px solid var(--border); background: transparent; border-radius: 16px; }
 /* vignette 440 × 280 */
 .tile { width: 440px; height: 280px; background: var(--bg); display: flex; align-items: center; justify-content: center; flex: none; }
 .tile img { height: 72px; width: auto; }
@@ -43,7 +43,7 @@ body { background: #ccc; font-family: 'Jakarta', system-ui, sans-serif; display:
   <div class="frame"><img src="src/s2-editeur.png" alt=""></div>
 </section>
 <section class="shot s3" id="capture-3">
-  <div class="head"><div><h1>Données personnelles floutées avant l'envoi</h1><p>La détection se fait dans votre navigateur : rien n'est envoyé avant votre validation.</p></div><img class="logo" src="src/logo-tutoclick-compact.svg" alt="TutoClick"></div>
+  <div class="head"><div><h1>Données personnelles masquées avant l’envoi</h1><p>La détection se fait dans votre navigateur : rien ne part sans votre clic sur « Envoyer ».</p></div><img class="logo" src="src/logo-tutoclick-compact.svg" alt="TutoClick"></div>
   <div class="frame"><img src="src/s3-verification.png" alt=""></div>
 </section>
 <section class="shot s4" id="capture-4">
@@ -51,7 +51,7 @@ body { background: #ccc; font-family: 'Jakarta', system-ui, sans-serif; display:
   <div class="frame"><img src="src/s4-apercu.png" alt=""></div>
 </section>
 <section class="shot s5" id="capture-5">
-  <div class="head"><div><h1>Captures d'écran, pages HTML ou Sandbox</h1><p>Pages HTML : textes modifiables sans recapturer. Sandbox : le visiteur explore librement.</p></div><img class="logo" src="src/logo-tutoclick-compact.svg" alt="TutoClick"></div>
+  <div class="head"><div><h1>Quatre façons de capturer</h1><p>Captures d’écran, page interactive, Sandbox ou vidéo : choisissez selon ce que vous voulez montrer.</p></div><img class="logo" src="src/logo-tutoclick-compact.svg" alt="TutoClick"></div>
   <div class="frame"><img src="src/s5-types.png" alt=""></div>
 </section>
 <section class="tile" id="vignette"><img src="src/logo-tutoclick-compact.svg" alt="TutoClick"></section>

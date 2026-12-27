@@ -94,10 +94,9 @@ Fichier : `docs/extension/store/fiche.md`, « Données à déclarer ».
 
 Les autres lignes ne changent pas.
 
-## 7. Visuels à reprendre (pas encore faits)
+## 7. Visuels (refaits le 27/12)
 
-Les captures du 21 novembre montrent l'ancien vocabulaire :
-- **capture 1** (popup) : les anciens noms et sous-titres des modes ;
-- **capture 5** (« les 3 types de contenu ») : il y a maintenant quatre modes.
-
-Je les reprends avec `render.cjs` sur l'extension 0.4.31 et l'app avec le badge « Page interactive », dès que ce badge est en ligne. Données fictives seulement (Acme, ExampleCRM, adresses en example).
+Ils sont refaits avec `render.cjs`, sur des données fictives seulement : page « ExampleCRM » servie en local sous `app.example.com`, espace Acme.
+- **Capture 1** (`capture-1-1280x800.png`) : le popup de l'extension 0.4.31 (`415a7f6e9`) avec les quatre modes et leurs sous-titres, à côté de la page ExampleCRM. Le titre ne change pas.
+- **Capture 5** (`capture-5-1280x800.png`) : la fenêtre « Nouvelle démo » de l'app (main `7940f81a7`), avec les quatre types. Nouveau titre : « Quatre façons de capturer ». Phrase : « Captures d’écran, page interactive, Sandbox ou vidéo : choisissez selon ce que vous voulez montrer. »
+- **Capture 3 :** son titre suit le nouveau vocabulaire, « Données personnelles masquées avant l’envoi », avec « rien ne part sans votre clic sur « Envoyer » ». **Son image date du 21/11 et reste à refaire.** Elle montre l'ancien écran de vérification (« Elles seront floutées à l’envoi »), avec des cadres décalés du texte.
