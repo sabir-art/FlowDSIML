@@ -127,7 +127,7 @@ const errors = [];
     const [l, i] = [e.parentElement.getBoundingClientRect(), e.getBoundingClientRect()];
     return [l.width, l.height, i.width].join('/');
   });
-  ok(cible === '24/24/16', `case de 16 px dans une cible de 24 px (${cible})`);
+  ok(cible === '24/24/18', `case de 18 px dans une cible de 24 px (${cible})`);
   const avant = await haut();
   await coche(2).click();
   await sont('2', 'clic sur la case');
