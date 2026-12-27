@@ -2,7 +2,7 @@
 -- l'Historique, se rétablit à sa place pendant 30 jours, et la ligne dit si elle est encore en ligne. Données fictives.
 begin;
 set search_path = public, extensions;
-select plan(37);
+select plan(39);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000c0b01', 'editrice-corbeille@acme.example'),
@@ -101,7 +101,13 @@ reset role;
 update public.steps set deleted_at = now() - interval '3 days', deleted_by = pg_temp.id(1) where id in (pg_temp.id(12), pg_temp.id(13));
 update public.steps set deleted_at = now() - interval '40 days', deleted_by = pg_temp.id(1) where id = pg_temp.id(21);
 select is(private.log_old_trash(), 1, 'deux étapes supprimées ensemble : une ligne ; plus de 30 jours : rien');
-select is(private.log_old_trash(), 0, 'reprises une seule fois');
+create temp table avant as select count(*) as n from public.demo_agent_log;
+select is(private.log_old_trash(), 0, 'rejouée : aucune ligne de plus');
+select is((select count(*) from public.demo_agent_log), (select n from avant), 'rejouée : même nombre de lignes, toutes démos comprises');
+select is((select count(*)::int from (select 1 from public.demo_agent_log l, jsonb_array_elements_text(l.restore_ref -> 'ids') e
+             where l.restored_at is null and l.restore_ref ->> 'kind' = 'steps' and l.tool = 'delete_steps'
+               and l.summary_params -> 'manual' = 'true' group by l.demo_id, e having count(*) > 1) x), 0,
+  'aucune étape citée par deux lignes en attente');
 select is((select summary_params ->> 'count' || ' ' || (at < now() - interval '2 days')::text from lignes order by id desc limit 1), '2 true', 'nombre et date de la suppression');
 select pg_temp.login(pg_temp.id(1));
 select is(public.restore_agent_action((select max(id) from lignes)) ->> 'count', '2', 'rétablissables aussi');
