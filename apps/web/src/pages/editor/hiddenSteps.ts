@@ -198,13 +198,11 @@ export function hiddenNotes(ed: Demo, coverPath: string | null | undefined): Hid
     if (isHidden(s)) return;
     const n = i + 1;
     const o = asStepOptions(s.options);
-    const after = ed.steps[n]?.id ?? null;
-    const go = (a: ChoiceAction | HotspotAction) => (a.type === 'next' ? after : targetOf(a));
-    if (o.choices.length) for (const c of o.choices) lead('choice', c.label, n, go(c.action));
+    if (o.choices.length) for (const c of o.choices) lead('choice', c.label, n, targetOf(c.action));
     else {
-      // « Suivant » : règles d'abord, « Sinon » ensuite
-      for (const r of o.rules) lead('rule', '', n, go(r.goto));
-      lead('button', o.buttonLabel, n, go(o.rules.length && o.rulesElse ? o.rulesElse : { type: 'next' }));
+      // Liens choisis par l'auteur seulement : la simple suite des étapes est couverte par « 1 étape masquée »
+      for (const r of o.rules) lead('rule', '', n, targetOf(r.goto));
+      if (o.rules.length && o.rulesElse) lead('button', o.buttonLabel, n, targetOf(o.rulesElse));
     }
     for (const h of ed.hotspots) {
       const a = asAction(h.action);

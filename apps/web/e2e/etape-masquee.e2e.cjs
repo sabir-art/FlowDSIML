@@ -209,12 +209,12 @@ const errors = [];
   for (const texte of [
     '1 étape masquée : le visiteur ne la verra pas · Voir',
     'Le bouton « Suivant » de l’étape 1 mène à une étape masquée : le visiteur ira à l’étape 4.',
-    'Le bouton « Suivant » de l’étape 2 mène à une étape masquée : le visiteur ira à l’étape 4.',
     'Le formulaire de l’étape 3 ne s’affichera pas : l’étape est masquée. · Voir',
     'La condition de l’étape 5 dépend d’un choix de l’étape 3, masquée : le visiteur ira toujours vers « Sinon ».',
     'La vignette choisie vient de l’étape 3, masquée : la démo utilisera l’étape 1.',
   ])
     ok(bilan.includes(texte), `bilan : ${texte}`);
+  ok(!/bouton « Suivant » de l’étape 2/.test(bilan), 'bilan : rien pour la simple suite des étapes');
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/etape-masquee-publier.png` });
   for (const theme of ['light', 'dark']) {
     await p.evaluate((x) => document.documentElement.setAttribute('data-theme', x), theme);
@@ -264,7 +264,7 @@ const errors = [];
   await g.waitFor();
   ok(
     plat(await g.innerText()).includes(
-      'Le bouton « Suivant » de l’étape 2 mène à une étape masquée : le visiteur ira à la fin de la démo.',
+      'Le bouton « Suivant » de l’étape 1 mène à une étape masquée : le visiteur ira à la fin de la démo.',
     ),
     'bilan : plus d’étape visible après, fin de la démo',
   );

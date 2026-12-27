@@ -5022,4 +5022,4 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Raccourci** : Ctrl Maj H agit quand le focus est sur la vignette, comme les autres raccourcis d'étape.
 - **Annulation** : masquer est toujours une annulation à elle seule, jamais fondue avec un réglage changé juste avant.
 - **Sandbox** : non proposé ; une étape déjà masquée (collée d'une autre démo) peut y être affichée.
-- **Plusieurs étapes à la fois** : la liste des étapes n'a pas de sélection multiple. Non livré, signalé à l'UX.
+- **Plusieurs étapes à la fois** : la liste des étapes n'a pas de sélection multiple. Reporté (SEL-M, accord de l'UX).
