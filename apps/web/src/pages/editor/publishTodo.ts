@@ -1,4 +1,5 @@
 import { asLayers, needsAlt } from '../../lib/layers';
+import { toPlace } from './bubbleAnchor';
 import { isHidden } from './hiddenSteps';
 /**
  * L38-5 (revue formation n° 5) : contenu à compléter avant publication, signalé dans la modale Publier sans
@@ -7,7 +8,7 @@ import { isHidden } from './hiddenSteps';
  */
 export type TodoItem =
   | { kind: 'demoTitle' }
-  | { kind: 'untitled' | 'noBubble' | 'emptyBubble'; index: number }
+  | { kind: 'untitled' | 'noBubble' | 'emptyBubble' | 'toPlace'; index: number }
   /** Retours client du 24/11 §1 : image ajoutée sans texte alternatif ni mention « décorative ». */
   | { kind: 'imageNoAlt'; index: number }
   | { kind: 'quizEmpty' }
@@ -38,10 +39,15 @@ export function publishTodo(input: {
   const title = input.title.trim();
   if (!title || title === input.defaultTitle) out.push({ kind: 'demoTitle' });
   input.steps.forEach((s, index) => {
-    if (s.kind !== 'image' || isHidden(s)) return;
+    if (isHidden(s)) return;
+    // Capture ou page HTML : la bulle sera au centre tant que l'auteur ne l'a pas placée
+    const place = toPlace(s);
+    if (s.kind === 'html' && place) out.push({ kind: 'toPlace', index });
+    if (s.kind !== 'image') return;
     const hs = input.hotspots.filter((h) => h.step_id === s.id);
     if (!s.title.trim()) out.push({ kind: 'untitled', index });
-    if (!hs.length) out.push({ kind: 'noBubble', index });
+    if (place) out.push({ kind: 'toPlace', index });
+    else if (!hs.length) out.push({ kind: 'noBubble', index });
     else if (hs.some((h) => !h.title.trim() && !plain(h.body))) out.push({ kind: 'emptyBubble', index });
     if (asLayers(s.options).some(needsAlt)) out.push({ kind: 'imageNoAlt', index });
   });

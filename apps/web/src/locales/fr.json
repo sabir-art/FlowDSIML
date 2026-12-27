@@ -2571,6 +2571,7 @@
       "k": {
         "untitled": "sans titre",
         "noBubble": "aucun hotspot",
+        "toPlace": "bulle à placer",
         "emptyBubble": "bulle vide",
         "imageNoAlt": "image sans texte alternatif"
       },
@@ -2656,6 +2657,13 @@
     "noBubble": {
       "body": "Cette étape n’a pas de bulle.",
       "add": "Ajouter une bulle"
+    },
+    "toPlace": {
+      "badge": "Bulle à placer",
+      "name": "Étape {{n}}, {{title}}, bulle à placer",
+      "line": "Bulle à placer : ce qui a été cliqué était caché à la capture. Cliquez sur l’écran à l’endroit où l’apprenant doit cliquer.",
+      "notClick": "Ce n’est pas une étape à clic",
+      "placed": "Bulle placée."
     },
     "hiddenStep": {
       "show": "Afficher l’étape",

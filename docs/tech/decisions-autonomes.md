@@ -5232,3 +5232,15 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   « Annuler la copie de cette page » ; échec : « Réessayez, ou terminez et relancez en mode Captures d'écran. » ;
   pas de phrase d'aide dans la barre ; texte des fichiers de code non gardés donné par l'UX ; « Bulle à placer »
   reporté à la 0.4.30 avec le dev principal.
+
+## 2026-12-27 : « Bulle à placer », partie app
+
+- **Marqueur** (accord avec le dev extension) : `steps.options.anchor = "missing"` et `anchorWhy`. La ligne `hotspots` existe avec
+  son texte ; sa position ne compte pas. Aucune migration. La partie app sort avant l'extension 0.4.30.
+- **« Ce n'est pas une étape à clic »** : `anchor: "center"`. La bulle se voit au centre du canevas ; un clic avec l'outil
+  Hotspot la pose quand même, si l'auteur change d'avis.
+- **Page HTML** : il n'y avait pas d'outil de placement sur une page guidée. Le clic (ou Tab puis Entrée) sur un élément y attache
+  la bulle, comme le mode Flou.
+- **Clavier** : sur une étape à placer, « Ajouter un hotspot » de la liste pose la bulle au centre et lui donne le focus.
+- **Exports** (GIF, MP4, PDF) : même bulle au centre, sans cadre ni curseur.
+- **Raison** (`anchorWhy`) : retirée avec le marqueur ; publiée telle quelle si l'auteur publie sans placer, jamais affichée.
