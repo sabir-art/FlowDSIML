@@ -48,10 +48,6 @@ export function HelpProvider({ children }: { children: ReactNode }) {
 
   const close = useCallback(() => {
     setOpen(false);
-    const el = opener.current;
-    opener.current = null;
-    // Focus rendu au déclencheur (bouton « Aide »), sinon au contenu principal
-    window.setTimeout(() => (el && el.isConnected ? el : document.getElementById('main'))?.focus(), 0);
   }, []);
   const toggle = useCallback(
     (el?: HTMLElement | null) => {
@@ -67,6 +63,18 @@ export function HelpProvider({ children }: { children: ReactNode }) {
     setArticle(slug);
     setOpen(true);
   }, []);
+
+  // Focus rendu au déclencheur (bouton « Aide »), sinon au contenu principal : dans la mise à jour qui retire le tiroir, une fois
+  // la page de nouveau active (le déclencheur est inerte sous le tiroir). Plus tard, le clavier resterait un instant sans élément.
+  const shown = useRef(false);
+  useEffect(() => {
+    if (open === shown.current) return;
+    shown.current = open;
+    if (open) return;
+    const el = opener.current;
+    opener.current = null;
+    (el?.isConnected ? el : document.getElementById('main'))?.focus();
+  }, [open]);
 
   // F1 : ouvre ou ferme l'aide (le navigateur ouvrirait sa propre aide)
   useEffect(() => {
