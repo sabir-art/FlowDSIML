@@ -4870,3 +4870,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Vidéo, trouvé en vérifiant le banc du débit sous forte charge (demande du chef) : un morceau de vidéo sans aucun
   octet faisait échouer l'assemblage et perdre toute la vidéo. `joinWebm` ignore un morceau vide. Décidé seul : garder
   le numéro 0.4.24 (aucun paquet transmis entre-temps).
+- Banc du débit vidéo, ordre des clusters (décision du chef, 27/12) : l'écart entre deux clusters peut être nul
+  (« ≥ 0 », la règle du format WebM : les temps ne décroissent jamais), et l'ordre est vérifié image par image.
+  L'ancien « > 0 » rougissait sur une machine saturée sans que rien soit inversé.
