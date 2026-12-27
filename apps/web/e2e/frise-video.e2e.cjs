@@ -11,6 +11,7 @@ const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 
+const { AxeBuilder } = require('@axe-core/playwright');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
@@ -275,6 +276,33 @@ function measure() {
     );
     if (SHOTS)
       await p.locator('.vd-tl').screenshot({ path: path.join(SHOTS, `frise-sous-titres-1920${sfx}.png`) });
+    // Lignes Pauses et Sous-titres : des groupes nommés, leurs boutons lus par leur nom (dette du 26/12)
+    const pauses = p.getByRole('group', {
+      name: /^Piste vidéo de 00:12 : 1 segments?, .*pauses-étapes : 00:03$/,
+    });
+    const textes = p.getByRole('group', { name: /^Piste des sous-titres : 2 sous-titres$/ });
+    ok(
+      (await pauses.getByRole('button', { name: 'Pause-étape 1 · 00:03', exact: true }).count()) === 1,
+      'ligne Pauses : un groupe, la pastille lue « Pause-étape 1 · 00:03 »',
+    );
+    const lus = (await textes.getByRole('button').allInnerTexts()).map(norm).join('|');
+    ok(
+      lus === 'Ouvrez la fiche du client.|Enregistrez.',
+      `ligne Sous-titres : un groupe, chaque sous-titre lu (${lus})`,
+    );
+    const axe = await new AxeBuilder({ page: p }).include('.vd-tl').analyze();
+    ok(
+      !axe.violations.length,
+      `frise entière : axe à 0 (${axe.violations.map((v) => `${v.id} ${v.nodes[0].target}`)})`,
+    );
+    // Au clavier, rien de plus sur le chemin : après les pistes, Tab ne s'arrête sur aucune pastille
+    const pistes = p.getByRole('group', { name: 'Pistes du montage' });
+    await pistes.focus();
+    await p.keyboard.press('Tab');
+    ok(
+      await p.evaluate(() => !document.activeElement?.closest('.vd-track, .vd-subtrack')),
+      'clavier : Tab quitte les pistes sans s’arrêter sur les pastilles',
+    );
     await pills.first().click();
     const dlg = p.getByRole('dialog', { name: /sous-titres/i });
     await dlg.waitFor({ timeout: 5000 });

@@ -5105,6 +5105,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : ce correctif part dans la 0.4.27 avec le rangement, déjà poussé quand la demande est arrivée (la
   0.4.26 n'a pas été transmise ; un seul paquet à construire).
 
+## 2026-12-27 : frise du montage vidéo, lignes en groupes
+
+- **Pastilles lues** : une ligne en groupe dont tous les boutons sont cachés serait vide pour un lecteur d'écran, et son résumé
+  pourrait ne plus être lu. Les pauses sont donc lues « Pause-étape 1 · 00:03 », comme dans le panneau, et les sous-titres par
+  leur texte.
+- **Clavier inchangé** : ces boutons restent hors de la tabulation ; la frise entière garde ses raccourcis, et le panneau, sa liste.
+- **Titres des segments** : toujours cachés aux lecteurs d'écran, le panneau les donne déjà.
+
 ## Extension 0.4.28 : copie « Page interactive » plus rapide, sans rien changer à ce qui est gardé (27/12)
 
 - Étude (P2-9) sur trois sites publics, réseau normal : le temps part dans une attente fixe de 0,6 s avant chaque

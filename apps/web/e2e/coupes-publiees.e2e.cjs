@@ -83,9 +83,8 @@ const ok = (c, l) => {
   const photo = async (p, nom) => {
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/coupes-${nom}${sfx}.png` });
   };
-  const axe = async (p, zone, quoi, sauf) => {
-    const a = new AxeBuilder({ page: p }).include(zone);
-    const r = await (sauf ? a.exclude(sauf) : a).analyze();
+  const axe = async (p, zone, quoi) => {
+    const r = await new AxeBuilder({ page: p }).include(zone).analyze();
     ok(
       !r.violations.length,
       `${quoi} : axe à 0 (${r.violations.map((v) => `${v.id} ${v.nodes[0].target}`)})`,
@@ -238,8 +237,8 @@ const ok = (c, l) => {
     ok(await regle(), 'clic sur la barre Webcam sous la prolongation : ses réglages');
     await p.locator('.vd-cutnote').scrollIntoViewIfNeeded();
     await axe(p, '.ed-tool', 'panneau');
-    // Lignes Pauses et Sous-titres : des boutons dans une ligne annoncée comme une image, écart d'avant ce lot (docs/tech/dettes.md, 26/12)
-    await axe(p, '.vd-tl', 'frise, hors lignes Pauses et Sous-titres', '.vd-track, .vd-subtrack');
+    // Lignes Pauses et Sous-titres comprises : des groupes (dette du 26/12 réglée)
+    await axe(p, '.vd-tl', 'frise entière');
     await photo(p, 'enregistree');
 
     await etape(p, 'vid-2');
