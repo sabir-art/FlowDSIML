@@ -134,6 +134,36 @@ const CHARGEUR = `
     await ctx.close();
   }
 
+  // ───────────────────────── Site qui enveloppe addEventListener ─────────────────────────
+  // Angular (suivi des tâches), outils de mesure : l'enveloppe transmet la fenêtre vue par la page au navigateur
+  recu.length = 0;
+  {
+    const { p, ctx } = await ouvre(
+      b,
+      SITE,
+      `${CHARGEUR.split('var mods')[0]}
+       var natif = /native code/.test(Function.prototype.toString.call(EventTarget.prototype.addEventListener));
+       ['addEventListener', 'removeEventListener', 'dispatchEvent'].forEach(function (k) {
+         var avant = EventTarget.prototype[k];
+         EventTarget.prototype[k] = function () { return avant.apply(this, arguments); };
+       });
+       var n = 0, compte = function () { n++; };
+       window.addEventListener('essai', compte);
+       window.dispatchEvent(new Event('essai'));
+       window.removeEventListener('essai', compte);
+       window.dispatchEvent(new Event('essai'));
+       fetch('/api/ecrire', { method: 'POST', body: '1' }).then(function (r) {
+         dire('démarrée, ' + n + ' évènement, natif ' + natif + ', écriture ' + r.status);
+       });`,
+    );
+    ok(
+      await texte(p, 'démarrée, 1 évènement, natif true, écriture 200'),
+      'addEventListener enveloppé par le site : l’application démarre',
+    );
+    ok(recu.length === 0, `écriture fictive, rien vers le site (${recu.join(', ')})`);
+    await ctx.close();
+  }
+
   // ───────────────────────── Routeur et chargeur qui lisent leurs balises ─────────────────────────
   // Vrais sites du 25/12 : un routeur (Vue) prend la <base> pour la racine du site ; un chargeur (Ant Design Pro) lit
   // l'adresse de sa balise, et redemande un script dont il ne trouve pas la balise
