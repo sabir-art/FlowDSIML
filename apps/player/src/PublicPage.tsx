@@ -221,7 +221,8 @@ export function PublicPage({ id, code }: { id: string; code?: string }) {
             </div>
           )}
         </section>
-        {cta && (
+        {/* Accès protégé : la dernière étape n'est pas annoncée, pas de rubrique de fin */}
+        {cta && !info.protected && (
           <section class="pp-action">
             <div>
               {/* LECT-01 §8 : sans titre de fin, un titre de repli (le bouton garde le libellé de l'appel) */}

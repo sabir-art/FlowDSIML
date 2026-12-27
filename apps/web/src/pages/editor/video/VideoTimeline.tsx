@@ -28,6 +28,8 @@ import {
   type VideoWebcam,
   type useVideoEdit,
 } from './videoModel';
+import { normalizeCuts } from '@flowdsiml/core';
+import { cutTails, type CutEnd } from './cutEnds';
 import { SoundLane } from './SoundLane';
 import type { Waveform } from './useWaveform';
 
@@ -42,6 +44,7 @@ export function VideoTimeline({
   v,
   dur,
   cuts,
+  ends,
   after,
   ed,
   hasVideo,
@@ -59,7 +62,10 @@ export function VideoTimeline({
 }: {
   v: VideoConfig;
   dur: number;
+  /** Coupes appliquées à la lecture, réunies. */
   cuts: Array<{ from: number; to: number }>;
+  /** Coupes demandées, avec leur fin réelle. */
+  ends: CutEnd[];
   after: number;
   ed: ReturnType<typeof useVideoEdit>;
   hasVideo: boolean;
@@ -271,7 +277,7 @@ export function VideoTimeline({
                 type="button"
                 tabIndex={-1}
                 // L21-03 : une pause placée dans une coupe est ignorée à la lecture (contour warning)
-                className={`vd-pin${p.id === ed.pause ? ' sel' : ''}${(v.cuts ?? []).some((c) => p.t >= c.from && p.t < c.to) ? ' in-cut' : ''}`}
+                className={`vd-pin${p.id === ed.pause ? ' sel' : ''}${cuts.some((c) => p.t >= c.from && p.t < c.to) ? ' in-cut' : ''}`}
                 style={{ left: pct(p.t) }}
                 aria-hidden="true"
                 onClick={(e) => {
@@ -358,7 +364,7 @@ export function VideoTimeline({
             </div>
           )}
           {/* Recette UX : un passage coupé = une seule bande sur toute la hauteur des lignes, sous leurs contenus */}
-          {cuts.map((c, i) => (
+          {normalizeCuts(ends, dur || 1).map((c, i) => (
             <span
               key={`c${i}`}
               className="vd-cutcol"
@@ -366,6 +372,27 @@ export function VideoTimeline({
               style={{ left: pct(c.from), width: `calc(${pct(c.to)} - ${pct(c.from)})` }}
             />
           ))}
+          {/* Prolongation jusqu'à l'image complète suivante : hachures, avec l'heure où la vidéo reprend */}
+          {cutTails(ends).map((c, i) => {
+            const label = t(c.to >= dur ? 'editor.video.cutTailStop' : 'editor.video.cutTail', {
+              time: mmss(c.to >= dur ? c.start : c.to),
+            });
+            return (
+              <span
+                key={`t${i}`}
+                className="vd-cuttail"
+                role="img"
+                aria-label={label}
+                title={label}
+                style={{ left: pct(c.from), width: `calc(${pct(c.to)} - ${pct(c.from)})` }}
+                // Posée sur les lignes : un clic y place la tête de lecture, comme à côté
+                onClick={(e) => {
+                  const r = e.currentTarget.parentElement!.getBoundingClientRect();
+                  onSeek(((e.clientX - r.left) / r.width) * dur);
+                }}
+              />
+            );
+          })}
           {/* La tête de lecture traverse toutes les lignes */}
           <span className="vd-head" style={{ left: pct(ed.t) }} aria-hidden="true" />
         </div>

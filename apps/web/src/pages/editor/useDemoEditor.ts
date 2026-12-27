@@ -52,6 +52,7 @@ import type { ChapterRow, DemoRow, FormRow, HotspotRow, QuestionRow, StepRow, Va
 import { asVideo } from './video/videoModel';
 import { isMissingFunction } from '../demos/home';
 import { asLayers } from '../../lib/layers';
+import { plainFile } from '../../lib/plainImage';
 import { newAnswerId } from './quizValidation';
 import { GIVE_UP_AFTER, createSaveQueue, type SaveState } from './saveQueue';
 import {
@@ -487,11 +488,13 @@ export function useDemoEditor(demoId: string) {
         // Dupliquer : c'est l'étape d'origine qu'on nomme, juste avant sa copie
         n: next.findIndex((x) => x.id === added[0]?.id) + (verb === 'duplicate' ? 0 : 1),
       });
-    const dropStepRows = async (ids: string[]) => {
+    const dropStepRows = async (ids: string[], shown?: () => void) => {
       const { error } = await softDeleteSteps(ids);
       if (error) throw error;
       setHotspots((l) => l.filter((h) => !ids.includes(h.step_id)));
-      await persistOrder(live.current.steps.filter((x) => !ids.includes(x.id)));
+      const saved = persistOrder(live.current.steps.filter((x) => !ids.includes(x.id)));
+      shown?.();
+      await saved;
     };
     /** Joue une action de structure, à l'endroit (`redo`) ou à l'envers. */
     const playStruct = async (op: StructOp, redo: boolean): Promise<void> => {
@@ -1367,9 +1370,9 @@ export function useDemoEditor(demoId: string) {
           } else {
             const file = from.file;
             const bmp = await createImageBitmap(file);
-            const ext = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : 'webp';
-            path = `${demo!.workspace_id}/${demoId}/${stepId}-${side}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
-            const up = await uploadFile('captures', path, file, file.type);
+            const plain = await plainFile(file);
+            path = `${demo!.workspace_id}/${demoId}/${stepId}-${side}-${crypto.randomUUID().slice(0, 8)}.${plain.ext}`;
+            const up = await uploadFile('captures', path, plain.file, plain.file.type);
             if (up.error) throw up.error;
             width = bmp.width;
             height = bmp.height;
@@ -1403,9 +1406,9 @@ export function useDemoEditor(demoId: string) {
         run(async () => {
           await flush();
           const bmp = await createImageBitmap(file);
-          const ext = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : 'webp';
-          const path = `${demo!.workspace_id}/${demoId}/${stepId}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
-          const up = await uploadFile('captures', path, file, file.type);
+          const plain = await plainFile(file);
+          const path = `${demo!.workspace_id}/${demoId}/${stepId}-${crypto.randomUUID().slice(0, 8)}.${plain.ext}`;
+          const up = await uploadFile('captures', path, plain.file, plain.file.type);
           if (up.error) throw up.error;
           const target = steps.find((x) => x.id === stepId)!;
           const patch = {
@@ -1433,9 +1436,9 @@ export function useDemoEditor(demoId: string) {
       /** Image ajoutée par-dessus une capture : fichier déposé dans les captures de la démo. */
       uploadLayer: (file: Blob) =>
         run(async () => {
-          const ext = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : 'webp';
-          const path = `${demo!.workspace_id}/${demoId}/img-${crypto.randomUUID().slice(0, 8)}.${ext}`;
-          const up = await uploadFile('captures', path, file, file.type);
+          const plain = await plainFile(file);
+          const path = `${demo!.workspace_id}/${demoId}/img-${crypto.randomUUID().slice(0, 8)}.${plain.ext}`;
+          const up = await uploadFile('captures', path, plain.file, plain.file.type);
           if (up.error) throw up.error;
           const signed = await signedUrl('captures', path, 3600);
           if (signed.error) throw signed.error;
@@ -1449,9 +1452,9 @@ export function useDemoEditor(demoId: string) {
           await flush();
           const bmp = await createImageBitmap(file);
           const id = crypto.randomUUID();
-          const ext = file.type === 'image/png' ? 'png' : file.type === 'image/jpeg' ? 'jpg' : 'webp';
-          const path = `${demo!.workspace_id}/${demoId}/${id}.${ext}`;
-          const up = await uploadFile('captures', path, file, file.type);
+          const plain = await plainFile(file);
+          const path = `${demo!.workspace_id}/${demoId}/${id}.${plain.ext}`;
+          const up = await uploadFile('captures', path, plain.file, plain.file.type);
           if (up.error) throw up.error;
           const { data, error } = await insertStepRow({
             id,
@@ -1504,13 +1507,14 @@ export function useDemoEditor(demoId: string) {
         await run(() => dropStepRows(ids));
       },
       /** Étape à la corbeille (30 jours) ; rend le numéro de l'action, pour `undoEntry`. */
-      deleteStep: (id: string) =>
+      /** `shown` : l'étape vient de quitter la liste (l'écriture des rangs suit). */
+      deleteStep: (id: string, shown?: () => void) =>
         run(async () => {
           await flush();
           const at = steps.findIndex((x) => x.id === id);
           if (at < 0) return undefined;
           const spots = hotspots.filter((h) => h.step_id === id);
-          await dropStepRows([id]);
+          await dropStepRows([id], shown);
           return recordStruct({
             kind: 'steps',
             removed: true,
@@ -1643,11 +1647,17 @@ export function useDemoEditor(demoId: string) {
           return { count: r.steps.length, relinked: r.relinked, inert: r.inert };
         }),
 
-      moveStep: (from: number, to: number) =>
+      /**
+       * `shown` est appelé dès que l'étape s'affiche à sa place, avant la fin de l'écriture : la sélection la suit là, pas après
+       * la réponse du serveur, où elle écraserait l'étape choisie entre-temps.
+       */
+      moveStep: (from: number, to: number, shown?: (index: number) => void) =>
         run(async () => {
           const next = moveItem(steps, from, to);
           if (next.every((x, i) => x.id === steps[i]?.id)) return;
-          await persistOrder(next);
+          const saved = persistOrder(next);
+          shown?.(to);
+          await saved;
           recordStruct({
             kind: 'move',
             before: steps.map((x) => x.id),
@@ -1802,11 +1812,12 @@ export function useDemoEditor(demoId: string) {
           setQuestions((l) => l.filter((q) => q.id !== id).map((q, i) => ({ ...q, position: i })));
         }),
 
-      moveQuestion: (from: number, to: number) =>
+      moveQuestion: (from: number, to: number, shown?: (index: number) => void) =>
         run(async () => {
           await flush();
           const next = moveItem(questions, from, to).map((q, i) => ({ ...q, position: i }));
           setQuestions(next);
+          shown?.(to);
           for (const q of next) {
             if (questions.find((o) => o.id === q.id)?.position === q.position) continue;
             const { error } = await updateQuizQuestionRow(q.id, { position: q.position });

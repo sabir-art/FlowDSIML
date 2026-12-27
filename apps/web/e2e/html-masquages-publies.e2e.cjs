@@ -179,7 +179,7 @@ const vivant = (texte) => ({
     pages,
   );
   ok(
-    /Vérifications\s: 1 zone floutée · /.test(await dlg.locator('.gdpr-sum__line p').innerText()),
+    /Vérifications\s: 1 zone masquée · /.test(await dlg.locator('.gdpr-sum__line p').innerText()),
     'fenêtre Publier : l’élément flouté de la page HTML est compté, pas les éléments masqués ou supprimés',
   );
   if (process.env.SHOTS_DIR)

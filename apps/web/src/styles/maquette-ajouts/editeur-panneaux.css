@@ -114,10 +114,12 @@
   align-items: center;
   gap: 8px;
 }
+/* Aplat : dans la colonne des réglages, sous les couleurs proposées ; le code se lit en entier */
 .mk .blur-panel .color-row {
   display: flex;
   align-items: center;
   gap: 8px;
+  grid-column: -2 / -1;
   margin-top: 8px;
 }
 .mk .color-row input[type='color'].swatch {
@@ -142,7 +144,7 @@
   height: 28px;
   border-radius: var(--fd-radius-control-sm);
   flex: none;
-  border: 1px solid var(--fd-color-border);
+  border: 1px solid var(--fd-color-border-strong);
 }
 .mk .field-row .fr-spacer {
   width: 28px;

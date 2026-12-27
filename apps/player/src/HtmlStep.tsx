@@ -630,7 +630,9 @@ export function HtmlStep({
     if (asis) asisSaid = true;
   }, [asis]);
 
+  // Titre de la page d'origine : aperçu et versions d'avant ; une fois publiée, l'étape porte le nom donné par l'auteur
   const title = h.title || step.title || '';
+  const frameName = fmt(ht as unknown as Record<string, string>, 'frame', { title }).replace(/\s*:\s*$/, '');
   /** Taille de la page (avant mise à l'échelle) et échelle affichées. */
   const shown = zoomed ? pan.page : { w: Math.max(vw, boxW / scale), h: vh };
   const k = zoomed ? pan.scale : scale;
@@ -673,7 +675,7 @@ export function HtmlStep({
             ? {
                 tabIndex: 0,
                 role: 'group',
-                'aria-label': fmt(ht as unknown as Record<string, string>, 'frame', { title }),
+                'aria-label': frameName,
               }
             : {})}
         >
@@ -695,7 +697,7 @@ export function HtmlStep({
                     onLoad={swap ? endSwap : undefined}
                     sandbox={FRAME_SANDBOX}
                     referrerpolicy="no-referrer"
-                    title={fmt(ht as unknown as Record<string, string>, 'frame', { title })}
+                    title={frameName}
                     // Plus large que la capture : la page occupe toute la largeur (elle se réorganise)
                     style={frameStyle}
                   />
@@ -712,7 +714,7 @@ export function HtmlStep({
                     srcdoc={liveDoc}
                     sandbox={FRAME_SANDBOX}
                     referrerpolicy="no-referrer"
-                    title={fmt(ht as unknown as Record<string, string>, 'frame', { title })}
+                    title={frameName}
                     class={phase === 'trial' ? 'p-html-probe' : undefined}
                     data-fd-probe={phase === 'trial' ? '' : undefined}
                     aria-hidden={phase === 'trial' ? 'true' : undefined}

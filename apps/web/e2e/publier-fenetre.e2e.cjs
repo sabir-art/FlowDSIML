@@ -6,7 +6,7 @@
  *  4. « Sur invitation » en cours : troisième carte, cochée, accès inchangé après la publication ;
  *  5. règles de l'espace : un accès interdit est grisé, avec la raison ; le premier permis est coché ;
  *     accès réservé imposé (D12) : la carte « Par domaine e-mail » ou « Sur invitation » est cochée ;
- *  6. détection non floutée : bilan en attention, déplié d'office, avec « Revoir l'étape » ;
+ *  6. détection non masquée : bilan en attention, déplié d'office, avec « Revoir l'étape » ;
  *  7. 390 × 844 : « Publier » visible sans défiler. axe dans chaque état.
  * Faux Supabase, données fictives. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/publier-fenetre.e2e.cjs
  */
@@ -304,15 +304,15 @@ const plain = (x) =>
       step.element_meta = { ...step.element_meta, pii: [{ type: 'email', blurred: false }] };
     });
     ok(
-      /1 détection non floutée/.test(plain(await dlg.locator('.gdpr-sum__line').innerText())) &&
+      /1 détection non masquée/.test(plain(await dlg.locator('.gdpr-sum__line').innerText())) &&
         (await dlg.getByRole('button', { name: 'Masquer le détail' }).getAttribute('aria-expanded')) ===
           'true',
-      'détection non floutée : bilan en attention, déplié d’office',
+      'détection non masquée : bilan en attention, déplié d’office',
     );
     ok(
       (await dlg.locator('.gdpr-summary li').allInnerTexts())
         .map(plain)
-        .includes('1 détection non floutée · Revoir l’étape 2'),
+        .includes('1 détection non masquée · Revoir l’étape 2'),
       'une seule étape : son numéro n’est dit qu’une fois (PB-02)',
     );
     await axe(page, 'bilan déplié');

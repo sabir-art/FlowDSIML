@@ -16,6 +16,7 @@ import {
   resolvePlacement,
   compareCond,
   datasetChartRows,
+  datasetKey,
   datasetRow,
   datasetVars,
   withDataset,
@@ -50,6 +51,22 @@ describe('player logic', () => {
     expect(embedAllowed(['*.acme.example'], true, 'https://www.acme.example')).toBe(true);
     expect(embedAllowed(['acme.example'], true, 'https://evil.example')).toBe(false);
     expect(embedAllowed(['acme.example'], true, null)).toBe(false);
+  });
+  it('intégration : sites publiés sous forme d’empreintes, propres à la démo', () => {
+    // Mêmes valeurs que dans la base (publication_sobre.test.sql)
+    const list = [
+      'sha256:8d61db2fdda68044a3fda417d47be96d622473e7fcc9055ad7e3d1afe5997526',
+      'sha256:657b4d8e048925ea0e8303f6f5293f8f8175f54c0448a4b1c9a0f9cc018acee3',
+    ];
+    const ok = (origin: string | null, demo = 'demo-1') => embedAllowed(list, true, origin, demo);
+    expect(ok('https://intranet.acme.example')).toBe(true);
+    expect(ok('https://a.b.partenaire.example')).toBe(true);
+    expect([ok('https://partenaire.example'), ok('https://acme.example'), ok(null)]).toEqual([
+      false,
+      false,
+      false,
+    ]);
+    expect(ok('https://intranet.acme.example', 'demo-2')).toBe(false);
   });
   it('résout les assets relatifs uniquement', () => {
     const r = resolveAssets(m, 'https://s/published/d/');
@@ -345,6 +362,14 @@ describe('L25-09 : jeu de données', () => {
     expect(datasetRow({ ...ds, rowMode: 'first' }, {})).toEqual(['Antenne Nord', '1 248']);
     expect(datasetVars({ ...ds, rowMode: 'first' }, ds.rows[0]!)).toEqual({ team: 'Antenne Nord' });
     expect(datasetVars(ds, ds.rows[0]!)).toEqual({});
+  });
+  it('version publiée : la ligne du visiteur ne se cherche pas dans le fichier', () => {
+    const online = { ...ds, remote: true };
+    expect(datasetRow(online, { team: 'Antenne Sud' })).toBeNull();
+    expect(datasetRow({ ...online, rowMode: 'first' }, {})).toEqual(['Antenne Nord', '1 248']);
+    expect(datasetKey(online, { team: ' Antenne Sud ' })).toBe('Antenne Sud');
+    expect(datasetKey(online, {})).toBeUndefined();
+    expect(datasetKey({ ...online, rowMode: 'first' }, { team: 'Antenne Sud' })).toBeUndefined();
   });
   it('élément et graphique reliés', () => {
     expect(datasetChartRows(ds, 'rapports')).toEqual([

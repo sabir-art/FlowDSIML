@@ -69,9 +69,19 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     await page.mouse.move(0, 0);
     await page.screenshot({ path: `${SHOTS}/l26-02-aide${sfx}.png` });
   }
+  // Focus relevé au moment même où le tiroir disparaît : jamais sur la page, même un instant
+  await page.evaluate(() => {
+    new MutationObserver((_, o) => {
+      if (document.getElementById('help-drawer')) return;
+      window.__focusFerme = document.activeElement?.className ?? '';
+      o.disconnect();
+    }).observe(document.body, { childList: true, subtree: true });
+  });
   await page.keyboard.press('Escape');
   await drawer.waitFor({ state: 'detached' });
   ok(await btn.evaluate((e) => e === document.activeElement), 'Échap : fermé, focus rendu au bouton');
+  const ferme = await page.evaluate(() => window.__focusFerme);
+  ok(/help-btn/.test(ferme), `Échap : le focus est déjà au bouton quand le tiroir disparaît (« ${ferme} »)`);
 
   // F1
   await page.keyboard.press('F1');
@@ -125,7 +135,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/l26-03-recherche${sfx}.png` });
   await drawer.getByRole('searchbox').fill('DONNEES personnelles');
   ok(
-    /Données personnelles et floutage/.test(await res.innerText()),
+    /Masquer les données personnelles/.test(await res.innerText()),
     'recherche insensible aux accents et à la casse',
   );
   await drawer.getByRole('searchbox').fill('zzzz');

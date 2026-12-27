@@ -246,6 +246,18 @@
   background: color-mix(in srgb, var(--fd-color-text) 12%, transparent);
   pointer-events: none;
 }
+/* Prolongation d'une coupe jusqu'à l'image complète suivante : hachures fines du même ton, plus claires */
+.vd-cuttail {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--vd-scale-h) + var(--vd-row-gap));
+  bottom: 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--fd-color-text) 12%, transparent) 0 2px,
+    transparent 2px 6px
+  );
+}
 /* Contenus des lignes au-dessus de la bande (la ligne elle-même ne crée pas de contexte d'empilement) */
 .vd-lane > * {
   z-index: 2;
@@ -261,6 +273,13 @@
 .vd-camlane > .vd-cambar > * {
   position: relative;
   z-index: 2;
+}
+/* Barre sous les hachures, mais toujours cliquable sur toute sa longueur */
+.vd-camlane > .vd-cambar::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  content: '';
 }
 /* La tête de lecture reste au-dessus de la bande et des contenus */
 .vd-lanes > .vd-head {
@@ -361,6 +380,20 @@
 .vd-plist .btn {
   justify-content: flex-start;
   width: 100%;
+}
+/* Coupes : ce qu'une coupe fait du fichier */
+.vd-cutnote {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--fd-color-text-muted);
+}
+.vd-cutnote svg {
+  flex: none;
+  margin-top: 1px;
 }
 dialog.vd-dialog {
   width: min(680px, calc(100vw - 32px));

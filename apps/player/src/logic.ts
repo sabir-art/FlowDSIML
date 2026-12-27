@@ -1,4 +1,5 @@
 /** Logique pure du player (testée). */
+import { sha256HexSync } from './sha256';
 import type {
   ChoiceAction,
   Dataset,
@@ -24,11 +25,23 @@ export function maskStyle(m: Mask, ratio: number) {
 
 export { resolvePlacement, type Placement } from '@flowdsiml/player-core';
 
-/** L'origine qui embarque le player est-elle autorisée ? (contrôle côté client, contournable) */
-export function embedAllowed(allowed: string[], inIframe: boolean, parentOrigin: string | null): boolean {
+/**
+ * L'origine qui embarque le player est-elle autorisée ? (contrôle côté client, contournable) Un site publié est une empreinte
+ * (« sha256: », voir private.embed_site_key dans la base), tirée de la démo et du site ; une version d'avant le porte en clair.
+ */
+export function embedAllowed(
+  allowed: string[],
+  inIframe: boolean,
+  parentOrigin: string | null,
+  demoId = '',
+): boolean {
   if (!inIframe || allowed.length === 0) return true;
   if (!parentOrigin) return false;
+  const keys = new Set(allowed.filter((a) => a.startsWith('sha256:')));
+  if (keys.size && siteNames(parentOrigin).some((n) => keys.has(`sha256:${sha256HexSync(`${demoId}|${n}`)}`)))
+    return true;
   return allowed.some((a) => {
+    if (keys.has(a)) return false;
     try {
       const want = new URL(a.includes('://') ? a : `https://${a}`);
       const got = new URL(parentOrigin);
@@ -38,6 +51,17 @@ export function embedAllowed(allowed: string[], inIframe: boolean, parentOrigin:
       return false;
     }
   });
+}
+
+/** Noms sous lesquels un site peut être autorisé : le sien, puis « *. » et chaque domaine au-dessus. */
+function siteNames(origin: string): string[] {
+  try {
+    const host = new URL(origin).hostname;
+    const parts = host.split('.');
+    return [host, ...parts.slice(1).map((_, i) => `*.${parts.slice(i + 1).join('.')}`)];
+  } catch {
+    return [];
+  }
 }
 
 /** Résout les URL d'images relatives (assets/…) par rapport au dossier publié. */
@@ -404,6 +428,13 @@ export function tabChanged(m: Manifest, i: number): boolean {
   return cur.n > 1;
 }
 
+/** Valeur de correspondance du visiteur (adresse ou lien personnalisé), en mode « selon le lien ». */
+export function datasetKey(ds: Dataset, vars: Record<string, string | undefined>): string | undefined {
+  if (ds.rowMode !== 'link' || !ds.linkColumn) return undefined;
+  const key = ds.bindings.find((b) => b.kind === 'variable' && b.column === ds.linkColumn)?.key;
+  return (key && vars[key]?.trim()) || undefined;
+}
+
 /**
  * L25-09 : ligne du jeu de données utilisée. « Selon le lien personnalisé » : la ligne dont la colonne
  * de correspondance vaut la variable reliée à cette colonne ; sinon la ligne 1. Sans correspondance :
@@ -413,9 +444,9 @@ export function datasetRow(ds: Dataset, vars: Record<string, string | undefined>
   if (!ds.rows.length) return null;
   if (ds.rowMode === 'first' || !ds.linkColumn) return ds.rows[0]!;
   const col = ds.columns.indexOf(ds.linkColumn);
-  const key = ds.bindings.find((b) => b.kind === 'variable' && b.column === ds.linkColumn)?.key;
-  const v = key ? vars[key] : undefined;
-  if (col < 0 || !v) return null;
+  const v = datasetKey(ds, vars);
+  // Version publiée : ses lignes ne servent qu'aux graphiques, la ligne du visiteur vient du serveur
+  if (ds.remote || col < 0 || !v) return null;
   return ds.rows.find((r) => norm(r[col] ?? '') === norm(v)) ?? null;
 }
 

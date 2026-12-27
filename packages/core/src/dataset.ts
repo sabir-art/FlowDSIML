@@ -134,3 +134,35 @@ export function readDataset(
   }
   return { ok: true, data: { columns, rows, separator, encoding } };
 }
+
+// ─── Lignes publiées ─────────────────────────────────────────────────────────
+
+export interface PublishableDataset {
+  columns: string[];
+  rows: string[][];
+  bindings: Array<{ kind: string; column: string }>;
+  rowMode: 'link' | 'first';
+  linkColumn: string | null;
+  remote?: boolean | undefined;
+}
+
+/**
+ * Jeu de données tel qu'il est publié : seulement ce que tout visiteur voit. Même règle que private.dataset_published
+ * (base) : colonnes des graphiques et de leurs libellés, première ligne si elle est montrée à tous, aucune autre valeur.
+ */
+export function publishedDataset<T extends PublishableDataset>(ds: T): T {
+  if (ds.remote) return ds;
+  const shown = new Set<string>();
+  for (const b of ds.bindings) {
+    if (b.kind !== 'chart') continue;
+    shown.add(b.column);
+    const label =
+      ds.linkColumn && ds.linkColumn !== b.column ? ds.linkColumn : ds.columns.find((c) => c !== b.column);
+    if (label) shown.add(label);
+  }
+  const first = ds.rowMode !== 'link';
+  const rows = ds.rows.flatMap((r, i) =>
+    first && i === 0 ? [r] : shown.size ? [ds.columns.map((c, j) => (shown.has(c) ? (r[j] ?? '') : ''))] : [],
+  );
+  return { ...ds, remote: true, rows };
+}

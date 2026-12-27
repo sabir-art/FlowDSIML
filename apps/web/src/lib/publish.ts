@@ -1,3 +1,4 @@
+import { plainPage } from '@flowdsiml/core';
 import { DEFAULT_FRAME, type Mask } from '@flowdsiml/manifest';
 import { drawLayer, drawMask } from '@flowdsiml/player-core';
 import { inParallel } from './parallel';
@@ -6,13 +7,19 @@ import { bakeStepCrop, croppedUrl, stepCut } from './publishCrop';
 import { htmlEdits, type PublishedHtml } from './publishHtml';
 import {
   bakeStepMasks,
+  bakeStepPlain,
   fullPageFrame,
   maskedFullPageUrl,
   maskedUrl,
   olderMasked,
+  plainLogo,
+  plainPageUrl,
+  plainUrl,
   showsFullPage,
 } from './publishMasks';
+import { bakeStepVideo, prepareVideos } from './publishVideos';
 import { redrawCover } from './cover';
+import { plainImage } from './plainImage';
 import { supabase } from './supabase';
 
 interface PublishResult {
@@ -30,10 +37,11 @@ interface PublishResult {
       beforeAfter?: { before: { url: string }; beforeBlurs: Mask[] } | null;
       /** A8 : page HTML ; ses modifications sont appliquées au fichier publié. */
       html?: PublishedHtml | null;
+      video?: { url: string; webcam?: { url: string } | null } | null;
       hotspots?: Array<{ sel?: string | null }>;
     }>;
   };
-  /** F7 / A8 : bucket source (captures par défaut ; videos, copiées sans retouche, ou html). */
+  /** F7 / A8 : bucket source (captures par défaut ; videos, sans leurs coupes, ou html). */
   copies: Array<{
     from: string;
     to: string;
@@ -151,6 +159,27 @@ async function ensureFrame(demoId: string) {
 }
 
 /**
+ * Logo déposé avant que l'import réduise les images à leurs pixels : copie réduite, à côté des images de la démo. La base
+ * retrouve son nom à la mise en ligne (private.manifest_bake_logo). null : le logo reste celui du thème.
+ */
+async function republishLogo(demoId: string, url: unknown): Promise<string | null> {
+  const to = typeof url === 'string' ? plainLogo(demoId, url) : null;
+  if (!to) return null;
+  if (!(await exists('published', to.name))) {
+    const r = await fetch(url as string).catch(() => null);
+    if (!r?.ok) return null;
+    const src = await r.blob();
+    const blob = await plainImage(src);
+    if (blob === src) return null;
+    const up = await supabase.storage
+      .from('published')
+      .upload(to.name, blob, { contentType: blob.type, cacheControl: '31536000', upsert: true });
+    if (up.error) throw up.error;
+  }
+  return to.url;
+}
+
+/**
  * Publication en 3 temps :
  * 1. publish_demo (SQL) construit le manifeste immuable et crée la version (pas encore en ligne) ;
  * 2. le client copie les images vers le bucket public (en floutant si besoin) et téléverse le manifeste ;
@@ -167,6 +196,7 @@ export async function publishDemo(
   pendingSteps: readonly number[] = [],
 ): Promise<PublishResult> {
   await ensureFrame(demoId);
+  const videos = await prepareVideos(demoId);
   const { data, error } = await supabase.rpc('publish_demo', {
     p_demo: demoId,
     p_ack: pendingSteps.length ? { ...ack, pendingSteps: [...pendingSteps] } : ack,
@@ -241,19 +271,51 @@ export async function publishDemo(
       });
   // Page HTML modifiée : ce qui est masqué ou remplacé l'est dans le fichier publié (publishHtml.ts)
   const html = await htmlEdits(demoId, res.manifest.steps, res.copies);
+  // Image publiée sans dessin de notre part : réduite à ses pixels, sous son propre nom (publishMasks.ts)
+  const plain = new Set<string>();
+  // Vidéo sans ses coupes ou réduite à son image et son son : son nom à jour seulement (publishVideos.ts)
+  const renamed = new Map<string, string>();
+  // Webcam « masquée », image d'une pause coupée : absentes du manifeste, leur fichier ne part pas
+  const cited = JSON.stringify(res.manifest);
   // Un fichier publié deux fois sous le même nom : le premier compte, comme quand les copies se suivaient
   const seen = new Set<string>();
   const copies = res.copies
     .filter((c) => (c.bucket || !unused.has(c.to)) && !html.held.has(c.to))
+    .filter(
+      (c) =>
+        (c.bucket !== 'videos' && !/-f-[0-9a-f]{32}\.webp$/.test(c.to)) ||
+        cited.includes(c.to.slice(demoId.length + 1)),
+    )
     .filter((c) => !seen.has(c.to) && !!seen.add(c.to))
     .map((c) => {
+      const video = c.bucket === 'videos' ? videos.nameOf(c.from, c.to) : null;
+      if (video) {
+        renamed.set(c.to.slice(demoId.length + 1), video.slice(demoId.length + 1));
+        return { ...c, key: c.to, names: [video], replaces: [c.to, videos.olderName(c.from, c.to)] };
+      }
+      // Page HTML : sans son titre ni ses descriptions d'origine, sous son nom à jour seulement
+      if (c.bucket === 'html') {
+        const page = plainPageUrl(c.to);
+        renamed.set(c.to.slice(demoId.length + 1), page.slice(demoId.length + 1));
+        return { ...c, key: c.to, names: [page], replaces: [c.to] };
+      }
       const burn = c.bucket ? undefined : burnByPath.get(c.to);
       const to = burn?.cut ? croppedUrl(c.to) : c.to;
       // Image masquée ou vignette refaite : son nom à jour, en dernier, après le nom d'avant (publishMasks.ts)
       const masked = burn?.blurs.length ? (burn.masked ?? maskedUrl(to)) : null;
       const cover = !c.bucket && coverBlobs.has(c.to) ? maskedUrl(to) : null;
-      return { ...c, key: c.to, names: [...new Set([to, masked ?? cover])].filter((n): n is string => !!n) };
+      const own = burn && !burn.blurs.length && !burn.cut && !c.images?.length ? plainUrl(to) : null;
+      if (own) {
+        plain.add(to.slice(demoId.length + 1));
+        return { ...c, key: c.to, names: [own], replaces: [to] };
+      }
+      const names = [...new Set([to, masked ?? cover])].filter((n): n is string => !!n);
+      return { ...c, key: c.to, names, replaces: [olderMasked(names.at(-1)!)] };
     });
+  const logo = await republishLogo(
+    demoId,
+    (res.manifest.theme as { logoUrl?: unknown } | undefined)?.logoUrl,
+  );
   const total = copies.length + 1;
   let done = 0;
 
@@ -267,7 +329,10 @@ export async function publishDemo(
     // Une page modifiée est toujours réécrite : un onglet resté sur l'ancienne app a pu la déposer sans ses modifications
     const there = !edited && (await exists('published', c.names.at(-1)!));
     if (edited || (!c.bucket && refresh.has(c.key) ? there : !there)) {
-      const dl = await supabase.storage.from(c.bucket ?? 'captures').download(c.from);
+      const dl =
+        c.bucket === 'videos'
+          ? { data: await videos.fileOf(c.from), error: null }
+          : await supabase.storage.from(c.bucket ?? 'captures').download(c.from);
       if (dl.error) throw dl.error;
       // Images ajoutées : lues dans les captures de la démo, dessinées sous les masques
       const layers: BurnLayer[] = [];
@@ -276,11 +341,13 @@ export async function publishDemo(
         if (img.error) throw img.error;
         layers.push({ ...l, image: await createImageBitmap(img.data) });
       }
+      if (c.bucket === 'html')
+        dl.data = new Blob([plainPage(await (edited ?? dl.data).text())], { type: 'text/html' });
       const cut = burn?.cut ?? null;
       const burned = blurs.length > 0 || layers.length > 0 || !!cut;
       const blob = burned
         ? await burnStep(dl.data, { blurs, layers, crop: cut ?? burn?.crop ?? null, cut: !!cut })
-        : (edited ?? redrawn ?? dl.data);
+        : (redrawn ?? (c.bucket ? dl.data : await plainImage(dl.data)));
       const options = {
         contentType:
           c.bucket === 'videos'
@@ -294,15 +361,13 @@ export async function publishDemo(
                 : // Sandbox v2 : enregistrement vivant d'une page
                   c.bucket === 'html_live'
                   ? 'application/json'
-                  : burned
-                    ? 'image/webp'
-                    : dl.data.type || 'image/webp',
+                  : blob.type || 'image/webp',
         cacheControl: '31536000',
         upsert: true,
       };
-      // Image déjà publiée sous le nom d'une version précédente du rendu : mise à jour aussi
-      const older = olderMasked(c.names.at(-1)!);
-      const names = older && (await exists('published', older)) ? [...c.names, older] : c.names;
+      // Fichier déjà publié sous son nom d'avant (rendu précédent, image pas encore réduite) : remplacé aussi
+      const names = [...c.names];
+      for (const old of c.replaces) if (old && (await exists('published', old))) names.push(old);
       for (const name of names) {
         const up = await supabase.storage.from('published').upload(name, blob, options);
         if (up.error) throw up.error;
@@ -317,9 +382,13 @@ export async function publishDemo(
   const manifest = {
     ...res.manifest,
     ...(cover && coverBlobs.size ? { cover: maskedUrl(cover) } : {}),
+    ...(logo ? { theme: { ...(res.manifest.theme as object), logoUrl: logo } } : {}),
     steps: res.manifest.steps
       .map(bakeStepCrop)
       .map(bakeStepMasks)
+      .map((s) => bakeStepPlain(s, plain))
+      .map((s) => bakeStepVideo(s, renamed))
+      .map((s) => (s.html ? { ...s, html: { ...s.html, url: renamed.get(s.html.url) ?? s.html.url } } : s))
       .map((s) => ({
         ...s,
         blurs: [],

@@ -2992,7 +2992,9 @@ const datasetSchema = /* @__PURE__ */ object({
     /* @__PURE__ */ transform((a) => a.filter(Boolean))
   ),
   rowMode: fallback(/* @__PURE__ */ _enum(["link", "first"]), "first"),
-  linkColumn: /* @__PURE__ */ _default(/* @__PURE__ */ nullable(maxStr(60)), null)
+  linkColumn: /* @__PURE__ */ _default(/* @__PURE__ */ nullable(maxStr(60)), null),
+  /** Version publiée : lignes réduites à ce que tout visiteur voit ; la ligne d'un visiteur se demande au serveur (dataset_row). */
+  remote: /* @__PURE__ */ optional(/* @__PURE__ */ boolean())
 });
 const manifestSchema = /* @__PURE__ */ object({
   schemaVersion: /* @__PURE__ */ literal(MANIFEST_SCHEMA_VERSION),
@@ -3024,7 +3026,7 @@ const manifestSchema = /* @__PURE__ */ object({
   chapters: /* @__PURE__ */ _default(/* @__PURE__ */ array(chapterSchema), []),
   steps: (/* @__PURE__ */ array(stepSchema)).check(/* @__PURE__ */ _minLength(1)),
   forms: /* @__PURE__ */ _default(/* @__PURE__ */ array(formSchema), []),
-  /** Origines autorisées à embarquer la démo (vide = toutes). Contrôle côté player, contournable. */
+  /** Sites autorisés à embarquer la démo (vide = tous), en empreintes une fois publiés. Contrôle côté player, contournable. */
   allowedEmbedOrigins: /* @__PURE__ */ _default(/* @__PURE__ */ array(/* @__PURE__ */ string()), []),
   /** F1 : checklist de progression (un élément par chapitre, sinon par étape) dans le player. */
   checklist: nullOrDrop(
@@ -3164,6 +3166,23 @@ function richTextToPlain(src) {
 }
 function slugify(input, max = 60) {
   return input.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, max) || "demo";
+}
+const MASKS = ["blur", "mask", "hide", "remove", "text", "image", "chart"];
+const hasHtmlMask = (ops) => !!ops?.some((o) => MASKS.includes(o.op));
+function publishedDataset(ds) {
+  if (ds.remote) return ds;
+  const shown = /* @__PURE__ */ new Set();
+  for (const b of ds.bindings) {
+    if (b.kind !== "chart") continue;
+    shown.add(b.column);
+    const label = ds.linkColumn && ds.linkColumn !== b.column ? ds.linkColumn : ds.columns.find((c) => c !== b.column);
+    if (label) shown.add(label);
+  }
+  const first = ds.rowMode !== "link";
+  const rows = ds.rows.flatMap(
+    (r, i2) => first && i2 === 0 ? [r] : shown.size ? [ds.columns.map((c, j) => shown.has(c) ? r[j] ?? "" : "")] : []
+  );
+  return { ...ds, remote: true, rows };
 }
 const DEFAULT_BRAND = themeSchema.parse({}).primary;
 function brandOf(theme) {
@@ -3410,8 +3429,33 @@ function indexHtml(title, lang) {
 </html>
 `;
 }
+function packagedManifest(m) {
+  return {
+    ...m,
+    dataset: m.dataset ? publishedDataset(m.dataset) : m.dataset,
+    steps: m.steps?.map(
+      (s) => s.html ? {
+        ...s,
+        html: {
+          ...s.html,
+          title: "",
+          live: hasHtmlMask(s.html.ops) ? null : s.html.live,
+          ops: s.html.ops.map((o) => {
+            const { before: _avant, ...rest } = o;
+            return rest;
+          })
+        }
+      } : s
+    )
+  };
+}
 function packageJs(manifest, opts, trackUrl) {
-  const cfg = { manifest, scorm: opts.version, pass: opts.pass, stats: opts.stats ? { trackUrl } : null };
+  const cfg = {
+    manifest: packagedManifest(manifest),
+    scorm: opts.version,
+    pass: opts.pass,
+    stats: opts.stats ? { trackUrl } : null
+  };
   return `window.TUTOCLICK_PACKAGE = ${JSON.stringify(cfg)};
 `;
 }

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { manifestSchema, type Manifest } from '@flowdsiml/manifest';
 import { computedVariables, variablesFromSearch, type VariableValues } from '@flowdsiml/core';
 import {
+  datasetRowOf,
   learnerResume,
   NetworkError,
   openDemo,
@@ -15,7 +16,7 @@ import {
   type ResumeInfo,
 } from './api';
 import { ResumeCard, resumable } from './Resume';
-import { embedAllowed, parseRoute } from './logic';
+import { datasetKey, embedAllowed, parseRoute } from './logic';
 import { strings } from './i18n';
 import { APP_ORIGIN } from './config';
 import { Player, type PresentState } from './Player';
@@ -41,6 +42,8 @@ type State =
       linkToken: string | null;
       /** L25-13 : ligne du jeu de données choisie pour le lien personnalisé. */
       datasetRow?: number | null;
+      /** Même ligne, demandée au serveur (version publiée : ses lignes ne sont pas dans le fichier). */
+      dataset?: string[] | null;
       /** L26-08 : mesure des visites de l'espace. */
       visitMeasure?: boolean;
       preview: boolean;
@@ -242,7 +245,7 @@ function App() {
           new URLSearchParams(search).get(k) ?? new URLSearchParams(location.search).get(k);
         // L19b : le lecteur intégré dans la page publique (même origine) n'est pas une intégration tierce
         const onPage = q('ch') === 'page' && parentOrigin === location.origin;
-        if (!onPage && !embedAllowed(manifest.allowedEmbedOrigins, inIframe, parentOrigin))
+        if (!onPage && !embedAllowed(manifest.allowedEmbedOrigins, inIframe, parentOrigin, manifest.demoId))
           return fail('blocked', manifest.locale);
         document.title = manifest.title;
         const keys = manifest.variables.map((v) => v.key);
@@ -258,6 +261,12 @@ function App() {
         const preview = [search, location.search].some((q) => new URLSearchParams(q).get('preview') === '1');
         const resume = preview ? null : await resumeP;
         const lang = q('lang');
+        const ds = manifest.dataset?.remote ? manifest.dataset : null;
+        const dsKey = ds ? datasetKey(ds, values) : undefined;
+        const dataset =
+          ds && (dsKey || linkRow !== null)
+            ? await datasetRowOf(manifest.demoId, dsKey, linkRow !== null ? linkToken : null)
+            : null;
         if (!cancelled)
           setState({
             status: 'ready',
@@ -266,6 +275,7 @@ function App() {
             values,
             linkToken,
             datasetRow: linkRow,
+            dataset,
             visitMeasure: r.visitMeasure !== false,
             preview,
             resume: resumable(resume) ? resume : undefined,
@@ -395,6 +405,7 @@ function App() {
       manifest={m}
       values={values}
       datasetRowIndex={state.datasetRow ?? null}
+      datasetServed={state.dataset ?? null}
       tracker={tracker!}
       preview={state.preview}
       previewWith={state.samples?.with}

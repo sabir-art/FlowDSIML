@@ -1,5 +1,6 @@
 import { insertDemo, insertStep, uploadCapture } from './api';
 import { titleFromFile } from '../editor/fileTitle';
+import { plainFile } from '../../lib/plainImage';
 
 /** Formats acceptés à l'import (mêmes formats que le rail des étapes). */
 export const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp';
@@ -11,8 +12,6 @@ export function orderImages(files: Iterable<File>): File[] {
     .filter((f) => ACCEPTED.includes(f.type))
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
 }
-
-const extOf = (f: File) => (f.type === 'image/png' ? 'png' : f.type === 'image/jpeg' ? 'jpg' : 'webp');
 
 /**
  * REV-06 : crée une démo à partir d'images, une étape par image, dans l'ordre des fichiers. Chaque étape
@@ -36,9 +35,10 @@ export async function createDemoFromImages(opts: {
   let position = 0;
   for (const file of orderImages(opts.files)) {
     const bmp = await createImageBitmap(file);
+    const plain = await plainFile(file);
     const id = crypto.randomUUID();
-    const path = `${opts.workspaceId}/${demo.id}/${id}.${extOf(file)}`;
-    const up = await uploadCapture(path, file);
+    const path = `${opts.workspaceId}/${demo.id}/${id}.${plain.ext}`;
+    const up = await uploadCapture(path, plain.file);
     if (up.error) throw up.error;
     const ins = await insertStep({
       id,

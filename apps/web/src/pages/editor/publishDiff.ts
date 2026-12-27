@@ -1,4 +1,5 @@
 import { manifestSchema, type Manifest } from '@flowdsiml/manifest';
+import { plainLogo } from '../../lib/publishMasks';
 
 /**
  * Publication · résumé des différences avec la version en ligne (docs/ux/specs/publication-differences.md §2, §3).
@@ -152,7 +153,10 @@ export function publishDiff(
   push('voice', 'mod', voiceSteps.length, steps(voiceSteps));
 
   // ----- Thème et réglages du lecteur : 1 chacun -----
-  const theme = changedKeys(was.theme as Rec, draft.theme as Rec, THEME_KEYS);
+  // Logo publié sous le nom de sa copie réduite (lib/publish.ts) : le même logo
+  const copy = draft.theme.logoUrl ? plainLogo(was.demoId, draft.theme.logoUrl)?.url : undefined;
+  const shown = copy && copy === was.theme.logoUrl ? { ...draft.theme, logoUrl: copy } : draft.theme;
+  const theme = changedKeys(was.theme as Rec, shown as Rec, THEME_KEYS);
   if (theme.length) push('theme', 'mod', 1, { kind: 'keys', keys: theme });
   const player = changedKeys(was.voice as Rec, draft.voice as Rec, PLAYER_KEYS);
   if (player.length) push('player', 'mod', 1, { kind: 'keys', keys: player });

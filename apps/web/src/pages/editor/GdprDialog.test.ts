@@ -24,7 +24,25 @@ describe('gdprSummary', () => {
       importedStep: null,
       aiText: 0,
       scrollSteps: [],
+      cutSteps: [],
     });
+  });
+  it('vidéos importées avec des coupes : numéros des étapes ; une vidéo enregistrée est vraiment coupée', () => {
+    const cuts = [{ from: 1000, to: 2000 }];
+    const v = (video_path: string, imported: boolean, c = cuts) => ({
+      blurs: [],
+      element_meta: { imported },
+      kind: 'video' as const,
+      video_path,
+      video: { cuts: c },
+    });
+    const s = gdprSummary([
+      v('w/d/a.mp4', true),
+      v('w/d/b.webm', false),
+      v('w/d/c.webm', true),
+      v('w/d/d.mp4', true, []),
+    ]);
+    expect(s.cutSteps).toEqual([1, 3]);
   });
   it('ED-07 : détections ignorées ; e-mail, téléphone et numéro de sécurité sociale listés à part', () => {
     const off = (type: string, more = {}) => ({ type, ignored: true, ...more });

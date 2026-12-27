@@ -164,7 +164,7 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.evaluate(() => document.activeElement?.blur?.());
 
   // L12-01 : masque opaque (outil B, Aplat, couleur, texte), puis toutes les étapes
-  // r087 : B ouvre le panneau « Flou ou masque », on trace au canevas de l'éditeur
+  // r087 : B ouvre le panneau « Masquer des zones », on trace au canevas de l'éditeur
   await page.keyboard.press('b');
   const blurDlg = page.locator('[data-tool-panel="blur"]');
   await blurDlg.waitFor();
@@ -174,7 +174,7 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.2, { steps: 5 });
   await page.mouse.up();
   await page.waitForSelector('.blur-panel');
-  await page.getByRole('radio', { name: 'Masque' }).click();
+  await page.getByRole('radio', { name: 'Aplat' }).click();
   await page.getByRole('button', { name: 'Blanc' }).click();
   await page.fill('#mk-t', 'Donnée masquée');
   await page.waitForTimeout(900);
@@ -184,9 +184,9 @@ const SHOTS = process.env.SHOTS_DIR;
     'L12-01 : aplat blanc avec texte enregistré',
   );
   ok(
-    // Recette r087 (a), P3 : l'étiquette nomme la zone et son style (« Zone 1 · Masque »)
-    /^Zone \d+ · Masque$/.test((await page.textContent('.canvas-blur-tag')).trim()),
-    'L12-01 : étiquette « Zone n · Masque » sur le canevas',
+    // Recette r087 (a), P3 : l'étiquette nomme la zone et son style (« Zone 1 · Aplat »)
+    /^Zone \d+ · Aplat$/.test((await page.textContent('.canvas-blur-tag')).trim()),
+    'L12-01 : étiquette « Zone n · Aplat » sur le canevas',
   );
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/l12-mask.png` });
   // INSPECTOR-01 v1.1 : la portée est dans « Forme, teinte et position » (repliée)

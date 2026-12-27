@@ -67,10 +67,10 @@ const SHOTS = process.env.SHOTS_DIR;
   // ───────────────────────── 1. Signalée, floutée, annulée ─────────────────────────
   {
     const { page, e1 } = await ouvre([mail], [mail]);
-    const label = page.getByRole('group', { name: 'Donnée non floutée : Adresse e‑mail' });
+    const label = page.getByRole('group', { name: 'Donnée non masquée : Adresse e‑mail' });
     await label.waitFor();
     ok(true, 'canevas : la donnée est entourée et nommée');
-    const badge = page.getByRole('img', { name: '1 donnée à flouter' });
+    const badge = page.getByRole('img', { name: '1 donnée à masquer' });
     ok((await badge.count()) === 2, 'vignettes : alerte sur les deux étapes concernées');
     const dedans = await label.evaluate((e) => {
       const r = e.getBoundingClientRect();
@@ -92,16 +92,16 @@ const SHOTS = process.env.SHOTS_DIR;
     await lecteur.locator('img').first().waitFor();
     ok(
       (await lecteur.locator('[class*=detect], [class*=alert]').count()) === 0 &&
-        !/Flouter|Donnée non floutée/.test(await lecteur.locator('body').innerText()),
+        !/Masquer|Donnée non masquée/.test(await lecteur.locator('body').innerText()),
       'Aperçu : ni contour ni étiquette',
     );
     await page.keyboard.press('Escape');
     await page.locator('dialog[open]').waitFor({ state: 'detached' });
 
-    await label.getByRole('button', { name: 'Flouter' }).click();
+    await label.getByRole('button', { name: 'Masquer' }).click();
     await label.waitFor({ state: 'detached' });
     await jusqua(() => e1.blurs.length === 1);
-    ok(e1.blurs.length === 1, '« Flouter » : une zone de flou enregistrée');
+    ok(e1.blurs.length === 1, '« Masquer » : une zone enregistrée');
     ok((await badge.count()) === 1, 'vignette de l’étape 1 : plus d’alerte');
     await jusqua(() => page.evaluate(() => document.activeElement?.classList.contains('canvas-blur')));
     ok(
@@ -109,7 +109,7 @@ const SHOTS = process.env.SHOTS_DIR;
       'le focus va à la zone posée',
     );
     await shot(page, 'floutee');
-    ok(/1 détection non floutée/.test(await bilan(page)), 'Publier : il ne reste que l’étape 2');
+    ok(/1 détection non masquée/.test(await bilan(page)), 'Publier : il ne reste que l’étape 2');
 
     await page.keyboard.press('Control+z');
     await label.waitFor();
@@ -123,7 +123,7 @@ const SHOTS = process.env.SHOTS_DIR;
   // ───────────────────────── 2. Ignorée ─────────────────────────
   {
     const { page, e1 } = await ouvre([mail]);
-    const label = page.getByRole('group', { name: 'Donnée non floutée : Adresse e‑mail' });
+    const label = page.getByRole('group', { name: 'Donnée non masquée : Adresse e‑mail' });
     await label.getByRole('button', { name: 'Ignorer' }).click();
     await label.waitFor({ state: 'detached' });
     await jusqua(() => e1.element_meta.pii[0].ignored === true);
@@ -133,7 +133,7 @@ const SHOTS = process.env.SHOTS_DIR;
     );
     const texte = await bilan(page);
     ok(
-      /1 détection ignorée/.test(texte) && /Aucune détection non floutée/.test(texte),
+      /1 détection ignorée/.test(texte) && /Aucune détection non masquée/.test(texte),
       'Publier : la détection ignorée est dite, et n’est plus en attente',
     );
     await page.keyboard.press('Control+z');
@@ -156,10 +156,10 @@ const SHOTS = process.env.SHOTS_DIR;
       labels.evaluateAll((l) => l.filter((e) => getComputedStyle(e).opacity === '1').length);
     await page.mouse.move(5, 5);
     ok((await labels.count()) === 5 && (await visibles()) === 0, '5 données : contours seuls');
-    await labels.nth(1).getByRole('button', { name: 'Flouter' }).focus();
+    await labels.nth(1).getByRole('button', { name: 'Masquer' }).focus();
     ok((await visibles()) === 1, 'au focus : l’étiquette de cette donnée s’affiche');
     ok(
-      (await page.getByRole('img', { name: '5 données à flouter' }).count()) === 1,
+      (await page.getByRole('img', { name: '5 données à masquer' }).count()) === 1,
       'vignette : nombre de données au pluriel',
     );
     await shot(page, 'cinq');
@@ -184,19 +184,19 @@ const SHOTS = process.env.SHOTS_DIR;
         html_meta: { title: 'Fiche', viewport: { w: 1280, h: 720 } },
       });
     });
-    const label = page.getByRole('group', { name: 'Donnée non floutée : Nom' });
+    const label = page.getByRole('group', { name: 'Donnée non masquée : Nom' });
     await label.waitFor();
     ok(true, 'ancienne démo : le lien au nom de la personne est entouré');
     let texte = await bilan(page);
     ok(
-      /2 détections non floutées \(étapes 1, 2\)/.test(texte),
+      /2 détections non masquées \(étapes 1, 2\)/.test(texte),
       `Publier signale l’image et la page HTML : ${texte}`,
     );
-    await label.getByRole('button', { name: 'Flouter' }).click();
+    await label.getByRole('button', { name: 'Masquer' }).click();
     await label.waitFor({ state: 'detached' });
     texte = await bilan(page);
     ok(
-      /1 détection non floutée/.test(texte) && /Revoir l’étape 2/.test(texte),
+      /1 détection non masquée/.test(texte) && /Revoir l’étape 2/.test(texte),
       'image floutée : il reste la page',
     );
     e2.html_ops = [{ id: 'o-1', sel: '#nom', op: 'blur', scope: 'step' }];
@@ -204,7 +204,7 @@ const SHOTS = process.env.SHOTS_DIR;
     await page.reload();
     await page.getByRole('button', { name: 'Actions de l’étape 1' }).waitFor();
     ok(
-      /Aucune détection non floutée/.test(await bilan(page)),
+      /Aucune détection non masquée/.test(await bilan(page)),
       'page masquée dans l’éditeur : plus rien à signaler',
     );
     await page.context().close();
@@ -243,7 +243,7 @@ const SHOTS = process.env.SHOTS_DIR;
         html_meta: { title: 'Fiche', viewport: { w: 1280, h: 720 } },
       });
     });
-    const label = page.getByRole('group', { name: 'Donnée non floutée : Nom' });
+    const label = page.getByRole('group', { name: 'Donnée non masquée : Nom' });
     await label.waitFor();
     ok(
       (await label.count()) === 1,
@@ -283,7 +283,7 @@ const SHOTS = process.env.SHOTS_DIR;
     );
     let texte = await bilan(page);
     ok(
-      /1 détection non floutée/.test(texte) && /1 détection ignorée · Voir/.test(texte),
+      /1 détection non masquée/.test(texte) && /1 détection ignorée · Voir/.test(texte),
       `Publier : l’autre nom reste à vérifier, celui-ci est dit ignoré : ${texte}`,
     );
     await page.keyboard.press('Control+z');
@@ -298,7 +298,7 @@ const SHOTS = process.env.SHOTS_DIR;
     await page.waitForTimeout(500);
     ok((await label.count()) === 0, 'rechargée : toujours ignoré');
 
-    // Panneau « Flou ou masque » : « Ne plus ignorer »
+    // Panneau « Masquer des zones » : « Ne plus ignorer »
     await page.keyboard.press('b');
     const retablir = page.getByRole('button', { name: /^Ne plus ignorer/ });
     await retablir.waitFor();
@@ -369,7 +369,7 @@ const SHOTS = process.env.SHOTS_DIR;
     };
     const focus = () => page.evaluate(() => document.activeElement?.textContent?.trim());
     await publier('Revoir l’étape 1');
-    ok(await jusqua(async () => (await focus()) === 'Flouter'), 'capture : le focus va à « Flouter »');
+    ok(await jusqua(async () => (await focus()) === 'Masquer'), 'capture : le focus va à « Masquer »');
     await page.locator('.canvas-detect').getByRole('button', { name: 'Ignorer' }).click();
     await jusqua(() => e1.element_meta.pii[0].ignored === true);
 
@@ -391,7 +391,7 @@ const SHOTS = process.env.SHOTS_DIR;
     );
     await shot(page, 'capture-ignoree');
     await page.keyboard.press('Enter');
-    await page.getByRole('group', { name: 'Donnée non floutée : Adresse e‑mail' }).waitFor();
+    await page.getByRole('group', { name: 'Donnée non masquée : Adresse e‑mail' }).waitFor();
     ok(
       (await jusqua(() => e1.element_meta.pii[0].ignored !== true)) &&
         (await page.getByRole('button', { name: /^Ne plus ignorer/ }).count()) === 0,

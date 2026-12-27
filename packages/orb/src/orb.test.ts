@@ -48,3 +48,56 @@ describe('Orbe v4 : montage sans WebGL', () => {
     asked.mockRestore();
   });
 });
+
+describe('Orbe v4 : libération du moteur', () => {
+  it('retiré : arrêté et enlevé tout de suite, contexte libéré après l’affichage ou avant le moteur suivant', async () => {
+    vi.resetModules();
+    const log: string[] = [];
+    let n = 0;
+    vi.doMock('three', () => ({}));
+    vi.doMock('./engine.js', () => ({
+      createEngine: () => {
+        const id = ++n;
+        log.push(`ouvre ${id}`);
+        return { manual: () => log.push(`arrête ${id}`), destroy: () => log.push(`libère ${id}`) };
+      },
+    }));
+    const gl = { getExtension: () => null } as unknown as WebGL2RenderingContext;
+    const asked = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(gl);
+    // Affichages déclenchés à la main
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((f) => frames.push(f));
+    const paint = async () => {
+      frames.splice(0).forEach((f) => f(0));
+      await new Promise((r) => setTimeout(r, 20));
+    };
+    const fresh = await import('./orb');
+    const opts = { state: 'stopped', look: 'aura', dark: false, size: 24 } as const;
+    const host = document.createElement('div');
+    const open = async () => {
+      const h = fresh.mountOrb(host, opts);
+      await vi.waitFor(() => expect(frames.length).toBeGreaterThan(0));
+      return h;
+    };
+    const first = await open();
+    await paint();
+    first.destroy();
+    expect(host.childElementCount).toBe(0);
+    expect(log).toEqual(['ouvre 1', 'arrête 1']);
+    await paint();
+    expect(log).toEqual(['ouvre 1', 'arrête 1', 'libère 1']);
+
+    // Le moteur suivant s'ouvre à l'affichage même où l'ancien devait être libéré : un seul contexte vivant
+    const second = await open();
+    await paint();
+    const third = await open();
+    second.destroy();
+    await paint();
+    expect(log.slice(3)).toEqual(['ouvre 2', 'arrête 2', 'libère 2', 'ouvre 3']);
+    third.destroy();
+    asked.mockRestore();
+    raf.mockRestore();
+    vi.doUnmock('three');
+    vi.doUnmock('./engine.js');
+  });
+});

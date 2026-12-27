@@ -117,7 +117,7 @@ function script(body) {
   await sleep(300);
   const row = plain(await card.locator('.ai-ag-act__row').first().innerText());
   const note = plain(await card.locator('.ai-ag-act__warn').innerText());
-  const want = `${nSpots} bulle${nSpots > 1 ? 's' : ''} et 1 zone floutée ne correspondent peut-être plus à la nouvelle image. Vérifiez l’étape 1.`;
+  const want = `${nSpots} bulle${nSpots > 1 ? 's' : ''} et 1 zone masquée ne correspondent peut-être plus à la nouvelle image. Vérifiez l’étape 1.`;
   ok(
     /^En attente Étape 1 · Remplacer la capture/.test(row),
     `libellé à l’infinitif, cible « Étape 1 » (« ${row} »)`,

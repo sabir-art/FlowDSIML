@@ -332,3 +332,23 @@ Deno.test(
     assertEquals([calls.failed, calls.done], [['log-1'], []]);
   },
 );
+
+Deno.test(
+  'démo publiée avant l’application des masquages : le paquet ne porte pas les valeurs d’avant',
+  async () => {
+    const html = {
+      url: 'assets/p.html',
+      title: 'Titre d’origine',
+      ops: [{ id: 'o', op: 'text', sel: '#nom', scope: 'step', value: 'Nouveau', before: 'Valeur d’avant' }],
+      live: { url: 'assets/vivant.json' },
+    };
+    const { deps } = fake({ steps: [imageStep('s1'), { id: 'p', kind: 'html', title: 'Fiche', html }] });
+    const files = unzipSync(await read(await exportScorm(body(), deps, TRACK)));
+    const js = new TextDecoder().decode(files['package.js']);
+    assertStringIncludes(js, 'Nouveau');
+    assert(
+      !/Valeur d’avant|Titre d’origine|vivant\.json/.test(js),
+      'ni valeur d’avant, ni enregistrement vivant',
+    );
+  },
+);

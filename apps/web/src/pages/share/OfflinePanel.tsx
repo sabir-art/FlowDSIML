@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, CircleCheck, Download, FileArchive, TriangleAlert } from 'lucide-react';
 import { formatSize } from '@flowdsiml/exports/model';
+import type { Manifest } from '@flowdsiml/manifest';
 import { download } from '../export/exportData';
 import {
   MAX_OFFLINE_BYTES,
@@ -11,6 +12,7 @@ import {
   type OfflineBuild,
 } from './offlinePackage';
 import { refusalText } from '../export/exportTicket';
+import { DatasetNote } from './distributeParts';
 
 type Job =
   | { status: 'idle' }
@@ -26,10 +28,13 @@ type Job =
  */
 export function OfflinePanel({
   demoId,
+  manifest,
   editable,
   blocked,
 }: {
   demoId: string;
+  /** Version en ligne, celle de l'archive. */
+  manifest: Manifest | null;
   /** La personne peut diffuser cette démo. */
   editable: boolean;
   /** Identifiant de la note qui explique pourquoi l'export est indisponible (règles de l'espace). */
@@ -87,6 +92,7 @@ export function OfflinePanel({
   return (
     <div className="dif-off">
       <p className="dif-off__lead">{t('distribute.offline.intro')}</p>
+      <DatasetNote manifest={manifest} text={t('distribute.offline.dataset')} />
       <dl className="dif-off__facts">
         <div>
           <dt>{t('distribute.offline.size')}</dt>

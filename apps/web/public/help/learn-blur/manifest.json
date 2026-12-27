@@ -3,7 +3,7 @@
   "demoId": "00000000-0000-4000-8000-000000000010",
   "versionId": "00000000-0000-4000-8000-000000000110",
   "workspaceId": "00000000-0000-4000-8000-000000000000",
-  "title": "Flouter les données",
+  "title": "Masquer les données",
   "locale": "fr",
   "publishedAt": "2026-11-20T00:00:00.000Z",
   "theme": {},
@@ -38,7 +38,7 @@
           "w": 0.030555555555555555,
           "h": 0.04888888888888889,
           "title": "",
-          "body": "Choisissez l’outil Flou ou masque dans la barre de droite.",
+          "body": "Choisissez l’outil Masquer des zones dans la barre de droite.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -108,7 +108,7 @@
           "w": 0.13541666666666666,
           "h": 0.044444444444444446,
           "title": "",
-          "body": "Choisissez flou, pixels ou masque. Le masque ne laisse rien deviner.",
+          "body": "Choisissez flou, pixels ou aplat. L’aplat ne laisse rien deviner.",
           "placement": "auto",
           "action": {
             "type": "next"
@@ -139,7 +139,7 @@
         {
           "id": "learn-blur-4-h",
           "x": 0.7625,
-          "y": 0.7818229166666667,
+          "y": 0.8293576388888889,
           "w": 0.18680555555555556,
           "h": 0.044444444444444446,
           "title": "",

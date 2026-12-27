@@ -205,8 +205,8 @@ const stateOf = () => {
       added.w === 0.3 &&
       added.intensity === 12 &&
       blurLab.startsWith('Étape 1') &&
-      blurLab.includes('Zones floutées ajoutées') &&
-      blurText.includes('Zones floutées') &&
+      blurLab.includes('Zones masquées ajoutées') &&
+      blurText.includes('Zones masquées') &&
       blurText.includes(nBlurs ? `${nBlurs + 1} zones` : '1 zone'),
     `zone floutée ajoutée à l’étape 1 (« ${blurLab} » ; « ${blurText} »)`,
   );

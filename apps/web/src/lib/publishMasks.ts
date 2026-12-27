@@ -11,6 +11,22 @@ export const maskedUrl = (url: string) => url.replace(/\.webp$/, '-m3.webp');
 /** Nom publié de la page entière d'une étape masquée, tiré de l'image de l'étape (son nom change avec les masques). */
 export const maskedFullPageUrl = (imageUrl: string) => imageUrl.replace(/\.webp$/, '-m3p.webp');
 
+/** Nom publié d'une image sans masque, recadrage ni image ajoutée, réduite à ses pixels (plainImage.ts). */
+export const plainUrl = (url: string) => url.replace(/\.webp$/, '-c1.webp');
+
+/** Copie réduite à ses pixels d'un logo de l'espace (PNG, JPEG ou WebP) : nom publié et adresse ; null pour un autre logo. */
+export function plainLogo(demoId: string, url: string): { name: string; url: string } | null {
+  const m =
+    /^(https?:\/\/[^/]+\/storage\/v1\/object\/public\/)(?!published\/)(?:[^?#]+\/)([^/?#]+)\.(?:png|jpe?g|webp)$/i.exec(
+      url,
+    );
+  const name = m && `${demoId}/assets/logo-${m[2]}-c1.webp`;
+  return name ? { name, url: `${m[1]}published/${name}` } : null;
+}
+
+/** Nom publié d'une page HTML sans son titre ni ses descriptions d'origine (packages/core, plainPage). */
+export const plainPageUrl = (url: string) => url.replace(/\.html$/, '-c1.html');
+
 /** Nom de la même image avec la version précédente du rendu ; null pour une image sans masque. */
 export const olderMasked = (url: string) =>
   /-m3p?\.webp$/.test(url) ? url.replace(/-m3(p?)\.webp$/, '-m2$1.webp') : null;
@@ -60,6 +76,18 @@ export function bakeStepMasks<T extends ManifestStep>(step: T): T {
     out.beforeAfter = {
       ...step.beforeAfter,
       before: { ...step.beforeAfter.before, url: maskedUrl(step.beforeAfter.before.url) },
+    };
+  return out;
+}
+
+/** Étape publiée : images de `plain` (noms d'origine) sous leur nom à jour. */
+export function bakeStepPlain<T extends ManifestStep>(step: T, plain: ReadonlySet<string>): T {
+  const out = { ...step };
+  if (step.image && plain.has(step.image.url)) out.image = { ...step.image, url: plainUrl(step.image.url) };
+  if (step.beforeAfter && plain.has(step.beforeAfter.before.url))
+    out.beforeAfter = {
+      ...step.beforeAfter,
+      before: { ...step.beforeAfter.before, url: plainUrl(step.beforeAfter.before.url) },
     };
   return out;
 }

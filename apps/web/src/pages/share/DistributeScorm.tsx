@@ -5,7 +5,7 @@ import { SUPABASE_URL } from '../../lib/env';
 import { download } from '../export/exportData';
 import { clearScormJob, useScormJob } from './scormJobs';
 import type { PassCriterion, ScormOptions } from './scormPackage';
-import { formatSize, Segmented } from './distributeParts';
+import { DatasetNote, formatSize, Segmented } from './distributeParts';
 import type { DemoInfo, ScormSettings } from './distributeTypes';
 import { refusalText, refusalUnknown } from '../export/exportTicket';
 import { BusyButton } from '../../components/BusyButton';
@@ -174,6 +174,7 @@ export function ScormPanel({
         </div>
       )}
       <p className="muted dif-intro">{t('distribute.scorm.intro')}</p>
+      <DatasetNote manifest={info.manifest} text={t('distribute.scorm.dataset')} />
       <fieldset className="dif-fs" disabled={state?.status === 'running'}>
         <div className="dif-two">
           <div>

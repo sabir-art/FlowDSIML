@@ -6,6 +6,7 @@ import { check } from '../../lib/useAction';
 import { contrastRatio } from '../../lib/contrast';
 import { initials } from '../../lib/initials';
 import { ShownError } from '../../lib/errors';
+import { plainImage } from '../../lib/plainImage';
 import { useToast } from '../../components/Toast';
 import { MediaThumb } from '../../components/MediaThumb';
 import { MediaLibrary, type MediaFile } from '../../components/media/MediaLibrary';
@@ -88,8 +89,11 @@ export function CenterIdentityCard({
         const clean = sanitizeSvg(await file.text());
         if (!clean) throw new ShownError(t('center.logoSvg'));
         body = new Blob([clean], { type: 'image/svg+xml' });
-      }
-      const path = `${ws}/center-logo-${Math.random().toString(36).slice(2, 10)}.${ext}`;
+      } else
+        body = await plainImage(file).catch(() => {
+          throw new ShownError(t('center.logoUnreadable'));
+        });
+      const path = `${ws}/center-logo-${Math.random().toString(36).slice(2, 10)}.${body.type === 'image/webp' ? 'webp' : ext}`;
       check(await uploadLogoFile(path, body, body.type || file.type));
       const old = draft.logoPath;
       update({ logoPath: path, logoMedia: null });

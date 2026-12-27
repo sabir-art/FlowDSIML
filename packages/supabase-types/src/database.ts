@@ -872,6 +872,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      dataset_row_attempts: {
+        Row: {
+          calls: number;
+          client_key: string;
+          demo_id: string;
+          misses: number;
+          window_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          calls?: number;
+          client_key: string;
+          demo_id: string;
+          misses?: number;
+          window_start?: string;
+        };
+        Update: {
+          calls?: number;
+          client_key?: string;
+          demo_id?: string;
+          misses?: number;
+          window_start?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'dataset_row_attempts_demo_id_fkey';
+            columns: ['demo_id'];
+            isOneToOne: false;
+            referencedRelation: 'demos';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       demo_access: {
         Row: {
           ask_email: boolean;
@@ -1381,6 +1414,7 @@ export type Database = {
       demo_versions: {
         Row: {
           access_mode: string | null;
+          dataset_rows: Json | null;
           demo_id: string;
           id: string;
           manifest: NonNullable<Json>;
@@ -1393,6 +1427,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           access_mode?: string | null;
+          dataset_rows?: Json | null;
           demo_id: string;
           id?: string;
           manifest: NonNullable<Json>;
@@ -1404,6 +1439,7 @@ export type Database = {
         };
         Update: {
           access_mode?: string | null;
+          dataset_rows?: Json | null;
           demo_id?: string;
           id?: string;
           manifest?: NonNullable<Json>;
@@ -5203,6 +5239,10 @@ export type Database = {
       dashboard_home: { Args: { p_ws: string }; Returns: Json };
       dataset_cell_personal: { Args: { c: string }; Returns: boolean };
       dataset_ok: { Args: { binds: Json; cols: Json; rws: Json }; Returns: boolean };
+      dataset_row: {
+        Args: { p_demo: string; p_grant?: string; p_link?: string; p_value?: string };
+        Returns: Json;
+      };
       default_style_impact: { Args: { p_ws: string }; Returns: number };
       delete_my_account: {
         Args: { p_email: string; p_orphans?: Json; p_password?: string };
@@ -5239,6 +5279,13 @@ export type Database = {
         Returns: {
           demo_id: string;
           steps: number;
+          title: string;
+        }[];
+      };
+      demos_data_to_update: {
+        Args: { p_demo?: string; p_ws: string };
+        Returns: {
+          demo_id: string;
           title: string;
         }[];
       };

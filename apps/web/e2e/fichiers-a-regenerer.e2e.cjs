@@ -30,7 +30,7 @@ const ok = (c, l) => {
   const b = await chromium.launch();
   const errors = [];
   /** Une démo en ligne (version 2) et ses paquets : un par entrée de `paquets` (format, version de la démo). */
-  const ouvre = async (etape, paquets, role) => {
+  const ouvre = async (etape, paquets, role, variables = []) => {
     const s = seed();
     const t = s.tables;
     const base = t.demos[0];
@@ -49,7 +49,7 @@ const ok = (c, l) => {
         workspace_id: base.workspace_id,
         number: n,
         published_at: `2026-12-1${n}T10:00:00Z`,
-        manifest: { steps },
+        manifest: { steps, variables },
       });
     t.diffusions = paquets.map(([format, n], i) => ({
       id: `0b5c1f0e-0000-4000-8000-0000000000d${i}`,
@@ -174,6 +174,19 @@ const ok = (c, l) => {
       l.includes('À régénérer') && l.includes(MARCHE) && !l.includes('recadrées'),
       `masquage : « À régénérer » (${l})`,
     );
+    await p.context().close();
+  }
+
+  // ===== Contenu publié à mettre à jour : même pastille =====
+  {
+    const { p, f } = await ouvre({}, [['1.2', 2]], undefined, [
+      { key: 'inutile', label: 'Inutile', default: 'Valeur fictive' },
+    ]);
+    await f.getByRole('button', { name: 'et 1 fichier diffusé à régénérer' }).click();
+    await diffuser(p).waitFor();
+    await jusqua(async () => (await lignes(p)).length === 1);
+    const [l] = await lignes(p);
+    ok(l.includes('À régénérer') && l.includes(MARCHE), `données : « À régénérer » (${l})`);
     await p.context().close();
   }
 

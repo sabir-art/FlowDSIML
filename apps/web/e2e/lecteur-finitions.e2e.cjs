@@ -296,7 +296,8 @@ const manifest = (locale = 'fr') => ({
   }
 
   // ===== §1, §8 : page publique, sans titre de fin puis avec =====
-  const info = (endTitle) => ({
+  const info = (endTitle, prive = false) => ({
+    protected: prive,
     demoId: base.demoId,
     title: 'Créer une fiche usager',
     description: 'Démo fictive.',
@@ -334,6 +335,23 @@ const manifest = (locale = 'fr') => ({
       `§8 ${loc} : le bouton garde le libellé de l'appel à l'action`,
     );
     if (!endTitle) ok((await lang(p)) === 'fr', `§1 page publique ${loc} : <html lang="fr"> (D23)`);
+    await p.close();
+  }
+
+  // Accès protégé : pas de rubrique de fin, ni titre ni bouton ; l'appel à l'action reste en haut de la page
+  {
+    const p = await page('fr-FR');
+    await p.route('**/rest/v1/rpc/**', (r) =>
+      r.fulfill(json(r.request().url().endsWith('/public_page') ? info('', true) : null)),
+    );
+    await p.route('**/functions/v1/open-demo', (r) => r.fulfill(json({ status: 'password_required' })));
+    await p.goto(`${PLAYER}/#/p/${base.demoId}`);
+    await p.locator('.pp-cta').waitFor();
+    ok(
+      (await p.locator('.pp-action').count()) === 0 &&
+        !(await p.locator('body').innerText()).includes('Aller plus loin'),
+      'accès protégé : aucune rubrique de fin sur la page publique',
+    );
     await p.close();
   }
 

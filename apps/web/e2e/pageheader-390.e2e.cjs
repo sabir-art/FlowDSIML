@@ -271,6 +271,24 @@ const menuLook = (menu) =>
             path: `${SHOTS}/entete-plus-actions${sfx}.png`,
             clip: { x: 0, y: 0, width: 390, height: 300 },
           });
+        // Barre remesurée pendant que le menu est ouvert (polices, barre de défilement) : le menu est refait
+        await p.evaluate(() => (document.querySelector('.fd-page-header').style.width = '370px'));
+        await p.waitForTimeout(250);
+        const encore = await menuLook(menu);
+        const apres = await p.evaluate(() => ({
+          focus: !!document.activeElement?.closest('.fd-page-header__menu'),
+          ids: document.querySelectorAll('.fd-page-header__menu [id]').length,
+        }));
+        ok(
+          encore.listed.join('|') === look.listed.join('|') &&
+            encore.rows.length > 0 &&
+            encore.rows.every((r) => r.role === 'menuitem') &&
+            apres.focus &&
+            !apres.ids,
+          `${tag} : barre remesurée, menu ouvert : mêmes entrées, focus dedans (${encore.listed.join(' | ')} ; ${JSON.stringify(apres)})`,
+        );
+        await p.evaluate(() => (document.querySelector('.fd-page-header').style.width = ''));
+        await p.waitForTimeout(250);
         await p.keyboard.press('Escape');
         await p.waitForTimeout(200);
         ok(

@@ -34,6 +34,14 @@ describe('résumé des différences avec la version en ligne', () => {
     expect(publishDiff(live(), draft())).toEqual({ kind: 'same', at: '2026-12-03T09:00:00Z' });
   });
 
+  it('logo publié sous le nom de sa copie : rien de changé ; un autre logo : changé', () => {
+    const base = 'https://x.example/storage/v1/object/public';
+    const online = live({ theme: { logoUrl: `${base}/published/d/assets/logo-l1-c1.webp` } });
+    const as = (n: string) => draft({ theme: { logoUrl: `${base}/branding/w/${n}.jpg` } });
+    expect(publishDiff(online, as('l1')).kind).toBe('same');
+    expect(publishDiff(online, as('l2')).kind).toBe('changes');
+  });
+
   it('manifeste illisible : comparaison impossible', () => {
     expect(publishDiff({ manifest: { nope: true }, publishedAt: 'x' }, draft())).toEqual({ kind: 'error' });
   });

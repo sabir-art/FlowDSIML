@@ -516,9 +516,10 @@ async function install(page, state = seed()) {
     const u = new URL(route.request().url());
     try {
       const res = await route.fetch({ url: `${LOCAL_PLAYER}${u.pathname}${u.search}` });
-      return route.fulfill({ response: res });
+      // Attendue ici : la page peut se fermer entre les deux, et un rejet hors du « try » arrêterait tout le test
+      return await route.fulfill({ response: res });
     } catch {
-      return route.abort();
+      return route.abort().catch(() => {});
     }
   });
 
@@ -2420,6 +2421,14 @@ async function install(page, state = seed()) {
             // r108 : vignette choisie, comme le déclencheur demo_versions_cover
             ...(d.cover_path ? { cover: `assets/${d.cover_path.split('/')[2]}` } : {}),
             theme: { ...(d.settings.theme || {}) },
+            dataset: ((x) =>
+              x && {
+                columns: x.columns,
+                rows: x.rows,
+                bindings: x.bindings,
+                rowMode: x.row_mode,
+                linkColumn: x.link_column,
+              })((t.demo_datasets || []).find((x) => x.demo_id === d.id) || null),
             variables: t.variables.map((v) => ({ key: v.key, label: v.label, default: v.default_value })),
             chapters: [],
             forms: t.forms
@@ -2448,9 +2457,14 @@ async function install(page, state = seed()) {
               html: s.kind === 'html' && s.html_path ? htmlPub(s) : null,
               // Comme publish_demo : recadrage, et images ajoutées réduites à leur place et à leur
               // texte alternatif (elles sont incrustées par l'app, leur chemin n'est jamais publié)
-              ...(s.options?.crop || s.options?.fullPage?.path || visibleImages(s).length
+              ...(s.options?.crop || s.options?.fullPage?.path || visibleImages(s).length || s.options?.tab
                 ? {
                     options: {
+                      ...Object.fromEntries(
+                        ['tab', 'tabCaptured', 'showTabs'].flatMap((k) =>
+                          s.options?.[k] === undefined ? [] : [[k, s.options[k]]],
+                        ),
+                      ),
                       ...(s.options?.crop ? { crop: s.options.crop } : {}),
                       ...(s.options?.fullPage?.path
                         ? {
@@ -2472,6 +2486,28 @@ async function install(page, state = seed()) {
                   }
                 : {}),
               snapshotUrl: null,
+              // Comme publish_demo : vidéo et webcam enregistrée à part (fichiers du bucket videos)
+              ...(s.kind === 'video' && s.video_path
+                ? {
+                    video: {
+                      ...(({ frames: _i, webcam: _w, ...rest }) => rest)(s.video || {}),
+                      url: `assets/${s.id}-v.${s.video_path.split('.').pop()}`,
+                      durationMs: s.video_duration_ms,
+                      frames: Object.fromEntries(
+                        Object.entries(s.video?.frames || {}).map(([k, f]) => [k, frameName(s, f)]),
+                      ),
+                      webcam: s.webcam_path
+                        ? {
+                            show: true,
+                            pos: 'br',
+                            size: 'm',
+                            ...(s.video?.webcam || {}),
+                            url: `assets/${s.id}-w.webm`,
+                          }
+                        : null,
+                    },
+                  }
+                : {}),
               // L17 : comme publish_demo (capture « Avant », sans les sources)
               beforeAfter:
                 s.kind === 'before_after' && s.before_image_path
@@ -2508,11 +2544,14 @@ async function install(page, state = seed()) {
                 })),
             })),
           };
+          // Comme la base (demo_versions_zz_reduced) : variables utilisées seulement, bulle webcam affichée seulement ;
+          // la réponse garde le manifeste complet, c'est l'enregistrement qui est réduit
           t.demo_versions.push({
             id: versionId,
             demo_id: d.id,
             number,
-            manifest,
+            manifest: publishedDataset(quiet(cutVideos(reduced(manifest)))),
+            dataset_rows: manifest.dataset?.rows ?? null,
             published_by: state.user.id,
             published_at: new Date().toISOString(),
             access_mode: acc?.mode ?? 'link',
@@ -2539,6 +2578,28 @@ async function install(page, state = seed()) {
               ...steps
                 .filter((s) => s.image_path && s.options?.fullPage?.path)
                 .map((s) => ({ from: s.options.fullPage.path, to: `${d.id}/assets/${s.id}-p.webp` })),
+              ...steps
+                .filter((s) => s.kind === 'video' && s.video_path)
+                .flatMap((s) =>
+                  Object.values(s.video?.frames || {}).map((f) => ({
+                    from: f,
+                    to: `${d.id}/${frameName(s, f)}`,
+                  })),
+                ),
+              ...steps
+                .filter((s) => s.kind === 'video' && s.video_path)
+                .flatMap((s) =>
+                  [
+                    [s.video_path, 'v'],
+                    [s.webcam_path, 'w'],
+                  ]
+                    .filter(([from]) => from)
+                    .map(([from, x]) => ({
+                      from,
+                      to: `${d.id}/assets/${s.id}-${x}.${from.split('.').pop()}`,
+                      bucket: 'videos',
+                    })),
+                ),
               // A8 et Sandbox v2 : page HTML, et son enregistrement s'il est publié
               ...steps
                 .filter((s) => s.kind === 'html' && s.html_path)
@@ -2614,6 +2675,24 @@ async function install(page, state = seed()) {
               };
             })
             .filter((r) => r.crops || r.masks || r.videos.length);
+          return json(route, 200, rows);
+        }
+        // Comme la base (manifest_data_outdated) : démos en ligne dont le contenu publié est à mettre à jour
+        case 'demos_data_to_update': {
+          const rows = t.demos
+            .filter((d) => d.workspace_id === a.p_ws && (!a.p_demo || d.id === a.p_demo))
+            .filter((d) => d.status === 'published' && !d.deleted_at)
+            .filter((d) => {
+              const m = t.demo_versions.find((x) => x.id === d.current_version_id)?.manifest;
+              return (
+                !!m &&
+                (dataOutdated(m, t.steps) ||
+                  videosOutdated(m, t.steps) ||
+                  quietOutdated(m) ||
+                  datasetOutdated(m))
+              );
+            })
+            .map((d) => ({ demo_id: d.id, title: d.title }));
           return json(route, 200, rows);
         }
         case 'variable_usage': {
@@ -2715,8 +2794,18 @@ async function install(page, state = seed()) {
           v.manifest = {
             ...v.manifest,
             ...(cover && state.storage[`published/${d.id}/${cover}`] ? { cover } : {}),
-            steps: (v.manifest.steps || []).map((s) => bakeMasks(state, d.id, bakeCrop(state, d.id, s))),
+            steps: (v.manifest.steps || []).map((s) =>
+              [bakeCrop, bakeMasks, bakePlain, bakeVideos, bakePage].reduce((x, f) => f(state, d.id, x), s),
+            ),
           };
+          // Logo : sa copie réduite, si l'app l'a déposée (manifest_bake_logo)
+          const lg =
+            /^(https?:\/\/[^/]+\/storage\/v1\/object\/public\/)(?!published\/)(?:[^?#]+\/)([^/?#]+)\.\w+$/.exec(
+              v.manifest.theme?.logoUrl || '',
+            );
+          const copie = lg && `published/${d.id}/assets/logo-${lg[2]}-c1.webp`;
+          if (copie && state.storage[copie])
+            v.manifest = { ...v.manifest, theme: { ...v.manifest.theme, logoUrl: lg[1] + copie } };
           d.status = 'published';
           d.current_version_id = v.id;
           return json(route, 200, null);
@@ -3719,7 +3808,34 @@ async function install(page, state = seed()) {
         }
         case 'resolve_share_link': {
           const l = t.share_links.find((x) => x.token === a.p_token && x.is_active);
-          return json(route, 200, l ? { demoId: l.demo_id, linkId: l.id, variables: l.variables } : null);
+          return json(
+            route,
+            200,
+            l
+              ? { demoId: l.demo_id, linkId: l.id, variables: l.variables, datasetRow: l.dataset_row ?? null }
+              : null,
+          );
+        }
+        // Comme la base : la ligne choisie pour le lien, sinon celle de la valeur, sinon null sans dire pourquoi
+        case 'dataset_row': {
+          (state.datasetCalls ||= []).push(a);
+          const v = t.demo_versions.find(
+            (x) => x.id === t.demos.find((d) => d.id === a.p_demo)?.current_version_id,
+          );
+          const ds = v?.manifest.dataset;
+          if (!ds || !v.dataset_rows) return json(route, 200, null);
+          const l = t.share_links.find((x) => x.token === a.p_link && x.is_active);
+          const c = ds.columns.indexOf(ds.linkColumn);
+          const norm = (x) => (x || '').trim().toLowerCase();
+          const choisie = v.dataset_rows[l?.dataset_row ?? -1];
+          if (choisie) return json(route, 200, choisie);
+          // Débit : après 20 valeurs inconnues, plus aucune ligne par valeur
+          const essais = (state.datasetMisses ||= {});
+          if (ds.rowMode !== 'link' || !norm(a.p_value) || (essais[a.p_demo] || 0) >= 20)
+            return json(route, 200, null);
+          const ligne = v.dataset_rows.find((r) => norm(r[c]) === norm(a.p_value)) ?? null;
+          if (!ligne) essais[a.p_demo] = (essais[a.p_demo] || 0) + 1;
+          return json(route, 200, ligne);
         }
         default:
           return json(route, 200, null);
@@ -5077,6 +5193,174 @@ function consoleRpc(state, fn, a, route, json) {
 module.exports = { install, seed, HOST, PUBLIC_PLAYER };
 
 /** Images masquées d'une étape sous leur nom à jour, si la copie est publiée (règle de manifest_bake_masks). */
+/** Clés de variables citées par le manifeste (private.manifest_variable_keys). */
+function variableKeys(m) {
+  const { variables: _v, ...rest } = m;
+  const keys = new Set(
+    [...JSON.stringify(rest).matchAll(/\{\{[^a-zA-Z0-9_{}|]*([a-z][a-z0-9_]{0,39})/g)].map((x) => x[1]),
+  );
+  const walk = (o) => {
+    if (!o || typeof o !== 'object') return;
+    if (o.source === 'var') keys.add(o.key);
+    Object.values(o).forEach(walk);
+  };
+  walk(m.steps);
+  for (const b of m.dataset?.bindings || []) keys.add(b.key);
+  return keys;
+}
+/** private.manifest_reduced. */
+function reduced(m) {
+  const keys = variableKeys(m);
+  return {
+    ...m,
+    variables: (m.variables || []).filter((v) => keys.has(v.key)),
+    steps: (m.steps || []).map((s) =>
+      s.video?.webcam?.show === false ? { ...s, video: { ...s.video, webcam: null } } : s,
+    ),
+  };
+}
+/** private.manifest_data_outdated. */
+function dataOutdated(m, steps) {
+  const keys = variableKeys(m);
+  return (
+    (m.variables || []).some((v) => v.default && !keys.has(v.key)) ||
+    (m.steps || []).some((st) => {
+      const s = steps.find((x) => x.id === st.id);
+      return (
+        st.video?.webcam?.show === false ||
+        (s?.element_meta?.imported === true &&
+          !!st.image &&
+          !/-(c1|r|m\d+)\.webp$/.test(st.image.url) &&
+          !st.blurs?.length &&
+          !(s.options?.images || []).some((i) => !i.hidden))
+      );
+    })
+  );
+}
+const md5 = (x) => require('crypto').createHash('md5').update(x).digest('hex');
+/** Image d'une pause, nommée comme publish_demo. */
+const frameName = (s, f) => `assets/${s.id}-f-${md5(f)}.webp`;
+/** private.manifest_cut_videos : fin réelle des coupes, sans les pauses, sous-titres et images qui y sont. */
+function cutVideos(m) {
+  const step = (s) => {
+    if (!s.video?.cuts?.length) return s;
+    const cuts = s.video.cuts.map((c) => ({ from: c.from, to: c.end ?? c.to }));
+    const pauses = (s.video.pauses || []).filter((p) => !cuts.some((c) => p.t >= c.from && p.t < c.to));
+    return {
+      ...s,
+      video: {
+        ...s.video,
+        cuts,
+        pauses,
+        captions: (s.video.captions || []).filter((x) => !cuts.some((c) => x.from >= c.from && x.to <= c.to)),
+        frames: Object.fromEntries(
+          Object.entries(s.video.frames || {}).filter(([k]) => pauses.some((p) => p.id === k)),
+        ),
+      },
+    };
+  };
+  return { ...m, steps: (m.steps || []).map(step) };
+}
+/** private.manifest_videos_outdated. */
+const videosOutdated = (m, steps) =>
+  (m.steps || []).some(
+    (st) =>
+      !!st.video?.url &&
+      !/-c1(-[0-9a-f]{12})?\.(webm|mp4)$/.test(st.video.url) &&
+      (!!st.video.cuts?.length || steps.find((x) => x.id === st.id)?.element_meta?.imported === true),
+  );
+/** private.manifest_bake_videos : vidéo et webcam sous leur nom à jour. */
+function bakeVideos(state, demoId, s) {
+  if (!s.video) return s;
+  const list = (s.video.cuts || []).map((c) => `${c.from}-${c.to}`).join(',');
+  const hash = (x) => `-${require('crypto').createHash('sha256').update(x).digest('hex').slice(0, 12)}`;
+  // Règle de coupe en cours, sinon la précédente (private.video_published_name)
+  const nom = (url) =>
+    (list ? [hash(`r2:${list}`), hash(list)] : [''])
+      .map((h) => url.replace(/\.(webm|mp4)$/, `-c1${h}.$1`))
+      .find((n) => state.storage[`published/${demoId}/${n}`]) ?? url;
+  const cam = s.video.webcam;
+  return {
+    ...s,
+    video: { ...s.video, url: nom(s.video.url), ...(cam ? { webcam: { ...cam, url: nom(cam.url) } } : {}) },
+  };
+}
+/** private.manifest_bake_pages. */
+function bakePage(state, demoId, s) {
+  const url = s.html?.url?.replace(/\.html$/, '-c1.html');
+  return url && state.storage[`published/${demoId}/${url}`] ? { ...s, html: { ...s.html, url } } : s;
+}
+/** private.dataset_published : ce que tout visiteur voit du jeu de données. */
+function publishedDataset(m) {
+  const ds = m.dataset;
+  if (!ds || ds.remote) return m;
+  const vues = new Set(
+    ds.bindings
+      .filter((b) => b.kind === 'chart')
+      .flatMap((b) => [
+        b.column,
+        ds.linkColumn && ds.linkColumn !== b.column ? ds.linkColumn : ds.columns.find((c) => c !== b.column),
+      ]),
+  );
+  const rows = ds.rows
+    .map((r, i) =>
+      i === 0 && ds.rowMode !== 'link'
+        ? r
+        : vues.size
+          ? r.map((x, j) => (vues.has(ds.columns[j]) ? x : ''))
+          : null,
+    )
+    .filter(Boolean);
+  return { ...m, dataset: { ...ds, remote: true, rows } };
+}
+const datasetOutdated = (m) =>
+  JSON.stringify(publishedDataset(m).dataset?.rows) !== JSON.stringify(m.dataset?.rows);
+/** Démo en ligne dont le manifeste porte encore l'un des champs que `quiet` retire. */
+const quietOutdated = (m) => {
+  const q = quiet(m);
+  return (
+    JSON.stringify([q.steps, q.allowedEmbedOrigins]) !==
+    JSON.stringify([m.steps || [], m.allowedEmbedOrigins || []])
+  );
+};
+/** private.manifest_quiet : onglets jamais montrés, titre d'origine d'une page, sites autorisés en empreintes. */
+function quiet(m) {
+  const steps = (m.steps || []).map((s, i, all) => {
+    const out = { ...s };
+    if (s.options) {
+      const { tabCaptured: _c, ...options } = s.options;
+      const vu = all
+        .slice(i)
+        .some((x) => x.kind === 'image' && x.options?.tab && x.options.showTabs !== false);
+      out.options = options.tab && !vu ? { ...options, tab: { ...options.tab, title: '' } } : options;
+    }
+    if (s.html && 'title' in s.html) out.html = { ...s.html, title: '' };
+    return out;
+  });
+  const cle = (site) => {
+    const h = site
+      .trim()
+      .replace(/^[a-z][a-z0-9+.-]*:\/\//i, '')
+      .replace(/[:/?#].*$/, '')
+      .toLowerCase();
+    return !site.startsWith('sha256:') && /^(\*\.)?[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(h)
+      ? `sha256:${require('crypto').createHash('sha256').update(`${m.demoId}|${h}`).digest('hex')}`
+      : site;
+  };
+  return { ...m, steps, allowedEmbedOrigins: (m.allowedEmbedOrigins || []).map(cle) };
+}
+/** private.manifest_bake_plain. */
+function bakePlain(state, demoId, s) {
+  const has = (url) => !!state.storage[`published/${demoId}/${url}`];
+  const out = { ...s };
+  const image = !s.blurs?.length && s.image?.url.replace(/(-c\d+)?\.webp$/, '-c1.webp');
+  if (image && has(image)) out.image = { ...s.image, url: image };
+  const before =
+    !s.beforeAfter?.beforeBlurs?.length && s.beforeAfter?.before?.url.replace(/(-c\d+)?\.webp$/, '-c1.webp');
+  if (before && has(before))
+    out.beforeAfter = { ...s.beforeAfter, before: { ...s.beforeAfter.before, url: before } };
+  return out;
+}
 function bakeMasks(state, demoId, s) {
   const has = (url) => !!state.storage[`published/${demoId}/${url}`];
   const out = { ...s };

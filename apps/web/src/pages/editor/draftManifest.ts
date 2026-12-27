@@ -18,6 +18,7 @@ import {
   freeSpotlightOf,
 } from './types';
 import { asVideo } from './video/videoModel';
+import { playedCuts } from './video/cutEnds';
 import { guideStepsOf } from './html/sandboxGuide';
 import { questionErrors } from './quizValidation';
 
@@ -128,7 +129,7 @@ export function buildDraftManifest(ed: DemoEditor, workspaceName = ''): Manifest
               return {
                 url: ed.imageUrls[s.video_path] ?? '',
                 durationMs: s.video_duration_ms,
-                cuts: v.cuts,
+                cuts: playedCuts(s),
                 pauses: v.pauses,
                 captions: v.captions,
                 captionsDefault: v.captionsDefault || v.hasVoice,

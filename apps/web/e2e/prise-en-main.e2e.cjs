@@ -95,7 +95,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   const next = card.locator('.onb-next');
   ok(
     /Prochaine étape/i.test(await next.innerText()) &&
-      /Flouter les données sensibles/.test(await next.innerText()),
+      /Masquer les données sensibles/.test(await next.innerText()),
     'carte « Prochaine étape » : flouter',
   );
   ok(
@@ -159,7 +159,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   );
   // « Voir comment » : visite guidée du floutage
   await next.getByRole('button', { name: 'Voir comment' }).click();
-  const how = page.getByRole('dialog', { name: 'Flouter les données' });
+  const how = page.getByRole('dialog', { name: 'Masquer les données' });
   await how.waitFor();
   ok(true, '« Voir comment » : visite guidée du floutage');
   await page.keyboard.press('Escape');
@@ -188,8 +188,8 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     await page.screenshot({ path: `${SHOTS}/l26-02-aide-parcours${sfx}.png` });
   }
   // Visite terminée (dernière étape vue, relayée par le lecteur)
-  await ac.getByRole('button', { name: /Commencer : Flouter les données/ }).click();
-  const tour = page.getByRole('dialog', { name: 'Flouter les données' });
+  await ac.getByRole('button', { name: /Commencer : Masquer les données/ }).click();
+  const tour = page.getByRole('dialog', { name: 'Masquer les données' });
   await tour.waitFor();
   await ac.locator('li.done').nth(1).waitFor({ timeout: 5000 });
   ok(

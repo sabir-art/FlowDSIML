@@ -173,6 +173,23 @@ export function resolveLink(token: string) {
   } | null>('resolve_share_link', { p_token: token });
 }
 
+/** Au-delà, la démo s'ouvre avec les valeurs de la capture. */
+const ROW_TIMEOUT_MS = 6000;
+
+/** Ligne du jeu de données de ce visiteur ; null si aucune, si la démo est protégée ou si le serveur ne répond pas. */
+export function datasetRowOf(demoId: string, value: string | undefined, link: string | null) {
+  const row = rpc<string[] | null>('dataset_row', {
+    p_demo: demoId,
+    p_value: value?.slice(0, 200) ?? null,
+    p_link: link,
+    p_grant: readGrant(demoId),
+  }).then(
+    (r) => (Array.isArray(r) ? r.map(String) : null),
+    () => null,
+  );
+  return Promise.race([row, new Promise<null>((done) => setTimeout(() => done(null), ROW_TIMEOUT_MS))]);
+}
+
 /** L13 : reprise « Bon retour » (lien personnalisé valide sur une démo publiée) ; {} sinon. */
 export interface ResumeInfo {
   firstName?: string;
@@ -479,6 +496,8 @@ export interface PublicPageInfo {
   cta: { label: string; url: string } | null;
   endTitle: string;
   endBody: string;
+  /** Accès protégé : la page n'a pas de rubrique de fin. */
+  protected?: boolean;
   style: 'demo' | 'light' | 'dark';
   indexable: boolean;
   steps: number;

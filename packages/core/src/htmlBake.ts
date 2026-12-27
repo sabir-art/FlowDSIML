@@ -5,7 +5,8 @@ import { TRANSPARENT_GIF, neutralText, neutralizeText, type HtmlOp } from './htm
  * l'affichage. Les opérations restent dans le manifeste (le lecteur les rejoue : flou visible, texte et variables) ;
  * elles retrouvent leurs éléments, car aucun n'est retiré ni déplacé : il est vidé sur place.
  *
- * Sections : 1. contenus masqués ou remplacés · 2. images · 3. éléments · 4. page · 5. valeurs d'origine.
+ * Sections : 1. contenus masqués ou remplacés · 2. images · 3. éléments · 4. page · 5. valeurs d'origine ·
+ * 6. titre et descriptions.
  */
 
 // ───────────────────────── 1. Contenus masqués ou remplacés ─────────────────────────
@@ -285,4 +286,33 @@ export async function heldPages(pages: readonly DemoPage[]): Promise<Map<string,
     if (v !== null) held.set(p.id, from.get(v) ?? null);
   }
   return held;
+}
+
+// ───────────────────────── 6. Titre et descriptions ─────────────────────────
+
+/** Balises utiles au rendu : encodage, largeur, couleurs du navigateur. */
+const KEPT_META = ':is([charset], [name="viewport" i], [name="color-scheme" i])';
+
+/**
+ * Fichier publié sans ce que la page d'origine dit d'elle-même et que le visiteur ne voit pas : titre de l'onglet, balises
+ * de description, commentaires. Le nœud `<title>` reste, vide. Une page qui n'en a pas est rendue telle quelle.
+ */
+export function plainPage(html: string): string {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const titles = [...doc.querySelectorAll('title')].filter(
+    (t) => t.namespaceURI === doc.documentElement.namespaceURI && t.textContent,
+  );
+  const metas = [...doc.querySelectorAll(`meta:not(${KEPT_META})`)];
+  const notes: Comment[] = [];
+  const walker = doc.createTreeWalker(doc, 128 /* NodeFilter.SHOW_COMMENT */);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) notes.push(n as Comment);
+  if (!titles.length && !metas.length && !notes.length) return html;
+  for (const t of titles) t.textContent = '';
+  // Vidées et non retirées dans le corps : les sélecteurs de l'auteur comptent les éléments
+  for (const m of metas) {
+    if (m.closest('head')) m.remove();
+    else for (const a of [...m.attributes]) m.removeAttribute(a.name);
+  }
+  for (const n of notes) n.remove();
+  return `${doc.doctype ? '<!doctype html>' : ''}${doc.documentElement.outerHTML}`;
 }

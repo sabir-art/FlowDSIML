@@ -221,6 +221,9 @@ jobs:
       - name: Fichiers diffusés à régénérer après une republication, clair et sombre
         if: ${{ !cancelled() && matrix.shard == 11 }}
         run: cd apps/web && node e2e/fichiers-a-regenerer.e2e.cjs && THEME=dark node e2e/fichiers-a-regenerer.e2e.cjs
+      - name: Coupes d’une vidéo, retirées du fichier publié et montrées dans l’éditeur, clair et sombre
+        if: ${{ !cancelled() && matrix.shard == 11 }}
+        run: cd apps/web && node e2e/coupes-publiees.e2e.cjs && THEME=dark node e2e/coupes-publiees.e2e.cjs
       - name: 'Défilement : page entière à vérifier ; vidéos à vérifier par l’équipe'
         if: ${{ !cancelled() && matrix.shard == 11 }}
         run: cd apps/web && node e2e/defilement-video-a-verifier.e2e.cjs
@@ -413,6 +416,9 @@ jobs:
       - name: 'Étape « Fenêtre » image + texte (éditeur, lecteur, Échap, 390 px) EXT-02 §6.1'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/fenetre.e2e.cjs
+      - name: 'Zone de masque très basse : une poignée par côté'
+        if: ${{ !cancelled() && matrix.shard == 4 }}
+        run: cd apps/web && node e2e/poignees-zone-basse.e2e.cjs
       - name: 'Flou stylé : forme, intensité, teinte, rendu incrusté (EXT-02 §6.2)'
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/flou-style.e2e.cjs
@@ -630,6 +636,12 @@ jobs:
       - name: 'Publication : masques incrustés, tous réglages et toutes tailles'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/masques-publies.e2e.cjs
+      - name: 'Publication : images, webcam et variables réduites à ce que la démo montre'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        run: cd apps/web && node e2e/publication-reduite.e2e.cjs
+      - name: 'Publication : jeu de données réduit à ce que tout visiteur voit'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        run: cd apps/web && node e2e/jeu-de-donnees-publie.e2e.cjs
       - name: 'Publication : texte illisible sous un masque, aperçu identique à l’image publiée'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: cd apps/web && node e2e/masques-texte.e2e.cjs && CORPS=1.3 node e2e/masques-texte.e2e.cjs

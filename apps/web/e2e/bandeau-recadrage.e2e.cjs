@@ -156,6 +156,29 @@ function oldPublication(
     await page.context().close();
   }
 
+  // Contenu publié à mettre à jour, avec puis sans le droit de publier
+  for (const [role, phrase, boutons] of [
+    ['owner', 'Republiez la démo pour mettre à jour son contenu publié.', 2],
+    ['viewer', 'Demandez à une personne qui peut publier de republier la démo.', 0],
+  ]) {
+    const st = seed();
+    oldPublication(st, [{ options: {} }]);
+    st.tables.demo_versions.at(-1).manifest.variables = [
+      { key: 'inutile', label: 'Inutile', default: 'Valeur fictive' },
+    ];
+    st.tables.members[0].role = role;
+    page = await open(st);
+    await banner(page).waitFor();
+    ok(
+      (await banner(page).locator('.publish-crop__title').innerText()) ===
+        'Données publiées à mettre à jour' &&
+        (await banner(page).locator('.publish-crop__body').innerText()) === phrase &&
+        (await banner(page).getByRole('button').count()) === boutons,
+      `« Données publiées à mettre à jour » (${role})`,
+    );
+    await page.context().close();
+  }
+
   // 5. Lecteur : bandeau sans boutons, autre phrase
   const viewer = seed();
   oldPublication(viewer);

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { packageJs } from '@flowdsiml/exports/scorm';
 import { parseManifest } from '@flowdsiml/manifest';
 
 vi.mock('../../lib/supabase', () => ({ supabase: {} }));
@@ -53,6 +54,54 @@ describe('archive hors ligne', () => {
     expect(off.steps.every((s) => s.gateFormId === null)).toBe(true);
     // Le manifeste d'origine n'est pas modifié
     expect(m.steps[0]!.gateFormId).toBe('f1');
+  });
+
+  it('jeu de données publié avec toutes ses lignes : le paquet n’en garde que ce que tout visiteur voit', () => {
+    const m = manifest([step('a')], {
+      dataset: {
+        columns: ['equipe', 'contact'],
+        rows: [
+          ['Nord', 'alice@nord.example'],
+          ['Sud', 'bob@sud.example'],
+        ],
+        bindings: [{ column: 'equipe', kind: 'variable', key: 'equipe' }],
+        rowMode: 'link',
+        linkColumn: 'equipe',
+      },
+    });
+    for (const x of [
+      offlinePackageJs(stripForOffline(m)),
+      packageJs(m, { version: '1.2', pass: { kind: 'steps' }, stats: false }, ''),
+    ])
+      expect(x).not.toMatch(/Nord|Sud|@/);
+  });
+
+  it('page HTML publiée avant l’application des masquages : ni valeur d’avant, ni enregistrement vivant', () => {
+    const page = (id: string, op: string) =>
+      step(id, {
+        kind: 'html',
+        html: {
+          url: 'assets/p.html',
+          title: 'Titre d’origine',
+          ops: [{ id: 'o', op, sel: '#nom', scope: 'step', value: 'Nouveau', before: 'Valeur d’avant' }],
+          live: { url: 'assets/vivant.json' },
+        },
+      });
+    const m = manifest([page('a', 'text'), page('b', 'link')]);
+    const js = [
+      offlinePackageJs(stripForOffline(m)),
+      packageJs(m, { version: '2004', pass: { kind: 'steps' }, stats: false }, ''),
+    ];
+    for (const x of js) {
+      expect(x).not.toMatch(/Valeur d’avant|Titre d’origine/);
+      const [a, b] = JSON.parse(x.slice('window.TUTOCLICK_PACKAGE = '.length).replace(/;\n$/, '')).manifest
+        .steps;
+      expect([a.html.live, b.html.live.url, a.html.ops[0].value]).toEqual([
+        null,
+        'assets/vivant.json',
+        'Nouveau',
+      ]);
+    }
   });
 
   it('configuration du lecteur : ni LMS ni suivi, et aucune balise fermante injectable', () => {

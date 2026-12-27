@@ -4806,6 +4806,59 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : retirer le flou d'adoucissement de la vidéo plutôt que toucher au seuil ; pour la durée du test,
   une capture d'écran n'est lue que sur la zone au plus juste (24 caractères), la plus exposée.
 
+## Zone de masque très basse : poignées (26/12, P3 de l'UX)
+
+- Sous 12 px affichés, une poignée par côté, au milieu et hors de la zone ; contre le bord de la capture, juste à l'intérieur. Requête de
+  conteneur en CSS : la zone n'a pas besoin de connaître sa taille à l'écran.
+- Décidé seul : ces deux poignées règlent la largeur et la hauteur, sinon une zone basse ne pourrait plus être agrandie à la souris. Le point
+  saisi ne fait plus sauter la zone, quelle que soit la poignée.
+- Test : `poignees-zone-basse.e2e.cjs`.
+
+## Vocabulaire du masquage dans l'app (26/12, décision de l'UX)
+
+- Le geste général est « masquer » ; les effets sont Flou, Pixels, Aplat ; l'outil s'appelle « Masquer des zones ». L'éditeur HTML garde
+  « Flouter » et « Masquer », deux gestes distincts. Règle : `docs/ux/microcopy.md`. Gardée par `vocabulaire-masquer.test.ts`.
+- Décidé seul : la visite « Masquer les données » est refaite (captures et textes), et `docs/ux/aide/help-tours.json`, sa source, suit.
+- Pas touché : les textes légaux (accord du propriétaire) et les noms techniques (`blur`, fichiers et adresses d'aide `flouter-donnees`).
+
+## Publication réduite à ce que la démo montre (26/12, décision du chef)
+
+- Images : à l'import et à la publication, un fichier qui contient autre chose que son image est redessiné ; sinon il est copié tel quel,
+  sans perte (`isImageOnly`, `lib/plainImage.ts`). Nom publié à jour (`…-c1.webp`), comme pour les masques : republier corrige. Le logo
+  d'une démo, déposé avant, a aussi sa copie réduite, à côté de ses images.
+- Webcam masquée et variables non utilisées : absentes de la version gardée et du fichier en ligne (déclencheur `demo_versions_zz_reduced`).
+- Page publique d'une démo à accès protégé : pas de rubrique de fin. Le bouton d'appel à l'action de l'en-tête, réglé pour cette page, reste.
+- Coupes : aide dans le panneau et ligne non bloquante dans Publier, textes de l'UX. Un lien « Étape n » par vidéo quand il y en a plusieurs.
+- « Données à mettre à jour » : fonction à part, `demos_data_to_update`, car le type de retour de `demos_to_review` ne peut pas changer (les
+  migrations sont rejouées deux fois). Aucune démo en ligne réécrite.
+- Décidé seul : dans l'éditeur, avec un recadrage ou un masquage à republier, le bandeau garde le texte de cette raison (une republication
+  règle tout). Nom accessible « Supprimer la coupe de … à … » : il ne contenait pas le texte visible du bouton (axe).
+- Tests : `publication-reduite.e2e.cjs`, `coupes-publiees.e2e.cjs`, `manifeste_reduit.test.sql`.
+
+## Vidéos publiées : coupes retirées du fichier (26/12, décision du chef)
+
+- Sans réencodage, sur place : ce qui part est remplacé par un bloc vide de même taille (`packages/core/src/videoFile.ts`). La chronologie ne
+  bouge pas : pauses, sous-titres, webcam et voix restent calés.
+- Vidéo enregistrée : une coupe va jusqu'à l'image complète suivante, et l'image juste avant la coupe part aussi. La fin réelle (`end`) est notée
+  dans l'étape avant `publish_demo` ; l'éditeur la calcule de son côté pour la montrer (`video/cutEnds.ts`).
+- Sous-titres, pauses et images de pause situés dans une coupe : absents de la démo publiée. Un sous-titre à cheval sur le bord reste.
+- Nom publié : `-c1`, suivi d'une empreinte des coupes, calculée de la même façon par l'app et par la base.
+- Vidéo ou voix importée (MP4, WebM, MP3, M4A, WAV) : réduite à son image et à son son à l'import ; les vidéos le sont aussi à la publication.
+- Décidé seul : une vidéo WebM importée est traitée comme un MP4 importé (coupes sautées à la lecture), car un logiciel peut ranger une image
+  à l'avance ; texte « la vidéo s'arrête à … » quand il n'y a plus d'image complète après la coupe (à valider par l'UX).
+- Tests : `videoFile.test.ts` (avec une piste de position fictive), `videos_publiees.test.sql`, `coupes-publiees.e2e.cjs`.
+
+## Publication : ce que le visiteur ne voit pas (26/12, décision du chef)
+
+- Page HTML : le titre de l'onglet, les balises de description et les commentaires de la page d'origine ne sont plus dans le fichier publié
+  (`plainPage`, `packages/core`), ni son titre dans la démo. Le cadre du lecteur porte le nom de l'étape. L'enregistrement vivant (D16) garde
+  ce dont ses scripts se servent.
+- Onglets de capture : l'onglet d'origine n'est plus publié ; un titre jamais montré est vidé, son numéro reste.
+- Sites autorisés à intégrer une démo : publiés en empreintes, propres à chaque démo (`private.embed_site_key`, `embedAllowed`). Une démo déjà
+  en ligne garde l'ancienne forme, que le lecteur lit toujours. Contrôle côté navigateur, comme avant.
+- « Données à mettre à jour » signale les démos en ligne dont le manifeste porte encore l'un de ces champs, et elles seules (décision du chef).
+- Tests : `publication_sobre.test.sql`, `publication-reduite.e2e.cjs` (démo intégrée sur trois sites fictifs), `logic.test.ts`.
+
 ## Extension 0.4.22 : un seul mot, « masquer » (26/12, lot du chef, textes de l'UX)
 
 - Textes affichés de la vérification des captures d'écran et de deux aides : « flouter » devient « masquer »,
@@ -4814,6 +4867,20 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Tests alignés sur les nouveaux textes (libellés attendus seulement), fiche de vérification mise à jour.
 - Banc hors CI `e2e/banc/direct-vrais-sites.cjs` : « Masquer en direct » mesuré sur huit pages publiques
   (chiffres dans `docs/tech/extension-vrais-sites.md`).
+
+## Jeu de données : la publication ne garde que ce que tout visiteur voit (26/12, n° 5 du chef)
+
+- Migration `20261226220000_jeu_de_donnees_prive.sql`. Le manifeste publié garde les colonnes des graphiques et de leurs
+  libellés pour toutes les lignes, la première ligne en mode « première ligne », et aucune en mode « selon le lien ».
+- Les lignes complètes de la version restent en base (`demo_versions.dataset_rows`). Le lecteur demande la sienne à
+  `dataset_row` : même accès que la démo, réponse vide identique quelle qu'en soit la raison, débit limité par visiteur et
+  par démo (20 valeurs inconnues, 1 000 demandes sur 10 minutes). Un lien personnalisé n'entre pas dans ce débit : son jeton ne
+  se devine pas, et une classe entière peut l'ouvrir derrière la même adresse.
+- Une ligne choisie pour un lien personnalisé vaut aussi en mode « première ligne », comme avant.
+- Sans réponse du serveur en 6 secondes, la démo s'ouvre avec les valeurs de la capture.
+- SCORM et hors ligne : mêmes lignes réduites, y compris pour une démo publiée avant ; la fenêtre Diffuser le dit (textes de l'UX).
+- « Données à mettre à jour » signale aussi les démos en ligne qui portent encore des lignes de trop.
+- Tests : `jeu_de_donnees_prive.test.sql`, `jeu-de-donnees-publie.e2e.cjs`, `dataset.test.ts`, `logic.test.ts`, `offlinePackage.test.ts`.
 
 ## Extension 0.4.23 : une image clé toutes les 2 s dans les vidéos (26/12, lot du chef)
 
@@ -4840,6 +4907,15 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   (`webmKeyframes`, `lib/webmJoin.ts`) ; les images du faux flux d'onglet déplacées dans `lib/fakeTab.ts` pour que
   le banc puisse les redessiner ; le réglage de test `keyframeMs` (construction WXT_E2E seulement).
 - Limites : faux flux d'onglet, deux contenus de synthèse, un essai par cas ; VP8 (repli) non mesuré.
+
+## Orbe : la carte graphique se libère après l'affichage (27/12, demande du chef)
+
+- `ia-statut-lent` a dépassé 100 ms deux fois en CI (178 et 198 ms, contre 9 à 14 ms d'habitude) pour l'envoi d'un message à l'agent.
+- Profil : à l'envoi, l'orbe d'accueil libérait son contexte WebGL avant l'affichage de l'état « en cours ». L'appel peut attendre le
+  processus graphique, occupé par la dernière image. L'orbe est désormais arrêtée et retirée tout de suite, son contexte est libéré
+  après l'affichage, ou avant d'ouvrir le suivant (toujours un seul contexte vivant).
+- Mesure, processeur bridé ×4, 12 envois : médiane de 92 à 67 ms. Les 198 ms de la CI n'ont pas été reproduites ; le test reste à 100 ms.
+- Reste, après l'affichage : la création du moteur de l'orbe suivante bloque la page 0,3 à 0,6 s sans carte graphique (dette).
 
 ## Extension 0.4.24 : le popup tient dans la fenêtre au zoom de Chrome (26/12, spec UX `extension-popup-zoom.md`)
 
@@ -4873,3 +4949,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Banc du débit vidéo, ordre des clusters (décision du chef, 27/12) : l'écart entre deux clusters peut être nul
   (« ≥ 0 », la règle du format WebM : les temps ne décroissent jamais), et l'ordre est vérifié image par image.
   L'ancien « > 0 » rougissait sur une machine saturée sans que rien soit inversé.
+
+## Éditeur : l'étape choisie pendant une écriture le reste (27/12, main rouge)
+
+- Après un déplacement ou une suppression, la sélection était posée à la réponse du serveur et écrasait un choix fait entre-temps.
+  Elle est posée dès que la liste change à l'écran (menu, clavier, questions du quiz). Suppression : une autre étape choisie pendant
+  l'attente reste choisie, à son nouveau rang.
+- Test : `annuler-etapes.e2e.cjs`, déplacement et suppression avec un serveur lent.
