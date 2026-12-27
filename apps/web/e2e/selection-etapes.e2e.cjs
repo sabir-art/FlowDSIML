@@ -232,6 +232,16 @@ const errors = [];
 
   // ===== Supprimer, jamais publiée =====
   await ligne(4).click();
+  // Machine chargée : l'image demandée passe avant que React ait redessiné la liste
+  await p.evaluate(() => {
+    const vraie = window.requestAnimationFrame;
+    let reste = 8;
+    window.requestAnimationFrame = (f) => {
+      if (reste-- > 0) return (queueMicrotask(() => f(performance.now())), 0);
+      window.requestAnimationFrame = vraie;
+      return vraie.call(window, f);
+    };
+  });
   await bouton('Supprimer les 3 étapes').click();
   await vaut(ordre, '1 3 6 7 fin', 'trois étapes non voisines supprimées');
   await toast('3 étapes supprimées.').waitFor();
