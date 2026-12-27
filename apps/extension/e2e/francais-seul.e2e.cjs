@@ -32,6 +32,9 @@ const flat = (s) => (s ?? '').replace(/[\s  ]+/g, ' ').trim();
 
   // Popup (formulaire de connexion)
   await page.goto(`chrome-extension://${extId}/popup.html`);
+  // 0.4.25 : le formulaire est replié derrière « Utiliser une autre adresse e‑mail »
+  await page.waitForSelector('#login:not([hidden])');
+  await page.click('#login-other');
   await page.waitForSelector('#email');
   const nav = await page.evaluate(() => navigator.language);
   ok(/^en/i.test(nav), `navigateur réglé en anglais (navigator.language = ${nav})`);
@@ -71,6 +74,10 @@ const flat = (s) => (s ?? '').replace(/[\s  ]+/g, ' ').trim();
   const site = await ctx.newPage();
   await site.goto('http://localhost:54400/page');
   await page.goto(`chrome-extension://${extId}/popup.html`);
+  await page
+    .locator('#login-other:visible')
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
   await page.fill('#email', 'a@b.c');
   await page.fill('#password', 'x');
   await page.click('button[form=login]');

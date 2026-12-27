@@ -5,6 +5,7 @@ import { aiStatus } from '@/lib/popupData';
 import { viewportFor, type DeviceKey } from '@/lib/video';
 import { APPEARANCE_KEY, asAppearance, followAppearance, paintPage, type Appearance } from '@/lib/appearance';
 import { $ } from './base';
+import { paintMicLine } from './micro';
 import { createSwitch } from './ui';
 import { isMode, modeView, renderModes, setLastMode } from './modes';
 import { workspace } from './espaces';
@@ -108,7 +109,10 @@ export function initCaptureSettings() {
     onChange: (on) => void browser.storage.local.set({ 'fd.follow': on }),
   });
   mic = createSwitch($<HTMLButtonElement>('mic'), {
-    onChange: (on) => void browser.storage.local.set({ 'fd.mic': on }),
+    onChange: (on) => {
+      void browser.storage.local.set({ 'fd.mic': on });
+      paintMicLine();
+    },
   });
   // VIDEO-ZOOM-01 §2 : « Son de l'onglet », activé par défaut
   tabAudio = createSwitch($<HTMLButtonElement>('tab-audio'), {
@@ -180,7 +184,9 @@ export function initCaptureSettings() {
       const t = r['fd.tabSize'] ?? (saved === 'mobile' && DEBUGGER ? 'mobile' : 'current');
       if (t === 'current' || t === '1440x900' || (t === 'mobile' && DEBUGGER)) size = t;
       follow.checked = r['fd.follow'] === true;
-      mic.checked = r['fd.mic'] === true;
+      // 0.4.25 : le micro est activé tant que la personne ne l'a pas coupé (« avec votre voix »)
+      mic.checked = r['fd.mic'] !== false;
+      paintMicLine();
       tabAudio.checked = r['fd.tabAudio'] !== false;
       webcam.checked = r['fd.webcam'] === true;
       liveMask.checked = r['fd.liveMask'] === true;

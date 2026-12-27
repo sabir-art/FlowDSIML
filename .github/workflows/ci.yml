@@ -1701,6 +1701,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/demarrage-sans-barre.e2e.cjs | tee /tmp/e2e-ext-sans-barre.log
           ! grep '^NOT OK' /tmp/e2e-ext-sans-barre.log
+      - name: '0.4.25 : première vidéo d’un nouveau profil avec la voix (micro allumé par défaut, demande annoncée ; refusé ou bloqué par Chrome : la vidéo part sans voix, dit avant, pendant et à la vérification)'
+        if: ${{ !cancelled() && matrix.shard == 1 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/video-voix-par-defaut.e2e.cjs | tee /tmp/e2e-ext-video-voix.log
+          ! grep '^NOT OK' /tmp/e2e-ext-video-voix.log
       - name: '0.4.19 : lisibilité d’un texte masqué sur une capture d’écran (pavés), de 14 à 96 px'
         if: ${{ !cancelled() && matrix.shard == 3 }}
         env:
@@ -2221,7 +2229,7 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/envoi-limite-etapes.e2e.cjs | tee /tmp/e2e-ext-envoi-limite-etapes.log
           ! grep '^NOT OK' /tmp/e2e-ext-envoi-limite-etapes.log
-      - name: 'Autorisations à la demande, construction de la boutique (r078 : un seul encart, accord, refus, « Capturer seulement cette page »)'
+      - name: 'Autorisations à la demande, construction de la boutique (r078 : un seul encart, accord, refus, « Capturer seulement cette page » ; 0.4.25 : page de l’app ouverte une fois à l’installation)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules

@@ -1,4 +1,4 @@
-# Extension : vérifications à la main avant la 0.4.24
+# Extension : vérifications à la main avant la 0.4.25
 
 Cette page est pour le propriétaire. Elle liste ce que les tests automatiques **ne peuvent pas** vérifier,
 parce qu'ils tournent dans un navigateur sans écran : le vrai popup, les fenêtres de Chrome, la vraie
@@ -9,11 +9,11 @@ numéro et ce que vous avez vu (une capture d'écran aide beaucoup) et envoyez-l
 
 ## Installer la version à vérifier
 
-La version 0.4.24 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2, 0.4.4 à 0.4.6 et
+La version 0.4.25 n'est pas encore sur le Chrome Web Store. Elle remplace les paquets 0.4.0 à 0.4.2, 0.4.4 à 0.4.6 et
 0.4.8 à 0.4.13 et 0.4.21 déjà transmis (les 0.4.14 à 0.4.20 n'ont pas été transmises) (les 0.4.3 et 0.4.7 n'ont pas été transmises) et contient tout ce qu'ils apportaient : vous l'installez à la main, à partir d'un fichier que
 le chef d'orchestre vous transmet. Comptez cinq minutes.
 
-1. Récupérez le fichier `flowdsimlextension-0.4.24-chrome.zip` transmis par le chef d'orchestre.
+1. Récupérez le fichier `flowdsimlextension-0.4.25-chrome.zip` transmis par le chef d'orchestre.
 2. Décompressez-le : double-cliquez dessus (Mac), ou clic droit puis « Extraire tout » (Windows). Vous
    obtenez un dossier. Gardez-le à un endroit stable (Documents, par exemple) : Chrome en a besoin tant que
    vous utilisez cette version.
@@ -22,12 +22,34 @@ le chef d'orchestre vous transmet. Comptez cinq minutes.
    interrupteur, le temps des essais. Deux versions actives en même temps se gênent.
 5. En haut à droite, activez « Mode développeur ».
 6. Cliquez sur « Charger l'extension non empaquetée » et choisissez le dossier de l'étape 2.
-7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.24**.
+7. Vérifiez que la carte « TutoClick Capture » affiche la version **0.4.25**.
 8. Cliquez sur l'icône en forme de pièce de puzzle, à droite de la barre d'adresse, puis sur l'épingle à
    côté de « TutoClick Capture » : l'icône reste visible.
 
 Après les essais : supprimez cette version depuis `chrome://extensions` et réactivez celle du Chrome Web
 Store. Vous pouvez alors désactiver « Mode développeur ».
+
+## Nouveau depuis la 0.4.24
+
+Suite du parcours « nouvel utilisateur » (spec `docs/ux/specs/extension-0425-nouvel-utilisateur.md`).
+
+- **Vidéo : votre voix est enregistrée sans réglage.** Le micro est allumé par défaut. Avant la première vidéo, le
+  popup prévient que Chrome va demander l'accès au micro. Si Chrome refuse ou bloque le micro, la vidéo démarre quand
+  même, sans voix : le popup le dit, et « Vérifier la vidéo » affiche « Sans voix ». Couper le micro reste possible :
+  ce choix est gardé.
+- **« Vérifier la vidéo » dit si la webcam a été enregistrée.**
+- **Rien ne part sans un clic sur « Envoyer ».** Les captures d'écran sans donnée personnelle ne partent plus toutes
+  seules : la page de vérification s'affiche et attend, comme pour la vidéo et le HTML.
+- **Connexion.** « Se connecter avec TutoClick » est le seul bouton principal ; le formulaire est derrière « Utiliser
+  une autre adresse e‑mail ». Les erreurs s'affichent sous le champ concerné.
+- **Barre vidéo.** Le compteur de clics n'apparaît qu'au premier clic (« 3 clics »), et son infobulle dit à quoi ils
+  servent.
+- **Envoi d'une capture HTML.** Un seul texte, dans le bouton, jamais coupé : « Préparation… » puis « Envoi 1 sur 3… ».
+- **Popup.** « Données vérifiées » devient « Vérification avant l'envoi ». Après un envoi, l'accueil propose
+  « Démo envoyée : … · Ouvrir dans TutoClick ».
+- **Après l'installation**, la page de TutoClick qui présente l'extension s'ouvre, une seule fois.
+
+À vérifier à la main : les lignes 7.27 à 7.29.
 
 ## Nouveau depuis la 0.4.23
 
@@ -261,7 +283,7 @@ Points à vérifier à la main pour ces ajouts : 5.7, 5.8, 5.9, 7.7, 7.12 et 7.1
 
 Texte en français simple, à coller tel quel dans « Nouveautés » :
 
-> **Version 0.4.24**
+> **Version 0.4.25**
 >
 > Rien ne se perd en silence :
 >
@@ -314,7 +336,8 @@ Texte en français simple, à coller tel quel dans « Nouveautés » :
 > - Les messages d'erreur sont en français et disent quoi faire.
 > - Avec plusieurs espaces, le popup montre l'espace actif, et le menu reste utilisable avec une longue liste
 >   d'espaces.
-> - Quand l'envoi part seul, l'écran de vérification le dit, et vous pouvez l'arrêter puis le reprendre.
+> - Rien ne part sans votre clic sur « Envoyer » : même sans donnée personnelle repérée, la vérification attend.
+> - En vidéo, votre voix est enregistrée sans réglage. Si Chrome refuse le micro, TutoClick le dit.
 > - À l'écran de vérification d'une copie HTML, les données d'une même colonne de tableau tiennent en une
 >   ligne : « Tout garder » ou « Tout retirer » d'un clic.
 > - Juste après la connexion, le menu affiche le bon nombre de membres de chaque espace.
@@ -354,7 +377,7 @@ démos rejouées (`docs/tech/extension-vrais-sites.md`, L23 et L20).
 ## Avant de commencer
 
 - Un ordinateur avec Google Chrome, un micro et, si possible, une webcam.
-- L'extension TutoClick en version 0.4.24, installée et épinglée comme expliqué ci-dessus.
+- L'extension TutoClick en version 0.4.25, installée et épinglée comme expliqué ci-dessus.
 - Votre compte TutoClick, dans un espace réservé aux essais (créez un espace « Essais » si besoin).
   N'utilisez pas de données réelles de clients pendant ces essais.
 - Trois sites ouverts dans des onglets : une page de Wikipédia, un site d'actualité (avec publicités et
@@ -422,7 +445,7 @@ Le point 2.3 est le plus important : aucun test automatique ne peut le prouver.
 | N°  | À faire                                                                                                              | Résultat attendu                                                                                                                               |
 | --- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | 6.1 | Choisissez « Vidéo », activez « Micro », démarrez.                                                                   | Chrome demande le micro la première fois. Après « Autoriser », un compte à rebours de 3 secondes, puis l'enregistrement commence.              |
-| 6.2 | Parlez, cliquez sur 3 éléments, mettez en pause 5 secondes, reprenez, terminez.                                      | La barre affiche le chronomètre et « 3 clics repérés ». En pause, elle dit que rien n'est enregistré.                                          |
+| 6.2 | Parlez, cliquez sur 3 éléments, mettez en pause 5 secondes, reprenez, terminez.                                      | La barre affiche le chronomètre et « 3 clics ». En pause, elle dit que rien n'est enregistré.                                          |
 | 6.3 | Sur l'écran « Vérifier la vidéo », lisez la vidéo.                                                                   | L'image est **celle de l'onglet** (pas un écran noir), à la bonne taille, sans la barre TutoClick. On entend votre voix. La pause n'y est pas. |
 | 6.4 | Recommencez avec la webcam et « Son de l'onglet » sur une page qui joue du son.                                      | La pastille de la webcam est dans la vidéo ; le son de la page s'entend avec votre voix.                                                       |
 | 6.5 | Refusez le micro dans la fenêtre de Chrome.                                                                          | Un message clair propose de continuer sans micro ou de l'autoriser. Rien ne reste bloqué.                                                      |
@@ -463,6 +486,9 @@ d'un onglet.
 | 7.24 | En « HTML », sur une page d'essai qui affiche « Élodie LEFÈVRE » (nom fictif). | À la vérification, ce nom figure dans « Données personnelles remplacées ». |
 | 7.25 | Lancez une capture guidée sur une démo qui a deux étapes « À capturer ». Faites trois clics, puis « Terminer ». | À la vérification, seule la troisième capture (« Nouvelle étape ») a un bouton « Retirer ». |
 | 7.26 | Dans Chrome, ouvrez `chrome://settings/appearance` et mettez « Zoom des pages » à 150 %. Ouvrez le popup, passez par l'accueil, « Captures d'écran », les réglages (roue dentée) et, déconnecté, la connexion. Remettez 100 % ensuite. | Le logo et les trois boutons du haut restent visibles, le bouton du bas (« Démarrer la capture », « Se connecter ») aussi. Seul le milieu défile, avec la molette ou les flèches. Le bas du milieu s'estompe tant qu'il reste du contenu. Aucune barre de défilement horizontale. |
+| 7.27 | Sur un profil Chrome neuf (ou après avoir supprimé puis réinstallé l'extension) : installez l'extension. | Un onglet s'ouvre sur la page de TutoClick qui présente l'extension. Il ne se rouvre pas au redémarrage de Chrome. |
+| 7.28 | Toujours sur ce profil neuf : « Vidéo », sans toucher aux réglages, « Démarrer l'enregistrement ». Acceptez le micro quand Chrome le demande. Parlez quelques secondes, terminez. | « Micro » était déjà activé. La vidéo démarre seule après l'accord. À la lecture dans « Vérifier la vidéo », on entend votre voix, et la page ne dit pas « Sans voix ». |
+| 7.29 | Dans Chrome, bloquez le micro pour l'extension (icône à gauche de l'adresse d'une page de l'extension, ou `chrome://settings/content/microphone`). Ouvrez le popup, « Vidéo ». | Au-dessus du bouton : « Chrome bloque le micro pour TutoClick : la vidéo sera sans voix. » et « Autoriser le micro », qui ouvre les réglages de Chrome. La vidéo démarre quand même ; « Vérifier la vidéo » affiche « Sans voix ». |
 
 ### 7.11 « Se connecter avec TutoClick » avec Google, puis avec un lien reçu par e-mail
 

@@ -15,6 +15,15 @@ JWT="$(openssl rand -hex 24)"
 clean() { docker rm -f liens-auth liens-db >/dev/null 2>&1 || true; }
 trap clean EXIT
 clean
+# Le registre des images ne répond pas toujours : 3 essais au plus, puis l'échec reste un échec
+for image in "$PG_IMAGE" "$AUTH_IMAGE"; do
+  for i in $(seq 3); do
+    docker image inspect "$image" >/dev/null 2>&1 && break
+    docker pull -q "$image" >/dev/null && break
+    [ "$i" = 3 ] && { echo "Image $image introuvable après 3 essais" >&2; exit 1; }
+    sleep "${PULL_WAIT:-$((i * 10))}"
+  done
+done
 docker run -d --name liens-db -p 127.0.0.1:54399:5432 -e POSTGRES_PASSWORD="$PASS" "$PG_IMAGE" >/dev/null
 admin() { docker exec -i liens-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -q "$@"; }
 # Le serveur redémarre à la fin de son initialisation : prêt quand le port publié répond avec les rôles posés

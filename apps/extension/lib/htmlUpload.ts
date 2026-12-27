@@ -258,6 +258,8 @@ export async function sendHtml(
     await saveHtmlPlan(plan);
     onProgress(i + 1);
   };
+  // La préparation est finie : l'envoi de la première page commence (0 page arrivée)
+  onProgress(0);
   for (const [i, p] of ordered.entries()) {
     // Page déjà arrivée à un essai précédent : rien à refaire (ses liens refusés restent dits à la fin)
     if (plan.done.includes(p.order)) {

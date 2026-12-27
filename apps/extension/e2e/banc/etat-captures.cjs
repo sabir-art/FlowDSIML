@@ -33,6 +33,10 @@ const ext = path.resolve(__dirname, '../../.output/chrome-mv3');
   await page.getByRole('heading', { name: 'Fiche contact' }).waitFor();
   const popup = await ctx.newPage();
   await popup.goto(`chrome-extension://${extId}/popup.html`);
+  await popup
+    .locator('#login-other:visible')
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
   await popup.fill('#email', 'a@b.c');
   await popup.fill('#password', 'x');
   await popup.click('button[form=login]');

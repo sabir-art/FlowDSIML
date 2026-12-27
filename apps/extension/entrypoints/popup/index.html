@@ -79,27 +79,35 @@
           <button type="button" id="connect-app" class="btn btn-primary cx-main" hidden>
             <span data-i18n="connectWithApp"></span>
           </button>
+          <!-- 0.4.25 (P2-3) : avec « Se connecter avec TutoClick », le formulaire est replié derrière ce bouton-lien -->
+          <p class="small" id="login-other-line" hidden>
+            <button type="button" id="login-other" class="link-button" data-i18n="loginOther"></button>
+          </p>
           <p id="connect-sep" class="cx-sep" data-i18n="connectOr" hidden></p>
-          <div>
-            <label class="fl" for="email" data-i18n="email"></label>
-            <input class="inp" id="email" type="email" autocomplete="email" required />
+          <div id="login-fields" class="lg-fields">
+            <div>
+              <label class="fl" for="email" data-i18n="email"></label>
+              <input class="inp" id="email" type="email" autocomplete="email" required />
+              <p id="email-err" class="lg-err" hidden></p>
+            </div>
+            <div>
+              <label class="fl" for="password" data-i18n="password"></label>
+              <input class="inp" id="password" type="password" autocomplete="current-password" required />
+              <p id="password-err" class="lg-err" hidden></p>
+            </div>
+            <!-- EXT-043-01 : issues pour qui n'a pas ou plus de mot de passe (compte créé avec Google) -->
+            <p class="small">
+              <a id="forgot-link" target="_blank" rel="noopener" data-i18n="forgotPassword"></a>
+            </p>
+            <p class="muted small" id="google-hint">
+              <span data-i18n="googleHint"></span>
+              <a id="profile-link" target="_blank" rel="noopener" data-i18n="openProfile"></a>
+            </p>
+            <p class="muted small">
+              <span data-i18n="noAccount"></span>
+              <a id="signup-link" target="_blank" rel="noopener" data-i18n="signUp"></a>
+            </p>
           </div>
-          <div>
-            <label class="fl" for="password" data-i18n="password"></label>
-            <input class="inp" id="password" type="password" autocomplete="current-password" required />
-          </div>
-          <!-- EXT-043-01 : issues pour qui n'a pas ou plus de mot de passe (compte créé avec Google) -->
-          <p class="small">
-            <a id="forgot-link" target="_blank" rel="noopener" data-i18n="forgotPassword"></a>
-          </p>
-          <p class="muted small" id="google-hint">
-            <span data-i18n="googleHint"></span>
-            <a id="profile-link" target="_blank" rel="noopener" data-i18n="openProfile"></a>
-          </p>
-          <p class="muted small">
-            <span data-i18n="noAccount"></span>
-            <a id="signup-link" target="_blank" rel="noopener" data-i18n="signUp"></a>
-          </p>
         </form>
 
         <!-- « Se connecter avec TutoClick » : attente de l'accord donné dans l'onglet de l'app -->
@@ -113,6 +121,17 @@
 
         <!-- L60 §1 : « Que voulez-vous capturer ? ». Retours 0.3.3 §2 : un clic sur un mode ouvre sa vue -->
         <section id="setup" aria-labelledby="modes-t" hidden>
+          <!-- 0.4.25 (P3-7) : la démo qui vient d'être envoyée, à ouvrir dans l'app -->
+          <div id="sent" class="sent" role="status" hidden>
+            <i data-lucide="circle-check"></i>
+            <span class="sent-t"
+              ><b data-i18n="sentLabel"></b> <span id="sent-title"></span> ·
+              <a id="sent-open" target="_blank" rel="noopener" data-i18n="sentOpen"></a
+            ></span>
+            <button type="button" id="sent-close" class="ib">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
           <!-- Capture gardée et pas encore envoyée : reprendre son envoi ou la supprimer, avant toute autre capture -->
           <div id="unsent" class="ux-card" role="status" aria-labelledby="unsent-t" hidden>
             <div id="unsent-main">
@@ -338,6 +357,10 @@
           </div>
           <p class="rec" id="rec-label" aria-live="polite"></p>
           <p id="count" aria-live="polite"></p>
+          <!-- 0.4.25 (P1-1) : Chrome n'a pas donné le micro, la vidéo est enregistrée sans voix -->
+          <p id="rec-mic" class="mv-mic" hidden>
+            <span><i data-lucide="mic-off"></i></span><span data-i18n="micRefusedRec"></span>
+          </p>
           <!-- Retours client 0.3.3 : « Annuler la capture » sort du pied, lien rouge sous le compteur -->
           <button type="button" id="cancel" class="cancel-link">
             <i data-lucide="trash-2"></i><span id="cancel-label" data-i18n="cancel"></span>
@@ -394,6 +417,15 @@
       </footer>
       <!-- Vue du mode : un seul bouton principal pleine largeur, avec l'indication « Entrée » -->
       <footer class="ppf mv-foot" id="foot-mode" hidden>
+        <!-- 0.4.25 (P1-1) : ce que Chrome va faire du micro, dit avant le départ -->
+        <p id="mv-mic" class="mv-mic" hidden>
+          <span id="mv-mic-ask"><i data-lucide="mic"></i></span
+          ><span id="mv-mic-no" hidden><i data-lucide="mic-off"></i></span
+          ><span
+            ><span id="mv-mic-t"></span>
+            <button type="button" id="mv-mic-allow" class="link-button" hidden></button
+          ></span>
+        </p>
         <button type="button" id="mv-start" class="btn btn-primary mv-start">
           <i data-lucide="play" class="mv-play"></i><span class="mv-dot" aria-hidden="true"></span
           ><span id="mv-start-l"></span><kbd aria-hidden="true" data-i18n="enterKey"></kbd>

@@ -5042,3 +5042,32 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 - **Avant que l'extension ait répondu** (1,5 s au plus), la page montre un bloc fantôme, à partir de 300 ms (demande de l'UX). Elle montrait un instant « Installer l'extension », juste
   après l'installation. La connexion, puis le retour sur la page, marchaient déjà.
+
+## Extension 0.4.25 : premier usage (27/12, spec UX `extension-0425-nouvel-utilisateur.md`, décisions du chef)
+
+- Parcours « nouvel utilisateur » fait sur trois sites publics (captures d'écran, vidéo avec webcam, HTML), sans
+  coder : 1 friction P1, 10 P2, 8 P3. Une onzième P2, « 3,1 s sans barre », était une erreur de ma mesure (mon script
+  attendait 3 s avant de regarder) : 101 à 125 ms mesurés ensuite sur 9 démarrages. Retirée.
+- Micro allumé par défaut en vidéo (`fd.mic` absent vaut « allumé »). Aucune permission au manifeste : l'accès au
+  micro reste une demande de Chrome à l'extension, faite par la page d'autorisation existante.
+- Décidé seul : quand Chrome refuse le micro à la demande et que rien d'autre ne manque, la page d'autorisation
+  relance la vidéo sans voix (message `fd:media-skip` avec `refused`), sans couper le réglage « Micro ». Quand Chrome
+  le bloque déjà, le popup envoie la demande sans micro (`micRefused`) : aucune page ne s'ouvre. Les états « bloqué »
+  de la page (réglages de Chrome, réessayer) restent pour la webcam et pour « Débloquer » dans la barre.
+- Décidé seul : « Autoriser le micro » ouvre `chrome://settings/content/siteDetails` pour l'extension, comme le
+  fait déjà la page d'autorisation.
+- Envoi automatique des captures retiré (P2-1). Décidé seul : seul le déclencheur est retiré (le service ne pose plus
+  `fd.autoSend`). Le code de la vérification qui servait à cet envoi (bandeau « l'envoi a commencé », outils
+  verrouillés, « Arrêter l'envoi », avancement dans la barre) n'est plus atteint : noté dans `dettes.md`, à retirer
+  dans un lot de rangement à part, pour ne pas mêler une suppression large à ce lot.
+- P2-8 : la préparation de l'envoi HTML n'est pas comptée par page ; accord de l'UX pour « Préparation… » puis
+  « Envoi 1 sur 3… ». `sendHtml` signale la fin de la préparation (`onProgress(0)`).
+- P2-3 : l'extension ne sait pas si la personne a une session dans l'app ; accord de l'UX : le formulaire est replié
+  quand le bouton « Se connecter avec TutoClick » est disponible dans la construction. Conséquence dans les tests :
+  103 connexions par e-mail déplient d'abord le formulaire (89 fichiers, une ligne ajoutée avant chaque saisie).
+- Page ouverte à la première installation : `#/extension` (choix validé par l'UX), une seule fois par profil (clé
+  `fd.welcomed`), jamais dans la construction des tests (un onglet de plus fausserait « l'onglet actif » de chaque
+  e2e) ; vérifiée sur la construction de la boutique (`e2e/permissions.e2e.cjs`). L'arrivée sur l'état « installée »
+  et le retour après connexion sont du ressort de l'app.
+- Décidé seul : la dernière démo envoyée est gardée pour le compte qui l'a envoyée (`fd.lastSent`, avec son
+  identifiant de compte) : un autre compte sur le même navigateur ne voit pas l'encart.

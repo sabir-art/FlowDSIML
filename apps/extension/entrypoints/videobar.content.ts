@@ -300,7 +300,15 @@ export default defineContentScript({
     ui.setCount(timer(0));
     timeEl.setAttribute('aria-label', s.timerLabel.replace('{{t}}', timer(0)));
     const clk = $<HTMLSpanElement>('.clk');
-    clk.textContent = barCount('clicks', 0);
+    // 0.4.25 (P2-5) : rien à 0 (« 0 clic repéré » ne disait rien), puis « 3 clics » et à quoi ils servent
+    const paintClicks = (n: number) => {
+      clk.hidden = n === 0;
+      clk.textContent = barCount('clicks', n);
+      const full = barCount('clicksFull', n);
+      clk.title = full;
+      clk.setAttribute('aria-label', full);
+    };
+    paintClicks(0);
     // « Masquer en direct » : nombre de données masquées dans la page. Le repère est dans la barre, jamais dans
     // la page (elle est filmée) ; absent tant que rien n'est masqué.
     const msk = $<HTMLSpanElement>('.msk');
@@ -381,7 +389,7 @@ export default defineContentScript({
       ui.setCount(timer(ms));
       timeEl.setAttribute('aria-label', s.timerLabel.replace('{{t}}', timer(ms)));
       if (ui.paused !== paused) ui.setPaused(paused);
-      clk.textContent = barCount('clicks', st.steps);
+      paintClicks(st.steps);
       micBtn.hidden = !st.micOn;
       if (st.micOn) paintMic(!st.micMuted);
       tabBtn.hidden = !st.tabAudioOn;

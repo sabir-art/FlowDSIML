@@ -6,7 +6,7 @@
  *     le bandeau dit « E-mail renvoyé à c•••@•••.example. », le bouton est désactivé ; l'adresse n'est
  *     jamais affichée en entier.
  *  3. « Rédaction automatique » (EXT-043-03) : encadré neutre (fond de surface, filet), pastille « IA ».
- *  4. « Données vérifiées » (EXT-043-04) : info-bulle et nom accessible.
+ *  4. « Vérification avant l’envoi » (EXT-043-04) : info-bulle et nom accessible.
  *  5. « Cadre par défaut » (EXT-043-06) : absent des Réglages, qui renvoient à la vue du mode ; présent dans
  *     la vue Captures d'écran.
  * Les réponses du serveur sont remplacées par le test. Usage : voir capture.e2e.cjs (build WXT_E2E=1).
@@ -99,6 +99,10 @@ const SHOTS = process.env.SHOTS_DIR;
     renvois.push(r.request().postDataJSON());
     return r.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
   });
+  await popup
+    .locator('#login-other:visible')
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
   await popup.fill('#email', 'camille@acme.example');
   await popup.fill('#password', 'x');
   await popup.click('button[form=login]');
@@ -142,17 +146,17 @@ const SHOTS = process.env.SHOTS_DIR;
   await popup.click('button[form=login]');
   await popup.waitForSelector('#setup:not([hidden])');
 
-  // 4. « Données vérifiées »
+  // 4. « Vérification avant l’envoi »
   const verifie = await popup.locator('#verified').evaluate((e) => ({
     titre: e.title,
     nom: e.getAttribute('aria-label'),
     focus: e.tabIndex,
   }));
   ok(
-    verifie.titre === 'Les captures sont analysées dans votre navigateur avant tout envoi.' &&
-      verifie.nom === `Données vérifiées. ${verifie.titre}` &&
+    verifie.titre === 'Avant chaque envoi, vous vérifiez les données repérées et vous pouvez les masquer.' &&
+      verifie.nom === `Vérification avant l’envoi. ${verifie.titre}` &&
       verifie.focus === 0,
-    `« Données vérifiées » : info-bulle et nom accessible (${JSON.stringify(verifie)})`,
+    `« Vérification avant l’envoi » : info-bulle et nom accessible (${JSON.stringify(verifie)})`,
   );
 
   // 3 et 5. Réglages

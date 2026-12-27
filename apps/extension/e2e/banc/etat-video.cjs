@@ -32,6 +32,10 @@ const ext = path.resolve(__dirname, '../../.output/chrome-mv3');
   await page.getByRole('heading', { name: 'Accueil' }).waitFor();
   const popup = await ctx.newPage();
   await popup.goto(`chrome-extension://${extId}/popup.html`);
+  await popup
+    .locator('#login-other:visible')
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
   await popup.fill('#email', 'a@b.c');
   await popup.fill('#password', 'x');
   await popup.click('button[form=login]');
@@ -123,7 +127,7 @@ const ext = path.resolve(__dirname, '../../.output/chrome-mv3');
   await clic(page.getByRole('button', { name: 'Ajouter une note' }));
   await page.getByText('Note ajoutée').waitFor();
   await reperes(3);
-  // L60 §2 : barre vidéo commune (« Vidéo », chronomètre, « 3 clics repérés », 48 px, contrôles de 36 px)
+  // L60 §2 : barre vidéo commune (« Vidéo », chronomètre, « 3 clics », 48 px, contrôles de 36 px)
   const vbar = await page.evaluate(() => {
     const host = [...document.querySelectorAll('[data-fd-ui]')].find((e) =>
       e.shadowRoot?.querySelector('.bar'),
@@ -137,6 +141,8 @@ const ext = path.resolve(__dirname, '../../.output/chrome-mv3');
       name: b.querySelector('.nm').textContent,
       pill: b.querySelector('.pill').textContent,
       clicks: b.querySelector('.clk').textContent,
+      clicksName: b.querySelector('.clk').getAttribute('aria-label'),
+      clicksTip: b.querySelector('.clk').title,
       h: Math.round(r.height),
       hs: ctl.map((e) => Math.round(e.getBoundingClientRect().height)),
     };
@@ -144,7 +150,10 @@ const ext = path.resolve(__dirname, '../../.output/chrome-mv3');
   ok(
     vbar.name === 'Vidéo' &&
       /^\d\d:\d\d$/.test(vbar.pill) &&
-      vbar.clicks === '3 clics repérés' &&
+      vbar.clicks === '3 clics' &&
+      vbar.clicksName.replace(/\s/g, ' ') ===
+        '3 clics enregistrés : ils serviront de repères dans la vidéo' &&
+      vbar.clicksTip === vbar.clicksName &&
       vbar.h === 48 &&
       vbar.hs.every((h) => h === 36),
     `barre vidéo : ${JSON.stringify(vbar)}`,

@@ -44,15 +44,48 @@ let started = async () => 'rien';
   );
   ok(!manifest.permissions.includes('debugger'), 'manifeste : pas de debugger (option B)');
 
-  const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-ext-')), {
-    headless: true,
-    locale: 'fr-FR',
-    channel: 'chromium',
-    args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
-  });
+  const profil = fs.mkdtempSync(path.join(os.tmpdir(), 'fd-ext-'));
+  const lancer = () =>
+    chromium.launchPersistentContext(profil, {
+      headless: true,
+      locale: 'fr-FR',
+      channel: 'chromium',
+      args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
+    });
+  /**
+   * Adresses des onglets ouverts sur la page de l'app qui présente l'extension, lues par l'extension elle-même
+   * (aucune app ne répond à cette adresse dans ce banc : Playwright n'y voit qu'une page d'erreur).
+   */
+  const bienvenue = async (c, id, ms) => {
+    const t = await c.newPage();
+    await t.goto(`chrome-extension://${id}/popup.html`);
+    const lire = () =>
+      t.evaluate(() =>
+        chrome.tabs
+          .query({})
+          .then((l) => l.map((x) => x.url || x.pendingUrl || '').filter((u) => /\/#\/extension$/.test(u))),
+      );
+    const t0 = Date.now();
+    let vus = await lire();
+    while (Date.now() - t0 < ms && !vus.length) {
+      await new Promise((r) => setTimeout(r, 200));
+      vus = await lire();
+    }
+    await t.close();
+    return vus;
+  };
+  const ctx = await lancer();
   let [sw] = ctx.serviceWorkers();
   if (!sw) sw = await ctx.waitForEvent('serviceworker');
   const extId = sw.url().split('/')[2];
+  // 0.4.25 : à la première installation, la page de l'app qui présente l'extension s'ouvre, une seule fois
+  const accueil = await bienvenue(ctx, extId, 8000);
+  ok(
+    accueil.length === 1,
+    `première installation : un onglet s’ouvre sur la page de l’app qui présente l’extension (${accueil.join(', ') || 'aucun'})`,
+  );
+  // Refermé pour la suite : le popup des contrôles suivants lit l'onglet actif
+  for (const p of ctx.pages()) if (p.url().startsWith('chrome-error:')) await p.close();
   const popup = await ctx.newPage();
   started = async () => {
     const t0 = Date.now();
@@ -69,6 +102,10 @@ let started = async () => 'rien';
     return 'rien';
   };
   await popup.goto(`chrome-extension://${extId}/popup.html`);
+  await popup
+    .locator('#login-other:visible')
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
   await popup.fill('#email', 'a@b.c');
   await popup.fill('#password', 'x');
   await popup.click('button[form=login]');
@@ -236,6 +273,13 @@ let started = async () => 'rien';
     '« Capturer seulement cette page » : démarre sur la page de départ, explication sous les modes',
   );
   await ctx.close();
+  // Navigateur relancé sur le même profil : ce n'est plus une installation, rien ne s'ouvre
+  const ctx2 = await lancer();
+  let [sw2] = ctx2.serviceWorkers();
+  if (!sw2) sw2 = await ctx2.waitForEvent('serviceworker');
+  const encore = await bienvenue(ctx2, sw2.url().split('/')[2], 4000);
+  ok(!encore.length, `navigateur relancé : la page ne se rouvre pas (${encore.length} onglet)`);
+  await ctx2.close();
   console.log(failed ? `${failed} échec(s)` : 'tout est vert');
   process.exitCode = failed ? 1 : 0;
 })();
