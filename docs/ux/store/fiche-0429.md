@@ -1,8 +1,8 @@
-# Fiche Chrome Web Store : textes pour la version 0.4.28
+# Fiche Chrome Web Store : textes pour la version 0.4.29
 
-27/12/2026 · UX · demandé par le chef. Le propriétaire reçoit directement la 0.4.28 (décision du chef, 27/12), qui remplace la 0.4.27. Elle contient la 0.4.25, la 0.4.26, le retrait de l'ancien envoi automatique, le correctif du bouton d'envoi et une copie plus rapide des pages interactives. Ces textes remplacent ceux du README §2 (21 novembre). Le chef les relit, puis les reporte dans la fiche.
+27/12/2026 · UX · demandé par le chef. Le propriétaire reçoit directement la 0.4.29 (décision du chef, 27/12). Ni la 0.4.27 ni la 0.4.28 ne sont transmises. Elle contient la 0.4.25, la 0.4.26, le retrait de l'ancien envoi automatique, le correctif du bouton d'envoi, une copie plus rapide des pages interactives, et des textes justes sur ce que la page rejouée pourra faire. Ces textes remplacent ceux du README §2 (21 novembre). Le chef les relit, puis les reporte dans la fiche.
 
-Vérifiés sur l'extension 0.4.28, `81811a6ce` (branche `claude/dev-extension`), validée par l'UX. Les textes de la 0.4.26 (`aa046948d`) ne changent pas.
+Vérifiés sur l'extension 0.4.29, `9cb3d79f4` (branche `claude/dev-extension`), validée par l'UX. Les textes de la 0.4.26 (`aa046948d`) ne changent pas.
 
 ## 1. Ce qui change par rapport à la fiche actuelle
 
@@ -48,7 +48,7 @@ Contrôles :
 - pas de superlatif, pas d'emoji, pas de nom de structure réelle ;
 - « Bientôt » est toujours affiché dans le popup pour Mobile et Page entière : les limites restent justes.
 
-## 4. Notes de version 0.4.28 (champ « Nouveautés », si la fiche l'affiche)
+## 4. Notes de version 0.4.29 (champ « Nouveautés », si la fiche l'affiche)
 
 > - Le mode HTML s’appelle maintenant « Page interactive ». Chaque mode dit quand le choisir.
 > - Rien ne part sans votre clic sur « Envoyer » : même sans donnée personnelle repérée, la vérification attend.
@@ -56,6 +56,8 @@ Contrôles :
 > - La vérification d’une page interactive replie les détails techniques : l’essentiel reste visible.
 > - Le bouton d’envoi affiche toujours son texte, même quand le réseau est lent.
 > - La copie d’une page interactive est plus rapide.
+> - La vérification dit honnêtement si la page interactive pourra être rejouée.
+> - Pendant la copie d’une page, la barre affiche le temps écoulé et permet d’annuler.
 
 ## 5. Pratiques de confidentialité : ce qui change
 
@@ -65,7 +67,7 @@ Contrôles :
 
 ## 6. À valider par le propriétaire avant publication
 
-Ce sont des textes légaux : le propriétaire décide. **La publication de la 0.4.28 sur le Chrome Web Store attend sa validation** (décision du chef, 27/12).
+Ce sont des textes légaux : le propriétaire décide. **La publication de la 0.4.29 sur le Chrome Web Store attend sa validation** (décision du chef, 27/12).
 
 ### a) Politique de confidentialité de l'extension
 
@@ -96,4 +98,4 @@ Les captures du 21 novembre montrent l'ancien vocabulaire :
 - **capture 1** (popup) : les anciens noms et sous-titres des modes ;
 - **capture 5** (« les 3 types de contenu ») : il y a maintenant quatre modes.
 
-Je les reprends avec `render.cjs` sur l'extension 0.4.28 et l'app avec le badge « Page interactive », dès que ce badge est en ligne. Données fictives seulement (Acme, ExampleCRM, adresses en example).
+Je les reprends avec `render.cjs` sur l'extension 0.4.29 et l'app avec le badge « Page interactive », dès que ce badge est en ligne. Données fictives seulement (Acme, ExampleCRM, adresses en example).
