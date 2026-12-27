@@ -37,7 +37,7 @@ import {
   type ModuleSection,
 } from './centerSections';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
-import { LoadError } from '../../components/Skeleton';
+import { LoadError, SlowLine, useMainBusy, useSkeleton } from '../../components/Skeleton';
 import { CenterPreviewPane } from './CenterPreviewPane';
 import { CenterFooterCard } from './CenterFooterCard';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
@@ -46,6 +46,7 @@ import { CatalogNotice } from './CatalogNotice';
 import { CatalogDemosCard } from './CatalogDemosCard';
 import { CenterAddressCard, type SlugState } from './CenterAddressCard';
 import { CenterIdentityCard, ratio } from './CenterIdentityCard';
+import { CenterSkeleton } from './CenterSkeleton';
 import { CenterStyleCard } from './CenterStyleCard';
 import { CenterAccessCard } from './CenterAccessCard';
 import { mediaPublicUrl } from '../../components/media/api';
@@ -115,7 +116,13 @@ export function CenterSettings() {
   const [secDelete, setSecDelete] = useState<ModuleSection | null>(null);
   /** Guide : « Créer une formation » ouvre la même fenêtre, sur le champ de la nouvelle formation. */
   const [creating, setCreating] = useState(false);
+  // ERR-01 §1.6 : centre non lu, aucun formulaire (jamais un brouillon par défaut à enregistrer)
+  const [centerFailed, setCenterFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  /** Le même état pour une lecture en route : la seconde ne remplace jamais ce qui a été saisi après la première. */
+  const loadedNow = useRef(false);
+  const sk = useSkeleton(!loaded && !centerFailed, 300);
+  useMainBusy(!centerFailed && sk.phase !== 'content');
   /** r119 : démos montrables dans le Catalogue (publiées, accès ouvert, hors dossier restreint). */
   const [catalogDemos, setCatalogDemos] = useState<Array<{ id: string; title: string }>>([]);
   const location = useLocation();
@@ -124,7 +131,7 @@ export function CenterSettings() {
   const focusDone = useRef(false);
   useEffect(() => {
     const st = location.state as { focus?: string } | null;
-    if (!loaded || focusDone.current || st?.focus !== 'catalog-demos') return;
+    if (sk.phase !== 'content' || focusDone.current || st?.focus !== 'catalog-demos') return;
     focusDone.current = true;
     const el =
       draft.kind === 'demo'
@@ -132,10 +139,8 @@ export function CenterSettings() {
         : document.querySelector<HTMLElement>('input[name="center-kind"][value="demo"]');
     el?.scrollIntoView({ block: 'center' });
     el?.focus();
-  }, [loaded, draft.kind, location.state]);
-  // ERR-01 §1.6 : centre non lu, aucun formulaire (jamais un brouillon par défaut à enregistrer) ;
-  // formations non lues, LoadError dans leur carte et brouillon gardé tel quel
-  const [centerFailed, setCenterFailed] = useState(false);
+  }, [sk.phase, draft.kind, location.state]);
+  // ERR-01 §1.6 : formations non lues, LoadError dans leur carte et brouillon gardé tel quel
   const [pathsFailed, setPathsFailed] = useState(false);
   const saveTimer = useRef<number | undefined>(undefined);
   const allowed = can('members.manage');
@@ -204,6 +209,8 @@ export function CenterSettings() {
     );
     if (prog.data) setCounts(learnerCounts(buildRows(prog.data as unknown as ProgressData, Date.now())));
     const r = tc.data as unknown as Row | null;
+    const again = loadedNow.current;
+    loadedNow.current = true;
     setRow(r);
     setSlug((s) => s || r?.slug || defaultSlug(current?.slug || current?.name || ''));
     setDraft((prev) => {
@@ -228,7 +235,7 @@ export function CenterSettings() {
             ],
       };
       // Lot 2 : les sections Parcours suivent les formations (supprimée retirée, nouvelle ajoutée masquée)
-      const src = loaded ? prev : merged;
+      const src = again ? prev : merged;
       const sections =
         src.sections && !noPaths
           ? syncPathSections(
@@ -237,10 +244,10 @@ export function CenterSettings() {
             )
           : src.sections;
       const withSecs = sections ? { sections, ...applySections({ sections }, sections) } : {};
-      return loaded ? { ...prev, paths: merged.paths, ...withSecs } : { ...merged, ...withSecs };
+      return again ? { ...prev, paths: merged.paths, ...withSecs } : { ...merged, ...withSecs };
     });
     setLoaded(true);
-  }, [ws, current?.slug, current?.name, loaded]);
+  }, [ws, current?.slug, current?.name]);
   useEffect(() => {
     if (allowed) void load();
   }, [allowed, ws]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -350,7 +357,7 @@ export function CenterSettings() {
       </div>
     );
 
-  if (centerFailed)
+  if (centerFailed || (sk.timedOut && !loaded))
     return (
       <AppPage className="mk cfg14-page" title={t('center.title')}>
         <LoadError
@@ -360,6 +367,15 @@ export function CenterSettings() {
             void load();
           }}
         />
+      </AppPage>
+    );
+
+  // Rien à modifier avant la lecture : une saisie serait perdue, ou enregistrée à la place du vrai brouillon
+  if (sk.phase !== 'content')
+    return (
+      <AppPage className="mk cfg14-page" title={t('center.title')}>
+        {sk.phase === 'skeleton' && <CenterSkeleton />}
+        {sk.slow && <SlowLine onRetry={() => void load()} />}
       </AppPage>
     );
 

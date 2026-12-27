@@ -7,7 +7,7 @@ require('./_delai.cjs');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright');
-const { install, seed } = require('./fake-supabase.cjs');
+const { HOST, install, seed } = require('./fake-supabase.cjs');
 const { jusqua } = require('./_calme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
@@ -157,13 +157,7 @@ function avecDescription(jpeg) {
   variable('client_secret', 'Société Fictive');
 
   // Logo de la démo, déposé avant
-  const adresse = await p.evaluate(() =>
-    performance
-      .getEntriesByType('resource')
-      .map((r) => r.name)
-      .find((n) => n.includes('/rest/v1/')),
-  );
-  const racine = `${new URL(adresse).origin}/storage/v1/object/public/`;
+  const racine = `${HOST}/storage/v1/object/public/`;
   state.storage['branding/ws-1/logo-ancien.jpg'] = { data: photo, type: 'image/jpeg' };
   const demo = t.demos.find((d) => d.id === DEMO);
   demo.settings = {
