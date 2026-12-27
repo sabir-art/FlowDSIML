@@ -5,6 +5,7 @@
  * son original :
  *   - détecteur de données personnelles : packages/core/src/pii.ts → supabase/functions/ai/lib.ts ;
  *   - vidéos et cartes gardées : packages/core/src/embedFrame.ts → supabase/functions/html-ingest/embedFrame.ts (en entier) ;
+ *   - nettoyage des SVG : packages/core/src/svgSanitize.ts → supabase/functions/media/svgSanitize.ts (en entier) ;
  *   - règles de nettoyage du HTML : packages/core/src/htmlSanitize.ts → supabase/functions/html-ingest/security.ts.
  * Il compare les motifs et les listes, constante par constante, pas le code autour. Les écarts voulus sont
  * écrits plus bas (la copie de l'IA masque toutes les dates et tous les « Prénom NOM », sans les exceptions
@@ -75,6 +76,11 @@ export const WHOLE = [
     label: 'Vidéos et cartes gardées',
     original: 'packages/core/src/embedFrame.ts',
     copy: 'supabase/functions/html-ingest/embedFrame.ts',
+  },
+  {
+    label: 'Nettoyage des SVG',
+    original: 'packages/core/src/svgSanitize.ts',
+    copy: 'supabase/functions/media/svgSanitize.ts',
   },
 ];
 export const sameCode = (original, copy) => {

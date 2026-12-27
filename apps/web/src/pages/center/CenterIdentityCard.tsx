@@ -6,12 +6,12 @@ import { check } from '../../lib/useAction';
 import { contrastRatio } from '../../lib/contrast';
 import { initials } from '../../lib/initials';
 import { ShownError } from '../../lib/errors';
-import { plainImage } from '../../lib/plainImage';
+import { plainLogoFile } from '../../lib/plainImage';
 import { useToast } from '../../components/Toast';
 import { MediaThumb } from '../../components/MediaThumb';
 import { MediaLibrary, type MediaFile } from '../../components/media/MediaLibrary';
 import { logoFromMedia, removeUnusedLogo, uploadLogoFile } from './api';
-import { sanitizeSvg, type CenterDraft } from './centerDraft';
+import { type CenterDraft } from './centerDraft';
 
 const ICON = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const;
 const MAX_LOGO = 512 * 1024;
@@ -84,17 +84,11 @@ export function CenterIdentityCard({
               : null;
       if (!ext) throw new ShownError(t('center.logoType'));
       if (file.size > MAX_LOGO) throw new ShownError(t('center.logoSize'));
-      let body: Blob = file;
-      if (ext === 'svg') {
-        const clean = sanitizeSvg(await file.text());
-        if (!clean) throw new ShownError(t('center.logoSvg'));
-        body = new Blob([clean], { type: 'image/svg+xml' });
-      } else
-        body = await plainImage(file).catch(() => {
-          throw new ShownError(t('center.logoUnreadable'));
-        });
-      const path = `${ws}/center-logo-${Math.random().toString(36).slice(2, 10)}.${body.type === 'image/webp' ? 'webp' : ext}`;
-      check(await uploadLogoFile(path, body, body.type || file.type));
+      const logo = await plainLogoFile(file).catch(() => {
+        throw new ShownError(t(ext === 'svg' ? 'center.logoSvg' : 'center.logoUnreadable'));
+      });
+      const path = `${ws}/center-logo-${Math.random().toString(36).slice(2, 10)}.${logo.ext}`;
+      check(await uploadLogoFile(path, logo.file, logo.file.type));
       const old = draft.logoPath;
       update({ logoPath: path, logoMedia: null });
       if (old && old !== path) await removeUnusedLogo(ws, old);

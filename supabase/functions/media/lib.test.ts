@@ -11,7 +11,9 @@ const clean = (s: string) => {
     /\son\w+=/i,
     /javascript:/i,
     /foreignobject/i,
-    /<style/i,
+    // Feuille intégrée admise (couleurs des logiciels de dessin), sans règle « @ » ni adresse externe
+    /@/,
+    /evil\.example/i,
     /href="(?!#)/i,
     /url\((?!#)/i,
   ])
@@ -34,6 +36,10 @@ Deno.test('type réel : premiers octets', () => {
   assertEquals(sniff(enc('wOF2xxxx')), 'font/woff2');
   assertEquals(
     sniff(enc('<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg"/>')),
+    'image/svg+xml',
+  );
+  assertEquals(
+    sniff(enc('<!-- Logiciel --><!DOCTYPE svg PUBLIC "x" "y"><svg xmlns="http://www.w3.org/2000/svg"/>')),
     'image/svg+xml',
   );
   assertEquals(sniff(enc('<html><svg>')), null);
@@ -62,6 +68,7 @@ Deno.test('SVG propre conservé (formes, dégradé, ancre interne)', () => {
       out.includes('<use href="#g"/>'),
   );
   assert(out.includes('A &amp; B'));
+  assert(out.includes(' viewBox="0 0 10 10"'), 'cadrage gardé');
 });
 
 Deno.test('vecteurs XSS : scripts et gestionnaires retirés', () => {

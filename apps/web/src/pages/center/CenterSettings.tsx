@@ -23,6 +23,7 @@ import {
 import { check, useAction } from '../../lib/useAction';
 import { contrastRatio } from '../../lib/contrast';
 import { PLAYER_URL } from '../../lib/env';
+import { refreshLogo } from '../../lib/storedLogo';
 import { DemoCenterCard } from './DemoCenterCard';
 import { CenterGuide, guideSteps, useGuideHidden } from './CenterGuide';
 import { useAuth } from '../../auth/AuthProvider';
@@ -272,6 +273,9 @@ export function CenterSettings() {
           if (/SLUG_TAKEN/.test(e.message)) setSlugState('taken');
           return;
         }
+        // Logo du brouillon et logo en ligne : ce sont parfois deux fichiers
+        void refreshLogo(next.logoPath);
+        void refreshLogo(row?.published?.logoPath);
         setRow((r) => (r ? { ...r, slug: nextSlug, draft: next } : r));
         if (!row) await load();
       }, 500);
@@ -426,6 +430,7 @@ export function CenterSettings() {
                   await saveDraftNow();
                   check(await publishCenter(ws));
                   if (before && before !== draft.logoPath) await removeUnusedLogo(ws, before);
+                  void refreshLogo(draft.logoPath);
                   await load();
                   toast(t('center.published'));
                 })

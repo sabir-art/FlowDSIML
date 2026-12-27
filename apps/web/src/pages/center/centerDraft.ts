@@ -81,32 +81,6 @@ export function pendingChanges(draft: CenterDraft, published: CenterDraft): numb
   return n;
 }
 
-/**
- * Nettoie un logo SVG : retire scripts, contenus étrangers, gestionnaires d'événements et liens
- * externes. Le logo n'est de toute façon affiché qu'en <img> (jamais en ligne dans la page).
- * Renvoie null si le fichier n'est pas un SVG valide.
- */
-export function sanitizeSvg(text: string): string | null {
-  const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
-  const root = doc.documentElement;
-  if (!root || root.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) return null;
-  doc
-    .querySelectorAll('script, foreignObject, iframe, object, embed, use[href^="http"], image')
-    .forEach((n) => n.remove());
-  const walk = (el: Element) => {
-    for (const a of [...el.attributes]) {
-      const v = a.value.trim().toLowerCase();
-      if (/^on/i.test(a.name)) el.removeAttribute(a.name);
-      else if ((a.name === 'href' || a.name === 'xlink:href') && !v.startsWith('#'))
-        el.removeAttribute(a.name);
-      else if (/javascript:|data:text\/html/.test(v)) el.removeAttribute(a.name);
-    }
-    for (const c of [...el.children]) walk(c);
-  };
-  walk(root);
-  return new XMLSerializer().serializeToString(root);
-}
-
 /** A8 : bouton « Nous contacter » valide (libellé et lien https), comme center_draft_valid. */
 export function ctaValid(cta: CenterDraft['cta']): boolean {
   if (!cta) return true;

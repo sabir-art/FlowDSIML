@@ -1,4 +1,4 @@
-import { isImageOnly } from '@flowdsiml/core';
+import { isImageOnly, sanitizeSvg } from '@flowdsiml/core';
 
 /**
  * Image réduite à ses pixels : un fichier qui ne contient que son image est rendu tel quel, sans perte ; sinon il est
@@ -21,4 +21,14 @@ export async function plainImage(src: Blob): Promise<Blob> {
 export async function plainFile(file: Blob): Promise<{ file: Blob; ext: 'png' | 'jpg' | 'webp' }> {
   const out = await plainImage(file);
   return { file: out, ext: out.type === 'image/png' ? 'png' : out.type === 'image/jpeg' ? 'jpg' : 'webp' };
+}
+
+/** Logo choisi par la personne (espace, Centre, démo) : un SVG est nettoyé, une autre image réduite à ses pixels. */
+export async function plainLogoFile(
+  file: Blob,
+): Promise<{ file: Blob; ext: 'png' | 'jpg' | 'webp' | 'svg' }> {
+  if (file.type !== 'image/svg+xml') return plainFile(file);
+  const clean = sanitizeSvg(await file.text());
+  if (clean === null) throw new Error('SVG_REJECTED');
+  return { file: new Blob([clean], { type: file.type }), ext: 'svg' };
 }
