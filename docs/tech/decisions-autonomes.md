@@ -5140,6 +5140,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   l'écran attend maintenant ces éléments. Test `e2e/verification-html-serveur-lent.e2e.cjs` (lecture de la démo
   retardée de 2,5 s ; rouge sans le correctif, vert avec), part 2 de la CI. `ajout-popup.e2e.cjs` n'est pas modifié.
 
+## 2026-12-27 : page vivante vide sur les sites qui enveloppent `addEventListener`
+
+- Demande du chef (P1). La fausse fenêtre est traduite en vraie fenêtre juste avant la fonction du navigateur
+  (`addEventListener`, `removeEventListener`, `dispatchEvent`), et non à l'entrée de l'enveloppe du site.
+- Pourquoi : le code du site ne reçoit pas la vraie fenêtre, et une enveloppe posée sur `window` marche aussi. Aucune
+  neutralisation d'écriture n'est touchée, l'iframe garde son origine opaque.
+- Essayé hors dépôt avec la vraie bibliothèque Zone.js (Angular) : la page démarre avec le correctif, pas sans.
+
 ## Extension : page vivante vide sur les applications à modules (essais du 27/12, sans correctif)
 
 - Essais de la 0.4.28 sur trois applications à page unique publiques (rien de ces sites dans le dépôt). Sur deux

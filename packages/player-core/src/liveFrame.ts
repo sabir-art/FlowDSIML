@@ -412,6 +412,14 @@ export const LIVE_SHIM = `(function () {
     has: function (t, k) { return k in t; }
   });
   W.__fdWindow = WP;
+  // Une page peut envelopper addEventListener (suivi des tâches d'Angular, outils de mesure) : l'enveloppe passe la fenêtre
+  // qu'elle connaît, WP, à la fonction du navigateur, qui la refuse. Traduite ici, au dernier moment : le code de la page ne
+  // reçoit pas la vraie fenêtre. Un Proxy garde le nom et le texte « [native code] » de la fonction.
+  ['addEventListener', 'removeEventListener', 'dispatchEvent'].forEach(function (k) {
+    EventTarget.prototype[k] = new Proxy(EventTarget.prototype[k], {
+      apply: function (f, self, args) { return Reflect.apply(f, self === WP ? W : self, args); }
+    });
+  });
   define(document, 'defaultView', { configurable: true, get: function () { return WP; } });
   var SCOPED = { location: 1, window: 1, self: 1, globalThis: 1, frames: 1 };
   W.__fdScope = new Proxy({}, {
