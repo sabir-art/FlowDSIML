@@ -5,21 +5,12 @@ import { PENDING_START_KEY } from '@/lib/permissions';
 import { $, send, show } from './base';
 import { checkPage, error } from './bandeau';
 import { chosen, mode, setChosen, syncFeet, typeKey, type TypeKey } from './modes';
-import {
-  aiAllowed,
-  autoDraft,
-  follow,
-  liveMask,
-  mic,
-  micBlocked,
-  tabAudio,
-  viewport,
-  webcam,
-} from './reglagesCapture';
+import { aiAllowed, autoDraft, follow, liveMask, mic, tabAudio, viewport, webcam } from './reglagesCapture';
 import { workspace } from './espaces';
 import { appendDemo, destKind, fillOf, folderId } from './destination';
 import { currentNeed, permView, setNeed, sizeKey } from './autorisations';
 import { render } from './accueil';
+import { micBlocked } from './micro';
 
 /** Démarrage d'une capture depuis le popup : avertissement HTML, autorisations, message au service, attente. */
 
@@ -96,8 +87,9 @@ export async function startRequest(
     tabId: tab.id,
     mode: m,
     streamId,
-    // Micro bloqué par Chrome : la vidéo part sans voix (dit dans la vue Vidéo avant le départ)
-    mic: m === 'video' && mic.checked && !micBlocked,
+    // Micro bloqué par Chrome : la vidéo part sans voix (dit au-dessus du bouton), sans page d'autorisation
+    mic: m === 'video' && mic.checked && !micBlocked(),
+    micRefused: m === 'video' && mic.checked && micBlocked(),
     tabAudio: m === 'video' && tabAudio.checked,
     webcam: m === 'video' && webcam.checked,
     liveMask: m === 'video' && liveMask.checked,

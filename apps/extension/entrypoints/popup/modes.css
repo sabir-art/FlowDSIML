@@ -89,10 +89,6 @@
   font-size: 12px;
   color: var(--fd-color-text-muted);
 }
-/* 0.4.25 : micro bloqué par Chrome, dit avant le départ */
-.pr-k small.is-warn {
-  color: var(--fd-color-danger);
-}
 /* Recette l60-lot-c : segmenté et liste sous leur libellé, en pleine largeur */
 .pr--col {
   flex-direction: column;

@@ -56,6 +56,10 @@ async function mesure(popup, buttonSel, listSel) {
     popup.on('pageerror', (e) => errors.push(e.message));
     await popup.goto(`chrome-extension://${extId}/popup.html`);
     await popup.waitForSelector('#login:not([hidden])');
+    await popup
+      .locator('#login-other:visible')
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
     await popup.fill('#email', 'a@b.c');
     await popup.fill('#password', 'x');
     await popup.click('button[form=login]');

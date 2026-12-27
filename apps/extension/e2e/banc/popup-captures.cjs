@@ -1,5 +1,5 @@
 /**
- * Banc de rangement : le popup dans 29 états, en clair et en sombre. Pour chaque état, une image et la
+ * Banc de rangement : le popup dans 32 états, en clair et en sombre. Pour chaque état, une image et la
  * structure de la page (HTML et élément qui a le focus). Sert à prouver qu'un rangement du code ne change rien :
  * lancer avant, lancer après, comparer avec popup-compare.cjs. Hors CI (durée, bruit de rendu des images).
  * Usage : node e2e/banc/popup-captures.cjs DOSSIER   (build WXT_E2E=1, faux Supabase lancé ; le dossier reste
@@ -187,8 +187,15 @@ const site = require('http').createServer((req, res) => {
     await shot('connexion');
     await ouvrir('');
     await shot('connexion-avec-tutoclick');
+    // 0.4.25 (P2-3) : formulaire déplié par « Utiliser une autre adresse e‑mail », erreur sous le champ
+    await popup.click('#login-other');
+    await shot('connexion-depliee');
     await popup.click('button[form=login]');
     await shot('connexion-champ-vide');
+    await popup
+      .locator('#login-other:visible')
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
     await popup.fill('#email', 'a@b.c');
     await popup.fill('#password', 'x');
     await popup.click('button[form=login]');
@@ -218,6 +225,38 @@ const site = require('http').createServer((req, res) => {
       }
       await popup.click('#mv-back');
     }
+    // 0.4.25 (P1-1) : Chrome bloque le micro, la vue Vidéo le dit au-dessus du bouton
+    {
+      const cdp = await ctx.newCDPSession(popup);
+      const micro = (setting) =>
+        cdp.send('Browser.setPermission', {
+          permission: { name: 'microphone' },
+          setting,
+          origin: `chrome-extension://${extId}`,
+        });
+      await micro('denied');
+      await popup.click('#modes [data-mode="video"]');
+      await popup.locator('#mv-mic-allow').waitFor();
+      await shot('mode-video-micro-bloque');
+      await popup.click('#mv-back');
+      await micro('prompt');
+      await cdp.detach();
+    }
+    // 0.4.25 (P3-7) : accueil après un envoi, « Démo envoyée : … · Ouvrir dans TutoClick »
+    await popup.evaluate(
+      (userId) =>
+        chrome.storage.local.set({
+          'fd.lastSent': {
+            demoId: '22222222-2222-2222-2222-222222222222',
+            title: 'Tableau de bord des ventes, quatrième trimestre',
+            userId,
+          },
+        }),
+      COMPTE_A.id,
+    );
+    await ouvrir('');
+    await shot('accueil-demo-envoyee');
+    await popup.click('#sent-close');
     await popup.click('#dest-change');
     await shot('destination-nouvelle');
     await popup.click('#dest-kind [data-value="append"]');
@@ -282,6 +321,10 @@ const site = require('http').createServer((req, res) => {
     await popup.click('#logout');
     await popup.waitForSelector('#login:not([hidden])');
     await compte({ id: '99999999-9999-4999-8999-999999999999', email: 'b@acme.example' });
+    await popup
+      .locator('#login-other:visible')
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
     await popup.fill('#email', 'b@acme.example');
     await popup.fill('#password', 'x');
     await popup.click('button[form=login]');
@@ -296,6 +339,10 @@ const site = require('http').createServer((req, res) => {
     await popup.click('#logout');
     await popup.waitForSelector('#login:not([hidden])');
     await compte(COMPTE_A);
+    await popup
+      .locator('#login-other:visible')
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
     await popup.fill('#email', 'a@b.c');
     await popup.fill('#password', 'x');
     await popup.click('button[form=login]');
@@ -313,6 +360,10 @@ const site = require('http').createServer((req, res) => {
     await shot('apres-deconnexion');
     // Douze espaces, dont des noms longs (A2, A3) : ligne « Espace : … » de l'accueil, menu dont la liste défile
     await espaces(DOUZE);
+    await popup
+      .locator('#login-other:visible')
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
     await popup.fill('#email', 'a@b.c');
     await popup.fill('#password', 'x');
     await popup.click('button[form=login]');

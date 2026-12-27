@@ -91,3 +91,12 @@ p {
   border-color: var(--fd-color-border);
   background: var(--fd-color-surface-sunken);
 }
+/* 0.4.25 (P2-8) : zone d'annonce de l'envoi, lue mais pas affichée */
+.hr-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

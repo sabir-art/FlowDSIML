@@ -240,14 +240,14 @@ const fr = {
   server: 'Le serveur applique les mêmes règles à l’envoi.',
   delete: 'Supprimer la capture',
   send: 'Envoyer',
-  sending: 'Envoi… {{done}} sur {{total}}',
-  // r082 : « Envoyer » répond dès le clic, avant le premier fichier
+  // r082 : « Envoyer » répond dès le clic, avant le premier fichier.
+  // 0.4.25 (P2-8) : un seul texte, dans le bouton : « Préparation… » puis « Envoi 1 sur 3… » (le compte commence à 1)
   preparing: 'Préparation…',
-  preparingSend: 'Préparation de l’envoi…',
-  // 0.4.25 : compteur dès la préparation, et bouton qui dit la même chose que le texte voisin
-  preparingCount: 'Préparation de l’envoi… 0 sur {{total}}',
-  sendingShort: 'Envoi…',
-  sent: 'Envoyé. Ouverture de l’éditeur…',
+  sendingN: 'Envoi {{n}} sur {{total}}…',
+  // Lecteurs d'écran : seulement les changements d'étape, pas chaque chiffre
+  livePreparing: 'Préparation',
+  liveSending: 'Envoi des pages',
+  liveSent: 'Envoi terminé',
   nothing: 'Aucune page à vérifier.',
   noPageLeft: 'Il ne reste aucune page à envoyer.',
   cancel: 'Annuler',

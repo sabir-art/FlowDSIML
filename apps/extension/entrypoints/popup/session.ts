@@ -44,16 +44,31 @@ async function leave() {
   await render();
 }
 
+/** 0.4.25 (P2-3) : erreur d'un champ de la connexion, sous le champ ; `null` l'efface. */
+function fieldError(input: HTMLInputElement, text: string | null) {
+  const err = $(`${input.id}-err`);
+  err.textContent = text ?? '';
+  err.hidden = !text;
+  if (text) {
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', err.id);
+  } else {
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+  }
+}
+
 /** Écran de connexion ; si la session a disparu sans « Se déconnecter » ici, on le dit. */
 export async function signedOut() {
   view('login');
-  await connect.sync();
+  await connect.sync(true);
   const was = (await browser.storage.local.get(SIGNED_IN_KEY))[SIGNED_IN_KEY] === true;
   if (!was) return;
   await browser.storage.local.remove(SIGNED_IN_KEY);
-  // Information, pas une erreur ; le focus va au premier champ du formulaire
+  // Information, pas une erreur ; le focus va à la première commande de la connexion (0.4.25 : le bouton de
+  // l'app quand le formulaire est replié, sinon le premier champ)
   problem({ text: strings.signedOutElsewhere, tone: 'info' });
-  $('email').focus();
+  ($('login-fields').hidden ? $('connect-app') : $('email')).focus();
 }
 
 // ===== Mise en place : liens, connexion par l'app, renvoi de l'e-mail, formulaire, déconnexion =====
@@ -75,7 +90,7 @@ export function initSession() {
     },
     onSession: () => void render(),
   });
-  // EXT-043-04 : ce que veut dire « Données vérifiées »
+  // EXT-043-04 : ce que veut dire « Vérification avant l’envoi »
   $('verified').title = strings.verifiedHelp;
   $('verified').setAttribute('aria-label', `${strings.verified}. ${strings.verifiedHelp}`);
 
@@ -103,15 +118,30 @@ export function initSession() {
     }, RESEND_WAIT);
   });
 
+  // L'erreur d'un champ s'efface dès qu'on le corrige
+  for (const id of ['email', 'password'])
+    $<HTMLInputElement>(id).addEventListener('input', (e) =>
+      fieldError(e.currentTarget as HTMLInputElement, null),
+    );
   $('login').addEventListener('submit', async (e) => {
     e.preventDefault();
     error(null);
     const form = e.currentTarget as HTMLFormElement;
-    const invalid = [...form.querySelectorAll<HTMLInputElement>('input')].find((i) => !i.checkValidity());
+    // 0.4.25 (P2-3) : l'erreur est dite sous son champ, reliée à lui (aria-describedby, aria-invalid)
+    const fields = [...form.querySelectorAll<HTMLInputElement>('input')];
+    for (const i of fields) fieldError(i, null);
+    const invalid = fields.find((i) => !i.checkValidity());
     if (invalid) {
+      fieldError(
+        invalid,
+        invalid.type !== 'email'
+          ? strings.passwordEmpty
+          : invalid.value.trim()
+            ? strings.emailIncomplete
+            : strings.emailEmpty,
+      );
       invalid.focus();
-      // Texte de l'extension, affiché tel quel (pas une erreur technique à traduire)
-      return problem({ text: invalid.type === 'email' ? strings.email + ' ?' : strings.password + ' ?' });
+      return;
     }
     const err = await signIn($<HTMLInputElement>('email').value, $<HTMLInputElement>('password').value);
     if (err) return error(err, 'login');

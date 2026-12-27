@@ -101,7 +101,17 @@ export const fr = {
   sumCamOn: 'webcam dans un coin',
   sumCamOff: 'sans webcam',
   sumMaskOn: 'masquage en direct',
-  verified: 'Données vérifiées',
+  // 0.4.25 (P2-3) : connexion. « e\u2011mail » : trait d'union insécable (règle des textes)
+  loginOther: 'Utiliser une autre adresse e\u2011mail',
+  emailEmpty: 'Saisissez votre adresse e\u2011mail.',
+  emailIncomplete: 'Cette adresse e\u2011mail est incomplète.',
+  passwordEmpty: 'Saisissez votre mot de passe.',
+  // 0.4.25 (P3-7) : encart de l'accueil après un envoi
+  sentLabel: 'Démo envoyée\u00a0:',
+  sentOpen: 'Ouvrir dans TutoClick',
+  sentClose: 'Fermer',
+  // 0.4.25 (P3-1) : « Données vérifiées » ne disait pas quelles données
+  verified: 'Vérification avant l’envoi',
   startShort: 'Démarrer',
   errPageTitle: 'Cette page ne peut pas être capturée',
   errPageText: 'Ouvrez la page à capturer.',
@@ -249,7 +259,7 @@ export const fr = {
   resentTo: 'E-mail renvoyé à {{email}}.',
   // EXT-043-03, 04, 06
   aiPill: 'IA',
-  verifiedHelp: 'Les captures sont analysées dans votre navigateur avant tout envoi.',
+  verifiedHelp: 'Avant chaque envoi, vous vérifiez les données repérées et vous pouvez les masquer.',
   frameWhere: 'Le cadre se règle dans la vue Captures d’écran.',
   // EXT-043-05 : envoi échoué faute de réseau (les captures restent dans le navigateur)
   sendOffline:
@@ -572,8 +582,11 @@ export const fr = {
   htmlSameScreenHint: 'Utilisez «\u00a0Ajouter cette page\u00a0» pour garder cet état.',
   barSandboxNote: 'Chaque page visitée est ajoutée',
   barAddPage: 'Ajouter cette page',
-  barClicksSeen_one: '{{n}} clic repéré',
-  barClicksSeen_other: '{{n}} clics repérés',
+  // 0.4.25 (P2-5) : compteur masqué à 0, puis « 3 clics » ; son nom et son infobulle disent à quoi ils servent
+  barClicks_one: '{{n}} clic',
+  barClicks_other: '{{n}} clics',
+  barClicksFull_one: '{{n}} clic enregistré\u00a0: il servira de repère dans la vidéo',
+  barClicksFull_other: '{{n}} clics enregistrés\u00a0: ils serviront de repères dans la vidéo',
   // Barre vidéo, « Masquer en direct » : données masquées dans la page (pastille, puis son infobulle et son nom accessible)
   barMasked_one: '{{n}} masquée',
   barMasked_other: '{{n}} masquées',
@@ -635,8 +648,11 @@ export const fr = {
   // Retours 0.3.3 §2 : vue du mode (nom accessible d’un mode, aides sans le nom du mode)
   modeLabel: '{{mode}}, {{desc}}',
   micHelpMode: 'Se coupe aussi dans la barre.',
-  // 0.4.25 : micro activé par défaut ; bloqué par Chrome, la vidéo part sans voix et le popup le dit avant
-  micBlockedHelp: 'Micro bloqué par Chrome\u202f: la vidéo sera enregistrée sans votre voix.',
+  // 0.4.25 (P1-1) : micro allumé par défaut ; lignes au-dessus de « Démarrer l'enregistrement » et en capture
+  micLineAsk: 'Au démarrage, Chrome va vous demander l’accès au micro. Acceptez pour enregistrer votre voix.',
+  micLineBlocked: 'Chrome bloque le micro pour TutoClick\u00a0: la vidéo sera sans voix.',
+  micLineAllow: 'Autoriser le micro',
+  micRefusedRec: 'Chrome n’a pas donné l’accès au micro\u00a0: la vidéo est enregistrée sans voix.',
   blurHelpMode: 'Les données détectées sont masquées par un rectangle gris pendant l’enregistrement.',
   destIn: 'Dans',
   destChange: 'Changer',

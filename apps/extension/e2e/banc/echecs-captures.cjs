@@ -66,6 +66,10 @@ async function capturer(SITE, theme, mode, videoMs = 0) {
   const popup = await ctx.newPage();
   await popup.goto(`chrome-extension://${sw.url().split('/')[2]}/popup.html`);
   await popup.evaluate((t) => chrome.storage.local.set({ 'fd.appearance': t }), theme);
+  await popup
+    .locator('#login-other:visible')
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
   await popup.fill('#email', 'a@b.c');
   await popup.fill('#password', 'x');
   await popup.click('button[form=login]');
@@ -154,6 +158,10 @@ async function capturer(SITE, theme, mode, videoMs = 0) {
           const login = await loginP;
           await login.waitForSelector('#email', { state: 'visible' });
           await ctx.unrouteAll({ behavior: 'wait' });
+          await login
+            .locator('#login-other:visible')
+            .click({ timeout: 3000 })
+            .catch(() => undefined);
           await login.fill('#email', 'a@b.c');
           await login.fill('#password', 'x');
           await login.click('button[form=login]');

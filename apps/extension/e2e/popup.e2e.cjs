@@ -1,7 +1,7 @@
 /**
  * Popup de l'extension, L60 §1 « Que voulez-vous capturer ? », contre un faux Supabase (mock-supabase.cjs).
  *  - 360 px, hauteur du contenu (600 px au plus) ; en-tête (logo, aide, menu ⋯) ; pied (Réglages à gauche,
- *    « Données vérifiées » à droite, 12 px au-dessus et 16 px en bas) ;
+ *    « Vérification avant l’envoi » à droite, 12 px au-dessus et 16 px en bas) ;
  *  - 4 modes en lignes de 64 px (Captures d'écran, HTML, Vidéo, Sandbox) : retours 0.3.3 §2, un clic ouvre
  *    la vue du mode (← et nom, phrase et page, destination, réglages du mode, « Démarrer » pleine largeur) ;
  *    ← ou Échap revient à la liste, focus sur le mode quitté ;
@@ -94,6 +94,10 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
       (await pw.evaluate((e) => !!e.closest('.fd-pw'))) &&
       (await eye.count()) === 1 &&
       !(await eye.isVisible());
+    await popup
+      .locator('#login-other:visible')
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
     await popup.fill('#email', 'a@b.c');
     await pw.click();
     await pw.pressSequentially('Abcd-1234');
@@ -204,8 +208,10 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     );
     ok(!box.scrollX && box.native === 0, `${tag} · pas de défilement horizontal, aucun contrôle natif`);
     ok(
-      box.foot === '12px 16px' && box.left === `Version ${version}` && box.right === 'Données vérifiées',
-      `${tag} · pied : « Version ${version} » à gauche, « Données vérifiées » à droite, 12 px / 16 px (${box.foot})`,
+      box.foot === '12px 16px' &&
+        box.left === `Version ${version}` &&
+        box.right === 'Vérification avant l’envoi',
+      `${tag} · pied : « Version ${version} » à gauche, « Vérification avant l’envoi » à droite, 12 px / 16 px (${box.foot})`,
     );
     // Spec popup-version-reglages : en-tête ?, engrenage, ⋯ (32 × 32, nom et info-bulle) ; version discrète
     const head = await popup.evaluate(() =>

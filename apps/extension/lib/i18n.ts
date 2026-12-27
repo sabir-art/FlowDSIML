@@ -32,9 +32,16 @@ export function guideChip(g: { title: string; n: number; total: number }): { lab
   return { label: fill(strings.guideChip), full: fill(strings.guideChipFull) };
 }
 
-/** L60 §2 : pastille de la barre (« 3 étapes », « 1 page », « 2 clics repérés »). */
-export function barCount(kind: 'steps' | 'pages' | 'clicks', n: number): string {
-  const key = kind === 'steps' ? 'barSteps' : kind === 'pages' ? 'barPages' : 'barClicksSeen';
+/** L60 §2 : pastille de la barre (« 3 étapes », « 1 page », « 2 clics » ; `clicksFull` : son nom accessible). */
+export function barCount(kind: 'steps' | 'pages' | 'clicks' | 'clicksFull', n: number): string {
+  const key =
+    kind === 'steps'
+      ? 'barSteps'
+      : kind === 'pages'
+        ? 'barPages'
+        : kind === 'clicks'
+          ? 'barClicks'
+          : 'barClicksFull';
   const one = n === 1 || (n === 0 && lang === 'fr');
   return strings[`${key}_${one ? 'one' : 'other'}` as keyof typeof strings].replace('{{n}}', String(n));
 }

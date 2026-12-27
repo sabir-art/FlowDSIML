@@ -35,6 +35,10 @@ const log = async () => (await fetch(`${MOCK}/__log`)).json();
   const popup = await ctx.newPage();
   await popup.setViewportSize({ width: 300, height: 860 });
   await popup.goto(`chrome-extension://${extId}/popup.html`);
+  await popup
+    .locator('#login-other:visible')
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
   await popup.fill('#email', 'a@b.c');
   await popup.fill('#password', 'x');
   await popup.click('button[form=login]');
@@ -46,7 +50,7 @@ const log = async () => (await fetch(`${MOCK}/__log`)).json();
   await ui.openPrefs(popup);
   ok(!(await ui.isOn(popup, 'follow')), '« Suivre les nouveaux onglets » désactivé par défaut');
   ok(
-    (await popup.locator('.ppf .ok').innerText()).trim() === 'Données vérifiées',
+    (await popup.locator('.ppf .ok').innerText()).trim() === 'Vérification avant l’envoi',
     'vérification des données toujours active (pied du popup)',
   );
   ok(

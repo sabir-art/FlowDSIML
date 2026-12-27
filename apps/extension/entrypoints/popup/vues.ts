@@ -11,7 +11,7 @@ export function view(v: View) {
   if (v !== 'setup' && v !== 'dest') closeMode(false);
   for (const id of ['login', 'setup', 'dest', 'settings', 'recording']) show(id, id === v);
   show('foot-login', v === 'login');
-  // Pied commun aux vues de la capture : Réglages, « Données vérifiées »
+  // Pied commun aux vues de la capture : Réglages, « Vérification avant l’envoi »
   show('foot-setup', v === 'setup' || v === 'dest' || v === 'settings');
   // Engrenage : connecté, sur l'accueil, le choix de démo et les Réglages (pressé tant qu'ils sont ouverts)
   show('settings-btn', v === 'setup' || v === 'dest' || v === 'settings');

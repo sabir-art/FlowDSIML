@@ -139,6 +139,10 @@ const measure = (page, must) =>
     await page.goto('http://localhost:54400/page');
     const popup = await ctx.newPage();
     await popup.goto(`chrome-extension://${extId}/popup.html`);
+    await popup
+      .locator('#login-other:visible')
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
     await popup.fill('#email', 'a@b.c');
     await popup.fill('#password', 'x');
     await popup.click('button[form=login]');

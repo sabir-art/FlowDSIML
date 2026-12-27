@@ -71,6 +71,10 @@ const flat = (s) => (s ?? '').replace(/[\s  ]+/g, ' ').trim();
   const site = await ctx.newPage();
   await site.goto('http://localhost:54400/page');
   await page.goto(`chrome-extension://${extId}/popup.html`);
+  await page
+    .locator('#login-other:visible')
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
   await page.fill('#email', 'a@b.c');
   await page.fill('#password', 'x');
   await page.click('button[form=login]');

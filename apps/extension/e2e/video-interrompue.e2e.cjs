@@ -97,6 +97,10 @@ async function enregistrer(s, ms) {
   // (connexion ou accueil) avant de regarder lequel, sinon une lecture trop tôt saute la connexion
   await s.popup.waitForSelector('#login:not([hidden]), #setup:not([hidden])');
   if (await s.popup.locator('#email').isVisible()) {
+    await s.popup
+      .locator('#login-other:visible')
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
     await s.popup.fill('#email', 'a@b.c');
     await s.popup.fill('#password', 'x');
     await s.popup.click('button[form=login]');

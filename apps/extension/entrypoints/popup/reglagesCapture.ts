@@ -5,6 +5,7 @@ import { aiStatus } from '@/lib/popupData';
 import { viewportFor, type DeviceKey } from '@/lib/video';
 import { APPEARANCE_KEY, asAppearance, followAppearance, paintPage, type Appearance } from '@/lib/appearance';
 import { $ } from './base';
+import { paintMicLine } from './micro';
 import { createSwitch } from './ui';
 import { isMode, modeView, renderModes, setLastMode } from './modes';
 import { workspace } from './espaces';
@@ -19,17 +20,6 @@ import { refreshDenied } from './autorisations';
 type Switch = ReturnType<typeof createSwitch>;
 export let follow!: Switch;
 export let mic!: Switch;
-/**
- * 0.4.25 : Chrome a bloqué le micro pour l'extension. La vidéo part alors sans voix, et la vue Vidéo le dit avant
- * le départ (aucune page d'autorisation ne peut plus rien demander : Chrome ne redemande pas).
- */
-export let micBlocked = false;
-export const micReady = navigator.permissions
-  .query({ name: 'microphone' as PermissionName })
-  .then((p) => {
-    micBlocked = p.state === 'denied';
-  })
-  .catch(() => undefined);
 export let tabAudio!: Switch;
 export let webcam!: Switch;
 export let liveMask!: Switch;
@@ -119,7 +109,10 @@ export function initCaptureSettings() {
     onChange: (on) => void browser.storage.local.set({ 'fd.follow': on }),
   });
   mic = createSwitch($<HTMLButtonElement>('mic'), {
-    onChange: (on) => void browser.storage.local.set({ 'fd.mic': on }),
+    onChange: (on) => {
+      void browser.storage.local.set({ 'fd.mic': on });
+      paintMicLine();
+    },
   });
   // VIDEO-ZOOM-01 §2 : « Son de l'onglet », activé par défaut
   tabAudio = createSwitch($<HTMLButtonElement>('tab-audio'), {
@@ -193,6 +186,7 @@ export function initCaptureSettings() {
       follow.checked = r['fd.follow'] === true;
       // 0.4.25 : le micro est activé tant que la personne ne l'a pas coupé (« avec votre voix »)
       mic.checked = r['fd.mic'] !== false;
+      paintMicLine();
       tabAudio.checked = r['fd.tabAudio'] !== false;
       webcam.checked = r['fd.webcam'] === true;
       liveMask.checked = r['fd.liveMask'] === true;

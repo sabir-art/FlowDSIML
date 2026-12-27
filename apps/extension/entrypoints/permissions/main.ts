@@ -66,6 +66,9 @@ function paintDevices() {
 }
 
 const not = (v: Dev) => wanted.filter((k) => state.get(k) === v);
+/** Le micro est refusé par Chrome, et c'est la seule chose qui manque. */
+const micOnlyRefused = () =>
+  state.get('mic') === 'denied' && wanted.every((k) => k === 'mic' || state.get(k) === 'ok');
 /** Ce qui n'est pas obtenu : « Continuer sans… » ne retire que cela. */
 const missingNow = () => wanted.filter((k) => state.get(k) !== 'ok');
 
@@ -163,6 +166,16 @@ async function allow() {
   for (const k of wanted) if (state.get(k) !== 'ok') state.set(k, await ask(k));
   paintDevices();
   running = false;
+  // 0.4.25 (P1-1) : Chrome refuse le micro, et rien d'autre ne manque : la vidéo démarre quand même, sans voix
+  // (le popup et « Vérifier la vidéo » le disent). Le réglage « Micro » ne change pas.
+  if (!later && micOnlyRefused()) {
+    buttons({});
+    status(s.permGranted);
+    const r = (await browser.runtime
+      .sendMessage({ type: 'fd:media-skip', mic: true, webcam: false, refused: true })
+      .catch(() => null)) as { ok?: boolean } | null;
+    if (r?.ok) return;
+  }
   if (not('denied').length || not('notfound').length || not('busy').length) return paintFailure();
   if (not('dismissed').length) return paintAsk(true);
   // Accordé : plus de boutons, la capture repart sans second clic et le service ferme la page

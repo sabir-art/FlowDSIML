@@ -64,6 +64,10 @@ async function jouer(mode, refus) {
   await page.goto(`${SITE}/catalogue`);
   const popup = await ctx.newPage();
   await popup.goto(`chrome-extension://${extId}/popup.html`);
+  await popup
+    .locator('#login-other:visible')
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
   await popup.fill('#email', 'a@b.c');
   await popup.fill('#password', 'x');
   await popup.click('button[form=login]');
@@ -187,6 +191,10 @@ async function jouer(mode, refus) {
     ok(form, `${nom} : « Se reconnecter » ouvre la connexion de l’extension dans un onglet`);
     await ctx.unrouteAll({ behavior: 'wait' });
     if (form) {
+      await login
+        .locator('#login-other:visible')
+        .click({ timeout: 3000 })
+        .catch(() => undefined);
       await login.fill('#email', 'a@b.c');
       await login.fill('#password', 'x');
       await login.click('button[form=login]');
