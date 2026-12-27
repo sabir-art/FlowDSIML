@@ -98,8 +98,7 @@ function avecDescription(jpeg) {
   // ===== Import =====
   const avant = t.steps.length;
   await p
-    .locator('.rail-foot input[type=file]')
-    .first()
+    .locator('#steplist-file')
     .setInputFiles({ name: 'photo.jpg', mimeType: 'image/jpeg', buffer: photo });
   await jusqua(() => t.steps.length === avant + 1);
   const importee = t.steps.find((s) => s.element_meta?.imported);

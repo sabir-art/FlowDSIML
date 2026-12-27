@@ -5113,6 +5113,18 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Clavier inchangé** : ces boutons restent hors de la tabulation ; la frise entière garde ses raccourcis, et le panneau, sa liste.
 - **Titres des segments** : toujours cachés aux lecteurs d'écran, le panneau les donne déjà.
 
+## 2026-12-27 : SEL-M, sélectionner plusieurs étapes
+
+Place de la case, barre sur deux rangs, pas de cas « recherche » et boutons montrés à bon escient : accord de l'UX (§9 de la spec).
+
+- **Annuler une suppression** : `restore_steps` rend le groupe en une transaction, tout ou rien (migration `20261227130000`).
+  L'annulation par l'assistant l'utilise aussi. Avant, les étapes revenaient une par une.
+- **Détail du groupe** : numéro et titre de chaque étape gardés dans la ligne d'Historique, pour plusieurs étapes seulement.
+- **Maj + clic sans étape cochée** : coche celle-ci seulement. **Maj + flèche** ajoute toujours, ne retire jamais.
+- **Ctrl Maj H sur la sélection** : masque tout s'il reste une étape visible parmi les cochées, sinon affiche tout.
+- **Raccourcis depuis la case** : les mêmes que depuis la ligne, car un clic sur la case y laisse le focus.
+- **Historique, plusieurs étapes** : boutons sous le texte, la colonne est trop étroite pour deux boutons à côté.
+- **Retour partiel d'un groupe** : une étape peut revenir un rang plus bas si une autre du groupe n'existe plus.
 ## Extension 0.4.28 : copie « Page interactive » plus rapide, sans rien changer à ce qui est gardé (27/12)
 
 - Étude (P2-9) sur trois sites publics, réseau normal : le temps part dans une attente fixe de 0,6 s avant chaque
@@ -5211,3 +5223,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   « Annuler la copie de cette page » ; échec : « Réessayez, ou terminez et relancez en mode Captures d'écran. » ;
   pas de phrase d'aide dans la barre ; texte des fichiers de code non gardés donné par l'UX ; « Bulle à placer »
   reporté à la 0.4.30 avec le dev principal.
+
+## 2026-12-27 : annuler une suppression ne reprend plus l'étape choisie entre-temps
+
+- Trouvé par un rouge de CI (`annuler-etapes`, machine lente), reproduit avec un serveur ralenti. L'étape rétablie s'affiche avant la
+  fin de l'annulation ; un clic sur une autre étape était perdu quand la réponse arrivait.
+- L'étape choisie pendant l'attente le reste, à son nouveau rang, avec Ctrl Z comme avec « Annuler » de la notification
+  (`stepChoice.ts`). Même règle que pour la suppression et le déplacement. Sans autre choix, l'étape rétablie s'affiche, comme avant.

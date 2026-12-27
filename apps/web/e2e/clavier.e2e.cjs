@@ -9,7 +9,13 @@
  * Usage : serveurs lancés (e2e/README.md), puis node e2e/clavier.e2e.cjs ; SHOTS_DIR=… pour les captures.
  */
 const { chromium } = require('playwright');
-const { APP_PAGES, appPage } = require('./a11y.e2e.cjs');
+const { APP_PAGES, appPage: ouvrePage } = require('./a11y.e2e.cjs');
+/** Comme `appPage` ; dans l'éditeur, attend qu'il soit chargé : son squelette a les mêmes boutons, désactivés. */
+const appPage = (b, s, theme, check) =>
+  ouvrePage(b, s, theme, async (p) => {
+    if (/\/edit$/.test(s.route)) await p.locator('.canvas-frame img').waitFor();
+    return check(p);
+  });
 
 const SHOTS = process.env.SHOTS_DIR;
 let failed = 0;

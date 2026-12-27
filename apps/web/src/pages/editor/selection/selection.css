@@ -1,0 +1,131 @@
+/* ===== SEL-M : plusieurs étapes cochées dans la liste ===== */
+
+/* ----- Case d'une étape : au-dessus du numéro, dans la même colonne ----- */
+.stepsel-at {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 0;
+}
+.stepsel-box {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+  cursor: pointer;
+  user-select: none;
+}
+.stepsel-box input {
+  width: 18px;
+  height: 18px;
+}
+.rail-li:hover .stepsel-box,
+.rail-li:has(:focus-visible) .stepsel-box,
+.is-picking .stepsel-box {
+  opacity: 1;
+}
+/* ----- Barre, à la place de l'en-tête et de « Ajouter une étape » : même hauteur ----- */
+.stepsel-idle {
+  display: contents;
+}
+.stepsel-bar {
+  display: grid;
+  flex: none;
+  grid-template: 'count close' 32px 'acts acts' 36px / minmax(0, 1fr) auto;
+  row-gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 0 12px;
+}
+.mk .stepsel-count {
+  grid-area: count;
+  margin: 0;
+  font: 600 14px var(--fd-font-sans);
+}
+.stepsel-close {
+  grid-area: close;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--fd-radius-control-sm);
+  background: none;
+  color: var(--fd-color-text-muted);
+  cursor: pointer;
+}
+.stepsel-acts {
+  grid-area: acts;
+  display: flex;
+  gap: 8px;
+}
+.stepsel-btn {
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-control);
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+  font: 600 13px var(--fd-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.stepsel-btn svg,
+.stepsel-close svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+.stepsel-btn:hover,
+.stepsel-close:hover {
+  background: var(--fd-color-nav-hover);
+}
+.stepsel-btn--danger {
+  color: var(--fd-color-danger);
+}
+.stepsel-btn[aria-disabled='true'] {
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+  cursor: not-allowed;
+}
+/* Trois boutons ne tiennent pas avec leur icône dans la colonne : le verbe seul */
+.stepsel-acts.is-full svg {
+  display: none;
+}
+
+/* ----- Fantôme du glisser ----- */
+.stepsel-ghost {
+  position: fixed;
+  top: -200px;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 260px;
+  padding: 8px 12px;
+  border-radius: var(--fd-radius-control);
+  background: var(--fd-color-surface);
+  box-shadow: 0 0 0 1px var(--fd-color-primary);
+  color: var(--fd-color-text);
+  font: 600 13px var(--fd-font-sans);
+  white-space: nowrap;
+}
+.stepsel-ghost b {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--fd-radius-round);
+  background: var(--fd-color-primary);
+  color: var(--fd-color-on-primary);
+  text-align: center;
+  line-height: 20px;
+}

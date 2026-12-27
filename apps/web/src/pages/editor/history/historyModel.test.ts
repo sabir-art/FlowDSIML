@@ -215,8 +215,16 @@ describe('étapes supprimées à la main (AG3-6)', () => {
     blocked: new Map(),
   });
   it('titre et image de la première ; rien pour une action de l’assistant', () => {
-    expect(manualOf(gone(1, ['s4']))).toEqual({ title: 'Écran 4', image: 'x/4.webp' });
+    expect(manualOf(gone(1, ['s4']))).toEqual({ title: 'Écran 4', image: 'x/4.webp', items: [] });
     expect(manualOf(row(1, at(9, 10), null))).toBeNull();
+  });
+  it('SEL-M : numéro et titre de chaque étape du groupe', () => {
+    const items = [{ step: 2, title: 'Écran 2' }, { step: 4 }, 'x', { title: 'sans numéro' }];
+    const r = gone(1, ['s2', 's4'], 9, { summary_params: { manual: true, count: 2, items } });
+    expect(manualOf(r)?.items).toEqual([
+      { step: 2, title: 'Écran 2' },
+      { step: 4, title: '' },
+    ]);
   });
   it('encore en ligne : tant que la même version est en ligne, et pas une fois rétablie', () => {
     expect(stillOnline(gone(1, ['s4']), 'v2')).toBe(true);

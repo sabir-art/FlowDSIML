@@ -1146,6 +1146,10 @@ async function install(page, state = seed()) {
             count: gone.length,
             title: gone[0].title || '',
             ...(gone[0].image_path ? { image: gone[0].image_path } : {}),
+            // SEL-M : détail de chaque étape
+            ...(gone.length > 1
+              ? { items: gone.map((x) => ({ step: order.indexOf(x) + 1, title: x.title || '' })) }
+              : {}),
           },
           confirm_label: null,
           before: null,
@@ -1340,16 +1344,20 @@ async function install(page, state = seed()) {
         l.restored_by = state.user.id;
         return json(route, 200, out);
       }
-      if (fn === 'restore_step') {
-        const i = (state.trash || []).findIndex((x) => x.id === a.p_step);
-        if (i < 0) return json(route, 200, false);
-        const [back] = state.trash.splice(i, 1);
-        t.steps.push({ ...back, deleted_at: null });
-        // Suppression à la main annulée : pas de ligne dans l'Historique
+      if (fn === 'restore_steps') {
+        const back = (state.trash || []).filter((x) => x.demo_id === a.p_demo && a.p_steps.includes(x.id));
+        state.trash = (state.trash || []).filter((x) => !back.includes(x));
+        t.steps.push(...back.map((x) => ({ ...x, deleted_at: null })));
+        // Suppression à la main annulée : pas de ligne dans l'Historique, sauf s'il lui reste une étape à la corbeille
+        const kept = (id) => state.trash.some((x) => x.id === id);
         t.demo_agent_log = (t.demo_agent_log || []).filter(
-          (l) => l.restored_at || !l.summary_params?.manual || !l.restore_ref?.ids?.includes(back.id),
+          (l) =>
+            l.restored_at ||
+            !l.summary_params?.manual ||
+            !l.restore_ref?.ids?.some((id) => a.p_steps.includes(id)) ||
+            l.restore_ref.ids.some(kept),
         );
-        return json(route, 200, true);
+        return json(route, 200, back.length);
       }
       // Calculs partagés par plusieurs RPC (dont dashboard_home, L32)
       const listMembers = () => {

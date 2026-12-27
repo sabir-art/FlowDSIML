@@ -611,7 +611,8 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
     await p.keyboard.press(' ');
     await p.waitForTimeout(150);
     const moved = await title(2);
-    const live = (await p.locator('.rail .sr-only[aria-live]').first().textContent()) || '';
+    // La zone du déplacement ; l'autre, « polite », est le compteur des étapes cochées (SEL-M)
+    const live = (await p.locator('.rail .sr-only[aria-live="assertive"]').textContent()) || '';
     ok(
       moved === before && /position 3/.test(live),
       `Éditeur au clavier : Espace, ↓, Espace déplace l’étape et l’annonce (« ${live.trim()} »)`,

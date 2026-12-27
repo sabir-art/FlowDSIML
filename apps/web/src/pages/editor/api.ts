@@ -50,7 +50,9 @@ export const softDeleteSteps = (ids: string[]) => supabase.rpc('soft_delete_step
 /** AG3-6 : suppression à la main, avec sa ligne d'Historique ; `online` : encore montrée par la version en ligne. */
 export const trashSteps = (demoId: string, ids: string[]) =>
   supabase.rpc('trash_steps', { p_demo: demoId, p_steps: ids });
-export const restoreStep = (id: string) => supabase.rpc('restore_step', { p_step: id });
+/** « Annuler » : rend ces étapes d'un coup, tout ou rien ; nombre d'étapes rendues. */
+export const restoreSteps = (demoId: string, ids: string[]) =>
+  supabase.rpc('restore_steps', { p_demo: demoId, p_steps: ids });
 /**
  * AGENT-03 : corbeilles de l'assistant. Questions retirées (copiées puis supprimées côté serveur, toutes ou rien),
  * rétablissement d'une ligne de l'Historique, et voix off gardées (étape, fichier) pour savoir si « Rétablir » a un sens.

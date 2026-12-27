@@ -212,6 +212,19 @@
   margin-top: 4px;
   font-size: 12px;
 }
+/* Détail d'un groupe d'étapes (SEL-M) : aligné sur le texte, après la vignette */
+.hi-its--manual .hi-diff {
+  padding-left: 60px;
+}
+.hi-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.hi-acts:empty {
+  display: none;
+}
 .hi-more {
   width: 100%;
   margin-top: 8px;

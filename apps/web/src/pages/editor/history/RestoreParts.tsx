@@ -56,7 +56,18 @@ export function RestoreNotes({ row, rs }: { row: LogRow; rs: RestoreProps }) {
   );
 }
 
-export function RestoreButton({ row, rs, what }: { row: LogRow; rs: RestoreProps; what: string }) {
+export function RestoreButton({
+  row,
+  rs,
+  what,
+  text,
+}: {
+  row: LogRow;
+  rs: RestoreProps;
+  what: string;
+  /** Texte du bouton, « Rétablir » par défaut. */
+  text?: string;
+}) {
   const { t } = useTranslation();
   const rst = rs.stateOf(row);
   if (!rs.can || (rst.kind !== 'available' && rst.kind !== 'blocked')) return null;
@@ -64,7 +75,7 @@ export function RestoreButton({ row, rs, what }: { row: LogRow; rs: RestoreProps
     <button
       type="button"
       className="btn btn-secondary btn-sm"
-      aria-label={t('history.restoreLabel', { what })}
+      aria-label={text ? t('history.restoreAllLabel', { text, what }) : t('history.restoreLabel', { what })}
       {...(rst.kind === 'blocked'
         ? { 'aria-disabled': true, 'aria-describedby': reasonId(row), title: t(reasonKey(rst.reason)) }
         : {})}
@@ -73,7 +84,7 @@ export function RestoreButton({ row, rs, what }: { row: LogRow; rs: RestoreProps
         if (rst.kind === 'available') rs.onRestore(row);
       }}
     >
-      {t('history.restore')}
+      {text ?? t('history.restore')}
     </button>
   );
 }

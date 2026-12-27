@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff } from 'lucide-react';
 import type { MenuItem } from '../../components/Menu';
 import { useToast } from '../../components/Toast';
-import { hiddenOptions, isHidden, isLastShown } from './hiddenSteps';
+import { hiddenOptions, isHidden, isLastShown, wouldHideAll } from './hiddenSteps';
 import type { StepRow } from './types';
 import type { DemoEditor } from './useDemoEditor';
 import './hidden-step.css';
@@ -25,7 +25,8 @@ export function useHideStep(editor: DemoEditor, readOnly: boolean) {
     // `batch` : une annulation à elle seule, jamais fondue avec un réglage de la même étape changé juste avant
     if (s) live.current.batch(() => live.current.updateStep(id, { options: hiddenOptions(s, hidden) }));
   };
-  const offered = (s: StepRow) => !readOnly && (editor.demo?.kind !== 'sandbox' || isHidden(s));
+  const canHide = !readOnly && editor.demo?.kind !== 'sandbox';
+  const offered = (s: StepRow) => canHide || (!readOnly && isHidden(s));
 
   /** Masque ou affiche l'étape de rang `i` ; faux si ce n'est pas possible. */
   function toggle(s: StepRow, i: number): boolean {
@@ -37,6 +38,21 @@ export function useHideStep(editor: DemoEditor, readOnly: boolean) {
       onClick: () => set(s.id, !hide),
     });
     return true;
+  }
+
+  /** SEL-M : masque ou affiche plusieurs étapes, en une seule annulation. */
+  function setMany(ids: readonly string[], hidden: boolean) {
+    const apply = (on: boolean) =>
+      live.current.batch(() => {
+        for (const s of live.current.steps)
+          if (ids.includes(s.id)) live.current.updateStep(s.id, { options: hiddenOptions(s, on) });
+      });
+    if (!ids.length || (hidden && (!canHide || wouldHideAll(editor.steps, ids)))) return;
+    apply(hidden);
+    toast(t(hidden ? 'editor.selection.hidden' : 'editor.selection.shown', { count: ids.length }), {
+      label: t('demos.sel.undo'),
+      onClick: () => apply(!hidden),
+    });
   }
 
   /** Entrée du menu ; `keys` : raccourci affiché. */
@@ -54,7 +70,13 @@ export function useHideStep(editor: DemoEditor, readOnly: boolean) {
       },
     ];
   }
-  return { items, toggle };
+  return {
+    items,
+    toggle,
+    setMany,
+    canHide,
+    wouldHideAll: (ids: readonly string[]) => wouldHideAll(editor.steps, ids),
+  };
 }
 
 /** Ligne sous l'en-tête de l'étape, dans le canevas : l'étape s'édite normalement. */

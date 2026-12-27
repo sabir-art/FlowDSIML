@@ -44,6 +44,7 @@ export const EXCEPTIONS = {
     'numéro d’une étape parmi les non supprimées (filtre deleted_at écrit dans la requête)',
   'private.log_trashed_steps':
     'écrit la ligne d’historique d’une étape mise à la corbeille : la lit supprimée',
+  'public.restore_steps': 'restaure un groupe depuis la corbeille',
   'private.log_old_trash': 'reprend dans l’Historique les étapes déjà à la corbeille',
   'public.restore_agent_action':
     'rétablit depuis la corbeille : voit les étapes supprimées pour les rendre ou refuser',
