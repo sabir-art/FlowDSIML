@@ -4,10 +4,10 @@
  *  1. Copie de quelques secondes : à la fin, « Page copiée. Vous pouvez cliquer. ».
  *  2. Après le premier seuil, le temps écoulé suit le titre, sans être annoncé (aria-hidden), et la consigne
  *     devient « Attendez la fin avant de cliquer. ».
- *  3. Après le second seuil : « C'est plus long que d'habitude sur ce site. » et « Annuler la capture » ;
+ *  3. Après le second seuil : « C'est plus long que d'habitude sur ce site. » et « Annuler la copie de cette page » ;
  *     annuler rend la barre disponible, et la copie abandonnée n'ajoute pas d'étape ; « Ajouter cette page » est
  *     pris tout de suite, même si elle se termine encore.
- *  4. Rien de copié après le dernier seuil : « La page n'a pas pu être copiée. Essayez en mode Captures d'écran. »
+ *  4. Rien de copié après le dernier seuil : « La page n'a pas pu être copiée. Réessayez, ou terminez et relancez en mode Captures d'écran. »
  *     avec « Réessayer », qui relance la copie.
  * Les seuils (3 s, 20 s, 60 s) sont raccourcis par le réglage d'essai `fd.e2e.waitTimes` (1 s, 3 s, 8 s). Le test
  * sert lui-même son site : une image que le serveur retient. Usage : voir capture.e2e.cjs (build WXT_E2E=1).
@@ -144,7 +144,7 @@ ${lente ? '' : '<p><a id="suite" href="/lente">Page suivante</a></p>'}
     `fin d’une copie qui a duré : « Page copiée. Vous pouvez cliquer. », 1 étape (${f1?.bulle})`,
   );
 
-  // 3. Page dont la copie dure 12 s : seconde ligne et « Annuler la capture » après 3 s
+  // 3. Page dont la copie dure 12 s : seconde ligne et « Annuler la copie de cette page » après 3 s
   // Un clic mène à la page suivante : elle est copiée à son arrivée
   await page.waitForTimeout(800);
   await page.click('#suite', { delay: 100 });
@@ -154,8 +154,8 @@ ${lente ? '' : '<p><a id="suite" href="/lente">Page suivante</a></p>'}
   ok(
     !!l1 &&
       /C’est plus long que d’habitude sur ce site\./.test(l1.bulle) &&
-      /Annuler la capture/.test(l1.bulle),
-    `après le second seuil : « C’est plus long que d’habitude sur ce site. » et « Annuler la capture » (${l1?.bulle})`,
+      /Annuler la copie de cette page/.test(l1.bulle),
+    `après le second seuil : « C’est plus long que d’habitude sur ce site. » et « Annuler la copie de cette page » (${l1?.bulle})`,
   );
   await dansLaBarre('.xcancel');
   const a1 = await jusqua((b) => !b.bulle && !b.occupee, 5000);
@@ -176,7 +176,7 @@ ${lente ? '' : '<p><a id="suite" href="/lente">Page suivante</a></p>'}
   ok(
     !!e1 &&
       /La page n’a pas pu être copiée\./.test(e1.carte) &&
-      /Essayez en mode Captures d’écran\./.test(e1.carte) &&
+      /Réessayez, ou terminez et relancez en mode Captures d’écran\./.test(e1.carte) &&
       /Réessayer/.test(e1.carte) &&
       !e1.occupee,
     `rien de copié après le dernier seuil : l’échec est dit, avec « Réessayer » (${e1?.carte})`,

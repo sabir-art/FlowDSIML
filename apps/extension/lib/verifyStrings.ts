@@ -22,8 +22,10 @@ const fr = {
   techOff_other: '{{what}} sont désactivés. Vous pouvez les garder dans les détails techniques.',
   techAnd: '{{a}} et {{b}}',
   // 0.4.29 : fichiers de code laissés hors de l'enregistrement vivant (limite de 200 par page, ou illisibles)
-  codeLeft_one: '1 fichier de code du site n’est pas gardé (200 au plus par page).',
-  codeLeft_other: '{{n}} fichiers de code du site ne sont pas gardés (200 au plus par page).',
+  codeLeft_one:
+    '1 fichier de code du site n’est pas gardé\u00a0: au-delà de 200 par page, ils sont ignorés. Une partie de la page peut ne pas réagir.',
+  codeLeft_other:
+    '{{n}} fichiers de code du site ne sont pas gardés\u00a0: au-delà de 200 par page, ils sont ignorés. Une partie de la page peut ne pas réagir.',
   sandbox: 'Sandbox',
   // Ajout à une démo existante (décision UX du 19/12) : le mot « Sandbox » ne s'affiche que pour un Sandbox
   titleSteps: 'Vérifier les étapes',

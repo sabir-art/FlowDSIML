@@ -717,7 +717,7 @@ export default defineContentScript({
       // de la personne : une application émet parfois elle-même des clics à son démarrage (vu sur un vrai site),
       // et la copie partait alors avant l'affichage.
       if (e.isTrusted) copyNow?.();
-      // Un clic dans la page lève l'arrêt posé par « Annuler la capture »
+      // Un clic dans la page lève l'arrêt posé par « Annuler la copie de cette page »
       stopped = false;
       void send({
         type: 'fd:html-click',

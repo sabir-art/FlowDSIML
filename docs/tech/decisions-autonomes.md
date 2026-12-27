@@ -5191,3 +5191,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Banc de mesure `e2e/banc/fil-donnees.cjs` (hors CI, fil fictif de 12 messages) : en page interactive, e-mails
   remplacés 3 sur 3, téléphones 2 sur 2, identifiants « @… » 2 sur 12 (ceux qui ont la forme d'une adresse), noms
   affichés 0 sur 12 ; en captures d'écran, 2 zones proposées (les 2 e-mails visibles), aucun nom ni identifiant.
+- Arbitrages de l'UX et du chef sur la 0.4.29 (27/12) : pas de changement de mode en pleine capture ; bouton
+  « Annuler la copie de cette page » ; échec : « Réessayez, ou terminez et relancez en mode Captures d'écran. » ;
+  pas de phrase d'aide dans la barre ; texte des fichiers de code non gardés donné par l'UX ; « Bulle à placer »
+  reporté à la 0.4.30 avec le dev principal.

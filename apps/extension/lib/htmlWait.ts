@@ -4,7 +4,7 @@
  *  - 0 à 3 s : la bulle habituelle, inchangée ;
  *  - après 3 s : le temps écoulé suit le titre (« Capture de la page… 12 s. »), compteur à largeur fixe, jamais
  *    annoncé (aria-hidden) : un lecteur d'écran n'entend que le début et la fin ;
- *  - après 20 s : une seconde ligne, « C'est plus long que d'habitude sur ce site. », et « Annuler la capture » ;
+ *  - après 20 s : une seconde ligne, « C'est plus long que d'habitude sur ce site. », et « Annuler la copie de cette page » ;
  *  - après 60 s sans copie : l'appelant est prévenu (`onTimeout`), il dit l'échec.
  * Ce fichier ne tient que cette bulle ; la copie elle-même reste dans la barre (htmlbar.content.ts).
  */
