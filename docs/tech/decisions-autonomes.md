@@ -5072,6 +5072,39 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : la dernière démo envoyée est gardée pour le compte qui l'a envoyée (`fd.lastSent`, avec son
   identifiant de compte) : un autre compte sur le même navigateur ne voit pas l'encart.
 
+## Extension 0.4.26 : « Page interactive » (27/12, fin de la spec UX `extension-0425-nouvel-utilisateur.md`)
+
+- Le mode « HTML » devient « Page interactive » dans le popup, la barre, l'encart du premier démarrage, les réglages
+  et la vérification ; les sous-titres des quatre modes disent quand les choisir. Textes de l'UX.
+- Décidé seul : dans le popup, le sous-titre d'un mode passe à la ligne au lieu d'être coupé par « … » (coupé, il
+  perdait justement « quand choisir »). À 400 px de haut, l'accueil montre deux modes avant de défiler.
+- Vérification HTML : « Réponses du site », « Formulaires », « Contenus d'autres sites » et « Liens vers d'autres
+  sites » sont repliés derrière « Détails techniques » (replié à chaque ouverture, accord de l'UX). La ligne
+  au-dessus compte les liens que l'on peut garder et les contenus d'autres sites que l'on peut garder, non gardés.
+- Barre de capture : le nom « Page interactive » est plus long que « HTML ». Décidé seul : quand la barre replie le
+  nom du mode (niveau fit-2), son icône le remplace (code, ou la boîte du Sandbox), et le nom reste en infobulle et
+  dans le nom accessible. Constat sans changement : la phrase « Chaque nouvel écran devient une étape » était déjà
+  masquée au repos (la barre fait 720 px au plus), et sous 600 px la barre n'affiche ni nom ni icône, comme avant.
+- Les textes « HTML » qui ne sont plus affichés nulle part (`tHtml`, `typeHtml`, `hrGuided`) ne sont pas touchés.
+
+## Extension 0.4.27 : rangement, ancien envoi automatique des captures retiré (27/12)
+
+- Aucun changement visible. Retirés : dans la vérification des captures, le déclenchement par `fd.autoSend`, le
+  verrouillage des outils, « Arrêter l'envoi » et ses bandeaux ; dans la barre de capture, le panneau d'envoi ; dans
+  le service, le relais `fd:send-progress` / `fd:send-done` ; les textes et styles qui ne servaient qu'à cela.
+- Retiré avec lui : le banc d'images `e2e/banc/envoi-automatique-captures.cjs` (hors CI, il ne servait qu'à
+  photographier cet écran). Aucun contrôle des e2e n'est retiré : les cas A4 et A4-b avaient déjà été remplacés par
+  « rien ne part sans clic » à la 0.4.25.
+- Décidé seul : la fiche de vérification à la main (ligne 7.17) décrivait encore l'envoi automatique ; elle décrit
+  maintenant ce que fait l'extension depuis la 0.4.25.
+- Écran de vérification des captures, serveur lent (signalé par le dev principal, défaut présent depuis la
+  lecture de la limite d'étapes) : l'écran se disait prêt avant la réponse du serveur, et le bouton d'envoi restait
+  sans texte entre les deux. La limite est maintenant lue avant de dire l'écran prêt ; en attendant, le bouton dit
+  « Envoyer », inactif (`aria-disabled`), sans annonce (demande de l'UX). Test `e2e/verification-serveur-lent.e2e.cjs`
+  (demande retardée de 2,5 s ; rouge sans le correctif, vert avec), part 2 de la CI.
+- Décidé seul : ce correctif part dans la 0.4.27 avec le rangement, déjà poussé quand la demande est arrivée (la
+  0.4.26 n'a pas été transmise ; un seul paquet à construire).
+
 ## 2026-12-27 : frise du montage vidéo, lignes en groupes
 
 - **Pastilles lues** : une ligne en groupe dont tous les boutons sont cachés serait vide pour un lecteur d'écran, et son résumé
@@ -5092,3 +5125,29 @@ Place de la case, barre sur deux rangs, pas de cas « recherche » et boutons mo
 - **Raccourcis depuis la case** : les mêmes que depuis la ligne, car un clic sur la case y laisse le focus.
 - **Historique, plusieurs étapes** : boutons sous le texte, la colonne est trop étroite pour deux boutons à côté.
 - **Retour partiel d'un groupe** : une étape peut revenir un rang plus bas si une autre du groupe n'existe plus.
+## Extension 0.4.28 : copie « Page interactive » plus rapide, sans rien changer à ce qui est gardé (27/12)
+
+- Étude (P2-9) sur trois sites publics, réseau normal : le temps part dans une attente fixe de 0,6 s avant chaque
+  copie, dans le calcul d'un sélecteur par lien (6 s pour 8 440 liens), dans une image parfois servie lentement par
+  le site, et dans l'enregistrement vivant fait après la copie. Deux gains retenus par le chef ; l'attente fixe et un
+  plafond par image sont écartés (risque de copier trop tôt, ou de perdre une image).
+- **Exception de périmètre accordée par le chef : `packages/core/src/htmlOps.ts`**, pour cette seule fonction.
+  `stableSelector(el, memo?)` : avec l'option, les tests d'unicité déjà faits sont gardés le temps d'une série sur
+  un document inchangé. Sans l'option, comportement strictement inchangé. Test unitaire : sélecteurs identiques avec
+  et sans l'option (liens en double, ancres, identifiants et classes instables). L'extension passe l'option pour les
+  liens d'une page copiée.
+- La copie fixe et l'enregistrement vivant partent en même temps. Les réponses du site sont toujours relevées à la
+  fin de la copie fixe. L'ordre d'avant est gardé pour les cadres du même site (L20) et les scripts chargés à la
+  demande (L23), qui dépendent de la copie. Décidé seul : l'adresse et les vidéos de fond de l'enregistrement sont
+  lues au début de la copie (au moment du clonage) et non à sa fin.
+- Banc `e2e/banc/copie-vivant-ordres.cjs` (part 1 de la CI) : 11 pages du banc copiées dans l'ordre d'avant (réglage
+  d'essai `fd.e2e.liveInTurn`) puis dans le nouveau ; copie, document vivant, scripts, modules, réponses et liens
+  identiques octet pour octet.
+- Mesures avant → après (du clic à l'étape comptée, 2 passages) : python.org 1re page 3,3 → 2,6 s, clic 1,8 → 1,6 s ;
+  MDN 1re page 2,4 → 1,95 s, grande page 2,8 → 2,2 s ; Wikipédia grande page (8 440 liens) 11,3 → 8,6 s (un passage à
+  11,4 s : une image servie lentement par le site a retenu la copie, cas non traité).
+- Trouvé par la série locale (`ajout-popup.e2e.cjs` rouge une fois sur quatre passages), défaut d'avant ce lot :
+  sur la vérification HTML d'un ajout à une démo, la lecture de la limite d'étapes rendait « Envoyer » actif avant
+  que le titre (« Vérifier les étapes »), la destination et le texte du bouton soient connus. Le premier dessin de
+  l'écran attend maintenant ces éléments. Test `e2e/verification-html-serveur-lent.e2e.cjs` (lecture de la démo
+  retardée de 2,5 s ; rouge sans le correctif, vert avec), part 2 de la CI. `ajout-popup.e2e.cjs` n'est pas modifié.

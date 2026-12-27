@@ -1563,6 +1563,9 @@ jobs:
           # VIDEO-ZOOM-01 §4 : débit adaptatif (base, paliers, morceaux assemblés en un seul WebM lisible), en accéléré
           node e2e/banc/debit-video.cjs | tee /tmp/banc-debit.log
           ! grep '^NOT OK' /tmp/banc-debit.log
+          # 0.4.28 : copie fixe et enregistrement vivant faits en même temps : même contenu que l'un après l'autre
+          node e2e/banc/copie-vivant-ordres.cjs | tee /tmp/banc-ordres.log
+          ! grep '^NOT OK' /tmp/banc-ordres.log
       - name: "L60 lot B : captures du banc envoyées puis ouvertes dans l'app (éditeur, plan du Sandbox, aperçu du lecteur : chaque page à son rang, sous son nom, rendue)"
         if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
@@ -2185,6 +2188,22 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/terminer.e2e.cjs | tee /tmp/e2e-ext-terminer.log
           ! grep '^NOT OK' /tmp/e2e-ext-terminer.log
+      - name: '0.4.27 : vérification des captures avec un serveur lent (bouton d’envoi jamais sans nom, écran prêt seulement avec son texte définitif)'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/verification-serveur-lent.e2e.cjs | tee /tmp/e2e-ext-verif-lent.log
+          ! grep '^NOT OK' /tmp/e2e-ext-verif-lent.log
+      - name: '0.4.28 : vérification HTML d’un ajout avec un serveur lent (bouton d’envoi inactif tant que le titre et le texte définitifs ne sont pas là)'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/verification-html-serveur-lent.e2e.cjs | tee /tmp/e2e-ext-verif-html-lent.log
+          ! grep '^NOT OK' /tmp/e2e-ext-verif-html-lent.log
       - name: 'Rédaction automatique (L64 §3 : interrupteur, texte proposé, aucune image envoyée)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:

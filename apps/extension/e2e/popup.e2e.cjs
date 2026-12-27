@@ -26,7 +26,7 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const SHOTS = process.env.SHOTS_DIR;
-const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
+const NAMES = 'Captures d’écran | Page interactive | Vidéo | Sandbox';
 
 // Recette r058 : le jeton --fd-shadow-focus (retiré avec FIELD-01) n'est plus utilisé dans l'extension
 {
@@ -152,7 +152,8 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     );
     ok(
       m.map((x) => x.label).join(' | ') ===
-        'Captures d’écran, Une image à chaque clic | HTML, La page rejouée, nette partout | Vidéo, L’onglet filmé, avec votre voix | Sandbox, Des pages libres à explorer',
+        // 0.4.26 : « Page interactive », et des sous-titres qui disent quand choisir le mode
+        'Captures d’écran, Une image à chaque clic. Le plus simple pour un tutoriel pas à pas. | Page interactive, La vraie page, nette et cliquable. Pour montrer un écran dans le détail. | Vidéo, L’onglet filmé, avec votre voix. Pour une démonstration commentée. | Sandbox, Des pages à explorer librement, sans parcours imposé. Pour faire essayer le logiciel.',
       `${tag} · nom accessible « {mode}, {phrase} » (retours 0.3.3 §2 : sans « Démarrer : »)`,
     );
     const geo = await popup.evaluate(() => {
@@ -751,7 +752,12 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
         'Taille de l’onglet | Suivre les nouveaux onglets | Cadre par défaut',
         'Démarrer la capture Entrée',
       ],
-      html: ['HTML', 1, 'Taille de l’onglet | Suivre les nouveaux onglets', 'Démarrer la capture Entrée'],
+      html: [
+        'Page interactive',
+        1,
+        'Taille de l’onglet | Suivre les nouveaux onglets',
+        'Démarrer la capture Entrée',
+      ],
       sandbox: [
         'Sandbox',
         0,
@@ -784,7 +790,7 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
           (await popup.locator('#size [data-value=mobile]').getAttribute('aria-disabled')) === 'true' &&
             (await popup.locator('#size-h').innerText()) === 'Mobile\u202f: captures d’écran seulement.' &&
             (await popup.locator('#follow-h').isHidden()),
-          `${tag} · vue Sandbox : Mobile grisé « captures d’écran seulement », aide « Captures et HTML. » retirée`,
+          `${tag} · vue Sandbox : Mobile grisé « captures d’écran seulement », aide « Captures d’écran et pages interactives. » retirée`,
         );
         await shot(popup, 'vue-sandbox');
         await popup.keyboard.press('Escape');
@@ -915,7 +921,7 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
       const [t, ai, rows] = ATTENDU.html;
       ok(
         v.title === t && v.ai === ai && v.rows === rows,
-        `${tag} · vue « HTML » : ${rows} (+ rédaction automatique)`,
+        `${tag} · vue « Page interactive » : ${rows} (+ rédaction automatique)`,
       );
     }
     await shot(popup, 'vue-html');
