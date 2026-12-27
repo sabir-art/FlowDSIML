@@ -640,7 +640,8 @@
     "unmet": "non respectée",
     "missing_one": "Le mot de passe ne respecte pas {{count}} règle.",
     "missing_other": "Le mot de passe ne respecte pas {{count}} règles.",
-    "confirmLabel": "Confirmer le mot de passe"
+    "confirmLabel": "Confirmer le mot de passe",
+    "empty": "Saisissez un mot de passe."
   },
   "editor": {
     "steps": "Étapes",
@@ -1023,7 +1024,8 @@
       "dataset": "Jeu de données publié : {{rows}} lignes, {{columns}} colonnes reliées (données fictives ou agrégées uniquement).",
       "seePublished": "Voir mes démos publiées",
       "limitReached_one": "Limite de {{count}} démo publiée atteinte. Dépubliez une démo, ou demandez plus à la DSI.",
-      "limitReached_other": "Limite de {{count}} démos publiées atteinte. Dépubliez une démo, ou demandez plus à la DSI."
+      "limitReached_other": "Limite de {{count}} démos publiées atteinte. Dépubliez une démo, ou demandez plus à la DSI.",
+      "confirmImported": "J’ai vérifié les images importées : aucune donnée personnelle n’y reste visible."
     },
     "quiz": {
       "title": "Quiz du module",
@@ -3276,7 +3278,8 @@
       "redirectHelp": "L’ancienne adresse redirige vers la démo pendant 90 jours.",
       "save": "Enregistrer l’adresse",
       "saved": "Adresse enregistrée.",
-      "none": "Aucune adresse personnalisée : le lien utilise l’identifiant de la démo."
+      "none": "Aucune adresse personnalisée : le lien utilise l’identifiant de la démo.",
+      "customize": "Personnaliser l’adresse"
     },
     "urlParams": "Personnaliser par paramètres d’URL",
     "urlParamsHelp": "Remplacez la valeur par celle du destinataire, ou utilisez un lien personnalisé.",
@@ -4286,7 +4289,9 @@
     "newImportRemove": "Retirer les images",
     "newImportBadType": "Format non accepté : PNG, JPEG ou WebP.",
     "newImportCreate": "Créer la démo",
-    "dropToCreate": "Déposer pour créer une démo à partir des images"
+    "dropToCreate": "Déposer pour créer une démo à partir des images",
+    "newDemoNamePlaceholder": "Créer un contact",
+    "newDemoNameHelp": "Le titre que verront vos visiteurs. Vous pourrez le changer."
   },
   "a11y": {
     "skip": "Aller au contenu"

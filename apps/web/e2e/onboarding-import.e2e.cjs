@@ -88,6 +88,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     return document.activeElement === el && `${cs.outlineStyle}|${cs.boxShadow}`;
   });
   ok(ring === 'none|none', `titre focalisé sans anneau de focus (${ring})`);
+  // N-06 : un nom est proposé d'après l'adresse ; vidé, il redevient obligatoire
+  await page.getByLabel('Nom de l’espace').fill('');
   await page.getByRole('button', { name: 'Continuer', exact: true }).click();
   ok((await page.locator('#obx-name-err').count()) === 1, 'nom obligatoire : message sous le champ');
   await page.getByLabel('Nom de l’espace').fill('Service RH Acme');

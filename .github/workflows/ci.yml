@@ -596,6 +596,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/corbeille-etapes.e2e.cjs | tee /tmp/e2e-corbeille-etapes.log
           ! grep '^NOT OK' /tmp/e2e-corbeille-etapes.log
+      - name: 'Nouvel utilisateur : inscription, nom de l’espace, titre d’une démo, images importées à vérifier avant de publier (N-01 à N-07)'
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/nouvel-utilisateur.e2e.cjs | tee /tmp/e2e-nouvel-utilisateur.log
+          ! grep '^NOT OK' /tmp/e2e-nouvel-utilisateur.log
       - name: 'Plusieurs étapes : cocher à la souris et au clavier, masquer, supprimer, rétablir et déplacer en groupe (SEL-M)'
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: |

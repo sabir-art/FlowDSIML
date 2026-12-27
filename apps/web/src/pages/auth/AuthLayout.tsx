@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CircleAlert } from 'lucide-react';
@@ -52,6 +52,7 @@ export function AuthLayout({
   compact,
   lead,
   titleClassName,
+  titleRef,
   children,
 }: {
   title: string;
@@ -60,6 +61,8 @@ export function AuthLayout({
   lead?: ReactNode;
   /** Classe du titre, pour la feuille de la page qui l'utilise. */
   titleClassName?: string;
+  /** Titre qui peut recevoir le focus : l'écran change sans changer de page (inscription envoyée). */
+  titleRef?: Ref<HTMLHeadingElement>;
   aside?: ReactNode;
   /** Logo plus proche du titre (inscription : 40 px au lieu de 48) */
   compact?: boolean;
@@ -84,7 +87,9 @@ export function AuthLayout({
             </span>
           </Link>
           {lead}
-          <h1 className={titleClassName}>{title}</h1>
+          <h1 className={titleClassName} ref={titleRef} tabIndex={titleRef ? -1 : undefined}>
+            {title}
+          </h1>
           {subtitle && <p className="muted t-lg auth-sub">{subtitle}</p>}
           {children}
           {/* Pied : les liens légaux, sur toutes les pages d'accès (D5 : plus de choix de langue) */}

@@ -212,17 +212,25 @@ export function NewDemoDialog({
   };
   // CR-04 : au-dessus de « Dossier ». Démo HTML et Sandbox : l'extension crée la démo, le titre n'y arriverait pas
   const titleField = (
-    <label className="fd-field nd-name">
-      <span className="fd-label">{t('demos.newDemoName')}</span>
+    <div className="fd-field nd-name">
+      <label className="fd-label" htmlFor="nd-name">
+        {t('demos.newDemoName')}
+      </label>
       <input
+        id="nd-name"
         className="fd-input"
         maxLength={160}
         autoComplete="off"
+        placeholder={t('demos.newDemoNamePlaceholder')}
+        aria-describedby="nd-name-help"
         value={name}
         disabled={sending}
         onChange={(e) => setName(e.target.value)}
       />
-    </label>
+      <span className="fd-help" id="nd-name-help">
+        {t('demos.newDemoNameHelp')}
+      </span>
+    </div>
   );
   return (
     <>

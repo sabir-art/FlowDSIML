@@ -155,6 +155,8 @@ export interface PublishPlan {
   pendingSteps: number[];
   /** Nouveau mot de passe ; null : celui déjà enregistré est gardé. */
   password: string | null;
+  /** N-02 : images importées vérifiées par la case (accès par domaine) : leurs étapes sont à marquer. */
+  importedChecked: boolean;
 }
 
 /**
@@ -253,6 +255,7 @@ export function GdprDialog({
   const { t } = useTranslation();
   const id = useId();
   const [checked, setChecked] = useState(false);
+  const [importedChecked, setImportedChecked] = useState(false);
   const [choice, setChoice] = useState<Audience | null>(null);
   const [password, setPassword] = useState('');
   const box = useRef<HTMLDivElement>(null);
@@ -277,6 +280,7 @@ export function GdprDialog({
   useEffect(() => {
     if (!open) return;
     setChecked(false);
+    setImportedChecked(false);
     setChoice(null);
     setPassword('');
   }, [open]);
@@ -305,6 +309,8 @@ export function GdprDialog({
   });
   // D20 : en accès par domaine, pas de case (la démo ne sort pas du domaine)
   const needsCheck = audience !== 'domain' && limit === null;
+  // N-02 : sauf s'il reste des images importées jamais vérifiées : aucune détection n'y a cherché de données
+  const needsImported = audience === 'domain' && limit === null && sum.imported > 0;
   const passwordOk =
     audience !== 'password' || password.length >= PASSWORD_MIN || (passwordSet && password.length === 0);
   // Accès réservé, mais à personne pour l'instant : à compléter dans Partager › Accès
@@ -321,7 +327,7 @@ export function GdprDialog({
         ? nobody
         : !passwordOk
           ? t('access.pwTooShort')
-          : needsCheck && !checked
+          : (needsCheck && !checked) || (needsImported && !importedChecked)
             ? t('editor.gdpr.why')
             : null;
   const ready = limit === null && !why && !offReason(audience);
@@ -336,6 +342,7 @@ export function GdprDialog({
       audience,
       pendingSteps: sum.pendingSteps,
       password: audience === 'password' && password ? password : null,
+      importedChecked: needsImported,
     });
   };
 
@@ -511,6 +518,17 @@ export function GdprDialog({
               onChange={(e) => setChecked(e.target.checked)}
             />
             <span>{t('editor.gdpr.confirm')}</span>
+          </label>
+        )}
+        {needsImported && (
+          <label className="gdpr-check">
+            <input
+              ref={check}
+              type="checkbox"
+              checked={importedChecked}
+              onChange={(e) => setImportedChecked(e.target.checked)}
+            />
+            <span>{t('editor.gdpr.confirmImported')}</span>
           </label>
         )}
       </div>

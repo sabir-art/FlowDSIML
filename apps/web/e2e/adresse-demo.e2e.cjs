@@ -42,8 +42,15 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   d.current_version_id = d.current_version_id || 'v-1';
   await install(page, state);
   await page.goto(`${APP}/#/demos/${DEMO}/share`);
-  // Planche 2 de Partager : l'adresse personnalisée est une section toujours ouverte (voir partager.e2e)
+  // N-03 : repliée derrière « Personnaliser l'adresse », même une fois l'adresse choisie
   const field = page.locator('#sh-slug');
+  const pli = page.getByRole('button', { name: 'Personnaliser l’adresse', exact: true });
+  await pli.waitFor();
+  ok(
+    (await pli.getAttribute('aria-expanded')) === 'false' && (await field.count()) === 0,
+    'à l’ouverture : « Personnaliser l’adresse » replié, sans champ',
+  );
+  await pli.click();
   await field.waitFor();
   const save = page.getByRole('button', { name: 'Enregistrer l’adresse' });
   ok(!/Bientôt/.test(await page.locator('label[for=sh-slug]').innerText()), 'plus de « Bientôt »');
@@ -100,6 +107,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   // Lecteur : pas de champ, adresse affichée
   t.members[0].role = 'viewer';
   await page.reload();
+  await page.getByRole('button', { name: 'Adresse personnalisée', exact: true }).click();
   await page.locator('.sh-addr-ro').waitFor();
   ok((await page.locator('#sh-slug').count()) === 0, 'lecteur : adresse affichée sans champ');
 

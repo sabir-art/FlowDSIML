@@ -480,15 +480,6 @@ export function SharePanel({
                     published={published}
                     invite={access.access.mode === 'invite'}
                   />
-                  {/* L28-01 : adresse personnalisée (#/l/<partie lisible>-<suffixe>) */}
-                  <div className="shl-sec">
-                    <AddressField
-                      demoId={demo.id}
-                      editable={editable}
-                      address={address}
-                      onSaved={setAddress}
-                    />
-                  </div>
                   <AccessBand
                     mode={access.access.mode}
                     domains={access.access.domains}
@@ -496,6 +487,20 @@ export function SharePanel({
                     onChange={() => onView('acces')}
                   />
                   <div className="shd-folds">
+                    {/* L28-01 : adresse personnalisée (#/l/<partie lisible>-<suffixe>) ; N-03 : repliée, le lien passe d'abord */}
+                    <Fold
+                      icon={<Link2 aria-hidden="true" />}
+                      title={t(editable ? 'share.address.customize' : 'share.customAddress')}
+                    >
+                      <div className="shl-sec">
+                        <AddressField
+                          demoId={demo.id}
+                          editable={editable}
+                          address={address}
+                          onSaved={setAddress}
+                        />
+                      </div>
+                    </Fold>
                     <Fold icon={<Braces aria-hidden="true" />} title={t('share.urlParamsShort')}>
                       <h4 className="sr-only" id="sh-params-h">
                         {t('share.urlParams')}
