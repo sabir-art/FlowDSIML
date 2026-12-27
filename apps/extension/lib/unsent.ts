@@ -167,13 +167,7 @@ export async function discardUnsent(): Promise<void> {
   await htmlStore.clear();
   await videoStore.clear();
   await videoDraft.clear().catch(() => undefined);
-  await browser.storage.local.remove([
-    REVIEW_KEY.clicks,
-    REVIEW_KEY.html,
-    DRAFT_KEY,
-    OWNER_KEY,
-    'fd.autoSend',
-  ]);
+  await browser.storage.local.remove([REVIEW_KEY.clicks, REVIEW_KEY.html, DRAFT_KEY, OWNER_KEY]);
   await clearPlan();
   await clearHtmlPlan();
   await clearVideoPlan();

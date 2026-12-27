@@ -523,7 +523,7 @@ export default defineContentScript({
     /** `inFrame` : l'appui vient d'un cadre du même site (positions à décaler de la place du cadre). */
     function onPointerDown(ev: PointerEvent, inFrame?: HTMLIFrameElement) {
       // En pause, les clics ne sont pas capturés (L60 §2)
-      if (!ev.isTrusted || ev.button !== 0 || tracing || ui.paused || ui.isSending) return;
+      if (!ev.isTrusted || ev.button !== 0 || tracing || ui.paused) return;
       const now = Date.now();
       // Anti double-clic : un second appui au même endroit dans les 400 ms. Un appui ailleurs (un bouton puis,
       // aussitôt, un lien) est une autre étape : il n'est pas écarté en silence
@@ -613,7 +613,7 @@ export default defineContentScript({
     const stopFrames = watchFrames({
       inside: onPointerDown,
       outside: () => {
-        if (ui.paused || ui.isSending) return;
+        if (ui.paused) return;
         say(`${s.frameTitle}. ${s.frameSubClicks}`);
         card.info({
           title: s.frameTitle,
@@ -630,11 +630,6 @@ export default defineContentScript({
       if ((msg as { type?: string })?.type === 'fd:draft') {
         const d = msg as { n?: number; text?: string | null };
         if (typeof d.n === 'number') card.draft(d.n, d.text ?? null);
-      }
-      if ((msg as { type?: string })?.type === 'fd:send-progress') {
-        const p = msg as { done?: number; total?: number };
-        card.hide();
-        ui.sending(p.done ?? 0, p.total ?? 0);
       }
       if ((msg as { type?: string })?.type === 'fd:recorder-stop') {
         detach();

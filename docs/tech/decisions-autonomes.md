@@ -5071,3 +5071,36 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   et le retour après connexion sont du ressort de l'app.
 - Décidé seul : la dernière démo envoyée est gardée pour le compte qui l'a envoyée (`fd.lastSent`, avec son
   identifiant de compte) : un autre compte sur le même navigateur ne voit pas l'encart.
+
+## Extension 0.4.26 : « Page interactive » (27/12, fin de la spec UX `extension-0425-nouvel-utilisateur.md`)
+
+- Le mode « HTML » devient « Page interactive » dans le popup, la barre, l'encart du premier démarrage, les réglages
+  et la vérification ; les sous-titres des quatre modes disent quand les choisir. Textes de l'UX.
+- Décidé seul : dans le popup, le sous-titre d'un mode passe à la ligne au lieu d'être coupé par « … » (coupé, il
+  perdait justement « quand choisir »). À 400 px de haut, l'accueil montre deux modes avant de défiler.
+- Vérification HTML : « Réponses du site », « Formulaires », « Contenus d'autres sites » et « Liens vers d'autres
+  sites » sont repliés derrière « Détails techniques » (replié à chaque ouverture, accord de l'UX). La ligne
+  au-dessus compte les liens que l'on peut garder et les contenus d'autres sites que l'on peut garder, non gardés.
+- Barre de capture : le nom « Page interactive » est plus long que « HTML ». Décidé seul : quand la barre replie le
+  nom du mode (niveau fit-2), son icône le remplace (code, ou la boîte du Sandbox), et le nom reste en infobulle et
+  dans le nom accessible. Constat sans changement : la phrase « Chaque nouvel écran devient une étape » était déjà
+  masquée au repos (la barre fait 720 px au plus), et sous 600 px la barre n'affiche ni nom ni icône, comme avant.
+- Les textes « HTML » qui ne sont plus affichés nulle part (`tHtml`, `typeHtml`, `hrGuided`) ne sont pas touchés.
+
+## Extension 0.4.27 : rangement, ancien envoi automatique des captures retiré (27/12)
+
+- Aucun changement visible. Retirés : dans la vérification des captures, le déclenchement par `fd.autoSend`, le
+  verrouillage des outils, « Arrêter l'envoi » et ses bandeaux ; dans la barre de capture, le panneau d'envoi ; dans
+  le service, le relais `fd:send-progress` / `fd:send-done` ; les textes et styles qui ne servaient qu'à cela.
+- Retiré avec lui : le banc d'images `e2e/banc/envoi-automatique-captures.cjs` (hors CI, il ne servait qu'à
+  photographier cet écran). Aucun contrôle des e2e n'est retiré : les cas A4 et A4-b avaient déjà été remplacés par
+  « rien ne part sans clic » à la 0.4.25.
+- Décidé seul : la fiche de vérification à la main (ligne 7.17) décrivait encore l'envoi automatique ; elle décrit
+  maintenant ce que fait l'extension depuis la 0.4.25.
+- Écran de vérification des captures, serveur lent (signalé par le dev principal, défaut présent depuis la
+  lecture de la limite d'étapes) : l'écran se disait prêt avant la réponse du serveur, et le bouton d'envoi restait
+  sans texte entre les deux. La limite est maintenant lue avant de dire l'écran prêt ; en attendant, le bouton dit
+  « Envoyer », inactif (`aria-disabled`), sans annonce (demande de l'UX). Test `e2e/verification-serveur-lent.e2e.cjs`
+  (demande retardée de 2,5 s ; rouge sans le correctif, vert avec), part 2 de la CI.
+- Décidé seul : ce correctif part dans la 0.4.27 avec le rangement, déjà poussé quand la demande est arrivée (la
+  0.4.26 n'a pas été transmise ; un seul paquet à construire).

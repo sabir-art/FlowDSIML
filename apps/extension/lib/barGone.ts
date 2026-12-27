@@ -31,7 +31,7 @@ export function watchExtension(onGone: () => void): () => void {
 
 /** Règles de la barre une fois le lien perdu : seule la carte reste (posées avec BAR_CSS). */
 export const GONE_CSS = `
-  :host([data-fd-gone]) :is(.bar,.puck,.snd,.toast,.alert,.hint,.kept,.veil,.lk){display:none!important}`;
+  :host([data-fd-gone]) :is(.bar,.puck,.toast,.alert,.hint,.kept,.veil,.lk){display:none!important}`;
 
 /** Phrase de la carte selon le nombre d'étapes gardées (aucune : rien à retrouver). */
 export function goneText(steps: number): string {
