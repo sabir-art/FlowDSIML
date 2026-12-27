@@ -6,7 +6,9 @@
  *  1. témoin : clic sur un bouton visible, bulle posée comme toujours ;
  *  2. couverte : le centre du bouton est sous un bandeau (clic fait sur son bord visible) ;
  *  3. invisible : bouton transparent posé sur la page (opacité 0) ;
- *  4. hors de l'écran : bouton dont le centre déborde de la fenêtre.
+ *  4. hors de l'écran : bouton dont le centre déborde de la fenêtre ;
+ *  5. témoin : entrée transparente posée sur un faux bouton visible (import de fichier habillé) : la bulle tombe sur
+ *     le bouton que la personne voit, elle garde sa position.
  * Vérification : ligne d'information, pastille « Bulle à placer » et nom « Étape n, bulle à placer » sur les trois
  * vignettes ; l'envoi n'est pas bloqué. Envoi : marqueur sur les trois étapes, bulle au centre, sans position.
  * Le test sert lui-même son site. Usage : voir capture.e2e.cjs (build WXT_E2E=1, WXT_APP_URL sur le faux serveur).
@@ -26,12 +28,16 @@ const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>
 #bandeau{position:fixed;top:230px;left:120px;width:400px;height:80px;background:#234;color:#fff;padding:8px}
 #couvert{position:absolute;top:240px;left:24px;width:320px;height:48px}
 #fantome{position:absolute;top:400px;left:24px;opacity:0}#fantome button{width:200px;height:48px}
-#bord{position:absolute;top:520px;left:calc(100vw - 90px);width:420px;height:48px}</style></head>
+#bord{position:absolute;top:520px;left:calc(100vw - 90px);width:420px;height:48px}
+#import{position:absolute;top:620px;left:24px;width:220px;height:48px}
+#faux{position:absolute;inset:0;display:grid;place-items:center;background:#2456c7;color:#fff;border-radius:8px}
+#fichier{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}</style></head>
 <body><h1>Tableau de bord</h1><p>ExempleCRM, logiciel fictif.</p>
 <p><button id="temoin">Créer un devis</button></p>
 <button id="couvert">Exporter la liste</button><div id="bandeau">Bandeau d’information</div>
 <div id="fantome"><button id="invisible">Importer</button></div>
-<button id="bord">Paramètres avancés</button></body></html>`;
+<button id="bord">Paramètres avancés</button>
+<div id="import"><span id="faux">Importer un fichier</span><button id="fichier" aria-label="Importer un fichier"></button></div></body></html>`;
 const site = require('http').createServer((req, res) => {
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
   res.end(PAGE);
@@ -97,7 +103,8 @@ const site = require('http').createServer((req, res) => {
   await clic('#couvert', 2, { x: 12, y: 12 });
   await clic('#invisible', 3);
   await clic('#bord', 4, { x: 20, y: 20 });
-  ok((await etapes()) === 4, `quatre clics, quatre étapes (${await etapes()})`);
+  await clic('#fichier', 5);
+  ok((await etapes()) === 5, `cinq clics, cinq étapes (${await etapes()})`);
 
   const debut = (await (await fetch('http://localhost:54400/__log')).json()).length;
   const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/review.html'), { timeout: 20000 });
@@ -130,15 +137,17 @@ const site = require('http').createServer((req, res) => {
     `vérification : ligne d’information, avec son icône, sans ton d’alerte (${vu.note})`,
   );
   ok(
-    vu.vignettes.length === 4 &&
+    vu.vignettes.length === 5 &&
       !vu.vignettes[0].pastille &&
       vu.vignettes[0].nom === null &&
+      !vu.vignettes[4].pastille &&
+      vu.vignettes[4].nom === null &&
       vu.vignettes
-        .slice(1)
+        .slice(1, 4)
         .every(
           (v, i) => v.pastille === 'Bulle à placer' && v.icone && v.nom === `Étape ${i + 2}, bulle à placer`,
         ),
-    `vérification : pastille « Bulle à placer » et nom accessible sur les trois vignettes, pas sur le témoin (${JSON.stringify(vu.vignettes)})`,
+    `vérification : pastille « Bulle à placer » et nom accessible sur les trois vignettes, pas sur les deux témoins (${JSON.stringify(vu.vignettes)})`,
   );
   ok(vu.envoi, 'vérification : l’envoi n’est pas bloqué');
   await review.click('#send');
@@ -147,7 +156,7 @@ const site = require('http').createServer((req, res) => {
   let log = [];
   while (Date.now() < fin) {
     log = await lire();
-    if (log.filter((l) => l.m === 'POST' && l.u.startsWith('/rest/v1/hotspots')).length >= 4) break;
+    if (log.filter((l) => l.m === 'POST' && l.u.startsWith('/rest/v1/hotspots')).length >= 5) break;
     await new Promise((r) => setTimeout(r, 300));
   }
   const steps = log
@@ -160,23 +169,25 @@ const site = require('http').createServer((req, res) => {
   const de = (s) => bulles.find((h) => h.step_id === s.id);
   const marques = steps.map((s) => [s.options?.anchor ?? null, s.options?.anchorWhy ?? null]);
   ok(
-    steps.length === 4 &&
+    steps.length === 5 &&
       JSON.stringify(marques) ===
         JSON.stringify([
           [null, null],
           ['missing', 'covered'],
           ['missing', 'hidden'],
           ['missing', 'offscreen'],
+          [null, null],
         ]),
-    `envoi : marqueur et raison sur les trois étapes, rien sur le témoin (${JSON.stringify(marques)})`,
+    `envoi : marqueur et raison sur les trois étapes, rien sur les deux témoins (${JSON.stringify(marques)})`,
   );
   const neutre = (h) => !!h && h.x === 0.5 && h.y === 0.5 && h.w === 0.02 && h.h === 0.02;
   ok(
-    steps.length === 4 &&
+    steps.length === 5 &&
       !neutre(de(steps[0])) &&
-      steps.slice(1).every((s) => neutre(de(s))) &&
+      !neutre(de(steps[4])) &&
+      steps.slice(1, 4).every((s) => neutre(de(s))) &&
       steps.every((s) => (de(s)?.title ?? '').length > 0),
-    `envoi : chaque étape garde sa bulle et son texte ; position neutre pour les trois, vraie position pour le témoin (${JSON.stringify(steps.map((s) => [de(s)?.title, de(s)?.x, de(s)?.y]))})`,
+    `envoi : chaque étape garde sa bulle et son texte ; position neutre pour les trois, vraie position pour les deux témoins (${JSON.stringify(steps.map((s) => [de(s)?.title, de(s)?.x, de(s)?.y]))})`,
   );
   await ctx.close();
   site.close();

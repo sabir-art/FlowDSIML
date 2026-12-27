@@ -604,9 +604,6 @@ export default defineContentScript({
     /** 0.4.29 : ce qui a fait le dernier écran copié sans changement d'adresse (fenêtre, volet), et sur quelle adresse. */
     let opened: { at: string; parts: Element[] } = { at: '', parts: [] };
 
-    /** 0.4.29 : ce qui a fait le dernier écran copié sans changement d'adresse (fenêtre, volet), et sur quelle adresse. */
-    let opened: { at: string; parts: Element[] } = { at: '', parts: [] };
-
     /** À dire une fois la copie de cette page finie : la page d'avant n'a pas été copiée. */
     let tellSkipped: (() => void) | null = null;
     const showSkipped = (address: string) =>

@@ -5105,6 +5105,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Décidé seul : ce correctif part dans la 0.4.27 avec le rangement, déjà poussé quand la demande est arrivée (la
   0.4.26 n'a pas été transmise ; un seul paquet à construire).
 
+## 2026-12-27 : frise du montage vidéo, lignes en groupes
+
+- **Pastilles lues** : une ligne en groupe dont tous les boutons sont cachés serait vide pour un lecteur d'écran, et son résumé
+  pourrait ne plus être lu. Les pauses sont donc lues « Pause-étape 1 · 00:03 », comme dans le panneau, et les sous-titres par
+  leur texte.
+- **Clavier inchangé** : ces boutons restent hors de la tabulation ; la frise entière garde ses raccourcis, et le panneau, sa liste.
+- **Titres des segments** : toujours cachés aux lecteurs d'écran, le panneau les donne déjà.
+
 ## Extension 0.4.28 : copie « Page interactive » plus rapide, sans rien changer à ce qui est gardé (27/12)
 
 - Étude (P2-9) sur trois sites publics, réseau normal : le temps part dans une attente fixe de 0,6 s avant chaque
@@ -5213,8 +5221,9 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
     présent à la copie a disparu depuis sans nouvelle copie (fenêtre fermée au clavier) ;
   - l'interface de l'extension ne compte pas comme un élément qui couvre ; les clics faits dans un cadre du même
     site ne sont pas examinés ; une saisie dans un champ non plus.
-- À savoir : un bouton transparent posé sur un faux bouton visible (import de fichier habillé) est « invisible » au
-  sens de la spec (`opacity` à 0) : son étape aura une bulle à placer.
+- Décision du chef (27/12) : une cible à l'opacité 0 n'est « invisible » que s'il n'y a rien de visible peint sous
+  le centre de sa boîte. Une entrée transparente posée sur un faux bouton visible (import de fichier habillé) garde
+  donc sa bulle : elle tombe sur le bouton que la personne voit. Témoin ajouté au test.
 - Sandbox : pas de bulle, donc pas de marqueur. Vérification « page interactive » : les pages y sont des lignes,
   pas des vignettes ; la page concernée porte l'état « Bulle à placer » (sans l'icône `map-pin-off`), et la ligne
   d'information est sous le bilan. À confirmer par l'UX.
