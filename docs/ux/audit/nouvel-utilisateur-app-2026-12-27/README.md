@@ -112,3 +112,11 @@ Aucun.
   - Un suffixe en deux parties (« .co.uk ») est ignoré aussi.
   - Le champ reste vide si le nom fait moins de 2 lettres, ou si l'adresse vient d'une messagerie grand public (liste D20).
   - Le nom proposé reste modifiable.
+
+## Validation (27/12)
+
+Le lot « Nouvel utilisateur » (N-01 à N-07) est validé par l'UX sur `caf9b0c51` (claude/dev-mvp), avec une CI verte (20 réussis, 1 ignoré). L'e2e `nouvel-utilisateur` donne 28 ok en clair et en sombre.
+
+Deux P3 sont faits et partiront avec « Bulle à placer » :
+- l'élision « Espace d’Alice » ;
+- des adresses de test manifestement fictives.
