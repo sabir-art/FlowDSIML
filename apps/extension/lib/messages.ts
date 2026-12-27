@@ -1,3 +1,4 @@
+import type { AnchorWhy } from './anchor';
 import type { SitePage } from './linkedPages';
 import type { Series } from './linkedSeries';
 import type { ClickKind, PxRect, RelRect, TypedKind, Viewport } from './geometry';
@@ -37,6 +38,8 @@ export interface ClickPayload {
   frame?: { mode: FrameMode; zone: PxRect | null };
   /** AGENT-01 : éléments interactifs visibles au clic (filtrés à l'envoi : flous, données personnelles). */
   targets?: RawTarget[];
+  /** 0.4.30 : la cible du clic était cachée (couverte, invisible) : la bulle sera à placer (lib/anchor.ts). */
+  anchorWhy?: AnchorWhy;
 }
 
 /** F7 : type de capture choisi dans la popup. */
@@ -180,6 +183,8 @@ export type HtmlBarRequest =
       typedKind?: TypedKind;
       /** Lot B : place de l'élément cliqué (fractions de la fenêtre), position de secours de la bulle. */
       rect?: RelRect;
+      /** 0.4.30 : la cible était cachée sur l'écran copié : la bulle sera à placer (lib/anchor.ts). */
+      anchorWhy?: AnchorWhy;
     }
   | { type: 'fd:html-stop' }
   /** r081 : capture de la fenêtre de l'onglet (PNG), pour l'image fixe des vidéos de la page. */

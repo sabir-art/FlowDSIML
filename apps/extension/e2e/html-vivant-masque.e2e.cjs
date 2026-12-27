@@ -14,6 +14,9 @@
  *  5. masqué ici, lisible en clair ailleurs (pages D et E) : la page où le nom est masqué reste en copie fixe ; une
  *     autre page, où il est en clair, garde son enregistrement vivant, sans réécriture ;
  *  6. si la base ne connaît pas encore la marque et refuse l'étape, l'étape repart sans elle : rien n'est perdu.
+ *  7. (0.4.31) la vérification dit pourquoi ces pages resteront fixes, et la ligne disparaît quand l'auteur garde
+ *     le nom ; le fichier de code de B est chargé comme module ; page F : si la cause est une image floutée, la
+ *     ligne le dit, sans invitation à « Garder ».
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -65,7 +68,16 @@ const site = require('http').createServer((req, res) => {
     return res.end(
       page(
         'Factures',
-        '<p>Aucune facture.</p><a id="vers-c" href="/c">Réglages</a><script src="/b.js"></script>',
+        // 0.4.31 : fichier de code chargé comme module, cas d'une application à page unique (essai du 27/12)
+        '<p>Aucune facture.</p><a id="vers-c" href="/c">Réglages</a><script type="module" src="/b.js"></script>',
+      ),
+    );
+  // F (0.4.31) : le nom est écrit dans la page, à côté d'une image ; masqué, il floute aussi l'image de sa case
+  if (u.pathname === '/f')
+    return res.end(
+      page(
+        'Annuaire',
+        `<table><thead><tr><th>Nom</th><th>Ville</th></tr></thead><tbody><tr><td><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#369"/></svg> ${NOM}</td><td>Lille</td></tr></tbody></table><script src="/c.js"></script>`,
       ),
     );
   if (u.pathname === '/c')
@@ -119,7 +131,7 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
   if (!sw) sw = await ctx.waitForEvent('serviceworker');
   const extId = sw.url().split('/')[2];
   const page = await ctx.newPage();
-  await page.goto(`${SITE}/${parcours === 'abc' ? '' : 'd'}`);
+  await page.goto(`${SITE}/${parcours === 'abc' ? '' : parcours === 'img' ? 'f' : 'd'}`);
   const debut = (await journal()).length;
   const popup = await ctx.newPage();
   await popup.goto(`chrome-extension://${extId}/popup.html`);
@@ -155,7 +167,7 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
   };
   await attendre(1);
   let pages;
-  if (parcours === 'seul') pages = await attendre(1);
+  if (parcours === 'seul' || parcours === 'img') pages = await attendre(1);
   else if (parcours === 'de') {
     await page.click('#vers-e');
     await page.getByText('vous répond').waitFor({ timeout: 30000 });
@@ -168,7 +180,7 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
     await page.getByText('Langue').waitFor({ timeout: 30000 });
     pages = await attendre(3);
   }
-  const attendues = parcours === 'seul' ? 1 : parcours === 'de' ? 2 : 3;
+  const attendues = parcours === 'seul' || parcours === 'img' ? 1 : parcours === 'de' ? 2 : 3;
   const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/html-review.html'), { timeout: 20000 });
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
   const review = await reviewP;
@@ -223,6 +235,14 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
       ),
     );
   const cases = await review.evaluate(() => window.__cases ?? []);
+  // 0.4.31 : la ligne qui dit pourquoi des pages ne seront pas rejouées (vide si elle est cachée)
+  const lire = (id) =>
+    review.evaluate((i) => {
+      const l = document.getElementById(i);
+      return !l || l.hidden ? '' : l.textContent.replace(/\s+/g, ' ').trim();
+    }, id);
+  const ligne = await lire('live-masked');
+  const ligneImage = await lire('live-blurred');
   await review.click('#send');
   const limite = Date.now() + 40000;
   let envois = [];
@@ -259,6 +279,9 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
     refus,
     scripts,
     cases,
+    ligne,
+    ligneImage,
+    f: de('/f'),
   };
 }
 
@@ -312,8 +335,15 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
     `bilan : les scripts ne sont annoncés que pour la page qui garde sa version vivante (${r.scripts})`,
   );
 
+  ok(
+    r.ligne ===
+      '2 pages ne seront pas rejouées : des données masquées resteraient lisibles dans le code du site. Elles s’afficheront telles qu’à la capture. Si ces données sont fictives, « Garder » permet de les rejouer.',
+    `vérification : une ligne dit pourquoi deux pages resteront fixes, et que « Garder » les rend rejouables (${r.ligne})`,
+  );
+
   // ===== L'auteur garde le nom : les enregistrements partent =====
   const g = await capturer(true);
+  ok(g.ligne === '', `nom gardé par l’auteur : la ligne n’est plus affichée (${g.ligne || 'cachée'})`);
   ok(
     (g.copies.find((h) => h.includes('Clients')) ?? '').includes(NOM),
     'nom gardé par l’auteur : il est dans la copie fixe',
@@ -378,6 +408,22 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
   ok(
     [u, r, m].every((x) => x.cases.every((t) => !/rejou/.test(t))),
     `bilan : avant la fin du calcul, la case ne dit rien ; jamais « rejouer » si ce n’est pas vrai (${JSON.stringify(u.cases)})`,
+  );
+  // ===== Image floutée (0.4.31) : autre cause, autre phrase, sans invitation à « Garder » =====
+  const i = await capturer(false, false, 'img');
+  ok(
+    i.pages === 1 && i.f?.html_meta?.liveSkip === 'masked' && i.vivants.length === 0,
+    `page F (image floutée avec le nom) : pas d’enregistrement vivant, étape marquée (${JSON.stringify({ liveSkip: i.f?.html_meta?.liveSkip, vivants: i.vivants.length })})`,
+  );
+  ok(
+    i.ligneImage ===
+      '1 page ne sera pas rejouée : une image floutée y resterait nette. Elle s’affichera telle qu’à la capture.' &&
+      i.ligne === '',
+    `vérification : la ligne parle de l’image floutée, pas de « Garder » (${i.ligneImage || 'cachée'} / ${i.ligne || 'cachée'})`,
+  );
+  ok(
+    r.ligneImage === '' && !('liveSkipImage' in (i.f?.html_meta ?? {})) && !i.tout.includes('liveSkipImage'),
+    'la cause n’est pas envoyée : la marque de l’étape reste « masked », rien de plus',
   );
   site.close();
 })().catch((e) => {

@@ -277,6 +277,18 @@ function itemRow(p: PendingHtmlPage, it: HtmlRemovedItem): Row {
   return row;
 }
 
+/**
+ * 0.4.30 (spec bulle-a-placer-0430 §2) : en démo guidée, la bulle de cette étape partira sans position (ce qui a été
+ * cliqué était caché sur la page copiée). Un Sandbox n'a pas de bulle.
+ */
+const toPlace = (p: PendingHtmlPage) => kind === 'guided' && !p.tooBig && !!p.clickSel && !!p.clickAnchor;
+function renderAnchorNote() {
+  const n = active().filter(toPlace).length;
+  const note = $('anchor-note');
+  note.hidden = !n;
+  if (n) note.replaceChildren(icon(Info), plural(s.anchorNote_one, s.anchorNote_other, n));
+}
+
 function pageRow(p: PendingHtmlPage): Row {
   const title = pageTitle(p);
   return {
@@ -287,7 +299,13 @@ function pageRow(p: PendingHtmlPage): Row {
     mono: false,
     source: `${addressOf(p.url)} · ${size(p.bytes)}`,
     // Une page manque juste avant celle-ci (quittée avant la fin de sa copie) : dit ici, sans rien bloquer
-    status: p.tooBig ? s.status.heavy : p.skippedBefore ? s.status.missingBefore : s.status.ready,
+    status: p.tooBig
+      ? s.status.heavy
+      : p.skippedBefore
+        ? s.status.missingBefore
+        : toPlace(p)
+          ? s.status.anchor
+          : s.status.ready,
     tone: p.tooBig || p.skippedBefore ? 'warn' : 'plain',
     why:
       !p.tooBig && p.skippedBefore
@@ -824,21 +842,29 @@ function renderSummary() {
  * de l'envoi (`toSend`), lourd sur une grosse capture : il est fait un instant après l'affichage et après chaque
  * « Garder » ou « Retirer », jamais pendant.
  */
-let liveKept: { pages: number; total: number; scripts: number } | null = null;
+let liveKept: { pages: number; total: number; scripts: number; masked: number; blurred: number } | null =
+  null;
 let liveKeptTimer: ReturnType<typeof setTimeout> | undefined;
 function scheduleLiveKept() {
   clearTimeout(liveKeptTimer);
   liveKeptTimer = setTimeout(() => {
     if (sent || !liveOn()) return;
-    const going = toSend().filter((p) => p.liveSend);
+    const sending = toSend();
+    const going = sending.filter((p) => p.liveSend);
     const next = {
+      // 0.4.31 : pages sans version rejouée parce qu'une donnée masquée figure dans le code du site
+      masked: sending.filter((p) => p.liveSkip === 'masked' && !p.liveSkipImage).length,
+      blurred: sending.filter((p) => p.liveSkip === 'masked' && p.liveSkipImage).length,
       pages: going.length,
       total: livePages().length,
       scripts: going.reduce((n, p) => n + p.liveSend!.scripts.length, 0),
     };
     const changed = JSON.stringify(next) !== JSON.stringify(liveKept);
     liveKept = next;
-    if (changed) renderLiveSummary();
+    if (changed) {
+      renderLiveSummary();
+      renderLiveMasked();
+    }
   }, 300);
 }
 
@@ -1018,6 +1044,33 @@ function renderCodeLeft() {
   if (n) line.textContent = plural(s.codeLeft_one, s.codeLeft_other, n);
 }
 
+/**
+ * 0.4.31 : pages qui partent sans version rejouée parce qu'une donnée masquée figure aussi dans le code du site
+ * (règle du 25/12). La ligne dit pourquoi, et que « Garder » la donnée rend la page rejouable.
+ */
+function renderLiveMasked() {
+  const line = document.getElementById('live-masked');
+  if (!line) return;
+  const n = liveOn() ? (liveKept?.masked ?? 0) : 0;
+  line.hidden = !n;
+  if (n) line.replaceChildren(icon(Info), plural(s.liveMasked_one, s.liveMasked_other, n));
+  // Autre cause, autre phrase : une image floutée ne se « garde » pas
+  const image = document.getElementById('live-blurred');
+  if (!image) return;
+  const b = liveOn() ? (liveKept?.blurred ?? 0) : 0;
+  image.hidden = !b;
+  if (b) image.replaceChildren(icon(Info), plural(s.liveBlurred_one, s.liveBlurred_other, b));
+}
+
+/** 0.4.31 : pages dont la version rejouée a été abandonnée pour son poids ; elles partent en copie fixe. */
+function renderLiveHeavy() {
+  const line = document.getElementById('live-heavy');
+  if (!line) return;
+  const n = active().filter((p) => !p.tooBig && p.liveHeavy).length;
+  line.hidden = !n;
+  if (n) line.replaceChildren(icon(Info), plural(s.liveHeavy_one, s.liveHeavy_other, n));
+}
+
 /** Tout redessiner ; un groupe vide n'apparaît pas. */
 function renderAll() {
   renderSummary();
@@ -1069,10 +1122,18 @@ function renderAll() {
     });
     kids.push(h('p', { class: 'mu tech-note', id: 'tech-note' }), toggle, box);
   }
-  kids.push(h('p', { class: 'mu code-left', id: 'code-left', hidden: '' }));
+  kids.push(
+    h('p', { class: 'mu info-line', id: 'live-heavy', hidden: '' }),
+    h('p', { class: 'mu info-line', id: 'live-masked', hidden: '' }),
+    h('p', { class: 'mu info-line', id: 'live-blurred', hidden: '' }),
+    h('p', { class: 'mu code-left', id: 'code-left', hidden: '' }),
+  );
   $('groups').replaceChildren(...kids);
   renderTechNote();
   renderCodeLeft();
+  renderLiveHeavy();
+  renderLiveMasked();
+  renderAnchorNote();
   syncLimit();
   $<HTMLButtonElement>('send').disabled =
     sent || waitingSpace || overLimit || !active().some((p) => !p.tooBig);
@@ -1355,12 +1416,13 @@ function toSend(): SendPage[] {
         : undefined;
       // Une valeur masquée reste lisible dans l'enregistrement (code du site, autre page), ou une image est
       // floutée : il ne part pas, le lecteur montrera la copie fixe de cette page (lib/liveMasked.ts)
-      const skip =
-        !!liveSend && (blurredImage(html) || liveHolds(JSON.stringify(liveSend), guarded) !== null);
+      const image = !!liveSend && blurredImage(html);
+      const skip = image || (!!liveSend && liveHolds(JSON.stringify(liveSend), guarded) !== null);
       return {
         ...page,
         liveSend: skip ? undefined : liveSend,
         ...(skip ? { liveSkip: 'masked' as const } : {}),
+        ...(image ? { liveSkipImage: true } : {}),
         html,
         security: { ...p.security, piiReplaced: Math.max(0, (p.security?.piiReplaced ?? 0) - restored) },
         keepLinks: mine

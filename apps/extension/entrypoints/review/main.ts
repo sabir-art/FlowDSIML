@@ -20,6 +20,7 @@ import {
   Lock,
   EyeOff,
   Mail,
+  MapPinOff,
   Phone,
   TriangleAlert,
   ScanSearch,
@@ -46,6 +47,7 @@ import { limitLeft, limitReached, limitText, stepLimit, stepsInDemo, stepsOver }
 import { loadPlan } from '@/lib/sendPlan';
 import { defaultHotspotTitle } from '@/lib/geometry';
 import { frameFor, type FrameMode } from '@/lib/frame';
+import { captureAnchorWhy } from '@/lib/anchor';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
 import { supabase } from '@/lib/supabase';
 import { followAppearance } from '@/lib/appearance';
@@ -306,8 +308,19 @@ function renderSummary() {
   );
 }
 
+/** 0.4.30 : cette capture partira sans position de bulle (cible cachée au clic, ou hors du cadre gardé). */
+const toPlace = (c: PendingCapture) => captureAnchorWhy({ ...c, crop: c.frame?.crop ?? null }) !== null;
+/** Ligne d'information sous le bandeau : combien d'étapes auront leur bulle à placer. L'envoi n'est pas bloqué. */
+function renderAnchorNote() {
+  const n = captures.filter(toPlace).length;
+  const note = $('anchor-note');
+  note.hidden = !n;
+  if (n) note.replaceChildren(icon(Info, 18), h('p', {}, tr('anchorNote', { count: n })));
+}
+
 function render() {
   renderSummary();
+  renderAnchorNote();
   renderRail();
   renderStage();
   renderPanel();
@@ -334,8 +347,11 @@ function renderRail() {
             class: 'rv-thumb',
             'aria-current': i === current ? 'true' : undefined,
             'data-i': String(i),
+            // 0.4.30 : « Étape 4, bulle à placer » (spec bulle-a-placer-0430 §2)
+            'aria-label': toPlace(c) ? tr('anchorThumb', { n: c.order + 1 }) : undefined,
           },
           h('img', { src: urls.get(c.id) ?? '', alt: '' }),
+          toPlace(c) ? h('span', { class: 'rv-thumb__pin' }, icon(MapPinOff, 14), tr('anchorBadge')) : null,
           // FL-3 : « n · titre » puis la pastille du nombre de détections, à droite du libellé
           h(
             'span',

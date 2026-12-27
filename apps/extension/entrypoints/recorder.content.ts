@@ -1,3 +1,4 @@
+import { hiddenWhy } from '@/lib/anchor';
 import { frameOffset, watchFrames } from '@/lib/frames';
 import { CAPTURE_MAX_MS } from '@/lib/captureQueue';
 import { shadowControlsCss } from '@flowdsiml/ui/shadow';
@@ -17,7 +18,7 @@ import {
   wireBar,
   wireCard,
 } from '@/lib/captureBar';
-import { defaultHotspotTitle, type PxRect } from '@/lib/geometry';
+import { usableTarget, defaultHotspotTitle, type PxRect } from '@/lib/geometry';
 import { INTERACTIVE, clickKind } from '@/lib/labelText';
 import { clickedLabel } from '@/lib/typedField';
 import { cssSelector } from '@/lib/selector';
@@ -554,6 +555,13 @@ export default defineContentScript({
         kind: el ? clickKind(el) : undefined,
         selector: el ? cssSelector(el) : '',
         tag: el?.tagName.toLowerCase() ?? '',
+        // 0.4.30 : la bulle désignera cet élément ; s'il est caché à l'écran, elle sera à placer dans l'éditeur
+        anchorWhy:
+          (el &&
+            !inFrame &&
+            usableTarget(box(el), { width: innerWidth, height: innerHeight }) &&
+            hiddenWhy(el)) ||
+          undefined,
         viewport: { width: innerWidth, height: innerHeight },
         dpr: devicePixelRatio,
         url: location.href,

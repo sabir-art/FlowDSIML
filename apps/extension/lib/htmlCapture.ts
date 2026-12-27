@@ -1,5 +1,5 @@
 import { freezeFormState } from './htmlFormState';
-import { freezeScroll } from './htmlScroll';
+import { freezeScroll, pageScroll } from './htmlScroll';
 import { cloneFlat, shadowRoots } from './htmlShadow';
 import { frameCss, importFrames } from './htmlFrames';
 import type { LiveRaw } from './liveCapture';
@@ -37,11 +37,15 @@ export interface HtmlCapture {
   html: string;
   bytes: number;
   tooBig: boolean;
+  /** 0.4.31 : l'enregistrement vivant de cette page a été abandonné pour son poids : elle part en copie fixe. */
+  liveHeavy?: boolean;
   title: string;
   /** L60 : nom lisible de l'écran copié (titre principal, puis l'onglet choisi s'il y en a un). */
   heading?: string;
   url: string;
   viewport: { w: number; h: number };
+  /** 0.4.31 : défilement de la page au moment de la copie (absent si elle est en haut) ; le lecteur le repose. */
+  scroll?: { x: number; y: number };
   /** Liens de la page (sélecteur stable, href absolu, libellé) : liaison du Sandbox. */
   links: Array<{ sel: string; href: string; label: string }>;
   /** Éléments dont le texte a été remplacé et flouté. */
@@ -214,6 +218,7 @@ export async function captureHtml(
     menu: menuOf(),
     url: location.href.slice(0, 2000),
     viewport: { w: innerWidth, h: innerHeight },
+    scroll: pageScroll(scrollX, scrollY),
   };
   // Composants à shadow DOM : la copie reprend ce qui est AFFICHÉ (arbres cachés mis à plat, menu replié
   // gardé caché). Sans composant, copie ordinaire.
