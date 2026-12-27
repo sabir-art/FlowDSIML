@@ -2659,7 +2659,8 @@
       "add": "Ajouter une bulle"
     },
     "toPlace": {
-      "badge": "Bulle à placer",
+      "badge": "À placer",
+      "positionOff": "Sans effet tant que la bulle est au centre.",
       "name": "Étape {{n}}, {{title}}, bulle à placer",
       "line": "Bulle à placer : ce qui a été cliqué était caché à la capture. Cliquez sur l’écran à l’endroit où l’apprenant doit cliquer.",
       "notClick": "Ce n’est pas une étape à clic",

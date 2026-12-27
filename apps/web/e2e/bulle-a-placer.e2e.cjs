@@ -106,7 +106,7 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Rapports</
     const d = donnees();
     const p = await ouvre(d);
     ok(
-      plat(await carte(p, 1).locator('.hidstep-badge').innerText()) === 'Bulle à placer',
+      plat(await carte(p, 1).locator('.hidstep-badge').innerText()) === 'À placer',
       'pastille sur la vignette',
     );
     ok(
@@ -131,6 +131,25 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Rapports</
         (await p.locator('.st-bubble-sec').innerHTML()).includes('Exemples'),
       'son texte reste dans le panneau « Bulle »',
     );
+    const position = p.locator('.st-bubble-sec').getByRole('radiogroup', { name: 'Position' });
+    const raison = () =>
+      position.evaluate(
+        (g) => document.getElementById(g.getAttribute('aria-describedby') ?? '')?.textContent,
+      );
+    await position.getByRole('radio').nth(1).click({ force: true });
+    ok(
+      (await position.getAttribute('aria-disabled')) === 'true' &&
+        (await raison()) === 'Sans effet tant que la bulle est au centre.' &&
+        (await position.getByRole('radio').first().getAttribute('aria-checked')) === 'true',
+      `« Position » : sans effet, et la raison est dite (${await raison()})`,
+    );
+    const [av, ap] = await p.locator('.st-bubble-sec .st-bubble__off').evaluate((el) => {
+      const r = (x) => x.getBoundingClientRect();
+      return [r(el).top - r(el.previousElementSibling).bottom, r(el.nextElementSibling).top - r(el).bottom];
+    });
+    ok(av >= 0 && ap >= 8, `raison à ${av} px de sa ligne, à ${ap} px de la suivante`);
+    const haut = (await carte(p, 1).locator('.hidstep-badge').boundingBox()).height;
+    ok(haut < 22, `pastille sur une ligne (${haut} px)`);
     await axe(p, '.ed-body, main', 'éditeur');
     await photo(p, 'editeur');
     const c = await p.locator('.canvas-frame').boundingBox();
@@ -153,6 +172,14 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Rapports</
       'ligne et pastille parties',
     );
     ok(await p.locator('.canvas-frame .canvas-hotspot').isVisible(), 'bulle visible sur l’écran');
+    // Bulle posée : le panneau du hotspot s'ouvre, avec les mêmes réglages
+    const ici = p.locator('.ed-tool').getByRole('radiogroup', { name: 'Position' });
+    await ici.waitFor();
+    ok(
+      (await ici.getAttribute('aria-disabled')) === null &&
+        (await p.getByText('Sans effet tant que la bulle est au centre.').count()) === 0,
+      '« Position » redevient actif',
+    );
     const avis = p.locator('.toast, .fd-toast').filter({ hasText: 'Bulle placée.' });
     await avis.waitFor();
     await photo(p, 'placee');
@@ -233,6 +260,25 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Rapports</
     await jusqua(() => !d.html.options.anchor && !!d.bulle('h-html').sel);
     const h = d.bulle('h-html');
     ok(h.sel === '#export' && h.x < 0.1, `page HTML : posée sur l’élément cliqué (${h.sel}, ${h.x})`);
+    await p.context().close();
+  }
+
+  // ===== 3 bis. Bulle supprimée avant d'être placée, puis une autre ajoutée =====
+  {
+    const d = donnees();
+    d.t.hotspots = d.t.hotspots.filter((x) => x.id !== 'h-cachee');
+    const p = await ouvre(d);
+    await carte(p, 1).click();
+    await p.getByRole('button', { name: 'Ajouter une bulle' }).click();
+    await jusqua(() => !d.s2.options.anchor && d.t.hotspots.some((x) => x.step_id === d.s2.id));
+    ok(
+      !d.s2.options.anchor && (await p.locator('.canvas-frame .canvas-hotspot').count()) === 1,
+      'bulle supprimée puis ajoutée : visible, marqueur retiré',
+    );
+    await p.evaluate(() => document.activeElement?.blur());
+    await p.keyboard.press('Control+z');
+    await jusqua(() => d.s2.options.anchor === 'missing' && !d.t.hotspots.some((x) => x.step_id === d.s2.id));
+    ok(d.s2.options.anchor === 'missing', 'Ctrl Z, une fois : la bulle part et le marqueur revient');
     await p.context().close();
   }
 

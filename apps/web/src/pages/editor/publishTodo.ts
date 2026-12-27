@@ -41,7 +41,7 @@ export function publishTodo(input: {
   input.steps.forEach((s, index) => {
     if (isHidden(s)) return;
     // Capture ou page HTML : la bulle sera au centre tant que l'auteur ne l'a pas placée
-    const place = toPlace(s);
+    const place = toPlace(s) && input.hotspots.some((h) => h.step_id === s.id);
     if (s.kind === 'html' && place) out.push({ kind: 'toPlace', index });
     if (s.kind !== 'image') return;
     const hs = input.hotspots.filter((h) => h.step_id === s.id);

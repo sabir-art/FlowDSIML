@@ -34,7 +34,10 @@ describe('publishTodo', () => {
       { kind: 'toPlace', index: 1 },
     ];
     expect(publishTodo({ ...base, steps, hotspots })).toEqual(attendu);
-    expect(publishTodo({ ...base, steps: steps.slice(0, 3), hotspots: [] })).toEqual(attendu);
+    // Sa bulle supprimée : il n'y a plus rien à placer
+    expect(publishTodo({ ...base, steps: steps.slice(0, 1), hotspots: [] })).toEqual([
+      { kind: 'noBubble', index: 0 },
+    ]);
   });
   it('titre par défaut ou vide', () => {
     expect(publishTodo({ ...base, title: 'Nouvelle démo' })).toEqual([{ kind: 'demoTitle' }]);

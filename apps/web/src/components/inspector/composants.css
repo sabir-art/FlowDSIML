@@ -170,6 +170,10 @@
   width: 16px;
   height: 16px;
 }
+:root .mk :is(.ed-tool, .blurm-side) .insp-seg > button[aria-disabled='true'] {
+  color: var(--fd-color-text-muted);
+  cursor: not-allowed;
+}
 /* Coins : segmenté à sa largeur, à droite de la ligne (planche v1.1) */
 :root .mk .ed-tool #th-corners + .insp-seg {
   justify-self: end;

@@ -2,6 +2,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Scan, Sparkles } from 'lucid
 import { useTranslation } from 'react-i18next';
 import type { HotspotAction } from '@flowdsiml/manifest';
 import { Select } from '@flowdsiml/ui';
+import { unanchored } from '../bubbleAnchor';
 import { titledByFile } from '../fileTitle';
 import type { DemoEditor } from '../useDemoEditor';
 import { asAction, asStepOptions, type HotspotRow, type StepRow } from '../types';
@@ -176,6 +177,7 @@ export function BubbleRows({ editor, index, hotspot, readOnly }: Omit<Props, 'ca
     set({ action: next });
   };
   const ids = `bubble-${hotspot.id.slice(0, 8)}`;
+  const centered = unanchored(editor.steps.find((s) => s.id === hotspot.step_id));
   return (
     <>
       <Row label={t('editor.bubble.position')}>
@@ -183,6 +185,7 @@ export function BubbleRows({ editor, index, hotspot, readOnly }: Omit<Props, 'ca
           label={t('editor.bubble.position')}
           value={placeOf(hotspot)}
           disabled={readOnly}
+          offReason={centered ? `${ids}-pos-off` : undefined}
           onChange={(v) => set({ placement: v })}
           options={[
             { value: 'auto', label: t('editor.hs.autoPlacement'), icon: <Scan aria-hidden="true" /> },
@@ -193,6 +196,11 @@ export function BubbleRows({ editor, index, hotspot, readOnly }: Omit<Props, 'ca
           ]}
         />
       </Row>
+      {centered && (
+        <p className="help st-bubble__off" id={`${ids}-pos-off`}>
+          {t('editor.toPlace.positionOff')}
+        </p>
+      )}
       <Row label={t('editor.bubble.button')} htmlFor={`${ids}-btn`}>
         <Select
           id={`${ids}-btn`}

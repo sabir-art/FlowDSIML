@@ -582,7 +582,10 @@ export function EditorPage() {
   const { place } = usePlaceBubble(editor);
   const placing = !readOnly && toPlace(step);
   useEffect(() => {
-    if (placing) setTool('hotspot');
+    if (!placing) return;
+    setTool('hotspot');
+    // Placement annulé : la bulle n'est plus sur l'écran, le panneau revient à l'étape
+    setSelection((s) => (s.kind === 'hotspot' ? { kind: 'step' } : s));
   }, [placing, step?.id]);
   /** Au clavier : la bulle au centre, prête à être déplacée avec les flèches. */
   function placeAtCenter(s: NonNullable<typeof step>) {
