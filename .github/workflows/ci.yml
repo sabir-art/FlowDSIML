@@ -584,6 +584,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/logos.e2e.cjs | tee /tmp/e2e-logos.log
           ! grep '^NOT OK' /tmp/e2e-logos.log
+      - name: 'Page entière d’une étape avec défilement : zones masquées, souris et clavier, page publiée (DEF-01)'
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/page-entiere-masques.e2e.cjs | tee /tmp/e2e-page-entiere.log
+          ! grep '^NOT OK' /tmp/e2e-page-entiere.log
       - name: 'Zoom du canevas : Ajuster sans plafond, 100 % réel, 7 niveaux, raccourcis, molette (VIDEO-ZOOM-01)'
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: |

@@ -2741,7 +2741,9 @@ const stepOptionsSchema = /* @__PURE__ */ _default(
         width: positive(),
         height: positive(),
         top: (/* @__PURE__ */ number()).check(/* @__PURE__ */ _gte(0)),
-        viewportHeight: positive()
+        viewportHeight: positive(),
+        /** Zones masquées sur la page, places relatives à la page (éditeur ; incrustées dans l'image publiée). */
+        masks: /* @__PURE__ */ optional(/* @__PURE__ */ array(maskSchema))
       })
     ),
     /** L25-10 : « Sinon, aller à » des règles de suite (absent : étape suivante). */

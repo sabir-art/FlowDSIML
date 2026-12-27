@@ -38,6 +38,81 @@
   width: 100%;
   height: auto;
 }
+/* Page entière et ses zones masquées (DEF-01) */
+.cap-pg {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cap-pg__bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cap-pg__n {
+  color: var(--fd-color-text-muted);
+  font-size: 13px;
+}
+.cap-pg__zoom {
+  margin-left: auto;
+}
+.cap-pg__main {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.cap-pg__main > .cap-page {
+  flex: 1;
+  min-width: 0;
+}
+.cap-pg__side {
+  max-height: 60dvh;
+  overflow: auto;
+}
+.cap-pg__mask {
+  position: absolute;
+  pointer-events: none;
+}
+/* Mêmes réglages que l'outil « Masquer des zones » (.ed-tool, .flo), sans le cadre de son panneau */
+.mk .cap-pg .cap-pg__side {
+  flex: none;
+  width: 264px;
+  min-height: 0;
+  border: 0;
+  background: none;
+}
+.cap-pg__del {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+/* Écran capturé : ce que montre le canevas */
+.cap-pg__screen {
+  position: absolute;
+  inset-inline: 0;
+  border: 1px dashed var(--fd-color-text-muted);
+  outline: 1px dashed var(--fd-color-surface);
+  outline-offset: -2px;
+  pointer-events: none;
+}
+.cap-pg__screen > span {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 8px;
+  border-radius: var(--fd-radius-control);
+  background: var(--fd-color-surface);
+  color: var(--fd-color-text);
+  font-size: 12px;
+}
+.cap-pz {
+  position: absolute;
+  inset: 0;
+}
+.cap-pz.is-live {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
 /* Saisie animée : aide sous le champ à variables */
 .cap-anim .cap-typed-field > .help {
   display: block;

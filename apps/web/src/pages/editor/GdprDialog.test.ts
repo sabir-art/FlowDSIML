@@ -24,6 +24,7 @@ describe('gdprSummary', () => {
       importedStep: null,
       aiText: 0,
       scrollSteps: [],
+      pageZones: 0,
       cutSteps: [],
     });
   });
@@ -175,5 +176,24 @@ describe('atDomains (D20)', () => {
         step({ animation: scroll }),
       ]).scrollSteps,
     ).toEqual([2]);
+  });
+
+  it('zones masquées sur la page entière : comptées si le visiteur voit la page', () => {
+    const zone = { x: 0, y: 0.9, w: 0.5, h: 0.05 };
+    const fullPage = {
+      path: 'x/p.webp',
+      width: 1280,
+      height: 3000,
+      top: 0,
+      viewportHeight: 720,
+      masks: [zone, zone],
+    };
+    const step = (options: Record<string, unknown>) =>
+      ({ kind: 'image', blurs: [zone], element_meta: {}, options }) as unknown as Parameters<
+        typeof gdprSummary
+      >[0][number];
+    const animation = { type: 'scroll', direction: 'down', distance: 300, duration: 1.2 };
+    expect(gdprSummary([step({ fullPage, animation })])).toMatchObject({ pageZones: 2, blurred: 3 });
+    expect(gdprSummary([step({ fullPage })])).toMatchObject({ pageZones: 0, blurred: 1 });
   });
 });

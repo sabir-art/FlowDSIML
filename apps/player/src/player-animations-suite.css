@@ -75,6 +75,9 @@
   display: block;
   width: 100%;
   height: auto;
+}
+.p-scroll__page {
+  position: relative;
   transition-property: transform;
   transition-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
 }
