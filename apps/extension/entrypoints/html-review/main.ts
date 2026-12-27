@@ -1006,6 +1006,18 @@ function renderTechNote() {
   note.textContent = fmt(links + frames === 1 ? s.techOff_one : s.techOff_other, { what });
 }
 
+/**
+ * 0.4.29 : fichiers de code du site qui ne sont pas dans l'enregistrement vivant (au-delà de la limite par page, ou
+ * illisibles), toutes pages confondues. Dit en une ligne, sans alarme : la page peut alors ne pas redémarrer.
+ */
+function renderCodeLeft() {
+  const line = document.getElementById('code-left');
+  if (!line) return;
+  const n = liveOn() ? active().reduce((sum, p) => sum + (p.live?.missing ?? 0), 0) : 0;
+  line.hidden = !n;
+  if (n) line.textContent = plural(s.codeLeft_one, s.codeLeft_other, n);
+}
+
 /** Tout redessiner ; un groupe vide n'apparaît pas. */
 function renderAll() {
   renderSummary();
@@ -1057,8 +1069,10 @@ function renderAll() {
     });
     kids.push(h('p', { class: 'mu tech-note', id: 'tech-note' }), toggle, box);
   }
+  kids.push(h('p', { class: 'mu code-left', id: 'code-left', hidden: '' }));
   $('groups').replaceChildren(...kids);
   renderTechNote();
+  renderCodeLeft();
   syncLimit();
   $<HTMLButtonElement>('send').disabled =
     sent || waitingSpace || overLimit || !active().some((p) => !p.tooBig);

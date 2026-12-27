@@ -5156,3 +5156,38 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   fait pas en se fermant.
 - Test `e2e/html-fenetre-fermee.e2e.cjs` (site servi par le test), part 2 de la CI : rouge sans le correctif (4
   contrôles), vert avec (6 sur 6).
+
+## Extension 0.4.29, suite : applications à modules, textes, attente (27/12, spec UX `extension-spa-0428-retours.md`)
+
+- **Capture, modules** : les fichiers de code que la page a réellement chargés (mesures du navigateur) sont gardés
+  avant les autres routes ; la limite de 200 par page ne change pas. Le nombre de fichiers non gardés est dit sur
+  l'écran de vérification. Décidé seul, texte provisoire à valider par l'UX : « {n} fichiers de code du site ne sont
+  pas gardés (200 au plus par page). ».
+- **Capture, fragments HTML** (décision du chef, sous conditions) : une réponse `text/html` que la page a lue
+  elle-même par fetch ou XHR avant la capture est relue comme les autres « données » (même plafond de 1 Mo, mêmes
+  remplacements des données personnelles, forme échappée comprise). Jamais un document de navigation ni un cadre :
+  seules les lectures fetch et XHR relevées par le navigateur sont redemandées. Le test unitaire qui affirmait
+  « jamais de text/html pour une donnée » (`assetPolicy.test.ts`) suit cette décision.
+- Banc `e2e/banc/spa-modules-vivant.cjs` : 6 contrôles verts sur 8 ; les 2 rouges sont le rejeu (« Illegal
+  invocation », `packages/player-core`, dev principal). Il entre en CI quand il est vert.
+- **Textes de vérification** : la tuile des scripts et la phrase du Sandbox ne promettent plus que la page réagira
+  (textes de l'UX). Les tests qui citaient l'ancien texte (`html-verification`, `html-vivant-masque`) citent le nouveau.
+- **Attente d'une copie qui dure** (`lib/htmlWait.ts`) : temps écoulé après 3 s, « C'est plus long que d'habitude
+  sur ce site. » et « Annuler la capture » après 20 s, échec dit après 60 s avec « Réessayer ». Décidé seul :
+  - « Annuler la capture » abandonne la copie de CETTE page (la capture continue) ; rien ne repart tout seul sur
+    cette page tant que la personne n'a pas cliqué dans la page ou sur « Ajouter cette page » ;
+  - une copie abandonnée finit en arrière-plan sans rien ajouter ; « Ajouter cette page » demandé entre-temps est
+    pris tout de suite et part dès qu'elle a fini ;
+  - « Page copiée. Vous pouvez cliquer. » remplace « Prête » pour la première page quand l'attente a dépassé 3 s ;
+    les pages suivantes gardent leur carte « Étape n capturée » ;
+  - **non fait** : le bouton « Passer en captures d'écran » de la spec. Changer de mode en cours de capture pose une
+    question que la spec ne tranche pas (que deviennent les pages déjà copiées ?) ; à décider avec l'UX et le chef.
+- **Menu ouvert** : message « Menu ouvert : ce n'est pas une nouvelle étape. Pour le montrer dans la démo, cliquez
+  sur « Ajouter cette page ». », une fois par capture. **Non fait** : la phrase d'aide de la barre (« Les fenêtres
+  deviennent des étapes ; les menus… ») : la barre n'a pas la place d'une phrase de cette longueur (sa note actuelle
+  est déjà masquée dès que la barre se replie) ; emplacement à choisir avec l'UX.
+- **Non fait** : le garde-fou « Bulle à placer » (une bulle ne se pose jamais sur un élément caché par un voile) :
+  il touche la vérification, l'envoi et l'éditeur ; la fermeture de fenêtre devenue une étape retire le cas observé.
+- Banc de mesure `e2e/banc/fil-donnees.cjs` (hors CI, fil fictif de 12 messages) : en page interactive, e-mails
+  remplacés 3 sur 3, téléphones 2 sur 2, identifiants « @… » 2 sur 12 (ceux qui ont la forme d'une adresse), noms
+  affichés 0 sur 12 ; en captures d'écran, 2 zones proposées (les 2 e-mails visibles), aucun nom ni identifiant.

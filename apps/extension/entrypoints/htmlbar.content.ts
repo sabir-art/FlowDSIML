@@ -1,5 +1,6 @@
 import { watchFrames } from '@/lib/frames';
-import { SAME_SCREEN_KEY, captureFlag, setCaptureFlag } from '@/lib/captureFlags';
+import { MENU_NOTE_KEY, SAME_SCREEN_KEY, captureFlag, setCaptureFlag } from '@/lib/captureFlags';
+import { WAIT_COUNT_MS, WAIT_CSS, waitBubble } from '@/lib/htmlWait';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
 import { GONE_CSS, goneText, showGone, watchExtension } from '@/lib/barGone';
@@ -13,10 +14,10 @@ import { clickedLabel, fieldName, textField, typedInfo } from '@/lib/typedField'
 import { captureHtml, documentUrl, pageSource } from '@/lib/htmlCapture';
 import { fetchAsset } from '@/lib/assetFetch';
 import type { AssetKind } from '@/lib/assetPolicy';
-import { collectLive, earlierReads, listenLive } from '@/lib/liveCapture';
+import { collectLive, earlierReads, loadedCode, listenLive } from '@/lib/liveCapture';
 import { laterScripts } from '@/lib/liveChunks';
 import { backdropFrames, collectFrames, liveWeight, pickFrames, type CopiedFrame } from '@/lib/liveFrames';
-import { screenChangeParts, isVisible, mainHeading } from '@/lib/screenChange';
+import { isVisible, mainHeading, menuShown, screenChangeParts } from '@/lib/screenChange';
 import type { HtmlBarRequest } from '@/lib/messages';
 import { barCount, lang, strings } from '@/lib/i18n';
 import {
@@ -121,6 +122,7 @@ export default defineContentScript({
            au point, « Autres pages », Pause et Terminer. */
         .bar.fit-1 .mnote{display:none}
         .bar.fit-1 .lk-btn .lb{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+        ${WAIT_CSS}
         [hidden]{display:none!important}
       </style>
       <div class="toast" role="status" hidden></div>
@@ -204,24 +206,30 @@ export default defineContentScript({
      * la page se capture ; puis « Prête », 3 s. Pendant la capture : point orange, « Ajouter cette page »
      * indisponible.
      */
-    function bubble(kind: 'busy' | 'add' | 'ready') {
+    function bubble(kind: 'busy' | 'add' | 'ready', waited = 0) {
+      // 0.4.29 : la bulle d'attente compte le temps après 3 s, propose d'annuler après 20 s (lib/htmlWait.ts)
+      if (kind !== 'ready') return wait.start(kind === 'add' ? s.htmlAdding : s.htmlCapturing);
+      wait.stop();
       clearTimeout(toastTimer);
       card.hide();
-      const ready = kind === 'ready';
+      // Après une attente affichée (3 s et plus) : « Page copiée. Vous pouvez cliquer. »
+      const long = waited >= WAIT_COUNT_MS;
       toast.className = 'toast xt';
       const ic = document.createElement('span');
-      ic.className = `xtl ${ready ? 'xok2' : 'xbusy2'}`;
-      ic.append(barIcon(ready ? CircleCheck : LoaderCircle));
+      ic.className = 'xtl xok2';
+      ic.append(barIcon(CircleCheck));
       const tx = document.createElement('span');
       tx.append(
         Object.assign(document.createElement('b'), {
-          textContent: ready ? s.htmlReady : kind === 'add' ? s.htmlAdding : s.htmlCapturing,
+          textContent: long ? s.htmlCopied : s.htmlReady,
         }),
-        Object.assign(document.createElement('small'), { textContent: ready ? s.htmlReadyHint : s.htmlWait }),
+        Object.assign(document.createElement('small'), {
+          textContent: long ? s.htmlCopiedHint : s.htmlReadyHint,
+        }),
       );
       toast.replaceChildren(ic, tx);
       toast.hidden = false;
-      if (ready) toastTimer = window.setTimeout(() => (toast.hidden = true), READY_MS);
+      toastTimer = window.setTimeout(() => (toast.hidden = true), READY_MS);
     }
     /** Bulle d'information (icône info, titre, ligne), affichée `ms` millisecondes. */
     function infoNote(title: string, sub: string, ms: number) {
@@ -248,11 +256,67 @@ export default defineContentScript({
      * la barre l'explique : « Même écran : rien de nouveau à copier. ». Une seule fois par capture, pages
      * suivantes comprises (voir captureFlags).
      */
-    async function sameScreenNote() {
-      if (busy || ui.paused || (await captureFlag(SAME_SCREEN_KEY))) return;
-      setCaptureFlag(SAME_SCREEN_KEY, true);
-      infoNote(s.htmlSameScreen, s.htmlSameScreenHint, SAME_SCREEN_MS);
+    async function sameScreenNote(menu = false) {
+      // 0.4.29 (P2-1) : un menu ouvert par le clic a son propre message, lui aussi une fois par capture
+      const key = menu ? MENU_NOTE_KEY : SAME_SCREEN_KEY;
+      if (busy || ui.paused || (await captureFlag(key))) return;
+      setCaptureFlag(key, true);
+      if (menu) infoNote(s.htmlMenuOpen, s.htmlMenuOpenHint, SAME_SCREEN_MS);
+      else infoNote(s.htmlSameScreen, s.htmlSameScreenHint, SAME_SCREEN_MS);
     }
+    // ===== 0.4.29 : attente d'une copie qui dure, annulation, échec (spec extension-spa-0428-retours, P1-2) =====
+    /** Numéro de la copie abandonnée (annulée, ou trop longue) : son résultat n'est pas gardé. */
+    let dropped = 0;
+    /** « Réessayer » demandé pendant qu'une copie abandonnée se termine encore. */
+    let retry = false;
+    /**
+     * La personne a annulé la copie de cette page (ou elle a échoué) : aucune copie automatique ne repart d'elle-même
+     * (fin du chargement, page mise en attente). Un clic dans la page ou « Ajouter cette page » lève l'arrêt.
+     */
+    let stopped = false;
+    const failed = () =>
+      card.info({
+        title: s.htmlCopyFailed,
+        sub: s.htmlCopyFailedHint,
+        button: s.htmlRetry,
+        onButton: () => void capture(true),
+        ms: 0,
+        alert: true,
+        sticky: true,
+      });
+    const abandon = (tell: boolean) => {
+      // Copie en cours : son résultat ne sera pas gardé. Copie de départ encore en attente du chargement : elle
+      // ne partira pas.
+      stopped = true;
+      retry = false;
+      if (busy) dropped = captureNo;
+      else if (initial) {
+        initial = false;
+        copyNow = null;
+      }
+      setBusy(false);
+      toast.hidden = true;
+      if (tell) failed();
+    };
+    const wait = waitBubble({
+      toast,
+      icon: () => barIcon(LoaderCircle),
+      strings: {
+        wait: s.htmlWait,
+        waitShort: s.htmlWaitShort,
+        long: s.htmlWaitLong,
+        cancel: s.htmlWaitCancel,
+        seconds: s.htmlWaitSeconds,
+      },
+      clear: () => {
+        clearTimeout(toastTimer);
+        card.hide();
+      },
+      onCancel: () => abandon(false),
+      onTimeout: () => abandon(true),
+      times: (window as unknown as { __fdWaitTimes?: { count: number; long: number; max: number } })
+        .__fdWaitTimes,
+    });
     watchFrames({ outside: frameNote });
     function setBusy(on: boolean) {
       if (on) capBtn.setAttribute('aria-disabled', 'true');
@@ -296,10 +360,20 @@ export default defineContentScript({
     async function capture(added = false, screen = false): Promise<number | undefined> {
       // En pause, aucune page n'est ajoutée (L60 §2)
       if (ui.paused) return undefined;
+      // 0.4.29 : copie annulée par la personne : rien ne repart sans elle
+      if (added) stopped = false;
+      else if (stopped && !screen) return undefined;
       if (busy) {
         // Lot 15 (D14) : la personne est arrivée sur une autre page pendant qu'une copie se terminait.
         // Cette page n'est plus perdue : elle est copiée dès que la copie en cours est finie.
         if (!added && !screen) queued = true;
+        // 0.4.29 : « Ajouter cette page » pendant qu'une copie abandonnée se termine encore : la demande est prise
+        // tout de suite (la bulle le montre) et la copie part dès que l'autre a fini
+        else if (added && dropped === captureNo) {
+          retry = true;
+          setBusy(true);
+          bubble('add');
+        }
         return undefined;
       }
       busy = true;
@@ -356,6 +430,7 @@ export default defineContentScript({
             pageUrl: location.href,
             recorded: late ? () => afterCopy.then(() => rec.take()) : rec.take(),
             earlier: late ? () => earlierReads() : earlierReads(),
+            loaded: loadedCode(),
             // L23 : scripts chargés à la demande, seulement si le service l'a demandé (réglage du build)
             later: liveChunks ? laterScripts(rec.takeScripts()) : undefined,
             get: asset,
@@ -377,7 +452,10 @@ export default defineContentScript({
         } finally {
           copyDone();
         }
+        // Copie annulée ou abandonnée entre-temps : son résultat n'est pas gardé
+        if (dropped === no) return undefined;
         if (c.tooBig) {
+          wait.stop();
           end(() => flash(s.htmlTooBig, true));
           return undefined;
         }
@@ -405,6 +483,9 @@ export default defineContentScript({
             });
           if (raw && raw.html.length <= LIVE_HTML_MAX) c.live = raw;
         }
+        if (dropped === no) return undefined;
+        const waited = wait.elapsed();
+        wait.stop();
         const st = await send<{ steps: number; label?: string; typed?: string; typedKind?: TypedKind }>({
           type: 'fd:html-page',
           capture: c,
@@ -420,16 +501,25 @@ export default defineContentScript({
           tellSkipped = null;
           // Une page manque avant celle-ci : cette alerte passe avant la carte « Étape n capturée »
           if (tell) tell();
-          else if (st?.steps === 1) bubble('ready');
+          else if (st?.steps === 1) bubble('ready', waited);
           else if (st?.steps) card.show({ n: st.steps, label: cardLabel(st, screen) });
         });
         return st?.steps;
       } catch {
-        end(() => flash(s.htmlFailed, true));
+        if (dropped === no) return undefined;
+        wait.stop();
+        end(() => {
+          toast.hidden = true;
+          failed();
+        });
         return undefined;
       } finally {
         busy = false;
-        if (queued) {
+        if (retry) {
+          retry = false;
+          queued = false;
+          void capture(true);
+        } else if (queued) {
           queued = false;
           void capture();
         }
@@ -581,7 +671,8 @@ export default defineContentScript({
         // Un clic plus récent a pris le relais ; ou l'adresse a changé (cas 1) ; ou capture de départ en attente
         if (no !== clickNo || location.href !== from || initial) return;
         // Le clic a ouvert ou fermé un menu, une liste, un volet : état passager de la même page
-        if (el.isConnected && el.getAttribute('aria-expanded') !== expanded) return void sameScreenNote();
+        if (el.isConnected && el.getAttribute('aria-expanded') !== expanded)
+          return void sameScreenNote(el.getAttribute('aria-expanded') === 'true');
         const tabChosen =
           !!tab && tab.isConnected && tabWas !== 'true' && tab.getAttribute('aria-selected') === 'true';
         const parts = screenChangeParts(document, appeared, heading, { w: innerWidth, h: innerHeight });
@@ -599,7 +690,7 @@ export default defineContentScript({
           // « fenêtre ouverte », sur un élément caché sous son voile.
           opened = { at: '', parts: [] };
           transition = capture(false, true);
-        } else if (moved) void sameScreenNote();
+        } else if (moved) void sameScreenNote(menuShown(appeared));
       });
     }
 
@@ -626,6 +717,8 @@ export default defineContentScript({
       // de la personne : une application émet parfois elle-même des clics à son démarrage (vu sur un vrai site),
       // et la copie partait alors avant l'affichage.
       if (e.isTrusted) copyNow?.();
+      // Un clic dans la page lève l'arrêt posé par « Annuler la capture »
+      stopped = false;
       void send({
         type: 'fd:html-click',
         url: location.href,

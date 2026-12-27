@@ -2084,6 +2084,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/popup-hauteur.e2e.cjs | tee /tmp/e2e-ext-popup-hauteur.log
           ! grep '^NOT OK' /tmp/e2e-ext-popup-hauteur.log
+      - name: '0.4.29 : page interactive, attente d’une copie qui dure (temps écoulé après 3 s, « Annuler la capture » après 20 s, échec dit après 60 s avec « Réessayer » ; seuils raccourcis par le test)'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-attente-longue.e2e.cjs | tee /tmp/e2e-ext-attente-longue.log
+          ! grep '^NOT OK' /tmp/e2e-ext-attente-longue.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:

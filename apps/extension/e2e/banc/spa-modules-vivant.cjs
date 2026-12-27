@@ -4,6 +4,8 @@
  * trois raisons que ce banc reproduit sur un site fictif servi par lui-même (rien n'est repris d'un vrai site) :
  *  1. capture : un fragment HTML lu par la page (fetch) AVANT le début de la capture n'est pas relu ;
  *  2. capture : avec plus de 200 fichiers de code, le module de la route affichée n'est pas gardé ;
+ *     Ce fragment porte un e-mail et un nom inventés : à l'envoi, ils sont remplacés comme dans les autres
+ *     réponses gardées (0.4.29) ;
  *  3. rejeu (packages/player-core) : le site a enveloppé `addEventListener` (comme le font des bibliothèques
  *     courantes) ; appelée sur la fenêtre vue par les scripts, l'enveloppe reçoit la fausse fenêtre et le
  *     navigateur refuse (« Illegal invocation ») : l'application s'arrête avant d'afficher quoi que ce soit.
@@ -82,7 +84,7 @@ const site = http.createServer((req, res) => {
   if (u === '/spa/contenu/accueil.html')
     return send(
       'text/html; charset=utf-8',
-      '<p class="intro">Bienvenue dans ExempleDocs, la documentation fictive.</p>',
+      '<p class="intro">Bienvenue dans ExempleDocs, la documentation fictive.</p><p>Contact : camille.durand@exempledocs.example</p><p>Nom : Camille Durand</p>',
     );
   return send('text/html; charset=utf-8', INDEX);
 });
@@ -148,7 +150,37 @@ async function capturer(base) {
           r.onerror = () => res([]);
         }),
     );
-    return { affiche, live: pages[0]?.live ?? null };
+    // Envoi par l'écran de vérification : ce qui part vraiment (données personnelles remplacées)
+    const debut = (await (await fetch('http://localhost:54400/__log')).json()).length;
+    const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/html-review.html'), {
+      timeout: 30000,
+    });
+    await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
+    const review = await reviewP;
+    await review.waitForSelector('#send:not([disabled])', { timeout: 30000 });
+    await review.click('#send');
+    // Le journal du faux serveur garde la copie fixe et l'enregistrement vivant dans deux entrées
+    let fixe = null;
+    let vivant = null;
+    const limite = Date.now() + 60000;
+    while (Date.now() < limite && !(fixe && vivant)) {
+      const log = (await (await fetch('http://localhost:54400/__log')).json()).slice(debut);
+      const recus = log.filter((l) => l.u.startsWith('/functions/v1/html-ingest'));
+      fixe = recus.find((l) => l.html)?.html ?? null;
+      vivant = recus.find((l) => l.live)?.live ?? null;
+      // La copie fixe est arrivée, les étapes aussi : sans enregistrement vivant à ce moment, il n'y en aura pas
+      if (fixe && log.some((l) => l.m === 'POST' && l.u.startsWith('/rest/v1/steps'))) {
+        await new Promise((r) => setTimeout(r, 2500));
+        if (!vivant) break;
+      }
+      await new Promise((r) => setTimeout(r, 300));
+    }
+    const envoye = fixe ? { html: fixe, live: vivant } : null;
+    return {
+      affiche,
+      live: pages[0]?.live ?? null,
+      envoye,
+    };
   } finally {
     await ctx.close();
   }
@@ -208,7 +240,7 @@ async function rejouer(live) {
     method: 'POST',
     body: JSON.stringify({ mode: 'allowed', domains: [] }),
   });
-  const { affiche, live } = await capturer(base);
+  const { affiche, live, envoye } = await capturer(base);
   ok(
     /Bienvenue dans ExempleDocs/.test(affiche) &&
       new RegExp(`Contenu du guide ${ROUTES}, ${LIBS} outils`).test(affiche),
@@ -227,7 +259,20 @@ async function rejouer(live) {
     modules.some((u) => u.endsWith(`/spa/routes/${nom(ROUTES)}.js`)),
     `capture : le module de la route affichée est gardé (${live.scripts.length} scripts et ${modules.length} modules gardés sur ${1 + 1 + LIBS + ROUTES} fichiers du site)`,
   );
-  const vu = await rejouer(live);
+  // Données personnelles du fragment : remplacées à l'envoi, comme dans la copie fixe et les autres réponses
+  const parti = JSON.stringify(envoye?.live ?? null);
+  ok(
+    !!envoye?.live && !/camille\.durand@/.test(parti) && !/camille\.durand@/.test(envoye.html),
+    `envoi : l’e-mail inventé du fragment n’est ni dans la copie fixe ni dans l’enregistrement vivant envoyés (vivant envoyé : ${envoye?.live ? 'oui' : 'non'})`,
+  );
+  const nomCopie = /Camille Durand/.test(envoye?.html ?? '');
+  const nomVivant = /Camille Durand/.test(parti);
+  ok(
+    !!envoye && nomCopie === nomVivant,
+    `envoi : le nom inventé a le même sort dans la copie fixe et dans le fragment gardé (lisible dans la copie : ${nomCopie} ; dans le vivant : ${nomVivant})`,
+  );
+  // Rejoué : ce qui est parti (données remplacées), sinon ce qui a été capturé
+  const vu = await rejouer(envoye?.live ?? live);
   ok(
     !vu.erreurs.some((e) => /Illegal invocation/.test(e)),
     `rejeu : l’application démarre sans « Illegal invocation » (${vu.erreurs.join(' | ') || 'aucune erreur'})`,

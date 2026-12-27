@@ -135,3 +135,19 @@ export function screenChangeParts(
   if (area === 0) return null;
   return mainHeading(doc) !== headingBefore || area >= BIG_CHANGE_RATIO * view.w * view.h ? parts : null;
 }
+
+/**
+ * 0.4.29 (spec extension-spa-0428-retours, P2-1) : ce qui est apparu depuis le clic est un menu (ou une liste
+ * déroulante) : un bloc posé par-dessus la page, trop petit pour valoir un nouvel écran. La barre le dit alors avec
+ * ses mots (« Menu ouvert : ce n'est pas une nouvelle étape »).
+ */
+export function menuShown(appeared: Iterable<Element>): boolean {
+  for (const el of appeared) {
+    if (!el.isConnected || el.closest(`[data-fd-ui],${PASSING}`) || !isVisible(el)) continue;
+    const role = '[role="menu"],[role="listbox"]';
+    if (el.matches(role) || el.querySelector(role)) return true;
+    const pos = getComputedStyle(el).position;
+    if (pos === 'fixed' || pos === 'absolute') return true;
+  }
+  return false;
+}
