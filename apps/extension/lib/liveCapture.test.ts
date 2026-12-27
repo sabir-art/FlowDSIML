@@ -173,6 +173,66 @@ describe('Sandbox v2 : enregistrement vivant (extension)', () => {
     expect(await collectLive({ source: null, pageUrl: PAGE, recorded: [], get })).toBeNull();
   });
 
+  it('modules (0.4.29) : ceux que la page a réellement chargés passent avant les autres routes', async () => {
+    // 250 routes à la demande ; la page affiche la dernière citée, qui a elle-même un morceau à la demande.
+    // Sans la liste des fichiers chargés, la limite l'écartait : page vide à la lecture
+    const lazy = Array.from({ length: 250 }, (_, i) => `()=>import("./page-${i}.js")`).join(',');
+    const codes: Record<string, string> = {
+      'https://app.exemple.test/assets/main.js': `const pages=[${lazy}];`,
+      'https://app.exemple.test/assets/page-249.js':
+        'const suite=()=>import("./detail.js");export default 0;',
+      'https://app.exemple.test/assets/detail.js': 'export default 1;',
+    };
+    const getM: LiveFetch = async (url, kind) =>
+      kind === 'js'
+        ? (codes[url] ?? (/page-\d+\.js$/.test(url) ? 'export default 0;' : null))
+        : get(url, kind);
+    const source = `<!doctype html><html><head><script type="module" src="/assets/main.js"></script></head><body></body></html>`;
+    const sans = (await collectLive({ source, pageUrl: PAGE, recorded: [], get: getM }))!;
+    expect(sans.modules!.map((m) => m.url)).not.toContain('https://app.exemple.test/assets/page-249.js');
+    const raw = (await collectLive({
+      source,
+      pageUrl: PAGE,
+      recorded: [],
+      get: getM,
+      loaded: [
+        'https://app.exemple.test/assets/main.js',
+        'https://app.exemple.test/assets/page-249.js',
+        'https://app.exemple.test/assets/detail.js',
+      ],
+    }))!;
+    const urls = raw.modules!.map((m) => m.url);
+    expect(urls.slice(0, 2)).toEqual([
+      'https://app.exemple.test/assets/page-249.js',
+      'https://app.exemple.test/assets/detail.js',
+    ]);
+    // La limite ne change pas (200 fichiers, script d'entrée compris) ; ce qui ne tient pas est compté
+    expect(urls.length).toBe(199);
+    expect(raw.missing).toBe(52);
+  });
+
+  it('fragment HTML lu par la page (0.4.29) : mêmes remplacements que les autres réponses, forme échappée comprise', () => {
+    const raw: LiveRaw = {
+      url: PAGE,
+      html: '<p>Dupont &amp; Fils</p>',
+      scripts: [],
+      responses: [
+        {
+          method: 'GET',
+          url: 'https://app.exemple.test/contenu/fiche.html',
+          status: 200,
+          type: 'text/html; charset=utf-8',
+          body: '<p>Client : Dupont &amp; Fils</p><p>Contact : lea.martin@acme.example · 06 12 34 56 78</p>',
+        },
+      ],
+      missing: 0,
+    };
+    const out = redactLive(raw, pairsOf({ p1: { original: 'Dupont & Fils', masked: 'Xxxxxx & Xxxx' } }));
+    const body = out.responses[0]!.body;
+    expect(body).not.toMatch(/Dupont|lea\.martin|06 12 34 56 78/);
+    expect(body).toContain('<p>Client : Xxxxxx & Xxxx</p>');
+  });
+
   it('données personnelles : mêmes valeurs neutres que la copie, clés JSON comme libellés', () => {
     const raw: LiveRaw = {
       url: PAGE,
