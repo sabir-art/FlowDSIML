@@ -4867,3 +4867,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - CI : la tâche « E2E extension » passe à 3 parts (demande du chef pour le prochain test long ; ce test dure
   6 minutes). Sept e2e en part 3. Une CI demande maintenant 20 machines, la limite de l'offre gratuite.
   `docs/tech/ci.md` mis à jour (hors périmètre, signalé).
+- Vidéo, trouvé en vérifiant le banc du débit sous forte charge (demande du chef) : un morceau de vidéo sans aucun
+  octet faisait échouer l'assemblage et perdre toute la vidéo. `joinWebm` ignore un morceau vide. Décidé seul : garder
+  le numéro 0.4.24 (aucun paquet transmis entre-temps).

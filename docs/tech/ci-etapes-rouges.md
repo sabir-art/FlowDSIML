@@ -344,6 +344,20 @@ chargée font sauter tous les paliers. En local, sur 7 passages : 3 ou 4 débits
 inchangés. Mesuré : 5 à 6 débits à chaque passage (5 passages). Si ce contrôle rougit encore avec deux débits
 seulement, regarder la charge de la machine avant de soupçonner `lib/videoRate.ts`.
 
+**Suite, même banc sous très forte charge (27/12, 4 cœurs occupés sur 4, 5 passages par mesure).**
+
+- « contenu animé : vidéo enregistrée localement » rouge 4 fois sur 5 : **défaut de l'extension, corrigé** (0.4.24).
+  Un enregistreur remplacé à un palier avant d'avoir produit un octet laissait un morceau vide ; l'assemblage
+  (`joinWebm`) le refusait et toute la vidéo était perdue. Le morceau vide est ignoré (`lib/webmJoin.ts`, test
+  unitaire). Après correctif : vidéo enregistrée 5 fois sur 5. En temps réel le cas demande un arrêt dans la
+  demi-seconde qui suit un palier, sur une machine saturée : rare, mais la vidéo entière partait.
+- « une image clé toutes les 2 s environ » rouge 3 fois sur 5 sur le contenu animé (écarts de 2,5 à 3 s à ×20, de 4
+  et 6 s à ×10, sans trou entre clusters) : sur une machine saturée, l'encodeur de Chrome saute une image clé
+  demandée, et la suivante vient 2 s plus tard. L'extension ne peut que demander l'écart
+  (`videoKeyFrameIntervalDuration`). Contrôle laissé tel quel : sans charge, 2,05 à 2,2 s en local comme en CI. S'il
+  rougit en CI, regarder d'abord la charge de la machine (durée de l'étape, autres contrôles du passage).
+- « clusters dans l'ordre » : non reproduit en 15 passages sous charge.
+
 ## pgTAP `temps_reel_espace.test.sql`, de nouveau autour de minuit (main 3307c0b1, CI 50178560660)
 
 **Cause.** CI lancée à 23 h 00 min 41 s UTC, soit 0 h 00 min 41 s à Paris. Le correctif 6 bornait la fin de démo de

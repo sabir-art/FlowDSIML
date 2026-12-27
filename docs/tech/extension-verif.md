@@ -38,6 +38,8 @@ Store. Vous pouvez alors désactiver « Mode développeur ».
   du milieu s'estompe.
 - **Petits liens plus faciles à viser.** « Mot de passe oublié ? », « Créer un compte », « Changer », « Réessayer »
   et la ligne de l'espace font au moins 24 px de haut. Rien ne bouge à l'œil.
+- **Vidéo sur un ordinateur très chargé.** Si l'ordinateur était saturé au moment où l'enregistrement changeait de
+  qualité, la vidéo entière pouvait être perdue à l'arrêt. Elle est maintenant gardée.
 - À 100 %, rien ne change, sauf l'estompage du bas quand un écran est plus long que la fenêtre (réglages, vue d'un
   mode).
 
