@@ -287,15 +287,20 @@ function playable(tag, v, height = 1080) {
     `${tag} : un seul fichier : 1 en-tête EBML, 1 en-tête de pistes, ${tcs.length} clusters`,
   );
   // 0.4.23 : une image clé toutes les 2 s, pour que l'app coupe un passage sans réencoder
-  const keys = webmKeyframes(new Uint8Array(Buffer.from(b64, 'base64'))).keys;
+  const { keys, frames } = webmKeyframes(new Uint8Array(Buffer.from(b64, 'base64')));
   const keyGaps = keys.slice(1).map((t, i) => t - keys[i]);
   ok(
     keys.length >= 3 && keyGaps.every((g) => g <= KEY_GAP_MAX),
     `${tag} : une image clé toutes les 2 s environ (${keys.length} images clés, plus grand écart ${Math.max(0, ...keyGaps)} ms)`,
   );
+  // Ordre : aucun cluster ne revient en arrière, et chaque image de la vidéo vient strictement après la précédente
+  // (aucune image en double ni inversée à la jonction de deux morceaux). Deux clusters peuvent porter la même
+  // milliseconde : un cluster s'ouvre à chaque image clé et à chaque tranche de 1 s, deux horloges sans lien, et
+  // un WebM l'admet (écart 0 vu 1 fois sur 3 sur une machine très chargée, 27/12 ; 2 à 60 ms d'ordinaire).
+  const frameGaps = frames.slice(1).map((t, i) => t - frames[i]);
   ok(
-    gaps.every((g) => g > 0 && g <= 1500),
-    `${tag} : clusters dans l’ordre, sans trou de plus de 1,5 s (écarts ${Math.min(...gaps)} à ${Math.max(...gaps)} ms)`,
+    gaps.every((g) => g >= 0 && g <= 1500) && frames.length > 5 && frameGaps.every((g) => g > 0),
+    `${tag} : clusters et images dans l’ordre, sans trou de plus de 1,5 s (écarts entre clusters ${Math.min(...gaps)} à ${Math.max(...gaps)} ms ; ${frames.length} images, écarts ${Math.min(...frameGaps)} à ${Math.max(...frameGaps)} ms)`,
   );
   ok(
     Math.abs(shown.duration * 1000 - shown.durationMs) <= 1500 &&
