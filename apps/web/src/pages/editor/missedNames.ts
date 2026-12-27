@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { matchText } from '@flowdsiml/core';
 import type { Json } from '@flowdsiml/supabase-types';
 import { asOps } from './html/htmlModel';
+import { isHidden } from './hiddenSteps';
 import type { DemoEditor } from './useDemoEditor';
 import type { StepRow } from './types';
 
@@ -54,7 +55,9 @@ export function namesInPage(html: string, ops: ReturnType<typeof asOps>): string
 const plain = (html: string | null | undefined) =>
   new DOMParser().parseFromString(html ?? '', 'text/html').body.textContent ?? '';
 
-type Step = Pick<StepRow, 'id' | 'title' | 'kind' | 'html_path' | 'html_ops' | 'element_meta'>;
+type Step = Pick<StepRow, 'id' | 'title' | 'kind' | 'html_path' | 'html_ops' | 'element_meta'> & {
+  options?: unknown;
+};
 
 // ───────────────────────── Noms ignorés par l'auteur (ED-07) ─────────────────────────
 // Rangés avec les détections de l'étape (`element_meta.pii`), que la base compte déjà dans son bilan : une empreinte, jamais
@@ -157,6 +160,8 @@ export function missedByStep(
   pages: ReadonlyMap<string, string>,
 ): number[] {
   return steps.map((s) => {
+    // Étape masquée : rien n'en est publié
+    if (isHidden(s)) return 0;
     const names = missedNames(s.title);
     for (const h of hotspots)
       if (h.step_id === s.id) names.push(...missedNames(h.title), ...missedNames(plain(h.body)));

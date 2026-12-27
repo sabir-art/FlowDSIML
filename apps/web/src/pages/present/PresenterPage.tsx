@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, Check, EyeOff, Eye, Pencil, Smartphone } from 'lucide-react';
 import { useDemoEditor } from '../editor/useDemoEditor';
 import { buildDraftManifest } from '../editor/draftManifest';
+import { shownSteps } from '../editor/hiddenSteps';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { Loading } from '../../components/guards';
 import { remoteEnd, remoteNewCode, remoteStart, remoteStatus, saveReport } from './api';
@@ -40,7 +41,11 @@ export function PresenterPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { current: ws } = useWorkspace();
-  const editor = useDemoEditor(demoId);
+  const demo = useDemoEditor(demoId);
+  // P2-3 : une étape masquée n'est pas présentée
+  // Liste gardée tant que les étapes ne changent pas : une nouvelle à chaque rendu rechargerait l'écran présenté
+  const steps = useMemo(() => shownSteps(demo.steps), [demo.steps]);
+  const editor = { ...demo, steps };
   const total = editor.steps.length;
   const opts = useMemo(() => fromSearch(search, Math.max(1, total)), [search, total]);
   const [index, setIndex] = useState(0);
@@ -71,7 +76,7 @@ export function PresenterPage() {
   const link = useRef<RemoteLink | null>(null);
 
   const manifest = useMemo(
-    () => (editor.demo && total ? buildDraftManifest(editor, ws?.name ?? '') : null),
+    () => (editor.demo && total ? buildDraftManifest(demo, ws?.name ?? '') : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [editor.demo, editor.steps, editor.hotspots, editor.imageUrls, total],
   );

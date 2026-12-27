@@ -1,8 +1,8 @@
 import { AlertTriangle, Rocket } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { branchIssues } from './branch';
+import { hiddenNotes, isHidden, shownBranchIssues } from './hiddenSteps';
 import { publishedColumns, useDataset } from './data/datasetStore';
-import { asAction, asStepOptions, type StepRow } from './types';
+import type { StepRow } from './types';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { canPublishWith, useShareRules } from '../../lib/shareRules';
@@ -78,15 +78,11 @@ export function PublishButton({
   const { t } = useTranslation();
   // L22-09 : avertissements de branchement rappelés dans la modale de publication (non bloquants)
   const branchWarnings = useMemo(() => {
-    const issues = branchIssues(
-      editor.steps.map((s) => ({
-        id: s.id,
-        chapterId: s.chapter_id,
-        options: asStepOptions(s.options),
-        hotspotActions: editor.hotspots.filter((h) => h.step_id === s.id).map((h) => asAction(h.action)),
-      })),
-      new Set(editor.chapters.map((c) => c.id)),
-    );
+    const issues = shownBranchIssues({
+      steps: editor.steps,
+      hotspots: editor.hotspots,
+      chapters: editor.chapters,
+    });
     return [
       ...issues.unreachable.map((i) => t('editor.advanced.choice.unreachable', { n: i + 1 })),
       ...issues.dead.map((i) => t('editor.branch.publishDead', { n: i + 1 })),
@@ -120,6 +116,15 @@ export function PublishButton({
       editor.questions.length,
       t,
     ],
+  );
+  // P2-3 : étapes masquées et ce qui en dépend (information, ne bloque pas)
+  const hidden = useMemo(
+    () =>
+      hiddenNotes(
+        { steps: editor.steps, hotspots: editor.hotspots, chapters: editor.chapters },
+        editor.demo?.cover_path,
+      ),
+    [editor.steps, editor.hotspots, editor.chapters, editor.demo?.cover_path],
   );
   // Noms que la capture n'avait pas repérés : pages HTML relues à l'ouverture de la fenêtre
   const [pages, setPages] = useState<ReadonlyMap<string, string>>(new Map());
@@ -244,11 +249,12 @@ export function PublishButton({
     setDiff('loading');
     try {
       const draft = buildDraftManifest(editor, ws?.name ?? '');
+      const order = editor.steps;
       const vid = demo.current_version_id;
       if (!vid) return setDiff(publishDiff(null, draft));
       const { data, error } = await liveVersion(vid);
       if (error || !data) return setDiff({ kind: 'error' });
-      setDiff(publishDiff({ manifest: data.manifest, publishedAt: data.published_at }, draft));
+      setDiff(publishDiff({ manifest: data.manifest, publishedAt: data.published_at }, draft, order));
     } catch {
       setDiff({ kind: 'error' });
     }
@@ -278,12 +284,14 @@ export function PublishButton({
       // L49 §4.1 : nouvelle vérification Google Safe Browsing des pages HTML. Un lien autorisé devenu
       // dangereux est bloqué par le serveur : l'auteur le voit avant de publier à nouveau. Vérification
       // indisponible : la publication continue (les liens restent désactivés par défaut).
-      if (editor.steps.some((s) => s.kind === 'html' && s.html_path)) {
+      if (editor.steps.some((s) => s.kind === 'html' && s.html_path && !isHidden(s))) {
         const { data } = await recheckHtml<{
           blocked?: Array<{ stepId: string; text: string }>;
           steps?: Array<Pick<StepRow, 'id' | 'html_meta' | 'html_ops'>>;
         }>(demo.id).catch(() => ({ data: null }));
-        const blocked = data?.blocked ?? [];
+        const blocked = (data?.blocked ?? []).filter(
+          (b) => !editor.steps.some((s) => s.id === b.stepId && isHidden(s)),
+        );
         if (blocked.length) {
           const msg = {
             text: [...new Set(blocked.map((b) => t('extLinks.blockedLater', { text: b.text })))].join(' '),
@@ -340,6 +348,7 @@ export function PublishButton({
         title={demo.title}
         steps={editor.steps}
         branchWarnings={branchWarnings}
+        hidden={hidden}
         todo={todo}
         missed={missed}
         diff={diff ?? undefined}

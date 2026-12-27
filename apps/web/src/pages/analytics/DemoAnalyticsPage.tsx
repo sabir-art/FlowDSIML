@@ -16,6 +16,7 @@ import {
 import { publicationDay, tooNewToCompare } from './firstPub';
 import { errorMessage } from '../../lib/errors';
 import { downloadText } from '../../lib/download';
+import { hiddenStep } from '../../lib/hiddenStep';
 import { Funnel } from '../../components/charts';
 import {
   KPI_KEYS,
@@ -80,7 +81,7 @@ export function DemoAnalyticsPage() {
         if (m?.steps) return setSteps(m.steps.map((s) => ({ id: s.id, title: s.title })));
       }
       const s = await stepTitles(demoId);
-      setSteps(s.data ?? []);
+      setSteps((s.data ?? []).filter((x) => !hiddenStep(x.options)));
     })();
   }, [demoId]);
 

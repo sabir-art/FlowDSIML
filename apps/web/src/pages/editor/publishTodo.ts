@@ -1,4 +1,5 @@
 import { asLayers, needsAlt } from '../../lib/layers';
+import { isHidden } from './hiddenSteps';
 /**
  * L38-5 (revue formation n° 5) : contenu à compléter avant publication, signalé dans la modale Publier sans
  * la bloquer : titre par défaut, étapes à capture sans titre, sans bulle ou à la bulle vide, quiz ouvert
@@ -37,7 +38,7 @@ export function publishTodo(input: {
   const title = input.title.trim();
   if (!title || title === input.defaultTitle) out.push({ kind: 'demoTitle' });
   input.steps.forEach((s, index) => {
-    if (s.kind !== 'image') return;
+    if (s.kind !== 'image' || isHidden(s)) return;
     const hs = input.hotspots.filter((h) => h.step_id === s.id);
     if (!s.title.trim()) out.push({ kind: 'untitled', index });
     if (!hs.length) out.push({ kind: 'noBubble', index });

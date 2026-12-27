@@ -92,6 +92,8 @@ import { themeSchema } from '@flowdsiml/manifest';
 import { asSettings, asStepOptions, freeSpotlightOf } from './types';
 import { ThemePanel } from './panels/ThemePanel';
 import { buildDraftManifest, sandboxOf } from './draftManifest';
+import { shownIndex, shownSteps } from './hiddenSteps';
+import { HiddenStepLine } from './useHideStep';
 import type { Selection } from './types';
 import { PublishButton } from './PublishButton';
 import { RepublishCropBanner, useDemoReview } from './RepublishCropBanner';
@@ -790,7 +792,8 @@ export function EditorPage() {
     );
 
   function preview(from?: number) {
-    setPreviewStart(typeof from === 'number' ? from : undefined);
+    // P2-3 : l'aperçu n'a que les étapes visibles ; depuis une étape masquée, il s'ouvre sur la suivante
+    setPreviewStart(typeof from === 'number' ? shownIndex(editor.steps, from) : undefined);
     setPreviewNote(undefined);
     setPreviewManifest(buildDraftManifest(editor, ws?.name ?? ''));
   }
@@ -1082,7 +1085,7 @@ export function EditorPage() {
           <PresentDialog
             demoId={demoId}
             title={editor.demo.title || t('demos.untitled')}
-            steps={editor.steps.map((st) => st.title ?? '')}
+            steps={shownSteps(editor.steps).map((st) => st.title ?? '')}
             onClose={() => setPresenting(false)}
           />
         )}
@@ -1507,6 +1510,7 @@ export function EditorPage() {
               )}
               <ZoomControl zoom={zoom} />
             </div>
+            <HiddenStepLine editor={editor} index={safeIndex} readOnly={readOnly} />
             {findOpen && (
               <FindBar
                 editor={editor}

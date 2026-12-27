@@ -7,6 +7,7 @@
  */
 import { asCrop } from '@flowdsiml/player-core';
 import type { Mask } from '@flowdsiml/manifest';
+import { coverStepId } from './coverPath';
 import { burnStep, type BurnLayer } from './publish';
 import { supabase } from './supabase';
 
@@ -25,12 +26,6 @@ export interface CoverSource {
   image_path: string | null;
   blurs?: unknown;
   options?: unknown;
-}
-
-/** Étape dont vient une vignette choisie (lue dans son nom), ou null. */
-export function coverStepId(path: string | null | undefined): string | null {
-  const m = path?.match(/\/cover-([A-Za-z0-9-]+)-[a-z0-9]+\.webp$/);
-  return m?.[1] ?? null;
 }
 
 /** Aléa d'un nom de vignette : 8 caractères, version du rendu des masques en tête (voir `redrawCover`). */

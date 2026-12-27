@@ -526,3 +526,9 @@ Rouges sans changement de code (même commit vert à la relance), par cause :
 
 Pour un nouveau test : attendre un élément qui n'existe que sur la page chargée, jamais une durée. Pour regarder exprès un état de
 passage : `attendreBrut` et `page.brut`.
+
+## « Connexion de l'extension : un lien d'Auth en attente… » : `Get "https://ghcr.io/v2/": context deadline exceeded` (main ba202bc75, 27/12)
+
+**Cause.** Panne de réseau : le registre des images de Supabase n'a pas répondu. Le code n'y est pour rien.
+
+**Correctif.** `liens_auth.sh` télécharge les deux images avant de commencer, en 3 essais au plus. Après, l'étape échoue comme avant.

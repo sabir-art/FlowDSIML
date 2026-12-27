@@ -17,6 +17,7 @@ import { PublishDiffBox } from './PublishDiffBox';
 import { atDomains } from '../share/domains';
 import { PASSWORD_MIN, PublishAudience, type Audience } from './PublishAudience';
 import { PublishChecks } from './PublishChecks';
+import { isHidden, shownSteps, type HiddenNote } from './hiddenSteps';
 import type { ReviewFocus } from './DetectMark';
 import { importedCount, verification } from './importedImages';
 import type { PublishDiff } from './publishDiff';
@@ -86,6 +87,8 @@ export function gdprSummary(
   /** Vidéos importées avec au moins une coupe (numéros) : le passage coupé reste dans le fichier. */
   const cutSteps: number[] = [];
   steps.forEach((s, i) => {
+    // P2-3 : une étape masquée n'est pas publiée, rien n'y est compté
+    if (isHidden(s)) return;
     if ((s.options as { aiText?: boolean } | null)?.aiText) aiText += 1;
     if (scrollsWholePage(s)) {
       scrollSteps.push(i + 1);
@@ -171,6 +174,7 @@ export function GdprDialog({
   onRestrict,
   onClose,
   branchWarnings = [],
+  hidden = [],
   missed,
   dataset = null,
   todo = [],
@@ -204,6 +208,8 @@ export function GdprDialog({
   onClose: () => void;
   /** L22-09 : avertissements de branchement (non bloquants), rappelés avant publication. */
   branchWarnings?: string[];
+  /** P2-3 : étapes masquées et ce qui en dépend (information). */
+  hidden?: HiddenNote[];
   /** Noms lisibles que la capture n'avait pas repérés, par étape. */
   missed?: readonly number[];
   /** L25-09 : jeu de données publié (lignes, colonnes reliées). */
@@ -289,7 +295,7 @@ export function GdprDialog({
 
   const sum = gdprSummary(steps, missed);
   // L49 §3 : pages HTML analysées (information, ne bloque pas la publication)
-  const scanned = steps.flatMap((s) => {
+  const scanned = shownSteps(steps).flatMap((s) => {
     const r = s.kind === 'html' && s.html_meta ? stepSecurity({ html_meta: s.html_meta }) : null;
     // D16 : scripts et actions au clic rejoués, ils ne comptent plus comme retirés
     return r ? [pageSecurityStatus(r)] : [];
@@ -486,6 +492,7 @@ export function GdprDialog({
           <PublishChecks
             sum={sum}
             branchWarnings={branchWarnings}
+            hidden={hidden}
             dataset={dataset}
             security={scanned.length ? securityLine(t, scanned) : ''}
             onReview={onReview}

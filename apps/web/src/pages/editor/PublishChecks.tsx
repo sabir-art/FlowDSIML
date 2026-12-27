@@ -20,10 +20,13 @@ import {
 } from 'lucide-react';
 import type { GdprSummary } from './GdprDialog';
 import type { ReviewFocus } from './DetectMark';
+import type { HiddenNote } from './hiddenSteps';
+import { HiddenNotes } from './HiddenNotes';
 
 export function PublishChecks({
   sum,
   branchWarnings,
+  hidden,
   dataset,
   security,
   onReview,
@@ -32,12 +35,14 @@ export function PublishChecks({
   sum: GdprSummary;
   /** L22-09 : avertissements de branchement (non bloquants). */
   branchWarnings: string[];
+  /** P2-3 : étapes masquées et ce qui en dépend (information). */
+  hidden: HiddenNote[];
   /** L25-09 : jeu de données publié (lignes, colonnes reliées). */
   dataset: { rows: number; columns: number } | null;
   /** L49 §3 : pages HTML analysées, en une phrase (vide : aucune). */
   security: string;
   /** what : ce que l'étape doit montrer (ED-07-b). */
-  onReview: (stepIndex: number, what: ReviewFocus) => void;
+  onReview: (stepIndex: number, what?: ReviewFocus) => void;
   onFullPage: (stepIndex: number) => void;
 }) {
   const { t } = useTranslation();
@@ -50,7 +55,7 @@ export function PublishChecks({
     sum.scrollSteps.length > 0 ||
     sum.cutSteps.length > 0;
   const [choice, setChoice] = useState<boolean | null>(null);
-  const open = choice ?? attention;
+  const open = choice ?? (attention || hidden.length > 0);
   const parts = [
     t('editor.gdpr.blurred', { count: sum.blurred }),
     sum.pending ? t('editor.gdpr.pendingShort', { count: sum.pending }) : t('editor.gdpr.noneShort'),
@@ -235,6 +240,7 @@ export function PublishChecks({
               </span>
             </li>
           )}
+          <HiddenNotes notes={hidden} onSee={(i) => onReview(i)} />
           {branchWarnings.length > 0 && (
             <li className="is-warning">
               <TriangleAlert aria-hidden="true" />

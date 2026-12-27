@@ -1614,7 +1614,8 @@
       "pasteStep": "Coller après l’étape",
       "cutStep": "Couper l’étape",
       "duplicateStep": "Dupliquer l’étape",
-      "deleteStep": "Supprimer l’étape"
+      "deleteStep": "Supprimer l’étape",
+      "hideStep": "Masquer ou afficher l’étape"
     },
     "zoomLevel": "Niveau",
     "zoomHelp": "Faites glisser le cadre sur le canevas pour déplacer le zoom, ou tirez un coin pour le redimensionner. Au clavier : flèches pour déplacer (Maj pour aller plus vite).",
@@ -2648,6 +2649,32 @@
       "body": "Cette étape n’a pas de bulle.",
       "add": "Ajouter une bulle"
     },
+    "hiddenStep": {
+      "show": "Afficher l’étape",
+      "last": "Au moins une étape doit rester visible.",
+      "hidden": "Étape {{n}} masquée.",
+      "shown": "Étape {{n}} affichée.",
+      "badge": "Masquée",
+      "name": "Étape {{n}}, {{title}}, masquée",
+      "line": "Étape masquée : le visiteur ne la voit pas.",
+      "allHidden": "Toutes les étapes sont masquées. Affichez-en au moins une pour publier.",
+      "publish": {
+        "steps_one": "{{count}} étape masquée : le visiteur ne la verra pas",
+        "steps_other": "{{count}} étapes masquées : le visiteur ne les verra pas",
+        "next": "Suivant",
+        "button": "Le bouton « {{label}} » de l’étape {{n}}",
+        "choice": "Le choix « {{label}} » de l’étape {{n}}",
+        "rule": "Une règle de l’étape {{n}}",
+        "link": "Un lien de l’étape {{n}}",
+        "goes": "{{from}} mène à une étape masquée : le visiteur ira à l’étape {{to}}.",
+        "ends": "{{from}} mène à une étape masquée : le visiteur ira à la fin de la démo.",
+        "nowhere": "{{from}} mène à une étape masquée : ce lien n’ouvrira rien.",
+        "form": "Le formulaire de l’étape {{n}} ne s’affichera pas : l’étape est masquée.",
+        "cond": "La condition de l’étape {{n}} dépend d’un choix de l’étape {{on}}, masquée : le visiteur ira toujours vers « Sinon ».",
+        "condSome": "Une condition de l’étape {{n}} dépend d’un choix de l’étape {{on}}, masquée : elle ne sera jamais vraie.",
+        "cover": "La vignette choisie vient de l’étape {{n}}, masquée : la démo utilisera l’étape {{to}}."
+      }
+    },
     "stepMenu": {
       "actions": "Actions de l’étape {{n}}",
       "playFrom": "Lire depuis l’étape {{n}}",
@@ -2879,6 +2906,8 @@
       "line": {
         "stepsAdded_one": "{{count}} étape ajoutée",
         "stepsAdded_other": "{{count}} étapes ajoutées",
+        "stepsHidden_one": "{{count}} étape masquée",
+        "stepsHidden_other": "{{count}} étapes masquées",
         "stepsRemoved_one": "{{count}} étape supprimée",
         "stepsRemoved_other": "{{count}} étapes supprimées",
         "stepsMoved_one": "{{count}} étape déplacée",

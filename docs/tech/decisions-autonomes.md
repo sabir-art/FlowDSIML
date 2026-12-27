@@ -5007,6 +5007,28 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Bouton Publier** : il demandait un rendu de plus à chaque modification d'une étape, même sans message à retirer. Une touche
   maintenue pouvait faire échouer l'éditeur. Corrigé ici, vu grâce au test de ce lot.
 
+
+## 2026-12-27 : P2-3, masquer une étape
+
+- **Où** : `steps.options.hidden`. Le réglage suit donc seul la copie d'une étape ou d'une démo, les modèles, Ctrl Z et le retour à
+  une version. Migration `20261227110000`. L'éditeur en a le miroir (`hiddenSteps.ts`), pour l'aperçu, Présenter et le bilan.
+- **Rien n'en est publié** : ni image, ni texte, ni voix, ni vidéo, ni vignette choisie. Un formulaire, une question reliée, un
+  test A/B ou une colonne de données qui n'existaient que pour elle ne partent pas non plus.
+- **Numéros** : ceux de l'éditeur partout dans l'app (blocages, bilan, différences), étapes masquées comprises.
+- **Fin de la démo** : une bulle peut mener à la fin (action `end`, posée seulement à la publication). Le quiz s'ouvre s'il y en a
+  un, comme avec « Suivant » sur la dernière étape.
+- **Règle liée à une étape masquée** : rendue jamais vraie, « n'est pas » compris, et la réponse attendue n'est plus citée.
+- **Différences avant publication** : « 1 étape masquée », et non « supprimée ».
+- **Raccourci** : Ctrl Maj H agit quand le focus est sur la vignette, comme les autres raccourcis d'étape.
+- **Annulation** : masquer est toujours une annulation à elle seule, jamais fondue avec un réglage changé juste avant.
+- **Sandbox** : non proposé ; une étape déjà masquée (collée d'une autre démo) peut y être affichée.
+- **Plusieurs étapes à la fois** : la liste des étapes n'a pas de sélection multiple. Reporté (SEL-M, accord de l'UX).
+
+## 2026-12-27 : page Extension ouverte à l'installation (0.4.25)
+
+- **Avant que l'extension ait répondu** (1,5 s au plus), la page montre un bloc fantôme, à partir de 300 ms (demande de l'UX). Elle montrait un instant « Installer l'extension », juste
+  après l'installation. La connexion, puis le retour sur la page, marchaient déjà.
+
 ## Extension 0.4.25 : premier usage (27/12, spec UX `extension-0425-nouvel-utilisateur.md`, décisions du chef)
 
 - Parcours « nouvel utilisateur » fait sur trois sites publics (captures d'écran, vidéo avec webcam, HTML), sans

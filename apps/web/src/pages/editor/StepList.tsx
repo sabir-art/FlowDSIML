@@ -53,6 +53,8 @@ import { asSettings, asStepOptions, type HotspotRow, type StepRow } from './type
 import { StepsImportDialog } from './steps-import/StepsImportDialog';
 import { downloadCapture } from './captureDownload';
 import { useStepCover } from './stepCover';
+import { isHidden } from './hiddenSteps';
+import { useHideStep } from './useHideStep';
 import { slugify } from '@flowdsiml/core';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -68,7 +70,6 @@ import { copyStepToClipboard, readStepClipboard, useStepClipboard, type StepClip
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 import type { DemoEditor } from './useDemoEditor';
-import { SHOW_SOON } from '../../lib/bientot';
 
 export function StepList({
   editor,
@@ -231,6 +232,8 @@ export function StepList({
   };
   // r108 : « Utiliser comme vignette » / « Revenir à la vignette par défaut »
   const coverItems = useStepCover(editor, readOnly);
+  // P2-3 : « Masquer l'étape » / « Afficher l'étape »
+  const hide = useHideStep(editor, readOnly);
   const stepMenu = (s: StepRow, i: number): Array<MenuItem | 'separator'> => {
     const end = isEnd(s, i);
     const kbd = (k: string) => <kbd className="menu-kbd">{k}</kbd>;
@@ -329,18 +332,7 @@ export function StepList({
         hint: i === editor.steps.length - 1 ? t('menuWhy.last') : undefined,
         onSelect: () => moveBy(i, 1),
       },
-      // r113 : masquer une étape n'est pas encore possible, l'entrée n'est pas rendue
-      ...(SHOW_SOON
-        ? [
-            {
-              label: t('editor.stepMenu.hide'),
-              icon: <EyeOff />,
-              disabled: true,
-              end: <span className="soon-text">{t('shell.soon')}</span>,
-              onSelect: () => undefined,
-            },
-          ]
-        : []),
+      ...hide.items(s, i, kbd(IS_MAC ? '⌘ ⇧ H' : `Ctrl ${t('editor.keys.shift')} H`)),
       ...(end
         ? []
         : ([
@@ -366,6 +358,7 @@ export function StepList({
     else if (cmd && k === 'v') void pasteAfter(i);
     else if (cmd && k === 'x' && !end) cutStep(s, i);
     else if (cmd && k === 'd' && !end) void duplicateStep(s, i);
+    else if (cmd && e.shiftKey && k === 'h') hide.toggle(s, i);
     else if (!cmd && (e.key === 'Delete' || e.key === 'Backspace') && !end) void removeStep(s, i);
     else return false;
     e.preventDefault();
@@ -553,9 +546,12 @@ export function StepList({
               <li key={s.id}>
                 <button
                   type="button"
-                  className="rail-pill"
+                  className={`rail-pill${isHidden(s) ? ' is-hidden' : ''}`}
                   aria-current={i === current && !selectedFormId ? 'step' : undefined}
-                  aria-label={t('editor.stepPill', { n: num(i), title: s.title || t('editor.untitled') })}
+                  aria-label={t(isHidden(s) ? 'editor.hiddenStep.name' : 'editor.stepPill', {
+                    n: num(i),
+                    title: s.title || t('editor.untitled'),
+                  })}
                   data-tip={s.title || t('editor.untitled')}
                   data-tip-side="right"
                   onClick={() => onSelect(i)}
@@ -755,7 +751,7 @@ export function StepList({
                 )}
                 <button
                   type="button"
-                  className={`step${grabbed === i ? ' is-grabbed' : ''}`}
+                  className={`step${grabbed === i ? ' is-grabbed' : ''}${isHidden(s) ? ' is-hidden' : ''}`}
                   aria-current={i === current && !selectedFormId && !capture?.picked ? 'step' : undefined}
                   data-step-index={i}
                   onClick={() => onSelect(i)}
@@ -778,8 +774,19 @@ export function StepList({
                       <GripVertical />
                     </span>
                   )}
-                  <span className="n">{num(i)}</span>
-                  <span className="th">
+                  {/* P2-3 : étape masquée, nommée d'une phrase ; numéro, vignette et titre restent à l'œil */}
+                  {isHidden(s) && (
+                    <span className="sr-only">
+                      {t('editor.hiddenStep.name', {
+                        n: num(i),
+                        title: varText(s.title) || t('editor.untitled'),
+                      })}
+                    </span>
+                  )}
+                  <span className="n" aria-hidden={isHidden(s) || undefined}>
+                    {num(i)}
+                  </span>
+                  <span className="th" aria-hidden={isHidden(s) || undefined}>
                     {url ? (
                       <>
                         {/* L25-02 : vignette recadrée comme la capture */}
@@ -820,6 +827,12 @@ export function StepList({
                     ) : (
                       <ImageOff aria-hidden="true" className="th-missing" />
                     )}
+                    {isHidden(s) && (
+                      <span className="hidstep-badge">
+                        <EyeOff aria-hidden="true" />
+                        {t('editor.hiddenStep.badge')}
+                      </span>
+                    )}
                     <RailWho people={presence[s.id] ?? []} names={presenceNames} />
                     <DetectBadge step={s} />
                     {!!findHits?.[i] && (
@@ -830,7 +843,7 @@ export function StepList({
                     )}
                   </span>
                   <span className="meta">
-                    <StepName title={varText(s.title) || t('editor.untitled')} />
+                    <StepName title={varText(s.title) || t('editor.untitled')} quiet={isHidden(s)} />
                     {/* EXT-02 §8.4 : étape ajoutée par la capture, jusqu'à sa première ouverture */}
                     {capture?.fresh.includes(s.id) ? (
                       <span className="fd-badge rail-new">{t('editor.captureMore.new')}</span>
@@ -1039,7 +1052,8 @@ function StepBadges({
 /** ED-01 : données repérées à la capture et encore lisibles, sur la vignette. */
 function DetectBadge({ step }: { step: StepRow }) {
   const { t } = useTranslation();
-  const count = openDetections(step).length;
+  // Étape masquée : rien n'en est publié, ses données ne sont plus à vérifier
+  const count = isHidden(step) ? 0 : openDetections(step).length;
   if (!count) return null;
   const label = t('editor.detect.badge', { count });
   return (
@@ -1116,10 +1130,10 @@ function HtmlThumb({
  * Lot B (recette UX §3.3) : nom d'une étape sur deux lignes au plus, nom complet en infobulle. Un nom
  * « Écran · Partie » montre l'écran (petit, gris) puis la partie, qui distingue les étapes entre elles.
  */
-function StepName({ title }: { title: string }) {
+function StepName({ title, quiet }: { title: string; quiet: boolean }) {
   const cut = title.indexOf(' · ');
   return (
-    <span className="rail-name" data-tip={title} data-tip-side="right">
+    <span className="rail-name" aria-hidden={quiet || undefined} data-tip={title} data-tip-side="right">
       {cut > 0 ? (
         <>
           <span className="rail-screen">{title.slice(0, cut)}</span>

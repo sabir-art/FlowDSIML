@@ -1,0 +1,35 @@
+/* ===== P2-3 : étape masquée (badge de la vignette, ligne du canevas) ===== */
+.hidstep-badge {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 4px;
+  border-radius: var(--fd-radius-tag);
+  background: var(--fd-color-surface);
+  box-shadow: 0 0 0 1px var(--fd-color-border);
+  color: var(--fd-color-text);
+  font: 600 10px/14px var(--fd-font-sans);
+}
+.hidstep-badge svg {
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+.hidstep-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 16px 0;
+  color: var(--fd-color-text-muted);
+  font-size: var(--fd-text-caption-size);
+}
+.hidstep-line svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}

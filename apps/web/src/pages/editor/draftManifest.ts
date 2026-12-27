@@ -2,6 +2,7 @@ import { pageMasks } from '../../lib/publishMasks';
 import { DEFAULT_FRAME, ORB_PLACES } from '@flowdsiml/manifest';
 import { asOps, htmlMasked } from './html/htmlModel';
 import { heldNow } from './html/heldPages';
+import { isHidden, skipHidden } from './hiddenSteps';
 import type { StepRow } from './types';
 import { MANIFEST_SCHEMA_VERSION, manifestSchema, type Manifest } from '@flowdsiml/manifest';
 import type { DemoEditor } from './useDemoEditor';
@@ -32,7 +33,7 @@ export function buildDraftManifest(ed: DemoEditor, workspaceName = ''): Manifest
   const held = heldNow(ed);
   const demo = ed.demo!;
   const settings = asSettings(demo.settings);
-  return manifestSchema.parse({
+  const all = manifestSchema.parse({
     schemaVersion: MANIFEST_SCHEMA_VERSION,
     demoId: demo.id,
     versionId: 'preview',
@@ -236,6 +237,8 @@ export function buildDraftManifest(ed: DemoEditor, workspaceName = ''): Manifest
         }
       : null,
   });
+  // P2-3 : l'aperçu saute les étapes masquées, comme le lecteur
+  return skipHidden(all, ed.steps);
 }
 
 /** F2 : quiz du brouillon (questions valides seulement : l'aperçu reste jouable pendant l'édition). */
@@ -290,6 +293,7 @@ export function resolveLinks(s: StepRow, steps: StepRow[]) {
       (t) =>
         t.kind === 'html' &&
         t.id !== s.id &&
+        !isHidden(t) &&
         normUrl((t.html_meta as PageMeta | null)?.url ?? '') === normUrl(l.href),
     );
     if (target) out.push({ sel: l.sel, step: target.id });

@@ -716,6 +716,8 @@ export function Player({
       openExternal(applyUrlVariables(h.action.url, values, defaults), h.action.newTab ? '_blank' : '_top');
       return;
     }
+    // Bulle qui menait à une étape masquée, sans étape visible après : comme « Terminer »
+    if (h.action.type === 'end') return m.quiz ? go(m.steps.length) : finish();
     if (h.action.type === 'next' && ruleTarget(m, index, { ...memory.current, vars: values, variant }))
       return next();
     const n = nextIndex(m, index, h.action);
@@ -2569,7 +2571,8 @@ function Tooltip({
         )}
         {h.action.type !== 'none' && !h.cta && (
           <button class="p-btn p-btn-primary p-btn-sm" onClick={onNext}>
-            {nextLabel || (finish && h.action.type === 'next' ? t.finish : t.next)}
+            {nextLabel ||
+              ((finish && h.action.type === 'next') || h.action.type === 'end' ? t.finish : t.next)}
             <ChevronRight {...ICON} size={14} />
           </button>
         )}
