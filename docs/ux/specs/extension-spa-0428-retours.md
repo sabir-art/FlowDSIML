@@ -51,3 +51,14 @@ Constat : l'étape « fenêtre ouverte » porte la bulle du clic suivant, posée
   - prendre le premier titre visible de la page (h1, sinon h2) ;
   - à défaut, la fin de l'adresse, lisible (« /docs/examples » donne « Examples ») ;
   - en dernier recours, « Explorer · page 2 » plutôt que « Explorer (2) ».
+
+## Arbitrages pour la 0.4.29 (27/12, avec le dev extension)
+
+1. **Pas de « Passer en captures d’écran » dans cette version.** Les pages déjà copiées sont gardées, et seul « Réessayer » reste. Le texte de l'échec devient : « La page n’a pas pu être copiée. » / « Réessayez, ou terminez et relancez en mode Captures d’écran. »
+2. **Le bouton dit ce qu'il fait :** « Annuler la copie de cette page ». La capture continue ensuite.
+3. **« Page copiée. Vous pouvez cliquer. »** ne s'affiche que pour la première page, et seulement si l'attente a dépassé 3 s. Sinon, c'est « Prête », comme avant. Les pages suivantes gardent leur carte « Étape n capturée ».
+4. **Pas de phrase d'aide dans la barre :** elle n'a pas la place. Le message « Menu ouvert… » s'affiche une fois par capture, et cela suffit. La règle « les fenêtres deviennent des étapes ; les menus, seulement avec « Ajouter cette page » » ira dans l'article d'aide « Capturer en Page interactive », au prochain lot de textes de l'app.
+5. **Fichiers de code non gardés** (texte du dev, ajusté) :
+   - au singulier : « 1 fichier de code du site n’est pas gardé : au-delà de 200 par page, ils sont ignorés. Une partie de la page peut ne pas réagir. » ;
+   - au pluriel : « {n} fichiers de code du site ne sont pas gardés : au-delà de 200 par page, ils sont ignorés. Une partie de la page peut ne pas réagir. ».
+6. **« Bulle à placer » :** attend la décision du chef.
