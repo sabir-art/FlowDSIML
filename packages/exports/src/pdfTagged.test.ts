@@ -107,6 +107,13 @@ const render = async (pages: Page[]) =>
       compress: false,
     }),
   ).toString('latin1');
+/** Textes lus à la place de ceux de la page (ActualText), dans l'ordre du fichier. */
+const spoken = (raw: string) =>
+  [...raw.matchAll(/\/ActualText \(\xfe\xff((?:\\[\s\S]|[^\\)])*)\)/g)].map((m) =>
+    Buffer.from(m[1]!.replace(/\\([\s\S])/g, '$1'), 'latin1')
+      .swap16()
+      .toString('utf16le'),
+  );
 const shape = (table: Node) =>
   table.kids.map(
     (tr) => `${tr.type}: ${tr.kids.map((c) => c.type + (c.scope ? `(${c.scope})` : '')).join(' ')}`,
@@ -155,12 +162,16 @@ describe('tableaux des PDF', () => {
   });
 
   it('couverture d’une démo : libellés en en-têtes de ligne', async () => {
-    const doc = tree(await render(planDemoPdf(demo(3), { ...DEFAULT_PDF, images: false }, m)));
+    const d = demo(3);
+    const raw = await render(planDemoPdf(d, { ...DEFAULT_PDF, images: false }, m));
+    const doc = tree(raw);
     expect(all(doc, 'Table').map(shape)).toEqual([Array(3).fill('TR: TH(Row) TD')]);
     // Sommaire : une entrée par étape, titre et page
     expect(all(doc, 'TOC')).toHaveLength(1);
     expect(all(doc, 'TOC')[0]!.kids.map((k) => `${k.type}: ${k.kids.map((c) => c.type).join(' ')}`)).toEqual(
       Array(3).fill('TOCI: P P'),
     );
+    // Le numéro, dessiné dans une pastille non lue, est dit avec le titre
+    expect(spoken(raw)).toEqual(d.steps.map((x, i) => `Étape ${i + 1}\u00a0: ${x.title}`));
   });
 });

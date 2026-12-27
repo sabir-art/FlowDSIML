@@ -150,7 +150,7 @@ class Groups {
   private toc: { list: StructElem; n: number; item: StructElem } | null = null;
   constructor(private readonly doc: PdfKitDoc) {}
 
-  entry(sect: StructElem, n: number, draw: () => void) {
+  entry(sect: StructElem, n: number, draw: () => void, say?: string) {
     if (!this.toc) {
       const list = this.doc.struct('TOC');
       sect.add(list);
@@ -162,7 +162,7 @@ class Groups {
       o.list.add(o.item);
       o.n = n;
     }
-    o.item.add(this.doc.struct('P', draw));
+    o.item.add(this.doc.struct('P', say ? { actual: say } : {}, draw));
   }
 
   cell(sect: StructElem, cell: Cell, draw: () => void) {
@@ -289,7 +289,7 @@ function drawBlock(
       const running = b.decor || (!b.role && (b.y < 14 || b.y > pageH - 12));
       if (running) artifact(doc, draw);
       else if (b.cell) groups.cell(sect, b.cell, draw);
-      else if (b.toc) groups.entry(sect, b.toc, draw);
+      else if (b.toc) groups.entry(sect, b.toc, draw, b.say);
       else sect.add(doc.struct(ROLE[b.role ?? 'p']!, draw));
       break;
     }

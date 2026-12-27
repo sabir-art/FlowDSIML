@@ -41,6 +41,8 @@ export type Block =
       cell?: Cell;
       /** Entrée du sommaire : numéro de l'étape. Le titre et la page d'une même entrée se suivent. */
       toc?: number;
+      /** Texte lu à la place de celui de la page (lecteurs d'écran). */
+      say?: string;
     }
   | { t: 'image'; x: number; y: number; w: number; h: number; step: number; alt: string }
   | {
@@ -489,6 +491,8 @@ function coverPage(
       color: INK,
       lh: LH,
       toc: e.n,
+      // Le numéro est dans la pastille, qui est un décor : il est dit avec le titre
+      say: e.title ? `Étape ${e.n}\u00a0: ${e.title}` : undefined,
     });
     blocks.push({
       t: 'text',
