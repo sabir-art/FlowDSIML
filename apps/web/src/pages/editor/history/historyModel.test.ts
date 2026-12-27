@@ -48,6 +48,8 @@ describe('Historique de la démo (AGENT-01)', () => {
 
   it('heure à la française, espaces insécables', () => {
     expect(timeFr(at(9, 10, 42))).toBe('10 h 42');
+    expect(timeFr(at(9, 9, 7))).toBe('9 h 07');
+    expect(timeFr(at(9, 0, 5))).toBe('0 h 05');
   });
 
   it('regroupe par jour puis par demande ; une ligne sans demande est seule', () => {
