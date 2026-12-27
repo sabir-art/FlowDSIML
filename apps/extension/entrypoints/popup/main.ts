@@ -17,6 +17,7 @@ import { initSession } from './session';
 import { initPermissions } from './autorisations';
 import { initStart } from './demarrage';
 import { initRecording } from './enCours';
+import { initHeight } from './hauteur';
 
 /**
  * Popup de l'extension : point d'entrée. Chaque sujet a son fichier ; ils sont mis en place ici dans un ordre
@@ -55,6 +56,7 @@ initSession();
 initPermissions();
 initStart();
 initRecording();
+initHeight();
 
 // ===== Démarrage du popup : premier rendu, puis mise à jour régulière de l'état =====
 void render();

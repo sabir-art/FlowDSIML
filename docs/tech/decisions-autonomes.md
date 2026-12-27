@@ -4882,3 +4882,36 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   (`webmKeyframes`, `lib/webmJoin.ts`) ; les images du faux flux d'onglet déplacées dans `lib/fakeTab.ts` pour que
   le banc puisse les redessiner ; le réglage de test `keyframeMs` (construction WXT_E2E seulement).
 - Limites : faux flux d'onglet, deux contenus de synthèse, un essai par cas ; VP8 (repli) non mesuré.
+
+## Extension 0.4.24 : le popup tient dans la fenêtre au zoom de Chrome (26/12, spec UX `extension-popup-zoom.md`)
+
+- Constat : Chrome limite le popup à 600 px réels, soit 480 px à 125 % et 400 px à 150 %. Tout le popup défilait
+  (17 états sur 29 à 125 %, 21 à 150 %). Correction : en-tête et pied fixes, le milieu seul défile, estompage du bas
+  tant qu'il reste du contenu, cibles isolées d'au moins 24 px. Aucune permission ajoutée.
+- Décidé seul, écart avec la lettre de la spec : pas de `100dvh` en CSS. Dans un popup d'extension, la fenêtre prend
+  la hauteur du contenu ; une hauteur liée à la fenêtre l'empêcherait de grandir. La hauteur disponible est calculée
+  (`entrypoints/popup/hauteur.ts`) : 600 px divisés par le zoom par défaut de Chrome
+  (`tabs.getZoomSettings`, sans permission), puis contrôle après affichage (si la page dépasse la fenêtre, on
+  s'aligne sur la fenêtre). Sous 360 px, repli sur le défilement de tout le popup, comme le prévoit la spec.
+- Décidé seul : dans le test, la liste déroulante ouverte (menu ⋯, liste d'un champ) ne compte pas comme un second
+  défilement : elle flotte au-dessus du popup et a son propre défilement par nature.
+- Décidé seul : cibles agrandies par une marge intérieure de 3 px compensée par une marge extérieure de −3 px, pour
+  que rien ne se déplace à 100 %.
+- Vérifié : `e2e/popup-hauteur.e2e.cjs` (600, 480 et 400 px, 29 états, clair et sombre : en-tête et pied dans la
+  fenêtre, page qui ne défile pas, un seul défilement, cibles de 24 px). Comparaison des images à 100 % avant et
+  après, point par point, sur 58 images : seuls changent le numéro de version et l'estompage du bas sur les écrans
+  déjà plus longs que la fenêtre.
+- Retour de l'UX (P2) : menu ⋯ avec 12 espaces à 400 px, « Se déconnecter » était coupé. Le menu s'arrête 8 px
+  avant le bas de la fenêtre : la liste des espaces rétrécit et défile seule, les actions restent entières
+  (`menuPlus.ts`). Contrôle ajouté à `popup-hauteur` : menu ouvert, dernier élément dans la fenêtre.
+  À la demande de l'UX, le bas de la liste des espaces s'estompe tant qu'il reste des espaces cachés.
+- Non vérifié par les tests : le vrai popup de Chrome à 150 % (ligne 7.26 de la fiche).
+- CI : la tâche « E2E extension » passe à 3 parts (demande du chef pour le prochain test long ; ce test dure
+  6 minutes). Sept e2e en part 3. Une CI demande maintenant 20 machines, la limite de l'offre gratuite.
+  `docs/tech/ci.md` mis à jour (hors périmètre, signalé).
+- Vidéo, trouvé en vérifiant le banc du débit sous forte charge (demande du chef) : un morceau de vidéo sans aucun
+  octet faisait échouer l'assemblage et perdre toute la vidéo. `joinWebm` ignore un morceau vide. Décidé seul : garder
+  le numéro 0.4.24 (aucun paquet transmis entre-temps).
+- Banc du débit vidéo, ordre des clusters (décision du chef, 27/12) : l'écart entre deux clusters peut être nul
+  (« ≥ 0 », la règle du format WebM : les temps ne décroissent jamais), et l'ordre est vérifié image par image.
+  L'ancien « > 0 » rougissait sur une machine saturée sans que rien soit inversé.

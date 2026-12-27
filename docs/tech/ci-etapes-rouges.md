@@ -328,6 +328,42 @@ serait un vrai défaut de l'extension.
 trois quarts, donc celle des trois quarts (22,6 s, avant la marche). Le banc la lit désormais juste après être allé à la
 fin. Reproduit en local (×0,5 à 23 s, trois quarts en 1440 × 810, fin en 960 × 540) : vert avec le correctif.
 
+## E2E extension, banc `debit-video`, « pire cas : le débit visé baisse par paliers … ([1500000,300000]) » (27/12)
+
+**Symptôme.** Job « E2E extension », part 1, 2ᵉ enregistrement du banc du débit (bruit, accéléré) : le débit visé
+passe de la base au plancher en une fois, alors que le banc attend au moins trois débits. Vert sur `main` avec la même
+extension.
+
+**Cause.** Mesure du banc, pas l'extension. L'enregistreur livre ses octets par tranches de 1 s, que l'accélération
+ne raccourcit pas. À ×20, un contrôle a lieu toutes les 0,5 s et l'écart entre « la base tient » et « seul le plancher
+tient » vaut 450 ko, soit à peine plus d'une tranche de bruit (410 ko). Deux tranches livrées ensemble sur une machine
+chargée font sauter tous les paliers. En local, sur 7 passages : 3 ou 4 débits, le minimum admis. En temps réel, cet
+écart vaut 9 Mo pour des tranches de 0,4 Mo : le saut direct n'existe pas pour un utilisateur.
+
+**Correctif.** Le pire cas tourne à ×10 (60 s au lieu de 30) : une tranche pèse la moitié de l'écart. Contrôles
+inchangés. Mesuré : 5 à 6 débits à chaque passage (5 passages). Si ce contrôle rougit encore avec deux débits
+seulement, regarder la charge de la machine avant de soupçonner `lib/videoRate.ts`.
+
+**Suite, même banc sous très forte charge (27/12, 4 cœurs occupés sur 4, 5 passages par mesure).**
+
+- « contenu animé : vidéo enregistrée localement » rouge 4 fois sur 5 : **défaut de l'extension, corrigé** (0.4.24).
+  Un enregistreur remplacé à un palier avant d'avoir produit un octet laissait un morceau vide ; l'assemblage
+  (`joinWebm`) le refusait et toute la vidéo était perdue. Le morceau vide est ignoré (`lib/webmJoin.ts`, test
+  unitaire). Après correctif : vidéo enregistrée 5 fois sur 5. En temps réel le cas demande un arrêt dans la
+  demi-seconde qui suit un palier, sur une machine saturée : rare, mais la vidéo entière partait.
+- « une image clé toutes les 2 s environ » rouge 3 fois sur 5 sur le contenu animé (écarts de 2,5 à 3 s à ×20, de 4
+  et 6 s à ×10, sans trou entre clusters) : sur une machine saturée, l'encodeur de Chrome saute une image clé
+  demandée, et la suivante vient 2 s plus tard. L'extension ne peut que demander l'écart
+  (`videoKeyFrameIntervalDuration`). Contrôle laissé tel quel : sans charge, 2,05 à 2,2 s en local comme en CI. S'il
+  rougit en CI, regarder d'abord la charge de la machine (durée de l'étape, autres contrôles du passage).
+- « clusters dans l'ordre … (écarts 0 à …) » : vu 1 fois sur 3 par le dev principal, puis 1 fois ici sur une
+  vingtaine de passages sous charge. Rien n'est inversé : deux clusters portent la même milliseconde, et deux images
+  aussi. Sur une machine saturée, le flux livre deux images coup sur coup ; la seconde, si c'est une image clé, ouvre
+  un cluster. Le contrôle exigeait un écart strictement positif entre clusters, plus que ce qu'un WebM demande. Il
+  vérifie maintenant que ni les clusters ni les images ne reviennent en arrière (les images n'étaient pas contrôlées
+  avant), toujours sans trou de plus de 1,5 s. Limite : le fichier fautif n'a pas été gardé, l'explication vient des
+  écarts mesurés (3 à 20 ms pour 33 à 200 ms attendus).
+
 ## pgTAP `temps_reel_espace.test.sql`, de nouveau autour de minuit (main 3307c0b1, CI 50178560660)
 
 **Cause.** CI lancée à 23 h 00 min 41 s UTC, soit 0 h 00 min 41 s à Paris. Le correctif 6 bornait la fin de démo de

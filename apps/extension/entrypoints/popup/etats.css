@@ -136,6 +136,11 @@
   max-height: 206px;
   overflow-y: auto;
 }
+/* Il reste des espaces cachés dessous : même fondu de 24 px que le milieu du popup, rien en fin de liste */
+.menu #ws-items[data-more] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+}
 .target {
   display: flex;
   gap: 10px;
@@ -451,8 +456,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0 0 6px -6px;
-  padding: 2px 6px;
+  /* Cible d'au moins 24 px de haut (WCAG 2.5.8) : marge intérieure, compensée pour ne rien déplacer */
+  margin: -1px 0 5px -6px;
+  padding: 3px 6px;
   border: 0;
   border-radius: 6px;
   background: none;
