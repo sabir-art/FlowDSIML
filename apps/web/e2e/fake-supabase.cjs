@@ -5273,13 +5273,12 @@ const videosOutdated = (m, steps) =>
 function bakeVideos(state, demoId, s) {
   if (!s.video) return s;
   const list = (s.video.cuts || []).map((c) => `${c.from}-${c.to}`).join(',');
-  const hash = list
-    ? `-${require('crypto').createHash('sha256').update(list).digest('hex').slice(0, 12)}`
-    : '';
-  const nom = (url) => {
-    const n = url.replace(/\.(webm|mp4)$/, `-c1${hash}.$1`);
-    return state.storage[`published/${demoId}/${n}`] ? n : url;
-  };
+  const hash = (x) => `-${require('crypto').createHash('sha256').update(x).digest('hex').slice(0, 12)}`;
+  // Règle de coupe en cours, sinon la précédente (private.video_published_name)
+  const nom = (url) =>
+    (list ? [hash(`r2:${list}`), hash(list)] : [''])
+      .map((h) => url.replace(/\.(webm|mp4)$/, `-c1${h}.$1`))
+      .find((n) => state.storage[`published/${demoId}/${n}`]) ?? url;
   const cam = s.video.webcam;
   return {
     ...s,

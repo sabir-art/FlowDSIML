@@ -16,6 +16,8 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 const VIDEO = fs.readFileSync(path.join(__dirname, 'fixture-video-coupe.webm'));
+// Même vidéo, images complètes à 0 et 6 s seulement : ordinateur saturé pendant l'enregistrement
+const VIDEO_6S = fs.readFileSync(path.join(__dirname, 'fixture-video-coupe-6s.webm'));
 const plat = (s) =>
   String(s ?? '')
     .replace(/\s+/g, ' ')
@@ -28,7 +30,7 @@ const ok = (c, l) => {
 (async () => {
   const b = await chromium.launch();
   const errors = [];
-  /** Une étape vidéo par entrée : { cuts, imported, ext, webcam, video }. */
+  /** Une étape vidéo par entrée : { cuts, imported, ext, webcam, video, fichier }. */
   const ouvre = async (videos, width = 1440) => {
     const state = seed();
     const t = state.tables;
@@ -49,7 +51,7 @@ const ok = (c, l) => {
       };
       t.steps.push(s);
       for (const f of [s.video_path, s.webcam_path])
-        if (f) state.storage[`videos/${f}`] = { data: VIDEO, type: 'video/webm' };
+        if (f) state.storage[`videos/${f}`] = { data: x.fichier ?? VIDEO, type: 'video/webm' };
       for (const f of Object.values(s.video.frames))
         state.storage[`captures/${f}`] = {
           data: fs.readFileSync(path.join(__dirname, 'fixture.png')),
@@ -340,6 +342,57 @@ const ok = (c, l) => {
     ok((await bandeau.count()) === 0, 'republiée : plus de bandeau');
     const vu = await couleurs(p, state.storage[avant].data);
     ok(vu === 'vert puis bleu', `fichier déjà en ligne sous son nom d’avant : remplacé (${vu})`);
+    // Publiée avec la règle de coupe précédente (nom sans « r2: ») : republier, sans rien changer, refait son fichier
+    const url = state.tables.demo_versions.at(-1).manifest.steps.find((s) => s.id === 'vid-1').video.url;
+    const nom = (liste) =>
+      `published/${DEMO}/assets/vid-1-v-c1-${require('crypto').createHash('sha256').update(liste).digest('hex').slice(0, 12)}.webm`;
+    const [precedente, actuelle] = [nom('4000-6000'), nom('r2:4000-6000')];
+    ok(`published/${DEMO}/${url}` === actuelle, `nom du fichier : coupes et règle de coupe (${url})`);
+    delete state.storage[actuelle];
+    state.storage[precedente] = { data: VIDEO, type: 'video/webm' };
+    await publie(p, state);
+    const refaits = [];
+    for (const n of [actuelle, precedente])
+      refaits.push(state.storage[n] ? await couleurs(p, state.storage[n].data) : 'absent');
+    ok(
+      refaits.every((x) => x === 'vert puis bleu'),
+      `republiée sans changement : fichier refait, l’ancien remplacé (${refaits.join(' | ')})`,
+    );
+    await p.context().close();
+  }
+
+  // ===== Images complètes espacées de 6 s : la vraie prolongation, à l'écran comme dans le fichier =====
+  {
+    const { p, state } = await ouvre([{ cuts: [{ from: 1000, to: 2000 }], fichier: VIDEO_6S }]);
+    await etape(p, 'vid-1');
+    const suite = p.locator('.vd-cuttail');
+    await suite.waitFor();
+    const dit = plat(await suite.getAttribute('aria-label'));
+    const place = await p.evaluate(() => {
+      const [l, x] = ['.vd-lanes', '.vd-cuttail'].map((q) =>
+        document.querySelector(q).getBoundingClientRect(),
+      );
+      return [x.left, x.right].map((v) => Math.round(((v - l.left) / l.width) * 100)).join(' ');
+    });
+    ok(
+      dit === 'Coupé aussi : la vidéo reprend à 00:06' && place === '20 60',
+      `images complètes à 0 et 6 s : hachures de 2 à 6 s (${dit} ; ${place} % de la durée)`,
+    );
+    ok(
+      plat(await p.locator('.vd-bar').innerText()).includes('après coupe 00:05'),
+      'images complètes à 0 et 6 s : durée après coupe juste',
+    );
+    const { enLigne } = await publie(p, state);
+    const v = enLigne.steps.find((s) => s.id === 'vid-1').video;
+    const vu = await couleurs(p, state.storage[`published/${DEMO}/${v.url}`].data);
+    ok(
+      JSON.stringify(v.cuts) === '[{"from":1000,"to":6000}]' && vu === 'vert puis bleu',
+      `images complètes à 0 et 6 s : tout le passage montré en hachures est parti du fichier (${JSON.stringify(v.cuts)} ; ${vu})`,
+    );
+    ok(
+      (await couleurs(p, VIDEO_6S)) === 'vert puis rouge puis bleu',
+      'images complètes à 0 et 6 s : le contrôle voit le passage rouge dans l’original',
+    );
     await p.context().close();
   }
 
