@@ -78,3 +78,12 @@ Ce point vaut pour les trois écrans de vérification qui ont des étapes : capt
 - lecteur publié avec la bulle centrée si rien n'est placé.
 
 **Partout :** axe à 0, en clair et en sombre.
+
+## 7. Précisions convenues avec le dev extension (27/12)
+
+- **Marqueur :** `options.anchor = "missing"` et `options.anchorWhy`, accordés entre les deux devs.
+- **Vérification d'une page interactive :** les pages y sont des lignes. La ligne d'information se place sous le bilan, et l'état de la ligne de la page devient « Bulle à placer » à la place de « Prête ».
+- **Sandbox :** pas de bulle, donc ni ligne ni marqueur.
+- **« Couverte » :** on regarde le point que la bulle désignerait, pas toute la cible. Si ce point est visible, par exemple le point du clic sur un très grand élément, la bulle n'est pas « à placer ».
+- **Opacité 0 :** elle ne suffit pas pour dire « invisible ». Si un élément visible occupe le point désigné (un habillage ou un libellé posé sous un bouton transparent, cas courant d'un import de fichier), la bulle désigne ce point, et l'étape n'est pas « à placer ».
+- **Cadre gardé :** une cible hors du cadre gardé (zone ou élément) est aussi « à placer ». Comme le cadre se change à la vérification, la pastille suit ce changement.
