@@ -210,8 +210,13 @@ function blockTime(b: Uint8Array, e: El): number | null {
 /**
  * Un seul WebM à partir des morceaux, dans l'ordre. `offsetsMs[k]` : départ du morceau k (le premier à 0).
  * Lève une erreur si les morceaux n'ont pas les mêmes pistes ou la même échelle de temps.
+ * Un morceau sans aucun octet est ignoré : un enregistreur remplacé (palier de débit) ou arrêté avant d'avoir rien
+ * produit, sur une machine très chargée, ne doit pas faire perdre toute la vidéo.
  */
-export function joinWebm(segments: Uint8Array<ArrayBuffer>[], offsetsMs: number[]): Uint8Array<ArrayBuffer> {
+export function joinWebm(all: Uint8Array<ArrayBuffer>[], allOffsetsMs: number[]): Uint8Array<ArrayBuffer> {
+  const kept = all.map((bytes, k) => ({ bytes, at: allOffsetsMs[k] ?? 0 })).filter((x) => x.bytes.length > 0);
+  const segments = kept.map((x) => x.bytes);
+  const offsetsMs = kept.map((x) => x.at);
   if (!segments.length) throw new Error('WEBM_EMPTY');
   if (segments.length === 1) return segments[0]!;
   const parsed = segments.map(parse);
