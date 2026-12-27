@@ -125,10 +125,10 @@ Principe : une étape masquée ne part pas en ligne du tout (ni image, ni texte,
 
 Une étape à la corbeille **reste en ligne jusqu'à la prochaine publication**. La version publiée est une copie à part, et ni la corbeille ni la purge à 30 jours n'y touchent.
 
-- **Confirmation de suppression :**
-  - démo jamais publiée : « L’étape ira dans l’Historique pendant 30 jours. » ;
-  - démo publiée : « L’étape ira dans l’Historique pendant 30 jours. Elle reste en ligne jusqu’à la prochaine publication. » ;
-  - boutons « Annuler » (focus) et « Supprimer l’étape » (danger).
+- **Pas de fenêtre de confirmation** (décision du chef, 27/12) : la suppression reste immédiate, avec « Annuler » pendant 6 s et Ctrl Z.
+  - démo jamais publiée : « Étape 4 supprimée. » · « Annuler » ;
+  - démo publiée : « Étape 4 supprimée. Encore en ligne jusqu’à la prochaine publication. » · « Annuler » ;
+  - une suppression annulée tout de suite (« Annuler » ou Ctrl Z) ne laisse pas de ligne dans l'Historique.
 - **Ligne d'historique, tant que la démo n'a pas été republiée :** « Encore en ligne jusqu’à la prochaine publication », à côté de la date limite.
 - **Fenêtre Publier :** elle compte déjà les changements. Elle affiche « 2 étapes supprimées : elles ne seront plus en ligne », avec « Voir », qui ouvre l'Historique filtré.
 - **Rétablir avant la republication :** l'étape revient dans le brouillon, à sa place, et elle n'a jamais quitté la version en ligne. Publier ne la compte alors plus comme supprimée.
@@ -140,7 +140,8 @@ Une étape à la corbeille **reste en ligne jusqu'à la prochaine publication**.
 - **Bas de la liste d'étapes,** seulement s'il y a au moins une étape rétablissable : un lien discret « Étapes supprimées (2) », avec l'icône `trash-2`. Il ouvre l'Historique filtré sur « Suppressions ».
 - **Historique :** il gagne un filtre « Suppressions », à côté des filtres existants. Il regroupe les suppressions faites à la main et celles de l'assistant.
 - **Ligne d'une suppression faite à la main :** « Étape supprimée · Écran 4 », puis « par Alice, le 27 déc. à 10:12 », avec la vignette en petit, puis « Rétablir ». Les textes, droits, cas impossibles et toasts sont ceux d'AGENT-03 §1 (« 1 étape rétablie. », « Aller à l’étape 4 »).
-- **Suppression de plusieurs étapes d'un coup :** une seule ligne, « 3 étapes supprimées », avec « Rétablir les 3 » et « Voir » pour les détailler.
+- **Suppression de plusieurs étapes d'un coup :** pas dans ce lot, faute de sélection multiple (SEL-M, décision du chef). La base prévoit le groupe ; l'écran viendra avec la sélection multiple : une seule ligne « 3 étapes supprimées », avec « Rétablir les 3 » et « Voir ».
+- **Suppressions d'avant ce lot :** celles de moins de 30 jours apparaissent aussi dans l'Historique (décision du chef).
 
 ### 4. Hors de ce lot
 
@@ -148,9 +149,10 @@ Les quiz, les questions et les voix off supprimés à la main suivront la même 
 
 ### 5. Recette attendue
 
-- Supprimer à la main 1 étape, puis 3 d'un coup, puis rétablir depuis l'Historique et depuis « Étapes supprimées ». Les étapes reviennent à leur place.
+- Supprimer à la main 1 étape, puis rétablir depuis l'Historique et depuis « Étapes supprimées ». Les étapes reviennent à leur place.
 - Démo publiée : les étapes restent dans le lecteur jusqu'à la republication. Publier les compte, puis le lecteur ne les montre plus.
 - Rétablir avant puis après la republication : Publier compte juste dans les deux cas.
 - Délai passé : « Supprimée définitivement », sans bouton.
+- Suppression annulée tout de suite : aucune ligne dans l'Historique. Suppression d'avant ce lot, de moins de 30 jours : présente.
 - Lecteur de la démo : il voit l'Historique, sans « Rétablir ».
 - axe à 0, en clair et en sombre.
