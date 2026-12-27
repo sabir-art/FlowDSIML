@@ -1,0 +1,138 @@
+# Lot B de l'éditeur : page entière, masquer une étape, corbeille de la démo
+
+27/12/2026 · UX · demandé par le chef, dans l'ordre de développement qu'il a fixé : DEF-01, puis P2-3, puis AG3-6. Ce lot passe après les logos et le lot A.
+
+Règles communes :
+- les textes sont en français ;
+- icônes Lucide seulement ;
+- en clair et en sombre ;
+- l'éditeur ne s'utilise que sur ordinateur, donc pas de version 390 px ;
+- chaque action se fait aussi au clavier.
+
+---
+
+## DEF-01 — Masquer des zones sur toute la page d'une étape « Défilement »
+
+**Le problème.** Avec l'animation « Défil. », le visiteur voit toute la page, pas seulement l'écran capturé. La fenêtre « Page entière » permet de la voir (spec bandeau-republier-recadrage §6), mais on ne peut rien y masquer.
+
+**La décision.** La fenêtre « Page entière » devient le lieu où l'on masque ce qui est hors de l'écran capturé. On ne crée pas d'outil nouveau : on y reprend l'outil « Masquer des zones » de l'éditeur.
+
+### 1. Ligne d'aide du panneau Étape
+
+- Texte : « Toute la page sera visible pendant le défilement, pas seulement l’écran capturé : vérifiez-la et masquez ce qui doit l’être. »
+- Lien-bouton : « Voir et masquer la page entière ». Il remplace « Voir la page entière ».
+
+### 2. Fenêtre « Page entière »
+
+- Titre : « Page entière ». Sous-titre : « Étape 3 · ce que le visiteur verra pendant le défilement ».
+- **Barre au-dessus de l'image :**
+  - « Ajouter une zone » : bouton secondaire, icône `square-dashed` ;
+  - le nombre de zones : « 2 zones masquées » ;
+  - à droite, le zoom (« Ajuster », 50 %, 100 %).
+- **Tracer une zone :** on glisse sur l'image, comme sur le canevas. « Ajouter une zone » au clavier pose une zone de 240 × 80 px au centre de la partie visible. Les flèches la déplacent de 1 px, et de 10 px avec Maj. Maj + Alt + flèches la redimensionnent.
+- **Réglages d'une zone :** un petit panneau à droite de l'image, le même que dans l'outil « Masquer des zones ». Effet Flou · Pixels · Aplat, Intensité ou Couleur, Forme, puis « Supprimer la zone ». Les mêmes aides s'affichent, dont « Dans la forme, le texte est toujours caché… » et « Les coins hors de la forme ne sont pas masqués. ».
+- **Repère de l'écran capturé :** un cadre en pointillé fin, avec l'étiquette « Écran capturé », montre où commence et finit la capture. Les zones de l'outil du canevas y sont visibles, en lecture seule : on les modifie sur le canevas.
+- **Données détectées :** si la détection automatique a trouvé des données sur la page entière, chacune est entourée comme sur le canevas, avec « Masquer cette donnée ». Une donnée non masquée hors de l'écran compte dans le bilan de Publier, comme les autres.
+- **Pied :** « Fermer ». Tout est enregistré au fur et à mesure, comme dans l'éditeur, avec Ctrl Z.
+- **Rendu :** les zones sont incrustées dans l'image publiée de la page entière, avec le même rendu que les autres masques. L'aperçu de la fenêtre montre ce rendu exact.
+
+### 3. Fenêtre Publier
+
+- Sans zone hors écran : « 1 étape avec défilement : toute la page est visible · Voir ». C'est la ligne actuelle, qui ne bloque pas.
+- Avec des zones : « 1 étape avec défilement : 2 zones masquées hors de l’écran · Voir ».
+
+### 4. Recette attendue
+
+- Des zones tracées à la souris et au clavier, en haut, au milieu et en bas d'une page de 4 000 px.
+- Le rendu publié est identique à l'aperçu de la fenêtre, avec le contrôle par le vrai texte et une zone témoin, comme pour les masques v3.
+- Une donnée détectée hors de l'écran, non masquée, est comptée dans Publier.
+- axe à 0, en clair et en sombre.
+
+---
+
+## P2-3 — Masquer une étape
+
+**Le besoin.** Garder une étape dans la démo, par exemple pour une autre version, mais ne pas la montrer au visiteur, sans la supprimer.
+
+### 1. Où et comment
+
+- **Menu ⋯ de l'étape :** « Masquer l’étape » (icône `eye-off`, raccourci Ctrl Maj H, ⌘ Maj H sur Mac). Sur une étape masquée, l'entrée devient « Afficher l’étape » (icône `eye`, même raccourci).
+- **Plusieurs étapes sélectionnées :** « Masquer les 3 étapes » ou « Afficher les 3 étapes ».
+- **Toast :** « Étape 4 masquée. », avec « Annuler ». Ctrl Z marche aussi.
+- **Il reste au moins une étape visible.** Sur la dernière étape visible, l'entrée est en `aria-disabled`, avec la raison en infobulle et dans `aria-describedby` : « Au moins une étape doit rester visible. »
+
+### 2. Dans l'éditeur
+
+- **Vignette :** opacité de 50 %, et badge « Masquée » avec l'icône `eye-off`, en haut à gauche de la vignette.
+- **Nom accessible de la vignette :** « Étape 4, Écran 4, masquée ».
+- **Numérotation :** les étapes gardent leur numéro dans l'éditeur, pour ne pas perdre ses repères. L'étape masquée reste « 4 ».
+- **Canevas :** une étape masquée s'édite normalement. Sous l'en-tête de l'étape, une ligne grise avec l'icône `eye-off` dit : « Étape masquée : le visiteur ne la voit pas. · Afficher l’étape ».
+
+### 3. Pour le visiteur
+
+- Le lecteur saute l'étape. La progression ne la compte pas : « Étape 3 sur 7 » s'il y a 8 étapes dont 1 masquée.
+- Un bouton, une branche ou un hotspot qui mène à une étape masquée mène à l'étape visible suivante.
+- Un chapitre dont toutes les étapes sont masquées disparaît du sommaire.
+- **Exports :** PDF, GIF, MP4, SCORM et hors ligne suivent le lecteur, sans les étapes masquées.
+- **Analytics :** une étape masquée ne compte ni dans la complétion ni dans l'entonnoir. Ses anciennes statistiques restent dans la fiche de l'étape.
+- **Aperçu de l'éditeur :** il montre ce que verra le visiteur, donc il saute l'étape lui aussi.
+
+### 4. Publication
+
+- Masquer ou afficher une étape modifie le brouillon : la démo passe en « Modifiée », et il faut republier.
+- **Ligne de Publier,** qui ne bloque pas : « 1 étape masquée : le visiteur ne la verra pas · Voir ».
+- **Bilan :** si une étape mène directement à une étape masquée (bouton, branche, hotspot), une ligne d'information s'ajoute : « Le bouton « Suivant » de l’étape 3 mène à une étape masquée : le visiteur ira à l’étape 5. »
+
+### 5. Recette attendue
+
+- Masquer et afficher par le menu, par le raccourci et pour plusieurs étapes. La dernière étape visible ne peut pas être masquée.
+- Dans le lecteur publié, l'étape est sautée, avec « Étape n sur m » juste, la branche redirigée et le chapitre disparu.
+- Les exports n'ont pas l'étape masquée.
+- axe à 0, en clair et en sombre.
+
+---
+
+## AG3-6 — Corbeille de la démo : rétablir une étape supprimée à la main
+
+**Le problème.** L'Historique permet de rétablir ce que l'assistant a supprimé, pendant 30 jours (AGENT-03). Une étape supprimée à la main, elle, ne se rétablit que pendant la session, par Ctrl Z. Pourtant, le serveur la garde 30 jours (`restore_step`).
+
+**La décision.** On ne crée pas d'écran « Corbeille » à part. Les suppressions faites à la main entrent dans l'**Historique**, avec les mêmes règles que celles de l'assistant (AGENT-03 §1). Un accès direct « Étapes supprimées » les retrouve vite.
+
+### 1. Durée de conservation
+
+- **30 jours** après la suppression, comme pour les suppressions de l'assistant et `restore_step`. Ensuite, la suppression est définitive.
+- **Sous la ligne d'historique :** « Rétablissable jusqu’au 26 janvier 2027 ». Une fois le délai passé : « Supprimée définitivement », en atténué, sans bouton.
+
+### 2. Lien avec la publication
+
+Une étape à la corbeille **reste en ligne jusqu'à la prochaine publication**. La version publiée est une copie à part, et ni la corbeille ni la purge à 30 jours n'y touchent.
+
+- **Confirmation de suppression :**
+  - démo jamais publiée : « L’étape ira dans l’Historique pendant 30 jours. » ;
+  - démo publiée : « L’étape ira dans l’Historique pendant 30 jours. Elle reste en ligne jusqu’à la prochaine publication. » ;
+  - boutons « Annuler » (focus) et « Supprimer l’étape » (danger).
+- **Ligne d'historique, tant que la démo n'a pas été republiée :** « Encore en ligne jusqu’à la prochaine publication », à côté de la date limite.
+- **Fenêtre Publier :** elle compte déjà les changements. Elle affiche « 2 étapes supprimées : elles ne seront plus en ligne », avec « Voir », qui ouvre l'Historique filtré.
+- **Rétablir avant la republication :** l'étape revient dans le brouillon, à sa place, et elle n'a jamais quitté la version en ligne. Publier ne la compte alors plus comme supprimée.
+- **Rétablir après la republication :** elle revient dans le brouillon. Publier la compte en « 1 étape ajoutée ».
+- **Purge à 30 jours sans republication :** la version en ligne garde sa copie de l'étape jusqu'à la prochaine publication. La ligne d'historique dit alors « Supprimée définitivement · encore en ligne jusqu’à la prochaine publication ».
+
+### 3. Accès direct
+
+- **Bas de la liste d'étapes,** seulement s'il y a au moins une étape rétablissable : un lien discret « Étapes supprimées (2) », avec l'icône `trash-2`. Il ouvre l'Historique filtré sur « Suppressions ».
+- **Historique :** il gagne un filtre « Suppressions », à côté des filtres existants. Il regroupe les suppressions faites à la main et celles de l'assistant.
+- **Ligne d'une suppression faite à la main :** « Étape supprimée · Écran 4 », puis « par Alice, le 27 déc. à 10:12 », avec la vignette en petit, puis « Rétablir ». Les textes, droits, cas impossibles et toasts sont ceux d'AGENT-03 §1 (« 1 étape rétablie. », « Aller à l’étape 4 »).
+- **Suppression de plusieurs étapes d'un coup :** une seule ligne, « 3 étapes supprimées », avec « Rétablir les 3 » et « Voir » pour les détailler.
+
+### 4. Hors de ce lot
+
+Les quiz, les questions et les voix off supprimés à la main suivront la même règle dans un second temps. Ce lot ne traite que les étapes, comme demandé.
+
+### 5. Recette attendue
+
+- Supprimer à la main 1 étape, puis 3 d'un coup, puis rétablir depuis l'Historique et depuis « Étapes supprimées ». Les étapes reviennent à leur place.
+- Démo publiée : les étapes restent dans le lecteur jusqu'à la republication. Publier les compte, puis le lecteur ne les montre plus.
+- Rétablir avant puis après la republication : Publier compte juste dans les deux cas.
+- Délai passé : « Supprimée définitivement », sans bouton.
+- Lecteur de la démo : il voit l'Historique, sans « Rétablir ».
+- axe à 0, en clair et en sombre.
