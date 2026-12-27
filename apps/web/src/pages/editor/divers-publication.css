@@ -258,6 +258,9 @@
 .publish-diff p {
   margin: 0;
 }
+.publish-diff p.publish-diff__gone {
+  margin-top: 8px;
+}
 .publish-diff p.publish-diff__muted {
   color: var(--fd-color-text-muted);
 }

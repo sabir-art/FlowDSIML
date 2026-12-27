@@ -133,7 +133,7 @@ const SHOTS = process.env.SHOTS_DIR;
     await annule();
     await vaut(ordre, 'déplacement défait');
     // Elle passe 3e quand la 2e part
-    await lent(/rpc\/soft_delete_steps/, 'POST', 1, () => menu(2, /^Supprimer/), 3, '2', 'suppression');
+    await lent(/rpc\/trash_steps/, 'POST', 1, () => menu(2, /^Supprimer/), 3, '2', 'suppression');
     await annule();
     await vaut(ordre, 'suppression défaite');
     const spots = () => s.tables.hotspots.length;

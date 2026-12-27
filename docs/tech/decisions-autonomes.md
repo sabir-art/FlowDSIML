@@ -5023,3 +5023,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Annulation** : masquer est toujours une annulation à elle seule, jamais fondue avec un réglage changé juste avant.
 - **Sandbox** : non proposé ; une étape déjà masquée (collée d'une autre démo) peut y être affichée.
 - **Plusieurs étapes à la fois** : la liste des étapes n'a pas de sélection multiple. Reporté (SEL-M, accord de l'UX).
+
+## 2026-12-27 : AG3-6, corbeille de la démo
+
+- **Où** : l'Historique de l'assistant (`demo_agent_log`) reçoit aussi les étapes supprimées à la main. Il s'appelle donc
+  « Historique ». Migration `20261227120000` : `trash_steps` supprime et écrit la ligne ensemble, une ligne par geste, même pour
+  plusieurs étapes (l'écran viendra avec la sélection multiple).
+- **Pas de fenêtre** (accord du chef) : suppression immédiate, « Annuler » ou Ctrl Z. Une suppression annulée n'a pas de ligne.
+- **Encore en ligne** : la base note, à la suppression, la version en ligne qui montre l'étape. La mention disparaît dès qu'une
+  autre version est en ligne. Vrai aussi pour les étapes supprimées par l'assistant.
+- **Retour à sa place** : les étapes suivantes se décalent. Avant, deux étapes pouvaient avoir le même rang.
+- **Suppressions d'avant ce lot** : reprises une fois, si elles ont moins de 30 jours. Un ajout annulé avec Ctrl Z avant ce lot
+  peut donc y figurer : la base ne les distingue pas.
+- **Ctrl Z après un retour par l'Historique** : ne fait rien. Avant, il échouait et bloquait les annulations suivantes.
+- **Couper** : l'étape coupée va aussi dans l'Historique, même si elle est ensuite collée.

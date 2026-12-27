@@ -21,6 +21,8 @@ export type StepVerb = 'delete' | 'add' | 'duplicate' | 'paste' | 'import' | 'ca
 export type StructOp =
   | {
       kind: 'steps';
+      /** Suppression faite à la main : sa ligne d'Historique suit « Rétablir » (AG3-6). */
+      byHand?: boolean;
       /** Vrai : l'action a retiré les étapes ; faux : elle les a ajoutées. */
       removed: boolean;
       verb: StepVerb;

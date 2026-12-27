@@ -423,6 +423,12 @@ export function EditorPage() {
   const readOnly = !can('demo.edit');
   const narrow = useNarrow(1024);
   const [previewManifest, setPreviewManifest] = useState<Manifest | null>(null);
+  // AG3-6 : filtre « Suppressions » de l'Historique
+  const [historyDeletions, setHistoryDeletions] = useState(false);
+  const openDeletions = () => {
+    setHistoryDeletions(true);
+    setPanel('history');
+  };
   /**
    * COL-02 (COMP-01 §19) : colonne Étapes de 232 à 360 px (264 par défaut), repliée en rail de 48 px par la
    * poignée de son bord ; largeur et repli gardés sur ce navigateur (ancien choix « replié » repris).
@@ -902,7 +908,15 @@ export function EditorPage() {
           }}
         />
       );
-    if (panel === 'history') return <HistoryPanel editor={editor} onGoToStep={(i) => setIndex(i)} />;
+    if (panel === 'history')
+      return (
+        <HistoryPanel
+          editor={editor}
+          onGoToStep={(i) => setIndex(i)}
+          deletions={historyDeletions}
+          onDeletions={setHistoryDeletions}
+        />
+      );
     if (panel === 'versions')
       return (
         <VersionsPanel
@@ -1260,7 +1274,10 @@ export function EditorPage() {
                 {
                   label: t('history.title'),
                   icon: <Sparkles />,
-                  onSelect: () => setPanel('history'),
+                  onSelect: () => {
+                    setHistoryDeletions(false);
+                    setPanel('history');
+                  },
                 },
                 ...(can('demo.edit')
                   ? ([
@@ -1318,6 +1335,7 @@ export function EditorPage() {
                   autoOpen={autoPublish}
                   register={registerPublish}
                   republishLabel={t('publish.publish')}
+                  onDeletions={openDeletions}
                   onReviewStep={(i, what) => {
                     if (what === 'imported') return reviewImported(i);
                     setIndex(i);
@@ -1393,6 +1411,7 @@ export function EditorPage() {
               }}
               readOnly={readOnly}
               onPlayFrom={(i) => preview(i)}
+              onDeleted={openDeletions}
               onSeeImported={reviewImported}
               onReplaceImage={(i, file) => {
                 const s = editor.steps[i];
