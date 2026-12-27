@@ -116,6 +116,13 @@ describe('assemblage des morceaux WebM (VIDEO-ZOOM-01 §4)', () => {
       joinWebm([a, webm([{ tc: 0, blocks: [[1, 0]] }], { codec2: 'A_VORBIS' })], [0, 1000]),
     ).toThrow('WEBM_MISMATCH');
   });
+  it('ignore un morceau vide (enregistreur remplacé avant d’avoir rien produit)', () => {
+    const vide = new Uint8Array(0);
+    const t = webmTimeline(joinWebm([a, vide, b, vide], [0, 1500, 2000, 2500]));
+    expect(t.clusters).toEqual(webmTimeline(joinWebm([a, b], [0, 2000])).clusters);
+    expect(webmTimeline(joinWebm([vide, a], [0, 500])).clusters).toEqual(webmTimeline(a).clusters);
+    expect(() => joinWebm([vide, vide], [0, 500])).toThrow('WEBM_EMPTY');
+  });
   it('refuse ce qui n’est pas un WebM', () => {
     expect(() => joinWebm([Uint8Array.of(1, 2, 3), b], [0, 1000])).toThrow();
   });

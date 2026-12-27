@@ -13,7 +13,7 @@ Fichier : `.github/workflows/ci.yml`. Mesures et raisons : `docs/tech/audit-arch
 | E2E publication | éditeur vers lecteur | 2 à 4 min |
 | Pages vivantes | les six e2e `vivant-*` sur Firefox et sur WebKit (moteur de Safari), une machine chacun ; ces navigateurs ne sont installés que là | environ 3 min |
 | Instantané des styles | branches `claude/chantier*` et `claude/rangement*` seulement : styles calculés du build de la branche comparés à ceux de son point de départ sur `main` (`e2e/styles-instantane.cjs`) | 12 min 30 (mesuré le 2 décembre) |
-| E2E extension | 2 parts en parallèle (voir plus bas) : manifeste figé, banc de capture, e2e de l'extension | environ 14 min par part (calculé le 26 décembre) |
+| E2E extension | 3 parts en parallèle (voir plus bas) : manifeste figé, banc de capture, e2e de l'extension | environ 14 min par part (calculé le 26 décembre) |
 
 Durée totale mesurée sur la CI `46765430009` du 1ᵉʳ décembre 2026 : 20 minutes, contre 1 h 50 avant.
 
@@ -38,7 +38,7 @@ part dans sa condition :
 - La répartition équilibre les durées mesurées sur la CI verte `51925538661` du 26 décembre 2026 : environ
   990 secondes de tests par part, plus 1 minute d'installation. Avec 8 parts, la même charge (3 h de tests) ferait
   au mieux 24 minutes par part : d'où 11 parts depuis cette date.
-- Une CI demande 19 machines en même temps (11 parts de l'app, 2 de l'extension, 6 autres tâches). L'offre gratuite de GitHub en donne 20 : deux CI lancées ensemble s'attendent en
+- Une CI demande 20 machines en même temps (11 parts de l'app, 3 de l'extension, 6 autres tâches). L'offre gratuite de GitHub en donne 20 : deux CI lancées ensemble s'attendent en
   partie. C'est la raison de ne pas ajouter d'autres parts sans besoin.
 - Le test des espacements (19 minutes à lui seul) est lancé en deux étapes, `WIDTHS=1440` et
   `WIDTHS=390`. Les deux réunies contrôlent exactement ce que l'étape unique contrôlait.
@@ -68,23 +68,26 @@ Si une part dépasse 20 minutes, déplacer une ou deux de ses étapes vers la pa
 changeant leur numéro. Si un seul test dépasse 10 minutes, le lancer en plusieurs étapes (par thème
 ou par largeur). N'ajouter une part que si la charge totale, divisée par le nombre de parts, dépasse elle-même 18 minutes.
 
-## Les 2 parts de la tâche « E2E extension »
+## Les 3 parts de la tâche « E2E extension »
 
 Avant le 26 décembre, cette tâche enchaînait ses 82 étapes sur une seule machine : 28 min 36, la plus longue de la
-CI. Les mêmes étapes, dans le même ordre, sont réparties sur 2 machines (matrice `shard: [1, 2]`), comme pour l'app.
+CI. Les mêmes étapes, dans le même ordre, sont réparties sur 3 machines (matrice `shard: [1, 2, 3]`), comme pour l'app.
+La troisième part date de la version 0.4.24 de l'extension, dont le test du popup au zoom dure 6 minutes.
 
 - Part 1 : manifeste figé, banc de la capture HTML, puis les e2e jusqu’à « Démarrage sans barre », et quatre e2e qui ouvrent l’éditeur à son adresse par défaut (servie par l’étape « L60 lot B »). Part 2 : la suite,
-  dont les trois reconstructions de l'extension (canal de l'app, outil de débogage, boutique).
-- L'installation et l'étape « Extension construite pour les tests et faux Supabase » tournent dans les deux parts.
+  dont les trois reconstructions de l'extension (canal de l'app, outil de débogage, boutique). Part 3 : sept e2e
+  qui n'ont besoin que de la construction des tests et du faux Supabase (accessibilité, lisibilité des masques sur
+  les captures et en vidéo, page aux styles forts, vidéo abandonnée, images clés, popup au zoom).
+- L'installation et l'étape « Extension construite pour les tests et faux Supabase » tournent dans les trois parts.
   La construction n'est pas partagée par un fichier déposé : elle dure 6 secondes, alors qu'une tâche de construction
-  à part ferait attendre les deux parts et ajouterait une machine.
-- Durées prévues d'après la CI verte du 26 décembre (`0901524b6`) : environ 13 min 30 de tests par part, installation
-  comprise.
+  à part ferait attendre les trois parts et ajouterait une machine.
+- Durées prévues d'après la CI verte du 26 décembre (`45094746a`, 15 min 51 et 16 min 50 à deux parts) : environ
+  12 min, 14 min 30 et 14 min pour les parts 1, 2 et 3, installation comprise.
 - Nouvelle étape : `if: ${{ !cancelled() && matrix.shard == N }}`, dans la part la plus courte. Un e2e qui ouvre
   l'éditeur sur le faux serveur (`e2e/build-app-url.cjs`) va en part 2, après « Extension reconstruite pour les
   tests ». Un test du banc (`e2e/banc/`) va en part 1, où tourne le serveur du banc.
-- Si une part dépasse 20 minutes : déplacer des étapes vers l'autre, ou passer à 3 parts (20 machines, la limite de
-  l'offre gratuite).
+- Si une part dépasse 20 minutes : déplacer des étapes vers la plus courte. Pas de quatrième part : les 20 machines
+  de l'offre gratuite sont toutes prises. Un e2e sans éditeur ni banc va en part 3 ou en part 1.
 
 ## Annulation des CI dépassées
 

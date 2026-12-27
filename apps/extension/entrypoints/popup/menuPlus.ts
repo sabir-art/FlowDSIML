@@ -9,6 +9,12 @@ const menuItems = () =>
   [...menu.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"]')].filter(
     (e) => !e.closest('[hidden]'),
   );
+/** Estompage au bas de la liste des espaces tant qu'il reste des espaces cachés dessous (motif du milieu du popup). */
+function listMore() {
+  const list = $('ws-items');
+  if (list.scrollTop + list.clientHeight < list.scrollHeight - 1) list.dataset.more = '';
+  else delete list.dataset.more;
+}
 export function toggleMenu(open: boolean, focus = true) {
   menu.hidden = !open;
   $('more').setAttribute('aria-expanded', String(open));
@@ -20,6 +26,13 @@ export function toggleMenu(open: boolean, focus = true) {
       top: `${r.bottom + 4}px`,
       right: `${innerWidth - r.right}px`,
     });
+    // Fenêtre basse (zoom de Chrome) : le menu s'arrête 8 px avant le bas de la fenêtre. La liste des espaces
+    // rétrécit et défile seule ; les actions (Ouvrir, Réglages, Aide, Se déconnecter) restent entières.
+    const list = $('ws-items');
+    list.style.maxHeight = '';
+    const over = menu.getBoundingClientRect().bottom - (innerHeight - 8);
+    if (over > 0) list.style.maxHeight = `${Math.max(44, list.clientHeight - over)}px`;
+    listMore();
   }
   if (open) menuItems()[0]?.focus();
   else if (focus) $('more').focus();
@@ -39,6 +52,7 @@ export function initMenu() {
   $<HTMLAnchorElement>('open-app').href = `${app}/`;
   $('open-app').querySelector('span')!.textContent = strings.openApp;
   menu = $('more-menu');
+  $('ws-items').addEventListener('scroll', listMore, { passive: true });
   $('more').addEventListener('click', () => toggleMenu(menu.hidden));
   menu.addEventListener('keydown', (e) => {
     const items = menuItems();
