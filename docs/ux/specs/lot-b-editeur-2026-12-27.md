@@ -29,10 +29,12 @@ Règles communes :
   - « Ajouter une zone » : bouton secondaire, icône `square-dashed` ;
   - le nombre de zones : « 2 zones masquées » ;
   - à droite, le zoom (« Ajuster », 50 %, 100 %).
-- **Tracer une zone :** on glisse sur l'image, comme sur le canevas. « Ajouter une zone » au clavier pose une zone de 240 × 80 px au centre de la partie visible. Les flèches la déplacent de 1 px, et de 10 px avec Maj. Maj + Alt + flèches la redimensionnent.
-- **Réglages d'une zone :** un petit panneau à droite de l'image, le même que dans l'outil « Masquer des zones ». Effet Flou · Pixels · Aplat, Intensité ou Couleur, Forme, puis « Supprimer la zone ». Les mêmes aides s'affichent, dont « Dans la forme, le texte est toujours caché… » et « Les coins hors de la forme ne sont pas masqués. ».
+- **Tracer une zone :** on glisse sur l'image, comme sur le canevas. « Ajouter une zone » au clavier pose une zone de 240 × 80 px au centre de la partie visible. Les flèches la déplacent de 1 px, et de 10 px avec Maj. Ce sont des pixels de la page, pas de l'écran : le résultat ne dépend pas du zoom. Maj + Alt + flèches la redimensionnent.
+- **Réglages d'une zone :** un petit panneau à droite de l'image, le même que dans l'outil « Masquer des zones », sans « Appliquer à toutes les étapes ». Effet Flou · Pixels · Aplat, Intensité ou Couleur, Forme, puis « Supprimer la zone ». Les mêmes aides s'affichent, dont « Dans la forme, le texte est toujours caché… » et « Les coins hors de la forme ne sont pas masqués. ».
 - **Repère de l'écran capturé :** un cadre en pointillé fin, avec l'étiquette « Écran capturé », montre où commence et finit la capture. Les zones de l'outil du canevas y sont visibles, en lecture seule : on les modifie sur le canevas.
-- **Données détectées :** si la détection automatique a trouvé des données sur la page entière, chacune est entourée comme sur le canevas, avec « Masquer cette donnée ». Une donnée non masquée hors de l'écran compte dans le bilan de Publier, comme les autres.
+- **Données détectées :** hors de ce lot (décision du 27/12). À la capture, l'extension masque déjà, sur l'image de la page entière, tout ce qu'elle y repère, sauf ce que l'auteur a décoché sur l'écran capturé. Elle n'enregistre pas ces repérages : il n'y a donc rien à entourer ni à compter.
+- **Arrondi ou ellipse :** les coins restés hors de la forme sont hachurés, comme sur le canevas.
+- **Lecture seule :** la fenêtre montre les zones, sans « Ajouter une zone » ni réglages. Le lien du panneau dit alors « Voir la page entière ».
 - **Pied :** « Fermer ». Tout est enregistré au fur et à mesure, comme dans l'éditeur, avec Ctrl Z.
 - **Rendu :** les zones sont incrustées dans l'image publiée de la page entière, avec le même rendu que les autres masques. L'aperçu de la fenêtre montre ce rendu exact.
 
@@ -45,7 +47,6 @@ Règles communes :
 
 - Des zones tracées à la souris et au clavier, en haut, au milieu et en bas d'une page de 4 000 px.
 - Le rendu publié est identique à l'aperçu de la fenêtre, avec le contrôle par le vrai texte et une zone témoin, comme pour les masques v3.
-- Une donnée détectée hors de l'écran, non masquée, est comptée dans Publier.
 - axe à 0, en clair et en sombre.
 
 ---
