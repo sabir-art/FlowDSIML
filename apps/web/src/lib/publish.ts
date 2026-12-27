@@ -8,8 +8,8 @@ import { htmlEdits, type PublishedHtml } from './publishHtml';
 import {
   bakeStepMasks,
   bakeStepPlain,
-  fullPageFrame,
-  maskedFullPageUrl,
+  pageMasks,
+  maskedPageUrl,
   maskedUrl,
   olderMasked,
   plainLogo,
@@ -32,7 +32,11 @@ interface PublishResult {
       image: { url: string; width: number; height: number } | null;
       /** L25-02 : recadrage ; masques et images ajoutées sont relatifs au cadre recadré. */
       options?:
-        ({ crop?: Frame | null; fullPage?: { url?: string } | null } & Record<string, unknown>) | null;
+        | ({ crop?: Frame | null; fullPage?: { url?: string; masks?: Mask[] } | null } & Record<
+            string,
+            unknown
+          >)
+        | null;
       /** L17 : capture « Avant » d'une étape Avant / Après (flous incrustés comme blurs). */
       beforeAfter?: { before: { url: string }; beforeBlurs: Mask[] } | null;
       /** A8 : page HTML ; ses modifications sont appliquées au fichier publié. */
@@ -253,13 +257,13 @@ export async function publishDemo(
     const url = s.options?.fullPage?.url;
     if (!s.image || !url) continue;
     const path = `${demoId}/${url}`;
-    const crop = fullPageFrame(s.options!.fullPage, stepCut(s));
     const shown = showsFullPage(s.options);
-    if (s.blurs?.length && crop) {
-      const masked = shown ? `${demoId}/${maskedFullPageUrl(s.image.url)}` : path;
-      burnByPath.set(path, { blurs: s.blurs, crop, cut: null, masked });
+    const zones = pageMasks(s.blurs, s.options!.fullPage, stepCut(s));
+    if (zones?.length) {
+      const masked = shown ? `${demoId}/${maskedPageUrl(s)}` : path;
+      burnByPath.set(path, { blurs: zones, crop: null, cut: null, masked });
       if (!shown) refresh.add(path);
-    } else if (s.blurs?.length || !shown) unused.add(path);
+    } else if (!zones || !shown) unused.add(path);
   }
   // L17 : flous de la capture « Avant » incrustés de la même façon
   for (const s of res.manifest.steps)

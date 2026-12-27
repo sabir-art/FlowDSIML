@@ -2472,8 +2472,9 @@ async function install(page, state = seed()) {
                       ...(s.options?.fullPage?.path
                         ? {
                             fullPage: {
-                              ...(({ path: _p, ...rest }) => rest)(s.options.fullPage),
-                              url: `assets/${s.id}-p.webp`,
+                              ...(({ path: _p, masks: _m, ...rest }) => rest)(s.options.fullPage),
+                              url: `assets/${pageName(s)}.webp`,
+                              ...(pageMasks(s) ? { masks: pageMasks(s) } : {}),
                             },
                             ...(s.options.animation ? { animation: s.options.animation } : {}),
                           }
@@ -2580,7 +2581,7 @@ async function install(page, state = seed()) {
               // L25-01 : page entière (animation de défilement)
               ...steps
                 .filter((s) => s.image_path && s.options?.fullPage?.path)
-                .map((s) => ({ from: s.options.fullPage.path, to: `${d.id}/assets/${s.id}-p.webp` })),
+                .map((s) => ({ from: s.options.fullPage.path, to: `${d.id}/assets/${pageName(s)}.webp` })),
               ...steps
                 .filter((s) => s.kind === 'video' && s.video_path)
                 .flatMap((s) =>
@@ -5352,6 +5353,22 @@ function quiet(m) {
   };
   return { ...m, steps, allowedEmbedOrigins: (m.allowedEmbedOrigins || []).map(cle) };
 }
+/** private.page_masks : zones de la page entière, si le visiteur la voit. */
+const pageMasks = (s) =>
+  s.options?.fullPage?.masks?.length && s.options.animation?.type === 'scroll' && !s.options.crop
+    ? s.options.fullPage.masks
+    : null;
+/** Nom publié de la page entière : il change avec ses zones. */
+const pageName = (s) =>
+  `${s.id}-p${
+    pageMasks(s)
+      ? `-${require('crypto')
+          .createHash('md5')
+          .update(JSON.stringify([pageMasks(s), s.blurs || []]))
+          .digest('hex')
+          .slice(0, 8)}`
+      : ''
+  }`;
 /** private.manifest_bake_plain. */
 function bakePlain(state, demoId, s) {
   const has = (url) => !!state.storage[`published/${demoId}/${url}`];
@@ -5373,9 +5390,16 @@ function bakeMasks(state, demoId, s) {
     out.options = options;
   }
   const base = s.blurs?.length ? s.image?.url.replace(/(-m\d)?\.webp$/, '') : null;
+  const page = s.options?.fullPage?.masks?.length
+    ? s.options.fullPage.url.replace(/(-m\dp)?\.webp$/, '')
+    : null;
   if (base && has(`${base}-m3.webp`)) out.image = { ...s.image, url: `${base}-m3.webp` };
-  if (base && out.options?.fullPage?.url && has(`${base}-m3p.webp`))
-    out.options = { ...s.options, fullPage: { ...s.options.fullPage, url: `${base}-m3p.webp` } };
+  if ((page || base) && out.options?.fullPage?.url && has(`${page || base}-m3p.webp`))
+    out.options = { ...s.options, fullPage: { ...s.options.fullPage, url: `${page || base}-m3p.webp` } };
+  else if (page && out.options?.fullPage) {
+    const { fullPage: _f, ...options } = out.options;
+    out.options = options;
+  }
   const before = s.beforeAfter?.beforeBlurs?.length
     ? s.beforeAfter.before.url.replace(/\.webp$/, '-m3.webp')
     : null;

@@ -4992,3 +4992,18 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   en-têtes de ligne. Un tableau sur deux pages reste un seul tableau, son en-tête répété n'est pas lu.
 - **Sommaire de la couverture** (accord de l'UX) : structure « table des matières » (TOC, TOCI), une entrée par étape. Pas de lien
   vers les étapes : le PDF n'a aucun lien interne aujourd'hui.
+
+## 2026-12-27 : DEF-01, zones masquées sur la page entière d'une étape avec défilement
+
+- **Où** : `steps.options.fullPage.masks`, places relatives à la page. Migration `20261227100000` : la base les admet (200 au plus),
+  change le nom de la page publiée à chaque changement de zone, et ne cite que la copie masquée. Copie absente (app pas à jour) :
+  la page entière n'est pas publiée, plutôt que montrée sans ses zones.
+- **Pas de « Données à mettre à jour »** (accord du chef, 27/12) : l'extension masque déjà ce qu'elle repère dans toute la page ; il
+  ne reste que ce qu'elle n'a pas repéré, et on n'en garde aucune trace. Aucune démo en ligne ne peut donc être signalée.
+- **Données détectées** : hors du lot (accord de l'UX), pour la même raison.
+- **Aperçus** : l'aperçu de la démo et « Prévisualiser l'animation » défilent sur la page masquée, zones de l'étape comprises.
+- **Rendu pendant le geste** : seule la zone déplacée est redessinée. Le rendu exact de l'image publiée suit 0,2 s après.
+- **Clavier** : Maj + Alt + flèches redimensionne de 10 px ; le pixel près se règle dans « Forme et position ».
+- **Bouton Publier** : il demandait un rendu de plus à chaque modification d'une étape, même sans message à retirer. Une touche
+  maintenue pouvait faire échouer l'éditeur. Corrigé ici, vu grâce au test de ce lot.
+

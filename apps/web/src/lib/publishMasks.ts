@@ -6,6 +6,8 @@
  * 20261226171000) : les deux restent identiques. Changer le rendu : monter la version ici et dans une migration.
  */
 
+import type { Mask } from '@flowdsiml/manifest';
+
 /** Nom publié d'une image masquée. */
 export const maskedUrl = (url: string) => url.replace(/\.webp$/, '-m3.webp');
 /** Nom publié de la page entière d'une étape masquée, tiré de l'image de l'étape (son nom change avec les masques). */
@@ -34,7 +36,7 @@ export const olderMasked = (url: string) =>
 type ManifestStep = {
   image?: { url: string } | null;
   blurs?: unknown[] | null;
-  options?: ({ fullPage?: { url?: string } | null } & Record<string, unknown>) | null;
+  options?: ({ fullPage?: { url?: string; masks?: Mask[] } | null } & Record<string, unknown>) | null;
   beforeAfter?: { before: { url: string }; beforeBlurs?: unknown[] | null } | null;
 };
 
@@ -57,6 +59,31 @@ export function fullPageFrame(fp: unknown, crop: Frame | null = null): Frame | n
   return { x: c.x, y: (top + c.y * viewportHeight) / height, w: c.w, h: (c.h * viewportHeight) / height };
 }
 
+/**
+ * Masques d'une page entière, placés dans la page : ceux de l'étape, sur l'écran capturé, puis ceux posés sur la page. Null :
+ * place de l'écran capturé inconnue, l'étape a des masques qu'on ne saurait pas y mettre.
+ */
+export function pageMasks(blurs: unknown, fp: unknown, crop: Frame | null = null): Mask[] | null {
+  const own = Array.isArray(blurs) ? (blurs as Mask[]) : [];
+  const added = (fp as { masks?: Mask[] } | null | undefined)?.masks ?? [];
+  if (!own.length) return added;
+  const f = fullPageFrame(fp, crop);
+  if (!f) return null;
+  return [
+    ...own.map((b) => ({ ...b, x: f.x + b.x * f.w, y: f.y + b.y * f.h, w: b.w * f.w, h: b.h * f.h })),
+    ...added,
+  ];
+}
+
+/**
+ * Nom publié d'une page entière masquée. Il suit ses propres zones si elle en a (publish_demo change alors le nom de la page
+ * à chaque changement) ; sinon l'image de l'étape, comme avant.
+ */
+export const maskedPageUrl = (step: ManifestStep): string => {
+  const fp = step.options?.fullPage;
+  return maskedFullPageUrl(fp?.masks?.length ? fp.url! : step.image!.url);
+};
+
 /** Étape publiée (recadrage déjà appliqué) : images masquées sous leur nom à jour, page entière si elle sert. */
 export function bakeStepMasks<T extends ManifestStep>(step: T): T {
   const out = { ...step };
@@ -64,14 +91,13 @@ export function bakeStepMasks<T extends ManifestStep>(step: T): T {
     const { fullPage: _fullPage, ...options } = step.options;
     out.options = options;
   }
-  if (step.blurs?.length && step.image) {
-    out.image = { ...step.image, url: maskedUrl(step.image.url) };
-    if (step.options?.fullPage?.url && showsFullPage(step.options))
-      out.options = {
-        ...step.options,
-        fullPage: { ...step.options.fullPage, url: maskedFullPageUrl(step.image.url) },
-      };
+  const fp = step.options?.fullPage;
+  if (step.image && fp?.url && showsFullPage(step.options) && (step.blurs?.length || fp.masks?.length)) {
+    // Les zones sont dans l'image : leur place n'est pas publiée
+    const { masks: _masks, ...page } = fp;
+    out.options = { ...step.options, fullPage: { ...page, url: maskedPageUrl(step) } };
   }
+  if (step.blurs?.length && step.image) out.image = { ...step.image, url: maskedUrl(step.image.url) };
   if (step.beforeAfter?.beforeBlurs?.length)
     out.beforeAfter = {
       ...step.beforeAfter,

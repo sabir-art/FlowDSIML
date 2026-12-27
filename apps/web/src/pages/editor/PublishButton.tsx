@@ -133,8 +133,12 @@ export function PublishButton({
   // Le message d'une tentative précédente disparaît dès que les étapes changent (corrigées), sauf celui
   // posé avec le rechargement qui les change (L49 : liens bloqués à la publication)
   const pendingError = useRef<{ text: string; step?: number } | null>(null);
+  const shownError = useRef(error);
+  shownError.current = error;
   useEffect(() => {
-    setErrorState(pendingError.current);
+    // Rien à montrer ni à retirer : pas de rendu de plus. Une touche maintenue sur une zone en demandait un à chaque appui,
+    // et React finissait par refuser (« Maximum update depth »)
+    if (pendingError.current || shownError.current) setErrorState(pendingError.current);
     pendingError.current = null;
   }, [editor.steps]);
   const demo = editor.demo!;
@@ -325,9 +329,10 @@ export function PublishButton({
   return (
     <>
       <FullPageDialog
+        editor={editor}
         step={pageOf === null ? null : (editor.steps[pageOf] ?? null)}
         n={(pageOf ?? 0) + 1}
-        urls={editor.imageUrls}
+        readOnly={false}
         onClose={() => setPageOf(null)}
       />
       <GdprDialog

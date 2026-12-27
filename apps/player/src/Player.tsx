@@ -2230,15 +2230,17 @@ function ImageStep({
         )}
         {scroll && fp && playing && (
           <div class="p-scroll" aria-hidden="true">
-            <img
-              src={fp.url}
-              alt=""
-              draggable={false}
+            <div
+              class="p-scroll__page"
               style={{
                 transform: `translateY(${scrollOffset(fp, phase === 'go' ? scroll.to : scroll.from)})`,
                 transitionDuration: `${anim?.type === 'scroll' ? anim.duration : 1.2}s`,
               }}
-            />
+            >
+              <img src={fp.url} alt="" draggable={false} />
+              {/* Aperçu avant publication : une démo publiée a ses masques dans l'image */}
+              {fp.masks && <Masks url={fp.url!} masks={fp.masks} ratio={fp.width / fp.height} />}
+            </div>
           </div>
         )}
         {typed !== null && anim?.type === 'typing' && anim.field && (

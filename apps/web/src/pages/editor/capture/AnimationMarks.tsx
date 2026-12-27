@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Keyboard } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { TYPING_MS, scrollOffset, scrollPlan } from '@flowdsiml/player-core';
+import { pageMasks } from '../../../lib/publishMasks';
+import { MaskPreview } from '../MaskPreview';
 import { asStepOptions, type StepRow } from '../types';
 import { intlLocale } from '@flowdsiml/core';
 
@@ -24,6 +26,7 @@ export function AnimationMarks({
   const anim = opts.animation;
   const text = anim?.type === 'typing' ? varText(anim.text) : '';
   const fp = opts.fullPage;
+  const masks = pageMasks(step.blurs, fp) ?? [];
   const [play, setPlay] = useState(0);
   const [chars, setChars] = useState<number | null>(null);
   const [go, setGo] = useState<boolean | null>(null);
@@ -102,15 +105,16 @@ export function AnimationMarks({
     <>
       {go !== null && src && (
         <div className="cap-scroll" aria-hidden="true">
-          <img
-            src={src}
-            alt=""
-            draggable={false}
+          <div
+            className="cap-scroll__page"
             style={{
               transform: `translateY(${scrollOffset(fp, go ? plan.to : plan.from)})`,
               transitionDuration: go ? `${anim.duration}s` : '0s',
             }}
-          />
+          >
+            <img src={src} alt="" draggable={false} />
+            {masks.length > 0 && <MaskPreview url={src} masks={masks} />}
+          </div>
         </div>
       )}
       {/* Indicateur de défilement à droite : page entière, départ et position d'arrivée */}

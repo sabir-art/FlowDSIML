@@ -89,7 +89,7 @@ const focus = (p) =>
     await avis.waitFor();
     ok(
       plat(await avis.innerText()) ===
-        'Toute la page sera visible pendant le défilement, pas seulement l’écran capturé : vérifiez-la. Voir la page entière',
+        'Toute la page sera visible pendant le défilement, pas seulement l’écran capturé : vérifiez-la et masquez ce qui doit l’être. Voir et masquer la page entière',
       `avertissement (${plat(await avis.innerText())})`,
     );
     ok(
@@ -98,7 +98,7 @@ const focus = (p) =>
     );
     await axe(p, '.cap-anim', 'panneau');
     await photo(p, 'defilement-avis');
-    await avis.getByRole('button', { name: 'Voir la page entière' }).click();
+    await avis.getByRole('button', { name: 'Voir et masquer la page entière' }).click();
     const f = p.getByRole('dialog', { name: 'Page entière' });
     await f.waitFor();
     await f.locator('img').evaluate((el) => el.decode().catch(() => null));
@@ -131,7 +131,12 @@ const focus = (p) =>
     const zone = f.getByRole('region', { name: 'Page entière de l’étape 1' });
     await zone.focus();
     await p.keyboard.press('End');
-    ok(await jusqua(() => zone.evaluate((el) => el.scrollTop > 0)), 'page entière : défile au clavier');
+    ok(
+      await jusqua(() =>
+        zone.evaluate((el) => el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 2),
+      ),
+      'page entière : défile au clavier',
+    );
     await axe(p, '.fd-modal[open]', 'fenêtre « Page entière »');
     await photo(p, 'defilement-page');
     await f.getByRole('button', { name: 'Fermer' }).last().click();
