@@ -5195,3 +5195,27 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   « Annuler la copie de cette page » ; échec : « Réessayez, ou terminez et relancez en mode Captures d'écran. » ;
   pas de phrase d'aide dans la barre ; texte des fichiers de code non gardés donné par l'UX ; « Bulle à placer »
   reporté à la 0.4.30 avec le dev principal.
+
+## Extension 0.4.30 : « Bulle à placer », côté extension (27/12, spec UX `bulle-a-placer-0430.md` §1 et §2)
+
+- **À ne pas transmettre avant que la partie app soit en ligne** (dev principal) : l'app actuelle ignore le marqueur
+  et montrerait la bulle pointée au milieu de l'écran.
+- Marqueur accordé avec le dev principal : `steps.options.anchor = "missing"` et `steps.options.anchorWhy`
+  (`covered`, `hidden`, `offscreen`) ; la ligne `hotspots` est créée quand même (titre, texte), à la position neutre
+  0.5 / 0.5 / 0.02 / 0.02, sans sélecteur en page interactive. Tout est dans `lib/anchor.ts`.
+- Décidé seul, sur « quand la cible est-elle cachée » :
+  - on regarde l'endroit que la bulle désignerait. En captures d'écran, quand l'élément cliqué est trop petit ou
+    trop grand, la bulle désigne déjà le point du clic (visible par définition) : pas de marqueur dans ce cas ;
+  - « hors de la partie copiée » vaut aussi pour le cadre gardé (zone ou élément) : il se change à la
+    vérification, la raison est donc calculée à la vérification et à l'envoi ; avant, une bulle hors du cadre
+    était envoyée à sa position dans la fenêtre entière ;
+  - en page interactive, la bulle est posée sur la dernière page copiée : « couverte » vaut aussi quand un voile
+    présent à la copie a disparu depuis sans nouvelle copie (fenêtre fermée au clavier) ;
+  - l'interface de l'extension ne compte pas comme un élément qui couvre ; les clics faits dans un cadre du même
+    site ne sont pas examinés ; une saisie dans un champ non plus.
+- À savoir : un bouton transparent posé sur un faux bouton visible (import de fichier habillé) est « invisible » au
+  sens de la spec (`opacity` à 0) : son étape aura une bulle à placer.
+- Sandbox : pas de bulle, donc pas de marqueur. Vérification « page interactive » : les pages y sont des lignes,
+  pas des vignettes ; la page concernée porte l'état « Bulle à placer » (sans l'icône `map-pin-off`), et la ligne
+  d'information est sous le bilan. À confirmer par l'UX.
+- Tests : `lib/anchor.test.ts`, `e2e/bulle-a-placer.e2e.cjs` (part 2), `e2e/html-bulle-a-placer.e2e.cjs` (part 3).

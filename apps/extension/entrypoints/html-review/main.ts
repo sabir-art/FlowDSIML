@@ -277,6 +277,18 @@ function itemRow(p: PendingHtmlPage, it: HtmlRemovedItem): Row {
   return row;
 }
 
+/**
+ * 0.4.30 (spec bulle-a-placer-0430 §2) : en démo guidée, la bulle de cette étape partira sans position (ce qui a été
+ * cliqué était caché sur la page copiée). Un Sandbox n'a pas de bulle.
+ */
+const toPlace = (p: PendingHtmlPage) => kind === 'guided' && !p.tooBig && !!p.clickSel && !!p.clickAnchor;
+function renderAnchorNote() {
+  const n = active().filter(toPlace).length;
+  const note = $('anchor-note');
+  note.hidden = !n;
+  if (n) note.replaceChildren(icon(Info), plural(s.anchorNote_one, s.anchorNote_other, n));
+}
+
 function pageRow(p: PendingHtmlPage): Row {
   const title = pageTitle(p);
   return {
@@ -287,7 +299,13 @@ function pageRow(p: PendingHtmlPage): Row {
     mono: false,
     source: `${addressOf(p.url)} · ${size(p.bytes)}`,
     // Une page manque juste avant celle-ci (quittée avant la fin de sa copie) : dit ici, sans rien bloquer
-    status: p.tooBig ? s.status.heavy : p.skippedBefore ? s.status.missingBefore : s.status.ready,
+    status: p.tooBig
+      ? s.status.heavy
+      : p.skippedBefore
+        ? s.status.missingBefore
+        : toPlace(p)
+          ? s.status.anchor
+          : s.status.ready,
     tone: p.tooBig || p.skippedBefore ? 'warn' : 'plain',
     why:
       !p.tooBig && p.skippedBefore
@@ -1073,6 +1091,7 @@ function renderAll() {
   $('groups').replaceChildren(...kids);
   renderTechNote();
   renderCodeLeft();
+  renderAnchorNote();
   syncLimit();
   $<HTMLButtonElement>('send').disabled =
     sent || waitingSpace || overLimit || !active().some((p) => !p.tooBig);

@@ -2092,6 +2092,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-attente-longue.e2e.cjs | tee /tmp/e2e-ext-attente-longue.log
           ! grep '^NOT OK' /tmp/e2e-ext-attente-longue.log
+      - name: '0.4.30 : « Bulle à placer », page interactive (cible sous un voile fermé au clavier : bulle sans sélecteur ni position, marqueur à l’envoi)'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-bulle-a-placer.e2e.cjs | tee /tmp/e2e-ext-html-bulle-a-placer.log
+          ! grep '^NOT OK' /tmp/e2e-ext-html-bulle-a-placer.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
@@ -2214,6 +2222,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-fenetre-fermee.e2e.cjs | tee /tmp/e2e-ext-fenetre-fermee.log
           ! grep '^NOT OK' /tmp/e2e-ext-fenetre-fermee.log
+      - name: '0.4.30 : « Bulle à placer », captures d’écran (cible couverte, invisible ou hors de l’écran : étape et texte gardés, marqueur à l’envoi, ligne et pastille à la vérification)'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/bulle-a-placer.e2e.cjs | tee /tmp/e2e-ext-bulle-a-placer.log
+          ! grep '^NOT OK' /tmp/e2e-ext-bulle-a-placer.log
       - name: 'Rédaction automatique (L64 §3 : interrupteur, texte proposé, aucune image envoyée)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:

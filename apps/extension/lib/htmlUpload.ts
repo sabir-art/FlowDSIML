@@ -1,3 +1,4 @@
+import { NEUTRAL_RECT, anchorOptions } from './anchor';
 import { safePageUrl } from './safeUrl';
 import type { Json } from '@flowdsiml/supabase-types';
 import { displayAddress, type HtmlOp } from '@flowdsiml/core';
@@ -247,8 +248,9 @@ export async function sendHtml(
       step_id: stepIds[i]!,
       demo_id: demoId,
       workspace_id: target.workspaceId,
-      sel: p.clickSel.slice(0, 500),
-      ...(p.clickRect ?? { x: 0.5, y: 0.5, w: 0.02, h: 0.02 }),
+      // 0.4.30 (spec bulle-a-placer-0430) : cible cachée sur l'écran copié : le texte de la bulle est gardé, sans
+      // sélecteur (elle se recollerait à l'élément caché) ni position ; l'étape porte le marqueur
+      ...(p.clickAnchor ? NEUTRAL_RECT : { sel: p.clickSel.slice(0, 500), ...(p.clickRect ?? NEUTRAL_RECT) }),
       title: defaultHotspotTitle(p.clickLabel ?? '', 'fr', p.clickTyped, p.clickTypedKind, p.clickKind),
     });
     if (hot.error && !rowExists(hot.error)) throw hot.error;
@@ -332,7 +334,10 @@ export async function sendHtml(
         title: names[i]!.slice(0, 200),
         page_url: safePageUrl(p.url).slice(0, 2000),
         // Lot B (recette UX §3.4) : adresse du cadre préremplie (domaine et chemin), modifiable dans l'éditeur
-        options: { address: displayAddress(p.url) } as NonNullable<Json>,
+        options: {
+          address: displayAddress(p.url),
+          ...(target.kind === 'guided' && p.clickSel ? anchorOptions(p.clickAnchor) : {}),
+        } as NonNullable<Json>,
         html_path: path,
         html_live_path: live?.livePath ?? null,
         html_ops: ops as unknown as NonNullable<Json>,

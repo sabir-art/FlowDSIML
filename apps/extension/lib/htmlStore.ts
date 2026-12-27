@@ -1,3 +1,4 @@
+import type { AnchorWhy } from './anchor';
 import type { ClickKind, RelRect, TypedKind } from './geometry';
 import type { HtmlCapture } from './htmlCapture';
 
@@ -20,6 +21,8 @@ export interface PendingHtmlPage extends HtmlCapture {
   clickTypedKind?: TypedKind;
   /** Lot B : place de l'élément cliqué, position de secours de la bulle d'une démo guidée. */
   clickRect?: RelRect;
+  /** 0.4.30 : la cible du clic était cachée sur l'écran copié : bulle à placer dans l'éditeur (lib/anchor.ts). */
+  clickAnchor?: AnchorWhy;
   /**
    * La page ouverte juste avant celle-ci n'a pas été copiée (quittée avant la fin de sa copie) : son adresse,
    * courte et sans paramètres (`shortAddress`). L'écran de vérification le dit à cette étape.

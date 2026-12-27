@@ -794,6 +794,8 @@ async function onHtmlBar(
         clickTyped: m.typed,
         clickTypedKind: m.typedKind,
         clickRect: m.rect,
+        // 0.4.30 : cible cachée sur l'écran copié (absent : la bulle garde sa position)
+        clickAnchor: m.anchorWhy,
       };
       // Clic fait sur une page qui n'est pas encore copiée (elle charge encore) : il ne se rattache jamais à la
       // dernière page copiée, d'une autre adresse. Il attend la copie de sa page (fd:html-page).

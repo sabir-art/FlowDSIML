@@ -34,10 +34,16 @@ export function toRelRect(r: PxRect, vp: Viewport): RelRect | null {
  * Zone de hotspot pour un clic : la boîte de l'élément si elle est raisonnable,
  * sinon une petite zone centrée sur le point cliqué.
  */
+/** Vrai si la bulle désignera l'élément cliqué lui-même ; sinon elle désigne le point du clic (élément trop petit ou trop grand). */
+export function usableTarget(el: PxRect | null, vp: Viewport): boolean {
+  return (
+    !!el && el.width >= 8 && el.height >= 8 && el.width <= vp.width * 0.6 && el.height <= vp.height * 0.5
+  );
+}
+
 export function hotspotRect(click: { x: number; y: number }, el: PxRect | null, vp: Viewport): RelRect {
   const fallback = 32;
-  const usable =
-    el && el.width >= 8 && el.height >= 8 && el.width <= vp.width * 0.6 && el.height <= vp.height * 0.5;
+  const usable = usableTarget(el, vp);
   const r: PxRect = usable
     ? el!
     : { left: click.x - fallback / 2, top: click.y - fallback / 2, width: fallback, height: fallback };
