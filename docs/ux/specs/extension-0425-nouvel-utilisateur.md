@@ -72,10 +72,27 @@ C'était une erreur de mesure. La barre apparaît 101 à 125 ms après « Démar
 
 **Décision.** Au retour sur l'accueil du popup, un encart de succès s'affiche : « Démo envoyée : Nouvelle démo · Ouvrir dans TutoClick ». Il disparaît à la capture suivante, ou avec sa croix « Fermer ».
 
+### P2-2 — Page ouverte à la première installation (codée par le dev, gardée par le chef dans la 0.4.25)
+
+**Décision UX.** On garde la page Extension de l'app (`#/extension`), et non l'article d'aide. Elle a déjà un état « Extension installée » qui convient mieux :
+- le titre « L’extension est prête » ;
+- les trois étapes ;
+- « Lancer une capture » ;
+- le lien vers l'article.
+
+Conditions :
+- la page s'ouvre **seulement à la première installation**, pas à une mise à jour ;
+- elle affiche l'état « Extension installée » dès l'ouverture, sans passer par « Installer l’extension » ;
+- si la personne n'est pas connectée, elle passe par la connexion puis revient sur cette page ;
+- dans la 0.4.26, la ligne « Page HTML : … » de cette page suivra le nouveau nom, « Page interactive ».
+
+### P2-6 — La webcam dans « Vérifier la vidéo » (codée par le dev, gardée par le chef dans la 0.4.25)
+
+- **Texte,** sous le titre, avec l'icône `webcam` : « Webcam enregistrée : elle s’affichera dans un coin de la vidéo. Vous pourrez la déplacer ou la masquer dans l’éditeur. »
+- **Si la vidéo n'a pas de voix,** les deux lignes se suivent : d'abord la voix, puis la webcam.
+
 ## Plus tard, avec raison
 
-- **P2-2, rien ne s'ouvre après l'installation :** pour la 0.4.26 (décision du chef du 27/12). Retenu : à la première installation seulement, ouvrir la page de l'app « Bien démarrer avec l’extension » de l'aide. On y trouve l'épinglage de l'icône, le choix d'un mode et une première capture d'essai. Si la personne est déjà connectée, on ouvre plutôt la page Démos avec la visite « Première capture ».
-- **P2-6, la webcam absente de « Vérifier la vidéo » :** il faut décider si on la montre dans l'aperçu, ce qui demande la composition des deux flux. Lot à part.
 - **P2-7 et P2-10, le vocabulaire « HTML » et « Sandbox » et la vérification technique :** c'est une décision de produit sur les noms des modes. Je proposerai une spec à part au chef.
 - **P2-9, l'attente de la capture HTML :** c'est une question de performance, à mesurer d'abord. Le message d'attente reste juste.
 - **P2-11, le refus de Chrome en vidéo :** à confirmer d'abord sur un vrai Chrome.
