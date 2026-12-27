@@ -36,3 +36,27 @@ On les corrige. C'est la règle WCAG 2.2 (2.5.8, taille minimale de cible).
 - Captures de l'accueil, de la vue Captures et de la connexion à 400 px, en clair et en sombre. Je les relis à l'œil.
 - Toutes les cibles isolées mesurent au moins 24 px de haut.
 - Une vérification à la main dans un vrai Chrome réglé à 150 %, notée dans `docs/tech/extension-verif.md`.
+
+## Recette de la 0.4.24 — 9189787d8, puis 5838e1076 (27/12)
+
+Test popup-hauteur rejoué en local : 18 contrôles. J'ai produit et relu à l'œil les 58 images à 400 px (29 états, en clair et en sombre), puis l'état du menu à 480 et 600 px.
+
+- **Conforme.**
+  - L'en-tête et le pied restent toujours entiers, sans défilement de la page. « Démarrer… » est dans le pied sur les quatre modes. « Se connecter » est visible sans défiler.
+  - Accueil à 400 px : trois modes, et le quatrième passe sous l'estompage.
+  - Les cibles isolées font au moins 24 px.
+  - À 100 %, rien ne change, hormis l'estompage sur les écrans déjà plus longs que 600 px.
+- **Corrigé en cours de recette (P2).** À 400 px, le menu ⋯ d'un compte à 12 espaces coupait « Se déconnecter ». Corrections :
+  - le menu s'arrête maintenant 8 px avant le bas ;
+  - la liste des espaces défile seule, avec le même estompage ;
+  - les actions restent entières ;
+  - un contrôle a été ajouté au test.
+- **Écarts avec la lettre de la spec, validés.**
+  - La hauteur est calculée d'après le zoom, et non en `100dvh`, qui empêcherait le popup de grandir. Le résultat visible est le même.
+  - Une liste ouverte par-dessus le popup ne compte pas comme un second défilement, mais elle doit tenir dans la fenêtre.
+  - Le repère de défilement est un estompage, et non une ombre, comme dans les autres listes de l'app.
+- **Reste à faire, par le propriétaire.** Une vérification dans un vrai Chrome réglé à 150 %, à la ligne 7.26 de `docs/tech/extension-verif.md`. Ma recette porte sur une simulation de la hauteur.
+
+Les commits suivants, jusqu'à 1a9bd49ea, ne touchent que l'assemblage des morceaux de vidéo, un banc de test et des docs. Le popup est le même, d'après le diff.
+
+**Validé sur 1a9bd49ea :** CI verte (20 réussis, 1 ignoré). Vérifié par l’UX le 27/12 à 2 h 25 UTC. Feu vert donné.
