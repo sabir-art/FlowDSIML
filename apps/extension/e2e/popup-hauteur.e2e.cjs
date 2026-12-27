@@ -1,7 +1,7 @@
 /**
  * Le popup tient dans la hauteur que Chrome lui laisse (spec UX extension-popup-zoom). Avec un zoom de Chrome de
  * 125 % ou 150 %, la page du popup n'a plus que 480 ou 400 px de haut au lieu de 600.
- * Les 29 états du popup (ceux du banc e2e/banc/popup-captures.cjs), en clair et en sombre, à 600, 480 et 400 px :
+ * Les 32 états du popup (ceux du banc e2e/banc/popup-captures.cjs), en clair et en sombre, à 600, 480 et 400 px :
  *  1. l'en-tête et le pied sont entièrement dans la fenêtre ;
  *  2. la page elle-même ne défile pas (seul le milieu défile) ;
  *  3. au plus un élément défile (la liste d'un menu ouvert, qui a son propre défilement, mise à part) ;
@@ -21,7 +21,7 @@ const ok = (c, l) => {
 };
 /** Hauteurs de page : 100 %, 125 % et 150 % de zoom. */
 const HAUTEURS = [600, 480, 400];
-const ETATS = 29;
+const ETATS = 32;
 /** Liste d'un menu ouvert : elle a son propre défilement, par-dessus le milieu. */
 const MENU = /^div#ws-items/;
 

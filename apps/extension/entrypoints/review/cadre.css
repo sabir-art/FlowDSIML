@@ -427,6 +427,10 @@ dialog::backdrop {
   padding: 0;
   font-size: 12px;
 }
+/* 0.4.25 (P3-8) : absente tant qu'aucune zone n'existe */
+.rv-legend[hidden] {
+  display: none;
+}
 .rv-legend li {
   display: inline-flex;
   align-items: center;

@@ -25,6 +25,42 @@
   line-height: 1.25;
   font-weight: 700;
 }
+/* 0.4.25 : pastille neutre « Sans voix » à côté du titre */
+.vr-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.vr-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: var(--fd-radius-full);
+  background: var(--fd-color-surface-sunken);
+  color: var(--fd-color-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.vr-tag svg {
+  width: 14px;
+  height: 14px;
+}
+/* 0.4.25 (P2-6) : « Webcam enregistrée », avec son icône */
+.vr-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.vr-fact svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+}
 /* SPLIT-01 : le lecteur prend le reste, la liste fait 440 px ; une colonne quand la place manque */
 .vsplit {
   display: grid;

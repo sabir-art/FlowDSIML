@@ -46,7 +46,8 @@ export type PopupRequest =
   /** P0 : page d'autorisation, accès accordé (relancer la capture) ou refusé (continuer sans). */
   | { type: 'fd:media-ready' }
   /** Continuer sans le périphérique refusé ou absent (l'autre reste). */
-  | { type: 'fd:media-skip'; mic?: boolean; webcam?: boolean }
+  /** `refused` (0.4.25) : Chrome a refusé le micro ; la vidéo part sans voix, le réglage « Micro » ne change pas. */
+  | { type: 'fd:media-skip'; mic?: boolean; webcam?: boolean; refused?: boolean }
   /** P0 : « Débloquer » du popup : rouvre la page d'autorisation (état bloqué) de la capture attendue. */
   | { type: 'fd:media-unblock' }
   /** r078 : Chrome a accordé l'accès ; le service démarre la capture attendue (une seule fois). */
@@ -60,6 +61,8 @@ export type PopupRequest =
       /** Vidéo : identifiant du flux de l'onglet (tabCapture, obtenu dans la popup). */
       streamId?: string;
       mic?: boolean;
+      /** 0.4.25 : micro voulu mais refusé ou bloqué par Chrome : vidéo sans voix, dite telle quelle. */
+      micRefused?: boolean;
       /** VIDEO-ZOOM-01 §2 : son de l'onglet (activé par défaut). */
       tabAudio?: boolean;
       webcam?: boolean;

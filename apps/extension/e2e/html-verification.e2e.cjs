@@ -57,6 +57,10 @@ const MOCK = 'http://localhost:54400';
   await page.goto(`${MOCK}/verif`);
   const popup = await ctx.newPage();
   await popup.goto(`chrome-extension://${extId}/popup.html`);
+  await popup
+    .locator('#login-other:visible')
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
   await popup.fill('#email', 'a@b.c');
   await popup.fill('#password', 'x');
   await popup.click('button[form=login]');
@@ -534,12 +538,26 @@ const MOCK = 'http://localhost:54400';
   );
 
   // ----- Envoi : donnée rétablie, lien réactivé, lien refusé par le serveur -----
-  // r082 : dès le clic (même tâche, donc bien avant 100 ms), « Préparation… » avec un indicateur, même largeur
+  // r082 : dès le clic (même tâche, donc bien avant 100 ms), « Préparation… » avec un indicateur.
+  // 0.4.25 (spec extension-0425-nouvel-utilisateur, P2-8) : un seul texte, dans le bouton ; sa largeur est fixe,
+  // celle du texte le plus long, et il n'est jamais coupé ; la zone lue n'annonce que les étapes
   const sendNow = await v.evaluate(() => {
     const b = document.getElementById('send');
     const p = document.getElementById('progress');
-    window.__progress = [];
-    new MutationObserver(() => window.__progress.push(p.textContent)).observe(p, {
+    // Chaque texte du bouton, avec sa largeur et s'il tient en entier ; chaque annonce de la zone lue
+    window.__send = [];
+    window.__live = [];
+    const noter = () => {
+      const t = b.textContent;
+      if (window.__send.at(-1)?.t !== t)
+        window.__send.push({
+          t,
+          w: b.getBoundingClientRect().width,
+          entier: b.scrollWidth <= b.clientWidth + 1,
+        });
+    };
+    new MutationObserver(noter).observe(b, { childList: true, characterData: true, subtree: true });
+    new MutationObserver(() => window.__live.push(p.textContent)).observe(p, {
       childList: true,
       characterData: true,
       subtree: true,
@@ -553,8 +571,11 @@ const MOCK = 'http://localhost:54400';
       spin: !!b.querySelector('.send-spin svg'),
       busy: b.getAttribute('aria-busy'),
       dis: b.getAttribute('aria-disabled'),
-      sameWidth: Math.abs(b.getBoundingClientRect().width - w) < 1,
-      progress: p.textContent,
+      notSmaller: b.getBoundingClientRect().width >= w - 1,
+      whole: b.scrollWidth <= b.clientWidth + 1,
+      live: p.textContent,
+      liveVisible: p.getBoundingClientRect().width > 2,
+      liveRole: `${p.getAttribute('role')}/${p.getAttribute('aria-live')}`,
       del: document.getElementById('delete').disabled,
     };
   });
@@ -564,10 +585,13 @@ const MOCK = 'http://localhost:54400';
       sendNow.spin &&
       sendNow.busy === 'true' &&
       sendNow.dis === 'true' &&
-      sendNow.sameWidth &&
-      sendNow.progress === 'Préparation de l’envoi…' &&
+      sendNow.notSmaller &&
+      sendNow.whole &&
+      sendNow.live === 'Préparation' &&
+      !sendNow.liveVisible &&
+      sendNow.liveRole === 'status/polite' &&
       sendNow.del,
-    `r082 : « Préparation… » dès le clic, « Préparation de l’envoi… », « Supprimer la capture » indisponible (${JSON.stringify(sendNow)})`,
+    `r082, 0.4.25 : « Préparation… » dès le clic, entier dans son bouton, aucun texte à côté, « Supprimer la capture » indisponible (${JSON.stringify(sendNow)})`,
   );
   const srv = v.locator('#srv');
   await srv.waitFor();
@@ -588,10 +612,24 @@ const MOCK = 'http://localhost:54400';
   );
   await shot(v, 'verification-envoye');
   {
-    const seen = await v.evaluate(() => window.__progress);
+    const { vus, annonces } = await v.evaluate(() => ({ vus: window.__send, annonces: window.__live }));
+    const envois = vus.filter((x) => /^Envoi \d+ sur \d+…$/.test(x.t));
+    const total = Number(envois[0]?.t.match(/sur (\d+)/)?.[1] ?? 0);
+    const largeurs = [
+      ...new Set(vus.filter((x) => /^(Préparation|Envoi)/.test(x.t)).map((x) => Math.round(x.w))),
+    ];
     ok(
-      seen.some((t) => /^Envoi… \d+ sur \d+$/.test(t)),
-      `r082 : dès le premier fichier, « Envoi… n sur N » (${[...new Set(seen)].join(' | ')})`,
+      envois.length > 0 &&
+        envois[0].t === `Envoi 1 sur ${total}…` &&
+        envois.every((x) => x.entier) &&
+        !vus.some((x) => /\b0 sur/.test(x.t)) &&
+        largeurs.length === 1,
+      `0.4.25 : le bouton dit « Envoi 1 sur N… », jamais « 0 sur », jamais coupé, largeur fixe (${vus.map((x) => x.t).join(' | ')} ; largeurs ${largeurs.join(', ')})`,
+    );
+    const etapes = annonces.filter((t, i) => t && t !== annonces[i - 1]);
+    ok(
+      etapes.join(' > ').startsWith('Préparation > Envoi des pages') && !etapes.some((t) => /\d/.test(t)),
+      `0.4.25 : la zone lue annonce les étapes, pas les chiffres (${etapes.join(' > ')})`,
     );
   }
   const log = await getLog();

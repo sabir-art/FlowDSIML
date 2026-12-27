@@ -79,36 +79,97 @@ const CODE = 'code-fictif-0123456789abcdef0123456789';
 
   // 1. Le bouton ouvre la page de l'app, le popup attend
   const bouton = popup.locator('#connect-app');
-  const ecran = await popup.evaluate(() => {
+  // 0.4.25 (spec extension-0425-nouvel-utilisateur, P2-3) : le bouton de l'app est le seul bouton principal ; le
+  // formulaire est replié derrière « Utiliser une autre adresse e‑mail »
+  const replie = await popup.evaluate(() => {
     const b = document.getElementById('connect-app');
-    const sep = document.getElementById('connect-sep');
-    const mail = document.getElementById('email');
+    const haut = (id) => document.getElementById(id).getBoundingClientRect().height;
     return {
       texte: b.textContent.trim(),
       principal: b.classList.contains('btn-primary'),
       large:
         Math.round(b.getBoundingClientRect().width) ===
         Math.round(b.parentElement.getBoundingClientRect().width),
+      lien: document.getElementById('login-other').textContent.trim(),
+      lienVu: haut('login-other') > 0,
+      champs: haut('email') + haut('password'),
+      sep: haut('connect-sep'),
+      envoyer: haut('foot-login'),
+    };
+  });
+  ok(
+    replie.texte === 'Se connecter avec TutoClick' &&
+      replie.principal &&
+      replie.large &&
+      replie.lien === 'Utiliser une autre adresse e\u2011mail' &&
+      replie.lienVu &&
+      replie.champs === 0 &&
+      replie.sep === 0 &&
+      replie.envoyer === 0,
+    `popup : bouton principal seul, pleine largeur ; formulaire replié derrière « Utiliser une autre adresse e‑mail » (${JSON.stringify(replie)})`,
+  );
+  await popup.click('#login-other');
+  const ecran = await popup.evaluate(() => {
+    const b = document.getElementById('connect-app');
+    const sep = document.getElementById('connect-sep');
+    const mail = document.getElementById('email');
+    return {
       ordre:
         b.getBoundingClientRect().bottom <= sep.getBoundingClientRect().top &&
         sep.getBoundingClientRect().bottom <= mail.getBoundingClientRect().top,
       sep: sep.textContent.trim(),
+      lien: document.getElementById('login-other').getBoundingClientRect().height,
+      focus: document.activeElement?.id,
+      envoyer: document.getElementById('foot-login').getBoundingClientRect().height > 0,
       google: document.getElementById('google-hint').getBoundingClientRect().height,
       oubli: document.getElementById('forgot-link').getBoundingClientRect().height > 0,
     };
   });
   ok(
-    ecran.texte === 'Se connecter avec TutoClick' &&
-      ecran.principal &&
-      ecran.large &&
-      ecran.ordre &&
-      ecran.sep === 'ou avec votre e-mail',
-    `popup : bouton principal en tête, pleine largeur, puis « ou avec votre e-mail » et le formulaire (${JSON.stringify(ecran)})`,
+    ecran.ordre &&
+      ecran.sep === 'ou avec votre e-mail' &&
+      ecran.lien === 0 &&
+      ecran.focus === 'email' &&
+      ecran.envoyer,
+    `formulaire déplié : bouton de l’app, « ou avec votre e-mail », les champs, focus sur l’e-mail (${JSON.stringify(ecran)})`,
   );
   ok(
     ecran.google === 0 && ecran.oubli,
     'la ligne « Inscrit avec Google ? » est retirée, « Mot de passe oublié ? » reste',
   );
+  // Erreurs sous le champ, reliées à lui
+  const erreur = async (champ) =>
+    popup.evaluate((id) => {
+      const i = document.getElementById(id);
+      const e = document.getElementById(`${id}-err`);
+      return {
+        texte: e.hidden ? '' : e.textContent.trim(),
+        invalide: i.getAttribute('aria-invalid'),
+        decrit: i.getAttribute('aria-describedby'),
+        focus: document.activeElement?.id,
+        bandeau: !document.getElementById('error').hidden,
+      };
+    }, champ);
+  await popup.click('button[form=login]');
+  const e1 = await erreur('email');
+  await popup.fill('#email', 'camille@');
+  const efface = await erreur('email');
+  await popup.click('button[form=login]');
+  const e2 = await erreur('email');
+  await popup.fill('#email', 'camille@acme.example');
+  await popup.click('button[form=login]');
+  const e3 = await erreur('password');
+  const conforme = (e, texte, id) =>
+    e.texte === texte && e.invalide === 'true' && e.decrit === `${id}-err` && e.focus === id && !e.bandeau;
+  ok(
+    conforme(e1, 'Saisissez votre adresse e\u2011mail.', 'email') &&
+      efface.texte === '' &&
+      efface.invalide === null &&
+      conforme(e2, 'Cette adresse e\u2011mail est incomplète.', 'email') &&
+      conforme(e3, 'Saisissez votre mot de passe.', 'password'),
+    `erreurs sous le champ (vide, incomplète, mot de passe vide), aria-invalid et aria-describedby, effacées à la saisie (${JSON.stringify([e1, e2, e3])})`,
+  );
+  await popup.fill('#email', '');
   // EXT-044-01 : un seul bouton principal plein dans la vue de connexion. Avec « Se connecter avec TutoClick »,
   // le « Se connecter » du formulaire passe en secondaire (contour) : même libellé, même place, Entrée l'envoie
   const boutons = await popup.evaluate(() => {
@@ -312,6 +373,10 @@ const CODE = 'code-fictif-0123456789abcdef0123456789';
   );
 
   // 8b. Session fermée ailleurs (déconnexion dans l'app) : le popup le dit
+  await popup
+    .locator('#login-other:visible')
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
   await popup.fill('#email', 'camille@acme.example');
   await popup.fill('#password', 'x');
   await popup.click('button[form=login]');
@@ -339,8 +404,8 @@ const CODE = 'code-fictif-0123456789abcdef0123456789';
     tonFerme.classes === 'err--info' &&
       tonFerme.role === 'status' &&
       /info/.test(tonFerme.icone) &&
-      tonFerme.focus === 'email',
-    `session fermée : bandeau Information (neutre, icône info), role=status, focus sur le premier champ (${JSON.stringify(tonFerme)})`,
+      tonFerme.focus === 'connect-app',
+    `session fermée : bandeau Information (neutre, icône info), role=status, focus sur la première commande (${JSON.stringify(tonFerme)})`,
   );
   await popup.reload();
   await popup.waitForSelector('#login:not([hidden])');
@@ -348,6 +413,10 @@ const CODE = 'code-fictif-0123456789abcdef0123456789';
   ok(await popup.locator('#error').isHidden(), 'le message n’est dit qu’une fois');
   // Réseau coupé au contrôle de la session : personne n'est déconnecté
   await popup.unroute('**/auth/v1/user**');
+  await popup
+    .locator('#login-other:visible')
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
   await popup.fill('#email', 'camille@acme.example');
   await popup.fill('#password', 'x');
   await popup.click('button[form=login]');

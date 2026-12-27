@@ -26,6 +26,7 @@ import {
   LogIn,
   LogOut,
   Mic,
+  MicOff,
   Monitor,
   Pause,
   Play,
@@ -38,6 +39,7 @@ import {
   Trash2,
   TriangleAlert,
   Webcam,
+  X,
   createIcons,
 } from 'lucide';
 
@@ -70,6 +72,7 @@ export const ICONS = {
   LogIn,
   LogOut,
   Mic,
+  MicOff,
   Monitor,
   Pause,
   Play,
@@ -82,6 +85,7 @@ export const ICONS = {
   Trash2,
   TriangleAlert,
   Webcam,
+  X,
 };
 
 // ===== Accès aux éléments, adresse de l'app, message au service =====

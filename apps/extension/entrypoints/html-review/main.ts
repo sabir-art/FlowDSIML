@@ -1,5 +1,6 @@
 import { ownsCaptures } from '@/lib/unsent';
 import { markSending, markSent, markStopped } from '@/lib/liveFlow';
+import { noteSent } from '@/lib/lastSent';
 import '@flowdsiml/ui/tokens.css';
 import '@/lib/fonts.css';
 import '@flowdsiml/ui/modal.css';
@@ -1490,18 +1491,33 @@ async function main() {
   renderAll();
 
   /**
-   * r082 (spec ext-038-retours) : dès le clic, « Préparation… » avec un indicateur, même largeur, et « Préparation
-   * de l'envoi… » à sa gauche ; « Supprimer la capture » indisponible. Dès le premier fichier : « Envoi… 2 sur 8 ».
+   * r082 (spec ext-038-retours) : dès le clic, « Préparation… » avec un indicateur ; « Supprimer la capture »
+   * indisponible.
+   * 0.4.25 (spec extension-0425-nouvel-utilisateur, P2-8) : un seul texte, dans le bouton, « Préparation… » puis
+   * « Envoi 1 sur 3… » (le compte commence à 1). La largeur du bouton est celle de son texte le plus long : il ne
+   * change pas de taille et n'est jamais coupé. La zone `#progress` (lue, pas affichée) annonce les seuls
+   * changements d'étape.
    */
   let label: Node[] = [];
-  function busy(on: boolean) {
+  const spin = (text: string) =>
+    send.replaceChildren(h('span', { class: 'send-spin' }, icon(LoaderCircle)), text);
+  const live = (text: string) => {
+    if ($('progress').textContent !== text) $('progress').textContent = text;
+  };
+  function busy(on: boolean, total = 0) {
     if (on) {
       label = [...send.childNodes];
-      send.style.width = `${send.getBoundingClientRect().width}px`;
-      send.replaceChildren(h('span', { class: 'send-spin' }, icon(LoaderCircle)), s.preparing);
+      // Largeur du texte le plus long de l'envoi, mesurée avant d'afficher le premier
+      let widest = send.getBoundingClientRect().width;
+      for (const text of [s.preparing, fmt(s.sendingN, { n: total, total })]) {
+        spin(text);
+        widest = Math.max(widest, send.getBoundingClientRect().width);
+      }
+      send.style.width = `${Math.ceil(widest)}px`;
+      spin(s.preparing);
       send.setAttribute('aria-busy', 'true');
       send.setAttribute('aria-disabled', 'true');
-      $('progress').textContent = s.preparingSend;
+      live(s.livePreparing);
     } else {
       send.replaceChildren(...label);
       send.style.width = '';
@@ -1520,7 +1536,7 @@ async function main() {
     }
     const batch = toSend();
     if (!batch.length) return alertMsg(s.noPageLeft);
-    busy(true);
+    busy(true, batch.length);
     hideToast();
     alertMsg(null);
     stopBack();
@@ -1538,11 +1554,14 @@ async function main() {
           demoId: target.demoId ?? null,
           skipped: kind === 'sandbox' || target.appendTo ? skippedPages() : undefined,
         },
+        // `done` pages arrivées (0 : la préparation est finie) : la suivante est en cours d'envoi
         (done) => {
-          $('progress').textContent = fmt(s.sending, { done, total: batch.length });
+          spin(fmt(s.sendingN, { n: Math.min(done + 1, batch.length), total: batch.length }));
+          live(s.liveSending);
         },
       );
       await markSent(demoId);
+      await noteSent(demoId, title.value.trim() || (target.title ?? ''));
       await htmlStore.clear();
       await browser.storage.local.remove(['fd.htmlReview', 'fd.attach']);
       // L60 §3 : « ready » : toast « Démo prête » et étapes « Nouvelle » dans l'éditeur (nouvelle démo)
@@ -1566,7 +1585,7 @@ async function main() {
         }
       }
       if (!dropped.length) {
-        $('progress').textContent = s.sent;
+        live(s.liveSent);
         if (back) {
           if (back.windowId !== undefined)
             await browser.windows.update(back.windowId, { focused: true }).catch(() => undefined);

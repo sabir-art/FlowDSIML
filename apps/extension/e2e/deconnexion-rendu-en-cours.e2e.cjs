@@ -34,6 +34,10 @@ const ok = (c, l) => {
 
   const connecter = async () => {
     await popup.waitForSelector('#login:not([hidden])');
+    await popup
+      .locator('#login-other:visible')
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
     await popup.fill('#email', 'a@b.c');
     await popup.fill('#password', 'x');
     await popup.click('button[form=login]');

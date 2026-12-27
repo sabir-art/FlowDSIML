@@ -10,6 +10,7 @@ import { workspace } from './espaces';
 import { appendDemo, destKind, fillOf, folderId } from './destination';
 import { currentNeed, permView, setNeed, sizeKey } from './autorisations';
 import { render } from './accueil';
+import { micBlocked } from './micro';
 
 /** Démarrage d'une capture depuis le popup : avertissement HTML, autorisations, message au service, attente. */
 
@@ -86,7 +87,9 @@ export async function startRequest(
     tabId: tab.id,
     mode: m,
     streamId,
-    mic: m === 'video' && mic.checked,
+    // Micro bloqué par Chrome : la vidéo part sans voix (dit au-dessus du bouton), sans page d'autorisation
+    mic: m === 'video' && mic.checked && !micBlocked(),
+    micRefused: m === 'video' && mic.checked && micBlocked(),
     tabAudio: m === 'video' && tabAudio.checked,
     webcam: m === 'video' && webcam.checked,
     liveMask: m === 'video' && liveMask.checked,

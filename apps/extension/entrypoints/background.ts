@@ -32,6 +32,7 @@ import {
   type Series,
 } from '@/lib/linkedSeries';
 import { defineBackground } from 'wxt/utils/define-background';
+import { clearSent } from '@/lib/lastSent';
 import { browser, type Browser } from 'wxt/browser';
 import { supabase } from '@/lib/supabase';
 import { pending } from '@/lib/pending';
@@ -45,7 +46,15 @@ import type {
 import { htmlStore } from '@/lib/htmlStore';
 import { elapsed } from '@/lib/video';
 import { videoStore } from '@/lib/videoStore';
-import { APP_URL, DEBUGGER, LIVE_CHUNKS, LIVE_EMBEDS, LIVE_FRAMES } from '@/lib/config';
+import {
+  APP_URL,
+  DEBUGGER,
+  LIVE_CHUNKS,
+  LIVE_EMBEDS,
+  LIVE_FRAMES,
+  WELCOME_ON_INSTALL,
+  WELCOME_URL,
+} from '@/lib/config';
 import { liveRecorder } from '@/lib/liveRecorder';
 import { asFrameMode } from '@/lib/frame';
 import { strings } from '@/lib/i18n';
@@ -230,7 +239,7 @@ const FAKE_TAB_STREAM = 'fd-e2e-faux-flux';
  * Chrome : le service y a droit tant que l'extension a été ouverte sur cet onglet).
  */
 async function resumeMedia(
-  drop: { mic?: boolean; webcam?: boolean } | null,
+  drop: { mic?: boolean; webcam?: boolean; refused?: boolean } | null,
   pageTab?: number,
 ): Promise<{ ok: boolean; error?: string }> {
   const req = (await browser.storage.local.get(PENDING_MEDIA_KEY))[PENDING_MEDIA_KEY] as
@@ -249,9 +258,16 @@ async function resumeMedia(
     // « Continuer sans… » : seulement le périphérique refusé ou absent ; le popup le dit ensuite
     const mic = !!req.mic && !drop?.mic;
     const webcam = !!req.webcam && !drop?.webcam;
-    if (drop?.mic) await browser.storage.local.set({ 'fd.mic': false });
+    // Refus de Chrome (0.4.25) : le réglage reste celui de la personne ; « Continuer sans… » : il est coupé
+    if (drop?.mic && !drop.refused) await browser.storage.local.set({ 'fd.mic': false });
     if (drop?.webcam) await browser.storage.local.set({ 'fd.webcam': false });
-    const st = await start({ ...req, streamId, mic, webcam });
+    const st = await start({
+      ...req,
+      streamId,
+      mic,
+      webcam,
+      micRefused: req.micRefused || (!!req.mic && !!drop?.mic && !!drop.refused),
+    });
     if (!st.recording) return { ok: false, error: st.lastError ?? 'NOT_STARTED' };
   } catch (e) {
     return { ok: false, error: (e as Error).message ?? 'STREAM' };
@@ -295,6 +311,8 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
   await Promise.all([clearPlan(), clearHtmlPlan(), clearVideoPlan()]);
   // r013 : l'état « envoyé » de la capture précédente ne vaut plus dès qu'une autre commence
   await browser.storage.session.remove('fd.sendState');
+  // 0.4.25 (P3-7) : l'encart « Démo envoyée » du popup disparaît à la capture suivante
+  await clearSent();
   await pending.clear();
   const mode = req.mode ?? 'clicks';
   // EXT-02 §5 : la capture part du cadre par défaut de la personne (Réglages de l'extension), sans zone
@@ -323,6 +341,9 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
     // de l'extension s'ouvre dans un onglet et relancera la capture ; refusé : message clair
     if (req.mic || req.webcam) {
       const st = (await browser.runtime.sendMessage({ type: 'fd:media-state' })) as MediaStates;
+      // 0.4.25 (P1-1) : Chrome bloque le micro : la vidéo part sans voix (dit dans le popup, la barre et la
+      // vérification), sans page d'autorisation ; le réglage « Micro » de la personne ne change pas
+      if (req.mic && st.mic === 'denied') req = { ...req, mic: false, micRefused: true };
       const plan = accessPlan({ mic: !!req.mic, webcam: !!req.webcam }, st);
       if (plan.action !== 'start') {
         // Le flux de l'onglet expire vite : il est redemandé à la relance (sauf le faux flux des e2e)
@@ -385,7 +406,7 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
       pausedAt: Date.now(),
       pausedMs: 0,
       countdown: true,
-      micDenied: !!r?.micDenied,
+      micDenied: !!r?.micDenied || !!req.micRefused,
       camDenied: !!req.webcam && !!r?.camDenied,
       micOn: !!req.mic && !r?.micDenied,
       micMuted: false,
@@ -1067,27 +1088,18 @@ async function stop(): Promise<RecordingStatus> {
     return setState({ ...EMPTY });
   }
   await releaseTabs(state);
-  // L60 §3 : sans donnée repérée, pas d'écran de vérification : la barre de l'onglet capturé devient le
-  // panneau d'envoi et l'envoi part tout de suite (onglet de vérification ouvert en arrière-plan)
+  // 0.4.25 (spec extension-0425-nouvel-utilisateur, P2-1) : rien ne part sans un clic. Même sans donnée repérée,
+  // la vérification s'ouvre au premier plan et attend « Envoyer », comme la vidéo et le HTML
   const caps = state.workspaceId ? await pending.all() : [];
-  const clean = caps.length > 0 && caps.every((c) => !c.zones.some((z) => !z.manual));
-  const sendTab = clean && !state.addTo && state.tabId !== null ? state.tabId : null;
   for (const t of state.tabs ?? [{ id: state.tabId ?? -1 }])
-    if (t.id >= 0 && t.id !== sendTab)
-      await browser.tabs.sendMessage(t.id, { type: 'fd:recorder-stop' }).catch(() => undefined);
-  if (sendTab !== null) {
-    await browser.storage.local.set({ 'fd.autoSend': { tabId: sendTab, at: Date.now() } });
-    await browser.tabs
-      .sendMessage(sendTab, { type: 'fd:send-progress', done: 0, total: caps.length })
-      .catch(() => undefined);
-  }
+    if (t.id >= 0) await browser.tabs.sendMessage(t.id, { type: 'fd:recorder-stop' }).catch(() => undefined);
   if (state.workspaceId && caps.length > 0) {
     await browser.storage.local.set({ 'fd.review': clicksTarget(state) });
     if (state.addTo) {
       const t = await addTarget();
       if (t && t.demoId === state.addTo.demoId) await saveTarget({ ...t, state: 'review' });
     }
-    await browser.tabs.create({ url: browser.runtime.getURL('/review.html'), active: sendTab === null });
+    await browser.tabs.create({ url: browser.runtime.getURL('/review.html') });
   } else if (state.addTo) await browser.storage.local.remove(ADD_KEY);
   return setState({ ...EMPTY });
 }
@@ -1122,7 +1134,21 @@ function targetChip(s: { addTo?: RecordingStatus['addTo'] }): string | null {
     : null;
 }
 
+/** La page de bienvenue a déjà été ouverte sur ce profil. */
+const WELCOMED_KEY = 'fd.welcomed';
+
 export default defineBackground(() => {
+  // 0.4.25 : première installation seulement (ni mise à jour ni redémarrage) : la page de l'app qui présente
+  // l'extension s'ouvre, pour que la personne sache quoi faire ensuite. Aucune autorisation de plus.
+  browser.runtime.onInstalled.addListener((d) => {
+    if (d.reason !== 'install' || !WELCOME_ON_INSTALL) return;
+    // Une seule fois par profil : une extension chargée « non empaquetée » est réinstallée à chaque lancement
+    void browser.storage.local.get(WELCOMED_KEY).then((r) => {
+      if (r[WELCOMED_KEY]) return;
+      void browser.storage.local.set({ [WELCOMED_KEY]: true });
+      void browser.tabs.create({ url: WELCOME_URL }).catch(() => undefined);
+    });
+  });
   // F7 : raccourcis (Alt + Maj + P, M, S) de la barre d'enregistrement
   browser.commands?.onCommand.addListener((cmd: string) => {
     void getState().then((s) => {
@@ -1248,7 +1274,8 @@ export default defineBackground(() => {
     // contexte qu'une page web compromise pourrait faire parler (lib/sender.ts)
     if (PAGE_ONLY.has(p.type) && !fromExtensionPage(sender, browser.runtime.id)) return undefined;
     if (p.type === 'fd:media-ready') return resumeMedia(null, sender.tab?.id);
-    if (p.type === 'fd:media-skip') return resumeMedia({ mic: p.mic, webcam: p.webcam }, sender.tab?.id);
+    if (p.type === 'fd:media-skip')
+      return resumeMedia({ mic: p.mic, webcam: p.webcam, refused: p.refused }, sender.tab?.id);
     if (p.type === 'fd:media-unblock') return unblockMedia();
     if (p.type === 'fd:start-pending') return startPending();
     // P0 : micro ou webcam perdu en cours d'enregistrement (autorisation retirée, appareil débranché)

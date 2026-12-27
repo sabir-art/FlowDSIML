@@ -21,22 +21,40 @@ export function createConnectView(opts: {
 }) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   $('connect-app').hidden = !opts.enabled;
-  $('connect-sep').hidden = !opts.enabled;
   // Le bouton règle le cas des comptes créés avec Google : la ligne d'aide n'a plus lieu d'être
   $('google-hint').hidden = opts.enabled;
   // EXT-044-01 : un seul bouton principal plein dans la vue de connexion. Quand le bouton de l'app est là, le
   // « Se connecter » du formulaire passe en secondaire (contour) ; sans lui, il reste le bouton principal.
   document.querySelector('button[form="login"]')?.classList.toggle('btn-primary', !opts.enabled);
 
+  // 0.4.25 (P2-3) : avec le bouton de l'app, il est le seul bouton principal et le formulaire est replié derrière
+  // « Utiliser une autre adresse e‑mail ». Sans lui, le formulaire seul.
+  let expanded = !opts.enabled;
+  let waiting = false;
+  const paintForm = () => {
+    $('login-fields').hidden = !expanded;
+    $('login-other-line').hidden = !opts.enabled || expanded;
+    $('connect-sep').hidden = !opts.enabled || !expanded;
+    $('foot-login').hidden = waiting || !expanded;
+  };
   const wait = (on: boolean) => {
+    waiting = on;
     $('connect-wait').hidden = !on;
     $('login').hidden = on;
-    $('foot-login').hidden = on;
+    paintForm();
   };
+  $('login-other').addEventListener('click', () => {
+    expanded = true;
+    paintForm();
+    $('email').focus();
+  });
 
   /** À appeler quand le popup montre la connexion : attente en cours, expirée, ou formulaire. */
-  async function sync() {
+  async function sync(fresh = false) {
     clearTimeout(timer);
+    // L'écran de connexion vient de s'afficher : le formulaire repart replié
+    if (fresh) expanded = !opts.enabled;
+    paintForm();
     if (!opts.enabled) return;
     const s = await connectState();
     wait(s.state === 'waiting');
