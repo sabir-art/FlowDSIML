@@ -221,7 +221,7 @@ jobs:
       - name: Fichiers diffusés à régénérer après une republication, clair et sombre
         if: ${{ !cancelled() && matrix.shard == 11 }}
         run: cd apps/web && node e2e/fichiers-a-regenerer.e2e.cjs && THEME=dark node e2e/fichiers-a-regenerer.e2e.cjs
-      - name: Coupes d’une vidéo, aide dans le panneau et ligne de la fenêtre Publier, clair et sombre
+      - name: Coupes d’une vidéo, retirées du fichier publié et montrées dans l’éditeur, clair et sombre
         if: ${{ !cancelled() && matrix.shard == 11 }}
         run: cd apps/web && node e2e/coupes-publiees.e2e.cjs && THEME=dark node e2e/coupes-publiees.e2e.cjs
       - name: 'Défilement : page entière à vérifier ; vidéos à vérifier par l’équipe'

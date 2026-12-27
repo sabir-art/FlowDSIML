@@ -276,6 +276,15 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       (await panel.locator('#mk-t').count()) === 1,
     'Aplat : Couleur et Texte',
   );
+  const code = await panel.getByLabel('Couleur hexadécimale').evaluate((el) => {
+    const l = el.closest('.color-row').getBoundingClientRect();
+    const f = el.closest('.field').getBoundingClientRect();
+    return { vu: el.clientWidth, texte: el.scrollWidth, code: el.value, dedans: l.right <= f.right + 1 };
+  });
+  ok(
+    code.texte <= code.vu && code.code.length === 7 && code.dedans,
+    `Aplat : le code de la couleur se lit en entier (${JSON.stringify(code)})`,
+  );
   await axe('aplat');
   ok(
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),

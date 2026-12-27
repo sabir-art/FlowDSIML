@@ -15,6 +15,7 @@ import {
   plainUrl,
   showsFullPage,
 } from './publishMasks';
+import { bakeStepVideo, prepareVideos } from './publishVideos';
 import { redrawCover } from './cover';
 import { plainImage } from './plainImage';
 import { supabase } from './supabase';
@@ -34,10 +35,11 @@ interface PublishResult {
       beforeAfter?: { before: { url: string }; beforeBlurs: Mask[] } | null;
       /** A8 : page HTML ; ses modifications sont appliquées au fichier publié. */
       html?: PublishedHtml | null;
+      video?: { url: string; webcam?: { url: string } | null } | null;
       hotspots?: Array<{ sel?: string | null }>;
     }>;
   };
-  /** F7 / A8 : bucket source (captures par défaut ; videos, copiées sans retouche, ou html). */
+  /** F7 / A8 : bucket source (captures par défaut ; videos, sans leurs coupes, ou html). */
   copies: Array<{
     from: string;
     to: string;
@@ -192,6 +194,7 @@ export async function publishDemo(
   pendingSteps: readonly number[] = [],
 ): Promise<PublishResult> {
   await ensureFrame(demoId);
+  const videos = await prepareVideos(demoId);
   const { data, error } = await supabase.rpc('publish_demo', {
     p_demo: demoId,
     p_ack: pendingSteps.length ? { ...ack, pendingSteps: [...pendingSteps] } : ack,
@@ -268,15 +271,26 @@ export async function publishDemo(
   const html = await htmlEdits(demoId, res.manifest.steps, res.copies);
   // Image publiée sans dessin de notre part : réduite à ses pixels, sous son propre nom (publishMasks.ts)
   const plain = new Set<string>();
-  // La webcam réglée sur « masquée » n'est pas dans le manifeste : son fichier ne part pas
+  // Vidéo sans ses coupes ou réduite à son image et son son : son nom à jour seulement (publishVideos.ts)
+  const renamed = new Map<string, string>();
+  // Webcam « masquée », image d'une pause coupée : absentes du manifeste, leur fichier ne part pas
   const cited = JSON.stringify(res.manifest);
   // Un fichier publié deux fois sous le même nom : le premier compte, comme quand les copies se suivaient
   const seen = new Set<string>();
   const copies = res.copies
     .filter((c) => (c.bucket || !unused.has(c.to)) && !html.held.has(c.to))
-    .filter((c) => c.bucket !== 'videos' || cited.includes(c.to.slice(demoId.length + 1)))
+    .filter(
+      (c) =>
+        (c.bucket !== 'videos' && !/-f-[0-9a-f]{32}\.webp$/.test(c.to)) ||
+        cited.includes(c.to.slice(demoId.length + 1)),
+    )
     .filter((c) => !seen.has(c.to) && !!seen.add(c.to))
     .map((c) => {
+      const video = c.bucket === 'videos' ? videos.nameOf(c.from, c.to) : null;
+      if (video) {
+        renamed.set(c.to.slice(demoId.length + 1), video.slice(demoId.length + 1));
+        return { ...c, key: c.to, names: [video], replaces: c.to };
+      }
       const burn = c.bucket ? undefined : burnByPath.get(c.to);
       const to = burn?.cut ? croppedUrl(c.to) : c.to;
       // Image masquée ou vignette refaite : son nom à jour, en dernier, après le nom d'avant (publishMasks.ts)
@@ -307,7 +321,10 @@ export async function publishDemo(
     // Une page modifiée est toujours réécrite : un onglet resté sur l'ancienne app a pu la déposer sans ses modifications
     const there = !edited && (await exists('published', c.names.at(-1)!));
     if (edited || (!c.bucket && refresh.has(c.key) ? there : !there)) {
-      const dl = await supabase.storage.from(c.bucket ?? 'captures').download(c.from);
+      const dl =
+        c.bucket === 'videos'
+          ? { data: await videos.fileOf(c.from), error: null }
+          : await supabase.storage.from(c.bucket ?? 'captures').download(c.from);
       if (dl.error) throw dl.error;
       // Images ajoutées : lues dans les captures de la démo, dessinées sous les masques
       const layers: BurnLayer[] = [];
@@ -360,6 +377,7 @@ export async function publishDemo(
       .map(bakeStepCrop)
       .map(bakeStepMasks)
       .map((s) => bakeStepPlain(s, plain))
+      .map((s) => bakeStepVideo(s, renamed))
       .map((s) => ({
         ...s,
         blurs: [],

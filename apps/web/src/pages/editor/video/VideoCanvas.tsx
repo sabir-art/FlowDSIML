@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { captionAt, editedDuration, normalizeCuts } from '@flowdsiml/core';
+import { captionAt, editedDuration } from '@flowdsiml/core';
+import { useCutEnds } from './useCutEnds';
 import { uploadFile } from '../api';
 import type { DemoEditor } from '../useDemoEditor';
 import type { StepRow } from '../types';
@@ -60,7 +61,7 @@ export function VideoCanvas({
   // VIDEO-ZOOM-01 §1 : webcam à part, bulle composée sur le canevas (réglages par défaut de la spec)
   const camUrl = step.webcam_path ? editor.imageUrls[step.webcam_path] : undefined;
   const cam = v.webcam ?? { show: true, pos: 'br' as const, size: 'm' as const };
-  const cuts = useMemo(() => normalizeCuts(v.cuts, dur || 1), [v.cuts, dur]);
+  const { ends, played: cuts } = useCutEnds(step, url);
   const [tlSlot, setTlSlot] = useState<HTMLElement | null>(null);
   useEffect(() => setTlSlot(document.getElementById('video-tl-slot')), [step.id]);
   const after = editedDuration(cuts, dur || 1);
@@ -174,6 +175,7 @@ export function VideoCanvas({
       v={v}
       dur={dur}
       cuts={cuts}
+      ends={ends}
       after={after}
       ed={ed}
       hasVideo={!!url}
