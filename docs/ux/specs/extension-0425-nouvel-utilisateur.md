@@ -6,16 +6,23 @@ Règles : textes en français, « e‑mail » avec le trait d'union insécable, 
 
 ## Dans la 0.4.25
 
-### P1-1 — La première vidéo n'a pas de voix
+### P1-1 — La première vidéo n'a pas de voix (décision du chef du 27/12 : micro ALLUMÉ par défaut)
 
-**Constat.** La carte du mode dit « L’onglet filmé, avec votre voix », mais le micro est coupé par défaut. Rien ne le signale.
+**Constat.** La carte du mode dit « L’onglet filmé, avec votre voix », mais le micro était coupé par défaut.
 
-**Décision.** On garde le micro coupé par défaut, parce que Chrome demande une autorisation. Mais on le dit partout.
+**Décision.** Le micro est allumé par défaut. Un nouvel utilisateur attend sa voix, et une autorisation de Chrome est normale pour un outil d'enregistrement.
 
-- **Sous-titre de la carte « Vidéo » :** « L’onglet filmé, avec ou sans votre voix ».
-- **Vue du mode Vidéo :** « Enregistrer ma voix » passe en premier réglage, avant « Taille de l’onglet ».
-- **Pied de la vue, au-dessus du bouton**, quand le micro est coupé : une ligne de 12 px atténuée, avec l'icône `mic-off` : « Micro coupé · Activer ». « Activer » est un bouton-lien qui allume le réglage. La ligne disparaît dès que le micro est allumé.
-- **« Vérifier la vidéo »**, si la vidéo n'a pas de voix : sous le titre, une ligne d'information avec l'icône `mic-off` : « Cette vidéo n’a pas de voix : le micro était coupé. Vous pourrez ajouter une voix off dans l’éditeur. » Ce n'est pas une erreur, et elle ne bloque rien.
+- **Carte « Vidéo » :** le sous-titre reste « L’onglet filmé, avec votre voix ».
+- **Choix mémorisé :** si la personne coupe « Enregistrer ma voix », le réglage reste coupé les fois suivantes, sur ce navigateur. S'il est rallumé, il reste allumé.
+- **Avant la demande de Chrome**, tant que le micro est allumé et que Chrome n'a jamais donné sa réponse : une ligne au-dessus du bouton, en 12 px atténué, avec l'icône `mic`. « Au démarrage, Chrome va vous demander l’accès au micro. Acceptez pour enregistrer votre voix. »
+- **Si Chrome refuse,** ou si le micro est bloqué :
+  - l'enregistrement démarre quand même, sans voix ;
+  - le popup, en capture, affiche une ligne d'information avec l'icône `mic-off` : « Chrome n’a pas donné l’accès au micro : la vidéo est enregistrée sans voix. » ;
+  - au prochain affichage de la vue Vidéo, la ligne du bas devient « Chrome bloque le micro pour TutoClick : la vidéo sera sans voix. ». Le réglage reste tel que la personne l'a choisi.
+- **« Vérifier la vidéo »,** si la vidéo n'a pas de voix, quelle que soit la raison :
+  - une pastille neutre « Sans voix », avec l'icône `mic-off`, à côté du titre ;
+  - sous le titre : « Cette vidéo n’a pas de voix. Vous pourrez ajouter une voix off dans l’éditeur. » ;
+  - rien ne bloque l'envoi.
 
 ### P2-1 et P3-6 — Les captures partent seules
 
@@ -66,7 +73,7 @@ Règles : textes en français, « e‑mail » avec le trait d'union insécable, 
 
 ## Plus tard, avec raison
 
-- **P2-2, rien ne s'ouvre après l'installation :** il faut une page d'accueil de l'extension. C'est une page nouvelle, à faire dans un lot à part, avec sa spec.
+- **P2-2, rien ne s'ouvre après l'installation :** reporté (décision du chef). Ma proposition pour plus tard : à la première installation seulement, ouvrir la page de l'app « Bien démarrer avec l’extension » de l'aide. On y trouve l'épinglage de l'icône, le choix d'un mode et une première capture d'essai. Si la personne est déjà connectée, on ouvre plutôt la page Démos avec la visite « Première capture ».
 - **P2-6, la webcam absente de « Vérifier la vidéo » :** il faut décider si on la montre dans l'aperçu, ce qui demande la composition des deux flux. Lot à part.
 - **P2-7 et P2-10, le vocabulaire « HTML » et « Sandbox » et la vérification technique :** c'est une décision de produit sur les noms des modes. Je proposerai une spec à part au chef.
 - **P2-9, l'attente de la capture HTML :** c'est une question de performance, à mesurer d'abord. Le message d'attente reste juste.
@@ -81,3 +88,25 @@ Règles : textes en français, « e‑mail » avec le trait d'union insécable, 
 - Le démarrage lent : « Démarrage… », puis la ligne à 6 s.
 - L'envoi HTML sur réseau ralenti : un compteur toujours visible, et un bouton jamais coupé.
 - Tout en clair et en sombre, à 100 %, 125 % et 150 %.
+
+## 0.4.26 — Noms et sous-titres des modes (P2-7 et P2-10), proposition
+
+**Décision UX.**
+- Le mode « HTML » est renommé, parce que le mot est du jargon.
+- « Sandbox » garde son nom, puisque c'est aussi une page de l'app. C'est son sous-titre qui explique quand le choisir.
+- Chaque sous-titre dit **quand** choisir le mode, pas comment il marche.
+
+| Mode | Nom | Sous-titre |
+| --- | --- | --- |
+| Captures d'écran | Captures d’écran | Une image à chaque clic. Le plus simple pour un tutoriel pas à pas. |
+| HTML | Page interactive | La vraie page, nette et cliquable. Pour montrer un écran dans le détail. |
+| Vidéo | Vidéo | L’onglet filmé, avec votre voix. Pour une démonstration commentée. |
+| Sandbox | Sandbox | Des pages à explorer librement, sans parcours imposé. Pour faire essayer le logiciel. |
+
+**Vérification d'une page interactive (P2-7).**
+- **Le résumé en trois chiffres reste en tête.** Il est bien compris.
+- **Les détails techniques sont repliés** derrière « Détails techniques », un bouton qui se déplie : scripts rejoués, réponses du site, liens vers d'autres sites. Ils restent consultables.
+- **Le choix « Démo HTML / Sandbox » devient « Page interactive / Sandbox »,** avec une ligne d'aide sous chaque option :
+  - « Page interactive : le visiteur suit vos étapes. » ;
+  - « Sandbox : le visiteur explore librement les pages capturées. ».
+- **Dans l'app,** le badge « HTML » des cartes de démo devient « Page interactive », pour garder le même mot partout. C'est au dev principal, avec le même lot.
