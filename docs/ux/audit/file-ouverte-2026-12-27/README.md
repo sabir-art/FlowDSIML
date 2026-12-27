@@ -47,7 +47,7 @@ Restent ouverts : SEL-M (sélection multiple, à programmer par le chef) et VC-V
 ## Pour l'UX, pas pour le dev
 
 - **VC-V :** vérifier les cadres Vimeo, Loom, OpenStreetMap et Google Maps sur une vraie page Sandbox, à la prochaine recette Sandbox.
-- **SEL-M, sélection de plusieurs étapes dans la liste (plus tard, à prioriser par le chef).** Elle servirait à masquer, supprimer, déplacer et dupliquer plusieurs étapes. Sortie de P2-3 le 27/12 : spec à écrire quand le chef la programme.
+- **SEL-M, sélection de plusieurs étapes dans la liste (plus tard, à prioriser par le chef).** Elle servirait à masquer, supprimer, déplacer et dupliquer plusieurs étapes. Sortie de P2-3 le 27/12. Programmée par le chef après « Page interactive » : spec `specs/sel-m-selection-etapes.md`.
 
 ## Abandonné
 
