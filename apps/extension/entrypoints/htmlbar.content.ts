@@ -268,6 +268,8 @@ export default defineContentScript({
     const liveChunks = (window as unknown as { __fdLiveChunks?: boolean }).__fdLiveChunks === true;
     const liveFrames = (window as unknown as { __fdLiveFrames?: boolean }).__fdLiveFrames === true;
     const liveEmbeds = (window as unknown as { __fdLiveEmbeds?: boolean }).__fdLiveEmbeds === true;
+    // Essais seulement : copie puis enregistrement, l'un après l'autre (ordre d'avant la 0.4.28), pour comparer
+    const liveInTurn = (window as unknown as { __fdLiveInTurn?: boolean }).__fdLiveInTurn === true;
 
     /** Ligne de la carte « Étape n capturée » : ce qui a mené à cette page (r079 : écran changé, saisie). */
     function cardLabel(st: { label?: string; typed?: string; typedKind?: TypedKind }, screen: boolean) {
@@ -336,21 +338,14 @@ export default defineContentScript({
           return got;
         };
         let copied: CopiedFrame[] = [];
-        const c = await captureHtml(asset, {
-          // r081 : capture de l'onglet, pour l'image des vidéos d'un autre site
-          shot: () => send<string | null>({ type: 'fd:html-shot' }),
-          // L20 : cadres du même site que la copie a recopiés (seulement si le service l'a demandé)
-          onFrames: liveFrames ? (f) => (copied = f) : undefined,
-        });
-        if (c.tooBig) {
-          end(() => flash(s.htmlTooBig, true));
-          return undefined;
-        }
         // Enregistrement vivant à côté de la copie, démos guidées comprises (D16) ; sans source lisible, la copie
-        // reste seule
-        if (live) {
-          const picked = liveFrames ? pickFrames(copied, location.href) : [];
-          const raw = await collectLive({
+        // reste seule. `late` : les réponses du site sont relevées à la fin de la copie fixe, comme toujours.
+        let copyDone: () => void = () => undefined;
+        const afterCopy = new Promise<void>((r) => (copyDone = r));
+        const record = async (picked: ReturnType<typeof pickFrames>, late: boolean) => {
+          if (!live) return null;
+          const rec = live;
+          return collectLive({
             marks: picked.flatMap((f) => (f.url && f.src ? [{ id: f.id, src: f.src }] : [])),
             // 0.4.5 : vidéos et cartes admises écrites dans la page (seulement si le service l'a demandé)
             embeds: liveEmbeds,
@@ -359,12 +354,36 @@ export default defineContentScript({
             // Route d'une application à page unique : source du document chargé (D16)
             source: await pageSource(documentUrl()),
             pageUrl: location.href,
-            recorded: live.take(),
-            earlier: earlierReads(),
+            recorded: late ? () => afterCopy.then(() => rec.take()) : rec.take(),
+            earlier: late ? () => earlierReads() : earlierReads(),
             // L23 : scripts chargés à la demande, seulement si le service l'a demandé (réglage du build)
-            later: liveChunks ? laterScripts(live.takeScripts()) : undefined,
+            later: liveChunks ? laterScripts(rec.takeScripts()) : undefined,
             get: asset,
           }).catch(() => null);
+        };
+        // 0.4.28 : l'enregistrement part en même temps que la copie fixe (il lit le document source et les mêmes
+        // fichiers, pas la page affichée) au lieu d'attendre sa fin. L'ordre d'avant est gardé quand il dépend de
+        // la copie : cadres du même site (L20) et scripts chargés à la demande (L23).
+        const together = !!live && !liveFrames && !liveChunks && !liveInTurn;
+        const early = together ? record([], true) : null;
+        let c: Awaited<ReturnType<typeof captureHtml>>;
+        try {
+          c = await captureHtml(asset, {
+            // r081 : capture de l'onglet, pour l'image des vidéos d'un autre site
+            shot: () => send<string | null>({ type: 'fd:html-shot' }),
+            // L20 : cadres du même site que la copie a recopiés (seulement si le service l'a demandé)
+            onFrames: liveFrames ? (f) => (copied = f) : undefined,
+          });
+        } finally {
+          copyDone();
+        }
+        if (c.tooBig) {
+          end(() => flash(s.htmlTooBig, true));
+          return undefined;
+        }
+        if (live) {
+          const picked = liveFrames ? pickFrames(copied, location.href) : [];
+          const raw = await (early ?? record(picked, false));
           // L20 : chaque cadre à adresse est enregistré comme une page (un seul niveau), dans les totaux de la page
           if (raw && picked.length)
             raw.frames = await collectFrames({
