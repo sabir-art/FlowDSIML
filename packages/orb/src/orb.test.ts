@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { lookOf, mountOrb, ORB_STATES, stageSize } from './index';
 
 describe('Orbe v4 : réglages', () => {
@@ -49,55 +49,96 @@ describe('Orbe v4 : montage sans WebGL', () => {
   });
 });
 
-describe('Orbe v4 : libération du moteur', () => {
-  it('retiré : arrêté et enlevé tout de suite, contexte libéré après l’affichage ou avant le moteur suivant', async () => {
+describe('Orbe v4 : un seul moteur par page', () => {
+  const opts = { state: 'stopped', look: 'aura', dark: false, size: 24 } as const;
+  /** Moteur factice : journal des ouvertures, des arrêts et des libérations. */
+  const setup = async () => {
     vi.resetModules();
     const log: string[] = [];
-    let n = 0;
     vi.doMock('three', () => ({}));
     vi.doMock('./engine.js', () => ({
       createEngine: () => {
-        const id = ++n;
+        const id = log.filter((x) => x.startsWith('ouvre')).length + 1;
         log.push(`ouvre ${id}`);
-        return { manual: () => log.push(`arrête ${id}`), destroy: () => log.push(`libère ${id}`) };
+        const noop = () => undefined;
+        return {
+          manual: (on: boolean) => log.push(on ? `arrête ${id}` : `reprend ${id}`),
+          destroy: () => log.push(`libère ${id}`),
+          setState: (s: string) => log.push(`état ${s}`),
+          setLook: noop,
+          setDark: noop,
+          setVoice: noop,
+          setListen: noop,
+          setVisible: noop,
+        };
       },
     }));
     const gl = { getExtension: () => null } as unknown as WebGL2RenderingContext;
-    const asked = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(gl);
-    // Affichages déclenchés à la main
-    const frames: FrameRequestCallback[] = [];
-    const raf = vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((f) => frames.push(f));
-    const paint = async () => {
-      frames.splice(0).forEach((f) => f(0));
-      await new Promise((r) => setTimeout(r, 20));
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(gl);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame'] });
+    const { mountOrb: mount } = await import('./orb');
+    const open = async (o: Parameters<typeof mount>[1] = opts) => {
+      const host = document.createElement('div');
+      const orb = mount(host, o);
+      // Chargement à la demande (imports), puis attente du prochain affichage
+      await vi.waitFor(async () => {
+        await vi.advanceTimersByTimeAsync(50);
+        expect(host.querySelector<HTMLElement>('.fd-orb')!.dataset.gl).not.toBe('loading');
+      });
+      return { orb, host, root: host.querySelector<HTMLElement>('.fd-orb')! };
     };
-    const fresh = await import('./orb');
-    const opts = { state: 'stopped', look: 'aura', dark: false, size: 24 } as const;
-    const host = document.createElement('div');
-    const open = async () => {
-      const h = fresh.mountOrb(host, opts);
-      await vi.waitFor(() => expect(frames.length).toBeGreaterThan(0));
-      return h;
-    };
-    const first = await open();
-    await paint();
-    first.destroy();
-    expect(host.childElementCount).toBe(0);
-    expect(log).toEqual(['ouvre 1', 'arrête 1']);
-    await paint();
-    expect(log).toEqual(['ouvre 1', 'arrête 1', 'libère 1']);
-
-    // Le moteur suivant s'ouvre à l'affichage même où l'ancien devait être libéré : un seul contexte vivant
-    const second = await open();
-    await paint();
-    const third = await open();
-    second.destroy();
-    await paint();
-    expect(log.slice(3)).toEqual(['ouvre 2', 'arrête 2', 'libère 2', 'ouvre 3']);
-    third.destroy();
-    asked.mockRestore();
-    raf.mockRestore();
+    return { log, open, mount };
+  };
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
     vi.doUnmock('three');
     vi.doUnmock('./engine.js');
+  });
+
+  it('orbe retirée puis une autre montée : même moteur, à son nouvel état, sans rien rouvrir', async () => {
+    const { log, open, mount } = await setup();
+    const a = await open();
+    const canvas = a.host.querySelector('canvas');
+    a.orb.destroy();
+    expect(a.host.childElementCount).toBe(0);
+    expect(log).toEqual(['ouvre 1', 'arrête 1']);
+    // Dès le montage : ni chargement, ni attente
+    const host = document.createElement('div');
+    const b = mount(host, { ...opts, state: 'thinking' });
+    expect(b.engine).not.toBeNull();
+    expect(host.querySelector('canvas')).toBe(canvas);
+    expect(host.querySelector<HTMLElement>('.fd-orb')!.dataset.gl).toBe('on');
+    expect(log.slice(2)).toEqual(['arrête 1', 'état thinking', 'reprend 1']);
+    // Globe CSS le temps de la première image, puis fondu
+    const stage = host.querySelector('.fd-orb__stage')!;
+    expect(stage.classList.contains('gl-ok')).toBe(false);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(stage.classList.contains('gl-ok')).toBe(true);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(log.some((x) => x.startsWith('libère'))).toBe(false);
+  });
+  it('sans nouvelle orbe : la carte graphique est libérée après un délai, et un moteur neuf sert ensuite', async () => {
+    const { log, open } = await setup();
+    const a = await open();
+    a.orb.destroy();
+    await vi.advanceTimersByTimeAsync(9_000);
+    expect(log).not.toContain('libère 1');
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(log).toContain('libère 1');
+    const b = await open();
+    expect(b.root.dataset.gl).toBe('on');
+    expect(log).toContain('ouvre 2');
+  });
+  it('deux orbes à la fois : la dernière prend le moteur, l’autre garde un globe CSS', async () => {
+    const { log, open } = await setup();
+    const a = await open();
+    const b = await open();
+    expect([a.root.dataset.gl, b.root.dataset.gl]).toEqual(['off', 'on']);
+    expect(a.orb.engine).toBeNull();
+    expect(a.host.querySelector('.fd-orb__fallback')).not.toBeNull();
+    expect(log.filter((x) => x.startsWith('ouvre'))).toEqual(['ouvre 1']);
+    a.orb.destroy();
+    expect(b.orb.engine).not.toBeNull();
   });
 });

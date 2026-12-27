@@ -4949,3 +4949,13 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Banc du débit vidéo, ordre des clusters (décision du chef, 27/12) : l'écart entre deux clusters peut être nul
   (« ≥ 0 », la règle du format WebM : les temps ne décroissent jamais), et l'ordre est vérifié image par image.
   L'ancien « > 0 » rougissait sur une machine saturée sans que rien soit inversé.
+
+## Orbe : un seul moteur graphique par page (27/12, lot du chef après le n° 5)
+
+- Le moteur, son canvas et sa scène passent d'une orbe à l'autre. Une orbe retirée le met en attente, arrêté ; la suivante le reprend
+  dès son montage, à sa taille et à ses réglages. Sans nouvelle orbe en 10 secondes, la carte graphique est libérée.
+- Deux orbes à la fois : la dernière montée prend le moteur, l'autre garde le globe CSS, comme avant.
+- À l'écran, l'orbe suivante part de l'état de la précédente et change d'état comme d'habitude, au lieu de naître dans son état ; le
+  globe CSS se voit deux images, puis le fondu habituel.
+- Mesure à l'envoi d'un message à l'assistant, sans carte graphique, médiane de 7 envois : blocages après « en cours » de 387 ms à 0.
+- Test : `orb.test.ts` (reprise, libération après le délai, deux orbes) remplace celui de la libération après l'affichage.
