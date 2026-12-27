@@ -206,6 +206,28 @@ const ok = (c, l) => {
       plat(await p.locator('.vd-bar').innerText()).includes('après coupe 00:08'),
       'durée après coupe : prolongation comprise',
     );
+    // Clic au milieu de la prolongation : sur la ligne Pauses il place la tête de lecture, sur la ligne Webcam il ouvre ses réglages
+    const milieu = async (ligne) => {
+      await p.locator(ligne).scrollIntoViewIfNeeded();
+      const [h, l] = [await suite.boundingBox(), await p.locator(ligne).boundingBox()];
+      await p.mouse.click(h.x + h.width / 2, l.y + l.height / 2);
+    };
+    const tete = () =>
+      p.evaluate(() => {
+        const [l, x] = ['.vd-lanes', '.vd-head'].map((q) =>
+          document.querySelector(q).getBoundingClientRect(),
+        );
+        return Math.round(((x.left + x.width / 2 - l.left) / l.width) * 100);
+      });
+    const depart = await tete();
+    await milieu('.vd-track');
+    await jusqua(async () => (await tete()) !== depart).catch(() => {});
+    ok(Math.abs((await tete()) - 55) <= 1, `clic sur la prolongation : tête de lecture à ${await tete()} %`);
+    await p.evaluate(() => document.activeElement?.blur());
+    await milieu('.vd-camlane');
+    const regle = () => p.evaluate(() => !!document.activeElement?.closest('.ed-tool'));
+    await jusqua(regle).catch(() => {});
+    ok(await regle(), 'clic sur la barre Webcam sous la prolongation : ses réglages');
     await p.locator('.vd-cutnote').scrollIntoViewIfNeeded();
     await axe(p, '.ed-tool', 'panneau');
     // Lignes Pauses et Sous-titres : des boutons dans une ligne annoncée comme une image, écart d'avant ce lot (docs/tech/dettes.md, 26/12)
