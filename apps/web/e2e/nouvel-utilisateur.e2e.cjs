@@ -218,7 +218,10 @@ const errors = [];
     await publier();
     ok(!(await caseImg.isChecked()), 'rouverte : à cocher de nouveau');
     await caseImg.check();
+    // Mise en ligne : dernière demande de la publication
+    const enLigne = p.waitForResponse((r) => r.url().includes('/rpc/finalize_publication') && r.ok());
     await go.click();
+    await enLigne;
     const etape = (x) => T.steps.find((s) => s.id === x.id).element_meta;
     await jusqua(() => demo.status === 'published' && !!etape(images[0]).verifiedAt).catch(() => {});
     ok(
