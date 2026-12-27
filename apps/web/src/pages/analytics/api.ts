@@ -62,9 +62,9 @@ export const firstPublication = (demoId: string) =>
     .limit(1)
     .maybeSingle();
 export const stepTitles = (demoId: string) =>
-  supabase.from('steps').select('id, title').eq('demo_id', demoId).order('position');
+  supabase.from('steps').select('id, title, options').eq('demo_id', demoId).order('position');
 export const stepTitlesByPosition = (demoId: string) =>
-  supabase.from('steps').select('title, position').eq('demo_id', demoId).order('position');
+  supabase.from('steps').select('title, position, options').eq('demo_id', demoId).order('position');
 export const stepPositions = (demoId: string) =>
   supabase.from('steps').select('id, position, title').eq('demo_id', demoId);
 export const pathTitles = (wsId: string) =>

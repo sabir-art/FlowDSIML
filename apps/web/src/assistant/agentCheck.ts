@@ -1,10 +1,10 @@
-import { branchIssues } from '../pages/editor/branch';
+import { shownBranchIssues } from '../pages/editor/hiddenSteps';
 import { deadLinks } from '../pages/editor/html/sandboxGraph';
 import { guideRows, guideStepsOf } from '../pages/editor/html/sandboxGuide';
 import { sandboxOf } from '../pages/editor/draftManifest';
 import { publishBlocker } from '../pages/editor/publishBlocker';
 import { publishTodo } from '../pages/editor/publishTodo';
-import { asAction, asSettings, asStepOptions } from '../pages/editor/types';
+import { asSettings } from '../pages/editor/types';
 import type { DemoEditor } from '../pages/editor/useDemoEditor';
 
 /**
@@ -32,15 +32,7 @@ export function demoCheck(ed: DemoEditor, t: T) {
       sandboxOf(demo.sandbox, ed.steps).guide &&
       !guideRows(ed.steps, ed.hotspots, guideStepsOf(demo.sandbox)).some((r) => !r.orphan),
   });
-  const issues = branchIssues(
-    ed.steps.map((s) => ({
-      id: s.id,
-      chapterId: s.chapter_id,
-      options: asStepOptions(s.options),
-      hotspotActions: ed.hotspots.filter((h) => h.step_id === s.id).map((h) => asAction(h.action)),
-    })),
-    new Set(ed.chapters.map((c) => c.id)),
-  );
+  const issues = shownBranchIssues(ed);
   const n = (i: number) => i + 1;
   return {
     canPublish: !blocker,

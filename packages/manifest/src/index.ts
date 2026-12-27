@@ -182,6 +182,8 @@ export const hotspotActionSchema = z.pipe(
     z.object({ type: z.literal('next') }),
     z.object({ type: z.literal('goto'), stepId: z.string() }),
     z.object({ type: z.literal('url'), url: safeUrl, newTab: z._default(z.boolean(), true) }),
+    /** Fin de la démo (le quiz s'il y en a un) : posé à la publication quand la bulle menait à une étape masquée. */
+    z.object({ type: z.literal('end') }),
     z.object({ type: z.literal('none') }),
   ]),
 );
@@ -352,6 +354,8 @@ export const stepOptionsSchema = z._default(
      * l'extension) : repère « IA » et « Généré par IA, à vérifier » dans l'éditeur jusqu'à la première saisie.
      */
     aiText: optionalOrDrop(z.boolean()),
+    /** P2-3 : étape masquée, gardée dans l'éditeur et jamais publiée (absent du manifeste publié). */
+    hidden: optionalOrDrop(z.boolean()),
     /** L12-05 : libellé de « Précédent » dans la bulle (vide = thème) et affichage du bouton. */
     prevLabel: fallback(maxStr(24), ''),
     showPrev: fallback(z.boolean(), false),

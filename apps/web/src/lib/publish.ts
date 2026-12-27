@@ -1,6 +1,7 @@
 import { plainPage } from '@flowdsiml/core';
 import { DEFAULT_FRAME, type Mask } from '@flowdsiml/manifest';
 import { drawLayer, drawMask } from '@flowdsiml/player-core';
+import { hiddenStep } from './hiddenStep';
 import { inParallel } from './parallel';
 import type { Json } from '@flowdsiml/supabase-types';
 import { bakeStepCrop, croppedUrl, stepCut } from './publishCrop';
@@ -213,11 +214,13 @@ export async function publishDemo(
   res.manifest = ver.data.manifest as unknown as PublishResult['manifest'];
   const voiced = await supabase
     .from('steps')
-    .select('voice_path')
+    .select('voice_path, options')
     .eq('demo_id', demoId)
     .not('voice_path', 'is', null);
   if (voiced.error) throw voiced.error;
   for (const v of voiced.data) {
+    // P2-3 : la voix d'une étape masquée n'est pas publiée
+    if (hiddenStep(v.options)) continue;
     const file = v.voice_path?.split('/')[2];
     if (!file) continue;
     res.copies.push({ from: v.voice_path!, to: `${demoId}/assets/voice-${file}`, bucket: 'voices' });

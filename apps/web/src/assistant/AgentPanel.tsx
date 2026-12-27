@@ -237,7 +237,7 @@ export function AgentPanel({
         if (!live || live.id !== versionId) return null;
         if (live.failed) return { kind: 'error' };
         try {
-          return publishDiff(live.v, buildDraftManifest(editor, current?.name ?? ''));
+          return publishDiff(live.v, buildDraftManifest(editor, current?.name ?? ''), editor.steps);
         } catch {
           return { kind: 'error' };
         }

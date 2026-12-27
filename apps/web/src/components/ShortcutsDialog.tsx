@@ -56,6 +56,7 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
         [t('editor.keys.pasteStep'), k(ctrl, 'V')],
         [t('editor.keys.cutStep'), k(ctrl, 'X')],
         [t('editor.keys.duplicateStep'), k(ctrl, 'D')],
+        [t('editor.keys.hideStep'), k(ctrl, t('editor.keys.shift'), 'H')],
         [t('editor.keys.deleteStep'), k(t('editor.keys.del'))],
       ],
     },

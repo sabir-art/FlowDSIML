@@ -8,6 +8,7 @@ import { Footprints, MonitorSmartphone, Share2, UsersRound } from 'lucide-react'
 import { computeFunnel, toCsv } from '@flowdsiml/core';
 import { demoAnalytics, stepTitlesByPosition } from './api';
 import { downloadText } from '../../lib/download';
+import { hiddenStep } from '../../lib/hiddenStep';
 import { formatNumber } from '../../lib/format';
 import { Menu } from '../../components/Menu';
 import type { Returning } from './returning';
@@ -158,7 +159,7 @@ export function StepsWidget({
         visitors: number;
         ctaClicks?: number;
       } | null;
-      const labels = (s.data ?? []).map((x) => x.title ?? '');
+      const labels = (s.data ?? []).filter((x) => !hiddenStep(x.options)).map((x) => x.title ?? '');
       setData(
         r
           ? {

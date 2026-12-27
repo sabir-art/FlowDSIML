@@ -37,7 +37,8 @@ vi.mock('./supabase', () => ({
 }));
 vi.stubGlobal('createImageBitmap', async () => ({ width: 10, height: 10 }));
 
-const { coverStepId, redrawCover, stepToCover } = await import('./cover');
+const { redrawCover, stepToCover } = await import('./cover');
+const { coverStepId } = await import('./coverPath');
 
 const demo = { id: 'd1', workspace_id: 'w1' };
 

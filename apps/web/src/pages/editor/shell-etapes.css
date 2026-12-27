@@ -82,6 +82,13 @@
   width: 16px;
   height: 16px;
 }
+/* P2-3 : étape masquée, vignette à 50 % (le badge « Masquée » reste net) */
+.mk .step.is-hidden .th > :is(img, .th-dot, .th-html, .th-card, .th-missing, .th-tocapture, .th-kind) {
+  opacity: 0.5;
+}
+.mk .rail-pill.is-hidden:not(:focus-visible, :hover) {
+  border-style: dashed;
+}
 /* Lot B (recette UX §3.3) : vignette d'une étape HTML, rendu réduit de la page copiée */
 .mk .step .th-html {
   position: absolute;

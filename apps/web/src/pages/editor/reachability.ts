@@ -88,7 +88,7 @@ export function loopsWithoutExit(steps: StepLike[]): number[] {
     for (const a of s.hotspotActions) {
       if (a.type === 'next') add(i + 1);
       if (a.type === 'goto') add(index.get(a.stepId) ?? -1);
-      if (a.type === 'url') exit = true;
+      if (a.type === 'url' || a.type === 'end') exit = true;
     }
     return exit ? null : out;
   };

@@ -253,3 +253,25 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Avant 300 ms d'attente, la carte fantôme garde sa place sans se voir */
+.xt-ready--blank {
+  visibility: hidden;
+}
+
+/* Carte fantôme : mêmes lignes que la vraie, dont la version passe sur deux lignes quand la place manque */
+.xt-ready__sk {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.xt-ready__sk > :last-child {
+  display: none;
+}
+@container (max-width: 264px) {
+  .xt-ready__sk > :last-child {
+    display: block;
+    margin-top: -4px;
+  }
+}

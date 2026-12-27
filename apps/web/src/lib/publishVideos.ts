@@ -1,5 +1,6 @@
 import { cutWebm, endCuts, keyFrames, plainMedia, type Span } from '@flowdsiml/core';
 import type { Json } from '@flowdsiml/supabase-types';
+import { hiddenStep } from './hiddenStep';
 import { isRecorded } from './recordedVideo';
 import { supabase } from './supabase';
 
@@ -17,6 +18,7 @@ interface VideoStep {
   video_duration_ms: number | null;
   video: Json | null;
   element_meta: Json | null;
+  options: Json | null;
 }
 type Cut = Span & { end?: number };
 interface Job {
@@ -64,7 +66,7 @@ export async function videoName(url: string, cuts: readonly Span[], rule = CUT_R
 export async function prepareVideos(demoId: string): Promise<VideoFiles> {
   const { data, error } = await supabase
     .from('steps')
-    .select('id, video_path, webcam_path, video_duration_ms, video, element_meta')
+    .select('id, video_path, webcam_path, video_duration_ms, video, element_meta, options')
     .eq('demo_id', demoId)
     .eq('kind', 'video');
   if (error) throw error;
@@ -73,7 +75,7 @@ export async function prepareVideos(demoId: string): Promise<VideoFiles> {
   const names = new Map<string, string>();
   const older = new Map<string, string>();
   for (const s of (data ?? []) as VideoStep[]) {
-    if (!s.video_path) continue;
+    if (!s.video_path || hiddenStep(s.options)) continue;
     let cuts: Cut[] = cutsOf(s.video);
     const recorded = isRecorded(s);
     if (recorded && !cuts.length) continue;

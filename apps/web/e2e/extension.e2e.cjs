@@ -246,6 +246,73 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     await page.context().close();
   }
 
+  // ===== 0.4.25 : page ouverte par l'extension à son installation (compte qui ne l'a jamais vue) =====
+  // L'extension répond après 400 ms ; « Installer l'extension » ne doit jamais apparaître, même un instant
+  for (const connecte of [true, false]) {
+    const ctx = await themedContext(b, { viewport: { width: WIDTH, height: 900 } });
+    await avecLien(ctx);
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => errors.push(e.message));
+    const state = seed();
+    Object.assign(state.tables.profiles[0], { extension_seen_at: null, extension_version: null });
+    Object.assign(state, connecte ? {} : { signedOut: true, passwordSession: true });
+    await install(page, state);
+    await page.addInitScript(() => {
+      window.chrome = window.chrome || {};
+      window.chrome.runtime = {
+        sendMessage: (_id, _msg, cb) => setTimeout(() => cb({ ok: true, version: '0.4.25' }), 400),
+      };
+      window.__absente = 0;
+      window.__fantome = [];
+      new MutationObserver(() => {
+        if (document.querySelector('.xt-hero')) window.__absente++;
+        const f = document.querySelector('.xt-ready[aria-busy="true"]');
+        if (f)
+          window.__fantome.push([
+            getComputedStyle(f).visibility,
+            f.innerText.trim() + f.querySelectorAll('[role], [aria-live]').length,
+            Math.round(f.getBoundingClientRect().height),
+          ]);
+      }).observe(document, { childList: true, subtree: true, attributes: true });
+    });
+    await page.goto(`${APP}/#/extension`);
+    const label = connecte ? 'installation, connecté' : 'installation, non connecté';
+    if (!connecte) {
+      await page.locator('#password').waitFor();
+      ok(
+        decodeURIComponent(page.url()).endsWith('/login?redirect=/extension'),
+        `${label} : la connexion d’abord (${page.url().split('#')[1]})`,
+      );
+      await page.locator('#email').fill('alice@acme.example');
+      await page.locator('#password').fill('mot-de-passe-fictif');
+      await page.keyboard.press('Enter');
+    }
+    await page.locator('.xt-ready').waitFor();
+    ok(
+      page.url().endsWith('#/extension') &&
+        (await page.locator('.xt-ready [role="status"]').innerText()) ===
+          'Installée sur ce navigateur · version 0.4.25',
+      `${label} : arrive sur la page Extension, état installé`,
+    );
+    ok(
+      (await page.evaluate(() => window.__absente)) === 0,
+      `${label} : « Installer l’extension » n’apparaît jamais`,
+    );
+    const fantome = await page.evaluate(() => ({
+      vu: window.__fantome,
+      carte: Math.round(document.querySelector('.xt-ready').getBoundingClientRect().height),
+    }));
+    ok(
+      fantome.vu[0]?.[0] === 'hidden' &&
+        fantome.vu.at(-1)[0] === 'visible' &&
+        fantome.vu.every((f) => f[1] === '0') &&
+        Math.abs(fantome.vu.at(-1)[2] - fantome.carte) <= 2,
+      `${label} : fantôme au-delà de 300 ms, à la taille de la carte, rien d’annoncé (${JSON.stringify(fantome.vu.at(-1))}, carte ${fantome.carte})`,
+    );
+    await shot(page, `extension-installation-${connecte ? 'connecte' : 'connexion'}`);
+    await ctx.close();
+  }
+
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();
 })();

@@ -13,8 +13,10 @@ import { ImageIcon } from 'lucide-react';
 import type { ContentType } from '@flowdsiml/core';
 import type { Tables } from '@flowdsiml/supabase-types';
 import { Button, Modal } from '@flowdsiml/ui';
-import { coverStepId, type CoverSource } from '../../lib/cover';
+import type { CoverSource } from '../../lib/cover';
+import { coverStepId } from '../../lib/coverPath';
 import { coverSteps, signedCaptureUrls } from './api';
+import { hiddenStep } from '../../lib/hiddenStep';
 import { TypeArt } from './DemoList';
 
 type Demo = Tables<'demos'>;
@@ -47,7 +49,7 @@ export function CoverDialog({
     let live = true;
     void (async () => {
       const r = await coverSteps(demo.id);
-      const list = (r.data ?? []).filter((s) => !!s.image_path) as Step[];
+      const list = (r.data ?? []).filter((s) => !!s.image_path && !hiddenStep(s.options)) as Step[];
       if (!live) return;
       setSteps(list);
       if (!list.length) return;

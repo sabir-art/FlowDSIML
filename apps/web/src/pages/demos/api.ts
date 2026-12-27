@@ -70,7 +70,7 @@ export const openComments = (wsId: string) => supabase.rpc('open_comments', { p_
 export const stepThumbsOf = (demoIds: string[]) =>
   supabase
     .from('steps')
-    .select('demo_id, image_path, position, kind')
+    .select('demo_id, image_path, position, kind, options')
     .in('demo_id', demoIds)
     .order('position');
 export const htmlStepsOf = (demoIds: string[]) =>

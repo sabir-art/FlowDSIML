@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { AppPage } from '../../components/AppPage';
+import { Sk } from '../../components/Skeleton';
 import { useAuth } from '../../auth/AuthProvider';
 import { demoTitle, extensionDeclared } from './api';
 import { pingExtension } from '../../lib/extensionLink';
@@ -29,6 +30,7 @@ import './extension.css';
  * même détection et les mêmes textes que l'étape 4 du premier lancement.
  *  - détection : l'extension répond sur ce navigateur (fd:ping), ou s'est déclarée pour le compte ; relue toutes les
  *    2 s tant qu'elle n'est pas là, comme au premier lancement ;
+ *  - tant que l'extension n'a pas répondu (1,5 s au plus), ni « absente » ni « installée » ;
  *  - absente : « Pas encore installée sur ce navigateur », « Installer l'extension » (lien de la boutique pris dans la
  *    configuration) ; sans lien : « Importer des images », et « Demander l'extension » pour un propriétaire ou un
  *    administrateur, si l'espace a renseigné un lien de support (lot B du 25/12) ;
@@ -40,6 +42,27 @@ export function ExtensionPage() {
   const [seen, setSeen] = useState(!!profile?.extension_seen_at);
   const [declared, setDeclared] = useState<string | null>(profile?.extension_version ?? null);
   const [here, setHere] = useState<string | null>(null);
+  // Première réponse de l'extension attendue avant de dire « absente » : ouverte par l'extension à son installation, la
+  // page montrerait sinon « Installer l'extension » un instant
+  const [asked, setAsked] = useState(false);
+  // Bloc fantôme au-delà de 300 ms seulement : la plupart des ouvertures ne clignotent pas (UX, P2-2)
+  const [ghost, setGhost] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const done = () => live && setAsked(true);
+    // Le même appel que ci-dessous fixe `here` ; ici, seule compte la fin de l'attente (1,5 s au plus)
+    const timer = window.setTimeout(done, 1500);
+    const late = window.setTimeout(() => live && setGhost(true), 300);
+    void pingExtension().then((r) => {
+      if (live && r) setHere(r.version);
+      done();
+    });
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+      window.clearTimeout(late);
+    };
+  }, []);
   const lastDemoId = profile?.extension_last_demo ?? null;
   const [lastTitle, setLastTitle] = useState<string | null>(null);
   useEffect(() => {
@@ -79,10 +102,30 @@ export function ExtensionPage() {
           lastAt={profile?.extension_last_capture_at ?? null}
           lastTitle={lastTitle}
         />
-      ) : (
+      ) : asked ? (
         <Welcome />
+      ) : (
+        <Waiting ghost={ghost} />
       )}
     </AppPage>
+  );
+}
+
+/** Carte de l'état installé, en fantôme ; vide avant 300 ms, à la même place. Rien n'est annoncé pendant l'attente. */
+function Waiting({ ghost }: { ghost: boolean }) {
+  return (
+    <section className={`xt-card xt-ready${ghost ? '' : ' xt-ready--blank'}`} aria-busy="true">
+      <Sk w={48} h={48} />
+      <div className="xt-ready__txt xt-ready__sk">
+        <Sk w="40%" h={20} />
+        <Sk w="60%" h={16} />
+        <Sk w="30%" h={16} />
+      </div>
+      <span className="xt-ready__act">
+        <Sk w={212} h={40} />
+        <Sk w={121} h={21} />
+      </span>
+    </section>
   );
 }
 
