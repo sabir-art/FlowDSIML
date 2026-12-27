@@ -128,12 +128,12 @@ function fakeExtension(version) {
   for (const [rule, reason, label] of [
     [
       { mode: 'disabled', domains: [] },
-      'HTML indisponible : les captures HTML sont désactivées dans votre espace.',
+      'Page interactive indisponible : les captures HTML sont désactivées dans votre espace.',
       'captures HTML désactivées dans l’espace',
     ],
     [
       { mode: 'domains', domains: ['crm.autre.example'] },
-      'HTML indisponible : app.example.com n’est pas dans la liste des domaines autorisés de votre espace.',
+      'Page interactive indisponible : app.example.com n’est pas dans la liste des domaines autorisés de votre espace.',
       'domaine de la page de départ hors de la liste',
     ],
   ]) {
@@ -145,7 +145,7 @@ function fakeExtension(version) {
     const dlg = page.getByRole('dialog', { name: /Capturer de nouvelles étapes/ });
     await dlg.getByText('Extension TutoClick 0.3.1 détectée.').waitFor();
     await dlg.getByText(reason).waitFor();
-    const html = dlg.getByRole('radio', { name: 'HTML' });
+    const html = dlg.getByRole('radio', { name: 'Page interactive' });
     ok(
       (await html.getAttribute('aria-disabled')) === 'true' &&
         (await html.getAttribute('aria-describedby')) !== null &&
@@ -184,13 +184,13 @@ function fakeExtension(version) {
   );
   const types = dlg.getByRole('radiogroup', { name: 'Type de capture' });
   const shots = types.getByRole('radio', { name: 'Captures d’écran' });
-  const html = types.getByRole('radio', { name: 'HTML' });
+  const html = types.getByRole('radio', { name: 'Page interactive' });
   // Extension 0.3.0 : les captures d'écran s'ajoutent ; « HTML » demande la 0.3.1 et le dit
   ok(
     (await shots.getAttribute('aria-checked')) === 'true' &&
       (await html.getAttribute('aria-disabled')) === 'true' &&
       (await html.isVisible()) &&
-      (await dlg.getByText('HTML indisponible : il faut l’extension 0.3.1.').count()) === 1,
+      (await dlg.getByText('Page interactive indisponible : il faut l’extension 0.3.1.').count()) === 1,
     'extension 0.3.0 : « HTML » visible et désactivé, avec sa raison (extension 0.3.1)',
   );
   await html.click({ force: true });
@@ -203,7 +203,7 @@ function fakeExtension(version) {
   await dlg.getByText('Extension TutoClick 0.3.1 détectée.').waitFor();
   ok(
     (await html.getAttribute('aria-disabled')) === null &&
-      (await dlg.getByText(/^HTML indisponible/).count()) === 0,
+      (await dlg.getByText(/^Page interactive indisponible/).count()) === 0,
     'extension 0.3.1 : « HTML » disponible, sans « Bientôt »',
   );
   await shots.focus();

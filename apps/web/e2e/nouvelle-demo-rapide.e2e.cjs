@@ -69,10 +69,10 @@ const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';
   ok(await step2(), `Entrée sur la carte : étape 2 (${afterArrow})`);
   await close();
 
-  // Double clic sur « Démo HTML » : étape 2
+  // Double clic sur « Page interactive » : étape 2
   await openNew();
   await dlg.locator('label.nd-type', { has: page.locator('input[value="html"]') }).dblclick();
-  ok(await step2(), 'double clic sur « Démo HTML » : étape 2');
+  ok(await step2(), 'double clic sur « Page interactive » : étape 2');
   ok((await dlg.getByRole('heading').first().textContent()).length > 0, 'étape 2 de la démo HTML affichée');
   await close();
 

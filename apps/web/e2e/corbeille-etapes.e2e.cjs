@@ -104,7 +104,7 @@ const errors = [];
   const ligne = panneau.locator('.hi-it').first();
   const texte = plat(await ligne.innerText());
   ok(
-    /^Étape supprimée · Écran 3 par vous, le \d+ .+ à \d\d h \d\d Rétablissable jusqu’au .+ \d{4} Rétablir$/.test(
+    /^Étape supprimée · Écran 3 par vous, le \d+ .+ à (?:\d|1\d|2[0-3]) h \d\d Rétablissable jusqu’au .+ \d{4} Rétablir$/.test(
       texte,
     ),
     `ligne : ${texte}`,
