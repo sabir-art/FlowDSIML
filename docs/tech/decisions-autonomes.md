@@ -4907,3 +4907,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   (`webmKeyframes`, `lib/webmJoin.ts`) ; les images du faux flux d'onglet déplacées dans `lib/fakeTab.ts` pour que
   le banc puisse les redessiner ; le réglage de test `keyframeMs` (construction WXT_E2E seulement).
 - Limites : faux flux d'onglet, deux contenus de synthèse, un essai par cas ; VP8 (repli) non mesuré.
+
+## Orbe : la carte graphique se libère après l'affichage (27/12, demande du chef)
+
+- `ia-statut-lent` a dépassé 100 ms deux fois en CI (178 et 198 ms, contre 9 à 14 ms d'habitude) pour l'envoi d'un message à l'agent.
+- Profil : à l'envoi, l'orbe d'accueil libérait son contexte WebGL avant l'affichage de l'état « en cours ». L'appel peut attendre le
+  processus graphique, occupé par la dernière image. L'orbe est désormais arrêtée et retirée tout de suite, son contexte est libéré
+  après l'affichage, ou avant d'ouvrir le suivant (toujours un seul contexte vivant).
+- Mesure, processeur bridé ×4, 12 envois : médiane de 92 à 67 ms. Les 198 ms de la CI n'ont pas été reproduites ; le test reste à 100 ms.
+- Reste, après l'affichage : la création du moteur de l'orbe suivante bloque la page 0,3 à 0,6 s sans carte graphique (dette).

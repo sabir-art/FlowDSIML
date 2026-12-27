@@ -45,6 +45,26 @@ function webgl(): boolean {
 /** Après le prochain affichage : le moteur (scène, matières) ne retarde pas la réponse de l'écran au geste. */
 const afterPaint = () => new Promise<void>((done) => requestAnimationFrame(() => setTimeout(done)));
 
+/**
+ * Moteurs retirés, pas encore libérés. Libérer le contexte graphique attend la carte (souvent occupée par la dernière image) :
+ * fait après l'affichage, pour que la réponse au geste qui retire l'orbe (envoi d'un message) n'attende pas.
+ */
+const retired = new Set<Engine>();
+const freeRetired = () => {
+  for (const e of retired) {
+    retired.delete(e);
+    e.destroy();
+  }
+};
+const retire = (e: Engine) => {
+  // Plus aucune image dessinée d'ici là
+  e.manual(true);
+  retired.add(e);
+  void afterPaint().then(freeRetired);
+  // Onglet caché : pas d'affichage à attendre
+  setTimeout(freeRetired, 1000);
+};
+
 /** three.js et le moteur sont chargés à la demande : rien n'est téléchargé tant qu'aucun orbe ne s'affiche. */
 const loadEngine = () => Promise.all([import('three'), import('./engine.js')]);
 
@@ -97,6 +117,8 @@ export function mountOrb(host: HTMLElement, opts: OrbOptions): OrbHandle {
       .then(([THREE, { createEngine }]) => {
         if (dead) return;
         live?.release();
+        // Un seul contexte vivant : l'ancien est libéré avant d'ouvrir le suivant
+        freeRetired();
         engine = createEngine(THREE, {
           canvas,
           stage,
@@ -137,6 +159,8 @@ export function mountOrb(host: HTMLElement, opts: OrbOptions): OrbHandle {
     },
     destroy() {
       dead = true;
+      if (engine) retire(engine);
+      engine = null;
       release();
       root.remove();
     },
