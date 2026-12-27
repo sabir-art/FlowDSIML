@@ -547,8 +547,6 @@ export const fr = {
   cardCaptured: 'Étape {{n}} capturée',
   cardUndo: 'Annuler',
   cardRemoved: 'Étape {{n}} retirée',
-  sendingSteps: 'Envoi des étapes… {{done}} / {{total}}',
-  sendingHelp: 'La démo s’ouvre dans TutoClick dès que c’est prêt. Vous pouvez fermer cet onglet.',
   barClicks: 'Captures',
   barHtml: 'Page interactive',
   barSandbox: 'Sandbox',

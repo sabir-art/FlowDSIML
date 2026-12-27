@@ -115,16 +115,6 @@ export const BAR_CSS = `
   /* Même largeur réduite pour une carte d'information (sa limite de 520 px ne vaut que pour la barre entière) */
   :host([data-fd-min]) .card[data-kind=info],[data-fd-min] .card[data-kind=info]{
     max-width:min(320px,calc(100vw - 32px))}
-  /* L60 §3 : Terminer, la barre devient le panneau d'envoi */
-  .snd{box-sizing:border-box;width:min(380px,calc(100vw - 32px));display:grid;gap:8px;padding:14px 16px;
-    border-radius:16px;background:var(--fdb-bg);color:var(--fdb-fg);font:500 13px/1.35 system-ui,sans-serif;
-    box-shadow:var(--fdb-shadow)}
-  .snd b{font-weight:600;font-variant-numeric:tabular-nums}
-  .snd .pb{height:6px;border-radius:999px;background:var(--fdb-pill);overflow:hidden}
-  .snd .pb i{display:block;height:100%;width:0;border-radius:inherit;background:var(--fdb-fin-bg);
-    transition:width .2s ease-out}
-  @media (prefers-reduced-motion:reduce){.snd .pb i{transition:none}}
-  .snd small{font-size:12px;color:var(--fdb-muted)}
 `;
 
 /** Barre : `middle` est la partie propre au mode (segmenté, « Ajouter cette page », micro…). */
@@ -149,12 +139,7 @@ export function barMarkup(o: {
       <button type="button" class="ico min" aria-label="${s.barMin}" title="${s.barMin}"></button>
     </div>
     <button type="button" class="puck" hidden><span class="dot" aria-hidden="true"></span
-      ><span class="pn" aria-hidden="true"></span></button>
-    <div class="snd" role="status" hidden>
-      <b class="snd-t"></b>
-      <span class="pb" role="progressbar" aria-valuemin="0"><i></i></span>
-      <small>${s.sendingHelp}</small>
-    </div>`;
+      ><span class="pn" aria-hidden="true"></span></button>`;
 }
 
 /** Place laissée à la barre : 720 px au plus (L60), 16 px de marge de chaque côté de la fenêtre. */
@@ -236,10 +221,7 @@ export type Bar = {
   /** Nom du mode affiché ; `label` remplace aussi le nom accessible de la barre (« Sandbox en cours »). */
   /** `icon` (0.4.26) : icône du mode, à la place de son nom quand la barre manque de place ; null : aucune. */
   setName(name: string, label?: string, icon?: IconNode | null): void;
-  /** L60 §3 : Terminer, la barre devient le panneau d'envoi (« Envoi des étapes… 5 / 8 »). */
-  sending(done: number, total: number): void;
   readonly paused: boolean;
-  readonly isSending: boolean;
   /** Lot 15 (P6) : barre réduite en pastille. */
   readonly min: boolean;
 };
@@ -282,7 +264,6 @@ export function wireBar(
   const fin = $<HTMLButtonElement>('.fin');
   fin.append(barIcon(Check), s.finish);
   let paused = false;
-  let sendingNow = false;
   let name = o.name;
   // ── Lot 15 (P6) : réduire la barre en pastille ──
   const minBtn = $<HTMLButtonElement>('.min');
@@ -334,7 +315,7 @@ export function wireBar(
   }
   setPaused(false);
   // L'état réduit est gardé pendant la capture, d'une page à l'autre
-  void captureFlag(BAR_MIN_KEY).then((on) => on && !sendingNow && setMin(true, false));
+  void captureFlag(BAR_MIN_KEY).then((on) => on && setMin(true, false));
   minBtn.addEventListener('click', () => {
     setMin(true);
     puck.focus();
@@ -402,30 +383,8 @@ export function wireBar(
     get paused() {
       return paused;
     },
-    get isSending() {
-      return !!sendingNow;
-    },
     get min() {
       return min;
-    },
-    sending(done, total) {
-      sendingNow = true;
-      // Le panneau d'envoi reprend la place de la barre, même réduite
-      setMin(false, false);
-      bar.hidden = true;
-      const box = $<HTMLElement>('.snd');
-      box.hidden = false;
-      box.querySelector('.snd-t')!.textContent = s.sendingSteps
-        .replace('{{done}}', String(done))
-        .replace('{{total}}', String(total));
-      const pb = box.querySelector<HTMLElement>('.pb')!;
-      pb.setAttribute('aria-valuemax', String(total));
-      pb.setAttribute('aria-valuenow', String(done));
-      pb.setAttribute(
-        'aria-label',
-        s.sendingSteps.replace('{{done}}', String(done)).replace('{{total}}', String(total)),
-      );
-      pb.querySelector('i')!.style.width = `${total ? Math.round((done / total) * 100) : 0}%`;
     },
   };
 }

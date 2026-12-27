@@ -5072,3 +5072,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   dans le nom accessible. Constat sans changement : la phrase « Chaque nouvel écran devient une étape » était déjà
   masquée au repos (la barre fait 720 px au plus), et sous 600 px la barre n'affiche ni nom ni icône, comme avant.
 - Les textes « HTML » qui ne sont plus affichés nulle part (`tHtml`, `typeHtml`, `hrGuided`) ne sont pas touchés.
+
+## Extension 0.4.27 : rangement, ancien envoi automatique des captures retiré (27/12)
+
+- Aucun changement visible. Retirés : dans la vérification des captures, le déclenchement par `fd.autoSend`, le
+  verrouillage des outils, « Arrêter l'envoi » et ses bandeaux ; dans la barre de capture, le panneau d'envoi ; dans
+  le service, le relais `fd:send-progress` / `fd:send-done` ; les textes et styles qui ne servaient qu'à cela.
+- Retiré avec lui : le banc d'images `e2e/banc/envoi-automatique-captures.cjs` (hors CI, il ne servait qu'à
+  photographier cet écran). Aucun contrôle des e2e n'est retiré : les cas A4 et A4-b avaient déjà été remplacés par
+  « rien ne part sans clic » à la 0.4.25.
+- Décidé seul : la fiche de vérification à la main (ligne 7.17) décrivait encore l'envoi automatique ; elle décrit
+  maintenant ce que fait l'extension depuis la 0.4.25.
