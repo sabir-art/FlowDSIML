@@ -5026,5 +5026,5 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 
 ## 2026-12-27 : page Extension ouverte à l'installation (0.4.25)
 
-- **Avant que l'extension ait répondu**, la page ne dit rien (1,5 s au plus). Elle montrait un instant « Installer l'extension », juste
+- **Avant que l'extension ait répondu** (1,5 s au plus), la page montre un bloc fantôme, à partir de 300 ms (demande de l'UX). Elle montrait un instant « Installer l'extension », juste
   après l'installation. La connexion, puis le retour sur la page, marchaient déjà.

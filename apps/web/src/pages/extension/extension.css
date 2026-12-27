@@ -254,7 +254,7 @@
   }
 }
 
-/* Attente de la réponse de l'extension : la place de la carte, sans texte */
-.xt-wait {
-  min-height: 120px;
+/* Avant 300 ms d'attente, la carte fantôme garde sa place sans se voir */
+.xt-ready--blank {
+  visibility: hidden;
 }

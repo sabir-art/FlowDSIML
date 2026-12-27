@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { AppPage } from '../../components/AppPage';
+import { Sk } from '../../components/Skeleton';
 import { useAuth } from '../../auth/AuthProvider';
 import { demoTitle, extensionDeclared } from './api';
 import { pingExtension } from '../../lib/extensionLink';
@@ -44,11 +45,14 @@ export function ExtensionPage() {
   // Première réponse de l'extension attendue avant de dire « absente » : ouverte par l'extension à son installation, la
   // page montrerait sinon « Installer l'extension » un instant
   const [asked, setAsked] = useState(false);
+  // Bloc fantôme au-delà de 300 ms seulement : la plupart des ouvertures ne clignotent pas (UX, P2-2)
+  const [ghost, setGhost] = useState(false);
   useEffect(() => {
     let live = true;
     const done = () => live && setAsked(true);
     // Le même appel que ci-dessous fixe `here` ; ici, seule compte la fin de l'attente (1,5 s au plus)
     const timer = window.setTimeout(done, 1500);
+    const late = window.setTimeout(() => live && setGhost(true), 300);
     void pingExtension().then((r) => {
       if (live && r) setHere(r.version);
       done();
@@ -56,6 +60,7 @@ export function ExtensionPage() {
     return () => {
       live = false;
       window.clearTimeout(timer);
+      window.clearTimeout(late);
     };
   }, []);
   const lastDemoId = profile?.extension_last_demo ?? null;
@@ -100,9 +105,26 @@ export function ExtensionPage() {
       ) : asked ? (
         <Welcome />
       ) : (
-        <div className="xt-wait" aria-busy="true" />
+        <Waiting ghost={ghost} />
       )}
     </AppPage>
+  );
+}
+
+/** Carte de l'état installé, en fantôme ; vide avant 300 ms, à la même place. Rien n'est annoncé pendant l'attente. */
+function Waiting({ ghost }: { ghost: boolean }) {
+  return (
+    <section className={`xt-card xt-ready${ghost ? '' : ' xt-ready--blank'}`} aria-busy="true">
+      <Sk w={48} h={48} />
+      <div className="xt-ready__txt">
+        <Sk w="40%" h={20} />
+        <Sk w="60%" h={16} style={{ marginTop: 8 }} />
+      </div>
+      <span className="xt-ready__act">
+        <Sk w={200} h={40} />
+        <Sk w={150} h={20} />
+      </span>
+    </section>
   );
 }
 
