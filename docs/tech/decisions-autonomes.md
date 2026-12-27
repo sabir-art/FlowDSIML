@@ -4956,6 +4956,6 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   dès son montage, à sa taille et à ses réglages. Sans nouvelle orbe en 10 secondes, la carte graphique est libérée.
 - Deux orbes à la fois : la dernière montée prend le moteur, l'autre garde le globe CSS, comme avant.
 - À l'écran, l'orbe suivante part de l'état de la précédente et change d'état comme d'habitude, au lieu de naître dans son état ; le
-  globe CSS se voit deux images, puis le fondu habituel.
+  globe CSS se voit deux images, puis le fondu habituel. Mouvement réduit : nouvel état tout de suite, sans transition (condition de l'UX).
 - Mesure à l'envoi d'un message à l'assistant, sans carte graphique, médiane de 7 envois : blocages après « en cours » de 387 ms à 0.
 - Test : `orb.test.ts` (reprise, libération après le délai, deux orbes) remplace celui de la libération après l'affichage.

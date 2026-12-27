@@ -155,6 +155,7 @@ export function mountOrb(host: HTMLElement, opts: OrbOptions): OrbHandle {
     e.setVoice(o.voice ?? null);
     e.setListen(o.listen ?? null);
     e.setState(o.state);
+    e.settle();
     e.setVisible(true);
     e.manual(false);
     run(e);

@@ -1089,10 +1089,20 @@ return {
   /** L'orbe sort de l'écran ou y revient (IntersectionObserver) : aucune boucle hors de l'écran. */
   setVisible(v){ visible = !!v; if (visible) start(); else stop(); },
   get running(){ return running; },
+  /** Moteur repris par une autre orbe, mouvement réduit : l'état en cours tout de suite, sans ressort ni balayage. */
+  settle(){
+    if (!reduced) return;
+    for (const key of KEYS) { springs[key].x = params[key] = TARGET[current][key]; springs[key].v = 0; }
+    for (const k of Object.values(kick)) { k.x = 0; k.v = 0; }
+    previous = current; sinceChange = 10; antLeft = 0; kickAmp = 0; kickPh = 1; wipePh = 1;
+    moodOf(current, U.uMoodPrev.value); moodOf(current, U.uMoodNew.value);
+  },
   manual(on){ manual = !!on; if (manual) stop(); else start(); },
   advance(seconds){ const n = Math.max(1, Math.round(seconds * 60)); for (let i = 0; i < n; i++) step(1 / 60); renderOnce(); },
   probe(){ return {x:rig.position.x, y:rig.position.y, sx:rig.scale.x, sy:rig.scale.y, wob:U.uWob.value.length(), twist:U.uTwist.value,
     rotX:orb.rotation.x, rotY:orb.rotation.y, rotZ:orb.rotation.z, rings:rings.filter(r => r.ph < 1).length, voice:U.uVoiceF.value, listen:U.uListenF.value,
+    // plus grand écart entre les réglages affichés et ceux de l'état en cours (0 : état atteint)
+    gap:Math.max(...KEYS.map(k => Math.abs(params[k] - TARGET[current][k]))),
     reduced, running}; },
   destroy(){
     stop(); clearTimeout(swapTimer);

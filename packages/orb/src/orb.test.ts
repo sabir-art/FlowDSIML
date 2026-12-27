@@ -70,6 +70,7 @@ describe('Orbe v4 : un seul moteur par page', () => {
           setVoice: noop,
           setListen: noop,
           setVisible: noop,
+          settle: () => log.push('sans transition si réduit'),
         };
       },
     }));
@@ -109,7 +110,7 @@ describe('Orbe v4 : un seul moteur par page', () => {
     expect(b.engine).not.toBeNull();
     expect(host.querySelector('canvas')).toBe(canvas);
     expect(host.querySelector<HTMLElement>('.fd-orb')!.dataset.gl).toBe('on');
-    expect(log.slice(2)).toEqual(['arrête 1', 'état thinking', 'reprend 1']);
+    expect(log.slice(2)).toEqual(['arrête 1', 'état thinking', 'sans transition si réduit', 'reprend 1']);
     // Globe CSS le temps de la première image, puis fondu
     const stage = host.querySelector('.fd-orb__stage')!;
     expect(stage.classList.contains('gl-ok')).toBe(false);

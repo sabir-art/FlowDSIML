@@ -8,6 +8,8 @@ export interface Engine {
   setListen(fn: (() => number) | null): void;
   setVisible(v: boolean): void;
   readonly running: boolean;
+  /** Mouvement réduit seulement : l'état en cours tout de suite, sans transition. */
+  settle(): void;
   manual(on: boolean): void;
   advance(seconds: number): void;
   probe(): Record<string, number | boolean>;
