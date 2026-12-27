@@ -1,8 +1,8 @@
-# Fiche Chrome Web Store : textes pour la version 0.4.26
+# Fiche Chrome Web Store : textes pour la version 0.4.27
 
-27/12/2026 · UX · demandé par le chef. Le propriétaire reçoit directement la 0.4.26, qui contient la 0.4.25. Ces textes remplacent ceux du README §2 (21 novembre). Le chef les relit, puis les reporte dans la fiche.
+27/12/2026 · UX · demandé par le chef. Le propriétaire reçoit directement la 0.4.27 (décision du chef, 27/12). Elle contient la 0.4.25, la 0.4.26, le retrait de l'ancien envoi automatique et le correctif du bouton d'envoi. Ces textes remplacent ceux du README §2 (21 novembre). Le chef les relit, puis les reporte dans la fiche.
 
-Vérifiés sur l'extension `aa046948d` (branche `claude/dev-extension`), validée par l'UX.
+Vérifiés sur l'extension 0.4.27, `35fe1d859` (branche `claude/dev-extension`), validée par l'UX. Les textes de la 0.4.26 (`aa046948d`) ne changent pas.
 
 ## 1. Ce qui change par rapport à la fiche actuelle
 
@@ -48,12 +48,13 @@ Contrôles :
 - pas de superlatif, pas d'emoji, pas de nom de structure réelle ;
 - « Bientôt » est toujours affiché dans le popup pour Mobile et Page entière : les limites restent justes.
 
-## 4. Notes de version 0.4.26 (champ « Nouveautés », si la fiche l'affiche)
+## 4. Notes de version 0.4.27 (champ « Nouveautés », si la fiche l'affiche)
 
 > - Le mode HTML s’appelle maintenant « Page interactive ». Chaque mode dit quand le choisir.
 > - Rien ne part sans votre clic sur « Envoyer » : même sans donnée personnelle repérée, la vérification attend.
 > - En vidéo, votre voix est enregistrée sans réglage. Si Chrome refuse le micro, TutoClick le dit.
 > - La vérification d’une page interactive replie les détails techniques : l’essentiel reste visible.
+> - Le bouton d’envoi affiche toujours son texte, même quand le réseau est lent.
 
 ## 5. Pratiques de confidentialité : ce qui change
 
@@ -63,7 +64,7 @@ Contrôles :
 
 ## 6. À valider par le propriétaire avant publication
 
-Ce sont des textes légaux : le propriétaire décide. **La publication de la 0.4.26 sur le Chrome Web Store attend sa validation** (décision du chef, 27/12).
+Ce sont des textes légaux : le propriétaire décide. **La publication de la 0.4.27 sur le Chrome Web Store attend sa validation** (décision du chef, 27/12).
 
 ### a) Politique de confidentialité de l'extension
 
@@ -94,4 +95,4 @@ Les captures du 21 novembre montrent l'ancien vocabulaire :
 - **capture 1** (popup) : les anciens noms et sous-titres des modes ;
 - **capture 5** (« les 3 types de contenu ») : il y a maintenant quatre modes.
 
-Je les reprends avec `render.cjs` sur l'extension 0.4.26 et l'app avec le badge « Page interactive », dès que ce badge est en ligne. Données fictives seulement (Acme, ExampleCRM, adresses en example).
+Je les reprends avec `render.cjs` sur l'extension 0.4.27 et l'app avec le badge « Page interactive », dès que ce badge est en ligne. Données fictives seulement (Acme, ExampleCRM, adresses en example).
