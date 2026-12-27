@@ -501,6 +501,16 @@ export const fr = {
   // r077 (spec ext-038-retours) : bulle affichée tant que la page se capture, puis « Prête »
   htmlAdding: 'Ajout de la page…',
   htmlWait: 'Attendez la fin avant de cliquer, saisir ou changer de page.',
+  // 0.4.29 (spec extension-spa-0428-retours, P1-2) : attente d'une copie qui dure
+  htmlWaitShort: 'Attendez la fin avant de cliquer.',
+  htmlWaitSeconds: '{{n}}\u00a0s.',
+  htmlWaitLong: 'C’est plus long que d’habitude sur ce site.',
+  htmlWaitCancel: 'Annuler la copie de cette page',
+  htmlCopied: 'Page copiée.',
+  htmlCopiedHint: 'Vous pouvez cliquer.',
+  htmlCopyFailed: 'La page n’a pas pu être copiée.',
+  htmlCopyFailedHint: 'Réessayez, ou terminez et relancez en mode Captures d’écran.',
+  htmlRetry: 'Réessayer',
   htmlReady: 'Prête',
   htmlReadyHint: 'Cliquez, saisissez ou changez de page.',
   // r079 : changement dans la même page, clic sans effet, saisie
@@ -517,7 +527,6 @@ export const fr = {
   htmlTyped: 'Saisie «\u202f{{value}}\u202f»',
   htmlCaptured: 'Page capturée',
   htmlTooBig: 'Page trop lourde (plus de 10\u00a0Mo)\u202f: non capturée.',
-  htmlFailed: 'La capture de cette page a échoué.',
   hrTitle: 'Vérification de la page interactive',
   hrPages: 'Pages capturées',
   hrHelp:
@@ -573,6 +582,9 @@ export const fr = {
   // Lot 15 (P2) : en HTML et en Sandbox, une étape est un écran copié, pas un clic
   barHtmlNote: 'Chaque nouvel écran devient une étape',
   htmlSameScreen: 'Même écran\u00a0: rien de nouveau à copier.',
+  // 0.4.29 (spec extension-spa-0428-retours, P2-1) : un menu ouvert par un clic n'est pas une étape
+  htmlMenuOpen: 'Menu ouvert\u00a0: ce n’est pas une nouvelle étape.',
+  htmlMenuOpenHint: 'Pour le montrer dans la démo, cliquez sur «\u00a0Ajouter cette page\u00a0».',
   htmlSameScreenHint: 'Utilisez «\u00a0Ajouter cette page\u00a0» pour garder cet état.',
   barSandboxNote: 'Chaque page visitée est ajoutée',
   barAddPage: 'Ajouter cette page',

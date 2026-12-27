@@ -5139,3 +5139,67 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   que le titre (« Vérifier les étapes »), la destination et le texte du bouton soient connus. Le premier dessin de
   l'écran attend maintenant ces éléments. Test `e2e/verification-html-serveur-lent.e2e.cjs` (lecture de la démo
   retardée de 2,5 s ; rouge sans le correctif, vert avec), part 2 de la CI. `ajout-popup.e2e.cjs` n'est pas modifié.
+
+## Extension : page vivante vide sur les applications à modules (essais du 27/12, sans correctif)
+
+- Essais de la 0.4.28 sur trois applications à page unique publiques (rien de ces sites dans le dépôt). Sur deux
+  d'entre elles (Angular, Vue), la page vivante rejouée reste vide ; le lecteur reçoit bien le signal « écran vide »
+  qui lui fait montrer la copie fixe.
+- Trois causes, reproduites par `apps/extension/e2e/banc/spa-modules-vivant.cjs` sur un site fictif (244 fichiers) :
+  un fragment HTML lu par la page avant la capture n'est pas relu (la relecture des « données » refuse `text/html`) ;
+  au-delà de 200 fichiers de code, le module de la route affichée peut ne pas être gardé ; au rejeu
+  (`packages/player-core/src/liveFrame.ts`), une fonction de la fenêtre enveloppée par le site reçoit la fausse
+  fenêtre et le navigateur refuse (« Illegal invocation »).
+- Le banc est rouge exprès (4 contrôles sur 6) et n'est pas dans la CI : il y entrera avec les correctifs, que le
+  chef répartit (capture : extension ; rejeu : dev principal). Vérifié en local, sans rien commiter : avec un essai
+  des trois correctifs, le banc passe à 6 sur 6.
+
+## Extension 0.4.29 : fermer une fenêtre est une étape (27/12)
+
+- Essai sur une vraie application : ouvrir une fenêtre donnait une étape, la fermer n'en donnait pas ; le clic
+  suivant était rattaché à la copie « fenêtre ouverte », sa bulle posée sur un élément caché sous le voile.
+- La barre retient ce qui a fait le dernier écran copié sans changement d'adresse (les blocs apparus). Quand un clic
+  suivant les fait tous disparaître sans rien montrer d'autre, la page est copiée de nouveau : c'est l'étape « fenêtre
+  fermée ». Décidé seul : la règle est le miroir de l'ouverture ; un menu, qui ne fait pas d'étape en s'ouvrant, n'en
+  fait pas en se fermant.
+- Test `e2e/html-fenetre-fermee.e2e.cjs` (site servi par le test), part 2 de la CI : rouge sans le correctif (4
+  contrôles), vert avec (6 sur 6).
+
+## Extension 0.4.29, suite : applications à modules, textes, attente (27/12, spec UX `extension-spa-0428-retours.md`)
+
+- **Capture, modules** : les fichiers de code que la page a réellement chargés (mesures du navigateur) sont gardés
+  avant les autres routes ; la limite de 200 par page ne change pas. Le nombre de fichiers non gardés est dit sur
+  l'écran de vérification. Décidé seul, texte provisoire à valider par l'UX : « {n} fichiers de code du site ne sont
+  pas gardés (200 au plus par page). ».
+- **Capture, fragments HTML** (décision du chef, sous conditions) : une réponse `text/html` que la page a lue
+  elle-même par fetch ou XHR avant la capture est relue comme les autres « données » (même plafond de 1 Mo, mêmes
+  remplacements des données personnelles, forme échappée comprise). Jamais un document de navigation ni un cadre :
+  seules les lectures fetch et XHR relevées par le navigateur sont redemandées. Le test unitaire qui affirmait
+  « jamais de text/html pour une donnée » (`assetPolicy.test.ts`) suit cette décision.
+- Banc `e2e/banc/spa-modules-vivant.cjs` : 6 contrôles verts sur 8 ; les 2 rouges sont le rejeu (« Illegal
+  invocation », `packages/player-core`, dev principal). Il entre en CI quand il est vert.
+- **Textes de vérification** : la tuile des scripts et la phrase du Sandbox ne promettent plus que la page réagira
+  (textes de l'UX). Les tests qui citaient l'ancien texte (`html-verification`, `html-vivant-masque`) citent le nouveau.
+- **Attente d'une copie qui dure** (`lib/htmlWait.ts`) : temps écoulé après 3 s, « C'est plus long que d'habitude
+  sur ce site. » et « Annuler la capture » après 20 s, échec dit après 60 s avec « Réessayer ». Décidé seul :
+  - « Annuler la capture » abandonne la copie de CETTE page (la capture continue) ; rien ne repart tout seul sur
+    cette page tant que la personne n'a pas cliqué dans la page ou sur « Ajouter cette page » ;
+  - une copie abandonnée finit en arrière-plan sans rien ajouter ; « Ajouter cette page » demandé entre-temps est
+    pris tout de suite et part dès qu'elle a fini ;
+  - « Page copiée. Vous pouvez cliquer. » remplace « Prête » pour la première page quand l'attente a dépassé 3 s ;
+    les pages suivantes gardent leur carte « Étape n capturée » ;
+  - **non fait** : le bouton « Passer en captures d'écran » de la spec. Changer de mode en cours de capture pose une
+    question que la spec ne tranche pas (que deviennent les pages déjà copiées ?) ; à décider avec l'UX et le chef.
+- **Menu ouvert** : message « Menu ouvert : ce n'est pas une nouvelle étape. Pour le montrer dans la démo, cliquez
+  sur « Ajouter cette page ». », une fois par capture. **Non fait** : la phrase d'aide de la barre (« Les fenêtres
+  deviennent des étapes ; les menus… ») : la barre n'a pas la place d'une phrase de cette longueur (sa note actuelle
+  est déjà masquée dès que la barre se replie) ; emplacement à choisir avec l'UX.
+- **Non fait** : le garde-fou « Bulle à placer » (une bulle ne se pose jamais sur un élément caché par un voile) :
+  il touche la vérification, l'envoi et l'éditeur ; la fermeture de fenêtre devenue une étape retire le cas observé.
+- Banc de mesure `e2e/banc/fil-donnees.cjs` (hors CI, fil fictif de 12 messages) : en page interactive, e-mails
+  remplacés 3 sur 3, téléphones 2 sur 2, identifiants « @… » 2 sur 12 (ceux qui ont la forme d'une adresse), noms
+  affichés 0 sur 12 ; en captures d'écran, 2 zones proposées (les 2 e-mails visibles), aucun nom ni identifiant.
+- Arbitrages de l'UX et du chef sur la 0.4.29 (27/12) : pas de changement de mode en pleine capture ; bouton
+  « Annuler la copie de cette page » ; échec : « Réessayez, ou terminez et relancez en mode Captures d'écran. » ;
+  pas de phrase d'aide dans la barre ; texte des fichiers de code non gardés donné par l'UX ; « Bulle à placer »
+  reporté à la 0.4.30 avec le dev principal.

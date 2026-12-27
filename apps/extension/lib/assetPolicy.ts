@@ -99,6 +99,9 @@ export function assetTypeAllowed(kind: AssetKind, contentType: string | null | u
       t === 'application/xml' ||
       t === 'text/xml' ||
       t === 'text/plain' ||
+      // 0.4.29 : fragment HTML que la page a lu elle-même par fetch ou XHR avant la capture (jamais un document
+      // de navigation ni un cadre : seules ces lectures sont redemandées, voir `earlierReads`)
+      t === 'text/html' ||
       t === 'text/csv'
     );
   if (kind === 'image') return t.startsWith('image/');

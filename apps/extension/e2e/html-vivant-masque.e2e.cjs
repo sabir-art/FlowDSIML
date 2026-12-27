@@ -209,7 +209,8 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
           )[1] ?? '';
         return attendu.test(t) ? t : null;
       },
-      garder ? /gardés et rejoués/ : /sur \d|telles qu/,
+      // 0.4.29 : « gardés : la démo essaiera de rejouer la page… » (spec extension-spa-0428-retours, P1-1)
+      garder ? /gardés : la démo essaiera de rejouer/ : /sur \d|telles qu/,
       { timeout: 15000 },
     )
     .then((h) => h.jsonValue())
@@ -353,7 +354,9 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
     `base qui refuse la marque : les pages A et B repartent sans elle, en copie fixe, rien n’est perdu (${v.refus} refus, ${[v.a, v.b, v.c].filter(Boolean).length} étapes créées, ${v.vivants.length} enregistrement vivant)`,
   );
   ok(
-    /gardés et rejoués : menus et onglets réagissent comme sur le site$/.test(g.scripts),
+    /gardés : la démo essaiera de rejouer la page\. Si elle ne redémarre pas, elle s’affichera telle qu’à la capture\.$/.test(
+      g.scripts,
+    ),
     `bilan, toutes les pages vivantes : le texte habituel (${g.scripts})`,
   );
   ok(
@@ -373,8 +376,8 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
     `bilan, aucune page vivante : « les pages s’afficheront telles qu’à la capture » (${u.scripts})`,
   );
   ok(
-    [u, r, m].every((x) => x.cases.every((t) => !/rejoué/.test(t))),
-    `bilan : avant la fin du calcul, la case ne dit rien ; jamais « rejoués » si ce n’est pas vrai (${JSON.stringify(u.cases)})`,
+    [u, r, m].every((x) => x.cases.every((t) => !/rejou/.test(t))),
+    `bilan : avant la fin du calcul, la case ne dit rien ; jamais « rejouer » si ce n’est pas vrai (${JSON.stringify(u.cases)})`,
   );
   site.close();
 })().catch((e) => {

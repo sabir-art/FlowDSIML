@@ -93,7 +93,9 @@ describe('ressources d’une capture HTML', () => {
     expect(assetTypeAllowed('data', 'application/json')).toBe(true);
     expect(assetTypeAllowed('data', 'application/vnd.api+json')).toBe(true);
     expect(assetTypeAllowed('data', 'text/plain')).toBe(true);
-    expect(assetTypeAllowed('data', 'text/html')).toBe(false);
+    // 0.4.29 (décision du chef du 27/12) : un fragment HTML que la page a lu elle-même par fetch ou XHR avant la
+    // capture est relu comme une donnée ; un script, une image ou une feuille de style ne le sont jamais
+    expect(assetTypeAllowed('data', 'text/html; charset=utf-8')).toBe(true);
     expect(assetTypeAllowed('data', 'image/png')).toBe(false);
   });
   it('écarte une ressource annoncée trop lourde', () => {
