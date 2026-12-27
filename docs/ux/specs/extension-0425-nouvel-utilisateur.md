@@ -18,7 +18,7 @@ Règles : textes en français, « e‑mail » avec le trait d'union insécable, 
 - **Si Chrome refuse,** ou si le micro est bloqué :
   - l'enregistrement démarre quand même, sans voix ;
   - le popup, en capture, affiche une ligne d'information avec l'icône `mic-off` : « Chrome n’a pas donné l’accès au micro : la vidéo est enregistrée sans voix. » ;
-  - au prochain affichage de la vue Vidéo, la ligne du bas devient « Chrome bloque le micro pour TutoClick : la vidéo sera sans voix. ». Le réglage reste tel que la personne l'a choisi.
+  - au prochain affichage de la vue Vidéo, la ligne du bas devient « Chrome bloque le micro pour TutoClick : la vidéo sera sans voix. », suivie du bouton-lien « Autoriser le micro ». Ce lien ouvre les réglages du micro de Chrome pour TutoClick. Le réglage reste tel que la personne l'a choisi.
 - **« Vérifier la vidéo »,** si la vidéo n'a pas de voix, quelle que soit la raison :
   - une pastille neutre « Sans voix », avec l'icône `mic-off`, à côté du titre ;
   - sous le titre : « Cette vidéo n’a pas de voix. Vous pourrez ajouter une voix off dans l’éditeur. » ;
@@ -45,12 +45,9 @@ Règles : textes en français, « e‑mail » avec le trait d'union insécable, 
   - adresse incomplète : « Cette adresse e‑mail est incomplète. » ;
   - mot de passe vide : « Saisissez votre mot de passe. ».
 
-### P2-4 — Trois secondes sans barre après « Démarrer la capture »
+### P2-4 — retiré
 
-**Décision.** Le popup ne dit « Capture en cours » qu'une fois la barre affichée dans la page.
-
-- **Avant :** le bouton passe en « Démarrage… », avec `aria-busy` et un indicateur. Le reste du popup ne change pas.
-- **Au-delà de 6 s sans barre :** une ligne s'ajoute sous le bouton : « La page met du temps à répondre. Si rien ne vient, rechargez-la puis recommencez. ».
+C'était une erreur de mesure. La barre apparaît 101 à 125 ms après « Démarrer la capture », sur 9 essais. Il n'y a rien à corriger.
 
 ### P2-5 — « 0 clic repéré » en vidéo
 
@@ -58,10 +55,14 @@ Règles : textes en français, « e‑mail » avec le trait d'union insécable, 
 
 ### P2-8 — Bouton coupé pendant l'envoi HTML
 
-**Décision.** Le bouton ne porte qu'un mot court, et le texte voisin dit où en est l'envoi.
+**Décision,** à la demande du dev : un seul texte, dans le bouton, et plus de texte à côté.
 
-- **Bouton :** « Envoi… », avec `aria-busy`, désactivé. Sa largeur minimale est celle de « Envoyer », et il ne se coupe jamais.
-- **Texte voisin :** « Préparation de la page 1 sur 3… », puis « Envoi de la page 1 sur 3… ». Il y a toujours un compteur, même pendant la préparation.
+- **Pendant la préparation :** « Préparation 1 sur 3… », puis « Préparation 2 sur 3… ». Le compte commence à 1, jamais à 0.
+- **Pendant l'envoi :** « Envoi 1 sur 3… ».
+- **Le bouton :**
+  - désactivé, avec `aria-busy` ;
+  - sa largeur minimale est celle du texte le plus long, pour qu'il ne change pas de taille et ne se coupe jamais.
+- **Lecteurs d'écran :** une zone `aria-live="polite"` annonce seulement le changement d'étape (« Préparation des pages », « Envoi des pages », « Envoi terminé »), pas chaque chiffre.
 
 ### P3-1 — « Données vérifiées » en bas du popup
 
@@ -73,7 +74,7 @@ Règles : textes en français, « e‑mail » avec le trait d'union insécable, 
 
 ## Plus tard, avec raison
 
-- **P2-2, rien ne s'ouvre après l'installation :** reporté (décision du chef). Ma proposition pour plus tard : à la première installation seulement, ouvrir la page de l'app « Bien démarrer avec l’extension » de l'aide. On y trouve l'épinglage de l'icône, le choix d'un mode et une première capture d'essai. Si la personne est déjà connectée, on ouvre plutôt la page Démos avec la visite « Première capture ».
+- **P2-2, rien ne s'ouvre après l'installation :** pour la 0.4.26 (décision du chef du 27/12). Retenu : à la première installation seulement, ouvrir la page de l'app « Bien démarrer avec l’extension » de l'aide. On y trouve l'épinglage de l'icône, le choix d'un mode et une première capture d'essai. Si la personne est déjà connectée, on ouvre plutôt la page Démos avec la visite « Première capture ».
 - **P2-6, la webcam absente de « Vérifier la vidéo » :** il faut décider si on la montre dans l'aperçu, ce qui demande la composition des deux flux. Lot à part.
 - **P2-7 et P2-10, le vocabulaire « HTML » et « Sandbox » et la vérification technique :** c'est une décision de produit sur les noms des modes. Je proposerai une spec à part au chef.
 - **P2-9, l'attente de la capture HTML :** c'est une question de performance, à mesurer d'abord. Le message d'attente reste juste.
@@ -91,7 +92,7 @@ Règles : textes en français, « e‑mail » avec le trait d'union insécable, 
 
 ## 0.4.26 — Noms et sous-titres des modes (P2-7 et P2-10), proposition
 
-**Décision UX.**
+**Validé par le chef le 27/12.**
 - Le mode « HTML » est renommé, parce que le mot est du jargon.
 - « Sandbox » garde son nom, puisque c'est aussi une page de l'app. C'est son sous-titre qui explique quand le choisir.
 - Chaque sous-titre dit **quand** choisir le mode, pas comment il marche.
