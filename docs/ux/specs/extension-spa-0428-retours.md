@@ -74,3 +74,14 @@ Quand le document rejoué d'une page dépasse la limite (10 Mo), l'extension gar
 - **Une partie seulement des pages :** la tuile garde son texte habituel, et la ligne d'information s'affiche.
 
 Noms d'étapes (0.4.31, décision du chef) : la fin de l'adresse rendue lisible, puis le premier titre de la zone principale. En dernier recours, « (2) » est gardé.
+
+### Précisions 0.4.31 (27/12, avec le dev extension)
+
+- **Toutes les pages trop lourdes :** l'écran redevient celui d'une copie ordinaire, et la tuile « scripts gardés » n'y existe pas. La ligne « page trop lourde » reste donc affichée : c'est elle qui dit pourquoi.
+- **Page non rejouée pour protéger une donnée** (règle de sécurité du 25/12). Ligne d'information, icône `info`, cachée dès que l'auteur clique « Garder » sur la donnée :
+  - au singulier : « 1 page ne sera pas rejouée : une donnée masquée resterait lisible dans le code du site. Elle s’affichera telle qu’à la capture. Si la donnée est fictive, « Garder » permet de la rejouer. » ;
+  - au pluriel : « {n} pages ne seront pas rejouées : des données masquées resteraient lisibles dans le code du site. Elles s’afficheront telles qu’à la capture. Si ces données sont fictives, « Garder » permet de les rejouer. ».
+- **Si la cause est une image floutée** (et non une donnée) :
+  - au singulier : « 1 page ne sera pas rejouée : une image floutée y resterait nette. Elle s’affichera telle qu’à la capture. » ;
+  - au pluriel : « {n} pages ne seront pas rejouées : des images floutées y resteraient nettes. Elles s’afficheront telles qu’à la capture. ».
+  - On n'ajoute pas l'invitation à « Garder », sauf si l'image se garde aussi.
