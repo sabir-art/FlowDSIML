@@ -5131,3 +5131,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   que le titre (« Vérifier les étapes »), la destination et le texte du bouton soient connus. Le premier dessin de
   l'écran attend maintenant ces éléments. Test `e2e/verification-html-serveur-lent.e2e.cjs` (lecture de la démo
   retardée de 2,5 s ; rouge sans le correctif, vert avec), part 2 de la CI. `ajout-popup.e2e.cjs` n'est pas modifié.
+
+## Extension : page vivante vide sur les applications à modules (essais du 27/12, sans correctif)
+
+- Essais de la 0.4.28 sur trois applications à page unique publiques (rien de ces sites dans le dépôt). Sur deux
+  d'entre elles (Angular, Vue), la page vivante rejouée reste vide ; le lecteur reçoit bien le signal « écran vide »
+  qui lui fait montrer la copie fixe.
+- Trois causes, reproduites par `apps/extension/e2e/banc/spa-modules-vivant.cjs` sur un site fictif (244 fichiers) :
+  un fragment HTML lu par la page avant la capture n'est pas relu (la relecture des « données » refuse `text/html`) ;
+  au-delà de 200 fichiers de code, le module de la route affichée peut ne pas être gardé ; au rejeu
+  (`packages/player-core/src/liveFrame.ts`), une fonction de la fenêtre enveloppée par le site reçoit la fausse
+  fenêtre et le navigateur refuse (« Illegal invocation »).
+- Le banc est rouge exprès (4 contrôles sur 6) et n'est pas dans la CI : il y entrera avec les correctifs, que le
+  chef répartit (capture : extension ; rejeu : dev principal). Vérifié en local, sans rien commiter : avec un essai
+  des trois correctifs, le banc passe à 6 sur 6.
