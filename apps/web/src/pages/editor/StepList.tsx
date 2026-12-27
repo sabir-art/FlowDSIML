@@ -57,6 +57,7 @@ import { DeletedStepsLink } from './history/DeletedStepsLink';
 import { useStepCover } from './stepCover';
 import { toPlace, unanchored } from './bubbleAnchor';
 import { isHidden } from './hiddenSteps';
+import { useFocusStep } from './useFocusStep';
 import { useHideStep } from './useHideStep';
 import { SelectionBar, StepCheck, dragGhost } from './selection/SelectionBar';
 import { useSelectionActions } from './selection/useSelectionActions';
@@ -237,7 +238,7 @@ export function StepList({
     if (to < 0 || to >= editor.steps.length) return;
     const shown = () => {
       onSelect(to);
-      focusStep(to);
+      focusStep(to, editor.steps[i]?.id);
     };
     void editor.moveStep(i, to, shown).then(() => {
       setAnnounce(t('editor.stepMove.moved', { n: to + 1, total: editor.steps.length }));
@@ -460,10 +461,7 @@ export function StepList({
   const toVerify = editor.steps.findIndex((s) => importedCount(s) > 0 && !verification(s));
   // MOTION-01 : réordonnancement, ajout ou retrait d'une étape : les autres glissent à leur place (FLIP)
   useFlip(listRef, editor.steps.map((x) => x.id).join());
-  const focusStep = (i: number) =>
-    requestAnimationFrame(() =>
-      listRef.current?.querySelector<HTMLButtonElement>(`[data-step-index="${i}"]`)?.focus(),
-    );
+  const focusStep = useFocusStep(listRef);
   function onRailKey(e: React.KeyboardEvent, i: number) {
     const n = editor.steps.length;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -475,14 +473,14 @@ export function StepList({
         const shown = () => {
           setGrabbed(to);
           onSelect(to);
-          focusStep(to);
+          focusStep(to, editor.steps[i]?.id);
         };
         void editor.moveStep(i, to, shown).then(() => {
           setAnnounce(t('editor.stepMove.moved', { n: to + 1, total: n }));
         });
       } else {
         onSelect(to);
-        focusStep(to);
+        focusStep(to, editor.steps[to]?.id);
       }
     } else if (e.key === ' ' && !readOnly) {
       e.preventDefault();
