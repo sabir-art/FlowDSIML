@@ -342,6 +342,22 @@ const ok = (c, l) => {
     ok((await bandeau.count()) === 0, 'republiée : plus de bandeau');
     const vu = await couleurs(p, state.storage[avant].data);
     ok(vu === 'vert puis bleu', `fichier déjà en ligne sous son nom d’avant : remplacé (${vu})`);
+    // Publiée avec la règle de coupe précédente (nom sans « r2: ») : republier, sans rien changer, refait son fichier
+    const url = state.tables.demo_versions.at(-1).manifest.steps.find((s) => s.id === 'vid-1').video.url;
+    const nom = (liste) =>
+      `published/${DEMO}/assets/vid-1-v-c1-${require('crypto').createHash('sha256').update(liste).digest('hex').slice(0, 12)}.webm`;
+    const [precedente, actuelle] = [nom('4000-6000'), nom('r2:4000-6000')];
+    ok(`published/${DEMO}/${url}` === actuelle, `nom du fichier : coupes et règle de coupe (${url})`);
+    delete state.storage[actuelle];
+    state.storage[precedente] = { data: VIDEO, type: 'video/webm' };
+    await publie(p, state);
+    const refaits = [];
+    for (const n of [actuelle, precedente])
+      refaits.push(state.storage[n] ? await couleurs(p, state.storage[n].data) : 'absent');
+    ok(
+      refaits.every((x) => x === 'vert puis bleu'),
+      `republiée sans changement : fichier refait, l’ancien remplacé (${refaits.join(' | ')})`,
+    );
     await p.context().close();
   }
 
