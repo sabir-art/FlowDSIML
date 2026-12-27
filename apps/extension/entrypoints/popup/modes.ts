@@ -11,6 +11,7 @@ import { createModeView } from './vueMode';
 import { menu } from './menuPlus';
 import { blocked } from './bandeau';
 import { paintSize, size } from './reglagesCapture';
+import { paintMicLine } from './micro';
 import { workspace } from './espaces';
 import { appendDemo, destKind } from './destination';
 import { dropNotice, startMode } from './demarrage';
@@ -120,10 +121,12 @@ export function setModeState(on: boolean) {
   show('modes', !on);
   show('modes-help', !on);
   $('setup').querySelector<HTMLElement>('.qh')!.hidden = on;
+  // 0.4.25 (P3-7) : l'encart « Démo envoyée » est celui de l'accueil, pas de la vue d'un mode
+  $('sent').classList.toggle('is-away', on);
   $('setup').setAttribute('aria-labelledby', on ? 'mv-t' : 'modes-t');
   syncFeet();
 }
-/** Pied : « Démarrer » dans la vue du mode, sinon le pied commun (Réglages, « Données vérifiées »). */
+/** Pied : « Démarrer » dans la vue du mode, sinon le pied commun (Réglages, « Vérification avant l’envoi »). */
 export function syncFeet() {
   const setup = !$('setup').hidden;
   const inMode = setup && !!modeView.current();
@@ -199,7 +202,7 @@ export function initModes() {
     if (!b || b.getAttribute('aria-disabled') === 'true') return;
     openMode(b.dataset.mode as TypeKey);
   });
-  modeView = createModeView({ onSizeContext: () => paintSize() });
+  modeView = createModeView({ onSizeContext: () => paintSize(), onVideo: (v) => paintMicLine(v) });
   $('mv-back').setAttribute('aria-label', strings.back);
   $('mv-back').addEventListener('click', () => closeMode());
   $('mv-start').addEventListener('click', () => {

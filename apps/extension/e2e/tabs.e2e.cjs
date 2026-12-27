@@ -35,6 +35,10 @@ const log = async () => (await fetch(`${MOCK}/__log`)).json();
   const popup = await ctx.newPage();
   await popup.setViewportSize({ width: 300, height: 860 });
   await popup.goto(`chrome-extension://${extId}/popup.html`);
+  await popup
+    .locator('#login-other:visible')
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
   await popup.fill('#email', 'a@b.c');
   await popup.fill('#password', 'x');
   await popup.click('button[form=login]');
@@ -46,7 +50,7 @@ const log = async () => (await fetch(`${MOCK}/__log`)).json();
   await ui.openPrefs(popup);
   ok(!(await ui.isOn(popup, 'follow')), '« Suivre les nouveaux onglets » désactivé par défaut');
   ok(
-    (await popup.locator('.ppf .ok').innerText()).trim() === 'Données vérifiées',
+    (await popup.locator('.ppf .ok').innerText()).trim() === 'Vérification avant l’envoi',
     'vérification des données toujours active (pied du popup)',
   );
   ok(
@@ -129,13 +133,15 @@ const log = async () => (await fetch(`${MOCK}/__log`)).json();
     `onglets suivis : 1 et 2 (${JSON.stringify(status.tabs)})`,
   );
 
-  // Fin : aucune donnée repérée sur ces pages, l'envoi part sans écran de vérification (L60 §3)
+  // Fin : aucune donnée repérée sur ces pages ; depuis la 0.4.25, rien ne part sans « Envoyer »
   const before = (await log()).length;
   const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/review.html'));
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
   const review = await reviewP;
   const after = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
   ok(after.w !== 1280 || after.h !== 720, `taille imposée retirée à la fin (${after.w} × ${after.h})`);
+  await review.waitForSelector('#state.is-done');
+  await review.click('#send');
   await review.waitForURL(/22222222-2222-2222-2222-222222222222/, { timeout: 15000 }).catch(() => {});
   const sent = (await log()).slice(before);
   // Insertions seulement : l'envoi lit d'abord les étapes déjà présentes (envoi rejouable)

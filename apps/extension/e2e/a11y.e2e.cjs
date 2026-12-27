@@ -69,6 +69,10 @@ async function axe(page, where, only) {
     await popup.goto(`chrome-extension://${extId}/popup.html`);
     await popup.waitForSelector('#login:not([hidden])');
     await axe(popup, `${t} · popup, connexion`);
+    await popup
+      .locator('#login-other:visible')
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
     await popup.fill('#email', 'a@b.c');
     await popup.fill('#password', 'x');
     await popup.click('button[form=login]');
@@ -208,6 +212,10 @@ async function axe(page, where, only) {
           await popup.click('#logout');
           await popup.waitForSelector('#login:not([hidden])');
           await compte({ id: '99999999-9999-4999-8999-999999999999', email: 'b@acme.example' });
+          await popup
+            .locator('#login-other:visible')
+            .click({ timeout: 3000 })
+            .catch(() => undefined);
           await popup.fill('#email', 'b@acme.example');
           await popup.fill('#password', 'x');
           await popup.click('button[form=login]');
@@ -221,6 +229,10 @@ async function axe(page, where, only) {
           await popup.click('#unsent-switch');
           await popup.waitForSelector('#login:not([hidden])');
           await compte(COMPTE_A);
+          await popup
+            .locator('#login-other:visible')
+            .click({ timeout: 3000 })
+            .catch(() => undefined);
           await popup.fill('#email', 'a@b.c');
           await popup.fill('#password', 'x');
           await popup.click('button[form=login]');

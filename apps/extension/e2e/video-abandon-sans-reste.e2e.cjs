@@ -46,6 +46,10 @@ const until = async (fn, ms) => {
     await popup.goto(`chrome-extension://${sw.url().split('/')[2]}/popup.html`);
     await popup.waitForSelector('#login:not([hidden]), #setup:not([hidden])');
     if (await popup.locator('#login').isVisible()) {
+      await popup
+        .locator('#login-other:visible')
+        .click({ timeout: 3000 })
+        .catch(() => undefined);
       await popup.fill('#email', 'a@b.c');
       await popup.fill('#password', 'x');
       await popup.click('button[form=login]');

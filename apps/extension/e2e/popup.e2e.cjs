@@ -1,7 +1,7 @@
 /**
  * Popup de l'extension, L60 §1 « Que voulez-vous capturer ? », contre un faux Supabase (mock-supabase.cjs).
  *  - 360 px, hauteur du contenu (600 px au plus) ; en-tête (logo, aide, menu ⋯) ; pied (Réglages à gauche,
- *    « Données vérifiées » à droite, 12 px au-dessus et 16 px en bas) ;
+ *    « Vérification avant l’envoi » à droite, 12 px au-dessus et 16 px en bas) ;
  *  - 4 modes en lignes de 64 px (Captures d'écran, HTML, Vidéo, Sandbox) : retours 0.3.3 §2, un clic ouvre
  *    la vue du mode (← et nom, phrase et page, destination, réglages du mode, « Démarrer » pleine largeur) ;
  *    ← ou Échap revient à la liste, focus sur le mode quitté ;
@@ -94,6 +94,10 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
       (await pw.evaluate((e) => !!e.closest('.fd-pw'))) &&
       (await eye.count()) === 1 &&
       !(await eye.isVisible());
+    await popup
+      .locator('#login-other:visible')
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
     await popup.fill('#email', 'a@b.c');
     await pw.click();
     await pw.pressSequentially('Abcd-1234');
@@ -204,8 +208,10 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     );
     ok(!box.scrollX && box.native === 0, `${tag} · pas de défilement horizontal, aucun contrôle natif`);
     ok(
-      box.foot === '12px 16px' && box.left === `Version ${version}` && box.right === 'Données vérifiées',
-      `${tag} · pied : « Version ${version} » à gauche, « Données vérifiées » à droite, 12 px / 16 px (${box.foot})`,
+      box.foot === '12px 16px' &&
+        box.left === `Version ${version}` &&
+        box.right === 'Vérification avant l’envoi',
+      `${tag} · pied : « Version ${version} » à gauche, « Vérification avant l’envoi » à droite, 12 px / 16 px (${box.foot})`,
     );
     // Spec popup-version-reglages : en-tête ?, engrenage, ⋯ (32 × 32, nom et info-bulle) ; version discrète
     const head = await popup.evaluate(() =>
@@ -289,14 +295,20 @@ const NAMES = 'Captures d’écran | HTML | Vidéo | Sandbox';
     const pref = (k) => popup.evaluate((key) => chrome.storage.local.get(key).then((r) => r[key]), k);
     await popup.locator('#size [data-value="1440x900"]').click();
     await ui.setSwitch(popup, 'follow', true);
-    await ui.setSwitch(popup, 'mic', true);
+    // 0.4.25 : le micro est activé par défaut (« avec votre voix ») ; le couper est mémorisé
+    ok(
+      (await popup.locator('#mic').getAttribute('aria-checked')) === 'true' &&
+        (await pref('fd.mic')) === undefined,
+      `${tag} · micro activé par défaut, tant que la personne ne l’a pas coupé`,
+    );
+    await ui.setSwitch(popup, 'mic', false);
     await ui.setSwitch(popup, 'live-mask', true);
     ok(
       (await pref('fd.tabSize')) === '1440x900' &&
         (await pref('fd.follow')) === true &&
-        (await pref('fd.mic')) === true &&
+        (await pref('fd.mic')) === false &&
         (await pref('fd.liveMask')) === true,
-      `${tag} · réglages mémorisés (taille, nouveaux onglets, micro, flouter)`,
+      `${tag} · réglages mémorisés (taille, nouveaux onglets, micro coupé, flouter)`,
     );
     const mobile = popup.locator('#size [data-value=mobile]');
     ok(

@@ -43,6 +43,10 @@
 .mv-rows > div:empty {
   display: none;
 }
+/* 0.4.25 (P1-1) : la ligne du micro passe au-dessus du bouton (règles de la ligne : socle.css) */
+.mv-foot {
+  flex-wrap: wrap;
+}
 /* Pied : un seul bouton principal pleine largeur, avec l'indication « Entrée » */
 .mv-foot .mv-start {
   flex: 1;

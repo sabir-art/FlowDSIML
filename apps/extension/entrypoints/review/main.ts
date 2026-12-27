@@ -1,5 +1,6 @@
 import { ownsCaptures } from '@/lib/unsent';
 import { markSending, markSent, markStopped } from '@/lib/liveFlow';
+import { noteSent } from '@/lib/lastSent';
 import '@flowdsiml/ui/tokens.css';
 import './style.css';
 import { browser } from 'wxt/browser';
@@ -459,6 +460,8 @@ function renderStage() {
     h('li', {}, h('i', { class: 'rv-sw rv-sw--off' }), tr('legendDetected')),
     h('li', {}, h('i', { class: 'rv-sw rv-sw--sel' }), tr('legendSelected')),
   );
+  // 0.4.25 (P3-8) : sans aucune zone, la légende n'explique rien ; elle revient dès qu'une zone existe
+  $('legend').hidden = !captures.some((c) => c.zones.length > 0);
 }
 
 // ===== EXT-02 §5 : cadre de chaque capture =====
@@ -793,6 +796,7 @@ $('send').addEventListener('click', async () => {
       created,
     );
     await markSent(demoId);
+    await noteSent(demoId, target.title ?? '');
     await pending.clear();
     await browser.storage.local.remove('fd.review');
     // L'app lit l'état de l'extension (version, dernière capture, dernière démo)

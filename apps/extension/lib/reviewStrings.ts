@@ -31,7 +31,8 @@ const fr = {
   summaryHelp:
     'Décochez une détection seulement si ce n’est pas une donnée réelle (exemple fictif, libellé).',
   summaryHelpNone: 'Vérifiez qu’il s’agit bien de données fictives.',
-  none: 'Aucune donnée personnelle détectée. Relisez quand même vos captures : la détection ne voit pas tout.',
+  // 0.4.25 : rien ne part seul ; sans donnée repérée, la page le dit et attend « Envoyer »
+  none: 'Aucune donnée repérée. Vérifiez vos captures, puis envoyez-les.',
   captureCount_one: '{{count}} détection',
   captureCount_other: '{{count}} détections',
   captureNone: 'Aucune détection',

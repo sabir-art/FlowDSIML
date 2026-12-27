@@ -80,6 +80,10 @@ async function capturer(s, clics, terminer) {
   // (connexion ou accueil) avant de regarder lequel, sinon une lecture trop tôt saute la connexion
   await popup.waitForSelector('#login:not([hidden]), #setup:not([hidden])');
   if (await popup.locator('#login').isVisible()) {
+    await popup
+      .locator('#login-other:visible')
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
     await popup.fill('#email', 'a@b.c');
     await popup.fill('#password', 'x');
     await popup.click('button[form=login]');

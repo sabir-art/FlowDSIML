@@ -41,6 +41,10 @@ const VERSION = JSON.parse(
   const popup = await ctx.newPage();
   await popup.setViewportSize({ width: 340, height: 820 });
   await popup.goto(`chrome-extension://${extId}/popup.html`);
+  await popup
+    .locator('#login-other:visible')
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
   await popup.fill('#email', 'a@b.c');
   await popup.fill('#password', 'x');
   await popup.click('button[form=login]');
@@ -286,6 +290,24 @@ const VERSION = JSON.parse(
       (await vr.textContent('#list')) === 'Aucune zone pour l’instant.',
     'enregistrement sans donnée repérée : phrase et liste vide',
   );
+  // 0.4.25 (P2-6) : la webcam enregistrée n'est pas dans l'aperçu ; la page dit qu'elle est là
+  {
+    const cam = await vr.evaluate(() => {
+      const e = document.getElementById('webcam-kept');
+      return {
+        vu: e.getBoundingClientRect().height > 0,
+        texte: e.textContent.replace(/\s+/g, ' ').trim(),
+        icone: e.querySelectorAll('svg').length,
+      };
+    });
+    ok(
+      cam.vu &&
+        cam.icone === 1 &&
+        cam.texte ===
+          'Webcam enregistrée : elle s’affichera dans un coin de la vidéo. Vous pourrez la déplacer ou la masquer dans l’éditeur.',
+      `0.4.25 : « Vérifier la vidéo » dit que la webcam est enregistrée (${JSON.stringify(cam)})`,
+    );
+  }
   await vr.waitForFunction(() => document.querySelector('video').readyState >= 1);
   await shot(vr, 'l21-03-verification', true);
   // §1b : position et taille choisies dans la barre pendant la capture

@@ -3,7 +3,18 @@ import '@flowdsiml/ui/tokens.css';
 import '@/lib/fonts.css';
 import '../html-review/style.css';
 import './style.css';
-import { Check, CircleQuestionMark, Info, Pause, Play, Plus, Trash2, TriangleAlert } from 'lucide';
+import {
+  Check,
+  CircleQuestionMark,
+  Info,
+  MicOff,
+  Pause,
+  Play,
+  Plus,
+  Trash2,
+  TriangleAlert,
+  Webcam,
+} from 'lucide';
 import { h, icon } from '@/lib/dom';
 import { APP_URL } from '@/lib/config';
 import { strings } from '@/lib/i18n';
@@ -26,6 +37,7 @@ import {
 import { vr } from '@/lib/videoReviewStrings';
 import { videoStore } from '@/lib/videoStore';
 import { sendVideo } from '@/lib/videoUpload';
+import { noteSent } from '@/lib/lastSent';
 import { fmt, plural } from '@/lib/verifyStrings';
 import { followAppearance } from '@/lib/appearance';
 import { intlLocale } from '@flowdsiml/core';
@@ -158,6 +170,14 @@ async function main() {
     : live
       ? s.introLive
       : plural(s.intro_one, s.intro_other, masks.length);
+  // 0.4.25 (P1-1) : vidéo sans voix, quelle qu'en soit la raison : pastille près du titre et phrase dessous
+  $('novoice').replaceChildren(icon(MicOff), s.noVoiceTag);
+  $('novoice').hidden = v.hasVoice;
+  $('novoice-text').textContent = s.noVoice;
+  $('novoice-text').hidden = v.hasVoice;
+  // 0.4.25 (P2-6) : la webcam enregistrée n'est pas dans l'aperçu : la page dit qu'elle est là
+  $('webcam-kept').replaceChildren(icon(Webcam), s.webcamKept);
+  $('webcam-kept').hidden = !v.webcam;
   const now = () => video.currentTime * 1000;
 
   // ---------- Lecteur : masques sur l'image ----------
@@ -676,6 +696,7 @@ async function main() {
         keptFrames,
         burned: burnList.length,
       });
+      await noteSent(demoId, v.title ?? '');
       await videoStore.clear();
       removeEventListener('beforeunload', guard);
       progress(s.sent, null);

@@ -35,6 +35,10 @@ require('./build-app-url.cjs')();
   await page.goto('http://localhost:54400/page');
   const popup = await ctx.newPage();
   await popup.goto(`chrome-extension://${extId}/popup.html`);
+  await popup
+    .locator('#login-other:visible')
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
   await popup.fill('#email', 'a@b.c');
   await popup.fill('#password', 'x');
   await popup.click('button[form=login]');
@@ -211,8 +215,7 @@ require('./build-app-url.cjs')();
     'annuler efface les captures locales sans rien envoyer',
   );
 
-  // A4 : aucune donnée repérée, l'envoi part seul (L60 §3). L'onglet de vérification ne dit plus « rien n'a
-  // encore quitté votre navigateur » ni « aucune image n'est envoyée avant votre validation »
+  // Page sans aucune donnée personnelle (servie par le test)
   const site = require('http').createServer((q, r) => {
     r.writeHead(200, { 'content-type': 'text/html' });
     r.end(
@@ -221,7 +224,9 @@ require('./build-app-url.cjs')();
   });
   await new Promise((r) => site.listen(0, r));
   const SITE = `http://localhost:${site.address().port}`;
-  for (const cas of ['envoi', 'echec', 'echec-apres']) {
+  // 0.4.25 (spec extension-0425-nouvel-utilisateur, P2-1, P3-6, P3-8) : sans donnée repérée, rien ne part seul.
+  // La vérification s'ouvre au premier plan, dit qu'il n'y a rien à masquer, et attend « Envoyer ».
+  {
     const ctx2 = await chromium.launchPersistentContext(
       require('fs').mkdtempSync(require('path').join(require('os').tmpdir(), 'fd-ext-')),
       {
@@ -234,25 +239,16 @@ require('./build-app-url.cjs')();
         ],
       },
     );
-    // L'envoi dure assez pour lire l'écran pendant qu'il a lieu
-    let envois = 0;
-    await ctx2.route('**/rest/v1/steps**', async (route) => {
-      await new Promise((r) => setTimeout(r, 2500));
-      // Second cas : le serveur refuse l'étape, l'envoi automatique s'arrête
-      if (
-        route.request().method() === 'POST' &&
-        // « echec-apres » : la première image arrive, la deuxième est refusée
-        (cas === 'echec' || (cas === 'echec-apres' && ++envois > 1))
-      )
-        return route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"panne"}' });
-      return route.fallback();
-    });
     let [sw2] = ctx2.serviceWorkers();
     if (!sw2) sw2 = await ctx2.waitForEvent('serviceworker');
     const page2 = await ctx2.newPage();
     await page2.goto(SITE);
     const popup2 = await ctx2.newPage();
     await popup2.goto(`chrome-extension://${sw2.url().split('/')[2]}/popup.html`);
+    await popup2
+      .locator('#login-other:visible')
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
     await popup2.fill('#email', 'a@b.c');
     await popup2.fill('#password', 'x');
     await popup2.click('button[form=login]');
@@ -271,116 +267,151 @@ require('./build-app-url.cjs')();
     await page2.bringToFront();
     await page2.waitForSelector('[data-fd-ui]');
     await page2.waitForTimeout(800);
-    // Trois captures quand l'envoi doit pouvoir être arrêté en route, une seule pour le cas d'erreur
-    for (let i = 0; i < (cas === 'echec' ? 1 : 3); i++) {
+    for (let i = 0; i < 3; i++) {
       await page2.click('#b', { delay: 100 });
       await page2.waitForTimeout(1800);
     }
+    const avant = (await getLog()).length;
     const review2P = ctx2.waitForEvent('page', (p) => p.url().includes('/review.html'));
     await popup2.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
     const review2 = await review2P;
-    await review2.waitForFunction(() => document.querySelector('#send')?.disabled, null, { timeout: 15000 });
-    const auto = await review2.evaluate(() => ({
-      sousTitre: document.querySelector('#subtitle').textContent.trim(),
+    await review2.waitForSelector('#state.is-done');
+    // Le temps qu'un envoi automatique serait parti (il partait dès l'analyse finie)
+    await review2.waitForTimeout(4000);
+    const vu = await review2.evaluate(() => ({
+      premierPlan: document.visibilityState,
+      sousTitre: document
+        .querySelector('#subtitle')
+        .textContent.replace(/\u00a0/g, ' ')
+        .trim(),
       bandeau: document
         .querySelector('#summary')
-        .textContent.replace(/\u00a0/g, ' ')
+        .textContent.replace(/[\u00a0\u202f]/g, ' ')
         .trim(),
-      // Vraiment absente de l'écran, pas seulement marquée cachée
-      mention: document.querySelector('#privacy').getBoundingClientRect().height === 0,
       bouton: document.querySelector('#send').textContent.trim(),
+      actif: !document.querySelector('#send').disabled,
+      legende: document.querySelector('#legend').getBoundingClientRect().height > 0,
+      outils: document.querySelector('#blur-all').getAttribute('aria-disabled'),
+      annuler: document.querySelector('#cancel').textContent.trim(),
     }));
-    if (cas !== 'envoi') {
-      await review2.waitForSelector('#error:not([hidden])', { timeout: 30000 });
-      const arret = await review2.evaluate(() => ({
-        bandeau: document
-          .querySelector('#summary')
-          .textContent.replace(/\u00a0/g, ' ')
-          .trim(),
-        erreur: document.querySelector('#error-text').textContent.trim().length > 0,
-        bouton: document.querySelector('#send').textContent.trim(),
-        actif: !document.querySelector('#send').disabled,
-        // Rien n'est parti : outils de nouveau actifs ; une image partie : ils restent inactifs
-        outils:
-          document.querySelector('#blur-all').getAttribute('aria-disabled') === 'true'
-            ? 'inactifs'
-            : 'actifs',
-        mention: document.querySelector('#privacy').getBoundingClientRect().height > 0,
-      }));
-      ok(
-        arret.bandeau ===
-          (cas === 'echec'
-            ? 'L’envoi s’est arrêté. Rien d’autre n’a été envoyé après l’erreur.'
-            : 'L’envoi s’est arrêté après 1 image sur 3.') &&
-          arret.erreur &&
-          arret.bouton === 'Réessayer' &&
-          arret.outils === (cas === 'echec' ? 'actifs' : 'inactifs') &&
-          arret.mention === (cas === 'echec') &&
-          arret.actif,
-        `A4, envoi automatique arrêté par une erreur (${cas === 'echec' ? 'dès la première image' : 'après une image'}) : le bandeau le dit, l’erreur suit, bouton « Réessayer » (${JSON.stringify(arret)})`,
-      );
-      await ctx2.close();
-      continue;
-    }
+    const partis = (await getLog())
+      .slice(avant)
+      .filter((l) => l.m !== 'GET' && /\/(rest\/v1\/(demos|steps|hotspots)|storage\/v1\/object)/.test(l.u));
     ok(
-      auto.sousTitre === 'Sans donnée · 3 captures' &&
-        auto.bandeau === 'Aucune donnée personnelle repérée : l’envoi a commencé.' &&
-        auto.mention &&
-        /^Envoi/.test(auto.bouton),
-      `A4, envoi automatique : plus de « rien n’a encore quitté votre navigateur », le bandeau dit que l’envoi a commencé (${JSON.stringify(auto)})`,
+      vu.premierPlan === 'visible' &&
+        vu.sousTitre === 'Sans donnée · 3 captures · rien n’a encore quitté votre navigateur' &&
+        vu.bandeau === 'Aucune donnée repérée. Vérifiez vos captures, puis envoyez-les.' &&
+        vu.bouton === 'Envoyer 3 captures' &&
+        vu.actif &&
+        vu.outils !== 'true' &&
+        vu.annuler === 'Annuler la capture',
+      `0.4.25, sans donnée repérée : la vérification attend « Envoyer 3 captures », outils actifs (${JSON.stringify(vu)})`,
     );
-    // A4-b : pendant l'envoi automatique, les outils sont inactifs et l'auteur peut arrêter l'envoi
-    const outils = await review2.evaluate(() => ({
-      flouter: document.querySelector('#blur-all').getAttribute('aria-disabled'),
-      cadres: [...document.querySelectorAll('#caps-list [data-frame]')].every(
-        (b) => b.getAttribute('aria-disabled') === 'true',
-      ),
-      aide: document
-        .querySelector('#add-hint')
-        .textContent.replace(/\u00a0/g, ' ')
-        .trim(),
-      arreter: document.querySelector('#cancel').textContent.trim(),
-      actif: !document.querySelector('#cancel').disabled,
-    }));
     ok(
-      outils.flouter === 'true' &&
-        outils.cadres &&
-        outils.aide ===
-          'L’envoi est en cours : les captures ne peuvent plus être modifiées ici. Vous pourrez les reprendre dans l’éditeur.' &&
-        outils.arreter === 'Arrêter l’envoi' &&
-        outils.actif,
-      `A4-b, pendant l’envoi automatique : outils inactifs, ligne d’aide, « Arrêter l’envoi » (${JSON.stringify(outils)})`,
+      partis.length === 0,
+      `0.4.25 : rien n’est parti sans clic, 4 s après l’analyse (${partis.length} écriture${partis.length > 1 ? 's' : ''} : ${partis
+        .slice(0, 3)
+        .map((l) => `${l.m} ${l.u.slice(0, 40)}`)
+        .join(', ')})`,
     );
-    // Tracer une zone ne fait plus rien
+    ok(
+      !vu.legende,
+      '0.4.25 (P3-8) : la légende des masques est absente tant que rien n’est détecté ni tracé',
+    );
+    // Une zone tracée à la main : la légende revient
     const boite = await review2.locator('#stage').boundingBox();
     await review2.mouse.move(boite.x + 40, boite.y + 40);
     await review2.mouse.down();
-    await review2.mouse.move(boite.x + 200, boite.y + 160);
+    await review2.mouse.move(boite.x + 200, boite.y + 160, { steps: 4 });
     await review2.mouse.up();
-    const zones = await review2.locator('#stage .rv-zone, #stage .rv-draft').count();
-    ok(zones === 0, `A4-b : glisser sur la capture ne trace plus de zone (${zones})`);
-    await review2.click('#cancel');
-    await review2.waitForFunction(() => !document.querySelector('#send').disabled, null, { timeout: 30000 });
-    const stop = await review2.evaluate(() => ({
-      bandeau: document
-        .querySelector('#summary')
-        .textContent.replace(/\u00a0/g, ' ')
-        .trim(),
-      erreur: !document.querySelector('#error').hidden,
+    await review2
+      .waitForFunction(() => document.querySelector('#legend').getBoundingClientRect().height > 0, null, {
+        timeout: 5000,
+      })
+      .catch(() => undefined);
+    const apres = await review2.evaluate(() => ({
+      legende: document.querySelector('#legend').getBoundingClientRect().height > 0,
+      zones: document.querySelectorAll('#stage .rv-zone').length,
       bouton: document.querySelector('#send').textContent.trim(),
-      annuler: document.querySelector('#cancel').textContent.trim(),
-      url: location.href.includes('/review.html'),
-      outils: document.querySelector('#blur-all').getAttribute('aria-disabled'),
     }));
     ok(
-      /^Vous avez arrêté l’envoi après [12] images? sur 3\.$/.test(stop.bandeau) &&
-        !stop.erreur &&
-        stop.bouton === 'Reprendre l’envoi' &&
-        stop.annuler === 'Annuler la capture' &&
-        stop.outils === 'true' &&
-        stop.url,
-      `A4-b, « Arrêter l’envoi » : l’envoi s’arrête après l’image en cours, sans erreur, « Reprendre l’envoi », outils toujours inactifs (${JSON.stringify(stop)})`,
+      apres.legende && apres.zones === 1 && apres.bouton === 'Masquer et envoyer 3 captures',
+      `0.4.25 (P3-8) : une zone tracée, la légende revient et le bouton dit « Masquer et envoyer » (${JSON.stringify(apres)})`,
     );
+    await review2.click('#send');
+    await review2.waitForURL(/22222222-2222-2222-2222-222222222222/, { timeout: 30000 }).catch(() => {});
+    ok(
+      review2.url().includes('22222222-2222-2222-2222-222222222222'),
+      `0.4.25 : « Envoyer » envoie et ouvre l’éditeur (${review2.url().slice(0, 80)})`,
+    );
+    // 0.4.25 (P3-7) : au retour sur l'accueil du popup, la démo envoyée se rouvre d'un clic
+    const ext2 = sw2.url().split('/')[2];
+    const encart = async () => {
+      await page2.bringToFront();
+      await popup2.goto(`chrome-extension://${ext2}/popup.html`);
+      await popup2.waitForSelector('#setup:not([hidden])');
+      await popup2.waitForTimeout(600);
+      return popup2.evaluate(() => {
+        const e = document.getElementById('sent');
+        return {
+          vu: e.getBoundingClientRect().height > 0,
+          texte: e.textContent.replace(/\s+/g, ' ').trim(),
+          lien: document.getElementById('sent-open').getAttribute('href'),
+          role: e.getAttribute('role'),
+          fermer: document.getElementById('sent-close').getAttribute('aria-label'),
+        };
+      });
+    };
+    const e1 = await encart();
+    ok(
+      e1.vu &&
+        e1.texte === 'Démo envoyée : Sans donnée · Ouvrir dans TutoClick' &&
+        /\/#\/demos\/22222222-2222-2222-2222-222222222222\/edit$/.test(e1.lien) &&
+        e1.role === 'status' &&
+        e1.fermer === 'Fermer',
+      `0.4.25 (P3-7) : accueil du popup après l’envoi, « Démo envoyée : … · Ouvrir dans TutoClick » (${JSON.stringify(e1)})`,
+    );
+    await popup2.click('#sent-close');
+    const e2 = await encart();
+    ok(!e2.vu, `0.4.25 (P3-7) : la croix « Fermer » retire l’encart, il ne revient pas (${e2.vu})`);
+    // Il disparaît aussi à la capture suivante
+    await popup2.evaluate(() =>
+      chrome.storage.local.set({
+        'fd.lastSent': { demoId: '22222222-2222-2222-2222-222222222222', title: 'Sans donnée', userId: 'x' },
+      }),
+    );
+    const autre = await encart();
+    await popup2.evaluate(async () => {
+      const u = JSON.parse(
+        Object.entries(await chrome.storage.local.get(null)).find(([k]) => /^sb-.*-auth-token$/.test(k))[1],
+      );
+      await chrome.storage.local.set({
+        'fd.lastSent': {
+          demoId: '22222222-2222-2222-2222-222222222222',
+          title: 'Sans donnée',
+          userId: u.user.id,
+        },
+      });
+    });
+    const revenu = await encart();
+    await popup2.evaluate(
+      (tabId) =>
+        chrome.runtime.sendMessage({
+          type: 'fd:start',
+          workspaceId: '11111111-1111-1111-1111-111111111111',
+          title: 'Suivante',
+          tabId,
+        }),
+      tab2,
+    );
+    const garde = await popup2.evaluate(() =>
+      chrome.storage.local.get('fd.lastSent').then((r) => r['fd.lastSent']),
+    );
+    ok(
+      !autre.vu && revenu.vu && garde === undefined,
+      `0.4.25 (P3-7) : l’encart n’est montré qu’au compte qui a envoyé, et s’efface à la capture suivante (autre compte : ${autre.vu}, même compte : ${revenu.vu}, après démarrage : ${JSON.stringify(garde)})`,
+    );
+    await popup2.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:cancel' }));
     await ctx2.close();
   }
   site.close();

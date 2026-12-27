@@ -38,6 +38,8 @@ export interface ModeViewInfo {
 export function createModeView(opts: {
   /** Taille de l'onglet à repeindre (Mobile grisé hors captures d'écran). */
   onSizeContext: () => void;
+  /** 0.4.25 : la vue ouverte est (ou n'est plus) celle de la vidéo : ligne du micro au-dessus du bouton. */
+  onVideo: (video: boolean) => void;
 }) {
   let current: ModeKey | null = null;
   /** Place d'origine de chaque ligne déplacée, et textes d'aide remplacés. */
@@ -65,6 +67,7 @@ export function createModeView(opts: {
   function open(info: ModeViewInfo) {
     restore();
     current = info.key;
+    opts.onVideo(info.key === 'video');
     $('mv-t').textContent = info.name;
     $('mv-desc').textContent = info.desc;
     $('mv-page').textContent = info.page;
@@ -100,6 +103,7 @@ export function createModeView(opts: {
   function close() {
     restore();
     current = null;
+    opts.onVideo(false);
     opts.onSizeContext();
   }
 

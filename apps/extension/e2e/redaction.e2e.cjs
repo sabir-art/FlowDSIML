@@ -72,6 +72,10 @@ const journal = async () => (await fetch(`${MOCK}/__log`)).json();
   await page.goto(`${MOCK}/propre`);
   const popup = await ctx.newPage();
   await popup.goto(`chrome-extension://${extId}/popup.html`);
+  await popup
+    .locator('#login-other:visible')
+    .click({ timeout: 3000 })
+    .catch(() => undefined);
   await popup.fill('#email', 'a@b.c');
   await popup.fill('#password', 'x');
   await popup.click('button[form=login]');
@@ -220,7 +224,12 @@ const journal = async () => (await fetch(`${MOCK}/__log`)).json();
   await app.goto(`${MOCK}/#/demos`);
   await page.bringToFront();
   const before = (await journal()).length;
+  // 0.4.25 : rien ne part sans « Envoyer », même sans donnée repérée
+  const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/review.html'), { timeout: 15000 });
   await page.evaluate(() => document.querySelector('[data-fd-ui]').shadowRoot.querySelector('.fin').click());
+  const review = await reviewP;
+  await review.waitForSelector('#state.is-done');
+  await review.click('#send');
   await until(() => /#\/demos\/22222222-2222-2222-2222-222222222222\/edit/.test(app.url()), 20000);
   const log = (await journal()).slice(before);
   const steps = log

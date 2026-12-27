@@ -96,7 +96,11 @@ async function enregistrer(s, ms) {
   // Le popup choisit son écran après une lecture asynchrone de la session : on attend qu'il en montre un
   // (connexion ou accueil) avant de regarder lequel, sinon une lecture trop tôt saute la connexion
   await s.popup.waitForSelector('#login:not([hidden]), #setup:not([hidden])');
-  if (await s.popup.locator('#email').isVisible()) {
+  if (await s.popup.locator('#login:not([hidden])').isVisible()) {
+    await s.popup
+      .locator('#login-other:visible')
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
     await s.popup.fill('#email', 'a@b.c');
     await s.popup.fill('#password', 'x');
     await s.popup.click('button[form=login]');

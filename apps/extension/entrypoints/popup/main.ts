@@ -8,6 +8,7 @@ import { $, initBase } from './base';
 import { initMenu } from './menuPlus';
 import { initModes } from './modes';
 import { initCaptureSettings } from './reglagesCapture';
+import { initMic } from './micro';
 import { initBanner } from './bandeau';
 import { initSpaces } from './espaces';
 import { initDestination } from './destination';
@@ -18,6 +19,7 @@ import { initPermissions } from './autorisations';
 import { initStart } from './demarrage';
 import { initRecording } from './enCours';
 import { initHeight } from './hauteur';
+import { initSent } from './demoEnvoyee';
 
 /**
  * Popup de l'extension : point d'entrée. Chaque sujet a son fichier ; ils sont mis en place ici dans un ordre
@@ -46,6 +48,7 @@ $<HTMLInputElement>('password').classList.remove('inp');
 enhancePassword($<HTMLInputElement>('password'), { lang });
 initMenu();
 initModes();
+initMic();
 initCaptureSettings();
 initBanner();
 initSpaces();
@@ -56,6 +59,7 @@ initSession();
 initPermissions();
 initStart();
 initRecording();
+initSent();
 initHeight();
 
 // ===== Démarrage du popup : premier rendu, puis mise à jour régulière de l'état =====

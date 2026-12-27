@@ -6,6 +6,7 @@ import { stepsCaptured, strings } from '@/lib/i18n';
 import { hasSession, sessionAlive } from '@/lib/popupData';
 import { ADD_KEY, attachFor, liveTarget, type AddTarget, type PendingAttach } from '@/lib/external';
 import { $, ICONS, send, show } from './base';
+import { syncSent } from './demoEnvoyee';
 import { createUnsentCard } from './nonEnvoye';
 import { checkPage, error, problem } from './bandeau';
 import { htmlVerdict, renderModes, setPreferred, syncHtmlRule } from './modes';
@@ -33,6 +34,8 @@ export async function render() {
     $('count').textContent = stepsCaptured(status.steps);
     $('rec-label').textContent = status.paused ? strings.paused : strings.recording;
     $('rec-label').classList.toggle('paused', status.paused);
+    // 0.4.25 (P1-1) : micro refusé ou bloqué par Chrome, la vidéo est enregistrée sans voix
+    show('rec-mic', status.mode === 'video' && !!status.micDenied);
     $('pause-label').textContent = status.paused ? strings.resume : strings.pause;
     // EXT-02 §8.3 : capture lancée depuis l'éditeur : carte de cible, « Annuler l'ajout »
     const add = status.addTo;
@@ -82,6 +85,8 @@ export async function render() {
   await loadWorkspaces();
   // Capture gardée et pas encore envoyée : la carte passe avant tout le reste de l'accueil
   await unsent.sync();
+  // 0.4.25 (P3-7) : la démo qui vient d'être envoyée
+  await syncSent();
   await Promise.all([loadFills(), syncHtmlRule(), loadDest(), syncAi()]);
   await syncAttach();
   await checkPage();
