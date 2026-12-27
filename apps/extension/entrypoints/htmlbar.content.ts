@@ -1,6 +1,7 @@
 import { watchFrames } from '@/lib/frames';
 import { MENU_NOTE_KEY, SAME_SCREEN_KEY, captureFlag, setCaptureFlag } from '@/lib/captureFlags';
 import { WAIT_COUNT_MS, WAIT_CSS, waitBubble } from '@/lib/htmlWait';
+import { hiddenWhy } from '@/lib/anchor';
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
 import { GONE_CSS, goneText, showGone, watchExtension } from '@/lib/barGone';
@@ -14,10 +15,10 @@ import { clickedLabel, fieldName, textField, typedInfo } from '@/lib/typedField'
 import { captureHtml, documentUrl, pageSource } from '@/lib/htmlCapture';
 import { fetchAsset } from '@/lib/assetFetch';
 import type { AssetKind } from '@/lib/assetPolicy';
-import { collectLive, earlierReads, loadedCode, listenLive } from '@/lib/liveCapture';
+import { collectLive, earlierReads, loadedCode, listenLive, usedResources } from '@/lib/liveCapture';
 import { laterScripts } from '@/lib/liveChunks';
 import { backdropFrames, collectFrames, liveWeight, pickFrames, type CopiedFrame } from '@/lib/liveFrames';
-import { isVisible, mainHeading, menuShown, screenChangeParts } from '@/lib/screenChange';
+import { OVERLAY_RATIO, isVisible, mainHeading, menuShown, screenChangeParts } from '@/lib/screenChange';
 import type { HtmlBarRequest } from '@/lib/messages';
 import { barCount, lang, strings } from '@/lib/i18n';
 import {
@@ -431,6 +432,7 @@ export default defineContentScript({
             recorded: late ? () => afterCopy.then(() => rec.take()) : rec.take(),
             earlier: late ? () => earlierReads() : earlierReads(),
             loaded: loadedCode(),
+            used: usedResources(),
             // L23 : scripts chargés à la demande, seulement si le service l'a demandé (réglage du build)
             later: liveChunks ? laterScripts(rec.takeScripts()) : undefined,
             get: asset,
@@ -481,7 +483,11 @@ export default defineContentScript({
                 });
               },
             });
-          if (raw && raw.html.length <= LIVE_HTML_MAX) c.live = raw;
+          // Limite de poids du document vivant (un essai peut l'abaisser : `fd.e2e.liveMax`)
+          const liveMax = (window as unknown as { __fdLiveMax?: number }).__fdLiveMax ?? LIVE_HTML_MAX;
+          if (raw && raw.html.length <= liveMax) c.live = raw;
+          // 0.4.31 : trop lourd pour être gardé ; la vérification le dira (la page part en copie fixe)
+          else if (raw) c.liveHeavy = true;
         }
         if (dropped === no) return undefined;
         const waited = wait.elapsed();
@@ -565,9 +571,39 @@ export default defineContentScript({
     // Éléments visibles dans la dernière copie : un clic sur un élément apparu depuis (entrée d'un menu
     // ouvert après coup) ne peut pas servir de lien, il n'existe pas dans la page copiée
     let seen: WeakSet<Element> | null = null;
+    /**
+     * 0.4.30 : grands blocs posés par-dessus la page au moment de la dernière copie (voile, fenêtre). Si l'un d'eux
+     * a disparu depuis sans nouvelle copie (fermé au clavier), ce qu'il couvrait est caché dans la page copiée :
+     * la bulle d'un clic fait dessus serait posée sous le voile (lib/anchor.ts, « Bulle à placer »).
+     */
+    let veils: Array<{ el: Element; box: DOMRect }> = [];
     function remember() {
       seen = new WeakSet();
-      for (const el of document.body.querySelectorAll('*')) if (isVisible(el)) seen.add(el);
+      veils = [];
+      const big = OVERLAY_RATIO * innerWidth * innerHeight;
+      for (const el of document.body.querySelectorAll('*')) {
+        if (!isVisible(el)) continue;
+        seen.add(el);
+        const box = el.getBoundingClientRect();
+        if (box.width * box.height < big || host.contains(el)) continue;
+        const pos = getComputedStyle(el).position;
+        if (pos === 'fixed' || pos === 'absolute') veils.push({ el, box });
+      }
+    }
+    /** La cible était sous un bloc de la dernière copie qui n'est plus là : couverte dans la page copiée. */
+    function coveredInCopy(el: Element): boolean {
+      const r = el.getBoundingClientRect();
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      return veils.some(
+        (v) =>
+          (!v.el.isConnected || !isVisible(v.el)) &&
+          !v.el.contains(el) &&
+          x >= v.box.left &&
+          x <= v.box.right &&
+          y >= v.box.top &&
+          y <= v.box.bottom,
+      );
     }
 
     /** 0.4.29 : ce qui a fait le dernier écran copié sans changement d'adresse (fenêtre, volet), et sur quelle adresse. */
@@ -726,6 +762,8 @@ export default defineContentScript({
         label,
         kind: clickKind(el),
         transient: !!seen && !seen.has(el),
+        // 0.4.30 : cible cachée (invisible, couverte, hors de l'écran) : l'étape gardera sa bulle sans position
+        anchorWhy: field ? undefined : (hiddenWhy(el) ?? (coveredInCopy(el) ? 'covered' : undefined)),
         rect: (() => {
           const r = el.getBoundingClientRect();
           const box = { left: r.left, top: r.top, width: r.width, height: r.height };

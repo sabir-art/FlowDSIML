@@ -5,7 +5,9 @@
  *     sur toutes les pages, puis coupé à 40 caractères avec « … ».
  *  2. Titre déjà pris par une étape précédente : le libellé du clic qui a mené à la page, s'il fait
  *     30 caractères au plus (« SIGN IN » s'écrit « Sign in »).
- *  3. Dernier recours : « Titre (2) ».
+ *  3. Sinon (0.4.31) : la fin de l'adresse de la page, rendue lisible (« /docs/getting-started » donne
+ *     « Getting started »), quand le site garde le même titre sur toutes ses routes.
+ *  4. Dernier recours : « Titre (2) ».
  * Deux étapes ne portent jamais le même nom. Le nom reste modifiable dans l'éditeur.
  */
 
@@ -50,9 +52,40 @@ export function sentenceCase(label: string): string {
   return low.replace(/\p{L}/u, (c) => c.toUpperCase());
 }
 
-// ───────────────────────── 3. Noms distincts ─────────────────────────
+// ───────────────────────── 3. Fin de l'adresse ─────────────────────────
 
-export function distinctNames(pages: Array<{ name: string; clickLabel?: string }>): string[] {
+/**
+ * Dernier segment du chemin, lisible : « /docs/getting-started.html » → « Getting started ». Rien pour une adresse
+ * sans chemin, un identifiant (chiffres, suite de lettres et de chiffres sans mot) ou un segment trop long.
+ */
+export function addressName(url: string | undefined): string {
+  let path = '';
+  try {
+    path = new URL(url ?? '').pathname;
+  } catch {
+    return '';
+  }
+  const last = path.split('/').filter(Boolean).pop() ?? '';
+  let seg = last;
+  try {
+    seg = decodeURIComponent(last);
+  } catch {
+    /* segment mal encodé : gardé tel quel */
+  }
+  const words = seg
+    .replace(/\.[a-z0-9]{2,5}$/i, '')
+    .replace(/[-_+]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!words || words.length > CLICK_MAX) return '';
+  // Identifiant : aucun mot de trois lettres, ou des chiffres mêlés aux lettres (« a81f3c », « 117857 »)
+  if (!/\p{L}{3}/u.test(words) || /^\S*\d\S*$/.test(words)) return '';
+  return words.replace(/\p{L}/u, (c) => c.toUpperCase());
+}
+
+// ───────────────────────── 4. Noms distincts ─────────────────────────
+
+export function distinctNames(pages: Array<{ name: string; clickLabel?: string; url?: string }>): string[] {
   const titles = cleanTitles(pages.map((p) => p.name));
   const out: string[] = [];
   const taken = new Set<string>();
@@ -61,6 +94,11 @@ export function distinctNames(pages: Array<{ name: string; clickLabel?: string }
     if (taken.has(name)) {
       const before = sentenceCase((i > 0 ? pages[i - 1]!.clickLabel : '')?.replace(/\s+/g, ' ').trim() ?? '');
       if (before && before.length <= CLICK_MAX && !taken.has(before)) name = before;
+      else {
+        // 0.4.31 : le site garde le même titre sur toutes ses routes : la fin de l'adresse distingue la page
+        const where = addressName(pages[i]!.url);
+        if (where && !taken.has(where)) name = where;
+      }
     }
     for (let n = 2; taken.has(name); n++) name = `${title} (${n})`;
     taken.add(name);

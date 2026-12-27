@@ -1,3 +1,4 @@
+import { NEUTRAL_RECT, anchorOptions, captureAnchorWhy } from './anchor';
 import { safePageUrl } from './safeUrl';
 import type { Json } from '@flowdsiml/supabase-types';
 import { supabase } from './supabase';
@@ -107,12 +108,14 @@ export async function sendCaptures(
     const stepExists = !slot && present.has(stepId);
     if (stepExists) {
       const whole0 = hotspotRect(c.click, c.element, c.viewport);
+      // 0.4.30 : cible cachée, la bulle est à placer (même règle que plus bas ; l'étape porte déjà le marqueur)
+      const why0 = captureAnchorWhy({ ...c, crop: c.frame?.crop ?? null });
       const hot0 = await supabase.from('hotspots').insert({
         id: hotspotId,
         step_id: stepId,
         demo_id: demoId,
         workspace_id: target.workspaceId,
-        ...(intoCrop(whole0, c.frame?.crop ?? null) ?? whole0),
+        ...(why0 ? NEUTRAL_RECT : (intoCrop(whole0, c.frame?.crop ?? null) ?? whole0)),
         title: c.ai?.title ?? defaultHotspotTitle(c.label, 'fr', undefined, undefined, c.kind),
         ...(c.ai ? { body: c.ai.text } : {}),
       });
@@ -181,7 +184,11 @@ export async function sendCaptures(
     ) as NonNullable<Json>;
     // Le hotspot est relatif au cadre recadré (L25-02)
     const whole = hotspotRect(c.click, c.element, c.viewport);
-    const rect = intoCrop(whole, crop) ?? whole;
+    // 0.4.30 (spec bulle-a-placer-0430) : cible cachée au clic, ou hors du cadre gardé : l'étape et le texte de la
+    // bulle sont gardés, sans position. Le marqueur va dans les options de l'étape ; l'auteur placera la bulle
+    const why = captureAnchorWhy({ ...c, crop });
+    Object.assign(options, anchorOptions(why));
+    const rect = why ? NEUTRAL_RECT : (intoCrop(whole, crop) ?? whole);
     if (slot) {
       // Étape du modèle : image et page posées, titre, textes et réglages gardés
       const upd = await supabase
@@ -193,7 +200,8 @@ export async function sendCaptures(
           page_url: safePageUrl(c.url).slice(0, 2000),
           page_title: c.title.slice(0, 300),
           blurs: [] as unknown as NonNullable<Json>,
-          options: { ...slot.options, ...options } as NonNullable<Json>,
+          // Une étape du modèle déjà marquée « bulle à placer » ne le reste que si cette capture l'est aussi
+          options: { ...unanchored(slot.options), ...options } as NonNullable<Json>,
           element_meta: elementMeta,
           to_capture: false,
         })
@@ -255,6 +263,12 @@ export async function sendCaptures(
   }
   await clearPlan();
   return demoId;
+}
+
+/** Options d'une étape sans le marqueur « bulle à placer ». */
+function unanchored(options: Record<string, unknown>): Record<string, unknown> {
+  const { anchor: _anchor, anchorWhy: _why, ...rest } = options;
+  return rest;
 }
 
 /** Identifiant d'étape d'une capture : le sien s'il a la forme d'un UUID (c'est le cas depuis toujours). */

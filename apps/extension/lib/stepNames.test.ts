@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanTitles, distinctNames, sentenceCase } from './stepNames';
+import { addressName, cleanTitles, distinctNames, sentenceCase } from './stepNames';
 
 describe('noms des étapes HTML (spec UX lot 15, P3)', () => {
   it('garde les noms déjà distincts', () => {
@@ -52,5 +52,37 @@ describe('noms des étapes HTML (spec UX lot 15, P3)', () => {
     ]);
     expect(names).toEqual(['A', 'x', 'A (2)', 'A (3)']);
     expect(names.join(' ')).not.toContain('après');
+  });
+
+  it('règle 3 (0.4.31) : même titre sur toutes les routes, la fin de l’adresse distingue la page', () => {
+    expect(
+      distinctNames([
+        { name: 'Explorer', url: 'https://social.exemple.test/explore' },
+        { name: 'Explorer', url: 'https://social.exemple.test/explore/tags' },
+        { name: 'Explorer', url: 'https://social.exemple.test/docs/getting-started.html?x=1#haut' },
+        // Identifiant, adresse sans chemin, segment déjà pris : le numéro reste le dernier recours
+        { name: 'Explorer', url: 'https://social.exemple.test/messages/117857453819514065' },
+        { name: 'Explorer', url: 'https://social.exemple.test/' },
+        { name: 'Explorer', url: 'https://social.exemple.test/autre/tags' },
+      ]),
+    ).toEqual(['Explorer', 'Tags', 'Getting started', 'Explorer (2)', 'Explorer (3)', 'Explorer (4)']);
+  });
+
+  it('règle 2 avant la règle 3 : le libellé du clic l’emporte sur la fin de l’adresse', () => {
+    expect(
+      distinctNames([
+        { name: 'Explorer', clickLabel: 'Hashtags', url: 'https://social.exemple.test/explore' },
+        { name: 'Explorer', url: 'https://social.exemple.test/explore/tags' },
+      ]),
+    ).toEqual(['Explorer', 'Hashtags']);
+  });
+
+  it('fin de l’adresse : lisible, jamais un identifiant', () => {
+    expect(addressName('https://x.test/docs/examples')).toBe('Examples');
+    expect(addressName('https://x.test/guide/mise_en-route/')).toBe('Mise en route');
+    expect(addressName('https://x.test/p/%C3%A9quipe')).toBe('Équipe');
+    expect(addressName('https://x.test/item/a81f3c9d')).toBe('');
+    expect(addressName('https://x.test/')).toBe('');
+    expect(addressName(undefined)).toBe('');
   });
 });

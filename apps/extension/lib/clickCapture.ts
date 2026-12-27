@@ -144,6 +144,7 @@ export async function handleClick(
       tag: msg.tag,
       element: msg.element,
       click: msg.click,
+      ...(msg.anchorWhy ? { anchorWhy: msg.anchorWhy } : {}),
       targets: msg.targets,
       zones: msg.detections.flatMap((d) => {
         const rect = toRelRect(d.rect, viewport);

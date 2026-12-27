@@ -5250,3 +5250,74 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   fin de l'annulation ; un clic sur une autre étape était perdu quand la réponse arrivait.
 - L'étape choisie pendant l'attente le reste, à son nouveau rang, avec Ctrl Z comme avec « Annuler » de la notification
   (`stepChoice.ts`). Même règle que pour la suppression et le déplacement. Sans autre choix, l'étape rétablie s'affiche, comme avant.
+## Extension 0.4.30 : « Bulle à placer », côté extension (27/12, spec UX `bulle-a-placer-0430.md` §1 et §2)
+
+- **À ne pas transmettre avant que la partie app soit en ligne** (dev principal) : l'app actuelle ignore le marqueur
+  et montrerait la bulle pointée au milieu de l'écran.
+- Marqueur accordé avec le dev principal : `steps.options.anchor = "missing"` et `steps.options.anchorWhy`
+  (`covered`, `hidden`, `offscreen`) ; la ligne `hotspots` est créée quand même (titre, texte), à la position neutre
+  0.5 / 0.5 / 0.02 / 0.02, sans sélecteur en page interactive. Tout est dans `lib/anchor.ts`.
+- Décidé seul, sur « quand la cible est-elle cachée » :
+  - on regarde l'endroit que la bulle désignerait. En captures d'écran, quand l'élément cliqué est trop petit ou
+    trop grand, la bulle désigne déjà le point du clic (visible par définition) : pas de marqueur dans ce cas ;
+  - « hors de la partie copiée » vaut aussi pour le cadre gardé (zone ou élément) : il se change à la
+    vérification, la raison est donc calculée à la vérification et à l'envoi ; avant, une bulle hors du cadre
+    était envoyée à sa position dans la fenêtre entière ;
+  - en page interactive, la bulle est posée sur la dernière page copiée : « couverte » vaut aussi quand un voile
+    présent à la copie a disparu depuis sans nouvelle copie (fenêtre fermée au clavier) ;
+  - l'interface de l'extension ne compte pas comme un élément qui couvre ; les clics faits dans un cadre du même
+    site ne sont pas examinés ; une saisie dans un champ non plus.
+- Décision du chef (27/12) : une cible à l'opacité 0 n'est « invisible » que s'il n'y a rien de visible peint sous
+  le centre de sa boîte. Une entrée transparente posée sur un faux bouton visible (import de fichier habillé) garde
+  donc sa bulle : elle tombe sur le bouton que la personne voit. Témoin ajouté au test.
+- Sandbox : pas de bulle, donc pas de marqueur. Vérification « page interactive » : les pages y sont des lignes,
+  pas des vignettes ; la page concernée porte l'état « Bulle à placer » (sans l'icône `map-pin-off`), et la ligne
+  d'information est sous le bilan. À confirmer par l'UX.
+- Tests : `lib/anchor.test.ts`, `e2e/bulle-a-placer.e2e.cjs` (part 2), `e2e/html-bulle-a-placer.e2e.cjs` (part 3).
+
+## Extension 0.4.31 : noms des étapes sur une application à titre unique (27/12)
+
+- Quand un titre est déjà pris et que le clic précédent n'a pas de libellé utilisable, l'étape prend la fin de son
+  adresse, rendue lisible (« /explore/liens-du-jour » donne « Liens du jour ») ; jamais un identifiant. Le numéro
+  (« Titre (2) ») reste le dernier recours, comme demandé par le chef ; l'UX proposait « Titre · page 2 ».
+- Sans titre de niveau 1 affiché, le nom de l'écran est le premier titre de niveau 2 de la zone principale
+  (`main`), avant le titre du document. Décidé seul : seulement dans la zone principale, pour ne pas prendre le
+  titre d'un menu ou d'un pied de page.
+- Test `e2e/html-noms-routes.e2e.cjs` (site fictif, part 3 de la CI) et cas ajoutés à `lib/stepNames.test.ts`.
+- Études sans code, transmises au chef : la hauteur de défilement d'une page copiée n'est gardée nulle part
+  (ni notée à la capture, ni reposée par le lecteur ou l'éditeur) ; sur une page lourde, le document de
+  l'enregistrement vivant dépasse la limite de 10 Mo (`LIVE_HTML_MAX`) parce que polices et images y sont écrites
+  en entier.
+
+## Extension 0.4.31, suite : pages lourdes sans version rejouée (27/12, décisions du chef)
+
+- La vérification dit quand l'enregistrement vivant d'une page est abandonné pour son poids (limite de 10 Mo sur le
+  document vivant) ; avant, c'était silencieux. Texte provisoire, celui de l'UX est attendu. Test
+  `e2e/html-vivant-lourd.e2e.cjs` (limite abaissée par le réglage d'essai `fd.e2e.liveMax`), part 3 de la CI.
+- Les polices et images des feuilles de style ne sont écrites dans le document vivant que si la page les a
+  réellement chargées (mesures du navigateur). Décidé seul : quand cette liste peut être incomplète (250 entrées ou
+  plus, ou aucune), rien n'est écarté, comme avant. La copie fixe n'est pas concernée.
+- Mesures avant → après, même contenu sur les 11 pages du banc (`copie-vivant-ordres`, sorties identiques) :
+  fil d'un réseau social, document vivant 15,8 Mo (abandonné) → 0,77 Mo, gardé sur 3 pages sur 3 (20 polices → 3,
+  6 images → 1) ; documentation Angular 1,71 → 0,70 Mo (43 polices → 6).
+- Constat à connaître : sur la documentation Vue, plus aucune page ne part en version vivante depuis la 0.4.29
+  (5 sur 5 avant). Cause probable, non vérifiée : le module de la page affichée est maintenant gardé, et il contient
+  des valeurs que la copie masque (20 données remplacées) ; la règle du 25/12 interdit alors la version vivante.
+
+### 0.4.31, suite : textes de l'UX, raison d'une page fixe, défilement de la page (27/12)
+
+- Textes « page trop lourde » de l'UX appliqués (ligne avec icône d'information). Quand TOUTES les pages sont trop
+  lourdes, aucune n'a de version rejouée : l'écran de vérification est alors celui d'une copie ordinaire, qui n'a
+  pas la tuile des scripts « gardés ». La ligne reste donc affichée dans ce cas (sinon rien ne le dirait). Accord de
+  l'UX et du chef.
+- Site C de l'essai du 27/12 : cause vérifiée, c'est la règle du 25/12 (une valeur masquée est lisible dans un
+  module du site). La vérification ne disait pas pourquoi les pages restaient fixes : ligne `#live-masked` ajoutée
+  (textes de l'UX, « Précisions 0.4.31 »), cachée dès que l'auteur garde la donnée. Si la cause est une image
+  floutée, une autre ligne (`#live-blurred`) le dit, sans invitation à « Garder » ; la cause n'est pas envoyée. `e2e/html-vivant-masque.e2e.cjs`
+  le fige ; le fichier de code de sa page B est maintenant chargé comme module.
+- Défilement de la page : `steps.html_meta.scroll = { x, y }` (entiers, pixels CSS, format convenu avec le dev
+  principal), écrit seulement si la page n'était pas en haut à gauche. `data-fd-scroll` (zones internes) inchangé.
+  Test `e2e/html-defilement-page.e2e.cjs`, part 3 de la CI. Le lecteur ne s'en sert pas encore (lot du dev
+  principal).
+- Banc `e2e/banc/spa-modules-vivant.cjs` : 8 contrôles verts sur 8 après le correctif du lecteur (main 944926284) ;
+  ajouté à la part 1 de la CI.

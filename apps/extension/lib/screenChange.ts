@@ -50,6 +50,13 @@ export function mainHeading(doc: Document): string {
     if (h.closest(`[data-fd-ui],${PASSING}`) || !isVisible(h)) continue;
     return headingText(h);
   }
+  // 0.4.31 : pas de titre de niveau 1 affiché : le premier titre de la zone principale de la page (une application
+  // qui garde le même titre de document sur toutes ses routes y écrit celui de l'écran)
+  for (const h of doc.querySelectorAll(':is(main,[role="main"]) :is(h2,[role="heading"][aria-level="2"])')) {
+    if (h.closest(`[data-fd-ui],${PASSING}`) || !isVisible(h)) continue;
+    const text = headingText(h);
+    if (text) return text;
+  }
   return doc.title;
 }
 

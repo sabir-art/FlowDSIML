@@ -23,6 +23,13 @@ const fr = {
   blurredCount_one: '{{count}} zone masquée',
   blurredCount_other: '{{count}} zones masquées',
   captureN: 'Capture {{n}}',
+  // 0.4.30 (spec bulle-a-placer-0430 §2) : ce qui a été cliqué était caché, la bulle sera placée dans l'éditeur
+  anchorNote_one:
+    '1 étape sans bulle placée\u00a0: ce que vous avez cliqué était caché à l’écran. Vous placerez la bulle dans l’éditeur.',
+  anchorNote_other:
+    '{{count}} étapes sans bulle placée\u00a0: ce que vous avez cliqué était caché à l’écran. Vous placerez la bulle dans l’éditeur.',
+  anchorBadge: 'Bulle à placer',
+  anchorThumb: 'Étape {{n}}, bulle à placer',
   capturesCount_one: '{{count}} capture',
   capturesCount_other: '{{count}} captures',
   captures: 'Captures',
