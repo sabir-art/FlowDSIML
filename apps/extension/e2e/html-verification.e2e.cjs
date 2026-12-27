@@ -227,7 +227,8 @@ const MOCK = 'http://localhost:54400';
       t.join('|') ===
         [
           '2\u00a0pages · copiées telles que vous les avez vues',
-          `${SCRIPTS}\u00a0scripts · gardés et rejoués\u00a0: menus et onglets réagissent comme sur le site`,
+          // 0.4.29 (spec extension-spa-0428-retours, P1-1) : le texte ne promet plus que la page réagira
+          `${SCRIPTS}\u00a0scripts · gardés\u00a0: la démo essaiera de rejouer la page. Si elle ne redémarre pas, elle s’affichera telle qu’à la capture.`,
           '3\u00a0données personnelles · remplacées par des données fictives, pour ne pas les publier',
         ].join('|'),
       `r083 : bilan en mots simples, une ligne d’explication par case (${t.join(' | ')})`,

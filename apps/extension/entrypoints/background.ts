@@ -118,6 +118,7 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): 
       const frames = await liveFramesOn();
       const embeds = await liveEmbedsOn();
       const inTurn = await liveInTurnOn();
+      const waitTimes = await e2eWaitTimes();
       await browser.scripting.executeScript({
         target: { tabId },
         func: (n: string) => {
@@ -136,6 +137,14 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): 
         args: [String(named?.result ?? eventName), chunks],
       });
       // La barre saura qu'elle doit relever les scripts à la demande (elle n'a pas accès aux réglages)
+      if (waitTimes)
+        await browser.scripting.executeScript({
+          target: { tabId },
+          func: (t: { count: number; long: number; max: number }) => {
+            (window as unknown as { __fdWaitTimes?: typeof t }).__fdWaitTimes = t;
+          },
+          args: [waitTimes],
+        });
       if (chunks || frames || embeds || inTurn)
         await browser.scripting.executeScript({
           target: { tabId },
@@ -605,6 +614,16 @@ async function liveEmbedsOn(): Promise<boolean> {
 async function liveInTurnOn(): Promise<boolean> {
   if (import.meta.env.WXT_E2E !== '1') return false;
   return (await browser.storage.session.get('fd.e2e.liveInTurn'))['fd.e2e.liveInTurn'] === true;
+}
+
+/** Essais seulement (0.4.29) : durées raccourcies de la bulle d'attente d'une copie (lib/htmlWait.ts). */
+async function e2eWaitTimes(): Promise<{ count: number; long: number; max: number } | null> {
+  if (import.meta.env.WXT_E2E !== '1') return null;
+  const t = (await browser.storage.session.get('fd.e2e.waitTimes'))['fd.e2e.waitTimes'] as
+    { count?: unknown; long?: unknown; max?: unknown } | undefined;
+  return t && typeof t.count === 'number' && typeof t.long === 'number' && typeof t.max === 'number'
+    ? { count: t.count, long: t.long, max: t.max }
+    : null;
 }
 
 /** L20 : garde-t-on les cadres du même site ? Même règle que les scripts à la demande. */
