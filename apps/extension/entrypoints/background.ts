@@ -357,6 +357,9 @@ async function start(req: Extract<PopupRequest, { type: 'fd:start' }>): Promise<
       ...(import.meta.env.WXT_E2E === '1' && req.rateScale ? { rateScale: req.rateScale } : {}),
       ...(import.meta.env.WXT_E2E === '1' && req.fakeContent ? { fakeContent: req.fakeContent } : {}),
       ...(import.meta.env.WXT_E2E === '1' && req.slowClear ? { slowClear: req.slowClear } : {}),
+      ...(import.meta.env.WXT_E2E === '1' && req.keyframeMs !== undefined
+        ? { keyframeMs: req.keyframeMs }
+        : {}),
       meta: {
         workspaceId: req.workspaceId,
         title: req.title,
