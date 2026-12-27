@@ -20,7 +20,7 @@ import { themeSchema, type Frame, type Theme } from '@flowdsiml/manifest';
 import { Select, ColorSwatch } from '@flowdsiml/ui';
 import { uploadFile } from '../api';
 import { SUPABASE_URL } from '../../../lib/env';
-import { plainFile } from '../../../lib/plainImage';
+import { plainLogoFile } from '../../../lib/plainImage';
 import { contrastRatio, darkenToContrast } from '../../../lib/contrast';
 import type { DemoEditor } from '../useDemoEditor';
 import { CtaFields } from './CtaFields';
@@ -67,8 +67,7 @@ export function ThemePanel({ editor, readOnly }: { editor: DemoEditor; readOnly:
     }
   }
   async function sendLogo(file: File) {
-    const logo =
-      file.type === 'image/svg+xml' ? { file, ext: 'svg' } : await plainFile(file).catch(() => null);
+    const logo = await plainLogoFile(file).catch(() => null);
     if (!logo) return setUploadError(t('editor.design.logoUnreadable'));
     const path = `${demo.workspace_id}/logo-${crypto.randomUUID()}.${logo.ext}`;
     const { error } = await uploadFile('branding', path, logo.file, logo.file.type);

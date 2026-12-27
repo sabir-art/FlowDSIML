@@ -1007,6 +1007,9 @@ async function install(page, state = seed()) {
             : `${row.workspace_id}/center-logo-${crypto.randomBytes(4).toString('hex')}.${ext}`;
         if (body.target === 'workspace') t.workspaces.find((w) => w.id === row.workspace_id).logo_path = path;
         (state.logoCopies ||= []).push({ from: row.path, to: path, target: body.target });
+        // Copie telle quelle, comme la fonction media (fichier posé par le test)
+        const file = state.storage[`media/${row.path}`];
+        if (file) state.storage[`branding/${path}`] = { ...file };
         return json(route, 200, { path });
       }
       const raw = (req.postDataBuffer() || Buffer.alloc(0)).toString('latin1');

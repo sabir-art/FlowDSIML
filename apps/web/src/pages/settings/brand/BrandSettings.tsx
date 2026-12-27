@@ -21,7 +21,8 @@ import {
 } from './api';
 import { check } from '../../../lib/useAction';
 import { contrastRatio, darkenToContrast, ratioText } from '../../../lib/contrast';
-import { plainFile } from '../../../lib/plainImage';
+import { plainLogoFile } from '../../../lib/plainImage';
+import { refreshLogo } from '../../../lib/storedLogo';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { useAuth } from '../../../auth/AuthProvider';
 import { useToast } from '../../../components/Toast';
@@ -64,6 +65,7 @@ export function BrandSettings() {
     setBusy(true);
     try {
       check(await updateWorkspace(ws.id, { brand_primary: vals.primary, brand_accent: vals.accent }));
+      void refreshLogo(ws.logo_path);
       await reload();
       toast(t('brand.colorsSaved'));
     } finally {
@@ -111,7 +113,8 @@ function LogoSection({ ws, isAdmin }: { ws: Tables<'workspaces'>; isAdmin: boole
   async function pickMediaFile(file: MediaFile) {
     setErr(null);
     setBusy(true);
-    const { error } = await logoFromMedia(file.id);
+    const { data, error } = await logoFromMedia(file.id);
+    if (!error) await refreshLogo(data?.path);
     setBusy(false);
     if (error) return setErr(t('brand.logoFromMediaError'));
     await reload();
@@ -124,8 +127,7 @@ function LogoSection({ ws, isAdmin }: { ws: Tables<'workspaces'>; isAdmin: boole
     setErr(null);
     setBusy(true);
     try {
-      const plain =
-        file.type === 'image/svg+xml' ? { file, ext: 'svg' } : await plainFile(file).catch(() => null);
+      const plain = await plainLogoFile(file).catch(() => null);
       if (!plain) return setErr(t('brand.logoUnreadable'));
       const path = `${ws.id}/logo-${crypto.randomUUID()}.${plain.ext}`;
       check(await uploadBranding(path, plain.file, plain.file.type));

@@ -3,6 +3,7 @@ import { useConfirm } from '../../components/ConfirmDialog';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { refreshLogo } from '../../lib/storedLogo';
 import { deleteSummary, deleteWorkspace, updateWorkspace, type DeleteSummary } from './api';
 import { ExportLeadsLink } from './ExportLeadsLink';
 import { check, useAction } from '../../lib/useAction';
@@ -113,6 +114,7 @@ export function WorkspaceSettings() {
     };
     await run(async () => {
       check(await updateWorkspace(ws.id, { name, slug, settings }));
+      void refreshLogo(ws.logo_path);
       await reload();
       toast(t('workspace.saved'));
     });
