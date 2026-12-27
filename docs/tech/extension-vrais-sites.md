@@ -1013,3 +1013,28 @@ sont amenés à l'écran et mesurés dans l'image de l'onglet. Chiffres seuls, r
   banc : défilement instantané, boîte relue jusqu'à ce qu'elle ne bouge plus.
 - Limites : une seule page par site, sans se connecter ; le masquage en direct ne couvre que ce que la détection
   repère (ce passage ne mesure pas les oublis de détection) ; les cadres d'un autre site ne sont pas couverts.
+
+**Vidéo sur de vraies pages : images clés, webcam, incrustation des masques (26 décembre, extension 0.4.23).**
+Demande du chef. Six pages publiques (encyclopédie, documentation, boutique de démonstration, trois pages
+« contact » ou « aide » d'organismes). Banc : `e2e/banc/video-vrais-sites.cjs`. Parcours réel : vidéo de 12 s avec
+la webcam et un défilement, puis « Terminer » ; les masques sont ensuite incrustés par le vrai code et chaque zone
+masquée est relue dans l'image. L'image enregistrée est celle du faux flux d'onglet (un Chromium sans écran n'a pas
+de vrai flux) ; les données suivies, elles, viennent de la vraie page. Chiffres seuls.
+
+| Page (famille)                  | Vidéo : plus grand écart entre images clés | Webcam | Données suivies à l'écran | Vidéo incrustée : écart | Zones relues, dans le gris des masques |
+| ------------------------------- | ------------------------------------------ | ------ | ------------------------- | ----------------------- | -------------------------------------- |
+| Article d'encyclopédie          | 2,1 s                                      | 0,65 s | 0                         | rien à incruster        | —                                      |
+| Documentation                   | 2,1 s                                      | 0,65 s | 0                         | rien à incruster        | —                                      |
+| Boutique de démonstration       | 2,1 s                                      | 0,6 s  | 1                         | 2,1 s                   | 1 sur 1                                |
+| Page « contact » d'un organisme | 2,1 s                                      | 0,65 s | 1                         | 2,1 s                   | 1 sur 1                                |
+| Page « contact » d'un organisme | 2,1 s                                      | 0,65 s | 6                         | 2,1 s                   | 12 sur 12                              |
+| Page « aide » d'un projet       | 2,1 s                                      | 0,65 s | 0                         | rien à incruster        | —                                      |
+
+- **Images clés** : 2,1 s au plus sur la vidéo de l'onglet (7 à 8 images clés en 12 s) et sur la vidéo aux masques
+  incrustés (6 à 7), dans les six cas ; la webcam en a une toutes les 0,65 s au plus (son encodeur en place
+  davantage de lui-même). L'app peut donc couper à 2 s près sans réencoder.
+- **Incrustation** : 14 zones relues sur trois pages, 14 dans le gris des masques (ni blanches ni noires), alors
+  que la vidéo d'origine y est claire dans les 14 cas.
+- **Webcam** : enregistrée à part dans les six cas, même durée que la vidéo.
+- Limites : faux flux d'onglet et fausse webcam ; seules les données visibles à l'écran pendant les 12 s sont
+  suivies (trois pages n'en montraient pas dans leur premier écran) ; une page par site, sans se connecter.

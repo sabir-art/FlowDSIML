@@ -15,6 +15,23 @@ export const AUDIO_BPS = 64_000;
  */
 export const WEBCAM_BPS = 120_000;
 
+/**
+ * Écart entre deux images clés d'une vidéo enregistrée, en ms. Une image clé se décode seule : l'app peut couper
+ * un passage à cet endroit sans réencoder. Sans ce réglage, l'encodeur de Chrome en place une de loin en loin
+ * (mesuré : jusqu'à plusieurs secondes d'écart).
+ */
+export const KEYFRAME_MS = 2000;
+
+/** Options d'un enregistreur avec l'écart entre images clés (réglage de Chrome, absent des types du DOM). */
+export interface RecorderOptions extends MediaRecorderOptions {
+  videoKeyFrameIntervalDuration?: number;
+}
+
+/** L'écart entre images clés à passer à un enregistreur ; 0 : choix de l'encodeur (mesures « avant »). */
+export function keyframeOption(ms: number = KEYFRAME_MS): RecorderOptions {
+  return ms > 0 ? { videoKeyFrameIntervalDuration: ms } : {};
+}
+
 /** VIDEO-ZOOM-01 §1 : format WebM de la webcam (image seule, VP9 de préférence). */
 export function pickCamMime(supported: (t: string) => boolean): string {
   for (const t of ['video/webm;codecs=vp9', 'video/webm;codecs=vp8']) if (supported(t)) return t;

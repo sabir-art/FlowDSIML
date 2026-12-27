@@ -84,6 +84,8 @@ export type PopupRequest =
       fakeContent?: 'noise' | 'motion';
       /** e2e seulement (build WXT_E2E=1) : effacement des morceaux gardés d'une vidéo retardé d'autant (ms). */
       slowClear?: number;
+      /** Banc seulement (build WXT_E2E=1) : écart entre images clés ; 0 = choix de l'encodeur (mesure « avant »). */
+      keyframeMs?: number;
       /** e2e seulement (build WXT_E2E=1) : barre refusée par Chrome, ou posée mais qui ne répond jamais. */
       fakeBar?: 'refused' | 'silent';
     }

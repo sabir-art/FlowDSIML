@@ -1,5 +1,5 @@
 import { COVER_VEIL, blockSize } from './burn';
-import { AUDIO_BPS, pickMime } from './video';
+import { AUDIO_BPS, type RecorderOptions, keyframeOption, pickMime } from './video';
 import { knownDurationBps } from './videoRate';
 import { maskBox, rectsAt, type MaskRect, type VideoMask } from './videoMasks';
 
@@ -113,11 +113,13 @@ export async function burnVideo(
       video.muted = true;
     }
     const mime = pickMime((t) => MediaRecorder.isTypeSupported(t));
-    const recorder = new MediaRecorder(new MediaStream(tracks), {
+    const options: RecorderOptions = {
       mimeType: mime,
       videoBitsPerSecond: knownDurationBps(durationMs, height),
       audioBitsPerSecond: AUDIO_BPS,
-    });
+      ...keyframeOption(),
+    };
+    const recorder = new MediaRecorder(new MediaStream(tracks), options);
     const chunks: Blob[] = [];
     recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     const stopped = new Promise<void>((resolve) => (recorder.onstop = () => resolve()));

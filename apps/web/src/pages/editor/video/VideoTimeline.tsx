@@ -385,6 +385,11 @@ export function VideoTimeline({
                 aria-label={label}
                 title={label}
                 style={{ left: pct(c.from), width: `calc(${pct(c.to)} - ${pct(c.from)})` }}
+                // Posée sur les lignes : un clic y place la tête de lecture, comme à côté
+                onClick={(e) => {
+                  const r = e.currentTarget.parentElement!.getBoundingClientRect();
+                  onSeek(((e.clientX - r.left) / r.width) * dur);
+                }}
               />
             );
           })}
