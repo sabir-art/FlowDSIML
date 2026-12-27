@@ -1036,6 +1036,15 @@ function renderCodeLeft() {
   if (n) line.textContent = plural(s.codeLeft_one, s.codeLeft_other, n);
 }
 
+/** 0.4.31 : pages dont la version rejouée a été abandonnée pour son poids ; elles partent en copie fixe. */
+function renderLiveHeavy() {
+  const line = document.getElementById('live-heavy');
+  if (!line) return;
+  const n = active().filter((p) => !p.tooBig && p.liveHeavy).length;
+  line.hidden = !n;
+  if (n) line.textContent = plural(s.liveHeavy_one, s.liveHeavy_other, n);
+}
+
 /** Tout redessiner ; un groupe vide n'apparaît pas. */
 function renderAll() {
   renderSummary();
@@ -1087,10 +1096,14 @@ function renderAll() {
     });
     kids.push(h('p', { class: 'mu tech-note', id: 'tech-note' }), toggle, box);
   }
-  kids.push(h('p', { class: 'mu code-left', id: 'code-left', hidden: '' }));
+  kids.push(
+    h('p', { class: 'mu code-left', id: 'live-heavy', hidden: '' }),
+    h('p', { class: 'mu code-left', id: 'code-left', hidden: '' }),
+  );
   $('groups').replaceChildren(...kids);
   renderTechNote();
   renderCodeLeft();
+  renderLiveHeavy();
   renderAnchorNote();
   syncLimit();
   $<HTMLButtonElement>('send').disabled =

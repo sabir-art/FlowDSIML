@@ -5242,3 +5242,18 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   (ni notée à la capture, ni reposée par le lecteur ou l'éditeur) ; sur une page lourde, le document de
   l'enregistrement vivant dépasse la limite de 10 Mo (`LIVE_HTML_MAX`) parce que polices et images y sont écrites
   en entier.
+
+## Extension 0.4.31, suite : pages lourdes sans version rejouée (27/12, décisions du chef)
+
+- La vérification dit quand l'enregistrement vivant d'une page est abandonné pour son poids (limite de 10 Mo sur le
+  document vivant) ; avant, c'était silencieux. Texte provisoire, celui de l'UX est attendu. Test
+  `e2e/html-vivant-lourd.e2e.cjs` (limite abaissée par le réglage d'essai `fd.e2e.liveMax`), part 3 de la CI.
+- Les polices et images des feuilles de style ne sont écrites dans le document vivant que si la page les a
+  réellement chargées (mesures du navigateur). Décidé seul : quand cette liste peut être incomplète (250 entrées ou
+  plus, ou aucune), rien n'est écarté, comme avant. La copie fixe n'est pas concernée.
+- Mesures avant → après, même contenu sur les 11 pages du banc (`copie-vivant-ordres`, sorties identiques) :
+  fil d'un réseau social, document vivant 15,8 Mo (abandonné) → 0,77 Mo, gardé sur 3 pages sur 3 (20 polices → 3,
+  6 images → 1) ; documentation Angular 1,71 → 0,70 Mo (43 polices → 6).
+- Constat à connaître : sur la documentation Vue, plus aucune page ne part en version vivante depuis la 0.4.29
+  (5 sur 5 avant). Cause probable, non vérifiée : le module de la page affichée est maintenant gardé, et il contient
+  des valeurs que la copie masque (20 données remplacées) ; la règle du 25/12 interdit alors la version vivante.

@@ -37,6 +37,8 @@ export interface HtmlCapture {
   html: string;
   bytes: number;
   tooBig: boolean;
+  /** 0.4.31 : l'enregistrement vivant de cette page a été abandonné pour son poids : elle part en copie fixe. */
+  liveHeavy?: boolean;
   title: string;
   /** L60 : nom lisible de l'écran copié (titre principal, puis l'onglet choisi s'il y en a un). */
   heading?: string;

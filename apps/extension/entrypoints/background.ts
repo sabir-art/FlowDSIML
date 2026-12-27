@@ -119,6 +119,7 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): 
       const embeds = await liveEmbedsOn();
       const inTurn = await liveInTurnOn();
       const waitTimes = await e2eWaitTimes();
+      const liveMax = await e2eLiveMax();
       await browser.scripting.executeScript({
         target: { tabId },
         func: (n: string) => {
@@ -137,6 +138,14 @@ async function inject(tabId: number, mode: RecordingStatus['mode'] = 'clicks'): 
         args: [String(named?.result ?? eventName), chunks],
       });
       // La barre saura qu'elle doit relever les scripts à la demande (elle n'a pas accès aux réglages)
+      if (liveMax !== null)
+        await browser.scripting.executeScript({
+          target: { tabId },
+          func: (n: number) => {
+            (window as unknown as { __fdLiveMax?: number }).__fdLiveMax = n;
+          },
+          args: [liveMax],
+        });
       if (waitTimes)
         await browser.scripting.executeScript({
           target: { tabId },
@@ -614,6 +623,13 @@ async function liveEmbedsOn(): Promise<boolean> {
 async function liveInTurnOn(): Promise<boolean> {
   if (import.meta.env.WXT_E2E !== '1') return false;
   return (await browser.storage.session.get('fd.e2e.liveInTurn'))['fd.e2e.liveInTurn'] === true;
+}
+
+/** Essais seulement (0.4.31) : poids au-delà duquel l'enregistrement vivant d'une page est abandonné. */
+async function e2eLiveMax(): Promise<number | null> {
+  if (import.meta.env.WXT_E2E !== '1') return null;
+  const n = (await browser.storage.session.get('fd.e2e.liveMax'))['fd.e2e.liveMax'];
+  return typeof n === 'number' && n > 0 ? n : null;
 }
 
 /** Essais seulement (0.4.29) : durées raccourcies de la bulle d'attente d'une copie (lib/htmlWait.ts). */

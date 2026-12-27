@@ -15,7 +15,7 @@ import { clickedLabel, fieldName, textField, typedInfo } from '@/lib/typedField'
 import { captureHtml, documentUrl, pageSource } from '@/lib/htmlCapture';
 import { fetchAsset } from '@/lib/assetFetch';
 import type { AssetKind } from '@/lib/assetPolicy';
-import { collectLive, earlierReads, loadedCode, listenLive } from '@/lib/liveCapture';
+import { collectLive, earlierReads, loadedCode, listenLive, usedResources } from '@/lib/liveCapture';
 import { laterScripts } from '@/lib/liveChunks';
 import { backdropFrames, collectFrames, liveWeight, pickFrames, type CopiedFrame } from '@/lib/liveFrames';
 import { OVERLAY_RATIO, isVisible, mainHeading, menuShown, screenChangeParts } from '@/lib/screenChange';
@@ -432,6 +432,7 @@ export default defineContentScript({
             recorded: late ? () => afterCopy.then(() => rec.take()) : rec.take(),
             earlier: late ? () => earlierReads() : earlierReads(),
             loaded: loadedCode(),
+            used: usedResources(),
             // L23 : scripts chargés à la demande, seulement si le service l'a demandé (réglage du build)
             later: liveChunks ? laterScripts(rec.takeScripts()) : undefined,
             get: asset,
@@ -482,7 +483,11 @@ export default defineContentScript({
                 });
               },
             });
-          if (raw && raw.html.length <= LIVE_HTML_MAX) c.live = raw;
+          // Limite de poids du document vivant (un essai peut l'abaisser : `fd.e2e.liveMax`)
+          const liveMax = (window as unknown as { __fdLiveMax?: number }).__fdLiveMax ?? LIVE_HTML_MAX;
+          if (raw && raw.html.length <= liveMax) c.live = raw;
+          // 0.4.31 : trop lourd pour être gardé ; la vérification le dira (la page part en copie fixe)
+          else if (raw) c.liveHeavy = true;
         }
         if (dropped === no) return undefined;
         const waited = wait.elapsed();
