@@ -1119,6 +1119,41 @@ async function install(page, state = seed()) {
         dateDemo(t, 'steps', gone);
         return json(route, 200, gone.length);
       }
+      // AG3-6 : suppression à la main, avec sa ligne d'Historique et la version qui montre encore l'étape
+      if (fn === 'trash_steps') {
+        const d = t.demos.find((x) => x.id === a.p_demo);
+        const order = t.steps.filter((x) => x.demo_id === d.id).sort((x, y) => x.position - y.position);
+        const gone = order.filter((x) => a.p_steps.includes(x.id));
+        if (!gone.length) return json(route, 200, { count: 0, online: false });
+        t.steps = t.steps.filter((x) => !gone.includes(x));
+        (state.trash = state.trash || []).push(
+          ...gone.map((x) => ({ ...x, deleted_at: new Date().toISOString() })),
+        );
+        dateDemo(t, 'steps', gone);
+        const v = d.status === 'published' && t.demo_versions.find((x) => x.id === d.current_version_id);
+        const online = !!v && (v.manifest?.steps || []).some((x) => a.p_steps.includes(x.id));
+        (t.demo_agent_log = t.demo_agent_log || []).push({
+          ...defaults('demo_agent_log'),
+          demo_id: d.id,
+          workspace_id: d.workspace_id,
+          user_id: state.user.id,
+          run_id: null,
+          tool: 'delete_steps',
+          summary_key: 'agent.history.delete_steps',
+          summary_params: {
+            manual: true,
+            step: order.indexOf(gone[0]) + 1,
+            count: gone.length,
+            title: gone[0].title || '',
+            ...(gone[0].image_path ? { image: gone[0].image_path } : {}),
+          },
+          confirm_label: null,
+          before: null,
+          after: null,
+          restore_ref: { kind: 'steps', ids: gone.map((x) => x.id), ...(online ? { online: v.id } : {}) },
+        });
+        return json(route, 200, { count: gone.length, online });
+      }
       // AGENT-03 : corbeilles de l'assistant (questions, voix off) et « Rétablir » de l'Historique
       if (fn === 'trash_questions') {
         const qs = (t.quiz_questions || []).filter(
@@ -1201,7 +1236,11 @@ async function install(page, state = seed()) {
           );
           if (!back.length) return fail('EXPIRED');
           state.trash = state.trash.filter((x) => !back.includes(x));
-          t.steps.push(...back.map((x) => ({ ...x, deleted_at: null })));
+          // À leur place : les étapes suivantes se décalent
+          for (const x of [...back].sort((x, y) => x.position - y.position)) {
+            for (const y of live()) if (y.position >= x.position) y.position += 1;
+            t.steps.push({ ...x, deleted_at: null });
+          }
           const first = back.sort((x, y) => x.position - y.position)[0];
           out = { kind: 'steps', count: back.length, step: numberOf(first.id) };
         } else if (ref.kind === 'bubbles') {
@@ -1306,6 +1345,10 @@ async function install(page, state = seed()) {
         if (i < 0) return json(route, 200, false);
         const [back] = state.trash.splice(i, 1);
         t.steps.push({ ...back, deleted_at: null });
+        // Suppression à la main annulée : pas de ligne dans l'Historique
+        t.demo_agent_log = (t.demo_agent_log || []).filter(
+          (l) => l.restored_at || !l.summary_params?.manual || !l.restore_ref?.ids?.includes(back.id),
+        );
         return json(route, 200, true);
       }
       // Calculs partagés par plusieurs RPC (dont dashboard_home, L32)

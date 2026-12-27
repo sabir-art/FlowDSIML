@@ -4,9 +4,12 @@ import {
   groupLog,
   iconOf,
   linesOf,
+  manualOf,
+  restorableSteps,
   restoreStateOf,
   restoredContext,
   stepIdOf,
+  stillOnline,
   timeFr,
   valuesOf,
   type LogRow,
@@ -193,5 +196,42 @@ describe('AGENT-03 : Rétablir depuis l’Historique', () => {
       restoredContext(row(1, at(9, 10), null, 'u1', { tool: 'delete_steps', summary_params: { count: 2 } })),
     ).toBe('pl');
     expect(restoredContext(voice())).toBeUndefined();
+  });
+});
+
+describe('étapes supprimées à la main (AG3-6)', () => {
+  const gone = (id: number, ids: string[], d = 9, patch: Partial<LogRow> = {}) =>
+    row(id, at(d, 10), null, 'u1', {
+      tool: 'delete_steps',
+      summary_params: { manual: true, count: ids.length, title: 'Écran 4', image: 'x/4.webp' },
+      restore_ref: { kind: 'steps', ids, online: 'v2' },
+      ...patch,
+    });
+  const ctx = (steps: string[]) => ({
+    steps: new Map(steps.map((id) => [id, null] as [string, null])),
+    voices: [],
+    blocked: new Map(),
+  });
+  it('titre et image de la première ; rien pour une action de l’assistant', () => {
+    expect(manualOf(gone(1, ['s4']))).toEqual({ title: 'Écran 4', image: 'x/4.webp' });
+    expect(manualOf(row(1, at(9, 10), null))).toBeNull();
+  });
+  it('encore en ligne : tant que la même version est en ligne, et pas une fois rétablie', () => {
+    expect(stillOnline(gone(1, ['s4']), 'v2')).toBe(true);
+    expect(stillOnline(gone(1, ['s4']), 'v3')).toBe(false);
+    expect(stillOnline(gone(1, ['s4']), null)).toBe(false);
+    expect(stillOnline(gone(1, ['s4'], 9, { restored_at: at(9, 11) }), 'v2')).toBe(false);
+  });
+  it('étapes à rétablir : comptées une fois, sans les revenues, les rétablies ni les plus de 30 jours', () => {
+    const old = gone(4, ['s9'], 9, { at: new Date(2026, 10, 1).toISOString() });
+    const rows = [
+      gone(1, ['s4', 's5']),
+      gone(2, ['s5']),
+      gone(3, ['s6'], 9, { restored_at: at(9, 11) }),
+      old,
+      row(5, at(9, 10), null),
+    ];
+    expect(restorableSteps(rows, now, ctx(['s1']))).toBe(2);
+    expect(restorableSteps(rows, now, ctx(['s1', 's5']))).toBe(1);
   });
 });

@@ -193,7 +193,10 @@ export function GdprDialog({
   mailPublic = false,
   fixedPages,
   onFullPage,
+  onDeletions,
 }: {
+  /** AG3-6 : ouvre l'Historique sur les suppressions. */
+  onDeletions?: () => void;
   open: boolean;
   /** Titre de la démo. */
   title: string;
@@ -462,7 +465,7 @@ export function GdprDialog({
           </div>
         )}
         {limit === null && diff && (diff === 'loading' || diff.kind !== 'first') && (
-          <PublishDiffBox diff={diff} />
+          <PublishDiffBox diff={diff} onDeletions={onDeletions} />
         )}
         {/* AD-05 : à la limite de l'offre, rien à compléter ni à choisir : on ne peut pas publier */}
         {limit === null && todoBox}

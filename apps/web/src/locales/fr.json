@@ -1476,7 +1476,7 @@
       },
       "spotlight": "Projecteur",
       "versions": "Versions publiées",
-      "history": "Historique de l’assistant"
+      "history": "Historique"
     },
     "railLabel": "Étapes, réordonnables avec Espace puis les flèches",
     "blur": {
@@ -2690,7 +2690,8 @@
       "copied": "Étape {{n}} copiée",
       "pasted": "Étape collée en position {{n}}",
       "duplicated": "Étape dupliquée en position {{n}}",
-      "deleted": "Étape {{n}} supprimée",
+      "deleted": "Étape {{n}} supprimée.",
+      "deletedOnline": "Étape {{n}} supprimée. Encore en ligne jusqu’à la prochaine publication.",
       "replace": "Remplacer la capture…",
       "download": "Télécharger la capture",
       "downloadName": "etape-{{n}}.png",
@@ -2893,6 +2894,9 @@
       "loading": "Comparaison avec la version en ligne…",
       "show": "Voir le détail",
       "hide": "Masquer le détail",
+      "gone_one": "{{count}} étape supprimée : elle ne sera plus en ligne",
+      "gone_other": "{{count}} étapes supprimées : elles ne seront plus en ligne",
+      "goneSee": "Voir les étapes supprimées",
       "moreOne": "et 1 autre : {{line}}",
       "more_one": "et {{count}} autre",
       "more_other": "et {{count}} autres",
@@ -9185,8 +9189,11 @@
     }
   },
   "history": {
-    "title": "Historique de l’assistant",
-    "intro": "Les modifications faites avec l’assistant dans cette démo. Les conversations ne sont pas gardées.",
+    "title": "Historique",
+    "intro": "Les modifications faites avec l’assistant et les étapes supprimées. Les conversations ne sont pas gardées.",
+    "filter": "Afficher",
+    "filterAll": "Tout",
+    "filterDeletions": "Suppressions",
     "today": "Aujourd’hui",
     "yesterday": "Hier",
     "you": "Vous, avec l’assistant",
@@ -9204,6 +9211,20 @@
     "goTo": "Aller à l’étape {{n}}",
     "gone": "Étape supprimée depuis",
     "confirmed": "Confirmé : « {{label}} »",
+    "emptyDeletionsTitle": "Aucune suppression",
+    "emptyDeletionsBody": "Les étapes supprimées et les suppressions de l’assistant s’affichent ici, à rétablir pendant 30 jours.",
+    "manual": {
+      "one": "Étape supprimée · {{title}}",
+      "many_one": "{{count}} étape supprimée",
+      "many_other": "{{count}} étapes supprimées",
+      "by": "par {{name}}, le {{date}} à {{time}}",
+      "byYou": "par vous, le {{date}} à {{time}}"
+    },
+    "deletedSteps": "Étapes supprimées ({{count}})",
+    "online": "Encore en ligne jusqu’à la prochaine publication",
+    "onlineStill": "encore en ligne jusqu’à la prochaine publication",
+    "purgedSteps_one": "Supprimée définitivement",
+    "purgedSteps_other": "Supprimées définitivement",
     "emptyTitle": "Aucune modification de l’assistant",
     "emptyBody": "Quand l’assistant modifie cette démo, chaque action s’affiche ici, avec l’avant et l’après.",
     "errorTitle": "L’historique n’a pas pu être chargé",

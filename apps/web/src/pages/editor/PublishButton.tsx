@@ -45,6 +45,7 @@ export function PublishButton({
   onReviewStep,
   onRename,
   onPlan,
+  onDeletions,
   republishLabel,
   hideButton = false,
   onPublished,
@@ -74,6 +75,8 @@ export function PublishButton({
   onRename?: () => void;
   /** L48-G §5 : « Voir le plan » depuis « À compléter » (liens sans page du Sandbox). */
   onPlan?: () => void;
+  /** AG3-6 : « Voir » des étapes supprimées : l'Historique filtré. */
+  onDeletions?: () => void;
 }) {
   const { t } = useTranslation();
   // L22-09 : avertissements de branchement rappelés dans la modale de publication (non bloquants)
@@ -355,6 +358,13 @@ export function PublishButton({
         limit={limit}
         onPublished={() => navigate('/?statut=publiees')}
         onFullPage={setPageOf}
+        onDeletions={
+          onDeletions &&
+          (() => {
+            setGdprOpen(false);
+            onDeletions();
+          })
+        }
         fixedPages={
           gdprOpen &&
           demo.kind === 'sandbox' && (

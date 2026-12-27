@@ -31,6 +31,7 @@ import {
   restoreStep,
   restoreVersion,
   softDeleteSteps,
+  trashSteps,
   signedUrl,
   signedUrls,
   stepsByIds,
@@ -488,13 +489,15 @@ export function useDemoEditor(demoId: string) {
         // Dupliquer : c'est l'étape d'origine qu'on nomme, juste avant sa copie
         n: next.findIndex((x) => x.id === added[0]?.id) + (verb === 'duplicate' ? 0 : 1),
       });
-    const dropStepRows = async (ids: string[], shown?: () => void) => {
-      const { error } = await softDeleteSteps(ids);
+    /** `byHand` : suppression de l'auteur, gardée dans l'Historique (AG3-6) ; sinon un ajout défait. Rend « encore en ligne ». */
+    const dropStepRows = async (ids: string[], shown?: () => void, byHand = false): Promise<boolean> => {
+      const { data, error } = await (byHand ? trashSteps(demoId, ids) : softDeleteSteps(ids));
       if (error) throw error;
       setHotspots((l) => l.filter((h) => !ids.includes(h.step_id)));
       const saved = persistOrder(live.current.steps.filter((x) => !ids.includes(x.id)));
       shown?.();
       await saved;
+      return (data as { online?: boolean } | null)?.online === true;
     };
     /** Joue une action de structure, à l'endroit (`redo`) ou à l'envers. */
     const playStruct = async (op: StructOp, redo: boolean): Promise<void> => {
@@ -517,8 +520,10 @@ export function useDemoEditor(demoId: string) {
           // Contenu du moment : ce qui a été écrit depuis l'ajout revient avec l'étape
           op.steps = now.steps.filter((x) => ids.includes(x.id));
           op.hotspots = now.hotspots.filter((h) => ids.includes(h.step_id));
-          return dropStepRows(ids);
+          return void (await dropStepRows(ids, undefined, op.byHand));
         }
+        // Déjà revenues par l'Historique : il n'y a plus rien à défaire
+        if (ids.every((id) => now.steps.some((x) => x.id === id))) return;
         for (const id of ids) {
           const { data, error } = await restoreStep(id);
           if (error) throw error;
@@ -1506,7 +1511,7 @@ export function useDemoEditor(demoId: string) {
         if (e) return void (await undoEntry(e.id));
         await run(() => dropStepRows(ids));
       },
-      /** Étape à la corbeille (30 jours) ; rend le numéro de l'action, pour `undoEntry`. */
+      /** Étape à la corbeille (30 jours) ; rend le numéro de l'action, pour `undoEntry`, et si elle est encore en ligne. */
       /** `shown` : l'étape vient de quitter la liste (l'écriture des rangs suit). */
       deleteStep: (id: string, shown?: () => void) =>
         run(async () => {
@@ -1514,16 +1519,18 @@ export function useDemoEditor(demoId: string) {
           const at = steps.findIndex((x) => x.id === id);
           if (at < 0) return undefined;
           const spots = hotspots.filter((h) => h.step_id === id);
-          await dropStepRows([id], shown);
-          return recordStruct({
+          const online = await dropStepRows([id], shown, true);
+          const entry = recordStruct({
             kind: 'steps',
             removed: true,
+            byHand: true,
             verb: 'delete',
             steps: [steps[at]!],
             hotspots: spots,
             order: steps.map((x) => x.id),
             n: at + 1,
           });
+          return { entry, online };
         }),
 
       /**

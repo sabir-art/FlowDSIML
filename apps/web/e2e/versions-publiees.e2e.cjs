@@ -3,7 +3,7 @@
  *  - jamais publiée : état vide ; puis une ligne par version, la plus récente d'abord, « en ligne » sur une seule ;
  *  - brouillon modifié : ligne « Brouillon · modifications non publiées » et résumé des différences ;
  *  - « Voir » ouvre l'ancienne version dans l'Aperçu, avec son contenu d'alors et le bandeau « lecture seule » ;
- *  - l'ancienne entrée s'appelle « Historique de l'assistant ».
+ *  - l'entrée « Historique » reste à côté.
  * Données fictives. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/versions-publiees.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -57,9 +57,9 @@ const N = '[\\s\\u00a0\\u202f]';
   ok(await panneau.getByText('Aucune version publiée').isVisible(), 'jamais publiée : état vide');
   await page.getByRole('button', { name: 'Plus d’options' }).click();
   ok(
-    (await page.getByRole('menuitem', { name: 'Historique de l’assistant' }).count()) === 1 &&
-      (await page.getByRole('menuitem', { name: 'Historique', exact: true }).count()) === 0,
-    'menu : « Historique de l’assistant » à côté de « Versions publiées »',
+    (await page.getByRole('menuitem', { name: 'Historique', exact: true }).count()) === 1 &&
+      (await page.getByRole('menuitem', { name: 'Versions publiées' }).count()) === 1,
+    'menu : « Historique » à côté de « Versions publiées »',
   );
   await page.keyboard.press('Escape');
   await publier();

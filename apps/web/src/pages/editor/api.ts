@@ -33,17 +33,23 @@ export const setCommentResolved = (args: Args<'set_comment_resolved'>) =>
 
 // ----- Chargement de la démo -----
 /** AGENT-01 · Historique : actions de l'assistant sur la démo, de la plus récente à la plus ancienne, par page. */
-export const agentLogOf = (demoId: string, from: number, count: number) =>
-  supabase
+/** `tools` : seulement les lignes de ces actions (filtre « Suppressions »). */
+export const agentLogOf = (demoId: string, from: number, count: number, tools?: readonly string[]) => {
+  const q = supabase
     .from('demo_agent_log')
     .select(
       'id, at, user_id, run_id, tool, summary_key, summary_params, confirm_label, before, after, restore_ref, restored_at, restored_by',
     )
-    .eq('demo_id', demoId)
+    .eq('demo_id', demoId);
+  return (tools ? q.in('tool', [...tools]) : q)
     .order('at', { ascending: false })
     .range(from, from + count - 1);
+};
 /** AGENT-01 C1 : étapes mises à la corbeille (restaurables 30 jours) et restauration d'une étape. */
 export const softDeleteSteps = (ids: string[]) => supabase.rpc('soft_delete_steps', { p_steps: ids });
+/** AG3-6 : suppression à la main, avec sa ligne d'Historique ; `online` : encore montrée par la version en ligne. */
+export const trashSteps = (demoId: string, ids: string[]) =>
+  supabase.rpc('trash_steps', { p_demo: demoId, p_steps: ids });
 export const restoreStep = (id: string) => supabase.rpc('restore_step', { p_step: id });
 /**
  * AGENT-03 : corbeilles de l'assistant. Questions retirées (copiées puis supprimées côté serveur, toutes ou rien),
