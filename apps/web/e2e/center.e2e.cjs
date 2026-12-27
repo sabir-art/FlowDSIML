@@ -417,7 +417,7 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
     await jusqua(() => lectures.length > 0);
     await p.pause(600);
     ok(
-      (await p.locator('.cfg14[data-skeleton]').count()) === 1 &&
+      (await p.locator('.cfg14-sk[data-skeleton]').count()) === 1 &&
         (await p.locator('main').getByRole('textbox').count()) === 0 &&
         (await p.locator('main').getAttribute('aria-busy')) === 'true',
       'réglages en cours de lecture : squelette, aucun champ à remplir',

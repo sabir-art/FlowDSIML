@@ -3,7 +3,7 @@ import { Sk } from '../../components/Skeleton';
 /** Page Centre pendant la lecture : les deux colonnes et leurs cartes, sans aucun champ. */
 export function CenterSkeleton() {
   return (
-    <div className="cfg14" data-skeleton="">
+    <div className="cfg14-sk" data-skeleton="">
       <div className="col">
         {[1, 2, 3].map((k) => (
           <div className="fd-card" key={k}>
