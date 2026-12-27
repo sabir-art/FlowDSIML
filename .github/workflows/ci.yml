@@ -1560,6 +1560,9 @@ jobs:
           # 0.4.28 : copie fixe et enregistrement vivant faits en même temps : même contenu que l'un après l'autre
           node e2e/banc/copie-vivant-ordres.cjs | tee /tmp/banc-ordres.log
           ! grep '^NOT OK' /tmp/banc-ordres.log
+          # 0.4.31 : application à page unique faite de modules (244 fichiers) : capture, envoi, puis rejeu avec le code du lecteur
+          node e2e/banc/spa-modules-vivant.cjs | tee /tmp/banc-spa-modules.log
+          ! grep '^NOT OK' /tmp/banc-spa-modules.log
       - name: "L60 lot B : captures du banc envoyées puis ouvertes dans l'app (éditeur, plan du Sandbox, aperçu du lecteur : chaque page à son rang, sous son nom, rendue)"
         if: ${{ !cancelled() && matrix.shard == 1 }}
         env:

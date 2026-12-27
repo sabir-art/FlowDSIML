@@ -9,7 +9,7 @@
  *  3. rejeu (packages/player-core) : le site a enveloppé `addEventListener` (comme le font des bibliothèques
  *     courantes) ; appelée sur la fenêtre vue par les scripts, l'enveloppe reçoit la fausse fenêtre et le
  *     navigateur refuse (« Illegal invocation ») : l'application s'arrête avant d'afficher quoi que ce soit.
- * ROUGE tant que ces trois points ne sont pas corrigés : ce banc n'est pas encore dans la CI (ci.yml).
+ * Les trois points sont corrigés (extension 0.4.29, lecteur le 27/12) : ce banc est dans la CI, part 1.
  * Prérequis : node e2e/mock-supabase.cjs, build WXT_E2E=1. Usage : node e2e/banc/spa-modules-vivant.cjs
  *
  * Sections : 1. site fictif · 2. capture avec l'extension · 3. rejeu avec le code du lecteur · 4. contrôles.

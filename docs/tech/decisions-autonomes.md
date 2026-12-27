@@ -5281,3 +5281,5 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   principal), écrit seulement si la page n'était pas en haut à gauche. `data-fd-scroll` (zones internes) inchangé.
   Test `e2e/html-defilement-page.e2e.cjs`, part 3 de la CI. Le lecteur ne s'en sert pas encore (lot du dev
   principal).
+- Banc `e2e/banc/spa-modules-vivant.cjs` : 8 contrôles verts sur 8 après le correctif du lecteur (main 944926284) ;
+  ajouté à la part 1 de la CI.
