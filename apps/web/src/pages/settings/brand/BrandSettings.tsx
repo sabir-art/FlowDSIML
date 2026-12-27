@@ -113,7 +113,8 @@ function LogoSection({ ws, isAdmin }: { ws: Tables<'workspaces'>; isAdmin: boole
   async function pickMediaFile(file: MediaFile) {
     setErr(null);
     setBusy(true);
-    const { error } = await logoFromMedia(file.id);
+    const { data, error } = await logoFromMedia(file.id);
+    if (!error) await refreshLogo(data?.path);
     setBusy(false);
     if (error) return setErr(t('brand.logoFromMediaError'));
     await reload();

@@ -1,4 +1,4 @@
-import { sanitizeSvg } from '@flowdsiml/core';
+import { isImageOnly, sanitizeSvg } from '@flowdsiml/core';
 import { supabase } from './supabase';
 
 /**
@@ -25,13 +25,28 @@ export async function refreshLogo(path: string | null | undefined): Promise<void
   }
 }
 
-/** Fichier à remettre, ou null s'il est déjà à jour ou si son affichage changerait. */
+/** Fichier à remettre, ou null s'il est déjà à jour (ou, pour un SVG, si son affichage changerait). */
 async function renewed(file: Blob, path: string): Promise<Blob | null> {
-  if (!path.endsWith('.svg')) return null;
+  if (!path.endsWith('.svg')) return redrawn(file);
   const src = await file.text();
   const clean = sanitizeSvg(src);
   if (clean === null || clean === src || !(await sameDrawing(src, clean))) return null;
   return new Blob([clean], { type: 'image/svg+xml' });
+}
+
+/** Image réduite à ses pixels, dans son format : l'adresse, donc l'extension, ne change pas. */
+async function redrawn(file: Blob): Promise<Blob | null> {
+  if (isImageOnly(new Uint8Array(await file.arrayBuffer()))) return null;
+  const bmp = await createImageBitmap(file);
+  const canvas = document.createElement('canvas');
+  canvas.width = bmp.width;
+  canvas.height = bmp.height;
+  canvas.getContext('2d')!.drawImage(bmp, 0, 0);
+  bmp.close();
+  const out = await new Promise<Blob | null>((r) => canvas.toBlob(r, file.type, 0.95));
+  // Format que le navigateur ne sait pas écrire : il rendrait un PNG
+  if (out?.type !== file.type) throw new Error('toBlob');
+  return out;
 }
 
 // ===== Comparaison de deux SVG tels qu'ils s'affichent =====

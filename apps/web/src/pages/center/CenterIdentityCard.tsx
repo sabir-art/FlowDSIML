@@ -7,6 +7,7 @@ import { contrastRatio } from '../../lib/contrast';
 import { initials } from '../../lib/initials';
 import { ShownError } from '../../lib/errors';
 import { plainLogoFile } from '../../lib/plainImage';
+import { refreshLogo } from '../../lib/storedLogo';
 import { useToast } from '../../components/Toast';
 import { MediaThumb } from '../../components/MediaThumb';
 import { MediaLibrary, type MediaFile } from '../../components/media/MediaLibrary';
@@ -66,6 +67,8 @@ export function CenterIdentityCard({
     await run(async () => {
       const { data, error: e } = await logoFromMedia(file.id);
       if (e || !data?.path) throw new ShownError(t('center.logoFromMediaError'));
+      // Fichier importé avant que la médiathèque réduise les images : réduit ici, avant d'être utilisé
+      await refreshLogo(data.path);
       const old = draft.logoPath;
       update({ logoPath: data.path, logoMedia: null });
       if (old && old !== data.path) await removeUnusedLogo(ws, old);

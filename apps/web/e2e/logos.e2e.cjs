@@ -219,11 +219,184 @@ async function svgALEnregistrement(b) {
   }
 }
 
+// ===== PNG et JPEG déposés avant le 26/12 : réduits à leurs pixels à l'enregistrement des réglages =====
+const REPERE = 'REPERE-FICTIF';
+/** PNG avec un bloc de texte, juste avant la fin du fichier. */
+function pngDecrit(png) {
+  const bloc = Buffer.from(`tEXtAuthor\0${REPERE}`, 'latin1');
+  const taille = Buffer.alloc(4);
+  taille.writeUInt32BE(bloc.length - 4);
+  const crc = Buffer.alloc(4);
+  let c = ~0;
+  for (const o of bloc) {
+    c ^= o;
+    for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1;
+  }
+  crc.writeUInt32BE(~c >>> 0);
+  return Buffer.concat([png.subarray(0, -12), taille, bloc, crc, png.subarray(-12)]);
+}
+/** JPEG avec un bloc Exif : appareil fictif, et image à tourner d'un quart de tour (sens 6). */
+function jpegDecrit(jpeg) {
+  const nom = Buffer.from(`${REPERE}\0`);
+  const tiff = Buffer.alloc(38);
+  tiff.write('MM', 0, 'latin1');
+  tiff.writeUInt16BE(42, 2);
+  tiff.writeUInt32BE(8, 4);
+  tiff.writeUInt16BE(2, 8);
+  tiff.writeUInt16BE(0x010f, 10);
+  tiff.writeUInt16BE(2, 12);
+  tiff.writeUInt32BE(nom.length, 14);
+  tiff.writeUInt32BE(38, 18);
+  tiff.writeUInt16BE(0x0112, 22);
+  tiff.writeUInt16BE(3, 24);
+  tiff.writeUInt32BE(1, 26);
+  tiff.writeUInt16BE(6, 30);
+  const corps = Buffer.concat([Buffer.from('Exif\0\0', 'latin1'), tiff, nom]);
+  const tete = Buffer.from([0xff, 0xe1, 0, 0]);
+  tete.writeUInt16BE(corps.length + 2, 2);
+  return Buffer.concat([jpeg.subarray(0, 2), tete, corps, jpeg.subarray(2)]);
+}
+/** Dessin de 60 × 40 : bande rouge à gauche, moitié transparente à droite (bleue en JPEG). */
+const image = async (p, type) =>
+  Buffer.from(
+    await p.evaluate((t) => {
+      const c = document.createElement('canvas');
+      c.width = 60;
+      c.height = 40;
+      const x = c.getContext('2d');
+      x.fillStyle = 'rgba(32, 64, 160, 0.5)';
+      if (t === 'image/jpeg') x.fillStyle = '#2040a0';
+      x.fillRect(0, 0, 60, 40);
+      x.fillStyle = '#ff0000';
+      x.fillRect(0, 0, 20, 40);
+      return c.toDataURL(t, 0.95).split(',')[1];
+    }, type),
+    'base64',
+  );
+/** Taille affichée et couleur de deux points, sens de l'image compris. */
+const vue = (p, data, type) =>
+  p.evaluate(
+    async ({ b64, t }) => {
+      const img = new Image();
+      img.src = `data:${t};base64,${b64}`;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const x = c.getContext('2d');
+      x.drawImage(img, 0, 0);
+      const point = (i, j) => [...x.getImageData(i, j, 1, 1).data].map((v) => Math.round(v / 16)).join(',');
+      return `${c.width} × ${c.height} | ${point(8, 8)} | ${point(c.width - 8, c.height - 8)}`;
+    },
+    { b64: Buffer.from(data).toString('base64'), t: type },
+  );
+const reduit = async (p, avant, f, type, quoi) => {
+  ok(
+    avant.includes(REPERE) && !Buffer.from(f.data).includes(REPERE),
+    `${quoi} : le fichier n’a plus que son image`,
+  );
+  const [a, b] = [await vue(p, avant, type), await vue(p, f.data, f.type)];
+  ok(f.type === type && a === b, `${quoi} : même format, même affichage (${a} → ${b})`);
+};
+
+async function imagesReduites(b) {
+  // Une page sert à fabriquer les fichiers
+  const { p: atelier, ctx: fin } = await ouvre(b, '/settings/brand', () => {});
+  const png = pngDecrit(await image(atelier, 'image/png'));
+  const jpeg = jpegDecrit(await image(atelier, 'image/jpeg'));
+  ok((await vue(atelier, jpeg, 'image/jpeg')).startsWith('40 × 60'), 'le contrôle voit la photo tournée');
+  await fin.close();
+
+  for (const [ext, type, data] of [
+    ['png', 'image/png', png],
+    ['jpg', 'image/jpeg', jpeg],
+  ]) {
+    let chemin;
+    const { p, ctx, state } = await ouvre(b, '/settings/workspace', (s, ws) => {
+      chemin = s.tables.workspaces[0].logo_path = `${ws}/logo-ancien.${ext}`;
+      pose(s, chemin, data, type);
+    });
+    const enregistre = async (nom) => {
+      await p.locator('#ws-name').fill(nom);
+      await p.locator('.stg-page').getByRole('button', { name: 'Enregistrer' }).click();
+      await jusqua(() => state.tables.workspaces[0].name === nom);
+      await p.calme();
+    };
+    await enregistre('Espace fictif');
+    await change(state, chemin, data);
+    const un = state.storage[`branding/${chemin}`];
+    await reduit(p, data, un, type, `Logo ${ext.toUpperCase()} de l’espace, enregistrer`);
+    await enregistre('Espace fictif 2');
+    ok(
+      state.storage[`branding/${chemin}`] === un,
+      `Logo ${ext.toUpperCase()} : pas refait à chaque enregistrement`,
+    );
+    await ctx.close();
+  }
+  // Fichier illisible : l'enregistrement réussit, le fichier reste
+  {
+    const casse = Buffer.from('pas une image');
+    let chemin;
+    const { p, ctx, state } = await ouvre(b, '/settings/workspace', (s, ws) => {
+      chemin = s.tables.workspaces[0].logo_path = `${ws}/logo-ancien.png`;
+      pose(s, chemin, casse, 'image/png');
+    });
+    await p.locator('#ws-name').fill('Espace fictif');
+    await p.locator('.stg-page').getByRole('button', { name: 'Enregistrer' }).click();
+    ok(
+      (await jusqua(() => state.tables.workspaces[0].name === 'Espace fictif')) &&
+        (await p.calme(), casse.equals(Buffer.from(state.storage[`branding/${chemin}`].data))) &&
+        (await p.locator('.fd-alert--error').count()) === 0,
+      'logo illisible : réglages enregistrés, fichier gardé, aucun message',
+    );
+    await ctx.close();
+  }
+  // Fichier de la médiathèque importé avant la réduction, choisi comme logo
+  const media = (s, ws) => {
+    (s.tables.media_files ||= []).push({
+      id: 'mf-ancien',
+      workspace_id: ws,
+      kind: 'logo',
+      name: 'Ancien logo',
+      path: `${ws}/ancien.png`,
+      mime: 'image/png',
+      width: 60,
+      height: 40,
+      created_at: '2026-12-01T00:00:00Z',
+    });
+    s.storage[`media/${ws}/ancien.png`] = { data: png, type: 'image/png' };
+  };
+  for (const [nom, adresse, chemin] of [
+    ['Espace', '/settings/brand', (s) => s.tables.workspaces[0].logo_path],
+    ['Centre', '/center', (s) => s.tables.training_centers[0].draft.logoPath],
+  ]) {
+    const { p, ctx, state } = await ouvre(b, adresse, (s, ws) => {
+      seedCenterTables(s, { published: true });
+      media(s, ws);
+    });
+    await p.getByRole('button', { name: 'Choisir dans la médiathèque' }).first().click();
+    const dlg = p.getByRole('dialog');
+    await dlg.getByText('Ancien logo').first().click();
+    await dlg.getByRole('button', { name: 'Utiliser', exact: false }).last().click();
+    await jusqua(() => !!chemin(state));
+    await change(state, chemin(state), png);
+    await reduit(
+      p,
+      png,
+      state.storage[`branding/${chemin(state)}`],
+      'image/png',
+      `${nom}, logo de la médiathèque`,
+    );
+    await ctx.close();
+  }
+}
+
 (async () => {
   const b = await chromium.launch();
   await centreEnLigne(b);
   await svgAuDepot(b);
   await svgALEnregistrement(b);
+  await imagesReduites(b);
   ok(!errors.length, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();
 })().catch((e) => {

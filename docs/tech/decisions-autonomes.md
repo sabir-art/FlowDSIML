@@ -4966,3 +4966,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   Elle est posée dès que la liste change à l'écran (menu, clavier, questions du quiz). Suppression : une autre étape choisie pendant
   l'attente reste choisie, à son nouveau rang.
 - Test : `annuler-etapes.e2e.cjs`, déplacement et suppression avec un serveur lent.
+
+## 2026-12-27 : logos de l'espace, du Centre et des démos
+
+- **Logo en ligne du Centre** : son fichier est supprimé après la publication suivante, plus au changement. Retirer le logo
+  puis publier supprime aussi le fichier (il restait avant).
+- **Un seul nettoyage des SVG** (demande du chef) : `packages/core/src/svgSanitize.ts`, liste fermée, recopié dans
+  `supabase/functions/media/` et comparé par `scripts/check-parite-regles.mjs`. Pour qu'un dessin ordinaire reste identique,
+  la liste admet ce que l'ancienne retirait : `viewBox` et les autres noms avec leurs majuscules, les feuilles de style
+  simples, les images intégrées en PNG, JPEG, WebP ou GIF. Un DOCTYPE simple est retiré au lieu de faire refuser le fichier.
+- **Test modifié** : `media/lib.test.ts` interdisait toute balise `<style>`. Il vérifie maintenant l'absence de règle « @ » et
+  d'adresse externe.
+- **Logo déjà déposé** : refait à la même adresse à l'enregistrement des réglages, sans message. Un SVG dont l'affichage
+  changerait est laissé tel quel, comme un fichier illisible.
+- **Format gardé** : PNG sans perte, JPEG et WebP à 95 %. L'adresse, donc l'extension, ne change pas.
