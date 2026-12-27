@@ -79,7 +79,6 @@ export const fr = {
   extSettings: 'Réglages de l’extension',
   tClicks: 'Captures',
   tClicksD: 'Une image à chaque clic',
-  tHtml: 'Démo HTML',
   tHtmlD: 'La page, rejouée étape par étape',
   tSandbox: 'Sandbox',
   tSandboxD: 'La page, libre à explorer',
@@ -486,8 +485,6 @@ export const fr = {
   appendSend_one: 'Masquer et ajouter {{count}} étape',
   appendSend_other: 'Masquer et ajouter {{count}} étapes',
   // A8 : capture HTML
-  typeHtml: 'Capture HTML',
-  typeHtmlHelp: 'Page reproduite et modifiable',
   htmlHelp:
     'Chaque page visitée après un clic est copiée avec ses scripts : champs vidés, données personnelles remplacées. Pour une application à page unique, utilisez «\u00a0Capturer cette page\u00a0».',
   startHtml: 'Démarrer la capture',
@@ -526,8 +523,6 @@ export const fr = {
   hrHelp:
     'Pages protégées : champs vidés, données personnelles remplacées par «\u00a0Xxxxxx\u00a0» et masquées. Rien n’est envoyé avant «\u00a0Envoyer\u00a0».',
   hrType: 'Type de démo',
-  hrGuided: 'Démo HTML',
-  hrGuidedHelp: 'Une étape par page, dans l’ordre de la capture',
   hrSandbox: 'Sandbox',
   hrSandboxHelp: 'Navigation libre entre les pages reliées',
   hrBlurred: '{{n}} données remplacées',
