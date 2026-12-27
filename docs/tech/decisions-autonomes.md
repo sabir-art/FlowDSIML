@@ -5023,3 +5023,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Annulation** : masquer est toujours une annulation à elle seule, jamais fondue avec un réglage changé juste avant.
 - **Sandbox** : non proposé ; une étape déjà masquée (collée d'une autre démo) peut y être affichée.
 - **Plusieurs étapes à la fois** : la liste des étapes n'a pas de sélection multiple. Reporté (SEL-M, accord de l'UX).
+
+## 2026-12-27 : page Extension ouverte à l'installation (0.4.25)
+
+- **Avant que l'extension ait répondu**, la page ne dit rien (1,5 s au plus). Elle montrait un instant « Installer l'extension », juste
+  après l'installation. La connexion, puis le retour sur la page, marchaient déjà.

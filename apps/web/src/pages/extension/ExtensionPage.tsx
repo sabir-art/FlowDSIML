@@ -29,6 +29,7 @@ import './extension.css';
  * même détection et les mêmes textes que l'étape 4 du premier lancement.
  *  - détection : l'extension répond sur ce navigateur (fd:ping), ou s'est déclarée pour le compte ; relue toutes les
  *    2 s tant qu'elle n'est pas là, comme au premier lancement ;
+ *  - tant que l'extension n'a pas répondu (1,5 s au plus), ni « absente » ni « installée » ;
  *  - absente : « Pas encore installée sur ce navigateur », « Installer l'extension » (lien de la boutique pris dans la
  *    configuration) ; sans lien : « Importer des images », et « Demander l'extension » pour un propriétaire ou un
  *    administrateur, si l'espace a renseigné un lien de support (lot B du 25/12) ;
@@ -40,6 +41,23 @@ export function ExtensionPage() {
   const [seen, setSeen] = useState(!!profile?.extension_seen_at);
   const [declared, setDeclared] = useState<string | null>(profile?.extension_version ?? null);
   const [here, setHere] = useState<string | null>(null);
+  // Première réponse de l'extension attendue avant de dire « absente » : ouverte par l'extension à son installation, la
+  // page montrerait sinon « Installer l'extension » un instant
+  const [asked, setAsked] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const done = () => live && setAsked(true);
+    // Le même appel que ci-dessous fixe `here` ; ici, seule compte la fin de l'attente (1,5 s au plus)
+    const timer = window.setTimeout(done, 1500);
+    void pingExtension().then((r) => {
+      if (live && r) setHere(r.version);
+      done();
+    });
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
   const lastDemoId = profile?.extension_last_demo ?? null;
   const [lastTitle, setLastTitle] = useState<string | null>(null);
   useEffect(() => {
@@ -79,8 +97,10 @@ export function ExtensionPage() {
           lastAt={profile?.extension_last_capture_at ?? null}
           lastTitle={lastTitle}
         />
-      ) : (
+      ) : asked ? (
         <Welcome />
+      ) : (
+        <div className="xt-wait" aria-busy="true" />
       )}
     </AppPage>
   );

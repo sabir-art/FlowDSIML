@@ -253,3 +253,8 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Attente de la réponse de l'extension : la place de la carte, sans texte */
+.xt-wait {
+  min-height: 120px;
+}
