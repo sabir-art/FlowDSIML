@@ -14,6 +14,8 @@
  *  5. masqué ici, lisible en clair ailleurs (pages D et E) : la page où le nom est masqué reste en copie fixe ; une
  *     autre page, où il est en clair, garde son enregistrement vivant, sans réécriture ;
  *  6. si la base ne connaît pas encore la marque et refuse l'étape, l'étape repart sans elle : rien n'est perdu.
+ *  7. (0.4.31) la vérification dit pourquoi ces pages resteront fixes, et la ligne disparaît quand l'auteur garde
+ *     le nom ; le fichier de code de B est chargé comme module ;
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -65,7 +67,8 @@ const site = require('http').createServer((req, res) => {
     return res.end(
       page(
         'Factures',
-        '<p>Aucune facture.</p><a id="vers-c" href="/c">Réglages</a><script src="/b.js"></script>',
+        // 0.4.31 : fichier de code chargé comme module, cas d'une application à page unique (essai du 27/12)
+        '<p>Aucune facture.</p><a id="vers-c" href="/c">Réglages</a><script type="module" src="/b.js"></script>',
       ),
     );
   if (u.pathname === '/c')
@@ -223,6 +226,11 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
       ),
     );
   const cases = await review.evaluate(() => window.__cases ?? []);
+  // 0.4.31 : la ligne qui dit pourquoi des pages ne seront pas rejouées (vide si elle est cachée)
+  const ligne = await review.evaluate(() => {
+    const l = document.querySelector('#live-masked');
+    return !l || l.hidden ? '' : l.textContent.replace(/\s+/g, ' ').trim();
+  });
   await review.click('#send');
   const limite = Date.now() + 40000;
   let envois = [];
@@ -259,6 +267,7 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
     refus,
     scripts,
     cases,
+    ligne,
   };
 }
 
@@ -312,8 +321,14 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
     `bilan : les scripts ne sont annoncés que pour la page qui garde sa version vivante (${r.scripts})`,
   );
 
+  ok(
+    /^2 pages ne seront pas rejouées : une donnée masquée y resterait lisible\..*« Garder »/.test(r.ligne),
+    `vérification : une ligne dit pourquoi deux pages resteront fixes, et que « Garder » les rend rejouables (${r.ligne})`,
+  );
+
   // ===== L'auteur garde le nom : les enregistrements partent =====
   const g = await capturer(true);
+  ok(g.ligne === '', `nom gardé par l’auteur : la ligne n’est plus affichée (${g.ligne || 'cachée'})`);
   ok(
     (g.copies.find((h) => h.includes('Clients')) ?? '').includes(NOM),
     'nom gardé par l’auteur : il est dans la copie fixe',

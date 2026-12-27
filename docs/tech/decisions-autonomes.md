@@ -5257,3 +5257,18 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Constat à connaître : sur la documentation Vue, plus aucune page ne part en version vivante depuis la 0.4.29
   (5 sur 5 avant). Cause probable, non vérifiée : le module de la page affichée est maintenant gardé, et il contient
   des valeurs que la copie masque (20 données remplacées) ; la règle du 25/12 interdit alors la version vivante.
+
+### 0.4.31, suite : textes de l'UX, raison d'une page fixe, défilement de la page (27/12)
+
+- Textes « page trop lourde » de l'UX appliqués (ligne avec icône d'information). Quand TOUTES les pages sont trop
+  lourdes, aucune n'a de version rejouée : l'écran de vérification est alors celui d'une copie ordinaire, qui n'a
+  pas la tuile des scripts « gardés ». La ligne reste donc affichée dans ce cas (sinon rien ne le dirait). Signalé
+  à l'UX.
+- Site C de l'essai du 27/12 : cause vérifiée, c'est la règle du 25/12 (une valeur masquée est lisible dans un
+  module du site). La vérification ne disait pas pourquoi les pages restaient fixes : ligne `#live-masked` ajoutée
+  (texte provisoire, en attente de l'UX), cachée dès que l'auteur garde la donnée. `e2e/html-vivant-masque.e2e.cjs`
+  le fige ; le fichier de code de sa page B est maintenant chargé comme module.
+- Défilement de la page : `steps.html_meta.scroll = { x, y }` (entiers, pixels CSS, format convenu avec le dev
+  principal), écrit seulement si la page n'était pas en haut à gauche. `data-fd-scroll` (zones internes) inchangé.
+  Test `e2e/html-defilement-page.e2e.cjs`, part 3 de la CI. Le lecteur ne s'en sert pas encore (lot du dev
+  principal).

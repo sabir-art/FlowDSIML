@@ -26,10 +26,17 @@ const fr = {
     '1 étape sans bulle placée\u00a0: ce que vous avez cliqué était caché à l’écran. Vous placerez la bulle dans l’éditeur.',
   anchorNote_other:
     '{{n}} étapes sans bulle placée\u00a0: ce que vous avez cliqué était caché à l’écran. Vous placerez la bulle dans l’éditeur.',
-  // 0.4.31 : page trop lourde pour garder sa version rejouée (texte provisoire, en attente de celui de l'UX)
-  liveHeavy_one: '1 page est trop lourde pour être rejouée\u00a0: elle s’affichera telle qu’à la capture.',
+  // 0.4.31 (spec extension-spa-0428-retours, texte de l'UX) : page trop lourde pour garder sa version rejouée
+  liveHeavy_one:
+    '1 page est trop lourde pour être rejouée (plus de 10\u00a0Mo)\u00a0: elle s’affichera telle qu’à la capture. Ses étapes restent cliquables.',
   liveHeavy_other:
-    '{{n}} pages sont trop lourdes pour être rejouées\u00a0: elles s’afficheront telles qu’à la capture.',
+    '{{n}} pages sont trop lourdes pour être rejouées (plus de 10\u00a0Mo)\u00a0: elles s’afficheront telles qu’à la capture. Leurs étapes restent cliquables.',
+  // 0.4.31 : page qui part sans version rejouée parce qu'une donnée masquée y resterait lisible (règle du
+  // 25/12, lib/liveMasked.ts). Texte provisoire, en attente de celui de l'UX
+  liveMasked_one:
+    '1 page ne sera pas rejouée\u00a0: une donnée masquée y resterait lisible. Elle s’affichera telle qu’à la capture. Si cette donnée est fictive, «\u00a0Garder\u00a0» la rend rejouable.',
+  liveMasked_other:
+    '{{n}} pages ne seront pas rejouées\u00a0: une donnée masquée y resterait lisible. Elles s’afficheront telles qu’à la capture. Si ces données sont fictives, «\u00a0Garder\u00a0» les rend rejouables.',
   // 0.4.29 : fichiers de code laissés hors de l'enregistrement vivant (limite de 200 par page, ou illisibles)
   codeLeft_one:
     '1 fichier de code du site n’est pas gardé\u00a0: au-delà de 200 par page, ils sont ignorés. Une partie de la page peut ne pas réagir.',

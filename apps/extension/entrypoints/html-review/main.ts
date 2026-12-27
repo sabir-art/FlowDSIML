@@ -842,21 +842,27 @@ function renderSummary() {
  * de l'envoi (`toSend`), lourd sur une grosse capture : il est fait un instant après l'affichage et après chaque
  * « Garder » ou « Retirer », jamais pendant.
  */
-let liveKept: { pages: number; total: number; scripts: number } | null = null;
+let liveKept: { pages: number; total: number; scripts: number; masked: number } | null = null;
 let liveKeptTimer: ReturnType<typeof setTimeout> | undefined;
 function scheduleLiveKept() {
   clearTimeout(liveKeptTimer);
   liveKeptTimer = setTimeout(() => {
     if (sent || !liveOn()) return;
-    const going = toSend().filter((p) => p.liveSend);
+    const sending = toSend();
+    const going = sending.filter((p) => p.liveSend);
     const next = {
+      // 0.4.31 : pages sans version rejouée parce qu'une donnée masquée figure dans le code du site
+      masked: sending.filter((p) => p.liveSkip === 'masked').length,
       pages: going.length,
       total: livePages().length,
       scripts: going.reduce((n, p) => n + p.liveSend!.scripts.length, 0),
     };
     const changed = JSON.stringify(next) !== JSON.stringify(liveKept);
     liveKept = next;
-    if (changed) renderLiveSummary();
+    if (changed) {
+      renderLiveSummary();
+      renderLiveMasked();
+    }
   }, 300);
 }
 
@@ -1036,13 +1042,25 @@ function renderCodeLeft() {
   if (n) line.textContent = plural(s.codeLeft_one, s.codeLeft_other, n);
 }
 
+/**
+ * 0.4.31 : pages qui partent sans version rejouée parce qu'une donnée masquée figure aussi dans le code du site
+ * (règle du 25/12). La ligne dit pourquoi, et que « Garder » la donnée rend la page rejouable.
+ */
+function renderLiveMasked() {
+  const line = document.getElementById('live-masked');
+  if (!line) return;
+  const n = liveOn() ? (liveKept?.masked ?? 0) : 0;
+  line.hidden = !n;
+  if (n) line.replaceChildren(icon(Info), plural(s.liveMasked_one, s.liveMasked_other, n));
+}
+
 /** 0.4.31 : pages dont la version rejouée a été abandonnée pour son poids ; elles partent en copie fixe. */
 function renderLiveHeavy() {
   const line = document.getElementById('live-heavy');
   if (!line) return;
   const n = active().filter((p) => !p.tooBig && p.liveHeavy).length;
   line.hidden = !n;
-  if (n) line.textContent = plural(s.liveHeavy_one, s.liveHeavy_other, n);
+  if (n) line.replaceChildren(icon(Info), plural(s.liveHeavy_one, s.liveHeavy_other, n));
 }
 
 /** Tout redessiner ; un groupe vide n'apparaît pas. */
@@ -1097,13 +1115,15 @@ function renderAll() {
     kids.push(h('p', { class: 'mu tech-note', id: 'tech-note' }), toggle, box);
   }
   kids.push(
-    h('p', { class: 'mu code-left', id: 'live-heavy', hidden: '' }),
+    h('p', { class: 'mu info-line', id: 'live-heavy', hidden: '' }),
+    h('p', { class: 'mu info-line', id: 'live-masked', hidden: '' }),
     h('p', { class: 'mu code-left', id: 'code-left', hidden: '' }),
   );
   $('groups').replaceChildren(...kids);
   renderTechNote();
   renderCodeLeft();
   renderLiveHeavy();
+  renderLiveMasked();
   renderAnchorNote();
   syncLimit();
   $<HTMLButtonElement>('send').disabled =

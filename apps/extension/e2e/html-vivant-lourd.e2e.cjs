@@ -138,10 +138,14 @@ const site = require('http').createServer((req, res) => {
       .replace(/\s+/g, ' ')
       .trim(),
     role: document.querySelector('#live-heavy')?.getAttribute('role'),
+    icone: !!document.querySelector('#live-heavy svg'),
     envoi: !document.querySelector('#send').disabled,
   }));
   ok(
-    /^1 page est trop lourde pour être rejouée/.test(vu.ligne) && vu.role !== 'alert',
+    vu.ligne ===
+      '1 page est trop lourde pour être rejouée (plus de 10 Mo) : elle s’affichera telle qu’à la capture. Ses étapes restent cliquables.' &&
+      vu.icone &&
+      vu.role !== 'alert',
     `vérification : la ligne le dit, sans ton d’alerte (${vu.ligne})`,
   );
   ok(vu.envoi, 'vérification : l’envoi n’est pas bloqué');

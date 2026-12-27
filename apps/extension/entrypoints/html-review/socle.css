@@ -139,3 +139,16 @@ p {
   height: 16px;
   margin-top: 2px;
 }
+/* 0.4.31 : lignes d'information sur les pages non rejouées (trop lourdes, donnée masquée dans le code) */
+.info-line:not([hidden]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+}
+.info-line svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}

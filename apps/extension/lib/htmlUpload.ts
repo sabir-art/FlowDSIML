@@ -350,6 +350,8 @@ export async function sendHtml(
           url: safePageUrl(p.url),
           bytes: p.bytes,
           viewport: p.viewport,
+          // 0.4.31 : hauteur de défilement de la page à la copie, seulement si elle n'était pas en haut
+          ...(p.scroll ? { scroll: p.scroll } : {}),
           links: p.links.slice(0, 300),
           blurred: p.blurred,
           canvases: p.canvases,
