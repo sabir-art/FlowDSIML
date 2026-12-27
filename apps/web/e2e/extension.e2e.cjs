@@ -306,7 +306,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       fantome.vu[0]?.[0] === 'hidden' &&
         fantome.vu.at(-1)[0] === 'visible' &&
         fantome.vu.every((f) => f[1] === '0') &&
-        Math.abs(fantome.vu.at(-1)[2] - fantome.carte) <= (WIDTH < 1024 ? 20 : 8),
+        Math.abs(fantome.vu.at(-1)[2] - fantome.carte) <= 2,
       `${label} : fantôme au-delà de 300 ms, à la taille de la carte, rien d’annoncé (${JSON.stringify(fantome.vu.at(-1))}, carte ${fantome.carte})`,
     );
     await shot(page, `extension-installation-${connecte ? 'connecte' : 'connexion'}`);

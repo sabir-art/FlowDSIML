@@ -116,13 +116,14 @@ function Waiting({ ghost }: { ghost: boolean }) {
   return (
     <section className={`xt-card xt-ready${ghost ? '' : ' xt-ready--blank'}`} aria-busy="true">
       <Sk w={48} h={48} />
-      <div className="xt-ready__txt">
+      <div className="xt-ready__txt xt-ready__sk">
         <Sk w="40%" h={20} />
-        <Sk w="60%" h={16} style={{ marginTop: 8 }} />
+        <Sk w="60%" h={16} />
+        <Sk w="30%" h={16} />
       </div>
       <span className="xt-ready__act">
-        <Sk w={200} h={40} />
-        <Sk w={150} h={20} />
+        <Sk w={212} h={40} />
+        <Sk w={121} h={21} />
       </span>
     </section>
   );
