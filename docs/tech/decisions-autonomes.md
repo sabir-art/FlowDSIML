@@ -4976,7 +4976,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   la liste admet ce que l'ancienne retirait : `viewBox` et les autres noms avec leurs majuscules, les feuilles de style
   simples, les images intégrées en PNG, JPEG, WebP ou GIF. Un DOCTYPE simple est retiré au lieu de faire refuser le fichier.
 - **Test modifié** : `media/lib.test.ts` interdisait toute balise `<style>`. Il vérifie maintenant l'absence de règle « @ » et
-  d'adresse externe.
-- **Logo déjà déposé** : refait à la même adresse à l'enregistrement des réglages, sans message. Un SVG dont l'affichage
-  changerait est laissé tel quel, comme un fichier illisible.
+  d'adresse externe (validé par le chef le 27/12).
+- **Logo déjà déposé** : refait à la même adresse à l'enregistrement des réglages, sans message. Dans un SVG, ce qui est
+  actif ou externe part toujours (consigne du chef) ; le reste du nettoyage n'est appliqué que s'il laisse le même dessin.
+  Un fichier illisible est laissé tel quel.
 - **Format gardé** : PNG sans perte, JPEG et WebP à 95 %. L'adresse, donc l'extension, ne change pas.

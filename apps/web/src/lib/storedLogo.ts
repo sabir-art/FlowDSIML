@@ -25,13 +25,42 @@ export async function refreshLogo(path: string | null | undefined): Promise<void
   }
 }
 
-/** Fichier à remettre, ou null s'il est déjà à jour (ou, pour un SVG, si son affichage changerait). */
+/** Fichier à remettre, ou null s'il est déjà à jour. */
 async function renewed(file: Blob, path: string): Promise<Blob | null> {
   if (!path.endsWith('.svg')) return redrawn(file);
   const src = await file.text();
+  // Ce qui est actif ou externe part toujours ; le nettoyage complet, seulement si le dessin restant est le même
+  const passive = withoutActive(src);
+  if (passive === null) return null;
   const clean = sanitizeSvg(src);
-  if (clean === null || clean === src || !(await sameDrawing(src, clean))) return null;
-  return new Blob([clean], { type: 'image/svg+xml' });
+  const out = clean !== null && (await sameDrawing(passive, clean)) ? clean : passive;
+  return out === src ? null : new Blob([out], { type: 'image/svg+xml' });
+}
+
+// ===== SVG sans rien d'actif ni d'externe, dessin gardé =====
+const ACTIVE = /^(script|foreignobject|iframe|object|embed|handler|listener)$/i;
+const EMBEDDED = /^(#|data:image\/(png|jpe?g|webp|gif)[;,])/i;
+
+/** Le même texte s'il n'y a rien à retirer ; null si le fichier est illisible. */
+function withoutActive(src: string): string | null {
+  const doc = new DOMParser().parseFromString(src, 'image/svg+xml');
+  if (doc.querySelector('parsererror') || doc.documentElement.localName !== 'svg') return null;
+  let removed = 0;
+  for (const el of [...doc.querySelectorAll('*')]) {
+    // Une animation peut poser elle-même un lien ou un gestionnaire
+    const target = el.getAttribute('attributeName') ?? '';
+    if (ACTIVE.test(el.localName) || /^on|href$/i.test(target.trim())) {
+      el.remove();
+      removed++;
+      continue;
+    }
+    for (const a of [...el.attributes])
+      if (/^on/i.test(a.localName) || (/^href$/i.test(a.localName) && !EMBEDDED.test(a.value.trim()))) {
+        el.removeAttributeNode(a);
+        removed++;
+      }
+  }
+  return removed ? new XMLSerializer().serializeToString(doc.documentElement) : src;
 }
 
 /** Image réduite à ses pixels, dans son format : l'adresse, donc l'extension, ne change pas. */

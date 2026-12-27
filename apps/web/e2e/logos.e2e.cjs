@@ -219,6 +219,32 @@ async function svgALEnregistrement(b) {
   }
 }
 
+/** Ce qui est actif ou externe part toujours, même quand le nettoyage complet changerait le dessin. */
+async function svgActif(b) {
+  const actif = Buffer.from(
+    `<!DOCTYPE svg [<!ENTITY bleu "#1D4ED8">]><svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 20 10" width="80" height="40" onload="window.x=1">
+<style>@media all{.fond{fill:&bleu;}}</style><script>window.x=1</script><rect class="fond" width="20" height="10" onclick="window.x=1"/>
+<a xlink:href="java&#10;script:window.x=1"><set attributeName="xlink:href" to="javascript:window.x=1"/><circle cx="5" cy="5" r="3" fill="#fff"/></a>
+<foreignObject x="15" width="5" height="10"><div xmlns="http://www.w3.org/1999/xhtml" style="height:10px;background:#f00"></div></foreignObject><use xlink:href="https://autre.example/s.svg#x"/></svg>`,
+  );
+  let chemin;
+  const { p, ctx, state } = await ouvre(b, '/settings/workspace', (s, ws) => {
+    chemin = s.tables.workspaces[0].logo_path = `${ws}/logo-ancien.svg`;
+    pose(s, chemin, actif, 'image/svg+xml');
+  });
+  await p.locator('#ws-name').fill('Espace fictif');
+  await p.locator('.stg-page').getByRole('button', { name: 'Enregistrer' }).click();
+  await change(state, chemin, actif);
+  const apres = texte(state.storage[`branding/${chemin}`]);
+  ok(
+    /<circle/.test(apres) && !/script|onload|onclick|foreignObject|autre\.example|<set/i.test(apres),
+    'ancien SVG : tout ce qui est actif ou externe est retiré, même si l’affichage change',
+  );
+  const vu = await dessin(p, apres).catch(() => 'illisible');
+  ok(vu === DESSIN && /@media/.test(apres), `ancien SVG : le reste du dessin est gardé (${vu})`);
+  await ctx.close();
+}
+
 // ===== PNG et JPEG déposés avant le 26/12 : réduits à leurs pixels à l'enregistrement des réglages =====
 const REPERE = 'REPERE-FICTIF';
 /** PNG avec un bloc de texte, juste avant la fin du fichier. */
@@ -396,6 +422,7 @@ async function imagesReduites(b) {
   await centreEnLigne(b);
   await svgAuDepot(b);
   await svgALEnregistrement(b);
+  await svgActif(b);
   await imagesReduites(b);
   ok(!errors.length, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();
