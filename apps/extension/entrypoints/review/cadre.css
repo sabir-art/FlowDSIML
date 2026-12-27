@@ -520,7 +520,8 @@ dialog::backdrop {
   font-weight: 600;
   cursor: pointer;
 }
-.btn:disabled {
+.btn:disabled,
+.btn[aria-disabled='true'] {
   opacity: 0.6;
   cursor: default;
 }

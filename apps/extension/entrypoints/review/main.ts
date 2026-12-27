@@ -145,6 +145,9 @@ async function boot() {
   $('rail-title').textContent = tr('captures');
   $('privacy').textContent = tr('privacy');
   $('cancel').textContent = tr('cancel');
+  // Le bouton d'envoi n'est jamais sans nom : « Envoyer », inactif, jusqu'à son texte définitif (render)
+  $('send-text').textContent = tr('sendWait');
+  $('send').setAttribute('aria-disabled', 'true');
   $('blur-all-text').textContent = tr('blurAll');
   $('add-hint').textContent = tr('addZone');
   $('confirm-text').textContent = tr('cancelConfirm');
@@ -181,6 +184,7 @@ async function boot() {
   if (!captures.length || !target) {
     $('summary').hidden = false;
     $('summary').textContent = tr('empty');
+    $('send').removeAttribute('aria-disabled');
     $('send').setAttribute('disabled', '');
     return;
   }
@@ -310,6 +314,7 @@ function render() {
   renderFrames();
   // Pendant un envoi, le bouton garde son avancement
   if (!sendingNow) $('send-text').textContent = sendLabel(captures.length);
+  $('send').removeAttribute('aria-disabled');
   syncLimit();
 }
 
@@ -685,7 +690,7 @@ $('confirm-yes').addEventListener('click', async () => {
 $('error-act').addEventListener('click', () => errorAct());
 
 $('send').addEventListener('click', async () => {
-  if (!target) return;
+  if (!target || $('send').getAttribute('aria-disabled') === 'true') return;
   const send = $('send') as HTMLButtonElement;
   send.disabled = true;
   sendingNow = true;

@@ -5083,3 +5083,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   « rien ne part sans clic » à la 0.4.25.
 - Décidé seul : la fiche de vérification à la main (ligne 7.17) décrivait encore l'envoi automatique ; elle décrit
   maintenant ce que fait l'extension depuis la 0.4.25.
+- Écran de vérification des captures, serveur lent (signalé par le dev principal, défaut présent depuis la
+  lecture de la limite d'étapes) : l'écran se disait prêt avant la réponse du serveur, et le bouton d'envoi restait
+  sans texte entre les deux. La limite est maintenant lue avant de dire l'écran prêt ; en attendant, le bouton dit
+  « Envoyer », inactif (`aria-disabled`), sans annonce (demande de l'UX). Test `e2e/verification-serveur-lent.e2e.cjs`
+  (demande retardée de 2,5 s ; rouge sans le correctif, vert avec), part 2 de la CI.
+- Décidé seul : ce correctif part dans la 0.4.27 avec le rangement, déjà poussé quand la demande est arrivée (la
+  0.4.26 n'a pas été transmise ; un seul paquet à construire).

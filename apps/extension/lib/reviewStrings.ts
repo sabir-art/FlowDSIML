@@ -47,6 +47,7 @@ const fr = {
   send_one: 'Masquer et envoyer {{count}} capture',
   send_other: 'Masquer et envoyer {{count}} captures',
   // Lot 15 (P1) : rien à flouter, le bouton ne promet pas de floutage
+  sendWait: 'Envoyer',
   sendPlain_one: 'Envoyer {{count}} capture',
   sendPlain_other: 'Envoyer {{count}} captures',
   sending: 'Envoi {{done}} sur {{total}}…',
