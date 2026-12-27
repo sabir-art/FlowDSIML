@@ -2198,6 +2198,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/verification-html-serveur-lent.e2e.cjs | tee /tmp/e2e-ext-verif-html-lent.log
           ! grep '^NOT OK' /tmp/e2e-ext-verif-html-lent.log
+      - name: '0.4.29 : page interactive, fermer une fenêtre est une étape (le clic suivant n’est plus rattaché à la copie « fenêtre ouverte »)'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-fenetre-fermee.e2e.cjs | tee /tmp/e2e-ext-fenetre-fermee.log
+          ! grep '^NOT OK' /tmp/e2e-ext-fenetre-fermee.log
       - name: 'Rédaction automatique (L64 §3 : interrupteur, texte proposé, aucune image envoyée)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:

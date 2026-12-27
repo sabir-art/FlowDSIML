@@ -5145,3 +5145,14 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Le banc est rouge exprès (4 contrôles sur 6) et n'est pas dans la CI : il y entrera avec les correctifs, que le
   chef répartit (capture : extension ; rejeu : dev principal). Vérifié en local, sans rien commiter : avec un essai
   des trois correctifs, le banc passe à 6 sur 6.
+
+## Extension 0.4.29 : fermer une fenêtre est une étape (27/12)
+
+- Essai sur une vraie application : ouvrir une fenêtre donnait une étape, la fermer n'en donnait pas ; le clic
+  suivant était rattaché à la copie « fenêtre ouverte », sa bulle posée sur un élément caché sous le voile.
+- La barre retient ce qui a fait le dernier écran copié sans changement d'adresse (les blocs apparus). Quand un clic
+  suivant les fait tous disparaître sans rien montrer d'autre, la page est copiée de nouveau : c'est l'étape « fenêtre
+  fermée ». Décidé seul : la règle est le miroir de l'ouverture ; un menu, qui ne fait pas d'étape en s'ouvrant, n'en
+  fait pas en se fermant.
+- Test `e2e/html-fenetre-fermee.e2e.cjs` (site servi par le test), part 2 de la CI : rouge sans le correctif (4
+  contrôles), vert avec (6 sur 6).

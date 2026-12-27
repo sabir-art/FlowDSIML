@@ -97,21 +97,25 @@ function areaInViewport(el: Element, vw: number, vh: number): number {
 }
 
 /**
- * Vrai si les éléments apparus depuis le clic valent un nouvel écran.
+ * Ce qui fait le nouvel écran : les éléments apparus depuis le clic qui comptent (les blocs, sans leurs enfants),
+ * ou null si ce qui est apparu ne vaut pas un nouvel écran.
+ * 0.4.29 : la barre les retient ; quand un clic suivant les fait tous disparaître sans rien montrer d'autre (une
+ * fenêtre que l'on ferme), l'écran a changé de nouveau.
  * @param appeared éléments ajoutés ou rendus visibles depuis le clic
  * @param headingBefore titre principal relevé au moment du clic
  */
-export function isScreenChange(
+export function screenChangeParts(
   doc: Document,
   appeared: Iterable<Element>,
   headingBefore: string,
   view: { w: number; h: number },
-): boolean {
+): Element[] | null {
   const list = [...appeared].filter(
     (el) => el.isConnected && !el.closest(`[data-fd-ui],${PASSING}`) && isVisible(el),
   );
-  if (!list.length) return false;
+  if (!list.length) return null;
   const set = new Set(list);
+  const parts: Element[] = [];
   let area = 0;
   for (const el of list) {
     // Un élément déjà compté avec son parent n'est pas recompté
@@ -126,7 +130,8 @@ export function isScreenChange(
     const pos = getComputedStyle(el).position;
     if ((pos === 'fixed' || pos === 'absolute') && a < OVERLAY_RATIO * view.w * view.h) continue;
     area += a;
+    if (a > 0) parts.push(el);
   }
-  if (area === 0) return false;
-  return mainHeading(doc) !== headingBefore || area >= BIG_CHANGE_RATIO * view.w * view.h;
+  if (area === 0) return null;
+  return mainHeading(doc) !== headingBefore || area >= BIG_CHANGE_RATIO * view.w * view.h ? parts : null;
 }

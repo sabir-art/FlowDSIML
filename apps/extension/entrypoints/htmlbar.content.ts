@@ -16,7 +16,7 @@ import type { AssetKind } from '@/lib/assetPolicy';
 import { collectLive, earlierReads, listenLive } from '@/lib/liveCapture';
 import { laterScripts } from '@/lib/liveChunks';
 import { backdropFrames, collectFrames, liveWeight, pickFrames, type CopiedFrame } from '@/lib/liveFrames';
-import { isScreenChange, isVisible, mainHeading } from '@/lib/screenChange';
+import { screenChangeParts, isVisible, mainHeading } from '@/lib/screenChange';
 import type { HtmlBarRequest } from '@/lib/messages';
 import { barCount, lang, strings } from '@/lib/i18n';
 import {
@@ -480,6 +480,9 @@ export default defineContentScript({
       for (const el of document.body.querySelectorAll('*')) if (isVisible(el)) seen.add(el);
     }
 
+    /** 0.4.29 : ce qui a fait le dernier écran copié sans changement d'adresse (fenêtre, volet), et sur quelle adresse. */
+    let opened: { at: string; parts: Element[] } = { at: '', parts: [] };
+
     /** À dire une fois la copie de cette page finie : la page d'avant n'a pas été copiée. */
     let tellSkipped: (() => void) | null = null;
     const showSkipped = (address: string) =>
@@ -581,8 +584,20 @@ export default defineContentScript({
         if (el.isConnected && el.getAttribute('aria-expanded') !== expanded) return void sameScreenNote();
         const tabChosen =
           !!tab && tab.isConnected && tabWas !== 'true' && tab.getAttribute('aria-selected') === 'true';
-        if (tabChosen || isScreenChange(document, appeared, heading, { w: innerWidth, h: innerHeight })) {
+        const parts = screenChangeParts(document, appeared, heading, { w: innerWidth, h: innerHeight });
+        if (tabChosen || parts) {
+          opened = { at: from, parts: parts ?? [] };
           // L'adresse reste surveillée : elle peut encore changer après cet état (réponse du serveur)
+          transition = capture(false, true);
+        } else if (
+          opened.at === from &&
+          opened.parts.length &&
+          opened.parts.every((x) => !x.isConnected || !isVisible(x))
+        ) {
+          // 0.4.29 : ce qui avait fait le dernier écran (une fenêtre) a disparu, sans rien montrer d'autre : la page
+          // d'avant est de nouveau à l'écran, c'est une étape. Sinon le clic suivant serait rattaché à la copie
+          // « fenêtre ouverte », sur un élément caché sous son voile.
+          opened = { at: '', parts: [] };
           transition = capture(false, true);
         } else if (moved) void sameScreenNote();
       });
