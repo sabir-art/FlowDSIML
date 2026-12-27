@@ -145,6 +145,9 @@ async function boot() {
   $('rail-title').textContent = tr('captures');
   $('privacy').textContent = tr('privacy');
   $('cancel').textContent = tr('cancel');
+  // Le bouton d'envoi n'est jamais sans nom : « Envoyer », inactif, jusqu'à son texte définitif (render)
+  $('send-text').textContent = tr('sendWait');
+  $('send').setAttribute('aria-disabled', 'true');
   $('blur-all-text').textContent = tr('blurAll');
   $('add-hint').textContent = tr('addZone');
   $('confirm-text').textContent = tr('cancelConfirm');
@@ -164,6 +167,9 @@ async function boot() {
   // Envoi coupé en cours avant cette ouverture : les étapes déjà dans la démo ne se retirent plus d'ici
   sentIds = new Set((await loadPlan(all.map((c) => c.id)))?.done ?? []);
   for (const c of captures) urls.set(c.id, URL.createObjectURL(c.image));
+  // D4 : la limite d'étapes est lue avant de dire l'écran prêt (sinon le bouton d'envoi resterait un instant
+  // sans texte, sur un réseau lent)
+  if (captures.length && target) await loadLimit();
   $('main').setAttribute('aria-busy', 'false');
   $('state-text').textContent = tr('done');
   $('state').classList.add('is-done');
@@ -178,63 +184,13 @@ async function boot() {
   if (!captures.length || !target) {
     $('summary').hidden = false;
     $('summary').textContent = tr('empty');
+    $('send').removeAttribute('aria-disabled');
     $('send').setAttribute('disabled', '');
     return;
   }
-  const total = captures.reduce((n, c) => n + detected(c).length, 0);
-  // D4 : la limite d'étapes est lue avant tout envoi (un envoi automatique ne part pas au-delà)
-  await loadLimit();
   render();
-  // L60 §3 : sans donnée repérée, pas d'écran de vérification : l'envoi part tout de suite, la barre de
-  // l'onglet capturé montre l'avancement (cet onglet reste en arrière-plan)
-  const auto = (await browser.storage.local.get('fd.autoSend'))['fd.autoSend'] as
-    { tabId: number; at: number } | undefined;
-  await browser.storage.local.remove('fd.autoSend');
-  if (!total && auto && Date.now() - auto.at < 60_000 && !target.addTo && !overLimit) {
-    autoTab = auto.tabId;
-    // A4 : l'envoi part sans validation. Les phrases « rien n'a encore quitté votre navigateur » et « aucune
-    // image n'est envoyée avant votre validation » seraient fausses : une seule phrase les remplace
-    autoSending = true;
-    lockTools();
-    $('subtitle').textContent = tr('subtitleAuto', { demo: target.title ?? '', count: captures.length });
-    $('summary').className = 'rv-alert rv-alert--info';
-    $('summary').replaceChildren(h('p', {}, tr('autoSending')));
-    $('privacy').closest('p')!.hidden = true;
-    ($('send') as HTMLButtonElement).click();
-    // Le bouton dit tout de suite que l'envoi est en cours, avant la première étape arrivée
-    $('send-text').textContent = tr('sending', { done: 0, total: captures.length });
-  }
 }
-/** L60 §3 : onglet capturé dont la barre montre l'envoi (envoi sans vérification). */
-let autoTab: number | null = null;
-/** A4 : l'envoi automatique a commencé, le bandeau le dit et ne revient pas à « Relisez vos captures ». */
-let autoSending = false;
-/**
- * A4-b : dès que l'envoi automatique démarre, les outils de la capture (flouter, tracer une zone, cadre) sont
- * inactifs : une modification faite ici ne partirait pas avec l'envoi. Ils le restent ensuite sur cet écran.
- */
-let locked = false;
-/** Rien n'est parti (erreur dès la première image) : outils et mentions d'avant l'envoi automatique. */
-function unlockTools() {
-  locked = false;
-  autoSending = false;
-  $('main').classList.remove('rv-locked');
-  for (const el of document.querySelectorAll<HTMLElement>(
-    '#blur-all, #caps-list [data-frame], #zones [data-toggle]',
-  ))
-    el.removeAttribute('aria-disabled');
-  $('add-hint').textContent = tr('addZone');
-  $('privacy').closest('p')!.hidden = false;
-  if (target)
-    $('subtitle').textContent = tr('subtitle', { demo: target.title ?? '', count: captures.length });
-  const text = $('send-text').textContent;
-  const banner = [...$('summary').childNodes];
-  render();
-  // Le bandeau et le bouton gardent ce qu'ils viennent de dire (l'arrêt, « Réessayer »)
-  $('summary').replaceChildren(...banner);
-  $('send-text').textContent = text;
-}
-/** A4-b : envoi en cours, et arrêt demandé par l'auteur (« Arrêter l'envoi »). */
+/** Envoi en cours : « Retirer » et « Annuler » sont inactifs. */
 let sendingNow = false;
 /** D2 : arrête l'attente du retour de la personne, après « Se reconnecter ». */
 let stopBack: () => void = () => undefined;
@@ -244,7 +200,6 @@ let errorAct: () => void = () => undefined;
 let movedTo: string | null = null;
 /** D5 : capture refusée pour son poids au dernier envoi ; le bandeau disparaît quand elle est retirée. */
 let tooBigId: string | null = null;
-let stopAsked = false;
 // ===== D4 : limite d'étapes par démo de l'offre, connue avant l'envoi (lib/stepLimit.ts) =====
 let limitMax: number | null = null;
 /** Étapes déjà dans la démo visée par un ajout. */
@@ -305,25 +260,11 @@ const remover = createRemover({
     for (const c of captures) if (!urls.has(c.id)) urls.set(c.id, URL.createObjectURL(c.image));
     render();
   },
-  blocked: (c) =>
-    sendingNow || locked ? strings.capBusyReason : sentIds.has(c.id) ? strings.capSentReason : null,
+  blocked: (c) => (sendingNow ? strings.capBusyReason : sentIds.has(c.id) ? strings.capSentReason : null),
   toast: $('rm-toast'),
   rows: $('caps-list'),
 });
-function lockTools() {
-  locked = true;
-  $('main').classList.add('rv-locked');
-  $('add-hint').textContent = tr('sendLocked');
-  for (const el of document.querySelectorAll<HTMLElement>(
-    '#blur-all, #caps-list [data-frame], #zones [data-toggle]',
-  ))
-    el.setAttribute('aria-disabled', 'true');
-}
-const toBar = (m: { type: 'fd:send-progress'; done: number; total: number } | { type: 'fd:send-done' }) =>
-  autoTab === null
-    ? undefined
-    : void browser.runtime.sendMessage({ ...m, tabId: autoTab }).catch(() => undefined);
-/** Montre cet onglet (envoi en arrière-plan : erreur à lire, ou rien d'autre où aller). */
+/** Montre cet onglet (erreur à lire, ou rien d'autre où aller). */
 async function showSelf() {
   const self = await browser.tabs.getCurrent();
   if (self?.id !== undefined) await browser.tabs.update(self.id, { active: true }).catch(() => undefined);
@@ -339,7 +280,7 @@ function renderSummary() {
   const blurred = found.filter((z) => z.blur).length;
   // Le bandeau est une alerte : il n'est réécrit (donc relu par un lecteur d'écran) que si l'état change
   const state = `${found.length}:${blurred}`;
-  if (state === summaryState || autoSending) return;
+  if (state === summaryState) return;
   summaryState = state;
   const sum = $('summary');
   sum.hidden = false;
@@ -371,9 +312,9 @@ function render() {
   renderStage();
   renderPanel();
   renderFrames();
-  // Pendant un envoi, le bouton garde son avancement ; outils inactifs après un envoi automatique (A4-b)
+  // Pendant un envoi, le bouton garde son avancement
   if (!sendingNow) $('send-text').textContent = sendLabel(captures.length);
-  if (locked) lockTools();
+  $('send').removeAttribute('aria-disabled');
   syncLimit();
 }
 
@@ -650,7 +591,6 @@ $('rail').addEventListener('click', (e) => {
 });
 $('zones').addEventListener('click', (e) => {
   const t = (e.target as HTMLElement).closest<HTMLElement>('[data-toggle]');
-  if (t && locked) return;
   if (t) return toggle(t.dataset.toggle!);
   const row = (e.target as HTMLElement).closest<HTMLElement>('[data-z]');
   if (row) {
@@ -673,7 +613,6 @@ $('zones').addEventListener('keydown', (e) => {
   }
 });
 $('blur-all').addEventListener('click', () => {
-  if (locked) return;
   const c = captures[current]!;
   c.zones.forEach((z) => (z.blur = true));
   save(c);
@@ -690,12 +629,10 @@ const rel = (e: PointerEvent) => {
   };
 };
 $('stage').addEventListener('click', (e) => {
-  if (locked) return;
   const z = (e.target as HTMLElement).closest<HTMLElement>('[data-z]');
   if (z) toggle(z.dataset.z!);
 });
 $('stage').addEventListener('pointerdown', (e) => {
-  if (locked) return;
   if ((e.target as HTMLElement).closest('[data-z]') || e.button !== 0) return;
   const p = rel(e);
   const el = h('div', { class: 'rv-draft' });
@@ -741,11 +678,6 @@ $('stage').addEventListener('pointerup', (e) => {
 });
 
 $('cancel').addEventListener('click', () => {
-  // A4-b : pendant l'envoi automatique, ce bouton arrête l'envoi (à la fin de l'image en cours)
-  if (sendingNow && autoSending) {
-    stopAsked = true;
-    return $('cancel').setAttribute('disabled', '');
-  }
   ($('confirm') as HTMLDialogElement).showModal();
 });
 $('confirm-no').addEventListener('click', () => ($('confirm') as HTMLDialogElement).close());
@@ -758,27 +690,19 @@ $('confirm-yes').addEventListener('click', async () => {
 $('error-act').addEventListener('click', () => errorAct());
 
 $('send').addEventListener('click', async () => {
-  if (!target) return;
+  if (!target || $('send').getAttribute('aria-disabled') === 'true') return;
   const send = $('send') as HTMLButtonElement;
   send.disabled = true;
   sendingNow = true;
-  stopAsked = false;
-  // A4-b : l'envoi automatique peut être arrêté ; un envoi validé par l'auteur garde « Annuler » inactif
-  if (autoSending) {
-    $('cancel').textContent = tr('stopSend');
-    $('cancel').removeAttribute('disabled');
-  } else $('cancel').setAttribute('disabled', '');
+  // Un envoi validé par l'auteur garde « Annuler » inactif
+  $('cancel').setAttribute('disabled', '');
   $('error').hidden = true;
   $('back').hidden = true;
   stopBack();
   remover.dismiss();
-  // Pendant l'envoi, « Retirer » est inactif (la liste est redessinée : les outils verrouillés le restent)
+  // Pendant l'envoi, « Retirer » est inactif (la liste est redessinée)
   renderFrames();
-  if (locked) lockTools();
   const ordered = [...captures].sort((a, b) => a.order - b.order);
-  // A4 : nouvel essai d'un envoi automatique arrêté : le bandeau redit que l'envoi est en cours
-  if (autoSending) $('summary').replaceChildren(h('p', {}, tr('autoSending')));
-  let arrived = 0;
   try {
     const created: string[] = [];
     // r013 : l'app qui montre la capture sait que l'envoi est en cours, coupé, ou fini
@@ -787,11 +711,7 @@ $('send').addEventListener('click', async () => {
       ordered,
       { ...target, appendTo: target.addTo?.demoId ?? target.appendTo ?? null },
       (done) => {
-        arrived = done;
-        // A4-b : arrêt demandé : l'image en cours est arrivée, on s'arrête là (l'envoi reprendra d'ici)
-        if (stopAsked && done < ordered.length) throw new Error('STOPPED');
         $('send-text').textContent = tr('sending', { done, total: ordered.length });
-        toBar({ type: 'fd:send-progress', done, total: ordered.length });
       },
       created,
     );
@@ -825,7 +745,6 @@ $('send').addEventListener('click', async () => {
         }
       }
     }
-    toBar({ type: 'fd:send-done' });
     // L60 §3 : l'éditeur s'ouvre dans l'onglet TutoClick déjà ouvert, sinon dans celui-ci
     const origin = new URL(APP_URL).origin;
     // Onglet de l'app : routes en #/ (une page capturée du même hôte n'est pas l'app)
@@ -841,15 +760,11 @@ $('send').addEventListener('click', async () => {
     location.href = editor;
   } catch (err) {
     sendingNow = false;
-    const byAuthor = (err as Error)?.message === 'STOPPED';
     // Étapes déjà arrivées dans la démo : elles ne se retirent plus de cet écran
     sentIds = new Set((await loadPlan(captures.map((c) => c.id)))?.done ?? []);
     renderFrames();
-    if (locked) lockTools();
     await markStopped();
-    toBar({ type: 'fd:send-done' });
     await showSelf();
-    $('cancel').textContent = tr('cancel');
     // §8.5 : démo supprimée ou droits retirés entre-temps : message clair, les captures restent ici
     // Sinon, l'erreur du serveur est dite en français (D5), jamais affichée telle quelle
     // EXT-043-05 : sans réseau, on dit que les captures sont gardées
@@ -889,7 +804,7 @@ $('send').addEventListener('click', async () => {
         ? strings.destGone
         : (refused ?? [said.title, said.text].filter(Boolean).join('. '));
     // Le bandeau ne s'affiche qu'avec son texte (une alerte vide serait annoncée telle quelle)
-    $('error').hidden = byAuthor;
+    $('error').hidden = false;
     send.disabled = false;
     $('cancel').removeAttribute('disabled');
     // D6 : panne du serveur, réessayer peut marcher : le bouton le dit. Sinon il garde son libellé
@@ -955,29 +870,6 @@ $('send').addEventListener('click', async () => {
             $('send-text').textContent = sendLabel(captures.length);
           });
         });
-    }
-    // A4 : l'envoi automatique s'est arrêté. « L'envoi a commencé » serait faux à son tour : le bandeau dit où il
-    // s'est arrêté, l'erreur suit, et le bouton propose de réessayer
-    if (autoSending) {
-      $('summary').replaceChildren(
-        h(
-          'p',
-          {},
-          byAuthor
-            ? arrived > 0
-              ? tr('stoppedByYouAfter', { count: arrived, total: ordered.length })
-              : tr('stoppedByYou')
-            : arrived > 0
-              ? tr('autoStoppedAfter', { count: arrived, total: ordered.length })
-              : tr('autoStopped'),
-        ),
-      );
-      // « Réessayer » après une erreur, « Reprendre l'envoi » après un arrêt voulu
-      // Un refus que réessayer ne règle pas garde le libellé du bouton (D2 à D5)
-      if (byAuthor || !kind) $('send-text').textContent = tr(byAuthor ? 'resumeSend' : 'autoRetry');
-      // Rien n'est parti : l'écran revient à son état normal (outils actifs, mentions d'avant l'envoi). Dès qu'une
-      // image est partie, les outils restent inactifs
-      if (arrived === 0) unlockTools();
     }
   }
 });

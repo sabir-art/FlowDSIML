@@ -1226,19 +1226,6 @@ export default defineBackground(() => {
         return handleClick(m as ClickPayload, sender.tab.windowId, sender.tab.id).then((r) => r ?? true);
       return undefined;
     }
-    // L60 §3 : avancement de l'envoi, relayé à la barre de l'onglet capturé ; fin : la barre se retire
-    if (m.type === 'fd:send-progress' || m.type === 'fd:send-done') {
-      const r = m as { tabId?: number; done?: number; total?: number };
-      if (typeof r.tabId !== 'number') return undefined;
-      return browser.tabs
-        .sendMessage(
-          r.tabId,
-          m.type === 'fd:send-done'
-            ? { type: 'fd:recorder-stop' }
-            : { type: 'fd:send-progress', done: r.done, total: r.total },
-        )
-        .catch(() => undefined);
-    }
     if (m.type === 'fd:undo-step')
       // L60 §2 : « Annuler » de la carte « Étape n capturée » : l'étape est retirée
       return getState().then(async (s) => {
