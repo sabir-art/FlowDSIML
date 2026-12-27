@@ -53,7 +53,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       .count()) === 3,
     'L48-E : outils de capture désactivés dans le rail',
   );
-  ok((await page.getByRole('img', { name: /Piste vidéo de 00:12/ }).count()) === 1, 'piste vidéo résumée');
+  ok((await page.getByRole('group', { name: /Piste vidéo de 00:12/ }).count()) === 1, 'piste vidéo résumée');
   ok((await page.getByText('00:00 / 00:12 · après coupe 00:12').count()) === 1, 'temps et durée après coupe');
 
   // Pause existante : sélection, bulle, texte modifié
@@ -194,7 +194,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     };
     await page.reload();
     await page.locator('.vd-stage video').waitFor();
-    const pc = page.getByRole('button', { name: /Pause-étape 3 · 00:11/ });
+    const pc = page.locator('.ed-tool').getByRole('button', { name: /Pause-étape 3 · 00:11/ });
     ok((await page.locator('.vd-pin.in-cut').count()) === 1, 'pause dans une coupe : contour warning');
     await pc.click();
     await page.getByText(/Dans une coupe.: ignorée à la lecture/).waitFor();

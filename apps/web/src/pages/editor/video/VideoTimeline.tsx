@@ -240,9 +240,11 @@ export function VideoTimeline({
               );
             })}
           </div>
+          {/* Un groupe, pas une image : ses pastilles sont des boutons, lus avec leur numéro et leur temps. Le clavier, lui,
+              pilote la frise entière (raccourcis) : ils restent hors de la tabulation. */}
           <div
             className="vd-lane vd-track"
-            role="img"
+            role="group"
             aria-label={t('editor.video.trackSummary', {
               total: mmss(dur),
               segs: segs.length,
@@ -264,6 +266,7 @@ export function VideoTimeline({
                   <span
                     key={i}
                     className="vd-seg"
+                    aria-hidden="true"
                     style={{ left: pct(s.from), width: `calc(${pct(s.to)} - ${pct(s.from)})` }}
                   >
                     {inSeg?.title}
@@ -279,7 +282,8 @@ export function VideoTimeline({
                 // L21-03 : une pause placée dans une coupe est ignorée à la lecture (contour warning)
                 className={`vd-pin${p.id === ed.pause ? ' sel' : ''}${cuts.some((c) => p.t >= c.from && p.t < c.to) ? ' in-cut' : ''}`}
                 style={{ left: pct(p.t) }}
-                aria-hidden="true"
+                aria-label={t('editor.video.pauseLabel', { n: i + 1, time: mmss(p.t) })}
+                aria-current={p.id === ed.pause || undefined}
                 onClick={(e) => {
                   e.stopPropagation();
                   setVideoEdit({ pause: p.id });
@@ -299,7 +303,7 @@ export function VideoTimeline({
           {v.captions.length ? (
             <div
               className="vd-lane vd-subtrack"
-              role="img"
+              role="group"
               aria-label={t('editor.video.subSummary', { count: v.captions.length })}
             >
               {v.captions.map((c, i) => (
@@ -308,7 +312,6 @@ export function VideoTimeline({
                   key={i}
                   type="button"
                   tabIndex={-1}
-                  aria-hidden="true"
                   className="vd-subblock"
                   title={t('editor.video.editCaption')}
                   style={{ left: pct(c.from), width: `calc(${pct(c.to)} - ${pct(c.from)})` }}

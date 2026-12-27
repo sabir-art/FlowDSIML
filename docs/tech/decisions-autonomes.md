@@ -5071,3 +5071,11 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   et le retour après connexion sont du ressort de l'app.
 - Décidé seul : la dernière démo envoyée est gardée pour le compte qui l'a envoyée (`fd.lastSent`, avec son
   identifiant de compte) : un autre compte sur le même navigateur ne voit pas l'encart.
+
+## 2026-12-27 : frise du montage vidéo, lignes en groupes
+
+- **Pastilles lues** : une ligne en groupe dont tous les boutons sont cachés serait vide pour un lecteur d'écran, et son résumé
+  pourrait ne plus être lu. Les pauses sont donc lues « Pause-étape 1 · 00:03 », comme dans le panneau, et les sous-titres par
+  leur texte.
+- **Clavier inchangé** : ces boutons restent hors de la tabulation ; la frise entière garde ses raccourcis, et le panneau, sa liste.
+- **Titres des segments** : toujours cachés aux lecteurs d'écran, le panneau les donne déjà.
