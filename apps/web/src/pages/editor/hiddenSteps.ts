@@ -1,5 +1,5 @@
 import type { ChoiceAction, HotspotAction, Manifest, Rule, StepOptions } from '@flowdsiml/manifest';
-import { coverStepId } from '../../lib/cover';
+import { coverStepId } from '../../lib/coverPath';
 import { hiddenStep } from '../../lib/hiddenStep';
 import { branchIssues } from './branch';
 import { asAction, asStepOptions, type HotspotRow, type StepRow } from './types';
