@@ -164,6 +164,9 @@ async function boot() {
   // Envoi coupé en cours avant cette ouverture : les étapes déjà dans la démo ne se retirent plus d'ici
   sentIds = new Set((await loadPlan(all.map((c) => c.id)))?.done ?? []);
   for (const c of captures) urls.set(c.id, URL.createObjectURL(c.image));
+  // D4 : la limite d'étapes est lue avant de dire l'écran prêt (sinon le bouton d'envoi resterait un instant
+  // sans texte, sur un réseau lent)
+  if (captures.length && target) await loadLimit();
   $('main').setAttribute('aria-busy', 'false');
   $('state-text').textContent = tr('done');
   $('state').classList.add('is-done');
@@ -181,8 +184,6 @@ async function boot() {
     $('send').setAttribute('disabled', '');
     return;
   }
-  // D4 : la limite d'étapes est lue avant tout envoi
-  await loadLimit();
   render();
 }
 /** Envoi en cours : « Retirer » et « Annuler » sont inactifs. */
