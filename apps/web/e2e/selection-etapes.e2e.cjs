@@ -279,9 +279,14 @@ const errors = [];
     'Historique : « 3 étapes supprimées »',
   );
   const voir = groupe.getByRole('button', { name: 'Voir' });
+  ok(
+    plat(await voir.getAttribute('aria-label')) === 'Voir le détail : 3 étapes supprimées' &&
+      plat(await voir.innerText()) === 'Voir',
+    'nom lu complet, « Voir » à l’œil',
+  );
   const placeVoir = await voir.boundingBox();
   await voir.click();
-  const replie = groupe.getByRole('button', { name: 'Replier', exact: true });
+  const replie = groupe.getByRole('button', { name: /^Replier le détail : / });
   ok(
     (await replie.getAttribute('aria-expanded')) === 'true',
     'détail ouvert : le bouton dit « Replier », pas « Masquer » comme pour les étapes',

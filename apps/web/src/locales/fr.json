@@ -9244,6 +9244,8 @@
     "expand": "Déplier : {{what}}",
     "view": "Voir",
     "hide": "Replier",
+    "viewOf": "Voir le détail : {{what}}",
+    "hideOf": "Replier le détail : {{what}}",
     "before": "Avant",
     "after": "Après",
     "emptyValue": "(vide)",
