@@ -29,7 +29,7 @@ Règles communes :
   - « Ajouter une zone » : bouton secondaire, icône `square-dashed` ;
   - le nombre de zones : « 2 zones masquées » ;
   - à droite, le zoom (« Ajuster », 50 %, 100 %).
-- **Tracer une zone :** on glisse sur l'image, comme sur le canevas. « Ajouter une zone » au clavier pose une zone de 240 × 80 px au centre de la partie visible. Les flèches la déplacent de 1 px, et de 10 px avec Maj. Ce sont des pixels de la page, pas de l'écran : le résultat ne dépend pas du zoom. Maj + Alt + flèches la redimensionnent.
+- **Tracer une zone :** on glisse sur l'image, comme sur le canevas. « Ajouter une zone » au clavier pose une zone de 240 × 80 px au centre de la partie visible. Les flèches la déplacent de 1 px, et de 10 px avec Maj. Ce sont des pixels de la page, pas de l'écran : le résultat ne dépend pas du zoom. Maj + Alt + flèches la redimensionnent de 10 px : droite et bas l’agrandissent, gauche et haut la réduisent. Le réglage au pixel près se fait dans « Forme et position » (décision du 27/12, avec le dev).
 - **Réglages d'une zone :** un petit panneau à droite de l'image, le même que dans l'outil « Masquer des zones », sans « Appliquer à toutes les étapes ». Effet Flou · Pixels · Aplat, Intensité ou Couleur, Forme, puis « Supprimer la zone ». Les mêmes aides s'affichent, dont « Dans la forme, le texte est toujours caché… » et « Les coins hors de la forme ne sont pas masqués. ».
 - **Repère de l'écran capturé :** un cadre en pointillé fin, avec l'étiquette « Écran capturé », montre où commence et finit la capture. Les zones de l'outil du canevas y sont visibles, en lecture seule : on les modifie sur le canevas.
 - **Données détectées :** hors de ce lot (décision du 27/12). À la capture, l'extension masque déjà, sur l'image de la page entière, tout ce qu'elle y repère, sauf ce que l'auteur a décoché sur l'écran capturé. Elle n'enregistre pas ces repérages : il n'y a donc rien à entourer ni à compter.
@@ -83,6 +83,19 @@ Règles communes :
 - Masquer ou afficher une étape modifie le brouillon : la démo passe en « Modifiée », et il faut republier.
 - **Ligne de Publier,** qui ne bloque pas : « 1 étape masquée : le visiteur ne la verra pas · Voir ».
 - **Bilan :** si une étape mène directement à une étape masquée (bouton, branche, hotspot), une ligne d'information s'ajoute : « Le bouton « Suivant » de l’étape 3 mène à une étape masquée : le visiteur ira à l’étape 5. »
+
+### 4 bis. Cas particuliers (réponses au dev, 27/12)
+
+Principe : une étape masquée ne part pas en ligne du tout (ni image, ni texte, ni voix). Elle n'est pas seulement sautée.
+
+1. **Plus d'étape visible après :** un bouton qui mène à une étape masquée mène à la fin de la démo. Ligne d'information du bilan : « Le bouton « Suivant » de l’étape 7 mène à une étape masquée : le visiteur ira à la fin de la démo. »
+2. **Démo Sandbox :** « Masquer l’étape » n'est pas proposé pour l'instant (ni menu ni raccourci), car les pages y sont reliées par des liens.
+3. **Contrôles de Publier :** une étape masquée incomplète ne bloque pas, et ses données repérées ne sont pas comptées.
+4. **Formulaire sur une étape masquée :** ligne d'information, qui ne bloque pas : « Le formulaire de l’étape 4 ne s’affichera pas : l’étape est masquée. · Voir »
+5. **Condition liée à un choix fait sur une étape masquée :** elle n'est jamais vraie, le visiteur suit « Sinon ». Ligne d'information : « La condition de l’étape 6 dépend d’un choix de l’étape 4, masquée : le visiteur ira toujours vers « Sinon ». »
+6. **Vignette de la démo :** la première étape visible, sauf vignette choisie à la main. Si la vignette choisie vient d'une étape masquée, le principe s'applique : on prend la première étape visible, avec la ligne « La vignette choisie vient de l’étape 4, masquée : la démo utilisera l’étape 1. »
+7. **Aperçu ouvert depuis une étape masquée :** il s'ouvre sur l'étape visible suivante.
+8. **Dupliquer une démo ou une étape, enregistrer un modèle :** l'étape reste masquée dans la copie.
 
 ### 5. Recette attendue
 
