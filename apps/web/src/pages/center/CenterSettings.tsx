@@ -37,7 +37,7 @@ import {
   type ModuleSection,
 } from './centerSections';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
-import { LoadError, LoadStatus, SlowLine, useMainBusy, useSkeleton } from '../../components/Skeleton';
+import { LoadError, SlowLine, useMainBusy, useSkeleton } from '../../components/Skeleton';
 import { CenterPreviewPane } from './CenterPreviewPane';
 import { CenterFooterCard } from './CenterFooterCard';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
@@ -121,7 +121,7 @@ export function CenterSettings() {
   const [loaded, setLoaded] = useState(false);
   /** Le même état pour une lecture en route : la seconde ne remplace jamais ce qui a été saisi après la première. */
   const loadedNow = useRef(false);
-  const sk = useSkeleton(!loaded && !centerFailed);
+  const sk = useSkeleton(!loaded && !centerFailed, 300);
   useMainBusy(!centerFailed && sk.phase !== 'content');
   /** r119 : démos montrables dans le Catalogue (publiées, accès ouvert, hors dossier restreint). */
   const [catalogDemos, setCatalogDemos] = useState<Array<{ id: string; title: string }>>([]);
@@ -374,7 +374,6 @@ export function CenterSettings() {
   if (sk.phase !== 'content')
     return (
       <AppPage className="mk cfg14-page" title={t('center.title')}>
-        <LoadStatus loading busy={t('common.loading')} done="" longLoad={false} />
         {sk.phase === 'skeleton' && <CenterSkeleton />}
         {sk.slow && <SlowLine onRetry={() => void load()} />}
       </AppPage>

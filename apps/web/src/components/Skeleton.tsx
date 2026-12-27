@@ -85,9 +85,10 @@ function fadeSkeletonOut(snap: SkeletonSnapshot | null) {
 
 /**
  * Délais de la spec L32 §1.4 et §4 : squelette seulement au-delà de 200 ms, puis visible 300 ms au moins ;
- * ligne « plus long que prévu » à 10 s, erreur à 30 s. `loading` = requête de démarrage en cours.
+ * ligne « plus long que prévu » à 10 s, erreur à 30 s. `loading` = requête de démarrage en cours. `after` : attente avant
+ * le squelette (300 ms sur une page de réglages, UX du 27/12).
  */
-export function useSkeleton(loading: boolean) {
+export function useSkeleton(loading: boolean, after = 200) {
   const [shown, setShown] = useState(false);
   const [hold, setHold] = useState(false);
   const [slow, setSlow] = useState(false);
@@ -111,7 +112,7 @@ export function useSkeleton(loading: boolean) {
       const a = window.setTimeout(() => {
         shownAt.current = Date.now();
         setShown(true);
-      }, 200);
+      }, after);
       const b = window.setTimeout(() => setSlow(true), 10_000);
       const c = window.setTimeout(() => setTimedOut(true), 30_000);
       return () => {
