@@ -9,7 +9,7 @@ import type { TFunction } from 'i18next';
 import { pageSecurityStatus, stepSecurity } from './html/HtmlSecurity';
 import { asOps } from './html/htmlModel';
 import { asVideo } from './video/videoModel';
-import { isRecorded } from '../../lib/publishVideos';
+import { isRecorded } from '../../lib/recordedVideo';
 import { showsFullPage } from '../../lib/publishMasks';
 import { asStepOptions, type StepRow } from './types';
 import { todoLines, type TodoItem } from './publishTodo';
