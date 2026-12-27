@@ -2100,6 +2100,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-bulle-a-placer.e2e.cjs | tee /tmp/e2e-ext-html-bulle-a-placer.log
           ! grep '^NOT OK' /tmp/e2e-ext-html-bulle-a-placer.log
+      - name: '0.4.31 : noms des étapes quand le site garde le même titre sur toutes ses routes (fin de l’adresse, titre de la zone principale, numéro en dernier recours)'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-noms-routes.e2e.cjs | tee /tmp/e2e-ext-noms-routes.log
+          ! grep '^NOT OK' /tmp/e2e-ext-noms-routes.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:

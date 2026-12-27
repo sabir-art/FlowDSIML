@@ -5228,3 +5228,17 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   pas des vignettes ; la page concernée porte l'état « Bulle à placer » (sans l'icône `map-pin-off`), et la ligne
   d'information est sous le bilan. À confirmer par l'UX.
 - Tests : `lib/anchor.test.ts`, `e2e/bulle-a-placer.e2e.cjs` (part 2), `e2e/html-bulle-a-placer.e2e.cjs` (part 3).
+
+## Extension 0.4.31 : noms des étapes sur une application à titre unique (27/12)
+
+- Quand un titre est déjà pris et que le clic précédent n'a pas de libellé utilisable, l'étape prend la fin de son
+  adresse, rendue lisible (« /explore/liens-du-jour » donne « Liens du jour ») ; jamais un identifiant. Le numéro
+  (« Titre (2) ») reste le dernier recours, comme demandé par le chef ; l'UX proposait « Titre · page 2 ».
+- Sans titre de niveau 1 affiché, le nom de l'écran est le premier titre de niveau 2 de la zone principale
+  (`main`), avant le titre du document. Décidé seul : seulement dans la zone principale, pour ne pas prendre le
+  titre d'un menu ou d'un pied de page.
+- Test `e2e/html-noms-routes.e2e.cjs` (site fictif, part 3 de la CI) et cas ajoutés à `lib/stepNames.test.ts`.
+- Études sans code, transmises au chef : la hauteur de défilement d'une page copiée n'est gardée nulle part
+  (ni notée à la capture, ni reposée par le lecteur ou l'éditeur) ; sur une page lourde, le document de
+  l'enregistrement vivant dépasse la limite de 10 Mo (`LIVE_HTML_MAX`) parce que polices et images y sont écrites
+  en entier.

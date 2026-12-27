@@ -165,7 +165,11 @@ export async function sendHtml(
   // L60 : le nom de l'écran copié (son titre, son onglet), pas le libellé du clic qui le quitte ; jamais
   // deux étapes du même nom (lot B)
   const names = distinctNames(
-    ordered.map((p, i) => ({ name: p.heading || p.title || `Page ${i + 1}`, clickLabel: p.clickLabel })),
+    ordered.map((p, i) => ({
+      name: p.heading || p.title || `Page ${i + 1}`,
+      clickLabel: p.clickLabel,
+      url: p.url,
+    })),
   );
   const dropped: DroppedLink[] = [];
   let first = plan.first;
