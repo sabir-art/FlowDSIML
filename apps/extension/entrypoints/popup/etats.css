@@ -136,6 +136,11 @@
   max-height: 206px;
   overflow-y: auto;
 }
+/* Il reste des espaces cachés dessous : même fondu de 24 px que le milieu du popup, rien en fin de liste */
+.menu #ws-items[data-more] {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+}
 .target {
   display: flex;
   gap: 10px;
