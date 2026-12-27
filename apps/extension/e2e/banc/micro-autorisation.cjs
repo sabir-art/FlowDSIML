@@ -321,7 +321,9 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
       h.shadowRoot?.querySelector('.alert-allow')?.click();
   });
   const perm3 = await p3;
-  await failed(perm3);
+  // Pendant un enregistrement, sur une machine chargée, Chrome met plus de 8 s à refuser la demande (CI du
+  // 27/12 : la page était encore sur « Autoriser » quand le banc l'a lue) : on attend l'état « bloqué » lui-même
+  await until(async () => !(await perm3.locator('#alert').isHidden()), 30000);
   const b3 = await visibles(perm3);
   ok(
     (await perm3.getByRole('heading').innerText()) === 'Le micro est bloqué' &&
