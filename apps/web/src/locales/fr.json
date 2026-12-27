@@ -6532,7 +6532,6 @@
       "context": "Démo : {{title}} · Étape {{n}}",
       "placeholder": "Posez une question sur cette démo…",
       "send": "Envoyer",
-      "busy": "Réponse en cours…",
       "s1": "Rendre l’étape plus claire",
       "s2": "Proposer un titre de chapitre",
       "s3": "Vérifier la cohérence des textes",
