@@ -174,12 +174,24 @@ const cssEscape = (s: string) => s.replace(/[^A-Za-z0-9_-]/g, (c) => `\\${c}`);
 const unstableClass = (c: string) => /\d{3,}|[A-Za-z0-9]{6,}_[A-Za-z0-9]{4,}|^css-|^sc-|^jsx-|--/.test(c);
 const unstableId = (id: string) => /\d{4,}|^[a-f0-9-]{16,}$|^:r/.test(id);
 
-function unique(doc: Document | Element, sel: string): boolean {
+/**
+ * Tests d'unicité déjà faits, gardés le temps d'une série de `stableSelector` sur un document qui ne change pas
+ * (les liens d'une page copiée par l'extension : un test par lien parcourait tout le document). À jeter dès que
+ * le document change.
+ */
+export type SelectorMemo = Map<string, boolean>;
+
+function unique(doc: Document | Element, sel: string, memo?: SelectorMemo): boolean {
+  const known = memo?.get(sel);
+  if (known !== undefined) return known;
+  let one: boolean;
   try {
-    return doc.querySelectorAll(sel).length === 1;
+    one = doc.querySelectorAll(sel).length === 1;
   } catch {
-    return false;
+    one = false;
   }
+  memo?.set(sel, one);
+  return one;
 }
 
 function part(el: Element): string {
@@ -198,28 +210,29 @@ function part(el: Element): string {
 /**
  * Sélecteur stable et unique : id stable s'il existe (sur l'élément ou un ancêtre proche), sinon
  * attributs de test, sinon chemin court depuis body. Les classes générées sont ignorées.
+ * `memo` (option) : même résultat, plus vite, pour une série d'éléments d'un même document inchangé.
  */
-export function stableSelector(el: Element): string {
+export function stableSelector(el: Element, memo?: SelectorMemo): string {
   const doc = el.ownerDocument;
   for (const a of ['data-testid', 'data-test', 'data-qa', 'name']) {
     const v = el.getAttribute(a);
     if (v && v.length < 80) {
       const s = `${el.tagName.toLowerCase()}[${a}="${v.replace(/["\\]/g, '\\$&')}"]`;
-      if (unique(doc, s)) return s;
+      if (unique(doc, s, memo)) return s;
     }
   }
   const parts: string[] = [];
   let cur: Element | null = el;
   while (cur && cur.tagName !== 'BODY' && cur.tagName !== 'HTML') {
-    if (cur.id && !unstableId(cur.id) && unique(doc, `#${cssEscape(cur.id)}`)) {
+    if (cur.id && !unstableId(cur.id) && unique(doc, `#${cssEscape(cur.id)}`, memo)) {
       parts.unshift(`#${cssEscape(cur.id)}`);
       const s = parts.join(' > ');
-      if (unique(doc, s)) return s;
+      if (unique(doc, s, memo)) return s;
       break;
     }
     parts.unshift(part(cur));
     const s = parts.join(' > ');
-    if (parts.length >= 2 && unique(doc, `body ${s}`) && unique(doc, s)) return s;
+    if (parts.length >= 2 && unique(doc, `body ${s}`, memo) && unique(doc, s, memo)) return s;
     cur = cur.parentElement;
   }
   const s = parts[0]?.startsWith('#') ? parts.join(' > ') : `body > ${parts.join(' > ')}`;

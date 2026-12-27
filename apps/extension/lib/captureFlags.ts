@@ -10,10 +10,12 @@ import { readPref, writePref } from './pagePrefs';
  */
 export const BAR_MIN_KEY = 'fd.barMin';
 export const SAME_SCREEN_KEY = 'fd.sameScreenTold';
+/** 0.4.29 : bulle « Menu ouvert : ce n'est pas une nouvelle étape » déjà montrée (une fois par capture). */
+export const MENU_NOTE_KEY = 'fd.menuNoteTold';
 
 /** Au démarrage d'une capture : aucun état de la précédente. */
 export const resetCaptureFlags = () =>
-  browser.storage.local.remove([BAR_MIN_KEY, SAME_SCREEN_KEY]).catch(() => undefined);
+  browser.storage.local.remove([BAR_MIN_KEY, SAME_SCREEN_KEY, MENU_NOTE_KEY]).catch(() => undefined);
 
 /** Lu et écrit par la barre dans la page : par message au service (lib/pagePrefs.ts, S7). */
 export function captureFlag(key: string): Promise<boolean> {

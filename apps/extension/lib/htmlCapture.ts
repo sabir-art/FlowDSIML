@@ -18,6 +18,7 @@ import {
   sanitizeCss,
   sanitizeDom,
   stableSelector,
+  type SelectorMemo,
 } from '@flowdsiml/core';
 import { PII_ATTR, type PiiOriginal } from './htmlKeep';
 import { hideWidget, thirdPartyScriptSites, thirdPartyWidgets } from './htmlWidgets';
@@ -315,17 +316,20 @@ export async function captureHtml(
   const links: HtmlCapture['links'] = [];
   // Lien de la copie → son sélecteur sur la page (pour « Garder » un lien externe)
   const linkOf = new Map<Element, { sel: string; href: string }>();
+  // 0.4.28 : la page ne change pas pendant cette boucle ; les tests d'unicité déjà faits sont gardés (un test
+  // par lien parcourait tout le document : 6 s pour les 8 000 liens d'une grande page)
+  const memo: SelectorMemo = new Map();
   for (const a of [...document.querySelectorAll<HTMLAnchorElement>('a[href]')]) {
     if (a.closest('[data-fd-ui]')) continue;
     // Pages liées B : un lien e-mail compte parmi les liens ignorés, sans jamais garder l'adresse
     if (/^mailto:/i.test(a.href)) {
       const label = linkLabelOf(map.get(a) as Element | undefined);
-      links.push({ sel: stableSelector(a), href: 'mailto:', label: label.slice(0, 120) });
+      links.push({ sel: stableSelector(a, memo), href: 'mailto:', label: label.slice(0, 120) });
       continue;
     }
     if (!/^https?:/.test(a.href)) continue;
     const label = linkLabelOf(map.get(a) as Element | undefined);
-    const sel = stableSelector(a);
+    const sel = stableSelector(a, memo);
     links.push({ sel, href: a.href, label: label.slice(0, 120) });
     const copy = map.get(a) as Element | undefined;
     if (copy) linkOf.set(copy, { sel, href: a.href });

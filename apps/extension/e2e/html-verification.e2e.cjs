@@ -103,6 +103,52 @@ const MOCK = 'http://localhost:54400';
     void d.dismiss();
   });
   await v.locator('section.grp').first().waitFor();
+  // 0.4.26 (spec extension-0425-nouvel-utilisateur, P2-7) : les cartes techniques sont repliées derrière
+  // « Détails techniques », à chaque ouverture ; ce qui est désactivé et peut être gardé est dit au-dessus
+  {
+    const tech = await v.evaluate(() => {
+      const b = document.querySelector('.tech-btn');
+      const vu = (e) => !!e && e.getBoundingClientRect().height > 0;
+      const titres = (sel) => [...document.querySelectorAll(sel)].map((h) => h.textContent.trim());
+      return {
+        bouton: b?.textContent.trim(),
+        ouvert: b?.getAttribute('aria-expanded'),
+        controle: b?.getAttribute('aria-controls'),
+        chevron: !!b?.querySelector('svg'),
+        visibles: titres('section.grp h2').filter((_, i) => vu(document.querySelectorAll('section.grp')[i])),
+        replies: titres('#tech section.grp h2'),
+        note: document.getElementById('tech-note')?.hidden
+          ? ''
+          : document.getElementById('tech-note')?.textContent.replace(/\s+/g, ' ').trim(),
+        avantServeur:
+          !!b &&
+          !!(b.compareDocumentPosition(document.getElementById('server')) & Node.DOCUMENT_POSITION_FOLLOWING),
+      };
+    });
+    ok(
+      tech.bouton === 'Détails techniques' &&
+        tech.ouvert === 'false' &&
+        tech.controle === 'tech' &&
+        tech.chevron &&
+        tech.avantServeur &&
+        tech.replies.length > 0 &&
+        !tech.visibles.some((t) => tech.replies.includes(t)) &&
+        tech.visibles.includes('Pages copiées'),
+      `0.4.26 : « Détails techniques » replié à l’ouverture ; restent visibles ${tech.visibles.join(', ')} ; repliés ${tech.replies.join(', ')}`,
+    );
+    ok(
+      /^(1 lien|\d+ liens)( et (1 contenu|\d+ contenus) d’autres sites)? (est désactivé\. Vous pouvez le garder|sont désactivés\. Vous pouvez les garder) dans les détails techniques\.$/.test(
+        tech.note,
+      ),
+      `0.4.26 : ce qui est désactivé et peut être gardé est dit au-dessus du bouton (${tech.note})`,
+    );
+    await v.locator('.tech-btn').click();
+    ok(
+      (await v.locator('.tech-btn').getAttribute('aria-expanded')) === 'true' &&
+        (await v.locator('#tech').isVisible()),
+      '0.4.26 : un clic déplie les détails techniques',
+    );
+  }
   const group = (name) => v.getByRole('region', { name, exact: true });
   // r083 : trois cases dans l'ordre pages · scripts · données personnelles ; on lit le chiffre de chacune
   const sum = async () =>
@@ -134,9 +180,26 @@ const MOCK = 'http://localhost:54400';
   );
   const radios = v.getByRole('radiogroup', { name: 'Type' }).getByRole('radio');
   ok(
-    (await radios.allInnerTexts()).join('|') === 'Démo HTML|Sandbox' &&
+    (await radios.allInnerTexts()).join('|') === 'Page interactive|Sandbox' &&
       (await radios.first().getAttribute('aria-checked')) === 'true',
-    'type : segmenté « Démo HTML » / « Sandbox », prérempli',
+    'type : segmenté « Page interactive » / « Sandbox », prérempli',
+  );
+  // 0.4.26 : une ligne d'aide sous le sélecteur, reliée à lui, qui change avec le type
+  const aide = async () => ({
+    texte: (await v.locator('#kind-help').innerText()).replace(/\s+/g, ' ').trim(),
+    relie: await v.getByRole('radiogroup', { name: 'Type' }).getAttribute('aria-describedby'),
+    live: await v.locator('#kind-help').getAttribute('aria-live'),
+  });
+  const aide1 = await aide();
+  await radios.nth(1).click();
+  const aide2 = await aide();
+  await radios.first().click();
+  ok(
+    aide1.texte === 'Page interactive : le visiteur suit vos étapes.' &&
+      aide2.texte === 'Sandbox : le visiteur explore librement les pages capturées.' &&
+      aide1.relie === 'kind-help' &&
+      aide1.live === null,
+    `0.4.26 : aide du type sous le sélecteur, reliée par aria-describedby, sans aria-live (${aide1.texte} / ${aide2.texte})`,
   );
   await radios.first().focus();
   await v.keyboard.press('ArrowRight');
@@ -164,7 +227,8 @@ const MOCK = 'http://localhost:54400';
       t.join('|') ===
         [
           '2\u00a0pages · copiées telles que vous les avez vues',
-          `${SCRIPTS}\u00a0scripts · gardés et rejoués\u00a0: menus et onglets réagissent comme sur le site`,
+          // 0.4.29 (spec extension-spa-0428-retours, P1-1) : le texte ne promet plus que la page réagira
+          `${SCRIPTS}\u00a0scripts · gardés\u00a0: la démo essaiera de rejouer la page. Si elle ne redémarre pas, elle s’affichera telle qu’à la capture.`,
           '3\u00a0données personnelles · remplacées par des données fictives, pour ne pas les publier',
         ].join('|'),
       `r083 : bilan en mots simples, une ligne d’explication par case (${t.join(' | ')})`,
@@ -523,10 +587,10 @@ const MOCK = 'http://localhost:54400';
       !(await getLog()).some((l) => l.u.startsWith('/functions/v1/html-ingest')),
     'titre vide : message sous le champ, focus rendu, rien n’est envoyé',
   );
-  // Recette UX : capture en « Démo HTML » (même écran vivant que le Sandbox), puis retour au Sandbox
-  await v.getByRole('radiogroup', { name: 'Type' }).getByRole('radio', { name: 'Démo HTML' }).click();
+  // Recette UX : capture en « Page interactive » (même écran vivant que le Sandbox), puis retour au Sandbox
+  await v.getByRole('radiogroup', { name: 'Type' }).getByRole('radio', { name: 'Page interactive' }).click();
   ok(
-    (await v.getByRole('radio', { name: 'Démo HTML' }).getAttribute('aria-checked')) === 'true',
+    (await v.getByRole('radio', { name: 'Page interactive' }).getAttribute('aria-checked')) === 'true',
     'démo guidée sélectionnée pour la capture',
   );
   await shot(v, 'verification-titre');

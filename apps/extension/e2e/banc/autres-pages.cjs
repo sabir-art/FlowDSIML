@@ -354,6 +354,14 @@ async function finDeSerie(page, x, n, ms = 90000) {
             .length,
         }))
         .catch(() => null);
+      // 0.4.26 : les cartes techniques sont repliées derrière « Détails techniques » ; dépliées pour la mesure
+      if (
+        (await review
+          .locator('.tech-btn')
+          .getAttribute('aria-expanded')
+          .catch(() => null)) === 'false'
+      )
+        await review.locator('.tech-btn').click();
       // Même grille que les autres groupes : compteur, « Pourquoi ? » et bouton aux mêmes colonnes
       const xs = await review.$$eval('section.grp .gh2', (hs) =>
         hs.map((h) =>

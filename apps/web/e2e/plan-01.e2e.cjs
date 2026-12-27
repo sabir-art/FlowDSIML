@@ -17,6 +17,7 @@ const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { themedContext } = require('./_theme.cjs');
+const { jusqua } = require('./_calme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';
@@ -59,8 +60,11 @@ async function open(b, route, prepare, viewport = { width: 1440, height: 900 }) 
   s.tables.workspaces[0].plan_code = 'free';
   prepare?.(s);
   await install(page, s);
+  /** Adresses des réponses reçues, pour attendre une lecture précise. */
+  const lues = [];
+  page.on('response', (r) => lues.push(r.url()));
   await page.goto(`${APP}/#${route}`);
-  return { ctx, page, s, errors };
+  return { ctx, page, s, errors, lues };
 }
 
 (async () => {
@@ -356,11 +360,13 @@ async function open(b, route, prepare, viewport = { width: 1440, height: 900 }) 
       ctx,
       page,
       errors: e,
+      lues,
     } = await open(b, '/settings/workspace', (st) => {
       st.tables.members.push({ workspace_id: 'ws-1', user_id: 'u-bob', role: 'editor', created_at: '' });
       st.tables.leads = [{ id: 'l1', workspace_id: 'ws-1', email: 'x@globex.example' }];
     });
     // Les nombres sont lus à l'arrivée sur la page ; avant, la fenêtre a une phrase générale
+    await jusqua(() => lues.some((u) => u.includes('/workspace_delete_summary')));
     await page.calme();
     await page.getByRole('button', { name: /Supprimer l’espace/ }).click();
     const dlg = page.locator('dialog[open]');
