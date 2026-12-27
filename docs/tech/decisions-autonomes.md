@@ -4959,3 +4959,10 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   globe CSS se voit deux images, puis le fondu habituel. Mouvement réduit : nouvel état tout de suite, sans transition (condition de l'UX).
 - Mesure à l'envoi d'un message à l'assistant, sans carte graphique, médiane de 7 envois : blocages après « en cours » de 387 ms à 0.
 - Test : `orb.test.ts` (reprise, libération après le délai, deux orbes) remplace celui de la libération après l'affichage.
+
+## Éditeur : l'étape choisie pendant une écriture le reste (27/12, main rouge)
+
+- Après un déplacement ou une suppression, la sélection était posée à la réponse du serveur et écrasait un choix fait entre-temps.
+  Elle est posée dès que la liste change à l'écran (menu, clavier, questions du quiz). Suppression : une autre étape choisie pendant
+  l'attente reste choisie, à son nouveau rang.
+- Test : `annuler-etapes.e2e.cjs`, déplacement et suppression avec un serveur lent.
