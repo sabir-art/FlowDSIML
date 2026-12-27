@@ -2190,6 +2190,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/verification-serveur-lent.e2e.cjs | tee /tmp/e2e-ext-verif-lent.log
           ! grep '^NOT OK' /tmp/e2e-ext-verif-lent.log
+      - name: '0.4.28 : vérification HTML d’un ajout avec un serveur lent (bouton d’envoi inactif tant que le titre et le texte définitifs ne sont pas là)'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/verification-html-serveur-lent.e2e.cjs | tee /tmp/e2e-ext-verif-html-lent.log
+          ! grep '^NOT OK' /tmp/e2e-ext-verif-html-lent.log
       - name: 'Rédaction automatique (L64 §3 : interrupteur, texte proposé, aucune image envoyée)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
