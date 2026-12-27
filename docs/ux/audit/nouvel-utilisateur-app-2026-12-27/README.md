@@ -100,3 +100,15 @@ Aucun.
 - **Lot « Nouvel utilisateur » pour le dev principal, après SEL-M :** N-02, N-01, N-03, N-04, N-05, N-07, et N-06 si c'est simple.
 - **N-08 :** passe « navigation » à part, plus tard (UX).
 - **N-10 :** ajouté aux vérifications du propriétaire en production.
+
+## Précisions convenues avec le dev (27/12)
+
+- **N-02 :** cocher la case puis publier marque les images importées comme vérifiées (« Vérifiée par … le … »), comme dans l'éditeur. Une image changée ou importée ensuite efface la marque, et la case revient. Cocher puis fermer sans publier ne marque rien. Les étapes masquées ne comptent pas.
+- **N-03 :** « Personnaliser l’adresse » est replié dans tous les cas, même si l'adresse est déjà personnalisée.
+- **N-05 :** « Ouvrir mon espace » devient un bouton secondaire, à droite de « Retour ». L'étape 5 reste.
+- **N-06 :** le nom est tiré du domaine de l'adresse.
+  - Les tirets deviennent des espaces, avec une majuscule par mot : « acme-formation.example » donne « Acme Formation ».
+  - Le sous-domaine est ignoré : « crm.acme.example » donne « Acme ».
+  - Un suffixe en deux parties (« .co.uk ») est ignoré aussi.
+  - Le champ reste vide si le nom fait moins de 2 lettres, ou si l'adresse vient d'une messagerie grand public (liste D20).
+  - Le nom proposé reste modifiable.
