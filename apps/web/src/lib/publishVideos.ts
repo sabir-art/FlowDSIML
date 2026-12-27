@@ -1,5 +1,6 @@
 import { cutWebm, endCuts, keyFrames, plainMedia, type Span } from '@flowdsiml/core';
 import type { Json } from '@flowdsiml/supabase-types';
+import { isRecorded } from './recordedVideo';
 import { supabase } from './supabase';
 
 /**
@@ -28,10 +29,6 @@ export interface VideoFiles {
   /** Fichier à publier. */
   fileOf: (from: string) => Promise<Blob>;
 }
-
-/** Vidéo faite par l'extension : ses coupes peuvent être retirées du fichier. */
-export const isRecorded = (s: { video_path: string | null; element_meta: unknown }) =>
-  /\.webm$/.test(s.video_path ?? '') && !(s.element_meta as { imported?: boolean } | null)?.imported;
 
 const cutsOf = (video: Json | null): Cut[] => {
   const c = (video as { cuts?: unknown } | null)?.cuts;
