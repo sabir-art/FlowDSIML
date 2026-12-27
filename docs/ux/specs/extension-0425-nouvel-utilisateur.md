@@ -13,6 +13,7 @@ Règles : textes en français, « e‑mail » avec le trait d'union insécable, 
 **Décision.** Le micro est allumé par défaut. Un nouvel utilisateur attend sa voix, et une autorisation de Chrome est normale pour un outil d'enregistrement.
 
 - **Carte « Vidéo » :** le sous-titre reste « L’onglet filmé, avec votre voix ».
+- **Nom du réglage :** « Micro », avec son aide « Se coupe aussi dans la barre. ». Quand la personne coupe le micro elle-même, aucune ligne ne s'ajoute.
 - **Choix mémorisé :** si la personne coupe « Enregistrer ma voix », le réglage reste coupé les fois suivantes, sur ce navigateur. S'il est rallumé, il reste allumé.
 - **Avant la demande de Chrome**, tant que le micro est allumé et que Chrome n'a jamais donné sa réponse : une ligne au-dessus du bouton, en 12 px atténué, avec l'icône `mic`. « Au démarrage, Chrome va vous demander l’accès au micro. Acceptez pour enregistrer votre voix. »
 - **Si Chrome refuse,** ou si le micro est bloqué :
@@ -38,7 +39,7 @@ Règles : textes en français, « e‑mail » avec le trait d'union insécable, 
 **Constat.** « Se connecter avec TutoClick » (bouton plein) et « Se connecter » (bouton en contour) se ressemblent trop. L'erreur « E-mail ? » est trop courte.
 
 **Décision.**
-- **Si une session TutoClick existe :** « Se connecter avec TutoClick » est le seul bouton principal. Le formulaire est replié derrière un bouton-lien, « Utiliser une autre adresse e‑mail ».
+- **Si le bouton « Se connecter avec TutoClick » est disponible** (l'extension ne peut pas savoir si une session existe) : il est le seul bouton principal. Le formulaire est replié derrière un bouton-lien, « Utiliser une autre adresse e‑mail ».
 - **Sinon :** le formulaire seul, avec un seul bouton principal, « Se connecter ».
 - **Erreurs,** sous le champ, reliées par `aria-describedby`, le champ en `aria-invalid` :
   - champ vide : « Saisissez votre adresse e‑mail. » ;
@@ -57,8 +58,8 @@ C'était une erreur de mesure. La barre apparaît 101 à 125 ms après « Démar
 
 **Décision,** à la demande du dev : un seul texte, dans le bouton, et plus de texte à côté.
 
-- **Pendant la préparation :** « Préparation 1 sur 3… », puis « Préparation 2 sur 3… ». Le compte commence à 1, jamais à 0.
-- **Pendant l'envoi :** « Envoi 1 sur 3… ».
+- **Pendant la préparation :** « Préparation… », sans chiffre. La préparation est une seule étape, avant le premier fichier (réponse au dev, 27/12).
+- **Pendant l'envoi :** « Envoi 1 sur 3… », puis « Envoi 2 sur 3… ». Le compte commence à 1, jamais à 0.
 - **Le bouton :**
   - désactivé, avec `aria-busy` ;
   - sa largeur minimale est celle du texte le plus long, pour qu'il ne change pas de taille et ne se coupe jamais.
@@ -100,10 +101,9 @@ Conditions :
 
 ## Recette attendue
 
-- Une vidéo micro coupé : la ligne « Micro coupé · Activer » avant le démarrage, puis la ligne d'information à la vérification.
+- Une vidéo avec le micro refusé par Chrome : la ligne d'avant la demande, celle du refus, puis « Sans voix » à la vérification. Avec le micro coupé par la personne : « Sans voix » à la vérification seulement.
 - Des captures sans donnée repérée : rien ne part sans « Envoyer », et la légende est masquée.
 - La connexion dans les deux cas (session TutoClick ou non), avec les trois erreurs.
-- Le démarrage lent : « Démarrage… », puis la ligne à 6 s.
 - L'envoi HTML sur réseau ralenti : un compteur toujours visible, et un bouton jamais coupé.
 - Tout en clair et en sombre, à 100 %, 125 % et 150 %.
 
