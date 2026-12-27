@@ -6,6 +6,7 @@ import type { DemoEditor } from '../useDemoEditor';
 import { hotspotTrashOf, voiceTrashOf } from '../api';
 import {
   restoreRefOf,
+  targetOf,
   type BubbleTrash,
   type LogRow,
   type RestoreContext,
@@ -102,12 +103,16 @@ export function useAgentRestore(
         return;
       }
       if (!data) return;
+      // SEL-M : une partie du groupe ne pouvait plus revenir
+      const asked = data.kind === 'steps' ? (targetOf(row.summary_params).count ?? 1) : 0;
       const text =
-        data.kind === 'steps' || data.kind === 'questions'
-          ? t(`history.restored.${data.kind}`, { count: data.count })
-          : data.kind === 'bubbles'
-            ? t('history.restored.hotspots', { count: data.count })
-            : t(`history.restored.${data.kind === 'quiz' ? 'quiz' : 'voice'}`);
+        data.kind === 'steps' && data.count < asked
+          ? t('history.restored.stepsSome', { count: data.count, total: asked })
+          : data.kind === 'steps' || data.kind === 'questions'
+            ? t(`history.restored.${data.kind}`, { count: data.count })
+            : data.kind === 'bubbles'
+              ? t('history.restored.hotspots', { count: data.count })
+              : t(`history.restored.${data.kind === 'quiz' ? 'quiz' : 'voice'}`);
       const n = data.step;
       toast(
         text,

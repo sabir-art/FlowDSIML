@@ -351,6 +351,21 @@
 .mk .step:focus-visible .n {
   visibility: hidden;
 }
+/* SEL-M, case d'une étape (selection.css). La case prend le haut de la colonne : la poignée au survol, ou le numéro pendant la sélection, passe dessous */
+.mk .rail-li:has(.stepsel-at) .step .grip {
+  translate: 0 calc(-50% + 12px);
+}
+.mk .is-picking .rail-li:has(.stepsel-at) .step .n {
+  visibility: visible;
+  translate: 0 12px;
+}
+.mk .is-picking .rail-li .step .grip {
+  opacity: 0;
+}
+.mk .step.is-picked,
+.mk .step.is-picked:hover {
+  background: var(--fd-color-primary-soft);
+}
 /* Repliée : pas d'en-tête (le nom de la colonne est celui de sa poignée et de sa liste) */
 .mk .rail--collapsed .rail-head {
   display: none;

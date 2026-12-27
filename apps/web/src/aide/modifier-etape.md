@@ -14,4 +14,4 @@ Les modifications sont enregistrées automatiquement. **Ctrl Z** annule la derni
 
 ## Réorganiser
 
-Glissez une étape dans la liste pour la déplacer. Le bouton **Ajouter une étape** propose une image, une étape texte, une pop-up ou un formulaire.
+Glissez une étape dans la liste pour la déplacer. Pour agir sur plusieurs étapes à la fois, survolez-les et cochez leur case : vous pouvez alors les déplacer, les masquer, les afficher ou les supprimer ensemble. Le bouton **Ajouter une étape** propose une image, une étape texte, une pop-up ou un formulaire.

@@ -1185,7 +1185,9 @@
       "questions_add_other": "ajout de {{count}} questions du quiz",
       "questions_delete_one": "suppression d’une question du quiz",
       "questions_delete_other": "suppression de {{count}} questions du quiz",
-      "version": "retour à la version {{n}}"
+      "version": "retour à la version {{n}}",
+      "steps_move_one": "déplacement de {{count}} étape",
+      "steps_move_other": "déplacement de {{count}} étapes"
     },
     "mode": "Mode",
     "modeEdit": "Édition",
@@ -1615,7 +1617,11 @@
       "cutStep": "Couper l’étape",
       "duplicateStep": "Dupliquer l’étape",
       "deleteStep": "Supprimer l’étape",
-      "hideStep": "Masquer ou afficher l’étape"
+      "hideStep": "Masquer ou afficher l’étape",
+      "pickStep": "Sélectionner l’étape",
+      "pickMore": "Étendre la sélection",
+      "pickAll": "Sélectionner toutes les étapes",
+      "pickNone": "Vider la sélection"
     },
     "zoomLevel": "Niveau",
     "zoomHelp": "Faites glisser le cadre sur le canevas pour déplacer le zoom, ou tirez un coin pour le redimensionner. Au clavier : flèches pour déplacer (Maj pour aller plus vite).",
@@ -2961,6 +2967,34 @@
         "player": "lecteur audio",
         "orb": "orbe"
       }
+    },
+    "selection": {
+      "toolbar": "Étapes sélectionnées",
+      "select": "Sélectionner l’étape {{n}} : {{title}}",
+      "selectHidden": "Sélectionner l’étape {{n}} : {{title}}, masquée",
+      "count_one": "{{count}} étape sélectionnée",
+      "count_other": "{{count}} étapes sélectionnées",
+      "clear": "Tout désélectionner (Échap)",
+      "cleared": "Sélection effacée",
+      "hide": "Masquer",
+      "show": "Afficher",
+      "delete": "Supprimer",
+      "hideLabel_one": "Masquer l’étape sélectionnée",
+      "hideLabel_other": "Masquer les {{count}} étapes",
+      "showLabel_one": "Afficher l’étape sélectionnée",
+      "showLabel_other": "Afficher les {{count}} étapes",
+      "deleteLabel_one": "Supprimer l’étape sélectionnée",
+      "deleteLabel_other": "Supprimer les {{count}} étapes",
+      "hidden_one": "{{count}} étape masquée.",
+      "hidden_other": "{{count}} étapes masquées.",
+      "shown_one": "{{count}} étape affichée.",
+      "shown_other": "{{count}} étapes affichées.",
+      "deleted_one": "{{count}} étape supprimée.",
+      "deleted_other": "{{count}} étapes supprimées.",
+      "deletedOnline_one": "{{count}} étape supprimée. Encore en ligne jusqu’à la prochaine publication.",
+      "deletedOnline_other": "{{count}} étapes supprimées. Encore en ligne jusqu’à la prochaine publication.",
+      "moved_one": "{{count}} étape déplacée, position {{from}} sur {{total}}.",
+      "moved_other": "{{count}} étapes déplacées, position {{from}} à {{to}} sur {{total}}."
     }
   },
   "status": {
@@ -9218,7 +9252,8 @@
       "many_one": "{{count}} étape supprimée",
       "many_other": "{{count}} étapes supprimées",
       "by": "par {{name}}, le {{date}} à {{time}}",
-      "byYou": "par vous, le {{date}} à {{time}}"
+      "byYou": "par vous, le {{date}} à {{time}}",
+      "item": "Étape {{n}} · {{title}}"
     },
     "deletedSteps": "Étapes supprimées ({{count}})",
     "online": "Encore en ligne jusqu’à la prochaine publication",
@@ -9255,7 +9290,9 @@
       "hotspots_one": "1 bulle rétablie.",
       "hotspots_other": "{{count}} bulles rétablies.",
       "hotspotsUnlinked_one": "Une bulle reliée à une étape supprimée revient sans lien.",
-      "hotspotsUnlinked_other": "{{count}} bulles reliées à une étape supprimée reviennent sans lien."
+      "hotspotsUnlinked_other": "{{count}} bulles reliées à une étape supprimée reviennent sans lien.",
+      "stepsSome_one": "{{count}} étape rétablie sur {{total}}.",
+      "stepsSome_other": "{{count}} étapes rétablies sur {{total}}."
     },
     "goToStep": "Aller à l’étape {{n}}",
     "replaceVoice": {
@@ -9268,7 +9305,9 @@
       "quiz": "Le quiz de cette démo a été supprimé le {{date}}.",
       "restoreQuiz": "Rétablir le quiz"
     },
-    "alreadyBack": "Déjà en place."
+    "alreadyBack": "Déjà en place.",
+    "restoreAll": "Rétablir les {{count}}",
+    "restoreAllLabel": "{{text}} : {{what}}"
   },
   "downloads": {
     "desc": "Chaque fichier exporté depuis l’espace : qui, quelle démo, quel format et quand.",

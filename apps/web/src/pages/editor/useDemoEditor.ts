@@ -28,7 +28,7 @@ import {
   quizQuestionsOf,
   restoreAgentAction,
   restoreDraft,
-  restoreStep,
+  restoreSteps,
   restoreVersion,
   softDeleteSteps,
   trashSteps,
@@ -137,7 +137,7 @@ export type AgentStructOp =
 /** Résultat de Ctrl Z ou Ctrl Maj Z : ce qui a été défait, et l'étape à montrer (elle vient de revenir). */
 export interface UndoDone {
   what: UndoLabel;
-  /** Numéro de l'action de structure, celui que rend `deleteStep`. */
+  /** Numéro de l'action de structure, celui que rend `deleteSteps`. */
   id?: number;
   /** Action de structure : la sélection peut désigner un élément qui n'existe plus. */
   struct: boolean;
@@ -524,11 +524,9 @@ export function useDemoEditor(demoId: string) {
         }
         // Déjà revenues par l'Historique : il n'y a plus rien à défaire
         if (ids.every((id) => now.steps.some((x) => x.id === id))) return;
-        for (const id of ids) {
-          const { data, error } = await restoreStep(id);
-          if (error) throw error;
-          if (!data) throw new Error('STEP_GONE');
-        }
+        const gone = ids.filter((id) => !now.steps.some((x) => x.id === id));
+        const { error } = await restoreSteps(demoId, gone);
+        if (error) throw error;
         setHotspots((l) => [...l.filter((h) => !ids.includes(h.step_id)), ...op.hotspots]);
         await persistOrder(arrange([...now.steps.filter((x) => !ids.includes(x.id)), ...op.steps], op.order));
         return signImages(op.steps);
@@ -1067,11 +1065,10 @@ export function useDemoEditor(demoId: string) {
               // Même rétablissement que l'Historique : la ligne y passe à « Rétablies par vous »
               const { error } = await restoreAgentAction(op.log);
               if (error) throw error;
-            } else
-              for (const id of op.ids) {
-                const { error } = await restoreStep(id);
-                if (error) throw error;
-              }
+            } else {
+              const { error } = await restoreSteps(demoId, op.ids);
+              if (error) throw error;
+            }
             const back = await stepsByIds(demoId, op.ids);
             if (back.error) throw back.error;
             const hs = await hotspotsOfSteps(demoId, op.ids);
@@ -1511,24 +1508,30 @@ export function useDemoEditor(demoId: string) {
         if (e) return void (await undoEntry(e.id));
         await run(() => dropStepRows(ids));
       },
-      /** Étape à la corbeille (30 jours) ; rend le numéro de l'action, pour `undoEntry`, et si elle est encore en ligne. */
-      /** `shown` : l'étape vient de quitter la liste (l'écriture des rangs suit). */
-      deleteStep: (id: string, shown?: () => void) =>
+      /**
+       * Étapes à la corbeille (30 jours), en une action ; rend son numéro, pour `undoEntry`, et si l'une est encore en ligne.
+       * `shown` : elles viennent de quitter la liste (l'écriture des rangs suit).
+       */
+      deleteSteps: (ids: string[], shown?: () => void) =>
         run(async () => {
           await flush();
-          const at = steps.findIndex((x) => x.id === id);
-          if (at < 0) return undefined;
-          const spots = hotspots.filter((h) => h.step_id === id);
-          const online = await dropStepRows([id], shown, true);
+          const gone = steps.filter((x) => ids.includes(x.id));
+          if (!gone.length) return undefined;
+          const spots = hotspots.filter((h) => ids.includes(h.step_id));
+          const online = await dropStepRows(
+            gone.map((x) => x.id),
+            shown,
+            true,
+          );
           const entry = recordStruct({
             kind: 'steps',
             removed: true,
             byHand: true,
             verb: 'delete',
-            steps: [steps[at]!],
+            steps: gone,
             hotspots: spots,
             order: steps.map((x) => x.id),
-            n: at + 1,
+            n: steps.indexOf(gone[0]!) + 1,
           });
           return { entry, online };
         }),
@@ -1671,6 +1674,23 @@ export function useDemoEditor(demoId: string) {
             after: next.map((x) => x.id),
             n: from + 1,
           });
+        }),
+
+      /** SEL-M : plusieurs étapes déplacées ensemble, en une seule annulation. `order` : tous les rangs ; `moved` : elles. */
+      orderSteps: (order: string[], moved: string[], shown?: () => void) =>
+        run(async () => {
+          const next = arrange(steps, order);
+          const saved = persistOrder(next);
+          shown?.();
+          await saved;
+          recordStruct({
+            kind: 'move',
+            before: steps.map((x) => x.id),
+            after: next.map((x) => x.id),
+            n: steps.findIndex((x) => x.id === moved[0]) + 1,
+            count: moved.length,
+          });
+          return true;
         }),
 
       addHotspot: (stepId: string, x: number, y: number, title: string) =>

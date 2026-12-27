@@ -5588,6 +5588,7 @@ export type Database = {
       restore_draft: { Args: { p_kept: string }; Returns: Json };
       restore_original_sizes: { Args: { p_demo: string }; Returns: number };
       restore_step: { Args: { p_step: string }; Returns: boolean };
+      restore_steps: { Args: { p_demo: string; p_steps: string[] }; Returns: number };
       restore_version: { Args: { p_version: string }; Returns: Json };
       revoke_api_key: { Args: { p_id: string }; Returns: undefined };
       sandbox_live_allowed: { Args: { p_ws: string }; Returns: boolean };

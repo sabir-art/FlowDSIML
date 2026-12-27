@@ -5079,3 +5079,16 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   leur texte.
 - **Clavier inchangé** : ces boutons restent hors de la tabulation ; la frise entière garde ses raccourcis, et le panneau, sa liste.
 - **Titres des segments** : toujours cachés aux lecteurs d'écran, le panneau les donne déjà.
+
+## 2026-12-27 : SEL-M, sélectionner plusieurs étapes
+
+Place de la case, barre sur deux rangs, pas de cas « recherche » et boutons montrés à bon escient : accord de l'UX (§9 de la spec).
+
+- **Annuler une suppression** : `restore_steps` rend le groupe en une transaction, tout ou rien (migration `20261227130000`).
+  L'annulation par l'assistant l'utilise aussi. Avant, les étapes revenaient une par une.
+- **Détail du groupe** : numéro et titre de chaque étape gardés dans la ligne d'Historique, pour plusieurs étapes seulement.
+- **Maj + clic sans étape cochée** : coche celle-ci seulement. **Maj + flèche** ajoute toujours, ne retire jamais.
+- **Ctrl Maj H sur la sélection** : masque tout s'il reste une étape visible parmi les cochées, sinon affiche tout.
+- **Raccourcis depuis la case** : les mêmes que depuis la ligne, car un clic sur la case y laisse le focus.
+- **Historique, plusieurs étapes** : boutons sous le texte, la colonne est trop étroite pour deux boutons à côté.
+- **Retour partiel d'un groupe** : une étape peut revenir un rang plus bas si une autre du groupe n'existe plus.

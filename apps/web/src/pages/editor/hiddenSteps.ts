@@ -22,6 +22,12 @@ export const shownSteps = <T extends Hideable>(steps: readonly T[]): T[] => step
 export const isLastShown = (steps: readonly Hideable[], s: Hideable): boolean =>
   !isHidden(s) && shownSteps(steps).length === 1;
 
+/** Masquer ces étapes ne laisserait aucune étape visible (SEL-M). */
+export const wouldHideAll = (
+  steps: ReadonlyArray<Hideable & { id: string }>,
+  ids: readonly string[],
+): boolean => ids.length > 0 && shownSteps(steps).every((s) => ids.includes(s.id));
+
 /** Options de l'étape une fois masquée ou affichée. */
 export function hiddenOptions(s: Pick<StepRow, 'options'>, hidden: boolean): StepRow['options'] {
   const { hidden: _was, ...rest } = (s.options ?? {}) as Record<string, unknown>;

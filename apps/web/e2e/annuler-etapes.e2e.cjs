@@ -215,7 +215,7 @@ const SHOTS = process.env.SHOTS_DIR;
       await r.fallback();
     });
     const retrait = page.waitForRequest('**/rpc/soft_delete_steps');
-    const retour = page.waitForRequest('**/rpc/restore_step', { timeout: 10000 }).then(
+    const retour = page.waitForRequest('**/rpc/restore_steps', { timeout: 10000 }).then(
       () => true,
       () => false,
     );
@@ -248,7 +248,7 @@ const SHOTS = process.env.SHOTS_DIR;
 
     await menu(2, /^Supprimer/);
     await vaut(['Écran 1', 'Merci !'], 'étape 2 supprimée');
-    await page.route('**/rpc/restore_step', (r) =>
+    await page.route('**/rpc/restore_steps', (r) =>
       r.fulfill({
         status: 500,
         headers: { 'access-control-allow-origin': '*' },
@@ -262,7 +262,7 @@ const SHOTS = process.env.SHOTS_DIR;
       await page.getByRole('button', { name: 'Annuler', exact: true }).first().isEnabled(),
       'refus du serveur : l’action reste à défaire',
     );
-    await page.unroute('**/rpc/restore_step');
+    await page.unroute('**/rpc/restore_steps');
     await annule();
     await vaut(DEPART, 'second essai : l’étape revient');
     await dit('Annulé : suppression de l’étape 2');

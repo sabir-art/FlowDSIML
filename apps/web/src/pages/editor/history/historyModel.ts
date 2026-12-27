@@ -266,13 +266,23 @@ export const DELETE_TOOLS = [
   'delete_form',
   'delete_variable',
 ] as const;
-/** Suppression faite à la main : titre et image de la première étape supprimée ; null pour une action de l'assistant. */
-export function manualOf(row: LogRow): { title: string; image: string | null } | null {
+/** Suppression faite à la main : titre et image de la première étape supprimée, détail de chacune s'il y en a plusieurs
+ * (SEL-M) ; null pour une action de l'assistant. */
+export function manualOf(row: LogRow): {
+  title: string;
+  image: string | null;
+  items: Array<{ step: number; title: string }>;
+} | null {
   const p = isObj(row.summary_params) ? row.summary_params : {};
   if (p.manual !== true) return null;
   return {
     title: typeof p.title === 'string' ? p.title : '',
     image: typeof p.image === 'string' ? p.image : null,
+    items: (Array.isArray(p.items) ? p.items : []).flatMap((x) =>
+      isObj(x) && typeof x.step === 'number'
+        ? [{ step: x.step, title: typeof x.title === 'string' ? x.title : '' }]
+        : [],
+    ),
   };
 }
 /** L'étape supprimée est encore dans la version en ligne (`live` : cette version, null si la démo n'est pas en ligne). */

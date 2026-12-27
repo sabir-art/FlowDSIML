@@ -56,6 +56,9 @@ import { DeletedStepsLink } from './history/DeletedStepsLink';
 import { useStepCover } from './stepCover';
 import { isHidden } from './hiddenSteps';
 import { useHideStep } from './useHideStep';
+import { SelectionBar, StepCheck, dragGhost } from './selection/SelectionBar';
+import { useSelectionActions } from './selection/useSelectionActions';
+import { useStepSelection } from './selection/useStepSelection';
 import { slugify } from '@flowdsiml/core';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -493,6 +496,17 @@ export function StepList({
     }
   }
 
+  // SEL-M : étapes cochées, distinctes de l'étape ouverte sur le canevas
+  const sel = useStepSelection(
+    editor.steps.map((s) => s.id),
+    (id) => {
+      const i = editor.steps.findIndex((s) => s.id === id);
+      return i >= 0 && !isEnd(editor.steps[i]!, i);
+    },
+    !readOnly && !collapsed,
+  );
+  const act = useSelectionActions({ editor, sel, hide, remove, current, onSelect, focusStep });
+
   /** Déplacer le formulaire dans le rail = changer l'étape qu'il précède. */
   async function placeForm(formId: string, to: number) {
     const target = editor.steps[to];
@@ -529,14 +543,27 @@ export function StepList({
           emptySlot,
         )}
       {confirmDialog}
-      {/* Lot 3 : en-tête (nom et nombre), puis « Ajouter une étape » en bouton pleine largeur */}
-      <div className="rail-head">
-        {!collapsed && (
-          <b className="t-label">
-            {t('editor.steps')} <span className="subtle">{editor.steps.length}</span>
-          </b>
+      {/* Lot 3 : en-tête (nom et nombre), puis « Ajouter une étape » en bouton pleine largeur ; SEL-M : la barre des étapes
+          cochées prend leur place */}
+      <SelectionBar sel={sel} act={act}>
+        <div className="rail-head">
+          {!collapsed && (
+            <b className="t-label">
+              {t('editor.steps')} <span className="subtle">{editor.steps.length}</span>
+            </b>
+          )}
+        </div>
+        {!readOnly && !collapsed && (
+          <div className="rail-foot">
+            <Menu
+              label={t('editor.addStep')}
+              align="start"
+              trigger={{ icon: <Plus />, text: t('editor.addStep'), block: true }}
+              items={addItems}
+            />
+          </div>
         )}
-      </div>
+      </SelectionBar>
       {collapsed && (
         <>
           {/* COL-02 : rail de 48 px. « Ajouter une étape » en haut, un filet, puis une pastille par étape */}
@@ -568,41 +595,30 @@ export function StepList({
         </>
       )}
       {!readOnly && (
-        <div className="rail-foot">
-          {/* Replié : le bouton est en icône dans le rail ; le champ fichier reste ici */}
-          {!collapsed && (
-            <Menu
-              label={t('editor.addStep')}
-              align="start"
-              trigger={{ icon: <Plus />, text: t('editor.addStep'), block: true }}
-              items={addItems}
-            />
-          )}
-          <input
-            ref={file}
-            type="file"
-            /* COMP-01 §5 : le champ reste dans la page, masqué à l'œil et relié à son bouton */
-            id="steplist-file"
-            className="sr-only"
-            tabIndex={-1}
-            aria-hidden="true"
-            /* Ouvert par l'entrée « Image » du menu « Ajouter une étape » : le champ porte son nom */
-            aria-label={t('editor.add.image')}
-            accept="image/png,image/jpeg,image/webp"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              // EXT-02 §8.2 : « Importer des images à cet endroit » insère après l'étape choisie
-              const at = importAfter.current === undefined ? current : importAfter.current;
-              importAfter.current = undefined;
-              // REV-07 : avertissement à l'import (aucune détection automatique)
-              if (f)
-                void editor.addImageStep(at, f, onSelect).then((r) => {
-                  if (r) noteImport(editor.demo!.id);
-                });
-              e.target.value = '';
-            }}
-          />
-        </div>
+        <input
+          ref={file}
+          type="file"
+          /* COMP-01 §5 : le champ reste dans la page, masqué à l'œil et relié à son bouton */
+          id="steplist-file"
+          className="sr-only"
+          tabIndex={-1}
+          aria-hidden="true"
+          /* Ouvert par l'entrée « Image » du menu « Ajouter une étape » : le champ porte son nom */
+          aria-label={t('editor.add.image')}
+          accept="image/png,image/jpeg,image/webp"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            // EXT-02 §8.2 : « Importer des images à cet endroit » insère après l'étape choisie
+            const at = importAfter.current === undefined ? current : importAfter.current;
+            importAfter.current = undefined;
+            // REV-07 : avertissement à l'import (aucune détection automatique)
+            if (f)
+              void editor.addImageStep(at, f, onSelect).then((r) => {
+                if (r) noteImport(editor.demo!.id);
+              });
+            e.target.value = '';
+          }}
+        />
       )}
       <span className="sr-only" aria-live="assertive">
         {announce}
@@ -635,7 +651,12 @@ export function StepList({
             : undefined
         }
       />
-      <ol className="rail-list" aria-label={t('editor.railLabel')} ref={listRef}>
+      <ol
+        className={`rail-list${sel.count ? ' is-picking' : ''}`}
+        aria-label={t('editor.railLabel')}
+        ref={listRef}
+        onKeyDown={act.listKey}
+      >
         {capture?.pending && capture.at < 0 && <CaptureProvisional capture={capture} />}
         {editor.steps.map((s, i) => {
           // F7 : vignette d'une étape vidéo = image de sa première pause, sinon icône de lecture
@@ -712,7 +733,11 @@ export function StepList({
               <li
                 data-flip={s.id}
                 draggable={!readOnly}
-                onDragStart={() => setDragFrom(i)}
+                onDragStart={(e) => {
+                  setDragFrom(i);
+                  if (sel.has(s.id) && sel.count > 1)
+                    dragGhost(e, varText(s.title) || t('editor.untitled'), sel.count);
+                }}
                 onDragOver={(e) => {
                   // MEDIA-01 : un fichier glissé sur la carte d'une étape image remplace sa capture
                   if (e.dataTransfer.types.includes('Files')) {
@@ -740,7 +765,9 @@ export function StepList({
                     if (s.kind === 'image' && onReplaceImage && !readOnly) onReplaceImage(i, dropped);
                     return;
                   }
-                  if (dragFrom !== null && dragFrom !== i) {
+                  const dragged = dragFrom === null ? undefined : editor.steps[dragFrom]?.id;
+                  if (dragged && sel.has(dragged) && sel.count > 1) act.drop(dragged, s.id);
+                  else if (dragFrom !== null && dragFrom !== i) {
                     void editor.moveStep(dragFrom, i);
                     onSelect(i);
                   }
@@ -753,14 +780,27 @@ export function StepList({
                 {over === i && dragFrom !== null && dragFrom !== i && (
                   <div className="insert" aria-hidden="true" />
                 )}
+                {sel.selectable(s.id) && (
+                  <StepCheck
+                    id={s.id}
+                    label={t(isHidden(s) ? 'editor.selection.selectHidden' : 'editor.selection.select', {
+                      n: num(i),
+                      title: varText(s.title) || t('editor.untitled'),
+                    })}
+                    sel={sel}
+                    onKey={(e) => act.key(e, i, false)}
+                  />
+                )}
                 <button
                   type="button"
-                  className={`step${grabbed === i ? ' is-grabbed' : ''}${isHidden(s) ? ' is-hidden' : ''}`}
+                  className={`step${grabbed === i ? ' is-grabbed' : ''}${isHidden(s) ? ' is-hidden' : ''}${sel.has(s.id) ? ' is-picked' : ''}`}
                   aria-current={i === current && !selectedFormId && !capture?.picked ? 'step' : undefined}
                   data-step-index={i}
-                  onClick={() => onSelect(i)}
+                  onClick={(e) => {
+                    if (!act.click(e, s.id)) onSelect(i);
+                  }}
                   onKeyDown={(e) => {
-                    if (!onStepShortcut(e, s, i)) onRailKey(e, i);
+                    if (!act.key(e, i, grabbed !== null) && !onStepShortcut(e, s, i)) onRailKey(e, i);
                   }}
                   onContextMenu={(e) => {
                     // Clic droit : le même menu que « … »

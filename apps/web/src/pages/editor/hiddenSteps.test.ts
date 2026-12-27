@@ -8,6 +8,7 @@ import {
   shownBranchIssues,
   shownIndex,
   skipHidden,
+  wouldHideAll,
 } from './hiddenSteps';
 import { publishBlocker } from './publishBlocker';
 import { publishDiff } from './publishDiff';
@@ -188,5 +189,14 @@ describe('publication', () => {
         { key: 'titles', count: 1, target: { list: [3] } },
       ],
     });
+  });
+});
+
+describe('SEL-M : masquer plusieurs étapes', () => {
+  const steps = [step('a'), step('b', { hidden: true }), step('c')];
+  it('refusé si plus rien ne serait visible', () => {
+    expect(wouldHideAll(steps, ['a', 'c'])).toBe(true);
+    expect(wouldHideAll(steps, ['a', 'b'])).toBe(false);
+    expect(wouldHideAll(steps, [])).toBe(false);
   });
 });
