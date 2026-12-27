@@ -5134,3 +5134,8 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Mesures avant → après (du clic à l'étape comptée, 2 passages) : python.org 1re page 3,3 → 2,6 s, clic 1,8 → 1,6 s ;
   MDN 1re page 2,4 → 1,95 s, grande page 2,8 → 2,2 s ; Wikipédia grande page (8 440 liens) 11,3 → 8,6 s (un passage à
   11,4 s : une image servie lentement par le site a retenu la copie, cas non traité).
+- Trouvé par la série locale (`ajout-popup.e2e.cjs` rouge une fois sur quatre passages), défaut d'avant ce lot :
+  sur la vérification HTML d'un ajout à une démo, la lecture de la limite d'étapes rendait « Envoyer » actif avant
+  que le titre (« Vérifier les étapes »), la destination et le texte du bouton soient connus. Le premier dessin de
+  l'écran attend maintenant ces éléments. Test `e2e/verification-html-serveur-lent.e2e.cjs` (lecture de la démo
+  retardée de 2,5 s ; rouge sans le correctif, vert avec), part 2 de la CI. `ajout-popup.e2e.cjs` n'est pas modifié.

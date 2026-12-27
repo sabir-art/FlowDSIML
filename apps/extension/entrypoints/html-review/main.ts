@@ -1398,8 +1398,11 @@ async function main() {
     limitMax = await stepLimit(target.workspaceId);
     const demo = target.addTo?.demoId ?? target.appendTo ?? null;
     limitExisting = limitMax !== null && demo ? await stepsInDemo(demo) : 0;
-    renderAll();
+    // L'écran n'est dessiné (et « Envoyer » rendu actif) qu'une fois son titre, sa destination et son bouton
+    // connus : arrivée avant, la limite est prise en compte par le premier dessin, plus bas
+    if (drawn) renderAll();
   };
+  let drawn = false;
   void loadLimit();
 
   /**
@@ -1533,6 +1536,7 @@ async function main() {
     document.addEventListener('click', () => requestAnimationFrame(label));
   } else renderKind();
 
+  drawn = true;
   renderAll();
 
   /**
