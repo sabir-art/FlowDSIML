@@ -278,7 +278,16 @@ const errors = [];
     /^3 étapes supprimées par vous/.test(plat(await groupe.innerText())),
     'Historique : « 3 étapes supprimées »',
   );
-  await groupe.getByRole('button', { name: 'Voir' }).click();
+  const voir = groupe.getByRole('button', { name: 'Voir' });
+  const placeVoir = await voir.boundingBox();
+  await voir.click();
+  const replie = groupe.getByRole('button', { name: 'Replier', exact: true });
+  ok(
+    (await replie.getAttribute('aria-expanded')) === 'true',
+    'détail ouvert : le bouton dit « Replier », pas « Masquer » comme pour les étapes',
+  );
+  const placeReplier = await replie.boundingBox();
+  ok(placeReplier.x === placeVoir.x && placeReplier.y === placeVoir.y, 'et il reste sous le pointeur');
   const detail = plat(await p.locator('.hi-panel .hi-diff').innerText());
   ok(detail === 'Étape 2 · Écran 2 Étape 4 · Écran 4 Étape 5 · Écran 5', `« Voir » : ${detail}`);
   if (SHOTS) await p.screenshot({ path: `${SHOTS}/selection-historique${sfx}.png` });

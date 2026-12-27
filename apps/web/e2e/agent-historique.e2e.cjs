@@ -217,7 +217,8 @@ const stateOf = (rows) => {
       !diffText.includes('{{') &&
         (await diff.locator('.hi-old .var-chip').count()) === 1 &&
         diffText.includes(SHORT) &&
-        (await first.getByRole('button', { name: 'Masquer' }).getAttribute('aria-expanded')) === 'true',
+        (await first.getByRole('button', { name: 'Replier', exact: true }).getAttribute('aria-expanded')) ===
+          'true',
       `« Voir » : avant barré avec la variable en pastille, après (${diffText.slice(0, 90)}…)`,
     );
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/historique-voir${sfx}.png` });
@@ -243,8 +244,8 @@ const stateOf = (rows) => {
       '« Étape supprimée depuis » quand l’étape n’existe plus',
     );
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/historique-etape-supprimee${sfx}.png` });
-    await panel.locator('.hi-it').nth(1).getByRole('button', { name: 'Masquer' }).click();
-    await first.getByRole('button', { name: 'Masquer' }).click();
+    await panel.locator('.hi-it').nth(1).getByRole('button', { name: 'Replier', exact: true }).click();
+    await first.getByRole('button', { name: 'Replier', exact: true }).click();
     // Thème et voix off : cible et « Voir » avec les lignes de la carte (pastilles, mini-bulles, valeurs en mots)
     const theme = panel.locator('.hi-run').nth(1).locator('.hi-it').nth(0);
     const voice = panel.locator('.hi-run').nth(1).locator('.hi-it').nth(1);
