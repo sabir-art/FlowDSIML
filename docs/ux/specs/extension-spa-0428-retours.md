@@ -8,12 +8,17 @@ Principe : **un texte ne promet jamais ce que la démo ne tient pas.** Quand on 
 
 Constat : la version vivante reste vide à la relecture, mais la vérification écrit « 10 scripts gardés et rejoués : menus et onglets réagissent comme sur le site ».
 
-- La phrase « … réagissent comme sur le site » n'est écrite **que si la relecture a réussi** : la version vivante s'est affichée et elle a un contenu.
-- **Si la relecture échoue ou reste vide :**
-  - case du résumé : « Page fixe » ;
-  - description : « La page sera montrée telle qu’à la capture : menus et fenêtres ne réagiront pas. Les étapes restent cliquables. » ;
-  - pas de ton d'erreur. Icône `info`, pas `circle-alert` : la démo reste utilisable.
-- **Si la relecture n'a pas encore été essayée :** la case reste vide, comme pendant le calcul, et on ne promet rien.
+**Révisé le 27/12 avec le dev extension.** L'extension ne peut pas savoir, au moment de la vérification, si la page redémarrera dans le lecteur. Le texte dit donc ce qui est vrai à ce moment-là, sans promettre.
+
+**Tuile des scripts** (`tileScriptsD`). Le chiffre et le nom (« 10 scripts ») ne changent pas. La description devient :
+- au singulier : « gardé : la démo essaiera de rejouer la page. Si elle ne redémarre pas, elle s’affichera telle qu’à la capture. » ;
+- au pluriel : « gardés : la démo essaiera de rejouer la page. Si elle ne redémarre pas, elle s’affichera telle qu’à la capture. ».
+
+**Phrase longue du Sandbox** (`live`) : « Les scripts des pages sont gardés : dans la démo, menus, onglets et formulaires réagiront si la page redémarre. Sinon, elle s’affichera telle qu’à la capture. »
+
+**Variantes « pour k pages sur n : les autres s’afficheront telles qu’à la capture » :** elles restent. Elles sont justes.
+
+**Plus tard (app) :** c'est l'aperçu de l'éditeur qui peut savoir si la page redémarre. Il pourra alors afficher « Page fixe : menus et fenêtres ne réagissent pas », avec l'icône `info`. C'est hors de la 0.4.29.
 
 ## P1-2 — Première copie longue, sans avancement
 
