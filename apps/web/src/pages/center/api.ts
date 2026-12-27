@@ -47,7 +47,15 @@ export const logoFromMedia = (fileId: string) =>
   });
 export const uploadLogoFile = (path: string, body: Blob, contentType: string) =>
   supabase.storage.from('branding').upload(path, body, { contentType, upsert: true });
-export const removeLogo = (path: string) => supabase.storage.from('branding').remove([path]);
+/**
+ * Supprime un logo que le centre n'utilise plus. Celui de la version en ligne reste jusqu'à la publication suivante ; dans
+ * le doute (version en ligne non lue), le fichier est gardé.
+ */
+export async function removeUnusedLogo(wsId: string, path: string) {
+  const { data, error } = await centerOf(wsId);
+  if (error || (data?.published as { logoPath?: string | null } | null)?.logoPath === path) return;
+  await supabase.storage.from('branding').remove([path]);
+}
 export const logoPublicUrl = (path: string) =>
   supabase.storage.from('branding').getPublicUrl(path).data.publicUrl;
 

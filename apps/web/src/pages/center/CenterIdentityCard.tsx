@@ -10,7 +10,7 @@ import { plainImage } from '../../lib/plainImage';
 import { useToast } from '../../components/Toast';
 import { MediaThumb } from '../../components/MediaThumb';
 import { MediaLibrary, type MediaFile } from '../../components/media/MediaLibrary';
-import { logoFromMedia, removeLogo, uploadLogoFile } from './api';
+import { logoFromMedia, removeUnusedLogo, uploadLogoFile } from './api';
 import { sanitizeSvg, type CenterDraft } from './centerDraft';
 
 const ICON = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const;
@@ -68,7 +68,7 @@ export function CenterIdentityCard({
       if (e || !data?.path) throw new ShownError(t('center.logoFromMediaError'));
       const old = draft.logoPath;
       update({ logoPath: data.path, logoMedia: null });
-      if (old && old !== data.path) await removeLogo(old);
+      if (old && old !== data.path) await removeUnusedLogo(ws, old);
       toast(t('center.logoSaved'));
     });
   }
@@ -97,7 +97,7 @@ export function CenterIdentityCard({
       check(await uploadLogoFile(path, body, body.type || file.type));
       const old = draft.logoPath;
       update({ logoPath: path, logoMedia: null });
-      if (old && old !== path) await removeLogo(old);
+      if (old && old !== path) await removeUnusedLogo(ws, old);
       toast(t('center.logoSaved'));
     });
   }

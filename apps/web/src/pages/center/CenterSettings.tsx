@@ -15,6 +15,7 @@ import {
   pathModulesOf,
   pathsOf,
   publishCenter,
+  removeUnusedLogo,
   saveCenterDraft,
   slugAvailable,
   tagsOf,
@@ -421,8 +422,10 @@ export function CenterSettings() {
               }
               onClick={() =>
                 void run(async () => {
+                  const before = row?.published?.logoPath;
                   await saveDraftNow();
                   check(await publishCenter(ws));
+                  if (before && before !== draft.logoPath) await removeUnusedLogo(ws, before);
                   await load();
                   toast(t('center.published'));
                 })
