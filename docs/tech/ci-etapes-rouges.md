@@ -328,6 +328,22 @@ serait un vrai défaut de l'extension.
 trois quarts, donc celle des trois quarts (22,6 s, avant la marche). Le banc la lit désormais juste après être allé à la
 fin. Reproduit en local (×0,5 à 23 s, trois quarts en 1440 × 810, fin en 960 × 540) : vert avec le correctif.
 
+## E2E extension, banc `debit-video`, « pire cas : le débit visé baisse par paliers … ([1500000,300000]) » (27/12)
+
+**Symptôme.** Job « E2E extension », part 1, 2ᵉ enregistrement du banc du débit (bruit, accéléré) : le débit visé
+passe de la base au plancher en une fois, alors que le banc attend au moins trois débits. Vert sur `main` avec la même
+extension.
+
+**Cause.** Mesure du banc, pas l'extension. L'enregistreur livre ses octets par tranches de 1 s, que l'accélération
+ne raccourcit pas. À ×20, un contrôle a lieu toutes les 0,5 s et l'écart entre « la base tient » et « seul le plancher
+tient » vaut 450 ko, soit à peine plus d'une tranche de bruit (410 ko). Deux tranches livrées ensemble sur une machine
+chargée font sauter tous les paliers. En local, sur 7 passages : 3 ou 4 débits, le minimum admis. En temps réel, cet
+écart vaut 9 Mo pour des tranches de 0,4 Mo : le saut direct n'existe pas pour un utilisateur.
+
+**Correctif.** Le pire cas tourne à ×10 (60 s au lieu de 30) : une tranche pèse la moitié de l'écart. Contrôles
+inchangés. Mesuré : 5 à 6 débits à chaque passage (5 passages). Si ce contrôle rougit encore avec deux débits
+seulement, regarder la charge de la machine avant de soupçonner `lib/videoRate.ts`.
+
 ## pgTAP `temps_reel_espace.test.sql`, de nouveau autour de minuit (main 3307c0b1, CI 50178560660)
 
 **Cause.** CI lancée à 23 h 00 min 41 s UTC, soit 0 h 00 min 41 s à Paris. Le correctif 6 bornait la fin de démo de

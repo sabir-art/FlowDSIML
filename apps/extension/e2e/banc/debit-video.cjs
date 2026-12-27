@@ -3,7 +3,7 @@
  * WXT_E2E=1, faux flux d'onglet en 1 920 × 1 080, son de l'onglet).
  *  1. Capture ordinaire (le faux flux habituel) : un seul morceau, à la base de 1,5 Mb/s, fichier lisible ; la
  *     taille rapportée à 10 min reste sous le budget.
- *  2. Pire cas, en accéléré : `rateScale` divise par 20 le temps et le budget (10 min → 30 s) et le faux flux est
+ *  2. Pire cas, en accéléré : `rateScale` divise par 10 le temps et le budget (10 min → 60 s) et le faux flux est
  *     bruité (incompressible). Les paliers baissent en cours de route, les morceaux sont assemblés en un seul WebM
  *     (un en-tête, clusters dans l'ordre, sans trou), lisible jusqu'au bout, image et son. La taille n'est pas
  *     vérifiée ici : sur un contenu incompressible, l'encodeur VP9 de Chrome dépasse tout débit visé (mesuré :
@@ -47,6 +47,14 @@ const KEY_GAP_MAX = 2500;
 const BANC = 'http://localhost:54410';
 const ext = path.resolve(__dirname, '../../.output/chrome-mv3');
 const SCALE = 20;
+/**
+ * Accélération du pire cas. L'enregistreur livre ses octets par tranches de 1 s, que l'accélération ne raccourcit
+ * pas : à ×20 (un contrôle toutes les 0,5 s, 3 s d'avance), une seule tranche de bruit pèse presque tout l'écart
+ * entre la base et le plancher, et deux tranches livrées ensemble font sauter tous les paliers d'un coup
+ * ([1500000,300000], CI du 27/12). À ×10, une tranche pèse la moitié de cet écart : la descente par paliers que ce
+ * cas vérifie se voit toujours (5 à 6 débits mesurés). En temps réel l'écart vaut 9 Mo, une tranche 0,4 Mo.
+ */
+const SCALE_PIRE = 10;
 /** Budget de lib/videoRate.ts (95 % de 50 Mio) et paliers en 1 080 p. */
 const BUDGET = Math.floor(50 * 1024 * 1024 * 0.95);
 const TIERS = [1_500_000, 1_200_000, 960_000, 768_000, 614_000, 491_000, 392_000, 313_000, 300_000];
@@ -331,8 +339,8 @@ async function reel() {
     );
     playable('capture ordinaire', a);
   }
-  // 2. Pire cas en accéléré (10 min → 30 s) : paliers et assemblage
-  const b = await record(30_000, SCALE);
+  // 2. Pire cas en accéléré (10 min → 60 s) : paliers et assemblage
+  const b = await record(600_000 / SCALE_PIRE, SCALE_PIRE);
   ok(!!b, 'pire cas : vidéo enregistrée localement');
   if (b) {
     const r = b.rates ?? [];
