@@ -5244,3 +5244,9 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - **Clavier** : sur une étape à placer, « Ajouter un hotspot » de la liste pose la bulle au centre et lui donne le focus.
 - **Exports** (GIF, MP4, PDF) : même bulle au centre, sans cadre ni curseur.
 - **Raison** (`anchorWhy`) : retirée avec le marqueur ; publiée telle quelle si l'auteur publie sans placer, jamais affichée.
+## 2026-12-27 : annuler une suppression ne reprend plus l'étape choisie entre-temps
+
+- Trouvé par un rouge de CI (`annuler-etapes`, machine lente), reproduit avec un serveur ralenti. L'étape rétablie s'affiche avant la
+  fin de l'annulation ; un clic sur une autre étape était perdu quand la réponse arrivait.
+- L'étape choisie pendant l'attente le reste, à son nouveau rang, avec Ctrl Z comme avec « Annuler » de la notification
+  (`stepChoice.ts`). Même règle que pour la suppression et le déplacement. Sans autre choix, l'étape rétablie s'affiche, comme avant.
