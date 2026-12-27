@@ -11,6 +11,7 @@ import type { MenuItem } from '../../components/Menu';
 import { useToast } from '../../components/Toast';
 import { coverStepId, stepCoverBlob, uploadCover } from '../../lib/cover';
 import { grabFrame } from './video/VideoCanvas';
+import { isHidden } from './hiddenSteps';
 import type { StepRow } from './types';
 import type { DemoEditor } from './useDemoEditor';
 
@@ -58,6 +59,8 @@ export function useStepCover(editor: DemoEditor, readOnly: boolean) {
     if (!image && !video) return [];
     if (coverStepId(demo.cover_path) === s.id && image)
       return [{ label: t('demos.cover.reset'), icon: <ImageOff />, onSelect: reset }];
+    // P2-3 : rien d'une étape masquée n'est publié
+    if (isHidden(s)) return [];
     return [
       {
         label: t(video ? 'demos.cover.useFrame' : 'demos.cover.useStep'),

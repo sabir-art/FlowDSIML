@@ -590,6 +590,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/page-entiere-masques.e2e.cjs | tee /tmp/e2e-page-entiere.log
           ! grep '^NOT OK' /tmp/e2e-page-entiere.log
+      - name: 'Masquer une étape : menu, raccourci, dernière étape visible, bilan de Publier, aperçu et lecteur (P2-3)'
+        if: ${{ !cancelled() && matrix.shard == 6 }}
+        run: |
+          set -o pipefail
+          cd apps/web && node e2e/etape-masquee.e2e.cjs | tee /tmp/e2e-etape-masquee.log
+          ! grep '^NOT OK' /tmp/e2e-etape-masquee.log
       - name: 'Zoom du canevas : Ajuster sans plafond, 100 % réel, 7 niveaux, raccourcis, molette (VIDEO-ZOOM-01)'
         if: ${{ !cancelled() && matrix.shard == 6 }}
         run: |

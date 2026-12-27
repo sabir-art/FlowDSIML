@@ -114,7 +114,7 @@ export function VersionsPanel({
   const diff: PublishDiff | null = useMemo(() => {
     if (!online || !live) return null;
     try {
-      return publishDiff(live, buildDraftManifest(editor, current?.name ?? ''));
+      return publishDiff(live, buildDraftManifest(editor, current?.name ?? ''), editor.steps);
     } catch {
       return { kind: 'error' };
     }

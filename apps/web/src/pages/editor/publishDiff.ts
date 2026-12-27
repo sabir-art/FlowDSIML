@@ -1,5 +1,6 @@
 import { manifestSchema, type Manifest } from '@flowdsiml/manifest';
 import { plainLogo } from '../../lib/publishMasks';
+import { isHidden } from './hiddenSteps';
 
 /**
  * Publication · résumé des différences avec la version en ligne (docs/ux/specs/publication-differences.md §2, §3).
@@ -64,6 +65,8 @@ function changedKeys(a: Rec, b: Rec, groups: Array<[string, string[]]>) {
 export function publishDiff(
   live: { manifest: unknown; publishedAt: string } | null,
   draft: Manifest,
+  /** Étapes de l'éditeur, masquées comprises : elles donnent les numéros affichés (P2-3). */
+  order: ReadonlyArray<{ id: string; options?: unknown }> = draft.steps,
 ): PublishDiff {
   if (!live) return { kind: 'first', steps: draft.steps.length };
   const parsed = manifestSchema.safeParse(live.manifest);
@@ -78,8 +81,14 @@ export function publishDiff(
   // ----- Étapes : ajoutées, supprimées, déplacées -----
   const old = byId(was.steps);
   const now = byId(draft.steps);
-  const added = draft.steps.map((s, i) => ({ s, n: i + 1 })).filter(({ s }) => !old.has(s.id));
-  const removed = was.steps.map((s, i) => ({ s, n: i + 1 })).filter(({ s }) => !now.has(s.id));
+  const rank = new Map(order.map((s, i) => [s.id, i + 1]));
+  const n = (s: { id: string }) => rank.get(s.id) ?? 0;
+  const off = new Set(order.filter(isHidden).map((s) => s.id));
+  const added = draft.steps.map((s) => ({ s, n: n(s) })).filter(({ s }) => !old.has(s.id));
+  const gone = was.steps.map((s, i) => ({ s, n: i + 1 })).filter(({ s }) => !now.has(s.id));
+  const removed = gone.filter(({ s }) => !off.has(s.id));
+  // Encore dans l'éditeur, mais masquée : elle quitte la version en ligne sans être supprimée
+  const masked = gone.filter(({ s }) => off.has(s.id)).map(({ s }) => ({ s, n: n(s) }));
   const keptNow = draft.steps.filter((s) => old.has(s.id)).map((s) => s.id);
   const keptWas = was.steps.filter((s) => now.has(s.id)).map((s) => s.id);
   const moved = keptNow.filter((id, i) => keptWas[i] !== id).length;
@@ -87,6 +96,7 @@ export function publishDiff(
     x.length === 1 ? { kind: 'step', n: x[0]!.n, title: x[0]!.s.title } : undefined;
   push('stepsAdded', 'add', added.length, one(added));
   push('stepsRemoved', 'del', removed.length, one(removed));
+  push('stepsHidden', 'del', masked.length, one(masked));
   push('stepsMoved', 'mov', moved);
 
   // ----- Bulles, titres, zones floutées, voix off : étapes présentes des deux côtés -----
@@ -97,7 +107,7 @@ export function publishDiff(
   const voiceSteps: number[] = [];
   let blursAdded = 0;
   let blursRemoved = 0;
-  draft.steps.forEach((s, i) => {
+  draft.steps.forEach((s) => {
     const p = old.get(s.id);
     if (!p) return;
     const before = byId(p.hotspots);
@@ -107,17 +117,17 @@ export function publishDiff(
       p.hotspots.filter((h) => !after.has(h.id)).length;
     if (changed) {
       bubbles += changed;
-      bubbleSteps.push(i + 1);
+      bubbleSteps.push(n(s));
     }
-    if (p.title.trim() !== s.title.trim()) titleSteps.push(i + 1);
-    if (p.body.trim() !== s.body.trim()) textSteps.push(i + 1);
+    if (p.title.trim() !== s.title.trim()) titleSteps.push(n(s));
+    if (p.body.trim() !== s.body.trim()) textSteps.push(n(s));
     const was2 = new Set((p.blurs as Rec[]).map(rect));
     const now2 = new Set((s.blurs as Rec[]).map(rect));
     blursAdded += [...now2].filter((r) => !was2.has(r)).length;
     blursRemoved += [...was2].filter((r) => !now2.has(r)).length;
     // Voix off : script ou audio changé (le chemin diffère toujours entre brouillon et version publiée)
     const v = (x: Step) => (x.voice ? json([x.voice.transcript, x.voice.durationMs]) : null);
-    if (v(p) !== v(s)) voiceSteps.push(i + 1);
+    if (v(p) !== v(s)) voiceSteps.push(n(s));
   });
   push('bubbles', 'mod', bubbles, steps(bubbleSteps));
   push('titles', 'mod', titleSteps.length, steps(titleSteps));

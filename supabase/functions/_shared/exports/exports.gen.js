@@ -2555,6 +2555,8 @@ const hotspotActionSchema = /* @__PURE__ */ pipe(
     /* @__PURE__ */ object({ type: /* @__PURE__ */ literal("next") }),
     /* @__PURE__ */ object({ type: /* @__PURE__ */ literal("goto"), stepId: /* @__PURE__ */ string() }),
     /* @__PURE__ */ object({ type: /* @__PURE__ */ literal("url"), url: safeUrl, newTab: /* @__PURE__ */ _default(/* @__PURE__ */ boolean(), true) }),
+    /** Fin de la démo (le quiz s'il y en a un) : posé à la publication quand la bulle menait à une étape masquée. */
+    /* @__PURE__ */ object({ type: /* @__PURE__ */ literal("end") }),
     /* @__PURE__ */ object({ type: /* @__PURE__ */ literal("none") })
   ])
 );
@@ -2671,6 +2673,8 @@ const stepOptionsSchema = /* @__PURE__ */ _default(
      * l'extension) : repère « IA » et « Généré par IA, à vérifier » dans l'éditeur jusqu'à la première saisie.
      */
     aiText: optionalOrDrop(/* @__PURE__ */ boolean()),
+    /** P2-3 : étape masquée, gardée dans l'éditeur et jamais publiée (absent du manifeste publié). */
+    hidden: optionalOrDrop(/* @__PURE__ */ boolean()),
     /** L12-05 : libellé de « Précédent » dans la bulle (vide = thème) et affichage du bouton. */
     prevLabel: fallback(maxStr(24), ""),
     showPrev: fallback(/* @__PURE__ */ boolean(), false),

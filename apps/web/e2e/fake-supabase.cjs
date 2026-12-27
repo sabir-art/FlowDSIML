@@ -2356,7 +2356,15 @@ async function install(page, state = seed()) {
         }
         case 'publish_demo': {
           const d = t.demos.find((x) => x.id === a.p_demo);
-          const steps = t.steps.filter((s) => s.demo_id === d.id).sort((x, y) => x.position - y.position);
+          // P2-3 : étapes masquées non publiées ; leurs liens mènent à l'étape visible suivante, sinon à la fin
+          const allSteps = t.steps.filter((s) => s.demo_id === d.id).sort((x, y) => x.position - y.position);
+          const steps = allSteps.filter((s) => s.options?.hidden !== true);
+          const skip = (act) => {
+            const at = act?.type === 'goto' ? allSteps.findIndex((s) => s.id === act.stepId) : -1;
+            if (at < 0 || allSteps[at].options?.hidden !== true) return act;
+            const to = allSteps.slice(at).find((s) => s.options?.hidden !== true);
+            return to ? { type: 'goto', stepId: to.id } : { type: 'end' };
+          };
           if (!steps.length) return json(route, 400, { message: 'DEMO_EMPTY', code: 'P0001' });
           const toCapture = steps.filter((s) => s.to_capture && !s.image_path).length;
           if (toCapture) return json(route, 400, { message: `TO_CAPTURE:${toCapture}`, code: 'P0001' });
@@ -2377,8 +2385,11 @@ async function install(page, state = seed()) {
           if (!domain && (!a.p_ack?.reviewed || !a.p_ack?.fictional))
             return json(route, 400, { message: 'GDPR_ACK_REQUIRED', code: 'P0001' });
           state.lastAck = domain ? { mode: 'domain', domains: acc.domains } : a.p_ack;
-          const baBad = steps.findIndex(
-            (s) => s.kind === 'before_after' && (!s.image_path || !s.before_image_path),
+          const baBad = allSteps.findIndex(
+            (s) =>
+              s.options?.hidden !== true &&
+              s.kind === 'before_after' &&
+              (!s.image_path || !s.before_image_path),
           );
           if (baBad >= 0)
             return json(route, 400, { message: `BEFORE_AFTER_INCOMPLETE:${baBad + 1}`, code: 'P0001' });
@@ -2422,7 +2433,10 @@ async function install(page, state = seed()) {
             locale: 'fr',
             publishedAt: new Date().toISOString(),
             // r108 : vignette choisie, comme le déclencheur demo_versions_cover
-            ...(d.cover_path ? { cover: `assets/${d.cover_path.split('/')[2]}` } : {}),
+            ...(d.cover_path &&
+            !allSteps.some((s) => s.options?.hidden === true && d.cover_path.includes(`/cover-${s.id}-`))
+              ? { cover: `assets/${d.cover_path.split('/')[2]}` }
+              : {}),
             theme: { ...(d.settings.theme || {}) },
             dataset: ((x) =>
               x && {
@@ -2542,7 +2556,7 @@ async function install(page, state = seed()) {
                   title: h.title,
                   body: h.body,
                   placement: h.placement,
-                  action: h.action,
+                  action: skip(h.action),
                   cta: h.cta,
                   pulse: h.pulse,
                 })),

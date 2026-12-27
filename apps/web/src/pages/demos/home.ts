@@ -12,6 +12,7 @@ import {
   workspaceKpis,
   workspaceOverview,
 } from './api';
+import { hiddenStep } from '../../lib/hiddenStep';
 
 export type Stats = { views: number; completions: number; visitors: number; leads: number };
 
@@ -93,7 +94,9 @@ async function loadSeparately(ws: { id: string }): Promise<HomeData> {
     ),
     ids.length
       ? stepThumbsOf(ids)
-      : Promise.resolve({ data: [] as Array<{ demo_id: string; image_path: string | null; kind: string }> }),
+      : Promise.resolve({
+          data: [] as Array<{ demo_id: string; image_path: string | null; kind: string; options: unknown }>,
+        }),
     versions.length
       ? versionDates(versions)
       : Promise.resolve({ data: [] as Array<{ demo_id: string; published_at: string | null }> }),
@@ -106,7 +109,7 @@ async function loadSeparately(ws: { id: string }): Promise<HomeData> {
     stepCounts[r.demo_id] = (stepCounts[r.demo_id] ?? 0) + 1;
     if (r.kind === 'html') htmlCounts[r.demo_id] = (htmlCounts[r.demo_id] ?? 0) + 1;
     if (r.kind === 'video') videoCounts[r.demo_id] = (videoCounts[r.demo_id] ?? 0) + 1;
-    if (r.image_path && !covers[r.demo_id]) covers[r.demo_id] = r.image_path;
+    if (r.image_path && !covers[r.demo_id] && !hiddenStep(r.options)) covers[r.demo_id] = r.image_path;
   }
   return {
     demos,
