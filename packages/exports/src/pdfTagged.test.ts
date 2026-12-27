@@ -157,5 +157,10 @@ describe('tableaux des PDF', () => {
   it('couverture d’une démo : libellés en en-têtes de ligne', async () => {
     const doc = tree(await render(planDemoPdf(demo(3), { ...DEFAULT_PDF, images: false }, m)));
     expect(all(doc, 'Table').map(shape)).toEqual([Array(3).fill('TR: TH(Row) TD')]);
+    // Sommaire : une entrée par étape, titre et page
+    expect(all(doc, 'TOC')).toHaveLength(1);
+    expect(all(doc, 'TOC')[0]!.kids.map((k) => `${k.type}: ${k.kids.map((c) => c.type).join(' ')}`)).toEqual(
+      Array(3).fill('TOCI: P P'),
+    );
   });
 });

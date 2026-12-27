@@ -4,6 +4,7 @@
  *   qui est l'ordre de lecture.
  * - Tableaux : Table > TR > TH (avec sa portée, colonne ou ligne) / TD. Un tableau qui continue sur la page suivante reste
  *   un seul tableau ; son en-tête répété est un décor.
+ * - Sommaire de la couverture : TOC > TOCI, une entrée par étape (titre et page).
  * - Captures : élément Figure avec texte alternatif (« Capture de l'écran, étape n : titre »).
  * - Fonds, filets, pastilles numérotées et logo : marqués « Artifact » (décor ignoré par les lecteurs
  *   d'écran ; le numéro d'étape figure déjà dans le titre).
@@ -143,12 +144,28 @@ function artifact(doc: PdfKitDoc, draw: () => void) {
   doc.endMarkedContent();
 }
 
-/** Tableau en cours de lecture : il reste ouvert d'une page à l'autre, avec la section qui le contient. */
-class Tables {
+/** Tableau et sommaire en cours de lecture : un tableau reste ouvert d'une page à l'autre, avec la section qui le contient. */
+class Groups {
   private open: { id: string; table: StructElem; row: number; tr: StructElem } | null = null;
+  private toc: { list: StructElem; n: number; item: StructElem } | null = null;
   constructor(private readonly doc: PdfKitDoc) {}
 
-  add(sect: StructElem, cell: Cell, draw: () => void) {
+  entry(sect: StructElem, n: number, draw: () => void) {
+    if (!this.toc) {
+      const list = this.doc.struct('TOC');
+      sect.add(list);
+      this.toc = { list, n: -1, item: list };
+    }
+    const o = this.toc;
+    if (o.n !== n) {
+      o.item = this.doc.struct('TOCI');
+      o.list.add(o.item);
+      o.n = n;
+    }
+    o.item.add(this.doc.struct('P', draw));
+  }
+
+  cell(sect: StructElem, cell: Cell, draw: () => void) {
     if (this.open?.id !== cell.table) {
       const table = this.doc.struct('Table');
       sect.add(table);
@@ -169,7 +186,7 @@ class Tables {
 
 function drawBlock(
   doc: PdfKitDoc,
-  tables: Tables,
+  groups: Groups,
   sect: StructElem,
   pageH: number,
   b: Block,
@@ -271,7 +288,8 @@ function drawBlock(
       // marqués comme décor de pagination
       const running = b.decor || (!b.role && (b.y < 14 || b.y > pageH - 12));
       if (running) artifact(doc, draw);
-      else if (b.cell) tables.add(sect, b.cell, draw);
+      else if (b.cell) groups.cell(sect, b.cell, draw);
+      else if (b.toc) groups.entry(sect, b.toc, draw);
       else sect.add(doc.struct(ROLE[b.role ?? 'p']!, draw));
       break;
     }
@@ -291,7 +309,7 @@ export async function renderTaggedPdf(
   const root = doc.struct('Document');
   doc.addStructure(root);
   const imgs = new Map<number, TaggedImage | null>();
-  const tables = new Tables(doc);
+  const groups = new Groups(doc);
   for (let i = 0; i < pages.length; i++) {
     aborted(o.signal);
     const page = pages[i]!;
@@ -303,7 +321,7 @@ export async function renderTaggedPdf(
     const sect = doc.struct('Sect', { title: page.label });
     root.add(sect);
     const pageH = o.orientation === 'landscape' ? 210 : 297;
-    for (const b of page.blocks) drawBlock(doc, tables, sect, pageH, b, imgs, o.logo);
+    for (const b of page.blocks) drawBlock(doc, groups, sect, pageH, b, imgs, o.logo);
     // Sections fermées ensemble, à la fin : un tableau peut continuer sur la page suivante
     o.onProgress?.(i + 1, pages.length);
     await new Promise((r) => setTimeout(r, 0));
