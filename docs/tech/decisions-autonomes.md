@@ -5332,3 +5332,9 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   principal).
 - Banc `e2e/banc/spa-modules-vivant.cjs` : 8 contrôles verts sur 8 après le correctif du lecteur (main 944926284) ;
   ajouté à la part 1 de la CI.
+
+## 2026-12-28 : la base accepte la hauteur de défilement d'une page capturée
+
+- L'extension 0.4.31 envoie `html_meta.scroll` ; `html_meta_ok` refusait toute clé inconnue, donc l'étape entière. Vu avant toute
+  diffusion. Accepté : `{ x, y }`, deux nombres de 0 à 9 999 999 (le maximum que l'extension écrit), rien d'autre.
+- Garde demandé par le chef : `scripts/build-extension-html-meta.mjs` (voir `ci.md`).
