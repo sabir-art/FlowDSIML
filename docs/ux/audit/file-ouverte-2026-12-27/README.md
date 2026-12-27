@@ -7,6 +7,16 @@ J'ai relu tous les audits et recettes du 24 au 27/12, et les specs. Presque tout
 
 Ce qui reste est court. Je l'ai vérifié dans le code de `claude/dev-mvp` (7d6fa8e0b). Le classement va de ce qui gêne le plus un nouvel utilisateur à ce qui le gêne le moins.
 
+## État au 27/12, 11 h UTC : lots A et B terminés
+
+Tout est validé par l'UX, sur une CI verte :
+- **Lot A** (NB-13, ATT-T, sommaire des PDF) : `7d851dbff`, puis « Étape 1 : » dans le sommaire avec `e5715a758` ;
+- **DEF-01** : `e5715a758` ;
+- **P2-3** « Masquer l'étape » et **P2-2** page Extension : `64b1a467a` ;
+- **AG3-6** corbeille des étapes : `62f1177ae`.
+
+Restent ouverts : SEL-M (sélection multiple, à programmer par le chef) et VC-V (pour l'UX). Le détail ci-dessous est gardé pour mémoire.
+
 ## Lot A — textes et accessibilité (petit, sans risque)
 
 1. **NB-13, « e‑mail » insécable dans le lecteur public, les pages légales et l'aide (P3).**
