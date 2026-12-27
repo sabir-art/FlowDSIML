@@ -130,3 +130,21 @@ Une seule zone `aria-live="polite"`, qui est le compteur de la barre. Pas d'anno
 - Déplacer un bloc à la souris et au clavier, s'il est livré.
 - Annonces : les textes du §6, et aucune annonce en double.
 - axe à 0, en clair et en sombre. Cibles de 24 px au moins, à 1440 et 1280 px de large.
+
+## 9. Ajustements convenus avec le dev (27/12)
+
+Ces quatre points remplacent ce qui est écrit plus haut quand ils s'y opposent.
+
+1. **Place de la case (§2) :**
+   - la case va dans la colonne de 16 px de la poignée et du numéro, en haut, avec une cible de 24 px ;
+   - dessous viennent la poignée au survol, ou le numéro dès qu'une étape est cochée ;
+   - les lignes ne bougent pas, et le titre n'est pas rogné.
+2. **Barre (§4) :** sur deux rangs, sans décaler aucune ligne.
+   - le compteur et ✕ prennent la place de « Étapes 12 » ;
+   - les boutons prennent celle de « Ajouter une étape ».
+3. **Recherche (§7) :** la recherche de l'éditeur ne filtre pas la liste, elle marque les étapes trouvées. Le cas « résultats de la recherche » est retiré : Ctrl + A coche toute la démo.
+4. **Masquer et Afficher :**
+   - « Masquer » n'apparaît que si une étape cochée est visible, et « Afficher » que si une étape cochée est masquée ;
+   - si le bouton utilisé disparaît, le focus passe à l'autre, sinon au compteur.
+
+Le déplacement en bloc (§5.3) est livré dans ce lot, à la souris et au clavier.
