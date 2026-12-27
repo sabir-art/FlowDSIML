@@ -399,6 +399,46 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
     await p.close();
   }
 
+  // Réglages lents à arriver : aucun champ avant la lecture, et la première saisie est gardée
+  {
+    const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+    p.on('pageerror', (e) => errors.push(e.message));
+    const s = seed();
+    seedCenterTables(s);
+    const state = await install(p, s);
+    const avant = structuredClone(state.tables.training_centers[0].draft);
+    const lectures = [];
+    await p.route('**/rest/v1/training_centers?*', async (r) => {
+      if (r.request().method() !== 'GET') return r.fallback();
+      await new Promise((suite) => lectures.push(suite));
+      return r.fallback();
+    });
+    await p.goto(`${APP}/#/center`);
+    await p.brut.waitForSelector('.cfg14[data-skeleton]');
+    ok(
+      (await p.locator('main').getByRole('textbox').count()) === 0 &&
+        (await p.locator('main').getAttribute('aria-busy')) === 'true',
+      'réglages en cours de lecture : squelette, aucun champ à remplir',
+    );
+    lectures.shift()();
+    const couleur = p.locator('#c-brand');
+    await couleur.attendreBrut();
+    await couleur.fill('#1D4ED8');
+    // Les lectures suivantes arrivent après la saisie
+    for (const suite of lectures.splice(0)) suite();
+    const garde = () => state.tables.training_centers[0].draft;
+    await jusqua(() => garde().brand === '#1D4ED8');
+    await p.calme();
+    ok(
+      (await couleur.inputValue()) === '#1D4ED8' &&
+        garde().brand === '#1D4ED8' &&
+        garde().title === avant.title &&
+        JSON.stringify(garde().paths) === JSON.stringify(avant.paths),
+      `saisie dès l’affichage : enregistrée, le reste du brouillon intact (${garde().brand}, ${garde().title})`,
+    );
+    await p.close();
+  }
+
   // L14-08 / L14-09 : réglages
   {
     const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
