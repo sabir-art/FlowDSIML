@@ -212,10 +212,14 @@ function categoryOf(el: Element, pageUrl: string, src: string): LiveScript['cate
 export async function collectLive(opts: {
   source: string | null;
   pageUrl: string;
-  recorded: LiveResponse[];
+  /**
+   * Réponses relevées par l'enregistreur. Une fonction (0.4.28) : elles ne sont relevées qu'au moment de les
+   * ranger, quand l'enregistrement est fait en même temps que la copie fixe (elle attend la fin de la copie).
+   */
+  recorded: LiveResponse[] | (() => Promise<LiveResponse[]>);
   get: LiveFetch;
   /** Adresses lues par la page avant l'enregistreur (performance), relues par le service de fond. */
-  earlier?: string[];
+  earlier?: string[] | (() => string[]);
   /** L23 : adresses des scripts chargés par la page (laterScripts). Absent : `chunks` n'est pas produit. */
   later?: readonly string[];
   /** L20 : cadres écrits dans la source à laisser en place, marqués (id, adresse de leur attribut `src`). */
@@ -377,10 +381,11 @@ export async function collectLive(opts: {
   doc.querySelectorAll('picture source, video, audio').forEach((e) => e.remove());
 
   // Réponses : relevées par l'enregistreur, puis celles lues avant lui (performance), relues en GET
-  const responses = [...opts.recorded];
+  const responses = [...(typeof opts.recorded === 'function' ? await opts.recorded() : opts.recorded)];
+  const earlier = typeof opts.earlier === 'function' ? opts.earlier() : opts.earlier;
   const seen = new Set(responses.map((r) => r.url));
   let rtotal = responses.reduce((n, r) => n + r.body.length, 0);
-  for (const u of opts.earlier ?? []) {
+  for (const u of earlier ?? []) {
     if (seen.has(u) || responses.length >= LIVE_LIMITS.responses) continue;
     seen.add(u);
     const got = await opts.get(u, 'data');

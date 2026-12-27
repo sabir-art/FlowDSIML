@@ -1557,6 +1557,9 @@ jobs:
           # VIDEO-ZOOM-01 §4 : débit adaptatif (base, paliers, morceaux assemblés en un seul WebM lisible), en accéléré
           node e2e/banc/debit-video.cjs | tee /tmp/banc-debit.log
           ! grep '^NOT OK' /tmp/banc-debit.log
+          # 0.4.28 : copie fixe et enregistrement vivant faits en même temps : même contenu que l'un après l'autre
+          node e2e/banc/copie-vivant-ordres.cjs | tee /tmp/banc-ordres.log
+          ! grep '^NOT OK' /tmp/banc-ordres.log
       - name: "L60 lot B : captures du banc envoyées puis ouvertes dans l'app (éditeur, plan du Sandbox, aperçu du lecteur : chaque page à son rang, sous son nom, rendue)"
         if: ${{ !cancelled() && matrix.shard == 1 }}
         env:

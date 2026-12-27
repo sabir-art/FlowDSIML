@@ -5112,3 +5112,25 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   leur texte.
 - **Clavier inchangé** : ces boutons restent hors de la tabulation ; la frise entière garde ses raccourcis, et le panneau, sa liste.
 - **Titres des segments** : toujours cachés aux lecteurs d'écran, le panneau les donne déjà.
+
+## Extension 0.4.28 : copie « Page interactive » plus rapide, sans rien changer à ce qui est gardé (27/12)
+
+- Étude (P2-9) sur trois sites publics, réseau normal : le temps part dans une attente fixe de 0,6 s avant chaque
+  copie, dans le calcul d'un sélecteur par lien (6 s pour 8 440 liens), dans une image parfois servie lentement par
+  le site, et dans l'enregistrement vivant fait après la copie. Deux gains retenus par le chef ; l'attente fixe et un
+  plafond par image sont écartés (risque de copier trop tôt, ou de perdre une image).
+- **Exception de périmètre accordée par le chef : `packages/core/src/htmlOps.ts`**, pour cette seule fonction.
+  `stableSelector(el, memo?)` : avec l'option, les tests d'unicité déjà faits sont gardés le temps d'une série sur
+  un document inchangé. Sans l'option, comportement strictement inchangé. Test unitaire : sélecteurs identiques avec
+  et sans l'option (liens en double, ancres, identifiants et classes instables). L'extension passe l'option pour les
+  liens d'une page copiée.
+- La copie fixe et l'enregistrement vivant partent en même temps. Les réponses du site sont toujours relevées à la
+  fin de la copie fixe. L'ordre d'avant est gardé pour les cadres du même site (L20) et les scripts chargés à la
+  demande (L23), qui dépendent de la copie. Décidé seul : l'adresse et les vidéos de fond de l'enregistrement sont
+  lues au début de la copie (au moment du clonage) et non à sa fin.
+- Banc `e2e/banc/copie-vivant-ordres.cjs` (part 1 de la CI) : 11 pages du banc copiées dans l'ordre d'avant (réglage
+  d'essai `fd.e2e.liveInTurn`) puis dans le nouveau ; copie, document vivant, scripts, modules, réponses et liens
+  identiques octet pour octet.
+- Mesures avant → après (du clic à l'étape comptée, 2 passages) : python.org 1re page 3,3 → 2,6 s, clic 1,8 → 1,6 s ;
+  MDN 1re page 2,4 → 1,95 s, grande page 2,8 → 2,2 s ; Wikipédia grande page (8 440 liens) 11,3 → 8,6 s (un passage à
+  11,4 s : une image servie lentement par le site a retenu la copie, cas non traité).
