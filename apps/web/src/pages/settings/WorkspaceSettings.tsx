@@ -49,6 +49,7 @@ export function WorkspaceSettings() {
   // ERR-01 §1.1 : chiffres de la zone de danger non lus ; jamais « 0 », « Réessayer » à leur place
   const [countsFailed, setCountsFailed] = useState(false);
   const [countsTry, setCountsTry] = useState(0);
+  const [reading, setReading] = useState(false);
   const { busy, error, run } = useAction();
   const editable = can('workspace.settings');
   const soon = <span className="stg-soon">{t('shell.soon')}</span>;
@@ -151,11 +152,28 @@ export function WorkspaceSettings() {
     );
   }
 
+  /**
+   * Les nombres sont relus au clic, avant d'ouvrir la fenêtre : ceux de la page peuvent manquer (pas encore arrivés) ou dater, et
+   * sans eux l'export des leads n'était pas proposé. Lecture en échec : phrase générale, et l'export quand même.
+   */
   async function remove() {
+    setReading(true);
+    const { data, error: unread } = await deleteSummary(ws.id);
+    setReading(false);
+    const fresh = unread ? null : (data as DeleteSummary | null);
+    setCounts(fresh);
+    setCountsFailed(!fresh);
     if (
       !(await ask({
         title: t('workspace.deleteTitle', { name: ws.name }),
-        body: counts ? deleteBody(counts) : t('workspace.deleteHint'),
+        body: fresh ? (
+          deleteBody(fresh)
+        ) : (
+          <>
+            <p>{t('workspace.deleteHint')}</p>
+            <ExportLeadsLink wsId={ws.id} />
+          </>
+        ),
         confirmLabel: t('workspace.deleteForever'),
         danger: true,
         requireText: ws.name,
@@ -477,9 +495,14 @@ export function WorkspaceSettings() {
               </Button>
             )}
           </div>
-          <Button className="stg-btn-danger" onClick={() => void remove()}>
+          <BusyButton
+            className="stg-btn-danger"
+            busy={reading}
+            busyLabel={t('common.loading')}
+            onClick={() => void remove()}
+          >
             {t('workspace.delete')}
-          </Button>
+          </BusyButton>
         </section>
       )}
     </SettingsShell>

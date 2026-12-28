@@ -594,3 +594,12 @@ L'identifiant de version, tiré au hasard, contient parfois ces trois chiffres. 
 **Correctif.** Les nombres sont cherchés comme des valeurs entières. Un contrôle de plus vérifie que la recherche trouve chaque valeur du jeu,
 et ni un identifiant ni une heure. Pour un nouveau test qui cherche une donnée dans un fichier : prendre une valeur qui ne peut pas sortir
 au hasard.
+
+## `administrateur-espace` : « sans lead : pas d’export (Supprimer l’espace efface ses démos…) » (`claude/dev-extension` 090298695, 28/12)
+
+**Cause.** Vrai défaut de l'app, sans lien avec cette branche ni avec le lot « suppression » du 27/12. La fenêtre « Supprimer l'espace »
+prenait les nombres lus à l'ouverture de la page. Un clic avant leur arrivée ouvrait la fenêtre avec la phrase générale, et sans proposer
+d'exporter les leads, même quand l'espace en a. Échec reproduit à l'identique en retenant cette lecture.
+
+**Correctif.** Les nombres sont relus au clic, bouton occupé, et la fenêtre s'ouvre avec eux. Si la lecture échoue, la phrase générale reste,
+et l'export est proposé quand même. Le test retient la réponse, vérifie qu'aucune fenêtre ne s'ouvre avant elle, puis essaie l'échec.
