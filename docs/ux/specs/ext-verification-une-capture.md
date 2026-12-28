@@ -60,3 +60,9 @@ Réponse UX aux propositions du dev extension.
   - les poignées et Maj + flèches réduisent la zone, et « Rétablir la zone agrandie » la remet à sa taille d'origine ;
   - l'image envoyée suit la zone réduite ;
   - lecteur d'écran : la mention est lue avec la ligne de la détection.
+
+**Décision du chef (28/12, 17 h 37) : pas de réduction dans la 0.4.33.**
+- Ni bouton, ni poignées, ni raccourci : la zone agrandie reste telle quelle. La réduction à la main décrite au point 3 est repoussée à une version suivante.
+- Seule la mention « Zone agrandie : la page bougeait pendant la capture. » est affichée.
+- La phrase « Elle couvre l’élément cliqué : réduisez-la si besoin. » n'est pas affichée dans la 0.4.33, puisqu'aucune réduction n'est possible. Elle reviendra avec la réduction à la main.
+- L'auteur garde le décochage de la détection et le tracé d'une zone, comme aujourd'hui.
