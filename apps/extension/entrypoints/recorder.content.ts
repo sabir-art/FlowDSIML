@@ -642,8 +642,11 @@ export default defineContentScript({
     });
     browser.runtime.onMessage.addListener((msg: unknown, _sender: unknown, answer: (r: unknown) => void) => {
       if ((msg as { type?: string })?.type === 'fd:shot-taken') {
+        // Un clic que ce script n'a pas suivi : il se tait. Celui d'une capture terminée est encore dans la page, et sa
+        // réponse arriverait avant celle du script de la capture en cours
         const id = String((msg as { intent?: unknown }).intent ?? '');
-        answer(watches.get(id)?.stop() ?? null);
+        const watch = watches.get(id);
+        if (watch) answer(watch.stop());
         watches.delete(id);
       }
       if ((msg as { type?: string })?.type === 'fd:paused')
