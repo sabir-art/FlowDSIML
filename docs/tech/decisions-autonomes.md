@@ -5392,3 +5392,9 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - Zones suivies de l'appui à l'image (`lib/scanWatch.ts`) : la page peut défiler ou changer pendant la capture. Une zone couvre
   toutes les places de sa donnée ; elle est donc plus grande sur une page en mouvement, et l'auteur peut la réduire à la
   vérification. Page immobile : mêmes zones qu'avant. Sans réponse de la page en 3 s, l'étape n'est pas gardée.
+## 2026-12-28 : fenêtre des formations ouverte depuis le Centre
+
+- `PathsDialog` importe sa feuille : elle n'arrivait qu'avec la page Apprenants, et la fenêtre s'affichait en bas de page, sans
+  mise en forme, quand on ouvrait le Centre directement.
+- Règle suivie : un composant montré par deux pages importe lui-même ses styles. Les autres pages, ouvertes directement ou
+  après toutes les autres, ont les mêmes styles (une trentaine d'adresses comparées).
