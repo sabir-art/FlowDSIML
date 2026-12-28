@@ -42,10 +42,11 @@ async function logoPng(url: string | null) {
   }
 }
 
+/** Rend le nom du fichier téléchargé. */
 export async function downloadCertificate(
   info: Required<Omit<CertificateInfo, 'error'>>,
   logoUrl: string | null,
-) {
+): Promise<string> {
   const pdf = await import('@flowdsiml/exports/pdf-tagged');
   const fonts = await pdf.loadFonts();
   const measure = pdf.measureFor(fonts);
@@ -78,4 +79,5 @@ export async function downloadCertificate(
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  return a.download;
 }

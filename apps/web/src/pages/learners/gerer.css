@@ -12,8 +12,13 @@
 }
 .gm-pane--fo {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  /* 326 px : le champ du nom fait 280 px, le bouton « + » à sa droite */
+  grid-template-columns: 326px minmax(0, 1fr);
   gap: 20px;
+}
+/* Aucune formation : le champ sur toute la largeur, le message dessous */
+.gm-pane--vide {
+  grid-template-columns: minmax(0, 1fr);
 }
 .gm-list {
   display: flex;
@@ -216,10 +221,26 @@
   border-style: dashed;
   grid-template-columns: minmax(0, 1fr) auto;
 }
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .gm-pane--fo,
   .gm-st {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* Module : son nom sur toute la largeur, « Obligatoire » et les boutons dessous */
+  .gm-mods li {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+  }
+  .gm-mods .gm-n {
+    align-self: start;
+  }
+  .gm-mods .gm-name {
+    grid-column: 2 / -1;
+  }
+  .gm-mods .gm-req {
+    grid-column: 2;
+  }
+  .gm-add {
+    flex-direction: column;
   }
 }
 /* L48-G : type de contenu après le nom du module */

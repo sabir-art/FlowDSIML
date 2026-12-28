@@ -317,7 +317,61 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
       pdf.startsWith('%PDF-') && /\/Count 1/.test(pdf) && pdf.includes('/Lang (fr-FR)'),
       'L15-07 : PDF d’une page, en français',
     );
-    ok((await p.locator('.fp-cert-s').textContent()) === '', 'L15-07 : plus de message après la création');
+    // AP-01 : le téléchargement est dit, sous le bouton, et peut être refait
+    const etat = p.locator('.fp-cert-s');
+    await p.waitForSelector('.fp-cert-ok svg');
+    const dit =
+      'Attestation téléchargée : attestation-agenda-partage.pdf. Retrouvez-la dans vos téléchargements.';
+    ok(
+      (await etat.textContent()).replace(/\s/g, ' ') === dit &&
+        (await etat.getAttribute('role')) === 'status',
+      `AP-01 : téléchargement dit dans la zone d’état (« ${await etat.textContent()} »)`,
+    );
+    const encore = p.getByRole('button', { name: 'Télécharger à nouveau' });
+    ok(
+      (await encore.getAttribute('class')).includes('cta--sec') &&
+        (await encore.evaluate((el) => getComputedStyle(el).backgroundColor)) === 'rgba(0, 0, 0, 0)',
+      'AP-01 : « Télécharger à nouveau », en bouton secondaire',
+    );
+    await p.setViewportSize({ width: 390, height: 844 });
+    if (process.env.SHOTS_DIR) await p.screenshot({ path: `${process.env.SHOTS_DIR}/attestation-390.png` });
+    const [dl2] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), encore.click()]);
+    ok(
+      dl2.suggestedFilename() === 'attestation-agenda-partage.pdf' &&
+        (await etat.textContent()).replace(/\s/g, ' ') === dit,
+      'AP-01 : second téléchargement',
+    );
+    reply = { error: 'link_invalid' };
+    await encore.click();
+    await p.waitForSelector('.fp-cert-s.err');
+    ok(
+      /n’a pas pu être délivrée/.test(await etat.textContent()) && (await etat.locator('svg').count()) === 0,
+      'AP-01 : refus ensuite, le message d’erreur est inchangé',
+    );
+    await p.close();
+  }
+
+  // AP-04 : sous 600 px, le texte d'aide de la recherche tient dans le champ
+  for (const [width, texte] of [
+    [360, 'Rechercher une formation'],
+    [390, 'Rechercher une formation'],
+    [640, 'Rechercher une formation, un module, un outil…'],
+  ]) {
+    const { p } = await center('?l=jeton-alex-0001', {}, null, { width, height: 844 });
+    const q = await p.locator('.ctr-search .q').evaluate((el) => {
+      const s = getComputedStyle(el);
+      const g = document.createElement('canvas').getContext('2d');
+      g.font = s.font;
+      return {
+        texte: el.placeholder,
+        tient:
+          g.measureText(el.placeholder).width <=
+          el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight),
+      };
+    });
+    ok(q.texte === texte && (width > 600 || q.tient), `AP-04 : ${width} px, « ${q.texte} » en entier`);
+    if (process.env.SHOTS_DIR)
+      await p.screenshot({ path: `${process.env.SHOTS_DIR}/recherche-${width}.png` });
     await p.close();
   }
 

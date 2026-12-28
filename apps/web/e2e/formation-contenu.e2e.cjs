@@ -92,6 +92,25 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   );
   await page.keyboard.press('Escape');
   ok(!(await placing()), 'Échap : mode « placer un point » quitté');
+  ok(
+    /^Il reste \d+ étapes? sans bulle\.$/.test(
+      (await guide.locator('.grow').textContent()).replace(/\s/g, ' '),
+    ),
+    'Échap : l’aide ne dit plus de cliquer sur l’écran',
+  );
+  // Étape choisie dans la colonne : l'aide dit de cliquer, le clic pose bien une bulle
+  await page.locator('.rail-list .step').nth(2).click();
+  await page.waitForTimeout(300);
+  ok(
+    (await placing()) && (await guide.textContent()).includes('Cliquez sur l’écran'),
+    'étape sans bulle choisie dans la colonne : « Cliquez sur l’écran… », mode « placer un point » actif',
+  );
+  await page.locator('.rail-list .step').nth(0).click();
+  await page.waitForTimeout(300);
+  ok(!(await placing()), 'étape qui a sa bulle : pas de mode « placer un point »');
+  await page.locator('.rail-list .step').nth(1).click();
+  await page.waitForTimeout(300);
+  await page.keyboard.press('Escape');
   const add = page.getByRole('button', { name: 'Ajouter un hotspot' }).first();
   await add.click();
   ok(await placing(), 'n° 8 : « Ajouter un hotspot » active le mode « placer un point »');
