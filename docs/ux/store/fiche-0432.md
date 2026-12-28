@@ -1,8 +1,8 @@
-# Fiche Chrome Web Store : textes pour la version 0.4.31
+# Fiche Chrome Web Store : textes pour la version 0.4.32
 
-27/12/2026 · UX · demandé par le chef. Le propriétaire reçoit directement la 0.4.31 (décision du chef, 27/12). Les versions 0.4.27 à 0.4.30 ne sont pas transmises. Elle contient la 0.4.25, la 0.4.26, le retrait de l'ancien envoi automatique, le correctif du bouton d'envoi, une copie plus rapide des pages interactives, des textes justes sur ce que la page rejouée pourra faire, « Bulle à placer » et la raison d’une page non rejouée. Ces textes remplacent ceux du README §2 (21 novembre). Le chef les relit, puis les reporte dans la fiche.
+27/12/2026, mis à jour le 28/12 pour la 0.4.32 · UX · demandé par le chef. Le propriétaire reçoit directement la 0.4.32 (décision du chef, 28/12), qui reprend toute la 0.4.31 et rend le masquage plus sûr. Les versions 0.4.27 à 0.4.30 ne sont pas transmises. Elle contient la 0.4.25, la 0.4.26, le retrait de l'ancien envoi automatique, le correctif du bouton d'envoi, une copie plus rapide des pages interactives, des textes justes sur ce que la page rejouée pourra faire, « Bulle à placer » et la raison d’une page non rejouée. Ces textes remplacent ceux du README §2 (21 novembre). Le chef les relit, puis les reporte dans la fiche.
 
-Vérifiés sur l'extension 0.4.31, `415a7f6e9` (branche `claude/dev-extension`), validée par l'UX. Elle est sur main en `7940f81a7`, et la partie app de « Bulle à placer » est en ligne en `7f36b7c00`.
+Vérifiés sur l'extension 0.4.31, `415a7f6e9` (branche `claude/dev-extension`), validée par l'UX. Elle est sur main en `7940f81a7`, et la partie app de « Bulle à placer » est en ligne en `7f36b7c00`. La 0.4.32 (`a00daaecd`, validée par l'UX le 28/12, sur main en `36884e099`) ne change ni les textes de la fiche, ni les visuels, ni les permissions.
 
 ## 1. Ce qui change par rapport à la fiche actuelle
 
@@ -48,7 +48,7 @@ Contrôles :
 - pas de superlatif, pas d'emoji, pas de nom de structure réelle ;
 - « Bientôt » est toujours affiché dans le popup pour Mobile et Page entière : les limites restent justes.
 
-## 4. Notes de version 0.4.31 (champ « Nouveautés », si la fiche l'affiche)
+## 4. Notes de version 0.4.32 (champ « Nouveautés », si la fiche l'affiche)
 
 > - Le mode HTML s’appelle maintenant « Page interactive ». Chaque mode dit quand le choisir.
 > - Rien ne part sans votre clic sur « Envoyer » : même sans donnée personnelle repérée, la vérification attend.
@@ -60,6 +60,7 @@ Contrôles :
 > - Pendant la copie d’une page, la barre affiche le temps écoulé et permet d’annuler.
 > - Une étape dont la cible était cachée est marquée « Bulle à placer » : vous placez la bulle dans l’éditeur.
 > - La vérification dit pourquoi une page ne sera pas rejouée.
+> - Masquage plus sûr : les zones suivent la page jusqu’à la prise de l’image, quel que soit le zoom ou l’écran.
 
 ## 5. Pratiques de confidentialité : ce qui change
 
@@ -69,7 +70,7 @@ Contrôles :
 
 ## 6. À valider par le propriétaire avant publication
 
-Ce sont des textes légaux : le propriétaire décide. **La publication de la 0.4.31 sur le Chrome Web Store attend sa validation** (décision du chef, 27/12).
+Ce sont des textes légaux : le propriétaire décide. **La publication de la 0.4.32 sur le Chrome Web Store attend sa validation** (décision du chef, 27/12, reconduite pour la 0.4.32).
 
 ### a) Politique de confidentialité de l'extension
 
