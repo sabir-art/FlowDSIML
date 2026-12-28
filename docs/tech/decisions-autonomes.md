@@ -5426,3 +5426,10 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - Avis « images importées » : il compte les images qui restent à vérifier et part avec la dernière, vérifiée ou publiée.
 - Colonne des étapes : une étape sans icône garde la place de la ligne d'icônes, pour que le nom ne passe pas sous les actions.
 - Apostrophes : tous les textes de `fr.json` passent à « ’ », et un test unitaire le garde. Les attendus des tests suivent.
+
+## 2026-12-28 : Centre sur téléphone, étiquettes et titres de section
+
+- Étiquettes d'une démo : celles qui tiennent en entier, puis « +n » (demande de l'UX). La largeur est mesurée dans la page, et de
+  nouveau quand elle change ou quand la police arrive.
+- Compteur d'une section : 13 px sous 600 px, qu'il soit à côté du titre ou dessous. L'UX le demandait dessous ; une seule taille évite
+  deux rendus dans la même page.

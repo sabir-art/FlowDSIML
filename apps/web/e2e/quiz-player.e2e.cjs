@@ -213,7 +213,7 @@ const manifest = {
   await page.keyboard.press('Enter');
   await page.waitForSelector('.p-quiz-status');
   ok(
-    (await page.locator('.p-quiz-status h3').textContent()) === "Ce n'est pas la bonne réponse.",
+    (await page.locator('.p-quiz-status h3').textContent()) === 'Ce n’est pas la bonne réponse.',
     'correction : réponse fausse',
   );
   ok(
@@ -226,7 +226,7 @@ const manifest = {
   );
   ok(await page.locator('.p-quiz-option input').first().isDisabled(), 'options désactivées après correction');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/f2-correction${sfx}.png` });
-  await page.getByRole('button', { name: "Revoir l'étape 1 du module" }).click();
+  await page.getByRole('button', { name: 'Revoir l’étape 1 du module' }).click();
   await page.waitForSelector('.p-review-bar');
   ok(
     (await page.locator('.p-quiz-wrap').isHidden()) && (await page.locator('.p-stage').count()) === 1,

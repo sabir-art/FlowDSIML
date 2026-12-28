@@ -4,6 +4,7 @@
  * d'accessibilité « non conforme ». Réglages (app) : type de centre, héros, bouton.
  * Données fictives. Usage : SHOTS_DIR=… [THEME=dark] node e2e/demo-center.e2e.cjs
  */
+const { jusqua } = require('./_calme.cjs');
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { seedCenterTables } = require('./center-data.cjs');
@@ -173,7 +174,7 @@ const fixture = (center = {}) => ({
       const r = (s) => f.querySelector(s).getBoundingClientRect();
       return {
         textes: vues.map((x) => x.textContent),
-        points: vues.every((x) => getComputedStyle(x).textOverflow === 'ellipsis'),
+        points: vues.every((x) => x.scrollWidth <= x.clientWidth),
         lignes: new Set(vues.map((x) => Math.round(x.getBoundingClientRect().top))).size,
         place: r('h3').bottom <= r('.tgs').top && r('.tgs').bottom <= r('.meta').top,
         dedans: r('.tgs').right <= f.getBoundingClientRect().right,
@@ -181,16 +182,21 @@ const fixture = (center = {}) => ({
     });
   const tel = await etiquettes(m);
   ok(
-    tel.textes.join('|') === 'Nouveautés|Pilotage et statistiques|+2' &&
-      tel.lignes === 1 &&
-      tel.points &&
-      tel.place &&
-      tel.dedans,
-    `AP-02 : 390 px, deux étiquettes puis « +2 », sur une ligne sous le titre (${JSON.stringify(tel)})`,
+    tel.textes.join('|') === 'Nouveautés|+3' && tel.lignes === 1 && tel.points && tel.place && tel.dedans,
+    `AP-02 : 390 px, les étiquettes entières qui tiennent puis « +3 », sur une ligne sous le titre (${JSON.stringify(tel)})`,
   );
   await m.setViewportSize({ width: 640, height: 844 });
+  await jusqua(async () => !(await etiquettes(m)).textes.some((x) => x.startsWith('+')));
   ok((await etiquettes(m)).textes.length === 4, 'AP-02 : 640 px, toutes les étiquettes, sans « +n »');
+  await m.setViewportSize({ width: 599, height: 844 });
+  await jusqua(async () => (await etiquettes(m)).textes.some((x) => x.startsWith('+')));
+  const large = await etiquettes(m);
+  ok(
+    large.textes.join('|') === 'Nouveautés|Pilotage et statistiques|Direction|+1' && large.lignes === 1,
+    `AP-02 : 599 px, plus de place, plus d’étiquettes entières (${JSON.stringify(large.textes)})`,
+  );
   await m.setViewportSize({ width: 390, height: 844 });
+  await jusqua(async () => (await etiquettes(m)).textes.length === 2);
   if (SHOTS) await m.screenshot({ path: `${SHOTS}/l20-03-demo-center-mobile${sfx}.png`, fullPage: true });
 
   // ===== Réglages =====

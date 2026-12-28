@@ -175,7 +175,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await p3.goto(`${PLAYER}/#/d/0b5c1f0e-0000-4000-8000-0000000000ff`);
   await p3.waitForSelector('.p-sys-card');
   ok(
-    /n'existe pas|does not exist/.test(await p3.textContent('.p-sys-card')),
+    /n’existe pas|does not exist/.test(await p3.textContent('.p-sys-card')),
     'message pour une démo introuvable',
   );
 
