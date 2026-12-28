@@ -5,6 +5,7 @@ import { asFrameMode, frameFor } from '@/lib/frame';
 import { fullHeight } from '@/lib/fullpage';
 import { capturedViewport, toRelRect } from '@/lib/geometry';
 import type { ClickPayload } from '@/lib/messages';
+import type { Detection } from '@/lib/scan';
 import { pending } from '@/lib/pending';
 import { getState, setState } from '@/lib/recordingState';
 import { supabase } from '@/lib/supabase';
@@ -77,6 +78,21 @@ function leaves(tabId: number, url: string): { gone: Promise<never>; stop: () =>
   return { gone, stop: () => browser.tabs.onUpdated.removeListener(on) };
 }
 
+/** Au-delà, la page ne répond plus : l'image est abandonnée. */
+const ZONES_MAX_MS = 3000;
+/**
+ * Zones des données personnelles, demandées à la page juste après l'image : elles couvrent tout ce qui a été affiché depuis
+ * l'appui. Restent dans le navigateur jusqu'à l'écran de vérification. Sans réponse, pas d'image.
+ */
+async function zonesOnPage(tabId: number, intent: string | undefined): Promise<Detection[]> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((r) => (timer = setTimeout(() => r(null), ZONES_MAX_MS)));
+  const asked = browser.tabs.sendMessage(tabId, { type: 'fd:shot-taken', intent }, { frameId: 0 });
+  const got: unknown = await Promise.race([asked.catch(() => null), late]).finally(() => clearTimeout(timer));
+  if (!Array.isArray(got)) throw new Error('PAGE_CHANGED');
+  return got as Detection[];
+}
+
 export async function handleClick(
   msg: ClickPayload,
   windowId: number,
@@ -88,7 +104,7 @@ export async function handleClick(
   const tab = tracked(state, tabId) ?? (tabId === state.tabId ? { id: tabId!, n: 1, title: '' } : null);
   if (!tab) return;
   const asked = Date.now();
-  let shot: { view: string; full: string | null };
+  let shot: { view: string; full: string | null; detections: Detection[] };
   try {
     // L'image doit être celle de la page du clic. Une capture qui a attendu son tour trop longtemps, ou dont
     // l'onglet a changé de page avant ou pendant la prise d'image, est abandonnée : le clic reste « manqué » et la
@@ -97,16 +113,18 @@ export async function handleClick(
       if (Date.now() - asked > STALE_MS || !(await stillOn(tab.id, msg.url))) throw new Error('PAGE_CHANGED');
       const left = leaves(tab.id, msg.url);
       let view: string;
+      let detections: Detection[];
       try {
         // La vérification porte sur l'image de la fenêtre seulement : c'est elle qui fait l'étape
         view = await Promise.race([shootView(tab.id, windowId, state), left.gone]);
+        detections = await Promise.race([zonesOnPage(tab.id, msg.intent), left.gone]);
         if (!(await stillOn(tab.id, msg.url))) throw new Error('PAGE_CHANGED');
       } finally {
         left.stop();
       }
       // Page entière : prise après le relâchement, sur une page longue. Si l'adresse change entre-temps (lien de
       // menu d'une application à page unique), elle manque, et l'étape garde l'image de la fenêtre
-      return { view, full: await shootFull(tab.id, state, msg) };
+      return { view, detections, full: await shootFull(tab.id, state, msg) };
     });
   } catch (e) {
     // Page quittée : pas une erreur à afficher dans le popup, le signalement « étape non capturée » suffit
@@ -120,10 +138,18 @@ export async function handleClick(
     const image = await (await fetch(shot.view)).blob();
     const bitmap = await createImageBitmap(image);
     const { width, height } = bitmap;
-    const thumb = await thumbOf(bitmap).catch(() => '');
-    bitmap.close();
     // Fenêtre réellement capturée : une barre a pu s'ouvrir entre le clic et la capture
     const viewport = capturedViewport(msg.viewport, msg.dpr, { width, height });
+    if (!viewport) {
+      // L'image n'est pas à la taille de la page : étape non capturée, et la barre dit quoi faire
+      bitmap.close();
+      const announced = (await getState()).missed;
+      if (announced && announced.id === msg.intent)
+        await setState({ missed: { ...announced, resized: true } });
+      return;
+    }
+    const thumb = await thumbOf(bitmap).catch(() => '');
+    bitmap.close();
     let full: Awaited<ReturnType<typeof fullCapture>> = undefined;
     if (shot.full && msg.page) full = await fullCapture(shot.full, msg);
     const order = (await getState()).steps;
@@ -146,7 +172,7 @@ export async function handleClick(
       click: msg.click,
       ...(msg.anchorWhy ? { anchorWhy: msg.anchorWhy } : {}),
       targets: msg.targets,
-      zones: msg.detections.flatMap((d) => {
+      zones: shot.detections.flatMap((d) => {
         const rect = toRelRect(d.rect, viewport);
         return rect ? [{ id: crypto.randomUUID(), type: d.type, rect, excerpt: d.excerpt, blur: true }] : [];
       }),

@@ -163,6 +163,9 @@ export const fr = {
   // Même message, sur la barre de la page suivante, quand la page est partie avant la capture
   missedTitle: 'La dernière étape n’a pas été capturée',
   missedSub: 'Refaites le clic.',
+  // L'image prise n'avait pas la taille de la page
+  missedResizedTitle: 'Étape non capturée',
+  missedResizedSub: 'La page a changé de taille. Remettez le zoom à 100 %, puis refaites ce clic.',
   // Extension mise à jour pendant une capture : la barre de la page n'a plus de lien avec elle
   goneTitle: 'La capture s’est arrêtée',
   goneOne:

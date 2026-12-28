@@ -21,8 +21,14 @@ export interface Detection {
 const SKIP = 'script,style,noscript,template,svg,[data-fd-ui],[aria-hidden="true"]';
 const MAX_NODES = 6000;
 
-const visible = (r: DOMRect) =>
-  r.width > 1 && r.height > 1 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+/** Boîte au moins en partie dans la fenêtre. */
+export const visible = (r: PxRect) =>
+  r.width > 1 &&
+  r.height > 1 &&
+  r.top + r.height > 0 &&
+  r.left + r.width > 0 &&
+  r.top < innerHeight &&
+  r.left < innerWidth;
 const px = (r: DOMRect): PxRect => ({ left: r.left, top: r.top, width: r.width, height: r.height });
 const clean = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
 
@@ -135,7 +141,7 @@ function rangeRects(node: Text, start: number, end: number): DOMRect[] {
 }
 
 /** Repérage brut : élément (champ, zone imposée) ou nœud texte avec la plage concernée. */
-type Hit = (
+export type Hit = (
   | { type: PiiType; el: HTMLElement; value: string }
   | { type: PiiType; node: Text; start: number; end: number; value: string }
 ) & {
@@ -160,7 +166,7 @@ function bareColumn(el: Element): string | undefined {
   return cell && row ? `${BARE_COLUMN}${Array.from(row.children).indexOf(cell)}` : undefined;
 }
 
-function walk(root: ParentNode, visibleOnly: boolean, emit: (h: Hit) => void): void {
+export function walk(root: ParentNode, visibleOnly: boolean, emit: (h: Hit) => void): void {
   const heads: HeadRows = new WeakMap();
   const shown = (el: Element) => !visibleOnly || visible(el.getBoundingClientRect());
   // 1) Zones imposées et champs de formulaire
@@ -336,7 +342,7 @@ export function scanNodes(root: ParentNode = document.body): NodeDetection[] {
 }
 
 /** Retire les boîtes contenues dans une autre boîte déjà détectée. */
-function dedupe(list: Detection[]): Detection[] {
+export function dedupe(list: Detection[]): Detection[] {
   const inside = (a: PxRect, b: PxRect) =>
     a.left >= b.left - 1 &&
     a.top >= b.top - 1 &&
