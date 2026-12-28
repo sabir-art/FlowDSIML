@@ -603,3 +603,15 @@ d'exporter les leads, même quand l'espace en a. Échec reproduit à l'identique
 
 **Correctif.** Les nombres sont relus au clic, bouton occupé, et la fenêtre s'ouvre avec eux. Si la lecture échoue, la phrase générale reste,
 et l'export est proposé quand même. Le test retient la réponse, vérifie qu'aucune fenêtre ne s'ouvre avant elle, puis essaie l'échec.
+
+## Réserve des ports : passage en revue de tous les jobs (28/12)
+
+Aucun échec ici : vérification faite après celui de `claude/dev-extension` 5c70135a2. Linux prend les ports des connexions sortantes
+entre 32768 et 60999. Un serveur de test qui écoute sur un port fixe de cette plage peut le trouver pris.
+
+- Jobs de l'app (accessibilité, styles, capture vivante, parts e2e, publication, nuit) : rien à réserver. Leurs serveurs fixes sont sous
+  la plage (5173, 5174, 5175, 5183), les autres prennent un port libre (`listen(0)`).
+- « Migrations SQL + pgTAP » : 54399, le Postgres de `liens_auth.sh`. Réservé en première étape.
+- « Vidéo de 10 min réelles » (`e2e-complet.yml`) : 54400 et 54410 à 54412, sans réserve jusqu'ici. Réservés en première étape.
+
+Règle : un port fixe au-dessus de 32768 se réserve dans la première étape du job, avant toute connexion ; sinon, `listen(0)`.
