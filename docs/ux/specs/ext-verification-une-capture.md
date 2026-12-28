@@ -38,3 +38,25 @@ Décision UX demandée par le chef, pour le même lot.
 - La consigne actuelle sur le décochage (« Décochez une détection seulement si ce n’est pas une donnée réelle… ») passe sous la liste des détections, à côté de « Tout masquer sur cette capture ».
 - Le compteur ne change pas. Le bouton d'envoi ne change pas, et aucune case à cocher n'est ajoutée : la relecture est déjà demandée à la publication.
 - **Recette :** le bandeau tient sur deux lignes au plus à 1280 px, en clair et en sombre. La phrase est lue une fois par le lecteur d'écran, avec le compteur.
+
+## Ajout du 28/12 (soir) : zones agrandies, pour la 0.4.33
+
+Réponse UX aux propositions du dev extension.
+
+1. **Zones qui se touchent ou se chevauchent, même type de donnée :** elles sont réunies en une seule zone, qui couvre tout l'ensemble et n'est jamais plus petite. Une seule ligne dans la liste. Deux types différents (par exemple un e-mail et un nom) restent deux zones et deux lignes, même s'ils se touchent.
+2. **Zone agrandie :** sous la ligne de la détection, en 12 px `text-muted`, avec l'icône `Move` de 14 px :
+   « Zone agrandie : la page bougeait pendant la capture. »
+   Si la zone couvre aussi l'élément cliqué de l'étape, une deuxième phrase s'ajoute sur la même ligne :
+   « Elle couvre l’élément cliqué : réduisez-la si besoin. »
+3. **Réduire une zone agrandie :**
+   - **À la souris :** une fois la zone sélectionnée, des poignées aux quatre coins permettent de la redimensionner, comme pour une zone tracée à la main.
+   - **Au clavier :** zone sélectionnée, Maj + flèches réduit ou agrandit le bord de 4 px, et Maj + Alt + flèches de 16 px. Ces gestes sont annoncés dans l'aide de l'aperçu.
+   - **Pas de bouton « Réduire à la donnée » :** il devinerait la place de la donnée, alors que la page bougeait. C'est justement le cas où la deviner fait courir un risque. La réduction reste un geste de l'auteur, qui regarde l'image.
+   - **Bouton « Rétablir la zone agrandie »** (bouton discret de 32 px, icône `RotateCcw`, dans la ligne de la détection) : il n'apparaît qu'une fois la zone réduite à la main. Il remet la zone à sa taille d'origine.
+   - Une zone réduite garde la mention « Zone agrandie… ». Le texte devient : « Zone réduite à la main : vérifiez que la donnée reste couverte. »
+- **Recette :**
+  - deux zones du même type qui se chevauchent donnent une seule zone et une seule ligne ;
+  - chaque mention s'affiche dans son cas ;
+  - les poignées et Maj + flèches réduisent la zone, et « Rétablir la zone agrandie » la remet à sa taille d'origine ;
+  - l'image envoyée suit la zone réduite ;
+  - lecteur d'écran : la mention est lue avec la ligne de la détection.
