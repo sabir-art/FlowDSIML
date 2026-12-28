@@ -585,3 +585,12 @@ miniatures (spec `ext-verification-une-capture.md`) : la miniature existe mais r
 **Correctif.** Le banc attend la capture affichée dans l'aperçu (`#stage img`), sans délai allongé ; ses relevés des états et du menu
 ne changent pas. La vue elle-même est vérifiée par `verif-une-capture` : avec une capture, pas de colonne, aperçu élargi, rien qui
 déborde à 1440 et 1280 px ; avec trois captures, la colonne est là et rien ne déborde.
+
+## `jeu-de-donnees-publie` : « selon le lien : aucune ligne dans les fichiers publiés (v1.json, latest.json) » (05013a7e4, 28/12)
+
+**Cause.** Coïncidence du test, pas une course ni une fuite. Il cherchait « 932 », une valeur du jeu, n'importe où dans le fichier publié.
+L'identifiant de version, tiré au hasard, contient parfois ces trois chiffres. Échec reproduit à l'identique en forçant un tel identifiant.
+
+**Correctif.** Les nombres sont cherchés comme des valeurs entières. Un contrôle de plus vérifie que la recherche trouve chaque valeur du jeu,
+et ni un identifiant ni une heure. Pour un nouveau test qui cherche une donnée dans un fichier : prendre une valeur qui ne peut pas sortir
+au hasard.

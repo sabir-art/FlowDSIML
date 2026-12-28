@@ -16,7 +16,8 @@ const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
   if (!c) process.exitCode = 1;
 };
-const VALEURS = /Antenne (Nord|Sud)|alice@|bob@|1 248|932/;
+/** Valeurs du jeu. Les nombres sont cherchés seuls : « 932 » peut apparaître au hasard dans un identifiant ou une heure. */
+const VALEURS = /Antenne (?:Nord|Sud)|alice@|bob@|(?<![\w.-])(?:1 248|932)(?![\w-])/;
 
 (async () => {
   const b = await chromium.launch();
@@ -136,6 +137,15 @@ const VALEURS = /Antenne (Nord|Sud)|alice@|bob@|1 248|932/;
     const vu = await lit(adresse);
     ok(vu === attendu, `lecteur, ${nom} : « ${vu} »`);
   };
+
+  // La recherche trouve chaque valeur du jeu, seule ou dans une page, et rien d'autre
+  ok(
+    jeu.rows.flat().every((v) => VALEURS.test(JSON.stringify({ v })) && VALEURS.test(`<b>${v}</b>`)) &&
+      !VALEURS.test(
+        '{"versionId":"932b334a-6932-4932-8932-0c96bf724932","publishedAt":"2026-12-28T18:24:16.932Z"}',
+      ),
+    'recherche : chaque valeur du jeu est trouvée, pas un identifiant ni une heure',
+  );
 
   // ===== Selon le lien =====
   await publie();

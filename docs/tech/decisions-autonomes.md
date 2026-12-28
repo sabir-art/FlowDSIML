@@ -5450,6 +5450,7 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - Feuilles de style : `review/une-capture.css` et `review/zones-agrandies.css` (cadre.css dépassait 600 lignes).
 - Tests : `e2e/verif-une-capture.e2e.cjs` et `e2e/verif-zones-agrandies.e2e.cjs`, part 2 de la CI.
 
+
 ### 0.4.34 : une image lente ne retient plus la copie d'une page (P1-2, 28/12)
 
 - Cause mesurée le 27/12 : une image que le serveur tarde à servir était attendue 15 s dans la page, puis redemandée
