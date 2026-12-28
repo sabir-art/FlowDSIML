@@ -181,7 +181,7 @@ function controle(quoi, n) {
 
   const mp4 = await exporte(/Vidéo MP4/, 'Exporter en MP4', '.mp4', async () => {
     await p.getByRole('switch', { name: 'Écran de titre' }).click();
-    await pick(x.getByLabel("Format de l'image"), 'orig720');
+    await pick(x.getByLabel('Format de l’image'), 'orig720');
   });
   controle('MP4, première image', couleurs(mp4, 'export.mp4'));
 

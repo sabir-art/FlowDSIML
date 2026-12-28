@@ -5410,3 +5410,9 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   (« En cours », « Mot de passe », « Expiré ») passe du badge de la vignette au texte ; un module expiré n'a pas de chevron.
 - Démos du Catalogue : leurs étiquettes restent affichées sous la ligne de détails.
 - Purge : un test vérifie que tout bucket de l'app est dans la liste de la purge, pour qu'un bucket ajouté plus tard ne s'oublie pas.
+
+## 2026-12-28 : petits défauts vus par un nouvel utilisateur (D5 à D9)
+
+- Avis « images importées » : il compte les images qui restent à vérifier et part avec la dernière, vérifiée ou publiée.
+- Colonne des étapes : une étape sans icône garde la place de la ligne d'icônes, pour que le nom ne passe pas sous les actions.
+- Apostrophes : tous les textes de `fr.json` passent à « ’ », et un test unitaire le garde. Les attendus des tests suivent.

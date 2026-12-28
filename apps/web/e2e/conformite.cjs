@@ -1081,7 +1081,7 @@ async function pdfDesk(b, kind) {
     await p.getByRole('radio', { name: 'Deux étapes par page' }).click();
     shots.push([pdfPages(await grab(), [2])[0], 'Deux étapes par page']);
     await p.getByRole('radio', { name: 'Une étape par page' }).click();
-    await p.getByRole('switch', { name: /Captures d'écran/ }).click();
+    await p.getByRole('switch', { name: /Captures d’écran/ }).click();
     shots.push([pdfPages(await grab(), [2])[0], 'Sans captures']);
     await p.close();
   } else {
