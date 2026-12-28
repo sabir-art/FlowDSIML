@@ -229,6 +229,12 @@ const errors = [];
       'publiée : l’image est marquée vérifiée',
     );
     if (images[1]) ok(!etape(images[1]).verifiedAt, 'étape masquée : pas publiée, pas marquée');
+    // La publication finit par l'ouverture de la fenêtre Partager : recharger avant la rouvrirait par-dessus l'éditeur
+    const partager = p.locator('dialog.shd-dialog[open]');
+    await partager.waitFor();
+    ok(true, 'publiée : la fenêtre Partager s’ouvre');
+    await p.keyboard.press('Escape');
+    await partager.waitFor({ state: 'detached' });
     await p.goto(`${APP}/#/demos/${DEMO}/edit`);
     await p.reload();
     await p.waitForSelector('.canvas-frame img');
