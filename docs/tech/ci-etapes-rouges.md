@@ -574,3 +574,12 @@ page n'est pas chargée, l'attribut `hidden` ne masque pas encore l'alerte : le 
 attend les styles. Reproduit en retardant cette feuille.
 
 **Correctif.** Le test lit l'attribut `hidden`, que la page retire quand Chrome a refusé, et non plus le rendu.
+
+## `jeu-de-donnees-publie` : « selon le lien : aucune ligne dans les fichiers publiés (v1.json, latest.json) » (05013a7e4, 28/12)
+
+**Cause.** Coïncidence du test, pas une course ni une fuite. Il cherchait « 932 », une valeur du jeu, n'importe où dans le fichier publié.
+L'identifiant de version, tiré au hasard, contient parfois ces trois chiffres. Échec reproduit à l'identique en forçant un tel identifiant.
+
+**Correctif.** Les nombres sont cherchés comme des valeurs entières. Un contrôle de plus vérifie que la recherche trouve chaque valeur du jeu,
+et ni un identifiant ni une heure. Pour un nouveau test qui cherche une donnée dans un fichier : prendre une valeur qui ne peut pas sortir
+au hasard.
