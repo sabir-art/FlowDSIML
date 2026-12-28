@@ -378,13 +378,43 @@ const WS = '11111111-1111-1111-1111-111111111111';
   ok(/data-fd-blurred/.test(p2) && /blur\(6px\)/.test(p2), 'données floutées');
   ok(/rgb\(163, 25, 91\)/i.test(p2), 'feuille de style externe intégrée');
   ok(/<img[^>]+src="data:image\/webp/.test(p2), 'image intégrée en WebP');
-  // Ressources refusées : rien n'est rapporté dans la capture, l'image perd son adresse
+  // Ressources refusées : rien n'est rapporté dans la capture, l'image perd son adresse. Depuis la 0.4.34, elle
+  // garde sa place sous la forme d'une zone neutre : un pixel transparent fixe (jamais l'adresse, jamais un octet de
+  // la ressource), marqué data-fd-missing
+  const PIXEL = 'src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"';
+  // Aucun attribut ne garde l'adresse ni un morceau de la ressource : src, srcset, sizes, data-*, style
+  const ADRESSE =
+    /https?:|localhost|127\.0\.0\.1|trop-lourde|pas-une-image|autre-hote|img\.png|srcset=|sizes=|url\((?!\))/;
+  const neutre = (t) =>
+    !!t &&
+    t.split('src="').length === 2 &&
+    t.includes(PIXEL) &&
+    /data-fd-missing="image"/.test(t) &&
+    !ADRESSE.test(t.replace(PIXEL, ''));
   const tag = (id) => (new RegExp(`<img[^>]*id="${id}"[^>]*>`).exec(p2) || [''])[0];
-  ok((p2.match(/src="data:image\//g) || []).length === 1, 'une seule image intégrée (celle de la page)');
-  ok(tag('r-hote') && !/src=/.test(tag('r-hote')), 'ressource d’un autre hôte interne : non récupérée');
-  ok(tag('r-type') && !/src=/.test(tag('r-type')), 'adresse d’image qui rend une page : non rapportée');
+  ok(
+    (p2.match(/src="data:image\//g) || []).length - (p2.split(PIXEL).length - 1) === 1,
+    'une seule image intégrée (celle de la page) ; les autres ne portent que le pixel neutre',
+  );
+  ok(
+    neutre(tag('r-hote')),
+    `ressource d’un autre hôte interne : non récupérée (${tag('r-hote').slice(0, 60)})`,
+  );
+  ok(neutre(tag('r-type')), 'adresse d’image qui rend une page : non rapportée');
   ok(!/Contenu réservé fictif/.test(p2), 'le contenu de cette page n’est pas dans la capture');
-  ok(tag('r-poids') && !/src=/.test(tag('r-poids')), 'ressource de plus de 3 Mo : non rapportée');
+  ok(neutre(tag('r-poids')), 'ressource de plus de 3 Mo : non rapportée');
+  const partout = tag('r-partout');
+  ok(
+    neutre(partout) &&
+      /data-role="logo"/.test(partout) &&
+      /alt="Logo"/.test(partout) &&
+      /width:\s*40px/.test(partout),
+    `image refusée dont l’adresse était aussi dans srcset, sizes, data-* et style : il n’en reste rien, sa place et son texte sont gardés (${partout})`,
+  );
+  ok(
+    !/<source/i.test(p2) && !/trop-lourde|pas-une-image|autre-hote/.test(p2),
+    'nulle part dans la copie : ni <source>, ni l’adresse d’une ressource refusée',
+  );
   ok(!/<link/i.test(p2), 'aucun chargement externe');
   ok(
     pages[1].links.some((l) => l.sel === '#menu > a:nth-of-type(1)' && /\/page$/.test(l.href)),

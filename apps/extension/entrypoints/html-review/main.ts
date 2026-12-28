@@ -30,6 +30,7 @@ import {
   Shield,
   Table,
   Files,
+  ImageOff,
   Info,
   LoaderCircle,
   PanelTop,
@@ -1062,6 +1063,15 @@ function renderLiveMasked() {
   if (b) image.replaceChildren(icon(Info), plural(s.liveBlurred_one, s.liveBlurred_other, b));
 }
 
+/** 0.4.34 : images qui n'ont pas pu être copiées ; information, rien de bloquant. */
+function renderImagesMissing() {
+  const line = document.getElementById('images-missing');
+  if (!line) return;
+  const n = active().reduce((sum, p) => sum + (p.tooBig ? 0 : (p.missingImages ?? 0)), 0);
+  line.hidden = !n;
+  if (n) line.replaceChildren(icon(ImageOff), plural(s.imagesMissing_one, s.imagesMissing_other, n));
+}
+
 /** 0.4.31 : pages dont la version rejouée a été abandonnée pour son poids ; elles partent en copie fixe. */
 function renderLiveHeavy() {
   const line = document.getElementById('live-heavy');
@@ -1123,6 +1133,7 @@ function renderAll() {
     kids.push(h('p', { class: 'mu tech-note', id: 'tech-note' }), toggle, box);
   }
   kids.push(
+    h('p', { class: 'mu info-line', id: 'images-missing', hidden: '' }),
     h('p', { class: 'mu info-line', id: 'live-heavy', hidden: '' }),
     h('p', { class: 'mu info-line', id: 'live-masked', hidden: '' }),
     h('p', { class: 'mu info-line', id: 'live-blurred', hidden: '' }),
@@ -1131,6 +1142,7 @@ function renderAll() {
   $('groups').replaceChildren(...kids);
   renderTechNote();
   renderCodeLeft();
+  renderImagesMissing();
   renderLiveHeavy();
   renderLiveMasked();
   renderAnchorNote();

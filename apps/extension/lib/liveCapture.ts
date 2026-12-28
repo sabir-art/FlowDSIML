@@ -8,6 +8,7 @@
  *    réponses, avec les mêmes valeurs neutres que la copie inerte (sauf celles que l'auteur a gardées).
  * Rien n'est envoyé ici : l'enregistrement brut reste dans l'extension jusqu'à « Envoyer ».
  */
+import { MISSING_CSS, markMissing } from './missingImage';
 import { classifyRemoved, labelType, matchText, neutralText, plausibleValue } from '@flowdsiml/core';
 
 import { collectChunks, type LiveChunk } from './liveChunks';
@@ -400,13 +401,23 @@ export async function collectLive(opts: {
   for (const el of [...doc.querySelectorAll<HTMLElement>('[style*="url("]')])
     el.setAttribute('style', await inlineUrls(el.getAttribute('style') ?? '', base, opts.get, opts.used));
   // Images intégrées ; médias et sources multiples retirés (la CSP n'admet que data:)
+  let lostImage = false;
   for (const img of [...doc.querySelectorAll('img[src]')]) {
     const src = absUrl(img.getAttribute('src') ?? '', base);
     const data = /^https?:/.test(src) ? await opts.get(src, 'image') : null;
     if (data) img.setAttribute('src', data);
-    else img.removeAttribute('src');
+    else {
+      // 0.4.34 : image non copiée, zone neutre à sa place (comme dans la copie fixe)
+      markMissing(img);
+      lostImage = true;
+    }
     img.removeAttribute('srcset');
     img.removeAttribute('loading');
+  }
+  if (lostImage) {
+    const rule = doc.createElement('style');
+    rule.textContent = MISSING_CSS;
+    (doc.head ?? doc.documentElement).appendChild(rule);
   }
   doc.querySelectorAll('picture source, video, audio').forEach((e) => e.remove());
 

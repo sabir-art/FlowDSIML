@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { ASSET_MAX_BYTES, assetDecision, assetTooLong, assetTypeAllowed, isPrivateHost } from './assetPolicy';
+import {
+  ASSET_MAX_BYTES,
+  assetDecision,
+  assetTooLong,
+  assetTypeAllowed,
+  isPrivateHost,
+  ASSET_TIMEOUT_MS,
+  SLOW_ASSET_TIMEOUT_MS,
+  assetTimeout,
+} from './assetPolicy';
 
 const PAGE = 'https://app.exemple.test/fiches/12';
 
@@ -102,5 +111,14 @@ describe('ressources d’une capture HTML', () => {
     expect(assetTooLong(String(ASSET_MAX_BYTES + 1))).toBe(true);
     expect(assetTooLong(String(ASSET_MAX_BYTES))).toBe(false);
     expect(assetTooLong(null)).toBe(false);
+  });
+});
+
+describe('délai d’attente d’une ressource (0.4.34)', () => {
+  it('image et police : quelques secondes ; style, code et données : délai long', () => {
+    expect(assetTimeout('image')).toBe(SLOW_ASSET_TIMEOUT_MS);
+    expect(assetTimeout('font')).toBe(SLOW_ASSET_TIMEOUT_MS);
+    expect(SLOW_ASSET_TIMEOUT_MS).toBeLessThanOrEqual(6000);
+    for (const k of ['css', 'js', 'data'] as const) expect(assetTimeout(k)).toBe(ASSET_TIMEOUT_MS);
   });
 });

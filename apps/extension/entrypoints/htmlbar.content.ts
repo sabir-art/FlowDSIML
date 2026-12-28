@@ -13,7 +13,7 @@ import { defaultHotspotTitle, hotspotRect, type TypedKind } from '@/lib/geometry
 import { clickKind } from '@/lib/labelText';
 import { clickedLabel, fieldName, textField, typedInfo } from '@/lib/typedField';
 import { captureHtml, documentUrl, pageSource } from '@/lib/htmlCapture';
-import { fetchAsset } from '@/lib/assetFetch';
+import { fetchAssetTimed } from '@/lib/assetFetch';
 import type { AssetKind } from '@/lib/assetPolicy';
 import { collectLive, earlierReads, loadedCode, listenLive, usedResources } from '@/lib/liveCapture';
 import { laterScripts } from '@/lib/liveChunks';
@@ -404,10 +404,15 @@ export default defineContentScript({
           const key = `${kind} ${url}`;
           let got = read.get(key);
           if (!got) {
-            got = (async () =>
-              (kind === 'image' || kind === 'font' ? await fetchAsset(url, kind, location.href) : null) ??
-              (await send<string>({ type: 'fd:fetch-asset', url, kind })) ??
-              null)();
+            got = (async () => {
+              const own =
+                kind === 'image' || kind === 'font' ? await fetchAssetTimed(url, kind, location.href) : null;
+              if (own?.data) return own.data;
+              // 0.4.34 (P1-2) : serveur trop lent pour cette image ou cette police. Le service de fond attendrait
+              // autant : la copie continue sans elle, au lieu de doubler l'attente
+              if (own?.slow) return null;
+              return (await send<string>({ type: 'fd:fetch-asset', url, kind })) ?? null;
+            })();
             read.set(key, got);
           }
           return got;

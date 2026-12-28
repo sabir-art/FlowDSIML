@@ -5449,3 +5449,30 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   qui annonce ces gestes est de moi ; une zone ne descend pas sous 8 points de côté.
 - Feuilles de style : `review/une-capture.css` et `review/zones-agrandies.css` (cadre.css dépassait 600 lignes).
 - Tests : `e2e/verif-une-capture.e2e.cjs` et `e2e/verif-zones-agrandies.e2e.cjs`, part 2 de la CI.
+
+
+### 0.4.34 : une image lente ne retient plus la copie d'une page (P1-2, 28/12)
+
+- Cause mesurée le 27/12 : une image que le serveur tarde à servir était attendue 15 s dans la page, puis redemandée
+  par le service de fond, qui attendait autant (27 s en tout).
+- Attente d'une image ou d'une police plafonnée à 6 s (`SLOW_ASSET_TIMEOUT_MS`) ; feuilles de style, code et données
+  gardent 15 s, sans eux la copie serait fausse. Une ressource trop lente n'est plus redemandée par le service de
+  fond : la copie continue sans elle (l'image garde sa place, vide). Le relais reste pour un refus du site.
+- 6 s et non 5 : une image que la page charge encore est relue juste après (2 fois son temps de réponse) ; à 5 s,
+  une image servie en 2,5 s était perdue.
+- Test `e2e/html-image-lente.e2e.cjs` (part 3) : image retenue 40 s, page copiée en 6,7 s, copie entière.
+- `e2e/html-attente-longue.e2e.cjs` : il fabriquait une copie longue avec une image retenue 12 s, qui ne retient
+  plus la copie que 6 s. Décision du chef : la copie longue est maintenant fabriquée avec une feuille de style d'un
+  autre site retenue 12 s (elle garde son attente de 15 s). Seuils d'essai d'origine gardés (8 s, 2,5 s), mêmes 8
+  contrôles.
+- Demandes de l'UX (28/12) faites dans ce lot : une image non copiée garde sa place et devient une zone neutre
+  (pixel transparent, `data-fd-missing="image"`, texte de remplacement et taille gardés, règle de style ajoutée),
+  dans la copie fixe comme dans la page rejouée (`lib/missingImage.ts`) ; la vérification le dit à l'auteur, sans
+  bloquer (`#images-missing`). Cela vaut pour toute image non copiée, pas seulement les lentes (refus, trop lourde).
+- `e2e/html.e2e.cjs` : quatre contrôles de sécurité disaient « l'image refusée n'a plus d'adresse ». Décision du
+  chef (28/12) : la nouvelle forme est gardée, même exigence sous une autre forme, pour éviter l'icône d'image
+  cassée. Trois conditions, vérifiées par le test : (1) le pixel est une constante unique, comparée à l'octet près ;
+  (2) pour une image refusée, aucun attribut ne garde l'adresse ni un morceau de la ressource (`src`, `srcset`,
+  `sizes`, `data-*`, `style`, `<source>` d'un `<picture>`) ; (3) « une seule image intégrée » compte les vraies
+  images. Pour (2), `markMissing` retire aussi `srcset`, `sizes` et les attributs `data-*` porteurs d'une adresse
+  (ils restaient dans la copie avant ce lot) ; cas ajouté à la page du faux serveur (`r-partout`).

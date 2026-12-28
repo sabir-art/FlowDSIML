@@ -1483,6 +1483,11 @@ jobs:
         # numéro de sa part ; l'installation et la construction des tests tournent dans les trois.
         shard: [1, 2, 3]
     steps:
+      # Ces ports sont dans la plage où le système prend ceux des connexions sortantes : sans réserve, il peut en donner un à
+      # un navigateur ou à un test, et le serveur ne démarre plus (EADDRINUSE, docs/tech/ci-etapes-rouges.md). Première
+      # étape du job : une connexion ouverte avant la réserve (installation, téléchargement du navigateur) garde son port
+      - name: Ports des faux serveurs réservés (54400, 54410 à 54412)
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54400,54410,54411,54412
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         id: depot
         timeout-minutes: 2
@@ -1509,10 +1514,6 @@ jobs:
           set -o pipefail
           cd apps/extension && pnpm build && node e2e/manifeste.cjs | tee /tmp/manifeste.log
           ! grep '^NOT OK' /tmp/manifeste.log
-      # Ces ports sont dans la plage où le système prend ceux des connexions sortantes : sans réserve, il peut en donner un à
-      # un navigateur ou à un test, et le serveur ne démarre plus (EADDRINUSE, docs/tech/ci-etapes-rouges.md)
-      - name: Ports des faux serveurs réservés (54400, 54410 à 54412)
-        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54400,54410,54411,54412
       - name: Extension construite pour les tests et faux Supabase
         env:
           WXT_E2E: '1'
@@ -2174,6 +2175,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-defilement-page.e2e.cjs | tee /tmp/e2e-ext-defilement-page.log
           ! grep '^NOT OK' /tmp/e2e-ext-defilement-page.log
+      - name: '0.4.34 : une image lente ne retient plus la copie d’une page (attente plafonnée, copie entière sans elle)'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-image-lente.e2e.cjs | tee /tmp/e2e-ext-image-lente.log
+          ! grep '^NOT OK' /tmp/e2e-ext-image-lente.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
