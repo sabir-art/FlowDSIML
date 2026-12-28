@@ -824,12 +824,22 @@ function CardTags({ tags, q }: { tags: CenterDemo['tags']; q: string }) {
   });
   const shown = narrow && fit !== null ? fit : tags.length;
   const rest = tags.length - shown;
+  /** Étiquettes comptées dans « +n » : au survol, et pour un lecteur d'écran. */
+  const hidden = tags
+    .slice(shown)
+    .map((x) => x.name)
+    .join(', ');
   return (
     <span class="tgs" ref={box}>
       {tags.slice(0, shown).map((x) => (
         <Tag key={x.name} name={x.name} color={x.color} q={q} />
       ))}
-      {narrow && (rest > 0 || fit === null) && <span class="tg fc-plus">+{rest || tags.length}</span>}
+      {narrow && (rest > 0 || fit === null) && (
+        <span class="tg fc-plus" title={hidden}>
+          <span aria-hidden="true">+{rest || tags.length}</span>
+          <span class="sr-only">{hidden}</span>
+        </span>
+      )}
     </span>
   );
 }
