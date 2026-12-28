@@ -9,6 +9,7 @@ export * from './brand';
 export * from './glossary';
 export * from './videoTimeline';
 export * from './videoFile';
+export { compactWebm } from './webmCompact';
 export * from './htmlOps';
 export * from './htmlBake';
 export * from './htmlSanitize';
