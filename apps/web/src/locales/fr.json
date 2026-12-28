@@ -305,6 +305,7 @@
     "deleteConfirm": "Supprimer mon compte",
     "reconnect": "Me reconnecter",
     "errReauth": "Pour votre sécurité, reconnectez-vous avant de supprimer votre compte.",
+    "errReauthLate": "La fenêtre est restée ouverte trop longtemps : rien n’a été supprimé. Reconnectez-vous, puis confirmez de nouveau.",
     "errEmail": "L’adresse ne correspond pas à votre compte.",
     "errPassword": "Mot de passe incorrect.",
     "deletedNotice": "Votre compte a été supprimé.",
