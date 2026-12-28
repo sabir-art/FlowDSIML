@@ -545,6 +545,9 @@ encore, elle affiche maintenant qui tient le port.
 Revu le 28/12 (`claude/dev-extension` 5c70135a2, part 1) : `EADDRINUSE` sur 54400, alors que la réserve venait d'être posée. Elle
 était posée après l'installation et le téléchargement du navigateur ; une connexion sortante ouverte avant garde son port. La réserve
 est maintenant la première étape du job de l'extension.
+C'est l'explication cohérente avec le journal, pas une preuve : l'étape ne disait pas qui tenait le port. Si le faux Supabase ne démarre
+pas, elle affiche maintenant les connexions sur 54400 (`ss`). Le banc `popup-captures` écoutait sur un port fixe non réservé (54477) :
+il prend un port libre.
 
 ## « Catalogue de démos du centre (demo-center) » : à 599 px, « +2 » au lieu de « +1 » (`claude/dev-mvp` eb9d1d66e, 28/12)
 
