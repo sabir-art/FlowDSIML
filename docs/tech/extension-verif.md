@@ -35,6 +35,8 @@ Store. Vous pouvez alors désactiver « Mode développeur ».
   gardée et la barre dit quoi faire : « Étape non capturée. La page a changé de taille. Remettez le zoom à 100 %, puis refaites
   ce clic. »
 
+- **Page qui défile ou bouge pendant une capture : zones plus grandes.** Vous pouvez les réduire à la vérification.
+
 Rien de nouveau à vérifier à la main.
 
 ## Nouveau depuis la 0.4.25

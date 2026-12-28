@@ -5389,3 +5389,6 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   gardée : l'attendu du test unitaire change, il est plus strict.
 - Seul, mon choix : 4 points d'écart admis sur la largeur, car Chrome arrondit la fenêtre quand la densité n'est pas entière.
 - `e2e/mesure-image.e2e.cjs`, part 2 de la CI, sur la construction sans outil de débogage.
+- Zones suivies de l'appui à l'image (`lib/scanWatch.ts`) : la page peut défiler ou changer pendant la capture. Une zone couvre
+  toutes les places de sa donnée ; elle est donc plus grande sur une page en mouvement, et l'auteur peut la réduire à la
+  vérification. Page immobile : mêmes zones qu'avant. Sans réponse de la page en 3 s, l'étape n'est pas gardée.

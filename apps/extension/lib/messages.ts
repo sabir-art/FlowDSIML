@@ -2,7 +2,6 @@ import type { AnchorWhy } from './anchor';
 import type { SitePage } from './linkedPages';
 import type { Series } from './linkedSeries';
 import type { ClickKind, PxRect, RelRect, TypedKind, Viewport } from './geometry';
-import type { Detection } from './scan';
 import type { HtmlCapture } from './htmlCapture';
 import type { PageBox } from './fullpage';
 import type { PiiType } from './pii';
@@ -25,11 +24,6 @@ export interface ClickPayload {
   dpr: number;
   url: string;
   title: string;
-  /**
-   * Données personnelles possibles et zones imposées (mot de passe, carte, data-fd-blur), trouvées
-   * dans la page. Restent dans le navigateur jusqu'à l'écran de vérification.
-   */
-  detections: Detection[];
   /** L25-01 : taille du document et défilement au moment du clic (capture pleine page). */
   page?: PageBox;
   /** L25-01 : repérages sur tout le document (pixels CSS du document), pour la capture pleine page. */

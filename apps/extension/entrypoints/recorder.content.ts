@@ -24,7 +24,8 @@ import { clickedLabel } from '@/lib/typedField';
 import { cssSelector } from '@/lib/selector';
 import type { ClickPayload } from '@/lib/messages';
 import { sameAddress, shortAddress } from '@/lib/pageAddress';
-import { scanFullPage, scanPage } from '@/lib/scan';
+import { scanFullPage } from '@/lib/scan';
+import { watchPage } from '@/lib/scanWatch';
 import { barCount, guideChip, lang, strings, tabChip } from '@/lib/i18n';
 import { elementCrop, type FrameMode } from '@/lib/frame';
 import { collectTargets } from '@/lib/targets';
@@ -520,6 +521,8 @@ export default defineContentScript({
     }
     document.addEventListener('pointermove', onPointerMove, true);
 
+    /** Données suivies de l'appui jusqu'à l'image, par clic. */
+    const watches = new Map<string, ReturnType<typeof watchPage>>();
     let last = 0;
     let lastAt = { x: -99, y: -99 };
     /** `inFrame` : l'appui vient d'un cadre du même site (positions à décaler de la place du cadre). */
@@ -544,6 +547,8 @@ export default defineContentScript({
       };
       // Annoncé tout de suite : si la page part avant la capture, l'étape ne se perd pas en silence
       const intent = crypto.randomUUID();
+      // Données personnelles et zones imposées, suivies jusqu'à l'image : le service les demande (fd:shot-taken)
+      watches.set(intent, watchPage());
       void browser.runtime
         .sendMessage({ type: 'fd:click-intent', id: intent, url: location.href })
         .catch(() => undefined);
@@ -567,7 +572,6 @@ export default defineContentScript({
         dpr: devicePixelRatio,
         url: location.href,
         title: document.title,
-        detections: scanPage(),
         // AGENT-01 : autres éléments visibles, que l'agent pourra désigner
         targets: collectTargets(),
         // L25-01 : page entière (animation de défilement dans l'éditeur)
@@ -610,6 +614,9 @@ export default defineContentScript({
         })
         .catch(() => undefined)
         .finally(() => {
+          // Image abandonnée : le suivi s'arrête aussi
+          watches.get(intent)?.stop();
+          watches.delete(intent);
           host.style.visibility = 'visible';
           // La capture est gardée de façon asynchrone : relecture un peu après
           setTimeout(() => void refresh(), 600);
@@ -633,7 +640,12 @@ export default defineContentScript({
         });
       },
     });
-    browser.runtime.onMessage.addListener((msg: unknown) => {
+    browser.runtime.onMessage.addListener((msg: unknown, _sender: unknown, answer: (r: unknown) => void) => {
+      if ((msg as { type?: string })?.type === 'fd:shot-taken') {
+        const id = String((msg as { intent?: unknown }).intent ?? '');
+        answer(watches.get(id)?.stop() ?? null);
+        watches.delete(id);
+      }
       if ((msg as { type?: string })?.type === 'fd:paused')
         ui.setPaused(!!(msg as { paused?: boolean }).paused);
       if ((msg as { type?: string })?.type === 'fd:draft') {
