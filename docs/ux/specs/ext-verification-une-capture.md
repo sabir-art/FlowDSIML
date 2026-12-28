@@ -27,3 +27,14 @@ L'écran « Vérifier les données avant l’envoi » a trois colonnes : les min
 - Avec 3 captures : même écran qu'aujourd'hui.
 - Clavier : l'ordre de tabulation va du bandeau à l'aperçu, puis à la liste, puis à « Masquer et envoyer ». Aucun arrêt sur une colonne absente.
 - Aucune nouvelle permission. Aucun texte nouveau, en dehors de la ligne de titre de l'aperçu.
+
+## Ajout du 28/12 : rappel de relire l'image
+
+Décision UX demandée par le chef, pour le même lot.
+
+- **Constat :** le compteur « 4 détections · 4 seront masquées » parle de la liste. Il ne dit rien de l'image. Un auteur peut croire que tout est couvert sans regarder la capture.
+- **Attendu :** dans le bandeau, la phrase après le compteur devient :
+  « Regardez aussi l’image : chaque cadre doit couvrir sa donnée. Glissez sur la capture pour masquer ce qui reste visible. »
+- La consigne actuelle sur le décochage (« Décochez une détection seulement si ce n’est pas une donnée réelle… ») passe sous la liste des détections, à côté de « Tout masquer sur cette capture ».
+- Le compteur ne change pas. Le bouton d'envoi ne change pas, et aucune case à cocher n'est ajoutée : la relecture est déjà demandée à la publication.
+- **Recette :** le bandeau tient sur deux lignes au plus à 1280 px, en clair et en sombre. La phrase est lue une fois par le lecteur d'écran, avec le compteur.
