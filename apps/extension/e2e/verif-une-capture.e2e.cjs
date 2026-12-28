@@ -123,6 +123,25 @@ async function verifier(clics) {
       };
     });
   const avant = await lire();
+  // Rien ne déborde, à 1440 puis à 1280 px de large : ni la page, ni l'aperçu hors de sa colonne
+  const deborde = [];
+  for (const largeur of [1440, 1280]) {
+    await review.setViewportSize({ width: largeur, height: 900 });
+    await review.waitForTimeout(150);
+    const d = await review.evaluate(() => {
+      const stage = document.getElementById('stage').getBoundingClientRect();
+      const panneau = document.querySelector('.rv-panel').getBoundingClientRect();
+      const boite = document.querySelector('.rv-capture').getBoundingClientRect();
+      return {
+        page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        aperçu: Math.max(0, stage.right - boite.right, boite.left - stage.left),
+        chevauche: stage.right > panneau.left + 1 && stage.bottom > panneau.top && panneau.bottom > stage.top,
+      };
+    });
+    if (d.page > 0 || d.aperçu > 0.5 || d.chevauche) deborde.push({ largeur, ...d });
+  }
+  await review.setViewportSize({ width: 1440, height: 900 });
+  await review.waitForTimeout(150);
   // Zone tracée en glissant sur l'aperçu, loin de la donnée
   const s = avant.stage;
   const trace = { x: s.x + s.w * 0.6, y: s.y + s.h * 0.6, w: s.w * 0.2, h: s.h * 0.15 };
@@ -151,7 +170,7 @@ async function verifier(clics) {
     if (ou === 'envoi') break;
   }
   await ctx.close();
-  return { avant, apres, trace, arrets };
+  return { avant, apres, trace, arrets, deborde };
 }
 
 (async () => {
@@ -200,6 +219,11 @@ async function verifier(clics) {
     `clavier : l’aperçu, puis la liste, puis l’envoi, sans arrêt sur une colonne absente (${u.arrets.join(' > ')})`,
   );
 
+  ok(
+    u.deborde.length === 0,
+    `une capture : rien ne déborde à 1440 ni à 1280 px (${JSON.stringify(u.deborde)})`,
+  );
+
   // ===== Trois captures : écran inchangé =====
   const t = await verifier(['#a', '#b', '#a']);
   ok(
@@ -215,6 +239,10 @@ async function verifier(clics) {
     const c = v.zones[0];
     return [(c.x - v.stage.x) / v.stage.w, (c.y - v.stage.y) / v.stage.h, c.w / v.stage.w, c.h / v.stage.h];
   };
+  ok(
+    t.deborde.length === 0,
+    `trois captures : rien ne déborde à 1440 ni à 1280 px (${JSON.stringify(t.deborde)})`,
+  );
   const [p1, p3] = [part(u.avant), part(t.avant)];
   ok(
     u.avant.proportions < 0.01 && p1.every((x, i) => Math.abs(x - p3[i]) < 0.004),

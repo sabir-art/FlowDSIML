@@ -574,3 +574,14 @@ page n'est pas chargée, l'attribut `hidden` ne masque pas encore l'alerte : le 
 attend les styles. Reproduit en retardant cette feuille.
 
 **Correctif.** Le test lit l'attribut `hidden`, que la page retire quand Chrome a refusé, et non plus le rendu.
+Depuis le 28/12 (`claude/dev-extension` e9f78f698), il vérifie aussi l'affichage réel de l'alerte, une fois les styles chargés.
+
+## « Popup : hauteur et états » (`popup-hauteur`) : « les 32 états du popup (0 relevés) » (`claude/dev-extension` 05013a7e4, 28/12)
+
+**Cause.** Le test n'était plus à jour, l'écran est correct. Pour préparer un brouillon, le banc `popup-captures` ouvre l'écran de
+vérification avec une seule capture et attendait sa miniature. Depuis la 0.4.33, une seule capture s'affiche sans colonne de
+miniatures (spec `ext-verification-une-capture.md`) : la miniature existe mais reste cachée, l'attente n'aboutissait pas.
+
+**Correctif.** Le banc attend la capture affichée dans l'aperçu (`#stage img`), sans délai allongé ; ses relevés des états et du menu
+ne changent pas. La vue elle-même est vérifiée par `verif-une-capture` : avec une capture, pas de colonne, aperçu élargi, rien qui
+déborde à 1440 et 1280 px ; avec trois captures, la colonne est là et rien ne déborde.
