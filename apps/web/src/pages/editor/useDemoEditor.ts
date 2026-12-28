@@ -1768,6 +1768,8 @@ export function useDemoEditor(demoId: string) {
 
       deleteChapter: (id: string) =>
         run(async () => {
+          // Une étape reliée peut être en cours d'écriture : elle passe avant, sinon elle désignerait une ligne supprimée
+          await flush();
           const { error } = await deleteChapterRow(id);
           if (error) throw error;
           setChapters((l) => l.filter((c) => c.id !== id));
@@ -1794,6 +1796,8 @@ export function useDemoEditor(demoId: string) {
 
       deleteForm: (id: string) =>
         run(async () => {
+          // Une étape reliée peut être en cours d'écriture : elle passe avant, sinon elle désignerait une ligne supprimée
+          await flush();
           const { error } = await deleteFormRow(id);
           if (error) throw error;
           setForms((l) => l.filter((f) => f.id !== id));

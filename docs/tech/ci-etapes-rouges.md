@@ -550,3 +550,11 @@ en faisait passer une de moins. L'app respectait sa règle dans les deux cas.
 **Correctif.** Nombre exact à 390 et 560 px, où il reste au moins 38 px de marge. À 599 px, juste sous le seuil, le test vérifie la
 règle : étiquettes entières, rien de coupé, étiquettes visibles et « +n » égales au total. Pour un nouveau test qui compte ce qui tient
 dans une largeur : mesurer la marge avant de choisir la largeur.
+
+## « e2e avec un faux serveur ralenti », `editor` : « formulaire supprimé » (main 324d71b00, e2e complet du 28/12)
+
+**Cause.** Défaut du produit. Supprimer un formulaire (ou un chapitre) n'attendait pas l'écriture en cours des étapes, comme le font les
+autres suppressions. Un formulaire déplacé puis supprimé aussitôt laissait son étape reliée à une ligne disparue.
+
+**Correctif.** `useDemoEditor.ts` : la suppression passe après les écritures en attente. `editor` retient l'écriture du déplacement et
+vérifie l'ordre, sans dépendre de la vitesse de la machine.
