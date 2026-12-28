@@ -152,6 +152,7 @@ async function boot() {
   $('send').setAttribute('aria-disabled', 'true');
   $('blur-all-text').textContent = tr('blurAll');
   $('add-hint').textContent = tr('addZone');
+  $('uncheck-hint').textContent = tr('uncheckHint');
   $('confirm-text').textContent = tr('cancelConfirm');
   $('confirm-no').textContent = tr('back');
   $('confirm-yes').textContent = tr('cancelYes');
@@ -321,6 +322,7 @@ function renderAnchorNote() {
 function render() {
   renderSummary();
   renderAnchorNote();
+  renderSingle();
   renderRail();
   renderStage();
   renderPanel();
@@ -329,6 +331,30 @@ function render() {
   if (!sendingNow) $('send-text').textContent = sendLabel(captures.length);
   $('send').removeAttribute('aria-disabled');
   syncLimit();
+}
+
+/**
+ * 0.4.33 (spec ext-verification-une-capture) : avec une seule capture, la colonne des miniatures n'aide à rien.
+ * Elle n'est pas affichée, l'aperçu prend sa place, et une ligne au-dessus donne le nom et le compteur.
+ */
+function renderSingle() {
+  const single = captures.length === 1;
+  $('main').classList.toggle('rv-main--single', single);
+  $('rail-wrap').hidden = single;
+  const line = $('stage-title');
+  line.hidden = !single;
+  if (!single) return;
+  const c = captures[0]!;
+  const n = c.zones.filter((z) => z.blur).length;
+  const blurred = tr('blurredCount', { count: n });
+  const name = (c.title || c.label || '').trim() || tr('captureN', { n: c.order + 1 });
+  line.replaceChildren(
+    h('span', { class: 'rv-stage-title__name' }, name),
+    ` · ${c.zones.length ? tr('captureCount', { count: c.zones.length }) : tr('captureNone')}`,
+    n
+      ? h('span', { class: 'rv-pill rv-pill--danger', title: blurred, 'aria-label': blurred }, String(n))
+      : '',
+  );
 }
 
 function renderRail() {
@@ -584,6 +610,7 @@ function renderPanel() {
       : ''
   ).split('{{not}}');
   $('warning').replaceChildren(before ?? '', ...(after !== undefined ? [h('b', {}, tr('not')), after] : []));
+  $('uncheck-hint').hidden = c.zones.length === 0;
   ($('blur-all') as HTMLButtonElement).disabled = c.zones.every((z) => z.blur);
 }
 

@@ -11,7 +11,11 @@ const fr = {
   willBlur_one: '{{count}} sera masquée',
   willBlur_other: '{{count}} seront masquées',
   willBlurNone: 'aucune ne sera masquée',
+  // 0.4.33 (spec ext-verification-une-capture, ajout du 28/12) : le bandeau rappelle de relire l'image ; la
+  // consigne sur le décochage passe sous la liste des détections
   summaryHelp:
+    'Regardez aussi l’image\u00a0: chaque cadre doit couvrir sa donnée. Glissez sur la capture pour masquer ce qui reste visible.',
+  uncheckHint:
     'Décochez une détection seulement si ce n’est pas une donnée réelle (exemple fictif, libellé).',
   summaryHelpNone: 'Vérifiez qu’il s’agit bien de données fictives.',
   // 0.4.25 : rien ne part seul ; sans donnée repérée, la page le dit et attend « Envoyer »

@@ -413,6 +413,41 @@ dialog::backdrop {
     padding: 2px 2px 6px;
   }
 }
+/* 0.4.33 : une seule capture, pas de colonne de miniatures ; l'aperçu prend la place */
+.rv-main--single {
+  grid-template-columns: minmax(0, 1fr) 340px;
+}
+@media (max-width: 1099px) {
+  .rv-main--single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.rv-rail[hidden],
+.rv-stage-title[hidden],
+.rv-uncheck[hidden] {
+  display: none;
+}
+.rv-stage-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: pre;
+}
+.rv-stage-title__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rv-stage-title .rv-pill {
+  position: static;
+  flex: none;
+}
+.rv-uncheck {
+  margin: 0;
+}
 .rv-rail ol {
   list-style: none;
   margin: 0;
