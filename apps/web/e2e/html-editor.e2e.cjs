@@ -108,7 +108,7 @@ const page = (h1) => `<!doctype html><html><head><meta charset="utf-8"><title>${
   const trailGroup = p.getByRole('group', { name: 'Fil d’éléments' });
   const crumbs = (await trailGroup.innerText()).replace(/\s+/g, ' ');
   ok(
-    /Étape HTML/.test(crumbs) && /Page › Zone principale › Bloc › Texte « 312 »/.test(crumbs),
+    /Page capturée/.test(crumbs) && /Page › Zone principale › Bloc › Texte « 312 »/.test(crumbs),
     `r109 B1 : fil d’éléments en mots (${crumbs})`,
   );
   ok(

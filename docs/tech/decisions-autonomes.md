@@ -5360,3 +5360,11 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   L'éditeur la calcule de même, même si l'auteur a fait défiler la page.
 - **Téléphone** : la page change de hauteur juste après l'ouverture ; sa position est reprise tant que le visiteur n'a rien touché.
 - Déclencheur à part sur `demo_versions` : `publish_demo` ne change pas. Aucune version en ligne n'est réécrite.
+
+## 2026-12-28 : « page HTML » devient « page capturée » dans l'éditeur
+
+- Liste de textes de l'UX (P3), appliquée telle quelle. Gardent « HTML » : les exports, les intégrations, le réglage « Captures HTML »
+  et le journal des téléchargements.
+- `errors.htmlMissingAny` : « Une étape n'a pas de page capturée », sans « HTML » devant « étape ».
+- Ajoutés avec l'accord de l'UX : les rappels `reminder` et `reminderGuided` commencent par « Page capturée : ».
+- « Générer une démo avec l'IA » : l'onglet s'appelle « Page capturée », la liste en dessous « Choisissez la page » (choix de l'UX).

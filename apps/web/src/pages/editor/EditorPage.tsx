@@ -1701,7 +1701,7 @@ export function EditorPage() {
                 )}
                 {tool === 'blur' && panel === 'blur'
                   ? // r087 : pastille du mode tracé, sous la capture ; sur une étape HTML, la consigne est dans la
-                    // barre « Étape HTML » (r087 b)
+                    // barre « Page capturée » (r087 b)
                     step?.kind === 'image' && (
                       <p className="flo-pill" role="status">
                         {t('editor.blurTool.draw')} <kbd>{t('editor.blurTool.esc')}</kbd>{' '}
