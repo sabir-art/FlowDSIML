@@ -174,7 +174,18 @@ export async function handleClick(
       targets: msg.targets,
       zones: shot.detections.flatMap((d) => {
         const rect = toRelRect(d.rect, viewport);
-        return rect ? [{ id: crypto.randomUUID(), type: d.type, rect, excerpt: d.excerpt, blur: true }] : [];
+        if (!rect) return [];
+        // 0.4.33 : zone agrandie (la page bougeait) : dite à la vérification, où l'auteur peut la réduire
+        return [
+          {
+            id: crypto.randomUUID(),
+            type: d.type,
+            rect,
+            excerpt: d.excerpt,
+            blur: true,
+            ...(d.grown ? { grown: { wide: rect } } : {}),
+          },
+        ];
       }),
       // L25-06 : onglet de la capture quand le suivi des onglets est activé
       tab: state.followTabs ? { n: tab.n, title: msg.title.slice(0, 120) } : undefined,

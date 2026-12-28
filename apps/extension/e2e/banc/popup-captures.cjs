@@ -306,7 +306,8 @@ const site = require('http').createServer((req, res) => {
     const reviewP = ctx.waitForEvent('page', (p) => p.url().includes('/review.html'));
     await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:stop' }));
     const review = await reviewP;
-    await review.waitForSelector('#rail .rv-thumb');
+    // 0.4.33 : avec une seule capture il n'y a plus de miniature ; l'écran est prêt quand la capture est affichée
+    await review.waitForSelector('#stage img');
     await review.close();
     await popup.evaluate(async () => {
       const d = (await chrome.storage.local.get('fd.draft'))['fd.draft'];

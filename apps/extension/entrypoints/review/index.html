@@ -33,6 +33,8 @@
           <ol id="rail"></ol>
         </nav>
         <section class="rv-capture" aria-labelledby="panel-title">
+          <!-- 0.4.33 : une seule capture, pas de colonne de miniatures ; son nom et son compteur sont ici -->
+          <p id="stage-title" class="rv-stage-title" hidden></p>
           <div id="stage" class="rv-stage"></div>
           <ul class="rv-legend" id="legend"></ul>
           <p class="muted small" id="add-hint"></p>
@@ -44,6 +46,8 @@
           </div>
           <ul id="zones" class="rv-zones"></ul>
           <p id="warning" class="rv-help rv-help--warn" hidden></p>
+          <!-- 0.4.33 : la consigne sur le décochage, à côté de « Tout masquer » (elle était dans le bandeau) -->
+          <p id="uncheck-hint" class="muted small rv-uncheck" hidden></p>
           <button id="blur-all" class="btn btn-sm" type="button">
             <i data-lucide="check"></i><span id="blur-all-text"></span>
           </button>

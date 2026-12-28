@@ -1,6 +1,7 @@
 import type { PxRect } from './geometry';
 import { dedupe, visible, walk, type Detection, type Hit } from './scan';
 import { maskExcerpt } from './pii';
+import { mergeTouching } from './zoneMerge';
 
 /**
  * Repérage tenu à jour jusqu'à l'image : la page peut défiler, se décaler ou changer entre le clic et la prise de l'image.
@@ -51,6 +52,26 @@ export function zonesOf(seen: readonly PxRect[][]): PxRect[] {
   return first.map((_, i) => cover(shown.map((s) => s[i]!)));
 }
 
+/** Écart au-delà duquel une donnée est dite déplacée, en pixels CSS. */
+const MOVED_PX = 2;
+/**
+ * 0.4.33 : la donnée a-t-elle bougé entre l'appui et l'image ? Une valeur par zone de `zonesOf`. La zone couvre
+ * alors plus que la donnée, et l'écran de vérification le dit. Où était la donnée au moment exact de l'image, on ne
+ * le devine pas : c'est l'auteur qui réduit la zone, en regardant l'image.
+ */
+export function movedOf(seen: readonly PxRect[][]): boolean[] {
+  const shown = seen.filter((s) => s.length > 0);
+  const first = shown[0];
+  if (!first) return [];
+  if (shown.some((s) => s.length !== first.length)) return [true];
+  const far = (a: PxRect, b: PxRect) =>
+    Math.abs(a.left - b.left) > MOVED_PX ||
+    Math.abs(a.top - b.top) > MOVED_PX ||
+    Math.abs(a.width - b.width) > MOVED_PX ||
+    Math.abs(a.height - b.height) > MOVED_PX;
+  return first.map((place, i) => shown.some((s) => far(s[i]!, place)));
+}
+
 const same = (a: Hit, b: Hit) =>
   'el' in a
     ? 'el' in b && a.el === b.el
@@ -97,15 +118,24 @@ export function watchPage(root: ParentNode = document.body): { stop: () => Detec
       watcher.disconnect();
       search();
       look();
-      return dedupe(
-        tracks.flatMap((t) =>
-          zonesOf(t.seen)
-            .filter(visible)
-            .map((rect) => ({
-              type: t.hit.type,
-              rect,
-              excerpt: t.hit.type === 'zone' ? '' : maskExcerpt(t.hit.type, t.hit.value),
-            })),
+      // 0.4.33 : zones de même nature qui se touchent réunies ; une zone agrandie le dit
+      return mergeTouching(
+        dedupe(
+          tracks.flatMap((t) => {
+            const moved = movedOf(t.seen);
+            return zonesOf(t.seen).flatMap((rect, i) =>
+              visible(rect)
+                ? [
+                    {
+                      type: t.hit.type,
+                      rect,
+                      excerpt: t.hit.type === 'zone' ? '' : maskExcerpt(t.hit.type, t.hit.value),
+                      ...(moved[i] ? { grown: true } : {}),
+                    },
+                  ]
+                : [],
+            );
+          }),
         ),
       );
     },

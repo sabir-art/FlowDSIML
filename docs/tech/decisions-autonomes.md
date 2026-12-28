@@ -5433,3 +5433,19 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   nouveau quand elle change ou quand la police arrive.
 - Compteur d'une section : 13 px sous 600 px, qu'il soit à côté du titre ou dessous. L'UX le demandait dessous ; une seule taille évite
   deux rendus dans la même page.
+
+### 0.4.33 : vérification des captures, une seule capture et zones (28/12)
+
+- Vue à une capture et rappel « Regardez aussi l'image » : spec `ext-verification-une-capture.md` appliquée. Quand
+  aucune détection n'est cochée, le bandeau garde « Vérifiez qu'il s'agit bien de données fictives. » (la spec ne
+  parle que de la phrase habituelle).
+- Ligne de titre de l'aperçu : « nom · n détections », puis la pastille des zones masquées, comme sur une vignette.
+- Zones réunies (`lib/zoneMerge.ts`) : seulement entre zones de même nature (un e-mail et un téléphone restent deux
+  lignes), à 1 pixel près ; la zone réunie couvre toujours l'ensemble. Les extraits sont gardés, séparés par « · ».
+- Zone agrandie : spec de l'UX (ajout du 28/12 au soir) appliquée. Pas de bouton qui devine la place de la donnée :
+  poignées aux coins, Maj + flèches (4 points, 16 avec Alt), « Rétablir la zone agrandie » après une réduction.
+  Choix faits seul, signalés à l'UX : au clavier, Maj + flèche fait avancer le bord opposé dans le sens de la flèche
+  (chaque bord se règle, la zone ne fait que réduire ; pour agrandir, « Rétablir ») ; le texte de l'aide de l'aperçu
+  qui annonce ces gestes est de moi ; une zone ne descend pas sous 8 points de côté.
+- Feuilles de style : `review/une-capture.css` et `review/zones-agrandies.css` (cadre.css dépassait 600 lignes).
+- Tests : `e2e/verif-une-capture.e2e.cjs` et `e2e/verif-zones-agrandies.e2e.cjs`, part 2 de la CI.

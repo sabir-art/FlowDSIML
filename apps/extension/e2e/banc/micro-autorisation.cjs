@@ -117,7 +117,19 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
     ctx.waitForEvent('page', { predicate: (p) => p.url().includes('/permissions.html'), timeout: 8000 });
   /** La demande est terminée : refus, absence, occupé (alerte) ou demande fermée (message). */
   // Lu sur l'attribut que pose la page, pas sur le rendu : tant que les styles arrivent, l'alerte masquée paraît visible
-  const alerte = (p, ms) => until(() => p.locator('#alert').evaluate((e) => !e.hidden), ms);
+  const alerte = async (p, ms) => {
+    const dite = await until(() => p.locator('#alert').evaluate((e) => !e.hidden), ms);
+    // Puis l'affichage réel, une fois les styles arrivés : une feuille de style ne doit pas cacher l'alerte
+    await p.waitForLoadState('load');
+    const vue = await p
+      .locator('#alert')
+      .evaluate((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility === 'visible');
+    ok(
+      dite && vue,
+      `page d’autorisation : l’alerte est posée et réellement affichée (posée : ${dite}, affichée : ${vue})`,
+    );
+    return dite && vue;
+  };
   const failed = (p) => alerte(p, 8000);
   const dismissed = (p) =>
     until(async () => /La demande de Chrome a été fermée/.test(await p.locator('#status').innerText()), 8000);
