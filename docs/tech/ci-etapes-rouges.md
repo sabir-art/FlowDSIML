@@ -558,3 +558,11 @@ autres suppressions. Un formulaire déplacé puis supprimé aussitôt laissait s
 
 **Correctif.** `useDemoEditor.ts` : la suppression passe après les écritures en attente. `editor` retient l'écriture du déplacement et
 vérifie l'ordre, sans dépendre de la vitesse de la machine.
+
+## `corbeille-etapes` : « ligne : vignette de l'étape » (main 559ec43ab, 28/12)
+
+**Cause.** Course du test. Une ligne de l'Historique montre une icône, puis l'image quand son adresse signée arrive : c'est voulu. Le
+test cherchait l'image dès que la ligne s'affichait. Échec reproduit en retardant cette réponse.
+
+**Correctif.** Le test retient la réponse, vérifie l'icône d'attente, laisse passer, puis attend l'image chargée pour de vrai
+(`complete` et `naturalWidth`). Aucun délai fixe.
