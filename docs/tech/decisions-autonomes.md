@@ -5460,6 +5460,7 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - 6 s et non 5 : une image que la page charge encore est relue juste après (2 fois son temps de réponse) ; à 5 s,
   une image servie en 2,5 s était perdue.
 - Test `e2e/html-image-lente.e2e.cjs` (part 3) : image retenue 40 s, page copiée en 6,7 s, copie entière.
-- `e2e/html-attente-longue.e2e.cjs` : il fabriquait une copie longue avec une image retenue 12 s. Elle ne dure plus
-  que 6 s : le dernier seuil d'essai passe de 8 à 4,8 s et l'image de la première page de 2,5 à 1,3 s. Les
-  contrôles sont les mêmes (8), les seuils réels (3, 20, 60 s) ne changent pas.
+- `e2e/html-attente-longue.e2e.cjs` : il fabriquait une copie longue avec une image retenue 12 s, qui ne retient
+  plus la copie que 6 s. Décision du chef : la copie longue est maintenant fabriquée avec une feuille de style d'un
+  autre site retenue 12 s (elle garde son attente de 15 s). Seuils d'essai d'origine gardés (8 s, 2,5 s), mêmes 8
+  contrôles.
