@@ -6,6 +6,7 @@ import {
   Award,
   BookOpen,
   ChevronRight,
+  CircleCheck,
   Clock,
   Code,
   Download,
@@ -332,6 +333,8 @@ function Home({ t, data, views, route }: { t: Dict; data: CenterData; views: Pat
   const tags = withSections ? sectionTags(data.paths, blocks) : pathTags(data.paths);
   const me = currentPath(views);
   const filtering = !!(q || tag);
+  // Sous 600 px, le texte entier tient dans le champ ; la recherche porte toujours aussi sur les modules
+  const narrow = useMedia('(max-width: 599px)');
   const totalModules = data.paths.reduce((s, p) => s + p.modules.length, 0);
 
   return (
@@ -346,7 +349,7 @@ function Home({ t, data, views, route }: { t: Dict; data: CenterData; views: Pat
               class="q"
               type="search"
               aria-label={c.searchLabel}
-              placeholder={c.searchPlaceholder}
+              placeholder={narrow ? c.searchShort : c.searchPlaceholder}
               value={input}
               onInput={(e) => onInput((e.target as HTMLInputElement).value)}
               onKeyDown={(e) => e.key === 'Enter' && (clearTimeout(timer.current), go({ q: input.trim() }))}
@@ -1044,9 +1047,11 @@ function CertificateButton({
   hasName: boolean;
 }) {
   // Nom inconnu dès le chargement (open-center) : l'aide s'affiche d'emblée, sans bouton qui échoue
-  const [state, setState] = useState<'idle' | 'busy' | 'refused' | 'noName' | 'error'>(
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'refused' | 'noName' | 'error'>(
     hasName ? 'idle' : 'noName',
   );
+  /** Nom du fichier déjà téléchargé : le bouton devient « Télécharger à nouveau ». */
+  const [file, setFile] = useState<string | null>(null);
   const status = useRef<HTMLParagraphElement>(null);
   const clicked = useRef(false);
   // Synchrone au rendu (useLayoutEffect) : le focus ne reste jamais sur le bouton retiré, même sous
@@ -1071,11 +1076,12 @@ function CertificateButton({
       )
         return setState('refused');
       const { downloadCertificate } = await import('./certificate');
-      await downloadCertificate(
+      const name = await downloadCertificate(
         { ...info, validatedAt: info.validatedAt ?? null } as Parameters<typeof downloadCertificate>[0],
         logoPath ? brandingUrl(logoPath) : null,
       );
-      setState('idle');
+      setFile(name);
+      setState('done');
     } catch {
       setState('error');
     }
@@ -1089,7 +1095,9 @@ function CertificateButton({
           ? c.certError
           : state === 'busy'
             ? c.certBusy
-            : '';
+            : state === 'done'
+              ? fmt(c, 'certDone', { file: file ?? '' })
+              : '';
   // Aucun nom connu : pas d'attestation, l'aide remplace le bouton (spec L15 §5). La zone d'état
   // existe dès l'affichage (annonce fiable) et reçoit le focus quand le bouton disparaît.
   const noName = state === 'noName';
@@ -1098,23 +1106,24 @@ function CertificateButton({
     <div class="fp-cert">
       {!noName && (
         <button
-          class="cta"
+          class={file ? 'cta cta--sec' : 'cta'}
           type="button"
           onClick={() => void run()}
           disabled={state === 'busy'}
           aria-describedby="fp-cert-s"
         >
           <Download aria-hidden="true" />
-          {c.certificate}
+          {file ? c.certAgain : c.certificate}
         </button>
       )}
       <p
         ref={status}
         tabIndex={-1}
-        class={`fp-cert-s${noName ? ' fp-cert-help' : state === 'busy' || state === 'idle' ? '' : ' err'}`}
+        class={`fp-cert-s${noName ? ' fp-cert-help' : state === 'done' ? ' fp-cert-ok' : state === 'busy' || state === 'idle' ? '' : ' err'}`}
         id="fp-cert-s"
         role="status"
       >
+        {state === 'done' && <CircleCheck aria-hidden="true" />}
         {msg}
         {noName && href && (
           <>

@@ -5397,3 +5397,9 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   avec ses choix (accord de l'UX).
 - **Fenêtre des formations** : champ du nom de 280 px (demande de l'UX). Seul, mon choix : la fenêtre passe de 880 à 966 px, pour que
   les modules gardent leur place. Sous 900 px, une seule colonne ; les messages passent au-dessus de « Terminé ».
+
+## 2026-12-28 : Centre de formation sur téléphone (AP-01, AP-04)
+
+- Attestation téléchargée : c'est dit dans la zone d'état, avec le nom du fichier, et le bouton devient « Télécharger à nouveau ».
+  Avant, l'écran ne changeait pas ; l'attendu du test qui le vérifiait est mis à jour selon la spec de l'UX.
+- Recherche sous 600 px : « Rechercher une formation ». Le nom lu par un lecteur d'écran reste complet.

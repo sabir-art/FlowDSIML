@@ -172,6 +172,7 @@ const dict = {
       sub: 'Centre de formation',
       searchLabel: 'Rechercher une formation, un module, un outil',
       searchPlaceholder: 'Rechercher une formation, un module, un outil…',
+      searchShort: 'Rechercher une formation',
       clearSearch: 'Effacer la recherche',
       meLabel: 'Ma progression',
       meTitle: 'Ma formation en cours\u00a0: {{path}}',
@@ -246,6 +247,8 @@ const dict = {
       fpFootDone:
         'L’attestation reprend votre nom, la formation, les modules validés et le nom de la structure. Ce n’est pas une certification.',
       certBusy: 'Création de l’attestation…',
+      certDone: 'Attestation téléchargée\u00a0: {{file}}. Retrouvez-la dans vos téléchargements.',
+      certAgain: 'Télécharger à nouveau',
       certRefused:
         'L’attestation n’a pas pu être délivrée\u00a0: votre lien n’est plus actif ou un module n’est pas validé. Contactez le service formation.',
       certNoName:
@@ -629,6 +632,7 @@ const dict = {
       sub: 'Training centre',
       searchLabel: 'Search a course, a module, a tool',
       searchPlaceholder: 'Search a course, a module, a tool…',
+      searchShort: 'Search a course',
       clearSearch: 'Clear search',
       meLabel: 'My progress',
       meTitle: 'My current course: {{path}}',
@@ -702,6 +706,8 @@ const dict = {
       fpFootDone:
         'The certificate shows your name, the course, the validated modules and the organisation name. It is not a certification.',
       certBusy: 'Creating the certificate…',
+      certDone: 'Certificate downloaded: {{file}}. You will find it in your downloads.',
+      certAgain: 'Download again',
       certRefused:
         'The certificate could not be issued: your link is no longer active or a module is not validated. Contact the training team.',
       certNoName: 'To receive your certificate, contact {{workspace}}: your name is missing.',
