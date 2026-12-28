@@ -65,12 +65,32 @@ describe('fenêtre réellement capturée (recette du petit lot UX)', () => {
     });
     // La zone du nom, mesurée à 427 px au clic, retombe à 0,65 de l'image, comme sur la capture suivante
     const vp = capturedViewport({ width: 1280, height: 800 }, 1, { width: 1280, height: 657 });
-    expect(Math.round((427 / vp.height) * 1000) / 1000).toBe(0.65);
+    expect(Math.round((427 / vp!.height) * 1000) / 1000).toBe(0.65);
   });
-  it('même taille, ou largeur différente (émulation) : la fenêtre du clic est gardée', () => {
+  it('0.4.32 : échelle lue sur l’image, zoom réduit compris', () => {
+    // Zoom à 80 % (densité 0,8), puis fenêtre réduite de 140 px d'écran
+    expect(capturedViewport({ width: 1600, height: 891 }, 0.8, { width: 1280, height: 573 })).toEqual({
+      width: 1600,
+      height: 716,
+    });
+    // Densité annoncée par la page différente de celle de l'image
+    expect(capturedViewport({ width: 1280, height: 720 }, 2, { width: 1280, height: 577 })).toEqual({
+      width: 1280,
+      height: 577,
+    });
+    expect(capturedViewport({ width: 1282, height: 715 }, 1.25, { width: 1603, height: 894 })).toEqual({
+      width: 1282,
+      height: 715,
+    });
+  });
+  it('mêmes proportions : la fenêtre du clic est gardée ; taille inexpliquée : pas d’image', () => {
     const vp = { width: 1280, height: 800 };
     expect(capturedViewport(vp, 1, { width: 1280, height: 800 })).toBe(vp);
-    expect(capturedViewport(vp, 1, { width: 390, height: 844 })).toBe(vp);
+    // Téléphone simulé, page sans largeur mobile : même contenu, à une autre échelle
+    const tel = { width: 980, height: 2121 };
+    expect(capturedViewport(tel, 2, { width: 780, height: 1688 })).toBe(tel);
+    // 0.4.32 : avant, la fenêtre du clic était gardée
+    expect(capturedViewport(vp, 1, { width: 390, height: 844 })).toBeNull();
   });
 });
 

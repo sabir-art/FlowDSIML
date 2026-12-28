@@ -135,17 +135,21 @@ export function typedShown(value: string, opts: { sensitive: boolean; personal: 
  * Recette du petit lot UX (ROUGE) : fenêtre réellement capturée, en pixels CSS, lue sur l'image. Une barre
  * du navigateur peut s'ouvrir entre le clic et la capture (bandeau de débogage, barre de téléchargement) :
  * la zone de contenu rétrécit par le bas, la page garde son haut. Les zones, mesurées au clic en pixels,
- * doivent alors être ramenées à la hauteur de l'image, pas à celle du clic. Même largeur exigée : sinon
- * (émulation mobile, zoom) la fenêtre du clic est gardée.
+ * doivent alors être ramenées à la hauteur de l'image, pas à celle du clic. L'échelle est lue sur l'image, d'après
+ * sa largeur. Mêmes proportions que la fenêtre du clic : elle est gardée. Taille inexpliquée : null, l'image n'est
+ * pas gardée.
  */
 export function capturedViewport(
   atClick: Viewport,
   dpr: number,
   image: { width: number; height: number },
-): Viewport {
-  const scale = Math.max(1, dpr || 1);
-  const w = image.width / scale;
+): Viewport | null {
+  const scale = image.width / atClick.width;
   const h = image.height / scale;
-  if (Math.abs(w - atClick.width) > 2 || Math.abs(h - atClick.height) <= 2) return atClick;
+  if (Math.abs(h - atClick.height) <= 2) return atClick;
+  // Hauteur différente : admise seulement si la largeur est bien celle de la page, à la densité de l'écran ou à 1.
+  // 4 points d'écart admis : Chrome arrondit la largeur de la fenêtre quand la densité n'est pas entière
+  const sameWidth = [dpr, 1].some((d) => Math.abs(image.width - atClick.width * d) <= 4 * Math.max(1, d));
+  if (!sameWidth) return null;
   return { width: atClick.width, height: Math.round(h) };
 }

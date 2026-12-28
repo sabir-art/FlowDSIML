@@ -7,6 +7,8 @@ let members = null;
 // L64 §3 : assistance IA de l'espace (réglage) et échec simulé du fournisseur, modifiables par le test
 let ai = { enabled: true, fail: false };
 let tusOffset = 0;
+// Première image déposée depuis la dernière remise à zéro (mesure-image.e2e.cjs)
+let image = null;
 // EXT-02 §2.4 : adresses que le faux serveur signale (liens gardés qu'il refuse)
 let blocked = [];
 // Démo visée par un ajout (voir /__demo-state)
@@ -47,6 +49,11 @@ http
       if (req.method === 'OPTIONS') return res.writeHead(204, cors).end();
       const send = (code, obj) => res.writeHead(code, cors).end(JSON.stringify(obj));
       if (req.url === '/__log') return send(200, log);
+      if (req.url === '/__image') {
+        const last = image;
+        image = null;
+        return send(200, { image: last });
+      }
       // L49 : réglage « Captures HTML » de l'espace, modifiable par le test
       if (req.url === '/__html-capture') {
         htmlCapture = JSON.parse(buf.toString() || '{}');
@@ -253,6 +260,9 @@ http
             .end();
       }
       if (req.url.startsWith('/storage/v1/object/')) {
+        const riff = buf.indexOf('RIFF');
+        if (!image && riff >= 0 && req.url.includes('/captures/'))
+          image = buf.subarray(riff, riff + buf.readUInt32LE(riff + 4) + 8).toString('base64');
         if (process.env.MOCK_DUMP) require('fs').writeFileSync(process.env.MOCK_DUMP, buf);
         return send(200, { Key: req.url, Id: 'x' });
       }

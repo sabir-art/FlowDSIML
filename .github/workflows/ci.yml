@@ -2188,6 +2188,15 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/capture.e2e.cjs | tee /tmp/e2e-ext-capture.log
           ! grep '^NOT OK' /tmp/e2e-ext-capture.log
+      # Même construction que la boutique (sans l'outil de débogage), faite par « Canal app vers extension »
+      - name: '0.4.32 : mesure de l’image d’une capture (densités d’écran, zooms de Chrome, fenêtre qui change de taille)'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/mesure-image.e2e.cjs | tee /tmp/e2e-ext-mesure-image.log
+          ! grep '^NOT OK' /tmp/e2e-ext-mesure-image.log
       # Les e2e suivants ouvrent l'éditeur sur le faux serveur ET utilisent l'outil de débogage (format mobile,
       # taille de l'onglet) : construction des tests avec WXT_DEBUGGER et WXT_APP_URL (voir e2e/build-app-url.cjs)
       - name: Extension reconstruite pour les tests (outil de débogage, éditeur sur le faux serveur)
