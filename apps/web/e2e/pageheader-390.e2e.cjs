@@ -169,10 +169,17 @@ const menuLook = (menu) =>
         `${tag} : titre jamais recouvert, infobulle, aucun défilement horizontal (${JSON.stringify(m)})`,
       );
       if (w === 390) {
-        ok(
-          m.compact && !m.narrow && m.h === 56 && m.inBar,
-          `${tag} : une seule ligne de 56 px, actions dans la barre (${m.h} px, ${JSON.stringify(m.actions)})`,
-        );
+        // UX du 28/12 : le Centre seul passe sur deux lignes (titre entier, puis statut et publication)
+        if (title === 'Centre de formation')
+          ok(
+            m.compact && m.h > 80 && m.h <= 100 && m.inBar,
+            `${tag} : deux lignes, actions dans la barre (${m.h} px, ${JSON.stringify(m.actions)})`,
+          );
+        else
+          ok(
+            m.compact && !m.narrow && m.h === 56 && m.inBar,
+            `${tag} : une seule ligne de 56 px, actions dans la barre (${m.h} px, ${JSON.stringify(m.actions)})`,
+          );
         ok(
           m.size === '18px' && m.ellipsis === 'ellipsis' && m.oneLine,
           `${tag} : titre de 18 px sur une ligne, coupé par « … » (${m.size}, ${m.ellipsis})`,
@@ -225,14 +232,17 @@ const menuLook = (menu) =>
           `${tag} : action principale visible (${m.actions.map((a) => a.text).join(' | ')})`,
         );
 
-      // Centre : statut collé au titre ; l'adresse puis les modifications non publiées sous la barre
+      // Centre : statut sous le titre, aligné à gauche avec lui (UX du 28/12) ; l'adresse puis les modifications non publiées sous la barre
       if (w === 390 && title === 'Centre de formation') {
-        const gap = await p.evaluate(() => {
+        const [gauche, dessous] = await p.evaluate(() => {
           const t = document.querySelector('.fd-page-header__title').getBoundingClientRect();
           const pill = document.querySelector('.fd-page-header__after .fd-pill').getBoundingClientRect();
-          return Math.round(pill.left - t.right);
+          return [Math.round(pill.left - t.left), Math.round(pill.top - t.bottom)];
         });
-        ok(gap >= 0 && gap <= 12, `${tag} : statut « Publié » collé au titre (${gap} px)`);
+        ok(
+          Math.abs(gauche) <= 1 && dessous >= 0 && dessous <= 24,
+          `${tag} : statut « Publié » sous le titre, à gauche (${gauche}, ${dessous} px)`,
+        );
         ok(
           !!m.sub && m.sub.lines[0] === 'cfg-url',
           `${tag} : l'adresse du centre sous la barre (${JSON.stringify(m.sub)})`,

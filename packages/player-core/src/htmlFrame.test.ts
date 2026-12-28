@@ -92,6 +92,16 @@ describe('htmlFrame', () => {
     const typed = parseFromFrame({ fd: 1, t: 'select', click: 'oui', el });
     expect(typed?.t === 'select' && typed.click).toBeFalsy();
   });
+  it('écart au défilement de la capture : lu s’il est complet, sinon nul', () => {
+    const el = { sel: 'b', short: 'b', trail: ['b'], rect: { x: 0, y: 0, w: 1, h: 1 }, text: 't', tag: 'b' };
+    const lu = (plus: object) => {
+      const m = parseFromFrame({ fd: 1, t: 'select', el: { ...el, ...plus } });
+      return m?.t === 'select' ? m.el?.moved : undefined;
+    };
+    expect(lu({ dx: 0, dy: 120 })).toEqual({ x: 0, y: 120 });
+    expect(lu({})).toEqual({ x: 0, y: 0 });
+    expect(lu({ dx: 'a', dy: 120 })).toEqual({ x: 0, y: 0 });
+  });
   it('r109 B1 : nœuds du fil, un par niveau, sinon aucun', () => {
     const base = { sel: 'b', short: 'b', rect: { x: 0, y: 0, w: 1, h: 1 }, text: '312', tag: 'b' };
     const nodes = [

@@ -531,6 +531,8 @@ export const htmlStepSchema = z.object({
   ),
   title: z._default(maxStr(200), ''),
   viewport: nullOrDrop(z.object({ w: z.number(), h: z.number() })),
+  /** Défilement de la page à la capture, en px de la page ; absent : page ouverte en haut. */
+  scroll: nullOrDrop(z.object({ x: z.number(), y: z.number() })),
   /** Liens de la page déjà résolus vers une autre page de la démo (liaison automatique). */
   links: fallback(maxArray(z.object({ sel: maxStr(500), step: maxStr(40) }), 300), []),
   /**

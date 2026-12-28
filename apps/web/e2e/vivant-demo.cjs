@@ -1,7 +1,7 @@
 /**
  * Démo Sandbox publiée d'essai, rejouée en vivant dans le lecteur (vivant-cadres, vivant-scripts). Données fictives, aucune
  * fonction réelle appelée. `reste` complète l'enregistrement de la première page (réponses, scripts à la demande) ;
- * `suite` celui de la deuxième, `fixe` remplace la copie fixe de la première.
+ * `suite` celui de la deuxième, `fixe` remplace la copie fixe de la première, `accueil` complète son étape publiée.
  */
 const playwright = require('playwright');
 const { themedContext } = require('./_theme.cjs');
@@ -20,7 +20,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-0000000004c9';
 const S1 = '0b5c1f0e-0000-4000-8000-0000000004c1';
 const S2 = '0b5c1f0e-0000-4000-8000-0000000004c2';
 
-async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null, guidee = false) {
+async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null, guidee = false, accueil = {}) {
   const ctx = await themedContext(b, { viewport: { width: WIDTH, height: 800 }, locale: 'fr-FR' });
   const p = await ctx.newPage();
   /** Suivi des demandes vers la carte admise (diagnostic d'un navigateur). */
@@ -46,7 +46,7 @@ async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null, guidee 
       '<!doctype html><html><body><h1>Accueil</h1><p>Écran capturé de la page</p><i id="fixe"></i></body></html>',
     'b.html': '<!doctype html><html><body><h1>Suite</h1><p>Écran capturé de la page</p></body></html>',
   };
-  const step = (id, title, n) => ({
+  const step = (id, title, n, plus = {}) => ({
     id,
     kind: 'html',
     title,
@@ -57,6 +57,7 @@ async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null, guidee 
       ops: [],
       links: [],
       live: { url: `assets/${n}.json`, keep: [] },
+      ...plus,
     },
   });
   const manifest = {
@@ -71,7 +72,7 @@ async function ouvre(b, SITE, code, reste = {}, suite = {}, fixe = null, guidee 
     variables: [],
     kind: guidee ? 'guided' : 'sandbox',
     sandbox: guidee ? null : { start: S1, autoLink: true, unlinked: 'toast', guide: false, keyPages: [] },
-    steps: [step(S1, 'Accueil', 'a'), step(S2, 'Suite', 'b')],
+    steps: [step(S1, 'Accueil', 'a', accueil), step(S2, 'Suite', 'b')],
   };
   await p.route('**/functions/v1/open-demo', (r) =>
     r.fulfill({

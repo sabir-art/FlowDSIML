@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   dropGuideStep,
   fallbackRect,
+  onCapture,
   GUIDE_MAX,
   guideOnPages,
   guideRows,
@@ -84,5 +85,13 @@ describe('A8 guide du Sandbox (éditeur)', () => {
       w: 1,
       h: 0.0278,
     });
+  });
+});
+
+describe('place sur l’écran capturé', () => {
+  it('l’auteur a fait défiler la page depuis la capture', () => {
+    const rect = { x: 100, y: 200, w: 50, h: 20 };
+    expect(onCapture({ rect, moved: { x: 0, y: 0 } })).toEqual(rect);
+    expect(onCapture({ rect, moved: { x: 10, y: -80 } })).toEqual({ ...rect, x: 110, y: 120 });
   });
 });

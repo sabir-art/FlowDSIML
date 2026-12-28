@@ -450,6 +450,38 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
     await p.close();
   }
 
+  // Téléphone (UX du 28/12) : titre entier sur sa ligne ; statut à gauche et publication à droite dessous
+  for (const width of [390, 360, 640])
+    for (const published of [true, false]) {
+      const p = await b.newPage({ viewport: { width, height: 844 } });
+      p.on('pageerror', (e) => errors.push(e.message));
+      const s = seed();
+      seedCenterTables(s, { published });
+      await install(p, s);
+      await p.goto(`${APP}/#/center`);
+      await p.locator('#c-brand').waitFor({ state: 'attached' });
+      const barre = p.locator('.fd-page-header');
+      const boite = (l) => l.evaluate((e) => e.getBoundingClientRect().toJSON());
+      const titre = await boite(barre.locator('h1'));
+      const statut = await boite(barre.locator('.fd-pill'));
+      const bouton = await boite(barre.locator('.fd-btn--primary'));
+      const entier = await barre.locator('h1').evaluate((e) => e.scrollWidth <= e.clientWidth);
+      const milieu = (r) => r.top + r.height / 2;
+      const quoi = `Centre ${published ? 'publié' : 'en brouillon'}, ${width} px`;
+      if (width < 600)
+        ok(
+          entier &&
+            statut.top >= titre.bottom &&
+            Math.abs(milieu(statut) - milieu(bouton)) <= 1 &&
+            statut.left <= 17 &&
+            bouton.right >= width - 17 &&
+            (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)),
+          `${quoi} : titre entier, puis statut à gauche et bouton à droite`,
+        );
+      else ok(Math.abs(milieu(titre) - milieu(bouton)) <= 1, `${quoi} : une seule ligne, comme avant`);
+      await p.close();
+    }
+
   // L14-08 / L14-09 : réglages
   {
     const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
