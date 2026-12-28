@@ -5388,3 +5388,12 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   mise en forme, quand on ouvrait le Centre directement.
 - Règle suivie : un composant montré par deux pages importe lui-même ses styles. Les autres pages, ouvertes directement ou
   après toutes les autres, ont les mêmes styles (une trentaine d'adresses comparées).
+
+## 2026-12-28 : passage « nouvel utilisateur », trois corrections (D2 à D4)
+
+- **Aide de l'éditeur après un import** : « Cliquez sur l'écran… » n'est écrit que si le clic pose une bulle. L'outil est prêt sur
+  chaque étape sans bulle, même choisie dans la colonne. Après Échap, l'aide dit combien d'étapes il reste.
+- **« Voir » dans Publier, sur téléphone** : l'aperçu s'ouvre à l'étape, par-dessus la fenêtre Publier, qui reste ouverte dessous
+  avec ses choix (accord de l'UX).
+- **Fenêtre des formations** : champ du nom de 280 px (demande de l'UX). Seul, mon choix : la fenêtre passe de 880 à 966 px, pour que
+  les modules gardent leur place. Sous 900 px, une seule colonne ; les messages passent au-dessus de « Terminé ».

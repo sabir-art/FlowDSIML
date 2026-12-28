@@ -601,6 +601,14 @@ export function EditorPage() {
     // Placement annulé : la bulle n'est plus sur l'écran, le panneau revient à l'étape
     setSelection((s) => (s.kind === 'hotspot' ? { kind: 'step' } : s));
   }, [placing, step?.id]);
+  // Guidage : l'aide demande de cliquer sur l'écran, l'outil est prêt sur chaque étape sans bulle, et rendu sur les autres.
+  // Pas pendant un masquage
+  const guided =
+    guide && !readOnly && step?.kind === 'image' && !editor.hotspots.some((h) => h.step_id === step.id);
+  useEffect(() => {
+    if (!guide || placing || panelRef.current === 'blur') return;
+    setTool((cur) => (guided ? 'hotspot' : cur === 'hotspot' ? 'select' : cur));
+  }, [guide, guided, placing, step?.id]);
   /** Au clavier : la bulle au centre, prête à être déplacée avec les flèches. */
   function placeAtCenter(s: NonNullable<typeof step>) {
     const id = place(s, { x: 0.5, y: 0.5 });

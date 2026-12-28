@@ -243,7 +243,7 @@
 
 /* L13-07 : formations et structures (maquette refonte/l13-suivi.html ?view=gerer) */
 .l13-modal--gerer {
-  width: min(880px, calc(100% - 32px));
+  width: min(966px, calc(100% - 32px));
   max-height: calc(100vh - 48px);
 }
 .l13-modal--gerer .gm-tabs [role='tab'] svg {
@@ -257,6 +257,12 @@
 .l13-modal--gerer > footer {
   justify-content: space-between;
   align-items: center;
+}
+/* Téléphone : la fenêtre va jusqu'en bas, les messages passent au-dessus de « Terminé » (variable lue par .toasts) */
+@media (max-width: 900px) {
+  body:has(.l13-modal--gerer) {
+    --fd-toast-bottom: 112px;
+  }
 }
 
 /* F3 §2 : onglet « Pilotage par structure » (maquette refonte/f3-suivi.html, vue « structures ») */

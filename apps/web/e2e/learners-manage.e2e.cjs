@@ -90,6 +90,31 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   );
   ok((await toast()).includes('Module « Saisir un rendez-vous » ajouté'), 'L13-07 : toast d’ajout');
 
+  // Téléphone : le module se lit, la liste des démos aussi, et le message ne couvre pas « Terminé »
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+  const tel = await page.evaluate(() => {
+    const r = (q) => document.querySelector(q).getBoundingClientRect();
+    const nom = r('.gm-mods .gm-name');
+    const fini = [...document.querySelectorAll('.l13-modal--gerer > footer button')].at(-1);
+    const t = document.querySelector('.toast')?.getBoundingClientRect();
+    const f = fini.getBoundingClientRect();
+    return {
+      nom: Math.round(nom.width),
+      dessous: r('.gm-mods .gm-req').top >= nom.bottom,
+      liste: Math.round(r('.gm-add .fd-sel').width),
+      couvert: !!t && t.bottom > f.top && t.top < f.bottom,
+      toast: !!t,
+      deborde:
+        document.querySelector('.l13-modal--gerer .body').scrollWidth > r('.l13-modal--gerer .body').width,
+    };
+  });
+  ok(
+    tel.nom >= 200 && tel.dessous && tel.liste >= 200 && tel.toast && !tel.couvert && !tel.deborde,
+    `390 px : nom du module et liste des démos lisibles, « Terminé » dégagé (${JSON.stringify(tel)})`,
+  );
+  await page.setViewportSize({ width: 1440, height: 900 });
+
   // Supprimer la formation (avec confirmation)
   await dlg.getByRole('button', { name: 'Supprimer la formation' }).click();
   const cf = page.locator('dialog[open]');
