@@ -116,7 +116,9 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
   const pageOpened = () =>
     ctx.waitForEvent('page', { predicate: (p) => p.url().includes('/permissions.html'), timeout: 8000 });
   /** La demande est terminée : refus, absence, occupé (alerte) ou demande fermée (message). */
-  const failed = (p) => until(async () => !(await p.locator('#alert').isHidden()), 8000);
+  // Lu sur l'attribut que pose la page, pas sur le rendu : tant que les styles arrivent, l'alerte masquée paraît visible
+  const alerte = (p, ms) => until(() => p.locator('#alert').evaluate((e) => !e.hidden), ms);
+  const failed = (p) => alerte(p, 8000);
   const dismissed = (p) =>
     until(async () => /La demande de Chrome a été fermée/.test(await p.locator('#status').innerText()), 8000);
   const visibles = (p) =>
@@ -323,7 +325,7 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
   const perm3 = await p3;
   // Pendant un enregistrement, sur une machine chargée, Chrome met plus de 8 s à refuser la demande (CI du
   // 27/12 : la page était encore sur « Autoriser » quand le banc l'a lue) : on attend l'état « bloqué » lui-même
-  await until(async () => !(await perm3.locator('#alert').isHidden()), 30000);
+  await alerte(perm3, 30000);
   const b3 = await visibles(perm3);
   ok(
     (await perm3.getByRole('heading').innerText()) === 'Le micro est bloqué' &&

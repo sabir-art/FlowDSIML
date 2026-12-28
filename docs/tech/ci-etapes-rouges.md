@@ -558,3 +558,19 @@ autres suppressions. Un formulaire déplacé puis supprimé aussitôt laissait s
 
 **Correctif.** `useDemoEditor.ts` : la suppression passe après les écritures en attente. `editor` retient l'écriture du déplacement et
 vérifie l'ordre, sans dépendre de la vitesse de la machine.
+
+## `corbeille-etapes` : « ligne : vignette de l'étape » (main 559ec43ab, 28/12)
+
+**Cause.** Course du test. Une ligne de l'Historique montre une icône, puis l'image quand son adresse signée arrive : c'est voulu. Le
+test cherchait l'image dès que la ligne s'affichait. Échec reproduit en retardant cette réponse.
+
+**Correctif.** Le test retient la réponse, vérifie l'icône d'attente, laisse passer, puis attend l'image chargée pour de vrai
+(`complete` et `naturalWidth`). Aucun délai fixe.
+
+## « L60 : banc de la capture HTML » : « Débloquer » de la barre, boutons « Autoriser » au lieu de « Réessayer » (`claude/dev-mvp` 81580e5fb, 28/12)
+
+**Cause.** Course du test. `micro-autorisation` attendait que l'alerte « bloqué » soit visible. Tant que la dernière feuille de style de la
+page n'est pas chargée, l'attribut `hidden` ne masque pas encore l'alerte : le test la croyait affichée. Rien ne se voit à l'écran, Chrome
+attend les styles. Reproduit en retardant cette feuille.
+
+**Correctif.** Le test lit l'attribut `hidden`, que la page retire quand Chrome a refusé, et non plus le rendu.
