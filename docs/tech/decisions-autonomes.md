@@ -5464,3 +5464,10 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   plus la copie que 6 s. Décision du chef : la copie longue est maintenant fabriquée avec une feuille de style d'un
   autre site retenue 12 s (elle garde son attente de 15 s). Seuils d'essai d'origine gardés (8 s, 2,5 s), mêmes 8
   contrôles.
+- Demandes de l'UX (28/12) faites dans ce lot : une image non copiée garde sa place et devient une zone neutre
+  (pixel transparent, `data-fd-missing="image"`, texte de remplacement et taille gardés, règle de style ajoutée),
+  dans la copie fixe comme dans la page rejouée (`lib/missingImage.ts`) ; la vérification le dit à l'auteur, sans
+  bloquer (`#images-missing`). Cela vaut pour toute image non copiée, pas seulement les lentes (refus, trop lourde).
+- `e2e/html.e2e.cjs` : quatre contrôles de sécurité disaient « l'image refusée n'a plus d'adresse ». Elle porte
+  maintenant le pixel neutre : ils vérifient que la balise ne porte que ce pixel fixe, la marque, et aucune adresse
+  ni aucun octet de la ressource. Même exigence, autre forme ; signalé au chef.
