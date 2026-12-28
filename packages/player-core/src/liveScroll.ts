@@ -60,9 +60,10 @@ export function scrollZonesOf(fixedHtml: string): ScrollZone[] {
 /**
  * Fonction (texte ES5, écrite dans le script du cadre). Une application dessine sa page après coup, parfois en
  * plusieurs fois : chaque zone est reposée tant qu'elle n'est pas à sa place, pendant 4 s au plus, et jamais après un
- * geste du visiteur. « instant » : un défilement doux se verrait.
+ * geste du visiteur. « instant » : un défilement doux se verrait. `page` : défilement de la page entière à la capture
+ * (ou null). Rend une fonction qui laisse la page où elle est : une bulle vient de l'amener sur son élément.
  */
-export const LIVE_SCROLL = `function (zones) {
+export const LIVE_SCROLL = `function (zones, page) {
   var end = Date.now() + 4000, timer = 0;
   function stop() { clearInterval(timer); ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (t) { removeEventListener(t, stop, true); }); }
   function find(z) {
@@ -75,14 +76,21 @@ export const LIVE_SCROLL = `function (zones) {
     return null;
   }
   function put() {
+    var root = document.scrollingElement || document.documentElement;
+    if (page && root) {
+      // Page plus courte que prévu, ou pas encore remplie : au plus bas possible
+      var y = Math.min(page.y, root.scrollHeight - root.clientHeight), x = Math.min(page.x, root.scrollWidth - root.clientWidth);
+      if (Math.abs(root.scrollTop - y) > 1 || Math.abs(root.scrollLeft - x) > 1) root.scrollTo({ top: y, left: x, behavior: 'instant' });
+    }
     zones.forEach(function (z) {
       var el = find(z);
       if (el && (Math.abs(el.scrollTop - z.top) > 1 || Math.abs(el.scrollLeft - z.left) > 1)) el.scrollTo({ top: z.top, left: z.left, behavior: 'instant' });
     });
     if (Date.now() > end) stop();
   }
-  if (!zones.length) return;
+  if (!zones.length && !page) return null;
   ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (t) { addEventListener(t, stop, true); });
   timer = setInterval(put, 60);
   put();
+  return function () { page = null; };
 }`;

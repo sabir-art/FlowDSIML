@@ -1,6 +1,7 @@
 import { CircleDot, Move, SquareDashed, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { RectFields } from './RectFields';
+import { unanchored } from '../bubbleAnchor';
 import type { DemoEditor } from '../useDemoEditor';
 import { asSettings, type HotspotRow, type Selection, freeSpotlightOf } from '../types';
 import { useVarCatalog } from '../../../lib/varCatalog';
@@ -109,12 +110,15 @@ export function HotspotPanel({
         )}
       </div>
 
-      <RectFields
-        id="hs-rect"
-        rect={hotspot}
-        disabled={readOnly}
-        onChange={(r) => set({ x: r.x, y: r.y, w: r.w, h: r.h })}
-      />
+      {/* Bulle au centre : sa position enregistrée ne sert à rien tant qu'elle n'est pas placée */}
+      {!unanchored(step) && (
+        <RectFields
+          id="hs-rect"
+          rect={hotspot}
+          disabled={readOnly}
+          onChange={(r) => set({ x: r.x, y: r.y, w: r.w, h: r.h })}
+        />
+      )}
 
       {/* Jakob : l'action destructive au pied du panneau */}
       {!readOnly && (

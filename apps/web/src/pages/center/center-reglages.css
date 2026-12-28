@@ -13,13 +13,16 @@
 .cfg14 .fd-field {
   margin: 0;
 }
-.cfg14 {
+/* « cfg14-sk » : squelette de la page, mêmes colonnes */
+.cfg14,
+.cfg14-sk {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 400px;
   gap: var(--fd-space-5);
   align-items: start;
 }
-.cfg14 .col {
+.cfg14 .col,
+.cfg14-sk .col {
   display: flex;
   flex-direction: column;
   gap: var(--fd-space-5);
@@ -35,13 +38,15 @@
 .cfg14 .col > section {
   scroll-margin-top: 72px;
 }
-.cfg14 .fd-card {
+.cfg14 .fd-card,
+.cfg14-sk .fd-card {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 @media (max-width: 1180px) {
-  .cfg14 {
+  .cfg14,
+  .cfg14-sk {
     grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -1146,6 +1146,10 @@ async function install(page, state = seed()) {
             count: gone.length,
             title: gone[0].title || '',
             ...(gone[0].image_path ? { image: gone[0].image_path } : {}),
+            // SEL-M : détail de chaque étape
+            ...(gone.length > 1
+              ? { items: gone.map((x) => ({ step: order.indexOf(x) + 1, title: x.title || '' })) }
+              : {}),
           },
           confirm_label: null,
           before: null,
@@ -1340,16 +1344,20 @@ async function install(page, state = seed()) {
         l.restored_by = state.user.id;
         return json(route, 200, out);
       }
-      if (fn === 'restore_step') {
-        const i = (state.trash || []).findIndex((x) => x.id === a.p_step);
-        if (i < 0) return json(route, 200, false);
-        const [back] = state.trash.splice(i, 1);
-        t.steps.push({ ...back, deleted_at: null });
-        // Suppression à la main annulée : pas de ligne dans l'Historique
+      if (fn === 'restore_steps') {
+        const back = (state.trash || []).filter((x) => x.demo_id === a.p_demo && a.p_steps.includes(x.id));
+        state.trash = (state.trash || []).filter((x) => !back.includes(x));
+        t.steps.push(...back.map((x) => ({ ...x, deleted_at: null })));
+        // Suppression à la main annulée : pas de ligne dans l'Historique, sauf s'il lui reste une étape à la corbeille
+        const kept = (id) => state.trash.some((x) => x.id === id);
         t.demo_agent_log = (t.demo_agent_log || []).filter(
-          (l) => l.restored_at || !l.summary_params?.manual || !l.restore_ref?.ids?.includes(back.id),
+          (l) =>
+            l.restored_at ||
+            !l.summary_params?.manual ||
+            !l.restore_ref?.ids?.some((id) => a.p_steps.includes(id)) ||
+            l.restore_ref.ids.some(kept),
         );
-        return json(route, 200, true);
+        return json(route, 200, back.length);
       }
       // Calculs partagés par plusieurs RPC (dont dashboard_home, L32)
       const listMembers = () => {
@@ -2449,6 +2457,7 @@ async function install(page, state = seed()) {
               ops,
               title: s.html_meta?.title || '',
               viewport: s.html_meta?.viewport || null,
+              ...(s.html_meta?.scroll ? { scroll: s.html_meta.scroll } : {}),
               links: [],
               live:
                 s.html_live_path && !ops.some((o) => kinds.includes(o.op))
@@ -5335,9 +5344,9 @@ function bakeVideos(state, demoId, s) {
   if (!s.video) return s;
   const list = (s.video.cuts || []).map((c) => `${c.from}-${c.to}`).join(',');
   const hash = (x) => `-${require('crypto').createHash('sha256').update(x).digest('hex').slice(0, 12)}`;
-  // Règle de coupe en cours, sinon la précédente (private.video_published_name)
+  // Règle de coupe en cours, sinon les précédentes (private.video_published_name)
   const nom = (url) =>
-    (list ? [hash(`r2:${list}`), hash(list)] : [''])
+    (list ? [hash(`r3:${list}`), hash(`r2:${list}`), hash(list)] : [''])
       .map((h) => url.replace(/\.(webm|mp4)$/, `-c1${h}.$1`))
       .find((n) => state.storage[`published/${demoId}/${n}`]) ?? url;
   const cam = s.video.webcam;

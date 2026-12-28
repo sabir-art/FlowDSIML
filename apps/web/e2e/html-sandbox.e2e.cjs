@@ -152,10 +152,10 @@ const pages = [
     ),
     'alerte : page orpheline',
   );
-  ok((await p.getByText('5 pages HTML liées').count()) === 1, 'sous-titre : nombre de pages');
+  ok((await p.getByText('5 pages liées').count()) === 1, 'sous-titre : nombre de pages');
   // Pages clés par défaut : toutes les pages reliées
   ok(
-    (await p.getByRole('checkbox', { name: 'Paramètres' }).isChecked()) === false,
+    (await p.getByRole('checkbox', { name: 'Paramètres', exact: true }).isChecked()) === false,
     'pages clés : orpheline exclue par défaut',
   );
   ok((await p.getByText('Complétion : a vu les 4 pages clés').count()) === 1, 'complétion : 4 pages clés');
@@ -173,7 +173,7 @@ const pages = [
 
   // Réglages enregistrés
   await pick(p.getByLabel('Clic sur un élément non relié'), 'highlight');
-  await p.getByRole('checkbox', { name: 'Agenda' }).uncheck();
+  await p.getByRole('checkbox', { name: 'Agenda', exact: true }).uncheck();
   await pick(p.getByLabel('Page de départ'), ID(2));
   await p.waitForTimeout(1400);
   ok(demo.sandbox.unlinked === 'highlight', 'clic non relié : mise en évidence');

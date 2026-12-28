@@ -138,3 +138,11 @@ npx -y supabase@3.2.0 stop --no-backup
 La version de la CLI est celle du déploiement (`deploy.yml`). Prettier est appelé sous un autre nom de fichier :
 `database.ts` est exclu du formatage (`.prettierignore`). Ensuite : `turbo run typecheck` et la garde
 `scripts/check-db-types.mjs` (job « Migrations SQL + pgTAP »).
+
+## Pages capturées : ce que l'extension envoie, contre la vraie base
+
+Les faux serveurs des tests n'appliquent pas les contraintes de la base. `scripts/build-extension-html-meta.mjs` fait tourner le
+vrai code d'envoi de l'extension et en tire le test pgTAP `supabase/tests/extension_html_meta.test.sql`.
+
+- Lint rouge (« n'est plus à jour ») : l'extension écrit autre chose dans `html_meta`. Relancer le script, puis les tests pgTAP.
+- pgTAP rouge : la base refuse cette valeur. Il faut une migration, en ligne **avant** la diffusion de l'extension.

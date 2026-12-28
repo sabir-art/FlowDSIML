@@ -93,7 +93,7 @@ const page = (h1) => `<!doctype html><html><head><meta charset="utf-8"><title>${
     (await crumbs.innerText()).includes(
       'Flou\u00a0: cliquez sur un élément pour le flouter. Échap pour terminer.',
     ),
-    'consigne dans la barre « Étape HTML »',
+    'consigne dans la barre « Page capturée »',
   );
   ok((await p.locator('.flo-pill').count()) === 0, 'pas de pastille de tracé sur une étape HTML');
 

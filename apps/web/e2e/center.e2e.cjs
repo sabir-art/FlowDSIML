@@ -399,6 +399,89 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
     await p.close();
   }
 
+  // Réglages lents à arriver : aucun champ avant la lecture, et la première saisie est gardée
+  {
+    const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+    p.on('pageerror', (e) => errors.push(e.message));
+    const s = seed();
+    seedCenterTables(s);
+    const state = await install(p, s);
+    const avant = structuredClone(state.tables.training_centers[0].draft);
+    const lectures = [];
+    await p.route('**/rest/v1/training_centers?*', async (r) => {
+      if (r.request().method() !== 'GET') return r.fallback();
+      await new Promise((suite) => lectures.push(suite));
+      return r.fallback();
+    });
+    await p.goto(`${APP}/#/center`);
+    await jusqua(() => lectures.length > 0);
+    await p.pause(600);
+    ok(
+      (await p.locator('.cfg14-sk[data-skeleton]').count()) === 1 &&
+        (await p.locator('main').getByRole('textbox').count()) === 0 &&
+        (await p.locator('main').getAttribute('aria-busy')) === 'true',
+      'réglages en cours de lecture : squelette, aucun champ à remplir',
+    );
+    // Adresse tapée avant la lecture, si un champ s'y prête : l'enregistrement automatique (500 ms) partait avec un
+    // brouillon vide. Le vrai reste intact
+    const adresse = p.getByLabel('Adresse de la page');
+    if (await adresse.count()) await adresse.pressSequentially('centre-fictif');
+    await p.pause(1500);
+    ok(
+      JSON.stringify(state.tables.training_centers[0].draft) === JSON.stringify(avant),
+      `adresse tapée pendant la lecture : le vrai brouillon reste intact (${JSON.stringify(state.tables.training_centers[0].draft).slice(0, 80)})`,
+    );
+    lectures.shift()();
+    const couleur = p.locator('#c-brand');
+    await couleur.attendreBrut();
+    await couleur.fill('#1D4ED8');
+    // Les lectures suivantes arrivent après la saisie
+    for (const suite of lectures.splice(0)) suite();
+    const garde = () => state.tables.training_centers[0].draft;
+    await jusqua(() => garde().brand === '#1D4ED8');
+    await p.calme();
+    ok(
+      (await couleur.inputValue()) === '#1D4ED8' &&
+        garde().brand === '#1D4ED8' &&
+        garde().title === avant.title &&
+        JSON.stringify(garde().paths) === JSON.stringify(avant.paths),
+      `saisie dès l’affichage : enregistrée, le reste du brouillon intact (${garde().brand}, ${garde().title})`,
+    );
+    await p.close();
+  }
+
+  // Téléphone (UX du 28/12) : titre entier sur sa ligne ; statut à gauche et publication à droite dessous
+  for (const width of [390, 360, 640])
+    for (const published of [true, false]) {
+      const p = await b.newPage({ viewport: { width, height: 844 } });
+      p.on('pageerror', (e) => errors.push(e.message));
+      const s = seed();
+      seedCenterTables(s, { published });
+      await install(p, s);
+      await p.goto(`${APP}/#/center`);
+      await p.locator('#c-brand').waitFor({ state: 'attached' });
+      const barre = p.locator('.fd-page-header');
+      const boite = (l) => l.evaluate((e) => e.getBoundingClientRect().toJSON());
+      const titre = await boite(barre.locator('h1'));
+      const statut = await boite(barre.locator('.fd-pill'));
+      const bouton = await boite(barre.locator('.fd-btn--primary'));
+      const entier = await barre.locator('h1').evaluate((e) => e.scrollWidth <= e.clientWidth);
+      const milieu = (r) => r.top + r.height / 2;
+      const quoi = `Centre ${published ? 'publié' : 'en brouillon'}, ${width} px`;
+      if (width < 600)
+        ok(
+          entier &&
+            statut.top >= titre.bottom &&
+            Math.abs(milieu(statut) - milieu(bouton)) <= 1 &&
+            statut.left <= 17 &&
+            bouton.right >= width - 17 &&
+            (await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)),
+          `${quoi} : titre entier, puis statut à gauche et bouton à droite`,
+        );
+      else ok(Math.abs(milieu(titre) - milieu(bouton)) <= 1, `${quoi} : une seule ligne, comme avant`);
+      await p.close();
+    }
+
   // L14-08 / L14-09 : réglages
   {
     const p = await b.newPage({ viewport: { width: 1440, height: 900 } });

@@ -451,6 +451,7 @@ export function HtmlStep({
       autoLinks: sandbox?.autoLink ? h.links : [],
       unlinked: sandbox ? sandbox.unlinked : 'toast',
       ...(phone ? { pan: true } : {}),
+      ...(h.scroll ? { at: h.scroll } : {}),
     });
     function onMessage(e: MessageEvent) {
       // r076 (P2) : page vivante à l'essai, invisible : seuls comptent son départ, ses zones et ses mesures

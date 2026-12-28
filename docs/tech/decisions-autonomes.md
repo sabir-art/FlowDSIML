@@ -5113,6 +5113,40 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Clavier inchangé** : ces boutons restent hors de la tabulation ; la frise entière garde ses raccourcis, et le panneau, sa liste.
 - **Titres des segments** : toujours cachés aux lecteurs d'écran, le panneau les donne déjà.
 
+## 2026-12-27 : SEL-M, sélectionner plusieurs étapes
+
+Place de la case, barre sur deux rangs, pas de cas « recherche » et boutons montrés à bon escient : accord de l'UX (§9 de la spec).
+
+- **Annuler une suppression** : `restore_steps` rend le groupe en une transaction, tout ou rien (migration `20261227130000`).
+  L'annulation par l'assistant l'utilise aussi. Avant, les étapes revenaient une par une.
+- **Détail du groupe** : numéro et titre de chaque étape gardés dans la ligne d'Historique, pour plusieurs étapes seulement.
+- **Maj + clic sans étape cochée** : coche celle-ci seulement. **Maj + flèche** ajoute toujours, ne retire jamais.
+- **Ctrl Maj H sur la sélection** : masque tout s'il reste une étape visible parmi les cochées, sinon affiche tout.
+- **Raccourcis depuis la case** : les mêmes que depuis la ligne, car un clic sur la case y laisse le focus.
+- **Historique, plusieurs étapes** : boutons sous le texte, la colonne est trop étroite pour deux boutons à côté.
+- **Retour partiel d'un groupe** : une étape peut revenir un rang plus bas si une autre du groupe n'existe plus.
+
+## 2026-12-27 : lot « Nouvel utilisateur » (N-01 à N-07)
+
+Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée, l'étape 5 gardée, les règles du nom proposé.
+
+- **N-02** : la règle est dans la fenêtre Publier ; la base ne refuse pas une publication sans vérification, comme pour les autres
+  bilans. Les étapes sont marquées au moment de publier, avant l'envoi.
+- **N-03** : même ligne à déplier que « Paramètres d'URL », juste au-dessus.
+- **N-06** : « Passer » avant l'étape du nom garde « Espace de … » : un nom jamais vu n'est pas imposé.
+
+## 2026-12-27 : vidéos coupées, fichier publié allégé (dev)
+
+- Accord du chef (27/12). Le fichier publié d'une vidéo enregistrée et coupée est réécrit sans la place de ses coupes, avec sa
+  durée et un index de ses images complètes (`packages/core/src/webmCompact.ts`). Rien n'est réencodé.
+- Le résultat est relu et comparé bloc par bloc : pistes, temps, contenu, index. Au moindre écart, le fichier coupé d'avant est
+  publié et la console du navigateur le note (`console.error`, seul journal de l'app pour cet échec).
+- Seul, mon choix : un ancien nom déjà en ligne est remplacé, comme avant, par le fichier coupé à la même taille. Un visiteur est
+  peut-être en train de le lire par morceaux. Le fichier allégé ne part que sous son nouveau nom.
+- Règle de nom `r3:` dans l'app et dans la base (migration `20261228093000`, à passer avant l'app). Les noms `r2:` et sans règle
+  restent reconnus. Aucune démo en ligne n'est reprise : seule une republication refait le fichier.
+- Pas fait : vidéos importées (coupes sautées à la lecture) et enregistrements sans coupe (lot séparé). Lecture vérifiée dans
+  Chromium seulement ; Safari et Firefox sont dans la fiche de vérification manuelle du propriétaire.
 ## Extension 0.4.28 : copie « Page interactive » plus rapide, sans rien changer à ce qui est gardé (27/12)
 
 - Étude (P2-9) sur trois sites publics, réseau normal : le temps part dans une attente fixe de 0,6 s avant chaque
@@ -5212,6 +5246,34 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   pas de phrase d'aide dans la barre ; texte des fichiers de code non gardés donné par l'UX ; « Bulle à placer »
   reporté à la 0.4.30 avec le dev principal.
 
+## 2026-12-27 : « Bulle à placer », partie app
+
+- **Marqueur** (accord avec le dev extension) : `steps.options.anchor = "missing"` et `anchorWhy`. La ligne `hotspots` existe avec
+  son texte ; sa position ne compte pas. Aucune migration. La partie app sort avant l'extension 0.4.30.
+- **« Ce n'est pas une étape à clic »** : `anchor: "center"`. La bulle se voit au centre du canevas ; un clic avec l'outil
+  Hotspot la pose quand même, si l'auteur change d'avis.
+- **Page HTML** : il n'y avait pas d'outil de placement sur une page guidée. Le clic (ou Tab puis Entrée) sur un élément y attache
+  la bulle, comme le mode Flou.
+- **Clavier** : sur une étape à placer, « Ajouter un hotspot » de la liste pose la bulle au centre et lui donne le focus.
+- **Exports** (GIF, MP4, PDF) : même bulle au centre, sans cadre ni curseur.
+- **Raison** (`anchorWhy`) : retirée avec le marqueur ; publiée telle quelle si l'auteur publie sans placer, jamais affichée.
+## 2026-12-27 : annuler une suppression ne reprend plus l'étape choisie entre-temps
+
+- Trouvé par un rouge de CI (`annuler-etapes`, machine lente), reproduit avec un serveur ralenti. L'étape rétablie s'affiche avant la
+  fin de l'annulation ; un clic sur une autre étape était perdu quand la réponse arrivait.
+- L'étape choisie pendant l'attente le reste, à son nouveau rang, avec Ctrl Z comme avec « Annuler » de la notification
+  (`stepChoice.ts`). Même règle que pour la suppression et le déplacement. Sans autre choix, l'étape rétablie s'affiche, comme avant.
+
+## 2026-12-27 : campagne de nuit remise au vert
+
+- **Centre de formation** : le formulaire s'affichait avec des valeurs par défaut avant la fin de la lecture, et une saisie y était
+  perdue. Plus aucun champ avant la lecture : squelette après 300 ms, zone en `aria-busy` (accord UX). Une seconde lecture encore
+  en route ne remplace plus ce qui a été saisi après la première.
+- **Lien de la démo sous 600 px** : le champ prend toute la ligne, « Ouvrir » passe dessous (accord UX). L'ancien champ tenait à
+  3 px près à 390 px et coupait le lien à 360 px ; le test couvre maintenant les deux largeurs.
+- **Infobulles** : `overflow-wrap: anywhere` dans `packages/ui` (accord UX), pour qu'une adresse ne dépasse plus.
+- **Tests** : `coupes-publiees` attend la réponse de la mise en ligne ; `publication-reduite` prend l'adresse du faux serveur au lieu
+  de la chercher dans le journal réseau du navigateur. Aucun délai allongé.
 ## Extension 0.4.30 : « Bulle à placer », côté extension (27/12, spec UX `bulle-a-placer-0430.md` §1 et §2)
 
 - **À ne pas transmettre avant que la partie app soit en ligne** (dev principal) : l'app actuelle ignore le marqueur
@@ -5283,3 +5345,39 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
   principal).
 - Banc `e2e/banc/spa-modules-vivant.cjs` : 8 contrôles verts sur 8 après le correctif du lecteur (main 944926284) ;
   ajouté à la part 1 de la CI.
+
+## 2026-12-28 : la base accepte la hauteur de défilement d'une page capturée
+
+- L'extension 0.4.31 envoie `html_meta.scroll` ; `html_meta_ok` refusait toute clé inconnue, donc l'étape entière. Vu avant toute
+  diffusion. Accepté : `{ x, y }`, deux nombres de 0 à 9 999 999 (le maximum que l'extension écrit), rien d'autre.
+- Garde demandé par le chef : `scripts/build-extension-html-meta.mjs` (voir `ci.md`).
+
+## 2026-12-28 : hauteur de défilement d'une page capturée
+
+- La page s'ouvre à la hauteur de la capture (`html_meta.scroll`), sans animation, dans l'éditeur, l'aperçu, la copie fixe et la
+  page vivante. Plus courte que prévu : au plus bas. Élément visé hors de l'écran : amené au milieu, il l'emporte (accord UX).
+- **Zone de secours d'une bulle** (sélecteur introuvable) : elle est mesurée sur l'écran capturé, donc à partir de cette hauteur.
+  L'éditeur la calcule de même, même si l'auteur a fait défiler la page.
+- **Téléphone** : la page change de hauteur juste après l'ouverture ; sa position est reprise tant que le visiteur n'a rien touché.
+- Déclencheur à part sur `demo_versions` : `publish_demo` ne change pas. Aucune version en ligne n'est réécrite.
+
+## 2026-12-28 : « page HTML » devient « page capturée » dans l'éditeur
+
+- Liste de textes de l'UX (P3), appliquée telle quelle. Gardent « HTML » : les exports, les intégrations, le réglage « Captures HTML »
+  et le journal des téléchargements.
+- `errors.htmlMissingAny` : « Une étape n'a pas de page capturée », sans « HTML » devant « étape ».
+- Ajoutés avec l'accord de l'UX : les rappels `reminder` et `reminderGuided` commencent par « Page capturée : ».
+- « Générer une démo avec l'IA » : l'onglet s'appelle « Page capturée », la liste en dessous « Choisissez la page » (choix de l'UX).
+- Laissés, car hors de la liste : les deux rappels `reminder` et `reminderGuided` (« Capture HTML : … »), signalés à l'UX.
+
+## 2026-12-28 : enregistrements sans coupe, publiés avec leur durée et un index
+
+- Suite de « vidéos coupées, fichier publié allégé ». Un enregistrement sans coupe, et sa webcam, passent par la même réécriture
+  et la même relecture. Rien n'est réencodé, les images et les sons sont les mêmes.
+- Mesuré sur un enregistrement fictif de 60 s (10,4 Mo) à 500 Ko/s, dans Chromium : aller à 45 s demande 0,6 s au lieu de 16 s ;
+  avec la lecture jusqu'à la fin, 3,0 Mo sont servis au lieu de 10,4 Mo.
+- Nom publié « -c1 », celui des vidéos importées sans coupe : la base le connaît déjà, donc aucune migration.
+- La publication lit et renvoie le fichier la première fois seulement. Aucune démo en ligne n'est reprise ni signalée : l'effet
+  vient à la prochaine publication.
+- Écart à la relecture : le fichier part réduit à son image et son son, sans index, comme une vidéo coupée dans ce cas.
+- Pas fait : vidéos importées. Lecture vérifiée dans Chromium seulement.

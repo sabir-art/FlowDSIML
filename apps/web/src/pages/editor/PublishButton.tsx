@@ -1,6 +1,8 @@
 import { AlertTriangle, Rocket } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { hiddenNotes, isHidden, shownBranchIssues } from './hiddenSteps';
+import { importedCount, setVerified, verification } from './importedImages';
+import { useAuth } from '../../auth/AuthProvider';
 import { publishedColumns, useDataset } from './data/datasetStore';
 import type { StepRow } from './types';
 import { useNavigate } from 'react-router-dom';
@@ -79,6 +81,7 @@ export function PublishButton({
   onDeletions?: () => void;
 }) {
   const { t } = useTranslation();
+  const { user } = useAuth();
   // L22-09 : avertissements de branchement rappelés dans la modale de publication (non bloquants)
   const branchWarnings = useMemo(() => {
     const issues = shownBranchIssues({
@@ -283,6 +286,13 @@ export function PublishButton({
     try {
       // Étapes au nom de leur fichier : texte alternatif d'office, au bon numéro (fileTitle.ts)
       for (const { id, alt_text } of altPatches(editor.steps)) editor.updateStep(id, { alt_text });
+      // N-02 : la case « J'ai vérifié les images importées » vaut la vérification de chaque étape publiée (CR-02)
+      if (plan.importedChecked)
+        editor.batch(() => {
+          for (const s of editor.steps)
+            if (!isHidden(s) && importedCount(s) && !verification(s))
+              editor.updateStep(s.id, { element_meta: setVerified(s, user?.id ?? null) });
+        });
       await editor.flush();
       // L49 §4.1 : nouvelle vérification Google Safe Browsing des pages HTML. Un lien autorisé devenu
       // dangereux est bloqué par le serveur : l'auteur le voit avant de publier à nouveau. Vérification

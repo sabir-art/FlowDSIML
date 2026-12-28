@@ -24,6 +24,8 @@ export function ManualDeletion({
   const m = manualOf(row)!;
   const count = targetOf(row.summary_params).count ?? 1;
   const purged = rs.stateOf(row).kind === 'purged';
+  const [open, setOpen] = useState(false);
+  const listId = `hi-diff-${row.id}`;
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     if (!m.image || purged) return;
@@ -55,9 +57,36 @@ export function ManualDeletion({
               })}
             </small>
             <RestoreNotes row={row} rs={rs} />
+            {/* Plusieurs étapes : deux boutons, sous le texte (la colonne est étroite) */}
+            {count > 1 && (
+              <span className="hi-acts">
+                <RestoreButton row={row} rs={rs} what={title} text={t('history.restoreAll', { count })} />
+                {m.items.length > 0 && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    aria-expanded={open}
+                    aria-label={t(open ? 'history.hideOf' : 'history.viewOf', { what: title })}
+                    aria-controls={listId}
+                    onClick={() => setOpen((o) => !o)}
+                  >
+                    {t(open ? 'history.hide' : 'history.view')}
+                  </button>
+                )}
+              </span>
+            )}
           </span>
-          <RestoreButton row={row} rs={rs} what={title} />
+          {count === 1 && <RestoreButton row={row} rs={rs} what={title} />}
         </li>
+        {open && (
+          <li className="hi-diff" id={listId}>
+            {m.items.map((x) => (
+              <p key={x.step} className="hi-set">
+                {t('history.manual.item', { n: x.step, title: x.title || t('editor.untitled') })}
+              </p>
+            ))}
+          </li>
+        )}
       </ul>
     </section>
   );

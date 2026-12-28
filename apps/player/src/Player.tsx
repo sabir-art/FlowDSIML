@@ -273,6 +273,7 @@ export function Player({
     step.kind === 'image' &&
     !step.zoom &&
     !(index > 0 && m.steps[index - 1]?.zoom?.keep) &&
+    !step.options.anchor &&
     step.hotspots.length > 0;
   // LM-02 : zoom réglé par l'auteur (ou gardé de l'étape précédente) : la scène grandit à la même échelle, et la
   // bulle la suit ; la barre reste en bas, la place restante est entre les deux
@@ -384,6 +385,9 @@ export function Player({
   // Démo guidée : une étape HTML porte la même bulle qu'une capture (posée sur l'élément visé)
   const primary =
     step.kind === 'image' || (step.kind === 'html' && m.kind !== 'sandbox') ? step.hotspots[0] : undefined;
+  /** Bulle sans emplacement (options.anchor) : au centre, sans pastille ni cadre ; la capture n'a alors rien à montrer. */
+  const free = !!primary && !!step.options.anchor;
+  const shotStep = useMemo(() => (free ? { ...step, hotspots: [] } : step), [free, step]);
   const last = index === m.steps.length - 1;
   /** Choix dont l'étape cible existe encore (un choix orphelin est ignoré). */
   const choices = step.options.choices.filter((c) => choiceTarget(m, c.action, index));
@@ -608,7 +612,7 @@ export function Player({
   const gBubble = gv.kind === 'guide' ? gv.bubble : null;
   // L30-05 : démo guidée, étape HTML : sa première bulle, posée sur l'élément visé (même ancrage)
   const htmlBubble =
-    !sandbox && step.kind === 'html' && step.hotspots[0]
+    !sandbox && !free && step.kind === 'html' && step.hotspots[0]
       ? { page: step.id, advance: 'click' as const, hotspot: step.hotspots[0] }
       : null;
   const point = gBubble ?? htmlBubble;
@@ -934,6 +938,7 @@ export function Player({
   const progress = ((index + 1) / m.steps.length) * 100;
   const items = m.checklist ? checklistItems(m, visited, index) : [];
   const tipProps = primary && {
+    free,
     h: primary,
     html,
     sub,
@@ -1325,7 +1330,7 @@ export function Player({
                   }
                   onAddZone={
                     // Gêne lot B : la dernière étape d'une démo guidée est la fin, pas une impasse
-                    preview && (sandbox || !last)
+                    preview && !free && (sandbox || !last)
                       ? () =>
                           // Aperçu en onglet (opener) ou intégré dans l'éditeur (parent) : l'éditeur ouvre l'étape
                           (window.opener ?? (window.parent !== window ? window.parent : null))?.postMessage(
@@ -1377,7 +1382,9 @@ export function Player({
                                 )}
                               </>
                             )
-                        : undefined
+                        : free
+                          ? () => !compact && tipProps && !gateForm && !ended && <Tooltip {...tipProps} />
+                          : undefined
                   }
                   status={
                     sandbox && keyPages.length > 0
@@ -1402,7 +1409,7 @@ export function Player({
               >
                 <ImageStep
                   key={step.id}
-                  step={step}
+                  step={shotStep}
                   sub={sub}
                   onHotspot={onHotspot}
                   onCta={onCta}
@@ -1712,7 +1719,7 @@ export function Player({
             {...tipProps}
             sheet
             // F7 (L21-06) : hotspot dans le tiers bas de l'écran : la feuille passe en haut
-            top={mobile && tipProps.h.y + tipProps.h.h / 2 > 2 / 3}
+            top={mobile && !free && tipProps.h.y + tipProps.h.h / 2 > 2 / 3}
           />
         )}
         {compact && m.checklist && items.length > 0 && !gateForm && (
@@ -1877,6 +1884,8 @@ export function Player({
 }
 
 type TipProps = {
+  /** Sans emplacement : au centre de l'écran. */
+  free?: boolean;
   h: Hotspot;
   html: (s: string) => string;
   sub: (s: string) => string;
@@ -2330,16 +2339,18 @@ function ImageStep({
       {!dimmed && !playing && tip && (tip.h.title || tip.h.body || tip.h.cta) && (
         <Tooltip
           {...tip}
-          {...(isSpot(tip.h)
-            ? (() => {
-                const a = spotlightAnchor(screen(tip.h), tip.h.placement);
-                return { h: { ...a.box, placement: a.placement } };
-              })()
-            : { h: screen(tip.h) })}
+          {...(tip.free
+            ? {}
+            : isSpot(tip.h)
+              ? (() => {
+                  const a = spotlightAnchor(screen(tip.h), tip.h.placement);
+                  return { h: { ...a.box, placement: a.placement } };
+                })()
+              : { h: screen(tip.h) })}
         />
       )}
       {dimmed && <div class="p-dim" aria-hidden="true" />}
-      {!dimmed && !step.hotspots.length && step.cta && (
+      {!dimmed && !step.hotspots.length && !tip?.free && step.cta && (
         <button
           class="p-btn p-btn-primary p-floating-cta"
           onClick={() => onCta(step.cta!.url, step.cta!.label)}
@@ -2516,6 +2527,7 @@ function nudgeBubble(root: ParentNode) {
 
 /** Bulle avec flèche pointant la pastille ; en mode compact, feuille ancrée en bas (hors image). */
 function Tooltip({
+  free,
   h,
   html,
   sub,
@@ -2533,12 +2545,12 @@ function Tooltip({
   lang,
 }: TipProps & { sheet?: boolean; top?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  const fit = useTipFit(ref, sheet ? null : h, h.placement);
+  const fit = useTipFit(ref, sheet || free ? null : h, h.placement);
   return (
     <div
       ref={ref}
-      class={sheet ? `p-sheet${top ? ' p-sheet--top' : ''}` : fit.cls}
-      style={sheet || fit.docked ? {} : beaconCenter(h)}
+      class={sheet ? `p-sheet${top ? ' p-sheet--top' : ''}` : free ? 'p-tip p-tip-free' : fit.cls}
+      style={sheet || free || fit.docked ? {} : beaconCenter(h)}
       role="dialog"
       aria-label={sub(h.title)}
     >

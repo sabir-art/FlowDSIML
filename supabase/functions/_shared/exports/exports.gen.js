@@ -2675,6 +2675,11 @@ const stepOptionsSchema = /* @__PURE__ */ _default(
     aiText: optionalOrDrop(/* @__PURE__ */ boolean()),
     /** P2-3 : étape masquée, gardée dans l'éditeur et jamais publiée (absent du manifeste publié). */
     hidden: optionalOrDrop(/* @__PURE__ */ boolean()),
+    /**
+     * Bulle sans emplacement : montrée au centre avec « Suivant », sans pastille, jamais pointée. « missing » : l'élément
+     * cliqué était caché à la capture, l'auteur n'a pas encore placé la bulle ; « center » : il ne veut pas la placer.
+     */
+    anchor: optionalOrDrop(/* @__PURE__ */ _enum(["missing", "center"])),
     /** L12-05 : libellé de « Précédent » dans la bulle (vide = thème) et affichage du bouton. */
     prevLabel: fallback(maxStr(24), ""),
     showPrev: fallback(/* @__PURE__ */ boolean(), false),
@@ -2818,6 +2823,8 @@ const htmlStepSchema = /* @__PURE__ */ object({
   ),
   title: /* @__PURE__ */ _default(maxStr(200), ""),
   viewport: nullOrDrop(/* @__PURE__ */ object({ w: /* @__PURE__ */ number(), h: /* @__PURE__ */ number() })),
+  /** Défilement de la page à la capture, en px de la page ; absent : page ouverte en haut. */
+  scroll: nullOrDrop(/* @__PURE__ */ object({ x: /* @__PURE__ */ number(), y: /* @__PURE__ */ number() })),
   /** Liens de la page déjà résolus vers une autre page de la démo (liaison automatique). */
   links: fallback(maxArray(/* @__PURE__ */ object({ sel: maxStr(500), step: maxStr(40) }), 300), []),
   /**
@@ -3239,7 +3246,8 @@ function stepsFromManifest(m) {
       width: Math.round((s.image?.width ?? 1280) * (c?.w ?? 1)),
       height: Math.round((s.image?.height ?? 800) * (c?.h ?? 1)),
       crop: c,
-      target: h ? { x: h.x, y: h.y, w: h.w, h: h.h } : null
+      target: h && !s.options?.anchor ? { x: h.x, y: h.y, w: h.w, h: h.h } : null,
+      ...h && s.options?.anchor ? { free: true } : {}
     };
   });
 }

@@ -311,7 +311,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   const zoom = rail.locator('[data-tool="zoom"]');
   ok(
     (await zoom.getAttribute('aria-disabled')) === 'true' &&
-      (await zoom.getAttribute('data-tip')).includes('Pas de zoom sur une page HTML'),
+      (await zoom.getAttribute('data-tip')).includes('Pas de zoom sur une page capturée'),
     'étape HTML : Zoom désactivé, raison dans l’infobulle',
   );
   ok(

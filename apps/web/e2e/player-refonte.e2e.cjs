@@ -66,8 +66,8 @@ const manifest = require('./player-maquette.cjs');
   await next(p);
   await p.waitForSelector('.p-form');
   ok(
-    (await p.locator('.p-form').textContent()).includes('E-mail professionnel'),
-    'PY-5 : « E-mail professionnel »',
+    (await p.locator('.p-form').textContent()).includes('E‑mail professionnel'),
+    'PY-5 : « E‑mail professionnel »',
   );
   ok(
     (await p.locator('.p-privacy').textContent()).includes('Données traitées par DSI Missions Locales.'),

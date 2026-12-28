@@ -5,6 +5,7 @@
  * Données fictives (faux Supabase). Usage : SHOTS_DIR=… [THEME=dark] node e2e/html-editor.e2e.cjs
  */
 const { chromium } = require('playwright');
+const { jusqua } = require('./_calme.cjs');
 const { install, seed } = require('./fake-supabase.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
@@ -107,7 +108,7 @@ const page = (h1) => `<!doctype html><html><head><meta charset="utf-8"><title>${
   const trailGroup = p.getByRole('group', { name: 'Fil d’éléments' });
   const crumbs = (await trailGroup.innerText()).replace(/\s+/g, ' ');
   ok(
-    /Étape HTML/.test(crumbs) && /Page › Zone principale › Bloc › Texte « 312 »/.test(crumbs),
+    /Page capturée/.test(crumbs) && /Page › Zone principale › Bloc › Texte « 312 »/.test(crumbs),
     `r109 B1 : fil d’éléments en mots (${crumbs})`,
   );
   ok(
@@ -193,8 +194,11 @@ const page = (h1) => `<!doctype html><html><head><meta charset="utf-8"><title>${
   await p.getByRole('radio', { name: 'Toutes les étapes (3)' }).click();
   await p.getByLabel('Texte', { exact: true }).fill('2 000');
   await p.keyboard.press('Enter');
-  await p.waitForTimeout(1300);
-  const g = ops(0).find((o) => o.op === 'text')?.group;
+  // Enregistré étape par étape : les trois sont attendues
+  const groupe = () => ops(0).find((o) => o.op === 'text')?.group;
+  await jusqua(() => !!groupe() && [1, 2].every((n) => ops(n).some((o) => o.group === groupe())));
+  await p.calme();
+  const g = groupe();
   ok(
     !!g && ops(1).some((o) => o.group === g && o.value === '2 000') && ops(2).some((o) => o.group === g),
     'texte appliqué sur toutes les étapes (même groupe)',

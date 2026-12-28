@@ -216,6 +216,7 @@
     "name": "Nom de l’espace",
     "nameHelp": "En général, le nom de votre structure ou de votre service.",
     "defaultName": "Espace de {{name}}",
+    "defaultNameElided": "Espace d’{{name}}",
     "continue": "Continuer",
     "extTitle": "Installez l’extension",
     "importTitle": "Importez vos captures",
@@ -614,8 +615,8 @@
     "beforeAfterIncomplete": "Une étape Avant / Après n’a pas ses deux captures.",
     "videoMissing": "L’étape {{n}} est une vidéo sans fichier : enregistrez-la à nouveau ou supprimez-la.",
     "videoMissingAny": "Une étape vidéo n’a pas de fichier : enregistrez-la à nouveau ou supprimez-la.",
-    "htmlMissing": "L’étape {{n}} n’a pas de page HTML : capturez-la à nouveau ou supprimez l’étape.",
-    "htmlMissingAny": "Une étape HTML n’a pas de page : capturez-la à nouveau ou supprimez l’étape.",
+    "htmlMissing": "L’étape {{n}} n’a pas de page capturée : capturez-la à nouveau ou supprimez l’étape.",
+    "htmlMissingAny": "Une étape n’a pas de page capturée : capturez-la à nouveau ou supprimez l’étape.",
     "noVisibleDemo": "Aucune démo ouverte à afficher : publiez une démo avec un lien public."
   },
   "password": {
@@ -640,7 +641,8 @@
     "unmet": "non respectée",
     "missing_one": "Le mot de passe ne respecte pas {{count}} règle.",
     "missing_other": "Le mot de passe ne respecte pas {{count}} règles.",
-    "confirmLabel": "Confirmer le mot de passe"
+    "confirmLabel": "Confirmer le mot de passe",
+    "empty": "Saisissez un mot de passe."
   },
   "editor": {
     "steps": "Étapes",
@@ -1023,7 +1025,8 @@
       "dataset": "Jeu de données publié : {{rows}} lignes, {{columns}} colonnes reliées (données fictives ou agrégées uniquement).",
       "seePublished": "Voir mes démos publiées",
       "limitReached_one": "Limite de {{count}} démo publiée atteinte. Dépubliez une démo, ou demandez plus à la DSI.",
-      "limitReached_other": "Limite de {{count}} démos publiées atteinte. Dépubliez une démo, ou demandez plus à la DSI."
+      "limitReached_other": "Limite de {{count}} démos publiées atteinte. Dépubliez une démo, ou demandez plus à la DSI.",
+      "confirmImported": "J’ai vérifié les images importées : aucune donnée personnelle n’y reste visible."
     },
     "quiz": {
       "title": "Quiz du module",
@@ -1185,7 +1188,9 @@
       "questions_add_other": "ajout de {{count}} questions du quiz",
       "questions_delete_one": "suppression d’une question du quiz",
       "questions_delete_other": "suppression de {{count}} questions du quiz",
-      "version": "retour à la version {{n}}"
+      "version": "retour à la version {{n}}",
+      "steps_move_one": "déplacement de {{count}} étape",
+      "steps_move_other": "déplacement de {{count}} étapes"
     },
     "mode": "Mode",
     "modeEdit": "Édition",
@@ -1470,8 +1475,8 @@
         "capture": "Sur une capture d’écran seulement",
         "cta": "Pas de bouton d’action sur cette étape",
         "next": "Un menu de choix décide de la suite",
-        "zoomHtml": "Pas de zoom sur une page HTML",
-        "cropHtml": "Pas de recadrage sur une page HTML",
+        "zoomHtml": "Pas de zoom sur une page capturée",
+        "cropHtml": "Pas de recadrage sur une page capturée",
         "readOnly": "Lecture seule"
       },
       "spotlight": "Projecteur",
@@ -1615,7 +1620,11 @@
       "cutStep": "Couper l’étape",
       "duplicateStep": "Dupliquer l’étape",
       "deleteStep": "Supprimer l’étape",
-      "hideStep": "Masquer ou afficher l’étape"
+      "hideStep": "Masquer ou afficher l’étape",
+      "pickStep": "Sélectionner l’étape",
+      "pickMore": "Étendre la sélection",
+      "pickAll": "Sélectionner toutes les étapes",
+      "pickNone": "Vider la sélection"
     },
     "zoomLevel": "Niveau",
     "zoomHelp": "Faites glisser le cadre sur le canevas pour déplacer le zoom, ou tirez un coin pour le redimensionner. Au clavier : flèches pour déplacer (Maj pour aller plus vite).",
@@ -1914,8 +1923,8 @@
       "fixedWhyBodyMasked": "La version interactive contient encore le contenu d’origine. Pour le protéger, la démo montre seulement la page telle que vous l’avez capturée et modifiée.",
       "address": "Adresse affichée",
       "addressHelp": "Dans le cadre du navigateur, pour le visiteur. Modifiez-la pour masquer une adresse interne ; vide, l’adresse de la démo s’affiche.",
-      "kind": "Étape HTML",
-      "missing": "Page HTML manquante",
+      "kind": "Page capturée",
+      "missing": "Page capturée manquante",
       "frame": "Page capturée : {{title}}",
       "loading": "Chargement de la page…",
       "error": "La page n’a pas pu être chargée. Réessayez.",
@@ -1984,8 +1993,8 @@
       "undo_remove": "Annuler la suppression de {{sel}}",
       "undo_image": "Annuler le remplacement de l’image de {{sel}}",
       "deleteMod": "Supprimer la modification de {{sel}}",
-      "reminder": "Capture HTML : copie de la page servie depuis le domaine des contenus, champs vidés et données personnelles remplacées. Fixe dans l’éditeur ; dans l’aperçu et la démo publiée, elle garde ses scripts et réagit comme sur le site. Vos modifications ne touchent jamais le vrai site.",
-      "reminderGuided": "Capture HTML : la page telle qu’elle était à la capture, champs vidés et données personnelles remplacées. Vos modifications ne touchent jamais le vrai site.",
+      "reminder": "Page capturée : copie servie à part de votre application, champs vidés et données personnelles remplacées. Fixe dans l’éditeur ; dans l’aperçu et la démo publiée, elle garde ses scripts et réagit comme sur le site. Vos modifications ne touchent jamais le vrai site.",
+      "reminderGuided": "Page capturée : la page telle qu’elle était à la capture, champs vidés et données personnelles remplacées. Vos modifications ne touchent jamais le vrai site.",
       "badgeAll": "Toutes les étapes",
       "undo_style": "Annuler le style de {{sel}}",
       "undo_chart": "Rétablir le graphique d’origine ({{sel}})",
@@ -2006,8 +2015,8 @@
     },
     "sandbox": {
       "planTitle": "Sandbox · {{title}}",
-      "sub_one": "{{count}} page HTML liée. Le visiteur navigue librement, comme dans le vrai outil, sans risque.",
-      "sub_other": "{{count}} pages HTML liées. Le visiteur navigue librement, comme dans le vrai outil, sans risque.",
+      "sub_one": "{{count}} page liée. Le visiteur navigue librement, comme dans le vrai outil, sans risque.",
+      "sub_other": "{{count}} pages liées. Le visiteur navigue librement, comme dans le vrai outil, sans risque.",
       "mapLabel": "Plan du sandbox : {{desc}}",
       "descLinks": "{{from}} mène à {{to}}",
       "and": "et",
@@ -2029,7 +2038,7 @@
       "unlinkedHighlight": "Mettre en évidence les zones cliquables",
       "unlinkedLive": "Sans effet sur une page vivante : elle réagit elle-même.",
       "guide": "Guide optionnel",
-      "addPage": "Ajouter une page (capture HTML)",
+      "addPage": "Ajouter une page",
       "soon": "Bientôt",
       "keyPages": "Pages clés",
       "keyHelp": "La démo est terminée quand le visiteur a vu les pages clés. Par défaut, toutes les pages reliées.",
@@ -2062,7 +2071,7 @@
       "mapRegion": "Plan des pages",
       "deadOpen": "Ouvrir la page",
       "deadMore": "Autres actions pour « {{link}} »",
-      "capStarted": "Capture HTML lancée dans un nouvel onglet : la page sera ajoutée à ce Sandbox après vérification.",
+      "capStarted": "Capture lancée dans un nouvel onglet : la page sera ajoutée à ce Sandbox après vérification.",
       "capOpened": "Page ouverte dans un nouvel onglet : cliquez sur l’extension TutoClick, choisissez « Sandbox », puis « Démarrer la capture ».",
       "capUnavailable": "L’extension TutoClick n’est pas disponible dans ce navigateur.",
       "capUnavailableSoon": "L’extension TutoClick n’est pas disponible dans ce navigateur. Elle sera bientôt disponible.",
@@ -2391,7 +2400,7 @@
       "stepOf": "Étape {{n}}",
       "hotspotOut": "Étape {{n}} : le repère sort du cadre.",
       "blurCut": "Étape {{n}} : une zone masquée est coupée.",
-      "scope": "S’applique aux captures (étapes image). Les étapes HTML et vidéo ne changent pas.",
+      "scope": "S’applique aux captures (étapes image). Les pages capturées et les vidéos ne changent pas.",
       "apply": "Appliquer à toutes les étapes",
       "confirmTitle": "Changer le format des écrans ?",
       "confirmBody_one": "{{count}} étape passe en {{format}}. Les repères et les zones masquées suivent l’image. Les images d’origine sont conservées.",
@@ -2563,6 +2572,7 @@
       "k": {
         "untitled": "sans titre",
         "noBubble": "aucun hotspot",
+        "toPlace": "bulle à placer",
         "emptyBubble": "bulle vide",
         "imageNoAlt": "image sans texte alternatif"
       },
@@ -2622,7 +2632,7 @@
       "draw": "Tracez un rectangle pour ajouter une zone",
       "esc": "Échap",
       "end": "pour terminer",
-      "htmlHelp": "Cliquez un élément de la page pour le flouter ou le masquer. Sur une page HTML, on choisit des éléments, pas des rectangles.",
+      "htmlHelp": "Cliquez un élément de la page pour le flouter ou le masquer. Sur une page capturée, on choisit des éléments, pas des rectangles.",
       "elements": "Éléments de cette étape",
       "noElement": "Aucun élément pour l’instant.",
       "quoted": "« {{text}} »",
@@ -2648,6 +2658,14 @@
     "noBubble": {
       "body": "Cette étape n’a pas de bulle.",
       "add": "Ajouter une bulle"
+    },
+    "toPlace": {
+      "badge": "À placer",
+      "positionOff": "Sans effet tant que la bulle est au centre.",
+      "name": "Étape {{n}}, {{title}}, bulle à placer",
+      "line": "Bulle à placer : ce qui a été cliqué était caché à la capture. Cliquez sur l’écran à l’endroit où l’apprenant doit cliquer.",
+      "notClick": "Ce n’est pas une étape à clic",
+      "placed": "Bulle placée."
     },
     "hiddenStep": {
       "show": "Afficher l’étape",
@@ -2961,6 +2979,34 @@
         "player": "lecteur audio",
         "orb": "orbe"
       }
+    },
+    "selection": {
+      "toolbar": "Étapes sélectionnées",
+      "select": "Sélectionner l’étape {{n}} : {{title}}",
+      "selectHidden": "Sélectionner l’étape {{n}} : {{title}}, masquée",
+      "count_one": "{{count}} étape sélectionnée",
+      "count_other": "{{count}} étapes sélectionnées",
+      "clear": "Tout désélectionner (Échap)",
+      "cleared": "Sélection effacée",
+      "hide": "Masquer",
+      "show": "Afficher",
+      "delete": "Supprimer",
+      "hideLabel_one": "Masquer l’étape sélectionnée",
+      "hideLabel_other": "Masquer les {{count}} étapes",
+      "showLabel_one": "Afficher l’étape sélectionnée",
+      "showLabel_other": "Afficher les {{count}} étapes",
+      "deleteLabel_one": "Supprimer l’étape sélectionnée",
+      "deleteLabel_other": "Supprimer les {{count}} étapes",
+      "hidden_one": "{{count}} étape masquée.",
+      "hidden_other": "{{count}} étapes masquées.",
+      "shown_one": "{{count}} étape affichée.",
+      "shown_other": "{{count}} étapes affichées.",
+      "deleted_one": "{{count}} étape supprimée.",
+      "deleted_other": "{{count}} étapes supprimées.",
+      "deletedOnline_one": "{{count}} étape supprimée. Encore en ligne jusqu’à la prochaine publication.",
+      "deletedOnline_other": "{{count}} étapes supprimées. Encore en ligne jusqu’à la prochaine publication.",
+      "moved_one": "{{count}} étape déplacée, position {{from}} sur {{total}}.",
+      "moved_other": "{{count}} étapes déplacées, position {{from}} à {{to}} sur {{total}}."
     }
   },
   "status": {
@@ -3242,7 +3288,8 @@
       "redirectHelp": "L’ancienne adresse redirige vers la démo pendant 90 jours.",
       "save": "Enregistrer l’adresse",
       "saved": "Adresse enregistrée.",
-      "none": "Aucune adresse personnalisée : le lien utilise l’identifiant de la démo."
+      "none": "Aucune adresse personnalisée : le lien utilise l’identifiant de la démo.",
+      "customize": "Personnaliser l’adresse"
     },
     "urlParams": "Personnaliser par paramètres d’URL",
     "urlParamsHelp": "Remplacez la valeur par celle du destinataire, ou utilisez un lien personnalisé.",
@@ -4252,7 +4299,9 @@
     "newImportRemove": "Retirer les images",
     "newImportBadType": "Format non accepté : PNG, JPEG ou WebP.",
     "newImportCreate": "Créer la démo",
-    "dropToCreate": "Déposer pour créer une démo à partir des images"
+    "dropToCreate": "Déposer pour créer une démo à partir des images",
+    "newDemoNamePlaceholder": "Créer un contact",
+    "newDemoNameHelp": "Le titre que verront vos visiteurs. Vous pourrez le changer."
   },
   "a11y": {
     "skip": "Aller au contenu"
@@ -6522,7 +6571,7 @@
       "title": "Générer une démo avec l’IA",
       "source": "Source",
       "fromText": "Plan texte",
-      "fromHtml": "Capture HTML",
+      "fromHtml": "Page capturée",
       "planLabel": "Décrivez la procédure, une étape par ligne",
       "planPlaceholder": "Ouvrir le menu Usagers\nCliquer sur Ajouter\nRenseigner l’identité…",
       "withQuiz": "Avec un quiz de 3 questions",
@@ -6545,9 +6594,9 @@
       "createError": "La démo n’a pas pu être créée. Réessayez.",
       "gdpr_one": "Textes générés par IA dans 1 étape, à relire",
       "gdpr_other": "Textes générés par IA dans {{count}} étapes, à relire",
-      "htmlLabel": "Page capturée",
+      "htmlLabel": "Choisissez la page",
       "htmlHelp": "Seul le texte de la page part vers l’IA, sans les zones masquées ni les données personnelles détectées. Les bulles sont posées sur les éléments trouvés : vérifiez-les.",
-      "noHtml": "Aucune page HTML capturée dans cet espace. Capturez une page avec l’extension, puis revenez ici."
+      "noHtml": "Aucune page capturée dans cet espace. Capturez une page avec l’extension, puis revenez ici."
     },
     "dataset": {
       "open": "Générer des données fictives",
@@ -7689,7 +7738,7 @@
     "new": "Nouveau Sandbox",
     "all": "Tous les Sandbox",
     "emptyTitle": "Aucun Sandbox",
-    "emptyBody": "Capturez quelques pages en HTML avec l’extension : leurs liens sont reliés automatiquement.",
+    "emptyBody": "Capturez quelques pages avec l’extension, en mode Page interactive ou Sandbox : leurs liens sont reliés automatiquement.",
     "pages_one": "{{count}} page",
     "pages_other": "{{count}} pages",
     "mine": "Mes Sandbox",
@@ -9204,7 +9253,9 @@
     "collapse": "Replier : {{what}}",
     "expand": "Déplier : {{what}}",
     "view": "Voir",
-    "hide": "Masquer",
+    "hide": "Replier",
+    "viewOf": "Voir le détail : {{what}}",
+    "hideOf": "Replier le détail : {{what}}",
     "before": "Avant",
     "after": "Après",
     "emptyValue": "(vide)",
@@ -9218,7 +9269,8 @@
       "many_one": "{{count}} étape supprimée",
       "many_other": "{{count}} étapes supprimées",
       "by": "par {{name}}, le {{date}} à {{time}}",
-      "byYou": "par vous, le {{date}} à {{time}}"
+      "byYou": "par vous, le {{date}} à {{time}}",
+      "item": "Étape {{n}} · {{title}}"
     },
     "deletedSteps": "Étapes supprimées ({{count}})",
     "online": "Encore en ligne jusqu’à la prochaine publication",
@@ -9255,7 +9307,9 @@
       "hotspots_one": "1 bulle rétablie.",
       "hotspots_other": "{{count}} bulles rétablies.",
       "hotspotsUnlinked_one": "Une bulle reliée à une étape supprimée revient sans lien.",
-      "hotspotsUnlinked_other": "{{count}} bulles reliées à une étape supprimée reviennent sans lien."
+      "hotspotsUnlinked_other": "{{count}} bulles reliées à une étape supprimée reviennent sans lien.",
+      "stepsSome_one": "{{count}} étape rétablie sur {{total}}.",
+      "stepsSome_other": "{{count}} étapes rétablies sur {{total}}."
     },
     "goToStep": "Aller à l’étape {{n}}",
     "replaceVoice": {
@@ -9268,7 +9322,9 @@
       "quiz": "Le quiz de cette démo a été supprimé le {{date}}.",
       "restoreQuiz": "Rétablir le quiz"
     },
-    "alreadyBack": "Déjà en place."
+    "alreadyBack": "Déjà en place.",
+    "restoreAll": "Rétablir les {{count}}",
+    "restoreAllLabel": "{{text}} : {{what}}"
   },
   "downloads": {
     "desc": "Chaque fichier exporté depuis l’espace : qui, quelle démo, quel format et quand.",

@@ -56,6 +56,11 @@ export function ShortcutsDialog({ onClose }: { onClose: () => void }) {
         [t('editor.keys.pasteStep'), k(ctrl, 'V')],
         [t('editor.keys.cutStep'), k(ctrl, 'X')],
         [t('editor.keys.duplicateStep'), k(ctrl, 'D')],
+        // SEL-M : plusieurs étapes
+        [t('editor.keys.pickStep'), k(ctrl, t('editor.keys.enter'))],
+        [t('editor.keys.pickMore'), k(t('editor.keys.shift'), '↑', '↓')],
+        [t('editor.keys.pickAll'), k(ctrl, 'A')],
+        [t('editor.keys.pickNone'), k(t('editor.keys.esc'))],
         [t('editor.keys.hideStep'), k(ctrl, t('editor.keys.shift'), 'H')],
         [t('editor.keys.deleteStep'), k(t('editor.keys.del'))],
       ],

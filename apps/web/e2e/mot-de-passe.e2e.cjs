@@ -305,15 +305,17 @@ const VALIDE = 'Acmedemo2026!';
       'Inscription : quatre règles en erreur',
     );
     await axe(page, 'Inscription, erreur de mot de passe');
-    // Mot de passe laissé vide : les cinq règles s'affichent en erreur, le champ y est relié
+    // N-04 : mot de passe laissé vide, une seule phrase ; les cinq règles restent grises, le champ est relié aux deux
     await pw.fill('');
     await page.locator('form button[type=submit]').click();
-    await page.locator('#password-rules li.is-failed').first().waitFor();
+    await page.locator('#password-error').waitFor();
     ok(
-      (await page.locator('#password-rules li.is-failed').count()) === 5 &&
+      (await page.locator('#password-error').innerText()).trim() === 'Saisissez un mot de passe.' &&
+        (await page.locator('#password-rules li').count()) === 5 &&
+        (await page.locator('#password-rules li.is-failed').count()) === 0 &&
         (await pw.getAttribute('aria-invalid')) === 'true' &&
-        (await pw.getAttribute('aria-describedby')) === 'password-rules',
-      'Inscription : champ vide à l’envoi, cinq règles en erreur',
+        (await pw.getAttribute('aria-describedby')) === 'password-error password-rules',
+      'Inscription : champ vide à l’envoi, une phrase, aucune règle en erreur',
     );
     // Connexion : le même exemple d'adresse qu'à l'inscription
     await page.goto(`${APP}/#/login`);

@@ -17,6 +17,7 @@ import {
   Users,
 } from 'lucide-react';
 import { noteImport } from './editor/ImportNotice';
+import { elides, spaceNameFrom } from './workspaceName';
 import { createWorkspaceRow, extensionSeenAt, updateUserData } from './api';
 import { check, useAction } from '../lib/useAction';
 import { EXTENSION_URL } from '../lib/env';
@@ -90,7 +91,8 @@ export function Onboarding() {
     saved.firstName ?? meta.first_name ?? (profile?.full_name ?? '').trim().split(/\s+/)[0] ?? '',
   );
   const [job, setJob] = useState(saved.job ?? meta.job ?? '');
-  const [name, setName] = useState(saved.name ?? '');
+  // N-06 : le premier espace propose le nom tiré de l'adresse e-mail (« Acme »), à changer librement
+  const [name, setName] = useState(saved.name ?? (newSpace ? '' : spaceNameFrom(user?.email)));
   const [uses, setUses] = useState<UseCase[]>(saved.uses ?? meta.use_cases ?? []);
   const [wsId, setWsId] = useState<string | null>(saved.wsId ?? null);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -198,7 +200,11 @@ export function Onboarding() {
   async function skip() {
     if (!wsId && workspaces.length === 0 && !wsError) {
       const ok = await createWorkspace(
-        name.trim() || t('onboarding.defaultName', { name: firstName.trim() || '' }).trim(),
+        // Le nom proposé ne sert que s'il a été vu : « Passer » dès l'étape 1 garde « Espace de Camille »
+        (index >= steps.indexOf('space') && name.trim()) ||
+          t(elides(firstName) ? 'onboarding.defaultNameElided' : 'onboarding.defaultName', {
+            name: firstName.trim(),
+          }).trim(),
       );
       if (!ok) return;
     }
@@ -690,8 +696,8 @@ export function Onboarding() {
                 <span />
               )}
               {startB ? (
-                // ONB-02 §2 B : pas de bouton principal, chaque choix est l'action
-                <button type="button" className="link-button" onClick={() => done()}>
+                // ONB-02 §2 B : pas de bouton principal, chaque choix est l'action ; N-05 : la sortie en bouton secondaire
+                <button type="button" className="fd-btn" onClick={() => done()}>
                   {t('onboarding.openSpace')}
                 </button>
               ) : step === 'ext' && importing ? null : (

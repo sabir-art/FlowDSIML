@@ -1,6 +1,7 @@
 /**
  * Coupes d'une vidéo. Vidéo enregistrée : le passage coupé n'est plus dans le fichier publié ; une coupe se prolonge jusqu'à
- * l'image complète suivante, et l'éditeur le montre (frise, liste, aide). Vidéo importée : la coupe est seulement sautée à la
+ * l'image complète suivante, et l'éditeur le montre (frise, liste, aide). Sans coupe, le fichier publié reçoit quand même sa
+ * durée et son index. Vidéo importée : la coupe est seulement sautée à la
  * lecture, l'aide et la fenêtre Publier le disent. Vidéo fictive de 10 s : verte, rouge de 4 à 6 s, puis bleue ; une image
  * complète toutes les 2 s. Faux Supabase. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/coupes-publiees.e2e.cjs
  */
@@ -106,14 +107,10 @@ const ok = (c, l) => {
     await p.waitForSelector('.canvas-frame img');
     const d = await publier(p);
     await d.getByLabel(/J’ai relu/).check();
-    const n = state.tables.demo_versions.length;
+    // Mise en ligne : dernière demande de la publication, une fois tous les fichiers déposés
+    const enLigneOk = p.waitForResponse((r) => r.url().includes('/rpc/finalize_publication') && r.ok());
     await d.getByRole('button', { name: 'Publier', exact: true }).click();
-    await jusqua(
-      () =>
-        state.tables.demo_versions.length > n &&
-        state.tables.demos.find((x) => x.id === DEMO).current_version_id ===
-          state.tables.demo_versions.at(-1).id,
-    );
+    await enLigneOk;
     return {
       enLigne: JSON.parse(state.storage[`published/${DEMO}/latest.json`].data.toString()),
       base: state.tables.demo_versions.at(-1).manifest,
@@ -151,6 +148,15 @@ const ok = (c, l) => {
       }
       return vues.join(' puis ');
     }, Buffer.from(data).toString('base64'));
+
+  /** Durée annoncée dès l'ouverture du fichier ; null : inconnue. */
+  const dureeDe = (p, data) =>
+    p.evaluate(async (b64) => {
+      const v = document.createElement('video');
+      v.src = URL.createObjectURL(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))]));
+      await new Promise((a) => (v.onloadedmetadata = a));
+      return Number.isFinite(v.duration) ? v.duration : null;
+    }, data.toString('base64'));
 
   // ===== Vidéo enregistrée : la coupe de 4 à 5 s va jusqu'à l'image complète, à 6 s =====
   {
@@ -295,6 +301,11 @@ const ok = (c, l) => {
         !f.data.includes('REPERE-FICTIF') && VIDEO.includes('REPERE-FICTIF'),
         `${quoi} publiée : sans description du fichier`,
       );
+      const duree = await dureeDe(p, f.data);
+      ok(
+        f.data.length < VIDEO.length * 0.9 && Math.abs(duree - 10) < 0.2,
+        `${quoi} publiée : plus légère (${VIDEO.length} → ${f.data.length} octets), durée connue dès l’ouverture (${duree} s)`,
+      );
     }
     ok(
       (await couleurs(p, VIDEO)) === 'vert puis rouge puis bleu',
@@ -346,12 +357,15 @@ const ok = (c, l) => {
     await p.waitForTimeout(800);
     ok((await bandeau.count()) === 0, 'republiée : plus de bandeau');
     const vu = await couleurs(p, state.storage[avant].data);
-    ok(vu === 'vert puis bleu', `fichier déjà en ligne sous son nom d’avant : remplacé (${vu})`);
-    // Publiée avec la règle de coupe précédente (nom sans « r2: ») : republier, sans rien changer, refait son fichier
+    ok(
+      vu === 'vert puis bleu' && state.storage[avant].data.length === VIDEO.length,
+      `fichier déjà en ligne sous son nom d’avant : remplacé, à la même taille (${vu})`,
+    );
+    // Publiée avec la règle de coupe précédente (nom sans « r3: ») : republier, sans rien changer, refait son fichier
     const url = state.tables.demo_versions.at(-1).manifest.steps.find((s) => s.id === 'vid-1').video.url;
     const nom = (liste) =>
       `published/${DEMO}/assets/vid-1-v-c1-${require('crypto').createHash('sha256').update(liste).digest('hex').slice(0, 12)}.webm`;
-    const [precedente, actuelle] = [nom('4000-6000'), nom('r2:4000-6000')];
+    const [precedente, actuelle] = [nom('4000-6000'), nom('r3:4000-6000')];
     ok(`published/${DEMO}/${url}` === actuelle, `nom du fichier : coupes et règle de coupe (${url})`);
     delete state.storage[actuelle];
     state.storage[precedente] = { data: VIDEO, type: 'video/webm' };
@@ -362,6 +376,48 @@ const ok = (c, l) => {
     ok(
       refaits.every((x) => x === 'vert puis bleu'),
       `republiée sans changement : fichier refait, l’ancien remplacé (${refaits.join(' | ')})`,
+    );
+    await p.context().close();
+  }
+
+  // ===== Vidéo enregistrée sans coupe : tout son contenu, avec sa durée et son index =====
+  {
+    const { p, state } = await ouvre([{ cuts: [], webcam: true }]);
+    const lues = [];
+    p.on('request', (r) => {
+      if (/\/storage\/v1\/object\/(authenticated\/)?videos\//.test(r.url())) lues.push(r.url());
+    });
+    const { enLigne, base } = await publie(p, state);
+    const v = enLigne.steps.find((s) => s.id === 'vid-1').video;
+    ok(
+      /-v-c1\.webm$/.test(v.url) &&
+        /-c1\.webm$/.test(v.webcam.url) &&
+        JSON.stringify(base.steps.find((s) => s.id === 'vid-1').video.url) === JSON.stringify(v.url),
+      `sans coupe : son nom à jour, en ligne et dans la version gardée (${v.url})`,
+    );
+    for (const [quoi, url] of [
+      ['vidéo', v.url],
+      ['webcam', v.webcam.url],
+    ]) {
+      const f = state.storage[`published/${DEMO}/${url}`].data;
+      const [vu, duree] = [await couleurs(p, f), await dureeDe(p, f)];
+      ok(
+        vu === 'vert puis rouge puis bleu' && Math.abs(duree - 10) < 0.2,
+        `sans coupe, ${quoi} : tout le contenu, durée connue dès l’ouverture (${vu} ; ${duree} s)`,
+      );
+      // Élément Cues (0x1c53bb6b, taille sur 8 octets) : l'index écrit à la publication, avant les images
+      const index = Buffer.from([0x1c, 0x53, 0xbb, 0x6b, 0x01]);
+      const place = f.indexOf(index);
+      ok(
+        place > 0 && place < 2000 && !VIDEO.includes(index),
+        `sans coupe, ${quoi} : l’index est en tête du fichier (octet ${place})`,
+      );
+    }
+    const premiere = lues.length;
+    await publie(p, state);
+    ok(
+      premiere > 0 && lues.length === premiere,
+      `republiée sans changement : la vidéo n’est pas relue (${premiere} puis ${lues.length} lectures)`,
     );
     await p.context().close();
   }

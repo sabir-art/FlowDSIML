@@ -272,7 +272,7 @@ export function drawVideoFrame(
     step: f.step,
     cursor: o.cursor && s.target ? (after < 0.4 ? after / 0.4 : 1) : null,
     click: o.cursor && s.target && after >= 0.4 && after < 0.5 ? (after < 0.45 ? 1 : 2) : 0,
-    bubble: o.bubble && !!s.target && after >= 0.5,
+    bubble: o.bubble && (!!s.target || !!s.free) && after >= 0.5,
     delay: 0,
   };
   let base: CanvasImageSource | null = im.img;

@@ -45,7 +45,7 @@ const r = (b) => ({
 
 (async () => {
   const b = await chromium.launch();
-  for (const w of [1440, 390]) {
+  for (const w of [1440, 390, 360]) {
     const tag = String(w);
     const ctx = await themedContext(b, {
       viewport: { width: w, height: w > 600 ? 900 : 844 },
@@ -71,11 +71,9 @@ const r = (b) => ({
           ? 'acces'
           : c.querySelector('#sh-pub')
             ? 'lien'
-            : c.querySelector('#sh-slug')
-              ? 'adresse'
-              : c.classList.contains('shd-folds')
-                ? 'parametres'
-                : '?',
+            : c.classList.contains('shd-folds')
+              ? 'parametres'
+              : '?',
       ),
     );
     const gaps = await lien.evaluate((el) => {
@@ -85,8 +83,8 @@ const r = (b) => ({
         .map((k, i) => Math.round(k.getBoundingClientRect().top - kids[i].getBoundingClientRect().bottom));
     });
     ok(
-      order.join() === 'lien,adresse,acces,parametres' && gaps.every((g) => g === 24),
-      `${tag} · ordre lien, adresse, accès, paramètres (SH-01) ; 24 px entre sections (${order.join()} ; ${gaps.join()})`,
+      order.join() === 'lien,acces,parametres' && gaps.every((g) => g === 24),
+      `${tag} · ordre lien, accès, réglages repliés (SH-01, N-03) ; 24 px entre sections (${order.join()} ; ${gaps.join()})`,
     );
     const label = await lien.locator('.shl-label').boundingBox();
     const field = await lien.locator('#sh-pub').boundingBox();
@@ -108,23 +106,58 @@ const r = (b) => ({
     const champ = r(await lien.locator('#sh-pub').boundingBox());
     // SH-01 : « Copier le lien » en bouton principal sous le champ, puis l'envoi en icônes
     const copy = r(await lien.getByRole('button', { name: 'Copier le lien', exact: true }).boundingBox());
+    const ouvrir = r(
+      await lien.getByRole('link', { name: 'Ouvrir la démo dans un nouvel onglet' }).boundingBox(),
+    );
+    const mesures = JSON.stringify([champ, ouvrir, copy, ...boxes]);
     ok(
       (await btns.count()) === 3 &&
-        boxes.every((x) => x.w === 40 && x.h === 40) &&
-        copy.x === champ.x &&
+        [ouvrir, ...boxes].every((x) => x.w === 40 && x.h === 40) &&
         copy.h === 40 &&
-        copy.y - (champ.y + champ.h) === 12 &&
-        boxes[0].y === copy.y &&
-        boxes[0].x - (copy.x + copy.w) === 8 &&
         boxes[1].x - (boxes[0].x + 40) === 8 &&
         boxes[2].x - (boxes[1].x + 40) === 8 &&
+        boxes.every((x) => x.y === boxes[0].y) &&
         (await acts.innerText()).trim() === '',
-      `${tag} · « Copier le lien » 12 px sous le champ, puis 3 boutons icône de 40 px, 8 px entre eux (${JSON.stringify([champ, copy, ...boxes])})`,
+      `${tag} · « Copier le lien » et 3 envois en icônes de 40 px, 8 px entre eux (${mesures})`,
     );
+    if (w > 600)
+      ok(
+        copy.x === champ.x &&
+          copy.y - (champ.y + champ.h) === 12 &&
+          ouvrir.y === champ.y &&
+          boxes[0].y === copy.y &&
+          boxes[0].x - (copy.x + copy.w) === 8,
+        `${tag} · « Ouvrir » à côté du champ ; « Copier le lien » et les envois 12 px dessous`,
+      );
+    else
+      ok(
+        champ.w === w - 32 &&
+          ouvrir.x === champ.x &&
+          ouvrir.y - (champ.y + champ.h) === 8 &&
+          copy.y === ouvrir.y &&
+          copy.x - (ouvrir.x + 40) === 8 &&
+          // Les envois suivent sur la même ligne s'ils tiennent, sinon dessous
+          (w === 390
+            ? boxes[0].y === copy.y && boxes[0].x - (copy.x + copy.w) === 8
+            : boxes[0].x === champ.x && boxes[0].y - (copy.y + 40) === 8),
+        `${tag} · champ sur toute la ligne, « Ouvrir », « Copier le lien » et les envois dessous`,
+      );
     const names = await btns.evaluateAll((l) => l.map((x) => x.getAttribute('aria-label')));
     ok(
       names.join('|') === 'Envoyer par e‑mail|Envoyer par message|Télécharger le QR code (PNG)',
       `${tag} · noms accessibles (${names.join(' | ')})`,
+    );
+    // SH-02 : l'adresse entière se lit dans l'infobulle du champ, sans dépasser
+    await lien.locator('#sh-pub').hover();
+    await page.locator('.fd-tooltip', { hasText: DEMO }).waitFor();
+    ok(
+      await page.locator('.fd-tooltip').evaluate((t) => {
+        const texte = document.createRange();
+        texte.selectNodeContents(t);
+        const [dedans, cadre] = [texte.getBoundingClientRect(), t.getBoundingClientRect()];
+        return dedans.left >= cadre.left && dedans.right <= cadre.right && dedans.bottom <= cadre.bottom;
+      }),
+      `${tag} · infobulle du champ : l’adresse entière tient dedans`,
     );
     // Infobulle au survol, puis au focus
     await btns.nth(0).hover();
@@ -152,6 +185,7 @@ const r = (b) => ({
 
     // Adresse personnalisée
     // SH-02 : un seul champ pour le nom, pleine largeur, sans débordement
+    await lien.getByRole('button', { name: 'Personnaliser l’adresse' }).click();
     const slug = await lien.locator('#sh-slug').boundingBox();
     const sec = await lien.locator('.shl-sec', { has: page.locator('#sh-slug') }).boundingBox();
     ok(

@@ -13,13 +13,15 @@ import {
   type ToFrame,
 } from '@flowdsiml/player-core';
 import type { DemoEditor } from '../useDemoEditor';
+import { usePlaceBubble } from '../usePlaceBubble';
 import type { Json } from '@flowdsiml/supabase-types';
 import type { Selection, StepRow } from '../types';
 import { sandboxOf } from '../draftManifest';
 import { ignoredOf } from './sandboxGraph';
-import { fallbackRect, GUIDE_MAX } from './sandboxGuide';
+import { fallbackRect, GUIDE_MAX, onCapture } from './sandboxGuide';
 import {
   asOps,
+  scrollOf,
   frameSend,
   guideHint,
   htmlProbe,
@@ -48,6 +50,7 @@ export function HtmlCanvas({
   setSelection,
   blurMode = false,
   onEndBlur,
+  placeMode = false,
 }: {
   editor: DemoEditor;
   step: StepRow;
@@ -58,9 +61,12 @@ export function HtmlCanvas({
   blurMode?: boolean;
   /** r087 (b) : Échap dans la page termine le mode Flou. */
   onEndBlur?: () => void;
+  /** Bulle à placer : l'élément choisi (clic, ou Tab puis Entrée) reçoit la bulle. */
+  placeMode?: boolean;
 }) {
   const { t } = useTranslation();
   const ed = useHtmlEdit(step.id);
+  const { place } = usePlaceBubble(editor);
   const [crumbSlot, setCrumbSlot] = useState<HTMLElement | null>(null);
   useEffect(() => setCrumbSlot(document.getElementById('html-crumbs-slot')), [step.id]);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -81,6 +87,7 @@ export function HtmlCanvas({
   };
   const vw = meta.viewport?.w ?? 1280;
   const vh = meta.viewport?.h ?? 800;
+  const at = scrollOf(step.html_meta);
   const ops = asOps(step.html_ops);
   const frameOps = useMemo<FrameOp[]>(
     // L28 051 : images remplacées affichées depuis la médiathèque (fichier public de l'espace)
@@ -140,7 +147,7 @@ export function HtmlCanvas({
       if (!m) return;
       if (m.t === 'ready') {
         ready.current = true;
-        post({ fd: 1, t: 'init', mode: 'editor', ops: frameOps });
+        post({ fd: 1, t: 'init', mode: 'editor', ops: frameOps, ...(at ? { at } : {}) });
         // A8 : vérification d'une bulle demandée avant que la page soit prête
         const pending = htmlProbe();
         if (pending && pending.ok === null) post({ fd: 1, t: 'probe', sel: pending.sel });
@@ -152,17 +159,19 @@ export function HtmlCanvas({
         setMenu(null);
         setHtmlEdit({ selected: m.el, multi: [] });
         if (blurMode && m.click && m.el) blurEl(m.el);
+        if (placeMode && m.click && m.el) placeOn(m.el);
       } else if (m.t === 'multi') {
         setMenu(null);
         // L25-07 : nombre d'éléments annoncé
         setHtmlEdit({ multi: m.els.length > 1 ? m.els : [] });
         if (m.els.length > 1) setNotice(t('editor.data.multiAnnounce', { count: m.els.length }));
       } else if (m.t === 'key' && m.key === 'esc') {
-        if (blurMode) onEndBlur?.();
+        if (blurMode || placeMode) onEndBlur?.();
       } else if (m.t === 'key' && !readOnly && ed.selected) {
         // r087 (b) : en mode Flou, Entrée floute l'élément choisi au clavier (Tab)
         if (m.key === 'edit') {
           if (blurMode) blurEl(ed.selected);
+          else if (placeMode) placeOn(ed.selected);
           else setHtmlEdit({ focusText: ed.focusText + 1 });
         } else toggle('hide');
       }
@@ -206,6 +215,11 @@ export function HtmlCanvas({
     upsertOp(editor, step, { sel: el.sel, op: 'blur', before: el.text.trim().slice(0, 200) }, 'step');
     setNotice(t('editor.blurTool.blurred', { sel: nomDepuisSelecteur(el.sel, el.text, t) }));
   }
+  function placeOn(el: Parameters<typeof onCapture>[0] & { sel: string }) {
+    const id = place(step, { ...fallbackRect(onCapture(el), vw, vh), sel: el.sel });
+    if (id) setSelection?.({ kind: 'hotspot', id });
+    onEndBlur?.();
+  }
   function linkTo(stepId: string | null) {
     const sel = ed.selected;
     if (!sel) return;
@@ -222,7 +236,7 @@ export function HtmlCanvas({
   async function addBubble() {
     const sel = ed.selected;
     if (!sel || !guide || guideFull || !demo) return;
-    const h = await editor.addGuideBubble(step.id, sel.sel, fallbackRect(sel.rect, vw, vh));
+    const h = await editor.addGuideBubble(step.id, sel.sel, fallbackRect(onCapture(sel), vw, vh));
     if (!h) return;
     const guideSteps = [...guide.guideSteps, { page: step.id, hotspot: h.id, advance: 'click' as const }];
     editor.updateDemo({
@@ -330,7 +344,7 @@ export function HtmlCanvas({
             onDone={setNotice}
           />
         )}
-        {sel && !readOnly && !blurMode && (
+        {sel && !readOnly && !blurMode && !placeMode && (
           <div
             ref={bar}
             className="eltb"

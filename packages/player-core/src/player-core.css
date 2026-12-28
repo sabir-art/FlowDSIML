@@ -86,6 +86,17 @@
   background: var(--p-surface);
   transform: rotate(45deg);
 }
+/* Bulle sans emplacement : au centre de l'écran, sans flèche */
+.p-tip-free {
+  top: 50%;
+  left: 50%;
+  max-height: calc(100% - 24px);
+  overflow: auto;
+  transform: translate(-50%, -50%);
+}
+.p-tip-free::after {
+  content: none;
+}
 .p-tip-bottom {
   transform: translate(-50%, var(--gap));
 }

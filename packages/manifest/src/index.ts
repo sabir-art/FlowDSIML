@@ -356,6 +356,11 @@ export const stepOptionsSchema = z._default(
     aiText: optionalOrDrop(z.boolean()),
     /** P2-3 : étape masquée, gardée dans l'éditeur et jamais publiée (absent du manifeste publié). */
     hidden: optionalOrDrop(z.boolean()),
+    /**
+     * Bulle sans emplacement : montrée au centre avec « Suivant », sans pastille, jamais pointée. « missing » : l'élément
+     * cliqué était caché à la capture, l'auteur n'a pas encore placé la bulle ; « center » : il ne veut pas la placer.
+     */
+    anchor: optionalOrDrop(z.enum(['missing', 'center'])),
     /** L12-05 : libellé de « Précédent » dans la bulle (vide = thème) et affichage du bouton. */
     prevLabel: fallback(maxStr(24), ''),
     showPrev: fallback(z.boolean(), false),
@@ -526,6 +531,8 @@ export const htmlStepSchema = z.object({
   ),
   title: z._default(maxStr(200), ''),
   viewport: nullOrDrop(z.object({ w: z.number(), h: z.number() })),
+  /** Défilement de la page à la capture, en px de la page ; absent : page ouverte en haut. */
+  scroll: nullOrDrop(z.object({ x: z.number(), y: z.number() })),
   /** Liens de la page déjà résolus vers une autre page de la démo (liaison automatique). */
   links: fallback(maxArray(z.object({ sel: maxStr(500), step: maxStr(40) }), 300), []),
   /**

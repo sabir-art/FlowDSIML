@@ -336,10 +336,10 @@ export async function publishDemo(
     // Une page modifiée est toujours réécrite : un onglet resté sur l'ancienne app a pu la déposer sans ses modifications
     const there = !edited && (await exists('published', c.names.at(-1)!));
     if (edited || (!c.bucket && refresh.has(c.key) ? there : !there)) {
-      const dl =
-        c.bucket === 'videos'
-          ? { data: await videos.fileOf(c.from), error: null }
-          : await supabase.storage.from(c.bucket ?? 'captures').download(c.from);
+      const video = c.bucket === 'videos' ? await videos.fileOf(c.from) : null;
+      const dl = video
+        ? { data: video.file, error: null }
+        : await supabase.storage.from(c.bucket ?? 'captures').download(c.from);
       if (dl.error) throw dl.error;
       // Images ajoutées : lues dans les captures de la démo, dessinées sous les masques
       const layers: BurnLayer[] = [];
@@ -376,7 +376,9 @@ export async function publishDemo(
       const names = [...c.names];
       for (const old of c.replaces) if (old && (await exists('published', old))) names.push(old);
       for (const name of names) {
-        const up = await supabase.storage.from('published').upload(name, blob, options);
+        const up = await supabase.storage
+          .from('published')
+          .upload(name, video && !c.names.includes(name) ? video.replaced : blob, options);
         if (up.error) throw up.error;
       }
     }

@@ -2,6 +2,8 @@
    L'ordre des imports est l'ordre prouvé des règles : ne pas le changer sans preuve.
    Une règle nouvelle va dans la feuille de sa famille (docs/tech/css-ou-ranger.md) :
    - center-reglages.css : réglages du centre de formation : adresse, logo, couleurs, visibilité, type de centre
+   - center-entete.css : barre du haut du Centre sur téléphone, sur deux lignes
    - center-apercu.css : aperçu réduit du centre (pv-*, pvw-*) */
 @import './center-reglages.css';
+@import './center-entete.css';
 @import './center-apercu.css';

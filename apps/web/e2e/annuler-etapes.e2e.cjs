@@ -134,8 +134,47 @@ const SHOTS = process.env.SHOTS_DIR;
     await vaut(ordre, 'déplacement défait');
     // Elle passe 3e quand la 2e part
     await lent(/rpc\/trash_steps/, 'POST', 1, () => menu(2, /^Supprimer/), 3, '2', 'suppression');
-    await annule();
-    await vaut(ordre, 'suppression défaite');
+    // Annuler, serveur lent : l'étape rétablie s'affiche avant la fin ; une autre choisie entre-temps le reste aussi
+    for (const [quand, clic] of [
+      ['une fois l’étape revenue à l’écran', 3],
+      ['avant qu’elle ne revienne (bouton « Annuler »)', 2],
+    ]) {
+      if (clic === 2) {
+        await lignes.nth(0).click();
+        await menu(2, /^Supprimer/);
+        await vaut(['Accueil', 'Accueil', 'Écran 2', 'Merci !'], 'supprimée de nouveau');
+      }
+      let encore = 0;
+      const retient = async (r) => {
+        if (r.request().method() === 'GET') return r.fallback();
+        encore++;
+        await new Promise((f) => setTimeout(f, 700));
+        await r.fallback();
+        encore--;
+      };
+      await page.route(/rest\/v1\/(steps|rpc\/restore_steps)/, retient);
+      await page.evaluate(() => document.activeElement?.blur());
+      // Une fois par le bouton de la notification, une fois par Ctrl Z
+      if (clic === 2)
+        await page
+          .locator('.toast', { hasText: 'Étape 2 supprimée' })
+          .last()
+          .getByRole('button', { name: 'Annuler' })
+          .click();
+      else await annule();
+      if (clic === 3) await jusqua(async () => (await lignes.count()) === 5);
+      else await jusqua(() => encore > 0);
+      await lignes.nth(clic).click();
+      await vaut(ordre, 'suppression défaite');
+      await jusqua(() => encore === 0);
+      if (clic === 3) await dit('Annulé : suppression de l’étape 2');
+      await page.waitForTimeout(500);
+      ok(
+        (await choisie()) === '3',
+        `annuler, serveur lent, clic ${quand} : « Écran 2 » reste choisie (${await choisie()})`,
+      );
+      await page.unroute(/rest\/v1\/(steps|rpc\/restore_steps)/, retient);
+    }
     const spots = () => s.tables.hotspots.length;
     const avant = spots();
     await page.getByRole('button', { name: 'Actions de l’étape 4' }).locator('xpath=ancestor::li[1]').click();
@@ -215,7 +254,7 @@ const SHOTS = process.env.SHOTS_DIR;
       await r.fallback();
     });
     const retrait = page.waitForRequest('**/rpc/soft_delete_steps');
-    const retour = page.waitForRequest('**/rpc/restore_step', { timeout: 10000 }).then(
+    const retour = page.waitForRequest('**/rpc/restore_steps', { timeout: 10000 }).then(
       () => true,
       () => false,
     );
@@ -248,7 +287,7 @@ const SHOTS = process.env.SHOTS_DIR;
 
     await menu(2, /^Supprimer/);
     await vaut(['Écran 1', 'Merci !'], 'étape 2 supprimée');
-    await page.route('**/rpc/restore_step', (r) =>
+    await page.route('**/rpc/restore_steps', (r) =>
       r.fulfill({
         status: 500,
         headers: { 'access-control-allow-origin': '*' },
@@ -262,7 +301,7 @@ const SHOTS = process.env.SHOTS_DIR;
       await page.getByRole('button', { name: 'Annuler', exact: true }).first().isEnabled(),
       'refus du serveur : l’action reste à défaire',
     );
-    await page.unroute('**/rpc/restore_step');
+    await page.unroute('**/rpc/restore_steps');
     await annule();
     await vaut(DEPART, 'second essai : l’étape revient');
     await dit('Annulé : suppression de l’étape 2');

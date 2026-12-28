@@ -32,7 +32,8 @@ export type StructOp =
       order: string[];
       n: number;
     }
-  | { kind: 'move'; before: string[]; after: string[]; n: number }
+  /** `count` : nombre d'étapes déplacées ensemble (SEL-M). */
+  | { kind: 'move'; before: string[]; after: string[]; n: number; count?: number }
   | { kind: 'hotspot'; removed: boolean; row: HotspotRow }
   | { kind: 'chapter'; removed: boolean; row: ChapterRow; steps: string[] }
   | { kind: 'form'; removed: boolean; row: FormRow; steps: string[] }
@@ -87,7 +88,10 @@ export function describeEntry(
     return s.steps.length > 1
       ? { key: `steps_${s.verb}`, params: { count: s.steps.length } }
       : { key: `step_${s.verb}`, params: { n: s.n } };
-  if (s?.kind === 'move') return { key: 'step_move', params: { n: s.n } };
+  if (s?.kind === 'move')
+    return (s.count ?? 1) > 1
+      ? { key: 'steps_move', params: { count: s.count! } }
+      : { key: 'step_move', params: { n: s.n } };
   if (s?.kind === 'version') return { key: 'version', params: { n: s.n } };
   if (s?.kind === 'many') {
     const one = s.ops[0]!;

@@ -88,6 +88,8 @@ function measure() {
         .waitFor({ timeout: 10000 })
         .catch(() => undefined);
       const m = await p.evaluate(measure);
+      // UX du 28/12 : sous 600 px, la barre du Centre est toujours sur deux lignes, et défile donc avec la page
+      if (width === 390 && route === '/center') m.narrow = true;
       const top = width === 390 ? 56 : 0;
       ok(
         m.bars === 1 && m.top === top && m.sticky === (m.narrow ? 'static' : 'sticky') && m.rule >= 1,
