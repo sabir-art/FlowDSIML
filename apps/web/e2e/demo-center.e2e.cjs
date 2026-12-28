@@ -188,12 +188,13 @@ const fixture = (center = {}) => ({
   await m.setViewportSize({ width: 640, height: 844 });
   await jusqua(async () => !(await etiquettes(m)).textes.some((x) => x.startsWith('+')));
   ok((await etiquettes(m)).textes.length === 4, 'AP-02 : 640 px, toutes les étiquettes, sans « +n »');
-  await m.setViewportSize({ width: 599, height: 844 });
+  // 560 px : 2 étiquettes tiennent avec 50 px de reste, la 3e manque de près de 40 px (à 599 px, 1 px décidait)
+  await m.setViewportSize({ width: 560, height: 844 });
   await jusqua(async () => (await etiquettes(m)).textes.some((x) => x.startsWith('+')));
   const large = await etiquettes(m);
   ok(
-    large.textes.join('|') === 'Nouveautés|Pilotage et statistiques|Direction|+1' && large.lignes === 1,
-    `AP-02 : 599 px, plus de place, plus d’étiquettes entières (${JSON.stringify(large.textes)})`,
+    large.textes.join('|') === 'Nouveautés|Pilotage et statistiques|+2' && large.lignes === 1 && large.points,
+    `AP-02 : 560 px, plus de place, plus d’étiquettes entières (${JSON.stringify(large.textes)})`,
   );
   await m.setViewportSize({ width: 390, height: 844 });
   await jusqua(async () => (await etiquettes(m)).textes.length === 2);
