@@ -5368,3 +5368,16 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - `errors.htmlMissingAny` : « Une étape n'a pas de page capturée », sans « HTML » devant « étape ».
 - Ajoutés avec l'accord de l'UX : les rappels `reminder` et `reminderGuided` commencent par « Page capturée : ».
 - « Générer une démo avec l'IA » : l'onglet s'appelle « Page capturée », la liste en dessous « Choisissez la page » (choix de l'UX).
+- Laissés, car hors de la liste : les deux rappels `reminder` et `reminderGuided` (« Capture HTML : … »), signalés à l'UX.
+
+## 2026-12-28 : enregistrements sans coupe, publiés avec leur durée et un index
+
+- Suite de « vidéos coupées, fichier publié allégé ». Un enregistrement sans coupe, et sa webcam, passent par la même réécriture
+  et la même relecture. Rien n'est réencodé, les images et les sons sont les mêmes.
+- Mesuré sur un enregistrement fictif de 60 s (10,4 Mo) à 500 Ko/s, dans Chromium : aller à 45 s demande 0,6 s au lieu de 16 s ;
+  avec la lecture jusqu'à la fin, 3,0 Mo sont servis au lieu de 10,4 Mo.
+- Nom publié « -c1 », celui des vidéos importées sans coupe : la base le connaît déjà, donc aucune migration.
+- La publication lit et renvoie le fichier la première fois seulement. Aucune démo en ligne n'est reprise ni signalée : l'effet
+  vient à la prochaine publication.
+- Écart à la relecture : le fichier part réduit à son image et son son, sans index, comme une vidéo coupée dans ce cas.
+- Pas fait : vidéos importées. Lecture vérifiée dans Chromium seulement.

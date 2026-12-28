@@ -8,6 +8,7 @@ vi.mock('@flowdsiml/core', async (load) => {
 });
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { keyFrames, plainMedia } from '@flowdsiml/core';
 import { publishedVideo, videoName } from './publishVideos';
 
 // Vidéo fictive de 10 s des e2e : verte, rouge de 4 à 6 s, puis bleue
@@ -23,6 +24,16 @@ describe('vidéo publiée', () => {
     const { file, replaced } = publishedVideo(video, job);
     expect(file.length).toBeLessThan(replaced.length);
     expect(replaced.length).toBe(video.length);
+  });
+  it('enregistrée sans coupe : mêmes images complètes, avec un index', () => {
+    const { file, replaced } = publishedVideo(video, { imported: false, cuts: [] });
+    expect(replaced).toEqual(plainMedia(video));
+    // Élément Cues (0x1c53bb6b, taille sur 8 octets) : l'index écrit par compactWebm, avant les images
+    const index = Buffer.from([0x1c, 0x53, 0xbb, 0x6b, 0x01]);
+    const at = Buffer.from(file).indexOf(index);
+    expect(at > 0 && at < 2000).toBe(true);
+    expect(Buffer.from(replaced).includes(index)).toBe(false);
+    expect(keyFrames(file)).toEqual(keyFrames(video));
   });
   it('relecture en échec : le fichier coupé, non allégé, et une ligne dans le journal', () => {
     compact.fails = true;
