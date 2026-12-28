@@ -11,7 +11,20 @@ const fr = {
   willBlur_one: '{{count}} sera masquée',
   willBlur_other: '{{count}} seront masquées',
   willBlurNone: 'aucune ne sera masquée',
+  // 0.4.33 (spec ext-verification-une-capture, ajout du 28/12) : le bandeau rappelle de relire l'image ; la
+  // consigne sur le décochage passe sous la liste des détections
   summaryHelp:
+    'Regardez aussi l’image\u00a0: chaque cadre doit couvrir sa donnée. Glissez sur la capture pour masquer ce qui reste visible.',
+  // 0.4.33 : zone agrandie parce que la page bougeait entre le clic et l'image ; l'auteur peut la réduire
+  zoneGrown: 'Zone agrandie\u00a0: la page bougeait pendant la capture.',
+  zoneGrownTarget: 'Elle couvre l’élément cliqué\u00a0: réduisez-la si besoin.',
+  zoneReduced: 'Zone réduite à la main\u00a0: vérifiez que la donnée reste couverte.',
+  zoneWiden: 'Rétablir la zone agrandie',
+  zoneWidenName: 'Rétablir la zone agrandie\u00a0: {{type}}',
+  // Aide de l'aperçu, quand une zone agrandie existe (texte validé par l'UX le 28/12)
+  resizeHint:
+    'Zone agrandie\u00a0: sélectionnez-la dans la liste, puis tirez un coin pour la réduire. Au clavier\u00a0: Maj + flèches resserre la zone dans le sens de la flèche, Maj + Alt + flèches va plus vite.',
+  uncheckHint:
     'Décochez une détection seulement si ce n’est pas une donnée réelle (exemple fictif, libellé).',
   summaryHelpNone: 'Vérifiez qu’il s’agit bien de données fictives.',
   // 0.4.25 : rien ne part seul ; sans donnée repérée, la page le dit et attend « Envoyer »

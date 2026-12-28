@@ -2054,6 +2054,22 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/verif-bouton.e2e.cjs | tee /tmp/e2e-ext-verif-bouton.log
           ! grep '^NOT OK' /tmp/e2e-ext-verif-bouton.log
+      - name: '0.4.33 : vérification avec une seule capture (pas de miniatures, aperçu élargi, rappel de relire l’image)'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/verif-une-capture.e2e.cjs | tee /tmp/e2e-ext-verif-une-capture.log
+          ! grep '^NOT OK' /tmp/e2e-ext-verif-une-capture.log
+      - name: '0.4.33 : zones qui se touchent réunies, zone agrandie dite et réduite à la main (coins, Maj + flèches), image envoyée'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/verif-zones-agrandies.e2e.cjs | tee /tmp/e2e-ext-verif-zones.log
+          ! grep '^NOT OK' /tmp/e2e-ext-verif-zones.log
       - name: 'Même écran (lot 15, P2) : la barre HTML explique une fois qu’un clic n’a pas créé de page'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:

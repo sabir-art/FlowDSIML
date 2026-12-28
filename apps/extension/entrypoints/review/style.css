@@ -3,7 +3,11 @@
    Une règle nouvelle va dans la feuille de sa famille (docs/tech/css-ou-ranger.md) :
    - cadre.css : classes sr, muted, small, rv, btn, row et le reste
    - capture.css : classes rv, is
-   - formation.css : classes rv, btn */
+   - formation.css : classes rv, btn
+   - une-capture.css : vue à une seule capture (0.4.33)
+   - zones-agrandies.css : mention, bouton « Rétablir » et poignées d'une zone agrandie (0.4.33) */
 @import './cadre.css';
 @import './capture.css';
 @import './formation.css';
+@import './une-capture.css';
+@import './zones-agrandies.css';
