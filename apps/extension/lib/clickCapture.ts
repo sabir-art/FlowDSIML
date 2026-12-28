@@ -120,10 +120,18 @@ export async function handleClick(
     const image = await (await fetch(shot.view)).blob();
     const bitmap = await createImageBitmap(image);
     const { width, height } = bitmap;
-    const thumb = await thumbOf(bitmap).catch(() => '');
-    bitmap.close();
     // Fenêtre réellement capturée : une barre a pu s'ouvrir entre le clic et la capture
     const viewport = capturedViewport(msg.viewport, msg.dpr, { width, height });
+    if (!viewport) {
+      // L'image n'est pas à la taille de la page : étape non capturée, et la barre dit quoi faire
+      bitmap.close();
+      const announced = (await getState()).missed;
+      if (announced && announced.id === msg.intent)
+        await setState({ missed: { ...announced, resized: true } });
+      return;
+    }
+    const thumb = await thumbOf(bitmap).catch(() => '');
+    bitmap.close();
     let full: Awaited<ReturnType<typeof fullCapture>> = undefined;
     if (shot.full && msg.page) full = await fullCapture(shot.full, msg);
     const order = (await getState()).steps;

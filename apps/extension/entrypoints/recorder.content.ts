@@ -170,16 +170,17 @@ export default defineContentScript({
     // Vérifié 1,2 s après l'arrivée sur la page : une capture encore en cours a le temps de finir.
     const MISSED_CHECK_MS = 1200;
     /** Dit que la dernière étape n'a pas été capturée (jamais en silence), une seule fois. */
-    type Missed = { id: string; at: number; url?: string };
+    type Missed = { id: string; at: number; url?: string; resized?: boolean };
     const tellMissed = (missed?: Missed | null) => {
       // A1 : la page a changé avant l'image (clic sur un lien). Refaire le clic demande de revenir en arrière :
       // la carte le dit et montre l'adresse de la page quittée
       const left = !!missed?.url && !sameAddress(missed.url, location.href);
-      const sub = left ? s.missedLeftSub : s.missedSub;
+      const sub = left ? s.missedLeftSub : missed?.resized ? s.missedResizedSub : s.missedSub;
       const address = left ? shortAddress(missed!.url!) : '';
-      say(`${s.missedTitle}. ${sub}${address ? ` ${address}` : ''}`);
+      const title = !left && missed?.resized ? s.missedResizedTitle : s.missedTitle;
+      say(`${title}. ${sub}${address ? ` ${address}` : ''}`);
       card.info({
-        title: s.missedTitle,
+        title,
         sub,
         ...(address ? { note: address } : {}),
         button: s.noticeOk,

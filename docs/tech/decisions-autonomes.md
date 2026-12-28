@@ -5381,3 +5381,11 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   vient à la prochaine publication.
 - Écart à la relecture : le fichier part réduit à son image et son son, sans index, comme une vidéo coupée dans ce cas.
 - Pas fait : vidéos importées. Lecture vérifiée dans Chromium seulement.
+
+## Extension 0.4.32 : capture, mesure de l'image (28/12, demande du chef, faite par le dev principal)
+
+- L'échelle d'une capture est lue sur l'image, d'après sa largeur, et non sur la densité annoncée par la page.
+- Taille d'image qui ne s'explique pas : l'étape n'est pas gardée et la barre dit quoi faire (textes de l'UX). Avant, l'image était
+  gardée : l'attendu du test unitaire change, il est plus strict.
+- Seul, mon choix : 4 points d'écart admis sur la largeur, car Chrome arrondit la fenêtre quand la densité n'est pas entière.
+- `e2e/mesure-image.e2e.cjs`, part 2 de la CI, sur la construction sans outil de débogage.
