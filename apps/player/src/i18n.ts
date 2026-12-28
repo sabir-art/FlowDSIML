@@ -300,7 +300,7 @@ const dict = {
       inviteTitle: 'Accès sur invitation',
       inviteText:
         'Cette démo est réservée aux personnes invitées. Saisissez votre adresse\u00a0: si elle est sur la liste, vous recevrez un lien d’accès personnel.',
-      domainTitle: 'Réservé au réseau',
+      domainTitle: 'Accès avec une adresse professionnelle',
       domainText:
         'Utilisez votre adresse professionnelle ({{domains}}). Nous vous enverrons un lien pour la confirmer.',
       domainTextNoList:

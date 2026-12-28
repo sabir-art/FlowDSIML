@@ -186,9 +186,61 @@ function withSections(opts = {}) {
     const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(over <= 0, `390 px : pas de défilement horizontal (${over} px)`);
     ok((await p.locator('.ctr[data-theme="dark"]').count()) === 1, 'style sombre appliqué');
+    // AP-02 : la ligne écrit l'état d'un module, le badge de la vignette ne s'affiche plus
+    const expire = p.locator('div.fc', { hasText: 'Ancien module' });
+    const protege = p.locator('a.fc', { hasText: 'Module protégé' });
+    ok(
+      (await expire.innerText()).split('Expiré').length === 2 &&
+        !(await expire.locator('.fc-flag').isVisible()) &&
+        (await expire.locator('.fc-chev').count()) === 0 &&
+        (await expire.locator('.meta').innerText()).startsWith('Expiré · ') &&
+        (await protege.locator('.meta').innerText()).startsWith('Mot de passe · ') &&
+        (await protege.locator('.fc-chev').isVisible()),
+      'AP-02 : 390 px, état des modules en texte, chevron sur les modules qui s’ouvrent',
+    );
+    // Un module expiré n'est ni un lien ni un arrêt du clavier
+    const inerte = await expire.evaluate((e) => ({ curseur: getComputedStyle(e).cursor, tab: e.tabIndex }));
+    ok(
+      inerte.curseur === 'auto' && inerte.tab === -1 && (await expire.locator('a, button').count()) === 0,
+      `AP-02 : module expiré, sans curseur ni tabulation (${JSON.stringify(inerte)})`,
+    );
     const axe = await new AxeBuilder({ page: p }).include('#ctr-main').analyze();
     ok(axe.violations.length === 0, `axe, 390 px sombre (${axe.violations.map((v) => v.id).join(', ')})`);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/centre-sections-390-sombre.png`, fullPage: true });
+    await p.close();
+  }
+
+  // ===== Écart entre un titre de section et sa première carte : 24 px, avec ou sans sections =====
+  for (const width of [1440, 390])
+    for (const [nom, corps] of [
+      ['avec sections', withSections()],
+      ['sans sections', centerFixture({})],
+    ]) {
+      const p = await center(corps, '', { width, height: 844 });
+      const ecarts = await p.locator('#ctr-main .ctr-grid').evaluateAll((l) =>
+        l.map((g) => {
+          const titre = g.previousElementSibling;
+          return Math.round(g.getBoundingClientRect().top - titre.getBoundingClientRect().bottom);
+        }),
+      );
+      ok(
+        ecarts.length > 0 && ecarts.every((e) => e === 24),
+        `${width} px, ${nom} : 24 px entre le titre et la première carte (${ecarts.join(', ')})`,
+      );
+      await p.close();
+    }
+
+  // ===== Apprenant reconnu : « Validé » et « À faire » dans la ligne d'information =====
+  {
+    const corps = withSections({});
+    corps.sections[1].modules[0].status = 'validated';
+    const p = await center(corps, '?l=jeton-alex-0001', { width: 390, height: 844 });
+    const ligne = (titre) => p.locator('.fc', { hasText: titre }).locator('.meta').innerText();
+    const [fait, reste] = [await ligne('Se connecter au portail'), await ligne('Nouvel écran')];
+    ok(
+      fait.startsWith('Validé · ') && reste.startsWith('À faire · '),
+      `AP-02 : « Validé » et « À faire » en texte (${fait} | ${reste})`,
+    );
     await p.close();
   }
 

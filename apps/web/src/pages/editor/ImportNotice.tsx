@@ -28,8 +28,11 @@ export function ImportNotice({
   demoId,
   asToast = false,
   onSee,
+  left,
 }: {
   demoId: string | undefined;
+  /** Images importées pas encore vérifiées : l'avis les compte, et part avec la dernière (vérifiée ou publiée). */
+  left: number;
   /** CR-02 : première image à vérifier (son numéro d'étape). Absent sur téléphone : l'éditeur s'utilise sur ordinateur. */
   onSee?: { n: number; open: () => void };
   /** Colonne des étapes repliée (48 px) : l'avis n'y tient pas, il passe en toast. */
@@ -38,16 +41,17 @@ export function ImportNotice({
   const { t } = useTranslation();
   const toast = useToast();
   const note = useSyncExternalStore(subscribe, () => current);
-  const shown = note && note.demoId === demoId ? note : null;
+  const count = note && note.demoId === demoId ? Math.min(note.count, left) : 0;
+  const shown = count > 0;
   useEffect(() => {
     if (!shown || !asToast) return;
     set(null);
     toast(
-      t('editor.importWarnMany', { count: shown.count }),
+      t('editor.importWarnMany', { count }),
       onSee && { label: t('editor.todo.see'), onClick: onSee.open, durationMs: 10000 },
       { tone: 'warning' },
     );
-  }, [shown, asToast, toast, t, onSee]);
+  }, [shown, count, asToast, toast, t, onSee]);
   return (
     // Région toujours présente : l'avis est annoncé quand il arrive
     <div className="rail-import" role="status">
@@ -55,7 +59,7 @@ export function ImportNotice({
         <div className="fd-alert fd-alert--warning rail-import__box">
           <TriangleAlert aria-hidden="true" />
           <div className="fd-alert__body">
-            {t('editor.importWarnMany', { count: shown.count })}
+            {t('editor.importWarnMany', { count })}
             {onSee && (
               <>
                 {' '}

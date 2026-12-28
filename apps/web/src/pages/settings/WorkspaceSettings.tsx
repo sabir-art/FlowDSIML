@@ -460,6 +460,7 @@ export function WorkspaceSettings() {
             <p>
               {counts?.demos
                 ? t('workspace.deleteHintCounts', {
+                    count: counts.demos,
                     demos: t('workspace.ownDemos', { count: counts.demos, n: formatNumber(counts.demos) }),
                   })
                 : t('workspace.deleteHint')}

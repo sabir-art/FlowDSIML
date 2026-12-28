@@ -332,6 +332,8 @@
 /* Lot B : les deux actions se posent sur la ligne des icônes, en bas à droite ; le nom garde toute la
    largeur (il n'avait que 55 px : « Catalogue » passait sur deux lignes, « menu Produits » était rogné) */
 .mk .rail-li .step .icons {
+  /* Sans icône aussi, la ligne garde sa place : un nom sur deux lignes ne passe pas sous les actions */
+  min-height: 16px;
   padding-right: 64px;
 }
 .mk .rail-li .step .icons:has(> .rail-more) {

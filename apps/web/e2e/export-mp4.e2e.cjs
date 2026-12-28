@@ -124,7 +124,7 @@ function failAudio() {
       p
         .locator('dialog.x15-dialog')
         .getByLabel('Format de l’image')
-        .or(p.locator('dialog.x15-dialog').getByLabel("Format de l'image")),
+        .or(p.locator('dialog.x15-dialog').getByLabel('Format de l’image')),
     ).then((a) => a.map(sp));
     // VIDEO-ZOOM-01 §4 (choix A de l'UX) : taille d'origine aux proportions des captures ; Carré et Vertical imposés
     ok(
@@ -141,17 +141,17 @@ function failAudio() {
       (await p.locator('[id$="-vfmt-h"]').textContent()).includes('1\u00a0100 × 750'),
       'aide : milliers séparés par une espace insécable (U+00A0)',
     );
-    await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), '1080x1080');
+    await pick(p.locator('dialog.x15-dialog').getByLabel('Format de l’image'), '1080x1080');
     ok(
       (await vhelp()) === 'Vidéo de 1 080 × 1 080. Des bandes complètent l’image.',
       `aide : Carré, bandes annoncées (${await vhelp()})`,
     );
-    await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), '1080x1920');
+    await pick(p.locator('dialog.x15-dialog').getByLabel('Format de l’image'), '1080x1920');
     ok(
       (await vhelp()) === 'Vidéo de 1 080 × 1 920. Des bandes complètent l’image.',
       `aide : Vertical, bandes annoncées (${await vhelp()})`,
     );
-    await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), 'orig1080');
+    await pick(p.locator('dialog.x15-dialog').getByLabel('Format de l’image'), 'orig1080');
     ok(
       /^20,5 secondes \(écran de titre compris\) · son des étapes vidéo seulement\.$/.test(await help(p)),
       `durée calculée : 7 × 2,5 + 3 (${await help(p)})`,
@@ -171,7 +171,7 @@ function failAudio() {
     );
     await pick(p.locator('dialog.x15-dialog').getByLabel('Étapes', { exact: true }), 'range');
     await pick(p.locator('dialog.x15-dialog').getByLabel(/^À l.étape/), '2');
-    await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), 'orig720');
+    await pick(p.locator('dialog.x15-dialog').getByLabel('Format de l’image'), 'orig720');
     await shot(p, 'l25-11-mp4');
 
     // ===== L25-12 : en cours puis prêt =====
@@ -187,9 +187,7 @@ function failAudio() {
       `étapes de l'export (${steps.join(' | ')})`,
     );
     ok(
-      (await p.locator('dialog.x15-dialog').getByRole('button', { name: "Annuler l'export" }).count()) +
-        (await p.locator('dialog.x15-dialog').getByRole('button', { name: 'Annuler l’export' }).count()) ===
-        1,
+      (await p.locator('dialog.x15-dialog').getByRole('button', { name: 'Annuler l’export' }).count()) === 1,
       '« Annuler l’export »',
     );
     ok(
@@ -243,7 +241,7 @@ function failAudio() {
     await p.getByRole('switch', { name: 'Écran de titre' }).click();
     // 1 étape × 2,5 s + vidéo gardée (12,008 − 8 s)
     ok(/^6,5 secondes/.test(await help(p)), `durée : étape vidéo coupée (${await help(p)})`);
-    await pick(p.locator('dialog.x15-dialog').getByLabel("Format de l'image"), 'orig720');
+    await pick(p.locator('dialog.x15-dialog').getByLabel('Format de l’image'), 'orig720');
     // Deux téléchargements (.mp4 puis .fr.vtt) : le navigateur peut signaler le .vtt, plus léger, en premier
     const [d] = await Promise.all([
       p.waitForEvent('download', {
@@ -280,7 +278,7 @@ function failAudio() {
     };
     await dlg.getByRole('radio', { name: /Vidéo MP4/ }).click();
     await p.getByRole('switch', { name: 'Écran de titre' }).click();
-    await pick(dlg.getByLabel("Format de l'image"), 'orig720');
+    await pick(dlg.getByLabel('Format de l’image'), 'orig720');
     // 1 étape sur 2 (la 3e de la démo) : illisible même au nouvel essai
     await p.evaluate(() => (window.__failAudio = ['st-video-2']));
     await dlg.getByRole('button', { name: 'Exporter en MP4' }).click();
@@ -370,7 +368,7 @@ function failAudio() {
     });
     const dlg = p.locator('dialog.x15-dialog');
     await dlg.getByRole('radio', { name: /Vidéo MP4/ }).click();
-    await pick(dlg.getByLabel("Format de l'image"), 'orig720');
+    await pick(dlg.getByLabel('Format de l’image'), 'orig720');
     await dlg.getByRole('button', { name: 'Exporter en MP4' }).click();
     await p.waitForSelector('text=Vidéo prête', { timeout: 120000 });
     ok(

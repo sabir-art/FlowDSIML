@@ -9,6 +9,7 @@ const fs = require('fs');
 const { unzipSync, strFromU8 } = require('fflate');
 const { install, seed } = require('./fake-supabase.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
+const { jusqua } = require('./_calme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 const CAMILLE = '00000000-0000-4000-8000-0000000000c1';
@@ -143,6 +144,16 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   ok(
     !!state.storage[temoin] && !state.accountDeleted,
     'fenêtre restée ouverte trop longtemps : reconnexion demandée, rien n’est effacé',
+  );
+  const tard = dlgR.getByRole('alert');
+  await jusqua(() =>
+    dlgR.getByRole('button', { name: 'Me reconnecter' }).evaluate((e) => e === document.activeElement),
+  );
+  ok(
+    sp(await tard.innerText()).startsWith(
+      'La fenêtre est restée ouverte trop longtemps : rien n’a été supprimé. Reconnectez-vous, puis confirmez de nouveau.',
+    ),
+    `le message dit pourquoi et rassure, focus sur « Me reconnecter » (${await tard.innerText()})`,
   );
   await dlgR.getByRole('button', { name: 'Annuler' }).click();
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CircleAlert, Download, TriangleAlert, UsersRound } from 'lucide-react';
@@ -75,6 +75,12 @@ export function MyDataCard() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [reauth, setReauth] = useState(false);
+  /** Reconnexion demandée au moment de confirmer, avant que quoi que ce soit commence. */
+  const [late, setLate] = useState(false);
+  const reauthBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (late) reauthBox.current?.querySelector('button')?.focus();
+  }, [late]);
 
   // Retour de « Me reconnecter » : la modale de suppression se rouvre
   useEffect(() => {
@@ -128,6 +134,7 @@ export function MyDataCard() {
   async function openDelete() {
     setErr(null);
     setReauth(false);
+    setLate(false);
     setEmail('');
     setPassword('');
     setSure(false);
@@ -151,7 +158,11 @@ export function MyDataCard() {
       const again = await accountDeletionCheck();
       if (again.error) throw again.error;
       const now = again.data as unknown as Check;
-      if (!now.recentAuth) throw new Error('REAUTH_REQUIRED');
+      if (!now.recentAuth) {
+        setReauth(true);
+        setLate(true);
+        return;
+      }
       if (now.blocking.length || now.solo.some((w) => !check.solo.some((x) => x.id === w.id))) {
         // Ce que la fenêtre annonce a changé : elle le montre, et attend une nouvelle confirmation
         setSure(false);
@@ -301,10 +312,10 @@ export function MyDataCard() {
           >
             <p>{t('myData.confirmBody')}</p>
             {needReauth && (
-              <div className="st-mydata-reauth" role="alert">
+              <div className="st-mydata-reauth" role="alert" ref={reauthBox}>
                 <p className="st-mydata-warn">
                   <TriangleAlert size={16} aria-hidden="true" />
-                  <span>{t('myData.errReauth')}</span>
+                  <span>{t(late ? 'myData.errReauthLate' : 'myData.errReauth')}</span>
                 </p>
                 <Button onClick={() => void reconnect()}>{t('myData.reconnect')}</Button>
               </div>

@@ -32,6 +32,10 @@ export function verification(s: Row): { by: string | null; at: string } | null {
   return m?.verifiedAt ? { by: m.verifiedBy ?? null, at: m.verifiedAt } : null;
 }
 
+/** Images importées encore à vérifier dans la démo. */
+export const unverifiedCount = (steps: readonly Row[]) =>
+  steps.reduce((n, s) => n + (verification(s) ? 0 : importedCount(s)), 0);
+
 const bare = (meta: StepRow['element_meta'] | undefined) => {
   const { verifiedBy: _by, verifiedAt: _at, ...rest } = (meta ?? {}) as Record<string, unknown>;
   return rest as StepRow['element_meta'];

@@ -93,7 +93,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     ok(/^5 pages/.test(await help(p)), 'L15-01 : deux étapes par page = 5 pages');
     await x(p).getByRole('radio', { name: 'Une étape par page' }).click();
     // Captures coupées : le texte ne peut plus être coupé
-    await p.getByRole('switch', { name: /Captures d'écran/ }).click();
+    await p.getByRole('switch', { name: /Captures d’écran/ }).click();
     const txt = p.getByRole('switch', { name: /Texte des bulles/ });
     ok(
       (await txt.isDisabled()) &&
@@ -101,7 +101,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       'L15-01 : «\u202fIl faut au moins les captures ou le texte\u202f»',
     );
     ok(/^2 pages/.test(await help(p)), 'L15-01 : sans captures, couverture + liste');
-    await p.getByRole('switch', { name: /Captures d'écran/ }).click();
+    await p.getByRole('switch', { name: /Captures d’écran/ }).click();
     await p.getByRole('switch', { name: /Couverture et sommaire/ }).click();
     ok(/^7 pages/.test(await help(p)), 'L15-01 : sans couverture, 7 pages');
     await p.getByRole('switch', { name: /Couverture et sommaire/ }).click();
@@ -195,7 +195,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       'L15-05 : titre de l’erreur',
     );
     ok(
-      /capture de l'étape 5/.test(await p.locator('dialog.x15-dialog').textContent()),
+      /capture de l’étape 5/.test(await p.locator('dialog.x15-dialog').textContent()),
       'L15-05 : étape en cause',
     );
     ok(
@@ -234,7 +234,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     ok(/onglet ouvert/.test(await p.locator('.x15-dialog').textContent()), 'L15-03 : garder l’onglet ouvert');
     await p
       .getByRole('button', { name: 'Annuler l’export' })
-      .or(x(p).getByRole('button', { name: "Annuler l'export" }))
+      .or(x(p).getByRole('button', { name: 'Annuler l’export' }))
       .click();
     await p.waitForSelector('.x15-dlg[open]');
     ok(true, 'L15-03 : annulation, retour aux options');

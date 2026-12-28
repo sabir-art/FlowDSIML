@@ -66,7 +66,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   ok(t.path_modules.find((m) => m.demo_id === 'm-agenda').required === true, 'L13-07 : case Obligatoire');
 
   // Interrupteur d'ordre
-  await dlg.getByRole('switch', { name: /Modules à suivre dans l'ordre/ }).click({ force: true });
+  await dlg.getByRole('switch', { name: /Modules à suivre dans l’ordre/ }).click({ force: true });
   await page.waitForTimeout(300);
   ok(t.paths.find((p) => p.id === 'p-logiciel').ordered === false, 'L13-07 : interrupteur « dans l’ordre »');
 

@@ -273,7 +273,7 @@ export function LearnersPage() {
                   type="button"
                   id={`l13-tab-${id}`}
                   aria-selected={tab === id}
-                  aria-controls={tab === id ? `l13-panel-${id}` : undefined}
+                  aria-controls={data && tab === id ? `l13-panel-${id}` : undefined}
                   tabIndex={tab === id ? 0 : -1}
                   onClick={() => setParam({ tab: id === 'liste' ? null : id })}
                   onKeyDown={(e) => {
@@ -293,22 +293,24 @@ export function LearnersPage() {
               <p className="fd-muted">{t('common.loading')}</p>
             ) : data.paths.length === 0 ? (
               // r109 A1 : « Créer une formation » ouvre la fenêtre des formations sur le champ de la nouvelle
-              <EmptyState
-                illustration={3}
-                title={t('learners.empty.noPath')}
-                body={can('members.manage') ? t('learners.empty.noPathHint') : t('learners.empty.askAdmin')}
-                action={
-                  can('members.manage') && (
-                    <Button
-                      variant="primary"
-                      icon={<Plus />}
-                      onClick={() => setOverlay({ kind: 'paths', create: true })}
-                    >
-                      {t('learners.paths.create')}
-                    </Button>
-                  )
-                }
-              />
+              <section id={`l13-panel-${tab}`} role="tabpanel" aria-labelledby={`l13-tab-${tab}`}>
+                <EmptyState
+                  illustration={3}
+                  title={t('learners.empty.noPath')}
+                  body={can('members.manage') ? t('learners.empty.noPathHint') : t('learners.empty.askAdmin')}
+                  action={
+                    can('members.manage') && (
+                      <Button
+                        variant="primary"
+                        icon={<Plus />}
+                        onClick={() => setOverlay({ kind: 'paths', create: true })}
+                      >
+                        {t('learners.paths.create')}
+                      </Button>
+                    )
+                  }
+                />
+              </section>
             ) : tab === 'liste' ? (
               <ListView
                 data={data}

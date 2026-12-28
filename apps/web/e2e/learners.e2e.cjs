@@ -233,7 +233,7 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     'L13-03 : décrochage signalé',
   );
   await page
-    .getByRole('button', { name: /Voir les apprenants qui n'ont pas validé le module Agenda/ })
+    .getByRole('button', { name: /Voir les apprenants qui n’ont pas validé le module Agenda/ })
     .click();
   await page.waitForSelector('.l13-table');
   ok(
@@ -324,6 +324,24 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
     await d.getByRole('button', { name: 'Fermer la fiche' }).click();
     await d.waitFor({ state: 'detached' });
     ok((await back()) === 'Camille Exemple', `FA-01 (${scheme}) : « Fermer » rend le focus à la ligne`);
+    await p.close();
+  }
+
+  // Aucune formation : l'onglet désigne un panneau qui existe
+  {
+    const p = await ctx.newPage();
+    const vide = await install(p);
+    vide.learners = { ...learnersFixture().progress, paths: [], learners: [] };
+    await p.goto(`${APP}/#/learners`);
+    await p.locator('.fd-es').waitFor();
+    const onglet = await p.getByRole('tab', { selected: true }).evaluate((t) => {
+      const panneau = document.getElementById(t.getAttribute('aria-controls'));
+      return { role: panneau?.getAttribute('role'), nom: panneau?.getAttribute('aria-labelledby') === t.id };
+    });
+    ok(
+      onglet.role === 'tabpanel' && onglet.nom,
+      `aucune formation : l’onglet choisi et son panneau sont reliés (${JSON.stringify(onglet)})`,
+    );
     await p.close();
   }
 

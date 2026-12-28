@@ -151,7 +151,7 @@ const SHOTS = process.env.SHOTS_DIR;
   ok((await w('Appareils et navigateurs').innerText()).includes('Ordinateur'), 'appareils : Ordinateur');
   ok(
     (await w('Appareils et navigateurs')
-      .getByRole('button', { name: /Plus d'actions|Plus d’actions/ })
+      .getByRole('button', { name: /Plus d’actions|Plus d’actions/ })
       .count()) === 0,
     'pas de menu sur Appareils',
   );
@@ -159,7 +159,7 @@ const SHOTS = process.env.SHOTS_DIR;
     (await w(/Étape par étape/).innerText()).includes('Bouton de fin'),
     'étape par étape : pied « Bouton de fin »',
   );
-  await w('Sources').getByRole('button', { name: "Plus d'actions pour Sources" }).click();
+  await w('Sources').getByRole('button', { name: 'Plus d’actions pour Sources' }).click();
   const [dl] = await Promise.all([
     p.waitForEvent('download'),
     p.getByRole('menuitem', { name: 'Exporter en CSV' }).click(),

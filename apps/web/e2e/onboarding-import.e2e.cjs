@@ -284,6 +284,20 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   );
   await page.waitForSelector('.canvas-frame img');
   await shot('import-avis');
+  // Une image vérifiée : l'avis ne compte plus que l'autre
+  await avis.getByRole('button', { name: 'Voir l’étape 1' }).click();
+  await page.getByRole('checkbox', { name: 'J’ai vérifié cette image' }).check();
+  await avis.getByText(/^Image importée, sans détection automatique\. Vérifiez-la\./).waitFor();
+  ok(true, 'première image vérifiée : l’avis ne compte plus que l’autre');
+  // La dernière aussi : l'avis n'a plus rien à dire. Décochée, il revient
+  await avis.getByRole('button', { name: 'Voir l’étape 2' }).click();
+  const verifiee = page.getByRole('checkbox', { name: 'J’ai vérifié cette image' });
+  await page.locator('.step[aria-current="step"][data-step-index="1"]').waitFor();
+  await verifiee.check();
+  await avis.waitFor({ state: 'detached' });
+  ok(true, 'toutes les images vérifiées : l’avis disparaît');
+  await verifiee.uncheck();
+  await avis.waitFor();
   await avis.getByRole('button', { name: 'Fermer' }).click();
   await avis.waitFor({ state: 'detached' });
   ok(true, 'avertissement fermé par sa croix');
