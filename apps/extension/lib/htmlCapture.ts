@@ -1,5 +1,6 @@
 import { freezeFormState } from './htmlFormState';
 import { freezeScroll, pageScroll } from './htmlScroll';
+import { MISSING_CSS, markMissing } from './missingImage';
 import { cloneFlat, shadowRoots } from './htmlShadow';
 import { frameCss, importFrames } from './htmlFrames';
 import type { LiveRaw } from './liveCapture';
@@ -44,6 +45,8 @@ export interface HtmlCapture {
   heading?: string;
   url: string;
   viewport: { w: number; h: number };
+  /** 0.4.34 : images de la page qui n'ont pas pu être copiées (trop lentes, refusées) ; zones neutres dans la copie. */
+  missingImages?: number;
   /** 0.4.31 : défilement de la page au moment de la copie (absent si elle est en haut) ; le lecteur le repose. */
   scroll?: { x: number; y: number };
   /** Liens de la page (sélecteur stable, href absolu, libellé) : liaison du Sandbox. */
@@ -400,12 +403,18 @@ export async function captureHtml(
     if (!src || src.startsWith('data:')) continue;
     wanted.push({ el, src });
   }
+  let missingImages = 0;
   const nextImage = async () => {
     for (let w = wanted.shift(); w; w = wanted.shift()) {
       const data = budget.left > 0 && /^https?:/.test(w.src) ? await fetchAsset(w.src, 'image') : null;
       budget.left -= data?.length ?? 0;
       if (data) w.el.setAttribute('src', data);
-      else w.el.removeAttribute('src');
+      else {
+        // 0.4.34 : image non copiée. Elle garde sa place (texte de remplacement, taille, styles) et devient une
+        // zone neutre, jamais une image cassée
+        markMissing(w.el);
+        missingImages++;
+      }
     }
   };
   await Promise.all(Array.from({ length: Math.min(CSS_FETCH_POOL, wanted.length) }, nextImage));
@@ -425,7 +434,7 @@ export async function captureHtml(
   const head =
     clone.querySelector('head') ?? clone.insertBefore(document.createElement('head'), clone.firstChild);
   const style = document.createElement('style');
-  style.textContent = css;
+  style.textContent = missingImages ? `${css}\n${MISSING_CSS}` : css;
   head.appendChild(style);
   for (const m of [...head.querySelectorAll('meta[charset]')]) m.remove();
   const meta = document.createElement('meta');
@@ -452,6 +461,7 @@ export async function captureHtml(
     html,
     bytes,
     tooBig: bytes > HTML_MAX_BYTES,
+    ...(missingImages ? { missingImages } : {}),
     ...at,
     links,
     blurred: blurredEls.size,

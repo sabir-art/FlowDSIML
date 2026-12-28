@@ -10,7 +10,8 @@
  *  4. Rien de copié après le dernier seuil : « La page n'a pas pu être copiée. Réessayez, ou terminez et relancez en mode Captures d'écran. »
  *     avec « Réessayer », qui relance la copie.
  * Les seuils (3 s, 20 s, 60 s) sont raccourcis par le réglage d'essai `fd.e2e.waitTimes` (1 s, 3 s, 8 s). Le test
- * sert lui-même son site : une image que le serveur retient. Usage : voir capture.e2e.cjs (build WXT_E2E=1).
+ * sert lui-même son site : une feuille de style que le serveur retient (une image lente ne retient plus la copie
+ * depuis la 0.4.34). Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -22,31 +23,40 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-// Image retenue par le serveur : `d` millisecondes ; « lente » : 12 s tant que le test la retient
+// Feuille de style d'un autre site (autre port) : la page l'obtient tout de suite ; quand la copie la redemande, le
+// serveur la retient `d` millisecondes ; « lente » : 12 s tant que le test la retient. Une feuille de style, pas une
+// image : depuis la 0.4.34, une image lente n'est attendue que 6 s, une feuille de style garde ses 15 s.
 let retenir = true;
-const PNG = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-  'base64',
-);
+let STYLES = '';
+const vues = new Set();
+const styles = require('http').createServer((req, res) => {
+  const u = new URL(req.url, 'http://x');
+  const lente = u.searchParams.get('k') === 'lente';
+  const premiere = !vues.has(req.url);
+  vues.add(req.url);
+  const d = premiere ? 0 : lente ? (retenir ? 12000 : 0) : Number(u.searchParams.get('d') ?? 0);
+  setTimeout(() => {
+    res.writeHead(200, {
+      'content-type': 'text/css',
+      'cache-control': 'no-store',
+      'access-control-allow-origin': '*',
+    });
+    res.end('h1{letter-spacing:1px}');
+  }, d);
+});
 const site = require('http').createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
-  if (u.pathname === '/image.png') {
-    const lente = u.searchParams.get('k') === 'lente';
-    const d = lente ? (retenir ? 12000 : 0) : Number(u.searchParams.get('d') ?? 0);
-    return setTimeout(() => {
-      res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'no-store' });
-      res.end(PNG);
-    }, d);
-  }
   const lente = u.pathname === '/lente';
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-  res.end(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${lente ? 'Page lente' : 'Page moyenne'}</title></head>
+  res.end(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${lente ? 'Page lente' : 'Page moyenne'}</title>
+<link rel="stylesheet" href="${STYLES}/style.css?${lente ? 'k=lente' : 'd=2500'}"></head>
 <body><h1>${lente ? 'Page lente' : 'Page moyenne'}</h1><p>ExempleCRM, logiciel fictif.</p>
-${lente ? '' : '<p><a id="suite" href="/lente">Page suivante</a></p>'}
-<img alt="" width="40" height="40" src="/image.png?${lente ? 'k=lente' : 'd=2500'}"></body></html>`);
+${lente ? '' : '<p><a id="suite" href="/lente">Page suivante</a></p>'}</body></html>`);
 });
 
 (async () => {
+  await new Promise((r) => styles.listen(0, r));
+  STYLES = `http://localhost:${styles.address().port}`;
   await new Promise((r) => site.listen(0, r));
   const SITE = `http://localhost:${site.address().port}`;
   await fetch('http://localhost:54400/__html-capture', {
@@ -164,7 +174,7 @@ ${lente ? '' : '<p><a id="suite" href="/lente">Page suivante</a></p>'}
     `annuler : la bulle part, la barre redevient disponible (${JSON.stringify(a1)})`,
   );
   // 4. « Ajouter cette page » pendant que la copie abandonnée se termine encore : la demande est prise tout de
-  // suite ; l'image étant toujours retenue, l'échec est dit après le dernier seuil, avec « Réessayer »
+  // suite ; la feuille de style étant toujours retenue, l'échec est dit après le dernier seuil, avec « Réessayer »
   await page.waitForTimeout(1500);
   await dansLaBarre('.cap');
   const p1 = await jusqua((b) => /Ajout de la page…/.test(b.bulle), 3000);
@@ -186,7 +196,7 @@ ${lente ? '' : '<p><a id="suite" href="/lente">Page suivante</a></p>'}
     const r = document.querySelector('[data-fd-ui]').shadowRoot;
     [...r.querySelectorAll('.card button')].find((b) => /Réessayer/.test(b.textContent)).click();
   });
-  // La copie abandonnée finit d'abord ; la nouvelle (image servie tout de suite, le serveur ne la retient plus) ajoute l'étape
+  // La copie abandonnée finit d'abord ; la nouvelle (feuille de style servie tout de suite, le serveur ne la retient plus) ajoute l'étape
   const fin = Date.now() + 60000;
   while (Date.now() < fin && (await etapes()) < 2) await new Promise((r) => setTimeout(r, 200));
   await page.waitForTimeout(3000);
@@ -196,6 +206,8 @@ ${lente ? '' : '<p><a id="suite" href="/lente">Page suivante</a></p>'}
   );
   await ctx.close();
   site.close();
+  styles.closeAllConnections?.();
+  styles.close();
 })().catch((e) => {
   console.error(e);
   process.exit(1);

@@ -4,9 +4,9 @@
 // Déplacé tel quel de entrypoints/background.ts. La règle (adresses, hôtes, types, tailles) est dans assetPolicy.ts.
 import {
   ASSET_MAX_BYTES,
-  ASSET_TIMEOUT_MS,
   DATA_MAX_BYTES,
   assetDecision,
+  assetTimeout,
   assetTooLong,
   assetTypeAllowed,
   type AssetKind,
@@ -52,11 +52,35 @@ export async function fetchAsset(
   kind: unknown,
   pageUrl: string | undefined,
 ): Promise<string | null> {
+  return (await fetchAssetTimed(rawUrl, kind, pageUrl)).data;
+}
+/**
+ * 0.4.34 (P1-2) : la même lecture, qui dit aussi si le serveur a été trop lent (`slow`). Une ressource trop lente
+ * n'est pas redemandée par un autre chemin : la copie continue sans elle.
+ */
+export async function fetchAssetTimed(
+  rawUrl: unknown,
+  kind: unknown,
+  pageUrl: string | undefined,
+): Promise<{ data: string | null; slow: boolean }> {
+  let slow = false;
+  const data = await read(rawUrl, kind, pageUrl, () => (slow = true));
+  return { data, slow: slow && data === null };
+}
+async function read(
+  rawUrl: unknown,
+  kind: unknown,
+  pageUrl: string | undefined,
+  late: () => void,
+): Promise<string | null> {
   const ask = assetDecision(rawUrl, kind, pageUrl);
   if (!ask) return null;
   const k = kind as AssetKind;
   const stop = new AbortController();
-  const timer = setTimeout(() => stop.abort(), ASSET_TIMEOUT_MS);
+  const timer = setTimeout(() => {
+    late();
+    stop.abort();
+  }, assetTimeout(k));
   try {
     const res = await fetch(ask.url, {
       credentials: ask.credentials,

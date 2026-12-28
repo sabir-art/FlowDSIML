@@ -15,6 +15,14 @@ export const ASSET_MAX_BYTES = 3 * 1024 * 1024;
 /** Réponse rejouée : 1 Mo au plus (docs/tech/sandbox-v2.md §3.1). */
 export const DATA_MAX_BYTES = 1024 * 1024;
 export const ASSET_TIMEOUT_MS = 15_000;
+/**
+ * 0.4.34 (P1-2) : une image ou une police lente ne retient plus la copie d'une page. Passé ce délai, la copie
+ * continue sans elle. Les feuilles de style, le code et les données gardent le délai long : sans eux la page copiée
+ * serait fausse.
+ */
+export const SLOW_ASSET_TIMEOUT_MS = 6_000;
+export const assetTimeout = (kind: AssetKind): number =>
+  kind === 'image' || kind === 'font' ? SLOW_ASSET_TIMEOUT_MS : ASSET_TIMEOUT_MS;
 
 /** Hôte du réseau interne ou de la machine : nom local, ou adresse IP privée, de boucle ou de lien local. */
 export function isPrivateHost(hostname: string): boolean {

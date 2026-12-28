@@ -393,7 +393,12 @@ http
             // Ressources que l'extension ne doit pas rapporter : autre hôte interne, mauvais type, trop lourde
             '<img id="r-hote" src="http://127.0.0.1:54400/img.png?autre-hote" alt="">' +
             '<img id="r-type" src="/pas-une-image.png" alt="">' +
-            '<img id="r-poids" src="/trop-lourde.png" alt=""></body></html>',
+            '<img id="r-poids" src="/trop-lourde.png" alt="">' +
+            // 0.4.34 : image refusée dont l'adresse figure aussi ailleurs (srcset, sizes, data-*, style, <source>)
+            '<picture><source srcset="/trop-lourde.png?source 2x"><img id="r-partout" src="/trop-lourde.png?partout" ' +
+            'srcset="/trop-lourde.png?partout 2x" sizes="40px" data-src="/trop-lourde.png?partout" ' +
+            'data-original="http://localhost:54400/trop-lourde.png?partout" data-role="logo" ' +
+            'style="width:40px;height:40px;background-image:url(/trop-lourde.png?fond)" alt="Logo"></picture></body></html>',
         );
       }
       if (req.url.startsWith('/style.css')) {

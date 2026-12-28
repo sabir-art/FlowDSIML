@@ -41,6 +41,11 @@ const fr = {
     '1 page ne sera pas rejouée\u00a0: une image floutée y resterait nette. Elle s’affichera telle qu’à la capture.',
   liveBlurred_other:
     '{{n}} pages ne seront pas rejouées\u00a0: des images floutées y resteraient nettes. Elles s’afficheront telles qu’à la capture.',
+  // 0.4.34 (texte de l'UX) : images qui n'ont pas pu être copiées (serveur trop lent, refus)
+  imagesMissing_one:
+    '1 image n’a pas pu être copiée\u00a0: elle apparaîtra comme une zone grise. Recapturez la page si elle compte pour la démo.',
+  imagesMissing_other:
+    '{{n}} images n’ont pas pu être copiées\u00a0: elles apparaîtront comme des zones grises. Recapturez la page si elles comptent pour la démo.',
   // 0.4.29 : fichiers de code laissés hors de l'enregistrement vivant (limite de 200 par page, ou illisibles)
   codeLeft_one:
     '1 fichier de code du site n’est pas gardé\u00a0: au-delà de 200 par page, ils sont ignorés. Une partie de la page peut ne pas réagir.',
