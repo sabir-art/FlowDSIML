@@ -139,7 +139,7 @@
 }
 .fp-done {
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
   gap: 16px;
   align-items: center;
   padding: 20px 22px;
@@ -148,12 +148,14 @@
   box-shadow: inset 0 0 0 1px var(--c-border);
   color: var(--c-text);
 }
-/* MOB-01 M2 : fin de formation, icône award de 24 px en success (pas d'aplat) */
+/* AP-03 : la tuile de 40 px des autres cartes du Centre, teintée en couleur de succès */
 .fp-done .ic {
-  width: 56px;
-  height: 56px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
+  background: color-mix(in srgb, var(--c-ok-text) 8%, transparent);
   color: var(--c-ok-text);
 }
 .fp-done h2 {
@@ -217,6 +219,7 @@
 @media (max-width: 900px) {
   .fp-done {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 }
 @media (max-width: 900px) {
@@ -303,5 +306,46 @@
 @media (max-width: 900px) {
   .ctr-top .who {
     display: none;
+  }
+}
+/* AP-02 : sur téléphone, une carte est une ligne (vignette, texte, chevron), la barre dessous sur toute la largeur */
+@media (max-width: 599px) {
+  .ctr-grid {
+    gap: 12px;
+  }
+  .fc {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr) auto;
+    column-gap: 12px;
+    align-items: center;
+    min-height: 72px;
+    padding: 12px;
+    border-radius: 16px;
+  }
+  .fc .cov {
+    align-self: start;
+    height: 56px;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .fc .bd,
+  .fc--path .bd,
+  .fc.dc .bd {
+    padding: 0;
+    gap: 4px;
+  }
+  .fc .bd:has(.fc-bar) {
+    min-height: 74px;
+  }
+  .fc .bd:has(.fc-bar) .meta {
+    margin-bottom: 4px;
+  }
+  .fc h3 {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 600;
   }
 }

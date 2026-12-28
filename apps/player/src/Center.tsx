@@ -609,6 +609,7 @@ function ModuleCard({ c, m, q, identified }: { c: C; m: SectionModule; q: string
         <h3>
           <Hl text={m.title} q={q} />
         </h3>
+        {flag && <span class={`fc-st ${flag.cls}`}>{flag.text}</span>}
         <span class="meta">
           {[
             fmt(c, 'modSteps', { count: m.steps }),
@@ -628,6 +629,7 @@ function ModuleCard({ c, m, q, identified }: { c: C; m: SectionModule; q: string
   ) : (
     <a class="fc dc" href={moduleHref(m.demoId)}>
       {body}
+      <RowChevron />
     </a>
   );
 }
@@ -767,6 +769,9 @@ function Cover({ src, type }: { src: string | null; type: string | null | undefi
   );
 }
 
+/** AP-02 : sous 600 px, une carte est une ligne ; son chevron est à droite, centré (center-cartes.css). */
+const RowChevron = () => <ChevronRight class="fc-chev" aria-hidden="true" />;
+
 function DemoCard({ c, d, q }: { c: C; d: CenterDemo; q: string }) {
   return (
     <a class="fc dc" href={moduleHref(d.demoId)}>
@@ -788,6 +793,7 @@ function DemoCard({ c, d, q }: { c: C; d: CenterDemo; q: string }) {
           </span>
         )}
       </span>
+      <RowChevron />
     </a>
   );
 }
@@ -836,6 +842,7 @@ function PathCard({ c, v, q, href }: { c: C; v: PathView; q: string; href: strin
           </span>
         )}
       </span>
+      <RowChevron />
     </a>
   );
 }

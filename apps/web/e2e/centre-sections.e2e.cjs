@@ -186,6 +186,17 @@ function withSections(opts = {}) {
     const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(over <= 0, `390 px : pas de défilement horizontal (${over} px)`);
     ok((await p.locator('.ctr[data-theme="dark"]').count()) === 1, 'style sombre appliqué');
+    // AP-02 : la ligne écrit l'état d'un module, le badge de la vignette ne s'affiche plus
+    const expire = p.locator('div.fc', { hasText: 'Ancien module' });
+    const protege = p.locator('a.fc', { hasText: 'Module protégé' });
+    ok(
+      (await expire.innerText()).split('Expiré').length === 2 &&
+        !(await expire.locator('.fc-flag').isVisible()) &&
+        (await expire.locator('.fc-chev').count()) === 0 &&
+        (await protege.locator('.fc-st').innerText()) === 'Mot de passe' &&
+        (await protege.locator('.fc-chev').isVisible()),
+      'AP-02 : 390 px, état des modules en texte, chevron sur les modules qui s’ouvrent',
+    );
     const axe = await new AxeBuilder({ page: p }).include('#ctr-main').analyze();
     ok(axe.violations.length === 0, `axe, 390 px sombre (${axe.violations.map((v) => v.id).join(', ')})`);
     if (SHOTS) await p.screenshot({ path: `${SHOTS}/centre-sections-390-sombre.png`, fullPage: true });
