@@ -526,7 +526,7 @@
     "slug": "Adresse personnalisée",
     "danger": "Zone de danger",
     "delete": "Supprimer l’espace",
-    "deleteHint": "Supprimer l’espace efface ses démos, leurs statistiques et leurs leads. Les membres perdent l’accès.",
+    "deleteHint": "Cette action est définitive. Supprimer l’espace efface ses démos, leurs statistiques et leurs leads. Les membres perdent l’accès.",
     "deleteConfirm": "Tapez « {{slug}} » pour confirmer la suppression.",
     "slugHelp": "Lettres minuscules, chiffres et tirets. La changer casse les anciens liens.",
     "privacyUrl": "Politique de confidentialité",

@@ -184,8 +184,9 @@ const plain = (x) =>
     await dlg.waitFor();
     const general = plain(await dlg.locator('.dialog-body').innerText());
     ok(
-      /^Supprimer l’espace efface ses démos, leurs statistiques et leurs leads\./.test(general) &&
-        /Exporter les leads \(CSV\)$/.test(general),
+      /^Cette action est définitive\. Supprimer l’espace efface ses démos, leurs statistiques et leurs leads\. Les membres perdent l’accès\./.test(
+        general,
+      ) && /Exporter les leads \(CSV\)$/.test(general),
       `nombres illisibles : phrase générale et export (${general})`,
     );
     await ctx.close();
