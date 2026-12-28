@@ -175,8 +175,7 @@ export async function handleClick(
       zones: shot.detections.flatMap((d) => {
         const rect = toRelRect(d.rect, viewport);
         if (!rect) return [];
-        // 0.4.33 : zone agrandie (la page bougeait) ; la place juste de la donnée est gardée pour la vérification
-        const tight = d.grown && d.tight ? toRelRect(d.tight, viewport) : null;
+        // 0.4.33 : zone agrandie (la page bougeait) : dite à la vérification, où l'auteur peut la réduire
         return [
           {
             id: crypto.randomUUID(),
@@ -184,7 +183,7 @@ export async function handleClick(
             rect,
             excerpt: d.excerpt,
             blur: true,
-            ...(tight ? { grown: { wide: rect, tight } } : {}),
+            ...(d.grown ? { grown: { wide: rect } } : {}),
           },
         ];
       }),

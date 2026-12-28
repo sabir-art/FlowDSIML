@@ -34,8 +34,7 @@ function join(a: Detection, b: Detection): Detection {
     type: a.type,
     rect: both(a.rect, b.rect),
     excerpt: excerpts.join(' · '),
-    // La place la plus juste de l'ensemble : celle de chaque donnée au moment de l'image, réunies
-    ...(grown ? { grown: true, tight: both(a.tight ?? a.rect, b.tight ?? b.rect) } : {}),
+    ...(grown ? { grown: true } : {}),
   };
 }
 

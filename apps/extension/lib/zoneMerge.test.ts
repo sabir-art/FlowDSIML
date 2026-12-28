@@ -38,13 +38,12 @@ describe('zones qui se touchent, réunies', () => {
     expect(out).toHaveLength(1);
     expect(list.every((z) => covers(out[0]!, z))).toBe(true);
   });
-  it('extraits différents gardés, zone agrandie et place juste transmises', () => {
-    const a = d(0, 0, 100, 60, { grown: true, tight: { left: 0, top: 40, width: 100, height: 20 } });
+  it('extraits différents gardés, zone agrandie transmise', () => {
+    const a = d(0, 0, 100, 60, { grown: true });
     const b = d(0, 61, 100, 20, { excerpt: 'i•••@exemple.example' });
     const [m] = mergeTouching([a, b]);
     expect(m!.excerpt).toBe('c•••@exemple.example · i•••@exemple.example');
     expect(m!.grown).toBe(true);
-    expect(m!.tight).toEqual({ left: 0, top: 40, width: 100, height: 41 });
     expect(mergeTouching([d(0, 0), d(0, 20)])[0]!.grown).toBeUndefined();
   });
 });

@@ -5442,8 +5442,10 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - Ligne de titre de l'aperçu : « nom · n détections », puis la pastille des zones masquées, comme sur une vignette.
 - Zones réunies (`lib/zoneMerge.ts`) : seulement entre zones de même nature (un e-mail et un téléphone restent deux
   lignes), à 1 pixel près ; la zone réunie couvre toujours l'ensemble. Les extraits sont gardés, séparés par « · ».
-- Zone agrandie : dite sous la ligne de la détection (texte donné par le chef). « Réduire à la main » est fait par
-  un bouton, « Réduire la zone », qui ramène la zone à la place de la donnée à la dernière image vue, et
-  « Rétablir la zone agrandie » pour revenir. Pas de poignées à la souris : libellés et geste proposés à l'UX, en
-  attente de sa réponse. La réduction est un choix de l'auteur, que le bandeau invite à contrôler sur l'image.
+- Zone agrandie : spec de l'UX (ajout du 28/12 au soir) appliquée. Pas de bouton qui devine la place de la donnée :
+  poignées aux coins, Maj + flèches (4 points, 16 avec Alt), « Rétablir la zone agrandie » après une réduction.
+  Choix faits seul, signalés à l'UX : au clavier, Maj + flèche fait avancer le bord opposé dans le sens de la flèche
+  (chaque bord se règle, la zone ne fait que réduire ; pour agrandir, « Rétablir ») ; le texte de l'aide de l'aperçu
+  qui annonce ces gestes est de moi ; une zone ne descend pas sous 8 points de côté.
+- Feuilles de style : `review/une-capture.css` et `review/zones-agrandies.css` (cadre.css dépassait 600 lignes).
 - Tests : `e2e/verif-une-capture.e2e.cjs` et `e2e/verif-zones-agrandies.e2e.cjs`, part 2 de la CI.

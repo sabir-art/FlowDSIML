@@ -1,10 +1,14 @@
 /**
- * 0.4.33 : zones de l'écran de vérification des captures.
+ * 0.4.33 (spec ext-verification-une-capture, ajout du 28/12 au soir) : zones de la vérification des captures.
  *  1. Page immobile : deux adresses e-mail sur deux lignes qui se touchent font UNE zone, une seule ligne dans la
- *     liste avec les deux extraits ; rien n'est dit « agrandi ».
- *  2. Page qui défile pendant la capture : chaque zone couvre toutes les places de sa donnée ; la liste le dit
- *     (« Zone agrandie : la page bougeait pendant la capture. ») et « Réduire la zone » la ramène à la place de la
- *     donnée ; « Rétablir la zone agrandie » revient à la zone de départ.
+ *     liste avec les deux extraits ; rien n'est dit « agrandi » ; le téléphone (écrit en rouge) est masqué dans
+ *     l'image envoyée.
+ *  2. Page qui défile pendant la capture : la liste dit « Zone agrandie : la page bougeait pendant la capture. »,
+ *     et « Elle couvre l’élément cliqué : réduisez-la si besoin. » pour la zone qui passe sur le bouton cliqué.
+ *     Aucun bouton ne devine la place de la donnée : l'auteur réduit la zone à la main, par les coins ou par
+ *     Maj + flèches (4 points, 16 avec Alt). La mention devient « Zone réduite à la main… », et « Rétablir la zone
+ *     agrandie » apparaît alors seulement ; il rend la taille d'origine.
+ *  3. L'image envoyée suit la zone réduite : réduite à presque rien, elle laisse voir le rouge.
  * Le test sert lui-même son site. Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -22,10 +26,10 @@ const ext = path.resolve(__dirname, '../.output/chrome-mv3');
 const PAGE = (bouge) =>
   '<html lang="fr"><head><meta charset="utf-8"><title>Annuaire</title></head>' +
   '<body style="font-family:sans-serif;padding:24px;margin:0"><h1>Annuaire</h1>' +
-  '<p><button id="a" style="font-size:18px;padding:10px">Trier</button></p>' +
-  '<p>Tél. 06 12 34 56 78</p>' +
+  '<p><button id="a" style="font-size:18px;padding:10px;width:320px">Trier</button></p>' +
+  '<p>Tél. <span style="color:#f00">06 12 34 56 78</span></p>' +
   // Deux adresses sur deux lignes serrées : leurs boîtes se touchent
-  '<p style="line-height:1;margin-top:40px">camille.martin@exemple.example<br>paul.durand@exemple.example</p>' +
+  '<p style="line-height:1;margin-top:140px">camille.martin@exemple.example<br>paul.durand@exemple.example</p>' +
   '<div style="height:1600px"></div>' +
   (bouge
     ? `<script>addEventListener('pointerdown', () => { let n = 0; const f = () => { scrollBy(0, 6); if (n++ < 12) requestAnimationFrame(f); }; requestAnimationFrame(f); }, true);</script>`
@@ -100,9 +104,19 @@ async function verifier(bouge) {
           type: r.dataset.type,
           extrait: texte(r.querySelector('.rv-row__excerpt')),
           agrandie: texte(r.querySelector('.rv-row__grown')),
-          bouton: texte(r.querySelector('[data-resize]')),
-          nom: (r.querySelector('[data-resize]')?.getAttribute('aria-label') ?? '').replace(/\s+/g, ' '),
+          retablir: (r.querySelector('[data-restore]')?.getAttribute('aria-label') ?? '').replace(
+            /\s+/g,
+            ' ',
+          ),
+          decrit:
+            !!r.querySelector('[data-toggle]')?.getAttribute('aria-describedby') &&
+            r.querySelector('[data-toggle]').getAttribute('aria-describedby') ===
+              r.querySelector('.rv-row__grown')?.id,
+          deviner: [...r.querySelectorAll('button')].filter((b) => !b.matches('[data-toggle],[data-restore]'))
+            .length,
         })),
+        poignees: document.querySelectorAll('#stage [data-handle]').length,
+        aide: texte(document.getElementById('add-hint')),
         zones: [...document.querySelectorAll('#stage .rv-zone')].map((z) => {
           const b = z.getBoundingClientRect();
           return {
@@ -114,19 +128,57 @@ async function verifier(bouge) {
       };
     });
   const vu = await lire();
-  let reduite = null;
-  let retablie = null;
+  const etapes = {};
   if (bouge) {
-    const i = vu.lignes.findIndex((l) => l.type === 'phone');
-    await review.locator('#zones .rv-row[data-type=phone] [data-resize]').click();
+    const tel = vu.lignes.findIndex((l) => l.type === 'phone');
+    // Zone sélectionnée par sa ligne : les poignées apparaissent
+    await review.locator('#zones .rv-row[data-type=phone] .rv-row__type').click();
+    etapes.choisie = await lire();
+    // Clavier : Maj + flèche haut (4 points), puis Maj + Alt + flèche haut (16 points), le bas de la zone remonte
+    await review.locator('#stage .rv-zone').nth(tel).focus();
+    await review.keyboard.press('Shift+ArrowUp');
+    etapes.quatre = await lire();
+    await review.keyboard.press('Shift+Alt+ArrowUp');
+    etapes.seize = await lire();
+    etapes.hauteurAperçu = await review.evaluate(
+      () => document.getElementById('stage').getBoundingClientRect().height,
+    );
+    await review.locator('#zones [data-restore]').click();
+    etapes.retablie = await lire();
+    // Souris : le coin bas droit ramené tout près du coin haut gauche, la zone ne couvre presque plus rien
+    await review.locator('#zones .rv-row[data-type=phone] .rv-row__type').click();
+    const nw = await review.locator('#stage [data-handle=nw]').boundingBox();
+    const se = await review.locator('#stage [data-handle=se]').boundingBox();
+    await review.mouse.move(se.x + se.width / 2, se.y + se.height / 2);
+    await review.mouse.down();
+    await review.mouse.move(nw.x + 40, nw.y + 30, { steps: 5 });
+    await review.mouse.move(nw.x + 10, nw.y + 10, { steps: 5 });
+    await review.mouse.up();
     await review.waitForTimeout(200);
-    reduite = { ...(await lire()), i };
-    await review.locator('#zones .rv-row[data-type=phone] [data-resize]').click();
-    await review.waitForTimeout(200);
-    retablie = await lire();
+    etapes.tiree = await lire();
   }
+  // Envoi : combien de points rouges (le téléphone) restent lisibles dans l'image reçue par le serveur ?
+  await fetch('http://localhost:54400/__image');
+  await review.click('#send');
+  let image = null;
+  for (let i = 0; i < 60 && !image; i++) {
+    await new Promise((r) => setTimeout(r, 200));
+    image = (await (await fetch('http://localhost:54400/__image')).json()).image;
+  }
+  const rouges = image
+    ? await popup.evaluate(async (b64) => {
+        const b = await createImageBitmap(await (await fetch(`data:image/webp;base64,${b64}`)).blob());
+        const g = new OffscreenCanvas(b.width, b.height).getContext('2d');
+        g.drawImage(b, 0, 0);
+        const { data } = g.getImageData(0, 0, b.width, b.height);
+        let n = 0;
+        for (let i = 0; i < data.length; i += 4)
+          if (data[i] - data[i + 1] > 90 && data[i] - data[i + 2] > 90) n++;
+        return n;
+      }, image)
+    : -1;
   await ctx.close();
-  return { vu, reduite, retablie };
+  return { vu, etapes, rouges };
 }
 
 (async () => {
@@ -140,41 +192,64 @@ async function verifier(bouge) {
     `deux adresses qui se touchent : une seule zone, les deux extraits sur sa ligne (${JSON.stringify(f.vu.lignes.map((l) => [l.type, l.extrait]))})`,
   );
   ok(
-    f.vu.lignes.every((l) => l.agrandie === '' && l.bouton === ''),
-    'page immobile : aucune zone n’est dite agrandie, aucun bouton pour la réduire',
+    f.vu.lignes.every((l) => l.agrandie === '' && l.retablir === '') && f.vu.poignees === 0,
+    'page immobile : aucune zone n’est dite agrandie, ni bouton ni poignée',
+  );
+  ok(
+    f.rouges === 0,
+    `page immobile : le téléphone est masqué dans l’image envoyée (${f.rouges} point rouge)`,
   );
   // ===== Page qui défile pendant la capture =====
   const b = await verifier(true);
   const tel = b.vu.lignes.findIndex((l) => l.type === 'phone');
+  const mail = b.vu.lignes.findIndex((l) => l.type === 'email');
+  const AGRANDIE = 'Zone agrandie : la page bougeait pendant la capture.';
   ok(
     b.vu.lignes.length === 2 &&
-      b.vu.lignes.every(
-        (l) =>
-          l.agrandie === 'Zone agrandie : la page bougeait pendant la capture.' &&
-          l.bouton === 'Réduire la zone',
-      ) &&
-      b.vu.lignes[tel]?.nom === 'Réduire la zone : Téléphone',
-    `page qui défile : chaque zone est dite agrandie et peut être réduite (${JSON.stringify(b.vu.lignes.map((l) => [l.type, l.agrandie, l.nom]))})`,
+      b.vu.lignes[tel]?.agrandie === `${AGRANDIE} Elle couvre l’élément cliqué : réduisez-la si besoin.` &&
+      b.vu.lignes[mail]?.agrandie === AGRANDIE &&
+      b.vu.lignes.every((l) => l.decrit),
+    `page qui défile : chaque zone est dite agrandie, celle qui passe sur le bouton cliqué le dit, et la mention est lue avec la ligne (${JSON.stringify(b.vu.lignes.map((l) => [l.type, l.agrandie]))})`,
   );
   ok(
-    b.vu.zones[tel].h > f.vu.zones[f.vu.lignes.findIndex((l) => l.type === 'phone')].h * 1.5 &&
-      b.vu.zones.every((z) => z.dedans),
-    `page qui défile : la zone du téléphone est plus haute que sur la page immobile (${b.vu.zones[tel].h.toFixed(3)} contre ${f.vu.zones[f.vu.lignes.findIndex((l) => l.type === 'phone')].h.toFixed(3)})`,
+    b.vu.lignes.every((l) => l.deviner === 0 && l.retablir === '') && b.vu.poignees === 0,
+    'aucun bouton ne devine la place de la donnée ; « Rétablir » et les poignées n’apparaissent pas d’office',
   );
-  const r = b.reduite;
+  const e = b.etapes;
   ok(
-    r.zones[tel].h < b.vu.zones[tel].h * 0.7 &&
-      r.zones[tel].y >= b.vu.zones[tel].y - 0.001 &&
-      r.zones[tel].y + r.zones[tel].h <= b.vu.zones[tel].y + b.vu.zones[tel].h + 0.001 &&
-      r.lignes[tel].bouton === 'Rétablir la zone agrandie' &&
-      r.lignes[tel].agrandie !== '',
-    `« Réduire la zone » : la zone est ramenée à la place de la donnée, à l’intérieur de la zone agrandie (${r.zones[tel].h.toFixed(3)} contre ${b.vu.zones[tel].h.toFixed(3)} ; bouton « ${r.lignes[tel].bouton} »)`,
+    e.choisie.poignees === 4 &&
+      /Maj \+ flèches/.test(e.choisie.aide) &&
+      /^Glissez sur la capture/.test(e.choisie.aide),
+    `zone agrandie sélectionnée : quatre poignées, et l’aide de l’aperçu annonce les gestes (${e.choisie.poignees} ; « ${e.choisie.aide} »)`,
+  );
+  const px = (a, c) => Math.round((a.zones[tel].h - c.zones[tel].h) * e.hauteurAperçu);
+  ok(
+    px(b.vu, e.quatre) === 4 &&
+      px(e.quatre, e.seize) === 16 &&
+      Math.abs(e.seize.zones[tel].y - b.vu.zones[tel].y) < 0.0005,
+    `clavier : Maj + flèche réduit de 4 points, Maj + Alt + flèche de 16, le bord opposé ne bouge pas (${px(b.vu, e.quatre)} puis ${px(e.quatre, e.seize)})`,
   );
   ok(
-    Math.abs(b.retablie.zones[tel].h - b.vu.zones[tel].h) < 0.001 &&
-      Math.abs(b.retablie.zones[tel].y - b.vu.zones[tel].y) < 0.001 &&
-      b.retablie.lignes[tel].bouton === 'Réduire la zone',
-    '« Rétablir la zone agrandie » : la zone retrouve sa taille de départ',
+    e.quatre.lignes[tel].agrandie === 'Zone réduite à la main : vérifiez que la donnée reste couverte.' &&
+      e.quatre.lignes[tel].retablir === 'Rétablir la zone agrandie : Téléphone' &&
+      e.quatre.lignes[mail].retablir === '',
+    `zone réduite : la mention change et « Rétablir la zone agrandie » apparaît, pour elle seule (« ${e.quatre.lignes[tel].agrandie} », « ${e.quatre.lignes[tel].retablir} »)`,
+  );
+  ok(
+    Math.abs(e.retablie.zones[tel].h - b.vu.zones[tel].h) < 0.0005 &&
+      e.retablie.lignes[tel].retablir === '' &&
+      e.retablie.lignes[tel].agrandie.startsWith(AGRANDIE),
+    '« Rétablir la zone agrandie » : taille d’origine, mention d’origine, le bouton disparaît',
+  );
+  ok(
+    e.tiree.zones[tel].h < b.vu.zones[tel].h * 0.4 &&
+      e.tiree.zones[tel].dedans &&
+      e.tiree.lignes[tel].retablir !== '',
+    `souris : un coin tiré réduit la zone (${e.tiree.zones[tel].h.toFixed(3)} contre ${b.vu.zones[tel].h.toFixed(3)})`,
+  );
+  ok(
+    b.rouges > 20,
+    `l’image envoyée suit la zone réduite : réduite à presque rien, le téléphone y est lisible (${b.rouges} points rouges ; ${f.rouges} sans réduction)`,
   );
   site.close();
 })().catch((e) => {

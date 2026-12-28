@@ -17,10 +17,13 @@ const fr = {
     'Regardez aussi l’image\u00a0: chaque cadre doit couvrir sa donnée. Glissez sur la capture pour masquer ce qui reste visible.',
   // 0.4.33 : zone agrandie parce que la page bougeait entre le clic et l'image ; l'auteur peut la réduire
   zoneGrown: 'Zone agrandie\u00a0: la page bougeait pendant la capture.',
-  zoneShrink: 'Réduire la zone',
-  zoneShrinkName: 'Réduire la zone\u00a0: {{type}}',
+  zoneGrownTarget: 'Elle couvre l’élément cliqué\u00a0: réduisez-la si besoin.',
+  zoneReduced: 'Zone réduite à la main\u00a0: vérifiez que la donnée reste couverte.',
   zoneWiden: 'Rétablir la zone agrandie',
   zoneWidenName: 'Rétablir la zone agrandie\u00a0: {{type}}',
+  // Aide de l'aperçu, quand une zone agrandie existe (texte du dev, à valider par l'UX)
+  resizeHint:
+    'Zone agrandie\u00a0: sélectionnez-la, puis tirez un coin pour la réduire. Au clavier\u00a0: Maj + flèches, ou Maj + Alt + flèches pour aller plus vite.',
   uncheckHint:
     'Décochez une détection seulement si ce n’est pas une donnée réelle (exemple fictif, libellé).',
   summaryHelpNone: 'Vérifiez qu’il s’agit bien de données fictives.',

@@ -2062,7 +2062,7 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/verif-une-capture.e2e.cjs | tee /tmp/e2e-ext-verif-une-capture.log
           ! grep '^NOT OK' /tmp/e2e-ext-verif-une-capture.log
-      - name: '0.4.33 : zones qui se touchent réunies, zone agrandie dite et réductible (page qui défile pendant la capture)'
+      - name: '0.4.33 : zones qui se touchent réunies, zone agrandie dite et réduite à la main (coins, Maj + flèches), image envoyée'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules

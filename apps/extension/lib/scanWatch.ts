@@ -52,24 +52,25 @@ export function zonesOf(seen: readonly PxRect[][]): PxRect[] {
   return first.map((_, i) => cover(shown.map((s) => s[i]!)));
 }
 
-/** Écart au-delà duquel une zone est dite agrandie, en pixels CSS. */
-const GROWN_PX = 2;
+/** Écart au-delà duquel une donnée est dite déplacée, en pixels CSS. */
+const MOVED_PX = 2;
 /**
- * 0.4.33 : place de la donnée à la dernière image où elle était affichée, une par zone de `zonesOf`. L'écran de
- * vérification propose d'y réduire une zone agrandie ; l'auteur contrôle alors sur l'image.
+ * 0.4.33 : la donnée a-t-elle bougé entre l'appui et l'image ? Une valeur par zone de `zonesOf`. La zone couvre
+ * alors plus que la donnée, et l'écran de vérification le dit. Où était la donnée au moment exact de l'image, on ne
+ * le devine pas : c'est l'auteur qui réduit la zone, en regardant l'image.
  */
-export function lastOf(seen: readonly PxRect[][]): PxRect[] {
+export function movedOf(seen: readonly PxRect[][]): boolean[] {
   const shown = seen.filter((s) => s.length > 0);
-  const [first, last] = [shown[0], shown.at(-1)];
-  if (!first || !last) return [];
-  return shown.some((s) => s.length !== first.length) ? [cover(last)] : last;
+  const first = shown[0];
+  if (!first) return [];
+  if (shown.some((s) => s.length !== first.length)) return [true];
+  const far = (a: PxRect, b: PxRect) =>
+    Math.abs(a.left - b.left) > MOVED_PX ||
+    Math.abs(a.top - b.top) > MOVED_PX ||
+    Math.abs(a.width - b.width) > MOVED_PX ||
+    Math.abs(a.height - b.height) > MOVED_PX;
+  return first.map((place, i) => shown.some((s) => far(s[i]!, place)));
 }
-/** La zone dépasse-t-elle la dernière place de la donnée ? */
-export const grownBy = (zone: PxRect, tight: PxRect) =>
-  Math.abs(zone.left - tight.left) > GROWN_PX ||
-  Math.abs(zone.top - tight.top) > GROWN_PX ||
-  Math.abs(zone.width - tight.width) > GROWN_PX ||
-  Math.abs(zone.height - tight.height) > GROWN_PX;
 
 const same = (a: Hit, b: Hit) =>
   'el' in a
@@ -117,23 +118,23 @@ export function watchPage(root: ParentNode = document.body): { stop: () => Detec
       watcher.disconnect();
       search();
       look();
-      // 0.4.33 : zones de même nature qui se touchent réunies ; une zone agrandie le dit et garde sa place juste
+      // 0.4.33 : zones de même nature qui se touchent réunies ; une zone agrandie le dit
       return mergeTouching(
         dedupe(
           tracks.flatMap((t) => {
-            const last = lastOf(t.seen);
-            return zonesOf(t.seen).flatMap((rect, i) => {
-              if (!visible(rect)) return [];
-              const tight = last[i];
-              return [
-                {
-                  type: t.hit.type,
-                  rect,
-                  excerpt: t.hit.type === 'zone' ? '' : maskExcerpt(t.hit.type, t.hit.value),
-                  ...(tight && grownBy(rect, tight) ? { grown: true, tight } : {}),
-                },
-              ];
-            });
+            const moved = movedOf(t.seen);
+            return zonesOf(t.seen).flatMap((rect, i) =>
+              visible(rect)
+                ? [
+                    {
+                      type: t.hit.type,
+                      rect,
+                      excerpt: t.hit.type === 'zone' ? '' : maskExcerpt(t.hit.type, t.hit.value),
+                      ...(moved[i] ? { grown: true } : {}),
+                    },
+                  ]
+                : [],
+            );
           }),
         ),
       );

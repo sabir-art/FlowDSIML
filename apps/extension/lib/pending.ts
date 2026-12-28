@@ -18,10 +18,9 @@ export interface PendingZone {
   manual?: boolean;
   /**
    * 0.4.33 : la page bougeait pendant la capture, la zone couvre toutes les places de la donnée. `wide` est cette
-   * zone agrandie, `tight` la place de la donnée à la dernière image vue ; `rect` vaut l'une ou l'autre, au choix
-   * de l'auteur (« Réduire la zone »).
+   * zone agrandie, gardée pour « Rétablir la zone agrandie » quand l'auteur a réduit `rect` à la main.
    */
-  grown?: { wide: RelRect; tight: RelRect };
+  grown?: { wide: RelRect };
 }
 
 /** Capture gardée dans le navigateur jusqu'à la validation (spec f1-formation §1). */

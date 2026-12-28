@@ -21,6 +21,8 @@ import {
   EyeOff,
   Mail,
   MapPinOff,
+  Move,
+  RotateCcw,
   Phone,
   TriangleAlert,
   ScanSearch,
@@ -38,6 +40,8 @@ import type { PiiType } from '@/lib/pii';
 import { sendCaptures } from '@/lib/upload';
 import type { FillTarget } from '@/lib/messages';
 import { rs, tr } from '@/lib/reviewStrings';
+import { coversTarget, dragCorner, nudgeEdge, sameRect, type ArrowKey, type Corner } from '@/lib/zoneResize';
+import { toRelRect } from '@/lib/geometry';
 import { strings } from '@/lib/i18n';
 import { demoGone, errorText, refusalKind, refusalText, tooBigStep } from '@/lib/errorText';
 import { canMove, moveCapture, openReconnect, spaceName, watchReconnect } from '@/lib/sendRecover';
@@ -352,7 +356,11 @@ function renderSingle() {
     h('span', { class: 'rv-stage-title__name' }, name),
     ` · ${c.zones.length ? tr('captureCount', { count: c.zones.length }) : tr('captureNone')}`,
     n
-      ? h('span', { class: 'rv-pill rv-pill--danger', title: blurred, 'aria-label': blurred }, String(n))
+      ? h(
+          'span',
+          { class: 'rv-pill rv-pill--danger rv-stage-title__pill', title: blurred, 'aria-label': blurred },
+          String(n),
+        )
       : '',
   );
 }
@@ -437,7 +445,23 @@ function renderStage() {
         }),
       ]
     : [];
-  stage.replaceChildren(img, ...kept, ...zones);
+  // 0.4.33 : poignées aux quatre coins de la zone agrandie sélectionnée
+  const sel = c.zones.find((z) => z.id === selected && z.grown);
+  const handles = sel
+    ? (['nw', 'ne', 'sw', 'se'] as const).map((k) =>
+        h('span', {
+          class: `rv-handle rv-handle--${k}`,
+          'data-handle': k,
+          'aria-hidden': 'true',
+          style: `left:${(sel.rect.x + (k.includes('e') ? sel.rect.w : 0)) * 100}%;top:${(sel.rect.y + (k.includes('s') ? sel.rect.h : 0)) * 100}%`,
+        }),
+      )
+    : [];
+  stage.replaceChildren(img, ...kept, ...zones, ...handles);
+  // L'aide de l'aperçu annonce les gestes dès qu'une zone agrandie existe
+  $('add-hint').textContent = c.zones.some((z) => z.grown)
+    ? `${tr('addZone')} ${tr('resizeHint')}`
+    : tr('addZone');
   $('legend').replaceChildren(
     h('li', {}, h('i', { class: 'rv-sw rv-sw--blur' }), tr('legendBlur')),
     h('li', {}, h('i', { class: 'rv-sw rv-sw--off' }), tr('legendDetected')),
@@ -584,23 +608,36 @@ function renderPanel() {
           { class: 'rv-row__text' },
           h('span', { class: 'rv-row__type' }, typeLabel(z.type)),
           z.excerpt ? h('code', { class: 'rv-row__excerpt' }, z.excerpt) : null,
-          // 0.4.33 : zone agrandie, dite et réductible à la place de la donnée (l'auteur contrôle sur l'image)
-          z.grown ? h('span', { class: 'rv-row__grown' }, tr('zoneGrown')) : null,
+          // 0.4.33 : zone agrandie, dite sous la détection ; réduite à la main, la phrase change
           z.grown
             ? h(
-                'button',
-                {
-                  type: 'button',
-                  class: 'btn btn-sm rv-row__resize',
-                  'data-resize': z.id,
-                  'aria-label': tr(reduced(z) ? 'zoneWidenName' : 'zoneShrinkName', {
-                    type: typeLabel(z.type),
-                  }),
-                },
-                tr(reduced(z) ? 'zoneWiden' : 'zoneShrink'),
+                'span',
+                { class: 'rv-row__grown', id: `grown-${z.id}` },
+                icon(Move, 14),
+                h(
+                  'span',
+                  {},
+                  reduced(z)
+                    ? tr('zoneReduced')
+                    : `${tr('zoneGrown')}${coversClicked(c, z) ? ` ${tr('zoneGrownTarget')}` : ''}`,
+                ),
               )
             : null,
         ),
+        // « Rétablir la zone agrandie » : seulement après une réduction à la main
+        reduced(z)
+          ? h(
+              'button',
+              {
+                type: 'button',
+                class: 'rv-row__restore',
+                'data-restore': z.id,
+                title: tr('zoneWiden'),
+                'aria-label': tr('zoneWidenName', { type: typeLabel(z.type) }),
+              },
+              icon(RotateCcw, 16),
+            )
+          : null,
         h(
           'button',
           {
@@ -609,6 +646,8 @@ function renderPanel() {
             class: 'rv-switch',
             'aria-checked': String(z.blur),
             'aria-label': tr('toggle', { type: typeLabel(z.type) }),
+            // Lecteur d'écran : la mention « Zone agrandie… » est lue avec la ligne de la détection
+            'aria-describedby': z.grown ? `grown-${z.id}` : undefined,
             'data-toggle': z.id,
           },
           h('span', { class: 'rv-switch__knob' }),
@@ -630,19 +669,33 @@ function renderPanel() {
   ($('blur-all') as HTMLButtonElement).disabled = c.zones.every((z) => z.blur);
 }
 
-/** 0.4.33 : la zone agrandie est-elle ramenée à la place de la donnée ? */
-const reduced = (z: PendingZone) =>
-  !!z.grown && (['x', 'y', 'w', 'h'] as const).every((k) => z.rect[k] === z.grown!.tight[k]);
-/** « Réduire la zone » / « Rétablir la zone agrandie » : l'auteur choisit, l'image montre le résultat. */
-function resize(id: string) {
+// ===== 0.4.33 : zone agrandie, réduite à la main (coins, Maj + flèches) et rétablie =====
+/** La zone agrandie a-t-elle été réduite à la main ? */
+const reduced = (z: PendingZone) => !!z.grown && !sameRect(z.rect, z.grown.wide);
+/** La zone couvre-t-elle l'élément cliqué de l'étape ? */
+const coversClicked = (c: PendingCapture, z: PendingZone) =>
+  coversTarget(
+    z.rect,
+    c.element ? toRelRect(c.element, c.viewport) : null,
+    c.viewport.width > 0 && c.viewport.height > 0
+      ? { x: c.click.x / c.viewport.width, y: c.click.y / c.viewport.height }
+      : null,
+  );
+/** Plus petite zone admise : 8 points de l'aperçu. */
+const minZone = () => {
+  const r = $('stage').getBoundingClientRect();
+  return { w: 8 / Math.max(1, r.width), h: 8 / Math.max(1, r.height) };
+};
+/** « Rétablir la zone agrandie » : la zone retrouve sa taille d'origine. */
+function restore(id: string) {
   const c = captures[current]!;
   const z = c.zones.find((x) => x.id === id);
   if (!z?.grown) return;
-  z.rect = reduced(z) ? z.grown.wide : z.grown.tight;
+  z.rect = z.grown.wide;
   selected = id;
   save(c);
   render();
-  ($('zones').querySelector(`[data-resize="${id}"]`) as HTMLElement | null)?.focus();
+  ($('zones').querySelector(`[data-toggle="${id}"]`) as HTMLElement | null)?.focus();
 }
 
 function toggle(id: string) {
@@ -666,8 +719,8 @@ $('rail').addEventListener('click', (e) => {
 $('zones').addEventListener('click', (e) => {
   const t = (e.target as HTMLElement).closest<HTMLElement>('[data-toggle]');
   if (t) return toggle(t.dataset.toggle!);
-  const r = (e.target as HTMLElement).closest<HTMLElement>('[data-resize]');
-  if (r) return resize(r.dataset.resize!);
+  const r = (e.target as HTMLElement).closest<HTMLElement>('[data-restore]');
+  if (r) return restore(r.dataset.restore!);
   const row = (e.target as HTMLElement).closest<HTMLElement>('[data-z]');
   if (row) {
     selected = row.dataset.z!;
@@ -708,7 +761,17 @@ $('stage').addEventListener('click', (e) => {
   const z = (e.target as HTMLElement).closest<HTMLElement>('[data-z]');
   if (z) toggle(z.dataset.z!);
 });
+// 0.4.33 : coin d'une zone agrandie tiré à la souris
+let pull: { corner: Corner; zone: PendingZone } | null = null;
 $('stage').addEventListener('pointerdown', (e) => {
+  const handle = (e.target as HTMLElement).closest<HTMLElement>('[data-handle]');
+  const zone = captures[current]!.zones.find((z) => z.id === selected && z.grown);
+  if (handle && zone && e.button === 0) {
+    pull = { corner: handle.dataset.handle as Corner, zone };
+    $('stage').setPointerCapture(e.pointerId);
+    e.preventDefault();
+    return;
+  }
   if ((e.target as HTMLElement).closest('[data-z]') || e.button !== 0) return;
   const p = rel(e);
   const el = h('div', { class: 'rv-draft' });
@@ -717,6 +780,11 @@ $('stage').addEventListener('pointerdown', (e) => {
   $('stage').setPointerCapture(e.pointerId);
 });
 $('stage').addEventListener('pointermove', (e) => {
+  if (pull) {
+    pull.zone.rect = dragCorner(pull.zone.rect, pull.corner, rel(e), minZone());
+    renderStage();
+    return;
+  }
   if (!draw) return;
   const p = rel(e);
   Object.assign(draw.el.style, {
@@ -727,6 +795,12 @@ $('stage').addEventListener('pointermove', (e) => {
   });
 });
 $('stage').addEventListener('pointerup', (e) => {
+  if (pull) {
+    pull = null;
+    save(captures[current]!);
+    render();
+    return;
+  }
   if (!draw) return;
   const p = rel(e);
   const rect = {
@@ -751,6 +825,23 @@ $('stage').addEventListener('pointerup', (e) => {
   selected = z.id;
   save(c);
   render();
+});
+
+// 0.4.33 : Maj + flèches sur une zone agrandie (4 points par bord, 16 avec Alt)
+$('stage').addEventListener('keydown', (e) => {
+  if (!e.shiftKey || !/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
+  const id = (e.target as HTMLElement).closest<HTMLElement>('[data-z]')?.dataset.z;
+  const c = captures[current]!;
+  const z = c.zones.find((x) => x.id === id);
+  if (!z?.grown) return;
+  e.preventDefault();
+  const r = $('stage').getBoundingClientRect();
+  const px = e.altKey ? 16 : 4;
+  z.rect = nudgeEdge(z.rect, e.key as ArrowKey, { x: px / r.width, y: px / r.height }, minZone());
+  selected = z.id;
+  save(c);
+  render();
+  ($('stage').querySelector(`[data-z="${z.id}"]`) as HTMLElement | null)?.focus();
 });
 
 $('cancel').addEventListener('click', () => {
