@@ -87,7 +87,7 @@ const SHOTS = process.env.SHOTS_DIR;
   await card.click();
   const dlg = page.getByRole('dialog', { name: 'Générer une démo avec l’IA' });
   await dlg.waitFor();
-  ok((await dlg.getByRole('tab').count()) === 2, 'Deux sources (Plan texte, Capture HTML)');
+  ok((await dlg.getByRole('tab').count()) === 2, 'Deux sources (Plan texte, Page capturée)');
   ok(
     (await dlg.getByLabel('Décrivez la procédure, une étape par ligne').getAttribute('maxlength')) === '4000',
     '4 000 caractères au plus',
@@ -134,7 +134,7 @@ const SHOTS = process.env.SHOTS_DIR;
   await page.waitForURL(new RegExp(`/demos/${demo.id}/edit`));
   ok(true, 'Éditeur de la nouvelle démo ouvert');
 
-  // ===== L30-05 : source « Capture HTML » =====
+  // ===== L30-05 : source « Page capturée » =====
   const ws = state.tables.workspaces[0].id;
   const srcDemo = state.tables.demos[0];
   const PATH = `${ws}/${srcDemo.id}/0b5c1f0e-0000-4000-8000-0000000000c9.html`;
@@ -179,13 +179,13 @@ const SHOTS = process.env.SHOTS_DIR;
   await nd.waitFor();
   await card.click();
   await dlg.waitFor();
-  await dlg.getByRole('tab', { name: 'Capture HTML' }).click();
+  await dlg.getByRole('tab', { name: 'Page capturée' }).click();
   ok(
-    (await dlg.getByRole('tab', { name: 'Capture HTML' }).getAttribute('aria-selected')) === 'true' &&
-      !(await dlg.getByRole('tab', { name: 'Capture HTML' }).innerText()).includes('Bientôt'),
-    'onglet « Capture HTML » actif, sans « Bientôt »',
+    (await dlg.getByRole('tab', { name: 'Page capturée' }).getAttribute('aria-selected')) === 'true' &&
+      !(await dlg.getByRole('tab', { name: 'Page capturée' }).innerText()).includes('Bientôt'),
+    'onglet « Page capturée » actif, sans « Bientôt »',
   );
-  const captured = dlg.getByLabel('Page capturée');
+  const captured = dlg.getByLabel('Choisissez la page');
   await captured.waitFor();
   ok(
     (await optionsOf(captured)).some((o) => o.endsWith('› Liste des usagers')),

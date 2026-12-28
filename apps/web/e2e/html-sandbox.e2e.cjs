@@ -152,7 +152,7 @@ const pages = [
     ),
     'alerte : page orpheline',
   );
-  ok((await p.getByText('5 pages HTML liées').count()) === 1, 'sous-titre : nombre de pages');
+  ok((await p.getByText('5 pages liées').count()) === 1, 'sous-titre : nombre de pages');
   // Pages clés par défaut : toutes les pages reliées
   ok(
     (await p.getByRole('checkbox', { name: 'Paramètres', exact: true }).isChecked()) === false,

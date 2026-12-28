@@ -7,8 +7,9 @@ import { supabase } from './supabase';
 /**
  * Vidéos d'une démo à la publication, sans réencodage (packages/core, videoFile.ts) :
  *  - vidéo enregistrée : le contenu de ses coupes n'est plus dans le fichier publié. Une coupe finit sur l'image complète
- *    suivante ; cette fin est notée dans l'étape (`end`) avant publish_demo, qui la met dans le manifeste ;
- *    Le fichier est ensuite allégé (compactWebm) : sans la place des coupes, avec sa durée et son index ;
+ *    suivante ; cette fin est notée dans l'étape (`end`) avant publish_demo, qui la met dans le manifeste.
+ *    Avec ou sans coupe, le fichier est réécrit (compactWebm) : sans la place des coupes, avec sa durée et son index. Se
+ *    déplacer dans la vidéo ne télécharge alors que ce qu'il montre ;
  *  - vidéo importée : seulement son image et son son. Ses coupes sont sautées à la lecture (docs/tech/dettes.md, 26/12).
  * Fichier publié sous un nom qui suit les coupes : republier met à jour. Même règle dans la base (manifest_bake_videos).
  */
@@ -93,8 +94,7 @@ export async function prepareVideos(demoId: string): Promise<VideoFiles> {
     if (!s.video_path || hiddenStep(s.options)) continue;
     let cuts: Cut[] = cutsOf(s.video);
     const recorded = isRecorded(s);
-    if (recorded && !cuts.length) continue;
-    if (recorded) {
+    if (recorded && cuts.length) {
       const bytes = await read(s.video_path);
       files.set(s.video_path, bytes);
       const ends = endCuts(cuts, keyFrames(bytes), s.video_duration_ms ?? 0);
