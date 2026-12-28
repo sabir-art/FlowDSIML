@@ -2174,6 +2174,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/html-defilement-page.e2e.cjs | tee /tmp/e2e-ext-defilement-page.log
           ! grep '^NOT OK' /tmp/e2e-ext-defilement-page.log
+      - name: '0.4.34 : une image lente ne retient plus la copie d’une page (attente plafonnée, copie entière sans elle)'
+        if: ${{ !cancelled() && matrix.shard == 3 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/html-image-lente.e2e.cjs | tee /tmp/e2e-ext-image-lente.log
+          ! grep '^NOT OK' /tmp/e2e-ext-image-lente.log
       - name: Canal app vers extension (origine exacte, capture rattachée au Sandbox, permissions inchangées)
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:

@@ -9,8 +9,9 @@
  *     pris tout de suite, même si elle se termine encore.
  *  4. Rien de copié après le dernier seuil : « La page n'a pas pu être copiée. Réessayez, ou terminez et relancez en mode Captures d'écran. »
  *     avec « Réessayer », qui relance la copie.
- * Les seuils (3 s, 20 s, 60 s) sont raccourcis par le réglage d'essai `fd.e2e.waitTimes` (1 s, 3 s, 8 s). Le test
- * sert lui-même son site : une image que le serveur retient. Usage : voir capture.e2e.cjs (build WXT_E2E=1).
+ * Les seuils (3 s, 20 s, 60 s) sont raccourcis par le réglage d'essai `fd.e2e.waitTimes` (1 s, 3 s, 4,8 s). Le test
+ * sert lui-même son site : une image que le serveur retient. Depuis la 0.4.34, une image lente ne retient plus la
+ * copie que 6 s (avant : 27 s) : le dernier seuil d'essai est passé de 8 à 4,8 s pour rester en dessous. Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
 const path = require('path');
@@ -43,7 +44,7 @@ const site = require('http').createServer((req, res) => {
   res.end(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${lente ? 'Page lente' : 'Page moyenne'}</title></head>
 <body><h1>${lente ? 'Page lente' : 'Page moyenne'}</h1><p>ExempleCRM, logiciel fictif.</p>
 ${lente ? '' : '<p><a id="suite" href="/lente">Page suivante</a></p>'}
-<img alt="" width="40" height="40" src="/image.png?${lente ? 'k=lente' : 'd=2500'}"></body></html>`);
+<img alt="" width="40" height="40" src="/image.png?${lente ? 'k=lente' : 'd=1300'}"></body></html>`);
 });
 
 (async () => {
@@ -77,7 +78,7 @@ ${lente ? '' : '<p><a id="suite" href="/lente">Page suivante</a></p>'}
   await popup.click('button[form=login]');
   await popup.waitForSelector('#setup:not([hidden])');
   await popup.evaluate(() =>
-    chrome.storage.session.set({ 'fd.e2e.waitTimes': { count: 1000, long: 3000, max: 8000 } }),
+    chrome.storage.session.set({ 'fd.e2e.waitTimes': { count: 1000, long: 3000, max: 4800 } }),
   );
   const tabId = await popup.evaluate(
     async (u) => (await chrome.tabs.query({})).find((t) => t.url === u)?.id,
@@ -129,7 +130,7 @@ ${lente ? '' : '<p><a id="suite" href="/lente">Page suivante</a></p>'}
   const dansLaBarre = (sel) =>
     page.evaluate((q) => document.querySelector('[data-fd-ui]').shadowRoot.querySelector(q).click(), sel);
 
-  // 1 et 2. Copie de 2,5 s : compteur après 1 s, puis « Page copiée. Vous pouvez cliquer. »
+  // 1 et 2. Copie de quelques secondes (image servie en 1,3 s) : compteur après 1 s, puis « Page copiée. Vous pouvez cliquer. »
   const c1 = await jusqua((b) => /^\d+\u00a0s\.$/.test(b.compteur));
   ok(
     !!c1 &&
@@ -144,7 +145,7 @@ ${lente ? '' : '<p><a id="suite" href="/lente">Page suivante</a></p>'}
     `fin d’une copie qui a duré : « Page copiée. Vous pouvez cliquer. », 1 étape (${f1?.bulle})`,
   );
 
-  // 3. Page dont la copie dure 12 s : seconde ligne et « Annuler la copie de cette page » après 3 s
+  // 3. Page dont l'image est retenue 12 s (la copie l'attend 6 s au plus) : seconde ligne et « Annuler la copie de cette page » après 3 s
   // Un clic mène à la page suivante : elle est copiée à son arrivée
   await page.waitForTimeout(800);
   await page.click('#suite', { delay: 100 });

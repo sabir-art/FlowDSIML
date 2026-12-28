@@ -5449,3 +5449,17 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   qui annonce ces gestes est de moi ; une zone ne descend pas sous 8 points de côté.
 - Feuilles de style : `review/une-capture.css` et `review/zones-agrandies.css` (cadre.css dépassait 600 lignes).
 - Tests : `e2e/verif-une-capture.e2e.cjs` et `e2e/verif-zones-agrandies.e2e.cjs`, part 2 de la CI.
+
+### 0.4.34 : une image lente ne retient plus la copie d'une page (P1-2, 28/12)
+
+- Cause mesurée le 27/12 : une image que le serveur tarde à servir était attendue 15 s dans la page, puis redemandée
+  par le service de fond, qui attendait autant (27 s en tout).
+- Attente d'une image ou d'une police plafonnée à 6 s (`SLOW_ASSET_TIMEOUT_MS`) ; feuilles de style, code et données
+  gardent 15 s, sans eux la copie serait fausse. Une ressource trop lente n'est plus redemandée par le service de
+  fond : la copie continue sans elle (l'image garde sa place, vide). Le relais reste pour un refus du site.
+- 6 s et non 5 : une image que la page charge encore est relue juste après (2 fois son temps de réponse) ; à 5 s,
+  une image servie en 2,5 s était perdue.
+- Test `e2e/html-image-lente.e2e.cjs` (part 3) : image retenue 40 s, page copiée en 6,7 s, copie entière.
+- `e2e/html-attente-longue.e2e.cjs` : il fabriquait une copie longue avec une image retenue 12 s. Elle ne dure plus
+  que 6 s : le dernier seuil d'essai passe de 8 à 4,8 s et l'image de la première page de 2,5 à 1,3 s. Les
+  contrôles sont les mêmes (8), les seuils réels (3, 20, 60 s) ne changent pas.
