@@ -219,7 +219,7 @@ function published() {
     const page = await newPage();
     await install(page, state);
     await page.goto(`${PUBLIC_PLAYER}/#/d/${DEMO}`);
-    await page.getByRole('heading', { name: 'Réservé au réseau' }).waitFor();
+    await page.getByRole('heading', { name: 'Accès avec une adresse professionnelle' }).waitFor();
     ok(
       (await page.locator('.p-gate .p-sub').textContent()).includes('@mission-locale.example'),
       'L11-11 : domaines autorisés affichés',

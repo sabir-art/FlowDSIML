@@ -5398,3 +5398,38 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   mise en forme, quand on ouvrait le Centre directement.
 - Règle suivie : un composant montré par deux pages importe lui-même ses styles. Les autres pages, ouvertes directement ou
   après toutes les autres, ont les mêmes styles (une trentaine d'adresses comparées).
+
+## 2026-12-28 : passage « nouvel utilisateur », trois corrections (D2 à D4)
+
+- **Aide de l'éditeur après un import** : « Cliquez sur l'écran… » n'est écrit que si le clic pose une bulle. L'outil est prêt sur
+  chaque étape sans bulle, même choisie dans la colonne. Après Échap, l'aide dit combien d'étapes il reste.
+- **« Voir » dans Publier, sur téléphone** : l'aperçu s'ouvre à l'étape, par-dessus la fenêtre Publier, qui reste ouverte dessous
+  avec ses choix (accord de l'UX).
+- **Fenêtre des formations** : champ du nom de 280 px (demande de l'UX). Seul, mon choix : la fenêtre passe de 880 à 966 px, pour que
+  les modules gardent leur place. Sous 900 px, une seule colonne ; les messages passent au-dessus de « Terminé ».
+
+## 2026-12-28 : Centre de formation sur téléphone (AP-01, AP-04)
+
+- Attestation téléchargée : c'est dit dans la zone d'état, avec le nom du fichier, et le bouton devient « Télécharger à nouveau ».
+  Avant, l'écran ne changeait pas ; l'attendu du test qui le vérifiait est mis à jour selon la spec de l'UX.
+- Recherche sous 600 px : « Rechercher une formation ». Le nom lu par un lecteur d'écran reste complet.
+
+## 2026-12-28 : Centre sur téléphone (AP-02, AP-03) et purge d'un compte supprimé
+
+- Cartes en lignes sous 600 px : la règle vaut aussi pour les modules d'une collection ou d'une section automatique. Leur état
+  (« En cours », « Mot de passe », « Expiré ») passe du badge de la vignette au texte ; un module expiré n'a pas de chevron.
+- Démos du Catalogue : leurs étiquettes restent affichées sous la ligne de détails.
+- Purge : un test vérifie que tout bucket de l'app est dans la liste de la purge, pour qu'un bucket ajouté plus tard ne s'oublie pas.
+
+## 2026-12-28 : petits défauts vus par un nouvel utilisateur (D5 à D9)
+
+- Avis « images importées » : il compte les images qui restent à vérifier et part avec la dernière, vérifiée ou publiée.
+- Colonne des étapes : une étape sans icône garde la place de la ligne d'icônes, pour que le nom ne passe pas sous les actions.
+- Apostrophes : tous les textes de `fr.json` passent à « ’ », et un test unitaire le garde. Les attendus des tests suivent.
+
+## 2026-12-28 : Centre sur téléphone, étiquettes et titres de section
+
+- Étiquettes d'une démo : celles qui tiennent en entier, puis « +n » (demande de l'UX). La largeur est mesurée dans la page, et de
+  nouveau quand elle change ou quand la police arrive.
+- Compteur d'une section : 13 px sous 600 px, qu'il soit à côté du titre ou dessous. L'UX le demandait dessous ; une seule taille évite
+  deux rendus dans la même page.

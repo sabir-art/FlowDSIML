@@ -59,7 +59,8 @@
   height: 100%;
   background: var(--brand);
 }
-.cta--sec {
+.cta--sec,
+.fp-cert .cta--sec {
   background: transparent;
   color: var(--c-text);
   box-shadow: inset 0 0 0 1px var(--c-strong);
@@ -149,4 +150,29 @@
   display: block;
   width: 100%;
   height: 100%;
+}
+/* AP-02 : chevron de la ligne, sur téléphone seulement ; au-dessus, l'état reste en badge sur la vignette */
+.fc > .fc-chev {
+  display: none;
+}
+@media (max-width: 599px) {
+  .fc > .fc-chev {
+    display: block;
+  }
+  .fc > .fc-chev {
+    margin: 0;
+  }
+  .fc .fc-hd .fc-chev,
+  .fc .cov .fc-flag {
+    display: none;
+  }
+  .fc .cov .fc-shot {
+    inset: 0;
+    border-radius: 8px;
+  }
+  /* Vignette (88), chevron (20) et les deux écarts de 12 */
+  .fc .fc-bar {
+    order: 2;
+    margin: auto -32px 0 -100px;
+  }
 }

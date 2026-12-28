@@ -45,6 +45,7 @@ import { BusyButton } from '../../components/BusyButton';
 export function PublishButton({
   editor,
   onReviewStep,
+  onPreviewStep,
   onRename,
   onPlan,
   onDeletions,
@@ -73,6 +74,8 @@ export function PublishButton({
   hideButton?: boolean;
   /** « Revoir l'étape n » depuis l'avertissement RGPD ; what : ce que l'étape doit montrer (ED-07-b). */
   onReviewStep?: (index: number, what?: ReviewFocus) => void;
+  /** Sur téléphone, « Voir » montre l'étape dans l'aperçu, par-dessus la fenêtre : au retour, ses choix sont gardés. */
+  onPreviewStep?: (index: number) => void;
   /** L38 : « Renommer » depuis « À compléter » (titre par défaut) : ferme la modale, focus sur le titre. */
   onRename?: () => void;
   /** L48-G §5 : « Voir le plan » depuis « À compléter » (liens sans page du Sandbox). */
@@ -382,6 +385,7 @@ export function PublishButton({
               steps={editor.steps}
               {...heldState}
               onOpen={(i) => {
+                if (onPreviewStep) return onPreviewStep(i);
                 setGdprOpen(false);
                 onReviewStep?.(i);
               }}
@@ -417,6 +421,7 @@ export function PublishButton({
         publicEnabled={ws?.public_links_enabled !== false}
         onConfirm={(plan) => void doPublish(plan)}
         onReview={(i, what) => {
+          if (onPreviewStep) return onPreviewStep(i);
           setGdprOpen(false);
           onReviewStep?.(i, what);
         }}

@@ -94,6 +94,7 @@ const ok = (c, l) => {
       .filter((x) => x.kind === 'image');
     for (const e of etapes) e.element_meta = { imported: true, file_name: 'capture.png' };
     const total = etapes.length;
+    etapes[0].title = 'Ouvrir la fiche du nouveau contact';
     const axe = async (quoi) => {
       const r = await new AxeBuilder({ page: p })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
@@ -105,6 +106,16 @@ const ok = (c, l) => {
     };
     await p.goto(`${APP}/#/demos/${demo.id}/edit`);
     await p.locator('.canvas-frame img').first().waitFor();
+    // Colonne des étapes : un nom sur deux lignes ne passe pas sous « Lire depuis ici » et « … »
+    const nom = await p.locator('.rail-li:has(.step[aria-current="step"])').evaluate((li) => {
+      const texte = li.querySelector('.meta b').getBoundingClientRect();
+      const icones = [...li.querySelectorAll('.rail-acts svg')].map((x) => x.getBoundingClientRect().top);
+      return { lignes: Math.round(texte.height / 16), bas: texte.bottom, icones: Math.min(...icones) };
+    });
+    ok(
+      nom.lignes === 2 && nom.bas <= nom.icones + 1,
+      `étape choisie : le nom sur deux lignes reste au-dessus des actions (${JSON.stringify(nom)})`,
+    );
     const publier = p.getByRole('dialog', { name: /Publier/ });
     const bilan = async () => {
       await p.getByRole('button', { name: 'Publier', exact: true }).click();

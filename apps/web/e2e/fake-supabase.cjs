@@ -4203,15 +4203,17 @@ async function install(page, state = seed()) {
     if (p.startsWith('/storage/v1/object/list/')) {
       const bucket = p.split('/')[5];
       const prefix = (body.prefix || '').replace(/\/$/, '');
-      const names = Object.keys(state.storage)
+      const under = Object.keys(state.storage)
         .filter((k) => k.startsWith(`${bucket}/${prefix}/`))
-        .map((k) => k.slice(bucket.length + prefix.length + 2))
-        .filter((n) => !n.includes('/') && (!body.search || n.includes(body.search)));
-      return json(
-        route,
-        200,
-        names.map((name) => ({ name, id: name, metadata: {} })),
-      );
+        .map((k) => k.slice(bucket.length + prefix.length + 2));
+      const names = under.filter((n) => !n.includes('/'));
+      // Sous-dossiers, comme le vrai stockage : un nom sans identifiant
+      const dirs = [...new Set(under.filter((n) => n.includes('/')).map((n) => n.split('/')[0]))];
+      const wanted = (n) => !body.search || n.includes(body.search);
+      return json(route, 200, [
+        ...dirs.filter(wanted).map((name) => ({ name, id: null, metadata: null })),
+        ...names.filter(wanted).map((name) => ({ name, id: name, metadata: {} })),
+      ]);
     }
     if (p.startsWith('/storage/v1/object/public/')) {
       const key = decodeURIComponent(p.slice('/storage/v1/object/public/'.length));

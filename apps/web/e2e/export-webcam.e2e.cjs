@@ -241,7 +241,7 @@ function check(frame, pos, area, k, tag) {
     await pick(dlg(p).getByLabel('Étapes', { exact: true }), 'range');
     await pick(dlg(p).getByLabel(/^De l.étape/), '1');
     await pick(dlg(p).getByLabel(/^À l.étape/), '1');
-    await pick(dlg(p).getByLabel("Format de l'image"), 'orig720');
+    await pick(dlg(p).getByLabel('Format de l’image'), 'orig720');
     // L'aide dit la vraie taille, lue dans la vidéo
     await p.waitForFunction(() =>
       /640 × 400/.test(document.querySelector('[id$="-vfmt-h"]')?.textContent ?? ''),

@@ -242,7 +242,12 @@ export function PathsDialog({
         <div className="body">
           {error && <Alert kind="error">{error}</Alert>}
           {tab === 'paths' ? (
-            <div className="gm-pane--fo" role="tabpanel" id="gm-panel-paths" aria-labelledby="gm-tab-paths">
+            <div
+              className={`gm-pane--fo${paths.length ? '' : ' gm-pane--vide'}`}
+              role="tabpanel"
+              id="gm-panel-paths"
+              aria-labelledby="gm-tab-paths"
+            >
               <div className="gm-list" role="group" aria-label={t('learners.paths.list')}>
                 {paths.map((p) => (
                   <button
@@ -333,7 +338,7 @@ export function PathsDialog({
                             <span className="gm-n" aria-hidden="true">
                               {i + 1}
                             </span>
-                            <span>
+                            <span className="gm-name">
                               <b>{name}</b>
                               {types[m.demo_id] && <TypeBadge type={types[m.demo_id]!} />}
                               <span className="gm-meta">{moduleMeta(m.demo_id)}</span>

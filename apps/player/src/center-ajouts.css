@@ -108,6 +108,20 @@
 .fp-cert-s.err {
   color: var(--ctr-danger, #b3261e);
 }
+/* Attestation téléchargée : coche de succès, puis le nom du fichier (coupé où il faut) */
+.fp-cert-ok {
+  position: relative;
+  padding-left: 24px;
+  overflow-wrap: anywhere;
+}
+.fp-cert-ok svg {
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 16px;
+  height: 16px;
+  color: var(--c-ok-text);
+}
 .fp-cert {
   position: relative;
 }
@@ -140,4 +154,13 @@
 /* Lot 2 (F4 §3), recette UX 837d3a6d : vignette d'un module expiré atténuée (voir .fc-cov--off) */
 .fc .cov.fc-cov--off .fc-img {
   opacity: 0.6;
+}
+/* AP-02 : vignette de 88 × 56 px, l'image la remplit */
+@media (max-width: 599px) {
+  .fc .cov .fc-img {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+  }
 }

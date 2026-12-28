@@ -6,6 +6,7 @@ import {
   Award,
   BookOpen,
   ChevronRight,
+  CircleCheck,
   Clock,
   Code,
   Download,
@@ -332,6 +333,8 @@ function Home({ t, data, views, route }: { t: Dict; data: CenterData; views: Pat
   const tags = withSections ? sectionTags(data.paths, blocks) : pathTags(data.paths);
   const me = currentPath(views);
   const filtering = !!(q || tag);
+  // Sous 600 px, le texte entier tient dans le champ ; la recherche porte toujours aussi sur les modules
+  const narrow = useMedia('(max-width: 599px)');
   const totalModules = data.paths.reduce((s, p) => s + p.modules.length, 0);
 
   return (
@@ -346,7 +349,7 @@ function Home({ t, data, views, route }: { t: Dict; data: CenterData; views: Pat
               class="q"
               type="search"
               aria-label={c.searchLabel}
-              placeholder={c.searchPlaceholder}
+              placeholder={narrow ? c.searchShort : c.searchPlaceholder}
               value={input}
               onInput={(e) => onInput((e.target as HTMLInputElement).value)}
               onKeyDown={(e) => e.key === 'Enter' && (clearTimeout(timer.current), go({ q: input.trim() }))}
@@ -591,6 +594,8 @@ function ModuleCard({ c, m, q, identified }: { c: C; m: SectionModule; q: string
           : m.access === 'password'
             ? { cls: 'key', icon: <Lock aria-hidden="true" />, text: c.modPassword }
             : null;
+  // AP-02 : sur téléphone, l'état est en tête de la ligne d'information ; un module à faire le dit aussi
+  const state = flag ?? (identified ? { cls: '', text: c.fpTodo } : null);
   const body = (
     <>
       <span class={`cov${m.access === 'expired' ? ' fc-cov--off' : ''}`}>
@@ -607,6 +612,12 @@ function ModuleCard({ c, m, q, identified }: { c: C; m: SectionModule; q: string
           <Hl text={m.title} q={q} />
         </h3>
         <span class="meta">
+          {state && (
+            <span class={`fc-now${flag && flag.cls !== 'exp' ? '' : ' fc-now--soft'}`}>
+              <span class={`fc-st ${state.cls}`}>{state.text}</span>
+              {' · '}
+            </span>
+          )}
           {[
             fmt(c, 'modSteps', { count: m.steps }),
             m.hasQuiz ? fmt(c, 'quiz', { count: 1 }) : c.noQuizLower,
@@ -625,6 +636,7 @@ function ModuleCard({ c, m, q, identified }: { c: C; m: SectionModule; q: string
   ) : (
     <a class="fc dc" href={moduleHref(m.demoId)}>
       {body}
+      <RowChevron />
     </a>
   );
 }
@@ -764,6 +776,74 @@ function Cover({ src, type }: { src: string | null; type: string | null | undefi
   );
 }
 
+/** AP-02 : sous 600 px, une carte est une ligne ; son chevron est à droite, centré (center-cartes.css). */
+const RowChevron = () => <ChevronRight class="fc-chev" aria-hidden="true" />;
+
+/** Étiquettes d'une démo. Sur téléphone, une seule ligne : celles qui tiennent en entier, puis « +n ». La première est
+ *  toujours là, coupée par « … » si elle ne tient pas seule (center-catalogue.css). */
+function CardTags({ tags, q }: { tags: CenterDemo['tags']; q: string }) {
+  const narrow = useMedia('(max-width: 599px)');
+  const box = useRef<HTMLSpanElement>(null);
+  /** Nombre d'étiquettes montrées ; null : toutes, le temps de les mesurer. */
+  const [fit, setFit] = useState<number | null>(null);
+  const names = tags.map((x) => x.name).join('|');
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!narrow || !el) return;
+    setFit(null);
+    // Largeur de la carte (téléphone tourné) ou police arrivée après coup : nouvelle mesure
+    let width = el.clientWidth;
+    const seen = new ResizeObserver(() => {
+      if (el.clientWidth === width) return;
+      width = el.clientWidth;
+      setFit(null);
+    });
+    seen.observe(el);
+    let live = true;
+    void document.fonts?.ready.then(() => live && setFit(null));
+    return () => {
+      live = false;
+      seen.disconnect();
+    };
+  }, [narrow, names]);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!narrow || !el || fit !== null) return;
+    const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+    const sizes = [...el.children].map((x) => Math.max((x as HTMLElement).offsetWidth, x.scrollWidth));
+    const plus = sizes.pop()!;
+    let n = 0;
+    let used = 0;
+    while (n < sizes.length) {
+      const next = used + (n ? gap : 0) + sizes[n]!;
+      if (next + (n + 1 < sizes.length ? gap + plus : 0) > el.clientWidth) break;
+      used = next;
+      n += 1;
+    }
+    setFit(Math.max(1, n));
+  });
+  const shown = narrow && fit !== null ? fit : tags.length;
+  const rest = tags.length - shown;
+  /** Étiquettes comptées dans « +n » : au survol, et pour un lecteur d'écran. */
+  const hidden = tags
+    .slice(shown)
+    .map((x) => x.name)
+    .join(', ');
+  return (
+    <span class="tgs" ref={box}>
+      {tags.slice(0, shown).map((x) => (
+        <Tag key={x.name} name={x.name} color={x.color} q={q} />
+      ))}
+      {narrow && (rest > 0 || fit === null) && (
+        <span class="tg fc-plus" title={hidden}>
+          <span aria-hidden="true">+{rest || tags.length}</span>
+          <span class="sr-only">{hidden}</span>
+        </span>
+      )}
+    </span>
+  );
+}
+
 function DemoCard({ c, d, q }: { c: C; d: CenterDemo; q: string }) {
   return (
     <a class="fc dc" href={moduleHref(d.demoId)}>
@@ -777,14 +857,9 @@ function DemoCard({ c, d, q }: { c: C; d: CenterDemo; q: string }) {
         <span class="meta">
           {fmt(c, d.kind === 'sandbox' ? 'demoSandbox' : 'demoGuided', { count: d.steps })}
         </span>
-        {d.tags.length > 0 && (
-          <span class="tgs">
-            {d.tags.map((x) => (
-              <Tag key={x.name} name={x.name} color={x.color} q={q} />
-            ))}
-          </span>
-        )}
+        {d.tags.length > 0 && <CardTags tags={d.tags} q={q} />}
       </span>
+      <RowChevron />
     </a>
   );
 }
@@ -833,6 +908,7 @@ function PathCard({ c, v, q, href }: { c: C; v: PathView; q: string; href: strin
           </span>
         )}
       </span>
+      <RowChevron />
     </a>
   );
 }
@@ -1044,9 +1120,11 @@ function CertificateButton({
   hasName: boolean;
 }) {
   // Nom inconnu dès le chargement (open-center) : l'aide s'affiche d'emblée, sans bouton qui échoue
-  const [state, setState] = useState<'idle' | 'busy' | 'refused' | 'noName' | 'error'>(
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'refused' | 'noName' | 'error'>(
     hasName ? 'idle' : 'noName',
   );
+  /** Nom du fichier déjà téléchargé : le bouton devient « Télécharger à nouveau ». */
+  const [file, setFile] = useState<string | null>(null);
   const status = useRef<HTMLParagraphElement>(null);
   const clicked = useRef(false);
   // Synchrone au rendu (useLayoutEffect) : le focus ne reste jamais sur le bouton retiré, même sous
@@ -1071,11 +1149,12 @@ function CertificateButton({
       )
         return setState('refused');
       const { downloadCertificate } = await import('./certificate');
-      await downloadCertificate(
+      const name = await downloadCertificate(
         { ...info, validatedAt: info.validatedAt ?? null } as Parameters<typeof downloadCertificate>[0],
         logoPath ? brandingUrl(logoPath) : null,
       );
-      setState('idle');
+      setFile(name);
+      setState('done');
     } catch {
       setState('error');
     }
@@ -1089,7 +1168,9 @@ function CertificateButton({
           ? c.certError
           : state === 'busy'
             ? c.certBusy
-            : '';
+            : state === 'done'
+              ? fmt(c, 'certDone', { file: file ?? '' })
+              : '';
   // Aucun nom connu : pas d'attestation, l'aide remplace le bouton (spec L15 §5). La zone d'état
   // existe dès l'affichage (annonce fiable) et reçoit le focus quand le bouton disparaît.
   const noName = state === 'noName';
@@ -1098,23 +1179,24 @@ function CertificateButton({
     <div class="fp-cert">
       {!noName && (
         <button
-          class="cta"
+          class={file ? 'cta cta--sec' : 'cta'}
           type="button"
           onClick={() => void run()}
           disabled={state === 'busy'}
           aria-describedby="fp-cert-s"
         >
           <Download aria-hidden="true" />
-          {c.certificate}
+          {file ? c.certAgain : c.certificate}
         </button>
       )}
       <p
         ref={status}
         tabIndex={-1}
-        class={`fp-cert-s${noName ? ' fp-cert-help' : state === 'busy' || state === 'idle' ? '' : ' err'}`}
+        class={`fp-cert-s${noName ? ' fp-cert-help' : state === 'done' ? ' fp-cert-ok' : state === 'busy' || state === 'idle' ? '' : ' err'}`}
         id="fp-cert-s"
         role="status"
       >
+        {state === 'done' && <CircleCheck aria-hidden="true" />}
         {msg}
         {noName && href && (
           <>

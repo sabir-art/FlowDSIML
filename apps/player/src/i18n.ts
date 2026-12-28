@@ -70,7 +70,7 @@ const dict = {
     baCompare:
       'Comparaison\u00a0: à gauche l’ancien écran ({{before}}), à droite le nouvel écran ({{after}})',
     loading: 'Chargement de la démo…',
-    notFound: "Cette démo n'existe pas ou n'est plus publiée.",
+    notFound: 'Cette démo n’existe pas ou n’est plus publiée.',
     embedBlocked: 'Cette démo ne peut pas être affichée sur ce site.',
     madeWith: `Créé avec ${APP_NAME}`,
     skip: 'Passer',
@@ -83,7 +83,7 @@ const dict = {
     consentMissing: 'Cochez cette case pour continuer.',
     fieldsLeft_one: '{{count}} champ à compléter',
     fieldsLeft_other: '{{count}} champs à compléter',
-    formError: "L'envoi a échoué. Vérifiez votre email et réessayez.",
+    formError: 'L’envoi a échoué. Vérifiez votre e\u2011mail et réessayez.',
     end: 'Fin de la démo',
     close: 'Fermer',
     preview: 'Aperçu — les statistiques ne sont pas enregistrées',
@@ -172,6 +172,7 @@ const dict = {
       sub: 'Centre de formation',
       searchLabel: 'Rechercher une formation, un module, un outil',
       searchPlaceholder: 'Rechercher une formation, un module, un outil…',
+      searchShort: 'Rechercher une formation',
       clearSearch: 'Effacer la recherche',
       meLabel: 'Ma progression',
       meTitle: 'Ma formation en cours\u00a0: {{path}}',
@@ -246,6 +247,8 @@ const dict = {
       fpFootDone:
         'L’attestation reprend votre nom, la formation, les modules validés et le nom de la structure. Ce n’est pas une certification.',
       certBusy: 'Création de l’attestation…',
+      certDone: 'Attestation téléchargée\u00a0: {{file}}. Retrouvez-la dans vos téléchargements.',
+      certAgain: 'Télécharger à nouveau',
       certRefused:
         'L’attestation n’a pas pu être délivrée\u00a0: votre lien n’est plus actif ou un module n’est pas validé. Contactez le service formation.',
       certNoName:
@@ -297,7 +300,7 @@ const dict = {
       inviteTitle: 'Accès sur invitation',
       inviteText:
         'Cette démo est réservée aux personnes invitées. Saisissez votre adresse\u00a0: si elle est sur la liste, vous recevrez un lien d’accès personnel.',
-      domainTitle: 'Réservé au réseau',
+      domainTitle: 'Accès avec une adresse professionnelle',
       domainText:
         'Utilisez votre adresse professionnelle ({{domains}}). Nous vous enverrons un lien pour la confirmer.',
       domainTextNoList:
@@ -433,12 +436,12 @@ const dict = {
       next: 'Question suivante',
       seeResult: 'Voir mon résultat',
       correctTitle: 'Bonne réponse.',
-      incorrectTitle: "Ce n'est pas la bonne réponse.",
+      incorrectTitle: 'Ce n’est pas la bonne réponse.',
       partialTitle: 'Réponse incomplète.',
       markCorrect: 'Bonne réponse',
       markYours: 'Votre réponse',
       markMissed: 'Bonne réponse non cochée',
-      reviewStep: "Revoir l'étape {{n}} du module",
+      reviewStep: 'Revoir l’étape {{n}} du module',
       correctCount_one: '{{count}} bonne réponse',
       correctCount_other: '{{count}} bonnes réponses',
       label: 'Quiz',
@@ -447,7 +450,7 @@ const dict = {
       scoreThreshold: 'Seuil de validation\u00a0: {{value}}\u00a0%',
       passBadge: 'Module validé',
       passTitle: 'Bravo, vous avez validé «\u202f{{module}}\u202f»',
-      failTitle: "Encore un peu d'entraînement",
+      failTitle: 'Encore un peu d’entraînement',
       resultLine_one: '{{correctText}} sur\u00a0{{total}} · il vous reste {{count}} tentative',
       resultLine_other: '{{correctText}} sur\u00a0{{total}} · il vous reste {{count}} tentatives',
       resultLineNoCount: '{{correctText}} sur\u00a0{{total}}',
@@ -629,6 +632,7 @@ const dict = {
       sub: 'Training centre',
       searchLabel: 'Search a course, a module, a tool',
       searchPlaceholder: 'Search a course, a module, a tool…',
+      searchShort: 'Search a course',
       clearSearch: 'Clear search',
       meLabel: 'My progress',
       meTitle: 'My current course: {{path}}',
@@ -702,6 +706,8 @@ const dict = {
       fpFootDone:
         'The certificate shows your name, the course, the validated modules and the organisation name. It is not a certification.',
       certBusy: 'Creating the certificate…',
+      certDone: 'Certificate downloaded: {{file}}. You will find it in your downloads.',
+      certAgain: 'Download again',
       certRefused:
         'The certificate could not be issued: your link is no longer active or a module is not validated. Contact the training team.',
       certNoName: 'To receive your certificate, contact {{workspace}}: your name is missing.',

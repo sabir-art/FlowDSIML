@@ -11,6 +11,7 @@
  *     canaux deviennent actifs ;
  *  6. PLAN-01 à 390 px : limite atteinte, alerte en tête, « Voir mes démos publiées » (AD-05) ;
  *  7. chaque « Publier » visible (éditeur large, vue étroite, Partager, Diffuser, Statistiques) ouvre une fenêtre ;
+ *  9. à 390 px, « Voir » d'une vérification montre l'étape dans l'aperçu ; au retour, la fenêtre garde ses choix ;
  *  8. axe sur la vue étroite et la fenêtre en plein écran.
  * Usage : serveurs lancés (e2e/README.md), puis [THEME=dark] node e2e/pub-02.e2e.cjs
  */
@@ -375,6 +376,52 @@ const names = (loc) =>
       await ctx.close();
       i++;
     }
+  }
+
+  // ===== 9. « Voir » sur téléphone : l'étape dans l'aperçu, puis retour à la fenêtre =====
+  {
+    const {
+      ctx,
+      page,
+      s,
+      errors: e,
+    } = await open(b, `/demos/${DRAFT}/edit`, 390, (st) => {
+      const images = st.tables.steps.filter((x) => x.demo_id === DRAFT && x.kind === 'image');
+      // Première étape masquée : le rang dans l'aperçu n'est pas celui de l'éditeur
+      images[0].options = { ...images[0].options, hidden: true };
+      images[1].element_meta = { imported: true };
+      st.tables.hotspots = st.tables.hotspots.filter((h) => h.step_id !== images[1].id);
+    });
+    await page.locator('.editor-narrow__acts').getByRole('button', { name: PUBLISH }).click();
+    const dlg = page.locator(GDPR);
+    await dlg.waitFor();
+    await settled(dlg);
+    await dlg.getByRole('radio', { name: /^Avec un mot de passe/ }).check();
+    await dlg.getByRole('checkbox').first().check();
+    const etat = () =>
+      dlg.evaluate((el) =>
+        [...el.querySelectorAll('input')].map((i) => `${i.type}:${i.checked}:${i.value}`).join('|'),
+      );
+    const avant = await etat();
+    await dlg.getByRole('button', { name: 'Voir l’étape 2', exact: false }).first().click();
+    const apercu = page.locator('dialog[open]').filter({ has: page.locator('iframe') });
+    await apercu.waitFor();
+    const lecteur = page.frameLocator('dialog[open] iframe');
+    await lecteur.locator('.p-count').waitFor();
+    const titre = s.tables.steps.filter((x) => x.demo_id === DRAFT && x.kind === 'image')[1].title;
+    const vu = await lecteur.locator('body').innerText();
+    ok(
+      /^1 \//.test(await lecteur.locator('.p-count').innerText()) && vu.includes(titre),
+      `390 px · « Voir » : l’étape concernée dans l’aperçu (« ${titre} »)`,
+    );
+    await page.keyboard.press('Escape');
+    await apercu.waitFor({ state: 'detached' }).catch(() => {});
+    ok(
+      (await dlg.isVisible()) && (await etat()) === avant && /password:true|radio:true/.test(avant),
+      '390 px · retour de l’aperçu : fenêtre Publier rouverte, accès et case gardés',
+    );
+    errors.push(...e);
+    await ctx.close();
   }
 
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);

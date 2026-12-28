@@ -34,7 +34,10 @@ export function GuideBar({
   const left = editor.steps.filter((s) => s.kind === 'image' && bubbles(s.id).length === 0).length;
   const msg =
     image && mine.length === 0
-      ? t('editor.guide.place')
+      ? // « Cliquez sur l'écran » seulement si le clic pose une bulle ; sinon, le bouton à côté rend l'outil
+        tool === 'hotspot'
+        ? t('editor.guide.place')
+        : t('editor.guide.left', { count: left })
       : image && !filled
         ? t('editor.guide.write')
         : nextIdx < 0

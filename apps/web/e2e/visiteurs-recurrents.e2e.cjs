@@ -72,7 +72,7 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
   // ===== L26-08 : modale « Mesure des visites » =====
   await page
     .getByRole('button', { name: 'Comment c’est mesuré' })
-    .or(page.getByRole('button', { name: "Comment c'est mesuré" }))
+    .or(page.getByRole('button', { name: 'Comment c’est mesuré' }))
     .click();
   const dlg = page.getByRole('dialog', { name: 'Mesure des visites' });
   await dlg.waitFor();

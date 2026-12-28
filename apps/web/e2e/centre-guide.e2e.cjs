@@ -307,6 +307,25 @@ function measure() {
       pose.position === 'fixed' && pose.voile === 'fixed' && pose.fond && pose.dedans,
       `${width} : la fenêtre est posée au-dessus de la page, entière à l’écran (${JSON.stringify(pose)})`,
     );
+    // Champ du nom : son texte d'aide tient en entier ; le message de la liste vide est dessous
+    const champ = await field.evaluate((el) => {
+      const g = document.createElement('canvas').getContext('2d');
+      g.font = getComputedStyle(el).font;
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const vide = document.querySelector('.gm-empty').getBoundingClientRect();
+      return {
+        largeur: Math.round(r.width),
+        tient:
+          g.measureText(el.placeholder).width <=
+          el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight),
+        dessous: vide.top >= r.bottom,
+      };
+    });
+    ok(
+      champ.tient && champ.dessous && (width < 600 || champ.largeur >= 280),
+      `${width} : champ du nom assez large, message vide dessous (${JSON.stringify(champ)})`,
+    );
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `guide-formation-${width}.png`) });
     await ctx.close();
   }

@@ -1,7 +1,7 @@
 import { useRemoveStep } from './useRemoveStep';
 import { openDetections } from './detections';
 import { ImportNotice, noteImport } from './ImportNotice';
-import { importedCount, verification } from './importedImages';
+import { importedCount, unverifiedCount, verification } from './importedImages';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { useVarText } from './vars/varPreview';
 import { branchOf } from './branch';
@@ -648,6 +648,7 @@ export function StepList({
       )}
       <ImportNotice
         demoId={editor.demo?.id}
+        left={unverifiedCount(editor.steps)}
         asToast={collapsed}
         onSee={
           toVerify >= 0 && onSeeImported && !readOnly

@@ -1509,6 +1509,10 @@ jobs:
           set -o pipefail
           cd apps/extension && pnpm build && node e2e/manifeste.cjs | tee /tmp/manifeste.log
           ! grep '^NOT OK' /tmp/manifeste.log
+      # Ces ports sont dans la plage où le système prend ceux des connexions sortantes : sans réserve, il peut en donner un à
+      # un navigateur ou à un test, et le serveur ne démarre plus (EADDRINUSE, docs/tech/ci-etapes-rouges.md)
+      - name: Ports des faux serveurs réservés (54400, 54410 à 54412)
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54400,54410,54411,54412
       - name: Extension construite pour les tests et faux Supabase
         env:
           WXT_E2E: '1'
@@ -1561,6 +1565,8 @@ jobs:
           if [ "$pret" != 1 ]; then
             echo "::error::Le serveur du banc (port 54410) n'a pas démarré. Journal /tmp/banc.log :"
             cat /tmp/banc.log || true
+            # Qui tient le port
+            sudo ss -tanp '( sport = :54410 or sport = :54411 )' || true
             exit 1
           fi
           node e2e/banc/etat-html.cjs > /tmp/banc-etat.json

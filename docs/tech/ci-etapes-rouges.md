@@ -532,3 +532,45 @@ passage : `attendreBrut` et `page.brut`.
 **Cause.** Panne de réseau : le registre des images de Supabase n'a pas répondu. Le code n'y est pour rien.
 
 **Correctif.** `liens_auth.sh` télécharge les deux images avant de commencer, en 3 essais au plus. Après, l'étape échoue comme avant.
+
+## « L60 : banc de la capture HTML » : `listen EADDRINUSE: address already in use :::54410` (main 89b06a592, 28/12)
+
+**Cause.** Aucun serveur n'est lancé deux fois. Le port 54410 est dans la plage où Linux prend les ports des connexions sortantes et des
+serveurs « port libre » des tests (32768 à 60999). S'il est déjà donné à l'un d'eux, le serveur du banc ne démarre pas. Mécanisme
+reproduit en local ; le journal de la CI ne disait pas qui tenait le port.
+
+**Correctif.** Le job réserve 54400 et 54410 à 54412 avant de lancer quoi que ce soit : le système ne les donne plus. Si l'étape échoue
+encore, elle affiche maintenant qui tient le port.
+
+## « Catalogue de démos du centre (demo-center) » : à 599 px, « +2 » au lieu de « +1 » (`claude/dev-mvp` eb9d1d66e, 28/12)
+
+**Cause.** Le test attendait un nombre d'étiquettes à une largeur où elles tenaient à 1 px près. La police, un peu plus large en CI,
+en faisait passer une de moins. L'app respectait sa règle dans les deux cas.
+
+**Correctif.** Nombre exact à 390 et 560 px, où il reste au moins 38 px de marge. À 599 px, juste sous le seuil, le test vérifie la
+règle : étiquettes entières, rien de coupé, étiquettes visibles et « +n » égales au total. Pour un nouveau test qui compte ce qui tient
+dans une largeur : mesurer la marge avant de choisir la largeur.
+
+## « e2e avec un faux serveur ralenti », `editor` : « formulaire supprimé » (main 324d71b00, e2e complet du 28/12)
+
+**Cause.** Défaut du produit. Supprimer un formulaire (ou un chapitre) n'attendait pas l'écriture en cours des étapes, comme le font les
+autres suppressions. Un formulaire déplacé puis supprimé aussitôt laissait son étape reliée à une ligne disparue.
+
+**Correctif.** `useDemoEditor.ts` : la suppression passe après les écritures en attente. `editor` retient l'écriture du déplacement et
+vérifie l'ordre, sans dépendre de la vitesse de la machine.
+
+## `corbeille-etapes` : « ligne : vignette de l'étape » (main 559ec43ab, 28/12)
+
+**Cause.** Course du test. Une ligne de l'Historique montre une icône, puis l'image quand son adresse signée arrive : c'est voulu. Le
+test cherchait l'image dès que la ligne s'affichait. Échec reproduit en retardant cette réponse.
+
+**Correctif.** Le test retient la réponse, vérifie l'icône d'attente, laisse passer, puis attend l'image chargée pour de vrai
+(`complete` et `naturalWidth`). Aucun délai fixe.
+
+## « L60 : banc de la capture HTML » : « Débloquer » de la barre, boutons « Autoriser » au lieu de « Réessayer » (`claude/dev-mvp` 81580e5fb, 28/12)
+
+**Cause.** Course du test. `micro-autorisation` attendait que l'alerte « bloqué » soit visible. Tant que la dernière feuille de style de la
+page n'est pas chargée, l'attribut `hidden` ne masque pas encore l'alerte : le test la croyait affichée. Rien ne se voit à l'écran, Chrome
+attend les styles. Reproduit en retardant cette feuille.
+
+**Correctif.** Le test lit l'attribut `hidden`, que la page retire quand Chrome a refusé, et non plus le rendu.

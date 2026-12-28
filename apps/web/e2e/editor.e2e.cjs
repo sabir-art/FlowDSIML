@@ -1,6 +1,6 @@
 /** Test e2e de l'éditeur (faux Supabase). Usage : app web lancée sur :5173 avec VITE_SUPABASE_ANON_KEY défini. */
 const { chromium } = require('playwright');
-const { install } = require('./fake-supabase.cjs');
+const { install, seed } = require('./fake-supabase.cjs');
 const { jusqua } = require('./_calme.cjs');
 const { pick, picked } = require('./_select.cjs');
 const { openFolds, openHsFolds } = require('./editor-rail.cjs');
@@ -391,6 +391,63 @@ const SHOTS = process.env.SHOTS_DIR;
   ok(true, 'aperçu intégré : le player affiche la démo brouillon');
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/editor-preview.png` });
   await page.locator('dialog.preview-dialog').getByRole('button', { name: 'Fermer' }).click();
+
+  // Formulaire déplacé puis supprimé aussitôt : le déplacement, encore en route, passe avant la suppression
+  {
+    const s2 = seed();
+    const f = {
+      id: 'f-vite',
+      workspace_id: s2.tables.demos[0].workspace_id,
+      demo_id: s2.tables.demos[0].id,
+      title: 'Vos coordonnées',
+      description: '',
+      fields: [{ key: 'email', label: 'E-mail', type: 'email', required: true }],
+      consent_text: '',
+      skippable: false,
+    };
+    s2.tables.forms.push(f);
+    s2.tables.steps[0].gate_form_id = f.id;
+    const p = await b.newPage({ viewport: { width: 1440, height: 900 }, locale: 'fr-FR' });
+    p.on('pageerror', (e) => errors.push(e.message));
+    await install(p, s2);
+    let laisse;
+    const porte = new Promise((r) => (laisse = r));
+    let retenu = false;
+    // L'écriture du déplacement reste en route tant que le test ne la laisse pas passer
+    await p.route('**/rest/v1/steps?*', async (r) => {
+      if (r.request().method() === 'PATCH' && r.request().postDataJSON()?.gate_form_id === f.id) {
+        retenu = true;
+        await porte;
+      }
+      await r.fallback();
+    });
+    await p.goto(`${BASE}/#/demos/${f.demo_id}/edit`);
+    const carte = p.locator('.rail-li--form');
+    await carte.waitFor();
+    const choisir = async (nom) => {
+      await carte.hover();
+      await p.getByRole('button', { name: 'Actions du formulaire' }).click();
+      await p.getByRole('menuitem', { name: nom }).click();
+    };
+    await choisir('Descendre');
+    await jusqua(() => retenu);
+    await choisir('Supprimer');
+    await p
+      .getByRole('dialog', { name: 'Supprimer ce formulaire ?' })
+      .getByRole('button', { name: 'Supprimer le formulaire' })
+      .click();
+    await p.pause(400);
+    const efface = () => s2.calls.some((c) => c.method === 'DELETE' && c.path.endsWith('/forms'));
+    ok(retenu && !efface(), 'formulaire déplacé puis supprimé : la suppression attend l’écriture en cours');
+    laisse();
+    await carte.waitFor({ state: 'detached' });
+    await p.calme();
+    ok(
+      efface() && !s2.tables.forms.length && s2.tables.steps.every((x) => !x.gate_form_id),
+      'formulaire déplacé puis supprimé : aucune étape ne reste reliée au formulaire supprimé',
+    );
+    await p.close();
+  }
 
   ok(errors.length === 0, `aucune erreur JS (${errors.join(' | ')})`);
   await b.close();

@@ -93,7 +93,21 @@ const errors = [];
     summary_params: { step: 1 },
     restore_ref: null,
   });
+  // Adresse de la vignette retenue : la ligne s'affiche d'abord avec son icône, puis avec l'image
+  let laisse;
+  const porte = new Promise((f) => (laisse = f));
+  await p.route('**/storage/v1/object/sign/captures/**', async (x) => {
+    await porte;
+    await x.fallback();
+  });
   await lien.click();
+  const vignette = panneau.locator('.hi-it').first().locator('.hi-iti--thumb');
+  await vignette.attendreBrut();
+  ok(
+    (await vignette.locator('svg').count()) === 1 && (await vignette.locator('img').count()) === 0,
+    'ligne : une icône tant que la vignette n’est pas là',
+  );
+  laisse();
   await panneau.locator('.hi-it').first().waitFor();
   const filtre = panneau.getByRole('radiogroup', { name: 'Afficher' });
   ok(
@@ -109,7 +123,11 @@ const errors = [];
     ),
     `ligne : ${texte}`,
   );
-  ok((await ligne.locator('img').count()) === 1, 'ligne : vignette de l’étape');
+  // Image chargée pour de vrai, pas seulement sa balise
+  const chargee = () =>
+    ligne.locator('img').evaluateAll((l) => l.length === 1 && l[0].complete && l[0].naturalWidth > 0);
+  await jusqua(chargee);
+  ok(await chargee(), 'ligne : vignette de l’étape');
   for (const theme of ['light', 'dark']) {
     await p.evaluate((x) => document.documentElement.setAttribute('data-theme', x), theme);
     await p.pause(300);

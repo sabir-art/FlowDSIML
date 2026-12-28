@@ -71,7 +71,7 @@
   padding: 32px 24px 48px;
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 24px;
 }
 .ctr-search .clr {
   display: grid;
@@ -199,8 +199,8 @@
   font-family: inherit;
 }
 .fp-done .ic svg {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 .fp-done .cta {
   background: var(--brand);
@@ -459,4 +459,32 @@
 }
 .ctr-foot a {
   color: var(--c-muted);
+}
+/* AP-02 : une étiquette trop longue finit par « … », elle ne pousse pas la ligne d'un téléphone */
+@media (max-width: 599px) {
+  .fc .tgs .tg {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    line-height: 22px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .fc .tgs .tg + .tg {
+    flex: none;
+  }
+  .fc .tgs .dot {
+    display: inline-block;
+    margin-right: 6px;
+  }
+}
+/* Titre d'une section sur téléphone : le compteur passe dessous quand les deux ne tiennent pas sur une ligne */
+@media (max-width: 599px) {
+  .ctr-h2 {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .ctr-h2 small {
+    font-size: 13px;
+  }
 }

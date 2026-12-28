@@ -5,6 +5,7 @@ import { ChevronLeft, Monitor, Play, Share2 } from 'lucide-react';
 import { Select } from '@flowdsiml/ui';
 import type { Manifest } from '@flowdsiml/manifest';
 import { ImportNotice } from './ImportNotice';
+import { unverifiedCount } from './importedImages';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { RepublishCropBanner, useDemoReview } from './RepublishCropBanner';
 import { canPublishWith, useShareRules } from '../../lib/shareRules';
@@ -69,10 +70,20 @@ export function EditorNarrowView({
   const [previewManifest, setPreviewManifest] = useState<Manifest | null>(null);
   const safeIndex = Math.min(index, editor.steps.length - 1);
   const step = editor.steps[safeIndex];
-  const preview = () =>
-    void import('./draftManifest').then((m) =>
-      setPreviewManifest(m.buildDraftManifest(editor, ws?.name ?? '')),
-    );
+  /** Étape montrée à l'ouverture de l'aperçu, à son rang parmi les étapes publiées ; sans étape, la première. */
+  const [previewAt, setPreviewAt] = useState(0);
+  const preview = (i?: number) =>
+    void import('./draftManifest').then((m) => {
+      const manifest = m.buildDraftManifest(editor, ws?.name ?? '');
+      const id = i === undefined ? undefined : editor.steps[i]?.id;
+      setPreviewAt(
+        Math.max(
+          0,
+          manifest.steps.findIndex((s) => s.id === id),
+        ),
+      );
+      setPreviewManifest(manifest);
+    });
   // ERR-01 n° 7 : l'avis « sur ordinateur » ne s'affiche que pour une démo chargée ; en échec, LoadError d'abord
   const backToDemos = (primary = false) => (
     <Link to="/" className={`fd-btn${primary ? ' fd-btn--primary' : ''}`}>
@@ -118,6 +129,7 @@ export function EditorNarrowView({
         <PublishButton
           editor={editor}
           autoOpen={autoPublish}
+          onPreviewStep={preview}
           register={(open) => {
             publishRef.current = open;
             registerPublish?.(open);
@@ -157,7 +169,7 @@ export function EditorNarrowView({
             <LiveRows live={capture.live} thumbs={capture.thumbs} from={capture.at + 2} />
           </ol>
         )}
-        <ImportNotice demoId={editor.demo.id} />
+        <ImportNotice demoId={editor.demo.id} left={unverifiedCount(editor.steps)} />
         {/* LOT3-01 : l'avis devient un encart sous la barre */}
         <div className="editor-narrow__notice" role="note">
           <Monitor className="editor-narrow__icon" aria-hidden="true" />
@@ -174,7 +186,7 @@ export function EditorNarrowView({
             type="button"
             className={draft && publishBtn ? 'fd-btn' : 'fd-btn fd-btn--primary'}
             disabled={!editor.steps.length}
-            onClick={preview}
+            onClick={() => preview()}
           >
             <Play aria-hidden="true" />
             {t('editor.comments.viewDemo')}
@@ -212,6 +224,7 @@ export function EditorNarrowView({
       </div>
       <PreviewDialog
         manifest={previewManifest}
+        startStep={previewAt}
         variables={editor.variables}
         onClose={() => setPreviewManifest(null)}
       />

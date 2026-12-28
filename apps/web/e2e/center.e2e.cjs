@@ -179,6 +179,65 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
     await p.close();
   }
 
+  // AP-02 : sous 600 px, une carte est une ligne ; à 640 px, la carte d'avant
+  const ligne = (p) =>
+    p.locator('.fc').evaluateAll((l) => {
+      const r = (e) => e.getBoundingClientRect();
+      return {
+        pageW: document.documentElement.scrollWidth,
+        quatre: Math.round(r(l[3]).bottom - r(l[0]).top),
+        ecart: Math.round(r(l[1]).top - r(l[0]).bottom),
+        cartes: l.map((f) => {
+          const cov = r(f.querySelector('.cov'));
+          const h3 = f.querySelector('h3');
+          const bar = f.querySelector('.fc-bar');
+          return {
+            h: Math.round(r(f).height),
+            cov: `${Math.round(cov.width)}×${Math.round(cov.height)}`,
+            cote: r(h3).left >= cov.right,
+            lignes: Math.round(r(h3).height / parseFloat(getComputedStyle(h3).lineHeight)),
+            chevrons: [...f.querySelectorAll('.fc-chev')].filter((c) => r(c).width > 0).length,
+            barre:
+              !bar ||
+              (r(bar).top >= cov.bottom + 8 && Math.round(r(bar).width) === Math.round(r(f).width) - 24),
+          };
+        }),
+      };
+    });
+  for (const width of [390, 360]) {
+    const long = centerFixture({});
+    long.paths[2].title = 'Statistiques d’activité, suivi des rendez-vous et bilan annuel de la structure';
+    const { p } = await center('?l=jeton-alex-0001', {}, long, { width, height: 844 });
+    await p.waitForSelector('.fc');
+    const m = await ligne(p);
+    ok(
+      m.pageW === width &&
+        m.ecart === 12 &&
+        m.quatre <= 844 &&
+        m.cartes.every(
+          (x) => x.h >= 72 && x.cov === '88×56' && x.cote && x.lignes <= 2 && x.chevrons === 1 && x.barre,
+        ),
+      `AP-02 : à ${width} px, vignette de 88 × 56 à gauche, titre sur 2 lignes au plus, 4 formations dans un écran (${JSON.stringify(m)})`,
+    );
+    // Un toucher sur le bord droit de la ligne ouvre la formation
+    await p.locator('.fc').nth(1).scrollIntoViewIfNeeded();
+    const box = await p.locator('.fc').nth(1).boundingBox();
+    await p.mouse.click(box.x + box.width - 6, box.y + box.height / 2);
+    await p.waitForSelector('.fp-list');
+    ok(p.url().includes('/f/'), `AP-02 : à ${width} px, toute la ligne ouvre la formation`);
+    await p.close();
+  }
+  {
+    const { p } = await center('?l=jeton-alex-0001', {}, null, { width: 640, height: 844 });
+    await p.waitForSelector('.fc');
+    const m = await ligne(p);
+    ok(
+      m.cartes.every((x) => x.cov === '592×120' && !x.cote && x.chevrons === 1),
+      `AP-02 : à 640 px, la carte garde sa vignette au-dessus du titre (${JSON.stringify(m.cartes[0])})`,
+    );
+    await p.close();
+  }
+
   // MOB-01 M4 : l'état des modules (étape, verrou) est sur la page de la formation
   {
     const { p } = await center(`/f/${F('f1')}?l=jeton-alex-0001`);
@@ -234,6 +293,11 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
       (await p.locator('.fp-done h2').textContent()) === 'Formation terminée, bravo Alex',
       'L14-06 : bandeau de fin',
     );
+    const tuile = await p.locator('.fp-done .ic').evaluate((e) => {
+      const c = getComputedStyle(e);
+      return [c.width, c.height, c.borderRadius, getComputedStyle(e.firstElementChild).width].join(' ');
+    });
+    ok(tuile === '40px 40px 12px 20px', `AP-03 : icône de 20 px dans une tuile de 40 px (${tuile})`);
     ok(
       (await p.title()) === 'Agenda partagé · Se former aux outils de la Mission Locale',
       `A11Y-15 : titre « formation · centre » (${await p.title()})`,
@@ -317,7 +381,61 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
       pdf.startsWith('%PDF-') && /\/Count 1/.test(pdf) && pdf.includes('/Lang (fr-FR)'),
       'L15-07 : PDF d’une page, en français',
     );
-    ok((await p.locator('.fp-cert-s').textContent()) === '', 'L15-07 : plus de message après la création');
+    // AP-01 : le téléchargement est dit, sous le bouton, et peut être refait
+    const etat = p.locator('.fp-cert-s');
+    await p.waitForSelector('.fp-cert-ok svg');
+    const dit =
+      'Attestation téléchargée : attestation-agenda-partage.pdf. Retrouvez-la dans vos téléchargements.';
+    ok(
+      (await etat.textContent()).replace(/\s/g, ' ') === dit &&
+        (await etat.getAttribute('role')) === 'status',
+      `AP-01 : téléchargement dit dans la zone d’état (« ${await etat.textContent()} »)`,
+    );
+    const encore = p.getByRole('button', { name: 'Télécharger à nouveau' });
+    ok(
+      (await encore.getAttribute('class')).includes('cta--sec') &&
+        (await encore.evaluate((el) => getComputedStyle(el).backgroundColor)) === 'rgba(0, 0, 0, 0)',
+      'AP-01 : « Télécharger à nouveau », en bouton secondaire',
+    );
+    await p.setViewportSize({ width: 390, height: 844 });
+    if (process.env.SHOTS_DIR) await p.screenshot({ path: `${process.env.SHOTS_DIR}/attestation-390.png` });
+    const [dl2] = await Promise.all([p.waitForEvent('download', { timeout: 30000 }), encore.click()]);
+    ok(
+      dl2.suggestedFilename() === 'attestation-agenda-partage.pdf' &&
+        (await etat.textContent()).replace(/\s/g, ' ') === dit,
+      'AP-01 : second téléchargement',
+    );
+    reply = { error: 'link_invalid' };
+    await encore.click();
+    await p.waitForSelector('.fp-cert-s.err');
+    ok(
+      /n’a pas pu être délivrée/.test(await etat.textContent()) && (await etat.locator('svg').count()) === 0,
+      'AP-01 : refus ensuite, le message d’erreur est inchangé',
+    );
+    await p.close();
+  }
+
+  // AP-04 : sous 600 px, le texte d'aide de la recherche tient dans le champ
+  for (const [width, texte] of [
+    [360, 'Rechercher une formation'],
+    [390, 'Rechercher une formation'],
+    [640, 'Rechercher une formation, un module, un outil…'],
+  ]) {
+    const { p } = await center('?l=jeton-alex-0001', {}, null, { width, height: 844 });
+    const q = await p.locator('.ctr-search .q').evaluate((el) => {
+      const s = getComputedStyle(el);
+      const g = document.createElement('canvas').getContext('2d');
+      g.font = s.font;
+      return {
+        texte: el.placeholder,
+        tient:
+          g.measureText(el.placeholder).width <=
+          el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight),
+      };
+    });
+    ok(q.texte === texte && (width > 600 || q.tient), `AP-04 : ${width} px, « ${q.texte} » en entier`);
+    if (process.env.SHOTS_DIR)
+      await p.screenshot({ path: `${process.env.SHOTS_DIR}/recherche-${width}.png` });
     await p.close();
   }
 
