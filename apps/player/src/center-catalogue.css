@@ -470,12 +470,21 @@
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  /* La seconde cède sa place avant la première : les deux restent lisibles */
-  .fc .tgs .tg:nth-child(2) {
-    flex-shrink: 3;
+  .fc .tgs .tg + .tg {
+    flex: none;
   }
   .fc .tgs .dot {
     display: inline-block;
     margin-right: 6px;
+  }
+}
+/* Titre d'une section sur téléphone : le compteur passe dessous quand les deux ne tiennent pas sur une ligne */
+@media (max-width: 599px) {
+  .ctr-h2 {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .ctr-h2 small {
+    font-size: 13px;
   }
 }

@@ -541,3 +541,12 @@ reproduit en local ; le journal de la CI ne disait pas qui tenait le port.
 
 **Correctif.** Le job réserve 54400 et 54410 à 54412 avant de lancer quoi que ce soit : le système ne les donne plus. Si l'étape échoue
 encore, elle affiche maintenant qui tient le port.
+
+## « Catalogue de démos du centre (demo-center) » : à 599 px, « +2 » au lieu de « +1 » (`claude/dev-mvp` eb9d1d66e, 28/12)
+
+**Cause.** Le test attendait un nombre d'étiquettes à une largeur où elles tenaient à 1 px près. La police, un peu plus large en CI,
+en faisait passer une de moins. L'app respectait sa règle dans les deux cas.
+
+**Correctif.** Nombre exact à 390 et 560 px, où il reste au moins 38 px de marge. À 599 px, juste sous le seuil, le test vérifie la
+règle : étiquettes entières, rien de coupé, étiquettes visibles et « +n » égales au total. Pour un nouveau test qui compte ce qui tient
+dans une largeur : mesurer la marge avant de choisir la largeur.

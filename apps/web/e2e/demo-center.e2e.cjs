@@ -4,6 +4,7 @@
  * d'accessibilité « non conforme ». Réglages (app) : type de centre, héros, bouton.
  * Données fictives. Usage : SHOTS_DIR=… [THEME=dark] node e2e/demo-center.e2e.cjs
  */
+const { jusqua } = require('./_calme.cjs');
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { seedCenterTables } = require('./center-data.cjs');
@@ -166,14 +167,16 @@ const fixture = (center = {}) => ({
     await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
     '390 px : sans défilement horizontal',
   );
-  // AP-02 : étiquettes sur une ligne, sous le titre, deux au plus puis « +n »
+  // AP-02 : étiquettes sur une ligne, sous le titre : celles qui tiennent en entier puis « +n »
   const etiquettes = (p) =>
     p.locator('a.fc', { hasText: 'Statistiques mensuelles' }).evaluate((f) => {
       const vues = [...f.querySelectorAll('.tgs > *')].filter((x) => x.getClientRects().length);
       const r = (s) => f.querySelector(s).getBoundingClientRect();
       return {
-        textes: vues.map((x) => x.textContent),
-        points: vues.every((x) => getComputedStyle(x).textOverflow === 'ellipsis'),
+        textes: vues.map((x) => (x.matches('.fc-plus') ? x.firstElementChild : x).textContent),
+        cachees: f.querySelector('.fc-plus .sr-only')?.textContent ?? '',
+        infobulle: f.querySelector('.fc-plus')?.title ?? '',
+        points: vues.every((x) => x.scrollWidth <= x.clientWidth),
         lignes: new Set(vues.map((x) => Math.round(x.getBoundingClientRect().top))).size,
         place: r('h3').bottom <= r('.tgs').top && r('.tgs').bottom <= r('.meta').top,
         dedans: r('.tgs').right <= f.getBoundingClientRect().right,
@@ -181,16 +184,44 @@ const fixture = (center = {}) => ({
     });
   const tel = await etiquettes(m);
   ok(
-    tel.textes.join('|') === 'Nouveautés|Pilotage et statistiques|+2' &&
-      tel.lignes === 1 &&
-      tel.points &&
-      tel.place &&
-      tel.dedans,
-    `AP-02 : 390 px, deux étiquettes puis « +2 », sur une ligne sous le titre (${JSON.stringify(tel)})`,
+    tel.textes.join('|') === 'Nouveautés|+3' && tel.lignes === 1 && tel.points && tel.place && tel.dedans,
+    `AP-02 : 390 px, les étiquettes entières qui tiennent puis « +3 », sur une ligne sous le titre (${JSON.stringify(tel)})`,
   );
   await m.setViewportSize({ width: 640, height: 844 });
+  await jusqua(async () => !(await etiquettes(m)).textes.some((x) => x.startsWith('+')));
   ok((await etiquettes(m)).textes.length === 4, 'AP-02 : 640 px, toutes les étiquettes, sans « +n »');
+  // 560 px : 2 étiquettes tiennent avec 50 px de reste, la 3e manque de près de 40 px (à 599 px, 1 px décidait)
+  await m.setViewportSize({ width: 560, height: 844 });
+  await jusqua(async () => (await etiquettes(m)).textes.some((x) => x.startsWith('+')));
+  const large = await etiquettes(m);
+  ok(
+    large.textes.join('|') === 'Nouveautés|Pilotage et statistiques|+2' && large.lignes === 1 && large.points,
+    `AP-02 : 560 px, plus de place, plus d’étiquettes entières (${JSON.stringify(large.textes)})`,
+  );
+  // 599 px, juste sous le seuil : le nombre dépend de la police à 1 px près, la règle non
+  const TOUTES = ['Nouveautés', 'Pilotage et statistiques', 'Direction', 'Régional'];
+  await m.setViewportSize({ width: 599, height: 844 });
+  await m.waitForFunction(() => innerWidth === 599);
+  await jusqua(async () => (await etiquettes(m)).textes.length >= 3);
+  const seuil = await etiquettes(m);
+  const vues = seuil.textes.filter((x) => !x.startsWith('+'));
+  const plus = Number(seuil.textes.find((x) => x.startsWith('+')) ?? 0);
+  const reste = TOUTES.slice(vues.length).join(', ');
+  ok(
+    vues.length >= 2 &&
+      vues.join() === TOUTES.slice(0, vues.length).join() &&
+      vues.length + plus === TOUTES.length &&
+      seuil.lignes === 1 &&
+      seuil.points &&
+      seuil.dedans,
+    `AP-02 : 599 px, étiquettes entières et « +n » font le total, rien de coupé ni qui déborde (${JSON.stringify(seuil)})`,
+  );
+  ok(
+    seuil.cachees === reste && seuil.infobulle === reste && tel.cachees === TOUTES.slice(1).join(', '),
+    `AP-02 : les étiquettes cachées se lisent au survol et au lecteur d’écran (${seuil.cachees} ; à 390 px : ${tel.cachees})`,
+  );
   await m.setViewportSize({ width: 390, height: 844 });
+  await jusqua(async () => (await etiquettes(m)).textes.length === 2);
   if (SHOTS) await m.screenshot({ path: `${SHOTS}/l20-03-demo-center-mobile${sfx}.png`, fullPage: true });
 
   // ===== Réglages =====

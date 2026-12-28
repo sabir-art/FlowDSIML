@@ -779,8 +779,70 @@ function Cover({ src, type }: { src: string | null; type: string | null | undefi
 /** AP-02 : sous 600 px, une carte est une ligne ; son chevron est à droite, centré (center-cartes.css). */
 const RowChevron = () => <ChevronRight class="fc-chev" aria-hidden="true" />;
 
-/** AP-02 : étiquettes montrées sur une ligne de téléphone, le reste en « +n » (même nombre dans center-etats.css). */
-const ROW_TAGS = 2;
+/** Étiquettes d'une démo. Sur téléphone, une seule ligne : celles qui tiennent en entier, puis « +n ». La première est
+ *  toujours là, coupée par « … » si elle ne tient pas seule (center-catalogue.css). */
+function CardTags({ tags, q }: { tags: CenterDemo['tags']; q: string }) {
+  const narrow = useMedia('(max-width: 599px)');
+  const box = useRef<HTMLSpanElement>(null);
+  /** Nombre d'étiquettes montrées ; null : toutes, le temps de les mesurer. */
+  const [fit, setFit] = useState<number | null>(null);
+  const names = tags.map((x) => x.name).join('|');
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!narrow || !el) return;
+    setFit(null);
+    // Largeur de la carte (téléphone tourné) ou police arrivée après coup : nouvelle mesure
+    let width = el.clientWidth;
+    const seen = new ResizeObserver(() => {
+      if (el.clientWidth === width) return;
+      width = el.clientWidth;
+      setFit(null);
+    });
+    seen.observe(el);
+    let live = true;
+    void document.fonts?.ready.then(() => live && setFit(null));
+    return () => {
+      live = false;
+      seen.disconnect();
+    };
+  }, [narrow, names]);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!narrow || !el || fit !== null) return;
+    const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+    const sizes = [...el.children].map((x) => Math.max((x as HTMLElement).offsetWidth, x.scrollWidth));
+    const plus = sizes.pop()!;
+    let n = 0;
+    let used = 0;
+    while (n < sizes.length) {
+      const next = used + (n ? gap : 0) + sizes[n]!;
+      if (next + (n + 1 < sizes.length ? gap + plus : 0) > el.clientWidth) break;
+      used = next;
+      n += 1;
+    }
+    setFit(Math.max(1, n));
+  });
+  const shown = narrow && fit !== null ? fit : tags.length;
+  const rest = tags.length - shown;
+  /** Étiquettes comptées dans « +n » : au survol, et pour un lecteur d'écran. */
+  const hidden = tags
+    .slice(shown)
+    .map((x) => x.name)
+    .join(', ');
+  return (
+    <span class="tgs" ref={box}>
+      {tags.slice(0, shown).map((x) => (
+        <Tag key={x.name} name={x.name} color={x.color} q={q} />
+      ))}
+      {narrow && (rest > 0 || fit === null) && (
+        <span class="tg fc-plus" title={hidden}>
+          <span aria-hidden="true">+{rest || tags.length}</span>
+          <span class="sr-only">{hidden}</span>
+        </span>
+      )}
+    </span>
+  );
+}
 
 function DemoCard({ c, d, q }: { c: C; d: CenterDemo; q: string }) {
   return (
@@ -795,14 +857,7 @@ function DemoCard({ c, d, q }: { c: C; d: CenterDemo; q: string }) {
         <span class="meta">
           {fmt(c, d.kind === 'sandbox' ? 'demoSandbox' : 'demoGuided', { count: d.steps })}
         </span>
-        {d.tags.length > 0 && (
-          <span class="tgs">
-            {d.tags.map((x) => (
-              <Tag key={x.name} name={x.name} color={x.color} q={q} />
-            ))}
-            {d.tags.length > ROW_TAGS && <span class="tg fc-plus">+{d.tags.length - ROW_TAGS}</span>}
-          </span>
-        )}
+        {d.tags.length > 0 && <CardTags tags={d.tags} q={q} />}
       </span>
       <RowChevron />
     </a>

@@ -186,6 +186,25 @@ function withSections(opts = {}) {
     const over = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(over <= 0, `390 px : pas de défilement horizontal (${over} px)`);
     ok((await p.locator('.ctr[data-theme="dark"]').count()) === 1, 'style sombre appliqué');
+    // Titre d'une section : une seule ligne ; le compteur passe dessous quand les deux ne tiennent pas
+    const titres = await p.locator('.ctr-h2').evaluateAll((l) =>
+      l.map((h) => {
+        const r = document.createRange();
+        r.selectNodeContents(h.firstChild);
+        const [t, c] = [r.getBoundingClientRect(), h.querySelector('small').getBoundingClientRect()];
+        return {
+          nom: h.firstChild.textContent.trim(),
+          lignes: r.getClientRects().length,
+          dessous: c.top >= t.bottom - 4,
+        };
+      }),
+    );
+    ok(
+      titres.every((t) => t.lignes === 1) &&
+        titres.find((t) => t.nom === 'Autres formations').dessous &&
+        !titres.find((t) => t.nom === 'Nouveautés').dessous,
+      `390 px : titres de section sur une ligne, compteur dessous s’il ne tient pas (${JSON.stringify(titres)})`,
+    );
     // AP-02 : la ligne écrit l'état d'un module, le badge de la vignette ne s'affiche plus
     const expire = p.locator('div.fc', { hasText: 'Ancien module' });
     const protege = p.locator('a.fc', { hasText: 'Module protégé' });
