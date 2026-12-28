@@ -5468,6 +5468,10 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   (pixel transparent, `data-fd-missing="image"`, texte de remplacement et taille gardés, règle de style ajoutée),
   dans la copie fixe comme dans la page rejouée (`lib/missingImage.ts`) ; la vérification le dit à l'auteur, sans
   bloquer (`#images-missing`). Cela vaut pour toute image non copiée, pas seulement les lentes (refus, trop lourde).
-- `e2e/html.e2e.cjs` : quatre contrôles de sécurité disaient « l'image refusée n'a plus d'adresse ». Elle porte
-  maintenant le pixel neutre : ils vérifient que la balise ne porte que ce pixel fixe, la marque, et aucune adresse
-  ni aucun octet de la ressource. Même exigence, autre forme ; signalé au chef.
+- `e2e/html.e2e.cjs` : quatre contrôles de sécurité disaient « l'image refusée n'a plus d'adresse ». Décision du
+  chef (28/12) : la nouvelle forme est gardée, même exigence sous une autre forme, pour éviter l'icône d'image
+  cassée. Trois conditions, vérifiées par le test : (1) le pixel est une constante unique, comparée à l'octet près ;
+  (2) pour une image refusée, aucun attribut ne garde l'adresse ni un morceau de la ressource (`src`, `srcset`,
+  `sizes`, `data-*`, `style`, `<source>` d'un `<picture>`) ; (3) « une seule image intégrée » compte les vraies
+  images. Pour (2), `markMissing` retire aussi `srcset`, `sizes` et les attributs `data-*` porteurs d'une adresse
+  (ils restaient dans la copie avant ce lot) ; cas ajouté à la page du faux serveur (`r-partout`).
