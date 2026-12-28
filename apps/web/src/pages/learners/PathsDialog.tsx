@@ -27,6 +27,8 @@ import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { cleanDomain } from './progress';
 import { PathNewForm } from './PathNewForm';
+// Ouverte aussi depuis le Centre de formation : elle apporte sa mise en forme
+import './learners.css';
 
 const NNBSP = String.fromCharCode(0x202f);
 

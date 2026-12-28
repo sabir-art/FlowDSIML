@@ -5381,3 +5381,10 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   vient à la prochaine publication.
 - Écart à la relecture : le fichier part réduit à son image et son son, sans index, comme une vidéo coupée dans ce cas.
 - Pas fait : vidéos importées. Lecture vérifiée dans Chromium seulement.
+
+## 2026-12-28 : fenêtre des formations ouverte depuis le Centre
+
+- `PathsDialog` importe sa feuille : elle n'arrivait qu'avec la page Apprenants, et la fenêtre s'affichait en bas de page, sans
+  mise en forme, quand on ouvrait le Centre directement.
+- Règle suivie : un composant montré par deux pages importe lui-même ses styles. Les autres pages, ouvertes directement ou
+  après toutes les autres, ont les mêmes styles (une trentaine d'adresses comparées).

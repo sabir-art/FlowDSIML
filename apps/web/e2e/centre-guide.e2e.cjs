@@ -284,14 +284,30 @@ function measure() {
         (await create.getAttribute('class')).includes('primary'),
         'vide : « Créer une formation » en bouton principal',
       );
-      await create.click();
-      const field = p.getByRole('textbox', { name: 'Nom de la nouvelle formation' });
-      await field.waitFor();
-      ok(
-        await field.evaluate((el) => el === document.activeElement),
-        'la fenêtre s’ouvre sur le champ du nom',
-      );
     }
+    // Centre ouvert directement, sans être passé par Apprenants : la fenêtre a sa mise en forme
+    await p.locator('.cfg-guide').getByRole('button', { name: 'Créer une formation' }).click();
+    const field = p.getByRole('textbox', { name: 'Nom de la nouvelle formation' });
+    await field.waitFor();
+    ok(
+      await field.evaluate((el) => el === document.activeElement),
+      `${width} : la fenêtre s’ouvre sur le champ du nom`,
+    );
+    const pose = await p.locator('.l13-modal').evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      return {
+        position: s.position,
+        fond: s.backgroundColor !== 'rgba(0, 0, 0, 0)',
+        dedans: r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
+        voile: getComputedStyle(document.querySelector('.l13-scrim')).position,
+      };
+    });
+    ok(
+      pose.position === 'fixed' && pose.voile === 'fixed' && pose.fond && pose.dedans,
+      `${width} : la fenêtre est posée au-dessus de la page, entière à l’écran (${JSON.stringify(pose)})`,
+    );
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `guide-formation-${width}.png`) });
     await ctx.close();
   }
 
