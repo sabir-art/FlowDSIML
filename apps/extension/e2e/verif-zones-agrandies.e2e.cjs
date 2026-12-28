@@ -104,6 +104,7 @@ async function verifier(bouge) {
           type: r.dataset.type,
           extrait: texte(r.querySelector('.rv-row__excerpt')),
           agrandie: texte(r.querySelector('.rv-row__grown')),
+          masque: r.querySelector('[data-toggle]')?.getAttribute('aria-checked') === 'true',
           retablir: (r.querySelector('[data-restore]')?.getAttribute('aria-label') ?? '').replace(
             /\s+/g,
             ' ',
@@ -149,6 +150,9 @@ async function verifier(bouge) {
     await review.locator('#zones .rv-row[data-type=phone] .rv-row__type').click();
     const nw = await review.locator('#stage [data-handle=nw]').boundingBox();
     const se = await review.locator('#stage [data-handle=se]').boundingBox();
+    // Un simple appui sur une poignée, puis le glissé : ni l'un ni l'autre ne bascule le masque
+    await review.mouse.click(nw.x + nw.width / 2, nw.y + nw.height / 2);
+    etapes.appui = await lire();
     await review.mouse.move(se.x + se.width / 2, se.y + se.height / 2);
     await review.mouse.down();
     await review.mouse.move(nw.x + 40, nw.y + 30, { steps: 5 });
@@ -246,6 +250,13 @@ async function verifier(bouge) {
       e.tiree.zones[tel].dedans &&
       e.tiree.lignes[tel].retablir !== '',
     `souris : un coin tiré réduit la zone (${e.tiree.zones[tel].h.toFixed(3)} contre ${b.vu.zones[tel].h.toFixed(3)})`,
+  );
+  ok(
+    b.vu.lignes[tel].masque &&
+      e.appui.lignes[tel].masque &&
+      e.tiree.lignes[tel].masque &&
+      e.appui.poignees === 4,
+    `un appui ou un glissé sur une poignée ne bascule jamais le masque (avant : ${b.vu.lignes[tel].masque}, appui : ${e.appui.lignes[tel].masque}, glissé : ${e.tiree.lignes[tel].masque})`,
   );
   ok(
     b.rouges > 20,

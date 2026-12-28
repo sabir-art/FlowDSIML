@@ -21,9 +21,9 @@ const fr = {
   zoneReduced: 'Zone réduite à la main\u00a0: vérifiez que la donnée reste couverte.',
   zoneWiden: 'Rétablir la zone agrandie',
   zoneWidenName: 'Rétablir la zone agrandie\u00a0: {{type}}',
-  // Aide de l'aperçu, quand une zone agrandie existe (texte du dev, à valider par l'UX)
+  // Aide de l'aperçu, quand une zone agrandie existe (texte validé par l'UX le 28/12)
   resizeHint:
-    'Zone agrandie\u00a0: sélectionnez-la, puis tirez un coin pour la réduire. Au clavier\u00a0: Maj + flèches, ou Maj + Alt + flèches pour aller plus vite.',
+    'Zone agrandie\u00a0: sélectionnez-la dans la liste, puis tirez un coin pour la réduire. Au clavier\u00a0: Maj + flèches resserre la zone dans le sens de la flèche, Maj + Alt + flèches va plus vite.',
   uncheckHint:
     'Décochez une détection seulement si ce n’est pas une donnée réelle (exemple fictif, libellé).',
   summaryHelpNone: 'Vérifiez qu’il s’agit bien de données fictives.',
