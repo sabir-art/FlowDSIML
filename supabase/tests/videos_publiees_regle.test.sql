@@ -1,4 +1,4 @@
--- Tests pgTAP : nom des vidéos publiées selon la règle de coupe (migrations 20261226230000 et 20261227140000). Données fictives.
+-- Tests pgTAP : nom des vidéos publiées selon la règle de coupe (migrations 20261226230000 et 20261228093000). Données fictives.
 begin;
 set search_path = public, extensions;
 select plan(7);

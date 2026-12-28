@@ -5143,7 +5143,7 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   publié et la console du navigateur le note (`console.error`, seul journal de l'app pour cet échec).
 - Seul, mon choix : un ancien nom déjà en ligne est remplacé, comme avant, par le fichier coupé à la même taille. Un visiteur est
   peut-être en train de le lire par morceaux. Le fichier allégé ne part que sous son nouveau nom.
-- Règle de nom `r3:` dans l'app et dans la base (migration `20261227140000`, à passer avant l'app). Les noms `r2:` et sans règle
+- Règle de nom `r3:` dans l'app et dans la base (migration `20261228093000`, à passer avant l'app). Les noms `r2:` et sans règle
   restent reconnus. Aucune démo en ligne n'est reprise : seule une republication refait le fichier.
 - Pas fait : vidéos importées (coupes sautées à la lecture) et enregistrements sans coupe (lot séparé). Lecture vérifiée dans
   Chromium seulement ; Safari et Firefox sont dans la fiche de vérification manuelle du propriétaire.
