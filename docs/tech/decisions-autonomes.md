@@ -5413,3 +5413,10 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - Attestation téléchargée : c'est dit dans la zone d'état, avec le nom du fichier, et le bouton devient « Télécharger à nouveau ».
   Avant, l'écran ne changeait pas ; l'attendu du test qui le vérifiait est mis à jour selon la spec de l'UX.
 - Recherche sous 600 px : « Rechercher une formation ». Le nom lu par un lecteur d'écran reste complet.
+
+## 2026-12-28 : Centre sur téléphone (AP-02, AP-03) et purge d'un compte supprimé
+
+- Cartes en lignes sous 600 px : la règle vaut aussi pour les modules d'une collection ou d'une section automatique. Leur état
+  (« En cours », « Mot de passe », « Expiré ») passe du badge de la vignette au texte ; un module expiré n'a pas de chevron.
+- Démos du Catalogue : leurs étiquettes restent affichées sous la ligne de détails.
+- Purge : un test vérifie que tout bucket de l'app est dans la liste de la purge, pour qu'un bucket ajouté plus tard ne s'oublie pas.

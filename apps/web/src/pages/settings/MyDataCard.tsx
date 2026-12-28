@@ -39,7 +39,7 @@ const FILES: Array<[key: string, file: string]> = [
   ['publicationConfirmations', 'confirmations-de-publication.json'],
 ];
 // Retours client 21/11 : les logos de l'espace (branding) partent aussi avec un espace supprimé
-const BUCKETS = ['captures', 'videos', 'voices', 'html', 'media', 'branding'];
+const BUCKETS = ['captures', 'videos', 'voices', 'html', 'html_live', 'media', 'branding'];
 
 /** Tous les fichiers sous un préfixe (dossiers parcourus jusqu'à 3 niveaux). */
 async function listAll(bucket: string, prefix: string, depth = 3): Promise<string[]> {
@@ -147,9 +147,20 @@ export function MyDataCard() {
         const r = await signInWithPassword(email.trim(), password);
         if (r.error) throw new Error('PASSWORD_MISMATCH');
       }
+      // La fenêtre a pu rester ouverte : mêmes contrôles qu'à son ouverture, juste avant de commencer
+      const again = await accountDeletionCheck();
+      if (again.error) throw again.error;
+      const now = again.data as unknown as Check;
+      if (!now.recentAuth) throw new Error('REAUTH_REQUIRED');
+      if (now.blocking.length || now.solo.some((w) => !check.solo.some((x) => x.id === w.id))) {
+        // Ce que la fenêtre annonce a changé : elle le montre, et attend une nouvelle confirmation
+        setSure(false);
+        setCheck(now);
+        return;
+      }
       // Fichiers des espaces supprimés avec le compte : effacés d'abord ; échecs confiés à la purge différée
       const orphans: Array<{ bucket: string; path: string }> = [];
-      for (const ws of check.solo) {
+      for (const ws of now.solo) {
         const paths: Array<[string, string]> = [];
         for (const b of BUCKETS) for (const p of await listAll(b, ws.id)) paths.push([b, p]);
         const demos = await demoIdsOf(ws.id);

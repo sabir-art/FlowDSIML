@@ -124,8 +124,43 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     await dlgR.screenshot({ path: `${SHOTS}/l28-08-reconnexion${sfx}.png` });
   }
   await dlgR.getByRole('button', { name: 'Annuler' }).click();
-  state.hasPassword = true;
+
+  // Fenêtre ouverte à temps, puis restée ouverte trop longtemps : rien ne commence
   state.recentAuth = true;
+  const seul = t.members.find((m) => m.user_id === state.user.id).workspace_id;
+  const temoin = `captures/${seul}/demo/temoin`;
+  state.storage[temoin] = { data: Buffer.from('x'), type: 'application/octet-stream' };
+  const confirme = async () => {
+    await page.locator('.stg-danger').getByRole('button', { name: 'Supprimer mon compte' }).click();
+    await dlgR.waitFor();
+    await dlgR.getByLabel('Saisissez votre adresse e‑mail pour confirmer').fill(state.user.email);
+    await dlgR.getByRole('checkbox', { name: /Je comprends que cette action est définitive/ }).check();
+  };
+  await confirme();
+  state.recentAuth = false;
+  await dlgR.getByRole('button', { name: 'Supprimer mon compte' }).click();
+  await dlgR.getByRole('button', { name: 'Me reconnecter' }).waitFor();
+  ok(
+    !!state.storage[temoin] && !state.accountDeleted,
+    'fenêtre restée ouverte trop longtemps : reconnexion demandée, rien n’est effacé',
+  );
+  await dlgR.getByRole('button', { name: 'Annuler' }).click();
+
+  // Un membre a rejoint l'espace pendant que la fenêtre était ouverte : la fenêtre le dit, rien ne commence
+  state.recentAuth = true;
+  await confirme();
+  const arrive = { ...t.members[0], user_id: CAMILLE, role: 'editor' };
+  t.members.push(arrive);
+  await dlgR.getByRole('button', { name: 'Supprimer mon compte' }).click();
+  await blocked.waitFor();
+  ok(
+    !!state.storage[temoin] && !state.accountDeleted,
+    'espace rejoint entre-temps : transfert demandé, rien n’est effacé',
+  );
+  await blocked.locator('.fd-modal__foot').getByRole('button', { name: 'Fermer' }).click();
+  t.members.splice(t.members.indexOf(arrive), 1);
+
+  state.hasPassword = true;
   await page.locator('.stg-danger').getByRole('button', { name: 'Supprimer mon compte' }).click();
   const dlg = page.getByRole('dialog', { name: 'Supprimer votre compte ?' });
   await dlg.waitFor();
@@ -153,8 +188,19 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     await page.mouse.move(0, 0);
     await dlg.screenshot({ path: `${SHOTS}/l28-08-confirmation${sfx}.png` });
   }
+  // Fichiers de l'espace supprimé avec le compte : un par bucket, dans le dossier d'une démo, et un autre espace
+  const solo = t.members.find((m) => m.user_id === state.user.id).workspace_id;
+  const buckets = ['captures', 'videos', 'voices', 'html', 'html_live', 'media', 'branding'];
+  const autre = 'captures/00000000-0000-4000-8000-0000000000ff/d/autre.webp';
+  for (const k of [...buckets.map((x) => `${x}/${solo}/demo/fichier`), autre])
+    state.storage[k] = { data: Buffer.from('x'), type: 'application/octet-stream' };
   await del.click();
   await page.waitForURL(/#\/login/);
+  const restes = buckets.filter((x) => state.storage[`${x}/${solo}/demo/fichier`]);
+  ok(
+    !restes.length && !!state.storage[autre],
+    `fichiers de l’espace effacés dans tous les buckets, pas ceux d’un autre espace (restes : ${restes.join(', ') || 'aucun'})`,
+  );
   await page.getByText('Votre compte a été supprimé.').waitFor();
   ok(
     state.accountDeleted?.email?.toLowerCase() === state.user.email,

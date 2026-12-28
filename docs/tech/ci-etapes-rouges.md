@@ -532,3 +532,12 @@ passage : `attendreBrut` et `page.brut`.
 **Cause.** Panne de réseau : le registre des images de Supabase n'a pas répondu. Le code n'y est pour rien.
 
 **Correctif.** `liens_auth.sh` télécharge les deux images avant de commencer, en 3 essais au plus. Après, l'étape échoue comme avant.
+
+## « L60 : banc de la capture HTML » : `listen EADDRINUSE: address already in use :::54410` (main 89b06a592, 28/12)
+
+**Cause.** Aucun serveur n'est lancé deux fois. Le port 54410 est dans la plage où Linux prend les ports des connexions sortantes et des
+serveurs « port libre » des tests (32768 à 60999). S'il est déjà donné à l'un d'eux, le serveur du banc ne démarre pas. Mécanisme
+reproduit en local ; le journal de la CI ne disait pas qui tenait le port.
+
+**Correctif.** Le job réserve 54400 et 54410 à 54412 avant de lancer quoi que ce soit : le système ne les donne plus. Si l'étape échoue
+encore, elle affiche maintenant qui tient le port.
