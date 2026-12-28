@@ -1,6 +1,7 @@
 import type { PxRect } from './geometry';
 import { dedupe, visible, walk, type Detection, type Hit } from './scan';
 import { maskExcerpt } from './pii';
+import { mergeTouching } from './zoneMerge';
 
 /**
  * Repérage tenu à jour jusqu'à l'image : la page peut défiler, se décaler ou changer entre le clic et la prise de l'image.
@@ -51,6 +52,25 @@ export function zonesOf(seen: readonly PxRect[][]): PxRect[] {
   return first.map((_, i) => cover(shown.map((s) => s[i]!)));
 }
 
+/** Écart au-delà duquel une zone est dite agrandie, en pixels CSS. */
+const GROWN_PX = 2;
+/**
+ * 0.4.33 : place de la donnée à la dernière image où elle était affichée, une par zone de `zonesOf`. L'écran de
+ * vérification propose d'y réduire une zone agrandie ; l'auteur contrôle alors sur l'image.
+ */
+export function lastOf(seen: readonly PxRect[][]): PxRect[] {
+  const shown = seen.filter((s) => s.length > 0);
+  const [first, last] = [shown[0], shown.at(-1)];
+  if (!first || !last) return [];
+  return shown.some((s) => s.length !== first.length) ? [cover(last)] : last;
+}
+/** La zone dépasse-t-elle la dernière place de la donnée ? */
+export const grownBy = (zone: PxRect, tight: PxRect) =>
+  Math.abs(zone.left - tight.left) > GROWN_PX ||
+  Math.abs(zone.top - tight.top) > GROWN_PX ||
+  Math.abs(zone.width - tight.width) > GROWN_PX ||
+  Math.abs(zone.height - tight.height) > GROWN_PX;
+
 const same = (a: Hit, b: Hit) =>
   'el' in a
     ? 'el' in b && a.el === b.el
@@ -97,15 +117,24 @@ export function watchPage(root: ParentNode = document.body): { stop: () => Detec
       watcher.disconnect();
       search();
       look();
-      return dedupe(
-        tracks.flatMap((t) =>
-          zonesOf(t.seen)
-            .filter(visible)
-            .map((rect) => ({
-              type: t.hit.type,
-              rect,
-              excerpt: t.hit.type === 'zone' ? '' : maskExcerpt(t.hit.type, t.hit.value),
-            })),
+      // 0.4.33 : zones de même nature qui se touchent réunies ; une zone agrandie le dit et garde sa place juste
+      return mergeTouching(
+        dedupe(
+          tracks.flatMap((t) => {
+            const last = lastOf(t.seen);
+            return zonesOf(t.seen).flatMap((rect, i) => {
+              if (!visible(rect)) return [];
+              const tight = last[i];
+              return [
+                {
+                  type: t.hit.type,
+                  rect,
+                  excerpt: t.hit.type === 'zone' ? '' : maskExcerpt(t.hit.type, t.hit.value),
+                  ...(tight && grownBy(rect, tight) ? { grown: true, tight } : {}),
+                },
+              ];
+            });
+          }),
         ),
       );
     },

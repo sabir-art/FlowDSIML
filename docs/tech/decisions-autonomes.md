@@ -5433,3 +5433,17 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   nouveau quand elle change ou quand la police arrive.
 - Compteur d'une section : 13 px sous 600 px, qu'il soit à côté du titre ou dessous. L'UX le demandait dessous ; une seule taille évite
   deux rendus dans la même page.
+
+### 0.4.33 : vérification des captures, une seule capture et zones (28/12)
+
+- Vue à une capture et rappel « Regardez aussi l'image » : spec `ext-verification-une-capture.md` appliquée. Quand
+  aucune détection n'est cochée, le bandeau garde « Vérifiez qu'il s'agit bien de données fictives. » (la spec ne
+  parle que de la phrase habituelle).
+- Ligne de titre de l'aperçu : « nom · n détections », puis la pastille des zones masquées, comme sur une vignette.
+- Zones réunies (`lib/zoneMerge.ts`) : seulement entre zones de même nature (un e-mail et un téléphone restent deux
+  lignes), à 1 pixel près ; la zone réunie couvre toujours l'ensemble. Les extraits sont gardés, séparés par « · ».
+- Zone agrandie : dite sous la ligne de la détection (texte donné par le chef). « Réduire à la main » est fait par
+  un bouton, « Réduire la zone », qui ramène la zone à la place de la donnée à la dernière image vue, et
+  « Rétablir la zone agrandie » pour revenir. Pas de poignées à la souris : libellés et geste proposés à l'UX, en
+  attente de sa réponse. La réduction est un choix de l'auteur, que le bandeau invite à contrôler sur l'image.
+- Tests : `e2e/verif-une-capture.e2e.cjs` et `e2e/verif-zones-agrandies.e2e.cjs`, part 2 de la CI.

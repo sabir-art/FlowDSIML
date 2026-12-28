@@ -279,6 +279,16 @@ dialog::backdrop {
     monospace;
   color: var(--fd-color-text-muted);
 }
+/* 0.4.33 : zone agrandie (la page bougeait pendant la capture), et le bouton qui la réduit ou la rétablit */
+.rv-row__grown {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--fd-color-text-muted);
+}
+.rv-row__resize {
+  justify-self: start;
+  margin-top: 6px;
+}
 .rv-switch {
   flex: none;
   position: relative;

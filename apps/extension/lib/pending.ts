@@ -16,6 +16,12 @@ export interface PendingZone {
   blur: boolean;
   /** Zone tracée à la main sur l'écran de vérification. */
   manual?: boolean;
+  /**
+   * 0.4.33 : la page bougeait pendant la capture, la zone couvre toutes les places de la donnée. `wide` est cette
+   * zone agrandie, `tight` la place de la donnée à la dernière image vue ; `rect` vaut l'une ou l'autre, au choix
+   * de l'auteur (« Réduire la zone »).
+   */
+  grown?: { wide: RelRect; tight: RelRect };
 }
 
 /** Capture gardée dans le navigateur jusqu'à la validation (spec f1-formation §1). */

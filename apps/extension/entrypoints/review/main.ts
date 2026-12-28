@@ -584,6 +584,22 @@ function renderPanel() {
           { class: 'rv-row__text' },
           h('span', { class: 'rv-row__type' }, typeLabel(z.type)),
           z.excerpt ? h('code', { class: 'rv-row__excerpt' }, z.excerpt) : null,
+          // 0.4.33 : zone agrandie, dite et réductible à la place de la donnée (l'auteur contrôle sur l'image)
+          z.grown ? h('span', { class: 'rv-row__grown' }, tr('zoneGrown')) : null,
+          z.grown
+            ? h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'btn btn-sm rv-row__resize',
+                  'data-resize': z.id,
+                  'aria-label': tr(reduced(z) ? 'zoneWidenName' : 'zoneShrinkName', {
+                    type: typeLabel(z.type),
+                  }),
+                },
+                tr(reduced(z) ? 'zoneWiden' : 'zoneShrink'),
+              )
+            : null,
         ),
         h(
           'button',
@@ -614,6 +630,21 @@ function renderPanel() {
   ($('blur-all') as HTMLButtonElement).disabled = c.zones.every((z) => z.blur);
 }
 
+/** 0.4.33 : la zone agrandie est-elle ramenée à la place de la donnée ? */
+const reduced = (z: PendingZone) =>
+  !!z.grown && (['x', 'y', 'w', 'h'] as const).every((k) => z.rect[k] === z.grown!.tight[k]);
+/** « Réduire la zone » / « Rétablir la zone agrandie » : l'auteur choisit, l'image montre le résultat. */
+function resize(id: string) {
+  const c = captures[current]!;
+  const z = c.zones.find((x) => x.id === id);
+  if (!z?.grown) return;
+  z.rect = reduced(z) ? z.grown.wide : z.grown.tight;
+  selected = id;
+  save(c);
+  render();
+  ($('zones').querySelector(`[data-resize="${id}"]`) as HTMLElement | null)?.focus();
+}
+
 function toggle(id: string) {
   const c = captures[current]!;
   const z = c.zones.find((x) => x.id === id);
@@ -635,6 +666,8 @@ $('rail').addEventListener('click', (e) => {
 $('zones').addEventListener('click', (e) => {
   const t = (e.target as HTMLElement).closest<HTMLElement>('[data-toggle]');
   if (t) return toggle(t.dataset.toggle!);
+  const r = (e.target as HTMLElement).closest<HTMLElement>('[data-resize]');
+  if (r) return resize(r.dataset.resize!);
   const row = (e.target as HTMLElement).closest<HTMLElement>('[data-z]');
   if (row) {
     selected = row.dataset.z!;

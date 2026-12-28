@@ -16,6 +16,10 @@ export interface Detection {
   rect: PxRect;
   /** Extrait masqué (écran de vérification uniquement, jamais envoyé). */
   excerpt: string;
+  /** 0.4.33 : la donnée a bougé entre l'appui et l'image ; la zone couvre toutes ses places. */
+  grown?: boolean;
+  /** 0.4.33 : place de la donnée à la dernière image vue, quand la zone est agrandie. */
+  tight?: PxRect;
 }
 
 const SKIP = 'script,style,noscript,template,svg,[data-fd-ui],[aria-hidden="true"]';
