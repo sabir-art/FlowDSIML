@@ -1,8 +1,8 @@
-# Fiche Chrome Web Store : textes pour la version 0.4.33
+# Fiche Chrome Web Store : textes pour la version 0.4.34
 
-27/12/2026, mis à jour le 28/12 pour la 0.4.33 · UX · demandé par le chef. Le propriétaire reçoit directement la 0.4.33 (décision du chef, 28/12), qui reprend toute la 0.4.31, rend le masquage plus sûr (0.4.32) et simplifie l'écran de vérification (0.4.33). Les versions 0.4.27 à 0.4.30 ne sont pas transmises. Elle contient la 0.4.25, la 0.4.26, le retrait de l'ancien envoi automatique, le correctif du bouton d'envoi, une copie plus rapide des pages interactives, des textes justes sur ce que la page rejouée pourra faire, « Bulle à placer » et la raison d’une page non rejouée. Ces textes remplacent ceux du README §2 (21 novembre). Le chef les relit, puis les reporte dans la fiche.
+27/12/2026, mis à jour le 28/12 pour la 0.4.34 · UX · demandé par le chef. Le propriétaire reçoit directement la 0.4.34 (décision du chef, 28/12), qui reprend toute la 0.4.31, rend le masquage plus sûr (0.4.32), simplifie l'écran de vérification (0.4.33) et accélère la copie des pages lourdes (0.4.34). Les versions 0.4.27 à 0.4.30 ne sont pas transmises. Elle contient la 0.4.25, la 0.4.26, le retrait de l'ancien envoi automatique, le correctif du bouton d'envoi, une copie plus rapide des pages interactives, des textes justes sur ce que la page rejouée pourra faire, « Bulle à placer » et la raison d’une page non rejouée. Ces textes remplacent ceux du README §2 (21 novembre). Le chef les relit, puis les reporte dans la fiche.
 
-Vérifiés sur l'extension 0.4.31, `415a7f6e9` (branche `claude/dev-extension`), validée par l'UX. Elle est sur main en `7940f81a7`, et la partie app de « Bulle à placer » est en ligne en `7f36b7c00`. La 0.4.32 (`a00daaecd`, validée par l'UX le 28/12, sur main en `36884e099`) ne change ni les textes de la fiche, ni les visuels, ni les permissions. La 0.4.33 (`c829d3887`, validée par l'UX le 28/12) ne change ni les permissions ni les textes de la fiche ; seule la capture 3 est refaite (§7).
+Vérifiés sur l'extension 0.4.31, `415a7f6e9` (branche `claude/dev-extension`), validée par l'UX. Elle est sur main en `7940f81a7`, et la partie app de « Bulle à placer » est en ligne en `7f36b7c00`. La 0.4.32 (`a00daaecd`, validée par l'UX le 28/12, sur main en `36884e099`) ne change ni les textes de la fiche, ni les visuels, ni les permissions. La 0.4.33 (`c829d3887`, validée par l'UX le 28/12) ne change ni les permissions ni les textes de la fiche ; seule la capture 3 est refaite (§7). La 0.4.34 (`9383808f8`, validée par l'UX le 28/12) ne change ni les permissions, ni les textes de la fiche, ni les visuels.
 
 ## 1. Ce qui change par rapport à la fiche actuelle
 
@@ -48,7 +48,7 @@ Contrôles :
 - pas de superlatif, pas d'emoji, pas de nom de structure réelle ;
 - « Bientôt » est toujours affiché dans le popup pour Mobile et Page entière : les limites restent justes.
 
-## 4. Notes de version 0.4.33 (champ « Nouveautés », si la fiche l'affiche)
+## 4. Notes de version 0.4.34 (champ « Nouveautés », si la fiche l'affiche)
 
 > - Le mode HTML s’appelle maintenant « Page interactive ». Chaque mode dit quand le choisir.
 > - Rien ne part sans votre clic sur « Envoyer » : même sans donnée personnelle repérée, la vérification attend.
@@ -64,6 +64,7 @@ Contrôles :
 > - Avec une seule capture, la vérification montre l’image en grand.
 > - Les zones masquées qui se touchent sont réunies en une seule.
 > - Si la page bougeait pendant la capture, la zone masquée est agrandie et vous pouvez la réduire à la main.
+> - Les pages lourdes se copient plus vite ; une image trop lente apparaît comme une zone grise.
 
 ## 5. Pratiques de confidentialité : ce qui change
 
@@ -73,7 +74,7 @@ Contrôles :
 
 ## 6. À valider par le propriétaire avant publication
 
-Ce sont des textes légaux : le propriétaire décide. **La publication de la 0.4.33 sur le Chrome Web Store attend sa validation** (décision du chef, 27/12, reconduite pour la 0.4.33).
+Ce sont des textes légaux : le propriétaire décide. **La publication de la 0.4.34 sur le Chrome Web Store attend sa validation** (décision du chef, 27/12, reconduite pour la 0.4.34).
 
 ### a) Politique de confidentialité de l'extension
 
