@@ -187,9 +187,7 @@ function failAudio() {
       `étapes de l'export (${steps.join(' | ')})`,
     );
     ok(
-      (await p.locator('dialog.x15-dialog').getByRole('button', { name: 'Annuler l’export' }).count()) +
-        (await p.locator('dialog.x15-dialog').getByRole('button', { name: 'Annuler l’export' }).count()) ===
-        1,
+      (await p.locator('dialog.x15-dialog').getByRole('button', { name: 'Annuler l’export' }).count()) === 1,
       '« Annuler l’export »',
     );
     ok(
