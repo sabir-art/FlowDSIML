@@ -5450,6 +5450,12 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - Feuilles de style : `review/une-capture.css` et `review/zones-agrandies.css` (cadre.css dépassait 600 lignes).
 - Tests : `e2e/verif-une-capture.e2e.cjs` et `e2e/verif-zones-agrandies.e2e.cjs`, part 2 de la CI.
 
+## Supprimer l'espace : nombres relus au clic (28/12)
+
+- « Supprimer l'espace » relit ses nombres au clic, bouton occupé, puis ouvre la fenêtre : jamais de fenêtre sans l'export des leads parce
+  que les nombres n'étaient pas encore arrivés.
+- Lecture en échec : la phrase générale déjà en place, et « Exporter les leads (CSV) » proposé quand même, sans savoir s'il y en a (la phrase
+  cite les leads). Choix fait seul, signalé au chef et à l'UX.
 
 ### 0.4.34 : une image lente ne retient plus la copie d'une page (P1-2, 28/12)
 

@@ -127,7 +127,8 @@ const site = require('http').createServer((req, res) => {
   );
 });
 (async () => {
-  await new Promise((r) => site.listen(54477, r));
+  // Port libre choisi au lancement : un port fixe peut être déjà pris sur la machine de la CI
+  await new Promise((r) => site.listen(0, r));
   const SITE = `http://localhost:${site.address().port}`;
   for (const theme of THEMES) {
     const ctx = await chromium.launchPersistentContext(fs.mkdtempSync(path.join(os.tmpdir(), 'fd-shots-')), {

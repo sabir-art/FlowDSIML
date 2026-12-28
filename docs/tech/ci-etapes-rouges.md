@@ -545,6 +545,9 @@ encore, elle affiche maintenant qui tient le port.
 Revu le 28/12 (`claude/dev-extension` 5c70135a2, part 1) : `EADDRINUSE` sur 54400, alors que la réserve venait d'être posée. Elle
 était posée après l'installation et le téléchargement du navigateur ; une connexion sortante ouverte avant garde son port. La réserve
 est maintenant la première étape du job de l'extension.
+C'est l'explication cohérente avec le journal, pas une preuve : l'étape ne disait pas qui tenait le port. Si le faux Supabase ne démarre
+pas, elle affiche maintenant les connexions sur 54400 (`ss`). Le banc `popup-captures` écoutait sur un port fixe non réservé (54477) :
+il prend un port libre.
 
 ## « Catalogue de démos du centre (demo-center) » : à 599 px, « +2 » au lieu de « +1 » (`claude/dev-mvp` eb9d1d66e, 28/12)
 
@@ -598,3 +601,24 @@ L'identifiant de version, tiré au hasard, contient parfois ces trois chiffres. 
 **Correctif.** Les nombres sont cherchés comme des valeurs entières. Un contrôle de plus vérifie que la recherche trouve chaque valeur du jeu,
 et ni un identifiant ni une heure. Pour un nouveau test qui cherche une donnée dans un fichier : prendre une valeur qui ne peut pas sortir
 au hasard.
+
+## `administrateur-espace` : « sans lead : pas d’export (Supprimer l’espace efface ses démos…) » (`claude/dev-extension` 090298695, 28/12)
+
+**Cause.** Vrai défaut de l'app, sans lien avec cette branche ni avec le lot « suppression » du 27/12. La fenêtre « Supprimer l'espace »
+prenait les nombres lus à l'ouverture de la page. Un clic avant leur arrivée ouvrait la fenêtre avec la phrase générale, et sans proposer
+d'exporter les leads, même quand l'espace en a. Échec reproduit à l'identique en retenant cette lecture.
+
+**Correctif.** Les nombres sont relus au clic, bouton occupé, et la fenêtre s'ouvre avec eux. Si la lecture échoue, la phrase générale reste,
+et l'export est proposé quand même. Le test retient la réponse, vérifie qu'aucune fenêtre ne s'ouvre avant elle, puis essaie l'échec.
+
+## Réserve des ports : passage en revue de tous les jobs (28/12)
+
+Aucun échec ici : vérification faite après celui de `claude/dev-extension` 5c70135a2. Linux prend les ports des connexions sortantes
+entre 32768 et 60999. Un serveur de test qui écoute sur un port fixe de cette plage peut le trouver pris.
+
+- Jobs de l'app (accessibilité, styles, capture vivante, parts e2e, publication, nuit) : rien à réserver. Leurs serveurs fixes sont sous
+  la plage (5173, 5174, 5175, 5183), les autres prennent un port libre (`listen(0)`).
+- « Migrations SQL + pgTAP » : 54399, le Postgres de `liens_auth.sh`. Réservé en première étape.
+- « Vidéo de 10 min réelles » (`e2e-complet.yml`) : 54400 et 54410 à 54412, sans réserve jusqu'ici. Réservés en première étape.
+
+Règle : un port fixe au-dessus de 32768 se réserve dans la première étape du job, avant toute connexion ; sinon, `listen(0)`.

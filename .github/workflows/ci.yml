@@ -126,6 +126,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      # Port de liens_auth.sh, dans la plage où le système prend ceux des connexions sortantes. Première étape du
+      # job : une connexion ouverte avant la réserve garde son port (docs/tech/ci-etapes-rouges.md)
+      - name: Port du Postgres de liens_auth réservé (54399)
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54399
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         id: depot
         timeout-minutes: 2
@@ -1528,7 +1532,10 @@ jobs:
             curl -sf http://localhost:54400/page >/dev/null && exit 0
             sleep 1
           done
-          cat /tmp/mock.log; exit 1
+          cat /tmp/mock.log
+          # Qui tient le port ? (serveur à l'écoute, ou connexion sortante partie de ce port)
+          sudo ss -Htanp 2>/dev/null | grep -E ':54400\b' || echo 'aucune connexion visible sur 54400'
+          exit 1
       - name: Capture HTML d'une appli à page unique (pages capturées au changement d'adresse, Sandbox relié)
         if: ${{ matrix.shard == 1 }}
         env:

@@ -14,6 +14,7 @@ const fs = require('node:fs');
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { jusqua } = require('./_calme.cjs');
 const { themedContext, sfx } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
@@ -133,6 +134,60 @@ const plain = (x) =>
       texte ===
         'Cette action est définitive et supprime 2 démos et leurs statistiques. Les 2 membres perdent l’accès.',
       `sans lead : pas d’export (${texte})`,
+    );
+    await ctx.close();
+  }
+
+  {
+    // Clic avant l'arrivée des nombres : la fenêtre les attend, elle ne s'ouvre jamais sans l'export des leads
+    const demo = seed().tables.demos[0].id;
+    const { ctx, page, s } = await ouvre(
+      '/settings/workspace',
+      (x) => (x.tables.leads = [lead(1, demo, {})]),
+    );
+    await page.calme();
+    let laisse;
+    const porte = new Promise((r) => (laisse = r));
+    let lues = 0;
+    await page.route(/\/rpc\/workspace_delete_summary/, async (route) => {
+      lues++;
+      await porte;
+      await route.fallback();
+    });
+    await page.reload();
+    const bouton = page.getByRole('button', { name: /Supprimer l’espace/ });
+    await bouton.click();
+    ok(
+      await jusqua(async () => (await bouton.getAttribute('aria-busy')) === 'true'),
+      'nombres en route : bouton occupé',
+    );
+    ok((await page.locator('dialog[open]').count()) === 0, 'nombres en route : pas encore de fenêtre');
+    // Un lead arrivé depuis l'ouverture de la page compte aussi
+    s.tables.leads.push(lead(2, demo, {}));
+    laisse();
+    const dlg = page.locator('dialog[open]');
+    await dlg.waitFor();
+    const texte = plain(await dlg.locator('.dialog-body').innerText());
+    ok(
+      lues >= 2 && /et 2 leads\./.test(texte) && /Exporter les leads \(CSV\)$/.test(texte),
+      `nombres relus au clic, export proposé (${texte})`,
+    );
+    await dlg.getByRole('button', { name: 'Annuler' }).click();
+    await dlg.waitFor({ state: 'detached' });
+    ok(await bouton.evaluate((el) => el === document.activeElement), 'Annuler : le focus revient au bouton');
+
+    // Nombres illisibles : phrase générale, et l'export reste proposé
+    await page.route(/\/rpc\/workspace_delete_summary/, (route) =>
+      route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"panne"}' }),
+    );
+    await bouton.click();
+    await dlg.waitFor();
+    const general = plain(await dlg.locator('.dialog-body').innerText());
+    ok(
+      /^Cette action est définitive\. Supprimer l’espace efface ses démos, leurs statistiques et leurs leads\. Les membres perdent l’accès\./.test(
+        general,
+      ) && /Exporter les leads \(CSV\)$/.test(general),
+      `nombres illisibles : phrase générale et export (${general})`,
     );
     await ctx.close();
   }
