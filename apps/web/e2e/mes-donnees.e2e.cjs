@@ -153,8 +153,19 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     await page.mouse.move(0, 0);
     await dlg.screenshot({ path: `${SHOTS}/l28-08-confirmation${sfx}.png` });
   }
+  // Fichiers de l'espace supprimé avec le compte : un par bucket, dans le dossier d'une démo, et un autre espace
+  const solo = t.members.find((m) => m.user_id === state.user.id).workspace_id;
+  const buckets = ['captures', 'videos', 'voices', 'html', 'html_live', 'media', 'branding'];
+  const autre = 'captures/00000000-0000-4000-8000-0000000000ff/d/autre.webp';
+  for (const k of [...buckets.map((x) => `${x}/${solo}/demo/fichier`), autre])
+    state.storage[k] = { data: Buffer.from('x'), type: 'application/octet-stream' };
   await del.click();
   await page.waitForURL(/#\/login/);
+  const restes = buckets.filter((x) => state.storage[`${x}/${solo}/demo/fichier`]);
+  ok(
+    !restes.length && !!state.storage[autre],
+    `fichiers de l’espace effacés dans tous les buckets, pas ceux d’un autre espace (restes : ${restes.join(', ') || 'aucun'})`,
+  );
   await page.getByText('Votre compte a été supprimé.').waitFor();
   ok(
     state.accountDeleted?.email?.toLowerCase() === state.user.email,
