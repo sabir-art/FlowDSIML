@@ -594,6 +594,8 @@ function ModuleCard({ c, m, q, identified }: { c: C; m: SectionModule; q: string
           : m.access === 'password'
             ? { cls: 'key', icon: <Lock aria-hidden="true" />, text: c.modPassword }
             : null;
+  // AP-02 : sur téléphone, l'état est en tête de la ligne d'information ; un module à faire le dit aussi
+  const state = flag ?? (identified ? { cls: '', text: c.fpTodo } : null);
   const body = (
     <>
       <span class={`cov${m.access === 'expired' ? ' fc-cov--off' : ''}`}>
@@ -609,8 +611,13 @@ function ModuleCard({ c, m, q, identified }: { c: C; m: SectionModule; q: string
         <h3>
           <Hl text={m.title} q={q} />
         </h3>
-        {flag && <span class={`fc-st ${flag.cls}`}>{flag.text}</span>}
         <span class="meta">
+          {state && (
+            <span class={`fc-now${flag && flag.cls !== 'exp' ? '' : ' fc-now--soft'}`}>
+              <span class={`fc-st ${state.cls}`}>{state.text}</span>
+              {' · '}
+            </span>
+          )}
           {[
             fmt(c, 'modSteps', { count: m.steps }),
             m.hasQuiz ? fmt(c, 'quiz', { count: 1 }) : c.noQuizLower,
@@ -772,6 +779,9 @@ function Cover({ src, type }: { src: string | null; type: string | null | undefi
 /** AP-02 : sous 600 px, une carte est une ligne ; son chevron est à droite, centré (center-cartes.css). */
 const RowChevron = () => <ChevronRight class="fc-chev" aria-hidden="true" />;
 
+/** AP-02 : étiquettes montrées sur une ligne de téléphone, le reste en « +n » (même nombre dans center-etats.css). */
+const ROW_TAGS = 2;
+
 function DemoCard({ c, d, q }: { c: C; d: CenterDemo; q: string }) {
   return (
     <a class="fc dc" href={moduleHref(d.demoId)}>
@@ -790,6 +800,7 @@ function DemoCard({ c, d, q }: { c: C; d: CenterDemo; q: string }) {
             {d.tags.map((x) => (
               <Tag key={x.name} name={x.name} color={x.color} q={q} />
             ))}
+            {d.tags.length > ROW_TAGS && <span class="tg fc-plus">+{d.tags.length - ROW_TAGS}</span>}
           </span>
         )}
       </span>

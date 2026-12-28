@@ -72,7 +72,12 @@ const fixture = (center = {}) => ({
       kind: 'guided',
       steps: 4,
       section: null,
-      tags: [{ name: 'Nouveautés', color: 'green' }],
+      tags: [
+        { name: 'Nouveautés', color: 'green' },
+        { name: 'Pilotage et statistiques', color: 'orange' },
+        { name: 'Direction', color: 'plum' },
+        { name: 'Régional', color: 'blue' },
+      ],
       cover: null,
     },
   ],
@@ -161,6 +166,31 @@ const fixture = (center = {}) => ({
     await m.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
     '390 px : sans défilement horizontal',
   );
+  // AP-02 : étiquettes sur une ligne, sous le titre, deux au plus puis « +n »
+  const etiquettes = (p) =>
+    p.locator('a.fc', { hasText: 'Statistiques mensuelles' }).evaluate((f) => {
+      const vues = [...f.querySelectorAll('.tgs > *')].filter((x) => x.getClientRects().length);
+      const r = (s) => f.querySelector(s).getBoundingClientRect();
+      return {
+        textes: vues.map((x) => x.textContent),
+        points: vues.every((x) => getComputedStyle(x).textOverflow === 'ellipsis'),
+        lignes: new Set(vues.map((x) => Math.round(x.getBoundingClientRect().top))).size,
+        place: r('h3').bottom <= r('.tgs').top && r('.tgs').bottom <= r('.meta').top,
+        dedans: r('.tgs').right <= f.getBoundingClientRect().right,
+      };
+    });
+  const tel = await etiquettes(m);
+  ok(
+    tel.textes.join('|') === 'Nouveautés|Pilotage et statistiques|+2' &&
+      tel.lignes === 1 &&
+      tel.points &&
+      tel.place &&
+      tel.dedans,
+    `AP-02 : 390 px, deux étiquettes puis « +2 », sur une ligne sous le titre (${JSON.stringify(tel)})`,
+  );
+  await m.setViewportSize({ width: 640, height: 844 });
+  ok((await etiquettes(m)).textes.length === 4, 'AP-02 : 640 px, toutes les étiquettes, sans « +n »');
+  await m.setViewportSize({ width: 390, height: 844 });
   if (SHOTS) await m.screenshot({ path: `${SHOTS}/l20-03-demo-center-mobile${sfx}.png`, fullPage: true });
 
   // ===== Réglages =====

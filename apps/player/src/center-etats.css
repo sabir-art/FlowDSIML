@@ -308,6 +308,15 @@
     display: none;
   }
 }
+/* Titre d'une section à sa première carte : 24 px, comme sans sections (l'écart de .ctr-in) */
+.ctr-dsec .ctr-grid {
+  margin-top: 24px;
+}
+/* AP-02 : état d'un module et étiquettes en plus, écrits sur la ligne d'un téléphone seulement */
+.fc .fc-now,
+.fc .fc-plus {
+  display: none;
+}
 /* AP-02 : sur téléphone, une carte est une ligne (vignette, texte, chevron), la barre dessous sur toute la largeur */
 @media (max-width: 599px) {
   .ctr-grid {
@@ -339,6 +348,27 @@
   }
   .fc .bd:has(.fc-bar) .meta {
     margin-bottom: 4px;
+  }
+  /* Étiquettes d'une démo : une seule ligne, juste sous le titre, deux au plus puis « +n » */
+  .fc .tgs {
+    flex-wrap: nowrap;
+  }
+  .fc .tgs > :nth-child(n + 3):not(:last-child) {
+    display: none;
+  }
+  .fc.dc .meta {
+    order: 1;
+  }
+  .fc .fc-now {
+    display: inline;
+  }
+  .fc .fc-now:not(.fc-now--soft) {
+    color: var(--c-text);
+  }
+  .fc .fc-plus {
+    flex: none;
+    background: var(--c-sunken);
+    color: var(--c-muted);
   }
   .fc h3 {
     display: -webkit-box;
