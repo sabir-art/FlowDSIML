@@ -204,11 +204,44 @@ const page = (h1) => `<!doctype html><html><head><meta charset="utf-8"><title>${
     'texte appliqué sur toutes les étapes (même groupe)',
   );
   await p.getByRole('button', { name: /^Annuler la modification du texte de texte\s«\s312\s»$/ }).click();
-  await p.waitForTimeout(1300);
-  ok(
-    ![0, 1, 2].some((i) => ops(i).some((o) => o.op === 'text')),
-    'une seule annulation retire le groupe partout',
-  );
+  // Écrite étape par étape, elle aussi : la dernière est attendue, la première ne suffit pas
+  const sansTexte = () => ![0, 1, 2].some((i) => ops(i).some((o) => o.op === 'text'));
+  ok(await jusqua(sansTexte), 'une seule annulation retire le groupe partout');
+  await p.calme();
+
+  // Annulée pendant que le groupe s'écrit encore (première étape retenue) : rien ne reste, sur aucune étape
+  {
+    const ecrites = [];
+    let laisse;
+    const porte = new Promise((r) => (laisse = r));
+    const retenue = async (route) => {
+      if (route.request().method() !== 'PATCH') return route.fallback();
+      ecrites.push(JSON.stringify(route.request().postDataJSON()));
+      if (ecrites.length === 1) await porte;
+      return route.fallback();
+    };
+    await p.route(/\/rest\/v1\/steps\?/, retenue);
+    await p.getByLabel('Texte', { exact: true }).fill('3 000');
+    await p.keyboard.press('Enter');
+    ok(await jusqua(() => ecrites.length === 1), 'groupe : première écriture retenue');
+    await p.getByRole('button', { name: /^Annuler la modification du texte de texte\s«\s312\s»$/ }).click();
+    ok(
+      (await p.getByRole('button', { name: /^Annuler la modification du texte/ }).count()) === 0,
+      'annulée pendant l’écriture : retirée de la liste',
+    );
+    laisse();
+    // Trois écritures du groupe, puis trois de l'annulation, dans cet ordre
+    await jusqua(() => ecrites.length === 6);
+    await p.calme();
+    ok(
+      ecrites.length === 6 &&
+        ecrites.slice(0, 3).every((e) => e.includes('3 000')) &&
+        !ecrites.slice(3).some((e) => e.includes('3 000')) &&
+        sansTexte(),
+      `annulée pendant l’écriture : rien ne reste, sur aucune étape (${ecrites.length} écritures)`,
+    );
+    await p.unroute(/\/rest\/v1\/steps\?/, retenue);
+  }
   await p.getByRole('radio', { name: 'Cette étape' }).click();
 
   // Masquer au clavier (Suppr) puis flou et lien
