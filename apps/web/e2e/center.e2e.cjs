@@ -150,6 +150,27 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
     await p.close();
   }
 
+  // Ligne d'une carte : progression puis quiz une fois la formation commencée, le nombre de modules n'est dit qu'une fois
+  for (const width of [1440, 390])
+    for (const theme of ['light', 'dark']) {
+      const body = centerFixture({});
+      body.center.style = theme;
+      const { p } = await center('?l=jeton-alex-0001', {}, body, { width, height: 900 });
+      const sombre = await p.locator('.ctr').first().getAttribute('data-theme');
+      const lignes = await p.locator('.fc .meta').allTextContents();
+      ok(
+        (sombre === 'dark') === (theme === 'dark') &&
+          lignes[0]?.replace(/\s/g, ' ') === '1 module sur 4 validé · quiz' &&
+          lignes[1]?.replace(/\s/g, ' ') === '2 modules sur 2 validés · sans quiz' &&
+          / · (\d+ )?quiz$/.test(lignes[2] ?? '') &&
+          !/sur/.test(lignes[2]),
+        `ligne d’une carte, ${width} px, ${theme} : progression puis quiz (${lignes.join(' | ')})`,
+      );
+      if (process.env.SHOTS_DIR)
+        await p.screenshot({ path: `${process.env.SHOTS_DIR}/ligne-${width}-${theme}.png` });
+      await p.close();
+    }
+
   // MOB-01 recette 1 et 2 (390 × 844) : titre sur 2 lignes, filtres sur une ligne, 2 cartes avant 1 200 px
   {
     const { p } = await center('?l=jeton-alex-0001', {}, null, { width: 390, height: 844 });
