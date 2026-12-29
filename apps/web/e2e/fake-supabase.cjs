@@ -515,7 +515,9 @@ async function install(page, state = seed()) {
   await page.route(`${PUBLIC_PLAYER}/**`, async (route) => {
     const u = new URL(route.request().url());
     try {
-      const res = await route.fetch({ url: `${LOCAL_PLAYER}${u.pathname}${u.search}` });
+      // Le serveur de dev ferme une connexion après 5 s de repos. Réutilisée à cet instant, elle est coupée (ECONNRESET) : la
+      // demande est rejouée. Sans cela, un seul fichier perdu et le lecteur ne démarre pas (aperçu blanc)
+      const res = await route.fetch({ url: `${LOCAL_PLAYER}${u.pathname}${u.search}`, maxRetries: 3 });
       // Attendue ici : la page peut se fermer entre les deux, et un rejet hors du « try » arrêterait tout le test
       return await route.fulfill({ response: res });
     } catch {

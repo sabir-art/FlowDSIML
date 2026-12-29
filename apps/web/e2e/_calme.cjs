@@ -3,7 +3,7 @@
  * déjà répondu : sur une machine chargée, le test lit l'écran d'avant. Ici, `waitForTimeout(ms)` attend ms (et
  * `waitForFunction`, `waitForSelector` leur condition), puis, s'il
  * reste des demandes en cours vers le faux serveur, leur réponse et celles qu'elles entraînent. Sans demande en
- * cours, la pause garde sa durée. Aucune vérification ne change : on lit seulement plus tard.
+ * cours ni tout juste finie, la pause garde sa durée. Aucune vérification ne change : on lit seulement plus tard.
  *
  *  - `page.calme()` : la même attente, sans pause ; à placer entre une action et une lecture immédiate (count, textContent) ;
  *  - `sleep(ms)` : la même pause, hors d'une page ;
@@ -70,7 +70,10 @@ function installe(page, hote) {
   if (page.calme) return;
   equipeLocator(page);
   const enCours = new Set();
-  const fini = (r) => enCours.delete(r);
+  let derniere = 0;
+  const fini = (r) => {
+    if (enCours.delete(r)) derniere = Date.now();
+  };
   page.on('request', (r) => r.url().startsWith(hote) && enCours.add(r));
   page.on('requestfinished', fini);
   page.on('requestfailed', fini);
@@ -90,6 +93,8 @@ function installe(page, hote) {
   page.on('close', () => pages.delete(page));
   page.pause = page.waitForTimeout.bind(page);
   page.occupee = () => enCours.size > 0;
+  /** Écritures à la file : entre deux, rien n'est en cours pendant un instant. Une réponse toute fraîche compte aussi. */
+  page.remue = () => enCours.size > 0 || Date.now() - derniere < SUITE;
   /** Rien en cours pendant SUITE ms : une réponse peut entraîner une autre demande. Bornée, pour un flux sans fin. */
   page.calme = async () => {
     const fin = Date.now() + LIMITE;
@@ -119,14 +124,14 @@ function installe(page, hote) {
   page.brut = brut;
   page.waitForTimeout = async (ms) => {
     await page.pause(ms);
-    if (enCours.size) await page.calme();
+    if (page.remue()) await page.calme();
   };
 }
 
 /** `sleep(ms)` des tests : la même pause, pour toutes les pages ouvertes. */
 async function sleep(ms) {
   await new Promise((r) => setTimeout(r, ms));
-  await Promise.all([...pages].filter((p) => p.occupee()).map((p) => p.calme().catch(() => undefined)));
+  await Promise.all([...pages].filter((p) => p.remue()).map((p) => p.calme().catch(() => undefined)));
 }
 
 /** Vrai dès que `fn` l'est (10 s au plus) : pour un état du serveur écrit plus tard (enregistrement groupé). */

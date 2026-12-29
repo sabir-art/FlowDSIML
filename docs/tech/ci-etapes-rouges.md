@@ -622,3 +622,21 @@ entre 32768 et 60999. Un serveur de test qui écoute sur un port fixe de cette p
 - « Vidéo de 10 min réelles » (`e2e-complet.yml`) : 54400 et 54410 à 54412, sans réserve jusqu'ici. Réservés en première étape.
 
 Règle : un port fixe au-dessus de 32768 se réserve dans la première étape du job, avant toute connexion ; sinon, `listen(0)`.
+
+## « e2e au ralenti (part 2 sur 4) », `html-editor` : « une seule annulation retire le groupe partout », puis aperçu absent (main a46e0ac9e, 29/12)
+
+Deux échecs sans lien entre eux, et aucun défaut de l'éditeur.
+
+**Annulation d'un groupe : cause.** Course du test. Une modification de « toutes les étapes » s'annule en trois écritures à la file. À
+800 ms par réponse, la pause de 1,3 s finissait juste entre la première et la deuxième : aucune demande en cours à cet instant, le test
+lisait donc les étapes 2 et 3 trop tôt. Le journal le confirme : la vérification suivante a attendu la fin de ces écritures.
+
+**Correctif.** Le test attend que les trois étapes soient écrites (`jusqua`). `_calme.cjs` compte aussi une réponse finie depuis moins de
+60 ms : une pause ne peut plus finir entre deux écritures à la file, dans aucun test (`scripts/e2e-calme.test.mjs`). Le vrai risque est
+vérifié en plus : un groupe annulé pendant que sa première écriture est retenue ne laisse rien, sur aucune étape.
+
+**Aperçu : cause.** Banc de test. Le faux serveur relaie les fichiers du lecteur depuis le serveur de dev, qui ferme une connexion après 5 s
+de repos. Une demande partie à cet instant est coupée (`ECONNRESET`, `socket hang up`), le fichier est perdu et le lecteur ne démarre pas.
+Reproduit en rouvrant l'aperçu 5 s après le précédent, comme cette nuit-là.
+
+**Correctif.** La demande coupée est rejouée (`maxRetries`). Aucun délai allongé.
