@@ -220,6 +220,8 @@ export function useDemoEditor(demoId: string) {
   const orderBusy = useRef<Promise<unknown>>(Promise.resolve());
   // Actions en cours d'écriture : pas encore dans l'historique tant que le serveur n'a pas répondu
   const running = useRef(new Set<Promise<unknown>>());
+  /** Leur nombre, pour l'indicateur : « Enregistrement… » jusqu'à la dernière écriture de l'action. */
+  const [writing, setWriting] = useState(0);
   const live = useRef({ steps, hotspots, chapters, forms, questions });
   live.current = { steps, hotspots, chapters, forms, questions };
   const syncHistory = () => setHistory({ undo: undoStack.current.length, redo: redoStack.current.length });
@@ -277,15 +279,15 @@ export function useDemoEditor(demoId: string) {
   // Écrit les modifications en attente avant de quitter la page.
   // Reprise des écritures refusées au retour du réseau.
   // r075 (décision du client), étendue le 29/12 : confirmation du navigateur en quittant l'éditeur tant qu'une écriture
-  // reste à faire, en échec ou en route (une série « toutes les étapes » s'écrit étape par étape). Jamais une fois
-  // tout enregistré
+  // reste à faire, en échec ou en route : une série « toutes les étapes » s'écrit étape par étape, une action de
+  // structure (étape ajoutée, supprimée, déplacée…) en plusieurs requêtes. Jamais une fois tout enregistré
   useEffect(() => {
     // La file est créée une fois et jamais remplacée : la même est libérée au nettoyage
     const queue = saves.current;
     queue.resume();
     const handler = () => void flush();
     const onLeave = (e: BeforeUnloadEvent) => {
-      const unsaved = saves.current.busy();
+      const unsaved = saves.current.busy() || running.current.size > 0;
       void flush();
       if (!unsaved) return;
       e.preventDefault();
@@ -396,7 +398,11 @@ export function useDemoEditor(demoId: string) {
       }
     })();
     running.current.add(p);
-    void p.finally(() => running.current.delete(p));
+    setWriting(running.current.size);
+    void p.finally(() => {
+      running.current.delete(p);
+      setWriting(running.current.size);
+    });
     return p;
   }, []);
 
@@ -1947,7 +1953,8 @@ export function useDemoEditor(demoId: string) {
     variables,
     questions,
     imageUrls,
-    saveState,
+    /** Une action en cours d'écriture compte aussi ; un champ refusé reste signalé, même pendant ce temps. */
+    saveState: writing > 0 && saveState !== 'error' ? ('saving' as const) : saveState,
     /** Erreur à montrer en bandeau : action refusée, ou enregistrement refusé de façon définitive. */
     lastError: lastError ?? saveError,
     /** Enregistrement refusé de façon définitive : le bandeau propose « Réessayer » (`retrySave`). */

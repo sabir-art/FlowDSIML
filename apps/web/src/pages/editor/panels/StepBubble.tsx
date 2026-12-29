@@ -1,9 +1,11 @@
+import { useEffect } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Scan, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { HotspotAction } from '@flowdsiml/manifest';
 import { Select } from '@flowdsiml/ui';
 import { unanchored } from '../bubbleAnchor';
 import { titledByFile } from '../fileTitle';
+import { takeAddedBubble } from '../focusTitle';
 import type { DemoEditor } from '../useDemoEditor';
 import { asAction, asStepOptions, type HotspotRow, type StepRow } from '../types';
 import { VarTextField } from '../vars/VarTextField';
@@ -250,6 +252,8 @@ export function BubbleRows({ editor, index, hotspot, readOnly }: Omit<Props, 'ca
 /** Section « Bulle » en tête du panneau Étape : aperçu, puis Position et Bouton. */
 export function StepBubble(props: Props) {
   const { t } = useTranslation();
+  const hotspotId = props.hotspot.id;
+  useEffect(() => takeAddedBubble(hotspotId), [hotspotId]);
   return (
     <Section title={t('editor.bubble.title')} className="st-bubble-sec">
       <BubblePreview {...props} preview={false} />

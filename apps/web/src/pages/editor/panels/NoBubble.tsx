@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MessageSquarePlus } from 'lucide-react';
+import { focusAddedBubble } from '../focusTitle';
 import type { DemoEditor } from '../useDemoEditor';
 import type { StepRow } from '../types';
 import { mapPoint, type Layout } from '../format/format';
@@ -24,15 +25,6 @@ export function bubblePlace(step: Pick<StepRow, 'element_meta' | 'original'>): {
   return layout ? mapPoint(at, layout) : at;
 }
 
-/** Le champ arrive au rendu suivant, parfois plus tard sur une machine chargée : attendu 2 s au plus. */
-function focusField(id: string, until = Date.now() + 2000) {
-  requestAnimationFrame(() => {
-    const el = document.getElementById(id);
-    if (el) el.focus();
-    else if (Date.now() < until) focusField(id, until);
-  });
-}
-
 /** ED-03 : étape sans bulle. La section « Bulle » reste en tête du panneau, avec l'action qui en ajoute une. */
 export function NoBubble({ editor, step }: { editor: DemoEditor; step: StepRow }) {
   const { t } = useTranslation();
@@ -44,7 +36,7 @@ export function NoBubble({ editor, step }: { editor: DemoEditor; step: StepRow }
     const made = await editor.addHotspot(step.id, at.x, at.y, '');
     setBusy(false);
     // Le bouton laisse la place au champ de la bulle, qui prend le focus
-    if (made) focusField(`bubble-${made.id.slice(0, 8)}-title`);
+    if (made) focusAddedBubble(made.id);
   };
   return (
     <Section title={t('editor.bubble.title')}>

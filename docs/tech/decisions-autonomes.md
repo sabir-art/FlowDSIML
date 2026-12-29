@@ -5489,7 +5489,11 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   navigateur couvre aussi les écritures en attente ou en route. Une modification de « toutes les étapes » s'écrit étape par étape :
   fermer l'onglet au milieu perdait les dernières. Une fois tout enregistré, rien n'est demandé.
 - L'indicateur de l'en-tête suit la même règle : « Enregistrement… » du premier au dernier envoi de la série (`saveQueue.busy()`).
-- Hors de cette règle : les actions de structure (ajouter, supprimer, déplacer), écrites à part et sans indicateur.
+- Ajouter, supprimer ou déplacer une étape suit la même règle (lot suivant, demandé par le chef). Choix fait seul : la règle est posée au
+  point commun à toutes les actions de l'éditeur (`run`), donc elle vaut aussi pour les bulles, les chapitres, les formulaires, les questions
+  du quiz, les images importées et « Annuler ». Un champ refusé reste signalé pendant ces actions.
+- « Ajouter une bulle » : le titre de la bulle prend le focus à son affichage, et non plus après une attente au-dehors. L'indicateur ajoute
+  un rendu ; en développement (StrictMode), le focus posé entre deux affichages se perdait. La version construite n'était pas touchée.
 - Aperçu qui ne répond pas : nouveau texte et bouton « Réessayer » de l'UX. Choix faits seul : « Vos modifications sont enregistrées. »
   manque aussi après un échec d'écriture ; après « Réessayer », le focus passe dans l'aperçu ; l'adresse attendue du lecteur va dans la
   console, pour le support. « Ouvrir dans un onglet » est retiré par l'UX : cet onglet ne recevait jamais la démo.
