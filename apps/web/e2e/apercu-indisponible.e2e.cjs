@@ -1,7 +1,7 @@
 /**
  * Aperçu de l'éditeur quand le lecteur ne répond pas (spec UX du 29/12).
  *  - message sans terme technique ; « Vos modifications sont enregistrées. » seulement si rien n'est en cours d'écriture ;
- *  - « Réessayer » recharge l'aperçu, et lui seul.
+ *  - « Réessayer », seul bouton, recharge l'aperçu, et lui seul ; seul le triangle a la couleur d'alerte.
  * Données fictives. Usage : [THEME=dark] [SHOTS_DIR=…] node e2e/apercu-indisponible.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -74,6 +74,19 @@ const ENREGISTRE = 'Vos modifications sont enregistrées.';
       `${width} px, rien en cours : « Vos modifications sont enregistrées. » (${await texte()})`,
     );
     ok(!/VITE_|player/i.test(await d.innerText()), `${width} px : aucun terme technique`);
+    ok(
+      (await alerte.locator('button, a').allInnerTexts()).map((x) => x.trim()).join(' | ') === 'Réessayer',
+      `${width} px : « Réessayer » est le seul bouton`,
+    );
+    const couleurs = await alerte.evaluate((el) => {
+      const c = (x) => getComputedStyle(x).color;
+      const b = el.querySelector('button');
+      return { triangle: c(el.querySelector(':scope > svg')), icone: c(b.querySelector('svg')), texte: c(b) };
+    });
+    ok(
+      couleurs.icone === couleurs.texte && couleurs.triangle !== couleurs.icone,
+      `${width} px : seul le triangle a la couleur d’alerte (${JSON.stringify(couleurs)})`,
+    );
     const boite = await alerte.evaluate(
       (el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight,
     );

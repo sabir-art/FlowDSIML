@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ExternalLink, Monitor, RotateCw, Smartphone, X } from 'lucide-react';
+import { AlertTriangle, Monitor, RotateCw, Smartphone, X } from 'lucide-react';
 import type { Manifest } from '@flowdsiml/manifest';
 import { Button } from '@flowdsiml/ui';
 import { Sk } from '../../components/Skeleton';
@@ -152,10 +152,6 @@ export function PreviewDialog({
             <Button icon={<RotateCw size={16} />} onClick={() => setAttempt((n) => n + 1)}>
               {t('loading.retry')}
             </Button>
-            <a className="fd-btn" href={`${PLAYER_URL}/#/preview`} target="_blank" rel="noreferrer">
-              <ExternalLink size={16} aria-hidden="true" />
-              {t('editor.previewOpenTab')}
-            </a>
           </div>
         )}
         {manifest && (

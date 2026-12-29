@@ -5492,4 +5492,4 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - Hors de cette règle : les actions de structure (ajouter, supprimer, déplacer), écrites à part et sans indicateur.
 - Aperçu qui ne répond pas : nouveau texte et bouton « Réessayer » de l'UX. Choix faits seul : « Vos modifications sont enregistrées. »
   manque aussi après un échec d'écriture ; après « Réessayer », le focus passe dans l'aperçu ; l'adresse attendue du lecteur va dans la
-  console, pour le support ; « Ouvrir dans un onglet » est gardé.
+  console, pour le support. « Ouvrir dans un onglet » est retiré par l'UX : cet onglet ne recevait jamais la démo.

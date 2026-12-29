@@ -775,7 +775,6 @@
     "mobile": "Mobile",
     "previewTimeout": "L’aperçu ne s’affiche pas. Vérifiez votre connexion, puis réessayez.",
     "previewTimeoutSaved": "Vos modifications sont enregistrées.",
-    "previewOpenTab": "Ouvrir dans un onglet",
     "addStep": "Ajouter une étape",
     "badgeHotspots_one": "{{count}} hotspot",
     "badgeHotspots_other": "{{count}} hotspots",
