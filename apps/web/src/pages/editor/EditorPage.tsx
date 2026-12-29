@@ -1800,6 +1800,7 @@ export function EditorPage() {
           variables={editor.variables}
           startStep={previewStart}
           note={previewNote}
+          allSaved={editor.saveState === 'saved' || editor.saveState === 'idle'}
           onClose={() => {
             setPreviewManifest(null);
             setPreviewStart(undefined);

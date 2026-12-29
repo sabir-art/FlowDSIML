@@ -267,4 +267,33 @@ describe('file d’écriture de l’éditeur', () => {
       q.dispose();
     });
   });
+
+  it('busy() : vrai du premier patch à la dernière réponse d’une série, faux ensuite', async () => {
+    const reponses: Array<() => void> = [];
+    const states: string[] = [];
+    const q = createSaveQueue({
+      write: () => new Promise<void>((r) => reponses.push(r)),
+      onState: (s) => states.push(s),
+    });
+    expect(q.busy()).toBe(false);
+    for (const id of ['a', 'b', 'c']) q.add('steps', id, { title: 'v' });
+    expect(q.busy()).toBe(true);
+    const fin = q.flush();
+    for (let i = 0; i < 3; i++) {
+      await vi.waitFor(() => expect(reponses).toHaveLength(i + 1));
+      expect(q.busy()).toBe(true);
+      expect(states).toEqual(['saving']);
+      reponses[i]!();
+    }
+    await fin;
+    expect(q.busy()).toBe(false);
+    expect(states).toEqual(['saving', 'saved']);
+  });
+
+  it('busy() : reste vrai après un refus, l’écriture attend son nouvel essai', async () => {
+    const q = createSaveQueue({ write: () => Promise.reject(new Error('500')), retryDelays: [] });
+    q.add('steps', 'a', { title: 'v' });
+    await q.flush();
+    expect(q.busy()).toBe(true);
+  });
 });

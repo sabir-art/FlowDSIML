@@ -259,6 +259,9 @@ jobs:
       - name: "Aperçu : mêmes valeurs de variables que l'éditeur (ED-04)"
         if: ${{ !cancelled() && matrix.shard == 9 }}
         run: cd apps/web && node e2e/apercu-valeurs.e2e.cjs && THEME=dark node e2e/apercu-valeurs.e2e.cjs
+      - name: 'Aperçu qui ne répond pas : message, « Réessayer »'
+        if: ${{ !cancelled() && matrix.shard == 9 }}
+        run: cd apps/web && node e2e/apercu-indisponible.e2e.cjs && THEME=dark node e2e/apercu-indisponible.e2e.cjs
       - name: 'Versions publiées : liste, brouillon modifié, aperçu en lecture seule (VE-01)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/versions-publiees.e2e.cjs && THEME=dark node e2e/versions-publiees.e2e.cjs
@@ -655,6 +658,9 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/enregistrement-reprise.e2e.cjs | tee /tmp/e2e-reprise.log
           ! grep '^NOT OK' /tmp/e2e-reprise.log
+      - name: 'Éditeur : série « toutes les étapes », indicateur et confirmation en quittant (r075 étendue)'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/enregistrement-serie.e2e.cjs
       - name: 'Éditeur : bandeau d’erreur à l’échec définitif seulement, Réessayer (horloge simulée)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: |

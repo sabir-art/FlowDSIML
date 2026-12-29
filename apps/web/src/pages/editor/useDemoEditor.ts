@@ -276,17 +276,16 @@ export function useDemoEditor(demoId: string) {
 
   // Écrit les modifications en attente avant de quitter la page.
   // Reprise des écritures refusées au retour du réseau.
-  // r075 (décision du client) : confirmation du navigateur en quittant l'éditeur, SEULEMENT quand une écriture a
-  // échoué et attend son nouvel essai (« Non enregistré · nouvel essai automatique ») ; jamais en temps normal
-  const saveStateRef = useRef(saveState);
-  saveStateRef.current = saveState;
+  // r075 (décision du client), étendue le 29/12 : confirmation du navigateur en quittant l'éditeur tant qu'une écriture
+  // reste à faire, en échec ou en route (une série « toutes les étapes » s'écrit étape par étape). Jamais une fois
+  // tout enregistré
   useEffect(() => {
     // La file est créée une fois et jamais remplacée : la même est libérée au nettoyage
     const queue = saves.current;
     queue.resume();
     const handler = () => void flush();
     const onLeave = (e: BeforeUnloadEvent) => {
-      const unsaved = saveStateRef.current === 'error' && saves.current.pending().length > 0;
+      const unsaved = saves.current.busy();
       void flush();
       if (!unsaved) return;
       e.preventDefault();

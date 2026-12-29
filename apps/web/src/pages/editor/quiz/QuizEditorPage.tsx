@@ -215,6 +215,7 @@ export function QuizEditorPage() {
         manifest={previewManifest}
         variables={editor.variables}
         startQuiz
+        allSaved={editor.saveState === 'saved' || editor.saveState === 'idle'}
         onClose={() => setPreviewManifest(null)}
       />
     </main>
