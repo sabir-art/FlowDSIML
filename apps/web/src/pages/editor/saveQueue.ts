@@ -29,6 +29,8 @@ export interface SaveQueue<T extends string = string> {
   flush(): Promise<boolean>;
   /** Écritures en attente (copie), pour les tests et le diagnostic. */
   pending(): Pending<T>[];
+  /** Reste-t-il une écriture, en attente ou en route ? Vrai du premier patch ajouté à la dernière réponse d'une série. */
+  busy(): boolean;
   /** Page quittée : arrête la minuterie de nouvel essai, et n'en relance plus (le dernier flush reste permis). */
   dispose(): void;
   /** Page (re)montée : réarme la minuterie après un `dispose()` (StrictMode démonte puis remonte). */
@@ -65,6 +67,8 @@ export function createSaveQueue<T extends string>(opts: {
   const file = new Map<string, Pending<T>>();
   let running: Promise<boolean> = Promise.resolve(true);
   const delays = opts.retryDelays ?? RETRY_DELAYS_MS;
+  /** Écritures sorties de la file, dont la réponse n'est pas encore là. */
+  let sending = 0;
   let failures = 0;
   let retry: ReturnType<typeof setTimeout> | undefined;
   let disposed = false;
@@ -77,12 +81,15 @@ export function createSaveQueue<T extends string>(opts: {
     const items = [...file.values()];
     file.clear();
     if (!items.length) return true;
+    sending = items.length;
     opts.onState?.('saving');
     for (let i = 0; i < items.length; i++) {
       try {
         await opts.write(items[i]!);
+        sending--;
       } catch (e) {
         requeue(file, items.slice(i));
+        sending = 0;
         failures++;
         opts.onError?.(e, failures);
         opts.onState?.('error');
@@ -115,6 +122,7 @@ export function createSaveQueue<T extends string>(opts: {
       return running;
     },
     pending: () => [...file.values()].map((p) => ({ ...p, patch: { ...p.patch } })),
+    busy: () => file.size > 0 || sending > 0,
     dispose() {
       disposed = true;
       stopRetry();

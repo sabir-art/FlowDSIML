@@ -5482,3 +5482,14 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   `sizes`, `data-*`, `style`, `<source>` d'un `<picture>`) ; (3) « une seule image intégrée » compte les vraies
   images. Pour (2), `markMissing` retire aussi `srcset`, `sizes` et les attributs `data-*` porteurs d'une adresse
   (ils restaient dans la copie avant ce lot) ; cas ajouté à la page du faux serveur (`r-partout`).
+
+## Quitter l'éditeur pendant un enregistrement : extension de r075 (29/12)
+
+- r075 ne demandait confirmation qu'après une écriture en échec. Spec de l'UX, transmise par le chef : la confirmation native du
+  navigateur couvre aussi les écritures en attente ou en route. Une modification de « toutes les étapes » s'écrit étape par étape :
+  fermer l'onglet au milieu perdait les dernières. Une fois tout enregistré, rien n'est demandé.
+- L'indicateur de l'en-tête suit la même règle : « Enregistrement… » du premier au dernier envoi de la série (`saveQueue.busy()`).
+- Hors de cette règle : les actions de structure (ajouter, supprimer, déplacer), écrites à part et sans indicateur.
+- Aperçu qui ne répond pas : nouveau texte et bouton « Réessayer » de l'UX. Choix faits seul : « Vos modifications sont enregistrées. »
+  manque aussi après un échec d'écriture ; après « Réessayer », le focus passe dans l'aperçu ; l'adresse attendue du lecteur va dans la
+  console, pour le support. « Ouvrir dans un onglet » est retiré par l'UX : cet onglet ne recevait jamais la démo.
