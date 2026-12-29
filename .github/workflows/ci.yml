@@ -661,6 +661,9 @@ jobs:
       - name: 'Éditeur : série « toutes les étapes », indicateur et confirmation en quittant (r075 étendue)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/enregistrement-serie.e2e.cjs
+      - name: 'Éditeur : étape ajoutée, déplacée, supprimée : indicateur et confirmation en quittant (r075 étendue)'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/enregistrement-structure.e2e.cjs
       - name: 'Éditeur : bandeau d’erreur à l’échec définitif seulement, Réessayer (horloge simulée)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: |

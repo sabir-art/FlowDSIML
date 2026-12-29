@@ -45,3 +45,25 @@ export function backToHotspot(e: React.KeyboardEvent, hotspotId: string) {
   e.stopPropagation();
   spot.focus();
 }
+
+/**
+ * « Ajouter une bulle » (panneau Étape) : le titre de la nouvelle bulle prend le focus à son affichage. C'est le champ qui le prend, et
+ * non une attente au-dehors : en développement, React affiche un composant deux fois de suite, et le focus posé entre les deux était
+ * perdu.
+ */
+let added: string | null = null;
+const titleOf = (hotspotId: string) => document.getElementById(`bubble-${hotspotId.slice(0, 8)}-title`);
+
+/** Demande faite dès que la bulle est créée ; abandonnée si son champ n'est pas affiché dans les 2 s. */
+export function focusAddedBubble(hotspotId: string) {
+  added = hotspotId;
+  // Champ déjà là : son affichage est passé
+  titleOf(hotspotId)?.focus();
+  setTimeout(() => added === hotspotId && (added = null), 2000);
+}
+/** À l'affichage de la section « Bulle ». La demande sert une fois (le second affichage suit dans la même tâche). */
+export function takeAddedBubble(hotspotId: string) {
+  if (added !== hotspotId) return;
+  titleOf(hotspotId)?.focus();
+  setTimeout(() => added === hotspotId && (added = null), 0);
+}
