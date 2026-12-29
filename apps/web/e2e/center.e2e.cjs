@@ -162,7 +162,7 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
         (sombre === 'dark') === (theme === 'dark') &&
           lignes[0]?.replace(/\s/g, ' ') === '1 module sur 4 validé · quiz' &&
           lignes[1]?.replace(/\s/g, ' ') === '2 modules sur 2 validés · sans quiz' &&
-          / · (\d+ )?quiz$/.test(lignes[2] ?? '') &&
+          / · (\d+\u00a0)?quiz$/.test(lignes[2] ?? '') &&
           !/sur/.test(lignes[2]),
         `ligne d’une carte, ${width} px, ${theme} : progression puis quiz (${lignes.join(' | ')})`,
       );
@@ -170,6 +170,31 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
         await p.screenshot({ path: `${process.env.SHOTS_DIR}/ligne-${width}-${theme}.png` });
       await p.close();
     }
+
+  // « sans quiz » et « 3 quiz » ne se coupent jamais en fin de ligne, même quand la ligne passe sur deux
+  for (const width of [390, 360]) {
+    const { p } = await center('?l=jeton-alex-0001', {}, null, { width, height: 844 });
+    const vus = await p.locator('.fc .meta').evaluateAll((els) =>
+      els.map((el) => {
+        const noeud = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode();
+        const mots = /(sans|\d+)\u00a0quiz$/.exec(noeud.data);
+        if (!mots) return null;
+        const zone = document.createRange();
+        zone.setStart(noeud, mots.index);
+        zone.setEnd(noeud, noeud.data.length);
+        const hauts = [...zone.getClientRects()].map((r) => Math.round(r.top));
+        return { mots: mots[0], lignes: new Set(hauts).size };
+      }),
+    );
+    const lus = vus.filter(Boolean);
+    ok(
+      lus.some((x) => x.mots === 'sans\u00a0quiz') &&
+        lus.some((x) => x.mots === '3\u00a0quiz') &&
+        lus.every((x) => x.lignes === 1),
+      `${width} px : « sans quiz » et « 3 quiz » sur une seule ligne (${JSON.stringify(lus)})`,
+    );
+    await p.close();
+  }
 
   // MOB-01 recette 1 et 2 (390 × 844) : titre sur 2 lignes, filtres sur une ligne, 2 cartes avant 1 200 px
   {
