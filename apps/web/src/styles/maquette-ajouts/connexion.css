@@ -20,6 +20,20 @@
 .mk .oauth {
   margin-top: 32px;
 }
+/* Revue du 31/12. L1-01 : formulaire sans boutons Google au-dessus, même écart sous le sous-titre */
+.mk .auth-fields {
+  margin-top: var(--fd-space-6);
+}
+/* L1-02 : retour en haut du formulaire, texte aligné sur la colonne */
+.mk .auth-back {
+  align-self: flex-start;
+  margin: 0 0 var(--fd-space-4) calc(-1 * var(--fd-space-2));
+  color: var(--fd-color-text-muted);
+}
+.mk .auth-back:hover {
+  color: var(--fd-color-text);
+  text-decoration: none;
+}
 .mk .auth-submit {
   margin-top: 24px;
 }
