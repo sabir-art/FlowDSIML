@@ -5502,6 +5502,8 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 
 - L1-03 et L1-05 : l'anneau et les titres équilibrés ne valent que dans `.auth-form` (`maquette-ajouts/divers.css`, la feuille que la carte
   des familles donne à cette classe). `maquette.css` est généré et n'est pas touché : les autres pages gardent l'ancien focus de lien.
+- L1-03 change la règle FIELD-01 §11.4 (« lien : aucun cadre ») sur les pages de connexion. `champs-focus` y exige maintenant l'anneau de
+  2 px ; ailleurs, il refuse toujours un cadre sur un lien. La spec comp-01 §11.4 est à amender par l'UX.
 - L1-06 : le lien de l'invitation portait `auth-alt inv-back`, pas `auth-foot`. Corrigé dans `invite.css`, pour tous les cas de
   l'invitation. `auth-foot` ne servait plus et a été retiré.
 - Mot de passe oublié : une adresse vide ou mal écrite est maintenant refusée dans la page, avec le message de Connexion. Avant, la

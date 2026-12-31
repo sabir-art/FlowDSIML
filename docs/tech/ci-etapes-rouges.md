@@ -521,6 +521,7 @@ Rouges sans changement de code (même commit vert à la relance), par cause :
 | Défaut du produit : « refaire » tapé pendant qu'une annulation s'écrit était perdu | `annuler-etapes` | `useDemoEditor.ts` : une touche à la fois, la suivante trouve les piles à jour |
 | Défaut du produit : menu « Actions de la page » refait pendant qu'il est ouvert, entrées sans leur rôle | `prise-en-main` (main, 26/12) | `packages/ui/src/navigation.tsx` : entrées remises en état à chaque changement |
 | Réponse du lecteur local rendue après la fermeture de la page (« Fetch response has been disposed ») | `contraste-sombre` (main, 26/12) | `fake-supabase.cjs` : réponse attendue dans le `try` |
+| Couleur mesurée pendant sa transition : le bouton « Nouvelle variable » devenait actif entre la fin d'attente et la mesure | `contraste-sombre` (en local, machine chargée, 31/12) | attente et mesure dans le même appel |
 | Pause fixe avant de lire un écran chargé plus tard | `center`, `a11y-clavier` (en local, machine chargée) | attendre la demande au serveur, ou l'élément |
 | Ordre d'arrivée, données pas encore chargées        | `assistant-fichiers-envoi`, `integrations`, `parametres-entete` | corrigés un par un le 25/12                                        |
 
