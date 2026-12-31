@@ -150,11 +150,37 @@ async function jouer(mode, refus) {
       (await envoi()).off && (await envoi()).raison,
       `${nom} : « Envoyer » est inactif tant que l’étape trop lourde est là (raison en aria-describedby)`,
     );
+  else if (refus.retirer && mode !== 'html')
+    // X3-01 : limite d'étapes, un nouvel essai échouerait pareil : inactif tant qu'aucune étape n'est retirée
+    ok(
+      (await envoi()).off && (await envoi()).raison,
+      `${nom} : « Envoyer » est inactif tant qu’aucune étape n’est retirée (raison en aria-describedby)`,
+    );
   else
     ok(
       await until(async () => !(await envoi()).off, 5000),
       `${nom} : le bouton d’envoi redevient disponible`,
     );
+  if (refus.retirer && mode !== 'html') {
+    await review
+      .getByRole('button', { name: 'Retirer des étapes' })
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
+    const focus = await review.evaluate(() => ({
+      nom: document.activeElement?.getAttribute('aria-label') ?? '',
+      liste: !!document.activeElement?.closest('#caps-list'),
+    }));
+    ok(
+      focus.liste && focus.nom === 'Retirer la capture 1',
+      `${nom} : « Retirer des étapes » mène à la liste des captures — focus : « ${focus.nom} »`,
+    );
+    await review.keyboard.press('Enter');
+    await review.waitForTimeout(500);
+    ok(
+      (await alerte()) === '' && !(await envoi()).off,
+      `${nom} : une étape retirée, le bandeau disparaît et « Envoyer » redevient disponible`,
+    );
+  }
 
   const reco = await review.getByRole('button', { name: 'Se reconnecter' }).isVisible();
   ok(

@@ -118,7 +118,7 @@ require('./build-app-url.cjs')();
   const chipNames = await page
     .locator('[data-fd-ui] .chips')
     .evaluate((c) => [c.getAttribute('aria-label'), c.title].join(' | '));
-  // Dernière étape à capturer prise : une carte le dit une fois, avec « Terminer » et « Continuer »
+  // Dernière étape à capturer prise : une carte le dit une fois, avec « Continuer »
   const cardOf = () =>
     page.evaluate(() => {
       const r = [...document.querySelectorAll('[data-fd-ui]')]
@@ -130,6 +130,9 @@ require('./build-app-url.cjs')();
         title: c.querySelector('b').textContent.trim(),
         sub: c.querySelector('small').textContent.trim(),
         buttons: [...c.querySelectorAll('button')].filter((b) => !b.hidden).map((b) => b.textContent.trim()),
+        terminer: [...r.querySelectorAll('button')].filter(
+          (b) => b.getClientRects().length > 0 && b.textContent.trim() === 'Terminer',
+        ).length,
         primary: c.querySelector('button.pri')?.textContent.trim() ?? null,
         // Recette UX du lot 12 : une réussite porte circle-check en couleur de succès
         okIcon: !!c.querySelector('.th.ok svg.lucide-circle-check'),
@@ -150,7 +153,8 @@ require('./build-app-url.cjs')();
   // Un raté ne part pas seul ; cette carte non plus : encore là après 3 s, « Continuer » la ferme
   await page.waitForTimeout(3000);
   const doneStill = await cardOf();
-  await page.locator('[data-fd-ui] .card button.second').click();
+  // X3-03 : « Continuer » est maintenant le seul bouton de la carte
+  await page.locator('[data-fd-ui] .card button:visible').click();
   await page.waitForTimeout(300);
   const doneClosed = await cardOf();
   // Un clic de plus : une étape ajoutée à la fin, et la carte ne revient pas
@@ -214,7 +218,9 @@ require('./build-app-url.cjs')();
   ok(
     done?.title === 'Toutes les étapes sont capturées' &&
       done.sub === 'Les clics suivants ajouteront des étapes à la fin.' &&
-      done.buttons.join('|') === 'Terminer|Continuer' &&
+      // Revue du 31/12 (X3-03) : la carte ne répète plus « Terminer », seul bouton principal de la barre
+      done.buttons.join('|') === 'Continuer' &&
+      done.terminer === 1 &&
       // CB-03 : aucun bouton plein dans la carte, le seul « Terminer » plein est celui de la barre
       done.primary === null &&
       done.okIcon &&
@@ -222,7 +228,7 @@ require('./build-app-url.cjs')();
       done.whole &&
       done.clear &&
       chipAfter,
-    `dernière étape capturée : carte « Toutes les étapes sont capturées », « Terminer » (principal) et « Continuer », puce retirée (${JSON.stringify(done)})`,
+    `dernière étape capturée : carte « Toutes les étapes sont capturées », un seul bouton « Continuer », un seul « Terminer » (celui de la barre), puce retirée (${JSON.stringify(done)})`,
   );
   ok(
     doneStill?.title === 'Toutes les étapes sont capturées' && doneClosed === null,

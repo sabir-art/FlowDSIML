@@ -143,8 +143,10 @@ export const fr = {
   sendReconnect: 'Se reconnecter',
   sendReconnected: 'Vous êtes reconnecté.',
   sendResume: 'Reprendre l’envoi',
+  // Revue du 31/12 (X3-01) : le refus dit quoi faire, et un bouton mène à la liste des captures
   sendPlanSteps:
-    'Limite d’étapes par démo atteinte. Les étapes qui ne sont pas parties restent dans ce navigateur.',
+    'Limite d’étapes par démo atteinte. Retirez des étapes, puis renvoyez\u00a0: celles qui ne sont pas parties restent dans ce navigateur.',
+  sendRemoveSteps: 'Retirer des étapes',
   // D5 : l'étape trop lourde est nommée, avec son poids quand il est connu
   sendTooBigStep:
     'L’étape {n} est trop lourde pour être envoyée{size}. Retirez-la, puis renvoyez : les autres étapes restent dans ce navigateur.',

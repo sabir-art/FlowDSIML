@@ -350,6 +350,12 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
         'Pour le débloquer : ouvrez les réglages, mettez Micro sur « Autoriser », puis revenez ici. La vidéo démarre dès que le micro est autorisé.' &&
       b3.join('|') === 'Ouvrir les réglages de Chrome|Réessayer|Continuer sans le micro' &&
       (await perm3.locator('#devs .st.is-ko').count()) === 1 &&
+      // Revue du 31/12 (X3-04) : l'explication est sous son titre, pas dans une colonne à côté
+      (await perm3.evaluate(
+        () =>
+          document.getElementById('alert-how').getBoundingClientRect().top >=
+          document.getElementById('alert-t').getBoundingClientRect().bottom - 1,
+      )) &&
       (await perm3.evaluate(() => document.activeElement?.id)) === 'h1',
     `« Débloquer » de la barre : page « Le micro est bloqué », comment faire, puis ${b3.join(', ')}`,
   );

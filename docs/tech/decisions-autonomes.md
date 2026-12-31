@@ -5524,3 +5524,17 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - Contrôles : X2-01 `video-revue`, X2-02 `html-image-lente` (page sans script) et `lib/plural.test.ts`, X2-03
   `verif-une-capture`, X2-04 `html-vivant-masque` (il observe déjà la case pendant le calcul), X2-05
   `francaisSeul.test.ts` et `video-revue`. Attendus de tests existants mis à jour d'après la spec.
+
+### Revue de l'interface de l'extension, lot X3 : barre, autorisations, échecs (31/12)
+
+- X3-01 : refus « limite d'étapes » sans rien d'envoyé, en captures d'écran : nouveau texte, bouton « Retirer des
+  étapes » (mène à la liste des captures, focus sur le premier « Retirer »), envoi inactif tant qu'aucune étape n'est
+  retirée. Avec une seule capture, rien n'est bloqué (elle ne se retire pas). Pour une page interactive, le texte
+  change mais pas le bouton : l'écran n'a pas de liste de captures à retirer.
+  Garde du serveur vérifiée par lecture : le déclencheur `enforce_step_limit` (avant insertion dans `steps`) lève
+  `PLAN_LIMIT:steps_per_demo` ; l'interface n'est pas la seule garde. Aucun test pgTAP ne nomme cette limite
+  (signalé au chef, hors périmètre).
+- X3-02 : contour de la vignette par une variable de la barre (`--fdb-thumb-edge`), claire et sombre.
+- X3-03 : la carte de réussite n'a plus que « Continuer », qui la ferme.
+- Contrôles : X3-01 `envoi-refus` et `errorText.test.ts`, X3-02 `cadre`, X3-03 `guided`, X3-04 banc
+  `micro-autorisation` (le test `permissions` ne passe pas par l'état « micro bloqué »).
