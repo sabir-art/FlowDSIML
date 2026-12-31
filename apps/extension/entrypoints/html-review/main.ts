@@ -69,6 +69,7 @@ import { rs } from '@/lib/reviewStrings';
 import { supabase } from '@/lib/supabase';
 import { fmt, plural, vs } from '@/lib/verifyStrings';
 import { followAppearance } from '@/lib/appearance';
+import { isOne } from '@/lib/plural';
 
 // L64 §4 : apparence choisie dans les réglages (Système, Clair, Sombre)
 followAppearance();
@@ -457,7 +458,7 @@ function piiRows(): Row[] {
       status: every
         ? s.columnKept
         : keptN
-          ? fmt(keptN === 1 ? s.columnPart_one : s.columnPart_other, { k: nb(keptN), n })
+          ? fmt(isOne(keptN) ? s.columnPart_one : s.columnPart_other, { k: nb(keptN), n })
           : s.columnReplaced,
       tone: keptN ? 'kept' : 'plain',
       why: s.columnWhy,
@@ -468,7 +469,7 @@ function piiRows(): Row[] {
       sub: {
         see: fmt(s.columnSee, { n }),
         hide: fmt(s.columnHide, { n }),
-        found: (k) => fmt(k === 1 ? s.columnFound_one : s.columnFound_other, { k: nb(k), n }),
+        found: (k) => fmt(isOne(k) ? s.columnFound_one : s.columnFound_other, { k: nb(k), n }),
         rows: keys.map((k) => itemRow(byKey.get(k)!.p, byKey.get(k)!.it)),
       },
     });
@@ -748,7 +749,7 @@ function renderGroup(v: GroupView) {
               h(
                 'span',
                 { class: 'mu', id: 'pii-data' },
-                fmt(inData === 1 ? s.live.dataLoaded_one : s.live.dataLoaded_other, { n: nb(inData) }),
+                fmt(isOne(inData) ? s.live.dataLoaded_one : s.live.dataLoaded_other, { n: nb(inData) }),
               ),
             ]
           : []),
@@ -884,16 +885,16 @@ function renderLiveSummary() {
         { class: 'xs-n' },
         h('b', {}, nb(n)),
         '\u00a0',
-        h('span', { class: 'xs-l' }, n === 1 ? one : other),
+        h('span', { class: 'xs-l' }, isOne(n) ? one : other),
       ),
-      h('dd', { class: 'xs-d' }, n === 1 ? dOne : dOther),
+      h('dd', { class: 'xs-d' }, isOne(n) ? dOne : dOther),
     );
   // Version vivante gardée pour une partie des pages seulement, ou pour aucune : la ligne le dit
   const partD =
     !liveKept?.pages || !liveKept.scripts
       ? L.tileScriptsNoneD
-      : fmt(liveKept.pages === 1 ? L.tileScriptsPartD_one : L.tileScriptsPartD_other, {
-          kept: liveKept.scripts === 1 ? L.tileScriptsKept_one : L.tileScriptsKept_other,
+      : fmt(isOne(liveKept.pages) ? L.tileScriptsPartD_one : L.tileScriptsPartD_other, {
+          kept: isOne(liveKept.scripts) ? L.tileScriptsKept_one : L.tileScriptsKept_other,
           k: liveKept.pages,
           n: liveKept.total,
         });
@@ -907,6 +908,8 @@ function renderLiveSummary() {
     scriptsTile = usual(liveScriptsCount());
     scriptsTile.classList.add('xs--wait');
     scriptsTile.setAttribute('aria-hidden', 'true');
+    // Revue du 31/12 (X2-04) : deux barres de chargement à la place du texte caché, pas une case blanche
+    scriptsTile.append(h('span', { class: 'xs-skel' }, h('i', {}), h('i', {})));
   } else if (!liveKept.pages || !liveKept.scripts || liveKept.pages < liveKept.total)
     scriptsTile = tile(liveKept.scripts, L.tileScripts_one, L.tileScripts_other, partD, partD);
   else scriptsTile = usual(liveKept.scripts);
@@ -1030,7 +1033,7 @@ function renderTechNote() {
   note.hidden = !parts.length;
   if (!parts.length) return;
   const what = parts.length === 2 ? fmt(s.techAnd, { a: parts[0]!, b: parts[1]! }) : parts[0]!;
-  note.textContent = fmt(links + frames === 1 ? s.techOff_one : s.techOff_other, { what });
+  note.textContent = fmt(isOne(links + frames) ? s.techOff_one : s.techOff_other, { what });
 }
 
 /**
@@ -1446,7 +1449,6 @@ function toSend(): SendPage[] {
 
 async function main() {
   document.title = s.title;
-  $('top-title').textContent = s.title;
   $('h1').textContent = s.title;
   $('intro').textContent = s.intro;
   $('vt-label').textContent = s.name;
@@ -1590,7 +1592,6 @@ async function main() {
     // s'affiche que si la démo visée en est un
     const heading = toSandbox ? s.titlePages : s.titleSteps;
     document.title = heading;
-    $('top-title').textContent = heading;
     $('h1').textContent = heading;
     // Recette UX : pour un ajout, la ligne de destination reste seule (plus de libellé « Type ») et porte
     // l'icône du type de la démo d'arrivée
@@ -1617,7 +1618,7 @@ async function main() {
       const n = toSend().length;
       const one = toSandbox && !add ? s.addPages_one : strings.addSend_one;
       const other = toSandbox && !add ? s.addPages_other : strings.addSend_other;
-      send.textContent = (n === 1 ? one : other).replace('{{count}}', String(n));
+      send.textContent = (isOne(n) ? one : other).replace('{{count}}', String(n));
     };
     label();
     // Une page retirée ou gardée change le nombre d'étapes ou de pages ajoutées

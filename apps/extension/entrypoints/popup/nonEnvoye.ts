@@ -1,6 +1,7 @@
 import { browser } from 'wxt/browser';
 import { strings } from '@/lib/i18n';
 import type { OtherUnsent, Unsent } from '@/lib/unsent';
+import { isOne } from '@/lib/plural';
 
 /**
  * Carte « Une capture n'a pas été envoyée » de l'accueil du popup (défaut 2 de docs/tech/
@@ -88,14 +89,14 @@ export function createUnsentCard(opts: {
     $('unsent-l1').textContent = stopped
       ? [demo, space].filter(Boolean).join(' · ')
       : fill(
-          video ? strings.unsentVideo : u.count === 1 ? strings.unsentSteps_one : strings.unsentSteps_other,
+          video ? strings.unsentVideo : isOne(u.count) ? strings.unsentSteps_one : strings.unsentSteps_other,
           {
             n: u.count,
             demo,
           },
         );
     $('unsent-l2').textContent = stopped
-      ? fill(u.sent === 1 ? strings.unsentAlready_one : strings.unsentAlready_other, { done: u.sent })
+      ? fill(isOne(u.sent) ? strings.unsentAlready_one : strings.unsentAlready_other, { done: u.sent })
       : [when, space].filter(Boolean).join(' · ');
     $('unsent-l2').hidden = !$('unsent-l2').textContent;
     $('unsent-hint').textContent = stopped ? strings.unsentHintRest : strings.unsentHint;
@@ -104,11 +105,11 @@ export function createUnsentCard(opts: {
     $('unsent-lost').textContent = video
       ? strings.unsentLostVideo
       : stopped
-        ? `${fill(left === 1 ? strings.unsentLostRest_one : strings.unsentLostRest_other, { n: left })} ${fill(
-            u.sent === 1 ? strings.unsentKept_one : strings.unsentKept_other,
+        ? `${fill(isOne(left) ? strings.unsentLostRest_one : strings.unsentLostRest_other, { n: left })} ${fill(
+            isOne(u.sent) ? strings.unsentKept_one : strings.unsentKept_other,
             { done: u.sent },
           )}`
-        : fill(u.count === 1 ? strings.unsentLost_one : strings.unsentLost_other, { n: u.count });
+        : fill(isOne(u.count) ? strings.unsentLost_one : strings.unsentLost_other, { n: u.count });
     // À l'ouverture : focus sur le bouton principal (le titre est lu par aria-labelledby)
     if (!was) $('unsent-resume').focus();
     keepFocus();

@@ -11,6 +11,7 @@ import { syncAi } from './reglagesCapture';
 import { loadDest, loadFills, syncDest } from './destination';
 import { view } from './vues';
 import { toggleMenu } from './menuPlus';
+import { isOne } from '@/lib/plural';
 
 /** Espaces de la personne : celui de la capture (liste ou nom seul) et la liste du menu ⋯. */
 
@@ -94,7 +95,7 @@ export function renderSpaces() {
       const two = document.createElement('span');
       two.className = 'two';
       const meta = ok
-        ? (w.members === 1 ? strings.wsMembers_one : strings.wsMembers_other)
+        ? (isOne(w.members) ? strings.wsMembers_one : strings.wsMembers_other)
             .replace('{{n}}', String(Math.max(1, w.members)))
             .replace('{{role}}', roleName(w.role))
         : strings.wsViewer;

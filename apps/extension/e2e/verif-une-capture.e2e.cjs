@@ -113,6 +113,17 @@ async function verifier(clics) {
         titre: vu(document.getElementById('stage-title'))
           ? texte(document.getElementById('stage-title'))
           : '',
+        // Revue du 31/12 (X2-03) : pas de double espace, et le même écart de chaque côté du point médian
+        titreBrut: document.getElementById('stage-title').textContent,
+        ecarts: (() => {
+          const b = (q) => document.querySelector(`#stage-title ${q}`)?.getBoundingClientRect();
+          const [n, s, c] = [
+            b('.rv-stage-title__name'),
+            b('.rv-stage-title__sep'),
+            b('.rv-stage-title__count'),
+          ];
+          return n && s && c ? [s.left - n.right, c.left - s.right] : null;
+        })(),
         titreStyle:
           getComputedStyle(document.getElementById('stage-title')).fontSize +
           ' ' +
@@ -234,6 +245,14 @@ async function verifier(clics) {
   ok(
     u.deborde.length === 0,
     `une capture : rien ne déborde à 1440 ni à 1280 px (${JSON.stringify(u.deborde)})`,
+  );
+
+  ok(
+    !/\s{2}/.test(u.avant.titreBrut) &&
+      !!u.avant.ecarts &&
+      u.avant.ecarts[0] > 2 &&
+      Math.abs(u.avant.ecarts[0] - u.avant.ecarts[1]) <= 1,
+    `une capture : une seule espace de chaque côté du point médian (« ${u.avant.titreBrut} », écarts ${JSON.stringify(u.avant.ecarts)})`,
   );
 
   // ===== Trois captures : écran inchangé =====

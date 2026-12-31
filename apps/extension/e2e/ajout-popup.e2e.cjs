@@ -155,7 +155,7 @@ const DEMO = { id: '55555555-5555-4555-8555-555555555555', title: 'Créer une fa
       await review.screenshot({ path: `${SHOTS}/ajout-popup-verification.png` });
     const n = c.clicks;
     ok(
-      seen.title === 'Vérifier les données avant l’envoi' &&
+      seen.title === 'Vérifier avant l’envoi' &&
         (c.appendDemo
           ? seen.subtitle === 'Destination : ajout à « Créer une facture », à la fin' &&
             seen.send === `Masquer et ajouter ${n} étape${n > 1 ? 's' : ''}`

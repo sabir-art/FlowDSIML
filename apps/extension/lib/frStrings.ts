@@ -58,7 +58,7 @@ export const fr = {
   capRemoveLabel: 'Retirer la capture {{n}}',
   capRemoved: 'Capture {{n}} retirée',
   capUndo: 'Annuler',
-  capLastReason: 'Une démo garde au moins une étape. Pour tout effacer, utilisez « Annuler la capture ».',
+  capLastReason: 'Une démo garde au moins une étape. Pour tout effacer, utilisez « Supprimer la capture ».',
   capSentReason: 'Cette étape est déjà dans la démo.',
   capBusyReason: 'L’envoi est en cours.',
   capsHelp: 'Cadre de chaque capture. L’outil Recadrage de l’éditeur permet aussi de l’ajuster.',

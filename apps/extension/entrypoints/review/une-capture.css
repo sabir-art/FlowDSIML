@@ -15,7 +15,6 @@
 .rv-stage-title {
   display: flex;
   align-items: center;
-  gap: 6px;
   margin: 0 0 10px;
   font-size: 14px;
   font-weight: 600;
@@ -26,7 +25,17 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Revue du 31/12 (X2-03) : le même écart de chaque côté du point médian (dans une ligne flex, une espace seule
+   entre deux éléments n'est pas affichée) */
+.rv-stage-title__sep {
+  flex: none;
+  margin: 0 6px;
+}
+.rv-stage-title__count {
+  flex: none;
+}
 .rv-stage-title__pill {
+  margin-left: 6px;
   position: static;
   flex: none;
 }

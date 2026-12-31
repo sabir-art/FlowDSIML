@@ -233,7 +233,7 @@ site.listen(0, async () => {
       seule.lignes.length === 1 &&
         seule.retirer.length === 1 &&
         seule.retirer[0].off &&
-        /Une démo garde au moins une étape\. Pour tout effacer, utilisez «\sAnnuler la capture\s»\./.test(
+        /Une démo garde au moins une étape\. Pour tout effacer, utilisez «\sSupprimer la capture\s»\./.test(
           seule.retirer[0].raison,
         ),
       `6. dernière capture : « Retirer » inactif, avec la raison — vu : ${JSON.stringify(seule.retirer)}`,

@@ -37,7 +37,10 @@ describe('extension en français seul (D22)', () => {
     expect(strings).toBe(fr);
     expect(lang).toBe('fr');
     expect(vs.title).toBe('Vérifier avant l’envoi');
-    expect(rs.pageTitle).toBe('Vérifier les données avant l’envoi');
+    // Revue du 31/12 (X2-05) : un seul titre pour les trois écrans, un seul nom pour abandonner une capture
+    expect(rs.pageTitle).toBe('Vérifier avant l’envoi');
+    expect(vr.title).toBe('Vérifier avant l’envoi');
+    expect(rs.cancel).toBe('Supprimer la capture');
     expect(vr).toBeTypeOf('object');
     expect(JSON.stringify(vr)).not.toMatch(/"Send"|Delete the recording/);
   });

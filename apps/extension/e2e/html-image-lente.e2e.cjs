@@ -176,8 +176,16 @@ const site = require('http').createServer((req, res) => {
       icone: !!l?.querySelector('svg'),
       alerte: l?.getAttribute('role') === 'alert',
       envoi: !document.querySelector('#send').disabled,
+      // Revue du 31/12 (X2-02) : zéro prend le singulier
+      cases: [...document.querySelectorAll('#sumbar .xs dt')].map((d) =>
+        d.textContent.replace(/\s+/g, ' ').trim(),
+      ),
     };
   });
+  ok(
+    vu.cases.includes('0 script') && vu.cases.includes('0 donnée personnelle') && vu.cases.includes('1 page'),
+    `bilan : zéro au singulier, « 0 script » et « 0 donnée personnelle » (${vu.cases.join(' | ')})`,
+  );
   ok(
     vu.ligne ===
       '1 image n’a pas pu être copiée : elle apparaîtra comme une zone grise. Recapturez la page si elle compte pour la démo.' &&

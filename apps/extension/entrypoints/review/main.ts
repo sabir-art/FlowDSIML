@@ -55,6 +55,7 @@ import { captureAnchorWhy } from '@/lib/anchor';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
 import { supabase } from '@/lib/supabase';
 import { followAppearance } from '@/lib/appearance';
+import { isOne } from '@/lib/plural';
 
 // L64 §4 : apparence choisie dans les réglages (Système, Clair, Sombre)
 followAppearance();
@@ -121,7 +122,7 @@ let target: {
 /** Lot 15 (P1) : au moins une zone sera floutée, détectée ou tracée à la main. */
 const willBlur = () => captures.some((c) => c.zones.some((z) => z.blur));
 const count = (one: string, other: string, n: number) =>
-  (n === 1 ? one : other).replace('{{count}}', String(n));
+  (isOne(n) ? one : other).replace('{{count}}', String(n));
 /**
  * Libellé du bouton principal : il dit ce qui va se passer (lot 15, P1). Sans zone à flouter : « Envoyer
  * n captures », ou « Ajouter n étapes » ; avec : « Flouter et envoyer n captures », « Flouter et ajouter
@@ -353,8 +354,17 @@ function renderSingle() {
   const blurred = tr('blurredCount', { count: n });
   const name = (c.title || c.label || '').trim() || tr('captureN', { n: c.order + 1 });
   line.replaceChildren(
+    // Revue du 31/12 (X2-03) : une seule espace de chaque côté du point médian (le texte commençait par une espace,
+    // en plus de l'écart de la ligne)
     h('span', { class: 'rv-stage-title__name' }, name),
-    ` · ${c.zones.length ? tr('captureCount', { count: c.zones.length }) : tr('captureNone')}`,
+    ' ',
+    h('span', { class: 'rv-stage-title__sep', 'aria-hidden': 'true' }, '·'),
+    ' ',
+    h(
+      'span',
+      { class: 'rv-stage-title__count' },
+      c.zones.length ? tr('captureCount', { count: c.zones.length }) : tr('captureNone'),
+    ),
     n
       ? h(
           'span',

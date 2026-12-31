@@ -5508,3 +5508,19 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - Contrôles : X1-01 et X1-06 dans `popup-hauteur` (relevés du banc `popup-captures`, en clair et en sombre) ; X1-02,
   X1-03, X1-04, X1-05 dans `popup` (qui passe déjà en clair et en sombre). Trois attendus de tests existants suivent
   la spec : « Espace », « 1440 px », date « 24 déc. ».
+
+### Revue de l'interface de l'extension, lot X2 : écrans de vérification (31/12)
+
+- En-tête en double sur trois images en sombre : défaut de prise de vue (image prise juste après un changement de
+  taille de la fenêtre), pas de l'écran. Les trois images sont refaites, la prise d'image attend 0,6 s.
+- X2-02 : `lib/plural.ts` (`isOne`, règle `Intl.PluralRules('fr-FR')`) remplace les 26 choix « `=== 1 ?` » entre
+  singulier et pluriel de l'extension (popup, vérifications, limite d'étapes).
+- X2-03 : dans une ligne flex, une espace seule entre deux éléments n'est pas affichée : le point médian a une marge
+  de 6 px de chaque côté.
+- X2-05 : la question et la phrase qui nomment le bouton suivent son nouveau nom (« Supprimer la capture ? »,
+  « utilisez « Supprimer la capture » »). Nature en sous-titre : « Vidéo » sous le titre de la vidéo ; pour les
+  captures, la ligne « démo · n captures » existante ; pour une page, le choix « Type » juste dessous (rien d'ajouté).
+  « Vérifier les étapes » et « Vérifier les pages » (ajout à une démo, décision UX du 19/12) ne changent pas.
+- Contrôles : X2-01 `video-revue`, X2-02 `html-image-lente` (page sans script) et `lib/plural.test.ts`, X2-03
+  `verif-une-capture`, X2-04 `html-vivant-masque` (il observe déjà la case pendant le calcul), X2-05
+  `francaisSeul.test.ts` et `video-revue`. Attendus de tests existants mis à jour d'après la spec.
