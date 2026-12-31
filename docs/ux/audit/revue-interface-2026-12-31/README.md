@@ -225,6 +225,67 @@ Sous 600 px, la mention passe ainsi sur sa ligne, au-dessus des boutons. Toutes 
 
 **Test.** À 1440 px sur la liste fictive, les badges des trois premières cartes ont le même `top` (à 1 px près).
 
+## Lot 3 : éditeur (à 1440 px ; à 390 px, l'éditeur affiche « L’éditeur s’utilise sur ordinateur »)
+
+### L3-01 · Visible · Panneau Suggestions : il recouvre la barre d'outils et la barre du bas
+
+![Éditeur normal, puis avec Suggestions](img/l3-01-suggestions.png)
+
+**Constat.** Le panneau Suggestions (`.ai-suggest`, `position: fixed`) se place à 12 px du bord droit. Il recouvre :
+- la barre d'outils de droite (`.ed-rail`, de 1392 à 1440 px) ;
+- le panneau Étape ;
+- la fin de la barre du bas (« Interne à l’équipe, jamais publié. Étap… »).
+
+Les panneaux Design et Assistant, eux, gardent la barre d'outils visible. On perd le moyen de passer à un autre outil sans fermer Suggestions.
+
+**Correction.** Dans `assistant/outils.css` l. 57, règle `.mk .ai-suggest` :
+- `right: calc(48px + 12px)` (largeur de `.ed-rail` plus la marge), ou mieux une variable `--ed-rail-w` posée sur `.ed-rail` ;
+- `bottom` : la hauteur de la barre du bas plus 12 px, pour ne plus la couvrir.
+
+**Test.** Dans `suggestions.e2e.cjs` :
+- le bord droit de `.ai-suggest` est à gauche de `.ed-rail` ;
+- un bouton de la barre d'outils reste cliquable sans fermer le panneau.
+
+### L3-02 · Visible · Test A/B sans visiteur : « — de complétion · 0 visiteur »
+
+![Carte du test A/B sans visiteur](img/l3-02-ab-vide.png)
+
+**Constat.** Tant que personne n'a vu la démo, chaque carte affiche un grand tiret, puis « de complétion · 0 visiteur ». Lue d'un trait, la carte dit « — de complétion », ce qui ne veut rien dire.
+
+**Correction.** Dans `pages/editor/ab/AbTest.tsx` l. 221 à 225 : quand `rate === null`, afficher à la place de la valeur et de la ligne d'aide un seul texte `<span className="help">{t('editor.ab.noVisitor')}</span>`. Nouvelle clé : `editor.ab.noVisitor` = « Pas encore de visiteur ».
+
+**Test.** Dans `ab-editor.e2e.cjs`, sur un test sans visiteur, chaque carte affiche « Pas encore de visiteur », et ni « — » ni « de complétion ».
+
+### L3-03 · Détail · Test A/B : « Variante A » au-dessus, « Original » à droite
+
+![Bascule du test A/B au-dessus de la capture](img/l3-03-ab-noms.png)
+
+**Constat.** La bascule au-dessus de la capture dit « Variante A / Variante B », la carte du panneau dit « Original / Variante B », et Analytics dit aussi « Original ». La même version porte deux noms.
+
+**Correction.** Dans `AbTest.tsx` l. 68, le libellé devient `v === 'A' ? t('editor.ab.original') : test.label_b || t('editor.ab.defaultLabel')`, comme dans les cartes (l. 220) et dans `SurveysTab.tsx` (l. 388).
+
+**Test.** Dans `ab-editor.e2e.cjs`, la bascule A s'appelle « Original », comme la carte A.
+
+### L3-04 · Détail · Quiz sans question : deux boutons « Ajouter une question »
+
+![Quiz du module, sans question](img/l3-04-quiz-vide.png)
+
+**Constat.** Sans question, la page affiche deux fois « Ajouter une question » côte à côte : le bouton secondaire de la colonne Questions et le bouton principal de l'état vide.
+
+**Correction.** Dans `pages/editor/quiz/QuizEditorPage.tsx` l. 325, afficher le bouton de la colonne seulement s'il y a au moins une question : `{!readOnly && editor.questions.length > 0 && (…)}`. L'état vide garde son bouton principal.
+
+**Test.** Dans `quiz-editor.e2e.cjs`, sans question, un seul bouton « Ajouter une question » ; après l'ajout, celui de la colonne apparaît.
+
+### L3-05 · Détail · Proposition de l'Assistance IA : « Autre proposition » en lien souligné parmi des boutons
+
+![Actions de la proposition](img/l3-05-autre-proposition.png)
+
+**Constat.** Après « Appliquer » (principal) et « Ignorer » (secondaire), « Autre proposition » est un lien souligné (`link-button`). C'est une action, comme les deux autres : la rangée mélange deux styles.
+
+**Correction.** Dans `assistant/AiWrite.tsx` l. 452, `className="btn btn-ghost btn-sm"`, comme le bouton de la l. 408.
+
+**Test.** Dans `assistance-ia.e2e.cjs`, « Autre proposition » a la classe `btn-ghost` et n'est pas souligné (`text-decoration-line: none`).
+
 ## Lots suivants
 
-Ils sont en cours de rédaction, dans cet ordre : éditeur, partage et diffusion, analytics, réglages, lecteur et Centre.
+Ils sont en cours de rédaction, dans cet ordre : partage et diffusion, analytics, réglages, lecteur et Centre.
