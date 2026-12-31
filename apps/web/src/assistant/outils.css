@@ -154,6 +154,11 @@
   gap: 8px;
   align-items: start;
 }
+/* Texte de l'étape : deux lignes au moins (L2-03) */
+.ai-gen-step .fd-textarea {
+  min-height: 56px;
+  padding-block: var(--fd-space-2);
+}
 .ai-gen-n {
   display: inline-grid;
   place-items: center;

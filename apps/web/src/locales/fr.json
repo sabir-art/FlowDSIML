@@ -5616,7 +5616,7 @@
     },
     "toCaptureInfo_one": "Le modèle apporte la structure et les textes. L’étape à capturer est marquée « À capturer » : l’extension la propose.",
     "toCaptureInfo_other": "Le modèle apporte la structure et les textes. Les {{count}} étapes à capturer sont marquées « À capturer » : l’extension les propose dans l’ordre.",
-    "hint": "Les textes utilisent vos variables ({{first_name}}) et votre style par défaut.",
+    "hint": "Les textes utilisent vos variables, comme le prénom du visiteur, et votre style par défaut.",
     "use": "Utiliser ce modèle",
     "created": "Démo créée depuis le modèle",
     "more": "Actions du modèle {{name}}",

@@ -1266,6 +1266,17 @@ async function audit(page, exclude) {
   let builder = new AxeBuilder({ page }).withTags(TAGS);
   if (exclude) builder = builder.exclude(exclude);
   const r = await builder.analyze();
+  // Revue du 31/12, L2-02 : la syntaxe interne des variables ne se voit sur aucun écran
+  const brut = (await page.evaluate(() => document.body.innerText))
+    .split('\n')
+    .filter((l) => /\{\{|\}\}/.test(l));
+  if (brut.length)
+    r.violations.push({
+      id: 'variable-brute',
+      impact: 'serious',
+      help: 'Un texte visible contient « {{ » ou « }} »',
+      nodes: brut.map((l) => ({ target: [l.trim().slice(0, 120)] })),
+    });
   return r.violations.map((v) => ({
     id: v.id,
     impact: v.impact,

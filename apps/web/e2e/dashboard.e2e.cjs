@@ -1,6 +1,7 @@
 /** Test e2e du tableau de bord des démos (faux Supabase). */
 const { chromium } = require('playwright');
-const { install } = require('./fake-supabase.cjs');
+const { install, seed } = require('./fake-supabase.cjs');
+const { themedContext } = require('./_theme.cjs');
 const { pick } = require('./_select.cjs');
 const { demosPretes } = require('./_demos.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
@@ -146,6 +147,37 @@ const SHOTS = process.env.SHOTS_DIR;
     'mobile : menu ouvert au tap',
   );
   if (SHOTS) await m.screenshot({ path: `${SHOTS}/dashboard-mobile-menu.png` });
+
+  // Revue du 31/12, L2-05 : un titre sur deux lignes ne décale plus la pastille d'une rangée de cartes
+  for (const th of ['light', 'dark']) {
+    const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 }, locale: 'fr-FR' }, th);
+    const c = await ctx.newPage();
+    const s = seed();
+    const modele = s.tables.demos[0];
+    s.tables.demos = [
+      'Fiche usager',
+      'Créer un rapport en deux minutes puis le partager à l’équipe',
+      'Agenda',
+    ].map((title, i) => ({ ...modele, id: `${modele.id.slice(0, -1)}${i + 1}`, title }));
+    await install(c, s);
+    await c.goto(`${APP}/#/`);
+    await demosPretes(c);
+    const cartes = await c.locator('.demo-card').evaluateAll((l) =>
+      l.map((el) => ({
+        pastille: Math.round(el.querySelector('.demo-meta').firstElementChild.getBoundingClientRect().top),
+        lignes: Math.round(el.querySelector('.demo-link').getBoundingClientRect().height / 19),
+      })),
+    );
+    ok(
+      cartes.length === 3 &&
+        cartes.some((x) => x.lignes === 2) &&
+        cartes.some((x) => x.lignes === 1) &&
+        Math.max(...cartes.map((x) => x.pastille)) - Math.min(...cartes.map((x) => x.pastille)) <= 1,
+      `${th} : pastilles alignées, titres d’une et de deux lignes (${JSON.stringify(cartes)})`,
+    );
+    if (SHOTS) await c.screenshot({ path: `${SHOTS}/l2-05-${th}.png` });
+    await ctx.close();
+  }
 
   // DSH-02 / DSH-04 / DSH-06 : vue liste, tri « Créées récemment », modale « Nouvelle démo »
   const d2 = await b.newPage({ viewport: { width: 1440, height: 900 } });
