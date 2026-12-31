@@ -232,6 +232,13 @@ Dans un groupe (§11.3), c'est le groupe qui prend le fond teinté et la bordure
   - fond `--fd-color-tint` (#FBF0F5 en clair, #2A1A23 en sombre), avec un rayon de 4 px et un padding de 0 × 2 px ;
   - aucun cadre ;
   - lien prune sur le fond teinté : 6,6:1 en clair, 6,0:1 en sombre.
+  - **Amendement du 31/12 (revue de l'interface, L1-03, validé par le chef) : pages de connexion.**
+    - **Où :** sur les pages d'authentification (`/login`, `/signup`, `/forgot-password`, `/reset-password`, `/invite/:token`, zone `.mk .auth-form`).
+    - **Pourquoi :** le fond teinté du lien (#FBF0F5 sur blanc, 1,1:1) ne se voyait pas. Sur un lien déjà souligné (« Créer un compte »), le focus passait inaperçu (WCAG 2.4.7).
+    - **Ce qui change :** le lien texte focalisé prend l'anneau des boutons remplis, soit `outline: 2px solid --fd-color-focus` et `outline-offset: 2px`. Le fond teinté n'y est plus et le soulignement reste.
+    - **Code :** `styles/maquette-ajouts/divers.css`, règle `.mk .auth-form a:focus-visible`. `maquette.css`, qui est généré, ne change pas.
+    - **Ailleurs dans l'app,** la règle ci-dessus ne change pas : soulignement de 2 px, fond teinté, aucun cadre.
+    - **Tests :** `a11y-clavier.e2e.cjs` et `champs-focus.e2e.cjs` exigent l'anneau sur les pages de connexion seulement.
 - **Éléments de navigation et options de liste** (fond `nav-active` au survol) : même principe que l'onglet, avec un trait prune intérieur de 2 px.
 
 ### 11.5 Jetons
