@@ -21,6 +21,12 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
+const SHOT = (p, nom) =>
+  process.env.SHOTS_DIR
+    ? p.screenshot({
+        path: `${process.env.SHOTS_DIR}/${nom}-${process.env.THEME === 'dark' ? 'sombre' : 'clair'}.png`,
+      })
+    : null;
 let SITE = '';
 const ext = path.resolve(__dirname, '../.output/chrome-mv3');
 const PAGE = (bouge) =>
@@ -54,6 +60,8 @@ async function verifier(bouge) {
     headless: true,
     locale: 'fr-FR',
     channel: 'chromium',
+    // Images pour la revue d'interface : SHOTS_DIR pour le dossier, THEME=dark pour le sombre
+    colorScheme: process.env.THEME === 'dark' ? 'dark' : 'light',
     viewport: { width: 1280, height: 720 },
     args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
   });
@@ -129,18 +137,21 @@ async function verifier(bouge) {
       };
     });
   const vu = await lire();
+  await SHOT(review, bouge ? 'verif-zones-agrandies' : 'verif-zones-reunies');
   const etapes = {};
   if (bouge) {
     const tel = vu.lignes.findIndex((l) => l.type === 'phone');
     // Zone sélectionnée par sa ligne : les poignées apparaissent
     await review.locator('#zones .rv-row[data-type=phone] .rv-row__type').click();
     etapes.choisie = await lire();
+    await SHOT(review, 'verif-zone-agrandie-selectionnee');
     // Clavier : Maj + flèche haut (4 points), puis Maj + Alt + flèche haut (16 points), le bas de la zone remonte
     await review.locator('#stage .rv-zone').nth(tel).focus();
     await review.keyboard.press('Shift+ArrowUp');
     etapes.quatre = await lire();
     await review.keyboard.press('Shift+Alt+ArrowUp');
     etapes.seize = await lire();
+    await SHOT(review, 'verif-zone-reduite-a-la-main');
     etapes.hauteurAperçu = await review.evaluate(
       () => document.getElementById('stage').getBoundingClientRect().height,
     );

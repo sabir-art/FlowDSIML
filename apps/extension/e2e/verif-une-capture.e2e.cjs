@@ -17,6 +17,12 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
+const SHOT = (p, nom) =>
+  process.env.SHOTS_DIR
+    ? p.screenshot({
+        path: `${process.env.SHOTS_DIR}/${nom}-${process.env.THEME === 'dark' ? 'sombre' : 'clair'}.png`,
+      })
+    : null;
 // Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
 let SITE = '';
 const site = require('http').createServer((req, res) => {
@@ -46,6 +52,8 @@ async function verifier(clics) {
     headless: true,
     locale: 'fr-FR',
     channel: 'chromium',
+    // Images pour la revue d'interface : SHOTS_DIR pour le dossier, THEME=dark pour le sombre
+    colorScheme: process.env.THEME === 'dark' ? 'dark' : 'light',
     viewport: { width: 1280, height: 720 },
     args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
   });
@@ -123,6 +131,7 @@ async function verifier(clics) {
       };
     });
   const avant = await lire();
+  await SHOT(review, `verif-captures-${clics.length === 1 ? 'une-capture' : `${clics.length}-captures`}`);
   // Rien ne déborde, à 1440 puis à 1280 px de large : ni la page, ni l'aperçu hors de sa colonne
   const deborde = [];
   for (const largeur of [1440, 1280]) {
