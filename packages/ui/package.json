@@ -17,6 +17,8 @@
     "./tooltip": "./src/tooltip.ts",
     "./tooltip.css": "./src/tooltip.css",
     "./shadow": "./src/shadow.ts",
+    "./scroll-fade": "./src/scrollFade.ts",
+    "./scrollx.css": "./src/scrollx.css",
     "./password": "./src/password.ts",
     "./password-react": "./src/passwordReact.ts",
     "./password-preact": "./src/passwordPreact.ts",

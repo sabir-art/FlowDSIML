@@ -295,8 +295,8 @@ const SHOTS = process.env.SHOTS_DIR;
     '390 px : pas de défilement horizontal de la page',
   );
   ok(await pm.getByRole('button', { name: /Trier par/ }).isVisible(), '390 px : menu « Trier par »');
-  // Audit UX du 25/11 : les onglets défilent ; un fondu de 24 px au bord droit tant qu'il en reste
-  const row = pm.locator('.an-tabrow');
+  // Audit UX du 25/11 : les onglets défilent ; un fondu de 32 px au bord droit tant qu'il en reste
+  const row = pm.locator('.an-tabs2');
   const fade = () =>
     row.evaluate((el) => ({
       more: el.hasAttribute('data-more'),
@@ -310,7 +310,7 @@ const SHOTS = process.env.SHOTS_DIR;
   );
   if (f0.scrolls) {
     await row.evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
-    await pm.waitForFunction(() => !document.querySelector('.an-tabrow').hasAttribute('data-more'));
+    await pm.waitForFunction(() => !document.querySelector('.an-tabs2').hasAttribute('data-more'));
     // r109 A4 : plus de fondu à droite ; à gauche, un fondu tant que l'on a défilé
     const f1 = await fade();
     ok(

@@ -5515,3 +5515,13 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   le panneau passe devant leur zone, comme avant : seule la barre fermée est dégagée.
 - L3-03 : deux autres textes nommaient encore la « variante A ». Ils disent maintenant « Original gardé, test terminé. » et « Les visiteurs
   verront à nouveau l’original. ». Le lecteur et les exports n'affichent aucun nom de variante.
+
+## Revue de l'interface, lot 4 : lecteur, Analytics, Apprenants, Centre, partage (31/12)
+
+- L4-01 : l'anneau n'est caché que si une bulle permet de continuer. Sans aucun texte de bulle, il reste la seule façon d'avancer avec
+  la souris. Le voile du projecteur est caché aussi.
+- L4-02 : Analytics et Apprenants avaient déjà un fondu de 24 px, posé par le code de l'app. La classe `fd-scroll-x` et son suivi
+  (`packages/ui/src/scrollFade.ts`) le remplacent partout, à 32 px, et le Centre les reçoit par `packages/ui`. Un seul mécanisme, en
+  JavaScript : `animation-timeline` n'existe pas dans tous les navigateurs. Analytics : seuls les onglets défilent, « Plus » reste à l'écran.
+- L4-03 : une troisième clé (`kpi.pts`) avait le même défaut, corrigée aussi.
+- L4-05 : l'adresse entière est dans l'infobulle du champ, et la copie au clavier la donne aussi, comme pour « Lien ».

@@ -17,7 +17,7 @@ const NN = ' ';
 const MAIL = ['email.', 'distribute.mail.'];
 /** Caractère qui termine un mot ou une citation, avant la ponctuation haute. */
 const END = String.raw`[\p{L}\p{N}}»)\]…’'"*]`;
-const UNITS = String.raw`(?:ms|s|min|h|Mo|Ko|Go|o|MB|KB|GB|%|px|€)(?![\p{L}\p{N}])`;
+const UNITS = String.raw`(?:ms|s|min|h|Mo|Ko|Go|o|MB|KB|GB|%|px|pt|€)(?![\p{L}\p{N}])`;
 
 const strings = (node: unknown, path = ''): Array<[string, string]> =>
   typeof node === 'string'
@@ -50,6 +50,10 @@ describe('typographie des textes français (fr.json)', () => {
 
   it('entre un nombre (ou {{x}}) et son unité : U+00A0', () => {
     expect(bad(new RegExp(`(?:\\d|\\}\\})[ ${NN}]${UNITS}`, 'u'))).toEqual([]);
+  });
+
+  it('« pt » : jamais de pluriel (revue L4-03)', () => {
+    expect(bad(/(?<!\p{L})pts(?!\p{L})/u)).toEqual([]);
   });
 
   it('apostrophe typographique (’), jamais droite', () => {

@@ -145,7 +145,7 @@ function ConsoleFrame() {
       </header>
       {/* Sous 1 024 px : les onglets passent sous la barre, sur une ligne qui défile */}
       {/* §18.7 : rangée d'onglets, défilement horizontal voulu sur mobile */}
-      <div className="console-tabrow" data-scroll-x="" ref={tabRow}>
+      <div className="console-tabrow fd-scroll-x" data-scroll-x="" ref={tabRow}>
         {nav}
       </div>
       <main className="console-main" id="main">

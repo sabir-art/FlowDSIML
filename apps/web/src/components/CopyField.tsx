@@ -13,6 +13,7 @@ export function CopyField({
   id,
   label,
   value,
+  shown,
   copyLabel,
   copiedText,
   className,
@@ -24,6 +25,8 @@ export function CopyField({
   /** Libellé du champ, masqué à l'œil (« Lien d'invitation pour … »). */
   label: string;
   value: string;
+  /** Texte du champ quand il est raccourci (adresse longue) ; la valeur entière reste dans l'infobulle et la copie. */
+  shown?: string;
   /** Nom du bouton (« Copier le lien de … »). */
   copyLabel: string;
   /** Annonce après la copie (« Lien copié »). */
@@ -61,8 +64,17 @@ export function CopyField({
           className="fd-copy__input"
           readOnly
           disabled={disabled}
-          value={value}
+          value={shown ?? value}
+          data-tip={shown ? value : undefined}
           onClick={(e) => e.currentTarget.select()}
+          onCopy={
+            shown
+              ? (e) => {
+                  e.preventDefault();
+                  e.clipboardData.setData('text/plain', value);
+                }
+              : undefined
+          }
         />
         <button
           type="button"

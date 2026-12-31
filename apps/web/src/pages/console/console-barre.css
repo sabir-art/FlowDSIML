@@ -163,8 +163,6 @@
   .console-tabrow {
     display: block;
     padding: 12px 16px 0;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
   .console .console-tabrow .console-tabs {
     flex-wrap: nowrap;

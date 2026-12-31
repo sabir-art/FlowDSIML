@@ -89,7 +89,7 @@ export function useTrendText() {
         };
       case 'pts':
         return {
-          short: `${sign(tr.value)}${n(tr.value)} ${t('kpi.pts')}`,
+          short: `${sign(tr.value)}${n(tr.value)}\u00a0${t('kpi.pts')}`,
           suffix: t('kpi.vs', { count: days }),
           sr: t('kpi.srPts', { sign: word(tr.value), value: n(tr.value) }),
         };
