@@ -263,7 +263,7 @@ const stateOf = (rows) => {
         (await panel.locator('.hi-set .ai-ag-bub').count()) === 2 &&
         sets.includes('#1F6FEB') &&
         sets.includes('Bulle') &&
-        sets.includes('Orbe'),
+        sets.includes('Bouton flottant'),
       `thème et voix off : cible et « Voir » (« ${sets} »)`,
     );
     const chap = panel.locator('.hi-run').nth(1).locator('.hi-it').nth(2);

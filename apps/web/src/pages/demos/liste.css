@@ -262,6 +262,13 @@
   z-index: var(--fd-z-raised);
   margin: -2px -8px -2px 0;
 }
+/* Le « ⋯ » (32 px) se centre sur la première ligne du titre (19 px), quel que soit le nombre de lignes */
+.demo-head:has(> .menu) {
+  align-items: flex-start;
+}
+.demo-head > .menu {
+  margin-block: calc((19px - 32px) / 2);
+}
 .demo-head .menu-trigger {
   width: 32px;
   height: 32px;

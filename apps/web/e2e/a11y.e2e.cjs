@@ -1280,6 +1280,22 @@ async function audit(page, exclude) {
       help: 'Un texte visible contient « {{ » ou « }} »',
       nodes: brut.map((l) => ({ target: [l.trim().slice(0, 120)] })),
     });
+  // L5-02 : « Orbe », nom interne, absent du texte et des noms accessibles
+  const orbe = await page.evaluate(() =>
+    [
+      ...document.body.innerText.split('\n'),
+      ...[...document.querySelectorAll('[aria-label], [title], [placeholder]')].flatMap((el) =>
+        ['aria-label', 'title', 'placeholder'].map((a) => el.getAttribute(a) ?? ''),
+      ),
+    ].filter((l) => /(?<!\p{L})orbes?(?!\p{L})/iu.test(l)),
+  );
+  if (orbe.length)
+    r.violations.push({
+      id: 'mot-interne',
+      impact: 'serious',
+      help: 'Un texte de la page contient « Orbe »',
+      nodes: orbe.map((l) => ({ target: [l.trim().slice(0, 120)] })),
+    });
   return r.violations.map((v) => ({
     id: v.id,
     impact: v.impact,

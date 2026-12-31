@@ -2509,7 +2509,7 @@
       "playerDemo": "Lecteur audio",
       "playerBubble": "Bulle",
       "playerBar": "Barre du lecteur",
-      "playerOrb": "Orbe",
+      "playerOrb": "Bouton flottant",
       "orbPlace": "Position",
       "orbPlace_auto": "Automatique",
       "orbPlace_top-left": "En haut à gauche",
@@ -2982,7 +2982,8 @@
       "playerKey": {
         "captions": "sous-titres",
         "player": "lecteur audio",
-        "orb": "orbe"
+        "orb": "assistant sur fond clair",
+        "orbPlace": "place du lecteur audio"
       }
     },
     "selection": {
@@ -8355,8 +8356,8 @@
         "voiceScript": "Script de la voix off",
         "captions": "Sous-titres",
         "player": "Lecteur audio",
-        "orbLook": "Orbe sur fond clair",
-        "orbPlace": "Place de l’orbe",
+        "orbLook": "Assistant sur fond clair",
+        "orbPlace": "Place du lecteur audio",
         "primary": "Couleur principale",
         "hotspotColor": "Couleur des hotspots",
         "radius": "Arrondi des bulles",
@@ -8579,7 +8580,7 @@
       "player": {
         "bubble": "Bulle",
         "bar": "Barre du lecteur",
-        "orb": "Orbe"
+        "orb": "Bouton flottant"
       },
       "orbLook": {
         "medallion": "Médaillon",

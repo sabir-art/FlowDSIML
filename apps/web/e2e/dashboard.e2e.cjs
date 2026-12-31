@@ -165,6 +165,7 @@ const SHOTS = process.env.SHOTS_DIR;
     const cartes = await c.locator('.demo-card').evaluateAll((l) =>
       l.map((el) => ({
         pastille: Math.round(el.querySelector('.demo-meta').firstElementChild.getBoundingClientRect().top),
+        menu: el.querySelector('.demo-head .menu-trigger').getBoundingClientRect().top,
         lignes: Math.round(el.querySelector('.demo-link').getBoundingClientRect().height / 19),
       })),
     );
@@ -174,6 +175,11 @@ const SHOTS = process.env.SHOTS_DIR;
         cartes.some((x) => x.lignes === 1) &&
         Math.max(...cartes.map((x) => x.pastille)) - Math.min(...cartes.map((x) => x.pastille)) <= 1,
       `${th} : pastilles alignées, titres d’une et de deux lignes (${JSON.stringify(cartes)})`,
+    );
+    const hauts = cartes.map((x) => x.menu);
+    ok(
+      Math.max(...hauts) - Math.min(...hauts) <= 1,
+      `${th} : « ⋯ » à la même hauteur, sur la première ligne du titre (${hauts.join(', ')})`,
     );
     if (SHOTS) await c.screenshot({ path: `${SHOTS}/l2-05-${th}.png` });
     await ctx.close();

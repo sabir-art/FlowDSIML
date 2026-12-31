@@ -5573,3 +5573,11 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - X3-03 : la carte de réussite n'a plus que « Continuer », qui la ferme.
 - Contrôles : X3-01 `envoi-refus` et `errorText.test.ts`, X3-02 `cadre`, X3-03 `guided`, X3-04 banc
   `micro-autorisation` (le test `permissions` ne passe pas par l'état « micro bloqué »).
+
+## Revue de l'interface, retouches après l'avis de l'UX (31/12)
+
+- Suggestions tient dans la colonne de 320 px du panneau d'outil. Sans outil ouvert, cette colonne est réservée le temps du panneau et le
+  canevas se réduit : sinon, le panneau l'aurait couvert.
+- « Orbe » disparaît de tous les textes (choix de l'UX) : « Bouton flottant » pour la forme du lecteur audio, « Place du lecteur audio »,
+  « Assistant sur fond clair ». Avant de republier, la place du lecteur audio a maintenant sa propre ligne : elle partageait celle de l'apparence.
+- Garde : `vocabulaire-orbe.test.ts` lit tous les textes, `a11y.e2e.cjs` lit chaque page relevée, noms accessibles compris.

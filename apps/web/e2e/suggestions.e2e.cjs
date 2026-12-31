@@ -80,18 +80,34 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await fromMore(page, 'Suggestions');
   const panel = page.getByRole('dialog', { name: 'Suggestions' });
   await panel.waitFor();
-  // Revue L3-01 : le rail d'outils et la barre du bas restent visibles et utilisables, panneau ouvert
+  // Revue L3-01 : Suggestions reste dans la colonne de droite. Le rail, le canevas et les commentaires (fermés ou
+  // ouverts) ne sont jamais couverts, avec ou sans panneau d'outil
   {
-    const p = await panel.boundingBox();
-    const rail = await page.locator('.ed-rail').boundingBox();
-    const bas = await page.locator('.cm-dock__bar').boundingBox();
-    ok(
-      p.x + p.width <= rail.x && p.y + p.height <= bas.y,
-      `L3-01 : panneau à gauche du rail (${Math.round(p.x + p.width)} ≤ ${Math.round(rail.x)}) et au-dessus de la barre du bas (${Math.round(p.y + p.height)} ≤ ${Math.round(bas.y)})`,
-    );
+    const colonne = async (etat) => {
+      await page.waitForTimeout(300);
+      const p = await panel.boundingBox();
+      const rail = await page.locator('.ed-rail').boundingBox();
+      const dock = await page.locator('.cm-dock').boundingBox();
+      const scene = await page.locator('.stage-main').boundingBox();
+      ok(
+        p.x >= dock.x + dock.width && p.x >= scene.x + scene.width && p.x + p.width <= rail.x,
+        `L3-01 : ${etat} : panneau entre ${Math.round(dock.x + dock.width)} (commentaires et canevas) et ${Math.round(rail.x)} (rail) (${Math.round(p.x)} à ${Math.round(p.x + p.width)})`,
+      );
+    };
+    await colonne('commentaires fermés');
+    await page.locator('.cm-dock__toggle').first().click();
+    await page.locator('.cm-dock.is-open').waitFor();
+    await colonne('commentaires ouverts');
+    await shot('l3-01-commentaires-ouverts');
+    await page.locator('.cm-dock__toggle').first().click();
     await page.locator('.ed-rail [data-tool="design"]').click();
     await page.locator('[data-tool-panel="design"]').waitFor();
     ok((await panel.count()) === 1, 'L3-01 : un outil du rail s’ouvre sans fermer Suggestions');
+    // Le même bouton referme l'outil : la colonne reste réservée
+    await page.locator('.ed-rail [data-tool="design"]').click();
+    await page.locator('[data-tool-panel]').waitFor({ state: 'detached' });
+    await colonne('aucun outil ouvert');
+    await shot('l3-01-sans-outil');
     await page.locator('.ed-rail [data-tool="step"]').click();
   }
   const checks = panel.locator('.ai-sg-badge.is-local');

@@ -70,10 +70,11 @@
   background: var(--fd-color-surface);
   box-shadow: var(--fd-shadow-lg, 0 12px 32px rgb(0 0 0 / 18%));
 }
-/* Dans l'éditeur : à gauche du rail d'outils (48 px) et au-dessus de la barre des commentaires (40 px) */
+/* Dans l'éditeur : dans la colonne du panneau d'outil (320 px), à gauche du rail (48 px). Ni le canevas ni les
+   commentaires ne sont couverts ; sans panneau d'outil ouvert, la colonne est réservée (shell-outils.css) */
 body:has(.ed-rail) .mk .ai-suggest {
-  right: calc(48px + 12px);
-  bottom: calc(40px + 12px);
+  right: calc(48px + 8px);
+  width: calc(320px - 2 * 8px);
 }
 .ai-suggest-head {
   display: flex;
