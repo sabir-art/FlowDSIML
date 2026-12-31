@@ -55,6 +55,7 @@ import { captureAnchorWhy } from '@/lib/anchor';
 import { ADD_KEY, type AddTarget } from '@/lib/external';
 import { supabase } from '@/lib/supabase';
 import { followAppearance } from '@/lib/appearance';
+import { isOne } from '@/lib/plural';
 
 // L64 §4 : apparence choisie dans les réglages (Système, Clair, Sombre)
 followAppearance();
@@ -121,7 +122,7 @@ let target: {
 /** Lot 15 (P1) : au moins une zone sera floutée, détectée ou tracée à la main. */
 const willBlur = () => captures.some((c) => c.zones.some((z) => z.blur));
 const count = (one: string, other: string, n: number) =>
-  (n === 1 ? one : other).replace('{{count}}', String(n));
+  (isOne(n) ? one : other).replace('{{count}}', String(n));
 /**
  * Libellé du bouton principal : il dit ce qui va se passer (lot 15, P1). Sans zone à flouter : « Envoyer
  * n captures », ou « Ajouter n étapes » ; avec : « Flouter et envoyer n captures », « Flouter et ajouter
@@ -207,6 +208,8 @@ let errorAct: () => void = () => undefined;
 let movedTo: string | null = null;
 /** D5 : capture refusée pour son poids au dernier envoi ; le bandeau disparaît quand elle est retirée. */
 let tooBigId: string | null = null;
+/** Revue du 31/12 (X3-01) : nombre de captures au refus « limite d'étapes » ; l'envoi attend qu'il baisse. */
+let planBlocked: number | null = null;
 // ===== D4 : limite d'étapes par démo de l'offre, connue avant l'envoi (lib/stepLimit.ts) =====
 let limitMax: number | null = null;
 /** Étapes déjà dans la démo visée par un ajout. */
@@ -252,7 +255,9 @@ const remover = createRemover({
   set: (list) => {
     const shown = captures[current]?.id;
     captures = list.sort(byRail);
-    if (tooBigId && !captures.some((c) => c.id === tooBigId)) {
+    const fewer = planBlocked !== null && list.length < planBlocked;
+    if (fewer) planBlocked = null;
+    if (fewer || (tooBigId && !captures.some((c) => c.id === tooBigId))) {
       tooBigId = null;
       $('error').hidden = true;
       const send = $('send') as HTMLButtonElement;
@@ -353,8 +358,17 @@ function renderSingle() {
   const blurred = tr('blurredCount', { count: n });
   const name = (c.title || c.label || '').trim() || tr('captureN', { n: c.order + 1 });
   line.replaceChildren(
+    // Revue du 31/12 (X2-03) : une seule espace de chaque côté du point médian (le texte commençait par une espace,
+    // en plus de l'écart de la ligne)
     h('span', { class: 'rv-stage-title__name' }, name),
-    ` · ${c.zones.length ? tr('captureCount', { count: c.zones.length }) : tr('captureNone')}`,
+    ' ',
+    h('span', { class: 'rv-stage-title__sep', 'aria-hidden': 'true' }, '·'),
+    ' ',
+    h(
+      'span',
+      { class: 'rv-stage-title__count' },
+      c.zones.length ? tr('captureCount', { count: c.zones.length }) : tr('captureNone'),
+    ),
     n
       ? h(
           'span',
@@ -990,6 +1004,20 @@ $('send').addEventListener('click', async () => {
       errorAct = () => {
         const b = document.querySelector<HTMLElement>(`#caps-list [data-remove="${id}"]`);
         b?.closest('li')?.scrollIntoView({ block: 'center' });
+        b?.focus();
+      };
+    }
+    // X3-01 : limite d'étapes, rien n'est parti. Un nouvel essai échouerait pareil : l'envoi attend qu'une étape soit
+    // retirée, et le bouton mène à la liste des captures
+    planBlocked = kind === 'planSteps' && !partial && captures.length > 1 ? captures.length : null;
+    if (planBlocked !== null) {
+      send.disabled = true;
+      send.setAttribute('aria-describedby', 'error-text');
+      act.hidden = false;
+      act.textContent = strings.sendRemoveSteps;
+      errorAct = () => {
+        const b = document.querySelector<HTMLElement>('#caps-list [data-remove]');
+        $('caps').scrollIntoView({ block: 'start' });
         b?.focus();
       };
     }

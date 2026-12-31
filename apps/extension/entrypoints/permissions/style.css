@@ -63,6 +63,13 @@
   display: grid;
   gap: 6px;
 }
+/* Revue du 31/12 (X3-04) : l'encadré commun met ses éléments en ligne ; ici le titre et l'explication sont l'un
+   sous l'autre, sur toute la largeur */
+.perm-alert:not([hidden]) {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
 .perm-alert__t {
   font-weight: 600;
 }

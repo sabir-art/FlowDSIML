@@ -136,6 +136,11 @@ describe('sendRefusal : refus du serveur que réessayer ne règle pas', () => {
   });
   it('limite d’étapes de l’offre (P0001, comme une démo introuvable : le message tranche)', () => {
     expect(sendRefusal({ code: 'P0001', message: 'PLAN_LIMIT:steps_per_demo' })).toBe(strings.sendPlanSteps);
+    // Revue du 31/12 (X3-01) : le refus dit quoi faire
+    expect(strings.sendPlanSteps).toMatch(
+      /^Limite d’étapes par démo atteinte\. Retirez des étapes, puis renvoyez/,
+    );
+    expect(strings.sendRemoveSteps).toBe('Retirer des étapes');
   });
   it('envoi trop lourd : stockage (413) ou page refusée par le serveur', () => {
     const big = { statusCode: '413', message: 'The object exceeded the maximum allowed size' };

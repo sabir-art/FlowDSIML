@@ -109,7 +109,8 @@ const SHOTS = process.env.SHOTS_DIR;
   await popup.waitForSelector('#error:not([hidden])');
   const bouton = popup.locator('#error-resend');
   ok(
-    (await bouton.isVisible()) && (await bouton.innerText()).trim() === 'Renvoyer l’e-mail de confirmation',
+    (await bouton.isVisible()) &&
+      (await bouton.innerText()).trim() === 'Renvoyer l’e\u2011mail de confirmation',
     'adresse non confirmée : le bandeau propose « Renvoyer l’e-mail de confirmation »',
   );
   if (SHOTS) await popup.screenshot({ path: `${SHOTS}/043-non-confirmee.png` });
@@ -120,7 +121,7 @@ const SHOTS = process.env.SHOTS_DIR;
     renvois.length === 1 && renvois[0].email === 'camille@acme.example' && renvois[0].type === 'signup',
     `le serveur reçoit une demande de renvoi (${JSON.stringify(renvois)})`,
   );
-  ok(dit === 'E-mail renvoyé à c•••@•••.example.', `le bandeau le dit, adresse à demi masquée (${dit})`);
+  ok(dit === 'E\u2011mail renvoyé à c•••@•••.example.', `le bandeau le dit, adresse à demi masquée (${dit})`);
   ok(
     !(await popup.locator('#error').innerText()).includes('camille@'),
     'l’adresse n’est jamais affichée en entier',

@@ -59,6 +59,30 @@ for (const h of HAUTEURS) {
     menus.length >= 4 && !menusCoupes.length,
     `${h} px : menu ⋯ ouvert, son dernier élément est entièrement dans la fenêtre (${menus.length} relevés)${menusCoupes.length ? ` (coupé : ${dire(menusCoupes)})` : ''}`,
   );
+  // Revue du 31/12 (X1-01) : à 600 px (limite réelle de Chrome), la destination reste visible sans défiler même avec
+  // un bandeau au-dessus (vidéo interrompue, démo envoyée) ou le choix de l'espace (12 espaces, nom long)
+  if (h === 600) {
+    const AVEC = /accueil-video-perdue|accueil-demo-envoyee|accueil-12-espaces|accueil-espace-nom-long/;
+    const vus = m.filter((x) => AVEC.test(x.etat));
+    const caches = vus.filter((x) => x.destination !== true);
+    ok(
+      vus.length === 8 && !caches.length,
+      `${h} px : la destination reste visible avec un bandeau ou le choix de l’espace, en clair et en sombre (${vus.length} relevés)${caches.length ? ` (cachée : ${dire(caches)})` : ''}`,
+    );
+  }
+  // Revue du 31/12 (X1-06) : la carte « Une capture n'a pas été envoyée » écrit la date en toutes lettres (le banc
+  // fixe la capture au 24 décembre, 9 h 05)
+  if (h === 600) {
+    const cartes = fs
+      .readdirSync(dossier)
+      .filter((f) => /-capture-non-envoyee\.html$/.test(f))
+      .map((f) => fs.readFileSync(path.join(dossier, f), 'utf8').replace(/\s+/g, ' '));
+    const dates = cartes.map((c) => (/Commencée le [^<·]*/.exec(c) ?? [''])[0].trim());
+    ok(
+      dates.length === 2 && dates.every((d) => d === 'Commencée le 24 déc. à 09:05'),
+      `${h} px : capture non envoyée, date en toutes lettres, en clair et en sombre (${dates.join(' | ')})`,
+    );
+  }
   const petites = [...new Set(m.flatMap((x) => x.petites))];
   ok(
     !petites.length,

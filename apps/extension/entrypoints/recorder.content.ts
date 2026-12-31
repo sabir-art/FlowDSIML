@@ -477,18 +477,19 @@ export default defineContentScript({
           if (full && full !== one) chips.setAttribute('aria-label', full);
           else chips.removeAttribute('aria-label');
           chips.hidden = !one;
-          // Capture guidée terminée : dit une fois, avec « Terminer » et « Continuer »
+          // Capture guidée terminée : dit une fois, avec « Continuer »
           if (info?.guideDone) {
             said.push(`${s.guideDoneTitle}. ${s.guideDoneSub}`);
             card.info({
               title: s.guideDoneTitle,
               sub: s.guideDoneSub,
-              button: s.finish,
-              onButton: () => void browser.runtime.sendMessage({ type: 'fd:stop' }).catch(() => undefined),
+              // Revue du 31/12 (X3-03) : la carte ne répète plus « Terminer », déjà bouton principal de la barre ;
+              // « Continuer » ferme la carte
+              button: s.guideContinue,
+              onButton: () => undefined,
               ms: 0,
               sticky: true,
               done: true,
-              secondary: s.guideContinue,
             });
             void browser.runtime.sendMessage({ type: 'fd:guide-done-seen' }).catch(() => undefined);
           }

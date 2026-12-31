@@ -191,6 +191,14 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
         const x = document.querySelectorAll('#sumbar .xs')[1];
         const t = x && !x.classList.contains('xs--wait') ? x.innerText.replace(/\s+/g, ' ').trim() : '';
         window.__cases = window.__cases ?? [];
+        // Revue du 31/12 (X2-04) : pendant le calcul, la case montre un squelette de chargement, pas une case blanche
+        const sk = document.querySelector('#sumbar .xs--wait .xs-skel');
+        if (x && x.classList.contains('xs--wait'))
+          window.__squelette =
+            (window.__squelette ?? true) &&
+            !!sk &&
+            sk.getClientRects().length > 0 &&
+            getComputedStyle(sk).visibility === 'visible';
         if (window.__cases.at(-1) !== t) window.__cases.push(t);
       };
       lire();
@@ -235,6 +243,10 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
       ),
     );
   const cases = await review.evaluate(() => window.__cases ?? []);
+  const squelette = await review.evaluate(() => ({
+    pendant: window.__squelette ?? null,
+    apres: document.querySelectorAll('#sumbar .xs-skel').length,
+  }));
   // 0.4.31 : la ligne qui dit pourquoi des pages ne seront pas rejouées (vide si elle est cachée)
   const lire = (id) =>
     review.evaluate((i) => {
@@ -279,6 +291,7 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
     refus,
     scripts,
     cases,
+    squelette,
     ligne,
     ligneImage,
     f: de('/f'),
@@ -402,8 +415,15 @@ async function capturer(garder, baseAncienne = false, parcours = 'abc') {
     `une seule page, où le nom est masqué : aucun enregistrement vivant ne part (${u.vivants.length})`,
   );
   ok(
-    /^0 scripts les pages s’afficheront telles qu’à la capture$/.test(u.scripts),
+    /^0 script les pages s’afficheront telles qu’à la capture$/.test(u.scripts),
     `bilan, aucune page vivante : « les pages s’afficheront telles qu’à la capture » (${u.scripts})`,
+  );
+  const vus = [u, r, m].filter((x) => x.squelette.pendant !== null);
+  ok(
+    vus.length >= 1 &&
+      vus.every((x) => x.squelette.pendant === true) &&
+      [u, r, m].every((x) => x.squelette.apres === 0),
+    `bilan : pendant le calcul, la case montre un squelette de chargement ; après, il n’y en a plus (${JSON.stringify([u, r, m].map((x) => x.squelette))})`,
   );
   ok(
     [u, r, m].every((x) => x.cases.every((t) => !/rejou/.test(t))),

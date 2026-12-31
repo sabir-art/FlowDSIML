@@ -1,6 +1,8 @@
 /** EXT-02 §4.4 : chaînes de l'écran « Vérifier la vidéo ». FR par défaut. */
 const fr = {
-  title: 'Vérifier la vidéo',
+  // Revue du 31/12 (X2-05) : même titre sur les trois écrans de vérification, la nature en sous-titre
+  title: 'Vérifier avant l’envoi',
+  nature: 'Vidéo',
   introNone:
     'Aucune donnée personnelle n’a été repérée. Regardez la vidéo\u00a0: vous pouvez masquer un oubli avant l’envoi.',
   intro_one:

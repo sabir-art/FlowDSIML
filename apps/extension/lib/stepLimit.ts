@@ -1,5 +1,6 @@
 import { strings } from './i18n';
 import { supabase } from './supabase';
+import { isOne } from './plural';
 
 /**
  * Limite d'étapes par démo de l'offre (docs/ux/specs/extension-echecs.md, D4). L'envoi était refusé par le
@@ -40,7 +41,7 @@ export function stepsOver(limit: number | null, existing: number, adding: number
   return limit === null ? 0 : Math.max(0, existing + adding - limit);
 }
 
-const steps = (n: number) => `${n} ${n === 1 ? strings.limitStep_one : strings.limitStep_other}`;
+const steps = (n: number) => `${n} ${isOne(n) ? strings.limitStep_one : strings.limitStep_other}`;
 
 /** Bandeau : la limite, le compte de la capture, et combien retirer. `existing` > 0 : ajout à une démo. */
 export function limitText(limit: number, existing: number, adding: number): string {
@@ -53,7 +54,7 @@ export function limitText(limit: number, existing: number, adding: number): stri
 
 /** Compteur mis à jour à chaque retrait : « Encore 3 étapes à retirer ». */
 export function limitLeft(over: number): string {
-  return (over === 1 ? strings.limitLeft_one : strings.limitLeft_other).replace('{n}', String(over));
+  return (isOne(over) ? strings.limitLeft_one : strings.limitLeft_other).replace('{n}', String(over));
 }
 
 /** Refus en cours d'envoi (limite inconnue avant, ou démo complétée entre-temps) : ce qui est parti, ce qui reste. */
@@ -62,9 +63,9 @@ export function limitReached(sent: number, total: number): string {
   return strings.limitReached
     .replace('{sent}', steps(sent))
     .replace('{total}', String(total))
-    .replace('{are}', sent === 1 ? strings.limitAre_one : strings.limitAre_other)
+    .replace('{are}', isOne(sent) ? strings.limitAre_one : strings.limitAre_other)
     .replace(
       '{rest}',
-      left === 1 ? strings.limitRest_one : strings.limitRest_other.replace('{left}', String(left)),
+      isOne(left) ? strings.limitRest_one : strings.limitRest_other.replace('{left}', String(left)),
     );
 }

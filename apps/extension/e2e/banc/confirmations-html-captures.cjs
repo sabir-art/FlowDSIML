@@ -98,6 +98,8 @@ const site = require('http').createServer((req, res) => {
     await review.getByRole('button', { name: /^Tout garder : 25 valeurs de la colonne « Nom »/ }).click();
     await photo('1-garder-colonne');
     // 2. Garder un lien externe
+    // Depuis la 0.4.26, cette carte est repliée derrière « Détails techniques »
+    await review.getByRole('button', { name: 'Détails techniques' }).click();
     await review.getByRole('button', { name: 'Voir : Liens vers d’autres sites' }).click();
     await review
       .getByRole('button', { name: /^Garder : / })

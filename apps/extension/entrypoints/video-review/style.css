@@ -32,6 +32,11 @@
   align-items: center;
   gap: 8px 12px;
 }
+/* Revue du 31/12 (X2-05) : nature de la capture, sous le titre commun */
+.vr-nature {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
 .vr-tag {
   display: inline-flex;
   align-items: center;
@@ -341,7 +346,8 @@
   border-radius: 3px;
   background: var(--fd-color-primary);
 }
-.bar > div {
+/* Revue du 31/12 (X2-01) : plus forte que la règle commune de la vérification d'une page (792 px), qui gagnait */
+.vrw ~ .bar > div {
   max-width: 1232px;
 }
 

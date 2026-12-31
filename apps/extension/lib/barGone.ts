@@ -1,5 +1,6 @@
 import { browser } from 'wxt/browser';
 import { strings as s } from './i18n';
+import { isOne } from './plural';
 
 /**
  * Extension mise à jour (ou rechargée) pendant une capture : le script posé dans la page n'a plus de lien avec
@@ -36,7 +37,7 @@ export const GONE_CSS = `
 /** Phrase de la carte selon le nombre d'étapes gardées (aucune : rien à retrouver). */
 export function goneText(steps: number): string {
   if (steps <= 0) return s.goneNone;
-  return steps === 1 ? s.goneOne : s.goneMany.replace('{n}', String(steps));
+  return isOne(steps) ? s.goneOne : s.goneMany.replace('{n}', String(steps));
 }
 
 type InfoCard = {
