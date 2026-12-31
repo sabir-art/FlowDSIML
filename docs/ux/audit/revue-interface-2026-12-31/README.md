@@ -286,6 +286,102 @@ Les panneaux Design et Assistant, eux, gardent la barre d'outils visible. On per
 
 **Test.** Dans `assistance-ia.e2e.cjs`, « Autre proposition » a la classe `btn-ghost` et n'est pas souligné (`text-decoration-line: none`).
 
+## Lot 4 : lecteur, Analytics, Apprenants, Centre et partage
+
+Le partage, la diffusion et le présentateur sont propres en clair et en sombre : seuls deux détails, en fin de lot.
+
+### L4-01 · Visible · Lecteur à 390 px : message « image introuvable » agrandi et illisible
+
+![Image introuvable : à 390 px, puis à 1440 px](img/l4-01-image-introuvable.png)
+
+**Constat.** Quand une capture ne se charge pas, le lecteur affiche « Cette image n’a pas pu être chargée. » et le bouton « Réessayer ». C'est correct à 1440 px. Mais à 390 px, le zoom mobile sur la zone cible agrandit aussi ce message, parce qu'il est dans la couche zoomée (`.p-zoom`) :
+- le texte déborde des deux côtés (« e image n’a pas pu être c ») ;
+- le bouton fait 3 fois sa taille ;
+- l'anneau du hotspot couvre le mot « Réessayer ».
+
+**Correction.** Dans `apps/player/src/Player.tsx`, fonction `ImageStep` :
+1. Sortir le bloc `.p-img-missing` (l. 2195 à 2211) de la `div.p-zoom`, en frère placé au-dessus. Il garde ainsi la taille de l'interface : position absolue, centré dans la scène.
+2. Quand `broken` est vrai, ne pas zoomer. L. 2010 :
+
+   ```ts
+   const transform = !broken && scale !== 1 ? `scale(${scale})` : 'none';
+   ```
+
+3. Quand `broken` est vrai, ne pas afficher l'anneau du hotspot (la bulle reste, pour pouvoir passer à l'étape suivante).
+
+**Test.** Ajouter à `player-robustesse.e2e.cjs`, à 390 et 1440 px :
+- le texte du message tient dans la scène (son `scrollWidth` est inférieur ou égal à sa largeur) ;
+- la police du message garde la taille de l'interface (15 px environ) ;
+- le bouton « Réessayer » se clique sans être couvert : `elementFromPoint` en son centre renvoie le bouton.
+
+### L4-02 · Détail · Rangées qui défilent à 390 px : rien n'indique la suite
+
+![Onglets Analytics, onglets Apprenants, étiquettes du Centre, à 390 px](img/l4-02-rangees-390.png)
+
+**Constat.** À 390 px, trois rangées défilent sur le côté, sans barre visible ni fondu :
+- les onglets d'Analytics (`.an-tabrow`) : « Leads » est coupé et le menu « Plus » est hors de l'écran ;
+- les onglets d'Apprenants (`.l13-tabs`) : « Pilotage par stru… » ;
+- les étiquettes du Centre (`.ctr-tags`) : « Logiciel métier » est coupé.
+
+Le mot coupé net ressemble à un défaut, et rien n'invite à faire glisser.
+
+**Correction.** Une classe commune dans `packages/ui` (par exemple `.fd-scroll-x`), posée sur ces trois rangées :
+
+```css
+.fd-scroll-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+}
+.fd-scroll-x.is-end {
+  mask-image: none;
+}
+```
+
+Une écoute du défilement pose `is-end` quand on est au bout : la règle `@supports (animation-timeline: scroll())` peut le faire sans JS. Il faut aussi faire défiler l'onglet actif jusqu'à l'écran, comme c'est déjà le cas dans Analytics.
+
+**Test.** À 390 px, sur Analytics, Apprenants et le Centre :
+- la rangée a un `mask-image` différent de `none` tant qu'elle n'est pas au bout ;
+- après un défilement jusqu'au bout, le dernier onglet est entièrement visible.
+
+### L4-03 · Détail · « 0 pts » : abréviation au pluriel et espace sécable
+
+![Indicateur de complétion](img/l4-03-pts.png)
+
+**Constat.** L'écart du taux de complétion s'affiche « 0 pts vs 30 j précédents », sur la page Démos et dans Analytics. En français, une abréviation d'unité ne prend pas de « s ». Et l'espace avant l'unité est une espace normale, alors que `microcopy.md` (NUM-01) demande une espace insécable entre un nombre et son unité.
+
+**Correction.** Dans `apps/web/src/locales/fr.json` :
+- l. 4115, `"pts": " pts"` devient `"pts": "\u00a0pt"` ;
+- l. 4771, `"points": "{{sign}}{{n}} pts"` devient `"{{sign}}{{n}}\u00a0pt"`.
+
+Le nom de la clé peut rester.
+
+**Test.** Ajouter à `locales/typographie.test.ts` : aucune valeur ne contient « pts », et toute unité après un nombre est précédée de U+00A0 ou de U+202F.
+
+### L4-04 · Détail · Fenêtre Partager : le titre de la démo est coupé
+
+![En-tête de la colonne de la fenêtre Partager](img/l4-04-titre-partage.png)
+
+**Constat.** En tête de la colonne, « Partager « Créer un rapport en 2… » » est limité à deux lignes. Le nom de la démo, la seule information utile, est coupé dès qu'il dépasse une quinzaine de caractères.
+
+**Correction.** Dans `pages/share/SharePage.tsx` l. 327 :
+- `h2#shd-title` = `t('share.title')` (« Partager ») ;
+- en dessous, `<p className="shd-demo" title={demo.title}>{demo.title}</p>`, sur deux lignes au plus (le `line-clamp` de `share-dialog-fenetre.css` l. 82), puis la ligne « Publiée le… ».
+
+Le nom accessible de la fenêtre reste `share.windowTitle`, via `aria-label`.
+
+**Test.** Dans `partager-lien.e2e.cjs`, le `h2` vaut « Partager » et le nom complet de la démo est lisible en deux lignes (pas de `…` pour un titre de 30 caractères). La fenêtre garde le nom accessible « Partager « {titre} » ».
+
+### L4-05 · Détail · Lien de la démo et Page de la démo : deux façons d'écrire l'adresse
+
+![Adresses dans Lien, puis dans Page de la démo](img/l4-05-adresses.png)
+
+**Constat.** L'onglet Lien raccourcit l'adresse au milieu (« demos.tutoclick.example/#/d/0b5c1f…0001 »). L'onglet Page de la démo l'affiche en entier avec `https://`, coupée à droite au milieu de l'identifiant.
+
+**Correction.** Dans `pages/share/PublicPagePanel.tsx` l. 155, `value={shortUrl(url)}`, comme dans `DemoLink.tsx` l. 64. Les boutons Copier et Ouvrir gardent l'adresse complète.
+
+**Test.** Dans `partager-publier.e2e.cjs`, le champ de la page publique contient « … » et pas `https://`, et Copier met dans le presse-papiers l'adresse complète.
+
 ## Lots suivants
 
-Ils sont en cours de rédaction, dans cet ordre : partage et diffusion, analytics, réglages, lecteur et Centre.
+Il reste les réglages (Paramètres, Marque, Intégrations, Sécurité, Médiathèque) et les pages légales.
