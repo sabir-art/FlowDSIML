@@ -447,7 +447,7 @@ jobs:
         run: cd apps/web && node e2e/editeur-erreur.e2e.cjs && THEME=dark node e2e/editeur-erreur.e2e.cjs
       - name: 'Page Extension : absente, présente, version et dernière capture (retours du 24/11, 2e série §7)'
         if: ${{ !cancelled() && matrix.shard == 11 }}
-        run: cd apps/web && node e2e/extension.e2e.cjs && THEME=dark node e2e/extension.e2e.cjs && WIDTH=390 node e2e/extension.e2e.cjs
+        run: cd apps/web && node e2e/extension.e2e.cjs && THEME=dark node e2e/extension.e2e.cjs && WIDTH=390 node e2e/extension.e2e.cjs && WIDTH=390 THEME=dark node e2e/extension.e2e.cjs
       - name: Éditeur, capturer de nouvelles étapes (EXT-02 §8) (fenêtre, extension détectée ou requise, bandeau, repère, insertion, « Nouveau », annulation)
         if: ${{ !cancelled() && matrix.shard == 10 }}
         run: cd apps/web && node e2e/capture-etapes.e2e.cjs && THEME=dark node e2e/capture-etapes.e2e.cjs
