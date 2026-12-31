@@ -5508,3 +5508,10 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   demande partait au serveur.
 - L1-07 : l'extension installée n'avait pas de bouton « Importer des images » ; il prend la place de « Démarrer une capture » sur
   téléphone. Le bouton et la phrase ne sont montrés qu'à une personne qui peut modifier des démos.
+
+## Revue de l'interface, lot 3 : éditeur (31/12)
+
+- L3-01 : le décalage du panneau Suggestions ne vaut que si le rail d'outils est à l'écran (`body:has(.ed-rail)`). Commentaires ouverts,
+  le panneau passe devant leur zone, comme avant : seule la barre fermée est dégagée.
+- L3-03 : deux autres textes nommaient encore la « variante A ». Ils disent maintenant « Original gardé, test terminé. » et « Les visiteurs
+  verront à nouveau l’original. ». Le lecteur et les exports n'affichent aucun nom de variante.

@@ -449,7 +449,7 @@ export function AiWrite({
                 </button>
                 <button
                   type="button"
-                  className="link-button"
+                  className="btn btn-ghost btn-sm"
                   onClick={() => last && void run(last.action, last.tone, last.variant + 1)}
                 >
                   {t('ai.another')}

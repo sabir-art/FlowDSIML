@@ -323,7 +323,8 @@ function QuestionList({
         })}
       </ol>
       {editor.questions.length > 10 && <p className="fd-help">{t('editor.quiz.manyQuestions')}</p>}
-      {!readOnly && (
+      {/* Sans question, l'état vide porte seul l'action */}
+      {!readOnly && editor.questions.length > 0 && (
         <>
           <Button icon={<Plus />} onClick={() => onAdd()}>
             {t('editor.quiz.addQuestion')}

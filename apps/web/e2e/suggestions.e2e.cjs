@@ -80,6 +80,20 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   await fromMore(page, 'Suggestions');
   const panel = page.getByRole('dialog', { name: 'Suggestions' });
   await panel.waitFor();
+  // Revue L3-01 : le rail d'outils et la barre du bas restent visibles et utilisables, panneau ouvert
+  {
+    const p = await panel.boundingBox();
+    const rail = await page.locator('.ed-rail').boundingBox();
+    const bas = await page.locator('.cm-dock__bar').boundingBox();
+    ok(
+      p.x + p.width <= rail.x && p.y + p.height <= bas.y,
+      `L3-01 : panneau à gauche du rail (${Math.round(p.x + p.width)} ≤ ${Math.round(rail.x)}) et au-dessus de la barre du bas (${Math.round(p.y + p.height)} ≤ ${Math.round(bas.y)})`,
+    );
+    await page.locator('.ed-rail [data-tool="design"]').click();
+    await page.locator('[data-tool-panel="design"]').waitFor();
+    ok((await panel.count()) === 1, 'L3-01 : un outil du rail s’ouvre sans fermer Suggestions');
+    await page.locator('.ed-rail [data-tool="step"]').click();
+  }
   const checks = panel.locator('.ai-sg-badge.is-local');
   ok(
     (await checks.count()) >= 2,
