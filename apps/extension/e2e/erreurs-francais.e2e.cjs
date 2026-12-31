@@ -74,7 +74,7 @@ const ENGLISH =
   await login();
   let b = await banner();
   ok(
-    b.text === 'E-mail ou mot de passe incorrect.' && b.role === 'alert',
+    b.text === 'E\u2011mail ou mot de passe incorrect.' && b.role === 'alert',
     `connexion refusée : « E-mail ou mot de passe incorrect. » (${JSON.stringify(b)})`,
   );
   await popup.unroute(TOKEN);
@@ -85,7 +85,7 @@ const ENGLISH =
   b = await banner();
   ok(
     b.text ===
-      'Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien de l’e-mail de confirmation, puis reconnectez-vous.' &&
+      'Votre adresse e\u2011mail n’est pas encore confirmée. Ouvrez le lien de l’e\u2011mail de confirmation, puis reconnectez-vous.' &&
       !ENGLISH.test(b.text),
     `adresse non confirmée : phrase française (${b.text})`,
   );

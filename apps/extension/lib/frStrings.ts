@@ -157,7 +157,7 @@ export const fr = {
   sendTooBig: 'Une étape est trop lourde pour être envoyée. Vos captures restent dans ce navigateur.',
   errTooMany: 'Trop d’essais. Patientez une minute, puis réessayez.',
   errEmailUnconfirmed:
-    'Votre adresse e-mail n’est pas encore confirmée. Ouvrez le lien de l’e-mail de confirmation, puis reconnectez-vous.',
+    'Votre adresse e\u2011mail n’est pas encore confirmée. Ouvrez le lien de l’e\u2011mail de confirmation, puis reconnectez-vous.',
   errLogin: 'La connexion a échoué. Réessayez dans un instant.',
   errLoad: 'Vos espaces n’ont pas pu être chargés. Fermez l’extension, puis rouvrez-la.',
   errStart: 'La capture n’a pas démarré. Rechargez la page à capturer, puis réessayez.',
@@ -215,7 +215,7 @@ export const fr = {
   openProfile: 'Ouvrir mon profil',
   // EXT-043-01, second temps : la personne déjà connectée à l'app autorise l'extension d'un clic
   connectWithApp: 'Se connecter avec TutoClick',
-  connectOr: 'ou avec votre e-mail',
+  connectOr: 'ou avec votre e\u2011mail',
   connectWaitTitle: 'Autorisez la connexion',
   connectWaitText: 'dans l’onglet TutoClick qui vient de s’ouvrir.',
   connectCancel: 'Annuler',
@@ -264,8 +264,8 @@ export const fr = {
   // Décision du chef (24/12) : se déconnecter de l'app déconnecte aussi l'extension, et l'inverse
   signedOutElsewhere: 'Votre session TutoClick a été fermée. Reconnectez-vous pour continuer.',
   // EXT-043-02 : e-mail de confirmation perdu
-  resendConfirm: 'Renvoyer l’e-mail de confirmation',
-  resentTo: 'E-mail renvoyé à {{email}}.',
+  resendConfirm: 'Renvoyer l’e\u2011mail de confirmation',
+  resentTo: 'E\u2011mail renvoyé à {{email}}.',
   // EXT-043-03, 04, 06
   aiPill: 'IA',
   verifiedHelp: 'Avant chaque envoi, vous vérifiez les données repérées et vous pouvez les masquer.',
@@ -326,7 +326,7 @@ export const fr = {
   stepsCaptured_other: '{{count}} étapes capturées',
   notLoggedIn: `Connectez-vous à ${APP_NAME} pour capturer.`,
   protectedPage: 'Cette page ne peut pas être capturée (page système du navigateur).',
-  badCredentials: 'E-mail ou mot de passe incorrect.',
+  badCredentials: 'E\u2011mail ou mot de passe incorrect.',
   noWorkspace: "Aucun espace où vous êtes éditeur. Créez-en un dans l'application.",
   // F7 : capture vidéo et mobile
   captureType: 'Type de capture',
@@ -753,7 +753,7 @@ export const fr = {
   lkReason_delete: 'suppression de compte',
   lkReason_unsubscribe: 'désabonnement',
   lkReason_external: 'autre site',
-  lkReason_email: 'e-mail',
+  lkReason_email: 'e\u2011mail',
   lkReason_file: 'fichier',
   lkCapture_one: 'Capturer {{n}}\u00a0page',
   lkCapture_other: 'Capturer {{n}}\u00a0pages',
