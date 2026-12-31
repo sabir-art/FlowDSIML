@@ -382,6 +382,63 @@ Le nom accessible de la fenêtre reste `share.windowTitle`, via `aria-label`.
 
 **Test.** Dans `partager-publier.e2e.cjs`, le champ de la page publique contient « … » et pas `https://`, et Copier met dans le presse-papiers l'adresse complète.
 
-## Lots suivants
+## Lot 5 : réglages et pages légales
 
-Il reste les réglages (Paramètres, Marque, Intégrations, Sécurité, Médiathèque) et les pages légales.
+Les réglages sont réguliers à 1440 et 390 px, en clair et en sombre : en-têtes, colonnes et boutons « Annuler » et « Enregistrer » sont les mêmes partout.
+
+### L5-01 · Visible · Équipe : une invitation expirée affichée « En attente »
+
+![Ligne d'une invitation expirée, à 1440 px](img/l5-01-invitation-expiree.png)
+
+**Constat.** À 1440 px, la ligne d'une invitation expirée dit « En attente · Depuis le 22 nov. », avec le badge « Expirée ». Lue d'un trait : « En attente depuis le 22 nov. ». Elle se contredit. À 390 px, la même ligne est juste (« paul@acme.example · Éditeur · depuis le 22 nov. · Expirée »).
+
+**Correction.** Dans `pages/settings/team/InviteRow.tsx` l. 102 :
+- quand `state === 'expired'`, afficher `t('members.inv.expiredTitle')` = « Invitation expirée » à la place de `members.inv.pending` ;
+- les autres états gardent « En attente ».
+
+**Test.** Dans `members.e2e.cjs`, la ligne d'une invitation expirée contient « Invitation expirée » et pas « En attente ».
+
+### L5-02 · Détail · Profil : « Orbe sur fond clair », un mot interne
+
+![Réglage de l'assistant dans Profil](img/l5-02-orbe.png)
+
+**Constat.** « Orbe » est le nom interne du visuel de l'assistant. Un utilisateur ne sait pas ce que c'est avant d'avoir lu l'aide.
+
+**Correction.** Dans `locales/fr.json` l. 359 et 360 :
+- `orbLook` = « Assistant sur fond clair » ;
+- `orbLookHelp` = « Apparence de l’assistant et de la voix off quand l’interface est claire. ».
+
+Les noms des choix (Médaillon, Aura, Nacre) restent.
+
+**Test.** Dans `orbe-profil.e2e.cjs`, le libellé du groupe est « Assistant sur fond clair ».
+
+### L5-03 · Détail · Pages légales : retour en lien à droite, pas en BackButton
+
+![En-tête d'une page légale, à 390 px](img/l5-03-legal-retour.png)
+
+**Constat.** Les pages légales ont « Retour à l’accueil » en lien souligné en haut à droite, et encore en bas. La spec `comp-01` (tableau des routes, `/legal/:doc`) prévoit le BackButton « TutoClick » à gauche, après le logo compact, à la place de `legal.back`.
+
+**Correction.** Dans `pages/auth/LegalPage.tsx` :
+- l. 48 : `<BackButton as={Link} to="/" label="TutoClick" ariaLabel={t('legal.backAria')} />`, avec `legal.backAria` = « Retour à TutoClick » ;
+- l. 84 : garder le lien du bas, qui sert en fin de lecture.
+
+**Test.** Dans `mentions.e2e.cjs`, un lien « TutoClick » (nom accessible « Retour à TutoClick ») est à gauche du titre, sur les trois pages légales.
+
+## Synthèse
+
+| Lot | Zone | Visibles | Détails |
+|---|---|---|---|
+| 1 | Connexion, mot de passe, invitation, onboarding, page Extension | 3 | 4 |
+| 2 | Démos | 3 | 2 |
+| 3 | Éditeur | 2 | 3 |
+| 4 | Lecteur, Analytics, Apprenants, Centre, partage | 1 | 4 |
+| 5 | Réglages, pages légales | 1 | 2 |
+| **Total** | | **10** | **15** |
+
+- **Bloquant :** aucun. Tous les écrans s'ouvrent, aux deux largeurs et dans les deux thèmes.
+- **Rien à signaler sur :**
+  - débordement horizontal ;
+  - textes coupés hors des cas listés ;
+  - contraste en sombre ;
+  - jargon, en dehors de `{{first_name}}` (L2-02) et « Orbe » (L5-02).
+- **Hors de cette revue :** les écrans de l'extension, à faire ensuite avec le dev extension.
