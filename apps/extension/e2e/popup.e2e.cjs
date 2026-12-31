@@ -104,7 +104,7 @@ const NAMES = 'Captures d’écran | Page interactive | Vidéo | Sandbox';
       };
     });
     ok(
-      lg.libelle === 'Adresse e-mail professionnelle' &&
+      lg.libelle === 'Adresse e\u2011mail professionnelle' &&
         lg.exemple === 'nom@entreprise.example' &&
         lg.bouton === lg.place &&
         lg.bouton > 200 &&
@@ -939,11 +939,13 @@ const NAMES = 'Captures d’écran | Page interactive | Vidéo | Sandbox';
       popup.evaluate(() => ({
         pause: document.getElementById('pause').getClientRects().length > 0,
         terminer: document.getElementById('stop').getClientRects().length > 0,
+        // Retour de l'UX : le pied est masqué en entier, trait compris
+        pied: document.getElementById('foot-recording').getClientRects().length > 0,
         focus: document.activeElement?.id ?? '',
       }));
     let p5 = await pied();
     ok(
-      !p5.pause && !p5.terminer && p5.focus === 'logout-no',
+      !p5.pause && !p5.terminer && !p5.pied && p5.focus === 'logout-no',
       `${tag} · question « se déconnecter » ouverte : « Pause » et « Terminer » masqués, focus sur « Continuer la capture » (${JSON.stringify(p5)})`,
     );
     await popup.click('#logout-no');
@@ -952,6 +954,7 @@ const NAMES = 'Captures d’écran | Page interactive | Vidéo | Sandbox';
       (await popup.locator('#logout-ask').isHidden()) &&
         (await status()).recording &&
         p5.pause &&
+        p5.pied &&
         p5.terminer,
       `${tag} · « Continuer la capture » : la question se ferme, « Pause » et « Terminer » reviennent`,
     );
@@ -960,6 +963,7 @@ const NAMES = 'Captures d’écran | Page interactive | Vidéo | Sandbox';
     ok(
       (await popup.locator('#cancel-ask').isVisible()) &&
         !p5.pause &&
+        !p5.pied &&
         !p5.terminer &&
         p5.focus === 'cancel-no',
       `${tag} · « Annuler la capture » : question ouverte, « Pause » et « Terminer » masqués (${JSON.stringify(p5)})`,
@@ -969,6 +973,7 @@ const NAMES = 'Captures d’écran | Page interactive | Vidéo | Sandbox';
     ok(
       (await popup.locator('#cancel-ask').isHidden()) &&
         p5.pause &&
+        p5.pied &&
         p5.terminer &&
         (await status()).recording,
       `${tag} · « Continuer la capture » : « Pause » et « Terminer » reviennent, la capture continue`,

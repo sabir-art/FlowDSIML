@@ -12,6 +12,8 @@ export function asking(id: 'cancel-ask' | 'logout-ask', open: boolean) {
   const any = !$('cancel-ask').hidden || !$('logout-ask').hidden;
   $('pause').hidden = any;
   $('stop').hidden = any;
+  // Retour de l'UX : le pied disparaît en entier, trait compris (vide, il laissait une ligne sans rien dessous)
+  $('foot-recording').hidden = any;
 }
 
 export function initRecording() {

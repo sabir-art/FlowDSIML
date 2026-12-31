@@ -201,7 +201,8 @@ export const fr = {
   cancelNo: 'Continuer la capture',
   subtitle: 'Capture',
   // Revue du 31/12 (X1-02) : même libellé et même exemple que la page de connexion de l'app
-  email: 'Adresse e-mail professionnelle',
+  // « e‑mail » avec le trait d'union insécable (U+2011), comme dans l'app
+  email: 'Adresse e\u2011mail professionnelle',
   emailPlaceholder: 'nom@entreprise.example',
   // X1-04 : nom lu du choix « 1440 px »
   size1440Name: 'Largeur de 1440 pixels',
