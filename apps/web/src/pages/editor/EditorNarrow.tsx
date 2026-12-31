@@ -225,6 +225,7 @@ export function EditorNarrowView({
       <PreviewDialog
         manifest={previewManifest}
         startStep={previewAt}
+        allSaved={editor.saveState === 'saved' || editor.saveState === 'idle'}
         variables={editor.variables}
         onClose={() => setPreviewManifest(null)}
       />

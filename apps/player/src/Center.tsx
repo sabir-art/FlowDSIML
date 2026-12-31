@@ -869,16 +869,13 @@ function DemoCard({ c, d, q }: { c: C; d: CenterDemo; q: string }) {
 function PathCard({ c, v, q, href }: { c: C; v: PathView; q: string; href: string }) {
   const p = v.path;
   const first = p.modules[0];
-  // Une seule ligne : « 1 module sur 4 validé · 4 modules » une fois commencée
-  const line = v.started
-    ? [
-        fmt(c, 'cardProgress', { count: EN ? v.total : v.validated, n: v.validated, total: v.total }),
-        fmt(c, 'modules', { count: p.modules.length }),
-      ].join(' · ')
-    : [
-        fmt(c, p.ordered ? 'metaOrdered' : 'metaFree', { count: p.modules.length }),
-        v.quizzes ? fmt(c, 'quiz', { count: v.quizzes }) : c.noQuizLower,
-      ].join(' · ');
+  // Une seule ligne : « 1 module sur 4 validé · quiz » une fois commencée, « 4 modules à suivre dans l'ordre · quiz » avant
+  const line = [
+    v.started
+      ? fmt(c, 'cardProgress', { count: EN ? v.total : v.validated, n: v.validated, total: v.total })
+      : fmt(c, p.ordered ? 'metaOrdered' : 'metaFree', { count: p.modules.length }),
+    v.quizzes ? fmt(c, 'quiz', { count: v.quizzes }) : c.noQuizLower,
+  ].join(' · ');
   const status =
     v.badge === 'current'
       ? c.badgeCurrent

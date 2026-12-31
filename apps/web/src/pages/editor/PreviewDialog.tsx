@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ExternalLink, Monitor, Smartphone, X } from 'lucide-react';
+import { AlertTriangle, Monitor, RotateCw, Smartphone, X } from 'lucide-react';
 import type { Manifest } from '@flowdsiml/manifest';
 import { Button } from '@flowdsiml/ui';
 import { Sk } from '../../components/Skeleton';
@@ -22,6 +22,7 @@ export function PreviewDialog({
   startQuiz = false,
   startStep,
   note,
+  allSaved,
   onAddZone,
 }: {
   /** P1-1 : « Lire depuis ici » ouvre l'aperçu à cette étape (index à partir de 0). */
@@ -29,6 +30,8 @@ export function PreviewDialog({
   manifest: Manifest | null;
   /** VE-01 : version publiée en lecture seule ; ce texte remplace celui du bandeau. */
   note?: string;
+  /** Rien en attente ni en cours d'écriture : le message d'échec peut le dire. */
+  allSaved: boolean;
   /** Variables de l'espace, pour les exemples. */
   variables: Parameters<typeof useVarCatalog>[0];
   onClose: () => void;
@@ -45,6 +48,8 @@ export function PreviewDialog({
     window.matchMedia('(max-width: 767px)').matches ? 'mobile' : 'desktop',
   );
   const [status, setStatus] = useState<'loading' | 'ready' | 'timeout'>('loading');
+  // « Réessayer » : recharge le lecteur, et lui seul
+  const [attempt, setAttempt] = useState(0);
   const origin = new URL(PLAYER_URL).origin;
   const catalog = useVarCatalog(variables);
   const mode = usePreviewMode();
@@ -87,11 +92,19 @@ export function PreviewDialog({
     };
     addEventListener('message', onMsg);
     const timer = setTimeout(() => setStatus((s) => (s === 'loading' ? 'timeout' : s)), 8000);
+    // Le bouton « Réessayer » a disparu : le clavier reste dans l'aperçu
+    if (attempt) frame.current?.focus();
     return () => {
       removeEventListener('message', onMsg);
       clearTimeout(timer);
     };
-  }, [manifest, origin, device]);
+  }, [manifest, origin, device, attempt]);
+
+  // Pour le support : l'adresse attendue, jamais montrée à l'auteur
+  useEffect(() => {
+    if (status === 'timeout')
+      console.warn(`Aperçu : pas de réponse du lecteur (VITE_PLAYER_URL : ${PLAYER_URL})`);
+  }, [status]);
 
   // Autre choix de valeurs, lecteur déjà ouvert : il reçoit les valeurs et reste sur son étape
   useEffect(() => {
@@ -132,16 +145,18 @@ export function PreviewDialog({
         {status === 'timeout' && (
           <div className="preview-error" role="alert">
             <AlertTriangle size={20} aria-hidden="true" />
-            <p>{t('editor.previewTimeout')}</p>
-            <a className="fd-btn" href={`${PLAYER_URL}/#/preview`} target="_blank" rel="noreferrer">
-              <ExternalLink size={16} aria-hidden="true" />
-              {t('editor.previewOpenTab')}
-            </a>
+            <p>
+              {t('editor.previewTimeout')}
+              {allSaved && ` ${t('editor.previewTimeoutSaved')}`}
+            </p>
+            <Button icon={<RotateCw size={16} />} onClick={() => setAttempt((n) => n + 1)}>
+              {t('loading.retry')}
+            </Button>
           </div>
         )}
         {manifest && (
           <iframe
-            key={device}
+            key={`${device}-${attempt}`}
             ref={frame}
             title={t('editor.preview')}
             src={`${PLAYER_URL}/#/preview`}

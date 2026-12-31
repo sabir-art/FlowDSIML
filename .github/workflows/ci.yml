@@ -126,6 +126,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
+      # Port de liens_auth.sh, dans la plage où le système prend ceux des connexions sortantes. Première étape du
+      # job : une connexion ouverte avant la réserve garde son port (docs/tech/ci-etapes-rouges.md)
+      - name: Port du Postgres de liens_auth réservé (54399)
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54399
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         id: depot
         timeout-minutes: 2
@@ -255,6 +259,9 @@ jobs:
       - name: "Aperçu : mêmes valeurs de variables que l'éditeur (ED-04)"
         if: ${{ !cancelled() && matrix.shard == 9 }}
         run: cd apps/web && node e2e/apercu-valeurs.e2e.cjs && THEME=dark node e2e/apercu-valeurs.e2e.cjs
+      - name: 'Aperçu qui ne répond pas : message, « Réessayer »'
+        if: ${{ !cancelled() && matrix.shard == 9 }}
+        run: cd apps/web && node e2e/apercu-indisponible.e2e.cjs && THEME=dark node e2e/apercu-indisponible.e2e.cjs
       - name: 'Versions publiées : liste, brouillon modifié, aperçu en lecture seule (VE-01)'
         if: ${{ !cancelled() && matrix.shard == 7 }}
         run: cd apps/web && node e2e/versions-publiees.e2e.cjs && THEME=dark node e2e/versions-publiees.e2e.cjs
@@ -651,6 +658,12 @@ jobs:
           set -o pipefail
           cd apps/web && node e2e/enregistrement-reprise.e2e.cjs | tee /tmp/e2e-reprise.log
           ! grep '^NOT OK' /tmp/e2e-reprise.log
+      - name: 'Éditeur : série « toutes les étapes », indicateur et confirmation en quittant (r075 étendue)'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/enregistrement-serie.e2e.cjs
+      - name: 'Éditeur : étape ajoutée, déplacée, supprimée : indicateur et confirmation en quittant (r075 étendue)'
+        if: ${{ !cancelled() && matrix.shard == 7 }}
+        run: cd apps/web && node e2e/enregistrement-structure.e2e.cjs
       - name: 'Éditeur : bandeau d’erreur à l’échec définitif seulement, Réessayer (horloge simulée)'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         run: |

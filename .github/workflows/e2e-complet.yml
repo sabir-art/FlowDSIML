@@ -144,6 +144,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
+      # Ports des faux serveurs, dans la plage où le système prend ceux des connexions sortantes. Première étape du
+      # job : une connexion ouverte avant la réserve garde son port (docs/tech/ci-etapes-rouges.md)
+      - name: Ports des faux serveurs réservés (54400, 54410 à 54412)
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54400,54410,54411,54412
       - uses: actions/checkout@v4
         id: depot
         timeout-minutes: 2

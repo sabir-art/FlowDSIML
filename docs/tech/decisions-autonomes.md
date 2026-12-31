@@ -5450,6 +5450,12 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - Feuilles de style : `review/une-capture.css` et `review/zones-agrandies.css` (cadre.css dépassait 600 lignes).
 - Tests : `e2e/verif-une-capture.e2e.cjs` et `e2e/verif-zones-agrandies.e2e.cjs`, part 2 de la CI.
 
+## Supprimer l'espace : nombres relus au clic (28/12)
+
+- « Supprimer l'espace » relit ses nombres au clic, bouton occupé, puis ouvre la fenêtre : jamais de fenêtre sans l'export des leads parce
+  que les nombres n'étaient pas encore arrivés.
+- Lecture en échec : la phrase générale déjà en place, et « Exporter les leads (CSV) » proposé quand même, sans savoir s'il y en a (la phrase
+  cite les leads). Choix fait seul, signalé au chef et à l'UX.
 
 ### 0.4.34 : une image lente ne retient plus la copie d'une page (P1-2, 28/12)
 
@@ -5476,3 +5482,18 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   `sizes`, `data-*`, `style`, `<source>` d'un `<picture>`) ; (3) « une seule image intégrée » compte les vraies
   images. Pour (2), `markMissing` retire aussi `srcset`, `sizes` et les attributs `data-*` porteurs d'une adresse
   (ils restaient dans la copie avant ce lot) ; cas ajouté à la page du faux serveur (`r-partout`).
+
+## Quitter l'éditeur pendant un enregistrement : extension de r075 (29/12)
+
+- r075 ne demandait confirmation qu'après une écriture en échec. Spec de l'UX, transmise par le chef : la confirmation native du
+  navigateur couvre aussi les écritures en attente ou en route. Une modification de « toutes les étapes » s'écrit étape par étape :
+  fermer l'onglet au milieu perdait les dernières. Une fois tout enregistré, rien n'est demandé.
+- L'indicateur de l'en-tête suit la même règle : « Enregistrement… » du premier au dernier envoi de la série (`saveQueue.busy()`).
+- Ajouter, supprimer ou déplacer une étape suit la même règle (lot suivant, demandé par le chef). Choix fait seul : la règle est posée au
+  point commun à toutes les actions de l'éditeur (`run`), donc elle vaut aussi pour les bulles, les chapitres, les formulaires, les questions
+  du quiz, les images importées et « Annuler ». Un champ refusé reste signalé pendant ces actions.
+- « Ajouter une bulle » : le titre de la bulle prend le focus à son affichage, et non plus après une attente au-dehors. L'indicateur ajoute
+  un rendu ; en développement (StrictMode), le focus posé entre deux affichages se perdait. La version construite n'était pas touchée.
+- Aperçu qui ne répond pas : nouveau texte et bouton « Réessayer » de l'UX. Choix faits seul : « Vos modifications sont enregistrées. »
+  manque aussi après un échec d'écriture ; après « Réessayer », le focus passe dans l'aperçu ; l'adresse attendue du lecteur va dans la
+  console, pour le support. « Ouvrir dans un onglet » est retiré par l'UX : cet onglet ne recevait jamais la démo.
