@@ -124,13 +124,12 @@ function measure() {
   const one = async (s) => {
     try {
       const m = await appPage(b, s, 'dark', async (p) => {
-        // Une fenêtre en cours d'ouverture est encore translucide : on attend la fin des animations
-        await p.waitForFunction(() =>
-          document
-            .getAnimations()
-            .every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
+        // Une fenêtre en cours d'ouverture est encore translucide : on attend la fin des animations. La mesure se
+        // fait dans le même appel : entre deux appels, une couleur peut se remettre à changer (données qui arrivent)
+        const fini = await p.waitForFunction(
+          `document.getAnimations().every((a) => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity) && (${measure})()`,
         );
-        return p.evaluate(measure);
+        return fini.jsonValue();
       });
       total.fields += m.fields;
       total.texts += m.texts;
