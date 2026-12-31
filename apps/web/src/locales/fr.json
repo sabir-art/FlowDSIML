@@ -232,7 +232,7 @@
     "addToChrome": "Ajouter à Chrome",
     "importInstead": "Importer des captures à la place",
     "popStart": "Démarrer la capture",
-    "back": "Retour",
+    "previous": "Étape précédente",
     "extSkip": "Continuer sans l’extension",
     "profileTitle": "Bienvenue, {{name}}",
     "profileSub": "Deux informations pour adapter les exemples.",

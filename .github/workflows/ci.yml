@@ -355,9 +355,9 @@ jobs:
       - name: Boutons des pages d'authentification lisibles (libellé, contraste au repos, au survol, au focus)
         if: ${{ !cancelled() && matrix.shard == 8 }}
         run: cd apps/web && node e2e/boutons-auth.e2e.cjs
-      - name: 'Connexion : composants, retour, titres (revue du 31/12, lot 1)'
+      - name: 'Connexion et premier lancement : composants, retours, titres (revue du 31/12, lot 1)'
         if: ${{ !cancelled() && matrix.shard == 4 }}
-        run: cd apps/web && node e2e/auth-coherence.e2e.cjs
+        run: cd apps/web && node e2e/auth-coherence.e2e.cjs && node e2e/onboarding-retour.e2e.cjs
       - name: AUTH-ILL panneau illustré des pages d'accès (couleurs de la marque, contrastes, fenêtre, bulle, mouvement réduit)
         if: ${{ !cancelled() && matrix.shard == 4 }}
         run: cd apps/web && node e2e/auth-illustration.e2e.cjs

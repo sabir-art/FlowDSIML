@@ -60,7 +60,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       (await bar.getAttribute('aria-valuemax')) === '5',
     'étape 1 sur 5 (progressbar)',
   );
-  ok((await page.getByRole('button', { name: 'Retour' }).count()) === 0, 'pas de « Retour » à l’étape 1');
+  const precedente = page.getByRole('button', { name: 'Étape précédente' });
+  ok((await precedente.count()) === 0, 'pas de « Étape précédente » à l’étape 1');
   // C4 : à l'ouverture, focus sur le titre, sans anneau (même hors clavier)
   // Le focus est posé après le rendu : on attend qu'il soit sur le titre avant de mesurer
   await page

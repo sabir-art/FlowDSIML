@@ -94,6 +94,15 @@
   align-items: center;
   margin-top: 40px;
 }
+/* Étape précédente (L1-04) : le BackButton du socle, posé sur un bouton et aligné sur la colonne */
+.obx-back {
+  margin-left: calc(-1 * var(--fd-space-2));
+  border: 0;
+  cursor: pointer;
+}
+.obx-back:not(:hover) {
+  background: none;
+}
 .obx-fieldset {
   margin: 0;
   padding: 0;

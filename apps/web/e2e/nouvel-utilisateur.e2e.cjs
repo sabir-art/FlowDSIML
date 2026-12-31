@@ -117,14 +117,14 @@ const errors = [];
       const sortie = p.getByRole('button', { name: 'Ouvrir mon espace' });
       await sortie.waitFor();
       const [r, s] = [
-        await p.getByRole('button', { name: 'Retour' }).boundingBox(),
+        await p.getByRole('button', { name: 'Étape précédente' }).boundingBox(),
         await sortie.boundingBox(),
       ];
       ok(
         /\bfd-btn\b/.test(await sortie.getAttribute('class')) &&
           s.x > r.x &&
           Math.abs(s.y + s.height / 2 - r.y - r.height / 2) < 2,
-        'dernière étape : « Ouvrir mon espace » en bouton, à droite de « Retour »',
+        'dernière étape : « Ouvrir mon espace » en bouton, à droite de « Étape précédente »',
       );
       await photo(p, 'assistant-fin');
     }
