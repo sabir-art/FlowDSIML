@@ -93,6 +93,8 @@ async function gap(p, a, b) {
   await appPage(b, editor, 'light', async (p) => {
     // INSPECTOR-01 v1.1 (recette du lot 2) : « Test A/B ? » et « Créer une variante B » sur une ligne, l'explication
     // derrière « ? » ; le bouton est à droite de son libellé, centré sur la ligne
+    // Machine chargée : le panneau Étape peut arriver après la pause d'appPage
+    await p.locator('.ed-tool .ab-sec .ab-row').waitFor();
     const e7 = await p.evaluate(() => {
       const row = document.querySelector('.ed-tool .ab-sec .ab-row');
       if (!row) return null;
