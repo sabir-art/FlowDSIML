@@ -5497,3 +5497,14 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - Aperçu qui ne répond pas : nouveau texte et bouton « Réessayer » de l'UX. Choix faits seul : « Vos modifications sont enregistrées. »
   manque aussi après un échec d'écriture ; après « Réessayer », le focus passe dans l'aperçu ; l'adresse attendue du lecteur va dans la
   console, pour le support. « Ouvrir dans un onglet » est retiré par l'UX : cet onglet ne recevait jamais la démo.
+
+## Revue de l'interface, lot 1 : connexion, premier lancement, Extension (31/12)
+
+- L1-03 et L1-05 : l'anneau et les titres équilibrés ne valent que dans `.auth-form` (`maquette-ajouts/divers.css`, la feuille que la carte
+  des familles donne à cette classe). `maquette.css` est généré et n'est pas touché : les autres pages gardent l'ancien focus de lien.
+- L1-06 : le lien de l'invitation portait `auth-alt inv-back`, pas `auth-foot`. Corrigé dans `invite.css`, pour tous les cas de
+  l'invitation. `auth-foot` ne servait plus et a été retiré.
+- Mot de passe oublié : une adresse vide ou mal écrite est maintenant refusée dans la page, avec le message de Connexion. Avant, la
+  demande partait au serveur.
+- L1-07 : l'extension installée n'avait pas de bouton « Importer des images » ; il prend la place de « Démarrer une capture » sur
+  téléphone. Le bouton et la phrase ne sont montrés qu'à une personne qui peut modifier des démos.
