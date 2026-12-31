@@ -1,3 +1,4 @@
+import { isOne } from './plural';
 /** EXT-02 §2 : chaînes de l'écran « Vérifier avant l'envoi » (capture HTML). FR par défaut. */
 const fr = {
   title: 'Vérifier avant l’envoi',
@@ -326,5 +327,5 @@ export const fmt = (t: string, v: Record<string, string | number> = {}) =>
 
 /** Pluriel : clé `_one` pour 1 (et 0 en français), `_other` sinon. */
 export function plural(one: string, other: string, n: number, v: Record<string, string | number> = {}) {
-  return fmt(n <= 1 ? one : other, { n, ...v });
+  return fmt(isOne(n) ? one : other, { n, ...v });
 }

@@ -48,7 +48,9 @@ const REFUS = [
       const refus = { code: 'P0001', message: 'PLAN_LIMIT:steps_per_demo' };
       await ctx.route('**/rest/v1/steps**', (r) => (ecrit(r) ? json(r, 400, refus) : r.continue()));
     },
-    dit: /Limite d’étapes par démo atteinte\./,
+    dit: /Limite d’étapes par démo atteinte\. Retirez des étapes, puis renvoyez\s:/,
+    // Revue du 31/12 (X3-01) : en captures d'écran, l'envoi attend qu'une étape soit retirée
+    retirer: true,
   },
   {
     nom: 'envoi trop lourd',

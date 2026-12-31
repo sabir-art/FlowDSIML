@@ -17,6 +17,15 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
+// L'image attend que l'affichage soit posé : prise juste après un changement de taille de la fenêtre, elle montrait
+// l'en-tête une seconde fois à la place de la barre du bas (défaut de prise de vue, pas de l'écran)
+const SHOT = async (p, nom) => {
+  if (!process.env.SHOTS_DIR) return;
+  await p.waitForTimeout(600);
+  await p.screenshot({
+    path: `${process.env.SHOTS_DIR}/${nom}-${process.env.THEME === 'dark' ? 'sombre' : 'clair'}.png`,
+  });
+};
 // Port libre choisi au lancement (un port fixe peut être déjà pris sur la machine de la CI)
 let SITE = '';
 const site = require('http').createServer((req, res) => {
@@ -46,6 +55,8 @@ async function verifier(clics) {
     headless: true,
     locale: 'fr-FR',
     channel: 'chromium',
+    // Images pour la revue d'interface : SHOTS_DIR pour le dossier, THEME=dark pour le sombre
+    colorScheme: process.env.THEME === 'dark' ? 'dark' : 'light',
     viewport: { width: 1280, height: 720 },
     args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
   });
@@ -102,6 +113,17 @@ async function verifier(clics) {
         titre: vu(document.getElementById('stage-title'))
           ? texte(document.getElementById('stage-title'))
           : '',
+        // Revue du 31/12 (X2-03) : pas de double espace, et le même écart de chaque côté du point médian
+        titreBrut: document.getElementById('stage-title').textContent,
+        ecarts: (() => {
+          const b = (q) => document.querySelector(`#stage-title ${q}`)?.getBoundingClientRect();
+          const [n, s, c] = [
+            b('.rv-stage-title__name'),
+            b('.rv-stage-title__sep'),
+            b('.rv-stage-title__count'),
+          ];
+          return n && s && c ? [s.left - n.right, c.left - s.right] : null;
+        })(),
         titreStyle:
           getComputedStyle(document.getElementById('stage-title')).fontSize +
           ' ' +
@@ -123,6 +145,7 @@ async function verifier(clics) {
       };
     });
   const avant = await lire();
+  await SHOT(review, `verif-captures-${clics.length === 1 ? 'une-capture' : `${clics.length}-captures`}`);
   // Rien ne déborde, à 1440 puis à 1280 px de large : ni la page, ni l'aperçu hors de sa colonne
   const deborde = [];
   for (const largeur of [1440, 1280]) {
@@ -222,6 +245,14 @@ async function verifier(clics) {
   ok(
     u.deborde.length === 0,
     `une capture : rien ne déborde à 1440 ni à 1280 px (${JSON.stringify(u.deborde)})`,
+  );
+
+  ok(
+    !/\s{2}/.test(u.avant.titreBrut) &&
+      !!u.avant.ecarts &&
+      u.avant.ecarts[0] > 2 &&
+      Math.abs(u.avant.ecarts[0] - u.avant.ecarts[1]) <= 1,
+    `une capture : une seule espace de chaque côté du point médian (« ${u.avant.titreBrut} », écarts ${JSON.stringify(u.avant.ecarts)})`,
   );
 
   // ===== Trois captures : écran inchangé =====

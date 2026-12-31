@@ -51,7 +51,7 @@ const flat = (s) => (s ?? '').replace(/[\s  ]+/g, ' ').trim();
     'vérification des captures : lang="fr"',
   );
   ok(
-    /Vérifier les données avant l’envoi/.test(await page.title()),
+    /Vérifier avant l’envoi/.test(await page.title()),
     `vérification des captures : titre en français (${await page.title()})`,
   );
   ok(

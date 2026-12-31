@@ -127,7 +127,7 @@ const CODE = 'code-fictif-0123456789abcdef0123456789';
   });
   ok(
     ecran.ordre &&
-      ecran.sep === 'ou avec votre e-mail' &&
+      ecran.sep === 'ou avec votre e\u2011mail' &&
       ecran.lien === 0 &&
       ecran.focus === 'email' &&
       ecran.envoyer,

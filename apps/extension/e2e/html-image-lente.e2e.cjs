@@ -20,6 +20,15 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
+// L'image attend que l'affichage soit posé : prise juste après un changement de taille de la fenêtre, elle montrait
+// l'en-tête une seconde fois à la place de la barre du bas (défaut de prise de vue, pas de l'écran)
+const SHOT = async (p, nom) => {
+  if (!process.env.SHOTS_DIR) return;
+  await p.waitForTimeout(600);
+  await p.screenshot({
+    path: `${process.env.SHOTS_DIR}/${nom}-${process.env.THEME === 'dark' ? 'sombre' : 'clair'}.png`,
+  });
+};
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
@@ -65,6 +74,8 @@ const site = require('http').createServer((req, res) => {
     headless: true,
     locale: 'fr-FR',
     channel: 'chromium',
+    // Images pour la revue d'interface : SHOTS_DIR pour le dossier, THEME=dark pour le sombre
+    colorScheme: process.env.THEME === 'dark' ? 'dark' : 'light',
     viewport: { width: 1280, height: 800 },
     args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
   });
@@ -157,6 +168,7 @@ const site = require('http').createServer((req, res) => {
   const review = await reviewP;
   await review.waitForSelector('#send:not([disabled])', { timeout: 30000 });
   await review.waitForTimeout(800);
+  await SHOT(review, 'verif-html-image-non-copiee');
   const vu = await review.evaluate(() => {
     const l = document.getElementById('images-missing');
     return {
@@ -164,8 +176,16 @@ const site = require('http').createServer((req, res) => {
       icone: !!l?.querySelector('svg'),
       alerte: l?.getAttribute('role') === 'alert',
       envoi: !document.querySelector('#send').disabled,
+      // Revue du 31/12 (X2-02) : zéro prend le singulier
+      cases: [...document.querySelectorAll('#sumbar .xs dt')].map((d) =>
+        d.textContent.replace(/\s+/g, ' ').trim(),
+      ),
     };
   });
+  ok(
+    vu.cases.includes('0 script') && vu.cases.includes('0 donnée personnelle') && vu.cases.includes('1 page'),
+    `bilan : zéro au singulier, « 0 script » et « 0 donnée personnelle » (${vu.cases.join(' | ')})`,
+  );
   ok(
     vu.ligne ===
       '1 image n’a pas pu être copiée : elle apparaîtra comme une zone grise. Recapturez la page si elle compte pour la démo.' &&

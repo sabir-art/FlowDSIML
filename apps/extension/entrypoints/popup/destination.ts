@@ -9,6 +9,7 @@ import { toggleMenu } from './menuPlus';
 import { renderModes } from './modes';
 import { workspace } from './espaces';
 import { view } from './vues';
+import { isOne } from '@/lib/plural';
 
 /**
  * Destination de la capture : nouvelle démo (dans un dossier) ou démo existante où ajouter les étapes, dont
@@ -152,7 +153,7 @@ export function renderDest(focus?: string) {
           two.append(
             Object.assign(document.createElement('span'), { textContent: x.title }),
             Object.assign(document.createElement('small'), {
-              textContent: (x.steps === 1 ? strings.demoMeta_one : strings.demoMeta_other)
+              textContent: (isOne(x.steps) ? strings.demoMeta_one : strings.demoMeta_other)
                 .replace('{{folder}}', folderName(x.folder_id) || strings.folderAll)
                 .replace('{{n}}', String(x.steps)),
             }),
@@ -163,7 +164,7 @@ export function renderDest(focus?: string) {
             li.append(
               Object.assign(document.createElement('span'), {
                 className: 'todo',
-                textContent: (todo === 1 ? strings.toCapture_one : strings.toCapture_other).replace(
+                textContent: (isOne(todo) ? strings.toCapture_one : strings.toCapture_other).replace(
                   '{{n}}',
                   String(todo),
                 ),

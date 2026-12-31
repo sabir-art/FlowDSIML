@@ -28,6 +28,7 @@ const path = require('path');
 const os = require('os');
 const BANC = 'http://localhost:54410';
 const SHOTS = process.env.SHOTS_DIR;
+const SUFFIXE = process.env.THEME === 'dark' ? '-sombre' : '';
 const ext = path.resolve(__dirname, '../../.output/chrome-mv3');
 const WS = '11111111-1111-1111-1111-111111111111';
 
@@ -51,6 +52,8 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
     locale: 'fr-FR',
     channel: 'chromium',
     viewport: { width: 1280, height: 800 },
+    // THEME=dark : les mêmes images en sombre (revue d'interface)
+    colorScheme: process.env.THEME === 'dark' ? 'dark' : 'light',
     // Faux micro et fausse caméra ; PAS de réponse automatique aux demandes d'autorisation
     args: [
       `--disable-extensions-except=${ext}`,
@@ -174,7 +177,7 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
       b1.join('|') === 'Autoriser|Continuer sans le micro',
     `demande fermée : pas « bloqué », « Autoriser » la rouvre, « Continuer sans le micro » (${b1.join(', ')})`,
   );
-  if (SHOTS) await perm1.screenshot({ path: `${SHOTS}/autorisation-micro-fermee.png` });
+  if (SHOTS) await perm1.screenshot({ path: `${SHOTS}/autorisation-micro-fermee${SUFFIXE}.png` });
   // Une seule page à la fois : un second Démarrer la ramène au premier plan
   await start({ mic: true, webcam: false });
   await popup.waitForTimeout(800);
@@ -347,10 +350,16 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
         'Pour le débloquer : ouvrez les réglages, mettez Micro sur « Autoriser », puis revenez ici. La vidéo démarre dès que le micro est autorisé.' &&
       b3.join('|') === 'Ouvrir les réglages de Chrome|Réessayer|Continuer sans le micro' &&
       (await perm3.locator('#devs .st.is-ko').count()) === 1 &&
+      // Revue du 31/12 (X3-04) : l'explication est sous son titre, pas dans une colonne à côté
+      (await perm3.evaluate(
+        () =>
+          document.getElementById('alert-how').getBoundingClientRect().top >=
+          document.getElementById('alert-t').getBoundingClientRect().bottom - 1,
+      )) &&
       (await perm3.evaluate(() => document.activeElement?.id)) === 'h1',
     `« Débloquer » de la barre : page « Le micro est bloqué », comment faire, puis ${b3.join(', ')}`,
   );
-  if (SHOTS) await perm3.screenshot({ path: `${SHOTS}/autorisation-micro-bloque.png` });
+  if (SHOTS) await perm3.screenshot({ path: `${SHOTS}/autorisation-micro-bloque${SUFFIXE}.png` });
   // « Ouvrir les réglages de Chrome » : la page des réglages de l'extension
   const reglages = ctx.waitForEvent('page', { timeout: 5000 }).catch(() => null);
   await perm3.getByRole('button', { name: 'Ouvrir les réglages de Chrome' }).click();
@@ -463,7 +472,7 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
     !!f4.cam && Math.abs(f4.cam.dur - f4.tab.dur) <= 0.5,
     `webcam et vidéo de même durée (${f4.cam?.dur?.toFixed(2)} s et ${f4.tab.dur.toFixed(2)} s)`,
   );
-  if (SHOTS) await revue.screenshot({ path: `${SHOTS}/autorisation-video-webcam.png` });
+  if (SHOTS) await revue.screenshot({ path: `${SHOTS}/autorisation-video-webcam${SUFFIXE}.png` });
   await revue.close();
   // Vidéo non envoyée : la personne la supprime avant d'en commencer une autre (plus d'effacement silencieux)
   await popup.evaluate(() => chrome.runtime.sendMessage({ type: 'fd:unsent-discard' }));
@@ -483,7 +492,7 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
       !/micro/i.test(await perm5.locator('main').innerText()),
     'refus partiel : seule la webcam est signalée',
   );
-  if (SHOTS) await perm5.screenshot({ path: `${SHOTS}/autorisation-webcam-bloquee.png` });
+  if (SHOTS) await perm5.screenshot({ path: `${SHOTS}/autorisation-webcam-bloquee${SUFFIXE}.png` });
   await perm5.getByRole('button', { name: 'Continuer sans la webcam' }).click();
   ok(
     await until(async () => (await status()).recording === true),
@@ -521,7 +530,7 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
       !/bloqué/.test(await perm7.locator('main').innerText()),
     `aucun micro : « Aucun micro trouvé… », ${b7.join(', ')}`,
   );
-  if (SHOTS) await perm7.screenshot({ path: `${SHOTS}/autorisation-aucun-micro.png` });
+  if (SHOTS) await perm7.screenshot({ path: `${SHOTS}/autorisation-aucun-micro${SUFFIXE}.png` });
   await panne('NotReadableError');
   await perm7.getByRole('button', { name: 'Réessayer' }).click();
   ok(
@@ -558,7 +567,8 @@ const sp = (t) => (t ?? '').replace(/\s+/g, ' ').trim();
       m8.over <= 0 && m8.full && m8.stacked && m8.h >= 44,
       `${w} px : pas de défilement, boutons empilés en pleine largeur, 44 px (${JSON.stringify(m8)})`,
     );
-    if (SHOTS && w === 390) await perm8.screenshot({ path: `${SHOTS}/autorisation-390.png`, fullPage: true });
+    if (SHOTS && w === 390)
+      await perm8.screenshot({ path: `${SHOTS}/autorisation-390${SUFFIXE}.png`, fullPage: true });
   }
   ok(
     (await perm8.getByRole('heading').innerText()) === 'Autoriser le micro et la webcam' &&

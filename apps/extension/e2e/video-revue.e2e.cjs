@@ -163,8 +163,12 @@ const MOCK = 'http://localhost:54400';
   const rows = v.locator('#list > li.mr');
   const row = (name) => rows.filter({ hasText: name });
   ok(
-    (await v.title()) === 'Vérifier la vidéo' && (await v.locator('h1').innerText()) === 'Vérifier la vidéo',
-    'titre',
+    // Revue du 31/12 (X2-05) : même titre que les autres vérifications, la nature en sous-titre, logo seul en haut
+    (await v.title()) === 'Vérifier avant l’envoi' &&
+      (await v.locator('h1').innerText()) === 'Vérifier avant l’envoi' &&
+      (await v.locator('#nature').innerText()) === 'Vidéo' &&
+      (await v.locator('#top-title').count()) === 0,
+    'titre « Vérifier avant l’envoi », sous-titre « Vidéo », barre du haut sans titre répété',
   );
   ok(
     /^TutoClick a repéré 3 données et les masque\. Vérifiez chaque zone\u00a0: démasquez une erreur, masquez un oubli\. Les masques sont appliqués à l’envoi, en pavés gris\u00a0: rien ne part sans eux\.$/.test(
@@ -369,6 +373,20 @@ const MOCK = 'http://localhost:54400';
   );
   await shot(v, 'video-390');
   await v.setViewportSize({ width: 1440, height: 900 });
+  // Revue du 31/12 (X2-01) : à 1440 px, la barre du bas a la largeur du contenu (elle était limitée à 792 px)
+  const bas = await v.evaluate(() => {
+    const g = (q) => document.querySelector(q).getBoundingClientRect();
+    return {
+      supprimer: Math.round(g('#delete').left),
+      video: Math.round(g('#player').left),
+      envoyer: Math.round(g('#send').right),
+      liste: Math.round(g('#list').right),
+    };
+  });
+  ok(
+    Math.abs(bas.supprimer - bas.video) <= 2 && Math.abs(bas.envoyer - bas.liste) <= 2,
+    `1440 px : « Supprimer l’enregistrement » aligné sur la vidéo, « Envoyer » sur la liste des zones (${JSON.stringify(bas)})`,
+  );
 
   // Envoi : préparation (masques incrustés), puis envoi
   const seen = [];

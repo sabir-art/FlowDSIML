@@ -121,8 +121,8 @@ function whyOf(m: VideoMask): string {
 
 async function main() {
   document.title = s.title;
-  $('top-title').textContent = s.title;
   $('h1').textContent = s.title;
+  $('nature').textContent = s.nature;
   $('zones-h').textContent = s.zones;
   $('hint').textContent = s.hint;
   $('mask-help').textContent = s.maskHelp;

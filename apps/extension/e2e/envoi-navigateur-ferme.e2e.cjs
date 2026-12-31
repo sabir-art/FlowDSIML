@@ -159,7 +159,7 @@ const carte = (popup) =>
   let c = await carte(s.popup);
   ok(
     c.carte &&
-      /^Une capture n’a pas été envoyée 2 étapes · Catalogue Commencée le \d\d\/\d\d à \d\d:\d\d · espace Acme Elle est toujours dans ce navigateur\. Choisissez avant d’en commencer une autre\. Vérifier et envoyer Supprimer$/.test(
+      /^Une capture n’a pas été envoyée 2 étapes · Catalogue Commencée le \d{1,2} (janv\.|févr\.|mars|avr\.|mai|juin|juil\.|août|sept\.|oct\.|nov\.|déc\.) à \d\d:\d\d · espace Acme Elle est toujours dans ce navigateur\. Choisissez avant d’en commencer une autre\. Vérifier et envoyer Supprimer$/.test(
         c.texte,
       ),
     `navigateur rouvert : le popup dit ce qui est gardé et propose « Vérifier et envoyer » ou « Supprimer » (${c.texte})`,

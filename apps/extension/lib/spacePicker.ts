@@ -1,6 +1,7 @@
 import './spacePicker.css';
 import { strings } from './i18n';
 import { currentUser, memberWorkspaces, memberships } from './popupData';
+import { isOne } from './plural';
 
 /**
  * « Choisir un autre espace » à l'écran de vérification (docs/ux/specs/extension-echecs.md, D3) : les droits sur
@@ -70,7 +71,7 @@ export function openSpacePicker(
     tile.setAttribute('aria-hidden', 'true');
     const two = document.createElement('span');
     two.className = 'spk-two';
-    const meta = (w.members === 1 ? strings.wsMembers_one : strings.wsMembers_other)
+    const meta = (isOne(w.members) ? strings.wsMembers_one : strings.wsMembers_other)
       .replace('{{n}}', String(Math.max(1, w.members)))
       .replace('{{role}}', roleName(w.role));
     two.append(

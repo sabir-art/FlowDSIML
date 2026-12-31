@@ -1,6 +1,8 @@
+import { isOne } from './plural';
 /** Chaînes de l'écran de vérification (clés extension.piiCheck.* de docs/ux/i18n, plus IBAN et identifiant). */
 const fr = {
-  pageTitle: 'Vérifier les données avant l’envoi',
+  // Revue du 31/12 (X2-05) : même titre sur les trois écrans de vérification
+  pageTitle: 'Vérifier avant l’envoi',
   subtitle_one: '{{demo}} · {{count}} capture · rien n’a encore quitté votre navigateur',
   subtitle_other: '{{demo}} · {{count}} captures · rien n’a encore quitté votre navigateur',
   analyzing: 'Analyse des captures…',
@@ -60,8 +62,8 @@ const fr = {
     'Ces détections ne seront {{not}} masquées : {{types}}. Vérifiez qu’il s’agit bien de données fictives.',
   not: 'pas',
   privacy: 'Détection faite dans votre navigateur : aucune image n’est envoyée avant votre validation.',
-  cancel: 'Annuler la capture',
-  cancelConfirm: 'Annuler la capture ? Les captures seront effacées de ce navigateur.',
+  cancel: 'Supprimer la capture',
+  cancelConfirm: 'Supprimer la capture ? Les captures seront effacées de ce navigateur.',
   cancelYes: 'Effacer les captures',
   back: 'Revenir',
   send_one: 'Masquer et envoyer {{count}} capture',
@@ -91,7 +93,7 @@ export const rs = fr;
 
 /** Interpolation {{x}} et pluriel _one / _other. */
 export function tr(key: string, vars: Record<string, string | number> = {}): string {
-  const plural = typeof vars.count === 'number' ? (vars.count === 1 ? '_one' : '_other') : '';
+  const plural = typeof vars.count === 'number' ? (isOne(vars.count) ? '_one' : '_other') : '';
   const k = plural && `${key}${plural}` in rs ? `${key}${plural}` : key;
   const raw = (rs as unknown as Record<string, string>)[k] ?? key;
   return raw.replace(/{{(\w+)}}/g, (_, v: string) => String(vars[v] ?? ''));

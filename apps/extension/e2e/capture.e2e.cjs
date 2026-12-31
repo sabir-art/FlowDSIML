@@ -304,7 +304,7 @@ require('./build-app-url.cjs')();
         vu.bouton === 'Envoyer 3 captures' &&
         vu.actif &&
         vu.outils !== 'true' &&
-        vu.annuler === 'Annuler la capture',
+        vu.annuler === 'Supprimer la capture',
       `0.4.25, sans donnée repérée : la vérification attend « Envoyer 3 captures », outils actifs (${JSON.stringify(vu)})`,
     );
     ok(

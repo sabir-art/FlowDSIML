@@ -193,6 +193,11 @@ const WS = '11111111-1111-1111-1111-111111111111';
     t: c.querySelector('b').textContent,
     l: c.querySelector('small').textContent,
     img: c.querySelector('img.th')?.src.startsWith('data:image/') ?? false,
+    // Revue du 31/12 (X3-02) : contour fin sur la vignette, visible même sur une page à fond blanc
+    bord: (() => {
+      const cs = getComputedStyle(c.querySelector('img.th'));
+      return `${cs.outlineStyle} ${cs.outlineWidth}`;
+    })(),
     role: c.getAttribute('role'),
     gap: Math.round(
       c.parentElement.querySelector('.bar').getBoundingClientRect().top - c.getBoundingClientRect().bottom,
@@ -202,6 +207,7 @@ const WS = '11111111-1111-1111-1111-111111111111';
     cinfo.t === 'Étape 1 capturée' &&
       /^Cliquez sur «\u00a0.+\u00a0»$/.test(cinfo.l) &&
       cinfo.img &&
+      cinfo.bord === 'solid 1px' &&
       cinfo.role === 'status' &&
       cinfo.gap === 8,
     `carte « Étape 1 capturée » : miniature, « ${cinfo.l} », role=status, 8 px au-dessus de la barre`,

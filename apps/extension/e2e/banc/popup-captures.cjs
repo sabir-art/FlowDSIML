@@ -45,6 +45,24 @@ const mesurer = () => {
       const r = e.getBoundingClientRect();
       return r.top >= -1 && r.bottom <= vh + 1;
     }),
+    // Revue du 31/12 (X1-01) : la ligne de destination (« Dans … · Changer ») est entièrement visible sans défiler,
+    // au-dessus du pied (null : elle n'est pas affichée dans cet état)
+    destination: (() => {
+      const d = document.getElementById('dest-row');
+      if (!d || !visible(d)) return null;
+      const r = d.getBoundingClientRect();
+      const pied = Math.min(
+        vh,
+        ...[...document.querySelectorAll('.ppf')].filter(visible).map((e) => e.getBoundingClientRect().top),
+      );
+      const entete = Math.max(
+        0,
+        ...[...document.querySelectorAll('.pph')]
+          .filter(visible)
+          .map((e) => e.getBoundingClientRect().bottom),
+      );
+      return r.top >= entete - 1 && r.bottom <= pied + 1;
+    })(),
     // Menu ⋯ ouvert : son dernier élément est entièrement dans la fenêtre (null : menu fermé)
     menuDansFenetre: (() => {
       const menu = document.getElementById('more-menu');
