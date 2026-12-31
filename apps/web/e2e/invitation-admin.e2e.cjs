@@ -235,8 +235,10 @@ const rows = (p) =>
           );
         if (width === 1440) {
           ok(
-            x.pending === 'En attente' && !x.mailInName,
-            `${tag} ${x.email} : « En attente », adresse hors du nom`,
+            // Revue L5-01 : une invitation expirée ne dit plus « En attente »
+            x.pending === (x.email === 'paul@acme.example' ? 'Invitation expirée' : 'En attente') &&
+              !x.mailInName,
+            `${tag} ${x.email} : « ${x.pending} », adresse hors du nom`,
           );
           ok(
             x.rowResend === (x.email === 'marc@acme.example'),

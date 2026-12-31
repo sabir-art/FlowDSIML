@@ -5,7 +5,7 @@ import { useAppDark, useOrbLook } from '../lib/orbLook';
 
 /**
  * Orbe v4 dans l'app (assistant, voix off) : décorative (aria-hidden), les états sont annoncés par les
- * textes existants. Affichage selon le profil (« Orbe sur fond clair »), orbe d'origine en sombre.
+ * textes existants. Affichage selon le profil (« Assistant sur fond clair »), orbe d'origine en sombre.
  * three.js n'est chargé qu'au premier affichage d'un orbe. `data-state` porte l'état (tests).
  */
 export function Orb({

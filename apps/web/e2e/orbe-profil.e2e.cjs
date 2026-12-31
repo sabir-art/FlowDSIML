@@ -1,5 +1,5 @@
 /**
- * Orbe v4, lot 3 : Paramètres › Profil › Préférences, « Orbe sur fond clair » (spec d'intégration §3, §7.7).
+ * Orbe v4, lot 3 : Paramètres › Profil › Préférences, « Assistant sur fond clair » (spec d'intégration §3, §7.7).
  * Juste sous « Apparence », avec l'aide « Assistant et voix off, quand l'interface est claire. » ; même
  * segmenté que le thème (groupe radio, flèches), vignettes à la place des icônes, Aura par défaut ;
  * appliqué tout de suite (sans Enregistrer), mémorisé sur le compte, et repris par l'assistant sans
@@ -58,7 +58,7 @@ const ok = (c, l) => {
   };
   await install(page, state);
   await page.goto(`${APP}/#/settings/profile`);
-  const group = page.getByRole('radiogroup', { name: 'Orbe sur fond clair' });
+  const group = page.getByRole('radiogroup', { name: 'Assistant sur fond clair' });
   await group.waitFor();
   const row = await page.evaluate(() => {
     const rows = [...document.querySelectorAll('.stg-row')];
@@ -73,10 +73,10 @@ const ok = (c, l) => {
   });
   ok(
     row.prev === 'Apparence' &&
-      row.lab === 'Orbe sur fond clair' &&
-      row.help === 'Assistant et voix off, quand l’interface est claire.' &&
+      row.lab === 'Assistant sur fond clair' &&
+      row.help === 'Apparence de l’assistant et de la voix off quand l’interface est claire.' &&
       /segmented theme-switch/.test(row.seg),
-    `ligne « Orbe sur fond clair » juste sous « Apparence », avec son aide (${JSON.stringify(row)})`,
+    `ligne « Assistant sur fond clair » juste sous « Apparence », avec son aide (${JSON.stringify(row)})`,
   );
   const radios = group.getByRole('radio');
   const opts = await radios.evaluateAll((rs) =>
@@ -129,7 +129,7 @@ const ok = (c, l) => {
   // Clic sur Médaillon depuis le profil, puis retour à l'assistant
   await page.evaluate(() => (location.hash = '#/settings/profile'));
   await page
-    .getByRole('radiogroup', { name: 'Orbe sur fond clair' })
+    .getByRole('radiogroup', { name: 'Assistant sur fond clair' })
     .getByRole('radio', { name: 'Médaillon' })
     .click();
   await page.evaluate((id) => (location.hash = `#/demos/${id}/edit`), DEMO);

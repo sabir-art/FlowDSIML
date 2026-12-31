@@ -5525,3 +5525,9 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   JavaScript : `animation-timeline` n'existe pas dans tous les navigateurs. Analytics : seuls les onglets défilent, « Plus » reste à l'écran.
 - L4-03 : une troisième clé (`kpi.pts`) avait le même défaut, corrigée aussi.
 - L4-05 : l'adresse entière est dans l'infobulle du champ, et la copie au clavier la donne aussi, comme pour « Lien ».
+
+## Revue de l'interface, lot 5 : réglages et pages légales (31/12)
+
+- L5-03 : le test est dans `page-header.e2e.cjs` (trois pages, deux largeurs, deux thèmes). `mentions.e2e.cjs`, cité par la spec, porte sur
+  les mentions « @ » des commentaires.
+- « Orbe sur fond clair » reste dans une ligne de modification de l'assistant (apparence de l'orbe d'une démo) : la revue ne la cite pas.

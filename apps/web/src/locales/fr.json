@@ -358,8 +358,8 @@
     "passwordHelp": "8 caractères au moins.",
     "passwordConfirm": "Confirmation",
     "passwordMismatch": "Les deux mots de passe ne sont pas identiques.",
-    "orbLook": "Orbe sur fond clair",
-    "orbLookHelp": "Assistant et voix off, quand l’interface est claire."
+    "orbLook": "Assistant sur fond clair",
+    "orbLookHelp": "Apparence de l’assistant et de la voix off quand l’interface est claire."
   },
   "members": {
     "title": "Membres",
@@ -480,6 +480,7 @@
     "resendFailed": "L’invitation n’a pas pu être envoyée. Réessayez plus tard.",
     "inv": {
       "pending": "En attente",
+      "expiredTitle": "Invitation expirée",
       "resendShort": "Renvoyer",
       "resent": "Invitation renvoyée à {{email}}",
       "requestedToday": "Renvoi demandé à {{time}}",
@@ -4356,6 +4357,7 @@
     "terms": "Conditions d’utilisation",
     "privacy": "Politique de confidentialité",
     "back": "Retour à l’accueil",
+    "backAria": "Retour à TutoClick",
     "other": "Autres documents"
   },
   "settings": {
