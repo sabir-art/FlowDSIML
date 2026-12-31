@@ -4,11 +4,12 @@ import { strings } from '@/lib/i18n';
 import { resendConfirmation, signIn, signOut } from '@/lib/popupData';
 import { errorText } from '@/lib/errorText';
 import { maskEmail } from '@/lib/maskEmail';
-import { $, app, send, show } from './base';
+import { $, app, send } from './base';
 import { createConnectView } from './connexion';
 import { error, problem } from './bandeau';
 import { view } from './vues';
 import { render } from './accueil';
+import { asking } from './enCours';
 
 /** Session du compte dans le popup : connexion, « Se connecter avec TutoClick », déconnexion, session fermée ailleurs. */
 
@@ -73,6 +74,8 @@ export async function signedOut() {
 
 // ===== Mise en place : liens, connexion par l'app, renvoi de l'e-mail, formulaire, déconnexion =====
 export function initSession() {
+  $<HTMLInputElement>('email').placeholder = strings.emailPlaceholder;
+  $('size-1440').setAttribute('aria-label', strings.size1440Name);
   $<HTMLAnchorElement>('signup-link').href = `${app}/#/signup`;
   // EXT-043-01 : sans mot de passe (compte créé avec Google) ou mot de passe oublié, l'issue est dans l'app
   $<HTMLAnchorElement>('forgot-link').href = `${app}/#/forgot-password`;
@@ -151,15 +154,15 @@ export function initSession() {
   $('logout').addEventListener('click', async () => {
     // L64 §1 : pendant une capture, la déconnexion demande une confirmation
     if (!$('recording').hidden) {
-      show('logout-ask', true);
+      asking('logout-ask', true);
       $('logout-no').focus();
       return;
     }
     await leave();
   });
-  $('logout-no').addEventListener('click', () => show('logout-ask', false));
+  $('logout-no').addEventListener('click', () => asking('logout-ask', false));
   $('logout-yes').addEventListener('click', async () => {
-    show('logout-ask', false);
+    asking('logout-ask', false);
     await send({ type: 'fd:cancel' });
     await leave();
   });

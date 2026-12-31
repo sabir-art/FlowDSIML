@@ -80,7 +80,8 @@ export function createUnsentCard(opts: {
     const started = u.startedAt ? new Date(u.startedAt) : null;
     const when = started
       ? fill(strings.unsentStarted, {
-          date: `${two(started.getDate())}/${two(started.getMonth() + 1)}`,
+          // Revue du 31/12 (X1-06) : date courte en toutes lettres (« 24 déc. »), écrite avec Intl
+          date: new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(started),
           time: `${two(started.getHours())}:${two(started.getMinutes())}`,
         })
       : '';

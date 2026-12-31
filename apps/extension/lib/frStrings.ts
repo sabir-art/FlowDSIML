@@ -198,7 +198,11 @@ export const fr = {
   cancelYes: 'Oui, annuler',
   cancelNo: 'Continuer la capture',
   subtitle: 'Capture',
-  email: 'E-mail',
+  // Revue du 31/12 (X1-02) : même libellé et même exemple que la page de connexion de l'app
+  email: 'Adresse e-mail professionnelle',
+  emailPlaceholder: 'nom@entreprise.example',
+  // X1-04 : nom lu du choix « 1440 px »
+  size1440Name: 'Largeur de 1440 pixels',
   password: 'Mot de passe',
   signIn: 'Se connecter',
   // Recette UX 0.4.3 (EXT-043-01) : issues pour qui n'a pas ou plus de mot de passe
@@ -608,7 +612,7 @@ export const fr = {
   lookLight: 'Clair',
   lookDark: 'Sombre',
   // L64 §1 : menu ⋯
-  wsSection: 'Espace de travail',
+  wsSection: 'Espace',
   // A2 : à partir de 2 espaces, l'accueil dit lequel est actif ; la ligne ouvre le choix de l'espace
   wsLine: 'Espace\u00a0: {{name}}',
   wsLineLabel: 'Espace actif\u00a0: {{name}}. Changer d’espace',

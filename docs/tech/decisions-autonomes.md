@@ -5497,3 +5497,14 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - Aperçu qui ne répond pas : nouveau texte et bouton « Réessayer » de l'UX. Choix faits seul : « Vos modifications sont enregistrées. »
   manque aussi après un échec d'écriture ; après « Réessayer », le focus passe dans l'aperçu ; l'adresse attendue du lecteur va dans la
   console, pour le support. « Ouvrir dans un onglet » est retiré par l'UX : cet onglet ne recevait jamais la démo.
+
+### Revue de l'interface de l'extension, lot X1 : popup (31/12)
+
+- Spec : `docs/ux/audit/revue-extension-2026-12-31/README.md` (branche UX), points X1-01 à X1-06, appliqués tels quels.
+  La version reste 0.4.34 : ces retouches partiront dans la 0.4.35, quand toute la revue sera faite (décision du chef).
+- X1-01 : `#dest-row` est placé après l'en-tête de la vue d'un mode et avant la liste des modes (la spec dit « après la
+  ligne du site ») : sur l'accueil c'est la même place, et dans la vue d'un mode la destination reste sous son titre.
+- X1-05 : « Pause » et « Terminer » sont masqués aussi pour la question « se déconnecter » pendant une capture.
+- Contrôles : X1-01 et X1-06 dans `popup-hauteur` (relevés du banc `popup-captures`, en clair et en sombre) ; X1-02,
+  X1-03, X1-04, X1-05 dans `popup` (qui passe déjà en clair et en sombre). Trois attendus de tests existants suivent
+  la spec : « Espace », « 1440 px », date « 24 déc. ».

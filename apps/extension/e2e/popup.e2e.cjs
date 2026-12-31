@@ -86,6 +86,31 @@ const NAMES = 'Captures d’écran | Page interactive | Vidéo | Sandbox';
       `${tag} · pied de la connexion : 12 px au-dessus, 16 px en bas`,
     );
     ok(await popup.locator('#settings-btn').isHidden(), `${tag} · connexion : pas d’engrenage`);
+    // Revue du 31/12 (X1-02) : même formulaire que la page de connexion de l'app
+    await popup
+      .locator('#login-other:visible')
+      .click({ timeout: 3000 })
+      .catch(() => undefined);
+    const lg = await popup.evaluate(() => {
+      const b = document.querySelector('#foot-login button[form="login"]');
+      const f = document.getElementById('foot-login');
+      const cs = getComputedStyle(f);
+      return {
+        libelle: document.querySelector('label[for="email"]').textContent.trim(),
+        exemple: document.getElementById('email').placeholder,
+        bouton: Math.round(b.getBoundingClientRect().width),
+        place: Math.round(f.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)),
+        icone: !!b.querySelector('svg'),
+      };
+    });
+    ok(
+      lg.libelle === 'Adresse e-mail professionnelle' &&
+        lg.exemple === 'nom@entreprise.example' &&
+        lg.bouton === lg.place &&
+        lg.bouton > 200 &&
+        !lg.icone,
+      `${tag} · connexion : « Adresse e-mail professionnelle » avec son exemple, « Se connecter » sur toute la largeur, sans icône (${JSON.stringify(lg)})`,
+    );
     await shot(popup, 'connexion');
     // Champ de mot de passe commun (composants.md §20.3, n° 13) : œil après frappe, comme dans l'app
     const pw = popup.locator('#password');
@@ -288,10 +313,13 @@ const NAMES = 'Captures d’écran | Page interactive | Vidéo | Sandbox';
     );
     ok(
       (await popup.locator('#settings-t').innerText()) === 'Réglages de capture' &&
+        // Revue du 31/12 (X1-04) : « 1440 px », avec une espace insécable, et son nom lu
         (await popup.locator('#size [role=radio]').allInnerTexts()).join(' | ') ===
-          'Actuelle | 1440 | Mobile' &&
+          'Actuelle | 1440\u00a0px | Mobile' &&
+        (await popup.locator('#size [data-value="1440x900"]').getAttribute('aria-label')) ===
+          'Largeur de 1440 pixels' &&
         (await popup.locator('#size [aria-checked=true]').innerText()) === 'Actuelle',
-      `${tag} · réglages : taille de l’onglet Actuelle · 1440 · Mobile, « Actuelle » par défaut`,
+      `${tag} · réglages : taille de l’onglet Actuelle · 1440 px · Mobile, « Actuelle » par défaut`,
     );
     const pref = (k) => popup.evaluate((key) => chrome.storage.local.get(key).then((r) => r[key]), k);
     await popup.locator('#size [data-value="1440x900"]').click();
@@ -492,7 +520,7 @@ const NAMES = 'Captures d’écran | Page interactive | Vidéo | Sandbox';
     ok(
       menuBox.w === 280 &&
         menuBox.r === '16px' &&
-        (await popup.locator('#ws-h').innerText()) === 'Espace de travail' &&
+        (await popup.locator('#ws-h').innerText()) === 'Espace' &&
         JSON.stringify(spaces) ===
           JSON.stringify([
             { name: 'Acme', meta: '6 membres · Propriétaire', on: true, off: false, tile: 'A' },
@@ -906,10 +934,44 @@ const NAMES = 'Captures d’écran | Page interactive | Vidéo | Sandbox';
         (await status()).recording,
       `${tag} · se déconnecter pendant une capture : confirmation, la capture continue d’ici là`,
     );
-    await popup.click('#logout-no');
+    // Revue du 31/12 (X1-05) : tant que la question est ouverte, « Pause » et « Terminer » sont masqués
+    const pied = () =>
+      popup.evaluate(() => ({
+        pause: document.getElementById('pause').getClientRects().length > 0,
+        terminer: document.getElementById('stop').getClientRects().length > 0,
+        focus: document.activeElement?.id ?? '',
+      }));
+    let p5 = await pied();
     ok(
-      (await popup.locator('#logout-ask').isHidden()) && (await status()).recording,
-      `${tag} · « Continuer la capture »`,
+      !p5.pause && !p5.terminer && p5.focus === 'logout-no',
+      `${tag} · question « se déconnecter » ouverte : « Pause » et « Terminer » masqués, focus sur « Continuer la capture » (${JSON.stringify(p5)})`,
+    );
+    await popup.click('#logout-no');
+    p5 = await pied();
+    ok(
+      (await popup.locator('#logout-ask').isHidden()) &&
+        (await status()).recording &&
+        p5.pause &&
+        p5.terminer,
+      `${tag} · « Continuer la capture » : la question se ferme, « Pause » et « Terminer » reviennent`,
+    );
+    await popup.click('#cancel');
+    p5 = await pied();
+    ok(
+      (await popup.locator('#cancel-ask').isVisible()) &&
+        !p5.pause &&
+        !p5.terminer &&
+        p5.focus === 'cancel-no',
+      `${tag} · « Annuler la capture » : question ouverte, « Pause » et « Terminer » masqués (${JSON.stringify(p5)})`,
+    );
+    await popup.click('#cancel-no');
+    p5 = await pied();
+    ok(
+      (await popup.locator('#cancel-ask').isHidden()) &&
+        p5.pause &&
+        p5.terminer &&
+        (await status()).recording,
+      `${tag} · « Continuer la capture » : « Pause » et « Terminer » reviennent, la capture continue`,
     );
     await cancel();
 

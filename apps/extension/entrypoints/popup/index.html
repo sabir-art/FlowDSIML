@@ -186,6 +186,13 @@
               ><span class="mv-tx"><span data-i18n="htmlTip"></span></span>
             </p>
           </div>
+          <!-- Revue du 31/12 (X1-01) : la destination précède le choix du mode ; après les modes, elle sortait du popup
+               dès qu'un bandeau ou le choix de l'espace s'ajoutait en haut -->
+          <div class="dest" id="dest-row">
+            <i data-lucide="folder"></i>
+            <span id="dest-text" class="dest-t"></span>
+            <button type="button" id="dest-change" class="link-button" data-i18n="destChange"></button>
+          </div>
           <!-- Liste de boutons : nom « {mode}, {phrase} », flèches haut et bas -->
           <ul id="modes" class="modes" aria-labelledby="modes-t"></ul>
           <!-- Avertissement HTML (L49) : une seule fois, au premier choix de HTML ou de Sandbox -->
@@ -197,11 +204,6 @@
               <i data-lucide="play"></i><span data-i18n="noticeStart"></span>
             </button>
           </section>
-          <div class="dest" id="dest-row">
-            <i data-lucide="folder"></i>
-            <span id="dest-text" class="dest-t"></span>
-            <button type="button" id="dest-change" class="link-button" data-i18n="destChange"></button>
-          </div>
           <!-- Vue du mode : réglages utiles au mode, déplacés depuis les Réglages le temps de la vue -->
           <div id="mv-rows" class="mv-rows" hidden>
             <div id="mv-ai"></div>
@@ -293,7 +295,7 @@
               <span class="pr-k"><b id="size-l" data-i18n="sizeLabel"></b><small id="size-h"></small></span>
               <div id="size" class="seg" role="radiogroup" aria-labelledby="size-l" aria-describedby="size-h">
                 <button type="button" role="radio" data-value="current" data-i18n="segCurrent"></button>
-                <button type="button" role="radio" data-value="1440x900">1440</button>
+                <button type="button" role="radio" data-value="1440x900" id="size-1440">1440&nbsp;px</button>
                 <button type="button" role="radio" data-value="mobile" data-i18n="segMobile"></button>
               </div>
             </div>
@@ -444,9 +446,8 @@
         </button>
       </footer>
       <footer class="ppf" id="foot-login" hidden>
-        <button type="submit" form="login" class="btn btn-primary">
-          <i data-lucide="log-in"></i><span data-i18n="signIn"></span>
-        </button>
+        <!-- Revue du 31/12 (X1-02) : pleine largeur et sans icône, comme sur la page de connexion de l'app -->
+        <button type="submit" form="login" class="btn btn-primary btn-block" data-i18n="signIn"></button>
       </footer>
       <!-- Pied à 2 actions de même largeur : Pause (ou Reprendre) et Terminer -->
       <footer class="ppf" id="foot-recording" hidden>
