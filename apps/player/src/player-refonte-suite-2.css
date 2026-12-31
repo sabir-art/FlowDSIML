@@ -82,6 +82,10 @@
   flex-direction: column;
   min-width: 220px;
 }
+/* Capture introuvable : rien à voir en entier (revue L4-01) */
+.p-stage-wrap:has(.p-img-missing) .p-autozoom {
+  display: none;
+}
 /* L38-11 / MOB-01 M5 : bascule du cadrage automatique (petit écran), en lien de 14 px sous la capture */
 .p-autozoom {
   align-self: flex-end;

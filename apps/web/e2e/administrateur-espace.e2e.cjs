@@ -481,7 +481,7 @@ const plain = (x) =>
     ok(
       await page
         .waitForFunction(() => {
-          const e = document.querySelector('.an-tabrow');
+          const e = document.querySelector('.an-tabs2');
           return e.scrollLeft > 1 && /transparent|rgba\(0, 0, 0, 0\)/.test(getComputedStyle(e).maskImage);
         })
         .then(() => true)

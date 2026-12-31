@@ -80,6 +80,10 @@
   margin: 0;
   font: 600 15px / 19px var(--fd-font-sans);
 }
+/* Deux lignes réservées : les pastilles d'une rangée restent alignées (L2-05) */
+.demo-card .demo-head h3 {
+  min-height: 2lh;
+}
 .demo-link {
   color: inherit;
   text-decoration: none;
@@ -257,6 +261,13 @@
   position: relative;
   z-index: var(--fd-z-raised);
   margin: -2px -8px -2px 0;
+}
+/* Le « ⋯ » (32 px) se centre sur la première ligne du titre (19 px), quel que soit le nombre de lignes */
+.demo-head:has(> .menu) {
+  align-items: flex-start;
+}
+.demo-head > .menu {
+  margin-block: calc((19px - 32px) / 2);
 }
 .demo-head .menu-trigger {
   width: 32px;

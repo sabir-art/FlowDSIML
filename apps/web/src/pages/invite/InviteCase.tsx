@@ -133,7 +133,7 @@ export function InviteContext({ s, rows }: { s: InviteStatus; rows: InviteView['
   );
 }
 
-/** « Retour à l'accueil » : lien centré sous le bouton. */
+/** « Retour à l'accueil » : lien sous le bouton, aligné sur le texte de la colonne (revue du 31/12, L1-06). */
 export function BackHome() {
   const { t } = useTranslation();
   return (

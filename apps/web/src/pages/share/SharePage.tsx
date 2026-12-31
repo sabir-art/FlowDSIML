@@ -324,9 +324,13 @@ export function SharePanel({
             <Share2 />
           </span>
           <div className="shd-head__txt">
-            <h2 id="shd-title" title={t('share.windowTitle', { title: demo.title })}>
-              {t('share.windowTitle', { title: demo.title })}
+            {/* La fenêtre prend le nom accessible de ce titre, « Partager « {démo} » » (voir ShareDialog) */}
+            <h2 id="shd-title" aria-label={t('share.windowTitle', { title: demo.title })}>
+              {t('share.title')}
             </h2>
+            <p className="shd-demo" title={demo.title}>
+              {demo.title}
+            </p>
             <p>
               {published && publishedAt
                 ? t('share.publishedShort', {

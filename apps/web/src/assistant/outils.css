@@ -70,6 +70,12 @@
   background: var(--fd-color-surface);
   box-shadow: var(--fd-shadow-lg, 0 12px 32px rgb(0 0 0 / 18%));
 }
+/* Dans l'éditeur : dans la colonne du panneau d'outil (320 px), à gauche du rail (48 px). Ni le canevas ni les
+   commentaires ne sont couverts ; sans panneau d'outil ouvert, la colonne est réservée (shell-outils.css) */
+body:has(.ed-rail) .mk .ai-suggest {
+  right: calc(48px + 8px);
+  width: calc(320px - 2 * 8px);
+}
 .ai-suggest-head {
   display: flex;
   align-items: center;
@@ -153,6 +159,11 @@
   grid-template-columns: 24px 1fr auto;
   gap: 8px;
   align-items: start;
+}
+/* Texte de l'étape : deux lignes au moins (L2-03) */
+.ai-gen-step .fd-textarea {
+  min-height: 56px;
+  padding-block: var(--fd-space-2);
 }
 .ai-gen-n {
   display: inline-grid;

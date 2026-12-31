@@ -277,9 +277,15 @@ export function AnalyticsPage() {
       }
     >
       {/* L48-D §1 : 4 onglets au premier niveau, puis « Plus » (menu), qui prend le nom de l'onglet ouvert */}
-      {/* §18.7 : rangée d'onglets, défilement horizontal voulu sur mobile */}
-      <div className="an-tabrow" data-scroll-x="" ref={tabRow}>
-        <div className="an-tabs2" role="tablist" aria-label={t('analytics.views_label')}>
+      {/* §18.7 : les onglets défilent sur mobile (voulu) ; « Plus » reste à l'écran, à leur droite (revue L4-02) */}
+      <div className="an-tabrow">
+        <div
+          className="an-tabs2 fd-scroll-x"
+          data-scroll-x=""
+          ref={tabRow}
+          role="tablist"
+          aria-label={t('analytics.views_label')}
+        >
           {primary.map((k) => (
             <button
               key={k}

@@ -260,7 +260,7 @@ export function LearnersPage() {
         ) : (
           <>
             <div
-              className="tabs l13-tabs"
+              className="tabs l13-tabs fd-scroll-x"
               data-scroll-x
               ref={tabRow}
               role="tablist"

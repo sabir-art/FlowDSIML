@@ -113,6 +113,38 @@ const SHOTS = process.env.SHOTS_DIR;
   await dlg.getByLabel('Titre de l’étape 4').fill('Enregistrer');
   await dlg.getByLabel('Texte de la bulle, étape 4').fill('Cliquez sur Enregistrer.');
   await shot('l30-05-apercu');
+  // Revue du 31/12 : texte d'étape sur deux lignes (L2-03), mention lisible au pied de la fenêtre (L2-04)
+  const champ = await dlg.getByLabel('Texte de la bulle, étape 1', { exact: true }).evaluate((el) => ({
+    hauteur: el.getBoundingClientRect().height,
+    haut: parseFloat(getComputedStyle(el).paddingTop),
+  }));
+  ok(
+    champ.hauteur >= 56 && champ.haut >= 6,
+    `texte de l’étape : 56 px au moins, sans toucher le bord (${JSON.stringify(champ)})`,
+  );
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const m = await dlg.locator('.dialog-actions').evaluate((el) => {
+      const p = el.querySelector('.ai-mention');
+      const r = p.getBoundingClientRect();
+      const texte = document.createRange();
+      texte.selectNodeContents(p);
+      const b = [...el.querySelectorAll('button')].map((x) => x.getBoundingClientRect());
+      return {
+        icone: p.querySelector('svg').getBoundingClientRect().width,
+        ligne: Math.round(texte.getBoundingClientRect().height),
+        dessus: b.every((x) => x.top >= r.bottom),
+        boutons: new Set(b.map((x) => Math.round(x.top))).size,
+        dedans: b.every((x) => x.right <= el.getBoundingClientRect().right + 1),
+      };
+    });
+    ok(
+      Math.round(m.icone) === 14 && m.ligne <= 20 && m.boutons === 1 && m.dedans && m.dessus === width < 600,
+      `${width} px : mention sur une ligne, icône de 14 px${width < 600 ? ', au-dessus des boutons' : ''} (${JSON.stringify(m)})`,
+    );
+    await shot(`l2-04-mention-${width}`);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
   ok(state.tables.demos.length === before, 'Rien n’est créé avant « Créer la démo »');
   await dlg.getByRole('button', { name: 'Créer la démo' }).click();
   await page.getByText('Démo créée. Vérifiez chaque étape avant de publier.').waitFor();

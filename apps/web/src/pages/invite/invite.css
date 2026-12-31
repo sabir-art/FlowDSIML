@@ -70,6 +70,7 @@
 }
 .mk .inv-back {
   margin-top: 0;
+  text-align: start;
 }
 .mk .inv-error {
   margin: 0;

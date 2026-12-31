@@ -74,3 +74,8 @@ a.p-btn:hover {
   flex: 1;
   justify-content: center;
 }
+.p-img-missing .p-btn {
+  /* Au-dessus d'un anneau de hotspot : « Réessayer » reste cliquable (revue L4-01) */
+  position: relative;
+  z-index: 6;
+}

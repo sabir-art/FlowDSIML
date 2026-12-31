@@ -443,8 +443,8 @@ const stateOf = () => {
   ok(
     (demo().settings.voice || {}).player === 'orb' &&
       voiceText.includes('Bulle') &&
-      voiceText.includes('Orbe'),
-    `voix off : lecteur Orbe (« ${voiceText} »)`,
+      voiceText.includes('Bouton flottant'),
+    `voix off : lecteur « Bouton flottant » (« ${voiceText} »)`,
   );
   // Recette UX : Détails ouverts (thème et voix)
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/agent-reglages-details${sfx}.png` });

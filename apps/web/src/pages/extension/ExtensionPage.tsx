@@ -19,6 +19,7 @@ import { demoTitle, extensionDeclared } from './api';
 import { pingExtension } from '../../lib/extensionLink';
 import { supportHref } from '../../lib/support';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
+import { useNarrow } from '../../lib/useNarrow';
 import { useHelp } from '../../help/HelpProvider';
 import { EXTENSION_LATEST, EXTENSION_URL } from '../../lib/env';
 import { formatRelativeShort } from '../../lib/format';
@@ -34,7 +35,9 @@ import './extension.css';
  *  - absente : « Pas encore installée sur ce navigateur », « Installer l'extension » (lien de la boutique pris dans la
  *    configuration) ; sans lien : « Importer des images », et « Demander l'extension » pour un propriétaire ou un
  *    administrateur, si l'espace a renseigné un lien de support (lot B du 25/12) ;
- *  - présente : « Installée sur ce navigateur · version … », « Démarrer une capture », puis l'aide.
+ *  - présente : « Installée sur ce navigateur · version … », « Démarrer une capture », puis l'aide ;
+ *  - téléphone (moins de 600 px, revue du 31/12, L1-07) : ni capture ni raccourci, l'import d'images et la phrase du premier
+ *    lancement.
  */
 export function ExtensionPage() {
   const { t } = useTranslation();
@@ -111,8 +114,12 @@ export function ExtensionPage() {
   );
 }
 
+const PHONE = 600;
+
 /** Carte de l'état installé, en fantôme ; vide avant 300 ms, à la même place. Rien n'est annoncé pendant l'attente. */
 function Waiting({ ghost }: { ghost: boolean }) {
+  const { can } = useWorkspace();
+  const phone = useNarrow(PHONE);
   return (
     <section className={`xt-card xt-ready${ghost ? '' : ' xt-ready--blank'}`} aria-busy="true">
       <Sk w={48} h={48} />
@@ -125,12 +132,26 @@ function Waiting({ ghost }: { ghost: boolean }) {
         <Sk w={212} h={40} />
         <Sk w={121} h={21} />
       </span>
+      {/* La phrase du téléphone, sur deux lignes */}
+      {phone && can('demo.edit') && <Sk className="xt-phone" h={32} />}
     </section>
+  );
+}
+
+/** « Importer des images » : ouvre « Nouvelle démo » sur l'import. */
+function ImportLink() {
+  const { t } = useTranslation();
+  return (
+    <Link className="fd-btn fd-btn--primary" to="/?new=images">
+      <ImagePlus aria-hidden="true" />
+      {t('onboarding.startImport')}
+    </Link>
   );
 }
 
 function Welcome() {
   const { t } = useTranslation();
+  const phone = useNarrow(PHONE);
   const { current, can } = useWorkspace();
   const admin = current?.role === 'owner' || current?.role === 'admin';
   const support = admin && current ? supportHref(current.settings, t('extension.askSubject')) : null;
@@ -184,12 +205,7 @@ function Welcome() {
           </>
         ) : (
           <div className="xt-hero__act">
-            {can('demo.edit') && (
-              <Link className="fd-btn fd-btn--primary" to="/?new=images">
-                <ImagePlus aria-hidden="true" />
-                {t('onboarding.startImport')}
-              </Link>
-            )}
+            {can('demo.edit') && <ImportLink />}
             {support && (
               <a
                 className="mk-link-inline"
@@ -202,6 +218,7 @@ function Welcome() {
             )}
           </div>
         )}
+        {phone && can('demo.edit') && <p className="xt-phone">{t('onboarding.phoneImport')}</p>}
       </div>
       {/* Illustration maison (aucune capture de la boutique) : une page, un clic, la fenêtre de l'extension */}
       <div className="xt-ill" aria-hidden="true">
@@ -229,6 +246,8 @@ function Ready({
 }) {
   const { t } = useTranslation();
   const help = useHelp();
+  const { can } = useWorkspace();
+  const phone = useNarrow(PHONE);
   const v = versionState(version, EXTENSION_LATEST);
   return (
     <>
@@ -241,10 +260,14 @@ function Ready({
           <p role="status">{t('extension.stateInstalled', { version: v.version })}</p>
         </div>
         <span className="xt-ready__act">
-          <Link className="fd-btn fd-btn--primary" to="/?new=1">
-            <Crosshair aria-hidden="true" />
-            {t('extension.captureDemo')}
-          </Link>
+          {!phone ? (
+            <Link className="fd-btn fd-btn--primary" to="/?new=1">
+              <Crosshair aria-hidden="true" />
+              {t('extension.captureDemo')}
+            </Link>
+          ) : (
+            can('demo.edit') && <ImportLink />
+          )}
           <button
             type="button"
             className="link-button"
@@ -253,6 +276,7 @@ function Ready({
             {t('extension.article')}
           </button>
         </span>
+        {phone && can('demo.edit') && <p className="xt-phone">{t('onboarding.phoneImport')}</p>}
       </section>
 
       <dl className="xt-facts">
@@ -274,20 +298,22 @@ function Ready({
               : t('extension.lastCaptureUnknown')}
           </dd>
         </div>
-        <div className="xt-fact">
-          <dt>{t('extension.shortcut')}</dt>
-          <dd className="xt-keys">
-            <span className="sr-only">{t('extension.shortcutStop')} : </span>
-            <kbd>Alt</kbd>
-            <span aria-hidden="true">+</span>
-            <kbd>{t('editor.keys.shift')}</kbd>
-            <span aria-hidden="true">+</span>
-            <kbd>S</kbd>
-            <span className="xt-keys__what" aria-hidden="true">
-              {t('extension.shortcutStop')}
-            </span>
-          </dd>
-        </div>
+        {!phone && (
+          <div className="xt-fact">
+            <dt>{t('extension.shortcut')}</dt>
+            <dd className="xt-keys">
+              <span className="sr-only">{t('extension.shortcutStop')} : </span>
+              <kbd>Alt</kbd>
+              <span aria-hidden="true">+</span>
+              <kbd>{t('editor.keys.shift')}</kbd>
+              <span aria-hidden="true">+</span>
+              <kbd>S</kbd>
+              <span className="xt-keys__what" aria-hidden="true">
+                {t('extension.shortcutStop')}
+              </span>
+            </dd>
+          </div>
+        )}
       </dl>
 
       <section className="xt-card" aria-labelledby="xt-tips-t">

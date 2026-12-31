@@ -45,6 +45,7 @@ import { fmt, strings, type Dict } from './i18n';
 import { PasswordGate, SysScreen } from './Gate';
 import { initials } from './Player';
 import { useMedia } from './useMedia';
+import { useScrollRow } from './useScrollRow';
 import './center.css';
 import { intlLocale } from '@flowdsiml/core';
 import { uiLang, useDocLang } from './docLang';
@@ -303,6 +304,7 @@ function Home({ t, data, views, route }: { t: Dict; data: CenterData; views: Pat
   const tag = route.params.get('tag') ?? '';
   const [input, setInput] = useState(q);
   const timer = useRef<number>();
+  const tagRow = useScrollRow();
   useEffect(() => setInput(q), [q]);
   const go = (next: { q?: string; tag?: string }) => {
     const params = { q: next.q ?? q, tag: next.tag ?? tag };
@@ -410,7 +412,7 @@ function Home({ t, data, views, route }: { t: Dict; data: CenterData; views: Pat
       </div>
 
       {tags.length > 0 && (
-        <div class="ctr-tags" role="group" aria-label={c.tagsLabel}>
+        <div class="ctr-tags fd-scroll-x" ref={tagRow} role="group" aria-label={c.tagsLabel}>
           <button type="button" aria-pressed={!tag} onClick={() => go({ tag: '' })}>
             {c.all}
           </button>
@@ -652,6 +654,7 @@ function DemoHome({ t, data, route }: { t: Dict; data: CenterData; route: Route 
   const tag = route.params.get('tag') ?? '';
   const [input, setInput] = useState(q);
   const timer = useRef<number>();
+  const tagRow = useScrollRow();
   useEffect(() => setInput(q), [q]);
   const go = (next: { q?: string; tag?: string }) => {
     history.replaceState(
@@ -700,7 +703,7 @@ function DemoHome({ t, data, route }: { t: Dict; data: CenterData; route: Route 
         </div>
       </div>
       {tags.length > 0 && (
-        <div class="ctr-tags" role="group" aria-label={c.demoFilterLabel}>
+        <div class="ctr-tags fd-scroll-x" ref={tagRow} role="group" aria-label={c.demoFilterLabel}>
           <button type="button" aria-pressed={!tag} onClick={() => go({ tag: '' })}>
             {c.all}
           </button>

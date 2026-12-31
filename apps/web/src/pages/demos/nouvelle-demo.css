@@ -105,8 +105,10 @@
 .new-demo-dialog .fd-modal__foot > .nd-back {
   margin-right: auto;
 }
-/* Lot 2, étape 2 : sources en liste d'actions (bloc bordé de 12 px, lignes d'au moins 64 px) */
+/* Lot 2, étape 2 : sources en liste d'actions (bloc bordé de 12 px, lignes d'au moins 64 px). Jamais tassée : le corps de
+   la fenêtre défile (revue du 31/12, L2-01) */
 .nd-sources {
+  flex-shrink: 0;
   list-style: none;
   margin: 0;
   padding: 0;

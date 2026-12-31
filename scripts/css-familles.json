@@ -642,7 +642,6 @@
     ],
     "styles/app/champs.css": [
       "auth-alt",
-      "auth-foot",
       "fd-drawer",
       "fd-veil",
       "fd-page",
@@ -1016,6 +1015,8 @@
       "auth-sub",
       "oauth",
       "auth-submit",
+      "auth-fields",
+      "auth-back",
       "auth-alt",
       "auth-switch",
       "auth-footer",

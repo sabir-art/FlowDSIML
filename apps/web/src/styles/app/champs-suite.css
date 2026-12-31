@@ -4,6 +4,12 @@
   gap: var(--fd-space-2);
   margin-top: var(--fd-space-6);
 }
+/* Sous 600 px, la mention de l'Assistance IA prend sa ligne (assistant/apercu.css) */
+@media (max-width: 599px) {
+  .dialog-actions:has(> .ai-mention) {
+    flex-wrap: wrap;
+  }
+}
 /* DSH-08 : pied des modales séparé du corps par un filet, avec plus d'air */
 .dialog .dialog-actions {
   margin: var(--fd-space-5) calc(-1 * var(--fd-space-5)) calc(-1 * var(--fd-space-5));

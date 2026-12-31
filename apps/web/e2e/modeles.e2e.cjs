@@ -97,8 +97,10 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
     'aperçu : alerte',
   );
   ok(
-    /Les textes utilisent vos variables \({{first_name}}\)/.test(sp(await dlg.innerText())),
-    'pied : variables et style',
+    /Les textes utilisent vos variables, comme le prénom du visiteur, et votre style par défaut\./.test(
+      sp(await dlg.innerText()),
+    ) && !/\{\{|\}\}/.test(await dlg.innerText()),
+    'pied : variables et style, sans la syntaxe des variables (L2-02)',
   );
   if (SHOTS) {
     await page.mouse.move(0, 0);

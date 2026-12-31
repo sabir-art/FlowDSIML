@@ -7,6 +7,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const { install } = require('./fake-supabase.cjs');
+const { themedContext } = require('./_theme.cjs');
 const { seedMaquette } = require('./maquette-data.cjs');
 const { seedPathTables, learnersFixture } = require('./learners-data.cjs');
 const { centerFixture, seedCenterTables } = require('./center-data.cjs');
@@ -27,13 +28,19 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
 
   async function app(
     route,
-    { seed, viewport = { width: 1440, height: 900 }, reduced = false, signedOut = false } = {},
+    {
+      seed,
+      viewport = { width: 1440, height: 900 },
+      reduced = false,
+      signedOut = false,
+      scheme = 'light',
+    } = {},
   ) {
-    const ctx = await b.newContext({
-      viewport,
-      locale: 'fr-FR',
-      reducedMotion: reduced ? 'reduce' : 'no-preference',
-    });
+    const ctx = await themedContext(
+      b,
+      { viewport, locale: 'fr-FR', reducedMotion: reduced ? 'reduce' : 'no-preference' },
+      scheme,
+    );
     const p = await ctx.newPage();
     // CPU=4 : processeur ralenti (reproduit en local la lenteur de la CI)
     if (Number(process.env.CPU) > 1)
@@ -476,6 +483,42 @@ const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers
     ok(loops.length === 0, `Animations réduites : ${name}${loops.length ? ` → ${loops.join(' | ')}` : ''}`);
     await ctx.close();
   }
+
+  // Revue du 31/12, L1-03 : liens texte des pages de connexion, un vrai anneau de 2 px (WCAG 2.4.7)
+  for (const scheme of ['light', 'dark'])
+    for (const width of [1440, 390])
+      for (const [route, noms] of [
+        ['login', ['Mot de passe oublié\u202f?', 'Créer un compte', 'Confidentialité']],
+        ['signup', ['Se connecter', 'Confidentialité']],
+      ]) {
+        const { p, ctx } = await app(`/#/${route}`, {
+          signedOut: true,
+          scheme,
+          viewport: { width, height: 900 },
+        });
+        const vus = {};
+        for (let i = 0; i < 25; i++) {
+          await p.keyboard.press('Tab');
+          const f = await p.evaluate(() => {
+            const el = document.activeElement;
+            if (el?.tagName !== 'A') return null;
+            const cs = getComputedStyle(el);
+            return {
+              nom: el.textContent.trim(),
+              anneau: cs.outlineStyle === 'solid' && parseFloat(cs.outlineWidth) >= 2,
+              detail: `${cs.outlineStyle} ${cs.outlineWidth} ${cs.outlineColor}, ${cs.textDecorationLine}`,
+              souligne: /underline/.test(cs.textDecorationLine),
+            };
+          });
+          if (f) vus[f.nom] ??= f;
+        }
+        for (const nom of noms)
+          ok(
+            !!vus[nom]?.anneau && vus[nom].souligne,
+            `/${route}, ${width} px, ${scheme} : focus visible sur « ${nom} » (${vus[nom]?.detail ?? 'non atteint'})`,
+          );
+        await ctx.close();
+      }
 
   // 6. Zoom 200 % (fenêtre de 720 × 450 pour un écran de 1440 × 900) : pas de défilement horizontal
   const zoom = { width: 720, height: 450 };

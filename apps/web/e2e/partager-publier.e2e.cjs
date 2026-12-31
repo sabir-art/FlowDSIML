@@ -197,6 +197,37 @@ const plain = (x) =>
     await copier.waitFor();
     ok((await fait.count()) === 0, `${tag} · ouverture suivante : plus de « Démo publiée ! »`);
 
+    // Revue L4-05 : « Page de la démo » raccourcit l'adresse comme « Lien » ; Copier et Ouvrir gardent l'adresse entière
+    {
+      await page.goto(`${APP}/#/demos/${demo.id}/edit?share=page`);
+      const pg = d.locator('#sh-panel-page');
+      await pg.getByRole('switch', { name: 'Activer la page de la démo' }).check({ force: true });
+      const champ = pg.getByRole('textbox', { name: 'Adresse de la page' });
+      await champ.waitFor();
+      const lu = await champ.inputValue();
+      const href = await pg
+        .getByRole('link', { name: 'Ouvrir la page de la démo dans un nouvel onglet' })
+        .getAttribute('href');
+      ok(lu.includes('…') && !/https?:/.test(lu), `${tag} · L4-05 : adresse raccourcie (${lu})`);
+      await pg.getByRole('button', { name: 'Copier l’adresse de la page' }).click();
+      await pg.locator('.fd-copy__ok', { hasText: 'Copi' }).waitFor();
+      const copiee = await page.evaluate(() => navigator.clipboard.readText());
+      ok(
+        copiee === href && /^https?:.*\/#\/p\//.test(copiee),
+        `${tag} · L4-05 : Copier donne l’adresse entière`,
+        copiee,
+      );
+      await champ.selectText();
+      await page.keyboard.press('ControlOrMeta+C');
+      ok(
+        (await page.evaluate(() => navigator.clipboard.readText())) === href,
+        `${tag} · L4-05 : Ctrl + C dans le champ aussi`,
+      );
+      await shot('page');
+      await page.goto(`${APP}/#/demos/${demo.id}/edit?share=lien`);
+      await copier.waitFor();
+    }
+
     // ───────────────────────── 3. Dépubliée ─────────────────────────
     demo.status = 'draft';
     await page.reload();

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Check,
+  ChevronLeft,
   ChevronRight,
   CircleAlert,
   ExternalLink,
@@ -689,8 +690,10 @@ export function Onboarding() {
             {body}
             <div className="obx-actions">
               {index > 0 ? (
-                <button type="button" className="fd-btn fd-btn--ghost" onClick={() => setIndex(index - 1)}>
-                  {t('onboarding.back')}
+                // Revue du 31/12, L1-04 : style du BackButton (NAV-03), qui ne prend qu'un lien
+                <button type="button" className="fd-back obx-back" onClick={() => setIndex(index - 1)}>
+                  <ChevronLeft size={16} aria-hidden="true" />
+                  <span>{t('onboarding.previous')}</span>
                 </button>
               ) : (
                 <span />

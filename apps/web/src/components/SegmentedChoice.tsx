@@ -31,7 +31,7 @@ export function SegmentedChoice<T extends string>({
     <ChoiceList label={label} value={value} options={options} onChange={onChange} className={className}>
       <div
         ref={row}
-        className={`fd-segmented ${className}`.trim()}
+        className={`fd-segmented fd-scroll-x ${className}`.trim()}
         role="radiogroup"
         aria-label={label}
         onKeyDown={onArrow}

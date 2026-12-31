@@ -1,0 +1,25 @@
+/* Rangée qui défile en largeur (onglets, filtres, étiquettes), sans barre visible (r109 A4, revue L4-02).
+   Le bord qui cache du contenu s'efface en fondu ; `data-more` (à droite) et `data-more-start` (à gauche) sont posés
+   par scrollFade.ts. Le masque ne capte aucun clic. */
+.fd-scroll-x {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.fd-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+.fd-scroll-x[data-more] {
+  mask-image: linear-gradient(to right, #000, #000 calc(100% - var(--fd-space-8, 2rem)), transparent);
+}
+.fd-scroll-x[data-more-start] {
+  mask-image: linear-gradient(to right, transparent, #000 var(--fd-space-8, 2rem), #000);
+}
+.fd-scroll-x[data-more][data-more-start] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fd-space-8, 2rem),
+    #000 calc(100% - var(--fd-space-8, 2rem)),
+    transparent
+  );
+}

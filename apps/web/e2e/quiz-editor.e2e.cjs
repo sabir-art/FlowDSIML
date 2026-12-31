@@ -29,11 +29,22 @@ const { jusqua } = require('./_calme.cjs');
   await page.waitForSelector('.quiz-page');
   ok((await page.locator('h1').textContent()) === 'Quiz du module', 'page « Quiz du module »');
 
+  // Revue L3-04 : sans question, l'état vide porte seul l'action ; la colonne la reprend ensuite
+  const ajouter = page.getByRole('button', { name: 'Ajouter une question' });
+  await page.locator('.quiz-empty').waitFor();
+  ok(
+    (await ajouter.count()) === 1 && (await page.locator('.quiz-empty').locator(ajouter).count()) === 1,
+    'L3-04 : sans question, un seul bouton « Ajouter une question »',
+  );
   // Ajouter une question : invalide tant qu'elle est vide
-  await page.getByRole('button', { name: 'Ajouter une question' }).first().click();
+  await ajouter.click();
   await page.waitForTimeout(1500);
   await page.waitForSelector('#qz-prompt');
   ok(state.tables.quiz_questions.length === 1, 'question créée');
+  ok(
+    (await ajouter.count()) === 1 && (await page.locator('.quiz-empty').count()) === 0,
+    'L3-04 : après l’ajout, le bouton est dans la colonne',
+  );
   ok((await page.locator('.quiz-list__dot').count()) === 1, 'question incomplète signalée dans la liste');
   // QZ-02 : aucun champ en erreur à l'ajout ; l'erreur vient à la sortie d'un champ resté vide
   const erreurs = () => page.locator('.quiz-question .field-error').allTextContents();

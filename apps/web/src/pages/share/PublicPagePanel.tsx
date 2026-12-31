@@ -4,7 +4,7 @@ import { Check, ExternalLink, SlidersHorizontal } from 'lucide-react';
 import { Switch } from '@flowdsiml/ui';
 import type { Tables, TablesUpdate } from '@flowdsiml/supabase-types';
 import { demoPage, insertDemoPage, updateDemoPage } from './api';
-import { publicPageUrl } from '../../lib/embed';
+import { publicPageUrl, shortUrl } from '../../lib/embed';
 import { useToast } from '../../components/Toast';
 import { CopyField } from '../../components/CopyField';
 import { Fold } from './Fold';
@@ -153,6 +153,7 @@ export function PublicPagePanel({
               id={`${id}-url`}
               label={t('share.page.address')}
               value={url}
+              shown={shortUrl(url)}
               copyLabel={t('share.page.copyAddress')}
               copiedText={t('common.copied')}
               disabled={!published}

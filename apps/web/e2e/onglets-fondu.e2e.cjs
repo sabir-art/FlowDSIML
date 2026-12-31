@@ -1,8 +1,9 @@
 /**
  * r109 A4 (spec recette-r109/ameliorations.md, planche r109-lot-a) : barres d'onglets qui défilent à 390 px.
- * - Fondu de 24 px au bord droit tant qu'il reste des onglets cachés à droite ; à gauche si l'on a défilé.
+ * - Fondu de 32 px (classe fd-scroll-x de packages/ui, revue L4-02) au bord droit tant qu'il reste des onglets cachés à droite ; à gauche si l'on a défilé.
  * - L'onglet actif est ramené dans la vue à l'ouverture et à chaque changement : « Leads » d'Analytics, le
  *   dernier onglet d'Apprenants et de la Console sont visibles en entier.
+ * - Analytics : « Plus » ne défile pas, il reste à l'écran.
  * Faux Supabase (données fictives). THEME=dark.
  */
 const { chromium } = require('playwright');
@@ -47,16 +48,45 @@ const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';
       return {
         end: el.dataset.more !== undefined,
         start: el.dataset.moreStart !== undefined,
-        mask: el.style.maskImage,
+        mask: getComputedStyle(el).maskImage,
         visible: !!a && a.left >= r.left - 0.5 && a.right <= r.right + 0.5,
         name: active?.textContent?.trim() ?? '',
       };
     });
 
+  /** Revue L4-02 : fondu tant que la rangée n'est pas au bout ; au bout, le dernier élément est entier. */
+  const jusquAuBout = async (row, nom) => {
+    const avant = await state(row);
+    await row.evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }));
+    const fin = await state(row);
+    const entier = await row.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const d = el.lastElementChild.getBoundingClientRect();
+      return d.left >= r.left && d.right <= r.right + 0.5 && d.right <= innerWidth;
+    });
+    ok(
+      avant.end && avant.mask !== 'none' && !fin.end && entier,
+      `${nom} : fondu à droite (${avant.mask}), puis dernier onglet entier au bout`,
+    );
+  };
+
+  // ===== Analytics : à l'ouverture, « Plus » à l'écran =====
+  {
+    const page = await open('/analytics');
+    const row = page.locator('.an-tabs2');
+    await row.locator('[aria-selected="true"]').waitFor();
+    const plus = await page.locator('.an-more').boundingBox();
+    ok(
+      plus.x + plus.width <= 390,
+      `Analytics : « Plus » reste à l’écran (bord droit à ${Math.round(plus.x + plus.width)} px)`,
+    );
+    await jusquAuBout(row, 'Analytics');
+    await page.close();
+  }
   // ===== Analytics : « Leads » choisi (dernier onglet) =====
   {
     const page = await open('/analytics?tab=leads');
-    const row = page.locator('.an-tabrow');
+    const row = page.locator('.an-tabs2');
     await row.locator('[aria-selected="true"]').waitFor();
     const m = await state(row);
     ok(m.visible && /Leads/.test(m.name), `Analytics : « ${m.name} » visible en entier`);
@@ -70,9 +100,10 @@ const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';
     await row.waitFor();
     const first = await state(row);
     ok(
-      first.end && !first.start && /transparent\)$/.test(first.mask),
+      first.end && !first.start && /rgba\(0, 0, 0, 0\)\)$/.test(first.mask),
       `Apprenants : fondu à droite seulement (${first.mask})`,
     );
+    await jusquAuBout(row, 'Apprenants');
     const last = row.getByRole('tab').last();
     await last.click();
     const m = await state(row);

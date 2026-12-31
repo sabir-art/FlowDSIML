@@ -5498,6 +5498,41 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   manque aussi après un échec d'écriture ; après « Réessayer », le focus passe dans l'aperçu ; l'adresse attendue du lecteur va dans la
   console, pour le support. « Ouvrir dans un onglet » est retiré par l'UX : cet onglet ne recevait jamais la démo.
 
+## Revue de l'interface, lot 1 : connexion, premier lancement, Extension (31/12)
+
+- L1-03 et L1-05 : l'anneau et les titres équilibrés ne valent que dans `.auth-form` (`maquette-ajouts/divers.css`, la feuille que la carte
+  des familles donne à cette classe). `maquette.css` est généré et n'est pas touché : les autres pages gardent l'ancien focus de lien.
+- L1-03 change la règle FIELD-01 §11.4 (« lien : aucun cadre ») sur les pages de connexion. `champs-focus` y exige maintenant l'anneau de
+  2 px ; ailleurs, il refuse toujours un cadre sur un lien. La spec comp-01 §11.4 est à amender par l'UX.
+- L1-06 : le lien de l'invitation portait `auth-alt inv-back`, pas `auth-foot`. Corrigé dans `invite.css`, pour tous les cas de
+  l'invitation. `auth-foot` ne servait plus et a été retiré.
+- Mot de passe oublié : une adresse vide ou mal écrite est maintenant refusée dans la page, avec le message de Connexion. Avant, la
+  demande partait au serveur.
+- L1-07 : l'extension installée n'avait pas de bouton « Importer des images » ; il prend la place de « Démarrer une capture » sur
+  téléphone. Le bouton et la phrase ne sont montrés qu'à une personne qui peut modifier des démos.
+
+## Revue de l'interface, lot 3 : éditeur (31/12)
+
+- L3-01 : le décalage du panneau Suggestions ne vaut que si le rail d'outils est à l'écran (`body:has(.ed-rail)`). Commentaires ouverts,
+  le panneau passe devant leur zone, comme avant : seule la barre fermée est dégagée.
+- L3-03 : deux autres textes nommaient encore la « variante A ». Ils disent maintenant « Original gardé, test terminé. » et « Les visiteurs
+  verront à nouveau l’original. ». Le lecteur et les exports n'affichent aucun nom de variante.
+
+## Revue de l'interface, lot 4 : lecteur, Analytics, Apprenants, Centre, partage (31/12)
+
+- L4-01 : l'anneau n'est caché que si une bulle permet de continuer. Sans aucun texte de bulle, il reste la seule façon d'avancer avec
+  la souris. Le voile du projecteur est caché aussi.
+- L4-02 : Analytics et Apprenants avaient déjà un fondu de 24 px, posé par le code de l'app. La classe `fd-scroll-x` et son suivi
+  (`packages/ui/src/scrollFade.ts`) le remplacent partout, à 32 px, et le Centre les reçoit par `packages/ui`. Un seul mécanisme, en
+  JavaScript : `animation-timeline` n'existe pas dans tous les navigateurs. Analytics : seuls les onglets défilent, « Plus » reste à l'écran.
+- L4-03 : une troisième clé (`kpi.pts`) avait le même défaut, corrigée aussi.
+- L4-05 : l'adresse entière est dans l'infobulle du champ, et la copie au clavier la donne aussi, comme pour « Lien ».
+
+## Revue de l'interface, lot 5 : réglages et pages légales (31/12)
+
+- L5-03 : le test est dans `page-header.e2e.cjs` (trois pages, deux largeurs, deux thèmes). `mentions.e2e.cjs`, cité par la spec, porte sur
+  les mentions « @ » des commentaires.
+- « Orbe sur fond clair » reste dans une ligne de modification de l'assistant (apparence de l'orbe d'une démo) : la revue ne la cite pas.
 ### Revue de l'interface de l'extension, lot X1 : popup (31/12)
 
 - Spec : `docs/ux/audit/revue-extension-2026-12-31/README.md` (branche UX), points X1-01 à X1-06, appliqués tels quels.
@@ -5538,3 +5573,11 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - X3-03 : la carte de réussite n'a plus que « Continuer », qui la ferme.
 - Contrôles : X3-01 `envoi-refus` et `errorText.test.ts`, X3-02 `cadre`, X3-03 `guided`, X3-04 banc
   `micro-autorisation` (le test `permissions` ne passe pas par l'état « micro bloqué »).
+
+## Revue de l'interface, retouches après l'avis de l'UX (31/12)
+
+- Suggestions tient dans la colonne de 320 px du panneau d'outil. Sans outil ouvert, cette colonne est réservée le temps du panneau et le
+  canevas se réduit : sinon, le panneau l'aurait couvert.
+- « Orbe » disparaît de tous les textes (choix de l'UX) : « Bouton flottant » pour la forme du lecteur audio, « Place du lecteur audio »,
+  « Assistant sur fond clair ». Avant de republier, la place du lecteur audio a maintenant sa propre ligne : elle partageait celle de l'apparence.
+- Garde : `vocabulaire-orbe.test.ts` lit tous les textes, `a11y.e2e.cjs` lit chaque page relevée, noms accessibles compris.

@@ -93,6 +93,8 @@ async function gap(p, a, b) {
   await appPage(b, editor, 'light', async (p) => {
     // INSPECTOR-01 v1.1 (recette du lot 2) : « Test A/B ? » et « Créer une variante B » sur une ligne, l'explication
     // derrière « ? » ; le bouton est à droite de son libellé, centré sur la ligne
+    // Machine chargée : le panneau Étape peut arriver après la pause d'appPage
+    await p.locator('.ed-tool .ab-sec .ab-row').waitFor();
     const e7 = await p.evaluate(() => {
       const row = document.querySelector('.ed-tool .ab-sec .ab-row');
       if (!row) return null;
@@ -223,14 +225,14 @@ async function gap(p, a, b) {
       const labs = [...document.querySelectorAll('.st-pf .stg-lab')];
       const left = (txt) => labs.find((l) => l.textContent.trim() === txt)?.getBoundingClientRect().left;
       const app = left('Apparence');
-      const orb = left('Orbe sur fond clair');
+      const orb = left('Assistant sur fond clair');
       const name = document.querySelector('label[for="fn"]')?.getBoundingClientRect().left;
       if (app == null || orb == null || name == null) return null;
       return [Math.round(app - orb), Math.round(app - name)];
     });
     ok(
       !!e17 && e17[0] === 0 && e17[1] === 0,
-      `E17 : « Apparence » aligné sur « Orbe sur fond clair » et sur « Nom complet » (${e17 ? `${e17[0]} px, ${e17[1]} px` : 'libellé introuvable'})`,
+      `E17 : « Apparence » aligné sur « Assistant sur fond clair » et sur « Nom complet » (${e17 ? `${e17[0]} px, ${e17[1]} px` : 'libellé introuvable'})`,
     );
     return [];
   });

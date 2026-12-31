@@ -56,7 +56,8 @@ const THEME_KEYS: Array<[string, string[]]> = [
 const PLAYER_KEYS: Array<[string, string[]]> = [
   ['captions', ['captions']],
   ['player', ['player']],
-  ['orb', ['orbLook', 'orbPlace']],
+  ['orb', ['orbLook']],
+  ['orbPlace', ['orbPlace']],
 ];
 function changedKeys(a: Rec, b: Rec, groups: Array<[string, string[]]>) {
   return groups.filter(([, keys]) => keys.some((k) => json(a[k]) !== json(b[k]))).map(([name]) => name);

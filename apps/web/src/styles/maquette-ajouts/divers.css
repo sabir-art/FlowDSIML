@@ -59,6 +59,17 @@
 .mk .auth-form > .alert {
   margin-bottom: var(--fd-space-5);
 }
+/* Pages de connexion, revue du 31/12 */
+/* L1-03 : liens texte au clavier, l'anneau des boutons principaux ; le soulignement reste (WCAG 2.4.7) */
+.mk .auth-form a:focus-visible:is(:not([class]), [class^='t-'], .link, .mk-link) {
+  outline: 2px solid var(--fd-color-focus);
+  outline-offset: 2px;
+  background: none;
+}
+/* L1-05 : pas de mot seul sur la dernière ligne d'un titre */
+.mk .auth-form h1 {
+  text-wrap: balance;
+}
 /* Bouton qui se lit comme un lien de la maquette (changement de mode sans navigation) */
 .mk .mk-link {
   background: none;

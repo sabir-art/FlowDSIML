@@ -186,6 +186,10 @@
   overflow: hidden;
   font-size: 13px;
 }
+/* Suggestions ouvertes sans panneau d'outil : leur colonne est réservée, le canevas se réduit (revue L3-01) */
+body:has(.ai-suggest) .mk .ed-body:not(:has(> .ed-tool)) > .ed-rail {
+  margin-left: 320px;
+}
 /* Panneau de 320 px : l'entrée IA indisponible et son lien passent à la ligne plutôt que de déborder */
 .mk .ed-tool .ai-disabled-wrap {
   display: flex;

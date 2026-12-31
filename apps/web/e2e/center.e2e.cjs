@@ -222,6 +222,37 @@ const F = (id) => `00000000-0000-4000-8000-0000000000${id}`;
         m.second <= 1200,
       `M1/M3 : titre de 28 px sur 2 lignes, filtres sur une ligne sans compteurs, pas de défilement horizontal (${JSON.stringify(m)})`,
     );
+    // Revue L4-02 : fondu au bord tant qu'il reste des étiquettes ; au bout, la dernière est entière ; une étiquette
+    // choisie est ramenée dans la vue
+    {
+      const rang = p.locator('.ctr-tags');
+      const lit = () =>
+        rang.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const d = el.lastElementChild.getBoundingClientRect();
+          return {
+            masque: getComputedStyle(el).maskImage,
+            defile: el.scrollWidth > el.clientWidth + 1,
+            reste: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
+            entier: d.left >= r.left && d.right <= r.right + 0.5,
+          };
+        });
+      const debut = await lit();
+      ok(
+        debut.defile && debut.reste && /rgba\(0, 0, 0, 0\)\)$/.test(debut.masque),
+        `L4-02 : étiquettes du Centre, fondu à droite (${JSON.stringify(debut)})`,
+      );
+      await rang.evaluate((el) => el.scrollTo({ left: el.scrollWidth, behavior: 'instant' }));
+      ok(
+        await jusqua(async () => {
+          const fin = await lit();
+          return fin.entier && !fin.reste && /rgb\(0, 0, 0\)\)$/.test(fin.masque);
+        }),
+        `L4-02 : au bout, dernière étiquette entière, plus de fondu à droite`,
+      );
+      await rang.evaluate((el) => el.scrollTo({ left: 0, behavior: 'instant' }));
+      if (process.env.SHOTS_DIR) await p.screenshot({ path: `${process.env.SHOTS_DIR}/l4-02-centre.png` });
+    }
     await p.close();
   }
 

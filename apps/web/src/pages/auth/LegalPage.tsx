@@ -1,6 +1,7 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { APP_NAME } from '@flowdsiml/core';
+import { BackButton } from '@flowdsiml/ui';
 import { BrandMark } from '../../components/BrandMark';
 import legal from '../../legal/legal.fr.json';
 import '../../legal/legal.css';
@@ -45,7 +46,7 @@ export function LegalPage() {
         <Link to="/" aria-label={t('auth.home', { app: APP_NAME })}>
           <BrandMark size={40} />
         </Link>
-        <Link to="/">{t('legal.back')}</Link>
+        <BackButton as={Link} to="/" label={APP_NAME} ariaLabel={t('legal.backAria')} />
       </header>
       <main className="legal__doc" id="main" lang="fr">
         <h1>{d.title}</h1>

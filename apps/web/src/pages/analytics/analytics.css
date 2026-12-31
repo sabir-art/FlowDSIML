@@ -6,16 +6,17 @@
   gap: 8px;
   border-bottom: 1px solid var(--fd-color-border);
   margin-bottom: 16px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-.mk .an-tabrow::-webkit-scrollbar {
-  display: none;
-}
-/* Fondus de 24 px aux bords qui cachent des onglets : posés par useScrollFade (r109 A4) */
+/* Rangée qui défile (fd-scroll-x) ; « Plus », à sa droite, reste à l'écran */
 .mk .an-tabs2 {
   display: flex;
+  min-width: 0;
   gap: 4px;
+  /* Le bout du défilement est arrondi au pixel : sans cette marge, le dernier onglet perd une fraction de pixel */
+  padding-inline-end: 1px;
+}
+.mk .an-tabrow > .menu {
+  flex: none;
 }
 .mk .an-tabs2 > button,
 .mk .an-more {

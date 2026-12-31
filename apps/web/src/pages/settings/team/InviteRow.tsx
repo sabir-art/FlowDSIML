@@ -99,7 +99,10 @@ export function InviteRow({
           </span>
           {/* Exempt : adresse et détail, deux lignes d'un même texte (typographie, pas un écart de blocs) */}
           <span className="st-invite-who" data-gap-exempt="">
-            <span className="stg-who__name stg-muted st-inv-pending">{t('members.inv.pending')}</span>
+            <span className="stg-who__name stg-muted st-inv-pending">
+              {/* Revue L5-01 : « En attente · Depuis le 22 nov. » se contredisait avec « Expirée » */}
+              {t(state === 'expired' ? 'members.inv.expiredTitle' : 'members.inv.pending')}
+            </span>
             <span className="stg-who__name st-inv-mail" title={i.email}>
               {i.email}
             </span>

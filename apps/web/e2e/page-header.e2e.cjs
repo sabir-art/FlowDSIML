@@ -65,11 +65,12 @@ function measure() {
     console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
     if (!c) process.exitCode = 1;
   };
-  const open = async (route, width, signedOut, platformRole) => {
+  const open = async (route, width, signedOut, platformRole, theme) => {
     const ctx = await b.newContext({
       viewport: { width, height: width === 390 ? 844 : 900 },
       locale: 'fr-FR',
     });
+    if (theme) await ctx.addInitScript((th) => localStorage.setItem('fd.theme', th), theme);
     const p = await ctx.newPage();
     await install(p, { ...seedMaquette(), signedOut, ...(platformRole ? { platformRole } : {}) });
     await p.goto(`${APP}/#${route}`);
@@ -131,6 +132,37 @@ function measure() {
     );
     await p.context().close();
   }
+  // Revue L5-03 : pages légales, bouton retour « TutoClick » à gauche, juste après le logo compact
+  for (const theme of ['light', 'dark'])
+    for (const width of [1440, 390])
+      for (const doc of ['privacy', 'terms', 'accessibility']) {
+        const p = await open(`/legal/${doc}`, width, true, undefined, theme);
+        const retour = p.getByRole('link', { name: 'Retour à TutoClick', exact: true });
+        const m = await p.evaluate(() => {
+          const x = (s) => document.querySelector(s)?.getBoundingClientRect();
+          const [logo, lien, titre] = [x('.legal__bar .brand-mark'), x('.legal__bar .fd-back'), x('h1')];
+          return {
+            ecart: Math.round(lien.left - logo.right),
+            alignes: Math.abs(lien.top + lien.height / 2 - logo.top - logo.height / 2) < 1,
+            dessus: lien.bottom <= titre.top,
+            bord: Math.round(logo.left - titre.left),
+            deborde: document.documentElement.scrollWidth > innerWidth,
+          };
+        });
+        ok(
+          (await retour.count()) === 1 &&
+            (await retour.innerText()).trim() === 'TutoClick' &&
+            m.ecart === 8 &&
+            m.alignes &&
+            m.dessus &&
+            m.bord === 0 &&
+            !m.deborde,
+          `/legal/${doc} (${width} px, ${theme}) : retour « TutoClick » à gauche, après le logo (${JSON.stringify(m)})`,
+        );
+        if (process.env.SHOTS_DIR && doc === 'terms')
+          await p.screenshot({ path: `${process.env.SHOTS_DIR}/l5-03-${width}-${theme}.png` });
+        await p.context().close();
+      }
   await b.close();
 })().catch((e) => {
   console.error(e);
