@@ -5,7 +5,7 @@ Demande du propriétaire, transmise par le chef : capturer chaque écran, analys
 ## Méthode
 
 - **Base :** claude/dev-mvp f595bc226. Faux Supabase (`e2e/fake-supabase.cjs`), données fictives seulement (Acme, `.example`).
-- **Écrans :** liste des pages de `e2e/a11y.e2e.cjs`, soit 176 écrans de l'app, du lecteur et du Centre, avec les états vides, de chargement et d'erreur.
+- **Écrans :** liste des pages de `e2e/a11y.e2e.cjs`, soit 125 écrans (111 de l'app, 14 du lecteur et du Centre), avec les états vides, de chargement et d'erreur.
 - **Variantes :** 1440 et 390 px, en clair et en sombre.
 - **Relevés automatiques sur chaque capture :**
   - débordement horizontal ;
@@ -149,6 +149,82 @@ Rien de tout cela ne marche sur un téléphone. L'onboarding, lui, dit déjà «
 
 À 1440 px, rien ne change.
 
+## Lot 2 : Démos (liste, nouvelle démo, modèles, génération)
+
+### L2-01 · Visible · Nouvelle démo, étape 2 à 390 px : « Ouvrir le réglage » coupé
+
+![Nouvelle démo, étape Source, à 390 px](img/l2-01-ouvrir-reglage-390.png)
+
+**Constat.** À 390 px, quand l'Assistance IA est coupée, la ligne « Générer avec l’IA » passe le lien « Ouvrir le réglage » sous le texte. Mais la liste `.nd-sources` est plus courte que son contenu : elle se termine à 494 px, sa dernière ligne à 523 px. Elle se tasse dans la fenêtre (élément flex qui rétrécit) et coupe le lien avec `overflow: hidden`. On ne voit que le haut des lettres.
+
+**Correction.** Dans `pages/demos/nouvelle-demo.css`, ajouter `flex-shrink: 0;` à la règle `.nd-sources` (l. 109). Le corps de la fenêtre défile déjà.
+
+**Test.** Dans `nouvelle-demo-rapide.e2e.cjs`, à 390 px avec l'Assistance IA coupée, le bas du lien « Ouvrir le réglage » est au-dessus du bas de `.nd-sources` (≤), et le lien se clique.
+
+### L2-02 · Visible · « Partir d’un modèle » : `{{first_name}}` affiché tel quel
+
+![Pied de la fenêtre Partir d’un modèle](img/l2-02-variables-modele.png)
+
+**Constat.** Le pied de la fenêtre dit « Les textes utilisent vos variables ({{first_name}}) et votre style par défaut. ». C'est la syntaxe interne : un utilisateur ne la connaît pas. C'est le seul `{{…}}` visible sur les 125 écrans relevés.
+
+**Correction.** Dans `locales/fr.json` l. 5617, la clé `hint` devient « Les textes utilisent vos variables, comme le prénom du visiteur, et votre style par défaut. ».
+
+**Test.** Ajouter à `modeles.e2e.cjs` : le pied de la fenêtre ne contient ni `{{` ni `}}`.
+
+### L2-03 · Visible · Générer une démo avec l'IA : champ du texte de l'étape écrasé
+
+![Générer une démo, à 1440 px](img/l2-03-generer-1440.png)
+
+**Constat.** Le texte de chaque étape est un `textarea` à `rows={2}` avec la classe `fd-input--sm`. Celle-ci impose une hauteur de 32 px et un padding vertical à 0. Le texte touche le bord haut, et une seule ligne est visible alors qu'il y en a souvent deux. Le titre de la démo, lui, fait 40 px.
+
+**Correction.** Dans `assistant/GenerateDialog.tsx` l. 513, le `textarea` prend `className="fd-input fd-textarea"` (sans `--sm`). À défaut, dans `assistant/outils.css` :
+
+```css
+.ai-gen-step textarea {
+  height: auto;
+  min-height: 56px;
+  padding-block: 8px;
+  resize: vertical;
+}
+```
+
+**Test.** Dans `a11y.e2e.cjs` « Générer une démo (aperçu) », ou un test dédié : le `textarea` de l'étape 1 fait au moins 56 px de haut, et son `padding-top` vaut au moins 6 px.
+
+### L2-04 · Détail · Générer une démo à 390 px : mention « Généré par IA, à vérifier » écrasée
+
+![Pied de la fenêtre à 390 px](img/l2-04-mention-390.png)
+
+**Constat.** À 390 px, la mention tient sur 3 lignes à gauche des boutons, et son icône `Sparkles` est écrasée à 6 px de large : elle ressemble à un point.
+
+**Correction.** Dans `assistant/outils.css` :
+
+```css
+.dialog-actions .ai-mention svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 599px) {
+  .dialog-actions .ai-mention {
+    flex-basis: 100%;
+  }
+}
+```
+
+Sous 600 px, la mention passe ainsi sur sa ligne, au-dessus des boutons. Toutes les fenêtres IA qui utilisent `.ai-mention` dans `.dialog-actions` en profitent.
+
+**Test.** À 390 px, l'icône de la mention fait 14 px de large et la mention tient sur une ligne (hauteur ≤ 20 px).
+
+### L2-05 · Détail · Liste des démos : badge décalé quand le titre tient sur deux lignes
+
+![Deux cartes d'une même rangée](img/l2-05-cartes.png)
+
+**Constat.** Dans une même rangée de cartes, le badge (Modifiée, Publiée) est 10 px plus bas sur une carte dont le titre fait deux lignes (y = 511 au lieu de 501). La rangée paraît désordonnée.
+
+**Correction.** Dans `pages/demos/liste.css`, ajouter `.demo-card .demo-head h3 { min-height: 2lh; }`. Le titre réserve deux lignes, et les badges d'une rangée s'alignent. La hauteur des cartes reste la même (304 px).
+
+**Test.** À 1440 px sur la liste fictive, les badges des trois premières cartes ont le même `top` (à 1 px près).
+
 ## Lots suivants
 
-Ils sont en cours de rédaction, dans cet ordre : Démos, éditeur, partage et diffusion, analytics, réglages, lecteur et Centre.
+Ils sont en cours de rédaction, dans cet ordre : éditeur, partage et diffusion, analytics, réglages, lecteur et Centre.
