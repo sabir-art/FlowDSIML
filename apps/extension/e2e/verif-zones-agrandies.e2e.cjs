@@ -21,12 +21,15 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const WS = '11111111-1111-1111-1111-111111111111';
-const SHOT = (p, nom) =>
-  process.env.SHOTS_DIR
-    ? p.screenshot({
-        path: `${process.env.SHOTS_DIR}/${nom}-${process.env.THEME === 'dark' ? 'sombre' : 'clair'}.png`,
-      })
-    : null;
+// L'image attend que l'affichage soit posé : prise juste après un changement de taille de la fenêtre, elle montrait
+// l'en-tête une seconde fois à la place de la barre du bas (défaut de prise de vue, pas de l'écran)
+const SHOT = async (p, nom) => {
+  if (!process.env.SHOTS_DIR) return;
+  await p.waitForTimeout(600);
+  await p.screenshot({
+    path: `${process.env.SHOTS_DIR}/${nom}-${process.env.THEME === 'dark' ? 'sombre' : 'clair'}.png`,
+  });
+};
 let SITE = '';
 const ext = path.resolve(__dirname, '../.output/chrome-mv3');
 const PAGE = (bouge) =>
