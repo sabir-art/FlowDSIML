@@ -651,10 +651,11 @@ const APP_PAGES = [
     },
   },
   { name: 'Quiz (éditeur)', route: `/#/demos/${DEMO}/quiz` },
-  { name: 'Partager · jamais publiée', route: `/#/demos/${DEMO}/share` },
+  { name: 'Partager · jamais publiée', route: `/#/demos/${DEMO}/share`, modal: 'dialog.shd-dialog[open]' },
   {
     name: 'Partager',
     route: `/#/demos/${DEMO}/share`,
+    modal: 'dialog.shd-dialog[open]',
     seed: (d) => {
       Object.assign(d.tables.demos[0], { status: 'published', current_version_id: 'v-1' });
     },
@@ -663,6 +664,7 @@ const APP_PAGES = [
   {
     name: 'Partager · page publique',
     route: `/#/demos/${DEMO}/share?tab=page`,
+    modal: 'dialog.shd-dialog[open]',
     seed: (d) => {
       // SH-01 : cette page ne se règle qu'une fois la démo publiée
       Object.assign(d.tables.demos[0], { status: 'published', current_version_id: 'v-1' });
@@ -683,7 +685,7 @@ const APP_PAGES = [
     },
     open: (p) => p.waitForSelector('.sh-page-form'),
   },
-  { name: 'Partager · accès', route: `/#/demos/${DEMO}/share?tab=access` },
+  { name: 'Partager · accès', route: `/#/demos/${DEMO}/share?tab=access`, modal: 'dialog.shd-dialog[open]' },
   { name: 'Analytics d’une démo', route: `/#/demos/${DEMO}/analytics` },
   // §9 : vues d'une démo hors de l'éditeur (barre de démo commune, sans barre latérale)
   { name: 'Leads d’une démo', route: `/#/demos/${DEMO}/leads` },
@@ -861,6 +863,7 @@ const APP_PAGES = [
   {
     name: 'Partager · règles de l’espace',
     route: '/#/demos/0b5c1f0e-0000-4000-8000-000000000001/share?tab=access',
+    modal: 'dialog.shd-dialog[open]',
     seed: (d) => {
       d.tables.share_rules = [
         {
