@@ -81,11 +81,11 @@ Sur Nouveau mot de passe, sans sous-titre, le premier libellé colle au titre (8
 
 Sur « Créer un compte », déjà souligné, on ne voit pas où est le focus (WCAG 2.4.7). La règle `composants.md` §Accessibilité demande un focus visible.
 
-**Correction.** Dans `styles/maquette.css` l. 27, règle `.mk a:focus-visible:is(:not([class]), [class^='t-'], .link, .mk-link)` :
+**Correction.** `styles/maquette.css` est généré : on ne le modifie pas à la main. La correction va dans la feuille de la zone d'authentification, `styles/maquette-ajouts/connexion.css`, sous `.mk .auth`. Elle surcharge la règle générée `.mk a:focus-visible:is(:not([class]), [class^='t-'], .link, .mk-link)` :
 - garder le soulignement ;
-- remplacer `background: var(--fd-color-tint)` par `outline: 2px solid var(--fd-color-focus); outline-offset: 2px;`.
+- remplacer le fond `var(--fd-color-tint)` par `background: none; outline: 2px solid var(--fd-color-focus); outline-offset: 2px;`.
 
-La règle vaut pour toutes les pages `.mk`. Cela ne gêne pas : c'est le même anneau que les boutons principaux (l. 252).
+C'est le même anneau que les boutons principaux.
 
 **Test.** Ajouter à `a11y-clavier.e2e.cjs` : sur `/login` et `/signup`, Tab jusqu'à « Créer un compte » puis « Se connecter », et vérifier `outline-style: solid` et `outline-width ≥ 2px`, en clair et en sombre.
 
