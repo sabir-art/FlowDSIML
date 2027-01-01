@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Trash2 } from 'lucide-react';
 import { signedUrl } from '../api';
-import { formatDate } from '../../../lib/format';
-import { manualOf, targetOf, timeFr, type LogRow } from './historyModel';
+import { formatDate, formatTime } from '../../../lib/format';
+import { manualOf, targetOf, type LogRow } from './historyModel';
 import { RestoreButton, RestoreNotes, type RestoreProps } from './RestoreParts';
 
 export function ManualDeletion({
@@ -52,8 +52,8 @@ export function ManualDeletion({
             <small>
               {t(mine ? 'history.manual.byYou' : 'history.manual.by', {
                 name,
-                date: formatDate(row.at, { day: 'numeric', month: 'short' }),
-                time: timeFr(row.at),
+                date: formatDate(row.at),
+                time: formatTime(row.at),
               })}
             </small>
             <RestoreNotes row={row} rs={rs} />

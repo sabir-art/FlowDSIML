@@ -24,7 +24,5 @@ function jour(iso, { long = false, annee = 'auto' } = {}) {
 }
 /** « 09:58 ». */
 const heure = (iso) => `${deux(new Date(iso).getHours())}:${deux(new Date(iso).getMinutes())}`;
-/** « 9 h 58 » (Historique de l'éditeur). */
-const heureH = (iso) => `${new Date(iso).getHours()} h ${deux(new Date(iso).getMinutes())}`;
 
-module.exports = { jour, heure, heureH };
+module.exports = { jour, heure };

@@ -7,10 +7,13 @@ require('./_delai.cjs');
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { jour } = require('./_dates.cjs');
 const { themedContext, sfx } = require('./_theme.cjs');
 const { demosPretes } = require('./_demos.cjs');
 const { jusqua } = require('./_calme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
+/** Publication des démos fictives. */
+const PUBLIEE = '2026-12-12T10:00:00Z';
 const SHOTS = process.env.SHOTS_DIR;
 
 const plat = (s) =>
@@ -40,7 +43,7 @@ const CADRE = { x: 0.5, y: 0, w: 0.5, h: 1 };
         demo_id: id,
         workspace_id: base.workspace_id,
         number: 1,
-        published_at: '2026-12-12T10:00:00Z',
+        published_at: PUBLIEE,
         manifest: {
           steps: Array.from({ length: 3 }, (_, i) => ({
             id: `e${i}`,
@@ -106,10 +109,10 @@ const CADRE = { x: 0.5, y: 0, w: 0.5, h: 1 };
     const lignes = (await fenetre(p).locator('li').allInnerTexts()).map(plat);
     ok(
       lignes.length === 2 &&
-        lignes.some((l) =>
-          /^Accueil des usagers 2 étapes recadrées · publiée le 12 déc\. Republier$/.test(l),
+        lignes.some(
+          (l) => l === `Accueil des usagers 2 étapes recadrées · publiée le ${jour(PUBLIEE)} Republier`,
         ) &&
-        lignes.some((l) => /^Agenda partagé 1 étape recadrée · publiée le 12 déc\. Republier$/.test(l)),
+        lignes.includes(`Agenda partagé 1 étape recadrée · publiée le ${jour(PUBLIEE)} Republier`),
       `fenêtre : une ligne par démo (${lignes.join(' | ')})`,
     );
     ok(
@@ -219,7 +222,7 @@ const CADRE = { x: 0.5, y: 0, w: 0.5, h: 1 };
         titre: '1 démo en ligne utilise une ancienne version du masquage',
         phrase: 'Republiez cette démo pour appliquer le masquage actuel à ses images publiées.',
         fenetre: 'Démos à republier',
-        lignes: 'Accueil des usagers Masquage à mettre à jour · publiée le 12 déc. Republier',
+        lignes: `Accueil des usagers Masquage à mettre à jour · publiée le ${jour(PUBLIEE)} Republier`,
       },
     );
     await a.p.context().close();
@@ -234,8 +237,7 @@ const CADRE = { x: 0.5, y: 0, w: 0.5, h: 1 };
         titre: '2 démos en ligne sont à republier',
         phrase: 'Republiez-les pour appliquer le recadrage et le masquage actuels à leurs images publiées.',
         fenetre: 'Démos à republier',
-        lignes:
-          'Accueil des usagers 1 étape recadrée · masquage à mettre à jour · publiée le 12 déc. Republier | Agenda partagé Masquage à mettre à jour · publiée le 12 déc. Republier',
+        lignes: `Accueil des usagers 1 étape recadrée · masquage à mettre à jour · publiée le ${jour(PUBLIEE)} Republier | Agenda partagé Masquage à mettre à jour · publiée le ${jour(PUBLIEE)} Republier`,
       },
     );
     await b2.p.context().close();
@@ -260,8 +262,7 @@ const CADRE = { x: 0.5, y: 0, w: 0.5, h: 1 };
         titre: '2 démos en ligne sont à revoir',
         phrase: 'Republiez ou vérifiez-les pour que leurs images et vidéos publiées soient à jour.',
         fenetre: 'Démos à republier',
-        lignes:
-          'Accueil des usagers Masquage à mettre à jour · publiée le 12 déc. Republier | Agenda partagé 1 étape vidéo à vérifier Ouvrir',
+        lignes: `Accueil des usagers Masquage à mettre à jour · publiée le ${jour(PUBLIEE)} Republier | Agenda partagé 1 étape vidéo à vérifier Ouvrir`,
       },
     );
     ok(
@@ -279,7 +280,7 @@ const CADRE = { x: 0.5, y: 0, w: 0.5, h: 1 };
       titre: '1 démo en ligne a des données à mettre à jour',
       phrase: 'Republiez cette démo pour mettre à jour son contenu publié.',
       fenetre: 'Démos à republier',
-      lignes: 'Accueil des usagers Données à mettre à jour · publiée le 12 déc. Republier',
+      lignes: `Accueil des usagers Données à mettre à jour · publiée le ${jour(PUBLIEE)} Republier`,
     });
     await e1.p.context().close();
     const e2 = await cas(
@@ -293,8 +294,7 @@ const CADRE = { x: 0.5, y: 0, w: 0.5, h: 1 };
         titre: '2 démos en ligne sont à revoir',
         phrase: 'Republiez-les pour mettre à jour leurs images et leurs données publiées.',
         fenetre: 'Démos à republier',
-        lignes:
-          'Accueil des usagers 2 étapes recadrées · données à mettre à jour · publiée le 12 déc. Republier | Agenda partagé Données à mettre à jour · publiée le 12 déc. Republier',
+        lignes: `Accueil des usagers 2 étapes recadrées · données à mettre à jour · publiée le ${jour(PUBLIEE)} Republier | Agenda partagé Données à mettre à jour · publiée le ${jour(PUBLIEE)} Republier`,
       },
     );
     await e2.p.context().close();
@@ -308,8 +308,7 @@ const CADRE = { x: 0.5, y: 0, w: 0.5, h: 1 };
         titre: '2 démos en ligne sont à revoir',
         phrase: 'Republiez ou vérifiez-les pour que leurs images et vidéos publiées soient à jour.',
         fenetre: 'Démos à republier',
-        lignes:
-          'Accueil des usagers Données à mettre à jour · publiée le 12 déc. Republier | Agenda partagé 1 étape vidéo à vérifier Ouvrir',
+        lignes: `Accueil des usagers Données à mettre à jour · publiée le ${jour(PUBLIEE)} Republier | Agenda partagé 1 étape vidéo à vérifier Ouvrir`,
       },
     );
     await e3.p.context().close();

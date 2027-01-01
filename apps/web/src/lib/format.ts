@@ -1,5 +1,5 @@
 import i18n from '../i18n';
-import { formatDateWith, intlLocale } from '@flowdsiml/core';
+import { formatDateWith, formatShortDate, intlLocale } from '@flowdsiml/core';
 
 /** Formats localisés (Intl) selon la langue courante de l'interface. */
 const locale = () => intlLocale(i18n.language);
@@ -10,15 +10,28 @@ const locale = () => intlLocale(i18n.language);
  */
 export const unit = (n: number | string, u: string) => `${n}\u00a0${u}`;
 
-export function formatDate(
-  iso: string | null | undefined,
-  opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' },
-): string {
+/**
+ * Date affichée. Sans `opts` : date courte, avec l'année seulement si ce n'est pas l'année en cours (« 24 nov. »,
+ * « 24 nov. 2026 »). Avec `opts` : exactement les parties demandées (l'année n'est pas ajoutée).
+ */
+export function formatDate(iso: string | null | undefined, opts?: Intl.DateTimeFormatOptions): string {
   if (!iso) return '—';
   const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '—';
   // Recette PLAN-01 (P3) : « 1er » pour le premier du mois devant un mois en lettres (règle partagée, packages/core)
-  return Number.isNaN(d.getTime()) ? '—' : formatDateWith(locale(), opts, d);
+  return opts ? formatDateWith(locale(), opts, d) : formatShortDate(locale(), d);
 }
+
+/** Date courte avec d'autres parties (heure, mois en toutes lettres) : même règle pour l'année. */
+export function formatShort(iso: string | null | undefined, opts: Intl.DateTimeFormatOptions): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '—' : formatShortDate(locale(), d, opts);
+}
+
+/** Heure, toujours « 14:32 » ou « 09:05 » (arbitrage de l'UX du 01/01/2027). */
+export const TIME: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
+export const formatTime = (iso: string | null | undefined): string => formatDate(iso, TIME);
 
 /** Date longue d'un jour calendaire stocké en UTC (renouvellement d'un quota) : « 1er décembre 2026 ». */
 export const LONG_DATE_UTC: Intl.DateTimeFormatOptions = {
@@ -28,14 +41,9 @@ export const LONG_DATE_UTC: Intl.DateTimeFormatOptions = {
   timeZone: 'UTC',
 };
 
+/** « 24 nov., 14:32 », avec l'année si ce n'est pas l'année en cours. */
 export function formatDateTime(iso: string | null | undefined): string {
-  return formatDate(iso, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return formatShort(iso, TIME);
 }
 
 /**
@@ -62,12 +70,12 @@ export function formatRelative(iso: string | null | undefined, now: number = Dat
   if (abs < 3600) return rtf.format(Math.round(sec / 60), 'minute');
   if (abs < 86400) return rtf.format(Math.round(sec / 3600), 'hour');
   if (abs < 30 * 86400) return rtf.format(Math.round(sec / 86400), 'day');
-  return formatDate(iso);
+  return formatShortDate(locale(), new Date(t), {}, new Date(now));
 }
 
 /**
  * Date relative abrégée des cartes (maquette dashboard) : « à l’instant », « il y a 5 min »,
- * « il y a 2 h », « hier », « il y a 3 j », puis « 12 nov. » (année ajoutée si elle diffère).
+ * « il y a 2 h », « hier », « il y a 3 j », puis la date courte (« 12 nov. »).
  */
 const NBSP = String.fromCharCode(160);
 
@@ -84,9 +92,5 @@ export function formatRelativeShort(iso: string | null | undefined, now: number 
   const days = Math.floor(sec / 86400);
   if (days === 1) return en ? 'yesterday' : 'hier';
   if (days < 7) return ago(days, en ? 'd' : 'j');
-  const sameYear = new Date(t).getFullYear() === new Date(now).getFullYear();
-  return formatDate(
-    iso,
-    sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' },
-  );
+  return formatShortDate(locale(), new Date(t), {}, new Date(now));
 }

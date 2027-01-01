@@ -25,7 +25,7 @@ import { useToast } from '../../../components/Toast';
 import { useConfirm } from '../../../components/ConfirmDialog';
 import { Menu } from '../../../components/Menu';
 import { errorMessage } from '../../../lib/errors';
-import { formatDate, formatNumber } from '../../../lib/format';
+import { formatDate, formatDateTime, formatNumber } from '../../../lib/format';
 import {
   deleteWebhook,
   hostOf,
@@ -145,9 +145,8 @@ export function WebhookDetail() {
     }
   };
 
-  const short = (iso: string) =>
-    formatDate(iso, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  const day = (iso: string) => formatDate(iso, { day: 'numeric', month: 'short' });
+  const short = (iso: string) => formatDateTime(iso);
+  const day = (iso: string) => formatDate(iso);
   const eventLabel = (type: string) =>
     type === 'ping' ? t('integrations.test') : t(`integrations.ev_${type.replace('.', '_')}`, type);
   const httpText = (d: Delivery) => {

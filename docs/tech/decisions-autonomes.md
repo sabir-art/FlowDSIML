@@ -5588,3 +5588,12 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   Centre, page publique et lien expiré du lecteur, variable « date du jour ». Une démo déjà publiée prend la règle à sa prochaine lecture.
 - Laissé tel quel, à trancher par l'UX : la barre d'une démo dit « Publiée le 24 nov. » sans l'année, même pour une date de l'an passé, alors que
   la fenêtre Partager l'ajoute.
+
+## Heure et année (arbitrages de l'UX du 01/01, microcopy.md)
+
+- Une seule règle de date courte : `formatShortDate` (`packages/core`), que `formatDate(iso)` et `formatDateTime(iso)` appliquent dans l'app, et
+  le Centre et la page publique dans le lecteur. L'année disparaît donc aussi des listes qui l'écrivaient toujours, pour une date de l'année en
+  cours : clés d'accès, liens, fiche d'un apprenant, Console, infobulles de date.
+- Heure « 14:32 » partout, avec `formatTime`.
+- Dates longues (« 31 janvier 2027 ») : inchangées, l'arbitrage porte sur les dates courtes. Le champ de date garde l'année : c'est une saisie.
+- Garde : `date-commune.test.ts` refuse une date courte écrite à la main et une heure en « 14 h 32 ».

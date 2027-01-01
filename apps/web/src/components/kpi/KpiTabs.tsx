@@ -296,7 +296,7 @@ export function TrendChart({
   const day = at !== null && cur?.[at] ? cur[at] : null;
   const dayText = day
     ? t('kpi.dayValue', {
-        date: formatDate(day.day, { day: 'numeric', month: 'short' }),
+        date: formatDate(day.day),
         value: valueText(day.v),
       })
     : '';
@@ -423,8 +423,8 @@ export function TrendChart({
             {dayText}
           </span>
           <span className="kpi-chart__dates" aria-hidden="true">
-            <span>{formatDate(cur[0]!.day, { day: 'numeric', month: 'short' })}</span>
-            <span>{formatDate(cur[cur.length - 1]!.day, { day: 'numeric', month: 'short' })}</span>
+            <span>{formatDate(cur[0]!.day)}</span>
+            <span>{formatDate(cur[cur.length - 1]!.day)}</span>
           </span>
           <table className="sr-only">
             <caption>{title}</caption>

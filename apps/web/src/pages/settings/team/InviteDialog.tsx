@@ -2,7 +2,7 @@ import { CopyField } from '../../../components/CopyField';
 import { CircleAlert, CircleCheck, Info, MailCheck, UserPlus } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type Role, intlLocale } from '@flowdsiml/core';
+import { type Role } from '@flowdsiml/core';
 import type { WorkspaceRole } from '@flowdsiml/supabase-types';
 import { createInvitations, inviteQuota } from './api';
 import { check, useAction } from '../../../lib/useAction';
@@ -10,6 +10,7 @@ import { useAuth } from '../../../auth/AuthProvider';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { Alert, Button, Modal, Select } from '@flowdsiml/ui';
 import { EmailChips, isEmail, splitEmails } from '../../../components/EmailChips';
+import { formatTime } from '../../../lib/format';
 import { RolesInfo } from './RolesInfo';
 
 import { delivered, inviteUrl, sendInvitations, type SendStatus } from './invites';
@@ -33,7 +34,7 @@ export function InviteDialog({
   onClose: () => void;
   onDone: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { current } = useWorkspace();
   const [emails, setEmails] = useState<string[]>([]);
@@ -51,12 +52,7 @@ export function InviteDialog({
     );
   }, [current]);
   const limited = !!quota && quota.left <= 0;
-  const nextAt = quota?.next_at
-    ? new Date(quota.next_at).toLocaleTimeString(intlLocale(i18n.language), {
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    : '';
+  const nextAt = quota?.next_at ? formatTime(quota.next_at) : '';
   // Le texte en cours compte aussi : rien de tapé n'est perdu à l'envoi
   const list = [...new Set([...emails, ...splitEmails(draft)])];
   // PLAN-01 §1.3 : plus d'adresses que de places, aucun envoi partiel

@@ -2,7 +2,7 @@
  * L27 (c) : mise en forme du journal des téléchargements (spec l27-journal-telechargements.md §4 et §7) : dates,
  * tailles, raison d'un résultat, et fichier CSV. Fonctions pures, testées par logFormat.test.ts.
  */
-import { formatDateWith, intlLocale, slugify } from '@flowdsiml/core';
+import { formatDateWith, formatShortDate, intlLocale, slugify } from '@flowdsiml/core';
 import type { LogRow } from './api';
 
 type T = (key: string, opts?: Record<string, unknown>) => string;
@@ -11,19 +11,12 @@ const NBSP = ' ';
 
 // ===== Dates =====
 
-/** « 15 déc. 2026 · 14 h 32 » (en-GB : « 15 Dec 2026 · 14:32 ») ; sans l'année avec `short` (cartes à 390 px). */
-export function logDate(iso: string, lang: string, short = false): string {
+/** « 15 déc. · 14:32 », avec l'année si ce n'est pas l'année en cours (« 15 déc. 2026 · 14:32 »). */
+export function logDate(iso: string, lang: string): string {
   const loc = intlLocale(lang);
   const d = new Date(iso);
-  const day = formatDateWith(
-    loc,
-    { day: 'numeric', month: 'short', ...(short ? {} : { year: 'numeric' }) },
-    d,
-  ).replace(/ /g, NBSP);
-  const hh = String(d.getHours()).padStart(2, '0');
-  const mm = String(d.getMinutes()).padStart(2, '0');
-  const time = loc === 'fr-FR' ? `${hh}${NBSP}h${NBSP}${mm}` : `${hh}:${mm}`;
-  return `${day} · ${time}`;
+  const time = formatDateWith(loc, { hour: '2-digit', minute: '2-digit' }, d);
+  return `${formatShortDate(loc, d).replace(/ /g, NBSP)} · ${time}`;
 }
 
 /** Infobulle de la date : « lundi 15 décembre 2026, 14:32:08 (UTC+1) ». */

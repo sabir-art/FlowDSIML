@@ -2,15 +2,15 @@ import { Check, Copy, Mail, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Role } from '@flowdsiml/core';
 import type { Tables, WorkspaceRole } from '@flowdsiml/supabase-types';
-import { formatDate } from '../../../lib/format';
+import { formatDate, formatShort, formatTime } from '../../../lib/format';
 import { StatusBadge } from '@flowdsiml/ui';
 import { Menu, type MenuItem } from '../../../components/Menu';
 import { inviteAdminState, isTomorrow, resendWait, STATE_TONE } from './inviteState';
 
-const day = (iso: string) => formatDate(iso, { day: 'numeric', month: 'short' });
+const day = (iso: string) => formatDate(iso);
 /** Suite d'une ligne : sans majuscule. */
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
-const hour = (iso: string) => formatDate(iso, { hour: '2-digit', minute: '2-digit' });
+const hour = formatTime;
 
 /**
  * INVITE-01 §7 : ligne d'une invitation en attente. « En attente » et l'état en clair sous le nom (l'adresse
@@ -110,7 +110,7 @@ export function InviteRow({
               // Sous 768 px, la raison seule ; la date passe dans l'infobulle avec la phrase complète
               <span
                 className="stg-table__sub"
-                title={`${t(`roles.${i.role}`)} · ${long} ${t('members.inv.onDate', { date: formatDate(i.resent_at ?? i.created_at, { day: 'numeric', month: 'long' }) })}`}
+                title={`${t(`roles.${i.role}`)} · ${long} ${t('members.inv.onDate', { date: formatShort(i.resent_at ?? i.created_at, { month: 'long' }) })}`}
               >
                 <span className="st-m-role">
                   {t(`roles.${i.role}`)} · {lower(t(`members.inv.short.${failure}`))}

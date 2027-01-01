@@ -29,4 +29,12 @@ describe('dates : règle commune du « 1er »', () => {
       .map((f) => f.slice(ROOT.length + 1));
     expect(bad).toEqual([]);
   });
+
+  it('date courte : `formatDate(iso)` décide de l’année ; heure : « 14:32 », jamais « 14 h 32 »', () => {
+    const bad = ['apps/web/src', 'apps/player/src']
+      .flatMap((d) => files(join(ROOT, d)))
+      .filter((f) => /month: 'short'|\}\\u00a0h\\u00a0|\}\$\{(?:NBSP|nb)\}h\$/.test(readFileSync(f, 'utf8')))
+      .map((f) => f.slice(ROOT.length + 1));
+    expect(bad).toEqual([]);
+  });
 });
