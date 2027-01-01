@@ -657,3 +657,14 @@ Reproduit en rouvrant l'aperçu 5 s après le précédent, comme cette nuit-là.
 - Défaut trouvé en cherchant la cause, sur d'autres écrans : « 1 janv. » au lieu de « 1er janv. ». Ils passent maintenant par la règle
   commune, et `date-commune.test.ts` refuse un nouvel appel direct à Intl pour une date avec son jour.
 - Pour un nouveau test : une date affichée se calcule avec `_dates.cjs`, elle ne s'écrit pas en dur.
+
+## `deconnexion-rendu-en-cours` : « déconnexion simple : aucun bandeau (Ouvrez la page à capturer.) » (main c58de14ae, 1er janvier 2027)
+
+**Cause.** Défaut du produit, par intermittence. Après la connexion, l'accueil du popup s'affiche en plusieurs lectures au serveur, et
+finit par vérifier l'onglet à capturer. Si la personne se déconnecte avant la fin, cette vérification répondait après la déconnexion et
+posait son message (« Ouvrez la page à capturer. ») sur l'écran de connexion. Reproduit en retardant les lectures de l'accueil d'une
+seconde (rouge avant la correction).
+
+**Correctif.** `popup/bandeau.ts` et `popup/accueil.ts` : un affichage de l'accueil dépassé ne pose plus rien quand l'écran de
+connexion est affiché (`signedOutNow`), avant et après la lecture de l'onglet. Le test garde ses trois cas et en gagne un quatrième,
+avec les lectures retenues.

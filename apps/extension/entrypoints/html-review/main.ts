@@ -70,6 +70,7 @@ import { supabase } from '@/lib/supabase';
 import { fmt, plural, vs } from '@/lib/verifyStrings';
 import { followAppearance } from '@/lib/appearance';
 import { isOne } from '@/lib/plural';
+import { shortDate } from '@/lib/dates';
 
 // L64 §4 : apparence choisie dans les réglages (Système, Clair, Sombre)
 followAppearance();
@@ -1542,7 +1543,7 @@ async function main() {
 
   // Titre : celui donné au départ, sinon « Capture du 23 nov. 2026 »
   const given = target.title && target.title !== 'Nouvelle démo' ? target.title : '';
-  const date = new Date().toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
+  const date = shortDate(new Date());
   const title = $<HTMLInputElement>('vt');
   title.value = given || fmt(s.nameDefault, { date });
   title.addEventListener('input', () => title.value.trim() && titleError(false));

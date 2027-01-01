@@ -22,6 +22,7 @@ const ok = (c, l) => {
 /** Hauteurs de page : 100 %, 125 % et 150 % de zoom. */
 const HAUTEURS = [600, 480, 400];
 const ETATS = 32;
+const ATTENDUE = new Date().getFullYear() === 2026 ? '24 déc.' : '24 déc. 2026';
 /** Liste d'un menu ouvert : elle a son propre défilement, par-dessus le milieu. */
 const MENU = /^div#ws-items/;
 
@@ -79,7 +80,8 @@ for (const h of HAUTEURS) {
       .map((f) => fs.readFileSync(path.join(dossier, f), 'utf8').replace(/\s+/g, ' '));
     const dates = cartes.map((c) => (/Commencée le [^<·]*/.exec(c) ?? [''])[0].trim());
     ok(
-      dates.length === 2 && dates.every((d) => d === 'Commencée le 24 déc. à 09:05'),
+      // Règle des dates courtes : l'année est dite si ce n'est pas l'année en cours (la date du banc est en 2026)
+      dates.length === 2 && dates.every((d) => d === `Commencée le ${ATTENDUE} à 09:05`),
       `${h} px : capture non envoyée, date en toutes lettres, en clair et en sombre (${dates.join(' | ')})`,
     );
   }
