@@ -642,3 +642,16 @@ de repos. Une demande partie à cet instant est coupée (`ECONNRESET`, `socket h
 Reproduit en rouvrant l'aperçu 5 s après le précédent, comme cette nuit-là.
 
 **Correctif.** La demande coupée est rejouée (`maxRetries`). Aucun délai allongé.
+
+## Passage à 2027 : six tests de dates rouges (main d2bcc62a4, CI et e2e complet du 01/01)
+
+`corbeille-etapes`, `partager`, `invitation-etats`, `defilement-video-a-verifier`, `versions-publiees`, `revenir-version`.
+
+- L'application affichait juste dans les six cas : « 1er janv. », et l'année d'une date de l'an passé (« 24 nov. 2026 »).
+- Les tests, eux, attendaient un jour en chiffres seuls (`\d+`) ou une date sans année.
+- Correctif : `e2e/_dates.cjs` calcule le texte attendu à partir de la date enregistrée. Il n'utilise ni le code de l'app ni Intl, et les
+  comparaisons sont exactes (jour, mois, année, heure) au lieu d'un motif.
+- Contrôlé à cinq dates avec une horloge simulée (test et navigateur) : 15/12/2026, 01/01, 01/02 et 15/03/2027, 29/02/2028.
+- Défaut trouvé en cherchant la cause, sur d'autres écrans : « 1 janv. » au lieu de « 1er janv. ». Ils passent maintenant par la règle
+  commune, et `date-commune.test.ts` refuse un nouvel appel direct à Intl pour une date avec son jour.
+- Pour un nouveau test : une date affichée se calcule avec `_dates.cjs`, elle ne s'écrit pas en dur.

@@ -6,6 +6,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const { install, seed } = require('./fake-supabase.cjs');
+const { jour, heure } = require('./_dates.cjs');
 
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
@@ -214,10 +215,10 @@ const read = (p) =>
     await p.getByRole('button', { name: 'Demander une nouvelle invitation' }).click();
     await p.locator('h1', { hasText: 'Demande envoyée' }).waitFor();
     const again = norm(await p.locator('.auth-sub').textContent());
+    const le = state.inviteRequests[0].at;
     ok(
-      /^Vous avez déjà demandé une nouvelle invitation le \d+ \S+ à \d{2}:\d{2}\. Vous pourrez redemander à partir de \d{2}:\d{2} demain\.$/.test(
-        again,
-      ),
+      again ===
+        `Vous avez déjà demandé une nouvelle invitation le ${jour(le, { long: true })} à ${heure(le)}. Vous pourrez redemander à partir de ${heure(le)} demain.`,
       `seconde demande : « ${again} »`,
     );
     ok(state.inviteRequestNotifications === 1, 'seconde demande : aucune nouvelle notification');

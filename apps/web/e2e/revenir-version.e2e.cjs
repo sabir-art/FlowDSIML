@@ -10,9 +10,12 @@
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { jour } = require('./_dates.cjs');
 const { jusqua } = require('./_calme.cjs');
 const { themedContext, sfx } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
+/** Publication de la version 1. */
+const V1 = '2026-01-20T09:00:00Z';
 const SHOTS = process.env.SHOTS_DIR;
 
 (async () => {
@@ -56,7 +59,7 @@ const SHOTS = process.env.SHOTS_DIR;
   await publier.getByRole('button', { name: 'Publier', exact: true }).click();
   await page.waitForFunction(() => /published=1/.test(location.hash), null, { timeout: 20000 });
   const v1 = s.tables.demo_versions[0];
-  v1.published_at = '2026-01-20T09:00:00Z';
+  v1.published_at = V1;
   const avant = bulle().title;
   const etapes = () => s.tables.steps.filter((x) => x.demo_id === demo.id).length;
   const n1 = etapes();
@@ -72,7 +75,8 @@ const SHOTS = process.env.SHOTS_DIR;
   const texte = (await fenetre.innerText()).replace(/\s+/g, ' ');
   ok(
     texte.includes(
-      'Le brouillon actuel sera remplacé par la version 1 du 20 janv. La version en ligne ne change pas avant votre prochaine publication.',
+      // « 20 janv. » finit déjà par un point : un seul, avec ou sans l'année
+      `Le brouillon actuel sera remplacé par la version 1 du ${jour(V1).replace(/\.$/, '')}. La version en ligne ne change pas avant votre prochaine publication.`,
     ),
     'confirmation : ce qui est remplacé, ce qui ne change pas',
   );

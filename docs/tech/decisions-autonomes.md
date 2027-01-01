@@ -5582,6 +5582,13 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   « Assistant sur fond clair ». Avant de republier, la place du lecteur audio a maintenant sa propre ligne : elle partageait celle de l'apparence.
 - Garde : `vocabulaire-orbe.test.ts` lit tous les textes, `a11y.e2e.cjs` lit chaque page relevée, noms accessibles compris.
 
+## Passage à 2027 : dates (01/01)
+
+- « 1er » partout : versions publiées, historique, fenêtre Publier, accès à la démo, webhooks, barre de la démo, présentations, champ de date,
+  Centre, page publique et lien expiré du lecteur, variable « date du jour ». Une démo déjà publiée prend la règle à sa prochaine lecture.
+- Laissé tel quel, à trancher par l'UX : la barre d'une démo dit « Publiée le 24 nov. » sans l'année, même pour une date de l'an passé, alors que
+  la fenêtre Partager l'ajoute.
+
 ### Extension : dates courtes (1er janvier 2027)
 
 - Les dates de l'extension passent par `lib/dates.ts`, qui s'appuie sur la fonction commune de l'app
