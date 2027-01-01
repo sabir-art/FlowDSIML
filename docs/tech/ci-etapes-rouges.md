@@ -444,6 +444,7 @@ visible n'a le focus, il revient sur son premier bouton. Dans le test : le déla
 son focus (5 s au plus) ; le contrôle est le même, et il dit maintenant où se trouve le focus s'il manque.
 
 **À retenir.** Un focus posé « à l'ouverture » dans un écran qui se rend en plusieurs temps doit être revérifié à la fin du rendu.
+
 ## « Guide optionnel du Sandbox A8 (éditeur…) » : `NOT OK - axe plan avec le guide : color-contrast` (f524585c, 25/12)
 
 **Symptôme.** Une fois, part 5, sur la CI de branche. Les 27 autres contrôles passaient ; vert en local.
@@ -512,19 +513,20 @@ qu'elles ne le sont pas, `main` reste rouge et le déploiement automatique ne pa
 
 Rouges sans changement de code (même commit vert à la relance), par cause :
 
-| Cause                                               | Tests touchés                                              | Correctif commun                                                       |
-| --------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------------------- |
-| axe mesure un texte à mi-fondu (`color-contrast`)   | `publier-fenetre` (2 fois), `l48e-editeur`                 | `_axe.cjs` : attendre la fin des animations avant toute mesure          |
-| Le squelette de chargement pris pour la page        | `demos-selection`, `l48a-dossiers`                         | `_calme.cjs` : un élément du squelette ne termine plus une attente      |
-| Demande de la page quittée comptée « en cours »     | `onb-02` (26 min), part 8 coupée à 45 min                  | `_calme.cjs`, et un délai par test (`_delai.cjs`)                       |
-| Miroir apt lent                                     | installation de webkit (3 fois)                            | `ci-navigateur.sh` : autre miroir dès le deuxième essai                 |
-| Défaut du produit : « refaire » tapé pendant qu'une annulation s'écrit était perdu | `annuler-etapes` | `useDemoEditor.ts` : une touche à la fois, la suivante trouve les piles à jour |
-| Défaut du produit : menu « Actions de la page » refait pendant qu'il est ouvert, entrées sans leur rôle | `prise-en-main` (main, 26/12) | `packages/ui/src/navigation.tsx` : entrées remises en état à chaque changement |
-| Réponse du lecteur local rendue après la fermeture de la page (« Fetch response has been disposed ») | `contraste-sombre` (main, 26/12) | `fake-supabase.cjs` : réponse attendue dans le `try` |
-| Couleur mesurée pendant sa transition : le bouton « Nouvelle variable » devenait actif entre la fin d'attente et la mesure | `contraste-sombre` (en local, machine chargée, 31/12) | attente et mesure dans le même appel |
-| Fenêtre Partager pas encore ouverte : le test visait un champ de l'éditeur, que la fenêtre couvrait ensuite | `controles-natifs` (en local, machine chargée, 31/12) | `a11y.e2e.cjs` : ces pages déclarent leur fenêtre (`modal`), attendue avant tout contrôle |
-| Pause fixe avant de lire un écran chargé plus tard | `center`, `a11y-clavier`, `l45-espacements` (en local, machine chargée) | attendre la demande au serveur, ou l'élément |
-| Ordre d'arrivée, données pas encore chargées        | `assistant-fichiers-envoi`, `integrations`, `parametres-entete` | corrigés un par un le 25/12                                        |
+| Cause                                                                                                                      | Tests touchés                                                           | Correctif commun                                                                          |
+| -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| axe mesure un texte à mi-fondu (`color-contrast`)                                                                          | `publier-fenetre` (2 fois), `l48e-editeur`                              | `_axe.cjs` : attendre la fin des animations avant toute mesure                            |
+| Le squelette de chargement pris pour la page                                                                               | `demos-selection`, `l48a-dossiers`                                      | `_calme.cjs` : un élément du squelette ne termine plus une attente                        |
+| Demande de la page quittée comptée « en cours »                                                                            | `onb-02` (26 min), part 8 coupée à 45 min                               | `_calme.cjs`, et un délai par test (`_delai.cjs`)                                         |
+| Miroir apt lent                                                                                                            | installation de webkit (3 fois)                                         | `ci-navigateur.sh` : autre miroir dès le deuxième essai                                   |
+| Défaut du produit : « refaire » tapé pendant qu'une annulation s'écrit était perdu                                         | `annuler-etapes`                                                        | `useDemoEditor.ts` : une touche à la fois, la suivante trouve les piles à jour            |
+| Défaut du produit : menu « Actions de la page » refait pendant qu'il est ouvert, entrées sans leur rôle                    | `prise-en-main` (main, 26/12)                                           | `packages/ui/src/navigation.tsx` : entrées remises en état à chaque changement            |
+| Réponse du lecteur local rendue après la fermeture de la page (« Fetch response has been disposed »)                       | `contraste-sombre` (main, 26/12)                                        | `fake-supabase.cjs` : réponse attendue dans le `try`                                      |
+| Couleur mesurée pendant sa transition : le bouton « Nouvelle variable » devenait actif entre la fin d'attente et la mesure | `contraste-sombre` (en local, machine chargée, 31/12)                   | attente et mesure dans le même appel                                                      |
+| Fenêtre Partager pas encore ouverte : le test visait un champ de l'éditeur, que la fenêtre couvrait ensuite                | `controles-natifs` (en local, machine chargée, 31/12)                   | `a11y.e2e.cjs` : ces pages déclarent leur fenêtre (`modal`), attendue avant tout contrôle |
+| Copie du squelette encore en train de s'effacer (200 ms) : deux `.canvas-frame` dans la page                               | `masques-texte` (main, 01/01)                                           | attendre le départ de `.sk-ghost` avant de mesurer ou de capturer l'écran                 |
+| Pause fixe avant de lire un écran chargé plus tard                                                                         | `center`, `a11y-clavier`, `l45-espacements` (en local, machine chargée) | attendre la demande au serveur, ou l'élément                                              |
+| Ordre d'arrivée, données pas encore chargées                                                                               | `assistant-fichiers-envoi`, `integrations`, `parametres-entete`         | corrigés un par un le 25/12                                                               |
 
 Pour un nouveau test : attendre un élément qui n'existe que sur la page chargée, jamais une durée. Pour regarder exprès un état de
 passage : `attendreBrut` et `page.brut`.

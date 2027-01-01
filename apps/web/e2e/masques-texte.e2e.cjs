@@ -163,6 +163,9 @@ const nom = ({ r }) => `${r.style ?? 'blur'}${r.shape ? ` ${r.shape}` : ''} ${r.
       (n) => document.querySelectorAll('.canvas-frame .canvas-blur.is-drawn').length === n,
       zones.length,
     );
+    // À l'arrivée du contenu, une copie du squelette s'efface par-dessus (Skeleton.tsx) : elle a son propre `.canvas-frame`
+    // et couvrirait la capture d'écran
+    await p.locator('.sk-ghost').waitFor({ state: 'detached' });
     await p.addStyleTag({
       content: '.canvas-blur{box-shadow:none!important;border-color:transparent!important}',
     });
