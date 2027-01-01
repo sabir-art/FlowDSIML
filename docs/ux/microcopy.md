@@ -35,7 +35,7 @@ Le ton s'adapte au moment :
 - **Nombres** : séparateur de milliers = espace insécable U+00A0 (« 4 812 »), et non U+202F, presque invisible dans la police de l'app (retour L26-06 : « 3 127 doit rester lisible ») ; décimales avec une virgule (« 4,1 % ») ; à générer avec `Intl.NumberFormat('fr-FR')`, jamais à la main.
 - **Dates** : « 17 nov. 2026 » (court), « 17 novembre 2026 à 14:32 » (long) ; relatives jusqu'à 7 jours (« il y a 2 h », « hier »), absolues au-delà. `Intl.DateTimeFormat` et `Intl.RelativeTimeFormat`.
   - **Heure (arbitrage du 01/01/2027) :** toujours « 14:32 » ou « 09:05 », avec deux chiffres pour les minutes, jamais « 10 h 00 ». Cela vaut aussi pour l'Historique de l'éditeur.
-  - **Année (arbitrage du 01/01/2027) :** une date courte omet l'année si c'est l'année en cours (« 24 nov. »). Elle la donne sinon (« 24 nov. 2026 »). La même règle vaut partout : barre de la démo, Partager, listes, extension.
+  - **Année (arbitrage du 01/01/2027) :** une date courte omet l'année si c'est l'année en cours (« 24 nov. »). Elle la donne sinon (« 24 nov. 2026 »). La même règle vaut partout : barre de la démo, Partager, listes, extension, dates d'expiration comprises. Seule exception : la Console garde toujours l'année, car ses dates servent de relevés et sont recopiées telles quelles.
 - **Anglicismes** : on garde les termes du métier que nos utilisateurs emploient (lead, hotspot, embed, workspace, CTA). On traduit le reste (« intégrer » plutôt qu'« embedder » dans les libellés, « tableau de bord », « paramètres »).
 
 ### 2.2 Anglais (archive : plus de nouveaux textes depuis le 12/12)
