@@ -175,7 +175,7 @@ const MOCK = 'http://localhost:54400';
   );
   const title = v.getByLabel('Titre de la démo');
   ok(
-    /^Capture du \d{1,2} \S+ \d{4}$/.test(await title.inputValue()),
+    /^Capture du (1er|\d{1,2}) \S+ \d{4}$/.test(await title.inputValue()),
     `titre prérempli (${await title.inputValue()})`,
   );
   const radios = v.getByRole('radiogroup', { name: 'Type' }).getByRole('radio');
