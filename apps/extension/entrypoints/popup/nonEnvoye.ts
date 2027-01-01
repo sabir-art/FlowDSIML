@@ -2,7 +2,7 @@ import { browser } from 'wxt/browser';
 import { strings } from '@/lib/i18n';
 import type { OtherUnsent, Unsent } from '@/lib/unsent';
 import { isOne } from '@/lib/plural';
-import { shortDay } from '@/lib/dates';
+import { clock, shortDay } from '@/lib/dates';
 
 /**
  * Carte « Une capture n'a pas été envoyée » de l'accueil du popup (défaut 2 de docs/tech/
@@ -18,7 +18,6 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const send = <T>(type: string) => browser.runtime.sendMessage({ type }) as Promise<T>;
 const fill = (text: string, vars: Record<string, string | number>) =>
   Object.entries(vars).reduce((t, [k, v]) => t.replace(`{{${k}}}`, String(v)), text);
-const two = (n: number) => String(n).padStart(2, '0');
 
 export function createUnsentCard(opts: {
   /** Nom d'un espace d'après son identifiant (le popup connaît les espaces de la personne). */
@@ -84,7 +83,7 @@ export function createUnsentCard(opts: {
       ? fill(strings.unsentStarted, {
           // Revue du 31/12 (X1-06) : date courte en toutes lettres (« 24 déc. »), par la fonction commune (« 1er janv. » le premier du mois)
           date: shortDay(started),
-          time: `${two(started.getHours())}:${two(started.getMinutes())}`,
+          time: clock(started),
         })
       : '';
     $('unsent-l1').textContent = stopped
