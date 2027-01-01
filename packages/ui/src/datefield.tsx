@@ -88,7 +88,10 @@ export function DateField({
     if (open && ready) pop.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
   }, [open, ready, cursor]);
 
-  const short = (d: Date) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(d);
+  // « 1er janv. 2027 » : même règle que formatDateWith (packages/core), que ce paquet n'importe pas
+  const premier = (text: string, d: Date) =>
+    d.getDate() === 1 && locale?.startsWith('fr') ? text.replace(/\b1\b/, '1er') : text;
+  const short = (d: Date) => premier(new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(d), d);
   const numeric = (d: Date) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
   const commit = () => {
     if (typed === null) return;
@@ -236,7 +239,7 @@ export function DateField({
                             data-today={k === today || undefined}
                             aria-pressed={k === value}
                             aria-current={k === today ? 'date' : undefined}
-                            aria-label={full.format(d)}
+                            aria-label={premier(full.format(d), d)}
                             disabled={off(d)}
                             onClick={() => pick(d)}
                           >

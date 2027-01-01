@@ -7,6 +7,7 @@ require('./_delai.cjs');
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { jour, heureH } = require('./_dates.cjs');
 const { jusqua } = require('./_calme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
@@ -117,10 +118,11 @@ const errors = [];
   );
   const ligne = panneau.locator('.hi-it').first();
   const texte = plat(await ligne.innerText());
+  const le = lignes().find((l) => l.id !== 900).at;
+  const fin = new Date(new Date(le).getTime() + 30 * JOUR).toISOString();
   ok(
-    /^Étape supprimée · Écran 3 par vous, le \d+ .+ à (?:\d|1\d|2[0-3]) h \d\d Rétablissable jusqu’au .+ \d{4} Rétablir$/.test(
-      texte,
-    ),
+    texte ===
+      `Étape supprimée · Écran 3 par vous, le ${jour(le, { annee: false })} à ${heureH(le)} Rétablissable jusqu’au ${jour(fin, { long: true, annee: true })} Rétablir`,
     `ligne : ${texte}`,
   );
   // Image chargée pour de vrai, pas seulement sa balise

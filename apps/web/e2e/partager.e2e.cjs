@@ -9,10 +9,13 @@
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { jour } = require('./_dates.cjs');
 const { jusqua } = require('./_calme.cjs');
 const { choisi, choisir, choixDe } = require('./_select.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
+/** Publication de la démo fictive : l'en-tête montre l'année dès qu'elle est passée. */
+const PUBLIEE = '2026-11-24T10:12:00Z';
 const SHOTS = process.env.SHOTS_DIR;
 const WIDTH = Number(process.env.WIDTH || 1440);
 const MOBILE = WIDTH < 640;
@@ -42,7 +45,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       demo_id: DEMO,
       number: 1,
       manifest: { steps: [] },
-      published_at: '2026-11-24T10:12:00Z',
+      published_at: PUBLIEE,
       public_ack: null,
     });
     prepare(state, demo);
@@ -251,8 +254,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
           .evaluate(
             (el) => el.getBoundingClientRect().height < 40 && el.scrollHeight <= el.clientHeight + 1,
           )) &&
-        /^Publiée le 24 nov\.$/.test(await d.locator('.shd-head p').last().textContent()),
-      `en-tête : titre entier sur deux lignes au plus, « Publiée le 24 nov. » sans l’année (${await d.locator('.shd-head p').last().textContent()})`,
+        (await d.locator('.shd-head p').last().textContent()) === `Publiée le ${jour(PUBLIEE)}`,
+      `en-tête : titre entier sur deux lignes au plus, date de publication, avec l’année si elle est passée (${await d.locator('.shd-head p').last().textContent()})`,
     );
     const names = (await d.locator('.shd-nav__item').allTextContents()).map((x) => x.trim());
     ok(

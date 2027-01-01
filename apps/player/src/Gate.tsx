@@ -19,7 +19,7 @@ import { PasswordInput } from '@flowdsiml/ui/password-preact';
 import { openDemo, requestAccess, type GateInfo } from './api';
 import { fmt, strings, type Dict } from './i18n';
 import { initials } from './Player';
-import { intlLocale } from '@flowdsiml/core';
+import { formatDateWith, intlLocale } from '@flowdsiml/core';
 import { uiLang, useDocLang, contentLang } from './docLang';
 
 /**
@@ -84,12 +84,11 @@ export function SysScreen({
   useDocLang(uiLang(locale));
   const g = t.gate as unknown as Record<string, string>;
   const date = info?.expiredAt
-    ? new Intl.DateTimeFormat(intlLocale(locale), {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-        timeZone: 'Europe/Paris',
-      }).format(new Date(info.expiredAt))
+    ? formatDateWith(
+        intlLocale(locale),
+        { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' },
+        new Date(info.expiredAt),
+      )
     : null;
   const view = {
     notFound: { Icon: SearchX, title: t.notFoundTitle, text: t.notFound },

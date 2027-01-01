@@ -21,7 +21,7 @@ import { useUnpublish } from '../share/useUnpublish';
 import { usePublicPageList } from '../share/usePublicPageList';
 import './demo-views.css';
 import { SkipLink } from '../../components/SkipLink';
-import { intlLocale } from '@flowdsiml/core';
+import { formatDate } from '../../lib/format';
 
 export type DemoView = 'analytics' | 'leads' | 'visitors';
 export type DemoViewContext = { demo: Tables<'demos'>; view: DemoView };
@@ -37,7 +37,7 @@ type Origin = { from?: 'analytics' } | null;
  * d'onglet ne quitte pas la démo.
  */
 export function DemoViewShell() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { demoId = '' } = useParams();
   const loc = useLocation();
   const navigate = useNavigate();
@@ -78,9 +78,7 @@ export function DemoViewShell() {
   const state = published
     ? publishedAt
       ? t('demoViews.publishedOn', {
-          date: new Intl.DateTimeFormat(intlLocale(i18n.language), { day: 'numeric', month: 'short' }).format(
-            new Date(publishedAt),
-          ),
+          date: formatDate(publishedAt, { day: 'numeric', month: 'short' }),
         })
       : t('status.published')
     : t('status.draft');

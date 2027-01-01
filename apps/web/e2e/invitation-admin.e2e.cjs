@@ -215,9 +215,9 @@ const rows = (p) =>
             `${tag} : raison seule, sans date (${norm(x.detail)})`,
           );
           ok(
-            /^Éditeur · Le service d’e‑mail était indisponible : l’invitation n’est pas partie\. Le \d+ \S+\.$/.test(
-              norm(x.subTitle || ''),
-            ),
+            new RegExp(
+              `^Éditeur · Le service d’e‑mail était indisponible : l’invitation n’est pas partie\\. Le ${DAY} \\S+\\.$`,
+            ).test(norm(x.subTitle || '')),
             `${tag} : date et phrase complète en infobulle (« ${norm(x.subTitle || '')} »)`,
           );
         }

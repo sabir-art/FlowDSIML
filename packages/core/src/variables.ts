@@ -1,4 +1,4 @@
-import { intlLocale } from './locale';
+import { formatDateWith, intlLocale } from './locale';
 /** Variables de personnalisation : {{company}}, {{first_name|ami}} (valeur par défaut après |). */
 const VAR_RE = /\{\{\s*([a-z][a-z0-9_]{0,39})\s*(?:\|([^}]*))?\}\}/g;
 
@@ -130,11 +130,7 @@ export function computedVariables(
   let today: string;
   try {
     // Langue de la démo : l'anglais est britannique (« 17 November 2026 »)
-    today = new Intl.DateTimeFormat(intlLocale(locale), {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }).format(now);
+    today = formatDateWith(intlLocale(locale), { day: 'numeric', month: 'long', year: 'numeric' }, now);
   } catch {
     today = now.toISOString().slice(0, 10);
   }

@@ -3131,6 +3131,11 @@ const sessionKey = () => sizedStr(8, 64);
 function intlLocale(lang) {
   return (lang ?? "").toLowerCase().startsWith("en") ? "en-GB" : "fr-FR";
 }
+function formatDateWith(locale, opts, d) {
+  const fmt = new Intl.DateTimeFormat(locale, opts);
+  if (locale !== "fr-FR" || opts.month !== "long") return fmt.format(d);
+  return fmt.formatToParts(d).map((p) => p.type === "day" && p.value === "1" ? "1er" : p.value).join("");
+}
 const VAR_RE = /\{\{\s*([a-z][a-z0-9_]{0,39})\s*(?:\|([^}]*))?\}\}/g;
 const VAR_WITH_SPACE_RE = new RegExp(`([ \\u00a0\\u202f]?)${VAR_RE.source}`, "g");
 function resolve(key, inlineDefault, values, defaults) {
@@ -3156,11 +3161,7 @@ PREDEFINED_VARIABLES.map((v) => v.key);
 function computedVariables(demo, locale, now = /* @__PURE__ */ new Date()) {
   let today;
   try {
-    today = new Intl.DateTimeFormat(intlLocale(locale), {
-      day: "numeric",
-      month: "long",
-      year: "numeric"
-    }).format(now);
+    today = formatDateWith(intlLocale(locale), { day: "numeric", month: "long", year: "numeric" }, now);
   } catch {
     today = now.toISOString().slice(0, 10);
   }

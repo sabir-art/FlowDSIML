@@ -7,6 +7,7 @@
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { jour, heure } = require('./_dates.cjs');
 const { themedContext, sfx } = require('./_theme.cjs');
 const { jusqua } = require('./_calme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
@@ -210,6 +211,8 @@ const focus = (p) =>
       await jusqua(async () => /^Vérifiée par /.test(await focus(p))),
       `vidéo vérifiée au clavier : focus sur « Vérifiée par… » (${await focus(p)})`,
     );
+    const verifiee = () => s.tables.steps.find((x) => x.id === 's1').element_meta.verifiedAt;
+    await jusqua(() => verifiee());
     const haut = await p.evaluate(() => {
       const l = document.querySelector('.vid-checked').getBoundingClientRect();
       const t = document
@@ -221,7 +224,8 @@ const focus = (p) =>
     ok(haut >= 12, `« Vérifiée par… » : espace sous l’en-tête du panneau (${haut} px)`);
     ok(
       (await encart(p).count()) === 0 &&
-        /^Vérifiée par .+ le \d+ \S+ à \d\d:\d\d$/.test(plat(await p.locator('.vid-checked').innerText())),
+        plat(await p.locator('.vid-checked').innerText()) ===
+          `Vérifiée par Alice le ${jour(verifiee())} à ${heure(verifiee())}`,
       `vidéo vérifiée : qui et quand (${plat(await p.locator('.vid-checked').innerText())})`,
     );
     await photo(p, 'video-verifiee');

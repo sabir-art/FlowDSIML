@@ -7,7 +7,7 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpDown, ChevronDown, ChevronRight, FileDiff, Minus, Pencil, Plus } from 'lucide-react';
 import type { DiffLine, DiffTarget, PublishDiff } from './publishDiff';
-import { intlLocale } from '@flowdsiml/core';
+import { formatDateWith, intlLocale } from '@flowdsiml/core';
 
 const ICONS = { add: Plus, mod: Pencil, mov: ArrowUpDown, del: Minus } as const;
 const MAX = 5;
@@ -25,7 +25,7 @@ function when(iso: string, lang: string, now = new Date()) {
   if (diff === 1) return { kind: 'yesterday' as const };
   return {
     kind: 'date' as const,
-    date: new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'short', year: 'numeric' }).format(d),
+    date: formatDateWith(loc, { day: 'numeric', month: 'short', year: 'numeric' }, d),
   };
 }
 

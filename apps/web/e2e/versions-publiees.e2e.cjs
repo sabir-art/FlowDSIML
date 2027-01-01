@@ -9,9 +9,12 @@
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { jour } = require('./_dates.cjs');
 const { jusqua } = require('./_calme.cjs');
 const { themedContext, sfx } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
+/** Publication de la version 1. */
+const V1 = '2026-01-20T09:00:00Z';
 const SHOTS = process.env.SHOTS_DIR;
 const N = '[\\s\\u00a0\\u202f]';
 
@@ -69,7 +72,7 @@ const N = '[\\s\\u00a0\\u202f]';
   const avant = h.title;
   h.title = 'Titre de la version 2';
   s.tables.steps = s.tables.steps.filter((x) => x.id !== 's3');
-  s.tables.demo_versions[0].published_at = '2026-01-20T09:00:00Z';
+  s.tables.demo_versions[0].published_at = V1;
   s.tables.demo_versions[0].published_by = 'parti';
   await charger();
   await publier();
@@ -119,7 +122,7 @@ const N = '[\\s\\u00a0\\u202f]';
   const lecteur = page.frameLocator('iframe.preview-frame');
   await lecteur.locator('.p-preview').waitFor();
   ok(
-    (await lecteur.locator('.p-preview').innerText()) === 'Version 1 du 20 janv. · lecture seule',
+    (await lecteur.locator('.p-preview').innerText()) === `Version 1 du ${jour(V1)} · lecture seule`,
     `bandeau : ${await lecteur.locator('.p-preview').innerText()}`,
   );
   await jusqua(async () => (await lecteur.locator('body').innerText()).includes(avant));

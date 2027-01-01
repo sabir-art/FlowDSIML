@@ -41,7 +41,7 @@ import {
 import { ManualDeletion } from './ManualDeletion';
 import { RestoreButton, RestoreNotes, type RestoreProps } from './RestoreParts';
 import './history.css';
-import { intlLocale } from '@flowdsiml/core';
+import { formatDate } from '../../../lib/format';
 
 /**
  * AGENT-01 · Historique de la démo (spec docs/ux/specs/agent-01-historique.md, maquette historique.html) : panneau
@@ -65,7 +65,7 @@ export function HistoryPanel({
   deletions: boolean;
   onDeletions: (on: boolean) => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user } = useAuth();
   const demoId = editor.demo!.id;
   const [rows, setRows] = useState<LogRow[] | null>(null);
@@ -120,7 +120,7 @@ export function HistoryPanel({
   const dayTitle = (day: string) =>
     day === 'today' || day === 'yesterday'
       ? t(`history.${day}`)
-      : new Date(`${day}T12:00:00`).toLocaleDateString(intlLocale(i18n.language), {
+      : formatDate(`${day}T12:00:00`, {
           day: 'numeric',
           month: 'short',
           ...(day.startsWith(String(now.getFullYear())) ? {} : { year: 'numeric' }),
