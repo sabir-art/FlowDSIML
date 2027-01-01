@@ -48,6 +48,11 @@ describe('L46 : variables prédéfinies', () => {
   it('démo en anglais : date britannique, jamais américaine', () => {
     const at = new Date('2026-11-20T10:00:00Z');
     expect(computedVariables({ title: 'Report', stepCount: 1 }, 'en', at).today).toBe('20 November 2026');
+    // Premier du mois en français : « 1er »
+    const premier = new Date(2027, 0, 1, 12);
+    expect(computedVariables({ title: 'Rapport', stepCount: 1 }, 'fr', premier).today).toBe(
+      '1er janvier 2027',
+    );
     expect(computedVariables({ title: 'Report', stepCount: 1 }, 'en-US', at).today).toBe('20 November 2026');
   });
 });

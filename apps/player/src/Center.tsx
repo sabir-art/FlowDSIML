@@ -47,7 +47,7 @@ import { initials } from './Player';
 import { useMedia } from './useMedia';
 import { useScrollRow } from './useScrollRow';
 import './center.css';
-import { intlLocale } from '@flowdsiml/core';
+import { formatDateWith, intlLocale } from '@flowdsiml/core';
 import { uiLang, useDocLang } from './docLang';
 import { browserLocale } from './uneLangue';
 
@@ -67,12 +67,11 @@ const TAG_CLASS: Record<string, string> = {
 const tagCls = (color: string) => TAG_CLASS[color] ?? 'b';
 
 const frDate = (iso: string) =>
-  new Intl.DateTimeFormat(intlLocale(browserLocale()), {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'Europe/Paris',
-  }).format(new Date(iso));
+  formatDateWith(
+    intlLocale(browserLocale()),
+    { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/Paris' },
+    new Date(iso),
+  );
 
 /** Lien interne au centre (le jeton du lien personnel reste en session, jamais dans l'adresse). */
 const centerHref = (slug: string, pathId?: string, params?: Record<string, string>) => {

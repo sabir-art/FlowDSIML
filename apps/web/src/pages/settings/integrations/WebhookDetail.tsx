@@ -25,7 +25,7 @@ import { useToast } from '../../../components/Toast';
 import { useConfirm } from '../../../components/ConfirmDialog';
 import { Menu } from '../../../components/Menu';
 import { errorMessage } from '../../../lib/errors';
-import { formatNumber } from '../../../lib/format';
+import { formatDate, formatNumber } from '../../../lib/format';
 import {
   deleteWebhook,
   hostOf,
@@ -44,12 +44,11 @@ import {
 import { SecretDialog, resultText } from './WebhooksPage';
 import './integrations.css';
 import { Button } from '@flowdsiml/ui';
-import { intlLocale } from '@flowdsiml/core';
 import { ChoiceList } from '../../../components/ChoiceList';
 
 export function WebhookDetail() {
   const { id = '' } = useParams();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { current, can } = useWorkspace();
   const navigate = useNavigate();
   const location = useLocation();
@@ -147,16 +146,8 @@ export function WebhookDetail() {
   };
 
   const short = (iso: string) =>
-    new Intl.DateTimeFormat(intlLocale(i18n.language), {
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(iso));
-  const day = (iso: string) =>
-    new Intl.DateTimeFormat(intlLocale(i18n.language), { day: 'numeric', month: 'short' }).format(
-      new Date(iso),
-    );
+    formatDate(iso, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const day = (iso: string) => formatDate(iso, { day: 'numeric', month: 'short' });
   const eventLabel = (type: string) =>
     type === 'ping' ? t('integrations.test') : t(`integrations.ev_${type.replace('.', '_')}`, type);
   const httpText = (d: Delivery) => {

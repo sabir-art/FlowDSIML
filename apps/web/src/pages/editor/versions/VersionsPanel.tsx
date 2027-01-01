@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { Eye, GitCompare, Undo2 } from 'lucide-react';
 import type { Manifest } from '@flowdsiml/manifest';
 import { Button, EmptyState, StatusBadge } from '@flowdsiml/ui';
-import { intlLocale } from '@flowdsiml/core';
 import type { DemoEditor } from '../useDemoEditor';
 import { liveVersion, versionsOf, versionsSame } from '../api';
 import { buildDraftManifest } from '../draftManifest';
@@ -12,7 +11,7 @@ import { PublishDiffBox } from '../PublishDiffBox';
 import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { LoadError } from '../../../components/Skeleton';
 import { useToast } from '../../../components/Toast';
-import { formatDateTime } from '../../../lib/format';
+import { formatDate, formatDateTime } from '../../../lib/format';
 import { useWorkspace } from '../../../workspace/WorkspaceProvider';
 import { keepUndoToast } from '../useRemoveStep';
 import { versionManifest } from './versionManifest';
@@ -42,7 +41,7 @@ export function VersionsPanel({
   /** Le brouillon a changé en entier : la sélection peut désigner un élément qui n'existe plus. */
   onReverted: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const toast = useToast();
   const { current } = useWorkspace();
   const demo = editor.demo!;
@@ -133,11 +132,11 @@ export function VersionsPanel({
   const draft = !online || diff?.kind === 'changes';
 
   const day = (iso: string) =>
-    new Intl.DateTimeFormat(intlLocale(i18n.language), {
+    formatDate(iso, {
       day: 'numeric',
       month: 'short',
       ...(new Date(iso).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }),
-    }).format(new Date(iso));
+    });
 
   const view = async (v: VersionRow) => {
     if (opening !== null) return;

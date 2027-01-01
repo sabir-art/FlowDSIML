@@ -14,7 +14,7 @@ import { useShareRules } from '../../lib/shareRules';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { DomainConfig, InviteConfig } from './AccessEmail';
 import { DateField, TimeField } from '@flowdsiml/ui';
-import { intlLocale } from '@flowdsiml/core';
+import { formatDateWith, intlLocale } from '@flowdsiml/core';
 import { SHOW_SOON } from '../../lib/bientot';
 
 type Access = Pick<
@@ -537,11 +537,18 @@ export function AccessPanel({
 export function AccessSummary({ state, url }: { state: AccessState; url: string }) {
   const { t, i18n } = useTranslation();
   const formatDateTime = (iso: string) =>
-    new Intl.DateTimeFormat(intlLocale(i18n.language), {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-      timeZone: TZ,
-    }).format(new Date(iso));
+    formatDateWith(
+      intlLocale(i18n.language),
+      {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZone: TZ,
+      },
+      new Date(iso),
+    );
   const { access } = state;
   const expired = access.expires_at ? Date.parse(access.expires_at) <= Date.now() : false;
   return (
