@@ -2,6 +2,7 @@ import { browser } from 'wxt/browser';
 import { strings } from '@/lib/i18n';
 import type { OtherUnsent, Unsent } from '@/lib/unsent';
 import { isOne } from '@/lib/plural';
+import { shortDay } from '@/lib/dates';
 
 /**
  * Carte « Une capture n'a pas été envoyée » de l'accueil du popup (défaut 2 de docs/tech/
@@ -81,8 +82,8 @@ export function createUnsentCard(opts: {
     const started = u.startedAt ? new Date(u.startedAt) : null;
     const when = started
       ? fill(strings.unsentStarted, {
-          // Revue du 31/12 (X1-06) : date courte en toutes lettres (« 24 déc. »), écrite avec Intl
-          date: new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(started),
+          // Revue du 31/12 (X1-06) : date courte en toutes lettres (« 24 déc. »), par la fonction commune (« 1er janv. » le premier du mois)
+          date: shortDay(started),
           time: `${two(started.getHours())}:${two(started.getMinutes())}`,
         })
       : '';
