@@ -5588,3 +5588,13 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   Centre, page publique et lien expiré du lecteur, variable « date du jour ». Une démo déjà publiée prend la règle à sa prochaine lecture.
 - Laissé tel quel, à trancher par l'UX : la barre d'une démo dit « Publiée le 24 nov. » sans l'année, même pour une date de l'an passé, alors que
   la fenêtre Partager l'ajoute.
+
+### Extension : dates courtes (1er janvier 2027)
+
+- Les dates de l'extension passent par `lib/dates.ts`, qui s'appuie sur la fonction commune de l'app
+  (`formatDateWith`) : « 1er » le premier du mois ; l'année omise seulement si c'est l'année en cours (règle de
+  `docs/ux/microcopy.md`) ; heure « 09:05 », toujours sur deux chiffres.
+- Décision du chef (01/01) : le titre par défaut d'une capture de page, « Capture du 1er janv. 2027 », garde
+  toujours l'année. C'est un nom enregistré, relu plus tard, pas une date affichée par rapport à aujourd'hui.
+- `e2e/envoi-navigateur-ferme.e2e.cjs` refusait « 1er » dans son motif (rouge un 1er du mois) : il l'accepte.
+  `popup-hauteur` attend l'année tant que la date fixe de son banc (24 déc. 2026) n'est pas de l'année en cours.

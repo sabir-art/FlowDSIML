@@ -45,13 +45,23 @@ const BLOCKED = new Set([strings.micBlocked, strings.camBlocked, strings.bothBlo
 /** Erreur technique (Chrome, serveur) : dite en français selon le moment de l'échec, jamais telle quelle (D5). */
 export const error = (msg: string | null, moment: ErrorMoment = 'start') =>
   problem(msg ? { ...errorText(msg, moment), unblock: BLOCKED.has(msg) } : null);
+/**
+ * L'écran de connexion est affiché. Un affichage de l'accueil encore en cours (ses lectures au serveur sont lentes)
+ * ne doit plus rien y poser : CI du 1er janvier 2027, « Ouvrez la page à capturer. » sur l'écran de connexion après
+ * une déconnexion.
+ */
+export const signedOutNow = () => !$('login').hidden;
 /** Page système, hors ligne : la capture ne peut pas démarrer d'ici. */
 export async function checkPage(): Promise<boolean> {
+  // Écran de connexion affiché : la page à capturer ne le regarde pas (voir `signedOutNow`)
+  if (signedOutNow()) return false;
   if (!navigator.onLine) {
     problem({ title: strings.errOfflineTitle, text: strings.errOfflineText, retry: true, blocking: true });
     return false;
   }
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+  // La personne s'est déconnectée pendant la lecture de l'onglet : rien à dire sur l'écran de connexion
+  if (signedOutNow()) return false;
   // Pages internes, boutique de Chrome, PDF : on ne tente pas la capture (lib/capturable.ts)
   if (!tab?.id || !canCapturePage(tab.url)) {
     problem({ title: strings.errPageTitle, text: strings.errPageText, retry: true, blocking: true });

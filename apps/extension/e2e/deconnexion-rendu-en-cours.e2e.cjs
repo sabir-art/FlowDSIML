@@ -5,6 +5,8 @@
  *  2. La session est réécrite (rafraîchissement du jeton) pendant que le serveur traite la déconnexion :
  *     écran de connexion, aucun bandeau.
  *  3. Rouvert ensuite, le popup ne dit toujours rien : le repère « connecté » n'est pas resté posé.
+ *  4. Déconnexion pendant que l'accueil finit de s'afficher (ses lectures sont retenues) : aucun bandeau de
+ *     l'accueil n'arrive sur l'écran de connexion.
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -92,6 +94,30 @@ const ok = (c, l) => {
   await popup.waitForSelector('#login:not([hidden])');
   await popup.waitForTimeout(300);
   ok((await bandeau()) === '', `popup rouvert : aucun bandeau (${await bandeau()})`);
+
+  // 4. Déconnexion pendant que l'accueil finit de s'afficher (CI du 1er janvier : « Ouvrez la page à capturer. » sur
+  //    l'écran de connexion, par intermittence). Les lectures de l'accueil sont retenues 1 s : la vérification de
+  //    l'onglet, qui vient après elles, répondrait après la déconnexion
+  await ctx.unrouteAll({ behavior: 'wait' });
+  await connecter();
+  await popup.waitForTimeout(1500);
+  await popup.click('#more');
+  await popup.click('#logout');
+  await popup.waitForSelector('#login:not([hidden])');
+  await ctx.route('**/rest/v1/**', async (route) => {
+    await new Promise((r) => setTimeout(r, 1000));
+    await route.continue();
+  });
+  await connecter();
+  await popup.click('#more');
+  await popup.click('#logout');
+  await popup.waitForSelector('#login:not([hidden])');
+  // Le temps que l'affichage de l'accueil, retenu, aille à son terme (vu rouge à 7 s avant la correction)
+  await popup.waitForTimeout(7000);
+  ok(
+    (await bandeau()) === '' && (await popup.locator('#login').isVisible()),
+    `déconnexion pendant que l’accueil s’affiche encore : aucun bandeau, l’écran de connexion reste (${await bandeau()})`,
+  );
 
   await ctx.close();
 })();

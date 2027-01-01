@@ -8,7 +8,7 @@ import { ADD_KEY, attachFor, liveTarget, type AddTarget, type PendingAttach } fr
 import { $, ICONS, send, show } from './base';
 import { syncSent } from './demoEnvoyee';
 import { createUnsentCard } from './nonEnvoye';
-import { checkPage, error, problem } from './bandeau';
+import { checkPage, error, problem, signedOutNow } from './bandeau';
 import { htmlVerdict, renderModes, setPreferred, syncHtmlRule } from './modes';
 import { syncAi } from './reglagesCapture';
 import { loadWorkspaces, spaces, workspace } from './espaces';
@@ -89,7 +89,10 @@ export async function render() {
   await syncSent();
   await Promise.all([loadFills(), syncHtmlRule(), loadDest(), syncAi()]);
   await syncAttach();
+  // Déconnexion faite pendant ces lectures : cet affichage de l'accueil est dépassé, l'écran de connexion est là
+  if (signedOutNow()) return;
   await checkPage();
+  if (signedOutNow()) return;
   // Vidéo interrompue qui n'a pas pu être retrouvée : dit une fois, après les autres bandeaux (jamais de silence)
   if ((await browser.storage.local.get(VIDEO_LOST_KEY))[VIDEO_LOST_KEY]) {
     await browser.storage.local.remove(VIDEO_LOST_KEY);
