@@ -7,6 +7,7 @@ require('./_delai.cjs');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
+const SHOTS = process.env.SHOTS_DIR;
 const PLAYER = process.env.PLAYER_URL || 'http://localhost:5174';
 const png = fs.readFileSync(path.join(__dirname, 'fixture.png'));
 const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
@@ -75,8 +76,15 @@ const LONG = manifest(
    * Ouvre le lecteur. `open` répond à open-demo (par défaut : la démo), `image` aux captures (par défaut :
    * l'image fixe), `track` aux statistiques. `before(p)` est appelé avant le chargement (attentes posées à temps).
    */
-  async function go({ open, image, track, before, viewport = { width: 1280, height: 860 } } = {}) {
-    const ctx = await b.newContext({ viewport, locale: 'fr-FR' });
+  async function go({
+    open,
+    image,
+    track,
+    before,
+    viewport = { width: 1280, height: 860 },
+    colorScheme,
+  } = {}) {
+    const ctx = await b.newContext({ viewport, colorScheme, locale: 'fr-FR' });
     const p = await ctx.newPage();
     before?.(p);
     const errors = [];
@@ -220,8 +228,8 @@ const LONG = manifest(
     );
     ok(/Étape 3 sur\s4/.test(await live(p).textContent()), 'Démo supprimée : l’étape reste annoncée');
     ok(
-      (await p.locator('.p-hotspot, .p-beacon, [class*=hotspot]').count()) > 0,
-      'Démo supprimée : pastille encore là',
+      (await p.locator('.p-beacon').count()) === 0 && (await p.locator('.p-tip').count()) === 1,
+      'Démo supprimée : plus de pastille sur le message (revue L4-01), la bulle reste',
     );
     // La navigation continue
     await p.keyboard.press('ArrowRight');
@@ -236,6 +244,86 @@ const LONG = manifest(
     await p.getByRole('button', { name: 'Réessayer' }).click();
     await p.locator('.p-img').waitFor();
     ok((await p.locator('.p-img-missing').count()) === 0, 'Capture rétablie : Réessayer l’affiche');
+    await ctx.close();
+  }
+
+  // ===== 3 bis. Capture introuvable (revue L4-01) : message à la taille de l'interface, rien par-dessus =====
+  for (const theme of ['light', 'dark'])
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      const tag = `Image introuvable, ${viewport.width} px, ${theme}`;
+      const { p, ctx, errors } = await go({
+        viewport,
+        colorScheme: theme,
+        image: (r) => r.fulfill({ status: 404, body: '' }),
+      });
+      await p.locator('.p-img-missing').waitFor();
+      const m = await p.evaluate(() => {
+        const box = document.querySelector('.p-img-missing');
+        const [texte, bouton] = [box.querySelector('p'), box.querySelector('button')];
+        const scene = document.querySelector('.p-stage').getBoundingClientRect();
+        const t = texte.getBoundingClientRect();
+        const b = bouton.getBoundingClientRect();
+        const dessus = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        return {
+          tient: texte.scrollWidth <= texte.clientWidth && t.left >= scene.left && t.right <= scene.right,
+          // Taille à l'écran : police calculée, fois l'agrandissement éventuel d'un ancêtre
+          police: (parseFloat(getComputedStyle(texte).fontSize) * t.width) / texte.offsetWidth,
+          hauteur: Math.round(b.height),
+          libre: bouton.contains(dessus),
+          anneaux: document.querySelectorAll('.p-beacon, .p-spotlight').length,
+          bulle: document.querySelectorAll('.p-tip, .p-sheet').length,
+        };
+      });
+      ok(
+        m.tient && m.police >= 13 && m.police <= 17 && m.hauteur <= 48,
+        `${tag} : message entier à la taille de l’interface (${JSON.stringify(m)})`,
+      );
+      ok(
+        m.libre && m.anneaux === 0 && m.bulle === 1,
+        `${tag} : « Réessayer » dégagé, pas d’anneau, bulle gardée`,
+      );
+      ok(
+        !(await p.locator('.p-autozoom').isVisible()),
+        `${tag} : pas de « Voir tout l’écran » sous une image absente`,
+      );
+      if (SHOTS) await p.screenshot({ path: `${SHOTS}/l4-01-${viewport.width}-${theme}.png` });
+      ok(errors.length === 0, `${tag} : aucune erreur JavaScript (${errors.join(' | ')})`);
+      await ctx.close();
+    }
+
+  // Étape sans texte de bulle : l'anneau reste, seul moyen d'avancer à la souris, sans couvrir « Réessayer ». Le
+  // hotspot est placé sous le bouton : l'anneau passe forcément dessus
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    const muette = imageStep(1);
+    Object.assign(muette.hotspots[0], { x: 0.4, y: 0.02, w: 0.2, h: 0.4, title: '', body: '' });
+    const { p, ctx } = await go({
+      viewport,
+      open: (r) => r.fulfill(json({ status: 'ok', manifest: manifest([muette, imageStep(2)]) })),
+      image: (r) => r.fulfill({ status: 404, body: '' }),
+    });
+    await p.locator('.p-img-missing').waitFor();
+    const m = await p.evaluate(() => {
+      const bouton = document.querySelector('.p-img-missing button');
+      const b = bouton.getBoundingClientRect();
+      return {
+        libre: [0.1, 0.5, 0.9].every((k) =>
+          bouton.contains(document.elementFromPoint(b.left + b.width * k, b.top + b.height / 2)),
+        ),
+        anneaux: document.querySelectorAll('.p-stage > .p-beacon').length,
+        zoom: document.querySelectorAll('.p-zoom .p-beacon').length,
+      };
+    });
+    ok(
+      m.libre && m.anneaux === 1 && m.zoom === 0 && !(await p.locator('.p-autozoom').isVisible()),
+      `Image introuvable sans bulle, ${viewport.width} px : anneau gardé, « Réessayer » dégagé (${JSON.stringify(m)})`,
+    );
+    if (SHOTS) await p.screenshot({ path: `${SHOTS}/l4-01-sans-bulle-${viewport.width}.png` });
     await ctx.close();
   }
 

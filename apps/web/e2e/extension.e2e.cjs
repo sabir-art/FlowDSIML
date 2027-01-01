@@ -8,6 +8,8 @@
  *    la page passe seule à l'état installé quand l'extension se déclare (relue toutes les 2 s) ;
  *  - extension présente : « Installée sur ce navigateur · version … », « Démarrer une capture », l'aide, trois faits
  *    (version, dernière capture, raccourci) et « Bien capturer ».
+ *  - téléphone (WIDTH=390) : ni « Démarrer une capture » ni raccourci ; l'import d'images et la phrase du premier lancement
+ *    (revue du 31/12, L1-07).
  * Données fictives. Usage : [THEME=dark] [WIDTH=390] [SHOTS_DIR=…] node e2e/extension.e2e.cjs
  */
 const { chromium } = require('playwright');
@@ -22,6 +24,9 @@ const SANS_LIEN =
   'L’extension TutoClick n’est pas encore disponible pour votre espace. En attendant, importez vos captures d’écran.';
 const LECTEUR = 'L’extension TutoClick n’est pas encore disponible pour votre espace.';
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
+const PHONE = WIDTH < 600;
+const TELEPHONE =
+  'Sur téléphone, importez vos captures. La capture en direct se fait sur ordinateur, avec l’extension.';
 
 (async () => {
   const b = await chromium.launch();
@@ -174,8 +179,8 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
         l.map((f) => [f.querySelector('dt').textContent, f.querySelector('dd').textContent]),
       );
     ok(
-      facts.map((f) => f[0]).join('|') === 'Version|Dernière capture|Raccourci',
-      `présente : trois faits (${facts.map((f) => f[0]).join('|')})`,
+      facts.map((f) => f[0]).join('|') === `Version|Dernière capture${PHONE ? '' : '|Raccourci'}`,
+      `présente : les faits, le raccourci sur ordinateur seulement (${facts.map((f) => f[0]).join('|')})`,
     );
     ok(/^0\.3\.1 · à jour$/.test(facts[0][1].trim()), `version déclarée et à jour (${facts[0][1]})`);
     await page.waitForFunction(
@@ -187,23 +192,29 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       `dernière capture : date relative et nom de la démo (${await page.locator('.xt-fact dd').nth(1).innerText()})`,
     );
     ok(
-      (await page.locator('.xt-keys kbd').allTextContents()).join('+') === 'Alt+Maj+S',
-      'raccourci en touches',
+      (await page.locator('.xt-keys kbd').allTextContents()).join('+') === (PHONE ? '' : 'Alt+Maj+S'),
+      PHONE ? 'téléphone : pas de raccourci' : 'raccourci en touches',
     );
     ok(
       (await page.getByRole('heading', { name: 'Bien capturer' }).count()) === 1 &&
         (await page.locator('.xt-tips li').count()) === 3,
       'présente : « Bien capturer », trois conseils',
     );
+    ok((await page.locator('.fd-btn--primary').count()) === 1, 'présente : un seul bouton primaire');
     ok(
-      (await page.locator('.fd-btn--primary').count()) === 1,
-      'présente : un seul bouton primaire, « Démarrer une capture »',
+      (await page.getByText(TELEPHONE).count()) === (PHONE ? 1 : 0) &&
+        (await ready.getByRole('link', { name: 'Démarrer une capture' }).count()) === (PHONE ? 0 : 1) &&
+        (await ready.getByRole('link', { name: 'Importer des images' }).count()) === (PHONE ? 1 : 0),
+      PHONE
+        ? 'téléphone : « Importer des images » et « Sur téléphone… » à la place de la capture'
+        : 'ordinateur : « Démarrer une capture », sans la phrase du téléphone',
     );
     ok(await noScroll(page), 'présente : pas de défilement horizontal');
     await shot(page, 'extension-installee');
-    await ready.getByRole('link', { name: 'Démarrer une capture' }).click();
-    await page.getByRole('dialog', { name: /Nouvelle démo/ }).waitFor();
-    ok(true, '« Démarrer une capture » ouvre « Nouvelle démo »');
+    const action = PHONE ? 'Importer des images' : 'Démarrer une capture';
+    await ready.getByRole('link', { name: action }).click();
+    await page.locator('dialog.new-demo-dialog[open]').waitFor();
+    ok(true, `« ${action} » ouvre « Nouvelle démo »`);
     await page.context().close();
   }
 

@@ -511,7 +511,7 @@ export function GenerateDialog({
                               onChange={(e) => setStep(ci, si, { title: e.target.value })}
                             />
                             <textarea
-                              className="fd-input fd-input--sm"
+                              className="fd-input fd-textarea"
                               rows={2}
                               aria-label={t('ai.generate.stepText', { n: k })}
                               value={s.text}

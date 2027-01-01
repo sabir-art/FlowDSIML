@@ -187,7 +187,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       demo.title = title;
     });
     await dlg(page).waitFor();
-    const h = dlg(page).locator('#shd-title');
+    const h = dlg(page).locator('.shd-demo');
     await h.filter({ hasText: 'Créer et envoyer' }).waitFor();
     const m = await h.evaluate((el) => ({
       lines: Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)),
@@ -244,15 +244,15 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     // La date de publication arrive avec la démo : on attend l'en-tête complet
     await d.locator('.shd-head p', { hasText: /^Publiée le / }).waitFor();
     ok(
-      (await d.locator('#shd-title').textContent()) === 'Partager «\u202fDémo CRM\u202f»' &&
-        // r109 C3 : deux lignes au plus, sans coupe pour un nom court
+      (await d.locator('#shd-title').textContent()) === 'Partager' &&
+        // Revue L4-04 : le nom de la démo est sous le titre. r109 C3 : deux lignes au plus, sans coupe pour un nom court
         (await d
-          .locator('#shd-title')
+          .locator('.shd-demo')
           .evaluate(
             (el) => el.getBoundingClientRect().height < 40 && el.scrollHeight <= el.clientHeight + 1,
           )) &&
-        /^Publiée le 24 nov\.$/.test(await d.locator('.shd-head p').textContent()),
-      `en-tête : titre entier sur deux lignes au plus, « Publiée le 24 nov. » sans l’année (${await d.locator('.shd-head p').textContent()})`,
+        /^Publiée le 24 nov\.$/.test(await d.locator('.shd-head p').last().textContent()),
+      `en-tête : titre entier sur deux lignes au plus, « Publiée le 24 nov. » sans l’année (${await d.locator('.shd-head p').last().textContent()})`,
     );
     const names = (await d.locator('.shd-nav__item').allTextContents()).map((x) => x.trim());
     ok(
@@ -394,7 +394,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
           await jusqua(() => state.tables.demo_pages?.[0]?.enabled === true),
           'Page de la démo : activation enregistrée',
         );
-        const addr = await pg.getByRole('textbox', { name: 'Adresse de la page' }).inputValue();
+        const addr = await pg.getByRole('textbox', { name: 'Adresse de la page' }).getAttribute('data-tip');
         ok(
           /#\/p\//.test(addr) &&
             (await pg
@@ -838,7 +838,7 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
       'non publiée : bandeau « Publiez la démo pour activer le lien. » + « Publier »',
     );
     ok(
-      (await d.locator('.shd-head p').textContent()) === 'Pas encore publiée',
+      (await d.locator('.shd-head p').last().textContent()) === 'Pas encore publiée',
       'en-tête : « Pas encore publiée »',
     );
     ok(

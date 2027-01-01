@@ -85,6 +85,34 @@ const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';
   ok((await checked()) === 'video', `seconde ouverture : « Démo vidéo » déjà choisie (${await checked()})`);
   await close();
 
+  // Revue du 31/12, L2-01 : Assistance IA coupée, « Ouvrir le réglage » n'est plus coupé par le bas de la liste
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(`${APP}/#/`);
+    await demosPretes(page);
+    await page.getByRole('button', { name: 'Nouvelle démo' }).first().click();
+    await dlg.waitFor();
+    await dlg.locator('label.nd-type', { has: page.locator('input[value="captures"]') }).click();
+    await dlg.getByRole('button', { name: 'Continuer', exact: true }).click();
+    const reglage = dlg.getByRole('link', { name: 'Ouvrir le réglage' });
+    await reglage.waitFor();
+    await reglage.scrollIntoViewIfNeeded();
+    const m = await reglage.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const l = el.closest('.nd-sources').getBoundingClientRect();
+      const vu = document.elementFromPoint(r.left + r.width / 2, r.bottom - 2);
+      return { lien: r.bottom, liste: l.bottom, visible: el === vu || el.contains(vu) };
+    });
+    ok(
+      m.lien <= m.liste && m.visible,
+      `${width} px : « Ouvrir le réglage » entier dans la liste (${Math.round(m.lien)} ≤ ${Math.round(m.liste)})`,
+    );
+    await reglage.click();
+    await page.waitForURL((u) => u.hash.includes('/settings'));
+    await dlg.waitFor({ state: 'detached' });
+    ok(true, `${width} px : « Ouvrir le réglage » se clique`);
+  }
+
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();
 })();

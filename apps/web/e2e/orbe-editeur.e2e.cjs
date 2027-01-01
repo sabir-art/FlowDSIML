@@ -38,14 +38,14 @@ const ok = (c, l) => {
   const fond = forDemo.getByRole('combobox', { name: 'Sur fond clair' });
   const style = (v) =>
     lecteur
-      .getByRole('radio', { name: { bubble: 'Bulle', orb: 'Orbe', bar: 'Barre du lecteur' }[v] })
+      .getByRole('radio', { name: { bubble: 'Bulle', orb: 'Bouton flottant', bar: 'Barre du lecteur' }[v] })
       .click();
 
   // Options du lecteur audio
   const opts = await lecteur
     .getByRole('radio')
     .evaluateAll((rs) => rs.map((r) => r.getAttribute('aria-label')));
-  ok(opts.join('|') === 'Bulle|Orbe|Barre du lecteur', `Style du lecteur : ${opts.join(', ')}`);
+  ok(opts.join('|') === 'Bulle|Bouton flottant|Barre du lecteur', `Style du lecteur : ${opts.join(', ')}`);
   ok((await fond.count()) === 0, 'Bulle : pas de ligne « Sur fond clair »');
 
   // Orbe : la ligne « Sur fond clair » apparaît juste dessous, Aura par défaut

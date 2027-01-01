@@ -20,7 +20,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const TXT = {
   fr: {
     continue: 'Continuer',
-    back: 'Retour',
+    back: 'Étape précédente',
     openSpace: 'Ouvrir mon espace',
     wsName: 'Nom de l’espace',
     wsTitle: 'Nommez votre espace',

@@ -65,6 +65,17 @@ const N = ' ';
   ok((await panel.locator('.ab-card--lead-B').count()) === 1, 'carte de B en tête (bordure)');
   ok((await page.locator('.ab-pill--B').first().textContent()) === 'B', 'pastille avec la lettre');
 
+  // Revue L3-03 : la même version porte le même nom au-dessus du canevas et dans sa carte
+  {
+    const noms = (sel) => page.locator(sel).allInnerTexts();
+    const bascule = (await noms('.ab-switch [role="radio"]')).map((x) => x.replace(/^[AB]\s*/, ''));
+    const cartes = await noms('.ab-card-name');
+    ok(
+      bascule.join('|') === 'Original|Variante B' && cartes.join('|') === bascule.join('|'),
+      `L3-03 : bascule « ${bascule.join(' / ')} », cartes « ${cartes.join(' / ')} »`,
+    );
+  }
+
   // Sélecteur du canevas et texte de B
   const sw = page.getByRole('radiogroup', { name: 'Test A/B' });
   ok(
@@ -81,7 +92,7 @@ const N = ' ';
     (await page.locator('.canvas-frame').textContent()).includes('Créez votre rapport en un clic'),
     'canevas : texte de B',
   );
-  await sw.getByRole('radio', { name: /Variante A/ }).click();
+  await sw.getByRole('radio', { name: /Original/ }).click();
   ok(
     !(await page.locator('.canvas-frame').textContent()).includes('Créez votre rapport en un clic'),
     'canevas : retour à A',
@@ -167,12 +178,25 @@ const N = ' ';
   ok((await page.getByRole('radiogroup', { name: 'Test A/B' }).count()) === 0, 'sélecteur retiré');
 
   // Arrêter
+  // Revue L3-02 : test sans visiteur, une seule phrase par carte
+  const vide = { A: { visitors: 0, reached: 0 }, B: { visitors: 0, reached: 0 } };
+  state.abResults = { completion: vide, cta: vide, lead: vide };
   await panel.getByRole('button', { name: 'Créer une variante B' }).click();
   await panel.getByRole('button', { name: 'Arrêter le test' }).waitFor();
+  {
+    await panel.locator('.ab-card').first().scrollIntoViewIfNeeded();
+    const cartes = await panel.locator('.ab-card').allInnerTexts();
+    ok(
+      cartes.length === 2 &&
+        cartes.every((x) => x.includes('Pas encore de visiteur') && !/—|de complétion|0 visiteur/.test(x)),
+      `L3-02 : sans visiteur, « ${cartes.map((x) => x.replace(/\s+/g, ' ')).join(' » et « ')} »`,
+    );
+    await shot('l3-02-ab-sans-visiteur');
+  }
   await panel.getByRole('button', { name: 'Arrêter le test' }).click();
   const conf = page.getByRole('dialog', { name: `Arrêter le test${N}?` });
   await conf.waitFor();
-  ok((await conf.textContent()).includes('Les visiteurs verront à nouveau la variante A.'), 'confirmation');
+  ok((await conf.textContent()).includes('Les visiteurs verront à nouveau l’original.'), 'confirmation');
   await conf.getByRole('button', { name: 'Arrêter le test' }).click();
   await page.waitForTimeout(500);
   ok(state.tables.ab_tests[1].status === 'stopped', 'test arrêté');

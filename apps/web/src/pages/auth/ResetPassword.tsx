@@ -1,8 +1,8 @@
-import { KeyRound } from 'lucide-react';
+import { CircleAlert } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Alert, Button, Field } from '@flowdsiml/ui';
+import { Alert } from '@flowdsiml/ui';
 import { updateUser } from './api';
 import { check, useAction } from '../../lib/useAction';
 import { passwordErrorMessage } from '../../lib/errors';
@@ -18,6 +18,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { AuthLayout } from './AuthLayout';
 import { Loading } from '../../components/guards';
 
+/** Nouveau mot de passe : mêmes composants que Connexion et Inscription (revue du 31/12, L1-01). */
 export function ResetPassword() {
   const { t } = useTranslation();
   const { loading, user } = useAuth();
@@ -70,10 +71,16 @@ export function ResetPassword() {
   }
 
   return (
-    <AuthLayout title={t('auth.resetTitle')}>
-      {error && <Alert kind="error">{error}</Alert>}
-      <form onSubmit={submit} noValidate>
-        <Field label={t('auth.password')} htmlFor="password">
+    <AuthLayout title={t('auth.resetTitle')} subtitle={t('auth.resetSubtitle')}>
+      <form className="auth-fields" onSubmit={submit} noValidate>
+        {error && (
+          <div className="alert alert-danger" role="alert">
+            <CircleAlert aria-hidden="true" />
+            {error}
+          </div>
+        )}
+        <div className="field">
+          <label htmlFor="password">{t('auth.password')}</label>
           <PasswordInput
             id="password"
             autoComplete="new-password"
@@ -96,8 +103,9 @@ export function ResetPassword() {
           <PasswordMeter password={password} />
           <PasswordError id="password-error">{pwError}</PasswordError>
           <PasswordRules id="password-rules" password={password} shown={rulesShown} failed={failed} />
-        </Field>
-        <Field label={t('password.confirmLabel')} htmlFor="confirm">
+        </div>
+        <div className="field">
+          <label htmlFor="confirm">{t('password.confirmLabel')}</label>
           <PasswordInput
             id="confirm"
             autoComplete="new-password"
@@ -113,10 +121,10 @@ export function ResetPassword() {
           />
           <PasswordError id="confirm-error">{mismatch ? t('password.mismatch') : ''}</PasswordError>
           {!mismatch && <PasswordMatch id="confirm-rule" password={password} confirm={confirm} />}
-        </Field>
-        <Button icon={<KeyRound />} type="submit" variant="primary" disabled={busy} style={{ width: '100%' }}>
+        </div>
+        <button className="btn btn-primary btn-lg btn-block auth-submit" type="submit" disabled={busy}>
           {t('auth.updatePassword')}
-        </Button>
+        </button>
       </form>
     </AuthLayout>
   );

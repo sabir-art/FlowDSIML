@@ -12,7 +12,8 @@
  *     prune + trait intérieur ; lien : soulignement de 2 px sur fond teinté ; au clic souris, aucun
  *     indicateur. Amendement du 09/12 (audit clavier n°s 1, 6 et 7) : primaire, accent, destructif, case,
  *     radio, interrupteur et élément sélectionné ou courant prennent un anneau extérieur de 2 px décalé de
- *     2 px, fond inchangé ;
+ *     2 px, fond inchangé. Amendement du 31/12 (revue de l'interface, L1-03) : les liens des pages de
+ *     connexion (.auth-form) prennent le même anneau et gardent leur soulignement de 2 px, sans fond teinté ;
  *  6. grep : plus de --fd-shadow-focus, #1f7fb6, #51abdd, ni de l'ancien rouge d'erreur (#f07ca2, et
  *     #d60b52 employé comme danger) dans packages/ui et apps/{web,player}/src.
  * Usage : `node e2e/champs-focus.e2e.cjs [filtre…]` (THEMES=light pour une relance réduite).
@@ -207,6 +208,8 @@ async function keyboard(p) {
       )
         return null;
       const cs = getComputedStyle(el);
+      // L1-03 (31/12) : lien texte d'une page de connexion, anneau de 2 px exigé
+      const ring = el.matches(".auth-form a:is(:not([class]), [class^='t-'], .link, .mk-link)");
       let scope = document.body;
       const css = (n) => getComputedStyle(scope).getPropertyValue(n).trim();
       const parts = (bs) => (bs === 'none' ? [] : bs.split(/,(?![^(]*\))/).map((x) => x.trim()));
@@ -216,7 +219,9 @@ async function keyboard(p) {
       const focusLike = outer.filter((x) => /0px 0px 0px [1-9]/.test(x));
       return {
         sel: `${el.tagName.toLowerCase()}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : ''}`,
-        outline: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0,
+        outline: !ring && cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0,
+        noRing:
+          ring && !(cs.outlineStyle === 'solid' && cs.outlineWidth === '2px' && cs.outlineOffset === '2px'),
         outer: focusLike.join(' | '),
         indicator:
           /inset/.test(cs.boxShadow) ||
@@ -226,6 +231,7 @@ async function keyboard(p) {
     });
     if (!r) continue;
     if (r.outline) out.push(`${r.sel} : outline au focus clavier`);
+    if (r.noRing) out.push(`${r.sel} : lien de connexion sans son anneau de 2 px`);
     if (r.outer) out.push(`${r.sel} : ombre extérieure au focus clavier (${r.outer})`);
   }
   return out;
@@ -341,17 +347,20 @@ async function keyboard(p) {
         `invalide (${theme}) : bordure rouge, trait rouge de 1 px au focus, fond surface (${JSON.stringify({ rest, foc })})`,
       );
       ok(msg, `invalide (${theme}) : message relié avec l’icône CircleAlert`);
-      // Lien de texte au clavier : soulignement de 2 px sur fond teinté ; au clic souris, rien
+      // Lien de texte d'une page de connexion au clavier (L1-03, 31/12) : soulignement de 2 px et anneau de
+      // 2 px, sans fond teinté ; au clic souris, rien
       const link = p.locator('form a:not([class*="btn"])').first();
       await p.keyboard.press('Shift');
       await link.focus();
       const kl = await style(link);
       ok(
-        kl.outline === 'none' &&
+        kl.outline === 'solid' &&
+          kl.outlineWidth === '2px' &&
+          kl.outlineOffset === '2px' &&
           kl.deco === '2px' &&
-          kl.bg === T.tint &&
+          kl.bg === 'rgba(0, 0, 0, 0)' &&
           !/0px 0px 0px [1-9]px(?! inset)/.test(kl.shadow.replace(/inset/g, '')),
-        `lien au clavier (${theme}) : soulignement de 2 px sur fond teinté, sans cadre (${JSON.stringify(kl)})`,
+        `lien au clavier (${theme}) : soulignement et anneau de 2 px, sans fond (${JSON.stringify(kl)})`,
       );
       // Bouton primaire au clavier (§11.4 amendé du 09/12, audit clavier n° 7) : anneau extérieur prune de 2 px
       // décalé de 2 px ; fond inchangé, ni bordure ni ombre ajoutées

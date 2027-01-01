@@ -651,10 +651,11 @@ const APP_PAGES = [
     },
   },
   { name: 'Quiz (éditeur)', route: `/#/demos/${DEMO}/quiz` },
-  { name: 'Partager · jamais publiée', route: `/#/demos/${DEMO}/share` },
+  { name: 'Partager · jamais publiée', route: `/#/demos/${DEMO}/share`, modal: 'dialog.shd-dialog[open]' },
   {
     name: 'Partager',
     route: `/#/demos/${DEMO}/share`,
+    modal: 'dialog.shd-dialog[open]',
     seed: (d) => {
       Object.assign(d.tables.demos[0], { status: 'published', current_version_id: 'v-1' });
     },
@@ -663,6 +664,7 @@ const APP_PAGES = [
   {
     name: 'Partager · page publique',
     route: `/#/demos/${DEMO}/share?tab=page`,
+    modal: 'dialog.shd-dialog[open]',
     seed: (d) => {
       // SH-01 : cette page ne se règle qu'une fois la démo publiée
       Object.assign(d.tables.demos[0], { status: 'published', current_version_id: 'v-1' });
@@ -683,7 +685,7 @@ const APP_PAGES = [
     },
     open: (p) => p.waitForSelector('.sh-page-form'),
   },
-  { name: 'Partager · accès', route: `/#/demos/${DEMO}/share?tab=access` },
+  { name: 'Partager · accès', route: `/#/demos/${DEMO}/share?tab=access`, modal: 'dialog.shd-dialog[open]' },
   { name: 'Analytics d’une démo', route: `/#/demos/${DEMO}/analytics` },
   // §9 : vues d'une démo hors de l'éditeur (barre de démo commune, sans barre latérale)
   { name: 'Leads d’une démo', route: `/#/demos/${DEMO}/leads` },
@@ -861,6 +863,7 @@ const APP_PAGES = [
   {
     name: 'Partager · règles de l’espace',
     route: '/#/demos/0b5c1f0e-0000-4000-8000-000000000001/share?tab=access',
+    modal: 'dialog.shd-dialog[open]',
     seed: (d) => {
       d.tables.share_rules = [
         {
@@ -1266,6 +1269,33 @@ async function audit(page, exclude) {
   let builder = new AxeBuilder({ page }).withTags(TAGS);
   if (exclude) builder = builder.exclude(exclude);
   const r = await builder.analyze();
+  // Revue du 31/12, L2-02 : la syntaxe interne des variables ne se voit sur aucun écran
+  const brut = (await page.evaluate(() => document.body.innerText))
+    .split('\n')
+    .filter((l) => /\{\{|\}\}/.test(l));
+  if (brut.length)
+    r.violations.push({
+      id: 'variable-brute',
+      impact: 'serious',
+      help: 'Un texte visible contient « {{ » ou « }} »',
+      nodes: brut.map((l) => ({ target: [l.trim().slice(0, 120)] })),
+    });
+  // L5-02 : « Orbe », nom interne, absent du texte et des noms accessibles
+  const orbe = await page.evaluate(() =>
+    [
+      ...document.body.innerText.split('\n'),
+      ...[...document.querySelectorAll('[aria-label], [title], [placeholder]')].flatMap((el) =>
+        ['aria-label', 'title', 'placeholder'].map((a) => el.getAttribute(a) ?? ''),
+      ),
+    ].filter((l) => /(?<!\p{L})orbes?(?!\p{L})/iu.test(l)),
+  );
+  if (orbe.length)
+    r.violations.push({
+      id: 'mot-interne',
+      impact: 'serious',
+      help: 'Un texte de la page contient « Orbe »',
+      nodes: orbe.map((l) => ({ target: [l.trim().slice(0, 120)] })),
+    });
   return r.violations.map((v) => ({
     id: v.id,
     impact: v.impact,

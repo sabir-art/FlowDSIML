@@ -361,7 +361,7 @@ export function DistributeDialog({
           </div>
         )}
         <div
-          className="tabs"
+          className="tabs fd-scroll-x"
           role="tablist"
           aria-label={t('distribute.channel')}
           data-scroll-x=""

@@ -65,7 +65,7 @@ export function AbCanvasSwitch({ ab }: { ab: AbState }) {
             <span className={`ab-pill ab-pill--${v}`} aria-hidden="true">
               {v}
             </span>
-            {t('editor.ab.variant', { v })}
+            {v === 'A' ? t('editor.ab.original') : ab.test!.label_b || t('editor.ab.defaultLabel')}
           </button>
         ))}
       </div>
@@ -219,11 +219,17 @@ export function AbSection({
           </span>
           <span className="ab-card-name">{v === 'A' ? t('editor.ab.original') : test!.label_b}</span>
         </span>
-        <span className="ab-card-value">{rate === null ? '—' : `${rate}\u00a0%`}</span>
-        <span className="help">
-          {t(`editor.ab.of_${goal}`)} ·{' '}
-          {t('editor.ab.visitors', { count: c?.visitors ?? 0, n: formatNumber(c?.visitors ?? 0) })}
-        </span>
+        {rate === null ? (
+          <span className="help">{t('editor.ab.noVisitor')}</span>
+        ) : (
+          <>
+            <span className="ab-card-value">{`${rate}\u00a0%`}</span>
+            <span className="help">
+              {t(`editor.ab.of_${goal}`)} ·{' '}
+              {t('editor.ab.visitors', { count: c!.visitors, n: formatNumber(c!.visitors) })}
+            </span>
+          </>
+        )}
       </div>
     );
   };

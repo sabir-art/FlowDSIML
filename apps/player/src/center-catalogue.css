@@ -113,14 +113,9 @@
   flex-wrap: nowrap;
   gap: 8px;
   align-items: center;
-  overflow-x: auto;
-  scrollbar-width: none;
   /* Laisse l'anneau de focus visible malgré le défilement */
   padding: 4px;
   margin-inline: -4px;
-}
-.ctr-tags::-webkit-scrollbar {
-  display: none;
 }
 .ctr-tags button {
   display: inline-flex;

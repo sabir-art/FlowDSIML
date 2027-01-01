@@ -36,6 +36,8 @@ const ok = (c, l) => {
   console.log(`${c ? 'ok' : 'NOT OK'} - ${l}`);
   if (!c) process.exitCode = 1;
 };
+/** 30 caractères : le nom tient en deux lignes (revue L4-04). */
+const TITRE = 'Créer un rapport en 2 minutes.';
 const r = (b) => ({
   x: Math.round(b.x),
   y: Math.round(b.y),
@@ -58,11 +60,34 @@ const r = (b) => ({
     page.on('pageerror', (e) => errors.push(e.message));
     const state = seed();
     seedExport(state, { steps: 3 });
+    state.tables.demos.find((x) => x.id === DEMO).title = TITRE;
     await install(page, state);
     await page.goto(`${APP}/#/demos/${DEMO}/share?tab=link`);
     const lien = page.locator('#sh-panel-link');
     await lien.locator('#sh-pub').waitFor();
     await page.waitForTimeout(400);
+
+    // Revue L4-04 : « Partager », puis le nom de la démo entier ; la fenêtre garde son nom accessible
+    if (w > 600) {
+      const tete = page.locator('.shd-head');
+      const nom = await tete.locator('.shd-demo').evaluate((el) => ({
+        texte: el.textContent,
+        lignes: Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)),
+        coupe: el.scrollHeight > el.clientHeight + 1,
+      }));
+      ok(
+        (await tete.locator('h2').innerText()) === 'Partager' &&
+          nom.texte === TITRE &&
+          nom.lignes <= 2 &&
+          !nom.coupe,
+        `${tag} · L4-04 : titre « Partager », nom entier en ${nom.lignes} ligne(s)`,
+      );
+      ok(
+        (await page.getByRole('dialog', { name: `Partager «\u202f${TITRE}\u202f»`, exact: true }).count()) ===
+          1,
+        `${tag} · L4-04 : la fenêtre s’appelle « Partager « ${TITRE} » »`,
+      );
+    }
 
     // Ordre et rythme
     const order = await lien.evaluate((el) =>

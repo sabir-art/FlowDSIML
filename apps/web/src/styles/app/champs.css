@@ -3,17 +3,6 @@
   text-align: center;
   font-size: var(--fd-font-sm);
 }
-.auth-foot {
-  margin: var(--fd-space-6) 0 0;
-  padding-top: var(--fd-space-4);
-  border-top: 1px solid var(--fd-color-border);
-  text-align: center;
-  font-size: var(--fd-font-sm);
-  color: var(--fd-color-text-muted);
-}
-.auth-foot a {
-  font-weight: 600;
-}
 /* MOTION-01 §3, tiroirs : entrée du tiroir de côté et de son voile */
 @keyframes fd-drawer-in-right {
   from {

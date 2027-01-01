@@ -55,6 +55,13 @@ const SHOTS = process.env.SHOTS_DIR;
       (await page.locator('.fd-status-badge', { hasText: 'Actif' }).count()) >= 5,
     'statut en pastille : « Actif » pour les membres, « Expirée » pour l’invitation',
   );
+  {
+    const ligne = (await page.locator('tr[data-invite]').first().innerText()).replace(/\s+/g, ' ');
+    ok(
+      ligne.includes('Invitation expirée') && !ligne.includes('En attente'),
+      `L5-01 : invitation expirée sans « En attente » (« ${ligne} »)`,
+    );
+  }
   // §11.8 : tableau sans carte, lignes de 56 px, colonnes Nom, E-mail, Rôle, Statut
   {
     const tb = await page.evaluate(() => ({

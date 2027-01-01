@@ -137,8 +137,10 @@
     "forgotSubtitle": "Nous vous envoyons un lien pour choisir un nouveau mot de passe.",
     "sendResetLink": "Envoyer le lien",
     "resetSent": "Si un compte existe pour cette adresse, un e‑mail de réinitialisation vient d’être envoyé.",
-    "backToLogin": "Retour à la connexion",
+    "backLogin": "Connexion",
+    "backLoginAria": "Retour à la connexion",
     "resetTitle": "Nouveau mot de passe",
+    "resetSubtitle": "Choisissez un mot de passe que vous n’utilisez pas ailleurs.",
     "resetLinkInvalid": "Lien invalide ou expiré. Demandez un nouveau lien.",
     "updatePassword": "Mettre à jour le mot de passe",
     "strength": "Robustesse",
@@ -230,7 +232,7 @@
     "addToChrome": "Ajouter à Chrome",
     "importInstead": "Importer des captures à la place",
     "popStart": "Démarrer la capture",
-    "back": "Retour",
+    "previous": "Étape précédente",
     "extSkip": "Continuer sans l’extension",
     "profileTitle": "Bienvenue, {{name}}",
     "profileSub": "Deux informations pour adapter les exemples.",
@@ -356,8 +358,8 @@
     "passwordHelp": "8 caractères au moins.",
     "passwordConfirm": "Confirmation",
     "passwordMismatch": "Les deux mots de passe ne sont pas identiques.",
-    "orbLook": "Orbe sur fond clair",
-    "orbLookHelp": "Assistant et voix off, quand l’interface est claire."
+    "orbLook": "Assistant sur fond clair",
+    "orbLookHelp": "Apparence de l’assistant et de la voix off quand l’interface est claire."
   },
   "members": {
     "title": "Membres",
@@ -478,6 +480,7 @@
     "resendFailed": "L’invitation n’a pas pu être envoyée. Réessayez plus tard.",
     "inv": {
       "pending": "En attente",
+      "expiredTitle": "Invitation expirée",
       "resendShort": "Renvoyer",
       "resent": "Invitation renvoyée à {{email}}",
       "requestedToday": "Renvoi demandé à {{time}}",
@@ -1750,9 +1753,9 @@
       "defaultLabel": "Variante B",
       "already": "Un test est déjà en cours à l’étape {{n}}.",
       "switch": "Test A/B",
-      "variant": "Variante {{v}}",
       "running": "En cours · jour {{n}}",
       "original": "Original",
+      "noVisitor": "Pas encore de visiteur",
       "visitors_one": "{{n}} visiteur",
       "visitors_other": "{{n}} visiteurs",
       "of_completion": "de complétion",
@@ -1778,9 +1781,9 @@
       "keepA": "Garder A et terminer",
       "stop": "Arrêter le test",
       "stopTitle": "Arrêter le test ?",
-      "stopBody": "Les visiteurs verront à nouveau la variante A. Les résultats sont conservés dans Analytics.",
+      "stopBody": "Les visiteurs verront à nouveau l’original. Les résultats sont conservés dans Analytics.",
       "keptB": "Variante B gardée : elle remplace A.",
-      "keptA": "Variante A gardée, test terminé.",
+      "keptA": "Original gardé, test terminé.",
       "stopped": "Test arrêté.",
       "publishNote": "La variante B n’est servie qu’une fois la démo publiée."
     },
@@ -2506,7 +2509,7 @@
       "playerDemo": "Lecteur audio",
       "playerBubble": "Bulle",
       "playerBar": "Barre du lecteur",
-      "playerOrb": "Orbe",
+      "playerOrb": "Bouton flottant",
       "orbPlace": "Position",
       "orbPlace_auto": "Automatique",
       "orbPlace_top-left": "En haut à gauche",
@@ -2979,7 +2982,8 @@
       "playerKey": {
         "captions": "sous-titres",
         "player": "lecteur audio",
-        "orb": "orbe"
+        "orb": "assistant sur fond clair",
+        "orbPlace": "place du lecteur audio"
       }
     },
     "selection": {
@@ -4112,7 +4116,7 @@
     "allFolders": "Tous les dossiers",
     "newHint": "Capturer un parcours avec l’extension",
     "seeAnalytics": "Voir les analytics",
-    "pts": " pts",
+    "pts": " pt",
     "steps_one": "{{count}} étape",
     "steps_other": "{{count}} étapes",
     "deleteFolderShort": "Supprimer le dossier",
@@ -4354,6 +4358,7 @@
     "terms": "Conditions d’utilisation",
     "privacy": "Politique de confidentialité",
     "back": "Retour à l’accueil",
+    "backAria": "Retour à TutoClick",
     "other": "Autres documents"
   },
   "settings": {
@@ -4768,7 +4773,7 @@
       "kpiAbove": "Structures au-dessus de l’objectif",
       "noneAbove": "Aucune pour l’instant",
       "kpiWeek": "Progression · 7 jours",
-      "points": "{{sign}}{{n}} pts",
+      "points": "{{sign}}{{n}} pt",
       "kpiWeekFoot": "de {{from}} % à {{to}} %",
       "kpiWeakest": "Module le moins validé",
       "kpiWeakestFoot": "{{value}} % en moyenne",
@@ -5614,7 +5619,7 @@
     },
     "toCaptureInfo_one": "Le modèle apporte la structure et les textes. L’étape à capturer est marquée « À capturer » : l’extension la propose.",
     "toCaptureInfo_other": "Le modèle apporte la structure et les textes. Les {{count}} étapes à capturer sont marquées « À capturer » : l’extension les propose dans l’ordre.",
-    "hint": "Les textes utilisent vos variables ({{first_name}}) et votre style par défaut.",
+    "hint": "Les textes utilisent vos variables, comme le prénom du visiteur, et votre style par défaut.",
     "use": "Utiliser ce modèle",
     "created": "Démo créée depuis le modèle",
     "more": "Actions du modèle {{name}}",
@@ -6941,7 +6946,7 @@
     "vsValue": "vs {{value}}",
     "theDays_one": "sur le jour précédent",
     "theDays_other": "sur les {{count}} j précédents",
-    "pts": "pts",
+    "pts": "pt",
     "lastDays_one": "Dernier jour",
     "lastDays_other": "{{count}} derniers jours",
     "previous": "Période précédente",
@@ -8351,8 +8356,8 @@
         "voiceScript": "Script de la voix off",
         "captions": "Sous-titres",
         "player": "Lecteur audio",
-        "orbLook": "Orbe sur fond clair",
-        "orbPlace": "Place de l’orbe",
+        "orbLook": "Assistant sur fond clair",
+        "orbPlace": "Place du lecteur audio",
         "primary": "Couleur principale",
         "hotspotColor": "Couleur des hotspots",
         "radius": "Arrondi des bulles",
@@ -8575,7 +8580,7 @@
       "player": {
         "bubble": "Bulle",
         "bar": "Barre du lecteur",
-        "orb": "Orbe"
+        "orb": "Bouton flottant"
       },
       "orbLook": {
         "medallion": "Médaillon",

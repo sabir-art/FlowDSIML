@@ -415,11 +415,7 @@
     min-width: calc(9rem + var(--l13-cols, 4) * 96px);
   }
 }
-/* Barre d'onglets : défile en largeur sur un écran étroit, jusqu'à l'onglet actif */
-.l13-tabs {
-  overflow-x: auto;
-  scrollbar-width: none;
-}
+/* Barre d'onglets : défile en largeur sur un écran étroit (fd-scroll-x) */
 .l13-tabs button {
   flex-shrink: 0;
   white-space: nowrap;

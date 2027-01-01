@@ -17,7 +17,7 @@ export async function chooseOrbLook(v: OrbLookName) {
 }
 
 /**
- * Orbe v4 (spec d'intégration §3) : « Orbe sur fond clair » du profil. Même contrôle segmenté que le
+ * Orbe v4 (spec d'intégration §3) : « Assistant sur fond clair » du profil. Même contrôle segmenté que le
  * thème (groupe radio, flèches), avec les vignettes de 18 px à la place des icônes ; Aura par défaut.
  */
 export function OrbLookSwitcher({

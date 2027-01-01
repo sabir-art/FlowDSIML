@@ -57,7 +57,7 @@ const AI = {
     locale: 'fr-FR',
     colorScheme: DARK ? 'dark' : 'light',
   });
-  // Profil : « Orbe sur fond clair » = Nacre ; thème de l'app selon THEME
+  // Profil : « Assistant sur fond clair » = Nacre ; thème de l'app selon THEME
   await ctx.addInitScript((d) => {
     localStorage.setItem('fd.orbLook', 'pearl');
     localStorage.setItem('fd.theme', d ? 'dark' : 'light');

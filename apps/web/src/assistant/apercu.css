@@ -72,8 +72,15 @@
   font-size: var(--fd-text-caption-size, 12px);
 }
 .ai-mention svg {
+  flex: none;
   width: 14px;
   height: 14px;
+}
+/* Pied d'une fenêtre, sous 600 px : la mention sur sa ligne, au-dessus des boutons (L2-04) */
+@media (max-width: 599px) {
+  .dialog-actions > .ai-mention {
+    flex-basis: 100%;
+  }
 }
 .ai-actions {
   display: flex;

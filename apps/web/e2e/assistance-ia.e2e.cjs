@@ -199,7 +199,14 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     'Mention « Généré par IA, à vérifier »',
   );
   ok(hs('h1').body === before, 'Rien n’est modifié avant « Appliquer »');
-  await page.getByRole('button', { name: 'Autre proposition' }).scrollIntoViewIfNeeded();
+  const autre = page.getByRole('button', { name: 'Autre proposition' });
+  await autre.scrollIntoViewIfNeeded();
+  ok(
+    await autre.evaluate(
+      (el) => el.classList.contains('btn-ghost') && getComputedStyle(el).textDecorationLine === 'none',
+    ),
+    'Revue L3-05 : « Autre proposition » en bouton discret, sans soulignement',
+  );
   await shot('l30-02-apercu');
   await page.getByRole('button', { name: 'Appliquer', exact: true }).click();
   await page.getByText('Texte appliqué.').waitFor();

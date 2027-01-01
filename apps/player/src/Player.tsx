@@ -2006,7 +2006,8 @@ function ImageStep({
   // zoomé, à leur taille normale, positionnées en coordonnées écran ; l'origine est recalée pour que
   // le premier hotspot reste visible.
   const o = high ?? (zoom ? zoomOrigin(zoom, step.hotspots[0]) : { x: 0.5, y: 0.5 });
-  const scale = zoom && zoomed ? zoom.scale : 1;
+  // Capture introuvable (L36) : rien à agrandir, la bulle reste à sa place dans la scène
+  const scale = zoom && zoomed && !broken ? zoom.scale : 1;
   const transform = scale !== 1 ? `scale(${scale})` : 'none';
   const origin = `${o.x * 100}% ${o.y * 100}%`;
   const screen = <T extends Hotspot>(h: T): T => toTall(zoomBox(h, o, scale), high ? tallK : 1);
@@ -2148,6 +2149,8 @@ function ImageStep({
   const [arrived, setArrived] = useState('');
   const waiting = !broken && arrived !== img.url;
   const isSpot = (h: Hotspot) => !freeOn && h.style === 'spotlight';
+  /** Capture introuvable : ni anneau ni voile sur le message ; la bulle suffit pour continuer. Sans bulle, l'anneau reste. */
+  const bare = broken && step.hotspots.some((h) => h.title || h.body || h.cta);
   const ratio = shown.width / shown.height;
   const tall = !!high;
   useLayoutEffect(() => {
@@ -2192,25 +2195,7 @@ function ImageStep({
         class={`p-zoom${zoom?.transition === 'instant' ? ' is-instant' : ''}`}
         style={{ transform, transformOrigin: origin }}
       >
-        {broken ? (
-          <div class="p-img-missing" role="status">
-            <ImageOff size={22} aria-hidden="true" />
-            {missing && <p>{missing.text}</p>}
-            {missing && (
-              <button
-                type="button"
-                class="p-btn p-btn-secondary"
-                onClick={() => {
-                  setBroken(false);
-                  setTries((n) => n + 1);
-                }}
-              >
-                <RotateCw size={16} aria-hidden="true" />
-                {missing.retry}
-              </button>
-            )}
-          </div>
-        ) : (
+        {!broken && (
           <img
             key={tries}
             class="p-img"
@@ -2298,7 +2283,27 @@ function ImageStep({
           moving={!!(scroll && fp && playing)}
         />
       </div>
-      {freeOn && at && (
+      {/* Hors du calque zoomé : le message garde la taille de l'interface sur téléphone */}
+      {broken && (
+        <div class="p-img-missing" role="status">
+          <ImageOff size={22} aria-hidden="true" />
+          {missing && <p>{missing.text}</p>}
+          {missing && (
+            <button
+              type="button"
+              class="p-btn p-btn-secondary"
+              onClick={() => {
+                setBroken(false);
+                setTries((n) => n + 1);
+              }}
+            >
+              <RotateCw size={16} aria-hidden="true" />
+              {missing.retry}
+            </button>
+          )}
+        </div>
+      )}
+      {freeOn && !bare && at && (
         <div
           class={`p-freespot${ptr && !fixed ? ' is-follow' : ''}${fixed ? ' is-fixed' : ''}`}
           style={{
@@ -2310,13 +2315,14 @@ function ImageStep({
           aria-hidden="true"
         />
       )}
-      {!dimmed && !playing && step.hotspots.some(isSpot) && (
+      {!dimmed && !playing && !bare && step.hotspots.some(isSpot) && (
         <svg class="p-veil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path fill-rule="evenodd" d={spotlightVeilPath(step.hotspots.filter(isSpot).map(screen))} />
         </svg>
       )}
       {!dimmed &&
         !playing &&
+        !bare &&
         step.hotspots.map((h) =>
           isSpot(h) ? (
             <button
