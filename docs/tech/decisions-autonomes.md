@@ -5581,3 +5581,13 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - « Orbe » disparaît de tous les textes (choix de l'UX) : « Bouton flottant » pour la forme du lecteur audio, « Place du lecteur audio »,
   « Assistant sur fond clair ». Avant de republier, la place du lecteur audio a maintenant sa propre ligne : elle partageait celle de l'apparence.
 - Garde : `vocabulaire-orbe.test.ts` lit tous les textes, `a11y.e2e.cjs` lit chaque page relevée, noms accessibles compris.
+
+### Extension : dates courtes (1er janvier 2027)
+
+- Les dates de l'extension passent par `lib/dates.ts`, qui s'appuie sur la fonction commune de l'app
+  (`formatDateWith`) : « 1er » le premier du mois ; l'année omise seulement si c'est l'année en cours (règle de
+  `docs/ux/microcopy.md`) ; heure « 09:05 », toujours sur deux chiffres.
+- Décision du chef (01/01) : le titre par défaut d'une capture de page, « Capture du 1er janv. 2027 », garde
+  toujours l'année. C'est un nom enregistré, relu plus tard, pas une date affichée par rapport à aujourd'hui.
+- `e2e/envoi-navigateur-ferme.e2e.cjs` refusait « 1er » dans son motif (rouge un 1er du mois) : il l'accepte.
+  `popup-hauteur` attend l'année tant que la date fixe de son banc (24 déc. 2026) n'est pas de l'année en cours.
