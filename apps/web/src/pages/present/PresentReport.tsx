@@ -9,7 +9,7 @@ import { Flag, History } from 'lucide-react';
 import { Button, Modal } from '@flowdsiml/ui';
 import { reportsOf } from './api';
 import { clock, minSec, verdictOf } from './present';
-import { formatDateWith, intlLocale } from '@flowdsiml/core';
+import { formatDate, formatTime } from '../../lib/format';
 
 export interface PresentReportRow {
   id: string;
@@ -38,11 +38,10 @@ export function usePresentHistory(demoId: string) {
 const mss = (s: number) => clock(s).replace(/^0(\d):/, '$1:');
 
 function useWhen() {
-  const { t, i18n } = useTranslation();
-  const locale = intlLocale(i18n.language);
+  const { t } = useTranslation();
   return (iso: string) => {
     const d = new Date(iso);
-    const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(d);
+    const time = formatTime(iso);
     const day = new Date(d);
     day.setHours(0, 0, 0, 0);
     const today = new Date();
@@ -50,7 +49,7 @@ function useWhen() {
     const diff = Math.round((today.getTime() - day.getTime()) / 86_400_000);
     if (diff === 0) return t('present.today', { time });
     if (diff === 1) return t('present.yesterday', { time });
-    return `${formatDateWith(locale, { day: 'numeric', month: 'short' }, d)}, ${time}`;
+    return `${formatDate(iso)}, ${time}`;
   };
 }
 

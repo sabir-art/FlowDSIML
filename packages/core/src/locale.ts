@@ -20,3 +20,23 @@ export function formatDateWith(locale: 'en-GB' | 'fr-FR', opts: Intl.DateTimeFor
     .map((p) => (p.type === 'day' && p.value === '1' ? '1er' : p.value))
     .join('');
 }
+
+/**
+ * Date courte (arbitrage de l'UX du 01/01/2027) : l'année n'est écrite que si ce n'est pas l'année en cours (« 24 nov. »,
+ * « 24 nov. 2026 »). L'année se compare dans le fuseau demandé, celui du lecteur par défaut. `opts` porte le reste :
+ * mois en toutes lettres, heure, fuseau.
+ */
+export function formatShortDate(
+  locale: 'en-GB' | 'fr-FR',
+  d: Date,
+  opts: Intl.DateTimeFormatOptions = {},
+  now: Date = new Date(),
+): string {
+  const year = new Intl.DateTimeFormat('en-GB', { year: 'numeric', timeZone: opts.timeZone });
+  const same = year.format(d) === year.format(now);
+  return formatDateWith(
+    locale,
+    { day: 'numeric', month: 'short', ...opts, ...(same ? {} : { year: 'numeric' }) },
+    d,
+  );
+}

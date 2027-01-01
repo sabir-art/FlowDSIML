@@ -334,14 +334,7 @@ export function SharePanel({
             <p>
               {published && publishedAt
                 ? t('share.publishedShort', {
-                    // Sans l'année pour l'année en cours (« Publiée le 24 nov. »), comme la barre de démo
-                    date: formatDate(publishedAt, {
-                      day: 'numeric',
-                      month: 'short',
-                      ...(new Date(publishedAt).getFullYear() === new Date().getFullYear()
-                        ? {}
-                        : { year: 'numeric' }),
-                    }),
+                    date: formatDate(publishedAt),
                   })
                 : t('share.notYetPublished')}
             </p>
@@ -645,7 +638,7 @@ export function SharePanel({
                             hasPage ? t('share.pp.badgeOn') : null,
                             l.expires_at && !expired
                               ? t('share.expiresOn', {
-                                  date: formatDate(l.expires_at, { day: 'numeric', month: 'short' }),
+                                  date: formatDate(l.expires_at),
                                 })
                               : null,
                           ].filter((x): x is string => !!x);
@@ -673,9 +666,7 @@ export function SharePanel({
                                   </span>
                                 )}
                               </th>
-                              <td className="shp-date">
-                                {formatDate(l.created_at, { day: 'numeric', month: 'short' })}
-                              </td>
+                              <td className="shp-date">{formatDate(l.created_at)}</td>
                               <td className="r sh-views">
                                 {formatNumber(st?.views ?? 0)}
                                 {st?.last && (

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { TriangleAlert } from 'lucide-react';
 import { useAuth } from '../../auth/AuthProvider';
-import { formatDate } from '../../lib/format';
+import { formatDate, formatTime } from '../../lib/format';
 import { importedCount, setVerified, verification } from './importedImages';
 import type { StepRow } from './types';
 import type { DemoEditor } from './useDemoEditor';
@@ -20,9 +20,6 @@ export function ImportedNote({ step }: { step: StepRow }) {
   );
 }
 
-const DAY: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' };
-const HOUR: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
-
 /** « Vérifiée par Alice Martin le 26 déc. à 15:10 » (vide : pas encore vérifiée). */
 export function VerifiedBy({
   step,
@@ -38,10 +35,9 @@ export function VerifiedBy({
   const { t } = useTranslation();
   const { user } = useAuth();
   const seen = verification(step);
-  const year = seen && new Date(seen.at).getFullYear() !== new Date().getFullYear();
   const when = seen && {
-    date: formatDate(seen.at, year ? { ...DAY, year: 'numeric' } : DAY).replace(/ /g, '\u00a0'),
-    time: formatDate(seen.at, HOUR),
+    date: formatDate(seen.at).replace(/ /g, '\u00a0'),
+    time: formatTime(seen.at),
   };
   const name = seen?.by ? (names[seen.by] ?? (seen.by === user?.id ? user?.email : undefined)) : undefined;
   return (

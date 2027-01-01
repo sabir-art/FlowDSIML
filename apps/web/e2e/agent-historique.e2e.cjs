@@ -194,7 +194,7 @@ const stateOf = (rows) => {
       `titres de jour 11 px, bord gauche commun (${JSON.stringify(geo)})`,
     );
     const meta = (await panel.locator('.hi-rtx small').first().innerText()).replace(/\s+/g, ' ');
-    ok(/^10 h 42 · 2 modifications$/.test(meta), `en-tête de demande : « ${meta} »`);
+    ok(/^10:42 · 2 modifications$/.test(meta), `en-tête de demande : « ${meta} »`);
     // Aujourd'hui déplié, hier replié
     const chevrons = await panel
       .locator('.hi-rh .hi-ib')

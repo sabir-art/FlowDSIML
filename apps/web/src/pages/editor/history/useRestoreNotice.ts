@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { DemoEditor } from '../useDemoEditor';
 import { agentRestorableOf } from '../api';
-import { formatDate } from '../../../lib/format';
+import { formatShort } from '../../../lib/format';
 import { RESTORE_DAYS, restoreRefOf, restoreStateOf, type LogRow } from './historyModel';
 import { useAgentRestore } from './useAgentRestore';
 
@@ -42,7 +42,7 @@ export function useRestoreNotice(
   });
   return {
     row: enabled ? row : undefined,
-    date: row ? formatDate(row.at, { day: 'numeric', month: 'long' }) : '',
+    date: row ? formatShort(row.at, { month: 'long' }) : '',
     restore: () => row && void restorer.restore(row),
     busy: !!row && restorer.busy === row.id,
     dialog: restorer.dialog,

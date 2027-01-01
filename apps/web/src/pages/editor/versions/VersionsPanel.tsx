@@ -131,20 +131,13 @@ export function VersionsPanel({
   // Démo hors ligne : rien à comparer, le brouillon n'est publié nulle part
   const draft = !online || diff?.kind === 'changes';
 
-  const day = (iso: string) =>
-    formatDate(iso, {
-      day: 'numeric',
-      month: 'short',
-      ...(new Date(iso).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }),
-    });
-
   const view = async (v: VersionRow) => {
     if (opening !== null) return;
     setOpening(v.number);
     const m = await versionManifest(demo.id, v.number);
     setOpening(null);
     if (!m) return toast(t('editor.published.viewFailed'));
-    onView(m, t('editor.published.banner', { n: v.number, date: day(v.published_at) }));
+    onView(m, t('editor.published.banner', { n: v.number, date: formatDate(v.published_at) }));
   };
 
   const revert = async (v: VersionRow) => {
@@ -212,7 +205,7 @@ export function VersionsPanel({
               </b>
               <span>
                 <time dateTime={v.published_at} title={formatDateTime(v.published_at)}>
-                  {day(v.published_at)}
+                  {formatDate(v.published_at)}
                 </time>
                 {` · ${names[v.published_by] ?? t('history.former')}`}
               </span>
@@ -258,10 +251,10 @@ export function VersionsPanel({
         body={
           target &&
           // « 20 janv. » finit déjà par un point
-          t('editor.published.revertBody', { n: target.number, date: day(target.published_at) }).replace(
-            '..',
-            '.',
-          )
+          t('editor.published.revertBody', {
+            n: target.number,
+            date: formatDate(target.published_at),
+          }).replace('..', '.')
         }
         confirmLabel={t('editor.published.revertOk')}
         onConfirm={async () => {

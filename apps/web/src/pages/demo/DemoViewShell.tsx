@@ -78,7 +78,7 @@ export function DemoViewShell() {
   const state = published
     ? publishedAt
       ? t('demoViews.publishedOn', {
-          date: formatDate(publishedAt, { day: 'numeric', month: 'short' }),
+          date: formatDate(publishedAt),
         })
       : t('status.published')
     : t('status.draft');

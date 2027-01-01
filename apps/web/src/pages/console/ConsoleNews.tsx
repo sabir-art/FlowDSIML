@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import { consoleNews, consoleSaveNews, consoleWithdrawNews } from './api';
-import { formatDate } from '../../lib/format';
+import { formatDate, formatRecordDate } from '../../lib/format';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { ARTICLES } from '../../help/articles';
@@ -65,7 +65,9 @@ export function NewsTab() {
         <ul className="console-news">
           {items.map((n) => (
             <li key={n.id} className="fd-card console-news__card">
-              <p className="fd-muted">{n.publishedAt ? formatDate(n.publishedAt) : t('console.nw.draft')}</p>
+              <p className="fd-muted">
+                {n.publishedAt ? formatRecordDate(n.publishedAt) : t('console.nw.draft')}
+              </p>
               <h3 className="console-h3">{n.title}</h3>
               <p>{n.body}</p>
               <p className="fd-muted">
@@ -154,6 +156,7 @@ function NewsPreview({ title, body, article }: { title: string; body: string; ar
   return (
     <article className="fd-card news-card">
       <p className="news-card__meta">
+        {/* L'aperçu montre l'annonce comme les membres la liront : règle commune */}
         <span>{formatDate(new Date().toISOString())}</span>
         <Status size="sm" tone="brand">
           {t('news.new')}

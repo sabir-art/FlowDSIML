@@ -12,6 +12,7 @@ const { AxeBuilder } = require('@axe-core/playwright');
 const fs = require('node:fs');
 const path = require('node:path');
 const { install, seed } = require('./fake-supabase.cjs');
+const { jour } = require('./_dates.cjs');
 const { themedContext, sfx } = require('./_theme.cjs');
 const { jusqua } = require('./_calme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
@@ -228,10 +229,7 @@ const ok = (c, l) => {
     await p.goto(`${APP}/#/demos/${demo.id}/analytics`);
     await p.locator('.kpi-chart__svg').waitFor();
     const tuiles = (await p.locator('.kpi-tab').allTextContents()).map(plat);
-    const date = await p.evaluate(
-      (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
-      s.tables.demo_versions.at(-1).published_at,
-    );
+    const date = jour(s.tables.demo_versions.at(-1).published_at);
     const ligne = p.locator('.kpi-chart__pub');
     const pointille = await p.locator('.kpi-chart__prev, .kpi-chart__leg .is-prev').count();
     if (age === 400) {
@@ -241,7 +239,7 @@ const ok = (c, l) => {
       );
     } else {
       ok(
-        tuiles.length === 4 && tuiles.every((x) => x.endsWith(`Publiée le ${plat(date)}`) && !/vs/.test(x)),
+        tuiles.length === 4 && tuiles.every((x) => x.endsWith(`Publiée le ${date}`) && !/vs/.test(x)),
         `CR-03, publiée il y a ${age} jours : la tuile donne la date (${tuiles[0]})`,
       );
       ok(pointille === 0, `CR-03, publiée il y a ${age} jours : ni pointillé ni « Période précédente »`);

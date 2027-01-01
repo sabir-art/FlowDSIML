@@ -17,7 +17,7 @@ import {
   consoleSetComments,
   consoleWorkspaces,
 } from './api';
-import { formatDate, formatNumber } from '../../lib/format';
+import { formatRecordDate, formatNumber } from '../../lib/format';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { Menu } from '../../components/Menu';
@@ -364,7 +364,7 @@ function Comments({ days, ws, article }: { days: number; ws: string; article: st
                     ? t('console.fb.page', { page: t(`help.page.${c.page}`, { defaultValue: c.page }) })
                     : ''}
                   {c.workspace ? ` · ${c.workspace}` : ` · ${t('console.fb.deletedSpace')}`} ·{' '}
-                  {formatDate(c.at)}
+                  {formatRecordDate(c.at)}
                 </span>
               </div>
               <p className="console-comment__text">{c.text}</p>

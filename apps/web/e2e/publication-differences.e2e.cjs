@@ -86,7 +86,7 @@ const plain = (x) =>
   const toggle = box.getByRole('button', { name: 'Voir le détail' });
   const rows = box.locator('.publish-diff__rows');
   ok(
-    /^Depuis la version en ligne 2 modifications · publiée aujourd’hui à \d{1,2} h \d{2} Voir le détail$/.test(
+    /^Depuis la version en ligne 2 modifications · publiée aujourd’hui à \d{2}:\d{2} Voir le détail$/.test(
       summary,
     ) &&
       (await toggle.getAttribute('aria-expanded')) === 'false' &&
@@ -115,7 +115,7 @@ const plain = (x) =>
   await open();
   const same = plain(await box.innerText());
   ok(
-    /^Aucune modification Rien n’a changé depuis la publication d’aujourd’hui à \d{1,2} h \d{2}\. Publier de nouveau ne change rien pour les personnes qui ont le lien\.$/.test(
+    /^Aucune modification Rien n’a changé depuis la publication d’aujourd’hui à \d{2}:\d{2}\. Publier de nouveau ne change rien pour les personnes qui ont le lien\.$/.test(
       same,
     ) && (await dialog.getByRole('button', { name: 'Publier', exact: true }).count()) === 1,
     `aucune modification : phrase, bouton gardé (« ${same} »)`,

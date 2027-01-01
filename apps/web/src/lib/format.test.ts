@@ -1,6 +1,58 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../i18n';
-import { formatDate, formatNumber, formatPercent, formatRelative } from './format';
+import {
+  formatDate,
+  formatDateTime,
+  formatNumber,
+  formatPercent,
+  formatRecordDate,
+  formatRecordDateTime,
+  formatRelative,
+  formatRelativeShort,
+  formatTime,
+} from './format';
+
+// Jour simulé : une date courte dépend de l'année en cours
+beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 1, 10) }));
+afterEach(() => void vi.useRealTimers());
+
+describe('date courte et heure (arbitrages de l’UX du 01/01/2027)', () => {
+  const jours: Array<[string, Date, string, string]> = [
+    // Jour simulé, date, année en cours, année suivante
+    ['24 novembre', new Date(2026, 10, 24, 14, 32), '24 nov.', '24 nov. 2026'],
+    ['1er janvier', new Date(2026, 0, 1, 9, 5), '1er janv.', '1er janv. 2026'],
+    ['31 décembre', new Date(2026, 11, 31, 23, 59), '31 déc.', '31 déc. 2026'],
+  ];
+  it.each(jours)('%s : sans l’année cette année-là, avec l’année ensuite', async (_, d, cette, apres) => {
+    await i18n.changeLanguage('fr');
+    const iso = d.toISOString();
+    vi.setSystemTime(new Date(2026, 11, 31, 23, 59));
+    expect(formatDate(iso)).toBe(cette);
+    expect(formatDateTime(iso).startsWith(`${cette}, `)).toBe(true);
+    vi.setSystemTime(new Date(2027, 0, 1, 0, 1));
+    expect(formatDate(iso)).toBe(apres);
+    expect(formatDateTime(iso).startsWith(`${apres}, `)).toBe(true);
+    expect(formatRelativeShort(new Date(2025, 5, 3, 12).toISOString())).toBe('3 juin 2025');
+  });
+  it('une date à venir suit la même règle', () => {
+    vi.setSystemTime(new Date(2026, 11, 20));
+    expect(formatDate(new Date(2027, 0, 1, 12).toISOString())).toBe('1er janv. 2027');
+  });
+  it('Console : l’année toujours écrite, même pour l’année en cours', () => {
+    const iso = new Date(2026, 10, 24, 14, 32).toISOString();
+    vi.setSystemTime(new Date(2026, 11, 31));
+    expect(formatDate(iso)).toBe('24 nov.');
+    expect(formatRecordDate(iso)).toBe('24 nov. 2026');
+    expect(formatRecordDateTime(iso)).toBe('24 nov. 2026, 14:32');
+    expect(formatRecordDate(new Date(2026, 0, 1, 12).toISOString())).toBe('1er janv. 2026');
+    expect(formatRecordDate(null)).toBe('—');
+  });
+  it('heure : toujours « 14:32 », deux chiffres partout', () => {
+    expect(formatTime(new Date(2026, 10, 9, 14, 32).toISOString())).toBe('14:32');
+    expect(formatTime(new Date(2026, 10, 9, 9, 5).toISOString())).toBe('09:05');
+    expect(formatTime(new Date(2026, 10, 9, 0, 0).toISOString())).toBe('00:00');
+  });
+});
 
 describe('format', () => {
   it('formate selon la langue', async () => {
@@ -39,14 +91,12 @@ describe('format', () => {
     expect(formatRelative('2026-11-16T12:00:00Z', now)).toBe('hier');
     expect(formatRelative('2026-11-17T11:59:50Z', now)).toBe('maintenant');
     // Recette PLAN-01 (P3) : « 1er » pour le premier du mois
-    expect(formatRelative('2026-09-01T12:00:00Z', now)).toBe('1er sept. 2026');
+    expect(formatRelative('2026-09-01T12:00:00Z', now)).toBe('1er sept.');
   });
 });
 
 describe('formatRelativeShort', () => {
   it('format abrégé de la maquette', async () => {
-    const { formatRelativeShort } = await import('./format');
-    const i18n = (await import('../i18n')).default;
     await i18n.changeLanguage('fr');
     const now = Date.parse('2026-11-17T12:00:00Z');
     const ago = (s: number) => new Date(now - s * 1000).toISOString();

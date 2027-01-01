@@ -10,6 +10,7 @@
 const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { jour } = require('./_dates.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -284,6 +285,15 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
       /Passé à «\u202fFait\u202f»/.test(journal) &&
       /Annonce publiée/.test(journal),
     'journal : actions du parcours tracées',
+  );
+  // Exception de l'UX (01/01/2027) : la Console écrit toujours l'année, même l'année en cours
+  const dates = (await o.locator('.console-audit-at').allInnerTexts()).map((x) => x.replace(/\s/g, ' '));
+  const ceJour = `${jour(new Date(), { annee: true })}, `;
+  ok(
+    dates.length > 0 &&
+      dates.every((x) => /^\S+ \S+ \d{4}, \d{2}:\d{2}$/.test(x)) &&
+      dates.some((x) => x.startsWith(ceJour)),
+    `journal : l’année est écrite, même pour aujourd’hui (${dates[0]})`,
   );
   await axe(o, 'console, équipe et journal');
 
