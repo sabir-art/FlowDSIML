@@ -47,6 +47,15 @@ export function formatDateTime(iso: string | null | undefined): string {
 }
 
 /**
+ * Console : l'année est toujours écrite (exception de l'UX du 01/01/2027). Ses dates sont des relevés, recopiés dans des
+ * rapports. Ailleurs : `formatDate` et `formatDateTime`.
+ */
+const RECORD: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
+export const formatRecordDate = (iso: string | null | undefined): string => formatDate(iso, RECORD);
+export const formatRecordDateTime = (iso: string | null | undefined): string =>
+  formatDate(iso, { ...RECORD, ...TIME });
+
+/**
  * Nombre localisé. Séparateur des milliers en espace insécable (U+00A0) plutôt qu'en espace fine
  * (U+202F, rendue presque nulle par la police de l'app) : « 3 127 » reste lisible (retour Lead UX L26-06).
  */

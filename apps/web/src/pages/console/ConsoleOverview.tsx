@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ChevronRight } from 'lucide-react';
 import { consoleArticles, consoleOverview } from './api';
-import { formatDateTime, formatNumber } from '../../lib/format';
+import { formatRecordDateTime, formatNumber } from '../../lib/format';
 import { initials } from '../../lib/initials';
 import { actionLabel, articleSection, articleTitle } from './shared';
 
@@ -152,7 +152,7 @@ export function Overview() {
                     <b>{actionLabel(t, a.action)}</b>
                     {a.label && ` · ${a.label}`}
                     <span className="fd-muted console-activity__by">
-                      {a.actor || a.actorEmail} · {formatDateTime(a.at)}
+                      {a.actor || a.actorEmail} · {formatRecordDateTime(a.at)}
                     </span>
                   </span>
                 </li>

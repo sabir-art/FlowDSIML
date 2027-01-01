@@ -5,6 +5,8 @@ import {
   formatDateTime,
   formatNumber,
   formatPercent,
+  formatRecordDate,
+  formatRecordDateTime,
   formatRelative,
   formatRelativeShort,
   formatTime,
@@ -35,6 +37,15 @@ describe('date courte et heure (arbitrages de l’UX du 01/01/2027)', () => {
   it('une date à venir suit la même règle', () => {
     vi.setSystemTime(new Date(2026, 11, 20));
     expect(formatDate(new Date(2027, 0, 1, 12).toISOString())).toBe('1er janv. 2027');
+  });
+  it('Console : l’année toujours écrite, même pour l’année en cours', () => {
+    const iso = new Date(2026, 10, 24, 14, 32).toISOString();
+    vi.setSystemTime(new Date(2026, 11, 31));
+    expect(formatDate(iso)).toBe('24 nov.');
+    expect(formatRecordDate(iso)).toBe('24 nov. 2026');
+    expect(formatRecordDateTime(iso)).toBe('24 nov. 2026, 14:32');
+    expect(formatRecordDate(new Date(2026, 0, 1, 12).toISOString())).toBe('1er janv. 2026');
+    expect(formatRecordDate(null)).toBe('—');
   });
   it('heure : toujours « 14:32 », deux chiffres partout', () => {
     expect(formatTime(new Date(2026, 10, 9, 14, 32).toISOString())).toBe('14:32');

@@ -14,7 +14,7 @@ import {
   consoleSetOwnerRole,
   consoleTeam,
 } from './api';
-import { formatDateTime } from '../../lib/format';
+import { formatRecordDateTime } from '../../lib/format';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { WriteButton, actionLabel, exportCsv, rpcError, useConsoleRole } from './shared';
@@ -141,7 +141,7 @@ export function Team() {
                       <option value="read_only">{t('console.role.read_only')}</option>
                     </Select>
                   </td>
-                  <td className="fd-muted">{o.lastActivity ? formatDateTime(o.lastActivity) : '—'}</td>
+                  <td className="fd-muted">{o.lastActivity ? formatRecordDateTime(o.lastActivity) : '—'}</td>
                   <td className="r">
                     {!o.me && (
                       <WriteButton
@@ -231,7 +231,7 @@ export function Team() {
                   e.action === 'ai.assistant_list' ? assistantListChanges(e.old, e.new, words) : null;
                 return (
                   <tr key={e.id}>
-                    <td className="fd-muted console-audit-at">{formatDateTime(e.at)}</td>
+                    <td className="fd-muted console-audit-at">{formatRecordDateTime(e.at)}</td>
                     <td>{e.actor}</td>
                     <td>{actionLabel(t, e.action)}</td>
                     {ch ? (
