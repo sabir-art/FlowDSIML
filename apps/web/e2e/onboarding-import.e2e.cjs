@@ -443,9 +443,6 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
   ok((await guide.count()) === 0, 'PA-03 : aide fermée, la consigne sous la capture revient');
 
   // ===== Éditeur : « Remplacer l'image » =====
-  // Par la liste des Démos : d'un éditeur à l'autre sans elle, l'étape 2 resterait choisie
-  await page.goto(`${APP}/#/`);
-  await page.getByRole('button', { name: 'Nouvelle démo' }).first().waitFor();
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);
   await page.waitForSelector('.canvas-frame img');
   // L48-E : outil « Image » du rail
