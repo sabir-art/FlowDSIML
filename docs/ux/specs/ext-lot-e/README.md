@@ -111,7 +111,7 @@ role="alert" hidden>`.
 | Élément | Règle |
 | --- | --- |
 | Icône | `CircleAlert` (Lucide), 16 px, `--fd-color-danger` |
-| Texte | 13 px, `--fd-color-text`, 2 lignes au plus, largeur 440 px au plus, aligné à gauche |
+| Texte | 13 px, `--fd-color-text`, largeur 440 px au plus, aligné à gauche. **Jamais coupé**, même sur 3 lignes : il dit quoi faire (recette du 02/01) |
 | Action (s'il y en a une) | bouton `.bt` de 32 px **à droite du texte**, par exemple « Se reconnecter » ou « Ouvrir la démo » |
 | Bouton d'envoi | `aria-describedby="send-err"` tant que le message est là |
 | Focus | il **reste sur le bouton** : on ne le déplace pas, le message est annoncé par `role="alert"` |
@@ -128,6 +128,20 @@ quoi faire. Deux cas gardent un contenu en haut, parce qu'ils contiennent un cho
 - **Limite atteinte en cours d'envoi (D4)** : le texte `limitReached` va dans la barre, avec « Ouvrir la démo ».
 
 Pages concernées : `html-review`, `review` (où `#error` est aussi en haut) et `video-review`.
+
+**Ajouts de la recette du 02/01 :**
+
+- **Page des captures d'écran (`review`)** : son pied de page contient la phrase de confidentialité,
+  « Supprimer la capture », le message et le bouton. Il suit trois règles :
+  - les boutons ont `white-space: nowrap` ;
+  - tant que `#send-err` est visible, **la phrase de confidentialité est masquée**, car le message dit déjà que
+    les captures sont gardées. Elle revient au clic sur « Réessayer » ;
+  - **sous 1 024 px**, `#send-err` passe au-dessus des boutons, sur toute la largeur du pied.
+- **Vidéo (`video-review`)** : elle garde sa propre barre « Envoi… 40 % », sans seconde jauge. Après un échec, le
+  bouton dit **« Réessayer »** avec `RotateCcw`, comme sur les deux autres pages. « Envoyé » est facultatif sur
+  cette page.
+- Les **informations** (« Vous êtes reconnecté. », « La démo sera créée dans… ») restent dans le bandeau du haut :
+  ce ne sont pas des échecs.
 
 Maquette : cadres « E13 / E14 · échec », à 1 280 et 560 px.
 
