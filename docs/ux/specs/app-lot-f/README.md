@@ -100,22 +100,23 @@ Dans `members.e2e.cjs` et `invitation-admin.e2e.cjs`, ajouter :
 En clair, la rubrique et les champs sont presque identiques : le contraste champ/rubrique n'est que de **1,02**. Les
 champs se fondent dans le fond.
 
-**Décision : on ne touche pas aux champs. On change seulement les deux valeurs du jeton existant
-`--fd-color-section-open`**, dans `packages/ui/src/tokens.ts` (l. 225 et 309), puis on régénère `tokens.css`. Aucun
+**Décision : on ne touche pas aux champs. On change seulement la valeur claire du jeton existant
+`--fd-color-section-open`**, dans `packages/ui/src/tokens.ts` (l. 225), puis on régénère `tokens.css`. La valeur
+sombre reste `#0F1216` : le propriétaire la trouve très bien (chef, 02/01). Aucun
 jeton existant n'avait la bonne valeur. La plus proche, `--fd-color-surface-sunken` (`#f6f8fa`), laisse encore les
 champs trop proches du fond (1,05). On garde donc le nom du jeton, et toutes ses utilisations suivent.
 
 | Thème | Avant | **Après** | Rubrique / panneau | Champ / rubrique | Bord d'un champ / rubrique |
 | --- | --- | --- | --- | --- | --- |
 | Clair | `#F1F4F8` | **`#FAFBFC`** | 1,04 (à peine différent du blanc) | 1,02 → **1,09** (le même écart qu'un champ sur le panneau blanc, 1,13) | 2,96 |
-| Sombre | `#0F1216` | **`#121519`** | 1,04 (à peine différent du fond sombre) | 1,27 → **1,23** (plus qu'un champ sur le panneau, 1,19) | 3,28 |
+| Sombre | `#0F1216` | **`#0F1216`, inchangé** | 1,07 | 1,27 | 3,37 |
 
-- En sombre, la rubrique reste **un ton sous** le panneau, comme aujourd'hui, mais beaucoup moins (de 1,07 à
-  1,04). Un ton au-dessus aurait rapproché les champs du fond.
+- En sombre, rien ne change : la rubrique reste un ton sous le panneau, et les champs ressortent déjà nettement
+  (1,27).
 - Les filets et les marges de la rubrique ne changent pas. Une rubrique fermée garde le fond du panneau (r101).
 
-**Test** (dans `reglages-rubriques.e2e.cjs`) : une rubrique ouverte a le fond `rgb(250, 251, 252)` en clair et
-`rgb(18, 21, 25)` en sombre. Les champs de la rubrique gardent leur fond actuel (`rgb(238, 242, 246)` et
+**Test** (dans `reglages-rubriques.e2e.cjs`) : une rubrique ouverte a le fond `rgb(250, 251, 252)` en clair, et
+garde `rgb(15, 18, 22)` en sombre. Les champs de la rubrique gardent leur fond actuel (`rgb(238, 242, 246)` et
 `rgb(34, 40, 49)`).
 
 ---
