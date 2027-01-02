@@ -110,7 +110,7 @@ const lienOk = (l) =>
   texte(l.sel, 500) &&
   l.sel !== '' &&
   texte(l.href, 2000) &&
-  /^https?:\/\//.test(l.href) &&
+  /^(https?:\/\/|mailto:$)/.test(l.href) &&
   (absent(l.label) || texte(l.label, 120));
 
 function htmlMetaOk(v) {

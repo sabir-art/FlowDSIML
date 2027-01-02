@@ -170,7 +170,8 @@ async function sent() {
         title: 'Titre très long '.repeat(20),
         url: `https://app.acme.example/page-4?q=${'x'.repeat(2100)}`,
         links: [
-          { sel: '#ecrire', href: 'mailto:contact@acme.example', label: 'Nous écrire' },
+          // À la capture, un lien e-mail est relevé sans son adresse
+          { sel: '#ecrire', href: 'mailto:', label: 'Nous écrire' },
           {
             sel: '#recherche',
             href: `https://app.acme.example/recherche?q=${'x'.repeat(2100)}`,
@@ -205,7 +206,8 @@ async function sent() {
     },
     () => {},
   );
-  if (steps[3].html_meta.links[0]?.sel !== '#accueil')
+  // Un lien e-mail peut partir (la base l'accepte), selon la version de l'extension
+  if (steps[3].html_meta.links.find((l) => l.href !== 'mailto:')?.sel !== '#accueil')
     throw new Error("Page 4 : le lien valable n'est pas parti, ou un lien hors forme est parti avant lui");
   return { steps, demos };
 }
@@ -220,7 +222,9 @@ const fois = (n, v) => Array.from({ length: n }, () => v);
 const UUID = '00000000-0000-4000-8000-0000000000a1';
 /** [fonction, valeur, acceptée, libellé] */
 const CASES = [
-  ['html_meta_ok', lien({ href: 'mailto:contact@acme.example' }), false, 'lien e-mail'],
+  ['html_meta_ok', lien({ href: 'mailto:' }), true, 'lien e-mail sans adresse'],
+  ['html_meta_ok', lien({ href: 'mailto:contact@acme.example' }), false, 'lien e-mail avec une adresse'],
+  ['html_meta_ok', lien({ href: 'tel:0100000000' }), false, 'lien de téléphone'],
   ['html_meta_ok', lien({ href: adresse(2000) }), true, 'lien de 2000 caractères'],
   ['html_meta_ok', lien({ href: adresse(2001) }), false, 'lien de 2001 caractères'],
   ['html_meta_ok', lien({ sel: 'a'.repeat(500) }), true, 'sélecteur de 500 caractères'],
