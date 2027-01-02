@@ -140,9 +140,7 @@ export function DemoAnalyticsPage() {
   const rate = data ? completionRate(data.visitors, data.completions) : 0;
   // CR-03 : pas de comparaison avec une période où la démo n'était pas encore en ligne du premier au dernier jour
   const tooNew = tooNewToCompare(firstPub, days);
-  const note = tooNew
-    ? t('kpi.publishedOn', { date: formatDate(firstPub, { day: 'numeric', month: 'short' }) })
-    : undefined;
+  const note = tooNew ? t('kpi.publishedOn', { date: formatDate(firstPub) }) : undefined;
   // Aucune vue, ni avant : l'état vide remplace quatre zéros et une courbe plate
   const empty = !!data && data.views === 0 && data.leads === 0 && (tooNew || !prev?.views);
   const raw: KpiItem[] = data

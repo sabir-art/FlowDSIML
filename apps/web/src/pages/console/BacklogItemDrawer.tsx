@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ExternalLink, Megaphone, X } from 'lucide-react';
 import { consoleItem, consoleUpdateItem } from './api';
-import { formatDate, formatDateTime } from '../../lib/format';
+import { formatRecordDate, formatRecordDateTime } from '../../lib/format';
 import { useToast } from '../../components/Toast';
 import { ARTICLES } from '../../help/articles';
 import {
@@ -227,7 +227,7 @@ export function ItemDrawer({
                 <li key={f.id}>
                   <span className="fd-muted">
                     {articleTitle(f.article)} · {f.workspace || t('console.fb.deletedSpace')} ·{' '}
-                    {formatDate(f.at)}
+                    {formatRecordDate(f.at)}
                   </span>
                   <p>{f.text ?? t('console.bl.commentDeleted')}</p>
                 </li>
@@ -241,7 +241,7 @@ export function ItemDrawer({
             <ul className="console-mini">
               {d.history.map((h, i) => (
                 <li key={i}>
-                  {t(`console.status.${h.status}`)} · {h.actor} · {formatDateTime(h.at)}
+                  {t(`console.status.${h.status}`)} · {h.actor} · {formatRecordDateTime(h.at)}
                 </li>
               ))}
             </ul>

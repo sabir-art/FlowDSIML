@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { parseStatus } from './inviteApi';
 import { longDate, retryAfter } from './inviteDates';
 
@@ -44,9 +44,11 @@ describe('dates de la page (INVITE-01 §2)', () => {
   const now = new Date('2026-12-02T12:00:00');
 
   it('date longue sans l’année en cours, avec une autre année', () => {
-    expect(longDate('2026-11-12T10:00:00', now)).toBe('12 novembre');
-    expect(longDate('2025-11-12T10:00:00', now)).toBe('12 novembre 2025');
-    expect(longDate(undefined, now)).toBe('');
+    vi.useFakeTimers({ toFake: ['Date'], now });
+    expect(longDate('2026-11-12T10:00:00')).toBe('12 novembre');
+    expect(longDate('2025-11-12T10:00:00')).toBe('12 novembre 2025');
+    expect(longDate(undefined)).toBe('');
+    vi.useRealTimers();
   });
 
   it('nouvel essai 24 h après : « demain » seulement si ce n’est plus aujourd’hui', () => {

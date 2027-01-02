@@ -33,7 +33,6 @@ import {
   stillOnline,
   DELETE_TOOLS,
   targetOf,
-  timeFr,
   valuesOf,
   type LogRow,
   type RunGroup,
@@ -41,7 +40,7 @@ import {
 import { ManualDeletion } from './ManualDeletion';
 import { RestoreButton, RestoreNotes, type RestoreProps } from './RestoreParts';
 import './history.css';
-import { formatDate } from '../../../lib/format';
+import { formatDate, formatTime } from '../../../lib/format';
 
 /**
  * AGENT-01 · Historique de la démo (spec docs/ux/specs/agent-01-historique.md, maquette historique.html) : panneau
@@ -118,13 +117,7 @@ export function HistoryPanel({
   const who = (id: string) =>
     id === user?.id ? t('history.you') : t('history.with', { name: names[id] ?? t('history.former') });
   const dayTitle = (day: string) =>
-    day === 'today' || day === 'yesterday'
-      ? t(`history.${day}`)
-      : formatDate(`${day}T12:00:00`, {
-          day: 'numeric',
-          month: 'short',
-          ...(day.startsWith(String(now.getFullYear())) ? {} : { year: 'numeric' }),
-        });
+    day === 'today' || day === 'yesterday' ? t(`history.${day}`) : formatDate(`${day}T12:00:00`);
 
   const empty = (title: string, body: string, retry?: boolean) => (
     <div className="hi-body hi-empty">
@@ -234,7 +227,7 @@ function Run({
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(initial);
-  const sub = t('history.runMeta', { time: timeFr(run.at), count: run.rows.length });
+  const sub = t('history.runMeta', { time: formatTime(run.at), count: run.rows.length });
   const Chevron = open ? ChevronDown : ChevronRight;
   return (
     <section className="hi-run">

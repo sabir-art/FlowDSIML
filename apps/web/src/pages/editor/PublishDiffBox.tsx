@@ -7,25 +7,22 @@ import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpDown, ChevronDown, ChevronRight, FileDiff, Minus, Pencil, Plus } from 'lucide-react';
 import type { DiffLine, DiffTarget, PublishDiff } from './publishDiff';
-import { formatDateWith, intlLocale } from '@flowdsiml/core';
+import { intlLocale } from '@flowdsiml/core';
+import { formatDate, formatTime } from '../../lib/format';
 
 const ICONS = { add: Plus, mod: Pencil, mov: ArrowUpDown, del: Minus } as const;
 const MAX = 5;
 
-/** « aujourd’hui à 10 h 42 », « hier », « 3 déc. 2026 » ; `form` : forme de la phrase (summary ou same). */
-function when(iso: string, lang: string, now = new Date()) {
+/** « aujourd’hui à 10:42 », « hier », « 3 déc. » ; `form` : forme de la phrase (summary ou same). */
+function when(iso: string, now = new Date()) {
   const d = new Date(iso);
   const day = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const diff = Math.round((day(now) - day(d)) / 86400000);
-  const loc = intlLocale(lang);
-  if (diff === 0) {
-    const [h, m] = [d.getHours(), String(d.getMinutes()).padStart(2, '0')];
-    return { kind: 'today' as const, time: loc === 'fr-FR' ? `${h}\u00a0h\u00a0${m}` : `${h}:${m}` };
-  }
+  if (diff === 0) return { kind: 'today' as const, time: formatTime(iso) };
   if (diff === 1) return { kind: 'yesterday' as const };
   return {
     kind: 'date' as const,
-    date: formatDateWith(loc, { day: 'numeric', month: 'short', year: 'numeric' }, d),
+    date: formatDate(iso),
   };
 }
 
@@ -81,7 +78,7 @@ export function PublishDiffBox({
     title = t(`${k}.title.first`);
     line = t(`${k}.first`, { count: diff.steps });
   } else {
-    const w = when(diff.at, i18n.language);
+    const w = when(diff.at);
     const ctx = diff.kind === 'same' ? 'same' : 'summary';
     const at = t(`${k}.${ctx}When.${w.kind}`, w);
     title = t(`${k}.title.${diff.kind}`);

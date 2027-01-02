@@ -7,6 +7,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const { install, seed } = require('./fake-supabase.cjs');
+const { jour } = require('./_dates.cjs');
 
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
@@ -20,14 +21,12 @@ const iso = (ms) => new Date(Date.now() + ms).toISOString();
 /**
  * Le détail des dates ne dépend pas du jour où tourne le test (CI de nuit du 22/12, expiration un 1er janvier) :
  * - Léa expire toujours un 1er du mois (celui d'après le mois suivant, à midi) : « Expire le 1er <mois> » exact ;
- * - ailleurs, le jour s'écrit « 1er » ou 2 à 31, jamais « 1 » ni « 01 » (règle partagée de packages/core).
+ * - ailleurs, la date attendue est calculée (_dates.cjs), avec l'année si ce n'est pas l'année en cours.
  */
 const FIRST = (() => {
   const d = new Date();
   return new Date(d.getFullYear(), d.getMonth() + 2, 1, 12);
 })();
-const MONTH = new Intl.DateTimeFormat('fr-FR', { month: 'short' }).format(FIRST);
-const DAY = '(?:1er|[2-9]|[12]\\d|3[01])';
 const exact = (text) => new RegExp(`^${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
 
 function admin(extra = {}) {
@@ -72,24 +71,32 @@ function hash(s) {
 }
 
 const EXPECT = {
-  'lea@acme.example': { state: 'Envoyée', tone: 'info', detail: exact(`Expire le 1er ${MONTH}`) },
+  'lea@acme.example': { state: 'Envoyée', tone: 'info', detail: exact(`Expire le ${jour(FIRST)}`) },
   'marc@acme.example': {
     state: 'Demande reçue',
     tone: 'attention',
-    detail: new RegExp(`^Renvoi demandé (à|le ${DAY} \\S+ à) \\d{2}:\\d{2}$`),
+    detail: new RegExp(`^Renvoi demandé (à|le ${jour(iso(-H)).replace('.', '\\.')} à) \\d{2}:\\d{2}$`),
   },
-  'paul@acme.example': { state: 'Expirée', tone: 'danger', detail: new RegExp(`^Depuis le ${DAY} \\S+$`) },
+  'paul@acme.example': {
+    state: 'Expirée',
+    tone: 'danger',
+    detail: exact(`Depuis le ${jour(iso(-4 * 24 * H))}`),
+  },
   'sofia@acme.example': {
     state: 'Pas envoyée',
     tone: 'danger',
-    detail: new RegExp(`^Service indisponible · ${DAY} \\S+$`),
+    detail: exact(`Service indisponible · ${jour(iso(-2 * 24 * H))}`),
   },
   'hugo@acme.example': {
     state: 'Expire bientôt',
     tone: 'attention',
-    detail: new RegExp(`^Expire (demain|le ${DAY} \\S+)$`),
+    detail: new RegExp(`^Expire (demain|le ${jour(iso(30 * H)).replace('.', '\\.')})$`),
   },
-  'nina@acme.example': { state: 'Envoyée', tone: 'info', detail: new RegExp(`^Expire le ${DAY} \\S+$`) },
+  'nina@acme.example': {
+    state: 'Envoyée',
+    tone: 'info',
+    detail: exact(`Expire le ${jour(iso(10 * 24 * H))}`),
+  },
 };
 
 const rows = (p) =>
@@ -215,9 +222,8 @@ const rows = (p) =>
             `${tag} : raison seule, sans date (${norm(x.detail)})`,
           );
           ok(
-            new RegExp(
-              `^Éditeur · Le service d’e‑mail était indisponible : l’invitation n’est pas partie\\. Le ${DAY} \\S+\\.$`,
-            ).test(norm(x.subTitle || '')),
+            norm(x.subTitle || '') ===
+              `Éditeur · Le service d’e‑mail était indisponible : l’invitation n’est pas partie. Le ${jour(iso(-2 * 24 * H), { long: true })}.`,
             `${tag} : date et phrase complète en infobulle (« ${norm(x.subTitle || '')} »)`,
           );
         }

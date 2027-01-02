@@ -11,6 +11,7 @@ const { chromium } = require('playwright');
 const { AxeBuilder } = require('@axe-core/playwright');
 const fs = require('fs');
 const { install, seed } = require('./fake-supabase.cjs');
+const { jour } = require('./_dates.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
 
@@ -447,7 +448,12 @@ const SHOTS = process.env.SHOTS_DIR;
     ok(dash !== 'none' && dash !== '', `${width} px : filet pointillé sur le maximum (${dash})`);
     const plot = pg.locator('.kpi-chart__plot');
     const tip = pg.locator('.kpi-chart__tip');
-    const DAY = /^\d{1,2}(er)? \S+ · \d[\d\s]* vues?$/;
+    // Le jour montré est l'un des 31 derniers, écrit comme partout (année seulement si elle est passée)
+    const jours = Array.from({ length: 31 }, (_, i) => jour(new Date(Date.now() - i * 86400_000)));
+    const estUnJour = (texte) => {
+      const [j, vues] = texte.split(' · ');
+      return jours.includes(j) && /^\d[\d\s]* vues?$/.test(vues ?? '');
+    };
     if (width < 768) {
       // Au toucher : la bulle du jour et son point
       await plot.tap({ position: { x: 40, y: 60 } });
@@ -457,7 +463,7 @@ const SHOTS = process.env.SHOTS_DIR;
     await tip.waitFor({ timeout: 3000 }).catch(() => {});
     const tipText = ((await tip.count()) ? await tip.innerText() : '').replace(/[\u202f\u00a0]/g, ' ');
     ok(
-      DAY.test(tipText) && (await pg.locator('.kpi-chart__dot').count()) === 1,
+      estUnJour(tipText) && (await pg.locator('.kpi-chart__dot').count()) === 1,
       `${width} px : ${width < 768 ? 'au toucher' : 'au survol'}, bulle « jour · vues » et point (${tipText})`,
     );
     if (width >= 768) {

@@ -89,9 +89,7 @@ export function Overview({
     },
   ];
   const tooNew = tooNewToCompare(firstPub, days);
-  const note = tooNew
-    ? t('kpi.publishedOn', { date: formatDate(firstPub, { day: 'numeric', month: 'short' }) })
-    : undefined;
+  const note = tooNew ? t('kpi.publishedOn', { date: formatDate(firstPub) }) : undefined;
   const items = all.filter((i) => keys.includes(i.key as KpiKey)).map((i) => ({ ...i, note }));
   const pick = (d: SeriesDay) => dayValue(d, metric);
   // Étape par étape : démo filtrée, sinon la plus vue de la période, sinon la première

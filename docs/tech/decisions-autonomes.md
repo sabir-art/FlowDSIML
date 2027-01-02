@@ -5598,3 +5598,14 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   toujours l'année. C'est un nom enregistré, relu plus tard, pas une date affichée par rapport à aujourd'hui.
 - `e2e/envoi-navigateur-ferme.e2e.cjs` refusait « 1er » dans son motif (rouge un 1er du mois) : il l'accepte.
   `popup-hauteur` attend l'année tant que la date fixe de son banc (24 déc. 2026) n'est pas de l'année en cours.
+
+## Heure et année (arbitrages de l'UX du 01/01, microcopy.md)
+
+- Une seule règle de date courte : `formatShortDate` (`packages/core`), que `formatDate(iso)` et `formatDateTime(iso)` appliquent dans l'app, et
+  le Centre et la page publique dans le lecteur. L'année disparaît donc aussi des listes qui l'écrivaient toujours, pour une date de l'année en
+  cours : clés d'accès, liens, fiche d'un apprenant, infobulles de date.
+- Exception de l'UX : la Console écrit toujours l'année (`formatRecordDate`), ses dates sont recopiées dans des rapports. L'aperçu d'une
+  annonce suit la règle commune : il montre ce que les membres liront.
+- Heure « 14:32 » partout, avec `formatTime`.
+- Dates longues (« 31 janvier 2027 ») : inchangées, l'arbitrage porte sur les dates courtes. Le champ de date garde l'année : c'est une saisie.
+- Garde : `date-commune.test.ts` refuse une date courte écrite à la main et une heure en « 14 h 32 ».

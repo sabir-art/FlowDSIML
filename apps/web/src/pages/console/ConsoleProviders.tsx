@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, KeyRound } from 'lucide-react';
 import { Modal } from '@flowdsiml/ui';
-import { formatDate } from '../../lib/format';
+import { formatRecordDate } from '../../lib/format';
 import { useToast } from '../../components/Toast';
 import { WriteButton } from './shared';
 import { PasswordInput } from '@flowdsiml/ui/password-react';
@@ -94,7 +94,7 @@ export function ProviderRow({
           {p.state === 'refused'
             ? causeText(t, p.lastTest?.cause, undefined)
             : p.source === 'vault' && p.addedAt
-              ? t('console.ai.addedOn', { date: formatDate(p.addedAt) })
+              ? t('console.ai.addedOn', { date: formatRecordDate(p.addedAt) })
               : p.source === 'env'
                 ? t('console.ai.deployed')
                 : ''}

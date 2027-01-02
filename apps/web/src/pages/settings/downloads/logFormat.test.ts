@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { LogRow } from './api';
 import { logCsv, logCsvName, logDate, logSize, logWhy, logWho } from './logFormat';
 
@@ -27,12 +27,15 @@ const row = (o: Partial<LogRow> = {}): LogRow => ({
 });
 
 describe('journal des téléchargements : mise en forme', () => {
-  it('date : « 15 déc. 2026 · 14 h 32 », heure sur 2 chiffres (maquette), espaces insécables ; en-GB « 15 Dec 2026 · 14:32 »', () => {
+  it('date : « 15 déc. · 14:32 », avec l’année si elle est passée, espaces insécables', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 31) });
     const iso = new Date(2026, 11, 15, 14, 32).toISOString();
-    expect(logDate(iso, 'fr')).toBe('15 déc. 2026 · 14 h 32');
+    expect(logDate(iso, 'fr')).toBe('15 déc. · 14:32');
+    vi.setSystemTime(new Date(2027, 0, 1));
+    expect(logDate(iso, 'fr')).toBe('15 déc. 2026 · 14:32');
     expect(logDate(iso, 'en')).toBe('15 Dec 2026 · 14:32');
-    expect(logDate(iso, 'fr', true)).toBe('15 déc. · 14 h 32');
-    expect(logDate(new Date(2026, 11, 12, 8, 57).toISOString(), 'fr')).toBe('12 déc. 2026 · 08 h 57');
+    expect(logDate(new Date(2026, 11, 12, 8, 57).toISOString(), 'fr')).toBe('12 déc. 2026 · 08:57');
+    vi.useRealTimers();
   });
 
   it('taille : Ko, Mo, Go en français ; KB, MB en anglais', () => {

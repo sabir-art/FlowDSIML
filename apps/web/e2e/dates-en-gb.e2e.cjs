@@ -7,6 +7,7 @@
  */
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { jour } = require('./_dates.cjs');
 
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const THEME = process.env.THEME === 'dark' ? 'dark' : 'light';
@@ -20,9 +21,11 @@ const ok = (c, l) => {
 const norm = (s) => (s || '').replace(/[  ]/g, ' ');
 
 // D5 : une préférence anglaise n'a plus d'effet, l'app affiche toujours les dates françaises.
+/** Livraison du webhook : 14:32 à Paris. */
+const LIVRAISON = '2026-11-17T13:32:00Z';
 const E = {
   renew: '1er décembre 2026',
-  log: '17 nov., 14:32',
+  log: `${jour(LIVRAISON)}, 14:32`,
   field: '15 janv. 2027',
   exp: 'Date d’expiration',
 };
@@ -70,7 +73,7 @@ async function open(b, lang, route, prepare) {
 
     // ===== Intégrations › détail du webhook : journal en 24 h =====
     {
-      const at = '2026-11-17T13:32:00Z'; // 14:32 à Paris
+      const at = LIVRAISON;
       const { ctx, p } = await open(b, lang, '/settings/integrations/wh-1', (s) => {
         s.tables.webhooks = [
           {

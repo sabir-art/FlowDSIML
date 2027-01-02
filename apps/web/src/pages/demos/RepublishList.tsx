@@ -173,7 +173,7 @@ function RepublishDialog({
       d.data && t(d.crops > 0 || d.masks ? 'demos.republish.dataItem' : 'demos.republish.dataOnly'),
       d.publishedAt &&
         t('demos.republish.published', {
-          date: formatDate(d.publishedAt, { day: 'numeric', month: 'short' }),
+          date: formatDate(d.publishedAt),
         }),
     ]
       .filter(Boolean)

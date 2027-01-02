@@ -86,7 +86,7 @@ export function LogRowView({
       {/* Carte étroite : le nom se tronque, la date reste d'un bloc (dette du 16/12, recette L27 c P3) */}
       <td className="jt-sub">
         <span className="jt-sub__who">{who}</span>{' '}
-        <span className="jt-sub__date">· {logDate(row.created_at, lang, true)}</span>
+        <span className="jt-sub__date">· {logDate(row.created_at, lang)}</span>
       </td>
       <td className="jt-c-fmt">
         <span className="jt-fmt">

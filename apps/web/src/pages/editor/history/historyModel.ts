@@ -44,13 +44,6 @@ export function dayOf(at: string, now: Date): string {
   return key === today ? 'today' : key === localDay(y) ? 'yesterday' : key;
 }
 
-/** Heure à la française : « 9 h 57 », sans zéro devant, comme dans la fenêtre Publier (espaces insécables). */
-export const timeFr = (at: string) => {
-  const d = new Date(at);
-  const nb = '\u00a0';
-  return `${d.getHours()}${nb}h${nb}${pad(d.getMinutes())}`;
-};
-
 /** Lignes (déjà triées du plus récent au plus ancien) → jours → demandes. Une ligne sans `run_id` est seule. */
 export function groupLog(rows: LogRow[], now: Date): DayGroup[] {
   const days: DayGroup[] = [];

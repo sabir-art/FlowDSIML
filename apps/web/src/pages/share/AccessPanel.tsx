@@ -6,7 +6,7 @@ import type { Tables } from '@flowdsiml/supabase-types';
 import { countInvites, demoAccess, setDemoAccess, setDemoPassword } from './api';
 import { check } from '../../lib/useAction';
 import { errorMessage } from '../../lib/errors';
-import { formatRelativeShort } from '../../lib/format';
+import { formatRelativeShort, formatShort, TIME } from '../../lib/format';
 import { useToast } from '../../components/Toast';
 import { PasswordField } from './PasswordField';
 import { atDomains } from './domains';
@@ -14,7 +14,7 @@ import { useShareRules } from '../../lib/shareRules';
 import { useWorkspace } from '../../workspace/WorkspaceProvider';
 import { DomainConfig, InviteConfig } from './AccessEmail';
 import { DateField, TimeField } from '@flowdsiml/ui';
-import { formatDateWith, intlLocale } from '@flowdsiml/core';
+import { intlLocale } from '@flowdsiml/core';
 import { SHOW_SOON } from '../../lib/bientot';
 
 type Access = Pick<
@@ -535,20 +535,8 @@ export function AccessPanel({
 
 /** Carte « Accès à la démo » de la colonne de droite. */
 export function AccessSummary({ state, url }: { state: AccessState; url: string }) {
-  const { t, i18n } = useTranslation();
-  const formatDateTime = (iso: string) =>
-    formatDateWith(
-      intlLocale(i18n.language),
-      {
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        timeZone: TZ,
-      },
-      new Date(iso),
-    );
+  const { t } = useTranslation();
+  const formatDateTime = (iso: string) => formatShort(iso, { ...TIME, timeZone: TZ });
   const { access } = state;
   const expired = access.expires_at ? Date.parse(access.expires_at) <= Date.now() : false;
   return (
