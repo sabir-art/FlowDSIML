@@ -5671,3 +5671,11 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - **Faux Supabase de l'app** : il refuse `demos.sandbox` et `steps.html_meta` hors forme, comme la base (code 23514). Une
   différence voulue : il accepte les identifiants courts des données fictives (« s1 »), la base veut des UUID.
 - **Cas limites partagés** : une seule liste, dans `scripts/build-extension-html-meta.mjs`, passée à la base et au faux.
+
+## Lot F : menus mixtes, rubrique ouverte, en-tête de l'éditeur (02/01/2027)
+
+- **Choix dans un menu d'actions** : l'icône de la catégorie d'un fichier (Logo, Image) disparaît avec la coche, comme sur la
+  maquette : le rond de choix prend leur place.
+- **Élément choisi** : le rond et la graisse suivent une classe (`is-chosen`), pas `aria-checked`. La copie du menu qui s'efface à
+  la fermeture perd ses attributs ARIA : elle aurait montré un rond vide.
+- **Groupes sans choix** (Équipe TutoClick, lien mort du plan) : un seul bloc `role="group"` aussi, sans changement visible.

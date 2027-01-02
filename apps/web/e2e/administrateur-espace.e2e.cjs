@@ -332,8 +332,9 @@ const plain = (x) =>
     ok((await entree.getAttribute('aria-disabled')) !== 'true', `${width} px, Chloé : entrée active`);
     const ordre = (await page.getByRole('menu').innerText()).split('\n').map(plain).filter(Boolean);
     ok(
-      ordre.indexOf('Transférer la propriété') === ordre.indexOf('Retirer de l’espace') - 1,
-      `${width} px : juste avant « Retirer de l'espace » (${ordre.join(' | ')})`,
+      // Lot F : les actions en tête, l'action qui retire en dernier, le rôle entre les deux
+      ordre[0] === 'Transférer la propriété' && ordre.at(-1) === 'Retirer de l’espace',
+      `${width} px : en tête du menu, « Retirer de l'espace » en dernier (${ordre.join(' | ')})`,
     );
     await entree.click();
     const dlg = page.locator('dialog[open]');

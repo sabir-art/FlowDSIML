@@ -1,4 +1,4 @@
-import { Check, Copy, Mail, Trash2 } from 'lucide-react';
+import { Copy, Mail, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Role } from '@flowdsiml/core';
 import type { Tables, WorkspaceRole } from '@flowdsiml/supabase-types';
@@ -71,21 +71,24 @@ export function InviteRow({
     onSelect: onResend,
   };
   const items: Array<MenuItem | 'separator'> = [
+    // Lot F : les actions, le bloc de choix, puis l'action qui retire
     resendItem,
-    ...(canEditRole
-      ? [...roles]
-          .reverse()
-          .filter((r) => r !== 'owner')
-          .map((r) => ({
-            label: t(`roles.${r}`),
-            group: t('members.changeRole'),
-            icon: i.role === r ? <Check /> : <span />,
-            current: i.role === r,
-            radio: true,
-            onSelect: () => (i.role === r ? undefined : onRole(r as WorkspaceRole)),
-          }))
-      : []),
     { label: t('members.copyInviteLink'), icon: <Copy />, onSelect: onCopy },
+    ...(canEditRole
+      ? [
+          'separator' as const,
+          ...[...roles]
+            .reverse()
+            .filter((r) => r !== 'owner')
+            .map((r) => ({
+              label: t(`roles.${r}`),
+              group: t('members.changeRole'),
+              current: i.role === r,
+              radio: true,
+              onSelect: () => (i.role === r ? undefined : onRole(r as WorkspaceRole)),
+            })),
+        ]
+      : []),
     'separator',
     // « Révoquer » est réservé aux clés d'accès ; les points annoncent la confirmation
     { label: t('members.removeInvite'), icon: <Trash2 />, danger: true, onSelect: onRemove },

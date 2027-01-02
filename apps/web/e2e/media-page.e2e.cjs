@@ -6,6 +6,7 @@
  */
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
+const { menuMixte } = require('./_menu-mixte.cjs');
 const { sfx, themedContext } = require('./_theme.cjs');
 const BASE = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
@@ -173,27 +174,19 @@ const sp = (s) => (s || '').replace(/[  ]/g, ' ');
       '« Changer » ouvre le menu de la carte : Catégorie, Logo coché',
     );
     {
-      const logoItem = menu.getByRole('menuitemradio', { name: 'Logo' });
-      const imageItem = menu.getByRole('menuitemradio', { name: 'Image' });
-      const x = async (l) => (await l.locator('.menu-item__icon').boundingBox()).x;
-      // CHOIX-01 : icône de la catégorie en tête (alignée sur les autres entrées), coche À DROITE de la
-      // catégorie actuelle, aucune colonne vide
-      const endX = async (l) => (await l.locator('.menu-item__end').boundingBox()).x;
-      const iconX = async (l) => (await l.locator('.menu-item__icon').boundingBox()).x;
+      // Lot F : actions, bloc de choix, supprimer ; des ronds de choix remplacent l'icône et la coche
+      const m = await menuMixte(page);
       ok(
-        (await logoItem.locator('.menu-item__end svg.lucide-check').count()) === 1 &&
-          (await imageItem.locator('.menu-item__end').count()) === 0 &&
-          (await menu.locator('.menu-blank, .mp-blank').count()) === 0 &&
-          (await endX(logoItem)) > (await iconX(logoItem)) + 40 &&
-          Math.abs((await x(logoItem)) - (await x(imageItem))) < 1 &&
-          Math.abs((await x(logoItem)) - (await x(menu.getByRole('menuitem', { name: 'Renommer' })))) < 1,
-        'CHOIX-01 : icône de catégorie alignée sur les autres entrées, coche à droite de la catégorie actuelle',
+        m.ordre ===
+          'Renommer Télécharger Voir les démos qui l’utilisent | Catégorie[●Logo ○Image] | Supprimer',
+        `lot F : menu d’un fichier, actions, choix, supprimer (${m.ordre})`,
       );
+      ok(m.forme, `lot F : un seul bloc de choix, fond, ronds et graisse${m.forme ? '' : ` (${m.detail})`}`);
     }
     ok(
       sp((await menu.getByRole('menuitem').allTextContents()).join(' | ')) ===
         'Renommer | Télécharger | Voir les démos qui l’utilisent | Supprimer',
-      'menu : Renommer, Catégorie, Télécharger, Voir les démos qui l’utilisent, Supprimer',
+      'menu : Renommer, Télécharger, Voir les démos qui l’utilisent, Supprimer',
     );
     await shot(page, 'media-menu');
     await menu.getByRole('menuitemradio', { name: 'Image' }).click();

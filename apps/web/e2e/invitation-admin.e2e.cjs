@@ -7,6 +7,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const { install, seed } = require('./fake-supabase.cjs');
+const { menuMixte } = require('./_menu-mixte.cjs');
 const { jour } = require('./_dates.cjs');
 
 const APP = process.env.APP_URL || 'http://localhost:5173';
@@ -275,13 +276,19 @@ const rows = (p) =>
       JSON.stringify(items.map((x) => x.trim())) ===
         JSON.stringify([
           'Renvoyer l’invitation',
+          // Lot F : « Copier le lien » remonte avec les actions
+          'Copier le lien d’invitation',
           'Admin',
           'Éditeur',
           'Lecteur',
-          'Copier le lien d’invitation',
           'Retirer l’invitation…',
         ]),
       `menu ⋯ dans l’ordre de la spec (${items.map((x) => x.trim()).join(' | ')})`,
+    );
+    const m = await menuMixte(p);
+    ok(
+      (m.ordre.match(/\|/g) ?? []).length === 2 && / \| Rôle\[[^\]]+\] \| /.test(m.ordre) && m.forme,
+      `lot F : le rôle dans un seul bloc, entre deux filets (${m.ordre})`,
     );
     await p.keyboard.press('Escape');
     const nina = p.locator('tr[data-invite]', { hasText: 'nina@acme.example' });

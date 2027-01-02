@@ -1,7 +1,7 @@
 import { initials } from '../../lib/initials';
 import { AvatarPhoto } from '../../components/AvatarPhoto';
 import { useConfirm } from '../../components/ConfirmDialog';
-import { Check, Crown, LogOut, Search, UserPlus, UserMinus } from 'lucide-react';
+import { Crown, LogOut, Search, UserPlus, UserMinus } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -297,19 +297,7 @@ export function Members() {
                   const label = m.full_name || m.email;
                   const items: Array<MenuItem | 'separator'> = editable
                     ? [
-                        // Admin, Éditeur, Lecteur ; le rôle Propriétaire ne se donne pas ici (transfert de propriété à part)
-                        ...[...roles]
-                          .reverse()
-                          .filter((r) => r !== 'owner')
-                          .map((r) => ({
-                            label: t(`roles.${r}`),
-                            group: t('members.changeRole'),
-                            icon: m.role === r ? <Check /> : <span />,
-                            current: m.role === r,
-                            radio: true,
-                            onSelect: () => (m.role === r ? undefined : setRoleOf(m, r as WorkspaceRole)),
-                          })),
-                        'separator' as const,
+                        // Lot F : les actions, le bloc de choix, puis l'action qui retire
                         // AD-09 : le propriétaire seul la voit ; éditeur ou lecteur, inactive avec la marche à suivre
                         ...(myRole === 'owner' && m.role !== 'owner'
                           ? [
@@ -320,8 +308,21 @@ export function Members() {
                                 hint: m.role !== 'admin' ? t('members.transferHint') : undefined,
                                 onSelect: () => setHeir({ user_id: m.user_id, name: label }),
                               },
+                              'separator' as const,
                             ]
                           : []),
+                        // Admin, Éditeur, Lecteur ; le rôle Propriétaire ne se donne pas ici (transfert de propriété à part)
+                        ...[...roles]
+                          .reverse()
+                          .filter((r) => r !== 'owner')
+                          .map((r) => ({
+                            label: t(`roles.${r}`),
+                            group: t('members.changeRole'),
+                            current: m.role === r,
+                            radio: true,
+                            onSelect: () => (m.role === r ? undefined : setRoleOf(m, r as WorkspaceRole)),
+                          })),
+                        'separator' as const,
                         {
                           label: t('members.removeFromWs'),
                           icon: <UserMinus />,

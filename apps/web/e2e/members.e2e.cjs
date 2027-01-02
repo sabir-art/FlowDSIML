@@ -1,6 +1,7 @@
 /** Test e2e Paramètres › Membres (PRM-01, faux Supabase). */
 const { chromium } = require('playwright');
 const { install } = require('./fake-supabase.cjs');
+const { menuMixte } = require('./_menu-mixte.cjs');
 const { seedMaquette } = require('./maquette-data.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const SHOTS = process.env.SHOTS_DIR;
@@ -125,6 +126,14 @@ const SHOTS = process.env.SHOTS_DIR;
       (await page.locator('[role="menuitemradio"][aria-checked="true"]').count()) === 1,
     'menu « ⋯ » : Admin, Éditeur, Lecteur en choix exclusifs, rôle courant coché',
   );
+  {
+    const m = await menuMixte(page);
+    ok(
+      m.ordre === 'Transférer la propriété | Rôle[○Admin ○Éditeur ●Lecteur] | Retirer de l’espace',
+      `lot F : menu d’un membre, actions, choix, retirer (${m.ordre})`,
+    );
+    ok(m.forme, `lot F : un seul bloc de choix, fond, ronds et graisse${m.forme ? '' : ` (${m.detail})`}`);
+  }
   // Nina est Lecteur : on la passe Admin (un vrai changement), le toast le confirme
   ok(
     (await page.getByRole('menuitemradio', { name: 'Lecteur' }).getAttribute('aria-checked')) === 'true',
@@ -155,6 +164,13 @@ const SHOTS = process.env.SHOTS_DIR;
           'true' &&
         (await page.locator('[role="menuitemradio"][aria-checked="true"]').count()) === 1,
       'invitation en attente, menu « ⋯ » : Admin, Éditeur, Lecteur, rôle courant coché, pas de Propriétaire',
+    );
+    const m = await menuMixte(page);
+    ok(
+      m.ordre.replace('●', '○') ===
+        'Renvoyer l’invitation Copier le lien d’invitation | Rôle[○Admin ○Éditeur ○Lecteur] | Retirer l’invitation…' &&
+        m.forme,
+      `lot F : menu d’une invitation, actions, bloc de choix, retirer (${m.ordre})`,
     );
     await page.getByRole('menuitemradio', { name: label[to] }).click();
     const toast = page.locator('[role="status"]', {

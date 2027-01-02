@@ -7,22 +7,13 @@
 import { useId, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import {
-  Download,
-  FileType,
-  Image as ImageIcon,
-  Pencil,
-  Presentation,
-  Search,
-  Stamp,
-  Trash2,
-} from 'lucide-react';
+import { Download, FileType, Image as ImageIcon, Pencil, Presentation, Search, Trash2 } from 'lucide-react';
 import { Button, EmptyState, Modal } from '@flowdsiml/ui';
 import { LoadError } from '../../components/Skeleton';
 import { foldText } from '@flowdsiml/core';
 import { AppPage } from '../../components/AppPage';
 import { FileDropzone } from '../../components/FileDropzone';
-import { Menu, endCheck } from '../../components/Menu';
+import { Menu } from '../../components/Menu';
 import { useToast } from '../../components/Toast';
 import { useConfirm } from '../../components/ConfirmDialog';
 import { QuotaDialog } from '../../components/QuotaDialog';
@@ -248,25 +239,26 @@ export function MediaPage() {
                       <Menu
                         label={t('media.actionsFor', { name: f.name })}
                         items={[
+                          // Lot F : les actions, le bloc de choix, puis l'action qui supprime
                           { label: t('media.rename'), icon: <Pencil />, onSelect: () => setRenaming(f) },
-                          ...(f.kind === 'font'
-                            ? []
-                            : (['logo', 'image'] as const).map((k) => ({
-                                label: t(`media.kind.${k}`),
-                                // CHOIX-01 : l'icône de la catégorie en tête, coche à droite de la catégorie actuelle
-                                icon: k === 'logo' ? <Stamp /> : <ImageIcon />,
-                                end: endCheck(f.kind === k),
-                                group: t('media.category'),
-                                radio: true,
-                                current: f.kind === k,
-                                onSelect: () => void setKind(f, k),
-                              }))),
                           { label: t('media.download'), icon: <Download />, onSelect: () => download(f) },
                           {
                             label: t('media.seeDemos'),
                             icon: <Presentation />,
                             onSelect: () => void showDemos(f),
                           },
+                          ...(f.kind === 'font'
+                            ? []
+                            : [
+                                'separator' as const,
+                                ...(['logo', 'image'] as const).map((k) => ({
+                                  label: t(`media.kind.${k}`),
+                                  group: t('media.category'),
+                                  radio: true,
+                                  current: f.kind === k,
+                                  onSelect: () => void setKind(f, k),
+                                })),
+                              ]),
                           'separator' as const,
                           {
                             label: t('media.delete'),

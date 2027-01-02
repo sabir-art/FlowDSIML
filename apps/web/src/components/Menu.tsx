@@ -102,7 +102,11 @@ export interface MenuItem {
    * (aria-disabled) et l'explication est affichée sous le libellé, reliée par aria-describedby.
    */
   hint?: string;
-  /** L41 : groupe nommé (ex. « Équipe TutoClick ») : intitulé au-dessus de l'élément, role="group". */
+  /**
+   * L41 : groupe nommé (ex. « Équipe TutoClick ») : les éléments consécutifs du même nom forment un seul bloc
+   * role="group", sous leur intitulé. Lot F : avec `radio`, c'est un bloc de choix (fond, ronds) ; l'icône et la
+   * coche de l'élément ne s'affichent pas. Ordre d'un menu mixte : actions, séparateur, choix, séparateur, retirer.
+   */
   group?: string;
   /** Choix exclusif d'un groupe (rôle d'un membre) : `menuitemradio`, coché quand `current`. */
   radio?: boolean;
@@ -116,6 +120,18 @@ export interface MenuItem {
  */
 export const endCheck = (on: boolean) =>
   on ? <Check size={16} aria-hidden="true" className="menu-check" /> : undefined;
+
+/** Lignes seules et groupes : des éléments consécutifs du même `group` forment un bloc ; de choix s'ils sont `radio`. */
+function blocks(items: Array<MenuItem | MenuRadioGroup | 'separator'>) {
+  const out: Array<{ from: number; to: number; group?: string; choices: boolean }> = [];
+  items.forEach((it, i) => {
+    const own = typeof it !== 'string' && !('radios' in it) ? it : null;
+    const last = out[out.length - 1];
+    if (own?.group !== undefined && last?.group === own.group) last.to = i + 1;
+    else out.push({ from: i, to: i + 1, group: own?.group, choices: !!own?.group && !!own.radio });
+  });
+  return out;
+}
 
 /** Au-delà de ce nombre d'éléments, le menu s'affiche en feuille du bas sous 480 px (§15.7). */
 const SHEET_MIN_ITEMS = 7;
@@ -273,6 +289,80 @@ export function Menu({
     }
   }
 
+  /** Une ligne du menu. `choice` : dans un bloc de choix, un rond tient lieu d'icône et de coche. */
+  const line = (it: MenuItem | MenuRadioGroup | 'separator', i: number, choice = false) => {
+    if (it === 'separator') return <div key={`s${i}`} className="menu-sep" role="separator" />;
+    if ('radios' in it)
+      return (
+        <div key={`r${i}`} role="group" aria-label={it.radios.label} className="menu-radios">
+          <span className="menu-radios__label" aria-hidden="true">
+            {it.radios.label}
+          </span>
+          <span className="segmented">
+            {it.radios.options.map((o) => (
+              <button
+                key={o.value}
+                type="button"
+                role="menuitemradio"
+                aria-checked={it.radios.value === o.value}
+                aria-label={o.label}
+                title={o.label}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  it.radios.onChange(o.value);
+                }}
+              >
+                {o.icon}
+              </button>
+            ))}
+          </span>
+        </div>
+      );
+    return (
+      <button
+        key={it.label}
+        type="button"
+        role={it.radio ? 'menuitemradio' : it.checkbox ? 'menuitemcheckbox' : 'menuitem'}
+        aria-checked={it.radio || it.checkbox ? !!it.current : undefined}
+        className={`menu-item${it.danger ? ' menu-item--danger' : ''}${choice && it.current ? ' is-chosen' : ''}${it.className ? ` ${it.className}` : ''}`}
+        aria-label={it.ariaLabel}
+        /* APG : une entrée indisponible reste atteignable aux flèches, annoncée désactivée */
+        aria-disabled={it.disabled ? 'true' : undefined}
+        aria-describedby={it.disabled && it.hint ? `${id}-h${i}` : undefined}
+        aria-current={it.current && !it.radio && !it.checkbox ? 'true' : undefined}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (it.disabled) return;
+          close(true);
+          it.onSelect();
+        }}
+      >
+        {choice ? (
+          <span className="menu-radio" aria-hidden="true" />
+        ) : (
+          it.icon && (
+            <span className="menu-item__icon" aria-hidden="true">
+              {it.icon}
+            </span>
+          )
+        )}
+        {/* r114 : une entrée grisée dit pourquoi, sous son libellé (12 px atténué) */}
+        {it.disabled && it.hint ? (
+          <span className="menu-item__txt">
+            {it.label}
+            {/* Hors du nom de l'entrée ; lue comme description (aria-describedby) */}
+            <span id={`${id}-h${i}`} className="menu-item__hint" aria-hidden="true">
+              {it.hint}
+            </span>
+          </span>
+        ) : (
+          it.label
+        )}
+        {it.end && <span className="menu-item__end">{it.end}</span>}
+      </button>
+    );
+  };
+
   return (
     <div className="menu" ref={root}>
       <button
@@ -338,107 +428,23 @@ export function Menu({
                 {search.empty}
               </p>
             )}
-            {shown.map((it, i) =>
-              it === 'separator' ? (
-                <div key={`s${i}`} className="menu-sep" role="separator" />
-              ) : 'radios' in it ? (
-                <div key={`r${i}`} role="group" aria-label={it.radios.label} className="menu-radios">
-                  <span className="menu-radios__label" aria-hidden="true">
-                    {it.radios.label}
-                  </span>
-                  <span className="segmented">
-                    {it.radios.options.map((o) => (
-                      <button
-                        key={o.value}
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={it.radios.value === o.value}
-                        aria-label={o.label}
-                        title={o.label}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          it.radios.onChange(o.value);
-                        }}
-                      >
-                        {o.icon}
-                      </button>
-                    ))}
-                  </span>
-                </div>
+            {blocks(shown).map((b) =>
+              b.group === undefined ? (
+                line(shown[b.from]!, b.from)
               ) : (
-                (() => {
-                  const item = (
-                    <button
-                      key={it.label}
-                      type="button"
-                      role={it.radio ? 'menuitemradio' : it.checkbox ? 'menuitemcheckbox' : 'menuitem'}
-                      aria-checked={it.radio || it.checkbox ? !!it.current : undefined}
-                      className={`menu-item${it.danger ? ' menu-item--danger' : ''}${it.className ? ` ${it.className}` : ''}`}
-                      aria-label={it.ariaLabel}
-                      /* APG : une entrée indisponible reste atteignable aux flèches, annoncée désactivée */
-                      aria-disabled={it.disabled ? 'true' : undefined}
-                      aria-describedby={it.disabled && it.hint ? `${id}-h${i}` : undefined}
-                      aria-current={it.current && !it.radio && !it.checkbox ? 'true' : undefined}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (it.disabled) return;
-                        close(true);
-                        it.onSelect();
-                      }}
-                    >
-                      {it.icon && (
-                        <span className="menu-item__icon" aria-hidden="true">
-                          {it.icon}
-                        </span>
-                      )}
-                      {/* r114 : une entrée grisée dit pourquoi, sous son libellé (12 px atténué) */}
-                      {it.disabled && it.hint ? (
-                        <span className="menu-item__txt">
-                          {it.label}
-                          {/* Hors du nom de l'entrée ; lue comme description (aria-describedby) */}
-                          <span id={`${id}-h${i}`} className="menu-item__hint" aria-hidden="true">
-                            {it.hint}
-                          </span>
-                        </span>
-                      ) : (
-                        it.label
-                      )}
-                      {it.end && <span className="menu-item__end">{it.end}</span>}
-                    </button>
-                  );
-                  return it.group ? (
-                    <div
-                      key={it.label}
-                      role="group"
-                      aria-labelledby={`${id}-g${(() => {
-                        let j = i;
-                        while (j > 0) {
-                          const p = shown[j - 1];
-                          if (!p || typeof p === 'string' || 'radios' in p || p.group !== it.group) break;
-                          j--;
-                        }
-                        return j;
-                      })()}`}
-                      className="menu-group"
-                    >
-                      {/* Intitulé (12 px, majuscules) une seule fois pour des éléments consécutifs du même
-                          groupe ; non focalisable, les flèches le sautent */}
-                      {(() => {
-                        const prev = shown[i - 1];
-                        return (
-                          !prev || typeof prev === 'string' || 'radios' in prev || prev.group !== it.group
-                        );
-                      })() && (
-                        <div className="menu-group__label" id={`${id}-g${i}`} role="presentation">
-                          {it.group}
-                        </div>
-                      )}
-                      {item}
-                    </div>
-                  ) : (
-                    item
-                  );
-                })()
+                // Un groupe = un seul bloc ; lot F : de choix, il a son fond et ses ronds (.menu-choices)
+                <div
+                  key={`g${b.from}`}
+                  role="group"
+                  aria-labelledby={`${id}-g${b.from}`}
+                  className={b.choices ? 'menu-choices' : 'menu-group'}
+                >
+                  {/* Intitulé non focalisable, les flèches le sautent */}
+                  <div className="menu-group__label" id={`${id}-g${b.from}`} role="presentation">
+                    {b.group}
+                  </div>
+                  {shown.slice(b.from, b.to).map((it, k) => line(it, b.from + k, b.choices))}
+                </div>
               ),
             )}
           </div>,
