@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="fr" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<title>Lot F : menus mixtes (F1) et fond de la rubrique ouverte (F2), maquette</title>
+<link rel="stylesheet" href="../../../../packages/ui/src/tokens.css" />
+<style>
+  /* Maquette du lot F. Données fictives. Règles marquées « À COPIER ». */
+  @font-face { font-family: 'Plus Jakarta Sans'; src: url('../../store/src/plus-jakarta-sans-fr-wght.woff2') format('woff2'); font-weight: 200 800; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #d9dee6; font: 400 14px/1.45 var(--fd-font-sans); color: var(--fd-color-text); }
+  [data-theme=dark] body { background: #2a2f38; }
+  .doc { padding: 24px; display: grid; gap: 36px; }
+  .cap { font: 600 13px/1.3 var(--fd-font-sans); color: #1d2433; margin: 0 0 10px; } .cap span { font-weight: 400; color: #5b6475; }
+  [data-theme=dark] .cap { color: #e6e9ee; } [data-theme=dark] .cap span { color: #a9b0bc; }
+  .lbl { font: 600 11px/1.3 system-ui; color: #0b6bcb; margin: 0 0 6px; }
+  .row { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+  svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ===== Menu (copie de styles/app/menus.css) ===== */
+  .menu-list { width: 264px; padding: 4px; border-radius: var(--fd-radius-overlay, 12px); background: var(--fd-color-surface-raised, var(--fd-color-surface)); box-shadow: var(--fd-shadow-lg, 0 12px 32px rgba(16,24,40,.16)); border: 1px solid var(--fd-color-border); display: flex; flex-direction: column; }
+  .menu-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 36px; padding: 0 12px; border: 0; border-radius: var(--fd-radius-control-sm, 6px); background: none; color: var(--fd-color-text); font: inherit; font-size: 14px; text-align: left; }
+  .menu-item__icon { display: inline-flex; color: var(--fd-color-text-muted); width: 16px; }
+  .menu-item--danger, .menu-item--danger .menu-item__icon { color: var(--fd-color-danger); }
+  .menu-sep { height: 1px; margin: 4px 0; background: var(--fd-color-border); }
+  .menu-group__label { padding: 8px 12px 4px; color: var(--fd-color-text-muted); font-size: 12px; font-weight: 600; line-height: 16px; letter-spacing: .04em; text-transform: uppercase; }
+  .is-hover { background: var(--fd-color-surface-hover); }
+
+  /* --- À COPIER (F1) : groupe de choix dans un menu mixte --- */
+  .menu-choices { margin: 0; padding: 2px 0 4px; border-radius: var(--fd-radius-control, 8px); background: var(--fd-color-surface-sunken); }
+  .menu-choices .menu-group__label { padding: 8px 12px 4px; color: var(--fd-color-text); font-weight: 700; letter-spacing: 0; text-transform: none; font-size: 12.5px; }
+  .menu-choices .menu-item { min-height: 34px; }
+  .menu-radio { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--fd-color-border-field); display: grid; place-items: center; flex: none; }
+  .menu-item[aria-checked=true] .menu-radio { border-color: var(--fd-color-primary); }
+  .menu-item[aria-checked=true] .menu-radio::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--fd-color-primary); }
+  .menu-item[aria-checked=true] { font-weight: 600; }
+
+  /* ===== Réglages de la démo (F2) ===== */
+  .panel { width: 320px; background: var(--fd-color-insp-bg, var(--fd-color-surface)); border: 1px solid var(--fd-color-border); border-radius: 6px; overflow: hidden; font-size: 13px; }
+  .fold { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-top: 1px solid var(--fd-color-border); }
+  .fold b { font-weight: 600; } .fold .sum { color: var(--fd-color-text-muted); font-size: 12.5px; } .fold .ch { margin-left: auto; color: var(--fd-color-text-muted); }
+  .open { padding: 0 16px 16px; }
+  .open > .fold { padding: 0; border: 0; }
+  .f-body { display: grid; gap: 10px; }
+  .f-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--fd-color-text-muted); }
+  .sw { width: 36px; height: 20px; border-radius: 999px; background: var(--fd-color-primary); position: relative; flex: none; } .sw::after { content: ''; position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+  .fl { font-size: 12.5px; color: var(--fd-color-text-muted); margin-bottom: -4px; }
+  /* Champs inchangés (relevés dans l'app) : fond rempli, pas de bordure */
+  .fill { height: 36px; display: flex; align-items: center; padding: 0 10px; border-radius: 8px; background: #eef2f6; color: var(--fd-color-text); }
+  [data-theme=dark] .fill { background: #222831; }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 8px; background: #eef2f6; }
+  [data-theme=dark] .seg { background: #222831; }
+  .seg b { height: 28px; display: grid; place-items: center; border-radius: 6px; font-weight: 500; color: var(--fd-color-text-muted); }
+  .seg b.on { background: #fff; color: var(--fd-color-text); font-weight: 600; box-shadow: 0 1px 2px rgba(16,24,40,.12); }
+  [data-theme=dark] .seg b.on { background: #3a424d; }
+  .pair { display: flex; gap: 6px; } .pair .fill { flex: 1; }
+  .btn { height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--fd-color-border-strong); background: var(--fd-color-surface); font: 600 13px var(--fd-font-sans); color: var(--fd-color-text); }
+  /* Avant : le jeton actuel */
+  .open.before { background: #f1f4f8; } [data-theme=dark] .open.before { background: #0f1216; }
+  /* --- À COPIER (F2) : nouvelles valeurs du jeton --fd-color-section-open (packages/ui) --- */
+  .open.after { background: #fafbfc; } [data-theme=dark] .open.after { background: #121519; }
+</style>
+</head>
+<body>
+<svg style="display:none">
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></symbol>
+  <symbol id="i-userminus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11h-6"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevr" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+</svg>
+<div class="doc">
+  <section id="f1">
+    <p class="cap">F1 · Menus « ⋯ » mixtes <span>: les actions en haut, le groupe de choix dans un bloc à part (intitulé net, ronds de choix alignés, fond du groupe), l’action qui retire seule en bas. Même ordre et même forme partout.</span></p>
+    <div class="row">
+      <div>
+        <p class="lbl">Invitation · avant</p>
+        <div class="menu-list">
+          <button class="menu-item"><span class="menu-item__icon"><svg><use href="#i-mail"/></svg></span>Renvoyer l’invitation</button>
+          <div class="menu-group__label">Rôle</div>
+          <button class="menu-item"><span class="menu-item__icon"></span>Admin</button>
+          <button class="menu-item"><span class="menu-item__icon"><svg><use href="#i-check"/></svg></span>Éditeur</button>
+          <button class="menu-item"><span class="menu-item__icon"></span>Lecteur</button>
+          <button class="menu-item"><span class="menu-item__icon"><svg><use href="#i-copy"/></svg></span>Copier le lien d’invitation</button>
+          <div class="menu-sep"></div>
+          <button class="menu-item menu-item--danger"><span class="menu-item__icon"><svg><use href="#i-trash"/></svg></span>Retirer l’invitation…</button>
+        </div>
+      </div>
+      <div>
+        <p class="lbl">Invitation · après</p>
+        <div class="menu-list" role="menu">
+          <button class="menu-item is-hover" role="menuitem"><span class="menu-item__icon"><svg><use href="#i-mail"/></svg></span>Renvoyer l’invitation</button>
+          <button class="menu-item" role="menuitem"><span class="menu-item__icon"><svg><use href="#i-copy"/></svg></span>Copier le lien d’invitation</button>
+          <div class="menu-sep" role="separator"></div>
+          <div class="menu-choices" role="group" aria-labelledby="g1">
+            <div class="menu-group__label" id="g1">Rôle</div>
+            <button class="menu-item" role="menuitemradio" aria-checked="false"><span class="menu-radio"></span>Admin</button>
+            <button class="menu-item" role="menuitemradio" aria-checked="true"><span class="menu-radio"></span>Éditeur</button>
+            <button class="menu-item" role="menuitemradio" aria-checked="false"><span class="menu-radio"></span>Lecteur</button>
+          </div>
+          <div class="menu-sep" role="separator"></div>
+          <button class="menu-item menu-item--danger" role="menuitem"><span class="menu-item__icon"><svg><use href="#i-trash"/></svg></span>Retirer l’invitation…</button>
+        </div>
+      </div>
+      <div>
+        <p class="lbl">Membre actif · après</p>
+        <div class="menu-list" role="menu">
+          <button class="menu-item" role="menuitem"><span class="menu-item__icon"><svg><use href="#i-crown"/></svg></span>Transférer la propriété</button>
+          <div class="menu-sep" role="separator"></div>
+          <div class="menu-choices" role="group" aria-labelledby="g2">
+            <div class="menu-group__label" id="g2">Rôle</div>
+            <button class="menu-item" role="menuitemradio" aria-checked="true"><span class="menu-radio"></span>Admin</button>
+            <button class="menu-item" role="menuitemradio" aria-checked="false"><span class="menu-radio"></span>Éditeur</button>
+            <button class="menu-item" role="menuitemradio" aria-checked="false"><span class="menu-radio"></span>Lecteur</button>
+          </div>
+          <div class="menu-sep" role="separator"></div>
+          <button class="menu-item menu-item--danger" role="menuitem"><span class="menu-item__icon"><svg><use href="#i-userminus"/></svg></span>Retirer de l’espace</button>
+        </div>
+      </div>
+      <div>
+        <p class="lbl">Fichier de la médiathèque · après</p>
+        <div class="menu-list" role="menu">
+          <button class="menu-item" role="menuitem"><span class="menu-item__icon"><svg><use href="#i-pencil"/></svg></span>Renommer</button>
+          <button class="menu-item" role="menuitem"><span class="menu-item__icon"><svg><use href="#i-down"/></svg></span>Télécharger</button>
+          <button class="menu-item" role="menuitem"><span class="menu-item__icon"><svg><use href="#i-copy"/></svg></span>Voir les démos qui l’utilisent</button>
+          <div class="menu-sep" role="separator"></div>
+          <div class="menu-choices" role="group" aria-labelledby="g3">
+            <div class="menu-group__label" id="g3">Catégorie</div>
+            <button class="menu-item" role="menuitemradio" aria-checked="true"><span class="menu-radio"></span>Logo</button>
+            <button class="menu-item" role="menuitemradio" aria-checked="false"><span class="menu-radio"></span>Image</button>
+            <button class="menu-item" role="menuitemradio" aria-checked="false"><span class="menu-radio"></span>Police</button>
+          </div>
+          <div class="menu-sep" role="separator"></div>
+          <button class="menu-item menu-item--danger" role="menuitem"><span class="menu-item__icon"><svg><use href="#i-trash"/></svg></span>Supprimer</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="f2">
+    <p class="cap">F2 · Réglages de la démo, rubrique « Checklist » ouverte <span>: avant (le fond a presque la couleur des champs), après (fond à peine différent du panneau). Les champs ne changent pas.</span></p>
+    <div class="row">
+      <div><p class="lbl">Avant · --fd-color-section-open #f1f4f8 / #0f1216</p>
+        <div class="panel">
+          <div class="fold"><b>Chapitres</b><span class="sum">aucun</span><span class="ch"><svg><use href="#i-chevr"/></svg></span></div>
+          <div class="open before" style="border-top:1px solid var(--fd-color-border)"><div class="fold"><b>Checklist</b><span class="ch"><svg><use href="#i-chev"/></svg></span></div>
+            <div class="f-body"><div class="f-row">Afficher la checklist dans le player<span class="sw"></span></div>
+              <span class="fl">Titre</span><span class="fill">Votre progression</span>
+              <span class="fl">Position</span><div class="seg"><b>Gauche</b><b class="on">Droite</b><b>Repliée</b></div>
+              <span class="fl">Variable</span><div class="pair"><span class="fill">company</span><button class="btn">Ajouter</button></div></div></div>
+          <div class="fold"><b>Collaboration</b><span class="sum">curseurs affichés</span><span class="ch"><svg><use href="#i-chevr"/></svg></span></div>
+        </div></div>
+      <div><p class="lbl">Après · --fd-color-section-open #fafbfc / #121519</p>
+        <div class="panel">
+          <div class="fold"><b>Chapitres</b><span class="sum">aucun</span><span class="ch"><svg><use href="#i-chevr"/></svg></span></div>
+          <div class="open after" style="border-top:1px solid var(--fd-color-border)"><div class="fold"><b>Checklist</b><span class="ch"><svg><use href="#i-chev"/></svg></span></div>
+            <div class="f-body"><div class="f-row">Afficher la checklist dans le player<span class="sw"></span></div>
+              <span class="fl">Titre</span><span class="fill">Votre progression</span>
+              <span class="fl">Position</span><div class="seg"><b>Gauche</b><b class="on">Droite</b><b>Repliée</b></div>
+              <span class="fl">Variable</span><div class="pair"><span class="fill">company</span><button class="btn">Ajouter</button></div></div></div>
+          <div class="fold"><b>Collaboration</b><span class="sum">curseurs affichés</span><span class="ch"><svg><use href="#i-chevr"/></svg></span></div>
+        </div></div>
+    </div>
+  </section>
+</div>
+</body>
+</html>
