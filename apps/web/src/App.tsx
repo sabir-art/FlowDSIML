@@ -139,12 +139,14 @@ const EditorNarrowPage = lazy(() => narrowChunk().then((m) => ({ default: m.Edit
 
 /** Écran étroit à l'ouverture : page légère ; dès qu'il a été large, l'éditeur complet (qui gère l'étroit). */
 function EditorRoute() {
+  // Une démo = un éditeur neuf : sans la clé, l'étape ouverte passerait d'une démo à l'autre
+  const { demoId } = useParams();
   const narrow = useNarrow(1024);
   const [everWide, setEverWide] = useState(!narrow);
   useEffect(() => {
     if (!narrow) setEverWide(true);
   }, [narrow]);
-  return everWide ? <EditorPage /> : <EditorNarrowPage />;
+  return everWide ? <EditorPage key={demoId} /> : <EditorNarrowPage key={demoId} />;
 }
 const QuizEditorPage = lazyRest(() =>
   import('./pages/editor/quiz/QuizEditorPage').then((m) => ({ default: m.QuizEditorPage })),

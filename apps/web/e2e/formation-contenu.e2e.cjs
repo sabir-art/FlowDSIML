@@ -1,7 +1,7 @@
 /**
  * Test e2e L38 paquet 3 (revue « parcours de formation », n° 5, 8 et 9). Données fictives.
  *  - n° 8 : après « Importer des images », l'éditeur s'ouvre sur l'étape 1, outil Hotspot actif, avec
- *    une aide ; une fois la bulle écrite, « Étape suivante sans bulle » ; « Ajouter un hotspot » dans
+ *    une aide ; une fois la bulle écrite, « Étape suivante sans bulle » ; « Ajouter une bulle » dans
  *    le panneau Étape.
  *  - n° 9 : la bulle est posée sans titre (« Cliquez ici » en placeholder) ; l'étape reprend le titre
  *    de la bulle.
@@ -52,8 +52,8 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   ok(await placing(), 'n° 8 : mode « placer un point » actif à l’ouverture');
   const guide = page.locator('.guide-bar');
   ok(
-    (await guide.textContent()).includes('Cliquez sur l’écran à l’endroit où l’apprenant doit cliquer'),
-    'n° 8 : aide « Cliquez sur l’écran… »',
+    (await guide.textContent()).includes('Cliquez sur la capture, à l’endroit où le visiteur doit cliquer'),
+    'n° 8 : aide « Cliquez sur la capture… »',
   );
   const frame = await page.locator('.stage .canvas-frame').boundingBox();
   await page.mouse.click(frame.x + frame.width * 0.5, frame.y + frame.height * 0.4);
@@ -102,8 +102,8 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   await page.locator('.rail-list .step').nth(2).click();
   await page.waitForTimeout(300);
   ok(
-    (await placing()) && (await guide.textContent()).includes('Cliquez sur l’écran'),
-    'étape sans bulle choisie dans la colonne : « Cliquez sur l’écran… », mode « placer un point » actif',
+    (await placing()) && (await guide.textContent()).includes('Cliquez sur la capture'),
+    'étape sans bulle choisie dans la colonne : « Cliquez sur la capture… », mode « placer un point » actif',
   );
   await page.locator('.rail-list .step').nth(0).click();
   await page.waitForTimeout(300);
@@ -111,9 +111,9 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   await page.locator('.rail-list .step').nth(1).click();
   await page.waitForTimeout(300);
   await page.keyboard.press('Escape');
-  const add = page.getByRole('button', { name: 'Ajouter un hotspot' }).first();
+  const add = guide.getByRole('button', { name: 'Ajouter une bulle' });
   await add.click();
-  ok(await placing(), 'n° 8 : « Ajouter un hotspot » active le mode « placer un point »');
+  ok(await placing(), 'n° 8 : « Ajouter une bulle » de l’aide active le mode « placer un point »');
   const axe = await new AxeBuilder({ page })
     .include('.guide-bar')
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -134,11 +134,11 @@ const APP = process.env.APP_URL || 'http://localhost:5173';
   ok(
     items.some((x) => x.startsWith('Le titre de la démo est celui par défaut')) &&
       // Lot C (25/12) : le nom du fichier sert de titre, « sans titre » n'est plus reproché
-      items.includes('Étape 2\u00a0: aucun hotspot.') &&
-      items.includes('Étape 3\u00a0: aucun hotspot.') &&
+      items.includes('Étape 2\u00a0: aucune bulle.') &&
+      items.includes('Étape 3\u00a0: aucune bulle.') &&
       items.length === 3 &&
       !items.some((x) => x.startsWith('Étape 1')),
-    `n° 5 : « À compléter » liste le titre de la démo et les étapes sans hotspot (${items.join(' | ')})`,
+    `n° 5 : « À compléter » liste le titre de la démo et les étapes sans bulle (${items.join(' | ')})`,
   );
   const axe2 = await new AxeBuilder({ page })
     .include('dialog.gdpr-dialog')

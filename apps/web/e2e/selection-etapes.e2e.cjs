@@ -406,6 +406,28 @@ const errors = [];
   await sont('', 'Échap depuis la barre : sélection vide');
   ok((await focus()) !== null, 'le focus revient dans la liste');
 
+  // ===== D'une démo à l'autre par l'adresse : la première étape, ou celle que l'adresse demande =====
+  const AUTRE = '0b5c1f0e-0000-4000-8000-000000000002';
+  for (const n of [1, 2, 3])
+    T.steps.push({ ...base, id: `b${n}`, demo_id: AUTRE, position: n - 1, title: `Page ${n}`, options: {} });
+  const enTete = () => p.locator('.stage-head .t-caption').first().innerText().then(plat);
+  await p.locator('.rail-list .step').nth(1).click();
+  await jusqua(async () => (await enTete()).startsWith('Étape 2 '));
+  const deA = await enTete();
+  await p.goto(`${APP}/#/demos/${AUTRE}/edit`);
+  await p.locator('.rail-list .step', { hasText: 'Page 1' }).waitFor();
+  await jusqua(async () => (await enTete()).includes('Page'));
+  ok(
+    deA.startsWith('Étape 2 ') && (await enTete()) === 'Étape 1 · Page 1',
+    `démo A, étape 2, puis démo B par l’adresse : sa première étape (${deA} → ${await enTete()})`,
+  );
+  await p.goto(`${APP}/#/demos/${DEMO}/edit`);
+  await p.locator('.rail-list .step', { hasText: 'Écran 1' }).waitFor();
+  await p.goto(`${APP}/#/demos/${AUTRE}/edit?step=b3`);
+  await p.locator('.rail-list .step', { hasText: 'Page 1' }).waitFor();
+  await jusqua(async () => (await enTete()).includes('Page 3'));
+  ok((await enTete()) === 'Étape 3 · Page 3', `étape demandée par l’adresse : ouverte (${await enTete()})`);
+
   ok(!errors.length, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();
 })().catch((e) => {
