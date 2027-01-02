@@ -108,7 +108,7 @@ champs trop proches du fond (1,05). On garde donc le nom du jeton, et toutes ses
 | Thème | Avant | **Après** | Rubrique / panneau | Champ / rubrique | Bord d'un champ / rubrique |
 | --- | --- | --- | --- | --- | --- |
 | Clair | `#F1F4F8` | **`#FAFBFC`** | 1,04 (à peine différent du blanc) | 1,02 → **1,09** (le même écart qu'un champ sur le panneau blanc, 1,13) | 2,96 |
-| Sombre | `#0F1216` | **`#121519`** (validé par le propriétaire le 02/01) | 1,04 (à peine différent du fond sombre) | 1,27 → **1,23** (plus qu'un champ sur le panneau, 1,19) | 3,28 |
+| Sombre | `#0F1216` | **`#121519`** | 1,04 (à peine différent du fond sombre) | 1,27 → **1,23** (plus qu'un champ sur le panneau, 1,19) | 3,28 |
 
 - En sombre, la rubrique reste **un ton sous** le panneau, comme aujourd'hui, mais beaucoup moins (de 1,07 à
   1,04). Un ton au-dessus aurait rapproché les champs du fond.
