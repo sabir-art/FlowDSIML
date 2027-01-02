@@ -299,6 +299,12 @@ const fr = {
   livePreparing: 'Préparation',
   liveSending: 'Envoi des pages',
   liveSent: 'Envoi terminé',
+  // Lot E (docs/ux/specs/ext-lot-e §4.4)
+  sent: 'Envoyé',
+  gaugeLabel: 'Envoi de la démo',
+  loading: 'Chargement de la capture',
+  pickSpaceBar: 'Choisissez un autre espace pour cette démo.',
+  pickSpaceSee: 'Voir',
   nothing: 'Aucune page à vérifier.',
   noPageLeft: 'Il ne reste aucune page à envoyer.',
   cancel: 'Annuler',

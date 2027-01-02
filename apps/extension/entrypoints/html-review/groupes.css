@@ -97,7 +97,8 @@
   display: block;
   height: 14px;
   border-radius: 6px;
-  background: var(--fd-color-surface-sunken);
+  /* Même couleur que le squelette du premier affichage (.skel, socle.css) */
+  background: color-mix(in srgb, var(--fd-color-border-strong) 30%, var(--fd-color-surface));
   animation: xs-skel 1.2s ease-in-out infinite alternate;
 }
 .sumbar .xs-skel i:first-child {
@@ -241,6 +242,8 @@
 .bt.send {
   height: 40px;
   padding: 0 20px;
+  /* E14 : largeur fixe (celle du texte le plus long), contenu centré */
+  justify-content: center;
 }
 /* r082 : « Préparation… » dès le clic, avec un indicateur ; la largeur du bouton ne bouge pas */
 .bt.send[aria-busy='true'] {

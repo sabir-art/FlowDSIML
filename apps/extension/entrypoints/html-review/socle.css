@@ -148,3 +148,97 @@ p {
   height: 16px;
   margin-top: 2px;
 }
+
+/* ===== E9 (docs/ux/specs/ext-lot-e §2) : squelette du premier affichage =====
+   Même pulsation que les cases du bilan en attente ; couleur du squelette de l'app (L32). */
+.skel {
+  display: block;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--fd-color-border-strong) 30%, var(--fd-color-surface));
+  animation: skel 1.2s ease-in-out infinite alternate;
+}
+@keyframes skel {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skel {
+    animation: none;
+  }
+}
+.skel-line {
+  height: 14px;
+}
+.skel-num {
+  width: 45%;
+  height: 20px;
+  margin-bottom: 10px;
+}
+.skel-lbl {
+  height: 12px;
+  margin: 3px 0 10px;
+}
+.skel-w40 {
+  width: 40px;
+}
+.skel-w110 {
+  width: 110px;
+}
+.skel-w40p {
+  width: 40%;
+}
+.skel-w45p {
+  width: 45%;
+}
+.skel-w70p {
+  width: 70%;
+}
+.skel-w80p {
+  width: 80%;
+}
+.skel-inp {
+  display: flex;
+  align-items: center;
+}
+.skel-seg {
+  width: 224px;
+  height: 40px;
+  border-radius: 999px;
+}
+/* Ligne d'aide sous le type (« Le visiteur explore librement… ») */
+.skel-help {
+  width: 224px;
+  margin-top: 9px;
+}
+.skel-grp {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  padding: 16px;
+}
+.skel-sq {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  flex: none;
+}
+.skel-tx {
+  flex: 1;
+  display: grid;
+  gap: 6px;
+}
+.skel-btn {
+  width: 96px;
+  height: 32px;
+  border-radius: 8px;
+  flex: none;
+}
+/* Pendant le chargement, le contenu réel (encore vide) laisse sa place au squelette */
+.vw[aria-busy='true'] > :is(.vhead, .sumbar, .groups, .server):not([data-skel]) {
+  display: none;
+}

@@ -25,7 +25,8 @@
   border-top: 1px solid var(--fd-color-border);
   background: var(--fd-color-surface);
 }
-.bar > div {
+/* La jauge d'envoi (lib/sendFeedback.css) est aussi un enfant direct : elle garde toute la largeur */
+.bar > div:not(.send-gauge) {
   width: 100%;
   max-width: 792px;
   display: flex;
@@ -42,7 +43,7 @@
   .bar {
     padding: 12px 16px;
   }
-  .bar > div {
+  .bar > div:not(.send-gauge) {
     flex-wrap: wrap;
   }
 }

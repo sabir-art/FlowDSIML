@@ -12,14 +12,55 @@
         <img src="/logo-tutoclick-compact.svg" height="28" alt="TutoClick" />
       </picture>
     </header>
-    <main id="main" class="vw" tabindex="-1">
+    <!-- E9 (docs/ux/specs/ext-lot-e §2) : squelette à la place du contenu, dès le premier rendu. Les blocs
+         [data-skel] sont retirés quand la page est dessinée ; le titre et sa phrase sont écrits ici. -->
+    <main id="main" class="vw" tabindex="-1" aria-busy="true">
       <div id="srv" class="srv" role="status" hidden></div>
       <div id="alert" class="alert" role="alert" hidden></div>
       <!-- D4 : la capture dépasse la limite d'étapes de l'offre ; « Envoyer » attend le bon compte -->
       <div id="limit" class="alert is-warn" role="alert" hidden></div>
       <div>
-        <h1 id="h1"></h1>
-        <p class="mu intro" id="intro"></p>
+        <h1 id="h1">Vérifier avant l’envoi</h1>
+        <p class="mu intro" id="intro">
+          Voici ce que contient votre démo, et ce que TutoClick a changé pour qu’elle se comporte comme le
+          site sans rien publier de réel. Vous n’avez rien à faire, sauf si vous voulez garder un élément.
+        </p>
+      </div>
+      <div class="vhead" data-skel aria-hidden="true">
+        <div class="skel-fld">
+          <span class="skel skel-lbl skel-w110"></span>
+          <span class="inp skel-inp"><span class="skel skel-line skel-w40p"></span></span>
+        </div>
+        <div class="skel-fld">
+          <span class="skel skel-lbl skel-w40"></span>
+          <span class="skel skel-seg"></span>
+          <span class="skel skel-line skel-help"></span>
+        </div>
+      </div>
+      <div class="sumbar sumbar--3" data-skel aria-hidden="true">
+        <div class="xs">
+          <span class="skel skel-num"></span><span class="skel skel-line skel-w80p"></span>
+        </div>
+        <div class="xs">
+          <span class="skel skel-num"></span><span class="skel skel-line skel-w80p"></span>
+        </div>
+        <div class="xs">
+          <span class="skel skel-num"></span><span class="skel skel-line skel-w80p"></span>
+        </div>
+      </div>
+      <div class="grp skel-grp" data-skel aria-hidden="true">
+        <span class="skel skel-sq"></span>
+        <span class="skel-tx"
+          ><span class="skel skel-line skel-w45p"></span><span class="skel skel-line skel-w70p"></span
+        ></span>
+        <span class="skel skel-btn"></span>
+      </div>
+      <div class="grp skel-grp" data-skel aria-hidden="true">
+        <span class="skel skel-sq"></span>
+        <span class="skel-tx"
+          ><span class="skel skel-line skel-w45p"></span><span class="skel skel-line skel-w70p"></span
+        ></span>
+        <span class="skel skel-btn"></span>
       </div>
       <div class="vhead" id="vhead">
         <div class="fld2" id="name-field">
@@ -50,12 +91,14 @@
     </main>
     <div class="bar">
       <div>
-        <button type="button" class="bt dg" id="delete"></button>
+        <button type="button" class="bt dg" id="delete" disabled>Supprimer la capture</button>
         <span class="sp"></span>
         <span id="limit-left" class="mu" role="status"></span>
         <!-- 0.4.25 (P2-8) : zone lue par les lecteurs d'écran (étapes de l'envoi), le texte visible est dans le bouton -->
         <span id="progress" class="hr-live" role="status" aria-live="polite"></span>
-        <button type="button" class="bt pr send" id="send" disabled></button>
+        <!-- E13 : l'échec d'un envoi se dit ici, à gauche du bouton (lib/sendFeedback.ts) -->
+        <p id="send-err" class="send-err" role="alert" hidden></p>
+        <button type="button" class="bt pr send" id="send" disabled>Envoyer</button>
       </div>
     </div>
     <div id="toast" class="toast" role="status" hidden></div>

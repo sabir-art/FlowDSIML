@@ -1,0 +1,119 @@
+/* Retour visuel de l'envoi, commun aux pages de vérification (docs/ux/specs/ext-lot-e, E13 et E14) :
+   jauge sur le bord haut de la barre du bas, message d'échec à gauche du bouton, libellé du résultat. */
+
+/* ===== Jauge d'envoi (E14) : indéterminée pendant la préparation, puis pages arrivées sur le total ===== */
+.send-gauge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 3px;
+  overflow: hidden;
+  transition: opacity 0.3s;
+}
+.send-gauge > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--fd-color-primary);
+  transition:
+    width 0.3s ease,
+    background-color 0.2s;
+}
+.send-gauge.is-indet > i {
+  width: 30%;
+  animation: send-gauge 1.2s ease-in-out infinite;
+}
+@keyframes send-gauge {
+  from {
+    left: -30%;
+  }
+  to {
+    left: 100%;
+  }
+}
+.send-gauge.is-err > i {
+  background: var(--fd-color-danger);
+}
+/* Après 2 s, la jauge d'un échec s'efface */
+.send-gauge.is-out {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .send-gauge.is-indet > i {
+    animation: none;
+    left: 0;
+  }
+  .send-gauge,
+  .send-gauge > i {
+    transition: none;
+  }
+}
+
+/* ===== Message d'échec près du bouton (E13) ===== */
+.send-err {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 440px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 400;
+  text-align: left;
+  color: var(--fd-color-text);
+  animation: send-err-in 0.2s ease-out;
+}
+.send-err > svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--fd-color-danger);
+}
+.send-err__act {
+  flex: none;
+  margin-left: 4px;
+}
+@keyframes send-err-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+@keyframes send-err-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .send-err {
+    animation: send-err-fade 0.2s;
+  }
+}
+/* Fenêtre étroite : le message prend toute la largeur, au-dessus des boutons */
+@media (max-width: 767px) {
+  .send-err {
+    order: -1;
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+
+/* ===== Libellé du résultat dans le bouton (« Réessayer », « Envoyé ») : fondu de 150 ms ===== */
+.send-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  animation: send-err-fade 0.15s;
+}
+.send-lbl > svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .send-lbl {
+    animation: none;
+  }
+}

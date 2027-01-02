@@ -12,6 +12,7 @@ import { canMove, moveCapture, openReconnect, spaceName, watchReconnect } from '
 import { openSpacePicker, otherSpaces, type OtherSpace } from '@/lib/spacePicker';
 import { htmlCaptureSetting } from '@/lib/popupData';
 import { loadHtmlPlan } from '@/lib/sendPlan';
+import { sendFeedback } from '@/lib/sendFeedback';
 import { limitLeft, limitReached, limitText, stepLimit, stepsInDemo, stepsOver } from '@/lib/stepLimit';
 import { normUrl, reasonsOf, siteSummary } from '@/lib/linkedPages';
 import type { Series } from '@/lib/linkedSeries';
@@ -1457,6 +1458,15 @@ async function main() {
   $('server').textContent = s.server;
   $('delete').replaceChildren(icon(Trash2), s.delete);
   $('send').textContent = s.send;
+  // E9 : le squelette est affiché (index.html) ; la zone lue le dit une fois
+  $('progress').textContent = s.loading;
+  /** E9 : le contenu est prêt (ou il n'y a rien à montrer) : le squelette laisse sa place, sans fondu. */
+  const ready = () => {
+    for (const el of document.querySelectorAll('[data-skel]')) el.remove();
+    $('main').removeAttribute('aria-busy');
+    if ($('progress').textContent === s.loading) $('progress').textContent = '';
+    $<HTMLButtonElement>('delete').disabled = false;
+  };
 
   // Capture d'un autre compte (navigateur partagé) : rien n'est montré ici
   pages = (await ownsCaptures()) ? (await htmlStore.all()).sort((a, b) => a.order - b.order) : [];
@@ -1481,8 +1491,17 @@ async function main() {
     send.disabled = true;
     $('vhead').hidden = true;
     $('sumbar').hidden = true;
+    ready();
     return;
   }
+  // E13, E14 : jauge d'envoi, message d'échec près du bouton
+  const feedback = sendFeedback({
+    bar: document.querySelector<HTMLElement>('.bar')!,
+    err: $('send-err'),
+    send,
+    gaugeLabel: s.gaugeLabel,
+    actClass: 'bt',
+  });
 
   /** D4 : limite de l'espace visé, et étapes de la démo complétée. Illisible : aucun contrôle ici. */
   const loadLimit = async () => {
@@ -1503,7 +1522,14 @@ async function main() {
   const pickSpace = (text: string, others: OtherSpace[]) => {
     waitingSpace = true;
     send.disabled = true;
-    send.setAttribute('aria-describedby', 'alert');
+    // E13 : le choix reste en haut ; la barre le dit près du bouton et y mène
+    feedback.error(s.pickSpaceBar, {
+      label: s.pickSpaceSee,
+      run: () => {
+        $('alert').scrollIntoView({ block: 'center' });
+        $('alert').querySelector<HTMLElement>('button')?.focus();
+      },
+    });
     alertMsg(text, {
       act: {
         label: strings.sendPickSpace,
@@ -1524,7 +1550,9 @@ async function main() {
                   .replace('{domain}', refused.host);
                 // « Choisissez un autre espace. » seulement s'il en existe un autre
                 const why = `${what} ${rest.length ? strings.sendHtmlOffPick : strings.sendHtmlOffAsk}`;
-                return rest.length ? pickSpace(why, rest) : alertMsg(why);
+                if (rest.length) return pickSpace(why, rest);
+                feedback.error(null);
+                return alertMsg(why);
               }
               await moveCapture('html', space.id);
               target.workspaceId = space.id;
@@ -1533,7 +1561,7 @@ async function main() {
               alertMsg(strings.sendMoved.replace('{space}', space.name), { info: true });
               send.textContent = strings.sendInSpace.replace('{space}', space.name);
               waitingSpace = false;
-              send.removeAttribute('aria-describedby');
+              feedback.error(null);
               send.disabled = false;
             })();
           }),
@@ -1628,6 +1656,7 @@ async function main() {
 
   drawn = true;
   renderAll();
+  ready();
 
   /**
    * r082 (spec ext-038-retours) : dès le clic, « Préparation… » avec un indicateur ; « Supprimer la capture »
@@ -1643,23 +1672,39 @@ async function main() {
   const live = (text: string) => {
     if ($('progress').textContent !== text) $('progress').textContent = text;
   };
+  /**
+   * E14 : largeur du bouton, celle de son texte le plus long (libellé du moment, « Préparation… », « Envoi n sur
+   * n… », « Réessayer », « Envoyé ») : il ne change jamais de taille, du premier affichage au résultat.
+   */
+  function sizeSend(total: number) {
+    const now = [...send.childNodes];
+    send.style.minWidth = '';
+    let widest = send.getBoundingClientRect().width;
+    const tries: Array<() => void> = [
+      () => spin(s.preparing),
+      () => spin(fmt(s.sendingN, { n: total, total })),
+      () => send.replaceChildren(feedback.retryLabel(strings.sendRetry)),
+      () => send.replaceChildren(feedback.sentLabel(s.sent)),
+    ];
+    for (const show of tries) {
+      show();
+      widest = Math.max(widest, send.getBoundingClientRect().width);
+    }
+    send.replaceChildren(...now);
+    send.style.minWidth = `${Math.ceil(widest)}px`;
+  }
+  sizeSend(toSend().length);
   function busy(on: boolean, total = 0) {
     if (on) {
       label = [...send.childNodes];
-      // Largeur du texte le plus long de l'envoi, mesurée avant d'afficher le premier
-      let widest = send.getBoundingClientRect().width;
-      for (const text of [s.preparing, fmt(s.sendingN, { n: total, total })]) {
-        spin(text);
-        widest = Math.max(widest, send.getBoundingClientRect().width);
-      }
-      send.style.width = `${Math.ceil(widest)}px`;
+      sizeSend(total);
       spin(s.preparing);
       send.setAttribute('aria-busy', 'true');
       send.setAttribute('aria-disabled', 'true');
       live(s.livePreparing);
     } else {
+      // La largeur mesurée reste : le résultat (« Réessayer », « Envoyé ») s'affiche à la même taille
       send.replaceChildren(...label);
-      send.style.width = '';
       send.removeAttribute('aria-busy');
       send.removeAttribute('aria-disabled');
     }
@@ -1667,7 +1712,7 @@ async function main() {
   }
 
   send.addEventListener('click', async () => {
-    if (send.getAttribute('aria-busy') === 'true') return;
+    if (send.getAttribute('aria-busy') === 'true' || sent) return;
     if (!target.appendTo && !title.value.trim()) {
       titleError(true);
       title.focus();
@@ -1676,6 +1721,7 @@ async function main() {
     const batch = toSend();
     if (!batch.length) return alertMsg(s.noPageLeft);
     busy(true, batch.length);
+    feedback.begin();
     hideToast();
     alertMsg(null);
     stopBack();
@@ -1696,6 +1742,7 @@ async function main() {
         // `done` pages arrivées (0 : la préparation est finie) : la suivante est en cours d'envoi
         (done) => {
           spin(fmt(s.sendingN, { n: Math.min(done + 1, batch.length), total: batch.length }));
+          feedback.progress(done, batch.length);
           live(s.liveSending);
         },
       );
@@ -1723,8 +1770,16 @@ async function main() {
               : null;
         }
       }
+      // E14 : l'état d'envoi dure au moins 800 ms, puis « Envoyé » se lit avant l'ouverture de la démo
+      await feedback.settle();
+      busy(false);
+      $<HTMLButtonElement>('delete').disabled = true;
+      sent = true;
+      send.replaceChildren(feedback.sentLabel(s.sent));
+      send.setAttribute('aria-disabled', 'true');
+      live(s.liveSent);
+      await feedback.sent();
       if (!dropped.length) {
-        live(s.liveSent);
         if (back) {
           if (back.windowId !== undefined)
             await browser.windows.update(back.windowId, { focused: true }).catch(() => undefined);
@@ -1735,11 +1790,8 @@ async function main() {
         return;
       }
       // §2.4 : le serveur a retiré un élément gardé ; on le dit avant d'ouvrir la démo
-      busy(false);
       send.disabled = true;
-      sent = true;
       $('progress').textContent = '';
-      $<HTMLButtonElement>('delete').disabled = true;
       const open = h('a', { class: 'bt', href: url }, s.openDemo);
       $('srv').replaceChildren(
         icon(TriangleAlert, 20),
@@ -1756,7 +1808,10 @@ async function main() {
       open.focus();
     } catch (err) {
       await markStopped();
+      // E14 : même après un échec immédiat, l'état d'envoi s'est vu (800 ms au moins)
+      await feedback.settle();
       busy(false);
+      feedback.failed();
       $('progress').textContent = '';
       // Refus que réessayer ne règle pas (session, droits, limite, poids) : sa cause, les captures restent.
       // D2 : session expirée, « Se reconnecter » ouvre la connexion ; au retour, l'écran propose de reprendre.
@@ -1775,30 +1830,29 @@ async function main() {
         : arrived > 0
           ? limitReached(arrived, batch.length)
           : sendFailure(err, strings.sendServer, !!target.appendTo, space);
-      send.textContent = text === strings.sendServer ? strings.sendRetry : s.send;
+      if (text === strings.sendServer) send.replaceChildren(feedback.retryLabel(strings.sendRetry));
+      else send.textContent = s.send;
+      // E13 : le message d'un envoi échoué s'affiche dans la barre du bas, à gauche du bouton
       if (kind === 'session') {
-        alertMsg(text, { act: { label: strings.sendReconnect, run: () => void openReconnect() } });
+        feedback.error(text, { label: strings.sendReconnect, run: () => void openReconnect() });
         // EC-01 : l'envoi échouerait à coup sûr ; inactif, avec la raison, jusqu'au retour de la connexion
         waitingSpace = true;
         send.disabled = true;
-        send.setAttribute('aria-describedby', 'alert');
         stopBack = watchReconnect(() => {
+          feedback.error(null);
           alertMsg(strings.sendReconnected, { info: true });
           send.textContent = strings.sendResume;
           waitingSpace = false;
-          send.removeAttribute('aria-describedby');
           send.disabled = false;
         });
       } else if (others.length) pickSpace(text, others);
       else if (arrived > 0 && plan)
-        alertMsg(text, {
-          act: {
-            label: strings.limitOpenDemo,
-            run: () =>
-              void browser.tabs.create({ url: `${APP_URL.replace(/\/$/, '')}/#/demos/${plan.demoId}/edit` }),
-          },
+        feedback.error(text, {
+          label: strings.limitOpenDemo,
+          run: () =>
+            void browser.tabs.create({ url: `${APP_URL.replace(/\/$/, '')}/#/demos/${plan.demoId}/edit` }),
         });
-      else alertMsg(text);
+      else feedback.error(text);
     }
   });
 
