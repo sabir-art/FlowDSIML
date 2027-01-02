@@ -5631,3 +5631,14 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - PX-02 : « Pas de compte ? Créer un compte » sur le premier popup (formulaire replié). Le lien fait 24 px de haut :
   le contrôle des cibles du popup le refusait à 16 px.
 - Tests, rouges avant la correction : PX-01 dans `capture`, PX-02 dans `popup` (clair et sombre).
+
+## Lot PA : nouveau venu, éditer puis publier (02/01/2027)
+
+- **Aide du guide :** son bouton, visible après Échap, dit aussi « Ajouter une bulle » (il disait « Ajouter un hotspot »).
+  Il remet l'outil de placement ; celui du panneau pose la bulle tout de suite.
+- **Panneau de l'étape :** il s'ouvre à chaque étape sans bulle du guide, même si un autre panneau était ouvert, sauf
+  pendant un masquage.
+- **Titre à l'import :** gardé après un rechargement, comme les autres réponses. Entrée dans ce champ ne fait rien,
+  car l'écran n'a pas de bouton « Continuer ».
+- **Page du quiz :** tout le bloc de validation dit « démo » (demande de l'UX), y compris « Réponse obligatoire pour
+  terminer la démo » du mode Sondage, que sa liste ne citait pas.
