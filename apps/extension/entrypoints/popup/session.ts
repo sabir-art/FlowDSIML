@@ -77,6 +77,7 @@ export function initSession() {
   $<HTMLInputElement>('email').placeholder = strings.emailPlaceholder;
   $('size-1440').setAttribute('aria-label', strings.size1440Name);
   $<HTMLAnchorElement>('signup-link').href = `${app}/#/signup`;
+  $<HTMLAnchorElement>('signup-link-first').href = `${app}/#/signup`;
   // EXT-043-01 : sans mot de passe (compte créé avec Google) ou mot de passe oublié, l'issue est dans l'app
   $<HTMLAnchorElement>('forgot-link').href = `${app}/#/forgot-password`;
   $<HTMLAnchorElement>('profile-link').href = `${app}/#/settings/profile`;

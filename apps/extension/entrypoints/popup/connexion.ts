@@ -34,6 +34,7 @@ export function createConnectView(opts: {
   const paintForm = () => {
     $('login-fields').hidden = !expanded;
     $('login-other-line').hidden = !opts.enabled || expanded;
+    $('signup-first').hidden = !opts.enabled || expanded;
     $('connect-sep').hidden = !opts.enabled || !expanded;
     $('foot-login').hidden = waiting || !expanded;
   };

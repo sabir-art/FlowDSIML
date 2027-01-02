@@ -547,6 +547,26 @@ dialog::backdrop {
   opacity: 0.6;
   cursor: default;
 }
+/* Revue des parcours (PX-01) : bouton d'envoi occupé : sa couleur reste, une roue tourne */
+.btn[aria-busy='true'] {
+  cursor: progress;
+}
+.rv-send-spin {
+  display: inline-flex;
+}
+.rv-send-spin svg {
+  animation: rv-send-spin 1s linear infinite;
+}
+@keyframes rv-send-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-send-spin svg {
+    animation: none;
+  }
+}
 .btn-primary {
   background: var(--fd-color-primary);
   border-color: var(--fd-color-primary);
