@@ -15,23 +15,29 @@ const HREF_MAX = 2000;
 const SEL_MAX = 500;
 const LABEL_MAX = 120;
 
+/** Lien e-mail : gardé à la capture sans son adresse, pour le compte des liens ignorés du plan. */
+const EMAIL = 'mailto:';
+
 /**
  * Liens écrits avec l'étape. La base n'accepte que des adresses http(s) de 2 000 caractères au plus et un
- * sélecteur de 1 à 500 caractères. Un lien e-mail (gardé à la capture pour le compte des liens ignorés, sans son
- * adresse), une adresse ou un sélecteur trop longs ne partent pas : le lien manque au plan, la page arrive.
+ * sélecteur de 1 à 500 caractères : une adresse ou un sélecteur trop longs ne partent jamais (le lien manque au
+ * plan, la page arrive). `email` : garde aussi les liens e-mail, que le plan de l'éditeur compte parmi les liens
+ * ignorés. Une base qui ne les connaît pas refuse l'étape : l'appelant la renvoie alors sans eux (`email` faux).
  */
-export function metaLinks(links: MetaLink[]): MetaLink[] {
+export function metaLinks(links: MetaLink[], email = false): MetaLink[] {
   return links
     .filter(
       (l) =>
-        /^https?:\/\//.test(l.href) &&
-        l.href.length <= HREF_MAX &&
+        ((email && l.href === EMAIL) || (/^https?:\/\//.test(l.href) && l.href.length <= HREF_MAX)) &&
         l.sel.length >= 1 &&
         l.sel.length <= SEL_MAX,
     )
     .slice(0, LINKS_MAX)
     .map((l) => ({ sel: l.sel, href: l.href, label: (l.label ?? '').slice(0, LABEL_MAX) }));
 }
+
+/** Vrai si la liste porte un lien e-mail (un second essai sans eux a un sens). */
+export const hasEmailLink = (links: MetaLink[]) => links.some((l) => l.href === EMAIL);
 
 // ───────────────────────── Pages du site non ajoutées (demos.sandbox.skipped) ─────────────────────────
 
