@@ -1,4 +1,4 @@
-# Lot F : application, menus « ⋯ » mixtes (F1) et fond de la rubrique ouverte (F2)
+# Lot F : application, menus « ⋯ » mixtes (F1), fond de la rubrique ouverte (F2), en-tête de l'éditeur (F3)
 
 Demandé par le chef le 02/01/2027, après deux retours du propriétaire. Spec et maquette UX. Le dev principal copie
 la maquette (D13).
@@ -108,7 +108,7 @@ champs trop proches du fond (1,05). On garde donc le nom du jeton, et toutes ses
 | Thème | Avant | **Après** | Rubrique / panneau | Champ / rubrique | Bord d'un champ / rubrique |
 | --- | --- | --- | --- | --- | --- |
 | Clair | `#F1F4F8` | **`#FAFBFC`** | 1,04 (à peine différent du blanc) | 1,02 → **1,09** (le même écart qu'un champ sur le panneau blanc, 1,13) | 2,96 |
-| Sombre | `#0F1216` | **`#121519`** | 1,04 (à peine différent du fond sombre) | 1,27 → **1,23** (plus qu'un champ sur le panneau, 1,19) | 3,28 |
+| Sombre | `#0F1216` | **`#121519`** (validé par le propriétaire le 02/01) | 1,04 (à peine différent du fond sombre) | 1,27 → **1,23** (plus qu'un champ sur le panneau, 1,19) | 3,28 |
 
 - En sombre, la rubrique reste **un ton sous** le panneau, comme aujourd'hui, mais beaucoup moins (de 1,07 à
   1,04). Un ton au-dessus aurait rapproché les champs du fond.
@@ -120,11 +120,56 @@ champs trop proches du fond (1,05). On garde donc le nom du jeton, et toutes ses
 
 ---
 
-## 3. Recette
+## 3. F3 : en-tête de l'éditeur, le titre et la ligne d'état se touchent
+
+**Constat, mesuré dans l'éditeur à 1 440 px** (titre avec crayon, puis la ligne « auteur · pastille de statut ·
+Enregistré ») :
+
+- `.ed-tt` empile les deux lignes **sans aucun écart** ;
+- la ligne du titre fait 19 px, mais son champ en fait 21 : au survol, son cadre déborde de 1 px en haut et en bas ;
+- la ligne d'état a une hauteur de ligne de 15 px, alors que la pastille « Brouillon » (`StatusBadge`) en fait 22 ;
+- au survol, le bas du cadre du titre est donc **1 px plus bas que le haut de la pastille** : ils se chevauchent.
+
+**Décision.** Le fichier à modifier est `pages/editor/shell-entete.css` (et la règle `.ed-tt .ed-state` de
+`shell-outils.css`) :
+
+1. **Écart entre les deux lignes : `row-gap: var(--fd-space-2)`** (8 px) sur `.mk .ed-tt`. Au survol, il reste
+   **7 px** entre le cadre du titre et la pastille.
+2. **La pastille tient dans sa ligne.** Dans l'en-tête seulement (`.mk .ed-tt .ed-state__st` et
+   `.mk .ed-tt__badge .fd-status-badge`), la pastille devient compacte :
+   - hauteur de 18 px, marge interne de 0 à 6 px ;
+   - texte de 11,5 px, hauteur de ligne de 18 px.
+   
+   La ligne d'état (`.mk .ed-tt .ed-state`) prend `line-height: 18px` et `min-height: 18px`. La pastille y est
+   centrée (`align-items: center`, déjà en place) et ne dépasse plus. Le composant `StatusBadge` de `packages/ui` ne
+   change pas. La liste des démos garde sa pastille de 22 px.
+3. **Hauteur totale** : 19 + 8 + 18 = 45 px dans la barre de 56 px. Il reste 5 à 6 px en haut et en bas, y compris
+   le cadre au survol (4 px en haut à cet instant).
+4. **Repli** (colonne étroite, la pastille monte sur la ligne du titre) : la même pastille compacte de 18 px tient
+   dans la ligne du titre (19 px).
+
+**Mesures, avant puis après, au survol du titre** (clair et sombre, identiques) :
+
+| | Bas du cadre du titre | Haut de la pastille | Écart |
+| --- | --- | --- | --- |
+| Avant | 27 px | 26 px | **−1 px** (chevauchement) |
+| Après | 25 px | 32 px | **7 px** |
+
+Images (à l'échelle 2) : [`img/f3-avant.png`](img/f3-avant.png), [`img/f3-apres.png`](img/f3-apres.png) et
+[`img/f3-apres-sombre.png`](img/f3-apres-sombre.png).
+
+**Test** (dans l'e2e de l'en-tête de l'éditeur, en clair et en sombre) : au survol du titre, il y a au moins 6 px
+entre le bas du cadre du titre et le haut de la pastille. La pastille de la ligne d'état ne dépasse pas de cette
+ligne : son haut et son bas sont compris dans ceux de `.ed-state`.
+
+---
+
+## 4. Recette
 
 À la CI verte du dev principal, je vérifie :
 
 - l'équipe : le menu d'une invitation et celui d'un membre actif ;
 - la médiathèque : le menu d'un fichier ;
 - les Réglages de la démo : la rubrique Checklist ouverte ;
+- l'en-tête de l'éditeur, au survol du titre, à 1 440 px et en repli ;
 - les thèmes clair et sombre, à 1 440 px.
