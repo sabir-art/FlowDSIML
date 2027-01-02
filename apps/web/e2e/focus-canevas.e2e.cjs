@@ -222,7 +222,16 @@ async function measure({ target, frame, before }) {
           r = await appPage(b, s, theme, async (p) => {
             await p.keyboard.press('Shift'); // modalité clavier : :focus-visible
             if (c.editor && width < 1024)
-              return { narrow: await p.locator('.editor-narrow__notice').isVisible() };
+              // L'avis arrive avec le morceau de la page étroite, chargé à la demande : on l'attend
+              return {
+                narrow: await p
+                  .locator('.editor-narrow__notice')
+                  .waitFor()
+                  .then(
+                    () => true,
+                    () => false,
+                  ),
+              };
             await p
               .locator(c.before || c.target)
               .first()
