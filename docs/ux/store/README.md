@@ -12,7 +12,7 @@
 | `capture-2-1280x800.png` | 1280 × 800 | Capture 2 : l'éditeur, une étape et sa bulle | idem |
 | `capture-3-1280x800.png` | 1280 × 800 | Capture 3 : vérification des données personnelles avant l'envoi | idem |
 | `capture-4-1280x800.png` | 1280 × 800 | Capture 4 : la démo vue par un visiteur | idem |
-| `capture-5-1280x800.png` | 1280 × 800 | Capture 5 : les 4 types de contenu (refaite le 27/12, voir `fiche-0435.md` §7) | idem |
+| `capture-5-1280x800.png` | 1280 × 800 | Capture 5 : les 4 types de contenu (refaite le 27/12, voir `fiche-0436.md` §7) | idem |
 | `vignette-440x280.png` | 440 × 280 | Petite vignette promotionnelle | Logo compact officiel sur fond clair, sans autre texte (conseil de Google), lisible à demi-taille ; zone de protection respectée (§16.3) |
 
 - **Source** : `fiche-store.html`, avec un rendu par `render.cjs` (`node render.cjs` depuis ce dossier, avec Playwright). Les écrans viennent de l'app et de l'extension servies en local sur `d33d5a1`, avec le faux backend des e2e. Ils sont dans `src/`.
