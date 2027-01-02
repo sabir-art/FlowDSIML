@@ -24,6 +24,8 @@
 }
 .mk .ed-tt {
   display: grid;
+  /* Lot F (F3) : au survol, le cadre du titre ne touche plus la ligne d'état */
+  row-gap: var(--fd-space-2);
   min-width: 0;
   line-height: 1.2;
 }

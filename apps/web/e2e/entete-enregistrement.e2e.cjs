@@ -20,6 +20,7 @@
 const { chromium } = require('playwright');
 const { install, seed } = require('./fake-supabase.cjs');
 const { openTool } = require('./editor-rail.cjs');
+const { themedContext } = require('./_theme.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5173';
 const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
 const SHOTS = process.env.SHOTS_DIR;
@@ -350,6 +351,56 @@ function measure() {
     }
   }
 
+  // ===== Lot F (F3) : le titre survolé ne touche plus la ligne d'état ; pastille compacte, dans sa ligne =====
+  for (const theme of ['light', 'dark']) {
+    const ctx = await themedContext(b, { viewport: { width: 1440, height: 900 }, locale: 'fr-FR' }, theme);
+    const p = await ctx.newPage();
+    p.on('pageerror', (e) => errors.push(e.message));
+    await install(p, seed());
+    await p.goto(`${APP}/#/demos/${DEMO}/edit`);
+    await p.locator('.ed-tt .ed-title').hover();
+    const mesure = () =>
+      p.evaluate(() => {
+        const box = (e) => {
+          const r = e.getBoundingClientRect();
+          return { top: r.top, bottom: r.bottom, h: r.height };
+        };
+        const vue = (e) => e.getClientRects().length > 0;
+        const pastille = [...document.querySelectorAll('.ed-tt .ed-state__st')].find(vue);
+        return {
+          titre: box(document.querySelector('.ed-tt .ed-title')),
+          cadre: getComputedStyle(document.querySelector('.ed-tt .ed-title')).borderTopColor,
+          pastille: box(pastille),
+          ligne: box(pastille.closest('.ed-state, .ed-tt__line')),
+          etat: box(document.querySelector('.ed-tt .ed-state')),
+          barre: box(document.querySelector('.ed-bar')),
+        };
+      });
+    const m = await mesure();
+    const dans = (x, y) => x.top >= y.top - 0.5 && x.bottom <= y.bottom + 0.5;
+    ok(
+      m.cadre !== 'rgba(0, 0, 0, 0)' && m.pastille.top - m.titre.bottom >= 6,
+      `lot F, ${theme} : ${m.pastille.top - m.titre.bottom} px entre le cadre du titre survolé et la pastille`,
+    );
+    ok(
+      m.pastille.h === 18 && dans(m.pastille, m.ligne) && dans(m.etat, m.barre) && dans(m.titre, m.barre),
+      `lot F, ${theme} : pastille de 18 px, dans sa ligne (${JSON.stringify(m)})`,
+    );
+    if (SHOTS)
+      await p.screenshot({
+        path: `${SHOTS}/entete-survol-${theme}.png`,
+        clip: { x: 0, y: 0, width: 480, height: 64 },
+      });
+    // Repli : la pastille monte sur la ligne du titre
+    await p.addStyleTag({ content: '.mk .ed-bar__l { max-width: 260px }' });
+    await p.waitForFunction(() => document.querySelector('.ed-tt__badge')?.getClientRects().length > 0);
+    const r = await mesure();
+    ok(
+      r.pastille.h === 18 && dans(r.pastille, r.ligne) && r.etat.top - r.pastille.bottom >= 6,
+      `lot F, ${theme}, repli : pastille de 18 px, dans la ligne du titre (${JSON.stringify(r)})`,
+    );
+    await ctx.close();
+  }
   ok(errors.length === 0, `aucune erreur de page (${errors.join(' | ')})`);
   await b.close();
 })().catch((e) => {

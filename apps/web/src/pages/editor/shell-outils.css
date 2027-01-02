@@ -320,8 +320,9 @@ body:has(.ai-suggest) .mk .ed-body:not(:has(> .ed-tool)) > .ed-rail {
   gap: 4px;
   min-width: 0;
   overflow: hidden;
+  min-height: 18px;
   font-size: 12px;
-  line-height: 15px;
+  line-height: 18px;
 }
 /* SAVE-01 : l'auteur et le statut cèdent la place ; l'état d'enregistrement jamais */
 .mk .ed-state__author {
@@ -333,6 +334,13 @@ body:has(.ai-suggest) .mk .ed-body:not(:has(> .ed-tool)) > .ed-rail {
 .mk .ed-state__st {
   /* D3 (BADGE-01) : pastille de statut, jamais coupée */
   flex: none;
+}
+/* Lot F (F3) : pastille compacte dans l'en-tête, sur la ligne d'état comme sur celle du titre (repli) */
+.mk .ed-tt .ed-state__st {
+  height: 18px;
+  padding: 0 6px;
+  font-size: 11.5px;
+  line-height: 18px;
 }
 .mk .ed-state__unpub > i {
   width: 8px;

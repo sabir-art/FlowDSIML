@@ -6,7 +6,7 @@ import type { SaveState } from './useDemoEditor';
 
 /**
  * Lot 3 : bloc titre de l'en-tête de l'éditeur. Titre modifiable sur place (crayon), puis auteur, statut et
- * enregistrement sur une ligne de 12 px (§18.6 : 19 + 15 px, maquette du lot 3).
+ * enregistrement sur une ligne de 12 px (lot F : 19 + 8 + 18 px).
  */
 export function EditorTitleState({
   title,
