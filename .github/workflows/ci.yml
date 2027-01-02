@@ -1928,8 +1928,9 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/envoi-html-reprise.e2e.cjs | tee /tmp/e2e-ext-envoi-html-reprise.log
           ! grep '^NOT OK' /tmp/e2e-ext-envoi-html-reprise.log
+      # Part 1 : comme le précédent, ce test ouvre l'éditeur à son adresse par défaut
       - name: 'Envoi refusé par la base pour sa forme (pages non ajoutées, lien e-mail, lien trop long) : l’envoi aboutit'
-        if: ${{ !cancelled() && matrix.shard == 2 }}
+        if: ${{ !cancelled() && matrix.shard == 1 }}
         env:
           NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
         run: |

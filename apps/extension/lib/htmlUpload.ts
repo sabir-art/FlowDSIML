@@ -11,7 +11,7 @@ import { normUrl } from './linkedPages';
 import { assertDemoAlive } from './demoAlive';
 import { clearHtmlPlan, contentSig, loadHtmlPlan, rowExists, saveHtmlPlan } from './sendPlan';
 import { markRefused } from './liveMasked';
-import { metaLinks, sandboxRefused } from './htmlSendContract';
+import { hasEmailLink, metaLinks, sandboxRefused } from './htmlSendContract';
 
 /**
  * A8 : envoi des pages HTML. Chaque page passe par la fonction html-ingest, qui l'assainit une
@@ -335,7 +335,7 @@ export async function sendHtml(
     for (const [k, l] of (p.keepLinks ?? []).entries())
       if (!blocked.includes(l.href))
         ops.push({ id: `x${i + 1}-${k + 1}`, sel: l.sel, op: 'extlink', value: l.href, scope: 'step' });
-    const insert = (skip: SendPage['liveSkip']) =>
+    const insert = (skip: SendPage['liveSkip'], email: boolean) =>
       supabase.from('steps').insert({
         id: stepIds[i],
         demo_id: demoId,
@@ -359,8 +359,8 @@ export async function sendHtml(
           viewport: p.viewport,
           // 0.4.31 : hauteur de défilement de la page à la copie, seulement si elle n'était pas en haut
           ...(p.scroll ? { scroll: p.scroll } : {}),
-          // Seulement les liens que la base accepte (lib/htmlSendContract.ts) : un lien hors forme refusait l'étape
-          links: metaLinks(p.links),
+          // Seulement les liens à la forme de la base (lib/htmlSendContract.ts) : un lien hors forme refusait l'étape
+          links: metaLinks(p.links, email),
           blurred: p.blurred,
           canvases: p.canvases,
           ...(live ? { live: live.live } : {}),
@@ -368,9 +368,13 @@ export async function sendHtml(
           ...(skip ? { liveSkip: skip } : {}),
         } as unknown as NonNullable<Json>,
       });
-    let ins = await insert(p.liveSkip);
+    // Les liens e-mail partent avec l'étape (le plan les compte parmi les liens ignorés)
+    const email = hasEmailLink(p.links);
+    let ins = await insert(p.liveSkip, email);
+    // Base qui ne connaît pas les liens e-mail (elle refuse l'étape) : la page part quand même, sans eux
+    if (email && markRefused(ins.error)) ins = await insert(p.liveSkip, false);
     // Base pas encore à jour (elle refuse la marque) : la page part quand même, en copie fixe, sans la marque
-    if (p.liveSkip && markRefused(ins.error)) ins = await insert(undefined);
+    if (p.liveSkip && markRefused(ins.error)) ins = await insert(undefined, false);
     // Second filet : étape insérée entre la lecture et maintenant (doublon reconnu par la base)
     if (ins.error && !rowExists(ins.error)) throw ins.error;
     await putHotspot(i, p);

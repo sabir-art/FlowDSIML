@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { metaLinks, sandboxRefused } from './htmlSendContract';
+import { hasEmailLink, metaLinks, sandboxRefused } from './htmlSendContract';
 
 const link = (over: Partial<{ sel: string; href: string; label: string }> = {}) => ({
   sel: '#a',
@@ -15,8 +15,16 @@ describe('metaLinks : liens à la forme que la base accepte', () => {
       link({ href: 'http://app.acme.example/' }),
     ]);
   });
-  it("retire un lien e-mail : la base refuserait l'étape entière", () => {
+  it("sans `email`, retire un lien e-mail : une base qui ne le connaît pas refuserait l'étape entière", () => {
     expect(metaLinks([link({ href: 'mailto:' }), link()])).toEqual([link()]);
+  });
+  it('avec `email`, garde le lien e-mail (sans adresse), pour le plan de l’éditeur', () => {
+    const links = [link({ href: 'mailto:' }), link()];
+    expect(metaLinks(links, true)).toEqual(links);
+    expect(hasEmailLink(links)).toBe(true);
+    expect(hasEmailLink([link()])).toBe(false);
+    // Jamais une adresse e-mail : seul le lien sans adresse est reconnu
+    expect(metaLinks([link({ href: 'mailto:contact@exemple.example' })], true)).toEqual([]);
   });
   it('retire une adresse ou un sélecteur trop longs, ou un sélecteur vide', () => {
     const out = metaLinks([

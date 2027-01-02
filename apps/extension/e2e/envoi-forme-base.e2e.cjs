@@ -9,7 +9,8 @@
  * Site fictif servi par le test : une page avec un lien e-mail et un lien très long, une page lourde (3 Mo), et
  * une page du site « non ajoutée » (délai dépassé).
  *  1. « Envoyer » aboutit : l'éditeur s'ouvre, aucun message d'échec.
- *  2. La démo est créée sans la liste refusée ; les deux étapes arrivent, avec seulement des liens valables.
+ *  2. La démo est créée sans la liste refusée ; les deux étapes arrivent, avec seulement des liens valables
+ *     (l'étape au lien e-mail, refusée une fois, est renvoyée sans lui).
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1).
  */
 const { chromium } = require('playwright');
@@ -217,9 +218,10 @@ const metaOk = (m) => (m.links ?? []).length <= 300 && (m.links ?? []).every(lin
     `la démo est créée, sans la liste refusée (${base.demos.length} démo)`,
   );
   ok(
-    base.steps.length === 2 && base.refusEtape === 0,
-    `les deux pages arrivent, aucune étape refusée (${base.steps.length} étapes, ${base.refusEtape} refus)`,
+    base.steps.length === 2 && base.refusEtape === 1,
+    `les deux pages arrivent ; l’étape au lien e-mail, refusée une fois, est renvoyée sans lui (${base.steps.length} étapes, ${base.refusEtape} refus)`,
   );
+
   const liens = base.steps.flatMap((x) => x.html_meta?.links ?? []);
   ok(
     liens.some((l) => l.href === `${SITE}/fiche`) &&
