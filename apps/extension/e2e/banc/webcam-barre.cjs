@@ -117,9 +117,9 @@ const read = (page) =>
     return {
       shown: !b.hidden && b.getClientRects().length > 0,
       prev: b.previousElementSibling?.className,
-      // À l'écran : après « Son de l'onglet », avant le filet
+      // À l'écran : après « Son de l'onglet », avant le groupe des actions (E8 : plus de filet)
       tabR: r.querySelector('.tab-audio').getBoundingClientRect().right,
-      sepL: r.querySelector('.sep').getBoundingClientRect().left,
+      sepL: r.querySelector('.pause').getBoundingClientRect().left,
       btn: box(b),
       bar: box(r.querySelector('.bar')),
       vig: box(vig),
@@ -151,7 +151,7 @@ const read = (page) =>
     let m = await read(page);
     ok(
       m.shown && m.prev === 'tab-audio' && m.btn.l >= m.tabR && m.btn.r <= m.sepL && m.btn.h === 36,
-      `${theme} : bouton Webcam après « Son de l’onglet », avant le filet, 36 px (${m.prev}, ${Math.round(m.tabR)} ≤ ${Math.round(m.btn.l)}, ${Math.round(m.btn.r)} ≤ ${Math.round(m.sepL)})`,
+      `${theme} : bouton Webcam après « Son de l’onglet », avant les actions, 36 px (${m.prev}, ${Math.round(m.tabR)} ≤ ${Math.round(m.btn.l)}, ${Math.round(m.btn.r)} ≤ ${Math.round(m.sepL)})`,
     );
     ok(
       m.vig.w === 32 && m.vig.h === 32 && m.img && m.chevron === '14',

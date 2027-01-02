@@ -11,6 +11,8 @@
  *  - le nom accessible de la barre garde le mode (« Sandbox en cours »…), même quand son nom n'est plus affiché ;
  *  - « Terminer » et Pause restent visibles ; « Ajouter cette page » aussi en HTML et en Sandbox, à partir de
  *    600 px (en dessous, la barre ne garde que le point, « Autres pages », Pause et Terminer : pages liées B).
+ * E8 (docs/ux/specs/ext-lot-e) : plus de trait `.sep` ; deux éléments voisins sont à 8 px au moins l'un de l'autre,
+ *  et le bouton Pause (ou « Reprendre ») à 16 px au moins de ce qui le précède.
  * Chaque largeur est mesurée deux fois : avec la police du poste, puis avec une police élargie d'environ 25 %
  * (une machine à la police système plus large, comme le runner de la CI, ne doit rien faire chevaucher).
  * Usage : voir capture.e2e.cjs (build WXT_E2E=1, faux flux d'onglet pour la vidéo).
@@ -72,7 +74,9 @@ const measure = (page, must) =>
     const b = bar.getBoundingClientRect();
     // Feuilles visibles : boutons, puces, textes (un conteneur n'est pas comparé à ses propres enfants)
     const leaves = [
-      ...bar.querySelectorAll('button, .dot, .nm, .pill, .note, .chip, .sep, [role=radiogroup], .t, .g'),
+      ...bar.querySelectorAll(
+        'button, .dot, .nm, .nmi, .pill, .note, .chip, .sep, [role=radiogroup], .t, .g',
+      ),
     ]
       .filter(seen)
       .filter(
@@ -96,7 +100,21 @@ const measure = (page, must) =>
         const h = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
         if (w > 1 && h > 1) over.push(`${name(leaves[i])} / ${name(leaves[j])}`);
       }
+    // E8 : écarts entre voisins (de gauche à droite), et avant le bouton Pause
+    const line = [...leaves].sort((x, y) => x.getBoundingClientRect().left - y.getBoundingClientRect().left);
+    const tight = [];
+    let beforePause = null;
+    for (let i = 1; i < line.length; i++) {
+      const gap = line[i].getBoundingClientRect().left - line[i - 1].getBoundingClientRect().right;
+      const isPause = line[i].classList.contains('pause');
+      if (isPause) beforePause = Math.round(gap * 10) / 10;
+      if (gap < (isPause ? 16 : 8) - 0.5)
+        tight.push(`${name(line[i - 1])} → ${name(line[i])} : ${Math.round(gap * 10) / 10}`);
+    }
     return {
+      sep: bar.querySelectorAll('.sep').length,
+      tight,
+      beforePause,
       inside: b.left >= 0 && b.right <= innerWidth,
       out,
       over,
@@ -247,6 +265,10 @@ const measure = (page, must) =>
                 state !== 'repos' ||
                 (m.iconShown === (m.nameShown === null && m.fit.includes('fit-2')) && !!m.nameTip)),
             `${c.key} · ${state} · ${w} px${tag} : nom accessible « ${c.label} », nom du mode affiché sauf barre repliée (${m.label} ; ${m.nameShown} ; ${m.fit || 'complète'})`,
+          );
+          ok(
+            m.sep === 0 && !m.tight.length && (m.beforePause === null || m.beforePause >= 15.5),
+            `${c.key} · ${state} · ${w} px${tag} : pas de trait, 8 px au moins entre voisins, 16 px avant Pause (${m.sep} trait ; avant Pause : ${m.beforePause} ; trop près : ${JSON.stringify(m.tight)})`,
           );
           ok(
             !m.missing && m.inside && !m.out.length && !m.over.length && !m.gone.length && m.named,

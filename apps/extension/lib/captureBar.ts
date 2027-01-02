@@ -48,8 +48,12 @@ export const BAR_CSS = `
     gap:8px;padding:6px 6px 6px 16px;border-radius:999px;background:var(--fdb-bg);color:var(--fdb-fg);
     font:500 13px/1.2 system-ui,sans-serif;box-shadow:var(--fdb-shadow);cursor:grab;user-select:none;white-space:nowrap}
   .bar .st,.bar .mid{display:flex;align-items:center;gap:8px}
-  .bar .st,.bar > button,.bar .sep{flex:none}
+  .bar .st,.bar > button{flex:none}
   .bar .mid{min-width:0}
+  /* E8 (docs/ux/specs/ext-lot-e) : pas de trait entre l'état et les actions, l'espace les sépare. Le groupe des
+     actions (Pause, Terminer, Réduire) est à 16 px de ce qui précède ; rien ne rétrécit sous son texte, sauf la puce */
+  .bar .mid > :not(.chip){flex:none}
+  .bar .pause{margin-left:8px}
   .bar .dot{width:10px;height:10px;border-radius:50%;background:#e5484d;flex:none}
   .bar.is-paused .dot{background:#f5a524}
   .bar .nm{font-weight:600}
@@ -80,7 +84,6 @@ export const BAR_CSS = `
   :is(.toast,.alert).fdb-err{display:flex;align-items:center;gap:8px;background:var(--fdb-err-bg);color:var(--fdb-err-fg);
     box-shadow:0 0 0 1px var(--fdb-err-line),0 12px 32px rgba(16,24,40,.16)}
   :is(.toast,.alert).fdb-err > svg{flex:none;color:var(--fdb-err-ico)}
-  .bar .sep{width:1px;height:24px;background:var(--fdb-line)}
   .bar button{box-sizing:border-box;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
     padding:0 12px;border:0;border-radius:999px;background:var(--fdb-ctl);color:var(--fdb-fg);font:inherit;cursor:pointer}
   .bar button:hover{background:var(--fdb-ctl-hover)}
@@ -133,7 +136,6 @@ export function barMarkup(o: {
       <span class="mid">${o.middle}</span>
       <span class="note pz" hidden><span class="pz-l">${paused.long}</span
         ><span class="pz-s">${paused.short}</span></span>
-      <span class="sep" aria-hidden="true"></span>
       <button type="button" class="ico pause" title="${s.shortcutPause}"></button>
       <button type="button" class="fin" title="${s.shortcutStop}"></button>
       <button type="button" class="ico min" aria-label="${s.barMin}" title="${s.barMin}"></button>
