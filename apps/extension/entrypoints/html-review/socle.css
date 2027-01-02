@@ -117,11 +117,6 @@ p {
 .code-left[hidden] {
   display: none;
 }
-/* 0.4.26 : ligne d'aide sous le choix du type */
-.kind-help {
-  margin: 6px 0 0;
-  font-size: 12px;
-}
 /* 0.4.30 : ligne d'information « bulle à placer », sous le bilan */
 .anchor-note:not([hidden]) {
   display: flex;
@@ -204,10 +199,10 @@ p {
   display: flex;
   align-items: center;
 }
+/* Les deux cartes « Montrer ces pages comme » (E10) */
 .skel-seg {
-  width: 224px;
-  height: 40px;
-  border-radius: 999px;
+  height: 83px;
+  border-radius: 12px;
 }
 /* Ligne d'aide sous le type (« Le visiteur explore librement… ») */
 .skel-help {
@@ -241,4 +236,70 @@ p {
 /* Pendant le chargement, le contenu réel (encore vide) laisse sa place au squelette */
 .vw[aria-busy='true'] > :is(.vhead, .sumbar, .groups, .server):not([data-skel]) {
   display: none;
+}
+
+/* ===== E10 (docs/ux/specs/ext-lot-e §11) : « Montrer ces pages comme », deux cartes radio =====
+   Carte choisie, comme sur la maquette : bordure de 2 px, fond primaire à 5 %, icône teintée ; jamais la couleur seule
+   (l'épaisseur de la bordure change aussi) */
+.show {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.show-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  align-items: start;
+  padding: 10px 12px;
+  border: 1px solid var(--fd-color-border);
+  border-radius: 12px;
+  background: var(--fd-color-surface);
+  text-align: left;
+}
+.show-card b {
+  font-weight: 600;
+}
+.show-ic {
+  grid-row: 1 / span 2;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--fd-color-surface-sunken);
+}
+.show-d {
+  grid-column: 2;
+  font-size: 12.5px;
+}
+.show-card[aria-checked='true'] {
+  padding: 9px 11px;
+  border: 2px solid var(--fd-color-primary);
+  background: color-mix(in srgb, var(--fd-color-primary) 5%, var(--fd-color-surface));
+}
+.show-card[aria-checked='true'] .show-ic {
+  background: color-mix(in srgb, var(--fd-color-primary) 12%, var(--fd-color-surface));
+  color: var(--fd-color-primary);
+}
+.show-card:focus-visible {
+  outline: 2px solid var(--fd-color-primary);
+  outline-offset: 2px;
+}
+/* Ajout à une démo : type en lecture seule */
+.show-card--fixed {
+  max-width: 320px;
+}
+.show-same {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+@media (max-width: 767px) {
+  .show {
+    grid-template-columns: 1fr;
+  }
 }

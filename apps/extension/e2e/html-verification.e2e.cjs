@@ -178,38 +178,66 @@ const MOCK = 'http://localhost:54400';
     /^Capture du (1er|\d{1,2}) \S+ \d{4}$/.test(await title.inputValue()),
     `titre prérempli (${await title.inputValue()})`,
   );
-  const radios = v.getByRole('radiogroup', { name: 'Type' }).getByRole('radio');
+  const radios = v.getByRole('radiogroup', { name: 'Montrer ces pages comme' }).getByRole('radio');
+  const cartes = () =>
+    v.evaluate(() =>
+      [...document.querySelectorAll('#kind [role=radio]')].map((c) => ({
+        nom: c.querySelector('b').textContent,
+        ligne: c.querySelector('.show-d').textContent,
+        choisie: c.getAttribute('aria-checked') === 'true',
+        bordure: getComputedStyle(c).borderTopWidth,
+        teinte: getComputedStyle(c.querySelector('.show-ic')).color,
+        fond: getComputedStyle(c).backgroundColor,
+        icone: !!c.querySelector('.show-ic svg'),
+      })),
+    );
+  const c1 = await cartes();
   ok(
-    (await radios.allInnerTexts()).join('|') === 'Page interactive|Sandbox' &&
-      (await radios.first().getAttribute('aria-checked')) === 'true',
-    'type : segmenté « Page interactive » / « Sandbox », prérempli',
+    c1.map((c) => `${c.nom} · ${c.ligne}`).join('|') ===
+      'Page interactive · Le visiteur suit vos étapes|Sandbox · Le visiteur explore librement' &&
+      c1[0].choisie &&
+      c1.every((c) => c.icone),
+    `E10 : deux cartes radio « Page interactive » / « Sandbox », chacune avec son icône et sa ligne, type prérempli (${JSON.stringify(c1.map((c) => c.nom))})`,
   );
-  // 0.4.26 : une ligne d'aide sous le sélecteur, reliée à lui, qui change avec le type
+  ok(
+    c1[0].bordure === '2px' &&
+      c1[1].bordure === '1px' &&
+      c1[0].fond !== c1[1].fond &&
+      c1[0].teinte !== c1[1].teinte,
+    `E10 : la carte choisie porte trois signaux (bordure de 2 px, fond, icône teintée), l’autre aucun (${c1.map((c) => `${c.bordure}/${c.fond}`).join(' ')})`,
+  );
+  // E10 : une seule ligne sous les cartes, reliée à elles, qui ne change plus avec le type
   const aide = async () => ({
     texte: (await v.locator('#kind-help').innerText()).replace(/\s+/g, ' ').trim(),
-    relie: await v.getByRole('radiogroup', { name: 'Type' }).getAttribute('aria-describedby'),
+    relie: await v
+      .getByRole('radiogroup', { name: 'Montrer ces pages comme' })
+      .getAttribute('aria-describedby'),
     live: await v.locator('#kind-help').getAttribute('aria-live'),
   });
   const aide1 = await aide();
   await radios.nth(1).click();
   const aide2 = await aide();
+  const c2 = await cartes();
   await radios.first().click();
   ok(
-    aide1.texte === 'Page interactive : le visiteur suit vos étapes.' &&
-      aide2.texte === 'Sandbox : le visiteur explore librement les pages capturées.' &&
+    aide1.texte === 'Même capture dans les deux cas : vous pouvez changer.' &&
+      aide2.texte === aide1.texte &&
       aide1.relie === 'kind-help' &&
-      aide1.live === null,
-    `0.4.26 : aide du type sous le sélecteur, reliée par aria-describedby, sans aria-live (${aide1.texte} / ${aide2.texte})`,
+      aide1.live === null &&
+      c2[1].choisie &&
+      c2[1].bordure === '2px' &&
+      c2[0].bordure === '1px',
+    `E10 : « Même capture dans les deux cas » sous les cartes, reliée par aria-describedby, la même pour les deux types (${aide1.texte})`,
   );
   await radios.first().focus();
   await v.keyboard.press('ArrowRight');
   ok(
     (await radios.nth(1).getAttribute('aria-checked')) === 'true' &&
-      (await v.evaluate(() => document.activeElement?.textContent)) === 'Sandbox',
+      (await v.evaluate(() => document.activeElement?.dataset.kind)) === 'sandbox',
     'type : → choisit « Sandbox », focus suivi',
   );
   const tb = await box(title);
-  const kb = await box(v.getByRole('radiogroup', { name: 'Type' }));
+  const kb = await box(v.getByRole('radiogroup', { name: 'Montrer ces pages comme' }));
   ok(tb.h === 40 && Math.abs(tb.y - kb.y) <= 1, 'titre et type sur une ligne à 1 440 px');
 
   // ----- Bilan et groupes -----
@@ -588,13 +616,19 @@ const MOCK = 'http://localhost:54400';
     'titre vide : message sous le champ, focus rendu, rien n’est envoyé',
   );
   // Recette UX : capture en « Page interactive » (même écran vivant que le Sandbox), puis retour au Sandbox
-  await v.getByRole('radiogroup', { name: 'Type' }).getByRole('radio', { name: 'Page interactive' }).click();
+  await v
+    .getByRole('radiogroup', { name: 'Montrer ces pages comme' })
+    .getByRole('radio', { name: 'Page interactive' })
+    .click();
   ok(
     (await v.getByRole('radio', { name: 'Page interactive' }).getAttribute('aria-checked')) === 'true',
     'démo guidée sélectionnée pour la capture',
   );
   await shot(v, 'verification-titre');
-  await v.getByRole('radiogroup', { name: 'Type' }).getByRole('radio', { name: 'Sandbox' }).click();
+  await v
+    .getByRole('radiogroup', { name: 'Montrer ces pages comme' })
+    .getByRole('radio', { name: 'Sandbox' })
+    .click();
   await title.fill('Fiche client fictive');
   ok(
     (await v.locator('#vt-err').isHidden()) && (await title.getAttribute('aria-invalid')) === null,
@@ -671,8 +705,10 @@ const MOCK = 'http://localhost:54400';
   ok(
     // L60 §3 : « ready » fait dire « Démo prête » à l'éditeur
     /22222222-2222-2222-2222-222222222222\/edit(\?ready=\d+)?$/.test(await open.getAttribute('href')) &&
-      (await v.getByRole('button', { name: 'Envoyer' }).isDisabled()),
-    '« Ouvrir la démo » mène à l’éditeur ; « Envoyer » désactivé',
+      // Lot E (E14) : après la réussite, le bouton dit « Envoyé » et reste inactif
+      (await v.locator('#send').isDisabled()) &&
+      (await v.locator('#send').innerText()).trim() === 'Envoyé',
+    '« Ouvrir la démo » mène à l’éditeur ; le bouton dit « Envoyé », désactivé',
   );
   await shot(v, 'verification-envoye');
   {

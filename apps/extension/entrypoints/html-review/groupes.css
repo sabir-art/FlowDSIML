@@ -8,7 +8,8 @@
 /* Titre et type */
 .vhead {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* E10 : deux colonnes égales, le titre et les deux cartes du type */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }

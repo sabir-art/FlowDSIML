@@ -12,6 +12,12 @@ const fr = {
   guided: 'Page interactive',
   guidedHelp: 'Page interactive\u00a0: le visiteur suit vos étapes.',
   sandboxHelp: 'Sandbox\u00a0: le visiteur explore librement les pages capturées.',
+  // Lot E (E10, docs/ux/specs/ext-lot-e §11) : la même capture, montrée de deux façons
+  showAs: 'Montrer ces pages comme',
+  showSandbox: 'Le visiteur explore librement',
+  showGuided: 'Le visiteur suit vos étapes',
+  showSame: 'Même capture dans les deux cas\u00a0: vous pouvez changer.',
+  showFixed: 'Type de la démo',
   // 0.4.26 (P2-7) : les cartes techniques sont repliées derrière ce bouton ; ce qui est désactivé et peut être
   // gardé est dit au-dessus, pour que « Garder » ne soit pas caché sans le dire
   techDetails: 'Détails techniques',

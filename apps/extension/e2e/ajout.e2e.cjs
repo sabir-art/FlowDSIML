@@ -331,6 +331,14 @@ const ok = (c, l) => {
       !(await hreview.isVisible('#vt')),
     `vérification HTML : ${destH}, sans titre ni choix du type`,
   );
+  // Lot E (E10) : le type de la démo visée est montré en lecture seule (une carte, pas un choix)
+  const fixe = (await hreview.locator('#kind-fixed').innerText()).replace(/\s+/g, ' ').trim();
+  ok(
+    /^(Page interactive|Sandbox) Type de la démo$/.test(fixe) &&
+      (await hreview.locator('#kind-fixed [role=radio], #kind-fixed button').count()) === 0 &&
+      !(await hreview.isVisible('#kind-help')),
+    `vérification HTML : type de la démo en lecture seule (${fixe})`,
+  );
   ok(
     (await hreview.locator('#send').innerText()).trim() === 'Ajouter 1 étape',
     `vérification HTML : « ${(await hreview.locator('#send').innerText()).trim()} »`,

@@ -37,6 +37,7 @@ import {
   PanelTop,
   Search,
   Repeat2,
+  Route,
   Server,
   TextCursorInput,
   Trash2,
@@ -1287,31 +1288,35 @@ let waitingSpace = false;
 
 // ---------- Type ----------
 let kind: HtmlDemoKind = 'guided';
+/** E10 : contenu d'une carte de type (icône, nom, ce que fait le visiteur). */
+const kindCard = (value: HtmlDemoKind): Node[] => [
+  h('span', { class: 'show-ic', 'aria-hidden': 'true' }, icon(value === 'sandbox' ? Box : Route)),
+  h('b', {}, value === 'sandbox' ? s.sandbox : s.guided),
+  h('span', { class: 'mu show-d' }, value === 'sandbox' ? s.showSandbox : s.showGuided),
+];
 function renderKind() {
   const group = $('kind');
-  const opts: Array<[HtmlDemoKind, string]> = [
-    ['guided', s.guided],
-    ['sandbox', s.sandbox],
-  ];
+  const opts: HtmlDemoKind[] = ['guided', 'sandbox'];
   group.replaceChildren(
-    ...opts.map(([value, label]) => {
+    ...opts.map((value) => {
       const b = h(
         'button',
         {
           type: 'button',
+          class: 'show-card',
           role: 'radio',
           'aria-checked': String(kind === value),
           tabindex: kind === value ? '0' : '-1',
           'data-kind': value,
         },
-        label,
+        ...kindCard(value),
       );
       b.addEventListener('click', () => pick(value));
       return b;
     }),
   );
-  // 0.4.26 : une ligne d'aide sous le sélecteur, qui dit ce que fait le type choisi
-  $('kind-help').textContent = kind === 'sandbox' ? s.sandboxHelp : s.guidedHelp;
+  // Une seule ligne, qui ne change pas avec le type : c'est la même capture
+  $('kind-help').replaceChildren(icon(Files), s.showSame);
 }
 function pick(value: HtmlDemoKind) {
   kind = value;
@@ -1454,7 +1459,7 @@ async function main() {
   $('h1').textContent = s.title;
   $('intro').textContent = s.intro;
   $('vt-label').textContent = s.name;
-  $('vk').textContent = s.type;
+  $('vk').textContent = s.showAs;
   $('server').textContent = s.server;
   $('delete').replaceChildren(icon(Trash2), s.delete);
   $('send').textContent = s.send;
@@ -1598,6 +1603,7 @@ async function main() {
   if (target.appendTo) {
     // Capture lancée depuis un Sandbox de l'app : les pages s'y ajoutent, ni titre ni type à choisir
     $('kind').hidden = true;
+    $('kind-help').hidden = true;
     $('name-field').hidden = true;
     $('vhead').classList.add('is-append');
     let name = '';
@@ -1625,6 +1631,13 @@ async function main() {
     // Recette UX : pour un ajout, la ligne de destination reste seule (plus de libellé « Type ») et porte
     // l'icône du type de la démo d'arrivée
     $('vk').hidden = true;
+    // E10 : le type est celui de la démo visée, en lecture seule (carte sans rond)
+    $('kind-fixed').replaceChildren(
+      h('span', { class: 'show-ic', 'aria-hidden': 'true' }, icon(toSandbox ? Box : Route)),
+      h('b', {}, toSandbox ? s.sandbox : s.guided),
+      h('span', { class: 'mu show-d' }, s.showFixed),
+    );
+    $('kind-fixed').hidden = false;
     $('kline').replaceChildren(
       icon(toSandbox ? Box : Code),
       add

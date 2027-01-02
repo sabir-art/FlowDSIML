@@ -70,15 +70,17 @@
         </div>
         <div class="fld2">
           <span class="fl2" id="vk"></span>
+          <!-- E10 (lot E) : deux cartes radio, la même capture montrée de deux façons -->
           <div
-            class="fd-segmented"
+            class="show"
             id="kind"
             role="radiogroup"
             aria-labelledby="vk"
             aria-describedby="kind-help"
           ></div>
-          <!-- 0.4.26 : ce que fait le type choisi, en une ligne qui change avec lui -->
-          <p class="mu kind-help" id="kind-help"></p>
+          <p class="mu show-same" id="kind-help"></p>
+          <!-- Ajout à une démo : son type, en lecture seule -->
+          <div class="show-card show-card--fixed" id="kind-fixed" hidden></div>
           <p class="kline" id="kline" hidden></p>
         </div>
       </div>
