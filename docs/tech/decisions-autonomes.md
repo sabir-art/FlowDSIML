@@ -5618,5 +5618,5 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   pendant un masquage.
 - **Titre à l'import :** gardé après un rechargement, comme les autres réponses. Entrée dans ce champ ne fait rien,
   car l'écran n'a pas de bouton « Continuer ».
-- **Page du quiz :** « module » reste dans tout le bloc « Validation du module » (aides et « Quiz obligatoire pour
-  terminer le module »), pas seulement dans son titre.
+- **Page du quiz :** tout le bloc de validation dit « démo » (demande de l'UX), y compris « Réponse obligatoire pour
+  terminer la démo » du mode Sondage, que sa liste ne citait pas.
