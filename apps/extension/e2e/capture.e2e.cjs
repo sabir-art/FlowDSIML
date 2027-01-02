@@ -338,8 +338,41 @@ require('./build-app-url.cjs')();
       apres.legende && apres.zones === 1 && apres.bouton === 'Masquer et envoyer 3 captures',
       `0.4.25 (P3-8) : une zone tracée, la légende revient et le bouton dit « Masquer et envoyer » (${JSON.stringify(apres)})`,
     );
+    // Revue des parcours (PX-01) : dès le clic, le bouton dit que l'envoi se prépare, sans pâlir. Le dépôt des images
+    // est retenu 1 s pour que l'état de départ soit lu
+    await review2.context().route('**/storage/v1/object/**', async (route) => {
+      await new Promise((r) => setTimeout(r, 1000));
+      await route.continue();
+    });
+    const principal = await review2.evaluate(
+      () => getComputedStyle(document.getElementById('send')).backgroundColor,
+    );
     await review2.click('#send');
+    await review2.waitForTimeout(250);
+    const depart = await review2.evaluate(() => {
+      const b = document.getElementById('send');
+      return {
+        occupe: b.getAttribute('aria-busy'),
+        inactif: b.disabled,
+        texte: b.textContent.replace(/\s+/g, ' ').trim(),
+        fond: getComputedStyle(b).backgroundColor,
+        opacite: getComputedStyle(b).opacity,
+        roue: !!b.querySelector('.rv-send-spin svg'),
+      };
+    });
+    ok(
+      depart.occupe === 'true' &&
+        !depart.inactif &&
+        /^(Préparation de l’envoi…|Envoi \d sur 3…)$/.test(depart.texte) &&
+        depart.fond === principal &&
+        depart.opacite === '1' &&
+        depart.roue,
+      `PX-01 : dans les 300 ms après le clic, le bouton est occupé (aria-busy), pas inactif, garde sa couleur, montre une roue et dit où il en est (${JSON.stringify(depart)})`,
+    );
+    // Un second clic pendant l'envoi est ignoré : un seul envoi part
+    await review2.click('#send', { force: true }).catch(() => undefined);
     await review2.waitForURL(/22222222-2222-2222-2222-222222222222/, { timeout: 30000 }).catch(() => {});
+    await review2.context().unrouteAll({ behavior: 'wait' });
     ok(
       review2.url().includes('22222222-2222-2222-2222-222222222222'),
       `0.4.25 : « Envoyer » envoie et ouvre l’éditeur (${review2.url().slice(0, 80)})`,

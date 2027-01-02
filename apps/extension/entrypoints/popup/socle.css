@@ -142,6 +142,16 @@ a {
   width: 100%;
   justify-content: center;
 }
+/* Revue des parcours (PX-02) : « Pas de compte ? Créer un compte » sur le premier popup ; le lien est une cible de
+   24 px de haut */
+.cx-signup {
+  margin: 0;
+}
+.cx-signup a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
 .cx-sep {
   display: flex;
   align-items: center;

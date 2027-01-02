@@ -26,6 +26,7 @@ import {
   Phone,
   TriangleAlert,
   ScanSearch,
+  LoaderCircle,
   Send,
   SquareDashed,
   User,
@@ -870,10 +871,28 @@ $('confirm-yes').addEventListener('click', async () => {
 
 $('error-act').addEventListener('click', () => errorAct());
 
+/**
+ * Revue des parcours (PX-01) : pendant l'envoi, le bouton n'est pas désactivé (il pâlissait, sans rien dire) : il
+ * est occupé (`aria-busy`), garde sa couleur, montre une roue et dit tout de suite « Préparation de l'envoi… ».
+ */
+function sendBusy(on: boolean) {
+  const send = $('send');
+  const mark = on
+    ? h('span', { class: 'rv-send-spin', 'aria-hidden': 'true' }, icon(LoaderCircle))
+    : icon(Send);
+  send.firstElementChild?.replaceWith(mark);
+  if (on) {
+    send.setAttribute('aria-busy', 'true');
+    $('send-text').textContent = tr('preparing');
+  } else send.removeAttribute('aria-busy');
+}
+
 $('send').addEventListener('click', async () => {
   if (!target || $('send').getAttribute('aria-disabled') === 'true') return;
   const send = $('send') as HTMLButtonElement;
-  send.disabled = true;
+  // PX-01 : un clic pendant l'envoi est ignoré
+  if (send.getAttribute('aria-busy') === 'true') return;
+  sendBusy(true);
   sendingNow = true;
   // Un envoi validé par l'auteur garde « Annuler » inactif
   $('cancel').setAttribute('disabled', '');
@@ -892,7 +911,7 @@ $('send').addEventListener('click', async () => {
       ordered,
       { ...target, appendTo: target.addTo?.demoId ?? target.appendTo ?? null },
       (done) => {
-        $('send-text').textContent = tr('sending', { done, total: ordered.length });
+        $('send-text').textContent = done ? tr('sending', { done, total: ordered.length }) : tr('preparing');
       },
       created,
     );
@@ -941,6 +960,7 @@ $('send').addEventListener('click', async () => {
     location.href = editor;
   } catch (err) {
     sendingNow = false;
+    sendBusy(false);
     // Étapes déjà arrivées dans la démo : elles ne se retirent plus de cet écran
     sentIds = new Set((await loadPlan(captures.map((c) => c.id)))?.done ?? []);
     renderFrames();
