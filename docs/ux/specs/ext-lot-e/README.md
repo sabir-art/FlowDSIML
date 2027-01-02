@@ -11,7 +11,7 @@ proche, le reste est éloigné).
 | Phase | Points | État |
 | --- | --- | --- |
 | 1 (petits, tout de suite) | E8, E9, E13, E14 | **ce document, §1 à §4** |
-| 2 | E1 à E7, E10, E11 | à venir, dans ce même dossier |
+| 2 | E1 à E7, E10, E11 | **§5 à §12**, maquette [`maquette-phase2.html`](maquette-phase2.html) |
 
 E12 (l'échec d'envoi lui-même) part au dev extension pour diagnostic. Il n'est pas dans ce lot UX.
 
@@ -205,7 +205,203 @@ Maquette : cadres « E14 · envoi » (préparation, envoi 7 sur 20, envoyé) et 
 
 ---
 
-## 5. Recette
+## 5. E1 : Destination, « Ajouter à une démo »
+
+**Constat.** La liste des démos est faite de lignes de texte sans état sélectionné net. Un paragraphe explique que les
+étapes s'ajoutent à la fin. On ne comprend pas ce qui va se passer.
+
+**Décision : des cartes sélectionnables et un résumé visuel en pied.** Le paragraphe disparaît. Ordre de l'écran, du
+haut vers le bas (du contexte vers le choix, puis vers la conséquence) :
+
+1. **En-tête** : « ← Destination », comme aujourd'hui.
+2. **Espace**, en tête et non plus en bas : une ligne sur fond `--fd-color-surface-sunken`, avec l'avatar de 28 px,
+   « Espace », le nom et le lien « Changer ». C'est le cadre de tout ce qui suit.
+3. **Sélecteur** « Nouvelle démo | Ajouter à une démo », sans changement.
+4. **Recherche** « Rechercher une démo » (le champ actuel, avec l'icône `Search`).
+5. **Cartes** (`role="radiogroup"`, chaque carte `role="radio"`) :
+   - contenu : titre (600), puis « Dossier · N étapes » (12,5 px, discret) ;
+   - au repos : bordure de 1 px `--fd-color-border`, rayon de 12 px, et à droite un rond vide de 20 px ;
+   - sélectionnée : bordure de 2 px `--fd-color-primary`, fond primaire à 5 %, rond plein primaire avec une coche
+     blanche. Ce sont **trois signaux en même temps** (bordure, fond, coche), jamais la couleur seule ;
+   - clavier : flèches haut et bas dans le groupe, comme un groupe radio.
+   La liste défile dans le corps. Le pied reste visible.
+6. **Pied fixe**, avec le résumé et le bouton :
+   - **mini-frise** (`aria-hidden`) : « ··· », les deux dernières étapes de la démo (« 6 », puis « 7 » un peu plus
+     foncée), puis un bloc en pointillés primaires « Nouvelles étapes » (icône `Layers`) ;
+   - **phrase** : « Les nouvelles étapes iront **après l'étape 7** de **« Prise en main d'un logiciel »**. » Pour une
+     démo vide : « Les nouvelles étapes seront les premières de « … ». » ;
+   - **bouton principal** « Valider la destination ». Il revient à l'écran du mode avec la destination choisie. La
+     flèche de retour annule le choix.
+
+Le conseil « pour insérer ailleurs, partez de l'éditeur » n'est plus affiché ici. Il reste dans l'aide de l'éditeur.
+
+Textes : `destAfter` « Les nouvelles étapes iront après l'étape {{n}} de « {{title}} ». », `destFirst` « Les
+nouvelles étapes seront les premières de « {{title}} ». », `destNew` « Nouvelles étapes », `destOk` « Valider la
+destination », `destSearch` « Rechercher une démo ».
+
+## 6. E2 : Destination, « Nouvelle démo »
+
+**Décision : la même structure que E1.** On retrouve l'espace en tête, le sélecteur, le choix au centre et la
+conséquence en pied.
+
+- **Titre de section** « Dossier de la nouvelle démo » (12 px, 700, discret). Il remplace « Dossier ».
+- **Arbre des dossiers** en lignes radio de 38 px. La ligne choisie a les mêmes trois signaux que les cartes : bordure
+  de 2 px, fond à 5 % et rond coché. Le compteur de démos reste à droite des lignes non choisies.
+- **Pied** :
+  - **chemin** : les dossiers en pastilles (« Ventes › Nouveaux clients »), puis une pastille en pointillés
+    primaires « Nouvelle démo ». L'espace n'est pas répété, il est en tête ;
+  - **ligne discrète** : « Ce dossier est gardé pour vos prochaines captures. » C'est l'ancienne phrase
+    « mémorisé », mais elle est maintenant **attachée au résumé** du choix, et non plus perdue au milieu de la liste ;
+  - **bouton** « Valider la destination ».
+
+Texte : `destFolderTitle` « Dossier de la nouvelle démo », `destKept` « Ce dossier est gardé pour vos prochaines
+captures. ».
+
+## 7. E3 : écran d'un mode, la description et la consigne se confondent
+
+**Décision : deux traitements différents, à deux endroits différents** (loi de similarité : ce qui a une autre
+fonction a une autre forme).
+
+- **Description du mode, dans l'en-tête.** Sous « ← Modes », on trouve une tuile de 40 px avec l'icône du mode, le
+  **nom du mode** (17 px, 700), puis **une phrase** de description, discrète. Un filet sépare l'en-tête du reste.
+  C'est une présentation : pas de cadre, pas d'appel à agir.
+- **Consigne, dans un encart d'action placé juste au-dessus de « Démarrer la capture »** (proximité avec le geste).
+  C'est `role="note"`, sur fond d'avertissement à 8 % avec une bordure d'avertissement à 45 %, et un rayon de
+  12 px :
+  - titre : « Avant de démarrer, sur la page » (13 px, 700) ;
+  - une ligne par geste, chacune avec son icône : `Cookie` « Acceptez ou refusez les cookies », et
+    `SquareX` « Fermez les fenêtres qui la cachent ».
+- La ligne de destination et les réglages (taille de l'onglet, suivi des onglets) restent entre les deux.
+- **Par mode** : Sandbox et Page interactive affichent l'encart. Captures d'écran et Vidéo ne l'ont que si elles ont
+  déjà une consigne aujourd'hui. On reprend leur texte en lignes, un geste par ligne.
+
+## 8. E4 : panneau « Autres pages », rien n'indique la copie en cours
+
+**Décision : une ligne d'état en tête du corps du panneau**, pendant chaque copie d'une page faite à la main
+(changement de page ou « Ajouter cette page ») :
+
+- pendant la copie : la **roue** `LoaderCircle` primaire, celle de la barre et des boutons, qui tourne en 1 s, puis
+  « Copie de la page en cours · **{{title}}** » ;
+- après la copie : l'icône `CircleCheck` verte et « **{{title}}** ajoutée à votre démo », pendant 3 s. Ensuite la ligne
+  disparaît, et les compteurs du panneau sont déjà à jour ;
+- en cas d'échec : l'icône `CircleAlert` rouge, « **{{title}}** n'a pas été copiée », et le bouton « Recapturer cette
+  page » (E11) ;
+- la ligne a `role="status"` : elle est annoncée une fois au début et une fois à la fin, jamais en boucle ;
+- fond `rgba(16,24,40,.04)` en clair (`--fdb-ctl` en sombre), rayon de 10 px, 13 px.
+
+Textes : `lkCopying` « Copie de la page en cours · {{title}} », `lkCopied` « {{title}} ajoutée à votre démo »,
+`lkCopyFailed` « {{title}} n'a pas été copiée ».
+
+## 9. E5 et E6 : choisir, puis lancer, avec la limite visible et les lots enchaînés
+
+**Constat.** « Capturer 20 pages » et « 51 nouvelles pages » s'affichent côte à côte. On ne sait pas si l'on choisit
+avant de lancer, ni pourquoi 20.
+
+**Décision.**
+
+1. **Un parcours en deux étapes, toujours le même**, avec un indicateur d'étapes sous le titre du panneau :
+   « ① Choisir — ② Capturer ». L'étape en cours est en primaire, et une étape faite porte une coche verte.
+   - **Étape 1, Choisir** : le panneau **s'ouvre directement sur la liste**. L'ancien « Résumé » est fondu dedans.
+     On y trouve :
+     - en tête, « **48 pages cochées** sur 51 » et « Tout décocher » ;
+     - la liste à cocher (titre, et chemin discret à droite) ;
+     - sous la liste, les lignes repliables « 2 pages déjà dans votre démo » et « 4 liens ignorés par sécurité » ;
+     - le bouton principal « **Continuer avec 48 pages** », inactif avec « Cochez au moins une page » s'il n'y en a
+       aucune.
+   - **Étape 2, Capturer** : le récapitulatif, avec :
+     - « **48** pages à capturer » en grand ;
+     - une **frise des lots** (20 + 20 + 8, avec leurs légendes) : c'est la limite rendue visible ;
+     - trois lignes avec icône : « Par lots de 20 pages au plus, **enchaînés sans rien vous redemander**. », « Les
+       pages s'ouvrent une à une dans cet onglet. » et « « Arrêter » garde les pages déjà ajoutées. » ;
+     - le bouton principal « **Lancer la capture** » (icône `Play`).
+2. **E5 : une flèche de retour en haut**, à gauche du titre, dans l'en-tête (bouton de 32 px, `ArrowLeft`,
+   `aria-label="Revenir au choix des pages"`). C'est la même place que la flèche du popup (« ← Destination »), pour
+   qu'elle se retrouve au même endroit partout. Le X reste à droite. La flèche n'existe qu'à l'étape 2 : l'étape 1
+   est le début. Le lien du bas « Revenir au résumé » disparaît, puisque la flèche le remplace.
+3. **Lots enchaînés.** À la fin d'un lot, le suivant démarre **tout seul** (`nextPass` appelé sans attendre de
+   clic). Le lot de 20 reste une limite technique : une pause pour enregistrer, puis le lot suivant repart. Mais on ne
+   redemande rien. La jauge et « Page i sur n » comptent sur **le total choisi** (« Page 23 sur 48 »), pas sur le lot.
+   « Arrêter » arrête tout. « Reprendre » reprend au lot en cours et continue les suivants.
+4. **Si le chargement d'un lot échoue**, l'enchaînement s'arrête et l'état Erreur (E11) s'affiche avec les pages en
+   échec.
+5. **Moins de 21 pages** : c'est la même structure, avec un seul lot. La frise fait un bloc, et la ligne « Par lots »
+   devient « En un seul lot ».
+
+Textes : `lkStep1` « Choisir », `lkStep2` « Capturer », `lkChecked` « {{k}} pages cochées sur {{n}} »,
+`lkContinue_one` / `_other` « Continuer avec {{k}} page(s) », `lkToCapture` « pages à capturer », `lkLot` « Lot
+{{i}} · {{k}} », `lkLots` « Par lots de 20 pages au plus, enchaînés sans rien vous redemander. », `lkOneLot` « En
+un seul lot. », `lkOpenOne` « Les pages s'ouvrent une à une dans cet onglet. », `lkStopKeeps` « « Arrêter » garde
+les pages déjà ajoutées. », `lkLaunch` « Lancer la capture », `lkBackToChoice` « Revenir au choix des pages ».
+`lkLimit` et `lkNext_*` disparaissent.
+
+## 10. E7 : barre pendant la copie automatique, la fin n'est pas dite
+
+**Décision : un état « en cours » et un état « fini » nets dans la zone de série de la barre (`.lk-run`).**
+
+- **En cours** : la roue primaire, la jauge de 96 px, « Page 23 sur 48 · Factures » et le bouton « Arrêter ».
+  Pendant la copie de la **dernière** page, la barre dit toujours « Page 48 sur 48 » **avec la roue** : ce n'est pas
+  fini.
+- **Fini** : la roue devient `CircleCheck` verte (`--fdb-ok`), la jauge se remplit en vert, et le texte dit en gras
+  « **48 pages ajoutées** » (`role="status"`). **« Arrêter » disparaît à ce moment-là.** L'état reste 4 s, puis la
+  zone revient au bouton « Autres pages ».
+- **Terminer** reste visible tout le temps. C'est l'action de fin de la capture entière, toujours à la même place.
+  Pendant la série, il arrête la série et ouvre la vérification, comme aujourd'hui.
+- **Arrêté** : le texte dit « Arrêté : 20 pages ajoutées », et la zone revient au bouton « Autres pages » avec son
+  badge (les pages restantes).
+
+Texte : `lkBarDone_one` / `_other` « {{k}} page(s) ajoutée(s) ».
+
+## 11. E10 : le type reste modifiable après une capture en Sandbox
+
+**Question du propriétaire :** pourquoi peut-on changer de type dans « Vérifier avant l'envoi », après une capture
+faite en Sandbox ?
+
+**Décision : on garde le choix, et sa structure dit que c'est la même capture montrée de deux façons.**
+
+Pourquoi ne pas le figer ? Une Sandbox et une Page interactive sont **les mêmes pages copiées**. Seul change ce que
+fait le visiteur : il explore librement, ou il suit les étapes. L'éditeur ne permet pas de changer de type après
+l'envoi. Figer le choix ici obligerait à refaire toute la capture pour changer d'avis. On garde donc la liberté, mais
+on rend la chose lisible :
+
+- l'étiquette « Type » devient « **Montrer ces pages comme** » ;
+- le sélecteur segmenté devient **deux cartes radio** : une icône (`Box` pour Sandbox, `Route` pour Page
+  interactive), le nom, puis une ligne, « Le visiteur explore librement » ou « Le visiteur suit vos étapes ». La carte
+  choisie a les mêmes trois signaux qu'en E1 ;
+- en dessous, une seule ligne discrète avec l'icône `Files` : « **Même capture dans les deux cas : vous pouvez
+  changer.** » Elle remplace la ligne d'aide qui changeait avec le type ;
+- le mode choisi dans le popup reste **présélectionné** ;
+- un **ajout à une démo existante** ne change pas : le type est celui de la démo, affiché en lecture seule (une
+  carte sans rond, avec « Type de la démo »).
+
+Textes : `showAs` « Montrer ces pages comme », `showSandbox` « Le visiteur explore librement », `showGuided` « Le
+visiteur suit vos étapes », `showSame` « Même capture dans les deux cas : vous pouvez changer. », `showFixed` « Type
+de la démo ».
+
+## 12. E11 : « Recapturer cette page »
+
+**Décision : chaque page en échec a son bouton « Recapturer cette page »**, là où l'échec est dit :
+
+- **Dans le panneau** (état Erreur, et ligne d'état E4 en échec) : une ligne par page en échec, avec son titre, sa
+  raison discrète (« Page introuvable », « Délai dépassé ») et, à droite, le bouton de 30 px « Recapturer cette
+  page » (icône `RotateCcw`). Le bouton ouvre la page dans l'onglet de capture et relance sa seule copie. Pendant ce
+  temps, sa ligne montre la roue, puis la coche. Le message du haut devient « **46 pages ajoutées.** 2 pages n'ont
+  pas été copiées. ». Le bouton « Réessayer » global disparaît : chaque ligne a le sien. Le bouton principal reste
+  « Vérifier et envoyer ».
+- **Dans « Vérifier avant l'envoi »**, groupe « Pages du site non ajoutées » : même ligne, avec un bouton `.bt`.
+  - Une page en échec a « **Recapturer cette page** ».
+  - Une page décochée a « **Capturer cette page** », le libellé existant du plan : ce n'est pas une reprise.
+  - Le clic ouvre la page dans un nouvel onglet, capture cette page seule avec le même mode, puis revient à la
+    vérification avec la page ajoutée. « Pages copiées » gagne 1, et la ligne quitte le groupe.
+  - **Si la capture n'est plus active** (onglet fermé, extension rechargée), le bouton reste, mais il relance une
+    capture courte limitée à cette page. Le dev me dit si ce n'est pas faisable, et on tranche ensemble.
+- Un **lien ignoré par sécurité** n'a jamais ce bouton (règle inchangée).
+
+Textes : `lkRecapture` « Recapturer cette page », `lkErrorSome_one` / `_other` « {{e}} page(s) n'a/n'ont pas été
+copiée(s). ».
+
+---
+
+## 13. Recette
 
 Elle se fait sur le paquet de l'extension, à la CI verte, avant intégration. Sont vérifiés :
 
@@ -213,3 +409,8 @@ Elle se fait sur le paquet de l'extension, à la CI verte, avant intégration. S
 - la page de vérification de la Sandbox (squelette, puis contenu) ;
 - un échec immédiat et une réussite avec le faux Supabase ;
 - les thèmes clair et sombre.
+
+Pour la phase 2, sont vérifiés en plus :
+- le popup à 360 × 608 (destination, mode), au clavier ;
+- le panneau sur le banc « autres-pages » avec plus de 20 pages (lots enchaînés, fin de série) ;
+- « Recapturer cette page » sur une page 404 du banc.
