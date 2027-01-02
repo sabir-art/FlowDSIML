@@ -383,6 +383,10 @@ on rend la chose lisible :
   choisie a les mêmes trois signaux qu'en E1 ;
 - en dessous, une seule ligne discrète avec l'icône `Files` : « **Même capture dans les deux cas : vous pouvez
   changer.** » Elle remplace la ligne d'aide qui changeait avec le type ;
+- **ordre des cartes** : celui du popup, Page interactive puis Sandbox (décision du 02/01 ; la maquette montrait
+  l'inverse) ;
+- **chaque carte a le rond de E1 à droite** : vide au repos, plein primaire avec une coche blanche quand elle est
+  choisie. Ce sont les trois mêmes signaux qu'en E1 (bordure, fond, coche) ;
 - le mode choisi dans le popup reste **présélectionné** ;
 - un **ajout à une démo existante** ne change pas : le type est celui de la démo, affiché en lecture seule (une
   carte sans rond, avec « Type de la démo »).
