@@ -11,6 +11,7 @@ import { normUrl } from './linkedPages';
 import { assertDemoAlive } from './demoAlive';
 import { clearHtmlPlan, contentSig, loadHtmlPlan, rowExists, saveHtmlPlan } from './sendPlan';
 import { markRefused } from './liveMasked';
+import { metaLinks, sandboxRefused } from './htmlSendContract';
 
 /**
  * A8 : envoi des pages HTML. Chaque page passe par la fonction html-ingest, qui l'assainit une
@@ -192,32 +193,36 @@ export async function sendHtml(
   }
   await saveHtmlPlan(plan);
   if (plan.newDemo) {
-    const demo = await supabase
-      .from('demos')
-      .insert({
-        // Identifiant fixé au premier essai : un second essai retrouve la même démo
-        id: plan.demoId,
-        workspace_id: target.workspaceId,
-        folder_id: target.folderId ?? null,
-        title: target.title.slice(0, 160),
-        created_by: user.id,
-        kind: target.kind,
-        sandbox:
-          target.kind === 'sandbox'
-            ? ({
-                start: stepIds[0],
-                autoLink: true,
-                unlinked: 'toast',
-                guide: false,
-                keyPages: [],
-                ...(target.skipped?.length ? { skipped: target.skipped.slice(0, 200) } : {}),
-                // Sandbox v2 (décision du chef) : autorisé par défaut, dès qu'une page vivante est envoyée
-                ...(ordered.some((p) => p.liveSend) ? { live: true } : {}),
-              } as Json)
-            : null,
-      })
-      .select('id')
-      .single();
+    const insertDemo = (skipped: typeof target.skipped) =>
+      supabase
+        .from('demos')
+        .insert({
+          // Identifiant fixé au premier essai : un second essai retrouve la même démo
+          id: plan.demoId,
+          workspace_id: target.workspaceId,
+          folder_id: target.folderId ?? null,
+          title: target.title.slice(0, 160),
+          created_by: user.id,
+          kind: target.kind,
+          sandbox:
+            target.kind === 'sandbox'
+              ? ({
+                  start: stepIds[0],
+                  autoLink: true,
+                  unlinked: 'toast',
+                  guide: false,
+                  keyPages: [],
+                  ...(skipped?.length ? { skipped: skipped.slice(0, 200) } : {}),
+                  // Sandbox v2 (décision du chef) : autorisé par défaut, dès qu'une page vivante est envoyée
+                  ...(ordered.some((p) => p.liveSend) ? { live: true } : {}),
+                } as Json)
+              : null,
+        })
+        .select('id')
+        .single();
+    let demo = await insertDemo(target.skipped);
+    // Base pas encore à jour (elle refuse la liste des pages non ajoutées) : la démo part quand même, sans la liste
+    if (target.skipped?.length && sandboxRefused(demo.error)) demo = await insertDemo(undefined);
     if (demo.error && !rowExists(demo.error)) throw demo.error;
     // La base fait foi sur l'identifiant de la démo créée
     if (demo.data?.id) plan.demoId = demo.data.id;
@@ -348,13 +353,14 @@ export async function sendHtml(
         html_live_path: live?.livePath ?? null,
         html_ops: ops as unknown as NonNullable<Json>,
         html_meta: {
-          title: p.title,
-          url: safePageUrl(p.url),
+          title: p.title.slice(0, 200),
+          url: safePageUrl(p.url).slice(0, 2000),
           bytes: p.bytes,
           viewport: p.viewport,
           // 0.4.31 : hauteur de défilement de la page à la copie, seulement si elle n'était pas en haut
           ...(p.scroll ? { scroll: p.scroll } : {}),
-          links: p.links.slice(0, 300),
+          // Seulement les liens que la base accepte (lib/htmlSendContract.ts) : un lien hors forme refusait l'étape
+          links: metaLinks(p.links),
           blurred: p.blurred,
           canvases: p.canvases,
           ...(live ? { live: live.live } : {}),
