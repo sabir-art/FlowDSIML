@@ -4889,12 +4889,12 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - Mesure sur le vrai parcours d'enregistrement (VP9, 1 280 × 720, temps réel, faux flux d'onglet), banc hors CI
   `e2e/banc/images-cles.cjs` :
 
-| Contenu, durée           | Avant (encodeur)               | 1 s              | 2 s (retenu)    |
-| ------------------------ | ------------------------------ | ---------------- | --------------- |
-| Page presque fixe, 30 s  | 0,20 Mo, clé toutes les 10,1 s | 0,40 Mo (+103 %) | 0,29 Mo (+44 %) |
-| Page presque fixe, 3 min | 1,20 Mo                        | 2,53 Mo (+111 %) | 1,81 Mo (+51 %) |
-| Très animé, 30 s         | 2,97 Mo, clé toutes les 3,4 s  | 3,74 Mo (+26 %)  | 3,26 Mo (+10 %) |
-| Très animé, 3 min        | 18,03 Mo                       | 22,43 Mo (+24 %) | 19,43 Mo (+8 %) |
+| Contenu, durée        | Avant (encodeur)           | 1 s               | 2 s (retenu)      |
+| --------------------- | -------------------------- | ----------------- | ----------------- |
+| Page presque fixe, 30 s | 0,20 Mo, clé toutes les 10,1 s | 0,40 Mo (+103 %)  | 0,29 Mo (+44 %)   |
+| Page presque fixe, 3 min | 1,20 Mo                   | 2,53 Mo (+111 %)  | 1,81 Mo (+51 %)   |
+| Très animé, 30 s      | 2,97 Mo, clé toutes les 3,4 s | 3,74 Mo (+26 %)   | 3,26 Mo (+10 %)   |
+| Très animé, 3 min     | 18,03 Mo                   | 22,43 Mo (+24 %)  | 19,43 Mo (+8 %)   |
 
 - Écart mesuré entre images clés à 2 s : 1,9 à 2,0 s en moyenne, 2,1 s au plus. Qualité (écart à l'image d'origine
   redessinée) : page fixe 53 à 55 dB avant, 55,4 à 55,7 dB après ; très animé 31,3 dB juste après une image clé
@@ -5006,6 +5006,7 @@ Décisions prises avec la délégation du chef (consignes D16 du 08/12), notées
 - **Clavier** : Maj + Alt + flèches redimensionne de 10 px ; le pixel près se règle dans « Forme et position ».
 - **Bouton Publier** : il demandait un rendu de plus à chaque modification d'une étape, même sans message à retirer. Une touche
   maintenue pouvait faire échouer l'éditeur. Corrigé ici, vu grâce au test de ce lot.
+
 
 ## 2026-12-27 : P2-3, masquer une étape
 
@@ -5146,7 +5147,6 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   restent reconnus. Aucune démo en ligne n'est reprise : seule une republication refait le fichier.
 - Pas fait : vidéos importées (coupes sautées à la lecture) et enregistrements sans coupe (lot séparé). Lecture vérifiée dans
   Chromium seulement ; Safari et Firefox sont dans la fiche de vérification manuelle du propriétaire.
-
 ## Extension 0.4.28 : copie « Page interactive » plus rapide, sans rien changer à ce qui est gardé (27/12)
 
 - Étude (P2-9) sur trois sites publics, réseau normal : le temps part dans une attente fixe de 0,6 s avant chaque
@@ -5257,7 +5257,6 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - **Clavier** : sur une étape à placer, « Ajouter un hotspot » de la liste pose la bulle au centre et lui donne le focus.
 - **Exports** (GIF, MP4, PDF) : même bulle au centre, sans cadre ni curseur.
 - **Raison** (`anchorWhy`) : retirée avec le marqueur ; publiée telle quelle si l'auteur publie sans placer, jamais affichée.
-
 ## 2026-12-27 : annuler une suppression ne reprend plus l'étape choisie entre-temps
 
 - Trouvé par un rouge de CI (`annuler-etapes`, machine lente), reproduit avec un serveur ralenti. L'étape rétablie s'affiche avant la
@@ -5275,7 +5274,6 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - **Infobulles** : `overflow-wrap: anywhere` dans `packages/ui` (accord UX), pour qu'une adresse ne dépasse plus.
 - **Tests** : `coupes-publiees` attend la réponse de la mise en ligne ; `publication-reduite` prend l'adresse du faux serveur au lieu
   de la chercher dans le journal réseau du navigateur. Aucun délai allongé.
-
 ## Extension 0.4.30 : « Bulle à placer », côté extension (27/12, spec UX `bulle-a-placer-0430.md` §1 et §2)
 
 - **À ne pas transmettre avant que la partie app soit en ligne** (dev principal) : l'app actuelle ignore le marqueur
@@ -5394,7 +5392,6 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - Zones suivies de l'appui à l'image (`lib/scanWatch.ts`) : la page peut défiler ou changer pendant la capture. Une zone couvre
   toutes les places de sa donnée ; elle est donc plus grande sur une page en mouvement, et l'auteur peut la réduire à la
   vérification. Page immobile : mêmes zones qu'avant. Sans réponse de la page en 3 s, l'étape n'est pas gardée.
-
 ## 2026-12-28 : fenêtre des formations ouverte depuis le Centre
 
 - `PathsDialog` importe sa feuille : elle n'arrivait qu'avec la page Apprenants, et la fenêtre s'affichait en bas de page, sans
@@ -5536,7 +5533,6 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - L5-03 : le test est dans `page-header.e2e.cjs` (trois pages, deux largeurs, deux thèmes). `mentions.e2e.cjs`, cité par la spec, porte sur
   les mentions « @ » des commentaires.
 - « Orbe sur fond clair » reste dans une ligne de modification de l'assistant (apparence de l'orbe d'une démo) : la revue ne la cite pas.
-
 ### Revue de l'interface de l'extension, lot X1 : popup (31/12)
 
 - Spec : `docs/ux/audit/revue-extension-2026-12-31/README.md` (branche UX), points X1-01 à X1-06, appliqués tels quels.
@@ -5614,6 +5610,16 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - Dates longues (« 31 janvier 2027 ») : inchangées, l'arbitrage porte sur les dates courtes. Le champ de date garde l'année : c'est une saisie.
 - Garde : `date-commune.test.ts` refuse une date courte écrite à la main et une heure en « 14 h 32 ».
 
+## Lot PA : nouveau venu, éditer puis publier (02/01/2027)
+
+- **Aide du guide :** son bouton, visible après Échap, dit aussi « Ajouter une bulle » (il disait « Ajouter un hotspot »).
+  Il remet l'outil de placement ; celui du panneau pose la bulle tout de suite.
+- **Panneau de l'étape :** il s'ouvre à chaque étape sans bulle du guide, même si un autre panneau était ouvert, sauf
+  pendant un masquage.
+- **Titre à l'import :** gardé après un rechargement, comme les autres réponses. Entrée dans ce champ ne fait rien,
+  car l'écran n'a pas de bouton « Continuer ».
+- **Page du quiz :** tout le bloc de validation dit « démo » (demande de l'UX), y compris « Réponse obligatoire pour
+  terminer la démo » du mode Sondage, que sa liste ne citait pas.
 ### Extension 0.4.36 : revue des parcours, lot PX (2 janvier 2027)
 
 - Spec : `docs/ux/audit/parcours-2027-01/README.md` (branche UX), PX-01 et PX-02. La version regroupe aussi les
