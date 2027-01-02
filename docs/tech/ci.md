@@ -141,8 +141,12 @@ La version de la CLI est celle du déploiement (`deploy.yml`). Prettier est appe
 
 ## Pages capturées : ce que l'extension envoie, contre la vraie base
 
-Les faux serveurs des tests n'appliquent pas les contraintes de la base. `scripts/build-extension-html-meta.mjs` fait tourner le
-vrai code d'envoi de l'extension et en tire le test pgTAP `supabase/tests/extension_html_meta.test.sql`.
+Le faux serveur de l'extension n'applique pas les contraintes de la base. `scripts/build-extension-html-meta.mjs` fait tourner le
+vrai code d'envoi de l'extension et en tire le test pgTAP `supabase/tests/extension_html_meta.test.sql` : démo Sandbox
+(`sandbox_ok`), pages et liens hors limites (`html_meta_ok`).
 
-- Lint rouge (« n'est plus à jour ») : l'extension écrit autre chose dans `html_meta`. Relancer le script, puis les tests pgTAP.
+- Lint rouge (« n'est plus à jour ») : l'extension écrit autre chose dans `html_meta` ou `sandbox`. Relancer le script, puis les tests pgTAP.
+- Lint rouge (« ne répond pas comme la base ») : `apps/web/e2e/_formes-base.cjs`, qui fait refuser ces formes au faux Supabase de
+  l'app (code 23514), et la liste des cas limites du script ne disent plus la même chose. Une règle changée par une migration se
+  change aussi dans ce fichier.
 - pgTAP rouge : la base refuse cette valeur. Il faut une migration, en ligne **avant** la diffusion de l'extension.

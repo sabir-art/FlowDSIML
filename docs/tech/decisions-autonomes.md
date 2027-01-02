@@ -5663,3 +5663,11 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   car l'écran n'a pas de bouton « Continuer ».
 - **Page du quiz :** tout le bloc de validation dit « démo » (demande de l'UX), y compris « Réponse obligatoire pour
   terminer la démo » du mode Sondage, que sa liste ne citait pas.
+
+## Lot E12 base : formes acceptées par la base (02/01/2027)
+
+- **Titre d'une page non ajoutée** (`demos.sandbox.skipped`) : 200 caractères au plus, comme le titre d'une page capturée. Il
+  peut être vide, mais doit être présent.
+- **Faux Supabase de l'app** : il refuse `demos.sandbox` et `steps.html_meta` hors forme, comme la base (code 23514). Une
+  différence voulue : il accepte les identifiants courts des données fictives (« s1 »), la base veut des UUID.
+- **Cas limites partagés** : une seule liste, dans `scripts/build-extension-html-meta.mjs`, passée à la base et au faux.

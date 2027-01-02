@@ -5,6 +5,7 @@
  * Ce n'est PAS un substitut aux tests pgTAP (RLS) : il valide l'interface.
  */
 const { installe } = require('./_calme.cjs');
+const { refusDeForme } = require('./_formes-base.cjs');
 const fs = require('fs');
 /** r093 : colonnes lisibles par un membre connecté (grant select (…) dans supabase/migrations). */
 const COLUMN_GRANTS = {
@@ -3994,6 +3995,9 @@ async function install(page, state = seed()) {
           ...defaults(table),
           ...r,
         }));
+        // Comme les contraintes de la base : une forme inconnue de demos.sandbox ou de steps.html_meta est refusée
+        const refus = items.map((it) => refusDeForme(table, it)).find(Boolean);
+        if (refus) return json(route, 400, refus);
         // PLAN-01 §1 : une place = un membre ou une invitation en attente ; envoi refusé en entier si l'espace
         // est complet (trigger invitations_seat_check)
         if (table === 'invitations') {
@@ -4116,6 +4120,8 @@ async function install(page, state = seed()) {
       }
       if (method === 'PATCH') {
         const list = filtered();
+        const refus = list.length && refusDeForme(table, body);
+        if (refus) return json(route, 400, refus);
         for (const r of list) Object.assign(r, body);
         dateDemo(t, table, list, body);
         return respond(list);
