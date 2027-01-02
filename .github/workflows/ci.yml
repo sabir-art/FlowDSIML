@@ -1928,6 +1928,14 @@ jobs:
           set -o pipefail
           cd apps/extension && node e2e/envoi-html-reprise.e2e.cjs | tee /tmp/e2e-ext-envoi-html-reprise.log
           ! grep '^NOT OK' /tmp/e2e-ext-envoi-html-reprise.log
+      - name: 'Envoi refusé par la base pour sa forme (pages non ajoutées, lien e-mail, lien trop long) : l’envoi aboutit'
+        if: ${{ !cancelled() && matrix.shard == 2 }}
+        env:
+          NODE_PATH: ${{ github.workspace }}/apps/web/node_modules
+        run: |
+          set -o pipefail
+          cd apps/extension && node e2e/envoi-forme-base.e2e.cjs | tee /tmp/e2e-ext-envoi-forme-base.log
+          ! grep '^NOT OK' /tmp/e2e-ext-envoi-forme-base.log
       - name: 'Navigateur fermé avant l’envoi : au retour, « Reprendre l’envoi » ou « Supprimer », jamais d’effacement silencieux'
         if: ${{ !cancelled() && matrix.shard == 2 }}
         env:
