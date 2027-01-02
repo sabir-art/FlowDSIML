@@ -45,7 +45,7 @@
   - type en segmenté (le passage en choix unique garde la première bonne réponse et l'annonce) ;
   - réponses, avec la bonne réponse en contour vert et `CircleCheck` ;
   - explication, étape liée, points.
-- **Validation du module** :
+- **Validation de la démo** :
   - seuil (pas de 5, `aria-valuetext`), tentatives, correction, mélange, quiz obligatoire ;
   - statistiques par question (`quiz_stats`).
 - **Publication** : bloquée côté client et côté serveur tant qu'une question est incomplète. Le message donne le numéro de la question.

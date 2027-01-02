@@ -382,9 +382,65 @@ const DEMO = '0b5c1f0e-0000-4000-8000-000000000001';
     (await oz.getByRole('alert').textContent()) === 'Format non accepté\u00a0: PNG, JPEG ou WebP.',
     'onboarding : fichier refusé, erreur dans la zone',
   );
-  await page.locator('#onboarding-file').setInputFiles(files.slice(1));
+  // PA-02 : titre facultatif, comme dans « Nouvelle démo » ; Entrée ne quitte pas l'écran
+  const titre = page.getByLabel('Titre de la démo (facultatif)');
+  ok(
+    (await titre.getAttribute('placeholder')) === 'Créer un contact' &&
+      (await page.locator('#obx-demo-name-help').textContent()) ===
+        'Le titre que verront vos visiteurs. Vous pourrez le changer.',
+    'PA-02 : champ du titre, exemple et aide',
+  );
+  await titre.fill('Créer un contact');
+  await titre.press('Enter');
+  ok(
+    (await page.getByRole('heading', { level: 1 }).textContent()) === 'Importez vos captures' &&
+      (await titre.inputValue()) === 'Créer un contact',
+    'PA-02 : Entrée dans le titre garde l’écran d’import',
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/onboarding-import-titre${sfx}.png` });
+  await page.locator('#onboarding-file').setInputFiles(files);
   await page.waitForURL(/\/edit\?guide=1$/);
   ok(t.demos.length === n + 1, 'onboarding : « Importer des captures à la place » crée une démo');
+  ok(t.demos.at(-1).title === 'Créer un contact', 'PA-02 : la démo porte le titre saisi');
+
+  // ===== PA-01 et PA-03 : éditeur guidé, un seul mot (« bulle ») et une seule consigne =====
+  const cadre = page.locator('.stage .canvas-frame:not(.canvas-frame--sk)');
+  const guide = page.locator('.guide-bar');
+  const sousCapture = page.locator('.canvas-hint');
+  await cadre.waitFor();
+  await guide.getByText('Cliquez sur la capture, à l’endroit où le visiteur doit cliquer').waitFor();
+  await page.locator('.ed-tool').getByRole('button', { name: 'Ajouter une bulle' }).waitFor();
+  ok((await sousCapture.count()) === 0, 'PA-03 : pas de seconde consigne sous la capture');
+  ok(!/apprenant/i.test(await guide.innerText()), 'PA-03 : la consigne ne dit pas « apprenant »');
+  const boite = await cadre.boundingBox();
+  await page.mouse.click(boite.x + boite.width * 0.5, boite.y + boite.height * 0.4);
+  await page.locator('#hs-title').waitFor();
+  await page.fill('#hs-title', 'Ouvrez la fiche');
+  await guide.getByRole('button', { name: 'Étape suivante sans bulle' }).click();
+  const outil = page.locator('.ed-tool');
+  await outil.getByRole('button', { name: 'Ajouter une bulle' }).waitFor();
+  ok(
+    (await page.locator('#ed-tool-title').innerText()).trim() === 'Étape 2',
+    `PA-01 : le panneau est celui de l’étape 2 (${await page.locator('#ed-tool-title').innerText()})`,
+  );
+  ok(
+    (await page.getByRole('button', { name: 'Ajouter un hotspot' }).count()) === 0 &&
+      (await page.locator('.canvas-frame.tool-hotspot').count()) === 1,
+    'PA-01 : pas de « Ajouter un hotspot », le clic pose toujours la bulle',
+  );
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/editeur-guide-etape-2${sfx}.png` });
+  await page.locator('.publish-wrap').getByRole('button', { name: 'Publier' }).click();
+  const publier = page.locator('dialog.gdpr-dialog[open]');
+  await publier.locator('.publish-todo').waitFor();
+  const reste = await publier.locator('.publish-todo li > span').allTextContents();
+  ok(reste.includes('Étape 2\u00a0: aucune bulle.'), `PA-01 : Publier (${reste.join(' | ')})`);
+  ok(!reste.some((x) => x.startsWith('Le titre de la démo')), 'PA-02 : Publier ne demande plus de renommer');
+  if (SHOTS) await publier.screenshot({ path: `${SHOTS}/publier-aucune-bulle${sfx}.png` });
+  await page.keyboard.press('Escape');
+  await publier.waitFor({ state: 'detached' }).catch(() => {});
+  await guide.getByRole('button', { name: 'Masquer l’aide' }).click();
+  await sousCapture.getByText('Cliquez sur l’image pour placer un hotspot.').waitFor();
+  ok((await guide.count()) === 0, 'PA-03 : aide fermée, la consigne sous la capture revient');
 
   // ===== Éditeur : « Remplacer l'image » =====
   await page.goto(`${APP}/#/demos/${DEMO}/edit`);

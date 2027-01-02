@@ -59,6 +59,8 @@ interface Saved {
   noExt: boolean;
   /** Lot B : import proposé à l'étape 4, puis passé. */
   noImport?: boolean;
+  /** PA-02 : titre facultatif de la démo importée. */
+  demoName?: string;
 }
 function readSaved(): Partial<Saved> {
   try {
@@ -108,6 +110,8 @@ export function Onboarding() {
   const [noExt, setNoExt] = useState(saved.noExt ?? false);
   /** L'import a déjà été proposé (étape 4) et passé : l'étape 5 ne le repropose pas. */
   const [noImport, setNoImport] = useState(saved.noImport ?? false);
+  // PA-02 : titre facultatif de la démo, demandé à l'import (et non au moment de publier)
+  const [demoName, setDemoName] = useState(saved.demoName ?? '');
   const startFile = useRef<HTMLInputElement>(null);
   const { busy, error, run } = useAction();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -125,12 +129,22 @@ export function Onboarding() {
     try {
       sessionStorage.setItem(
         KEY,
-        JSON.stringify({ step: index, firstName, job, name, uses, wsId, noExt, noImport } satisfies Saved),
+        JSON.stringify({
+          step: index,
+          firstName,
+          job,
+          name,
+          uses,
+          wsId,
+          noExt,
+          noImport,
+          demoName,
+        } satisfies Saved),
       );
     } catch {
       /* stockage indisponible */
     }
-  }, [newSpace, index, firstName, job, name, uses, wsId, noExt, noImport]);
+  }, [newSpace, index, firstName, job, name, uses, wsId, noExt, noImport, demoName]);
 
   // Le titre de l'étape reçoit le focus à chaque changement d'étape
   const firstRender = useRef(true);
@@ -179,6 +193,8 @@ export function Onboarding() {
 
   async function next(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // PA-02 : Entrée dans le titre ne saute pas l'import (l'écran n'a pas de « Continuer »)
+    if (step === 'ext' && importing) return;
     if (step === 'profile') {
       void updateUserData({ first_name: firstName.trim(), job: job || null });
     }
@@ -220,7 +236,7 @@ export function Onboarding() {
         workspaceId: wsId,
         userId: user.id,
         folderId: null,
-        title: t('demos.untitled'),
+        title: demoName.trim() || t('demos.untitled'),
         files,
       }),
     );
@@ -406,23 +422,47 @@ export function Onboarding() {
           <p className="obx-sub">{t('onboarding.extSubtitle')}</p>
         )}
         {importing ? (
-          // MEDIA-01 §18.3 : zone large à la place du bloc extension, même aide que « Nouvelle démo »
-          <FileDropzone
-            className="obx-zone"
-            label={t('demos.newImport')}
-            inputId="onboarding-file"
-            accept={IMAGE_ACCEPT}
-            multiple
-            icon={<ImagePlus />}
-            title={t(desktopOnly ? 'onboarding.phoneTitle' : 'onboarding.dropTitle')}
-            hint={t('onboarding.importHint')}
-            pickLabel={t('onboarding.startImport')}
-            primary
-            busy={busy}
-            busyLabel={t('demos.newImportSending')}
-            error={importError}
-            onFiles={pickFiles}
-          />
+          <>
+            {/* PA-02 : même champ que « Nouvelle démo » (CR-04) */}
+            <div className="obx-fields">
+              <div className="fd-field">
+                <label className="fd-label" htmlFor="obx-demo-name">
+                  {t('demos.newDemoName')}
+                </label>
+                <input
+                  id="obx-demo-name"
+                  className="fd-input"
+                  maxLength={160}
+                  autoComplete="off"
+                  placeholder={t('demos.newDemoNamePlaceholder')}
+                  aria-describedby="obx-demo-name-help"
+                  value={demoName}
+                  disabled={busy}
+                  onChange={(e) => setDemoName(e.target.value)}
+                />
+                <span className="fd-help" id="obx-demo-name-help">
+                  {t('demos.newDemoNameHelp')}
+                </span>
+              </div>
+            </div>
+            {/* MEDIA-01 §18.3 : zone large à la place du bloc extension, même aide que « Nouvelle démo » */}
+            <FileDropzone
+              className="obx-zone"
+              label={t('demos.newImport')}
+              inputId="onboarding-file"
+              accept={IMAGE_ACCEPT}
+              multiple
+              icon={<ImagePlus />}
+              title={t(desktopOnly ? 'onboarding.phoneTitle' : 'onboarding.dropTitle')}
+              hint={t('onboarding.importHint')}
+              pickLabel={t('onboarding.startImport')}
+              primary
+              busy={busy}
+              busyLabel={t('demos.newImportSending')}
+              error={importError}
+              onFiles={pickFiles}
+            />
+          </>
         ) : narrow ? (
           <p className="obx-note">{t('onboarding.extDesktop')}</p>
         ) : (

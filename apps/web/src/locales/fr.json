@@ -1034,7 +1034,7 @@
       "confirmImported": "J’ai vérifié les images importées : aucune donnée personnelle n’y reste visible."
     },
     "quiz": {
-      "title": "Quiz du module",
+      "title": "Quiz de la démo",
       "questions": "Questions",
       "addQuestion": "Ajouter une question",
       "question": "Question {{n}}",
@@ -1051,7 +1051,7 @@
       "explanation": "Explication (affichée après la réponse)",
       "linkedStep": "Étape à revoir en cas d’erreur",
       "points": "Points",
-      "validation": "Validation du module",
+      "validation": "Validation de la démo",
       "threshold": "Seuil de réussite",
       "attempts": "Tentatives",
       "attemptsN_one": "{{count}} tentative",
@@ -1061,8 +1061,8 @@
       "afterEach": "Après chaque question",
       "atEnd": "À la fin",
       "shuffle": "Mélanger les questions et les réponses",
-      "required": "Quiz obligatoire pour terminer le module",
-      "position": "Position : après la dernière étape du module. Les résultats alimentent le suivi des apprenants.",
+      "required": "Quiz obligatoire pour terminer la démo",
+      "position": "Position : après la dernière étape de la démo. Dans une formation, les résultats alimentent le suivi des apprenants.",
       "test": "Tester le quiz",
       "testEmpty": "Ajoutez le texte de la question {{n}} pour tester le quiz.",
       "errNoCorrect": "Indiquez au moins une bonne réponse.",
@@ -1070,7 +1070,7 @@
       "errEmpty": "La question est vide.",
       "open": "Quiz",
       "back": "Retour à l’éditeur",
-      "noQuestion": "Aucune question pour l’instant. Le quiz s’affichera après la dernière étape du module.",
+      "noQuestion": "Aucune question pour l’instant. Le quiz s’affichera après la dernière étape de la démo.",
       "manyQuestions": "Au-delà de 10 questions, le quiz devient long : pensez à le découper.",
       "invalid": "Question incomplète",
       "deleteQuestion": "Supprimer la question",
@@ -1098,15 +1098,15 @@
       "modeLabel": "Type",
       "modeQuiz": "Quiz noté",
       "modeSurvey": "Sondage",
-      "modeQuizHelp": "Bonnes réponses et seuil de réussite : le quiz valide le module.",
-      "modeSurveyHelp": "Recueille des avis : pas de bonne réponse ni de seuil, le module est validé une fois répondu.",
+      "modeQuizHelp": "Bonnes réponses et seuil de réussite : le quiz valide la démo.",
+      "modeSurveyHelp": "Recueille des avis : pas de bonne réponse ni de seuil, la démo est validée une fois le quiz rempli.",
       "typeNps": "Note de 0 à 10",
       "typeText": "Réponse écrite",
       "npsHelp": "Le visiteur choisit une note de 0 à 10. Le score de recommandation s’affiche dans Analytics à partir de 20 réponses.",
       "textHelp": "Réponse libre, 500 caractères au plus, facultative. Lisible par les éditeurs seulement, effacée avec la démo et l’apprenant.",
       "errSurveyOnly": "Ce type de question n’existe qu’en mode Sondage.",
       "typeStars": "Étoiles de 1 à 5",
-      "requiredSurvey": "Réponse obligatoire pour terminer le module"
+      "requiredSurvey": "Réponse obligatoire pour terminer la démo"
     },
     "backToDemos": "Retour aux démos",
     "undo": "Annuler",
@@ -2576,7 +2576,7 @@
       "step": "Étape {{n}} : {{issues}}.",
       "k": {
         "untitled": "sans titre",
-        "noBubble": "aucun hotspot",
+        "noBubble": "aucune bulle",
         "toPlace": "bulle à placer",
         "emptyBubble": "bulle vide",
         "imageNoAlt": "image sans texte alternatif"
@@ -2588,7 +2588,7 @@
       "guideEmpty": "Guide activé sans étape."
     },
     "guide": {
-      "place": "Cliquez sur l’écran à l’endroit où l’apprenant doit cliquer, puis écrivez la consigne.",
+      "place": "Cliquez sur la capture, à l’endroit où le visiteur doit cliquer, puis écrivez la bulle.",
       "write": "Écrivez la consigne de la bulle dans le panneau de droite.",
       "next": "Étape suivante sans bulle",
       "done": "Toutes les étapes ont une bulle. Relisez-les, puis publiez.",
@@ -2668,7 +2668,7 @@
       "badge": "À placer",
       "positionOff": "Sans effet tant que la bulle est au centre.",
       "name": "Étape {{n}}, {{title}}, bulle à placer",
-      "line": "Bulle à placer : ce qui a été cliqué était caché à la capture. Cliquez sur l’écran à l’endroit où l’apprenant doit cliquer.",
+      "line": "Bulle à placer : ce qui a été cliqué était caché à la capture. Cliquez sur la capture, à l’endroit où le visiteur doit cliquer.",
       "notClick": "Ce n’est pas une étape à clic",
       "placed": "Bulle placée."
     },

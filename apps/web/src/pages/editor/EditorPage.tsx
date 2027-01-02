@@ -608,6 +608,11 @@ export function EditorPage() {
   useEffect(() => {
     if (!guide || placing || panelRef.current === 'blur') return;
     setTool((cur) => (guided ? 'hotspot' : cur === 'hotspot' ? 'select' : cur));
+    // PA-01 : le panneau de l'étape parle de « bulle », comme l'aide (jamais l'outil Hotspots vide)
+    if (guided) {
+      setPanelState('step');
+      setSelection({ kind: 'step' });
+    }
   }, [guide, guided, placing, step?.id]);
   /** Au clavier : la bulle au centre, prête à être déplacée avec les flèches. */
   function placeAtCenter(s: NonNullable<typeof step>) {
@@ -1716,7 +1721,11 @@ export function EditorPage() {
                         {t('editor.blurTool.end')}
                       </p>
                     )
-                  : tool !== 'select' && <p className="muted canvas-hint">{t(`editor.hint_${tool}`)}</p>}
+                  : // PA-03 : l'aide du guide donne déjà la consigne
+                    tool !== 'select' &&
+                    !(tool === 'hotspot' && guide && !readOnly) && (
+                      <p className="muted canvas-hint">{t(`editor.hint_${tool}`)}</p>
+                    )}
                 {tool === 'select' && panel === 'image' && step?.kind === 'image' && !readOnly && (
                   <p className="muted canvas-hint" role="status">
                     {selectedLayer
