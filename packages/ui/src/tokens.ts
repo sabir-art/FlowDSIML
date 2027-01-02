@@ -221,8 +221,8 @@ export const colors = {
     'ai-hello-3': '#E0218A',
     // r086 (retours éditeur du 16/12) : fond du panneau Assistant ; en clair, la surface
     'assistant-bg': ardoise[0],
-    // r101 (retours du 19/12) : rubrique ouverte des Réglages de la démo, plus marquée que le panneau
-    'section-open': '#F1F4F8',
+    // r101, lot F : rubrique ouverte des Réglages de la démo, à peine teintée (les champs s'en détachent)
+    'section-open': '#FAFBFC',
   },
   dark: {
     bg: ardoise[950],
