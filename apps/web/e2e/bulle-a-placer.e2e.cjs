@@ -24,7 +24,7 @@ const ok = (c, l) => {
   if (!c) process.exitCode = 1;
 };
 const LIGNE =
-  'Bulle à placer : ce qui a été cliqué était caché à la capture. Cliquez sur l’écran à l’endroit où l’apprenant doit cliquer. · Ce n’est pas une étape à clic';
+  'Bulle à placer : ce qui a été cliqué était caché à la capture. Cliquez sur la capture, à l’endroit où le visiteur doit cliquer. · Ce n’est pas une étape à clic';
 const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Rapports</title><style>body{margin:0;font:16px system-ui;padding:24px}button{padding:12px 20px}</style></head>
 <body><h1>Rapports</h1><button id="export">Exporter</button><p>Contenu fictif</p></body></html>`;
 
@@ -309,7 +309,7 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>Rapports</
     g = await publier();
     const l = (await lignes(g)).filter((x) => x.includes('bulle à placer'));
     ok(
-      l[0]?.startsWith('Étape 2 : bulle à placer.') && l.length === 2 && !l.join().includes('aucun hotspot'),
+      l[0]?.startsWith('Étape 2 : bulle à placer.') && l.length === 2 && !l.join().includes('aucune bulle'),
       `À compléter : ${l.join(' | ')}`,
     );
     await axe(p, 'dialog.gdpr-dialog', 'fenêtre Publier');

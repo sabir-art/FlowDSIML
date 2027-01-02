@@ -5609,3 +5609,14 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - Heure « 14:32 » partout, avec `formatTime`.
 - Dates longues (« 31 janvier 2027 ») : inchangées, l'arbitrage porte sur les dates courtes. Le champ de date garde l'année : c'est une saisie.
 - Garde : `date-commune.test.ts` refuse une date courte écrite à la main et une heure en « 14 h 32 ».
+
+## Lot PA : nouveau venu, éditer puis publier (02/01/2027)
+
+- **Aide du guide :** son bouton, visible après Échap, dit aussi « Ajouter une bulle » (il disait « Ajouter un hotspot »).
+  Il remet l'outil de placement ; celui du panneau pose la bulle tout de suite.
+- **Panneau de l'étape :** il s'ouvre à chaque étape sans bulle du guide, même si un autre panneau était ouvert, sauf
+  pendant un masquage.
+- **Titre à l'import :** gardé après un rechargement, comme les autres réponses. Entrée dans ce champ ne fait rien,
+  car l'écran n'a pas de bouton « Continuer ».
+- **Page du quiz :** « module » reste dans tout le bloc « Validation du module » (aides et « Quiz obligatoire pour
+  terminer le module »), pas seulement dans son titre.

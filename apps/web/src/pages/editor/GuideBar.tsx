@@ -62,7 +62,7 @@ export function GuideBar({
           className="btn btn-secondary btn-sm"
           onClick={() => window.dispatchEvent(new Event('fd:add-hotspot'))}
         >
-          {t('editor.addHotspot')}
+          {t('editor.noBubble.add')}
         </button>
       )}
       <button

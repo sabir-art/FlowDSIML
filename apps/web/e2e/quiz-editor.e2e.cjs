@@ -27,7 +27,15 @@ const { jusqua } = require('./_calme.cjs');
   await page.locator('.ed-bar').getByRole('button', { name: 'Plus d’options' }).click();
   await page.getByRole('menuitem', { name: /Quiz/ }).click();
   await page.waitForSelector('.quiz-page');
-  ok((await page.locator('h1').textContent()) === 'Quiz du module', 'page « Quiz du module »');
+  ok((await page.locator('h1').textContent()) === 'Quiz de la démo', 'PA-04 : page « Quiz de la démo »');
+  await page.locator('.quiz-empty').waitFor();
+  // « Module » est le mot du Centre : il ne reste que dans le bloc « Validation du module »
+  const hors = await page.locator('.quiz-page').evaluate((el) => {
+    const copie = el.cloneNode(true);
+    copie.querySelector('#qz-val').closest('.fd-card').remove();
+    return (copie.textContent.match(/[^.]*module[^.]*/gi) ?? []).join(' | ');
+  });
+  ok(hors === '', `PA-04 : « module » seulement dans « Validation du module » (${hors})`);
 
   // Revue L3-04 : sans question, l'état vide porte seul l'action ; la colonne la reprend ensuite
   const ajouter = page.getByRole('button', { name: 'Ajouter une question' });
