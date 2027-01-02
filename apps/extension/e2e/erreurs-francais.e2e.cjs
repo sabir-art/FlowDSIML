@@ -209,17 +209,17 @@ const ENGLISH =
     }),
   );
   await review.click('#send');
-  await review.waitForSelector('#error:not([hidden])', { timeout: 30000 });
-  const said = (await review.locator('#error').innerText()).trim();
+  await review.waitForSelector('#send-err:not([hidden])', { timeout: 30000 });
+  const said = (await review.locator('#send-err > span').innerText()).trim();
   ok(
     /^Vous ne pouvez plus créer de démo dans l’espace «\sAcme\s»\. Rien n’a été envoyé\s: vos captures restent dans ce navigateur\. Demandez l’accès à un administrateur de l’espace, puis renvoyez\.$/.test(
       said,
     ) &&
       !ENGLISH.test(said) &&
       !/row-level|policy/i.test(said) &&
-      (await review.locator('#error').getAttribute('role')) === 'alert' &&
+      (await review.locator('#send-err').getAttribute('role')) === 'alert' &&
       // Icône circle-alert devant le texte : l'erreur ne repose pas sur la couleur seule
-      (await review.locator('#error > svg.lucide-circle-alert').isVisible()) &&
+      (await review.locator('#send-err > svg:first-child').isVisible()) &&
       (await review.locator('#send').isEnabled()),
     `vérification des captures, envoi refusé : phrase française, icône circle-alert, bouton de nouveau disponible (${said})`,
   );

@@ -301,6 +301,12 @@ vidéos de décor : point 5.6) et ajouté :
   sous son texte quand la place manque. Dans la carte « Toutes les étapes sont capturées », le seul bouton plein
   reste le « Terminer » de la barre.
 
+- **Envoi plus lisible (0.4.37).** Un Sandbox dont certaines pages du site n'ont pas été ajoutées s'envoie de
+  nouveau (il échouait à chaque essai). Pendant l'envoi, une fine jauge avance en haut de la barre du bas. Si
+  l'envoi échoue, le message s'affiche à côté du bouton, qui devient « Réessayer ». « Vérifier avant l'envoi »
+  montre tout de suite la forme de la page, puis son contenu, sans saut. Dans la barre de capture, le trait
+  vertical a disparu : un espace sépare l'état des boutons Pause et Terminer.
+
 Points à vérifier à la main pour ces ajouts : 5.7, 5.8, 5.9, 7.7, 7.12 et 7.13.
 
 ## Notes de version (pour la fiche du Chrome Web Store)

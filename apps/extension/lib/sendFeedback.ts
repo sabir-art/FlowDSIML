@@ -65,8 +65,10 @@ export function sendFeedback(o: {
   send: HTMLButtonElement;
   gaugeLabel: string;
   actClass: string;
+  /** Faux : la page montre déjà l'avancement dans sa barre (vidéo) ; la jauge n'est pas posée. */
+  gauge?: boolean;
 }): SendFeedback {
-  const gauge = gaugeIn(o.bar, o.gaugeLabel);
+  const gauge = gaugeIn(o.gauge === false ? document.createElement('div') : o.bar, o.gaugeLabel);
   const fill = gauge.firstElementChild as HTMLElement;
   let started = 0;
   let out: ReturnType<typeof setTimeout> | undefined;

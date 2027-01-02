@@ -5,9 +5,11 @@
    - capture.css : classes rv, is
    - formation.css : classes rv, btn
    - une-capture.css : vue à une seule capture (0.4.33)
-   - zones-agrandies.css : mention, bouton « Rétablir » et poignées d'une zone agrandie (0.4.33) */
+   - zones-agrandies.css : mention, bouton « Rétablir » et poignées d'une zone agrandie (0.4.33)
+   - envoi.css : pied de page pendant et après l'envoi (lot E : message d'échec, largeur du bouton) */
 @import './cadre.css';
 @import './capture.css';
 @import './formation.css';
 @import './une-capture.css';
 @import './zones-agrandies.css';
+@import './envoi.css';

@@ -139,18 +139,34 @@ const WS = '11111111-1111-1111-1111-111111111111';
 
   // 1. Premier envoi : coupure à l'insertion de l'étape
   await vr.click('#send');
-  await vr.locator('#alert:not([hidden])').waitFor({ timeout: 30000 });
+  await vr.locator('#send-err:not([hidden])').waitFor({ timeout: 30000 });
   const apres1 = {
     demos: base.demos.length,
     etapes: base.steps.length,
     videos: base.videos,
-    texte: (await vr.textContent('#alert')).replace(/\s+/g, ' ').trim(),
+    texte: (await vr.textContent('#send-err')).replace(/\s+/g, ' ').trim(),
   };
   ok(
     apres1.demos === 1 && apres1.etapes === 0 && apres1.videos === 2,
     `coupure à la fin de l’envoi : démo créée, vidéo et webcam déposées, étape pas encore là (${JSON.stringify({ ...apres1, texte: undefined })})`,
   );
   ok(/Pas de connexion à Internet/.test(apres1.texte), `l’écran dit que rien n’est perdu (${apres1.texte})`);
+  // Lot E (E13) : le message est dans la barre du bas, à gauche du bouton ; le bandeau du haut reste caché
+  const pied = await vr.evaluate(() => {
+    const err = document.getElementById('send-err').getBoundingClientRect();
+    const send = document.getElementById('send');
+    const bar = document.querySelector('.bar').getBoundingClientRect();
+    return {
+      dansLaBarre: err.top >= bar.top && err.bottom <= bar.bottom,
+      ecart: Math.round(send.getBoundingClientRect().left - err.right),
+      enHaut: !document.getElementById('alert').hidden,
+      decrit: send.getAttribute('aria-describedby'),
+    };
+  });
+  ok(
+    pied.dansLaBarre && pied.ecart >= 0 && pied.ecart < 24 && !pied.enHaut && pied.decrit === 'send-err',
+    `lot E : message d’échec dans la barre du bas, à moins de 24 px du bouton, bandeau du haut caché (${JSON.stringify(pied)})`,
+  );
 
   // 2. Second « Envoyer », réseau revenu
   await vr.locator('#send:not([disabled])').waitFor();

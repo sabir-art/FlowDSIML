@@ -621,7 +621,7 @@ async function captures(site, variante, shots) {
     r.arrivee = review.isClosed() ? 'onglet fermé' : review.url().replace(/^.*#/, '#').slice(0, 80);
     r.erreurEnvoi = (
       await review
-        .locator('#error:not([hidden])')
+        .locator('#send-err:not([hidden])')
         .innerText({ timeout: 1500 })
         .catch(() => '')
     ).slice(0, 160);
@@ -780,7 +780,7 @@ async function html(site, kind, shots) {
     };
     r.erreurEnvoi = (
       await review
-        .locator('#error:not([hidden])')
+        .locator('#send-err:not([hidden])')
         .innerText({ timeout: 1500 })
         .catch(() => '')
     ).slice(0, 160);

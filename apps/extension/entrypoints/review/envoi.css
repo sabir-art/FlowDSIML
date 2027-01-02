@@ -1,0 +1,23 @@
+/* Lot E (docs/ux/specs/ext-lot-e, E13 et E14) : pied de page pendant et après l'envoi.
+   La jauge et le message viennent de lib/sendFeedback.css ; ici, seulement leur place dans ce pied de page. */
+
+/* Le message d'échec prend sa ligne, au-dessus des boutons, dès que la fenêtre est étroite */
+@media (max-width: 767px) {
+  .rv-envoi:has(.send-err:not([hidden])) {
+    flex-wrap: wrap;
+  }
+}
+/* Résultat de l'envoi dans le bouton (« Réessayer », « Envoyé ») : l'icône garde sa taille */
+.rv-envoi > .btn-primary > svg {
+  flex: none;
+}
+/* E14 : le bouton d'envoi garde la largeur de son texte le plus long (mesurée par le script). En fenêtre étroite, les
+   boutons se partagent la ligne : la largeur mesurée ne s'applique plus */
+.rv-envoi > .btn-primary {
+  min-width: var(--rv-send-w, 0);
+}
+@media (max-width: 639px) {
+  .rv-envoi > .btn-primary {
+    min-width: 0;
+  }
+}

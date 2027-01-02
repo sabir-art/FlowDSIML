@@ -91,10 +91,10 @@ async function ouvrir() {
     await etat(state);
     const debut = (await journal()).length;
     await review.click('#send');
-    await review.waitForSelector('#error:not([hidden])', { timeout: 20000 }).catch(() => undefined);
+    await review.waitForSelector('#send-err:not([hidden])', { timeout: 20000 }).catch(() => undefined);
     const dit = (
       await review
-        .locator('#error-text')
+        .locator('#send-err > span')
         .innerText()
         .catch(() => '')
     ).trim();

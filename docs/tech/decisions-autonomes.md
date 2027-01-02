@@ -5643,6 +5643,27 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   envoie une page de 3 Mo au faux serveur, qui ne nettoie rien.
 - Test rouge avant la correction : `e2e/envoi-forme-base.e2e.cjs` (même message d'échec que sur le vrai site).
 
+### Extension 0.4.37 : lot E, phase 1 (E8, E9, E13, E14, 2 janvier 2027)
+
+- Spec et maquette : `docs/ux/specs/ext-lot-e/` (copiées de la branche UX, commit b890ba29a).
+- E8 : plus de trait dans la barre de capture ; Pause (ou « Reprendre ») est à 16 px de ce qui précède, rien ne
+  rétrécit sous son texte sauf la puce. `barre-etroite` vérifie 8 px entre voisins et 16 px avant Pause.
+- E9 : squelette écrit dans `html-review/index.html`, retiré quand la page est dessinée. Le titre et sa phrase sont
+  écrits dans le HTML (demande de la spec), le script les remplace ensuite par les textes de la table.
+- E13 et E14 : un module commun, `lib/sendFeedback.ts` et sa feuille, pour les trois pages de vérification.
+- Décisions prises seul, à confirmer par l'UX à la recette :
+  - Le message d'échec n'est pas coupé à 2 lignes : un refus long (droits retirés, avec « Demandez l'accès… ») passe
+    sur 3 lignes plutôt que d'être tronqué.
+  - Captures d'écran : le message est entre « Annuler » et le bouton d'envoi (juste à gauche du bouton).
+  - Vidéo : pas de seconde jauge, la barre montre déjà « Envoi… 40 % ». Cette page reçoit le message près du bouton
+    et la durée minimale de 800 ms, pas « Réessayer » ni « Envoyé » (son bouton ne changeait pas de texte).
+  - « Vous êtes reconnecté. » et « La démo sera créée dans… » restent en haut : ce ne sont pas des échecs d'envoi.
+  - Squelette : seulement sur la vérification d'une copie HTML. Mesure du premier affichage des deux autres pages
+    dans le compte rendu.
+- Tests qui lisaient le bandeau du haut après un échec d'envoi (`#error`, `#alert`) : ils lisent maintenant
+  `#send-err`, l'endroit voulu par la spec. Aucun contrôle retiré ni assoupli.
+- Nouveau test : `e2e/envoi-retour-visuel.e2e.cjs` (CI, part 2).
+
 ## Lot PA : nouveau venu, éditer puis publier (02/01/2027)
 
 - **Aide du guide :** son bouton, visible après Échap, dit aussi « Ajouter une bulle » (il disait « Ajouter un hotspot »).

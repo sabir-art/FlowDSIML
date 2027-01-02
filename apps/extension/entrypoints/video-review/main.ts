@@ -19,6 +19,7 @@ import { h, icon } from '@/lib/dom';
 import { APP_URL } from '@/lib/config';
 import { strings } from '@/lib/i18n';
 import { sendFailure } from '@/lib/errorText';
+import { sendFeedback } from '@/lib/sendFeedback';
 import { rs } from '@/lib/reviewStrings';
 import { checkRecording, proposePauses } from '@/lib/video';
 import { burnVideo, coverRect } from '@/lib/videoBurn';
@@ -38,7 +39,7 @@ import { vr } from '@/lib/videoReviewStrings';
 import { videoStore } from '@/lib/videoStore';
 import { sendVideo } from '@/lib/videoUpload';
 import { noteSent } from '@/lib/lastSent';
-import { fmt, plural } from '@/lib/verifyStrings';
+import { fmt, plural, vs } from '@/lib/verifyStrings';
 import { followAppearance } from '@/lib/appearance';
 import { intlLocale } from '@flowdsiml/core';
 
@@ -661,9 +662,20 @@ async function main() {
     return out;
   }
 
+  // Lot E (E13) : l'échec d'un envoi se dit à gauche du bouton. L'avancement reste celui de la barre (« Envoi… 40 % ») :
+  // pas de seconde jauge sur cette page
+  const feedback = sendFeedback({
+    bar: document.querySelector<HTMLElement>('.bar')!,
+    err: $('send-err'),
+    send,
+    gaugeLabel: vs.gaugeLabel,
+    actClass: 'bt',
+    gauge: false,
+  });
   send.addEventListener('click', async () => {
     send.disabled = true;
     busy = true;
+    feedback.begin();
     alertMsg(null);
     video.pause();
     renderList();
@@ -702,6 +714,8 @@ async function main() {
       progress(s.sent, null);
       location.href = `${APP_URL.replace(/\/$/, '')}/#/demos/${demoId}/edit`;
     } catch (e) {
+      // E14 : même après un échec immédiat, l'état d'envoi s'est vu (800 ms au moins)
+      await feedback.settle();
       removeEventListener('beforeunload', guard);
       busy = false;
       send.disabled = false;
@@ -711,7 +725,7 @@ async function main() {
       lastShown = '';
       renderList();
       renderMasks();
-      alertMsg(
+      feedback.error(
         (e as Error).message === 'TOO_BIG'
           ? old.vrTooBig
           : stage === 'prep'

@@ -272,7 +272,7 @@ const until = async (fn, ms) => {
     return json(route, 201, null);
   });
   await review.click('#send');
-  await review.waitForSelector('#error:not([hidden])', { timeout: 20000 });
+  await review.waitForSelector('#send-err:not([hidden])', { timeout: 20000 });
   const coupe = await live();
   ok(
     coupe?.state === 'stopped' && coupe.done === 1 && coupe.demoId === DEMO && coupe.steps.length === 2,

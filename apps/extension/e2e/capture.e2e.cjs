@@ -109,7 +109,7 @@ require('./build-app-url.cjs')();
   await review.waitForURL(/22222222-2222-2222-2222-222222222222/, { timeout: 15000 }).catch(() => {});
   const finalUrl = review.url();
   if (!finalUrl.includes('22222222'))
-    console.log('# erreur d’envoi :', finalUrl, await review.textContent('#error').catch(() => '?'));
+    console.log('# erreur d’envoi :', finalUrl, await review.textContent('#send-err').catch(() => '?'));
 
   // Seconde capture puis annulation : rien n'est envoyé, le tampon local est vidé
   await popup.evaluate(

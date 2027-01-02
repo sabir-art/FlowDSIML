@@ -347,7 +347,8 @@
   background: var(--fd-color-primary);
 }
 /* Revue du 31/12 (X2-01) : plus forte que la règle commune de la vérification d'une page (792 px), qui gagnait */
-.vrw ~ .bar > div {
+/* Lot E : même forme que la règle commune (« :not(.send-gauge) »), pour rester la plus forte */
+.vrw ~ .bar > div:not(.send-gauge) {
   max-width: 1232px;
 }
 

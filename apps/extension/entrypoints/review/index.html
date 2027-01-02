@@ -66,10 +66,12 @@
       <div id="rm-toast" class="rv-cap-toast" role="status" hidden>
         <span></span><button class="btn btn-sm" type="button"></button>
       </div>
-      <footer class="rv-foot">
+      <footer class="rv-foot rv-envoi">
         <p class="rv-privacy"><i data-lucide="lock"></i><span id="privacy"></span></p>
         <span id="limit-left" class="muted" role="status"></span>
         <button id="cancel" class="btn" type="button"></button>
+        <!-- E13 : l'échec d'un envoi se dit ici, à gauche du bouton (lib/sendFeedback.ts) -->
+        <p id="send-err" class="send-err" role="alert" hidden></p>
         <button id="send" class="btn btn-primary" type="button">
           <i data-lucide="send"></i><span id="send-text"></span>
         </button>

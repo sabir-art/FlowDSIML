@@ -208,12 +208,62 @@ async function jouer(cas) {
   if (cas.flou) await basculer();
   const demoVisee = cas.ajout ?? null;
   // 1. Premier envoi : coupure à la deuxième insertion
+  const largeurAvant = await review.evaluate(
+    () => document.getElementById('send').getBoundingClientRect().width,
+  );
   await review.click('#send');
-  await review.waitForSelector('#error:not([hidden])', { timeout: 20000 });
+  // Lot E (E14) : dès le clic, la jauge d'envoi est là, indéterminée, sur le bord haut du pied de page
+  const jaugeDebut = await review.evaluate(() => {
+    const g = document.querySelector('.rv-foot > .send-gauge');
+    return g && !g.hidden
+      ? {
+          classes: g.className,
+          now: g.getAttribute('aria-valuenow'),
+          haut: Math.round(g.getBoundingClientRect().top - g.parentElement.getBoundingClientRect().top),
+          large: Math.round(g.getBoundingClientRect().width) === innerWidth,
+        }
+      : null;
+  });
+  await review.waitForSelector('#send-err:not([hidden])', { timeout: 20000 });
+  // Lot E (E13) : le message est dans le pied de page, près du bouton ; le bandeau du haut reste caché
+  const pied = await review.evaluate(() => {
+    const err = document.getElementById('send-err').getBoundingClientRect();
+    const send = document.getElementById('send');
+    const b = send.getBoundingClientRect();
+    const foot = document.querySelector('.rv-foot').getBoundingClientRect();
+    const g = document.querySelector('.rv-foot > .send-gauge');
+    return {
+      dansLePied: err.top >= foot.top && err.bottom <= foot.bottom,
+      ecart: Math.round(b.left - err.right),
+      enHaut: !document.getElementById('error').hidden,
+      decrit: send.getAttribute('aria-describedby'),
+      focus: document.activeElement?.id,
+      largeur: b.width,
+      jauge: g.className,
+    };
+  });
+  ok(
+    !!jaugeDebut &&
+      jaugeDebut.large &&
+      Math.abs(jaugeDebut.haut) <= 2 &&
+      (/is-indet/.test(jaugeDebut.classes) ? jaugeDebut.now === null : jaugeDebut.now !== null),
+    `${N} · lot E : jauge d’envoi dès le clic, sur le bord haut du pied de page (${JSON.stringify(jaugeDebut)})`,
+  );
+  ok(
+    pied.dansLePied &&
+      pied.ecart >= 0 &&
+      pied.ecart < 24 &&
+      !pied.enHaut &&
+      pied.decrit === 'send-err' &&
+      pied.focus === 'send' &&
+      /is-err/.test(pied.jauge) &&
+      Math.abs(pied.largeur - largeurAvant) <= 1,
+    `${N} · lot E : message d’échec dans le pied de page, à moins de 24 px du bouton, bandeau du haut caché, focus et largeur du bouton gardés, jauge rouge (${JSON.stringify(pied)}, largeur avant ${Math.round(largeurAvant)})`,
+  );
   const apres1 = {
     demos: base.demos.length,
     etapes: base.steps.length,
-    texte: (await review.locator('#error-text').innerText()).trim(),
+    texte: (await review.locator('#send-err > span').innerText()).trim(),
     bouton: await review.locator('#send').isEnabled(),
     vignettes: await review.locator('#rail .rv-thumb').count(),
   };
@@ -243,7 +293,7 @@ async function jouer(cas) {
         timeout: 20000,
       })
       .catch(() => undefined);
-    const refus = (await review.locator('#error-text').innerText()).trim();
+    const refus = (await review.locator('#send-err > span').innerText()).trim();
     ok(
       /^Cette démo n’existe plus, ou vous ne pouvez plus la modifier\. Vos captures restent dans ce navigateur/.test(
         refus,

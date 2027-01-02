@@ -57,6 +57,8 @@ import { ADD_KEY, type AddTarget } from '@/lib/external';
 import { supabase } from '@/lib/supabase';
 import { followAppearance } from '@/lib/appearance';
 import { isOne } from '@/lib/plural';
+import { sendFeedback } from '@/lib/sendFeedback';
+import { vs } from '@/lib/verifyStrings';
 
 // L64 §4 : apparence choisie dans les réglages (Système, Clair, Sombre)
 followAppearance();
@@ -261,9 +263,9 @@ const remover = createRemover({
     if (fewer || (tooBigId && !captures.some((c) => c.id === tooBigId))) {
       tooBigId = null;
       $('error').hidden = true;
+      feedback.error(null);
       const send = $('send') as HTMLButtonElement;
       send.disabled = false;
-      send.removeAttribute('aria-describedby');
     }
     current = Math.max(
       0,
@@ -338,7 +340,10 @@ function render() {
   renderPanel();
   renderFrames();
   // Pendant un envoi, le bouton garde son avancement
-  if (!sendingNow) $('send-text').textContent = sendLabel(captures.length);
+  if (!sendingNow) {
+    $('send-text').textContent = sendLabel(captures.length);
+    sizeSend();
+  }
   $('send').removeAttribute('aria-disabled');
   syncLimit();
 }
@@ -875,16 +880,44 @@ $('error-act').addEventListener('click', () => errorAct());
  * Revue des parcours (PX-01) : pendant l'envoi, le bouton n'est pas désactivé (il pâlissait, sans rien dire) : il
  * est occupé (`aria-busy`), garde sa couleur, montre une roue et dit tout de suite « Préparation de l'envoi… ».
  */
-function sendBusy(on: boolean) {
+function sendBusy(on: boolean, after: IconNode = Send) {
   const send = $('send');
   const mark = on
     ? h('span', { class: 'rv-send-spin', 'aria-hidden': 'true' }, icon(LoaderCircle))
-    : icon(Send);
+    : icon(after);
   send.firstElementChild?.replaceWith(mark);
   if (on) {
     send.setAttribute('aria-busy', 'true');
     $('send-text').textContent = tr('preparing');
   } else send.removeAttribute('aria-busy');
+}
+
+/** Lot E (E13, E14) : jauge d'envoi sur le pied de page, message d'échec à gauche du bouton. */
+const feedback = sendFeedback({
+  bar: document.querySelector<HTMLElement>('.rv-foot')!,
+  err: $('send-err'),
+  send: $('send') as HTMLButtonElement,
+  gaugeLabel: vs.gaugeLabel,
+  actClass: 'btn btn-sm',
+});
+/**
+ * E14 : largeur du bouton, celle de son texte le plus long (libellé du moment, préparation, « Envoi n sur n… »,
+ * « Réessayer », « Envoyé ») : il ne change pas de taille du premier affichage au résultat.
+ */
+function sizeSend() {
+  const send = $('send');
+  const text = $('send-text');
+  const now = text.textContent;
+  const n = captures.length;
+  send.style.removeProperty('--rv-send-w');
+  let widest = 0;
+  for (const t of [now, tr('preparing'), tr('sending', { done: n, total: n }), strings.sendRetry, vs.sent]) {
+    text.textContent = t;
+    widest = Math.max(widest, send.getBoundingClientRect().width);
+  }
+  text.textContent = now;
+  // Par une variable : en fenêtre étroite, les deux boutons se partagent la ligne (envoi.css)
+  send.style.setProperty('--rv-send-w', `${Math.ceil(widest)}px`);
 }
 
 $('send').addEventListener('click', async () => {
@@ -893,6 +926,7 @@ $('send').addEventListener('click', async () => {
   // PX-01 : un clic pendant l'envoi est ignoré
   if (send.getAttribute('aria-busy') === 'true') return;
   sendBusy(true);
+  feedback.begin();
   sendingNow = true;
   // Un envoi validé par l'auteur garde « Annuler » inactif
   $('cancel').setAttribute('disabled', '');
@@ -912,6 +946,7 @@ $('send').addEventListener('click', async () => {
       { ...target, appendTo: target.addTo?.demoId ?? target.appendTo ?? null },
       (done) => {
         $('send-text').textContent = done ? tr('sending', { done, total: ordered.length }) : tr('preparing');
+        feedback.progress(done, ordered.length);
       },
       created,
     );
@@ -919,6 +954,12 @@ $('send').addEventListener('click', async () => {
     await noteSent(demoId, target.title ?? '');
     await pending.clear();
     await browser.storage.local.remove('fd.review');
+    // E14 : l'état d'envoi dure au moins 800 ms, puis « Envoyé » se lit avant l'ouverture de la démo
+    await feedback.settle();
+    sendBusy(false, Check);
+    $('send-text').textContent = vs.sent;
+    send.setAttribute('aria-disabled', 'true');
+    await feedback.sent();
     // L'app lit l'état de l'extension (version, dernière capture, dernière démo)
     void supabase
       .rpc('extension_report', { p_version: browser.runtime.getManifest().version, p_demo: demoId })
@@ -959,8 +1000,11 @@ $('send').addEventListener('click', async () => {
     await showSelf();
     location.href = editor;
   } catch (err) {
+    // E14 : même après un échec immédiat, l'état d'envoi s'est vu (800 ms au moins)
+    await feedback.settle();
     sendingNow = false;
     sendBusy(false);
+    feedback.failed();
     // Étapes déjà arrivées dans la démo : elles ne se retirent plus de cet écran
     sentIds = new Set((await loadPlan(captures.map((c) => c.id)))?.done ?? []);
     renderFrames();
@@ -1004,13 +1048,15 @@ $('send').addEventListener('click', async () => {
       : destGone
         ? strings.destGone
         : (refused ?? [said.title, said.text].filter(Boolean).join('. '));
-    // Le bandeau ne s'affiche qu'avec son texte (une alerte vide serait annoncée telle quelle)
-    $('error').hidden = false;
+    // E13 : le message d'un envoi échoué s'affiche dans le pied de page, à gauche du bouton (fin de ce bloc). Le
+    // bandeau du haut ne reste que pour le choix d'un autre espace
+    $('error').hidden = !others.length;
     send.disabled = false;
     $('cancel').removeAttribute('disabled');
     // D6 : panne du serveur, réessayer peut marcher : le bouton le dit. Sinon il garde son libellé
     const retry = !offline && !kind && !gone;
     $('send-text').textContent = retry ? strings.sendRetry : sendLabel(ordered.length);
+    if (retry) sendBusy(false, RotateCcw);
     // D2 : session expirée. « Se reconnecter » ouvre la connexion ; au retour, l'écran propose de reprendre
     const act = $('error-act');
     act.hidden = kind !== 'session' && !others.length && !partial;
@@ -1018,7 +1064,6 @@ $('send').addEventListener('click', async () => {
       const id = tooBigId;
       // EC-03 : l'envoi échouerait de nouveau sur cette étape ; inactif, avec la raison, tant qu'elle est là
       send.disabled = true;
-      send.setAttribute('aria-describedby', 'error-text');
       act.hidden = false;
       act.textContent = strings.sendGoToStep.replace('{n}', String(heavy.step));
       errorAct = () => {
@@ -1032,7 +1077,6 @@ $('send').addEventListener('click', async () => {
     planBlocked = kind === 'planSteps' && !partial && captures.length > 1 ? captures.length : null;
     if (planBlocked !== null) {
       send.disabled = true;
-      send.setAttribute('aria-describedby', 'error-text');
       act.hidden = false;
       act.textContent = strings.sendRemoveSteps;
       errorAct = () => {
@@ -1054,13 +1098,12 @@ $('send').addEventListener('click', async () => {
       errorAct = () => void openReconnect();
       // EC-01 : l'envoi échouerait à coup sûr ; inactif, avec la raison, jusqu'au retour de la connexion
       send.disabled = true;
-      send.setAttribute('aria-describedby', 'error-text');
       stopBack = watchReconnect(() => {
         $('error').hidden = true;
+        feedback.error(null);
         $('back').textContent = strings.sendReconnected;
         $('back').hidden = false;
         $('send-text').textContent = strings.sendResume;
-        send.removeAttribute('aria-describedby');
         send.disabled = false;
       });
     }
@@ -1068,7 +1111,6 @@ $('send').addEventListener('click', async () => {
     if (others.length) {
       act.textContent = strings.sendPickSpace;
       send.disabled = true;
-      send.setAttribute('aria-describedby', 'error-text');
       errorAct = () =>
         openSpacePicker(act, others, (space) => {
           void moveCapture('clicks', space.id).then(() => {
@@ -1078,14 +1120,29 @@ $('send').addEventListener('click', async () => {
             movedTo = space.name;
             void loadLimit().then(syncLimit);
             $('error').hidden = true;
+            feedback.error(null);
             $('back').textContent = strings.sendMoved.replace('{space}', space.name);
             $('back').hidden = false;
             send.disabled = false;
-            send.removeAttribute('aria-describedby');
             $('send-text').textContent = sendLabel(captures.length);
           });
         });
     }
+    // E13 : où le message se lit. Autre espace : le choix reste en haut, le pied de page y mène. Sinon, le message
+    // et son action sont à gauche du bouton
+    if (others.length)
+      feedback.error(vs.pickSpaceBar, {
+        label: vs.pickSpaceSee,
+        run: () => {
+          $('error').scrollIntoView({ block: 'center' });
+          act.focus();
+        },
+      });
+    else
+      feedback.error(
+        $('error-text').textContent ?? '',
+        act.hidden ? undefined : { label: act.textContent ?? '', run: () => errorAct() },
+      );
   }
 });
 
