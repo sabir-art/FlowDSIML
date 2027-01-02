@@ -5610,6 +5610,16 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - Dates longues (« 31 janvier 2027 ») : inchangées, l'arbitrage porte sur les dates courtes. Le champ de date garde l'année : c'est une saisie.
 - Garde : `date-commune.test.ts` refuse une date courte écrite à la main et une heure en « 14 h 32 ».
 
+## Lot PA : nouveau venu, éditer puis publier (02/01/2027)
+
+- **Aide du guide :** son bouton, visible après Échap, dit aussi « Ajouter une bulle » (il disait « Ajouter un hotspot »).
+  Il remet l'outil de placement ; celui du panneau pose la bulle tout de suite.
+- **Panneau de l'étape :** il s'ouvre à chaque étape sans bulle du guide, même si un autre panneau était ouvert, sauf
+  pendant un masquage.
+- **Titre à l'import :** gardé après un rechargement, comme les autres réponses. Entrée dans ce champ ne fait rien,
+  car l'écran n'a pas de bouton « Continuer ».
+- **Page du quiz :** tout le bloc de validation dit « démo » (demande de l'UX), y compris « Réponse obligatoire pour
+  terminer la démo » du mode Sondage, que sa liste ne citait pas.
 ### Extension 0.4.36 : revue des parcours, lot PX (2 janvier 2027)
 
 - Spec : `docs/ux/audit/parcours-2027-01/README.md` (branche UX), PX-01 et PX-02. La version regroupe aussi les
@@ -5621,6 +5631,27 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
 - PX-02 : « Pas de compte ? Créer un compte » sur le premier popup (formulaire replié). Le lien fait 24 px de haut :
   le contrôle des cibles du popup le refusait à 16 px.
 - Tests, rouges avant la correction : PX-01 dans `capture`, PX-02 dans `popup` (clair et sombre).
+
+### Extension 0.4.37 : envoi refusé par la base pour sa forme (E12, 2 janvier 2027)
+
+- Cause de « L'envoi a échoué… réessayez dans un instant », à chaque essai : la base vérifie la forme de chaque
+  ligne, et refusait ce que l'extension lui écrivait dans deux cas. Prouvé sur une base locale avec les fonctions
+  des migrations.
+  1. Pages du site « non ajoutées » (décochées, introuvables, délai dépassé) : l'extension écrit leur liste dans
+     `demos.sandbox.skipped` ; `sandbox_ok` ne connaît pas cette clé et refuse la démo. Tout Sandbox envoyé avec au
+     moins une page non ajoutée échouait.
+  2. Liens relevés (`steps.html_meta.links`) : un lien e-mail (écrit `mailto:`), une adresse de plus de
+     2 000 caractères ou un sélecteur de plus de 500 font refuser l'étape par `html_meta_ok`.
+- Correction côté extension (`lib/htmlSendContract.ts`) : si la base refuse la démo pour `demos_sandbox_check`, elle
+  est renvoyée sans la liste (les pages partent ; seul le rappel des pages manquantes n'est pas dans le plan). Les
+  liens hors forme ne sont plus écrits ; titre et adresse de `html_meta` sont coupés aux limites de la base.
+- Décision prise seul : ne pas retirer `skipped` de l'envoi. L'éditeur le lit (plan du Sandbox) ; dès qu'une migration
+  l'accepte, la liste arrive sans nouvelle version de l'extension.
+- Reste côté serveur (hors périmètre, signalé au chef) : migration pour que `sandbox_ok` accepte `skipped` ; le
+  faux Supabase et le garde `build-extension-html-meta` ne jouent pas ces refus de forme (valeurs, clés du Sandbox).
+- Non vérifié ici : la fonction `html-ingest` réelle sur des pages de 7 Mo (temps de calcul, mémoire). Le test local
+  envoie une page de 3 Mo au faux serveur, qui ne nettoie rien.
+- Test rouge avant la correction : `e2e/envoi-forme-base.e2e.cjs` (même message d'échec que sur le vrai site).
 
 ## Lot PA : nouveau venu, éditer puis publier (02/01/2027)
 
