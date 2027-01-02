@@ -72,6 +72,8 @@ const fr = {
   sendWait: 'Envoyer',
   sendPlain_one: 'Envoyer {{count}} capture',
   sendPlain_other: 'Envoyer {{count}} captures',
+  // Revue des parcours (PX-01) : dit dès le clic, tant qu'aucune capture n'est partie
+  preparing: 'Préparation de l’envoi…',
   sending: 'Envoi {{done}} sur {{total}}…',
   removeZone: 'Retirer la zone',
   empty: 'Aucune capture à vérifier.',

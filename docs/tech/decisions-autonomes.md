@@ -5620,3 +5620,14 @@ Accord de l'UX sur : la case qui vaut vérification, l'adresse toujours repliée
   car l'écran n'a pas de bouton « Continuer ».
 - **Page du quiz :** tout le bloc de validation dit « démo » (demande de l'UX), y compris « Réponse obligatoire pour
   terminer la démo » du mode Sondage, que sa liste ne citait pas.
+### Extension 0.4.36 : revue des parcours, lot PX (2 janvier 2027)
+
+- Spec : `docs/ux/audit/parcours-2027-01/README.md` (branche UX), PX-01 et PX-02. La version regroupe aussi les
+  corrections de dates et du bandeau furtif après une déconnexion, déjà sur main.
+- PX-01 : à l'envoi des captures, le bouton est occupé (`aria-busy`), plus désactivé ; il garde sa couleur, montre
+  une roue et dit « Préparation de l'envoi… » puis « Envoi n sur N… ». Un second clic pendant l'envoi est ignoré.
+  La classe de la roue s'appelle `rv-send-spin` (et non `send-spin`, déjà définie par la vérification d'une page : une
+  classe appartient à un seul fichier).
+- PX-02 : « Pas de compte ? Créer un compte » sur le premier popup (formulaire replié). Le lien fait 24 px de haut :
+  le contrôle des cibles du popup le refusait à 16 px.
+- Tests, rouges avant la correction : PX-01 dans `capture`, PX-02 dans `popup` (clair et sombre).

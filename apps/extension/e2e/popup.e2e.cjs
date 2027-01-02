@@ -86,6 +86,26 @@ const NAMES = 'Captures d’écran | Page interactive | Vidéo | Sandbox';
       `${tag} · pied de la connexion : 12 px au-dessus, 16 px en bas`,
     );
     ok(await popup.locator('#settings-btn').isHidden(), `${tag} · connexion : pas d’engrenage`);
+    // Revue des parcours (PX-02) : le premier popup, non connecté et non déplié, propose de créer un compte
+    const px2 = await popup.evaluate(() => {
+      const replie = document.getElementById('login-fields').getClientRects().length === 0;
+      const lien = [...document.querySelectorAll('#login a')].find(
+        (a) => a.getClientRects().length > 0 && a.textContent.trim() === 'Créer un compte',
+      );
+      return {
+        replie,
+        href: lien?.href ?? '',
+        cible: lien?.target ?? '',
+        phrase: lien?.parentElement.textContent.replace(/\s+/g, ' ').trim() ?? '',
+      };
+    });
+    ok(
+      px2.replie &&
+        /\/#\/signup$/.test(px2.href) &&
+        px2.cible === '_blank' &&
+        /^Pas de compte/.test(px2.phrase),
+      `${tag} · premier popup, formulaire replié : « Pas de compte ? Créer un compte », vers l’inscription de l’app (${JSON.stringify(px2)})`,
+    );
     // Revue du 31/12 (X1-02) : même formulaire que la page de connexion de l'app
     await popup
       .locator('#login-other:visible')
